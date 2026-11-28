@@ -375,6 +375,11 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     jedem Spiel, CPU über Berufsboni. Gleiche Mannschaft verliert dadurch 0,24 / 0,98 / 1,97 Tore je Spiel (Liga 5 / 7 / 9).
     **Behoben 2026-11-28** (Nutzer: vorgezogen): `sim/skill.js` bonusAttr, Schalter `BONUS_CAP`; r 0,13 → 0,39 auf dem Großfeld,
     Kleinfeld bitgleich. `docs/BALANCING-QA-06-CHANGELOG.md`.
+  - **Rest von A ✅ 2026-11-28** (nur gemessen): Werte und Spielertypen, Diagnose Spielintelligenz (Bericht 04 Abschnitte 6–7),
+    Taktik (Bericht 07), Extremfälle (08), Wirtschaft und Entwicklung (09), Statistik-Artefakt „Balancing-QA Statistik“
+    (`scripts/qa-stats.mjs`), Vorschlag (`docs/BALANCING-QA-05-PROPOSAL.md`, V1–V10) und Regressionsplan (`-10-REGRESSION.md`).
+    Wichtigste neue Befunde: Kleinfeld-Dominanz von Mauern (5er) und Konter (7er) – I16, S1; Zonendeckung zu passiv – I15;
+    Unterzahl auf dem Großfeld ohne Wirkung – I17. **Abschnitt A abgeschlossen; B wartet auf Freigabe.**
 - **Phase 12 – Manager-Beratung ✅ 2026-11-26** (`intel/advice.js`, `docs/ADVANCED-FOOTBALL-SYSTEM-12-ADVICE.md`,
   `scripts/afs-advice.mjs`). Co-Trainer-Hinweis auf der Startseite: ab 5 Spielen, höchstens einer je Woche (selten: je zwei),
   derselbe Befund frühestens nach 4 Wochen, Beleg und genau ein Spielplan-Befehl, nie ein Stilwechsel (Nutzerentscheidung).

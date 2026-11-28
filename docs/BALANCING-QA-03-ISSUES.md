@@ -1,6 +1,6 @@
 # Balancing & Simulation QA – 3. BALANCING ISSUE LIST
 
-Stand 2026-11-28 (nach Schritt A1, A2 Teil 1 und 2, Diagnose Spielintelligenz, Phase 4, 6 und 7). Sortiert nach Schweregrad. Belege: Testbericht `docs/BALANCING-QA-02-TESTS.md` (T),
+Stand 2026-11-28 (nach Schritt A1, A2 Teil 1 und 2, Diagnose Spielintelligenz, Phase 4, 6 und 7; Abschnitt A abgeschlossen). Vorschläge je Befund: `docs/BALANCING-QA-05-PROPOSAL.md`. Sortiert nach Schweregrad. Belege: Testbericht `docs/BALANCING-QA-02-TESTS.md` (T),
 Audit `docs/BALANCING-QA-01-AUDIT.md` (A). **Ursachen sind Hypothesen**, solange „Prüfung“ nicht erledigt ist. Nichts geändert.
 
 Schweregrad: **S1** widerspricht einem Kernziel des Auftrags · **S2** deutlich unrealistisch · **S3** auffällig · **S4** Hinweis.
