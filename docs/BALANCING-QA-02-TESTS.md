@@ -134,3 +134,11 @@ node scripts/qa-league.mjs out-11.jsonl 25 8 11            # Basis, je Seed
 node scripts/qa-league.mjs lv5-11.jsonl 5 8 11 --start=5   # feste Liga
 node scripts/qa-report.mjs out-*.jsonl [--by=fmt|lv|pitch] [--json=out.json]
 ```
+
+## Statistik-Bericht (Phase 8, 2026-11-28)
+
+Diagramme und Kennzahlen (Mittel, Median, Standardabweichung, Perzentile, Verteilungen, Korrelationen) als Artefakt
+„Balancing-QA Statistik“: Torverteilung je Format, Heim/Auswärts, Stärke gegen Tabellenplatz, Wirkung der Spielerwerte, Taktik,
+Extremfälle, Verletzungen und Fitness, Spielerentwicklung – jeweils mit echten Ligen, wo es Vergleichswerte gibt. Daten gebaut mit
+`scripts/qa-stats.mjs` aus den Messdateien der Berichte 02–09 (Großfeld nach Korrektur B1, Kleinfeld und 9er davor; B1 wirkt nur
+auf Werte über 0,98).
