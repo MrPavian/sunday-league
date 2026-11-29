@@ -76,3 +76,41 @@ in ein Spiel. Großfeld je 160 Spiele:
 Die Torquote je Schuss stimmt bei jeder Dauer; es fehlen Spielzüge, nicht Qualität. Die Torzahl der Ligaspiele hängt damit von der
 Einstellung „Spieldauer“ ab (`career/career.js` prepareMatch ohne eigene Dauer → `matchDuration` mit `MATCH.length`). Gleiches gilt
 für die Kleinfelder (dort ist „kurz“ schon passend; „lang“ ergäbe das 2,5-Fache). Entscheidung des Nutzers nötig (Bericht 2026-11-29).
+
+## 5. Umsetzung: längere Halbzeiten auf Großfeld und 9er (Nutzerentscheid 2026-11-29)
+
+**Freigabe:** Nutzer 2026-11-29 „Großfeld/9er länger (Empfohlen)“.
+
+Kombinationsmessung (je 160 Spiele, feste Kader wie oben):
+
+| Platz | Dauer | V1 | Tore je Spiel | Schüsse je Mannschaft | Tore je Schuss |
+|---|---|---|---|---|---|
+| Großfeld | 600 s | aus | **2,59 ± 0,14** | **11,6** | 0,11 |
+| Großfeld | 600 s | 0,3 / 0,45 | 1,59 / 1,34 | 9,1 / 7,1 | 0,09 |
+| Großfeld | 720 s | aus / 0,3 / 0,45 | 2,43 / 1,85 / 1,38 | 14,2 / 11,4 / 8,3 | 0,08–0,09 |
+| 9er | 480 s | aus / 0,45 | 2,99 / 2,19 | 11,4 / 8,6 | 0,13 |
+| 9er | 600 s | aus / 0,45 | 3,70 / 2,74 | 12,7 / 9,5 | 0,15 |
+
+Über 600 s sinkt die Torquote je Schuss: Die Ermüdung ist bis 600 s gleich geeicht (`sim/actions.js` shortGame gleicht kürzere Spiele
+auf 600 s aus), darüber werden die Spieler müder. Gewählt: **Großfeld 2 × 300 s, 9er 2 × 240 s** bei „kurz“ (`sim/match.js`
+PITCH_HALVES, Schalter; aus = 180 / 165 s wie vorher). V1 bleibt aus – für die Torzahl nicht nötig, sie würde sie wieder halbieren.
+
+**Prüfung:**
+- Regressionsprüfung (schnell, feste Kader): Großfeld Tore 1,81 → 2,77, 0:0 11,6 → 5,6 %, Schüsse 14,0 → 21,9, Pässe 102 → 168,
+  Fouls 4,4 → 7,4, Gelb 1,0 → 1,8 je Spiel; 5er und 7er unverändert.
+- Ligasaisons (`scripts/qa-league.mjs`, Start Liga 5 / 7 / 9 × Seeds 11, 23, 37, 41 × 3 Saisons, erste ausgelassen; Vergleich
+  mit denselben Läufen nach B1):
+
+| | Großfeld vorher | Großfeld jetzt | 9er vorher | 9er jetzt | echte Ligen |
+|---|---|---|---|---|---|
+| Spiele | 1 320 | 1 320 | 120 | 120 | |
+| Tore je Spiel | 1,63 | **2,52** | 1,77 | 2,39 | 2,6–3,2 |
+| 0:0 | 20,8 % | **10,2 %** | 21,7 % | 9,2 % | 4–8 % |
+| Remis | 33,0 % | **23,4 %** | 37,5 % | 19,2 % | 25–27 % |
+| r Stärke–Tordifferenz | 0,32 | 0,32 | 0,23 | 0,38 | 0,25–0,47 |
+| Favorit ≥ 10 Punkte S / U / N | 49 / 32 / 20 | 55 / 23 / 22 | 35 / 38 / 26 | 58 / 25 / 17 | 58–72 / 13–28 / 10–15 |
+
+- Rechenzeit: Ø 2,0 → 2,8 s je Spiel in diesen Läufen (+39 %); Live-Spiele auf Großfeld dauern bei „kurz“ 10 statt 6 Minuten.
+- Alle 1 670 Tests grün, Golden unverändert (Golden-Fälle mit fester Dauer).
+- Bekannte Grenzen: Bei „mittel“/„lang“ (×1,5 / ×2,5) steigen die Tore weiter (wie vorher auf allen Plätzen); I2 auf dem Großfeld
+  0:0 noch über dem echten Bereich.

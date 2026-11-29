@@ -379,7 +379,10 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     Taktik (Bericht 07), Extremfälle (08), Wirtschaft und Entwicklung (09), Statistik-Artefakt „Balancing-QA Statistik“
     (`scripts/qa-stats.mjs`), Vorschlag (`docs/BALANCING-QA-05-PROPOSAL.md`, V1–V10) und Regressionsplan (`-10-REGRESSION.md`).
     Wichtigste neue Befunde: Kleinfeld-Dominanz von Mauern (5er) und Konter (7er) – I16, S1; Zonendeckung zu passiv – I15;
-    Unterzahl auf dem Großfeld ohne Wirkung – I17. **Abschnitt A abgeschlossen; B wartet auf Freigabe.**
+    Unterzahl auf dem Großfeld ohne Wirkung – I17. **Abschnitt A abgeschlossen; B freigegeben 2026-11-29.**
+  - **Abschnitt B (laufend)**: Regressionsprüfung `scripts/qa-regress.mjs` ✅; V1 Zonenverschiebung gemessen, Schalter aus
+    (Bericht 11); **V4 ✅ 2026-11-29** Torarmut auf Großfeld/9er: Ursache Spieldauer, nicht Abschluss (Bericht 12) –
+    `PITCH_HALVES` in `sim/match.js`, Halbzeit Großfeld 300 s, 9er 240 s; Großfeld 1,63 → 2,52 Tore, 0:0 20,8 → 10,2 %.
 - **Phase 12 – Manager-Beratung ✅ 2026-11-26** (`intel/advice.js`, `docs/ADVANCED-FOOTBALL-SYSTEM-12-ADVICE.md`,
   `scripts/afs-advice.mjs`). Co-Trainer-Hinweis auf der Startseite: ab 5 Spielen, höchstens einer je Woche (selten: je zwei),
   derselbe Befund frühestens nach 4 Wochen, Beleg und genau ein Spielplan-Befehl, nie ein Stilwechsel (Nutzerentscheidung).

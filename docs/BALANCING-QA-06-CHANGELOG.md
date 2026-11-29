@@ -23,3 +23,18 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
 - **Vorarbeit (kein Spielwert):** Regressionsprüfung `scripts/qa-regress.mjs` mit Basis `tests/fixtures/qa-baseline.json` (Stand vor
   V1), `docs/BALANCING-QA-10-REGRESSION.md`. `scripts/qa-extreme.mjs` nimmt eine Fall-Auswahl als 6. Argument.
 
+## 2026-11-29 – V4: Längere Halbzeiten auf Großfeld und 9er
+
+- **Freigabe:** Nutzer 2026-11-29 „Großfeld/9er länger (Empfohlen)“, nach Abschnitt-B-Freigabe.
+- **Problem:** Torarmut auf dem Großfeld (I2): 1,6 Tore, 21 % 0:0, halb so viele Schüsse wie echt.
+- **Beleg:** `docs/BALANCING-QA-12-V4-ATTACK.md` (Angriffsweg, Schussreichweite, Passweg, Flügel verworfen; Tore wachsen linear mit der
+  Spieldauer bei gleicher Torquote je Schuss).
+- **Parameter:** `sim/match.js` HALF_BY_PITCH grossfeld 180 s, sportplatz 165 s (Einstellung „kurz“).
+- **Änderung:** Schalter `PITCH_HALVES` (an): Großfeld 300 s, 9er-Sportplatz 240 s je Halbzeit; Stadion und Tribünenplatz über base.
+- **Nebenwirkungen:** Live-Spiele dort länger (10 bzw. 8 Minuten bei „kurz“); Saisonsimulation ab Liga 4 rund 40 % mehr Rechenzeit;
+  mehr Pässe, Fouls und Karten je Spiel (mehr Spielzeit). Ermüdung bis 600 s unverändert geeicht.
+- **Prüfung:** Ligasaisons Großfeld 1,63 → 2,52 Tore, 0:0 20,8 → 10,2 %, Remis 33 → 23 %, r unverändert 0,32; Regressionsprüfung
+  meldet die gewollten Änderungen; alle Tests grün; E2E siehe Commit.
+- **Verworfen (nicht im Spiel):** V1 Zonendeckung (pull 0,45 halbiert die Tore), Schussreichweite 22 m (kostet Ecken und Kopfbälle),
+  Passweg relativ zur Platzlänge und stärkerer Bonus für Flügelspiel (kaum Wirkung).
+

@@ -47,6 +47,11 @@ export { startPoke, startTackle } from './tackles.js';
 export const MATCH_LENGTHS = { kurz: 240, mittel: 360, lang: 600 }; // Richtwert (Ascheplatz)
 export const LENGTH_SCALE = { kurz: 1, mittel: 1.5, lang: 2.5 };
 export const HALF_BY_PITCH = { hinterhof: 90, halle: 90, parkplatz: 105, park: 105, ascheplatz: 120, rasenplatz: 150, sportplatz: 165, grossfeld: 180 }; // bei „kurz"
+// Balancing-QA V4 (Torarmut I2, Nutzerentscheid 2026-11-29 „Großfeld/9er länger“): Der Großfeld-Platz ist doppelt so lang wie der 7er,
+// bei 2 × 180 s passten nur halb so viele Angriffe hinein (1,5 Tore je Spiel, echt 2,9). Gemessen (docs/BALANCING-QA-12-V4-ATTACK.md):
+// Großfeld 2 × 300 s → 2,6 Tore, 11,6 Schüsse je Mannschaft (echt 11,6–13,0); 9er 2 × 240 s → 3,0 Tore. Bis 600 s bleibt die geeichte
+// Ermüdung gleich (actions.js shortGame). Schalter aus = HALF_BY_PITCH wie vorher. Die Werte sind Spielwerte.
+export const PITCH_HALVES = { on: true, grossfeld: 300, sportplatz: 240 };
 // Freundschaftsspiel: wie viele Leute schauen typischerweise zu?
 const CROWD_BY_PITCH = { hinterhof: 3, parkplatz: 6, park: 9, ascheplatz: 15, rasenplatz: 25, sportplatz: 40, grossfeld: 80, halle: 45 };
 
@@ -61,7 +66,8 @@ export const EXTRA_SHARE = 1 / 3;
 export const extraTimeSeconds = (duration) => Math.max(2, 2 * Math.round((duration * EXTRA_SHARE) / 2));
 export const HALF_MIN = 45;
 export const HALF_MAX = 600;
-export const presetHalf = (pitch, length) => 15 * Math.round(((HALF_BY_PITCH[pitch?.base ?? pitch?.id] ?? 120) * (LENGTH_SCALE[length] ?? 1)) / 15); // auf Viertelminuten
+const halfBase = (id) => (PITCH_HALVES.on && PITCH_HALVES[id] ? PITCH_HALVES[id] : HALF_BY_PITCH[id]);
+export const presetHalf = (pitch, length) => 15 * Math.round(((halfBase(pitch?.base ?? pitch?.id) ?? 120) * (LENGTH_SCALE[length] ?? 1)) / 15); // auf Viertelminuten
 // Ohne Angabe gilt die Einstellung (eigene Werte vor der Vorgabe); mit Angabe die reine Vorgabe.
 export function matchDuration(pitch, length) {
   const custom = length ? null : MATCH.halves?.[pitch?.base ?? pitch?.id];
