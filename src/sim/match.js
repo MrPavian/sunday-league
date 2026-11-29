@@ -1,5 +1,6 @@
 // Deterministische Match-Simulation. Kennt kein three.js – dieselbe Logik soll
 // später auch ungespielte Partien simulieren und online laufen können.
+import { homeEdgeAttrs } from './skill.js';
 import { trackNerves } from './nerves.js';
 import { createRng } from '../core/rng.js';
 import { dist2d, hypot, norm } from '../core/math.js';
@@ -51,6 +52,15 @@ export const HALF_BY_PITCH = { hinterhof: 90, halle: 90, parkplatz: 105, park: 1
 // bei 2 × 180 s passten nur halb so viele Angriffe hinein (1,5 Tore je Spiel, echt 2,9). Gemessen (docs/BALANCING-QA-12-V4-ATTACK.md):
 // Großfeld 2 × 300 s → 2,6 Tore, 11,6 Schüsse je Mannschaft (echt 11,6–13,0); 9er 2 × 240 s → 3,0 Tore. Bis 600 s bleibt die geeichte
 // Ermüdung gleich (actions.js shortGame). Schalter aus = HALF_BY_PITCH wie vorher. Die Werte sind Spielwerte.
+// Gastgeber auf eigenem Platz setzen (Karriere, nach createMatch): Heimvorteil sim/skill.js HOME_EDGE auf Startelf und Bank.
+// team null = neutraler Ort. Nur einmal je Spiel.
+export function setVenueHome(m, team) {
+  if (m.venueHome != null) return;
+  m.venueHome = team;
+  if (team == null) return;
+  for (const p of [...m.players.filter((q) => q.team === team), ...(m.bench?.[team] ?? [])]) homeEdgeAttrs(p.attrs);
+}
+
 export const PITCH_HALVES = { on: true, grossfeld: 300, sportplatz: 240 };
 // Freundschaftsspiel: wie viele Leute schauen typischerweise zu?
 const CROWD_BY_PITCH = { hinterhof: 3, parkplatz: 6, park: 9, ascheplatz: 15, rasenplatz: 25, sportplatz: 40, grossfeld: 80, halle: 45 };
@@ -152,6 +162,7 @@ export function createMatch({ seed = 1, pitch = PARKING_LOT, teams, kickoff = tr
     weather: pitch.visual ?? null, // rain | snow | fog | frost | leaves
     crowd: CROWD_BY_PITCH[pitch.base ?? pitch.id] ?? 8, // Zuschauer (Karriere und Turnier setzen eigene Zahlen)
     homeTeam: 0,
+    venueHome: null, // Gastgeber auf eigenem Platz (Heimvorteil, sim/skill.js HOME_EDGE); setzt die Karriere, sonst neutral
   };
   // Spielplan aus dem Vereinsheim: Befehle, mit denen die Mannschaft aufläuft.
   squads.forEach((team, ti) => {

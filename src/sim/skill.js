@@ -55,3 +55,16 @@ export function vs(m, p, attr) {
   if (!o || !m?.players) return v;
   return v - PRESS.w * (teamLevel(m, 1 - p.team, o) - REF[o]);
 }
+
+// Heimvorteil (Balancing-QA V3, docs/BALANCING-QA-13-V3-HOME.md; Nutzerentscheid 2026-11-29: Wirkweg Platzgewöhnung, Bonus auf
+// alle Werte): Die Heimmannschaft kennt ihren Platz (Sprung des Balls, Boden, Maße, Wege) und spielt in allem etwas sicherer –
+// jeder Wert außer der Spielintelligenz um bonus höher, für Startelf und Bank. Nur Technik und Passen (erster Versuch) wirkte kaum
+// (Bericht 13 Abschnitt 2). Gilt nur, wenn die Karriere einen Gastgeber setzt (sim/match.js setVenueHome: Liga, Relegation,
+// Pokale, Europapokal; nicht im Endspiel am neutralen Ort, im Turnier an einem Ort, bei Länderspielturnieren und Testspielen).
+// bonus ist ein Spielwert, eingestellt auf etwa +0,3 Tore wie die Poisson-Ligen (Heim 1,59 / Gast 1,29 Tore, football-data).
+// Schalter aus = Verhalten wie vorher.
+export const HOME_EDGE = { on: true, bonus: 0.035 };
+export function homeEdgeAttrs(attrs) {
+  if (!HOME_EDGE.on || !HOME_EDGE.bonus) return;
+  for (const k of Object.keys(attrs)) if (!MIND_SET.has(k) && typeof attrs[k] === 'number') attrs[k] = bonusAttr(attrs[k], attrs[k] + HOME_EDGE.bonus);
+}

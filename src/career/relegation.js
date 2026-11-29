@@ -4,7 +4,7 @@
 // im Rückspiel Elfmeter geschossen – selbst gespielt live, simuliert gewürfelt.
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
-import { createMatch, MATCH } from '../sim/match.js';
+import { createMatch, MATCH, setVenueHome } from '../sim/match.js';
 import { PITCHES } from '../sim/pitch.js';
 import { shootoutScore } from '../sim/shootout.js';
 import { subRuleFor } from '../sim/squad.js';
@@ -130,6 +130,9 @@ export function prepareRelegationMatch(career, { human = false, duration } = {})
   const teams = humanIsAway ? [teamAway, teamHome] : [teamHome, teamAway];
   const match = createMatch({ seed: rng.int(1, 1e9), pitch, teams, human, duration, incidents: true });
   match.subRule = subRuleFor(MATCH.subs, higher.level);
+  // Gastgeber für Sprecher und Kurve (vorher fehlend: auswärts galt der eigene Verein als Gastgeber) und Heimvorteil (sim/skill.js).
+  match.homeTeam = humanIsAway ? 1 : 0;
+  setVenueHome(match, match.homeTeam);
   // Rückspiel: Hinspiel-Tore zählen mit; bei Gleichstand Elfmeterschießen.
   if (r.leg === 1) {
     match.knockout = true;

@@ -19,7 +19,7 @@ import { isRival } from './rivals.js';
 import { facesNemesis, hotDuel } from './coachrival.js';
 import { clubNumbers, numberOf, numbersOn } from './numbers.js';
 import { applyReferee, recordReferee } from './referees.js';
-import { createMatch, MATCH, stepMatch } from '../sim/match.js';
+import { createMatch, MATCH, setVenueHome, stepMatch } from '../sim/match.js';
 import { PITCHES } from '../sim/pitch.js';
 import { allPlayers, subRuleFor } from '../sim/squad.js';
 import { gradePlayers } from '../sim/stats.js';
@@ -1393,6 +1393,7 @@ export function prepareMatch(career, fixture, { human = false, duration } = {}) 
   match.crowd = Math.round(fans * (match.derby ? 1.8 : 1) * (home.human ? fansMul(career) : 1));
   if (home.human) match.crowd = Math.min(match.crowd, capacity(career)); // Fassungsvermögen (facilities.js)
   match.homeTeam = humanIsAway ? 1 : 0;
+  setVenueHome(match, match.homeTeam);
   // Kleine Geschichten (storylines.js, Punkt 34): Anlässe für Laufschrift, Ticker und Kommentar – nur Text.
   if (home.human || away.human) match.stories = matchStories(career, match, match.teams.findIndex((t) => t.name === (home.human ? home : away).name), home.human ? away.id : home.id);
   // Flutlichtmast ausgefallen und nicht repariert (clublife.js flutlicht_ausfall): Heimspiel am Abend, eine Hälfte im Halbdunkel.

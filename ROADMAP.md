@@ -383,6 +383,8 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
   - **Abschnitt B (laufend)**: Regressionsprüfung `scripts/qa-regress.mjs` ✅; V1 Zonenverschiebung gemessen, Schalter aus
     (Bericht 11); **V4 ✅ 2026-11-29** Torarmut auf Großfeld/9er: Ursache Spieldauer, nicht Abschluss (Bericht 12) –
     `PITCH_HALVES` in `sim/match.js`, Halbzeit Großfeld 300 s, 9er 240 s; Großfeld 1,63 → 2,52 Tore, 0:0 20,8 → 10,2 %.
+    **V3 ✅ 2026-11-29** Heimvorteil durch Platzgewöhnung (Bericht 13): `HOME_EDGE` in `sim/skill.js`, alle Werte außer
+    Spielintelligenz +0,035 für den Gastgeber; Heim − Gast +0,04 → +0,33 Tore, H / U / A 44 / 23 / 33.
 - **Phase 12 – Manager-Beratung ✅ 2026-11-26** (`intel/advice.js`, `docs/ADVANCED-FOOTBALL-SYSTEM-12-ADVICE.md`,
   `scripts/afs-advice.mjs`). Co-Trainer-Hinweis auf der Startseite: ab 5 Spielen, höchstens einer je Woche (selten: je zwei),
   derselbe Befund frühestens nach 4 Wochen, Beleg und genau ein Spielplan-Befehl, nie ein Stilwechsel (Nutzerentscheidung).

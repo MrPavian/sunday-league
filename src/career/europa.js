@@ -18,7 +18,7 @@
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { rankTable } from '../core/standings.js';
-import { createMatch, EXTRA_SHARE, MATCH, matchDuration } from '../sim/match.js';
+import { createMatch, EXTRA_SHARE, MATCH, matchDuration, setVenueHome } from '../sim/match.js';
 import { BUND_PITCHES, PITCHES } from '../sim/pitch.js';
 import { shootoutScore } from '../sim/shootout.js';
 import { subRuleFor } from '../sim/squad.js';
@@ -303,6 +303,7 @@ export function prepareEuroMatch(c, kind, tie, { human = false, duration } = {})
   }
   match.crowd = rng.int(...UPPER_FANS[EURO_LEVEL]);
   match.homeTeam = humanIsAway ? 1 : 0;
+  setVenueHome(match, tie.neutral ? null : match.homeTeam);
   return { match, humanIsAway, pitch, home, away, tie, kind, euro: true };
 }
 

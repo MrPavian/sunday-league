@@ -12,7 +12,7 @@
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { PRO_TARGET, slopeAt } from '../sim/niveau.js';
-import { createMatch, EXTRA_SHARE, MATCH, matchDuration } from '../sim/match.js';
+import { createMatch, EXTRA_SHARE, MATCH, matchDuration, setVenueHome } from '../sim/match.js';
 import { BUND_PITCHES, PITCHES } from '../sim/pitch.js';
 import { shootoutScore } from '../sim/shootout.js';
 import { LEAGUES, MAX_LEVEL } from './clubs.js';
@@ -269,8 +269,10 @@ export function preparePokalMatch(c, kind, tie, { human = false, duration } = {}
   if (kind === 'bund') {
     const bv = BUND_VENUES[bundVenue];
     match.crowd = Math.min(bv.cap, match.crowd * bv.mul);
-    match.homeTeam = humanIsAway ? 1 : 0;
   }
+  // Gastgeber für Sprecher und Kurve – vorher nur im Bundespokal gesetzt (Fehler: auswärts im Kreispokal galt der eigene Verein als Gastgeber).
+  match.homeTeam = humanIsAway ? 1 : 0;
+  setVenueHome(match, tie.neutral ? null : match.homeTeam);
   return { match, humanIsAway, pitch, home, away, tie, kind, bund: kind === 'bund' ? { venue: bundVenue } : null };
 }
 

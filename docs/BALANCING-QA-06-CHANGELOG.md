@@ -38,3 +38,18 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
 - **Verworfen (nicht im Spiel):** V1 Zonendeckung (pull 0,45 halbiert die Tore), Schussreichweite 22 m (kostet Ecken und Kopfbälle),
   Passweg relativ zur Platzlänge und stärkerer Bonus für Flügelspiel (kaum Wirkung).
 
+
+## 2026-11-29 – V3: Heimvorteil durch Platzgewöhnung
+
+- **Freigabe:** Nutzer 2026-11-29 „Ja, etwa +0,3 Tore wie Poisson“, Wirkweg „Platzgewöhnung“, nach erstem Versuch „Bonus auf alle Werte“.
+- **Problem:** Kein Heimvorteil in der Engine (I3): Heim − Gast +0,04 ± 0,05 Tore, H / U / A 40 / 24 / 36 (echt 43,5 / 25,7 / 30,8).
+- **Beleg:** `docs/BALANCING-QA-13-V3-HOME.md` (Ligaläufe 5er bis Großfeld, Einstellung 0 / 0,03 / 0,06, verworfener Versuch nur
+  Technik und Passen).
+- **Parameter:** neu `sim/skill.js` `HOME_EDGE.bonus` = 0,035 (Spielwert, aus der Einstellmessung hergeleitet).
+- **Änderung:** Schalter `HOME_EDGE` (an): Gastgeber spielt mit allen Werten außer Spielintelligenz +0,035 (Startelf und Bank),
+  gesetzt über `sim/match.js` `setVenueHome` in Liga, Relegation, Pokalen und Europapokal; neutral im Endspiel am festen Ort, im
+  Turnier, bei Länderspielturnieren und Testspielen. Nebenbei behoben: `m.homeTeam` in Relegation und Pokalen (außer Bundespokal)
+  fehlte bei Auswärtsspielen des eigenen Vereins (Sprecher und Kurve hielten ihn für den Gastgeber).
+- **Nebenwirkungen:** Heimspiele zählen mehr; r Stärke–Tordifferenz unverändert 0,446, Tore 2,57 → 2,59, Remis 23,8 → 23,4 %.
+- **Prüfung:** Heim − Gast +0,33 ± 0,05 Tore, H / U / A 44 / 23 / 33; vitest 1 675 grün, Golden unverändert; Regressionsprüfung ohne
+  Warnung (Laufzeit-Rauschen im ersten Lauf), E2E 87 / 87.
