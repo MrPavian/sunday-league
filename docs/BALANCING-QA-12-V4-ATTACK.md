@@ -43,7 +43,36 @@ abgefälschten Fernschüssen. Tests nicht abgeschwächt; **Schalter wieder aus**
 Folgerung: Weniger Fernschüsse allein verschieben das Problem (weniger Ecken, weniger Kopfbälle, zu hohe Torquote je Schuss). Die
 eigentliche Lücke ist die Chancenerarbeitung: zu wenige Strafraum-Eintritte und kaum Seitenwechsel auf dem großen Platz.
 
-## 3. Nächster Schritt
+## 3. Weitere Parameter (verworfen, aus dem Code entfernt)
 
-Seitenwechsel und Strafraum-Eintritte auf dem Großfeld untersuchen (Passauswahl über die Breite, Läufe in den Strafraum), wieder ein
-Parameter je Versuch, gemessen mit `scripts/qa-attack.mjs` und mit V1 an und aus.
+Großfeld je 160 Spiele (V1 aus / V1 0,45), Tore je Mannschaft:
+
+| Versuch | Parameter | Seitenwechsel | Flanken | Tore (V1 aus) | Tore (V1 an) |
+|---|---|---|---|---|---|
+| heute | – | 0,78 | 2,29 | 0,77 ± 0,05 | 0,47 ± 0,04 |
+| Passweg relativ zur Platzlänge | Strafe je Meter × min(1, 39 / halbe Länge) | 0,88 | 2,20 | 0,81 ± 0,05 | 0,44 ± 0,04 |
+| ebenso | × min(1, 26 / halbe Länge) | 1,03 | 2,39 | 0,81 ± 0,05 | 0,48 ± 0,04 |
+| Bonus freier Mann außen | `WIDE_OPEN` 0,55 → 1,0 | 1,01 | 2,11 | 0,82 ± 0,05 | 0,47 ± 0,04 |
+| ebenso | → 1,5 | 1,59 | 2,42 | 0,91 ± 0,05 | 0,43 ± 0,04 |
+
+Flankenraum (außen, Tornähe wie `sim/ai.js` deepWide): Großfeld 4,9 Eintritte je Mannschaft, 7er 8,9; Flanken je Eintritt 0,46 bzw.
+0,35. Echte Vergleichswerte: Ecken 9,6–10,3 je Spiel (football-data.co.uk 2024/25 E0/D1/E3, selbst nachgerechnet; Engine Großfeld
+2,6); Flanken aus dem Spiel ≈ 11 je Mannschaft (Premier League, 22,4 je Spiel nach sieben Spieltagen 2024/25, premierleague.com).
+
+## 4. Ursache: Spieldauer gegen Platzgröße
+
+`sim/match.js` HALF_BY_PITCH (Einstellung „kurz“): Großfeld 2 × 180 s, 7er 2 × 150 s, 5er 2 × 120 s – der Großfeld-Platz ist aber
+doppelt so lang wie der 7er (halbe Länge 52,5 gegen 26 m). Ein Angriff braucht dort etwa doppelt so lange; es passen nur halb so viele
+in ein Spiel. Großfeld je 160 Spiele:
+
+| Spieldauer | Tore je Spiel | Schüsse je Mannschaft | Strafraum-Eintritte | Flanken | Tore je Schuss |
+|---|---|---|---|---|---|
+| 360 s („kurz“, Standard) | 1,54 | 6,9 | 10,2 | 2,3 | 0,11 |
+| 540 s („mittel“) | 2,11 | 10,6 | 15,5 | 3,7 | 0,10 |
+| 900 s („lang“) | 3,36 | 17,6 | 26,5 | 6,7 | 0,10 |
+| 900 s, V1 0,45 | 1,98 | 10,3 | 16,0 | 4,3 | 0,10 |
+| echte Ligen | 2,88 | 11,6–13,0 | – | ≈ 11 | 0,11–0,12 |
+
+Die Torquote je Schuss stimmt bei jeder Dauer; es fehlen Spielzüge, nicht Qualität. Die Torzahl der Ligaspiele hängt damit von der
+Einstellung „Spieldauer“ ab (`career/career.js` prepareMatch ohne eigene Dauer → `matchDuration` mit `MATCH.length`). Gleiches gilt
+für die Kleinfelder (dort ist „kurz“ schon passend; „lang“ ergäbe das 2,5-Fache). Entscheidung des Nutzers nötig (Bericht 2026-11-29).
