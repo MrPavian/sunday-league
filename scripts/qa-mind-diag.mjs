@@ -12,6 +12,7 @@ import { createRng } from '../src/core/rng.js';
 import { TEAM_PRESETS } from '../src/data/teams.js';
 import { generateTeam } from '../src/sim/generator.js';
 import { createChanceLog, feedChances } from '../src/sim/chances.js';
+import { ZONE_SHIFT } from '../src/sim/ai.js';
 import { createMatch, stepMatch } from '../src/sim/match.js';
 import { MIND, MIND_FX, MIND_KEYS } from '../src/sim/mind.js';
 import { lifted } from '../src/sim/niveau.js';
@@ -31,7 +32,11 @@ const VARIANTS = {
 };
 const AFTER = 8; // s: Schüsse derselben Mannschaft bis so lange nach einem Steilpass zählen als dessen Folge (Spielwert der Messung)
 
-const [mode, pitchId, nivArg, nArg, fromArg] = process.argv.slice(2);
+const [mode, pitchId, nivArg, nArg, fromArg] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+// --zone=Wert: Schalter sim/ai.js ZONE_SHIFT an mit diesem pull (Balancing-QA V1), für beide Mannschaften; --variants=a,b: nur diese.
+const ZONE = process.argv.find((a) => a.startsWith('--zone='));
+if (ZONE) Object.assign(ZONE_SHIFT, { on: true, pull: Number(ZONE.split('=')[1]) });
+const ONLY = process.argv.find((a) => a.startsWith('--variants='))?.split('=')[1].split(',');
 
 if (mode === 'sum') {
   const rows = process.argv.slice(3).flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).rows);
@@ -41,6 +46,7 @@ if (mode === 'sum') {
   const out = {};
   for (const v of Object.keys(VARIANTS)) {
     const rs = rows.filter((r) => r.v === v);
+    if (!rs.length) continue;
     const res = {};
     for (const k of KEYS) {
       const vals = rs.map((r) => r[k]).filter((x) => x != null), mu = vals.reduce((s, x) => s + x, 0) / vals.length;
@@ -67,6 +73,7 @@ const rows = [];
 for (let i = from; i < from + N; i++) {
   const base = generateTeam(createRng(3000 + i), TEAM_PRESETS[0], roles).players.map((p) => lifted(p, NIV));
   for (const [v, { key, fx }] of Object.entries(VARIANTS)) {
+    if (ONLY && !ONLY.includes(v)) continue;
     Object.assign(MIND_FX, FX0, fx ?? {});
     for (const side of [0, 1]) {
       const me = { ...TEAM_PRESETS[side], players: withMind(base, key) }, opp = { ...TEAM_PRESETS[1 - side], players: withMind(base, null) };

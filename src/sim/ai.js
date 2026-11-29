@@ -239,6 +239,11 @@ export function updateTactics(m, dt) {
       holdLine(m, team, s, new Set([chaser?.id, cover?.id, ...pressers]));
       // Stellungsspiel (mind.js, Fehler-Modell): Wer schwach steht, schaut zum Ball und wird von ihm angezogen – er verlässt seinen
       // Raum bzw. seinen Mann um den Anteil pull · Schwäche des Wegs zum Ball. Wer gut steht, bleibt auf dem Punkt von oben.
+      if (ZONE_SHIFT.on && ZONE_SHIFT.pull) for (const p of order) {
+        const t = m.tactics[p.id];
+        if (t?.type !== 'zone' && t?.type !== 'mark') continue;
+        Object.assign(t, clampToPitch(pitch, t.x + (ball.pos.x - t.x) * ZONE_SHIFT.pull, t.z + (ball.pos.z - t.z) * ZONE_SHIFT.pull));
+      }
       if (MIND.on) for (const p of order) {
         const t = m.tactics[p.id];
         const w = mindWeak(p, 'positioning');
@@ -636,6 +641,11 @@ export const keeperZone = (pitch) => Math.min(9, pitch.halfLength * 0.45);
 // Freilaufen: Kandidaten rund um die Grundposition bewerten – Abstand zu
 // Gegnern, freie Passlinie vom Ball, Richtung Tor. Alle ~0.7 s neu überlegt.
 const ROLE_ORDER = { def: 0, mid: 1, fwd: 2, gk: 3 };
+
+// Ballorientiertes Verteidigen (Balancing-QA V1, Befund I15 in docs/BALANCING-QA-03-ISSUES.md): Ohne Ball rückt jeder Zielpunkt
+// (Raum und Gegenspieler) um den Anteil pull des Wegs zum Ball – die Mannschaft verschiebt zum Ball statt auf ihren Punkten zu
+// warten. Schalter aus = Verhalten wie vorher. pull ist ein Spielwert, gemessen in docs/BALANCING-QA-11-V1-ZONE.md.
+export const ZONE_SHIFT = { on: false, pull: 0.3 };
 
 // Wo gehört ein Spieler gerade hin? Grundposition aus dem System, verschoben mit
 // dem Ball (der Block wandert mit) und je nach Spielstil höher, tiefer, breiter.
