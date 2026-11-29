@@ -2,7 +2,7 @@
 // Grundkader wie scripts/qa-attr-exp.mjs (angehoben auf ein Niveau). Testmannschaft = Grundkader mit einer Veränderung (FALL),
 // Gegner = unveränderter Grundkader. Gleicher Kader und Seed in allen Fällen, Seiten im Wechsel. KI-Trainer wie im Spiel an.
 // Die Stärke der Veränderungen sind Versuchswerte (gewählt, nicht recherchiert) – Ziel ist die Plausibilität am Rand.
-//   node scripts/qa-extreme.mjs run <Platz> <Niveau> <Kader> <Start> > teil.json
+//   node scripts/qa-extreme.mjs run <Platz> <Niveau> <Kader> <Start> [Fall,Fall…] > teil.json
 //   node scripts/qa-extreme.mjs sum a.json b.json …
 import { readFileSync } from 'node:fs';
 import { createRng } from '../src/core/rng.js';
@@ -39,7 +39,7 @@ const CASES = {
   jung_gegen_alt: { players: (ps) => ps.map((p) => ({ ...p, age: 19 })), oppAge: 33 },
 };
 
-const [mode, pitchId, nivArg, nArg, fromArg] = process.argv.slice(2);
+const [mode, pitchId, nivArg, nArg, fromArg, onlyArg] = process.argv.slice(2);
 
 if (mode === 'sum') {
   const rows = process.argv.slice(3).flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).rows);
@@ -73,6 +73,7 @@ for (let i = from; i < from + N; i++) {
   const raw = generateTeam(createRng(3000 + i), TEAM_PRESETS[0], roles).players;
   const base = raw.map((p) => lifted(p, NIV));
   for (const [c, cs] of Object.entries(CASES)) {
+    if (onlyArg && !onlyArg.split(',').includes(c)) continue;
     let mine = cs.niveau ? raw.map((p) => lifted(p, NIV + cs.niveau)) : base;
     if (cs.players) mine = cs.players(mine);
     const opp = cs.oppAge ? base.map((p) => ({ ...p, age: cs.oppAge })) : base;

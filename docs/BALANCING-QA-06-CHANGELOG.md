@@ -15,3 +15,11 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
   Werte sind – Aufstiege werden leichter als bisher. Berufsboni wirken jetzt auch bei Spielern über 1 (+0,01 bis +0,02).
 - **Prüfung:** an/aus, 2 × 1 440 Spiele (Bericht 04 Abschnitt 5): r 0,13 → 0,39, Favorit ≥ 10 Punkte S 40 → 55 %.
   Tests 1 666 + 4 neue grün, Golden unverändert.
+
+## 2026-11-29 – Freigabe Abschnitt B
+
+- **Freigabe:** Nutzer, 2026-11-29: „Freigeben, Reihenfolge wie vorgeschlagen“ (`docs/BALANCING-QA-05-PROPOSAL.md`); Heimvorteil (V3):
+  „Ja, etwa +0,3 Tore wie Poisson“.
+- **Vorarbeit (kein Spielwert):** Regressionsprüfung `scripts/qa-regress.mjs` mit Basis `tests/fixtures/qa-baseline.json` (Stand vor
+  V1), `docs/BALANCING-QA-10-REGRESSION.md`. `scripts/qa-extreme.mjs` nimmt eine Fall-Auswahl als 6. Argument.
+

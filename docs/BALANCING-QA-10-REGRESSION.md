@@ -1,8 +1,16 @@
 # Balancing & Simulation QA – 10. REGRESSION TEST PLAN
 
-Stand 2026-11-28. **Vorschlag** (Abschnitt A) für eine dauerhafte, automatische Prüfung der Simulation nach Änderungen an Engine oder
-Balancing. Noch nicht gebaut; Bau nach Freigabe als erster Schritt von Abschnitt B, weil jede Änderung aus dem Vorschlag
-(`docs/BALANCING-QA-05-PROPOSAL.md`) daran gemessen wird.
+Stand 2026-11-29. Dauerhafte, automatische Prüfung der Simulation nach Änderungen an Engine oder Balancing. **Gebaut 2026-11-29**
+(Freigabe Abschnitt B, Nutzer 2026-11-29) als `scripts/qa-regress.mjs`, Basis `tests/fixtures/qa-baseline.json` (Stand vor V1).
+Jede Änderung aus dem Vorschlag (`docs/BALANCING-QA-05-PROPOSAL.md`) wird daran gemessen.
+
+**Gebaut – Abweichungen vom Plan unten:** Schnellstufe 3 Formate × 320 Spiele (gemessen 4–4,5 min), Vollstufe zusätzlich Taktik
+(je 1 200 Spiele), Spielertypen (1 920) und vier Extremfälle (je 160 Kader-Seiten) – gemessen 44 min. Je Spiel zwei verschiedene
+Kader, Mannschaft 0 mit zufälligem Stärkeunterschied ±0,1 (wie `qa-tactics.mjs`), damit r Stärke–Tordifferenz messbar ist.
+Taktik-Warnung nur, wenn die beste Spielweise jede andere schlägt **und** mindestens 3 Standardfehler vorn liegt. Unterzahl-Warnung,
+wenn |Wirkung| unter 2 Standardfehlern. Wiederholbarkeit geprüft: zweiter Lauf gegen die Basis, alle z = 0,0.
+Aufruf: `node scripts/qa-regress.mjs` (schnell), `--full`, `--strict`, `--json=…`; `--write-baseline` nur mit Freigabe.
+Bekannte Warnungen der Basis: Taktik 5er/7er (I16), Unterzahl Großfeld (I17).
 
 ## 1. Was es schon gibt (nicht ersetzen)
 
