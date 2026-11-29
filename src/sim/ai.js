@@ -66,6 +66,9 @@ function holdLine(m, team, s, skip) {
 }
 const BIG_PITCH_HL = 30; // halbe Länge (m), ab der die Schussreichweite gedeckelt wird (Sportplatz, Großfeld, Stadion)
 const BIG_RANGE_CAP = 30; // m: größte Schussreichweite auf großen Plätzen (gemessen, 40 Spiele Großfeld: Median ~24 m, p90 ~28 m)
+// Balancing-QA V4 (Torarmut I2): Schussreichweite auf großen Plätzen als schaltbare Schicht. Aus = BIG_RANGE_CAP wie vorher.
+// cap ist ein Spielwert, gemessen in docs/BALANCING-QA-12-V4-ATTACK.md.
+export const SHOT_RANGE = { on: false, cap: 30 };
 const BIG_LONG_EXTRA = 0; // m: Distanzschuss-Band über der Reichweite – dort 0 (die Reichweite selbst ist schon der Fernschuss)
 
 // Schwierigkeitsgrad: Nur der Gegner des Menschen spielt klüger oder nachsichtiger –
@@ -1137,7 +1140,7 @@ function aiDecide(m, p, oppGoal) {
   const rawRange = (10 + soft(p.attrs.shooting) * 5 + (hasTrait(p, 'hammer') ? 4 : 0) + st.shoot + st.risk * 0.8 + brisk * 2.5) * small + Math.max(0, (pitch.halfLength - 20) * 0.45);
   // Große Plätze (halbe Länge > 30 m): Reichweite deckeln. Ungedeckelt wuchs sie mit Platzlänge und Raffung auf ~40 m
   // (gemessen: Median 31 m, p90 43 m; echte Profiligen im Mittel ~17 m, CIES 2018/19). Kleinere Plätze bleiben unverändert.
-  const range = bigPitch ? Math.min(rawRange, BIG_RANGE_CAP) : rawRange;
+  const range = bigPitch ? Math.min(rawRange, SHOT_RANGE.on ? SHOT_RANGE.cap : BIG_RANGE_CAP) : rawRange;
   // An der Grundlinie: flach zurück in den Rückraum, wenn dort einer frei einläuft.
   if (Math.abs(p.pos.z) > pitch.goalHalfWidth * 1.5) {
     const cb = cutbackMate(m, p, oppGoal);

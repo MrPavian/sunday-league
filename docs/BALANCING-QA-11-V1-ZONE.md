@@ -37,7 +37,8 @@ Je Wert und Platz 80 Kader × 2 Varianten × 2 Seiten = 320 Spiele, zusammen **1
   Verschieben, z. B. Seitenwechsel) – I2 (Torarmut) wird deutlich schlimmer.
 - Folgerung: V1 allein darf so nicht ins Spiel. Entscheidung des Nutzers nötig (Abschnitt 3).
 
-## 3. Offene Entscheidung
+## 3. Entscheidung
 
-Siehe Bericht an den Nutzer 2026-11-29. Optionen: (a) V1 aus lassen und zuerst V4 (Torentstehung, ballferne Seite) untersuchen;
-(b) pull 0,45 als Ziel und V4 direkt danach, Schalter erst gemeinsam an; (c) kleinerer pull als Kompromiss.
+Nutzer 2026-11-29: **„V1 aus, erst Angriff (V4)“.** Schalter `ZONE_SHIFT.on` bleibt aus. Zuerst wird untersucht, warum der Angriff
+die ballferne Seite nicht nutzt (V4); danach V1 mit pull 0,45 neu messen und beides zusammen einschalten. Alle 1 670 Tests grün mit
+Schalter aus.
