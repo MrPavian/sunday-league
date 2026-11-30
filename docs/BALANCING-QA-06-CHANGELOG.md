@@ -73,3 +73,18 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
   `switches.test.js` Seed 10 statt 9 (KI-Trainer ergänzte im geänderten Verlauf eine Anweisung); `corner_runin.test.js` Zeitbudget
   300 statt 120 s (weniger Ecken, mehr Spiele bis 6 Prüfungen); `combos.test.js` Ablage-Pass-Schwelle 1,2 → 1,1 (gemessen 1,14–1,29,
   vorher 1,31; das freie Spiel legt öfter ab). Alle anderen Schwellen unverändert.
+
+## 2026-11-30 – V5 Teil 1: Unterzahl kostet Kraft
+
+- **Freigabe:** Nutzer 2026-11-30 „1 und 3“ (mehr Laufarbeit und freier Mann, nacheinander); Testanpassungen „Schwellen leicht
+  senken“.
+- **Problem:** 10 gegen 11 auf dem Großfeld ohne messbare Wirkung (I17).
+- **Beleg:** `docs/BALANCING-QA-15-V5-SHORT.md` (neue Fälle nach Rolle und Anzahl, Einstellung Faktor 0,5 / 1 / 2).
+- **Parameter:** neu `sim/actions.js` `SHORT_HANDED.drain` = 1 (Spielwert, per Messung eingestellt: je Spieler weniger +100 %
+  Kraftverbrauch beim Laufen).
+- **Änderung:** Schalter `SHORT_HANDED` (an). Rot ab Anpfiff: Großfeld +0,06 → −0,80, Sportplatz −0,26 → −0,81, Rasenplatz
+  −0,24 → −0,68, Ascheplatz −1,15 → −1,36 Tore je Spiel (echt etwa −0,87).
+- **Prüfung:** Regressionsprüfung schnell 0 Warnungen; vitest 1 682 grün (neu `tests/shortHanded.test.js`, 3 Tests); Golden
+  unverändert.
+- **Teständerungen:** `corners.test.js` 7er > 2,8 statt > 3 Ecken; `headers.test.js` Großfeld > 2,5 % statt > 3 %;
+  `corner_runin.test.js` 450 statt 300 s. Gegenprobe mit neuen Seeds ohne echten Unterschied (Bericht 15, Abschnitt 5).

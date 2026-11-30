@@ -13,12 +13,14 @@ import { MIND_SET } from '../src/sim/mind.js';
 import { lifted } from '../src/sim/niveau.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { sendOff } from '../src/sim/referee.js';
+import { SHORT_HANDED } from '../src/sim/actions.js';
 import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
 
 const add = (ps, f) => ps.map((p) => ({ ...p, attrs: Object.fromEntries(Object.entries(p.attrs).map(([k, v]) => [k, f(k, v, p)])) }));
 const field = (p) => p.position !== 'gk';
 const all = (d) => (ps) => add(ps, (k, v) => (MIND_SET.has(k) ? v : Math.max(0.05, v + d)));
-// Fälle: players(ps, niv) → Spieler der Testmannschaft; tactic → Taktik; off → Zeitpunkt (Anteil der Spielzeit) eines Platzverweises.
+// Fälle: players(ps, niv) → Spieler der Testmannschaft; tactic → Taktik; off → Zeitpunkt (Anteil der Spielzeit) eines Platzverweises
+// (role: Position des Fehlenden, Standard Mittelfeld; count: so viele Platzverweise).
 const CASES = {
   gleich: {},
   stark_gegen_schwach: { players: all(0.3) },
@@ -35,14 +37,20 @@ const CASES = {
   } },
   unterzahl_ab_anpfiff: { off: 0 },
   unterzahl_ab_halbzeit: { off: 0.5 },
+  // V5 (I17): welche Position fehlt? Standard oben: Mittelfeld. zwei: zwei Mittelfeldspieler.
+  unterzahl_abwehr: { off: 0, role: 'def' },
+  unterzahl_sturm: { off: 0, role: 'fwd' },
+  unterzahl_zwei: { off: 0, count: 2 },
   fitness_60: { players: (ps) => ps.map((p) => ({ ...p, fitness: 0.6 })) },
   jung_gegen_alt: { players: (ps) => ps.map((p) => ({ ...p, age: 19 })), oppAge: 33 },
 };
 
-const [mode, pitchId, nivArg, nArg, fromArg, onlyArg] = process.argv.slice(2);
+const [mode, pitchId, nivArg, nArg, fromArg, onlyArg] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const SHORT = process.argv.find((a) => a.startsWith('--short='))?.split('=')[1]; // V5: SHORT_HANDED.drain (0 = aus)
+if (SHORT != null) Object.assign(SHORT_HANDED, { on: +SHORT > 0, drain: +SHORT });
 
 if (mode === 'sum') {
-  const rows = process.argv.slice(3).flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).rows);
+  const rows = process.argv.slice(3).filter((a) => !a.startsWith('--')).flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).rows);
   const meta = JSON.parse(readFileSync(process.argv[3], 'utf8'));
   const out = {};
   for (const c of Object.keys(CASES)) {
@@ -84,8 +92,10 @@ for (let i = from; i < from + N; i++) {
       let offDone = cs.off == null, shots = [0, 0];
       while (m.phase !== 'ended') {
         if (!offDone && m.phase === 'play' && m.time >= cs.off * m.duration) {
-          const p = m.players.find((q) => q.team === side && q.role === 'mid') ?? m.players.find((q) => q.team === side && q.role !== 'gk');
-          if (p) sendOff(m, p);
+          for (let k = 0; k < (cs.count ?? 1); k++) {
+            const p = m.players.find((q) => q.team === side && q.role === (cs.role ?? 'mid')) ?? m.players.find((q) => q.team === side && q.role !== 'gk');
+            if (p) sendOff(m, p);
+          }
           offDone = true;
         }
         stepMatch(m, undefined, 1 / 60);

@@ -29,7 +29,9 @@ describe('Ecken', () => {
   it('7er-Feld: über 3 Ecken je Spiel', () => {
     // 48 statt 16 Spiele (gleiche Schwelle je Spiel, vom Nutzer bestätigt 2026-11-22): Mit 16 Spielen kippte der Wert zufällig
     // (2,81 mit „zieht nach innen“); über 96 Spiele 3,13 ohne und 3,25 mit der Gewohnheit.
-    expect(corners('rasenplatz', 48)).toBeGreaterThan(3); // gemessen 3,23 (48 Spiele, Seeds 900–947)
+    // > 2,8 statt > 3 (2026-11-30, mit Zustimmung des Nutzers, V5 Unterzahl): 48 Spiele 2,98; über 200 andere Spiele 2,98 ohne und
+    // 2,94 mit der Änderung, also kein echter Unterschied – die Schwelle lag auf dem Mittelwert. Vorher 2,2.
+    expect(corners('rasenplatz', 48)).toBeGreaterThan(2.8); // gemessen 3,23 (48 Spiele, Seeds 900–947), seit V5 2,98
   }, 720000);
   it('Großfeld: über 1,5 Ecken je Spiel (vorher 0,5)', () => {
     // 24 statt 12 Spiele (gleiche Schwelle je Spiel): Seit die Flanken in Kopfhöhe ankommen (2026-10-23) lagen die 12 Spiele

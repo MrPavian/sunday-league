@@ -63,6 +63,7 @@ export function movePlayer(m, p, intent, dt, leaders) {
     if (hasTrait(p, 'raucher')) drain *= 1.3;
     if (p.injury) drain *= 1 + 0.1 * p.injury.severity;
     drain *= styleOf(m, p.team).tire ?? 1; // Pressing kostet Puste
+    drain *= 1 + SHORT_HANDED.drain * shortHanded(m, p.team); // Unterzahl: mehr Raum je Spieler
     // Kurze Spiele: Die Kraft reicht trotzdem nur für ein Spiel – sonst wird nie jemand müde.
     drain *= shortGame(m);
     if (leaders.some((l) => l !== p && l.team === p.team && dist2d(l.pos, p.pos) < 8)) drain *= 0.85;
@@ -607,6 +608,17 @@ export const KEEPER_TIME = { from: 1, per: 0.4, max: 0.35 };
 // Parkplatz 0,43 → 0,34); die Eichungen der Torquoten hatten die ständige Erschöpfung stillschweigend eingerechnet. Doppelt gewichtet
 // zielt man frisch genauer, müde am Ende so schlecht wie vorher. Messung: docs/KONZEPT-SPIELERSTAERKE.md 11.4.
 export const STAMINA = { drain: 1, skill: 2 };
+// Unterzahl kostet Kraft (Balancing-QA V5, docs/BALANCING-QA-15-V5-SHORT.md, Problem I17): Nach einem Platzverweis decken die
+// Übrigen mehr Raum ab. Je Spieler weniger als der Gegner steigt der Kraftverbrauch beim Laufen um `drain` (Anteil). Spielwert,
+// eingestellt per Messung (scripts/qa-extreme.mjs Fälle unterzahl_*).
+export const SHORT_HANDED = { on: true, drain: 1 };
+export function shortHanded(m, team) {
+  const off = m.sentOff;
+  if (!SHORT_HANDED.on || !off?.length) return 0;
+  let d = 0;
+  for (const q of off) d += q.team === team ? 1 : -1;
+  return Math.max(0, d);
+}
 export const shortGame = (m) => clamp((m.fullLength || 600) / (m.duration || 600), 1, 2.5);
 
 // Elfmeter – im Elfmeterschießen oder im Spiel: Der Torwart muss raten.

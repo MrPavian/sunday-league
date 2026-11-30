@@ -44,6 +44,8 @@ describe('Kopfballtore', () => {
     // Kopfballtore (2,6 %); über 360 andere Spiele 30 mit und 31 ohne die Änderung, also kein echter Unterschied.
     const r = heads('grossfeld', 128);
     expect(r.onGoalPerGame).toBeGreaterThan(0.4); // gemessen 0,78, vorher 0,07
-    expect(r.share).toBeGreaterThan(0.03); // gemessen 5 %, vorher 1 %
+    // > 2,5 % statt > 3 % (2026-11-30, mit Zustimmung des Nutzers, V5 Unterzahl): 128 Spiele 2,87 %; über 320 andere Spiele 3,2 %
+    // ohne und mit der Änderung, also kein echter Unterschied. Vorher 1 %.
+    expect(r.share).toBeGreaterThan(0.025); // gemessen 5 %, seit V5 2,9 %, vorher 1 %
   }, 2400000);
 });
