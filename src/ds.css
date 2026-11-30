@@ -97,13 +97,13 @@
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
-.ui-btn:hover:not(:disabled) { filter: brightness(1.12); }
+@media (hover: hover) { .ui-btn:hover:not(:disabled) { filter: brightness(1.12); } }
 .ui-btn:active:not(:disabled), .ui-btn.pressed { transform: translateY(2px); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35); }
 .ui-btn:disabled { color: var(--ink-3); cursor: default; filter: saturate(0.4); }
 .ui-btn.primary { color: var(--on-accent); background: var(--accent); text-shadow: none; font-size: var(--fs-h3); }
 .ui-btn.secondary { background: var(--ok); }
 .ui-btn.ghost { background: transparent; border-color: transparent; box-shadow: none; }
-.ui-btn.ghost:hover:not(:disabled) { background: var(--surface-2); filter: none; }
+@media (hover: hover) { .ui-btn.ghost:hover:not(:disabled) { background: var(--surface-2); filter: none; } }
 .ui-btn.danger { background: var(--bad); }
 .ui-btn.big { min-height: 64px; padding: 0 var(--s5); font-size: var(--fs-h3); }
 .ui-btn.block { display: flex; width: 100%; }

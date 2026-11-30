@@ -115,7 +115,7 @@ export class CoachCreator {
     const children = d.children
       .map(
         (k, i) => `<div class="child-row">
-          <input id="cc-child-${i}-name" data-field="child-${i}-name" value="${esc(k.name)}" placeholder="${tr('Name', 'Name')}" maxlength="14">
+          <input id="cc-child-${i}-name" data-field="child-${i}-name" value="${esc(k.name)}" placeholder="${tr('Name', 'Name')}" aria-label="${tr('Name des Kindes', 'Child’s name')}" maxlength="14">
           <label>${tr('Alter', 'Age')} <input id="cc-child-${i}-age" type="number" min="0" max="25" data-field="child-${i}-age" value="${k.age}"></label>
           <button type="button" class="${k.sex === 'm' ? 'active' : ''}" data-action="childSex" data-value="${i}:m">${tr('Sohn', 'Son')}</button>
           <button type="button" class="${k.sex === 'w' ? 'active' : ''}" data-action="childSex" data-value="${i}:w">${tr('Tochter', 'Daughter')}</button>

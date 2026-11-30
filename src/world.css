@@ -154,7 +154,8 @@
 .m-attrs li b { font-weight: inherit; font-size: var(--fs-secondary); }
 /* Umdrehen-Knopf unten rechts auf der Karte (immer da – Wischen ist nur die Abkürzung) */
 .m-card-sheet .t-cap { color: rgba(42, 38, 32, 0.72) !important; }
-.m-card .ui-btn.ghost.m-flip-btn:hover:not(:disabled), .m-card .ui-btn.ghost.m-flip-btn:active:not(:disabled) { color: var(--paper-ink); background: var(--paper); filter: none; }
+.m-card .ui-btn.ghost.m-flip-btn:active:not(:disabled) { color: var(--paper-ink); background: var(--paper); filter: none; }
+@media (hover: hover) { .m-card .ui-btn.ghost.m-flip-btn:hover:not(:disabled) { color: var(--paper-ink); background: var(--paper); filter: none; } }
 .m-card .m-flip-btn { position: absolute; right: 4px; bottom: 4px; z-index: 3; min-width: var(--touch-min); min-height: var(--touch-min); width: var(--touch-min); color: var(--paper-ink); background: rgba(239, 230, 210, 0.9); border: 2px solid #000; box-shadow: none; text-shadow: none; }
 
 /* Kartenstapel: die hinteren Karten schauen leicht versetzt hervor */
