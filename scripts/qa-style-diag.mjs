@@ -4,7 +4,7 @@
 // KI-Trainer aus. Testmannschaft spielt den Stil <Stil>, der Gegner „ausgewogen“. Varianten: voll (Stil wie im Spiel), kontrolle
 // (beide ausgewogen), ohne_<Wert> (ein Stilwert auf den Wert von „ausgewogen“ gesetzt). Gleicher Kader und Seed in allen Varianten,
 // Seiten im Wechsel – Vergleich gepaart mit „voll“.
-//   node scripts/qa-style-diag.mjs run <Platz> <Niveau> <Stil> <Kader> <Start> [--variants=a,b] > teil.json
+//   node scripts/qa-style-diag.mjs run <Platz> <Niveau> <Stil> <Kader> <Start> [--variants=a,b] [--free=Radius] > teil.json
 //   node scripts/qa-style-diag.mjs sum a.json b.json …
 import { readFileSync } from 'node:fs';
 import { createRng } from '../src/core/rng.js';
@@ -15,6 +15,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
 import { lifted } from '../src/sim/niveau.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { STYLES, normalizeTactic, systemFormation } from '../src/sim/tactics.js';
+import { LONG_FREE } from '../src/sim/ai.js';
 
 const KEYS = ['gd', 'gf', 'ga', 'xgf', 'xga', 'shf', 'sha', 'pos'];
 const [mode, pitchId, nivArg, styleArg, nArg, fromArg] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -52,6 +53,8 @@ const roles = [...systemFormation(format, system).map((f) => f.role), ...(BENCH[
 const ORIG = { ...STYLES[STYLE] }, BASE = STYLES.ausgewogen;
 const diff = Object.keys(ORIG).filter((k) => k !== 'label' && k !== 'desc' && ORIG[k] !== (BASE[k] ?? (typeof ORIG[k] === 'boolean' ? false : 0)));
 const VARIANTS = { voll: {}, kontrolle: null, ...Object.fromEntries(diff.map((k) => [`ohne_${k}`, { [k]: BASE[k] ?? (typeof ORIG[k] === 'boolean' ? false : 0) }])) };
+const FREE = process.argv.find((a) => a.startsWith('--free='))?.split('=')[1]; // V2: Radius für LONG_FREE (0 = aus)
+if (FREE != null) Object.assign(LONG_FREE, { on: +FREE > 0, radius: +FREE });
 const ONLY = process.argv.find((a) => a.startsWith('--variants='))?.split('=')[1].split(',');
 
 const rows = [];

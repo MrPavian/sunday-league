@@ -166,7 +166,10 @@ describe('offence: the coach can ask for combination play', () => {
     const free = count([]);
     const asked = count(['route:kombi']);
     expect(asked.onetwo).toBeGreaterThan(free.onetwo * 1.6);
-    expect(asked.layoff_pass).toBeGreaterThan(free.layoff_pass * 1.2);
+    // Schwelle 1,1 statt 1,2 (Nutzerfreigabe 2026-11-30, Balancing-QA V2, LONG_FREE): Ohne lange Bälle auf die gedeckte Spitze legt
+    // schon das freie Spiel öfter ab (273 → 288 je 108 Spiele), der Befehl legt etwa gleich viel drauf; gemessen 1,14 / 1,19 / 1,29
+    // je nach Seeds (vorher 1,31).
+    expect(asked.layoff_pass).toBeGreaterThan(free.layoff_pass * 1.1);
     expect(asked.onetwo + asked.layoff).toBeGreaterThan((free.onetwo + free.layoff) * 1.4);
   }, 600000);
 });

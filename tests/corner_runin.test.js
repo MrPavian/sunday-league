@@ -45,5 +45,5 @@ describe('Einlaufen bei Ecken', () => {
       }
     }
     expect(checked).toBeGreaterThan(0);
-  }, 120000);
+  }, 300000); // 300 statt 120 s (Balancing-QA V2, LONG_FREE): weniger Ecken in den ersten Seeds, daher mehr Spiele bis 6 Prüfungen
 });

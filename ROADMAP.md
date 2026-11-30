@@ -385,6 +385,9 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     `PITCH_HALVES` in `sim/match.js`, Halbzeit Großfeld 300 s, 9er 240 s; Großfeld 1,63 → 2,52 Tore, 0:0 20,8 → 10,2 %.
     **V3 ✅ 2026-11-29** Heimvorteil durch Platzgewöhnung (Bericht 13): `HOME_EDGE` in `sim/skill.js`, alle Werte außer
     Spielintelligenz +0,035 für den Gastgeber; Heim − Gast +0,04 → +0,33 Tore, H / U / A 44 / 23 / 33.
+    **V2 ✅ 2026-11-30** Dominante Spielweise auf dem Kleinfeld (Bericht 14): Treiber war der lange Ball auf die gedeckte
+    Spitze; `LONG_FREE` in `sim/ai.js` (nur zum Stürmer ohne Gegner im Umkreis von 5 m); 7er Konter +0,78 → +0,36,
+    keine Spielweise schlägt mehr alle anderen.
 - **Phase 12 – Manager-Beratung ✅ 2026-11-26** (`intel/advice.js`, `docs/ADVANCED-FOOTBALL-SYSTEM-12-ADVICE.md`,
   `scripts/afs-advice.mjs`). Co-Trainer-Hinweis auf der Startseite: ab 5 Spielen, höchstens einer je Woche (selten: je zwei),
   derselbe Befund frühestens nach 4 Wochen, Beleg und genau ein Spielplan-Befehl, nie ein Stilwechsel (Nutzerentscheidung).

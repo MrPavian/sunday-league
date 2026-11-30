@@ -1097,6 +1097,13 @@ const LAYOFF_TTL = 0.5;
 // Nicht für den Stürmer, der den Ball gerade festmacht (holdUp): Der legt über die Ablage ab (combos.js).
 export const CARRY_PASS = { on: true, after: 1.2, k: 0.8, back: 5 };
 export const PRESS_OUT = { on: true, cone: -0.8 };
+// Langer Ball nur zum freien Stürmer (Balancing-QA V2, docs/BALANCING-QA-14-V2-STYLES.md): Mauern und Konter schlagen den Ball
+// aus der eigenen Hälfte nur lang, wenn kein Gegner näher als `radius` Meter an der Spitze steht. Ohne diese Prüfung landete der
+// Ball auf dem Kleinfeld fast immer direkt vor dem Tor (Befund I16). `radius` ist ein Spielwert, eingestellt per Messung (2–5 m):
+// erst ab 5 m sinkt der Vorteil auch im 7er; hergeleitet: ein hoher Ball über 15–20 m fliegt gut 1,5 s, ein Verteidiger läuft
+// darin 6–9 m.
+export const LONG_FREE = { on: true, radius: 5 };
+export const strikerFree = (m, t) => !LONG_FREE.on || !m.players.some((o) => o.team !== t.team && o.state === 'normal' && dist2d(o.pos, t.pos) < LONG_FREE.radius);
 
 function aiDecide(m, p, oppGoal) {
   const { rng, pitch } = m;
@@ -1242,7 +1249,7 @@ function aiDecide(m, p, oppGoal) {
   // Konter und Mauern: aus der eigenen Hälfte lang auf die Spitze, die oben lauert.
   const s0 = attackDir(m, p.team);
   if (st.long > 0 && p.pos.x * s0 < pitch.halfLength * 0.1) {
-    const striker = m.players.find((t) => t.team === p.team && t.role === 'fwd' && (t.pos.x - p.pos.x) * s0 > 8);
+    const striker = m.players.find((t) => t.team === p.team && t.role === 'fwd' && (t.pos.x - p.pos.x) * s0 > 8 && strikerFree(m, t));
     if (striker && rng.chance(st.long)) {
       p.pending = { type: 'pass', lofted: true, targetId: striker.id, ttl: 0.4, cone: -0.3 };
       return;

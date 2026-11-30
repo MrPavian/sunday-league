@@ -65,7 +65,8 @@ describe('Gewohnheiten', () => {
       let n = 0;
       let inward = 0;
       try {
-        for (const seed of [3001, 3002, 3003, 3004, 3005, 3006]) {
+        // 20 statt 6 Seeds (Balancing-QA V2, LONG_FREE): In den ersten 6 kam kein passendes Dribbling mehr vor (60 Seeds: 0,85).
+        for (let seed = 3001; seed <= 3020; seed++) {
           const pitch = PITCHES.rasenplatz;
           HABITS.on = true;
           const m = createMatch({ seed, pitch, human: false, duration: matchDuration(pitch), aiCoach: false });

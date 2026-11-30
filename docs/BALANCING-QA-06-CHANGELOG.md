@@ -53,3 +53,23 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
 - **Nebenwirkungen:** Heimspiele zählen mehr; r Stärke–Tordifferenz unverändert 0,446, Tore 2,57 → 2,59, Remis 23,8 → 23,4 %.
 - **Prüfung:** Heim − Gast +0,33 ± 0,05 Tore, H / U / A 44 / 23 / 33; vitest 1 675 grün, Golden unverändert; Regressionsprüfung ohne
   Warnung (Laufzeit-Rauschen im ersten Lauf), E2E 87 / 87.
+
+## 2026-11-30 – V2: Langer Ball nur zum freien Stürmer
+
+- **Freigabe:** Nutzer 2026-11-30 „Nur zum freien Stürmer“; Testanpassungen „Ja, so anpassen“, Combos-Schwelle „auf 1,1 senken“;
+  Regressionsbasis neu „Ja“.
+- **Problem:** 5er Mauern und 7er Konter schlugen jede andere Spielweise (I16).
+- **Beleg:** `docs/BALANCING-QA-14-V2-STYLES.md` (Diagnose je Stilwert: Treiber langer Ball, tiefe Linie schadet sogar;
+  Einstellung des Radius 2 / 3 / 4 / 5 m).
+- **Parameter:** neu `sim/ai.js` `LONG_FREE.radius` = 5 m (Spielwert, per Messung eingestellt; hergeleitet aus Flugzeit des hohen
+  Balls gut 1,5 s und Laufweg eines Verteidigers 6–9 m).
+- **Änderung:** Schalter `LONG_FREE` (an): Der lange Ball aus der eigenen Hälfte geht nur zu einem Stürmer, bei dem kein Gegner
+  näher als 5 m steht.
+- **Nebenwirkungen:** 7er Schüsse 23,4 → 21,9 je Spiel (Warnung), Pässe −1,6 %; auf dem Großfeld weniger Ecken (6 Testspiele
+  26 → 17).
+- **Prüfung:** Regressionsprüfung voll: taktik.5er tief +0,48 ± 0,17, 7er Konter +0,36 ± 0,15, Großfeld Konter +0,10 ± 0,14 –
+  keine schlägt mehr alle (vorher alle drei). vitest 1 679 grün (neu `tests/longFree.test.js`, 4 Tests), Golden neu (gewollt).
+- **Teständerungen:** `habits.test.js` 20 statt 6 Seeds (in den 6 kein passendes Dribbling mehr; 60 Seeds: 0,85);
+  `switches.test.js` Seed 10 statt 9 (KI-Trainer ergänzte im geänderten Verlauf eine Anweisung); `corner_runin.test.js` Zeitbudget
+  300 statt 120 s (weniger Ecken, mehr Spiele bis 6 Prüfungen); `combos.test.js` Ablage-Pass-Schwelle 1,2 → 1,1 (gemessen 1,14–1,29,
+  vorher 1,31; das freie Spiel legt öfter ab). Alle anderen Schwellen unverändert.
