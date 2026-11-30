@@ -13,7 +13,7 @@ import { MIND_SET } from '../src/sim/mind.js';
 import { lifted } from '../src/sim/niveau.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { sendOff } from '../src/sim/referee.js';
-import { SHORT_HANDED } from '../src/sim/actions.js';
+import { FREE_MAN, SHORT_HANDED } from '../src/sim/actions.js';
 import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
 
 const add = (ps, f) => ps.map((p) => ({ ...p, attrs: Object.fromEntries(Object.entries(p.attrs).map(([k, v]) => [k, f(k, v, p)])) }));
@@ -48,6 +48,8 @@ const CASES = {
 const [mode, pitchId, nivArg, nArg, fromArg, onlyArg] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const SHORT = process.argv.find((a) => a.startsWith('--short='))?.split('=')[1]; // V5: SHORT_HANDED.drain (0 = aus)
 if (SHORT != null) Object.assign(SHORT_HANDED, { on: +SHORT > 0, drain: +SHORT });
+const FREEMAN = process.argv.find((a) => a.startsWith('--freeman='))?.split('=')[1]; // V5 Teil 2: FREE_MAN.bonus (0 = aus)
+if (FREEMAN != null) Object.assign(FREE_MAN, { on: +FREEMAN > 0, bonus: +FREEMAN });
 
 if (mode === 'sum') {
   const rows = process.argv.slice(3).filter((a) => !a.startsWith('--')).flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).rows);

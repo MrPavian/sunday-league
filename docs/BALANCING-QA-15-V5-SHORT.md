@@ -55,7 +55,24 @@ am besten, ohne den 5er stark zu verschärfen: −1,15 → −1,36).
   (Bericht 06): `corners.test.js` 7er > 2,8 statt > 3, `headers.test.js` Großfeld > 2,5 % statt > 3 %, `corner_runin.test.js`
   450 statt 300 s.
 
-## 6. Offen
+## 6. Teil 2: Überzahl sucht den freien Mann (gemessen, Schalter aus)
 
-- Teil 2: Überzahl sucht den freien Mann (eigener Schalter, eigene Messung).
+- `sim/actions.js` `pass()`: Schalter `FREE_MAN = { on: false, radius: 3.5, bonus }`. Spielt die KI-Mannschaft in Überzahl, bekommt
+  ein Mitspieler (nicht der Torwart) ohne Gegner näher als 3,5 m je Spieler Überzahl `bonus` auf die Passwertung (Radius wie beim
+  freien Mann außen; zum Vergleich: dieser Bonus `WIDE_OPEN` ist 0,55).
+- `scripts/qa-extreme.mjs --freeman=Bonus` (0 = aus). Messung mit Teil 1 (Faktor 1), sonst wie Abschnitt 4:
+
+| Bonus | Großfeld ab Anpfiff | ab Halbzeit | Sportplatz | ab Halbzeit | Rasenplatz | ab Halbzeit | Ascheplatz | ab Halbzeit |
+|---|---|---|---|---|---|---|---|---|
+| aus | −0,80 | −0,30 | −0,81 | −0,30 | −0,68 | −0,25 | −1,36 | −0,60 |
+| 0,3 | −0,65 | −0,24 | −0,77 | −0,28 | −0,66 | −0,29 | −1,37 | −0,65 |
+| 0,6 | −0,78 | −0,30 | −0,69 | −0,36 | −0,71 | −0,32 | −1,33 | −0,60 |
+| 1,2 | −0,87 | −0,28 | −0,75 | −0,33 | −0,64 | −0,44 | −1,37 | −0,66 |
+
+- Befund: Alle Unterschiede liegen im Rauschen (SE ±0,08–0,10) und haben keine Richtung; Schüsse und Ballbesitz bleiben gleich.
+  Die Mannschaft in Überzahl findet den freien Mann offenbar schon über die bestehende Passwertung (Passsicherheit, Deckung am
+  Ziel). **Schalter aus**, Code bleibt für spätere Messungen. Spielverhalten unverändert (Golden gleich).
+
+## 7. Offen
+
 - Rot ab Halbzeit bleibt mit −0,30 schwächer als der echte Durchschnitt (der echte Wert mischt alle Zeitpunkte).

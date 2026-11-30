@@ -389,7 +389,7 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     Spitze; `LONG_FREE` in `sim/ai.js` (nur zum Stürmer ohne Gegner im Umkreis von 5 m); 7er Konter +0,78 → +0,36,
     keine Spielweise schlägt mehr alle anderen.
     **V5 Teil 1 ✅ 2026-11-30** Unterzahl ohne Wirkung (Bericht 15): `SHORT_HANDED` in `sim/actions.js`, je Spieler
-    weniger +100 % Kraftverbrauch beim Laufen; Großfeld Rot ab Anpfiff +0,06 → −0,80 Tore. Teil 2 (freier Mann) folgt.
+    weniger +100 % Kraftverbrauch beim Laufen; Großfeld Rot ab Anpfiff +0,06 → −0,80 Tore. Teil 2 (freier Mann, `FREE_MAN`) gemessen ohne Wirkung, Schalter aus.
 - **Phase 12 – Manager-Beratung ✅ 2026-11-26** (`intel/advice.js`, `docs/ADVANCED-FOOTBALL-SYSTEM-12-ADVICE.md`,
   `scripts/afs-advice.mjs`). Co-Trainer-Hinweis auf der Startseite: ab 5 Spielen, höchstens einer je Woche (selten: je zwei),
   derselbe Befund frühestens nach 4 Wochen, Beleg und genau ein Spielplan-Befehl, nie ein Stilwechsel (Nutzerentscheidung).

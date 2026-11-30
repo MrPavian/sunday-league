@@ -88,3 +88,10 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
   unverändert.
 - **Teständerungen:** `corners.test.js` 7er > 2,8 statt > 3 Ecken; `headers.test.js` Großfeld > 2,5 % statt > 3 %;
   `corner_runin.test.js` 450 statt 300 s. Gegenprobe mit neuen Seeds ohne echten Unterschied (Bericht 15, Abschnitt 5).
+
+## 2026-11-30 – V5 Teil 2: Freier Mann in Überzahl (gemessen, aus)
+
+- **Freigabe:** Nutzer 2026-11-30 „1 und 3“.
+- **Änderung:** Schalter `FREE_MAN` in `sim/actions.js` (Passbonus für ungedeckte Mitspieler der Mannschaft in Überzahl),
+  **aus**. Gemessen mit Bonus 0,3 / 0,6 / 1,2 auf allen Plätzen: kein messbarer Unterschied (Bericht 15, Abschnitt 6).
+- **Prüfung:** Golden unverändert; neuer Test in `tests/shortHanded.test.js` (Schalter aus).

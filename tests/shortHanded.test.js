@@ -1,6 +1,6 @@
 // Unterzahl kostet Kraft (Balancing-QA V5, docs/BALANCING-QA-15-V5-SHORT.md).
 import { afterEach, describe, expect, it } from 'vitest';
-import { SHORT_HANDED, shortHanded } from '../src/sim/actions.js';
+import { FREE_MAN, SHORT_HANDED, shortHanded } from '../src/sim/actions.js';
 
 const SAVED = { ...SHORT_HANDED };
 afterEach(() => Object.assign(SHORT_HANDED, SAVED));
@@ -26,5 +26,12 @@ describe('SHORT_HANDED', () => {
   it('Schalter aus: kein Unterschied', () => {
     SHORT_HANDED.on = false;
     expect(shortHanded(match(0, 0), 0)).toBe(0);
+  });
+});
+
+describe('FREE_MAN', () => {
+  it('ist gemessen und ausgeschaltet (kein messbarer Unterschied, Bericht 15)', () => {
+    expect(FREE_MAN.on).toBe(false);
+    expect(FREE_MAN.radius).toBeGreaterThan(0);
   });
 });

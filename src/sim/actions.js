@@ -420,6 +420,11 @@ function pass(m, p, a, fatigue, fromHands) {
       if (near < 2.5) score -= (2.5 - near) * (p.role === 'gk' ? 0.5 : 0.2) * riskK;
     }
     if (ai && PASS_SAFETY.on && !a.lofted) score -= PASS_SAFETY.k * passRisk(m, p, t.pos, clamp(3.5 + d * 0.75, 5.5, 16)) * riskK;
+    // Überzahl sucht den freien Mann (V5 Teil 2): je Spieler mehr ein Bonus für Mitspieler ohne Gegner im Umkreis.
+    if (ai && FREE_MAN.on && t.role !== 'gk') {
+      const plus = shortHanded(m, 1 - p.team);
+      if (plus && !m.players.some((o) => o.team !== p.team && o.state === 'normal' && dist2d(o.pos, t.pos) < FREE_MAN.radius)) score += FREE_MAN.bonus * plus;
+    }
     if (score > plainScore) {
       plainScore = score;
       plainBest = t;
@@ -619,6 +624,11 @@ export function shortHanded(m, team) {
   for (const q of off) d += q.team === team ? 1 : -1;
   return Math.max(0, d);
 }
+// Überzahl sucht den freien Mann (Balancing-QA V5 Teil 2, docs/BALANCING-QA-15-V5-SHORT.md): Die KI-Mannschaft mit mehr Spielern
+// spielt bevorzugt Mitspieler an, bei denen kein Gegner näher als `radius` steht (3,5 m wie beim freien Mann außen, WIDE_OPEN).
+// `bonus` je Spieler Überzahl (scripts/qa-extreme.mjs --freeman=). Gemessen 0,3 / 0,6 / 1,2: auf keinem Platz ein messbarer
+// Unterschied (Bericht 15, Abschnitt 6), darum aus.
+export const FREE_MAN = { on: false, radius: 3.5, bonus: 0.6 };
 export const shortGame = (m) => clamp((m.fullLength || 600) / (m.duration || 600), 1, 2.5);
 
 // Elfmeter – im Elfmeterschießen oder im Spiel: Der Torwart muss raten.
