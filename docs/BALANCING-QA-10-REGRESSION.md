@@ -1,7 +1,7 @@
 # Balancing & Simulation QA – 10. REGRESSION TEST PLAN
 
 Stand 2026-11-29. Dauerhafte, automatische Prüfung der Simulation nach Änderungen an Engine oder Balancing. **Gebaut 2026-11-29**
-(Freigabe Abschnitt B, Nutzer 2026-11-29) als `scripts/qa-regress.mjs`, Basis `tests/fixtures/qa-baseline.json` (neu geschrieben 2026-11-29 nach V4 `PITCH_HALVES`, mit Freigabe des Nutzers; erste Basis: Stand vor V1).
+(Freigabe Abschnitt B, Nutzer 2026-11-29) als `scripts/qa-regress.mjs`, Basis `tests/fixtures/qa-baseline.json` (neu geschrieben 2026-11-30 nach V2 `LONG_FREE`, davor 2026-11-29 nach V4 `PITCH_HALVES`, jeweils mit Freigabe des Nutzers; erste Basis: Stand vor V1).
 Jede Änderung aus dem Vorschlag (`docs/BALANCING-QA-05-PROPOSAL.md`) wird daran gemessen.
 
 **Gebaut – Abweichungen vom Plan unten:** Schnellstufe 3 Formate × 320 Spiele (gemessen 4–4,5 min), Vollstufe zusätzlich Taktik
