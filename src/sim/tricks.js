@@ -83,6 +83,11 @@ function victimAhead(m, p, fx, fz, range) {
   return victim;
 }
 
+// Balancing-QA V6a Teil 2 (docs/BALANCING-QA-16-V6-TECHNIK.md): Mehr Technik schaltet mehr Tricks frei, die KI probierte sie
+// gegen jeden Gegner – rund 40 % misslangen und kosteten den Ball. Jetzt versucht sie einen Trick nur, wenn er mindestens mit der
+// Chance min gelingt (gegen diesen Gegner, so müde wie gerade). min ist ein Spielwert (Messung). Schalter aus = wie vorher.
+export const TRICK_SENSE = { on: false, min: 0.6 };
+
 // Beim Dribbeln (dribbleTouch der KI): Gegner direkt vor sich und ein Trick im Repertoire?
 // Gibt true zurück, wenn der Trick die Ballberührung übernommen hat.
 export function tryTrick(m, p) {
@@ -94,6 +99,7 @@ export function tryTrick(m, p) {
   if (speed < 1.2) return false;
   const victim = victimAhead(m, p, p.vel.x / speed, p.vel.z / speed, 2.1);
   if (!victim) return false;
+  if (TRICK_SENSE.on && trickOdds(m, p, victim) < TRICK_SENSE.min) return false;
   const st = styleOf(m, p.team);
   const mood = (hasProfile(p, 'solist') ? 1.6 : 1) * (hasProfile(p, 'teamplayer') ? 0.5 : 1) * (1 + 0.3 * (st.risk ?? 0));
   if (!rng.chance(0.2 * mood)) return false;
@@ -139,6 +145,14 @@ export function humanTrick(m) {
   return true;
 }
 
+// Gelingt der Trick? Technik gegen Zweikampf des Getäuschten, Müdigkeit, Erfahrung; die eigene Figur etwas leichter.
+export function trickOdds(m, p, victim, opt = {}) {
+  const fatigue = 1 - p.stamina;
+  const human = p.id === m.controlledId;
+  const tackling = victim ? victim.attrs.tackling : 0.3;
+  return clamp(0.3 + 0.65 * cap1(p.attrs.technique) - 0.35 * cap1(tackling) + contest(p.attrs.technique, tackling, 0.5) - 0.2 * fatigue + (hasTrait(p, 'ex_profi') ? 0.1 : 0) + (human ? 0.08 : 0) - (opt.skilled === false ? 0.3 : 0), human ? 0.08 : 0.15, 0.85);
+}
+
 // Trick ausführen. victim darf fehlen (Kunststück ohne Gegner, dann wird niemand getäuscht).
 // opt.fwd Laufrichtung, opt.side erzwungene Seite (±1), opt.skilled false = nicht im Repertoire.
 function performTrick(m, p, kind, victim, opt = {}) {
@@ -155,10 +169,7 @@ function performTrick(m, p, kind, victim, opt = {}) {
   ball.lastAction = 'dribble';
   m.lastTouchTeam = p.team;
 
-  const fatigue = 1 - p.stamina;
-  const human = p.id === m.controlledId;
-  const tackling = victim ? victim.attrs.tackling : 0.3;
-  const ok = rng.chance(clamp(0.3 + 0.65 * cap1(p.attrs.technique) - 0.35 * cap1(tackling) + contest(p.attrs.technique, tackling, 0.5) - 0.2 * fatigue + (hasTrait(p, 'ex_profi') ? 0.1 : 0) + (human ? 0.08 : 0) - (opt.skilled === false ? 0.3 : 0), human ? 0.08 : 0.15, 0.85));
+  const ok = rng.chance(trickOdds(m, p, victim, opt));
   // Auf welche Seite am Gegner vorbei? Weg von ihm (oder wohin der Stick zeigt).
   const rx = victim ? victim.pos.x - p.pos.x : fx;
   const rz = victim ? victim.pos.z - p.pos.z : fz;

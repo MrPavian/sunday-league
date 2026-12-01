@@ -108,3 +108,12 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
 - **Prüfung:** Regressionsprüfung schnell 0 Warnungen, 2 Hinweise (Rauschen); vitest grün (neu `tests/slideDodge.test.js`, 3 Tests);
   Golden neu geschrieben (gewollte Spieländerung).
 - **Teständerung:** `xg38.test.js` xG je Tor < 1,8 statt < 1,6 (6 Spiele, 1,69; Gegenprobe 100 Spiele 1,04 mit und ohne Schalter).
+
+## 2026-12-01 – V6a Teil 2: Tricks nur mit Aussicht (gemessen, aus)
+
+- **Freigabe:** Nutzer 2026-12-01 „Weiter“.
+- **Änderung:** Erfolgschance der Tricks als `trickOdds` in `sim/tricks.js` (Formel unverändert); Schalter `TRICK_SENSE` (KI
+  versucht Tricks nur ab Erfolgschance min), **aus**. Gemessen mit min 0,5 / 0,6 / 0,7 und ohne Tricks: kein messbarer Unterschied
+  (Bericht 16, Abschnitt 7).
+- **Prüfung:** Golden unverändert; neuer Test in `tests/slideDodge.test.js` (Schalter aus).
+

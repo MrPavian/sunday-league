@@ -17,6 +17,7 @@ import { FREE_MAN, SHORT_HANDED } from '../src/sim/actions.js';
 import { PHYS_ATTRS, SKILL } from '../src/sim/skill.js';
 import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
 import { SLIDE_DODGE } from '../src/sim/tackles.js';
+import { TRICK_SENSE } from '../src/sim/tricks.js';
 
 const add = (ps, f) => ps.map((p) => ({ ...p, attrs: Object.fromEntries(Object.entries(p.attrs).map(([k, v]) => [k, f(k, v, p)])) }));
 const field = (p) => p.position !== 'gk';
@@ -60,6 +61,8 @@ const SOFT = process.argv.find((a) => a.startsWith('--soft='))?.split('=')[1]; /
 if (SOFT != null) SKILL.soft = +SOFT;
 const DODGE = process.argv.find((a) => a.startsWith('--dodge='))?.split('=')[1]; // V6a: SLIDE_DODGE.k (0 = aus)
 if (DODGE != null) Object.assign(SLIDE_DODGE, { on: +DODGE > 0, k: +DODGE });
+const SENSE = process.argv.find((a) => a.startsWith('--trick='))?.split('=')[1]; // V6a Teil 2: TRICK_SENSE.min (0 = aus)
+if (SENSE != null) Object.assign(TRICK_SENSE, { on: +SENSE > 0, min: +SENSE });
 
 if (mode === 'sum') {
   const rows = process.argv.slice(3).filter((a) => !a.startsWith('--')).flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).rows);

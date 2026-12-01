@@ -89,8 +89,26 @@ Großfeld, Tordifferenz der Testmannschaft; „gleich“ = Tore je Spiel bei zwe
   < 1,6; vorher 1,51). Gegenprobe 100 andere Spiele: 1,04 mit und ohne Schalter. Mit Freigabe (Nutzer 2026-12-01) Grenze < 1,8.
 - Neu `tests/slideDodge.test.js` (3 Tests). Golden neu geschrieben (`scripts/golden.mjs`).
 
-## 7. Offen
+## 7. Teil 2: Tricks nur mit Aussicht (gemessen, Schalter aus)
 
-- Tricks: Mehr Technik schaltet mehr Tricks frei (`sim/tricks.js tricksOf`), die KI versucht sie häufiger, rund 40 % misslingen
-  und kosten den Ball. Nächster Schritt, eigener Schalter und Messung.
+- `sim/tricks.js`: Erfolgschance als `trickOdds(m, p, victim, opt)` (Formel unverändert), Schalter `TRICK_SENSE = { on: false, min }`:
+  Die KI versucht einen Trick nur, wenn er gegen diesen Gegner mindestens mit `min` gelingt. `qa-extreme.mjs --trick=min` (0 = aus).
+- Messung mit Teil 1 (k = 1), Großfeld, je Fall 400 Spiele (SE ±0,08–0,10), Tordifferenz Technik +0,3; min 0,9 = KI ohne Tricks:
+
+| min | Niveau 1 | Niveau 5 | Tore gleich Niveau 1 | Tore gleich Niveau 5 |
+|---|---|---|---|---|
+| aus | +0,36 | +0,15 | 2,60 | 2,50 |
+| 0,5 | +0,15 | +0,14 | 2,71 | 2,40 |
+| 0,6 | +0,31 | +0,17 | 2,86 | 2,48 |
+| 0,7 | +0,23 | +0,11 | 2,82 | 2,75 |
+| 0,9 | +0,28 | +0,11 | 2,82 | 2,81 |
+
+- Befund: kein Unterschied mit Richtung, auch nicht ganz ohne Tricks. Misslungene Tricks kosten den Ball, gelungene bringen ihn
+  am Gegner vorbei – unterm Strich neutral. **Schalter aus**, Code bleibt für spätere Messungen. Golden unverändert.
+
+## 8. Offen
+
+- Technik +0,3 wirkt mit Teil 1 rund +0,15 bis +0,35 Tore je Spiel, Zweikampf und Tempo rund +0,5. Weitere Hebel (Annahme unter
+  Druck, Passen aus dem Dribbling) wären eigene Schritte; die Annahmefehler kosten heute selten den Ball (Abschnitt 3).
+
 - Danach V6b: Anzeige-Gewichte (`RATING_WEIGHTS`, I10).
