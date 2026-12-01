@@ -1045,6 +1045,9 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
 .club-id h2 { margin: 0; font-size: var(--fs-h2); color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .club-id > div { min-width: 0; }
 .club-id small { display: block; color: var(--ink-2); font-size: var(--fs-caption); }
+.club-id small .nowrap { white-space: nowrap; }
+/* Kurze Beschriftung in der Leiste (z. B. „Team“ statt „Mannschaft“) nur, wo die Leiste schmal ist (Handy hochkant und quer). */
+.club-rail .rail-short { display: none; }
 .club-tools { display: flex; gap: var(--s1); flex: none; }
 .club-panel .club-tools .ui-btn { background: transparent; box-shadow: none; border-color: transparent; }
 .club-panel .ui-tabs { margin-bottom: var(--s4); }
@@ -1098,6 +1101,8 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
   .club-panel .club-rail { padding: 2px 2px; padding-left: env(safe-area-inset-left); gap: 0; }
   .club-panel .club-rail .rail-btn { min-height: 56px; padding: 6px 0; }
   .club-rail .rail-btn span { font-size: var(--fs-caption); }
+  .club-rail .rail-long { display: none; }
+  .club-rail .rail-short { display: inline; }
   .club-main { padding: var(--s2) var(--s4) var(--s5); }
   .club-id h2 { font-size: var(--fs-h3); }
   .club-id .crest-svg { width: 26px; height: 26px; }
@@ -1115,8 +1120,11 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
   .club-panel .club-rail .rail-btn[aria-current='page'] { box-shadow: inset 0 4px 0 var(--kit, var(--accent)); }
   .club-rail .rail-btn span { font-size: var(--fs-caption); }
   .club-rail .rail-btn .ui-badge { right: 6px; }
+  .club-rail .rail-long { display: none; }
+  .club-rail .rail-short { display: inline; }
   .club-main { grid-row: 1; padding: var(--s2) var(--s3) var(--s4); }
-  .club-id h2 { font-size: var(--fs-h3); }
+  /* Langer Vereinsname: zwei Zeilen statt abgeschnitten. */
+  .club-id h2 { font-size: max(16px, min(var(--fs-h3), 5vw)); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: var(--lh-tight); }
 }
 
 /* ===== UI 2.0 Phase D: Kader, Spielerprofil, Aufstellung ===== */
@@ -1439,8 +1447,8 @@ line.tb-chalk { stroke-width: 1; }
 }
 /* Schmale Handys hochkant: die ganze Wand in einer Reihe, die Objekte teilen sich die Breite. */
 @media (max-width: 420px) {
-  .cs-wall { flex-wrap: nowrap; gap: var(--s1); padding: var(--s2) var(--s1) var(--s3); }
-  .club-panel .cs-wall button.cs-obj { flex: 1 1 0; min-width: 0; max-width: none; padding: 2px; }
+  .cs-wall { flex-wrap: nowrap; gap: 2px; padding: var(--s2) 2px var(--s3); }
+  .club-panel .cs-wall button.cs-obj { flex: 1 1 0; min-width: 0; max-width: none; padding: 2px 0; }
   .cs-wall .cs-art { width: 100%; height: 70px; }
   .cs-wall .cs-whiteboard { width: 100%; max-width: 104px; height: 60px; }
   .cs-wall .cs-cork { width: 100%; max-width: 92px; height: 60px; }
@@ -1457,7 +1465,9 @@ line.tb-chalk { stroke-width: 1; }
   .cs-calsheet > i:nth-child(2) { font-size: var(--fs-caption); padding-top: 3px; }
   .cs-whiteboard i em { font-size: 8px; }
   .cs-wall .cs-label { width: 100%; min-width: 0; }
-  .cs-wall .cs-label b, .cs-wall .cs-label small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cs-wall .cs-label b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Untertitel der Wand bis zu drei Zeilen, lange Wörter getrennt (UI-Review 2026-11-30: vorher „1-1-1 · Au…“). */
+  .cs-wall .cs-label small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-width: 100%; white-space: normal; text-overflow: clip; hyphens: auto; overflow-wrap: break-word; }
   .cs-wall .cs-label b { font-size: var(--fs-caption); }
 }
 /* Kleine Handys hochkant: erst das Spiel (Anpfiff im Bild), dann der Raum. */

@@ -5,6 +5,7 @@
 //           Halbzeit); solange ein Hinweis offen ist, steht das Spiel.
 // Der Stand liegt im Spielstand (career.tutorial), damit er Neustarts übersteht.
 import { tr } from '../core/i18n.js';
+import { kbdNote } from './ds.js';
 
 export const CLUB_STEPS = () => [
   { id: 'hub', tab: 'home', target: '.hub-match', title: tr('Willkommen im Vereinsheim', 'Welcome to the clubhouse'), text: tr('Hier unter „Heute“ siehst du die Woche: den nächsten Gegner, was ansteht – und unten den Anpfiff. Jede Woche endet mit dem Spiel.', 'Under "Today" you see the week: the next opponent, what needs doing – and the kick-off at the bottom. Every week ends with the match.') },
@@ -27,7 +28,7 @@ export const OFFER_STEP = () => ({ id: 'offer', target: null, title: tr('Kurze F
 export const MATCH_STEPS = () => [
   { id: 'touchline', when: (m) => m.phase === 'play' && m.time > 1, target: '.hud-actions', title: tr('Du stehst an der Seitenlinie', 'You are on the touchline'), text: tr('Gespielt wird von deinen Spielern, nicht von dir. Du gibst Anweisungen – unten sind deine Werkzeuge. Das Spiel steht, solange dieser Hinweis offen ist.', 'Your players play, not you. You give instructions – your tools are at the bottom. The game is paused while this hint is open.') },
   { id: 'plan', when: () => true, target: '[data-tap="plan"]', title: tr('Taktik und Zurufe', 'Tactics and shouts'), text: tr('Zurufe wie „Hinten dicht“ oder „Pressing“ und Umstellungen im Spiel. Am Rechner gehen die Zurufe auch mit 1–4.', 'Shouts like "Shut up shop" or "Press" and changes during the game. On a computer the shouts also work with 1–4.') },
-  { id: 'sub', when: () => true, target: '[data-tap="sub"]', title: tr('Wechsel', 'Substitutions'), text: tr('Wer müde ist oder schwach spielt, kommt raus – bei der nächsten Unterbrechung. Taste X.', 'Whoever is tired or playing badly comes off – at the next stoppage. Key X.') },
+  { id: 'sub', when: () => true, target: '[data-tap="sub"]', title: tr('Wechsel', 'Substitutions'), text: tr('Wer müde ist oder schwach spielt, kommt raus – bei der nächsten Unterbrechung.', 'Whoever is tired or playing badly comes off – at the next stoppage.') + kbdNote(tr(' Taste X.', ' Key X.')) },
   { id: 'comm', when: () => true, target: '[data-tap="comm"]', title: tr('Co-Trainer', 'Assistant'), text: tr('Dein Co-Trainer meldet sich mit Beobachtungen. Eine Zahl am Knopf heißt: Er hat etwas für dich.', 'Your assistant reports what he sees. A number on the button means he has something for you.') },
   { id: 'card', when: (m) => !!m.coachCard, target: '.coach-card', title: tr('Lagekarte', 'Situation card'), text: tr('Jetzt ist eine Entscheidung gefragt. Wähle eine Antwort (am Rechner mit den Zahlentasten) – sie gilt für die nächsten Minuten.', 'A decision is needed now. Pick an answer (number keys on a computer) – it applies for the next few minutes.') },
   { id: 'half', when: (m) => m.phase === 'halftime', target: '.half-panel', title: tr('Halbzeit', 'Half-time'), text: tr('Was lief gut, was nicht? Hier stellst du für die zweite Hälfte um und wechselst in Ruhe. Danach weißt du alles – viel Erfolg!', 'What went well, what did not? This is where you make changes for the second half and substitute in peace. That is everything – good luck!') },

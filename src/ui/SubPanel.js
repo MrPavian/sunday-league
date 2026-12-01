@@ -7,7 +7,7 @@ import { footLabel, HABIT_INFO, habitsOf } from '../sim/habits.js';
 import { trickLine } from '../sim/tricks.js';
 import { planSubs, plannedSubs, requestSub, subsLeft, windowsLeft } from '../sim/squad.js';
 import { benchAdvice, outAdvice } from '../sim/subadvice.js';
-import { esc } from './ds.js';
+import { esc, kbd } from './ds.js';
 
 const hex = (n) => (typeof n === 'number' ? `#${n.toString(16).padStart(6, '0')}` : '#2f6f3a');
 const bar = (v) => `<span class="sub-stamina" style="--v:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></span>`;
@@ -277,8 +277,8 @@ export class SubPanel {
         ${swap ? `<p class="sub-swap" aria-live="polite">⇄ <b>${esc(swap.out.name)}</b> ${tr('raus', 'off')} · <b>${esc(swap.in.name)}</b> ${tr('rein', 'on')}</p>` : ''}`}
         ${queueHtml}
         <footer>
-          ${blocked ? '' : `<button class="primary" data-action="confirm" data-testid="sub-confirm" ${total ? '' : 'disabled'}>${total > 1 ? tr(`${total} Wechsel (Enter)`, `${total} substitutions (Enter)`) : tr('Wechseln (Enter)', 'Substitute (Enter)')}</button><button data-action="add" data-testid="sub-add" ${canAdd ? '' : 'disabled'}>${tr('+ Weiterer Wechsel (Leertaste)', '+ Another change (Space)')}</button><button data-action="auto">${tr('Automatisch: der Müdeste', 'Automatic: the most tired')}</button>`}
-          <button data-action="cancel">${tr('Zurück (Esc)', 'Back (Esc)')}</button>
+          ${blocked ? '' : `<button class="primary" data-action="confirm" data-testid="sub-confirm" ${total ? '' : 'disabled'}>${total > 1 ? tr(`${total} Wechsel`, `${total} substitutions`) : tr('Wechseln', 'Substitute')}${kbd('Enter')}</button><button data-action="add" data-testid="sub-add" ${canAdd ? '' : 'disabled'}>${tr('+ Weiterer Wechsel', '+ Another change')}${kbd(tr('Leertaste', 'Space'))}</button><button data-action="auto">${tr('Automatisch: der Müdeste', 'Automatic: the most tired')}</button>`}
+          <button data-action="cancel">${tr('Zurück', 'Back')}${kbd('Esc')}</button>
         </footer>
         <p class="hint">${tr('Spieler von der Bank auf den ziehen, der raus soll (am Handy kurz halten, dann ziehen) – oder antippen. Das Spiel steht, solange du hier bist. Gewechselt wird beim nächsten Stopp.', 'Drag a bench player onto the one who should come off (on a phone, hold briefly, then drag) – or tap. The match is paused while you are here. The change happens at the next stoppage.')}</p>
       </div>`;

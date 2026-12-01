@@ -3,6 +3,7 @@ import { HALF_MAX, HALF_MIN, matchDuration, presetHalf } from '../sim/match.js';
 import { PITCHES } from '../sim/pitch.js';
 import { BUND_NAME } from '../career/bundespokal.js';
 import { whatsNewListHtml } from './whatsnew.js';
+import { kbd, kbdNote } from './ds.js';
 import { WALL_LABEL, WALL_VIEWS } from './prefs.js';
 
 // Halbzeit je Platz: Voreinstellung als Ausgangspunkt, dann pro Platz in Viertelminuten anpassbar.
@@ -83,7 +84,7 @@ export class Settings {
       spiel: `
         <h4>${tr('Spieltempo', 'Match tempo')}</h4>
         <div class="choice">${s.tempos.map((t, i) => `<button class="${s.tempo === i ? 'active' : ''}" data-action="tempo" data-value="${i}">${t.label.split(': ')[1] ?? t.label}</button>`).join('')}</div>
-        <p class="hint">${tr('Im Spiel: Taste C. Schlüsselszenen: Chancen, Standards vor dem Tor, Konter, Fouls und Tore laufen normal, alles dazwischen im Zeitraffer (Hinweis an der Uhr). Nur an der Seitenlinie – wer selbst spielt, hat normales Tempo.', 'In a match: key C. Key moments: chances, set pieces near goal, counters, fouls and goals run at normal speed, everything in between fast-forwards (shown by the clock). Touchline only – when you control a player the tempo is normal.')}</p>
+        <p class="hint">${kbdNote(tr('Im Spiel: Taste C. ', 'In a match: key C. '))}${tr('Schlüsselszenen: Chancen, Standards vor dem Tor, Konter, Fouls und Tore laufen normal, alles dazwischen im Zeitraffer (Hinweis an der Uhr). Nur an der Seitenlinie – wer selbst spielt, hat normales Tempo.', 'Key moments: chances, set pieces near goal, counters, fouls and goals run at normal speed, everything in between fast-forwards (shown by the clock). Touchline only – when you control a player the tempo is normal.')}</p>
         <h4>${tr('Spieldauer', 'Match length')}</h4>
         <div class="choice">${[['kurz', tr('Kurz', 'Short')], ['mittel', tr('Mittel', 'Medium')], ['lang', tr('Lang', 'Long')]].map(([id, label]) => `<button class="${s.length === id ? 'active' : ''}" data-action="length" data-value="${id}">${label}</button>`).join('')}${s.length === 'custom' ? `<button class="active" disabled>${tr('Eigene', 'Custom')}</button>` : ''}</div>
         <p class="hint">${tr('Halbzeit je Platz – mit − und + in Viertelminuten anpassen (0:45 bis 10:00). Eine Voreinstellung oben setzt alle Plätze zurück.', 'Half length per pitch – adjust in quarter minutes with − and + (0:45 to 10:00). Picking a preset above resets every pitch.')}</p>
@@ -137,7 +138,7 @@ export class Settings {
         <p class="hint">${tr('Vitrine: deine Titel, Pokale und Aufstiege. Mannschaftsfoto: der Kader in Vereinsfarben, jede Saison neu. Große Tafeln: Aufstellung mit Namen, Tabellenausschnitt und die nächsten drei Termine. Auch an der Wand selbst umschaltbar (⇄).', 'Trophy cabinet: your titles, cups and promotions. Team photo: the squad in club colours, new every season. Big boards: line-up with names, your part of the table and the next three dates. Can also be switched on the wall itself (⇄).')}</p>
         <h4>${tr('Grafikeffekte', 'Graphics effects')}</h4>
         <div class="choice">${toggle('effects', s.effects, tr('An', 'On'), tr('Aus (schneller)', 'Off (faster)'))}</div>
-        <p class="hint">${tr('Kontaktschatten, Glühen, Vignette und Dithering. Auf langsamen Rechnern lieber aus. Im Spiel: Taste G.', 'Contact shadows, glow, vignette and dithering. Better off on slow computers. In a match: key G.')}</p>
+        <p class="hint">${tr('Kontaktschatten, Glühen, Vignette und Dithering. Auf langsamen Rechnern lieber aus.', 'Contact shadows, glow, vignette and dithering. Better off on slow computers.')}${kbdNote(tr(' Im Spiel: Taste G.', ' In a match: key G.'))}</p>
         <h4>${tr('Trikots', 'Kits')}</h4>
         <div class="choice">${toggle('safekits', !s.safeKits, tr('Vereinsfarben', 'Club colours'), tr('Farbenblind-sicher', 'Colour-blind safe'))}</div>
         <p class="hint">${tr('Blau gegen Orange mit hellen und dunklen Hosen – gut unterscheidbar auch bei Rot-Grün-Schwäche. Nur die Anzeige ändert sich.', 'Blue against orange with light and dark shorts – easy to tell apart even with red-green colour blindness. Only the display changes.')}</p>
@@ -148,7 +149,7 @@ export class Settings {
     const page = pages[this.page] ? this.page : 'spiel';
     this.root.innerHTML = `
       <div class="settings-panel notebook">
-        <header><h2>${tr('Einstellungen', 'Settings')}</h2><button data-action="back">${tr('Zurück (Esc)', 'Back (Esc)')}</button></header>
+        <header><h2>${tr('Einstellungen', 'Settings')}</h2><button data-action="back">${tr('Zurück', 'Back')}${kbd('Esc')}</button></header>
         <div class="m-tabs nb-tabs" role="tablist">${tabs.map(([id, label]) => `<button role="tab" aria-selected="${id === page}" data-action="nbPage" data-value="${id}">${label}</button>`).join('')}</div>
         <div class="m-notebook"><div class="m-paper ruled nb-page">${pages[page]}</div></div>
       </div>`;

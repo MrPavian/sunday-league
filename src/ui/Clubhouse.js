@@ -71,7 +71,7 @@ import { hex, dartPoints, leagueName } from './clubhouse/shared.js';
 // Bereich; data-action="tab" mit einem alten Tab-Namen funktioniert deshalb weiter.
 const AREAS = [
   { id: 'home', icon: 'home', label: () => tr('Heute', 'Today'), tabs: ['home'] },
-  { id: 'team', icon: 'team', label: () => tr('Mannschaft', 'Squad'), tabs: ['squad', 'transfers', 'lineup', 'training'] }, // Transfers als eigener Reiter (vom Nutzer: zu versteckt, 2026-11-15)
+  { id: 'team', icon: 'team', label: () => tr('Mannschaft', 'Squad'), short: () => tr('Team', 'Squad'), tabs: ['squad', 'transfers', 'lineup', 'training'] }, // Transfers als eigener Reiter (vom Nutzer: zu versteckt, 2026-11-15)
   { id: 'season', icon: 'season', label: () => tr('Saison', 'Season'), tabs: ['table', 'fixtures', 'cup'] },
   // Menü-Aufräumen (Nutzerentscheid 2026-11-06, „flach, höchstens zwei Ebenen"): keine Unterreiter mehr im Verein; Präsidium steht
   // unter „Du", Jugend, Frauen und Alte Herren zusammen unter „Teams" (Mannschaft).
@@ -927,7 +927,7 @@ export class Clubhouse {
     // Offene Entscheidungen als Zähler: Gruppe (Handy), Aushang (Heute).
     const badges = { team: !this.results && area.id !== 'team' ? transferNews(c).fresh : 0, phone: w?.event && w.event.choice === null && !this.results ? 1 : 0, home: w?.notice && w.notice.choice === null && !this.results && area.id !== 'home' ? 1 : 0 };
     const rail = AREAS.map(
-      (a) => `<button class="rail-btn" data-action="area" data-value="${a.id}" aria-current="${a.id === area.id ? 'page' : 'false'}">${icon(a.icon, 26)}<span>${a.label()}</span>${badges[a.id] ? `<b class="ui-badge">${badges[a.id]}</b>` : ''}</button>`,
+      (a) => `<button class="rail-btn" data-action="area" data-value="${a.id}" aria-current="${a.id === area.id ? 'page' : 'false'}">${icon(a.icon, 26)}${a.short ? `<span class="rail-long">${a.label()}</span><span class="rail-short">${a.short()}</span>` : `<span>${a.label()}</span>`}${badges[a.id] ? `<b class="ui-badge">${badges[a.id]}</b>` : ''}</button>`,
     ).join('');
     const labels = { ...TAB_LABELS(), ...MERGED_LABELS() };
     const partLabels = TAB_LABELS();
@@ -951,7 +951,7 @@ export class Clubhouse {
         <div class="club-main">
           <header class="club-top">
             <div class="club-id">${crestSVG(crestOf(club), { size: 34, short: club.short, ...crestExtras(this.career), label: club.name })}<div><h2>${club.name}</h2>
-            <small>${leagueName(c)} · ${tr('Saison', 'Season')} ${c.season} · ${over ? tr('Saison beendet', 'Season over') : `${this.results ? tr('Ergebnisse', 'Results') : tr('Woche vor', 'Week before')} ${tr('Spieltag', 'matchday')} ${roundNo} / ${c.fixtures.length}`}</small></div></div>
+            <small>${leagueName(c)} · ${tr('Saison', 'Season')} ${c.season} · ${over ? tr('Saison beendet', 'Season over') : `${this.results ? tr('Ergebnisse', 'Results') : tr('Woche vor', 'Week before')} <span class="nowrap">${tr('Spieltag', 'matchday')} ${roundNo} / ${c.fixtures.length}</span>`}</small></div></div>
             <div class="club-tools">${this.h.onSettings ? button(icon('gear'), { kind: 'ghost icon', action: 'onSettings', 'aria-label': tr('Einstellungen', 'Settings'), title: tr('Einstellungen', 'Settings') }) : ''}${button(icon('exit'), { kind: 'ghost icon', action: 'onMenu', 'aria-label': tr('Hauptmenü', 'Main menu'), title: tr('Hauptmenü', 'Main menu') })}</div>
           </header>
           ${sub}

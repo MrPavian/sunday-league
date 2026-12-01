@@ -106,6 +106,8 @@
 @media (hover: hover) { .ui-btn.ghost:hover:not(:disabled) { background: var(--surface-2); filter: none; } }
 .ui-btn.danger { background: var(--bad); }
 .ui-btn.big { min-height: 64px; padding: 0 var(--s5); font-size: var(--fs-h3); }
+/* Tastatur-Hinweise (ds.js kbd): auf Touch-Geräten ohne Maus bedeutungslos, dort ausgeblendet. */
+@media (hover: none) and (pointer: coarse) { .kbd-hint { display: none; } }
 .ui-btn.block { display: flex; width: 100%; }
 .ui-btn.icon { width: var(--touch); padding: 0; font-size: var(--fs-h3); }
 /* Umschalter: aria-pressed zeigt den Zustand – nicht nur die Farbe, auch ein Haken. */

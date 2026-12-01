@@ -2,7 +2,7 @@ import { tr } from '../core/i18n.js';
 import { orderLabel } from '../sim/commands.js';
 import { matchupHint, report } from '../sim/report.js';
 import { matchMinute } from './Hud.js';
-import { esc } from './ds.js';
+import { esc, kbd } from './ds.js';
 import { halftimeTalk, praiseCandidates, talkLines } from '../sim/halftalk.js';
 
 // Halbzeit: der wichtigste Trainermoment. Das Spiel steht. Was sehe ich – was läuft,
@@ -101,7 +101,7 @@ export class HalftimePanel {
         <footer>
           <button data-action="plan">${tr('Taktik ändern', 'Change tactics')}</button>
           <button data-action="sub">${tr('Wechseln', 'Substitute')}</button>
-          <button class="primary" data-action="go">${tr('Anpfiff 2. Halbzeit (Enter)', 'Kick off 2nd half (Enter)')}</button>
+          <button class="primary" data-action="go">${tr('Anpfiff 2. Halbzeit', 'Kick off 2nd half')}${kbd('Enter')}</button>
         </footer>
       </div>`;
   }

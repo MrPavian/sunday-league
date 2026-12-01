@@ -1,4 +1,5 @@
 import { tr } from '../core/i18n.js';
+import { kbd } from './ds.js';
 import { halfLabel } from './Hud.js';
 import { stepMatch } from '../sim/match.js';
 import { createCommentator, tickerMinute } from '../sim/commentary.js';
@@ -263,7 +264,7 @@ export class Ticker {
       foot.innerHTML = `
         <p class="stats">${tr('Schüsse', 'Shots')} ${st[0].shots}:${st[1].shots} · ${tr('Ballbesitz', 'Possession')} ${Math.round((st[0].possession / poss) * 100)}:${Math.round((st[1].possession / poss) * 100)} % · ${tr('Fouls', 'Fouls')} ${st[0].fouls}:${st[1].fouls}${XG.on ? ` · xG ${xgText(this.chances.xg[0])}:${xgText(this.chances.xg[1])}` : ''}</p>
         ${this.tl ? coachReviewHtml(m, this.tl.team) : ''}
-        <button class="go" data-action="done">${tr('Weiter (Enter)', 'Continue (Enter)')}</button>`;
+        <button class="go" data-action="done">${tr('Weiter', 'Continue')}${kbd('Enter')}</button>`;
       return;
     }
     if (this.tl?.open) {
@@ -285,7 +286,7 @@ export class Ticker {
       : '';
     const subBtn = this.tl ? `<button data-action="subs" ${canManualSub(this.tl) ? '' : 'disabled'}>${tr('Wechseln', 'Substitute')}</button>` : '';
     foot.innerHTML = `${calls}${systems}${subBtn}
-      <button data-action="speed">${tr('Tempo', 'Speed')}: ${SPEEDS[this.speed]}× <small>(${tr('Leertaste', 'Space')})</small></button>
-      <button data-action="skip">${tr('Zum Ergebnis (Enter)', 'Skip to result (Enter)')}</button>`;
+      <button data-action="speed">${tr('Tempo', 'Speed')}: ${SPEEDS[this.speed]}× <small class="kbd-hint">(${tr('Leertaste', 'Space')})</small></button>
+      <button data-action="skip">${tr('Zum Ergebnis', 'Skip to result')}${kbd('Enter')}</button>`;
   }
 }

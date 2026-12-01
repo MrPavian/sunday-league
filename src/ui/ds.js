@@ -5,6 +5,9 @@ import { tr } from '../core/i18n.js';
 
 // Farbzahl 0xRRGGBB → „#rrggbb".
 export const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
+// Tastatur-Hinweis („(Esc)“, „Taste C“): nur mit Tastatur/Maus sichtbar, auf Touch-Geräten ausgeblendet (src/ds.css .kbd-hint).
+export const kbd = (k) => `<span class="kbd-hint"> (${k})</span>`;
+export const kbdNote = (text) => `<span class="kbd-hint">${text}</span>`;
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // attrs: { action, value, … } → data-action="…" data-value="…"; andere Schlüssel als echte Attribute.

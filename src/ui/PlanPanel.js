@@ -4,7 +4,7 @@ import { activeShouts, shout, SHOUTS } from '../sim/coach.js';
 import { execution, ORDER_GROUPS, orderOf, planTarget, setOrder, setStyle, setSystem } from '../sim/plan.js';
 import { STYLES, systemsFor } from '../sim/tactics.js';
 import { applyTactic, cancelSwitch, whenLabel } from '../sim/switches.js';
-import { button, esc, haptic } from './ds.js';
+import { button, esc, haptic, kbd } from './ds.js';
 import { setCoachLevel } from './prefs.js';
 import { TacticBoard } from './TacticBoard.js';
 import { trainerCard } from './world.js';
@@ -87,7 +87,7 @@ export class PlanPanel {
         <header class="tp-head"><div><h3>${tr('Taktik', 'Tactics')}</h3><small>${tr('Das Spiel steht. Befehle gelten, bis du sie änderst.', 'The match is paused. Orders stay until you change them.')}</small></div>
           ${button('✕', { kind: 'ghost icon', action: 'close', 'aria-label': tr('Weiter', 'Resume') })}</header>
         <div class="tp-body"><div class="tp-board m-board"><span class="tray" aria-hidden="true"></span></div><div class="tp-controls"></div></div>
-        <footer><button data-action="reset">${tr('Alles zurück auf den Grundstil', 'Back to the base style')}</button><button class="primary" data-action="close">${tr('Weiter (Enter)', 'Resume (Enter)')}</button></footer>
+        <footer><button data-action="reset">${tr('Alles zurück auf den Grundstil', 'Back to the base style')}</button><button class="primary" data-action="close">${tr('Weiter', 'Resume')}${kbd('Enter')}</button></footer>
       </div>`;
     if (this.board) this.root.querySelector('.tp-board').appendChild(this.board.el);
     this.root.hidden = false;

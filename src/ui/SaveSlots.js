@@ -102,7 +102,7 @@ export class SaveSlots {
       .join('');
     this.root.innerHTML = `
       <div class="saves-panel">
-        <header><h2>${tr('Spielstände', 'Saves')}</h2><button data-action="back">${tr('Zurück (Esc)', 'Back (Esc)')}</button></header>
+        <header><h2>${tr('Spielstände', 'Saves')}</h2><button data-action="back">${tr('Zurück', 'Back')}${kbd('Esc')}</button></header>
         <p class="hint">${tr('Gespeichert wird automatisch im Browser, dazu je Platz eine Sicherung vom Ende der letzten Saison. Mit Export sicherst du einen Spielstand als Datei – zum Aufheben oder für einen anderen Rechner.', 'Saving happens automatically in the browser, plus one backup per slot from the end of last season. Export backs a save up as a file – to keep it or move it to another computer.')}</p>
         <div class="slots">${cards}</div>
         ${this.message ? `<p class="message" role="status">${this.message}</p>` : ''}
