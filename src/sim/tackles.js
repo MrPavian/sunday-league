@@ -21,6 +21,13 @@ const COMPLAINTS = {
 // Aufstehen in Sekunden: nach der Grätsche und nach dem Liegen (gefoult, umgerannt).
 export const GET_UP = { tackle: 0.55, down: 0.6 };
 
+// Balancing-QA V6a (docs/BALANCING-QA-16-V6-TECHNIK.md): Gegen die Grätsche half Technik bisher nicht – traf sie den Ball, war er
+// immer weg. Jetzt kann ein Dribbler, der technisch besser ist als der Grätschende, den Ball noch wegziehen und über das Bein springen.
+// Chance = k × Vorsprung (Technik gegen Zweikampf, bis 1 und darüber wie beim Stochern), höchstens max. k ist ein Spielwert (Messung).
+// Schalter aus = Verhalten wie vorher.
+export const SLIDE_DODGE = { on: true, k: 1, max: 0.5 };
+export const slideDodge = (p, carrier) => clamp(SLIDE_DODGE.k * (cap1(carrier.attrs.technique) - cap1(p.attrs.tackling)) + contest(carrier.attrs.technique, p.attrs.tackling, SLIDE_DODGE.k), 0, SLIDE_DODGE.max);
+
 export function startTackle(m, p) {
   if (p.state !== 'normal' || p.role === 'gk') return;
   const speed = Math.max(len(p.vel.x, p.vel.z) + 1.5, 6.5);
@@ -130,7 +137,10 @@ export function resolveTackles(m) {
     if (!p.tackleWon && !ball.holder && ball.pos.y < 0.6 && dist2d(p.pos, ball.pos) < reach) {
       const opp = ball.lastTouch && getPlayer(m, ball.lastTouch);
       const contested = opp && opp.team !== p.team && dist2d(opp.pos, ball.pos) < 1.0;
-      if (slide) {
+      if (slide && SLIDE_DODGE.on && contested && slideDodge(p, opp) > 0 && rng.chance(slideDodge(p, opp))) {
+        p.tackleWon = 'missed'; // Dribbler spitzelt den Ball weg und springt drüber: kein Ballgewinn, kein Kontakt
+        p.tackleHits.push(opp.id);
+      } else if (slide) {
         knockBall(m, p, 0.4, 4, 7);
         p.tackleWon = true;
         m.events.push({ type: 'tackle', playerId: p.id });

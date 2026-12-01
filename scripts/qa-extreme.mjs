@@ -14,7 +14,9 @@ import { lifted } from '../src/sim/niveau.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { sendOff } from '../src/sim/referee.js';
 import { FREE_MAN, SHORT_HANDED } from '../src/sim/actions.js';
+import { PHYS_ATTRS, SKILL } from '../src/sim/skill.js';
 import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
+import { SLIDE_DODGE } from '../src/sim/tackles.js';
 
 const add = (ps, f) => ps.map((p) => ({ ...p, attrs: Object.fromEntries(Object.entries(p.attrs).map(([k, v]) => [k, f(k, v, p)])) }));
 const field = (p) => p.position !== 'gk';
@@ -28,6 +30,8 @@ const CASES = {
   drei_niveaus_hoeher: { niveau: 3 },
   alle_schnell: { players: (ps) => add(ps, (k, v, p) => (k === 'pace' && field(p) ? Math.max(v, 0.95) : v)) },
   alle_technik: { players: (ps) => add(ps, (k, v, p) => (k === 'technique' && field(p) ? v + 0.3 : v)) },
+  // V6 (I18): alle Technikwerte (alles außer Tempo, Ausdauer, Körper und Spielintelligenz) +0,3.
+  alle_technikwerte: { players: (ps) => add(ps, (k, v, p) => (field(p) && !PHYS_ATTRS.has(k) && !MIND_SET.has(k) ? v + 0.3 : v)) },
   alle_kopfball: { players: (ps) => add(ps, (k, v, p) => ((k === 'heading' || k === 'strength') && field(p) ? Math.max(v, 0.95) : v)) },
   sehr_defensiv: { tactic: { style: 'mauern', orders: { press: 'tief', shape: 'kompakt' } } },
   maximal_offensiv: { tactic: { style: 'offensiv', orders: { press: 'hoch', shape: 'aufruecken', route: 'tiefe' } } },
@@ -41,6 +45,8 @@ const CASES = {
   unterzahl_abwehr: { off: 0, role: 'def' },
   unterzahl_sturm: { off: 0, role: 'fwd' },
   unterzahl_zwei: { off: 0, count: 2 },
+  // V6 (I18): je ein Wert +0,3 für alle Feldspieler (Tempo, Ausdauer, Körper wie im Spiel höchstens 0,98).
+  ...Object.fromEntries(['technique', 'passing', 'shooting', 'tackling', 'heading', 'strength', 'stamina', 'pace'].map((k) => [`plus_${k}`, { players: (ps) => add(ps, (kk, v, p) => (kk === k && field(p) ? (PHYS_ATTRS.has(k) ? Math.min(0.98, v + 0.3) : v + 0.3) : v)) }])),
   fitness_60: { players: (ps) => ps.map((p) => ({ ...p, fitness: 0.6 })) },
   jung_gegen_alt: { players: (ps) => ps.map((p) => ({ ...p, age: 19 })), oppAge: 33 },
 };
@@ -50,6 +56,10 @@ const SHORT = process.argv.find((a) => a.startsWith('--short='))?.split('=')[1];
 if (SHORT != null) Object.assign(SHORT_HANDED, { on: +SHORT > 0, drain: +SHORT });
 const FREEMAN = process.argv.find((a) => a.startsWith('--freeman='))?.split('=')[1]; // V5 Teil 2: FREE_MAN.bonus (0 = aus)
 if (FREEMAN != null) Object.assign(FREE_MAN, { on: +FREEMAN > 0, bonus: +FREEMAN });
+const SOFT = process.argv.find((a) => a.startsWith('--soft='))?.split('=')[1]; // V6: SKILL.soft (Dämpfung über 1)
+if (SOFT != null) SKILL.soft = +SOFT;
+const DODGE = process.argv.find((a) => a.startsWith('--dodge='))?.split('=')[1]; // V6a: SLIDE_DODGE.k (0 = aus)
+if (DODGE != null) Object.assign(SLIDE_DODGE, { on: +DODGE > 0, k: +DODGE });
 
 if (mode === 'sum') {
   const rows = process.argv.slice(3).filter((a) => !a.startsWith('--')).flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).rows);

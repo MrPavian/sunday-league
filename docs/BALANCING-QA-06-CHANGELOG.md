@@ -95,3 +95,16 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
 - **Änderung:** Schalter `FREE_MAN` in `sim/actions.js` (Passbonus für ungedeckte Mitspieler der Mannschaft in Überzahl),
   **aus**. Gemessen mit Bonus 0,3 / 0,6 / 1,2 auf allen Plätzen: kein messbarer Unterschied (Bericht 15, Abschnitt 6).
 - **Prüfung:** Golden unverändert; neuer Test in `tests/shortHanded.test.js` (Schalter aus).
+
+## 2026-12-01 – V6a Teil 1: Technik gegen die Grätsche
+
+- **Freigabe:** Nutzer 2026-11-30 „Erst a, danach b“, dann „Technik im Spiel stärker machen“.
+- **Problem:** Technik +0,3 wirkt kaum (I18), auf Niveau 5 gar nicht; Dämpfung über 1 ist nicht die Ursache (Bericht 16, Abschnitt 1).
+- **Beleg:** `docs/BALANCING-QA-16-V6-TECHNIK.md` (Einzelwerte im Vergleich, Ballverluste nach Ursache, Einstellung k 0,5 / 1).
+- **Parameter:** neu `sim/tackles.js` `SLIDE_DODGE.k` = 1, `max` = 0,5 (Spielwerte, per Messung eingestellt).
+- **Änderung:** Schalter `SLIDE_DODGE` (an): Der technisch bessere Dribbler weicht einer Grätsche, die den Ball trifft, mit
+  k × Vorsprung aus. Technik +0,3 Großfeld: Niveau 1 +0,17 → +0,34, Niveau 5 +0,08 → +0,21 Tore je Spiel; Tore und Fouls gleich.
+- **Werkzeug:** `scripts/qa-extreme.mjs` Fälle `alle_technikwerte`, `plus_<Wert>`, Schalter `--soft=`, `--dodge=`.
+- **Prüfung:** Regressionsprüfung schnell 0 Warnungen, 2 Hinweise (Rauschen); vitest grün (neu `tests/slideDodge.test.js`, 3 Tests);
+  Golden neu geschrieben (gewollte Spieländerung).
+- **Teständerung:** `xg38.test.js` xG je Tor < 1,8 statt < 1,6 (6 Spiele, 1,69; Gegenprobe 100 Spiele 1,04 mit und ohne Schalter).
