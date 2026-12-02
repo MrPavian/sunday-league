@@ -187,3 +187,13 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
   Unterschied (Bericht 23). Treiber des frühen Torgipfels ist der Kraftverbrauch beim Laufen.
 - **Prüfung:** Golden unverändert.
 
+## 2026-12-02 – I8: xG neu geeicht
+
+- **Freigabe:** Nutzer 2026-12-02 „Mache dann einfach weiter, bis du mich wieder brauchst“.
+- **Problem:** xG überschätzt (I8); Auswertung, Urteil und Ratschläge bauen darauf.
+- **Beleg:** `docs/BALANCING-QA-24-I8-XG.md`.
+- **Parameter:** `sim/chances.js` `XG.pitch`: Parkplatz −0,14, Rasenplatz −0,12, Sportplatz −0,29 (neu), Großfeld 0,3 → 0,14
+  (an der Engine gemessen).
+- **Änderung:** Tore je xG 0,77–0,90 → 0,96–0,99 auf den vier Plätzen; Spiel unverändert.
+- **Prüfung:** vitest 1 698 grün, Golden unverändert.
+

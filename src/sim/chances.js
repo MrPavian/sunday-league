@@ -22,7 +22,9 @@ export const XG = {
   on: true,
   base: -1.53, angle: 0.77, dist: -0.6, head: -0.89, block: -0.65, blockLane: 1.2, blockMax: 3, keeperOff: 0.36, keeperOffMax: 2,
   penalty: 0.66, scene: 0.15, outcome: 4, assist: 4, segments: 18,
-  pitch: { hinterhof: -0.37, park: -0.36, grossfeld: 0.3 },
+  // Korrektur je Platz (Logit). I8 (docs/BALANCING-QA-24-I8-XG.md, 2026-12-02): nach V1–V10 neu geeicht auf Tore ≈ xG je Platz
+  // (je 200 Spiele KI gegen KI): Parkplatz 0,88 → 0,99, Rasenplatz 0,90 → 0,99, Sportplatz 0,77 → 0,96, Großfeld 0,86 → 0,98 Tore je xG.
+  pitch: { hinterhof: -0.37, park: -0.36, parkplatz: -0.14, rasenplatz: -0.12, sportplatz: -0.29, grossfeld: 0.14 },
 };
 
 const sig = (x) => 1 / (1 + Math.exp(-x));
