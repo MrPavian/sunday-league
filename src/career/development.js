@@ -102,6 +102,15 @@ export const TALENTS = [
   { id: 'ausgereizt', share: 0.1, mul: 0.45, room: 0.25 },
 ];
 export const TALENT_NORM = 1.06;
+// Balancing-QA V10 (docs/BALANCING-QA-22-V10-ENTWICKLUNG.md, Nutzerentscheid 2026-12-02 „Talentanteile senken“): Ausnahme- und große
+// Talente waren zusammen 20 % – mehr als die gewollten 5–10 % Durchbrüche. Neue Karrieren (Stärkemodell ≥ 4): 3 % / 7 %, der Rest
+// geht an „normal“ (60 %). Alte Spielstände behalten ihre Anteile (das Talent wird aus dem Seed neu gezogen – sonst würfelte es um).
+// norm gleicht den Schnitt aus (per Messung). Schalter aus = wie vorher.
+export const TALENT_SHARES = { on: false, ausnahme: 0.03, gross: 0.07, norm: TALENT_NORM };
+const sharesFor = (career) => (TALENT_SHARES.on && (career?.strength ?? 1) >= 4
+  ? TALENTS.map((t) => ({ ...t, share: t.id === 'ausnahme' ? TALENT_SHARES.ausnahme : t.id === 'gross' ? TALENT_SHARES.gross : t.id === 'normal' ? t.share + (0.05 - TALENT_SHARES.ausnahme) + (0.15 - TALENT_SHARES.gross) : t.share }))
+  : TALENTS);
+export const talentNorm = (career) => (TALENT_SHARES.on && (career?.strength ?? 1) >= 4 ? TALENT_SHARES.norm : TALENT_NORM);
 export const TALENT_NAMES = () => ({ ausnahme: tr('Ausnahmetalent', 'exceptional talent'), gross: tr('großes Talent', 'big talent'), normal: tr('normales Talent', 'normal talent'), begrenzt: tr('begrenztes Talent', 'limited talent'), ausgereizt: tr('ausgereizt', 'maxed out') });
 const TARGETS = [...NIVEAU_TARGET, ...Object.values(PRO_TARGET)];
 export const KID_PULL = 0.6;
@@ -114,7 +123,8 @@ export function talentOf(career, idx) {
   // Spätzünder und Abstürze bleiben häufig. KID_PULL ist ein Spielwert.
   const kid = career.players?.[idx]?.kidTalent;
   if (kid != null) u = Math.max(0, Math.min(0.999999, u + (0.5 - kid) * KID_PULL));
-  for (const t of TALENTS) if ((u -= t.share) < 0) return t;
+  const list = sharesFor(career);
+  for (const t of list) if ((u -= t.share) < 0) return TALENTS.find((x) => x.id === t.id);
   return TALENTS[TALENTS.length - 1];
 }
 // Ligaabstand am Niveau n (zur nächsten Liga; ganz oben der letzte Abstand).
@@ -176,20 +186,30 @@ export const BRAKE = { step: 0.8, floor: 0.5 };
 // Um wie viele Ligen ein Spieler über dem Niveau der eigenen Liga steht (0 = passt oder darunter; nur Stärkemodell 3).
 export const aboveLeague = (career, rating) => ((career?.strength ?? 1) < 3 || rating == null ? 0 : Math.max(0, niveauLevelOf(rating) - (career.level ?? 1)));
 export const brakeOf = (over) => Math.max(BRAKE.floor, BRAKE.step ** Math.max(0, over));
+// Balancing-QA V10 (docs/BALANCING-QA-22-V10-ENTWICKLUNG.md, Problem I21; Nutzerentscheid 2026-12-02 „Streuung angleichen“):
+// Der Zuwachs wächst mit der Liga (lk × eloScale: Freizeitliga 0,57, Bezirksliga 1, Oberliga 2,05) – und mit ihm die Unterschiede
+// zwischen den Talenten und der Sprung beim Durchbruch. Gegen die feste Vorgabe (Durchbruch = 7 Punkte über dem Schnitt) gab es
+// unten zu wenige, oben zu viele Durchbrüche. Mit dem Schalter wachsen die Abweichungen (Talent − 1, Sprung) nur mit
+// Nutzerentscheid danach: Vorgabe relativ zur Liga (Durchbruch ≥ 1,5 × Ligaschnitt, fest ≤ ¼ Ligaschnitt). So gemessen streuen alle
+// Stufen zu weit (11–25 % Durchbrüche statt 5–10 %): Die Abweichungen (Talent − 1, Sprung) werden auf jeder Stufe mit dem Faktor
+// k gestaucht. k ist ein Spielwert (per Messung eingestellt). Schalter aus = wie vorher.
+export const DEV_SPREAD = { on: false, k: 0.6 };
+const spreadOf = (career) => (DEV_SPREAD.on && (career?.strength ?? 1) >= 3 ? DEV_SPREAD.k : 1);
 export function seasonGain(career, idx, p, mul, changed) {
   const prof = devProfile(career, idx, p.position);
   const lk = leagueGrowth(career);
   const k = eloScale(career);
   const talent = talentOf(career, idx);
-  const tm = talent ? talent.mul * TALENT_NORM : 1;
+  const sp = spreadOf(career);
+  const tm = talent ? Math.max(0.1, 1 + (talent.mul * talentNorm(career) - 1) * sp) : 1;
   let gain = seasonCurve(prof, p.age) * lk * SCALE * mul * k * tm * brakeOf(aboveLeague(career, p.rating));
   let event = null;
   if (prof.type === 'durchbruch' && p.age === prof.breakAge) {
-    gain += JUMP * lk ** JUMP_DAMP * Math.min(1.2, mul) * k;
+    gain += JUMP * lk ** JUMP_DAMP * Math.min(1.2, mul) * k * sp;
     event = 'durchbruch';
   } else if (changed && prof.type !== 'durchbruch' && p.age <= prof.peak + 1 && unit(career.seed ?? 0, idx, career.season ?? 1, 4244) < KNOT_CHANCE) {
     // Neue Mannschaft, neuer Trainer, andere Taktik: Der Knoten platzt – und wer feststeckte, entwickelt sich wieder normal.
-    gain += JUMP * KNOT_JUMP * lk ** JUMP_DAMP * Math.min(1.2, mul) * k;
+    gain += JUMP * KNOT_JUMP * lk ** JUMP_DAMP * Math.min(1.2, mul) * k * sp;
     event = 'knoten';
     if (prof.type === 'stagniert') career.players[idx].devType = 'normal';
   } else if (prof.type === 'stagniert' && p.age === prof.stopAge) event = 'stillstand';

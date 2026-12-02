@@ -173,3 +173,10 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
 - **Prüfung:** vitest grün (neu `tests/injuryScale.test.js`), Golden neu geschrieben (gewollt).
 - **Teständerung:** `decisions36.test.js` 12 statt 6 Spiele, Zeitgrenze 480 s (Gegenprobe 40 Spiele ohne Unterschied).
 
+## 2026-12-02 – V10: Streuung der Entwicklung (gemessen, aus)
+
+- **Freigabe:** Nutzer 2026-12-02 „Streuung angleichen“, „Ziel relativ zur Liga“, „Talentanteile senken“, „Messgröße: Median“.
+- **Änderung:** Schalter `DEV_SPREAD` und `TALENT_SHARES` in `career/development.js`, beide **aus** – kein messbarer Unterschied
+  (Bericht 22). Die Durchbruchsquote hängt an der Messgröße, nicht an Talenten oder Streuung.
+- **Prüfung:** Golden unverändert; Tests Entwicklung grün.
+

@@ -401,6 +401,8 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     und Punktabzug, hart Schulden mit Punktabzug; stillgelegte Ausbauten zählen nicht für die Zulassung.
     **V9 ✅ 2026-12-02** Verletzungen (Bericht 21): je Spiel statt je Simulationssekunde (`KNOCK_PER_MATCH`), Faktor 0,5
     (`INJURY_SCALE`); 0,043–0,076 → 0,025 je Einsatz (echt ≈ 0,026).
+    **V10 (offen) 2026-12-02** Streuung der Entwicklung (Bericht 22): `DEV_SPREAD`, `TALENT_SHARES` gemessen ohne Wirkung, aus;
+    es fehlt eine Messgröße, die auf allen Stufen dasselbe bedeutet.
 - **Phase 12 – Manager-Beratung ✅ 2026-11-26** (`intel/advice.js`, `docs/ADVANCED-FOOTBALL-SYSTEM-12-ADVICE.md`,
   `scripts/afs-advice.mjs`). Co-Trainer-Hinweis auf der Startseite: ab 5 Spielen, höchstens einer je Woche (selten: je zwei),
   derselbe Befund frühestens nach 4 Wochen, Beleg und genau ein Spielplan-Befehl, nie ein Stilwechsel (Nutzerentscheidung).
