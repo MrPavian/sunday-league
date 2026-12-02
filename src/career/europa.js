@@ -15,6 +15,7 @@
 // Woche, Dienstag und Donnerstag 21 Uhr – in der ersten Woche nur Donnerstag, in der Winterpause keiner. Das ergibt genau 17
 // Termine: 8 Spieltage, Play-offs, Achtel-, Viertel-, Halbfinale (je 2) und das Endspiel am Donnerstag der letzten Woche.
 // Die Spiele ohne den eigenen Verein rechnet das Schnellmodell (pokal.js quickTie); scheidet man aus, wird der Rest gleich ausgespielt.
+import { techShare } from '../sim/niveau.js';
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { rankTable } from '../core/standings.js';
@@ -241,8 +242,9 @@ function guestFor(c, cup, fieldId, rng) {
   const klass = PROFI_KLASSEN.erst;
   const squad = squadPicker(rng, takenIndices(c), m3 ? 8 : null)(klass.tiers, SQUAD_SHAPES.xxl);
   // Technik auf die Stärke dieses Vereins angehoben (wie profiDelta in pokal.js: Oberliga-Kader ≈ 129, 0,7 = Anteil der Technik).
-  const tech = m3 ? (f.str - 129) / (100 * 0.7) : klass.boost;
-  for (const idx of squad) c.players[idx] = { apps: 0, goals: 0, assists: 0, gradeSum: 0, graded: 0, injuryWeeks: 0, delta: Object.fromEntries(PROFI_ATTRS.map((k) => [k, k === 'pace' || k === 'stamina' ? klass.boost : tech])) };
+  // Stärkemodell 4: Anteil je Position (sim/niveau.js techShare, Bericht 17).
+  const techOf = (idx) => (!m3 ? klass.boost : (f.str - 129) / (100 * ((c.strength ?? 1) >= 4 ? techShare(playerOf(c, idx).position, c.strength) : 0.7)));
+  for (const idx of squad) { const tech = techOf(idx); c.players[idx] = { apps: 0, goals: 0, assists: 0, gradeSum: 0, graded: 0, injuryWeeks: 0, delta: Object.fromEntries(PROFI_ATTRS.map((k) => [k, k === 'pace' || k === 'stamina' ? klass.boost : tech])) }; }
   cup.guests.push({ id: gid, fieldId: f.id, name: f.name, short: f.short, country: f.country, kit: kitOf(f.id), keeperKit: { shirt: 0xe0b020, shorts: 0x1c1c1c, socks: 0xe0b020 }, human: false, venue: 'grossfeld', squad, level: EURO_LEVEL, klass: 'euro' });
   cup.levels[gid] = EURO_LEVEL;
   return gid;

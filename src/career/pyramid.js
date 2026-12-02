@@ -47,7 +47,7 @@ export function venueFor(venue, level) {
 // Ein Mittel über die Klassen allein lag nur 3–5 Punkte zwischen den Ligen – zu wenig, die Tabellen wären fast Zufall.
 const strCache = new Map();
 export function defStrength(def, pool, level, model = 1, topNiv = 8) {
-  if (model >= 3) return defStrengthNiveau(def, pool, level, topNiv);
+  if (model >= 3) return defStrengthNiveau(def, pool, level, topNiv, model);
   const key = `${def.id}:${level}`;
   if (strCache.has(key)) return strCache.get(key);
   const league = LEAGUES[level];
@@ -75,8 +75,8 @@ export function defStrength(def, pool, level, model = 1, topNiv = 8) {
 // Freizeitliga, Stärke mit dem Aufschlag des Niveaus (sim/niveau.js).
 const NIV_MIX = Object.entries({ ok: 0.5, gut: 0.35, stark: 0.13, dorfstar: 0.02 });
 let byTierNiv = null;
-function defStrengthNiveau(def, pool, level, topNiv = 8) {
-  const key = `n3:${def.id}:${level}:${topNiv}`;
+function defStrengthNiveau(def, pool, level, topNiv = 8, model = 3) {
+  const key = `n${model >= 4 ? 4 : 3}:${def.id}:${level}:${topNiv}`;
   if (strCache.has(key)) return strCache.get(key);
   if (!byTierNiv) {
     byTierNiv = {};
@@ -97,7 +97,7 @@ function defStrengthNiveau(def, pool, level, topNiv = 8) {
     for (let k = 0; k < size; k++) {
       const nv = Number(pick(niv));
       const list = byTierNiv[`${pick(NIV_MIX)}:${Math.min(8, nv)}`]; // Profi-Niveau 9/10: aus dem Pool der Oberliga angehoben
-      if (list?.length) ratings.push(lifted(list[Math.floor(rng.next() * list.length)], nv).rating);
+      if (list?.length) ratings.push(lifted(list[Math.floor(rng.next() * list.length)], nv, model).rating);
     }
     const top = ratings.sort((a, b) => b - a).slice(0, n);
     v += top.reduce((s, x) => s + x, 0) / Math.max(1, top.length) / STR_SAMPLES;

@@ -158,7 +158,7 @@ export function generatePlayer(rng, { role = 'mid', tier = null, tierWeights = n
     player.attrs.strength = deriveStrength(player);
     Object.assign(player.attrs, deriveMind(player)); // Antizipation, Übersicht, Stellungsspiel (mind.js), ohne Zufallsstrom
   }
-  player.rating = ratePlayer(player);
+  player.rating = ratePlayer(player, 99, 3); // Grundstärke mit den alten Gewichten (Pool fest für alle Spielstände); ab Modell 3 rechnen playerOf und lifted neu
   return player;
 }
 
@@ -180,15 +180,35 @@ export const RATING_WEIGHTS_V2 = {
   fwd: { shooting: 0.3, technique: 0.2, pace: 0.15, tackling: 0.15, strength: 0.05, passing: 0.05, stamina: 0.05, heading: 0.05 },
 };
 
+// Gewichte nach Wirkung im heutigen Spiel (Balancing-QA V6b, docs/BALANCING-QA-17-V6B-GEWICHTE.md; Nutzerentscheid 2026-12-02:
+// Anzeige und Anheben, nur neue Karrieren = Stärkemodell 4). Regression wie V2 (scripts/qa-attr-exp.mjs reg, je 2 000 Spiele
+// Großfeld Niveau 1 und 5, Rasenplatz 7er Niveau 1, Engine nach V6a), gemittelt; nur Werte mit |t| ≥ 2, Anteile auf 0,05 gerundet.
+export const RATING_WEIGHTS_V3 = {
+  gk: { keeping: 0.8 }, // Summe 0,8 wie der Technikanteil bisher (0,6 + Passen + Technik): Anheben und Skala bleiben für Torhüter gleich
+  def: { tackling: 0.4, pace: 0.3, passing: 0.3 },
+  mid: { tackling: 0.25, pace: 0.2, technique: 0.15, passing: 0.1, shooting: 0.1, strength: 0.1, stamina: 0.05 },
+  fwd: { shooting: 0.35, pace: 0.15, technique: 0.15, tackling: 0.15, strength: 0.15, stamina: 0.05 },
+};
+// Ausgleich je Position (Punkte): Mittel des Spielerpools (25 000) mit V3 auf das Mittel mit den alten Gewichten gehoben
+// (Abwehr 45,1 → 45,8, Mittelfeld 42,4 → 46,7, Torwart 50,5 → 54,2, Sturm gleich). So bleibt die Skala – Ligaziele, Pokal-,
+// Europapokal- und Entwicklungstabellen sind in ihr geeicht –, nur die Reihenfolge innerhalb einer Position ändert sich (hergeleitet).
+export const RATING_OFFSET_V3 = { gk: 3.7, def: 0.7, mid: 4.3, fwd: 0 };
+// Gewichte je Stärkemodell: bis 3 RATING_WEIGHTS, ab 4 RATING_WEIGHTS_V3. Aktives Modell = das der geladenen Karriere
+// (career.js createCareer/migrateCareer setzen es, wie registerCustomPlayers); ohne Karriere (Engine, Tests) Modell 3.
+export const RATING_MODEL = { model: 3 };
+export const weightsFor = (model = RATING_MODEL.model) => (model >= 4 ? RATING_WEIGHTS_V3 : RATING_WEIGHTS);
+export const useRatingModel = (model) => (RATING_MODEL.model = model ?? 1);
+
 // Besonderheiten zählen mit: Ex-Profis spielen deutlich über ihren Laufwerten.
 export const TRAIT_RATING = { ex_profi: 12, meckerer: -2, raucher: -2 };
 
 // max: Obergrenze der Stärke – 99 im alten Modell, im Stärkemodell 2 (neue Karrieren) ohne Deckel (Konzept 12.2).
-export function ratePlayer(p, max = 99) {
-  const w = RATING_WEIGHTS[p.position] ?? RATING_WEIGHTS.mid;
+export function ratePlayer(p, max = 99, model = RATING_MODEL.model) {
+  const W = weightsFor(model);
+  const w = W[p.position] ?? W.mid;
   let sum = 0;
   for (const [k, v] of Object.entries(w)) sum += p.attrs[k] * v;
-  const bonus = p.traits.reduce((b, t) => b + (TRAIT_RATING[t] ?? 1), 0);
+  const bonus = p.traits.reduce((b, t) => b + (TRAIT_RATING[t] ?? 1), 0) + (model >= 4 ? RATING_OFFSET_V3[p.position] ?? RATING_OFFSET_V3.mid : 0);
   return Math.max(1, Math.min(max, Math.round(sum * 100 + bonus)));
 }
 

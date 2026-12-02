@@ -10,7 +10,7 @@ import { autoTrip } from './trip.js';
 import { absenceMul as facilityAbsence, capacity, fansMul, growthMul, recruitBonus, weeklyFacilities, youthExtra, youthGrowthMul } from './facilities.js';
 import { applyPlatz, ensureVertrag, nachholAbsence, platz, platzNewSeason, sperreCheck, sperreText, weeklyPlatz } from './platz.js';
 import { createRng } from '../core/rng.js';
-import { createPlayerPool, ratePlayer } from '../sim/generator.js';
+import { createPlayerPool, ratePlayer, useRatingModel } from '../sim/generator.js';
 import { slotRating } from '../sim/position.js';
 import { ensureMind, MIND, MIND_KEYS } from '../sim/mind.js';
 import { ATTR_KEYS, ensureStrength } from '../sim/strength.js';
@@ -168,7 +168,8 @@ export function playerOf(career, idx) {
   const pn = career.proNiv?.[idx]; // Profi-Niveau 9/10 (squadPicker)
   const own = career.custom?.[idx];
   const model3 = (career.strength ?? 1) >= 3;
-  const base = model3 && own?.niv ? liftedAt(own, own.niv) : model3 && !own && idx < CUSTOM_BASE ? (pn ? liftedAt(rawPlayer(career, idx), pn) : lifted(rawPlayer(career, idx))) : rawPlayer(career, idx);
+  const sm = career.strength ?? 1;
+  const base = model3 && own?.niv ? liftedAt(own, own.niv, sm) : model3 && !own && idx < CUSTOM_BASE ? (pn ? liftedAt(rawPlayer(career, idx), pn, sm) : lifted(rawPlayer(career, idx), undefined, sm)) : rawPlayer(career, idx);
   const delta = career.players[idx]?.delta;
   const years = (career.season ?? 1) - 1;
   const extra = career.players[idx]?.addTraits; // z. B. „Ex-Profi" nach der Rückkehr
@@ -182,7 +183,7 @@ export function playerOf(career, idx) {
   const job = career.players[idx]?.job; // Jobwechsel aus einer Lebensgeschichte
   const profession = job ? job : base.profession.startsWith('Schüler') && age >= 19 ? (base.poolIndex % 2 ? 'Student (1. Semester)' : 'Azubi Bürokaufmann') : base.profession;
   const p = { ...base, attrs, age, profession, traits: extra ? [...new Set([...base.traits, ...extra])] : base.traits, look: agedLook(base.look, base.age, age, idx) };
-  p.rating = ratePlayer(p, model >= 3 ? Infinity : 99); // Stärkemodell 3: ohne Deckel bei 99
+  p.rating = ratePlayer(p, model >= 3 ? Infinity : 99, model); // Stärkemodell 3: ohne Deckel bei 99; 4: Gewichte V3
   return p;
 }
 
@@ -247,8 +248,9 @@ export function setSquadExtra(career, extra) {
 // level (Stärkemodell 3, Konzept Spielerstärke 12.5): Spieler nach Niveau statt nach Klasse – ein Verein zieht Spieler seines
 // Liga-Niveaus, stärkere Vereine (reichere Klassenmischung als der Ligaschnitt) auch ein paar vom Niveau darüber, schwächere
 // vom Niveau darunter. Die Klassen (Etiketten OK bis Ex-Profi) kommen dann in der Mischung der Freizeitliga.
-// Stärkemodell neuer Karrieren: 2 = Werte über 1 erlaubt; 3 = Niveau je Spieler (Konzept 12.5, wird mit Durchgang 4 eingeschaltet).
-export const STRENGTH_MODEL = 3;
+// Stärkemodell neuer Karrieren: 2 = Werte über 1 erlaubt; 3 = Niveau je Spieler (Konzept 12.5, wird mit Durchgang 4 eingeschaltet);
+// 4 = Stärke nach Gewichten V3 (Balancing-QA V6b, sim/generator.js RATING_WEIGHTS_V3), auch fürs Anheben.
+export const STRENGTH_MODEL = 4;
 export const PRO_MODEL = 1; // Konzept Profiligen, Nutzerentscheid 2026-11-05
 // Profiligen (pro: career.proNiv): Spieler für Niveau 9 und 10 kommen aus dem Pool der Niveaus 6–8 und bekommen ihr Profi-Niveau
 // fest zugeschrieben (playerOf hebt sie dann an) – der Pool hat oben zu wenige Spieler für ganze Profiligen.
@@ -323,6 +325,7 @@ export function clubNiveaus(tiers, level, top = 8) {
 export function createCareer({ seed = Date.now() % 1e9, club = {}, coach = null, leagueSize = 6 } = {}) {
   const names = nameEditionFor(getLang());
   setNameEdition(names);
+  useRatingModel(STRENGTH_MODEL);
   const rng = createRng(seed);
   const league = LEAGUES[1];
   const pick = squadPicker(rng, new Set(), STRENGTH_MODEL >= 3 ? 1 : null);
@@ -932,6 +935,7 @@ export function addRumor(career, rng, source) {
 
 // Alte Spielstände ohne Gerüchteküche nachrüsten.
 export function migrateCareer(career) {
+  useRatingModel(career.strength);
   registerCustomPlayers(career);
   // Trikotmuster der anderen Vereine nachrüsten (alte Stände kannten nur uni).
   const defs = Object.values(LEAGUES).flatMap((l) => l.clubs);

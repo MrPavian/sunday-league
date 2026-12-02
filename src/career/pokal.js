@@ -11,7 +11,7 @@
 // Gespielt wird im Format des Gastgebers: Wer als Bezirksligist zum Kreisklassen-Verein muss, spielt 7 gegen 7.
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
-import { PRO_TARGET, slopeAt } from '../sim/niveau.js';
+import { PRO_TARGET, slopeAt, techShare } from '../sim/niveau.js';
 import { createMatch, EXTRA_SHARE, MATCH, matchDuration, setVenueHome } from '../sim/match.js';
 import { BUND_PITCHES, PITCHES } from '../sim/pitch.js';
 import { shootoutScore } from '../sim/shootout.js';
@@ -183,7 +183,7 @@ export function bundDraw(c, cup) {
   }
   const m3 = (c.strength ?? 1) >= 3;
   const squad = squadPicker(rng, takenIndices(c), m3 ? OBERLIGA_LEVEL : null)(def.tiers, SQUAD_SHAPES.xxl);
-  for (const idx of squad) c.players[idx] = { ...fresh(), delta: m3 ? profiDelta(klass) : Object.fromEntries(PROFI_ATTRS.map((k) => [k, klass.boost])) };
+  for (const idx of squad) c.players[idx] = { ...fresh(), delta: m3 ? profiDelta(klass, playerOf(c, idx).position, c.strength) : Object.fromEntries(PROFI_ATTRS.map((k) => [k, klass.boost])) };
   const guest = { ...def, id: `pokal-bund-${def.id}`, human: false, venue: 'grossfeld', squad, level: klass.level, klass: klass === PROFI_KLASSEN.erst ? 'erst' : klass === PROFI_KLASSEN.zweit ? 'zweit' : 'amateur' };
   cup.guests.push(guest);
   cup.levels[guest.id] = guest.level;
@@ -372,14 +372,24 @@ export const QUICK_BUND = { perPoint: 0.04 };
 // Oberliga: Regionalliga 141, 3. Liga 156, 2. Liga 171, Bundesliga 186 – Konzept Abschnitt 10, Spielwerte); Tempo und Ausdauer
 // behalten den alten Profi-Zuschlag (gedeckelt bei 0,98). 0,7 = Anteil der Technikwerte an der Stärke (Gewichte, generator.js).
 export const FIELD_STRENGTH_3 = { erst: [186, 3], zweit: [171, 3], amateur: [129, 3] };
-function profiDelta(klass) {
-  const tech = ((PRO_TARGET[klass.level] ?? 129) - 129) / (100 * 0.7);
+// Stärkemodell 4 (Balancing-QA V6b, Bericht 17): Zuschlag nach dem Technikanteil der Position (sim/niveau.js techShare), wie beim
+// Anheben auf ein Niveau – so trifft die Stärkezahl der Profis ihr Ziel auch mit den neuen Gewichten.
+// Balancing-QA I22 (docs/BALANCING-QA-18-I22-POKAL.md): Seit den längeren Halbzeiten auf dem Großfeld (V4) setzt sich der Profi
+// gegen den Amateur fast immer durch (Oberligist weiter in 0,5–1 % statt 3–5 %). Profis lassen im Pokal gegen Amateure Stammkräfte
+// draußen: ihr Zuschlag über dem Oberliga-Niveau (129) sinkt im Bundespokal um den Anteil share (Spielwert, per Messung eingestellt;
+// ein fester Abzug traf Zweit- und Erstligist nicht zugleich). Schalter aus = wie vorher.
+export const BUND_ROTATION = { on: true, share: 0.5 };
+export function profiDelta(klass, pos = 'mid', model = 3) {
+  const target = 129 + ((PRO_TARGET[klass.level] ?? 129) - 129) * (BUND_ROTATION.on ? 1 - BUND_ROTATION.share : 1);
+  const tech = (target - 129) / (100 * (model >= 4 ? techShare(pos, model) : 0.7));
   return Object.fromEntries(PROFI_ATTRS.map((k) => [k, k === 'pace' || k === 'stamina' ? klass.boost : tech]));
 }
 // Gegen Profis (Abstand 50–70 Punkte) ist die Engine flacher: Oberligist (≈ 125) gegen Zweit-/Erstligist (179 / 194), weiter in 5,5 % /
 // 3,0 % (scripts/bundespokal-calibrate.mjs … oberliga, je 200 Spiele; Tore 0,33 : 2,64 bzw. 0,20 : 2,76 in den ersten 100).
 // QUICK_BUND3 so eingestellt, dass das Schnellmodell dazu passt: 0,02 → 5,1 % / 1,4 % (0,019: 6,3 / 2,2; 0,018: 7,6 / 2,8).
-export const QUICK_BUND3 = { perPoint: 0.02 };
+// I22 (Bericht 18): mit längeren Halbzeiten und Rotation (BUND_ROTATION 0,5) Engine 6,3 % / 3,0 % (je 400 Spiele, Modell 4);
+// Schnellmodell 0,032 → 7,1 / 3,5 %, 0,033 → 6,9 / 3,0 %, **0,034 → 5,9 / 2,7 %**, 0,035 → 5,4 / 2,1 %.
+export const QUICK_BUND3 = { perPoint: 0.034 };
 export function quickSlope(c, sa, sb, bund = false) {
   if ((c?.strength ?? 1) < 3) return bund ? QUICK_BUND.perPoint : QUICK.perPoint;
   if (bund) return QUICK_BUND3.perPoint;
@@ -506,8 +516,11 @@ function playFieldRound(c, cup, r, humanTie) {
     // Heimrecht: Amateur gegen Profi immer der Amateur, sonst der zuerst Gezogene (§ 46 DFB-SpO).
     const ama = (id) => lvl(id) < LEVEL_PROFI;
     const [a, b] = ama(rest[i + 1]) && !ama(rest[i]) ? [rest[i + 1], rest[i]] : [rest[i], rest[i + 1]];
-    const d = str(a) - str(b);
-    const pp = quickSlope(c, str(a), str(b), true);
+    // I22: Profi gegen Amateur mit Rotation (BUND_ROTATION, wie profiDelta beim Gegner des eigenen Vereins).
+    const rot = (x, y) => (BUND_ROTATION.on && (c.strength ?? 1) >= 3 && !ama(x) && ama(y) ? 129 + (str(x) - 129) * (1 - BUND_ROTATION.share) : str(x));
+    const sa = rot(a, b), sb = rot(b, a);
+    const d = sa - sb;
+    const pp = quickSlope(c, sa, sb, true);
     const lh = QUICK.base * Math.exp(pp * d + QUICK.home);
     const la = QUICK.base * Math.exp(-pp * d);
     const t = { round: r, home: a, away: b, result: { home: poisson(rng, lh), away: poisson(rng, la) }, pens: null };

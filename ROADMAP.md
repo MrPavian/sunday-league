@@ -392,6 +392,9 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     weniger +100 % Kraftverbrauch beim Laufen; Großfeld Rot ab Anpfiff +0,06 → −0,80 Tore. Teil 2 (freier Mann, `FREE_MAN`) gemessen ohne Wirkung, Schalter aus.
     **V6a Teil 1 ✅ 2026-12-01** Technik wirkt kaum (Bericht 16): nicht die Dämpfung über 1; gegen die Grätsche half Technik nie.
     `SLIDE_DODGE` in `sim/tackles.js` (k = 1): der technisch Bessere zieht den Ball weg; Technik +0,3 Großfeld Niveau 5 +0,08 → +0,21 Tore. Teil 2 (Tricks nur mit Aussicht, `TRICK_SENSE`) gemessen ohne Wirkung, Schalter aus.
+    **V6b ✅ 2026-12-02** Gewichte der Stärkezahl (Bericht 17): `RATING_WEIGHTS_V3` nach Wirkung im Spiel, Stärkemodell 4 (nur neue
+    Karrieren), Skala je Position ausgeglichen; Vereinsstärke je Liga ±0,6. **I22 ✅** Bundespokal (Bericht 18): `BUND_ROTATION` 0,5,
+    Oberligist gegen Profi weiter 0,5 → 6,3 / 3,0 %.
 - **Phase 12 – Manager-Beratung ✅ 2026-11-26** (`intel/advice.js`, `docs/ADVANCED-FOOTBALL-SYSTEM-12-ADVICE.md`,
   `scripts/afs-advice.mjs`). Co-Trainer-Hinweis auf der Startseite: ab 5 Spielen, höchstens einer je Woche (selten: je zwei),
   derselbe Befund frühestens nach 4 Wochen, Beleg und genau ein Spielplan-Befehl, nie ein Stilwechsel (Nutzerentscheidung).

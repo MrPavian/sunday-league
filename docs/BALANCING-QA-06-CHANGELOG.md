@@ -117,3 +117,25 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
   (Bericht 16, Abschnitt 7).
 - **Prüfung:** Golden unverändert; neuer Test in `tests/slideDodge.test.js` (Schalter aus).
 
+## 2026-12-02 – V6b: Gewichte der Stärkezahl (Stärkemodell 4)
+
+- **Freigabe:** Nutzer 2026-12-02 „Anzeige und Anheben“, „Nur neue Karrieren“, „Voll umsetzen (Modell 4)“, „Zuschlag je Position“.
+- **Problem:** Anzeige-Stärke und Wirkung auseinander (I10).
+- **Beleg:** `docs/BALANCING-QA-17-V6B-GEWICHTE.md` (Regression 6 000 Spiele, Skala, Vereinsstärke je Liga, Wirkung je Punkt).
+- **Parameter:** neu `sim/generator.js` `RATING_WEIGHTS_V3` (hergeleitet aus der Regression), `RATING_OFFSET_V3` (Torwart +3,7,
+  Abwehr +0,7, Mittelfeld +4,3, Sturm 0; hergeleitet aus dem Poolmittel); `career/career.js` `STRENGTH_MODEL` 3 → 4.
+- **Änderung:** neue Karrieren bewerten und heben Spieler mit V3 an; Profi-Zuschlag je Position. Vereinsstärke je Liga ±0,6,
+  Wirkung je Punkt gleich (0,0275). Im Spiel steigen Mittelfeld- und Sturmspieler je Niveau stärker in ihren Technikwerten.
+- **Prüfung:** vitest 1 687 grün, Golden unverändert; keine Teständerungen.
+
+## 2026-12-02 – I22: Rotation der Profis im Bundespokal
+
+- **Freigabe:** Nutzer 2026-12-02 „Als nächsten Schritt“, „Mit I22 zusammen“.
+- **Problem:** Oberligist kommt gegen Profis nur noch in 0,5–1 % weiter (Vorgabe 3–5 %), seit den längeren Halbzeiten (V4).
+- **Beleg:** `docs/BALANCING-QA-18-I22-POKAL.md`.
+- **Parameter:** neu `career/pokal.js` `BUND_ROTATION.share` = 0,5 (Spielwert, per Messung); `QUICK_BUND3.perPoint` 0,02 → 0,034
+  (an der Engine gemessen).
+- **Änderung:** Schalter `BUND_ROTATION` (an): Zuschlag der Profis über dem Oberliga-Niveau gegen Amateure halbiert. Weiter:
+  Zweitligist 0,5 → 6,3 %, Erstligist 0,5 → 3,0 % (je 400 Spiele).
+- **Prüfung:** vitest 1 687 grün; keine Teständerungen.
+
