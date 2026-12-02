@@ -19,7 +19,7 @@
 //  - Ganz oben (1. Liga) gibt es keinen Aufstieg mehr.
 import { tr } from '../core/i18n.js';
 import { maxLevel } from './clubs.js';
-import { facilities, hasFacility } from './facilities.js';
+import { facilities, hasFacility, isBuilt } from './facilities.js';
 import { OPS_COST } from './finances.js';
 
 // Anteil der CPU-Meister, die auf den Aufstieg aus Stufe l verzichten (Spielwerte, unten öfter).
@@ -43,7 +43,7 @@ export function championWaives(c, rows, level = c.level ?? 1) {
 
 // Leistungszentrum: Vereine der Bundesliga und 2. Bundesliga müssen eines führen (§ 3 Nr. 2 Lizenzordnung; DFB, „FAQ zur
 // Lizenzierung von Leistungszentren“, https://www.dfb.de/news/faq-zur-lizenzierung-von-leistungszentren) – seit 2001 bzw. 2002.
-const NLZ_NEED = (c) => (facilities(c), { id: 'nlz', label: tr('Nachwuchsleistungszentrum', 'Youth academy (NLZ)'), ok: hasFacility(c, 'nlz') });
+const NLZ_NEED = (c) => (facilities(c), { id: 'nlz', label: tr('Nachwuchsleistungszentrum', 'Youth academy (NLZ)'), ok: hasFacility(c, 'nlz'), fac: ['nlz'] });
 
 // Was die Zulassung für Stufe `target` verlangt – Liste mit erfüllt/nicht erfüllt.
 export function licenseNeeds(c, target) {
@@ -51,27 +51,29 @@ export function licenseNeeds(c, target) {
   const reserve = RESERVE_WEEKS * (OPS_COST[target] ?? 0);
   const items = target >= 12
     ? [
-        { id: 'stadion', label: tr('Stadion mit 15 000 Plätzen, davon 8000 Sitzplätze (Sitzplatzausbau)', 'Stadium with 15,000 places incl. 8,000 seats (seating expansion)'), ok: hasFacility(c, 'sitzplatz8000') },
-        { id: 'rasen', label: tr('Rasenheizung', 'Undersoil heating'), ok: hasFacility(c, 'rasenheizung') },
-        { id: 'flutlicht', label: tr('Flutlicht mit 1800 Lux', 'Floodlights of 1,800 lux'), ok: hasFacility(c, 'flutlicht1800') },
+        { id: 'stadion', label: tr('Stadion mit 15 000 Plätzen, davon 8000 Sitzplätze (Sitzplatzausbau)', 'Stadium with 15,000 places incl. 8,000 seats (seating expansion)'), ok: hasFacility(c, 'sitzplatz8000'), fac: ['sitzplatz8000'] },
+        { id: 'rasen', label: tr('Rasenheizung', 'Undersoil heating'), ok: hasFacility(c, 'rasenheizung'), fac: ['rasenheizung'] },
+        { id: 'flutlicht', label: tr('Flutlicht mit 1800 Lux', 'Floodlights of 1,800 lux'), ok: hasFacility(c, 'flutlicht1800'), fac: ['flutlicht1800'] },
         NLZ_NEED(c),
       ]
     : target >= 11
     ? [
-        { id: 'stadion', label: tr('Stadion mit 15 000 Plätzen, 3000 überdachte Sitzplätze (Arena)', 'Stadium with 15,000 places, 3,000 covered seats (arena)'), ok: hasFacility(c, 'arena') },
-        { id: 'rasen', label: tr('Rasenheizung', 'Undersoil heating'), ok: hasFacility(c, 'rasenheizung') },
-        { id: 'flutlicht', label: tr('Flutlicht mit 1200 Lux', 'Floodlights of 1,200 lux'), ok: hasFacility(c, 'flutlicht1200') },
+        { id: 'stadion', label: tr('Stadion mit 15 000 Plätzen, 3000 überdachte Sitzplätze (Arena)', 'Stadium with 15,000 places, 3,000 covered seats (arena)'), ok: hasFacility(c, 'arena'), fac: ['arena'] },
+        { id: 'rasen', label: tr('Rasenheizung', 'Undersoil heating'), ok: hasFacility(c, 'rasenheizung'), fac: ['rasenheizung'] },
+        { id: 'flutlicht', label: tr('Flutlicht mit 1200 Lux', 'Floodlights of 1,200 lux'), ok: hasFacility(c, 'flutlicht1200'), fac: ['flutlicht1200'] },
         NLZ_NEED(c),
       ]
     : target >= 10
     ? [
-        { id: 'stadion', label: tr('Stadion mit 5001 Plätzen, 2000 Sitzplätze (Drittliga-Stadion)', 'Stadium with 5,001 places, 2,000 seats (third-division stadium)'), ok: hasFacility(c, 'drittliga') || hasFacility(c, 'arena') },
-        { id: 'flutlicht', label: tr('Flutlicht mit 800 Lux', 'Floodlights of 800 lux'), ok: hasFacility(c, 'flutlicht800') },
+        { id: 'stadion', label: tr('Stadion mit 5001 Plätzen, 2000 Sitzplätze (Drittliga-Stadion)', 'Stadium with 5,001 places, 2,000 seats (third-division stadium)'), ok: hasFacility(c, 'drittliga') || hasFacility(c, 'arena'), fac: ['drittliga', 'arena'] },
+        { id: 'flutlicht', label: tr('Flutlicht mit 800 Lux', 'Floodlights of 800 lux'), ok: hasFacility(c, 'flutlicht800'), fac: ['flutlicht800'] },
       ]
     : [
-        { id: 'stadion', label: tr('Stadion mit 2500 Plätzen (Stadionausbau)', 'Stadium with 2,500 places (stadium upgrade)'), ok: ['stadion', 'drittliga', 'arena'].some((id) => hasFacility(c, id)) },
-        { id: 'flutlicht', label: tr('Flutlicht', 'Floodlights'), ok: hasFacility(c, 'flutlicht') },
+        { id: 'stadion', label: tr('Stadion mit 2500 Plätzen (Stadionausbau)', 'Stadium with 2,500 places (stadium upgrade)'), ok: ['stadion', 'drittliga', 'arena'].some((id) => hasFacility(c, id)), fac: ['stadion', 'drittliga', 'arena'] },
+        { id: 'flutlicht', label: tr('Flutlicht', 'Floodlights'), ok: hasFacility(c, 'flutlicht'), fac: ['flutlicht'] },
       ];
+  // Stillgelegt (debt.js, leere Kasse): gebaut, zählt aber nicht – Nutzerentscheid 2026-12-02 „Stilllegen blockiert“.
+  for (const x of items) if (!x.ok && x.fac?.some((id) => isBuilt(c, id))) x.label += tr(' – stillgelegt, die Kasse trägt die Nebenkosten nicht', ' – mothballed, the till cannot cover the running costs');
   items.push({ id: 'geld', label: tr(`Finanznachweis: ${reserve.toLocaleString('de-DE')} € Rücklage`, `Proof of funds: €${reserve.toLocaleString('en-GB')} in reserve`), ok: (c.cash ?? 0) >= reserve });
   return items;
 }

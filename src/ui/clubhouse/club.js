@@ -527,7 +527,9 @@ export const clubScreens = {
       const cost = buildCost(c, id, 'handwerker');
       const costE = buildCost(c, id, 'einsatz');
       const state = built
-        ? `<span class="ok">${tr('steht seit Saison', 'built in season')} ${built}</span>`
+        ? f.dormant?.[id]
+          ? `<span class="warn">${tr('stillgelegt – keine Kasse für die Nebenkosten', 'mothballed – no money for running costs')}</span>`
+          : `<span class="ok">${tr('steht seit Saison', 'built in season')} ${built}</span>`
         : building
           ? `<span class="warn">${tr('im Bau, noch', 'under construction,')} ${f.building.weeks} ${plural(f.building.weeks, 'Woche', 'Wochen', 'week', 'weeks')}${tr('', ' to go')}</span>`
           : queueIdx(id) >= 0

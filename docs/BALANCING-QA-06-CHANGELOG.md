@@ -149,3 +149,15 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
 - **Prüfung:** vitest 1 690 grün (neu `tests/profileNiveau.test.js`), Golden unverändert.
 - **Teständerung:** `tests/fixtures/qa-baseline.json` neu geschrieben (Freigabe).
 
+## 2026-12-02 – V8: Leere Kasse je Schwierigkeitsgrad
+
+- **Freigabe:** Nutzer 2026-12-02 „Je nach Schwierigkeitsgrad ein Mix aus 1, 2, 3“, „auch im normalen Schwierigkeitsgrad irgendwann
+  Punktabzug und Entlassung“, Zulassung „Stilllegen blockiert“.
+- **Problem:** Nebenkosten buchten ins Minus ohne Folge (I19).
+- **Beleg:** `docs/BALANCING-QA-20-V8-KASSE.md`.
+- **Parameter:** neu `career/debt.js` `CASH_RULE` (Spielwerte: Reserve 4 Wochen, Vertrauen −4 je Zuschuss, 3 freie Zuschüsse, dann
+  1 Punkt; Schulden: Stimmung −0,02 und Vertrauen −3 je Woche, je 8 Wochen 3 Punkte).
+- **Änderung:** Entspannt stilllegen, Normal Vorstand gleicht aus (Vertrauen, Punktabzug), Hart Schulden mit Punktabzug; Punktabzug in
+  der Tabelle; stillgelegte Ausbauten zählen nicht für die Zulassung.
+- **Prüfung:** vitest 1 696 grün (neu `tests/debt.test.js`), Golden unverändert.
+

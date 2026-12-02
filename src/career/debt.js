@@ -1,0 +1,104 @@
+// Leere Kasse (Balancing-QA V8, docs/BALANCING-QA-20-V8-KASSE.md, Problem I19). Bisher wurden die Nebenkosten der Ausbauten jede Woche
+// gebucht, auch ins Minus und ohne Folge – sonst gilt „Schulden gibt es nicht“. Nutzerentscheid 2026-12-02: je nach Schwierigkeitsgrad,
+// und auch auf „Normal“ soll es irgendwann Punktabzug und Entlassung geben.
+//  - entspannt: Reicht die Kasse nicht, wird der teuerste Ausbau stillgelegt (keine Wirkung, keine Kosten), bis wieder Geld da ist.
+//  - normal: Der Vorstand gleicht die Kasse auf 0 aus und verliert dafür Vertrauen (Entlassung über das Vertrauen, pressure.js); ab dem
+//    (free + 1). Zuschuss einer Saison zusätzlich Punktabzug. Karrieren ohne Vorstand (alte Spielstände): wie entspannt.
+//  - hart: Die Kasse darf ins Minus. Solange sie im Minus ist, sinken Stimmung und Vertrauen jede Woche (Käufe und Ausbau prüfen die
+//    Kasse ohnehin); je weeks Wochen am Stück im Minus Punktabzug.
+// Alle Größen sind Spielwerte. Schalter aus = wie vorher (Buchung ins Minus ohne Folge).
+import { tr } from '../core/i18n.js';
+import { difficultyOf } from './difficulty.js';
+import { adjustMood } from './events.js';
+import { book } from './finances.js';
+import { humanClub } from './career.js';
+import { board } from './pressure.js';
+import { chronicle } from './sagas.js';
+
+export const CASH_RULE = { on: true, reserve: 4, trustHit: 4, free: 3, bailoutPoints: 1, weeks: 8, debtPoints: 3, debtMood: 0.02, debtTrust: 3 };
+
+export function cashRule(c) {
+  if (!CASH_RULE.on) return 'alt';
+  const d = difficultyOf(c);
+  if (d === 'hart') return 'schulden';
+  if (d === 'normal' && c.pressure) return 'vorstand';
+  return 'stilllegen';
+}
+
+const say = (c, text) => c.week?.chat.push({ from: null, text, time: 'Mo 09:10' });
+const fin = (c) => (c.debt ??= { season: c.season, bailouts: 0, minusWeeks: 0 });
+function seasonFin(c) {
+  const f = fin(c);
+  if (f.season !== c.season) Object.assign(f, { season: c.season, bailouts: 0 });
+  return f;
+}
+
+// Punktabzug in der laufenden Saison (career.js table zieht ihn ab).
+export function deductPoints(c, pts, why) {
+  const id = humanClub(c).id;
+  const d = ((c.deductions ??= {})[c.season] ??= {});
+  d[id] = (d[id] ?? 0) + pts;
+  chronicle(c, tr(`Punktabzug: ${pts} ${pts === 1 ? 'Punkt' : 'Punkte'} (${why}).`, `Point deduction: ${pts} ${pts === 1 ? 'point' : 'points'} (${why}).`));
+  say(c, tr(`Der Verband zieht uns ${pts} ${pts === 1 ? 'Punkt' : 'Punkte'} ab – ${why}.`, `The association deducts ${pts} ${pts === 1 ? 'point' : 'points'} – ${why}.`));
+}
+export const deductionOf = (c, clubId, season = c.season) => c.deductions?.[season]?.[clubId] ?? 0;
+
+// Stillgelegte Ausbauten (Regel „stilllegen“): wirken nicht und kosten nichts.
+export const isDormant = (c, id) => !!c.facilities?.dormant?.[id];
+
+// Nebenkosten der Woche zahlen. upkeepOf(id) = Kosten eines Ausbaus, ids = gebaute Ausbauten. Gibt nichts zurück.
+export function payUpkeep(c, ids, upkeepOf, text, nameOf = (id) => id) {
+  const rule = cashRule(c);
+  const f = c.facilities;
+  if (rule !== 'stilllegen' && f?.dormant) {
+    for (const id of Object.keys(f.dormant)) delete f.dormant[id]; // Regel gewechselt (Schwierigkeitsgrad): alles wieder in Betrieb
+  }
+  if (rule === 'stilllegen') {
+    f.dormant ??= {};
+    const sum = (list) => list.reduce((s, id) => s + upkeepOf(id), 0);
+    // Wieder in Betrieb, sobald die Kasse alle Nebenkosten für reserve Wochen trägt.
+    const sleeping = Object.keys(f.dormant);
+    if (sleeping.length && c.cash >= sum(ids) * CASH_RULE.reserve) {
+      for (const id of sleeping) delete f.dormant[id];
+      say(c, tr('Die Kasse reicht wieder: Alle stillgelegten Ausbauten sind wieder in Betrieb.', 'The money is back: all mothballed facilities are running again.'));
+    }
+    let active = ids.filter((id) => !f.dormant[id] && upkeepOf(id) > 0).sort((a, b) => upkeepOf(b) - upkeepOf(a));
+    while (active.length && c.cash < sum(active)) {
+      const id = active.shift();
+      f.dormant[id] = c.season;
+      say(c, tr(`Kein Geld für die Nebenkosten: ${nameOf(id)} ist stillgelegt, bis wieder Geld in der Kasse ist.`, `No money for running costs: ${nameOf(id)} is mothballed until there is money again.`));
+    }
+    const cost = sum(active);
+    if (cost) book(c, text, -cost);
+    return;
+  }
+  const cost = ids.reduce((s, id) => s + upkeepOf(id), 0);
+  if (cost) book(c, text, -cost);
+  if (rule === 'vorstand' && c.cash < 0) {
+    const s = seasonFin(c);
+    book(c, tr('Zuschuss vom Vorstand (leere Kasse)', 'Board subsidy (empty till)'), -c.cash);
+    s.bailouts++;
+    const b = board(c);
+    b.trust = Math.max(0, b.trust - CASH_RULE.trustHit);
+    say(c, tr('Erwin hat die Kasse ausgeglichen. „Das ist kein Dauerzustand, Trainer.“', 'Erwin balanced the books. "This can\'t go on, coach."'));
+    if (s.bailouts > CASH_RULE.free) deductPoints(c, CASH_RULE.bailoutPoints, tr('wiederholte Zuschüsse wegen leerer Kasse', 'repeated subsidies for an empty till'));
+  }
+}
+
+// Jede Woche: Folgen einer Kasse im Minus (Regel „schulden“).
+export function weeklyDebt(c) {
+  if (cashRule(c) !== 'schulden') return;
+  const f = fin(c);
+  if ((c.cash ?? 0) >= 0) {
+    f.minusWeeks = 0;
+    return;
+  }
+  f.minusWeeks++;
+  adjustMood(c, -CASH_RULE.debtMood);
+  if (c.pressure) {
+    const b = board(c);
+    b.trust = Math.max(0, b.trust - CASH_RULE.debtTrust);
+  }
+  if (f.minusWeeks === 1) say(c, tr('Die Kasse ist im Minus. Keine Käufe, kein Ausbau – und der Vorstand schaut genau hin.', 'The till is in the red. No signings, no building – and the board is watching closely.'));
+  if (f.minusWeeks % CASH_RULE.weeks === 0) deductPoints(c, CASH_RULE.debtPoints, tr(`${f.minusWeeks} Wochen mit Schulden`, `${f.minusWeeks} weeks in debt`));
+}

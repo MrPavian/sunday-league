@@ -11,6 +11,7 @@ import { absenceMul as facilityAbsence, capacity, fansMul, growthMul, recruitBon
 import { applyPlatz, ensureVertrag, nachholAbsence, platz, platzNewSeason, sperreCheck, sperreText, weeklyPlatz } from './platz.js';
 import { createRng } from '../core/rng.js';
 import { createPlayerPool, ratePlayer, useRatingModel } from '../sim/generator.js';
+import { deductionOf, weeklyDebt } from './debt.js';
 import { slotRating } from '../sim/position.js';
 import { ensureMind, MIND, MIND_KEYS } from '../sim/mind.js';
 import { ATTR_KEYS, ensureStrength } from '../sim/strength.js';
@@ -1497,6 +1498,7 @@ export function finishRound(career) {
   weeklyYouthMatches(career, ownKids(career)); // Jugendspieltag am Wochenende
   weeklyBridge(career); // A-Jugend trainiert bei der Ersten mit
   weeklyFacilities(career);
+  weeklyDebt(career);
   const platzNotes = weeklyPlatz(career); // Verschleiß, Pflege des Platzwarts, Grundsteuer
   clubLifeWeek(career); // Förderverein, Beitrag, Kassenwart
   weeklyFitness(career, playerOf, humanClub(career).squad); // erst erholen …
@@ -1625,7 +1627,11 @@ export function table(career) {
   const games = [];
   for (const round of career.fixtures) for (const f of round) if (f.result) games.push({ home: f.home, away: f.away, hg: f.result.home, ag: f.result.away });
   const list = Object.values(rows);
-  for (const r of list) r.id = r.club.id;
+  for (const r of list) {
+    r.id = r.club.id;
+    const ded = deductionOf(career, r.id); // Punktabzug (debt.js, Balancing-QA V8)
+    if (ded) (r.pts -= ded), (r.deducted = ded);
+  }
   return rankTable(list, games, { fallback: (x, y) => x.club.name.localeCompare(y.club.name) });
 }
 

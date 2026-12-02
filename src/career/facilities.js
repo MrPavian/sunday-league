@@ -6,6 +6,7 @@ import { createRng } from '../core/rng.js';
 import { humanClub } from './career.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
+import { isDormant, payUpkeep } from './debt.js';
 import { first, outcome, sitOut } from './outcomes.js';
 import { isCoach } from './personal.js';
 import { chronicle } from './sagas.js';
@@ -102,7 +103,8 @@ export function facilities(c) {
   return c.facilities;
 }
 export const KUNST_HIRE = 8; // Spielwert €/Woche
-export const hasFacility = (c, id) => !!c.facilities?.built?.[id];
+export const hasFacility = (c, id) => !!c.facilities?.built?.[id] && !isDormant(c, id); // stillgelegt (debt.js): ohne Wirkung
+export const isBuilt = (c, id) => !!c.facilities?.built?.[id];
 // Ausbauten, die auf dem eigenen Platz in 3D zu sehen sind (render/venues/grounds.js).
 export const GROUND_IDS = ['trainingsplatz', 'athletik', 'trainingshalle', 'trainingszentrum', 'kraftraum', 'regeneration', 'videoraum', 'behandlungsraum', 'physio', 'medabteilung', 'vereinsbuero', 'geschaeftsstelle', 'marketing', 'jugendhaus', 'internat', 'nlz', 'parkplatz', 'fanshop', 'vorplatz'];
 // Sichtbarer Stadionausbau (render/venues/stands.js): höchste gebaute Stufe ab „stadion“, sonst null.
@@ -291,8 +293,8 @@ export function weeklyFacilities(c) {
     }
   }
   startNext(c);
-  const upkeep = Object.keys(f.built).reduce((s, id) => s + (FACILITIES[id]?.upkeep ?? 0), 0);
-  if (upkeep) book(c, tr('Nebenkosten Vereinsheim (Strom, Wasser)', 'Clubhouse running costs (power, water)'), -upkeep);
+  // Leere Kasse je nach Schwierigkeitsgrad (debt.js, Balancing-QA V8).
+  payUpkeep(c, Object.keys(f.built), (id) => FACILITIES[id]?.upkeep ?? 0, tr('Nebenkosten Vereinsheim (Strom, Wasser)', 'Clubhouse running costs (power, water)'), (id) => FACILITIES[id]?.name ?? id);
   if (hasFacility(c, 'kabine')) adjustMood(c, 0.01);
   // Kunstrasen: Schulen und Firmen mieten ihn (Spielwert).
   if (hasFacility(c, 'kunstrasen')) book(c, tr('Platzvermietung (Kunstrasen)', 'Pitch hire (artificial turf)'), KUNST_HIRE);

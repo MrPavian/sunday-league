@@ -397,6 +397,8 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     Oberligist gegen Profi weiter 0,5 → 6,3 / 3,0 %.
     **V7 ✅ 2026-12-02** Profile relativ zum Niveau (Bericht 19): `PROFILE_NIVEAU` in `sim/profiles.js`; Spielmacher auf Niveau 8
     89 → 11 %, Teamplayer, Einzelkämpfer, Ballmagnet wieder da.
+    **V8 ✅ 2026-12-02** Leere Kasse (Bericht 20): `career/debt.js` – entspannt stilllegen, normal Vorstand zahlt gegen Vertrauen
+    und Punktabzug, hart Schulden mit Punktabzug; stillgelegte Ausbauten zählen nicht für die Zulassung.
 - **Phase 12 – Manager-Beratung ✅ 2026-11-26** (`intel/advice.js`, `docs/ADVANCED-FOOTBALL-SYSTEM-12-ADVICE.md`,
   `scripts/afs-advice.mjs`). Co-Trainer-Hinweis auf der Startseite: ab 5 Spielen, höchstens einer je Woche (selten: je zwei),
   derselbe Befund frühestens nach 4 Wochen, Beleg und genau ein Spielplan-Befehl, nie ein Stilwechsel (Nutzerentscheidung).
