@@ -180,3 +180,10 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
   (Bericht 22). Die Durchbruchsquote hängt an der Messgröße, nicht an Talenten oder Streuung.
 - **Prüfung:** Golden unverändert; Tests Entwicklung grün.
 
+## 2026-12-02 – I4/I5: Spielverlauf nachgemessen (Diagnose, Schalter aus)
+
+- **Freigabe:** Nutzer 2026-12-02 „Weiter“, „Mache dann einfach weiter, bis du mich wieder brauchst“.
+- **Änderung:** Schalter `FATIGUE_DEF` in `sim/actions.js` (Müdigkeit senkt Stochern, Block, Ballklau), **aus** – kein messbarer
+  Unterschied (Bericht 23). Treiber des frühen Torgipfels ist der Kraftverbrauch beim Laufen.
+- **Prüfung:** Golden unverändert.
+

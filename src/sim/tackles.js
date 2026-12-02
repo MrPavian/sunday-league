@@ -3,7 +3,7 @@ import { cap1, contest, vs } from './skill.js';
 import { tr } from '../core/i18n.js';
 import { clamp, dist2d, len, rotate } from '../core/math.js';
 import { hasTrait } from '../data/traits.js';
-import { clampPlayer } from './actions.js';
+import { clampPlayer, defTired } from './actions.js';
 import { getPlayer } from './players.js';
 import { landAcro } from './tricks.js';
 import { hasProfile } from './profiles.js';
@@ -146,7 +146,7 @@ export function resolveTackles(m) {
         m.events.push({ type: 'tackle', playerId: p.id });
       } else {
         const win = contested
-          ? clamp(0.32 + 0.45 * cap1(p.attrs.tackling) - 0.35 * cap1(opp.attrs.technique) + contest(p.attrs.tackling, opp.attrs.technique, 0.4) - (hasTrait(opp, 'ballsicher') ? 0.1 : 0) - (opp.shielding ? STRENGTH_FX.pokeShieldBase + STRENGTH_FX.pokeShieldPerStrength * strengthOf(opp) : 0) + STRENGTH_FX.poke * (strengthOf(p) - strengthOf(opp)) + (hasProfile(p, 'kaempfer') ? 0.08 : 0) + (hasProfile(opp, 'nervoes') ? 0.05 : 0), 0.1, 0.9)
+          ? clamp(0.32 - defTired(p) + 0.45 * cap1(p.attrs.tackling) - 0.35 * cap1(opp.attrs.technique) + contest(p.attrs.tackling, opp.attrs.technique, 0.4) - (hasTrait(opp, 'ballsicher') ? 0.1 : 0) - (opp.shielding ? STRENGTH_FX.pokeShieldBase + STRENGTH_FX.pokeShieldPerStrength * strengthOf(opp) : 0) + STRENGTH_FX.poke * (strengthOf(p) - strengthOf(opp)) + (hasProfile(p, 'kaempfer') ? 0.08 : 0) + (hasProfile(opp, 'nervoes') ? 0.05 : 0), 0.1, 0.9)
           : 0.95;
         p.tackleWon = rng.chance(win) ? true : 'missed';
         if (p.tackleWon === true) {

@@ -613,6 +613,12 @@ export const KEEPER_TIME = { from: 1, per: 0.4, max: 0.35 };
 // Parkplatz 0,43 → 0,34); die Eichungen der Torquoten hatten die ständige Erschöpfung stillschweigend eingerechnet. Doppelt gewichtet
 // zielt man frisch genauer, müde am Ende so schlecht wie vorher. Messung: docs/KONZEPT-SPIELERSTAERKE.md 11.4.
 export const STAMINA = { drain: 1, skill: 2 };
+// Balancing-QA I4/I5 (docs/BALANCING-QA-23-I4I5-SPIELVERLAUF.md): Müdigkeit traf nur den Angriff (Streuung beim Schuss, Pass,
+// Annahme) – Zweikampf, Block und Ballgewinn rechneten ohne Kraftzustand. Darum fielen nach hinten heraus weniger Tore (2. Halbzeit
+// 45 % statt echt 53–56 %). Mit dem Schalter sinken Stochern, Block und Ballklau des Verteidigers um k × Müdigkeit (1 − Kraft).
+// k ist ein Spielwert (per Messung eingestellt). Schalter aus = wie vorher.
+export const FATIGUE_DEF = { on: false, k: 0.3 };
+export const defTired = (p) => (FATIGUE_DEF.on ? FATIGUE_DEF.k * (1 - (p.stamina ?? 1)) : 0);
 // Unterzahl kostet Kraft (Balancing-QA V5, docs/BALANCING-QA-15-V5-SHORT.md, Problem I17): Nach einem Platzverweis decken die
 // Übrigen mehr Raum ab. Je Spieler weniger als der Gegner steigt der Kraftverbrauch beim Laufen um `drain` (Anteil). Spielwert,
 // eingestellt per Messung (scripts/qa-extreme.mjs Fälle unterzahl_*).
@@ -990,7 +996,7 @@ function shielded(m, p) {
   if (!carrier || carrier.team === p.team || carrier.state !== 'normal' || dist2d(carrier.pos, ball.pos) > REACH * 1.5) return false;
   // Körper (strength.js): Abschirmen im Stehen hängt am eigenen Körper (vorher fest 0,2), im Duell zählt der Unterschied.
   const shield = carrier.shielding ? STRENGTH_FX.shieldBase + STRENGTH_FX.shieldPerStrength * strengthOf(carrier) : 0;
-  let steal = clamp(0.3 + 0.3 * p.attrs.tackling - 0.3 * carrier.attrs.technique - shield - (carrier.id === m.controlledId ? 0.08 : 0) + STRENGTH_FX.duel * (strengthOf(p) - strengthOf(carrier)), 0.05, 0.5);
+  let steal = clamp(0.3 - defTired(p) + 0.3 * p.attrs.tackling - 0.3 * carrier.attrs.technique - shield - (carrier.id === m.controlledId ? 0.08 : 0) + STRENGTH_FX.duel * (strengthOf(p) - strengthOf(carrier)), 0.05, 0.5);
   // Ping-Pong-Bremse B (docs/agent/pingpong-audit-2026-10.md, Mechanismus 1): Wer den Ball gerade per Berührung gewonnen hat,
   // ist kurz geschützt – die Klauchance halbiert sich. Ohne Schutz nahm der Ex-Ballführer ihn im 0,35-s-Takt zurück.
   if (carrier.protectUntil > m.time) steal *= PINGPONG.protectedStealMul;
@@ -1041,7 +1047,7 @@ function passBeatsPresser(m, c) {
     const dx = c.pos.x - ball.pos.x;
     const dz = c.pos.z - ball.pos.z;
     const ahead = (dx * ball.vel.x + dz * ball.vel.z) / ((len(dx, dz) || 1) * (bs || 1)); // 1 = mitten im Weg
-    const block = clamp(0.55 + 0.5 * (cap1(c.attrs.tackling) - 0.5) - 0.7 * (cap1(kicker.attrs.passing) - 0.5) + contest(c.attrs.tackling, kicker.attrs.passing, 0.6) + 0.2 * ahead - 0.03 * (bs - 9), 0.1, 0.92);
+    const block = clamp(0.55 - defTired(c) + 0.5 * (cap1(c.attrs.tackling) - 0.5) - 0.7 * (cap1(kicker.attrs.passing) - 0.5) + contest(c.attrs.tackling, kicker.attrs.passing, 0.6) + 0.2 * ahead - 0.03 * (bs - 9), 0.1, 0.92);
     lp.duel[c.id] = !m.rng.chance(block);
   }
   if (!lp.duel[c.id]) return false;
