@@ -161,3 +161,15 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
   der Tabelle; stillgelegte Ausbauten zählen nicht für die Zulassung.
 - **Prüfung:** vitest 1 696 grün (neu `tests/debt.test.js`), Golden unverändert.
 
+## 2026-12-02 – V9: Verletzungen je Spiel, seltener
+
+- **Freigabe:** Nutzer 2026-12-02 „Weiter“; Teständerung „12 statt 6 Spiele“.
+- **Problem:** Verletzungen zwei- bis dreimal so häufig wie echt (I20); mit voller Spiellänge ab Liga 5 0,07–0,08 je Einsatz.
+- **Beleg:** `docs/BALANCING-QA-21-V9-VERLETZUNGEN.md`.
+- **Parameter:** neu `sim/knocks.js` `KNOCK_PER_MATCH.perMatch` = 0,00875 (Stand Freizeitliga, hergeleitet), `INJURY_SCALE.k` = 0,5
+  (Spielwert, per Messung auf ≈ 0,026 je Einsatz, Gurau et al. 2023).
+- **Änderung:** Verletzungen ohne Gegner je Spiel statt je Simulationssekunde; Faktor 0,5 auf Foul-, Ohne-Gegner- und Grundchance.
+  Zusammen 0,025 je Einsatz (vorher 0,043–0,076).
+- **Prüfung:** vitest grün (neu `tests/injuryScale.test.js`), Golden neu geschrieben (gewollt).
+- **Teständerung:** `decisions36.test.js` 12 statt 6 Spiele, Zeitgrenze 480 s (Gegenprobe 40 Spiele ohne Unterschied).
+

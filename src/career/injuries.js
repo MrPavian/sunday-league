@@ -1,6 +1,7 @@
 // Verletzungen: von der Zerrung bis zum Kreuzbandriss – und ganz selten die
 // Sportinvalidität. Wer nie wieder spielen kann, bleibt dem Verein auf Wunsch
 // erhalten: als Co-Trainer, Platzwart, Wirt oder Betreuer.
+import { injuryScale } from '../sim/knocks.js';
 import { createRng } from '../core/rng.js';
 import { hasTrait } from '../data/traits.js';
 import { jobPerk } from '../data/jobs.js';
@@ -48,7 +49,7 @@ export function rollInjuries(c, prepared, fixtureRound = c.round) {
     const st = m.stats.players[p.id];
     if (!rec || !st || st.seconds <= 0 || !humanClub(c).squad.includes(p.poolIndex)) continue;
     const age = playerOf(c, p.poolIndex).age;
-    let chance = BASE_CHANCE * (age >= 33 ? 1.6 : age >= 28 ? 1.2 : 1) * (m.pitch.surface.hard ? 1.3 : 1) * (m.derby ? 1.25 : 1);
+    let chance = injuryScale() * BASE_CHANCE * (age >= 33 ? 1.6 : age >= 28 ? 1.2 : 1) * (m.pitch.surface.hard ? 1.3 : 1) * (m.derby ? 1.25 : 1);
     if (hasTrait(p, 'hart_im_nehmen')) chance *= 0.7;
     if (hasTrait(p, 'raucher')) chance *= 1.2;
     if ((p.injury?.severity ?? 0) >= 2) chance += 0.15; // die Schürfwunde war schlimmer als gedacht

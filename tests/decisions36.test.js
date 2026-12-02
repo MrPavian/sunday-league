@@ -79,7 +79,7 @@ describe('Entscheidungsmomente', () => {
   it('„vorsichtig“ wirkt: kaum noch Fouls (gemessen 1,7 → 0,3 je Spiel), nicht mehr Karten', () => {
     const fouls = (caut) => {
       let n = 0;
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 12; i++) { // 12 statt 6 Spiele (V9, Freigabe 2026-12-02: 6 Spiele streuten zu stark)
         const m = createMatch({ seed: 700 + i, pitch: PITCHES.sportplatz, human: false, aiCoach: false });
         while (m.phase !== 'ended') {
           if (caut) for (const p of m.players) if (p.team === 0) p.cautious = true;
@@ -91,5 +91,5 @@ describe('Entscheidungsmomente', () => {
       return n;
     };
     expect(fouls(true)).toBeLessThan(fouls(false) * 0.6);
-  }, 240000);
+  }, 480000);
 });

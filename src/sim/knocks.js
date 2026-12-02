@@ -20,6 +20,17 @@ export const MATCH_INJURIES = {
 // Wie oft? Pro Foul und – ohne Gegnereinwirkung – pro Spieler und Minute.
 const FOUL_CHANCE = 0.07;
 const NONCONTACT_PER_MINUTE = 0.0025;
+// Balancing-QA V9 (docs/BALANCING-QA-21-V9-VERLETZUNGEN.md, Problem I20): Die Chance oben gilt je Minute Simulationszeit – ein
+// Spiel steht aber immer für dieselbe Fußball-Spielzeit (90 Minuten), und die Simulation dauert je Platz 210 s (Parkplatz) bis
+// 600 s (Großfeld seit V4). Darum verletzten sich auf dem Großfeld fast dreimal so viele ohne Gegnereinwirkung. Mit dem Schalter
+// gilt perMatch je Spieler und ganzes Spiel, verteilt auf die Spielzeit. perMatch = Stand der Freizeitliga (0,0025 × 3,5 Minuten,
+// hergeleitet). Schalter aus = wie vorher.
+export const KNOCK_PER_MATCH = { on: true, perMatch: 0.0025 * 3.5 };
+// Danach noch rund 0,04–0,06 Verletzungen je Einsatz gegen echt ≈ 0,026 (Gurau et al. 2023, 17,56 je 1000 Spielstunden). Ein
+// gemeinsamer Faktor auf alle drei Quellen (Foul, ohne Gegner hier, Grundchance in career/injuries.js) hält ihre Anteile.
+// k ist ein Spielwert (per Messung eingestellt). Schalter aus = wie vorher.
+export const INJURY_SCALE = { on: true, k: 0.5 };
+export const injuryScale = () => (INJURY_SCALE.on ? INJURY_SCALE.k : 1);
 
 function rollKind(rng, key) {
   const entries = Object.entries(MATCH_INJURIES);
@@ -48,7 +59,7 @@ function hurt(m, p, kind) {
 // Nach einem gepfiffenen Foul: Hat sich der Gefoulte wehgetan?
 export function foulInjury(m, victim, { hard = false } = {}) {
   if (m.noKnocks || (victim.role === 'gk' && !hard)) return false;
-  const chance = FOUL_CHANCE * (hard ? 2.2 : 1) * (m.derby ? 1.2 : 1) * (m.pitch.surface.hard ? 1.2 : 1);
+  const chance = injuryScale() * FOUL_CHANCE * (hard ? 2.2 : 1) * (m.derby ? 1.2 : 1) * (m.pitch.surface.hard ? 1.2 : 1);
   if (!m.rng.chance(chance)) return false;
   hurt(m, victim, rollKind(m.rng, 'contact'));
   return true;
@@ -69,7 +80,7 @@ export function acroInjury(m, p) {
 // und ältere Knochen erwischt es öfter.
 export function stepKnocks(m, dt) {
   if (m.phase !== 'play' || m.noKnocks) return;
-  const perSec = NONCONTACT_PER_MINUTE / 60;
+  const perSec = injuryScale() * (KNOCK_PER_MATCH.on && m.duration ? KNOCK_PER_MATCH.perMatch / m.duration : NONCONTACT_PER_MINUTE / 60);
   for (const p of m.players) {
     if (p.state !== 'normal' || p.role === 'gk' || p.mustLeave) continue;
     const tired = 1 + clamp(0.6 - p.stamina, 0, 0.6) * 2;
