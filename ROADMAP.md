@@ -395,6 +395,8 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     **V6b ✅ 2026-12-02** Gewichte der Stärkezahl (Bericht 17): `RATING_WEIGHTS_V3` nach Wirkung im Spiel, Stärkemodell 4 (nur neue
     Karrieren), Skala je Position ausgeglichen; Vereinsstärke je Liga ±0,6. **I22 ✅** Bundespokal (Bericht 18): `BUND_ROTATION` 0,5,
     Oberligist gegen Profi weiter 0,5 → 6,3 / 3,0 %.
+    **V7 ✅ 2026-12-02** Profile relativ zum Niveau (Bericht 19): `PROFILE_NIVEAU` in `sim/profiles.js`; Spielmacher auf Niveau 8
+    89 → 11 %, Teamplayer, Einzelkämpfer, Ballmagnet wieder da.
 - **Phase 12 – Manager-Beratung ✅ 2026-11-26** (`intel/advice.js`, `docs/ADVANCED-FOOTBALL-SYSTEM-12-ADVICE.md`,
   `scripts/afs-advice.mjs`). Co-Trainer-Hinweis auf der Startseite: ab 5 Spielen, höchstens einer je Woche (selten: je zwei),
   derselbe Befund frühestens nach 4 Wochen, Beleg und genau ein Spielplan-Befehl, nie ein Stilwechsel (Nutzerentscheidung).

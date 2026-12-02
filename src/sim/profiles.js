@@ -15,6 +15,7 @@ import { dist2d } from '../core/math.js';
 import { hasTrait } from '../data/traits.js';
 import { resultPressure } from './mentality.js';
 import { BONUS_SIM, hasBonus } from './bonus.js';
+import { NIVEAU_LIFT, techShare } from './niveau.js';
 
 export const PROFILES = {
   spielmacher: { label: tr('Spielmacher', 'Playmaker'), desc: tr('Fordert den Ball und verteilt ihn.', 'Demands the ball and distributes it.') },
@@ -35,9 +36,27 @@ function hash(s) {
 }
 
 // Höchstens zwei Profile, die stärksten zuerst.
+// Balancing-QA V7 (docs/BALANCING-QA-19-V7-PROFILE.md, Problem I13): Das Niveau hebt alle Technikwerte an (sim/niveau.js); mit
+// festen Schwellen wurde ab Niveau 5 fast jeder zum Spielmacher, Teamplayer, Einzelkämpfer und Ballmagnet verschwanden. Jetzt zählen
+// die Schwellen gegen die Werte ohne den Aufschlag seines Niveaus – das Profil beschreibt den Spieler im Vergleich zu seiner Liga.
+// Tempo und Ausdauer hebt das Niveau nicht. Schalter aus = wie vorher.
+export const PROFILE_NIVEAU = { on: true };
+const LIFTED = new Set(['technique', 'passing', 'shooting', 'tackling', 'heading']);
+function profileAttrs(p) {
+  const a = p.attrs ?? {};
+  const niv = p.niveau ?? 1;
+  if (!PROFILE_NIVEAU.on || niv <= 1 || (p.position ?? p.role) === 'gk') return a;
+  const lift = NIVEAU_LIFT[Math.min(NIVEAU_LIFT.length, niv) - 1] ?? 0;
+  if (!lift) return a;
+  const d = lift / (100 * techShare(p.position ?? p.role));
+  const out = { ...a };
+  for (const k of LIFTED) if (out[k] != null) out[k] -= d;
+  return out;
+}
+
 export function profilesOf(p) {
   if (p._profiles) return p._profiles;
-  const a = p.attrs ?? {};
+  const a = profileAttrs(p);
   const out = [];
   const add = (id, score) => score > 0 && out.push([id, score]);
   const pos = p.position ?? p.role;

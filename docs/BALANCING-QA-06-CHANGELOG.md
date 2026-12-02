@@ -139,3 +139,13 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
   Zweitligist 0,5 → 6,3 %, Erstligist 0,5 → 3,0 % (je 400 Spiele).
 - **Prüfung:** vitest 1 687 grün; keine Teständerungen.
 
+## 2026-12-02 – V7: Profile relativ zum Niveau
+
+- **Freigabe:** Nutzer 2026-12-02 „Weiter“; Basis: „Annehmen, Basis neu“.
+- **Problem:** Profile sättigen ab Niveau 5 (83–89 % Spielmacher), Teamplayer, Einzelkämpfer, Ballmagnet verschwinden (I13).
+- **Beleg:** `docs/BALANCING-QA-19-V7-PROFILE.md`.
+- **Änderung:** Schalter `PROFILE_NIVEAU` in `sim/profiles.js` (an): Schwellen gegen die Werte ohne den Niveau-Aufschlag. Verteilung
+  auf allen Niveaus wie Niveau 1; Großfeld Niveau 5 Pässe 168 → 160 je Spiel, Passquote 61,5 → 60,2 %, Tore und Schüsse gleich.
+- **Prüfung:** vitest 1 690 grün (neu `tests/profileNiveau.test.js`), Golden unverändert.
+- **Teständerung:** `tests/fixtures/qa-baseline.json` neu geschrieben (Freigabe).
+

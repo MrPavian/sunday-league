@@ -18,6 +18,7 @@ import { PHYS_ATTRS, SKILL } from '../src/sim/skill.js';
 import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
 import { SLIDE_DODGE } from '../src/sim/tackles.js';
 import { TRICK_SENSE } from '../src/sim/tricks.js';
+import { PROFILE_NIVEAU } from '../src/sim/profiles.js';
 
 const add = (ps, f) => ps.map((p) => ({ ...p, attrs: Object.fromEntries(Object.entries(p.attrs).map(([k, v]) => [k, f(k, v, p)])) }));
 const field = (p) => p.position !== 'gk';
@@ -63,6 +64,8 @@ const DODGE = process.argv.find((a) => a.startsWith('--dodge='))?.split('=')[1];
 if (DODGE != null) Object.assign(SLIDE_DODGE, { on: +DODGE > 0, k: +DODGE });
 const SENSE = process.argv.find((a) => a.startsWith('--trick='))?.split('=')[1]; // V6a Teil 2: TRICK_SENSE.min (0 = aus)
 if (SENSE != null) Object.assign(TRICK_SENSE, { on: +SENSE > 0, min: +SENSE });
+const PROFNIV = process.argv.find((a) => a.startsWith('--profniv='))?.split('=')[1]; // V7: PROFILE_NIVEAU (0 = aus, 1 = an)
+if (PROFNIV != null) PROFILE_NIVEAU.on = +PROFNIV > 0;
 
 if (mode === 'sum') {
   const rows = process.argv.slice(3).filter((a) => !a.startsWith('--')).flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).rows);
