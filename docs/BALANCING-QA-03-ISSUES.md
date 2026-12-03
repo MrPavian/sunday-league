@@ -30,6 +30,7 @@ Schweregrad: **S1** widerspricht einem Kernziel des Auftrags · **S2** deutlich 
 | I11 | S4 | Ohne Eingriffe bleibt der Verein in Liga 1 (94 %): CPU-Kader der Liga gleich stark wie der Start | T 1 | gewollt? | Phase 5 mit Bot (`longrun --bot`) |
 | I12 | S4 | Messwerkzeug: Start in Liga 11 nicht möglich, liftTo erzeugt einen künstlich schwachen Verein | T 1 | betrifft nur Messung | eigener Startweg für Profiligen |
 | I22 | S2 | Bundespokal: Oberligist gegen Profis nur noch 0,5–1 % weiter (je 200 Spiele, Modell 3 und 4; geeicht 5,5 % / 3,0 %), Profi 4,3–5,5 Tore je Spiel; das Schnellmodell rechnet weiter mit der alten Eichung (5–7 %) | `docs/BALANCING-QA-17-V6B-GEWICHTE.md` 7 | Spieländerungen seit der Eichung (V1–V6a) – Engine gegen große Stärkeunterschiede steiler | nächster Schritt nach V6b (Nutzer 2026-12-02) – erledigt: `BUND_ROTATION` 0,5, `QUICK_BUND3` 0,034 (Bericht 18) |
+| I23 | S3 | Großfeld: 10,5 Abseits je Spiel (KI gegen KI, Niveau 5, 400 Spiele) – deutlich mehr als bei Profis (rund 3–5, Quelle zu prüfen) | `docs/BALANCING-QA-25-I7-KOPFBALL.md` 8 | unbekannt; Laufwege an der Abseitslinie (`sim/ai.js` OFFSIDE_MARGIN, LINES) | messen, Vergleichswert recherchieren |
 
 Nicht als Problem gewertet: Torzahl und Ergebnisverteilung 4er–7er, Rot-Wirkung (S / U / N 30 / 23 / 46 %), Tabellenstreuung,
 keine Karten ohne Schiedsrichter (Freizeitliga, gewollt).

@@ -747,7 +747,7 @@ export function anchor(m, p, possession) {
       }
     }
     // Großfeld mit Abseits: Vorne bleibt man knapp vor der letzten Linie, solange der Ball dahinter ist.
-    if (pitch.offside && m.defLine && p.role !== 'def') x = Math.min(x * s, Math.max(m.defLine[1 - p.team] * s - OFFSIDE_MARGIN, bx)) * s;
+    if (pitch.offside && m.defLine && p.role !== 'def' && !(boxRun != null && timedRun(m, p))) x = Math.min(x * s, Math.max(m.defLine[1 - p.team] * s - OFFSIDE_MARGIN, bx)) * s;
   }
   const width = possession ? st.width : st.defWidth;
   let z = p.home.z * width + ball.pos.z * (possession ? 0.2 : 0.32);
@@ -1094,6 +1094,23 @@ function carryIntent(m, p, oppGoal, wall) {
 // Auf dem 7er-Feld (kleines Tor, wenig Platz im Strafraum) kommen Flanken eher flach oder halbhoch, hohe
 // Flanken sind dort die Ausnahme – auf den größeren Feldern die Regel.
 function crossInto(m, p, oppGoal) {
+  const res = crossIntoRaw(m, p, oppGoal);
+  return boxAttackOn(m) && res?.lofted === 'cross' && BOX_ATTACK.lead > 0 ? timedCross(m, p, res) : res;
+}
+// Timing der Läufe (Nutzerentscheid 2026-12-03 „Timing der Läufe“; Hinweis: „es kommt vor, dass der Stürmer zu früh startet, aber
+// auch, dass die Abwehr die Spieler ins Abseits stellt“): Der Flankende holt lead Sekunden aus; mit dem Ansetzen starten die Läufer
+// (Reaktion je Spieler gestreut um jitter s) in ihre Lücke, ohne an der Abseitslinie zu warten – wer beim Abspiel drüber ist, steht
+// abseits (offside.js). Die Abwehr rückt mit Chance trap heraus (LINES-Schritt wie nach einem Rückpass).
+function timedCross(m, p, res) {
+  const at = m.time;
+  m.crossCall = { team: p.team, at, until: at + BOX_ATTACK.lead + 1.6 };
+  for (const q of m.players) if (q.team === p.team && q !== p) q.runStart = at + Math.max(0, m.rng.gauss() * BOX_ATTACK.jitter);
+  if (m.rng.chance(BOX_ATTACK.trap)) (m.lineStep ??= [-9, -9])[1 - p.team] = at + LINES.stepTime;
+  return { ...res, windupUntil: at + BOX_ATTACK.lead, ttl: (res.ttl ?? 0.3) + BOX_ATTACK.lead };
+}
+// Läuft dieser Spieler gerade im Timing in den Strafraum (Abseitsgrenze gilt erst wieder nach der Flanke)?
+const timedRun = (m, p) => !!m.crossCall && m.crossCall.team === p.team && m.time < m.crossCall.until && p.runStart != null && m.time >= p.runStart;
+function crossIntoRaw(m, p, oppGoal) {
   const { pitch } = m;
   const runners = m.players.filter((t) => t.team === p.team && t !== p && t.state === 'normal' && t.supportSpot?.box && m.tactics[t.id]?.type === 'run');
   const small = (pitch.format ?? 7) <= 7;
@@ -1447,7 +1464,9 @@ export const BIG_CROSS = { on: false, mul: 1.5 };
 // n ist ein Spielwert (per Messung eingestellt). Schalter aus = wie vorher.
 // depth: Abstände vor dem Tor (m), width: seitlich in Torbreiten (½ Tor = 1). Kette der Kopfbälle (Bericht 25 Abschnitt 6): aus 6–9 m
 // 18 % Tore je Kopfball aufs Tor, aus 9–12 m 3 % – darum zentral und nah (StatsBomb: 95 % der Kopfbälle aus der Breite des Fünfers).
-export const BOX_ATTACK = { on: false, n: 2, depth: [4, 6, 8, 10, 12], width: [-1.6, -0.8, 0, 0.8, 1.6] };
+// lead: Ausholzeit vor der Flanke (s), jitter: Streuung der Reaktion der Läufer (s), trap: Chance, dass die Abwehr herausrückt.
+// Spielwerte (lead per Messung; jitter und trap gewählt).
+export const BOX_ATTACK = { on: false, n: 2, depth: [4, 6, 8, 10, 12], width: [-1.6, -0.8, 0, 0.8, 1.6], lead: 0, jitter: 0.25, trap: 0.2 };
 // Wie weit ein Mitspieler höchstens von der Zone weg sein darf, damit die Flanke dorthin geht: Flugzeit ≈ 1,5 s × Sprint ≈ 7 m/s
 // (hergeleitet aus der Messung oben).
 const BOX_REACH = 10;

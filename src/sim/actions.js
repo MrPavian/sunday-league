@@ -162,6 +162,8 @@ export function tryExecute(m, p) {
   const a = flatten(m.pitch, p.pending);
   const holds = ball.holder === p.id;
   if (p.state !== 'normal') return;
+  // Ausholen vor der Flanke (ai.js BOX_ATTACK, timedCross): erst danach wird geschlagen – die Läufer starten in der Zeit.
+  if (a?.windupUntil != null && m.time < a.windupUntil) return;
   if (!holds) {
     // Die kurze Sperre nach einer Dribbel-Berührung gilt nicht für einen gewollten
     // Schuss oder Pass – sonst verfällt die Aktion, bevor sie ausgeführt wird.

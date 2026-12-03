@@ -94,7 +94,22 @@ der Läufer läuft (`pass` mit `through`), wird aber vorher abgefangen oder auf 
   Kopfhöhe – aber der Läufer ist zu spät, der Ball rollt zum Torwart (41 %). Kopfballtore 0,08 je Spiel, Tore 2,40.
 - Abfangen in der Luft (`KEEPER_CLAIM`) ist ein früherer Nutzerentscheid (2026-10-29, weniger Kopfballtore in Kauf genommen).
 
-## 8. Offen
+## 8. Timing der Läufe (Nutzerentscheid „Timing der Läufe“; Hinweis: Stürmer startet auch mal zu früh, Abwehr stellt ins Abseits)
+
+Gemessen: Der Ball ist nach 1,1 s auf Kopfhöhe, der Adressat dann im Median 3,5 m entfernt (≤ 1 m nur bei 5 % der Flanken).
+`BOX_ATTACK.lead` (`sim/ai.js` timedCross, `sim/actions.js` tryExecute): Der Flankende holt lead s aus, die Läufer starten mit dem
+Ansetzen in die Lücke ohne an der Abseitslinie zu warten (Reaktion gestreut, jitter 0,25 s), die Abwehr rückt mit Chance 0,2 heraus
+(LINES-Schritt). Je 400 Spiele:
+
+| | Tore | Kopfballtore | Kopfbälle aufs Tor | Flanken | Abseits | Tor aus Ecke |
+|---|---|---|---|---|---|---|
+| ohne | 2,58 | 0,09 | 1,01 | 7,6 | 10,5 | 7,0 % |
+| lead 0,3 s | 2,42 | 0,07 | 1,00 | 7,1 | 10,3 | 6,7 % |
+| lead 0,6 s | 2,58 | 0,07 | 1,08 | 6,5 | 10,0 | 7,7 % |
+
+Ohne Wirkung. Nebenbefund: **10,5 Abseits je Spiel** auf dem Großfeld (Profis rund 3–5, Quelle noch zu prüfen) – eigener Punkt.
+
+## 9. Offen
 
 Die Engpässe liegen tiefer: Wer den hohen Ball zuerst erreicht (Torwart und Verteidiger nehmen 35 %), und wie oft ein Kopfball sauber
 getroffen wird (`HEAD_CLEAN`, Bedrängnis-Faktor 0,6 „gewählt, nicht gemessen“). Beides wurde auf die Torquote nach Ecken eingemessen
