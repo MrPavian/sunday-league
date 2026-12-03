@@ -49,9 +49,8 @@ Standardfehler; Team 0 hat in diesem Skript einen zufälligen Stärkeversatz, ke
 
 - vitest voll: 1698 / 1698 grün, Golden unverändert (Golden läuft auf dem Kleinfeld, dort gibt es kein Abseits).
 - `scripts/qa-regress.mjs`: 3 Warnungen, alle Großfeld und erwartet – Pässe 155 statt 160, Quote 62,9 statt 60,2 %,
-  Torverteilung χ² p = 5e-5. **Basis nicht neu geschrieben** (braucht Nutzerfreigabe).
+  Torverteilung χ² p = 5e-5. Basis neu geschrieben nach Nutzerfreigabe 2026-12-03 (`tests/fixtures/qa-baseline.json`).
 
 ## 5. Offen
 
-- Regress-Basis neu schreiben (Freigabe).
 - Kopfball (I7) mit weniger Abseits neu messen.

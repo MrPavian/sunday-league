@@ -12,7 +12,10 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 ### FIS 2.0 – Mannschafts- und Einzelspieler-KI (Nutzerauftrag 2026-12-03)
 Wortlaut: `docs/FIS-2.0-MASTERPROMPT.md` (dazu 8 Folgeaufträge, noch nicht übergeben). Weiterentwicklung der bestehenden Engine,
 kein Neubau. Phasen: **0 Ist-Audit** (nur lesen, keine Dateien ändern) → Freigabe → 1 Architekturkonzept → 2 Team- und Player-AI
-→ 3 Spezialsysteme → 4 Gesamtintegration → 5 Abschlussaudit. Jede Phase wartet auf Freigabe. Offene Punkte aus Balancing-QA B
+→ 3 Spezialsysteme → 4 Gesamtintegration → 5 Abschlussaudit. Jede Phase wartet auf Freigabe.
+**Phase 0 ✅ 2026-12-03** (`docs/FIS-2.0-00-AUDIT.md`). **Phase 1 ✅ Konzept 2026-12-03** (`docs/FIS-2.0-01-ARCHITEKTUR.md`):
+neue Module context/roles/intent/coord/perception/options/space, `ai.js` bitgleich aufteilen, Messrahmen A–I zuerst;
+Entscheidungen E1–E5 offen. Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
@@ -412,7 +415,7 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     **I4/I5, I8, I7/I14 2026-12-03** (Berichte 23–25): Müdigkeit der Verteidiger (`FATIGUE_DEF`, aus), Torchance je Platz (`XG.pitch`),
     Kopfballkette gemessen – Läufe, Flankenziel und Kopfballduell (`BOX_ATTACK`, `HEAD_REACH`, `CROSS_DUEL`) ohne Wirkung, aus.
     **I23 ✅ 2026-12-03** Abseits auf dem Großfeld (Bericht 26): `OFFSIDE_SENSE` 0,85 in `sim/ai.js` – kein Steilpass zum Stürmer
-    klar im Abseits; 10,6 → 5,6 je Spiel (Bundesliga ≈ 4–5). Regress-Basis nicht neu geschrieben (Freigabe offen).
+    klar im Abseits; 10,6 → 5,6 je Spiel (Bundesliga ≈ 4–5). Regress-Basis neu geschrieben (Freigabe 2026-12-03).
 - **Phase 12 – Manager-Beratung ✅ 2026-11-26** (`intel/advice.js`, `docs/ADVANCED-FOOTBALL-SYSTEM-12-ADVICE.md`,
   `scripts/afs-advice.mjs`). Co-Trainer-Hinweis auf der Startseite: ab 5 Spielen, höchstens einer je Woche (selten: je zwei),
   derselbe Befund frühestens nach 4 Wochen, Beleg und genau ein Spielplan-Befehl, nie ein Stilwechsel (Nutzerentscheidung).
