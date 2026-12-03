@@ -24,7 +24,9 @@ am Ball, Standards, Torwart) mit Fassade, `sim/context.js` (Tempo, Gegner nah) �
 (`docs/FIS-2.0-04-ROLLEN.md`): TW, IV/AV, 6/8/10, FL, MS/FS für alle Systeme, nur lesend. **Schritt 5 (Teil 1) 2026-12-03**
 (`docs/FIS-2.0-05-ABSICHT.md`): Spielphasen, Gegenpressing, Passweg zustellen (`intent.js`, `coord.js`) – Verhalten ändert sich,
 Ertrag nicht (kein Ballgewinn, kein Fehler beim Gegner); `INTENT` aus. Teil 2: zweiter Mann darf angreifen, Wahl
-Gegenpressing/Rückzug – ebenfalls ohne Ertrag; Druck wirkt erst mit Wahrnehmung (Schritt 6), danach Schritt 5 neu messen. Offene Punkte aus Balancing-QA B
+Gegenpressing/Rückzug – ebenfalls ohne Ertrag; Druck wirkt erst mit Wahrnehmung (Schritt 6), danach Schritt 5 neu messen.
+**Schritt 6 (Teil 1) 2026-12-03** (`docs/FIS-2.0-06-WAHRNEHMUNG.md`): Passzielwahl in `options.js` (bitgleich), Wahrnehmung
+`perception.js` (aus). Mit Schritt 5 wirkt Pressing auf 5er/7er erstmals (Passquote des Gegners −3…5 Punkte), Großfeld noch nicht. Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)

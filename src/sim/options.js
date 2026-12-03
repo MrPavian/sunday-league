@@ -1,0 +1,94 @@
+// Action Evaluation (FIS 2.0 Schritt 6, docs/FIS-2.0-01-ARCHITEKTUR.md Abschnitt 6.2): Welcher Mitspieler bekommt den Pass? Die
+// Entscheidung – vorher mitten in actions.js pass() – steht jetzt hier; pass() führt nur noch aus (Richtung, Tempo, Streuung).
+// Code unverändert aus pass() übernommen. Neu nur: Mitspieler (mates) und Gegner (opps) kommen als Listen herein – ohne
+// Wahrnehmung (perception.js, Schalter PERCEPTION aus) sind beide m.players, das Spiel ist bitgleich wie vorher.
+import { clamp, dist2d, len } from '../core/math.js';
+import { attackDir, distToSegment } from './players.js';
+import { styleOf } from './plan.js';
+import { bondBonus, bondOf, isBad } from './bonds.js';
+import { hasProfile } from './profiles.js';
+import { laneScore, WIDE_LANE } from './ai.js';
+import { FREE_MAN, PASS_SAFETY, passRisk, shortHanded, WIDE_OPEN } from './actions.js';
+import { opponentNear } from './context.js';
+
+// a – Passauftrag; cone, outfieldThrow, zone wie in pass(); view – Wahrnehmung { mates, opps } oder null (alles).
+export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = null }) {
+  const { pitch } = m;
+  const mates = view ? view.mates : m.players;
+  const opps = view ? view.opps : m.players;
+  let target = null;
+  let bestScore = -Infinity;
+  // Ohne Sympathien wäre der hier dran gewesen – für „Kalle ignoriert Jens".
+  let plainBest = null;
+  let plainScore = -Infinity;
+  // Ecke mit Ansage: kurz, erster Pfosten oder langer Pfosten – der Mitspieler,
+  // der der Zielzone am nächsten steht, wird angespielt.
+  for (const t of (a.clear ? [] : mates)) {
+    if (t.team !== p.team || t === p || t.state === 'down') continue;
+    if (a.targetId && t.id !== a.targetId) continue;
+    if (zone) {
+      if (t.role === 'gk') continue;
+      const zs = -dist2d(t.pos, zone);
+      if (zs > bestScore) {
+        bestScore = zs;
+        target = t;
+      }
+      continue;
+    }
+    const dx = t.pos.x - p.pos.x;
+    const dz = t.pos.z - p.pos.z;
+    const d = len(dx, dz);
+    if (d < (a.minDist ?? 2) || (outfieldThrow && d > 16)) continue;
+    const dot = (dx * p.facing.x + dz * p.facing.z) / d;
+    if (dot < cone) continue;
+    // Lieber nach vorn als quer, lieber frei als zugestellt.
+    // Die KI spielt lieber nach vorne; zum eigenen Torwart nur, wenn es brennt.
+    const ai = p.id !== m.controlledId;
+    const pressed = ai && opponentNear(m, p, 1.8);
+    const gkMalus = t.role === 'gk' ? (ai && !pressed ? 2 : 0.8) : 0;
+    const st = styleOf(m, p.team);
+    // Die KI schaut sich um: Blickrichtung zählt nur halb (vorher voll – dann ging fast jeder Ball dorthin,
+    // wohin der Ballführende schaute, also zur Mitte). Ein freier Mann außen ist eine echte Option.
+    let score = (ai ? 0.25 + 0.75 * dot : dot) - d * (ai ? st.shortPass : 0.035) - gkMalus + (t.pos.x - p.pos.x) * attackDir(m, p.team) * (ai ? st.forward : 0.025);
+    if (ai && !a.lofted && t.role !== 'gk' && Math.abs(t.pos.z) > pitch.halfWidth * WIDE_LANE && (t.pos.x - p.pos.x) * attackDir(m, p.team) > -1) {
+      const free = !opps.some((o) => o.team !== p.team && dist2d(o.pos, t.pos) < 3.5);
+      if (free) score += WIDE_OPEN * (st.channel === 'wide' ? 1.6 : st.channel === 'centre' ? 0.3 : 1);
+    }
+    // Angriffsseite und -kanal: dorthin wird der Ball eher verteilt (nicht bei Rückpässen).
+    if (ai && (st.focus || st.channel) && (t.pos.x - p.pos.x) * attackDir(m, p.team) > -2) score += laneScore(m, p, st, t.pos) * 0.7;
+    const riskK = ai ? (1 - 0.35 * st.risk) * (hasProfile(p, 'teamplayer') ? 1.2 : 1) : 1;
+    // Flanken sollen in Tornähe landen.
+    if (a.lofted) score -= Math.abs(t.pos.x - attackDir(m, p.team) * pitch.halfLength) * 0.08;
+    for (const o of opps) {
+      if (o.team === p.team) continue;
+      const lane = distToSegment(o.pos, p.pos, t.pos);
+      if (!a.lofted && lane < 1.4 && !(ai && PASS_SAFETY.on)) score -= (0.9 - lane * 0.3) * riskK;
+      // Wer eng gedeckt ist, bekommt den Ball ungern – vor allem nicht vom Torwart.
+      const near = dist2d(o.pos, t.pos);
+      if (near < 2.5) score -= (2.5 - near) * (p.role === 'gk' ? 0.5 : 0.2) * riskK;
+    }
+    if (ai && PASS_SAFETY.on && !a.lofted) score -= PASS_SAFETY.k * passRisk(m, p, t.pos, clamp(3.5 + d * 0.75, 5.5, 16), opps) * riskK;
+    // Überzahl sucht den freien Mann (V5 Teil 2): je Spieler mehr ein Bonus für Mitspieler ohne Gegner im Umkreis.
+    if (ai && FREE_MAN.on && t.role !== 'gk') {
+      const plus = shortHanded(m, 1 - p.team);
+      if (plus && !opps.some((o) => o.team !== p.team && o.state === 'normal' && dist2d(o.pos, t.pos) < FREE_MAN.radius)) score += FREE_MAN.bonus * plus;
+    }
+    if (score > plainScore) {
+      plainScore = score;
+      plainBest = t;
+    }
+    if (ai) score += bondBonus(bondOf(m, p, t));
+    // Profile: Den Spielmacher sucht man, der Ballmagnet will ihn sowieso.
+    // 0,65 statt 0,25: Seit auf kleinen Plätzen weniger aus der Distanz geschossen wird, bekommt das
+    // zentrale Mittelfeld ohnehin viel mehr Bälle – mit 0,25 fiel der Spielmacher nicht mehr auf
+    // (gemessen 0,97 statt 1,32 mehr Pässe), mit 0,65 wieder 1,27 (96 Spiele, Parkplatz).
+    if (ai && hasProfile(t, 'spielmacher')) score += 0.65;
+    if (ai && hasProfile(t, 'ballmagnet')) score += 0.12;
+    if (score > bestScore) {
+      bestScore = score;
+      target = t;
+    }
+  }
+  if (target && plainBest && target !== plainBest && isBad(bondOf(m, p, plainBest))) m.events.push({ type: 'snub', playerId: p.id, otherId: plainBest.id });
+  return { target, bestScore };
+}

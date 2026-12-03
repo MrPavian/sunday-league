@@ -14,6 +14,7 @@ import { ANTICIPATE, BOX_ATTACK, LOOSE_ACTIONS, anchor, boxGap, incomingPass, lu
 import { CORNER_RUN, cornerSpots, cornerStart, longThrowPlan, longThrowSpots, throwInOffers } from './setplays.js';
 import { CROSS_MARK_GAP } from './keeper.js';
 import { INTENT, applyIntentDefence, updateIntent } from '../intent.js';
+import { PERCEPTION, recordPositions } from '../perception.js';
 
 // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
 // Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
@@ -64,6 +65,8 @@ export function updateTactics(m, dt) {
   m.lastPossession = possession;
   // Spielphase je Mannschaft (FIS 2.0 Schritt 5, intent.js). Aus = wie vorher.
   if (INTENT.on) updateIntent(m, possession);
+  // Positionen für Schulterblicke (FIS 2.0 Schritt 6, perception.js). Aus = wie vorher.
+  if (PERCEPTION.on) recordPositions(m);
   m.tactics = Object.create(null);
   m.looseSpot = [null, null];
   // Wie lange führt der aktuelle Ballführende den Ball schon? (CARRY_PASS)
