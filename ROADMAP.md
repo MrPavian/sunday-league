@@ -9,6 +9,12 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 
 ## 1. Als Nächstes
 
+### FIS 2.0 – Mannschafts- und Einzelspieler-KI (Nutzerauftrag 2026-12-03)
+Wortlaut: `docs/FIS-2.0-MASTERPROMPT.md` (dazu 8 Folgeaufträge, noch nicht übergeben). Weiterentwicklung der bestehenden Engine,
+kein Neubau. Phasen: **0 Ist-Audit** (nur lesen, keine Dateien ändern) → Freigabe → 1 Architekturkonzept → 2 Team- und Player-AI
+→ 3 Spezialsysteme → 4 Gesamtintegration → 5 Abschlussaudit. Jede Phase wartet auf Freigabe. Offene Punkte aus Balancing-QA B
+(I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
+
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
 Reihenfolge: erst die Spielqualität (A), dann Ausbau des Bestehenden (B), dann die neuen Ideen (C). Der Test auf einem echten
 Android-Gerät steht nach Nutzerentscheid ganz am Ende.
