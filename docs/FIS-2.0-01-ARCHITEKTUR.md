@@ -13,7 +13,7 @@ Alle Zahlen in diesem Konzept sind Vorschläge (Spielwerte), außer sie sind als
 2. **Erst ordnen, dann ändern:** Umbau von `ai.js` und Zusammenführung der Doppelungen **bitgleich** (Golden, Regress unverändert).
    Verhalten ändert sich erst danach, Schicht für Schicht, jede mit Schalter `{ on, … }` und Messung gegen den alten Stand.
 3. **Taktung statt Dauerrechnung:** Physik und Bewegung 60 Hz wie heute; Mannschaftsabsicht 4 Hz; Wahrnehmung und Optionswahl nur
-   bei Entscheidungen; Raumbewertung nur auf Kandidatenpunkten. Rechenbudget je Schicht ≤ +10 % je Spiel (Vorschlag, E2).
+   bei Entscheidungen; Raumbewertung nur auf Kandidatenpunkten. Rechenbudget je Schicht ≤ +20 %, insgesamt ≤ +50 % je Spiel (Nutzer, E2).
 4. **Taktik-Eingang bleibt `plan.js`:** Stil, Befehle, Umsetzung (`planMods`, `setOrder`) sind die Quelle für Mensch, KI-Trainer und
    `intel/*`. Die Mannschaftsabsicht liest sie, ersetzt sie nicht.
 5. **Kein Allwissen, keine Boni, keine Skripte:** Entscheidungen lesen nur, was der Spieler wahrnimmt; keine Tor- oder Ergebnisboni;
@@ -201,7 +201,7 @@ je Spieler. Jede mit `src` MEASURED/DERIVED/MODELED wie die bestehenden `FIELDS`
 
 ### 8.3 Freigabe einer Schicht
 1. vitest grün, Golden unverändert bei Schalter aus. 2. `qa-regress` ohne neue Warnung bei Schalter aus. 3. Mit Schalter an: Ziel-
-Kennzahl bewegt sich in die gewünschte Richtung über 2 Standardfehler, Rest im Rauschen oder erklärt. 4. Rechenzeit ≤ Budget.
+Kennzahl bewegt sich in die gewünschte Richtung über 2 Standardfehler, Rest im Rauschen oder erklärt. 4. Rechenzeit ≤ Budget (+20 % je Schicht, +50 % gesamt).
 5. Bericht nach der Struktur A–H des Masterprompts. 6. Neue Regress-/Golden-Basis nur mit Freigabe.
 
 ## 9. Raum- und Druckmodell (`space.js`)
@@ -232,12 +232,12 @@ Kennzahl bewegt sich in die gewünschte Richtung über 2 Standardfehler, Rest im
 
 Jeder Schritt endet mit Commit, Bericht und – wo Spielwerte sich ändern – deiner Freigabe für neue Basen.
 
-## 11. Entscheidungen vor Schritt 2
+## 11. Entscheidungen vor Schritt 2 (Nutzer 2026-12-03)
 
-| Nr. | Frage | Vorschlag |
-|---|---|---|
-| E1 | Wahrnehmungsfehler aus eigenem Hash statt aus `m.rng`? | Ja (saubere Messung, Determinismus bleibt) |
-| E2 | Rechenbudget | ≤ +10 % je Schicht, insgesamt ≤ +30 % je Spiel gegenüber heute (Großfeld heute 2,9 s in Node) |
-| E3 | Feinrollen auch auf Kleinfeldern? | Ja, soweit die Formation sie hergibt |
-| E4 | Doppelte Personas (`aicoach.js`/`intel/philosophy.js`) in Schritt 3 zusammenlegen? | Ja, bitgleich |
-| E5 | Abgeschaltete Schichten (`MIND`-Fehler-Modell, `ZONE_SHIFT`, `BOX_ATTACK`, `FREE_MAN`, `TRICK_SENSE` …) | bleiben bis Schritt 7 als Vergleich; danach entfernen, was FIS ersetzt (je mit Bericht) |
+| Nr. | Frage | Vorschlag | Entscheid |
+|---|---|---|---|
+| E1 | Wahrnehmungsfehler aus eigenem Hash statt aus `m.rng`? | Ja (saubere Messung, Determinismus bleibt) | **eigener Zufall** |
+| E2 | Rechenbudget | ≤ +10 % je Schicht, insgesamt ≤ +30 % je Spiel gegenüber heute (Großfeld heute 2,9 s in Node) | **≤ +20 % je Schicht, ≤ +50 % gesamt** (Großfeld ≤ ~4,3 s in Node) |
+| E3 | Feinrollen auch auf Kleinfeldern? | Ja, soweit die Formation sie hergibt | **ja, alle Formate** |
+| E4 | Doppelte Personas (`aicoach.js`/`intel/philosophy.js`) in Schritt 3 zusammenlegen? | Ja, bitgleich | **ja** |
+| E5 | Abgeschaltete Schichten (`MIND`-Fehler-Modell, `ZONE_SHIFT`, `BOX_ATTACK`, `FREE_MAN`, `TRICK_SENSE` …) | bleiben bis Schritt 7 als Vergleich; danach entfernen, was FIS ersetzt (je mit Bericht) | **bleiben dauerhaft** (aus) |

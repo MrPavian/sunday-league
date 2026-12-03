@@ -15,7 +15,8 @@ kein Neubau. Phasen: **0 Ist-Audit** (nur lesen, keine Dateien ändern) → Frei
 → 3 Spezialsysteme → 4 Gesamtintegration → 5 Abschlussaudit. Jede Phase wartet auf Freigabe.
 **Phase 0 ✅ 2026-12-03** (`docs/FIS-2.0-00-AUDIT.md`). **Phase 1 ✅ Konzept 2026-12-03** (`docs/FIS-2.0-01-ARCHITEKTUR.md`):
 neue Module context/roles/intent/coord/perception/options/space, `ai.js` bitgleich aufteilen, Messrahmen A–I zuerst;
-Entscheidungen E1–E5 offen. Offene Punkte aus Balancing-QA B
+Entscheide 2026-12-03: eigener Zufall für Wahrnehmung, Budget +20 % je Schicht / +50 % gesamt, Feinrollen
+in allen Formaten, Personas zusammenlegen, abgeschaltete Schichten bleiben. Nächster Schritt 2: Messrahmen `qa-fis` (A–I). Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
