@@ -403,6 +403,10 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     (`INJURY_SCALE`); 0,043–0,076 → 0,025 je Einsatz (echt ≈ 0,026).
     **V10 (offen) 2026-12-02** Streuung der Entwicklung (Bericht 22): `DEV_SPREAD`, `TALENT_SHARES` gemessen ohne Wirkung, aus;
     es fehlt eine Messgröße, die auf allen Stufen dasselbe bedeutet.
+    **I4/I5, I8, I7/I14 2026-12-03** (Berichte 23–25): Müdigkeit der Verteidiger (`FATIGUE_DEF`, aus), Torchance je Platz (`XG.pitch`),
+    Kopfballkette gemessen – Läufe, Flankenziel und Kopfballduell (`BOX_ATTACK`, `HEAD_REACH`, `CROSS_DUEL`) ohne Wirkung, aus.
+    **I23 ✅ 2026-12-03** Abseits auf dem Großfeld (Bericht 26): `OFFSIDE_SENSE` 0,85 in `sim/ai.js` – kein Steilpass zum Stürmer
+    klar im Abseits; 10,6 → 5,6 je Spiel (Bundesliga ≈ 4–5). Regress-Basis nicht neu geschrieben (Freigabe offen).
 - **Phase 12 – Manager-Beratung ✅ 2026-11-26** (`intel/advice.js`, `docs/ADVANCED-FOOTBALL-SYSTEM-12-ADVICE.md`,
   `scripts/afs-advice.mjs`). Co-Trainer-Hinweis auf der Startseite: ab 5 Spielen, höchstens einer je Woche (selten: je zwei),
   derselbe Befund frühestens nach 4 Wochen, Beleg und genau ein Spielplan-Befehl, nie ein Stilwechsel (Nutzerentscheidung).

@@ -13,6 +13,7 @@ import { fooled } from './tricks.js';
 import { hasProfile } from './profiles.js';
 import { backToGoal, comboK, comboReturn, comboRun, considerCombo, cutbackMate, layoffMate, shotOn } from './combos.js';
 import { MIND, MIND_FX, mindWeak } from './mind.js';
+import { LEVEL_TOL } from './offside.js';
 
 // „Stürmer lässt sich fallen": wie weit die Spitze entgegenkommt (0 … 1). Gleitend statt einer harten
 // Schwelle – die Umsetzung sinkt mit der Kraft (fwdDrop 0,51 → 0,48 nach wenigen Minuten). Kombinieren
@@ -1360,6 +1361,11 @@ function aiDecide(m, p, oppGoal) {
 
 // Raum hinter der Abwehr: Welcher Mitspieler kommt vor den Verteidigern an den Ball,
 // wenn man ihn hinter die letzte Linie spielt? Reines Wettrennen nach Tempo und Weg.
+// Balancing-QA I23 (docs/BALANCING-QA-26-I23-ABSEITS.md): 10,6 Abseits je Spiel auf dem Großfeld (Bundesliga etwa 2,4 je Mannschaft,
+// statarea.com 2024/25) – 67 % nach Steilpässen, fast immer auf den Stürmer, der beim Abspiel im Median 1,4 m über der Linie stand.
+// Mit dem Schalter erkennt der Passgeber eine klare Abseitsstellung mit Chance see und spielt dort nicht hin. see ist ein Spielwert
+// (per Messung eingestellt). Schalter aus = wie vorher.
+export const OFFSIDE_SENSE = { on: true, see: 0.85 };
 export function throughTarget(m, p) {
   const { pitch } = m;
   const s = attackDir(m, p.team);
@@ -1375,6 +1381,8 @@ export function throughTarget(m, p) {
     if (t.team !== p.team || t === p || t.role === 'gk' || t.role === 'def' || t.state !== 'normal') continue;
     const tx = t.pos.x * s;
     if (tx < p.pos.x * s - 1 || tx < lineX - 10) continue;
+    // Steht er im Abseits, sieht der Passgeber das meist (OFFSIDE_SENSE) und spielt ihn nicht an.
+    if (OFFSIDE_SENSE.on && pitch.offside && tx > Math.max(lineX, m.ball.pos.x * s) + LEVEL_TOL && m.rng.chance(OFFSIDE_SENSE.see)) continue;
     // Nicht in den Torwartraum – dort holt ihn der Keeper.
     const px = Math.min(Math.max(lineX + 3, tx + 4), pitch.halfLength - keeperBox(pitch).depth - 1);
     if (px < tx + 1.5) continue;
