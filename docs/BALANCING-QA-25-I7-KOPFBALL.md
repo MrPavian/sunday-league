@@ -45,7 +45,21 @@ Angreifern (≈ 2,2 je Spiel). Die Angreifer kommen an den Ball – die Bewegung
 geht aufs Tor (≈ 1,0 je Spiel): der Rest wird gestreift oder verfehlt (`HEAD_CLEAN`, unter Bedrängnis × 0,6). Saubere Kopfbälle aufs
 Tor werden zu 8,9 % verwandelt.
 
-## 5. Offen
+## 5. Malus bei Flanken (Nutzerentscheid 2026-12-03 „Malus bei Flanken senken“)
+
+`CROSS_DUEL` (`sim/actions.js`, aus): Bei Flanken aus dem Spiel auf dem Großfeld gilt statt 0,6 ein eigener Faktor im Kopfballduell;
+Ecken (bis 4 s) bleiben. Zusammen mit `BOX_ATTACK` n 2, je 400 Spiele:
+
+| | Tore | Kopfballtore | Kopfbälle aufs Tor | Tor aus Ecke |
+|---|---|---|---|---|
+| ohne | 2,58 | 0,09 (3,5 %) | 1,01 | 7,0 % |
+| Faktor 0,8 | 2,33 | 0,07 (3,1 %) | 1,11 | 6,7 % |
+| Faktor 1,0 (kein Malus) | 2,34 | 0,07 (3,1 %) | 1,13 | 6,9 % |
+
+Der Schalter greift (in 10 Spielen bei 32 von 93 Kopfbällen), ändert aber fast nichts – der Malus ist nicht der Engpass. Mit
+`BOX_ATTACK` fallen insgesamt eher weniger Tore (2,33 statt 2,58; Mittelfeldspieler verlassen ihre Räume).
+
+## 6. Offen
 
 Die Engpässe liegen tiefer: Wer den hohen Ball zuerst erreicht (Torwart und Verteidiger nehmen 35 %), und wie oft ein Kopfball sauber
 getroffen wird (`HEAD_CLEAN`, Bedrängnis-Faktor 0,6 „gewählt, nicht gemessen“). Beides wurde auf die Torquote nach Ecken eingemessen

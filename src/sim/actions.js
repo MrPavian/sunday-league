@@ -829,6 +829,17 @@ export function keeperSaves(m) {
 // einen (39 % der Kopfbälle aufs Tor gingen rein, real 11–13 %: MLS 2011–2015, Frauen-WM 2019). Eingemessen mit 120 Spielen je Platz.
 export const HEAD_VMAX = 16;
 export const HEAD_DUEL = { dist: 1.5, factor: 0.6, contest: 0.6 }; // contest: so viel weiter als die eigene Reichweite springt der Gegner mit (Spielwert)
+// Balancing-QA I7/I14 (docs/BALANCING-QA-25-I7-KOPFBALL.md, Nutzerentscheid 2026-12-03 „Malus bei Flanken senken“): Der Faktor 0,6 oben
+// ist auf Ecken eingemessen (jedem Angreifer steht ein Verteidiger gegenüber). Bei Flanken aus dem Spiel auf dem Großfeld gilt
+// CROSS_DUEL.factor – Ecken (bis 4 s nach der Ausführung) bleiben bei 0,6. factor ist ein Spielwert (per Messung, Ziel 10–15 %
+// Kopfballtore). Schalter aus = wie vorher.
+export const CROSS_DUEL = { on: false, factor: 0.8 };
+function crossDuel(m, p) {
+  if (!CROSS_DUEL.on || (m.pitch.base ?? m.pitch.id) !== 'grossfeld' || !m.pass?.cross || m.pass.team !== p.team) return null;
+  const sp = m.setPiece;
+  if (sp && sp.type === 'corner' && m.time - (sp.takenAt ?? sp.time ?? -99) < 4) return null;
+  return CROSS_DUEL.factor;
+}
 export const KEEPER_CLAIM_Y = 2.6; // so hoch fängt der Torwart eine Flanke (m, Spielwert; Sprung mit gestreckten Armen)
 export const HEAD_MISS = 0.45;
 export const HEAD_KEEP = 0.75; // Anteil des Flankentempos, der beim Kopfball aufs Tor bleibt (Spielwert, eingemessen)
@@ -887,9 +898,10 @@ export function headerTouch(m) {
   // Faktor 0,6 gewählt, nicht gemessen; Maßstab war der Anteil der Ecken, aus denen ein Tor fällt (real rund 3–5 %).
   // Körper: Gegen den kräftigsten Decker im Nacken zählt der Unterschied (Mitte 0,5 = wie bisher, STRENGTH_FX.head).
   let duel = 1;
+  const duelFactor = crossDuel(m, p) ?? HEAD_DUEL.factor;
   for (const o of m.players) {
     if (o.team === p.team || o.role === 'gk' || o.state !== 'normal' || dist2d(o.pos, p.pos) >= HEAD_DUEL.dist) continue;
-    const f = clamp(HEAD_DUEL.factor + STRENGTH_FX.head * (strengthOf(p) - strengthOf(o)), 0.2, 1);
+    const f = clamp(duelFactor + STRENGTH_FX.head * (strengthOf(p) - strengthOf(o)), 0.2, 1);
     duel = Math.min(duel, f);
   }
   if (!rng.chance(sure((HEAD_CLEAN.base + HEAD_CLEAN.skill * skill) * duel, vs(m, p, 'heading')))) {
