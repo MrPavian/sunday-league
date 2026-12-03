@@ -1115,7 +1115,10 @@ function crossInto(m, p, oppGoal) {
   const r = boxAttackOn(m)
     ? runners.reduce((a, b) => (freeAt(a) >= freeAt(b) ? a : b))
     : runners.reduce((a, b) => (dist2d(a.supportSpot, oppGoal) < dist2d(b.supportSpot, oppGoal) ? a : b));
-  const spot = { x: r.supportSpot.x, z: r.supportSpot.z };
+  // BOX_ATTACK: in die Lücke selbst – der Laufpunkt (supportSpot) ist bis zur Flanke auf die Abseitslinie gekürzt (gemessen: Flanken
+  // kamen dort bei 11–12 m auf Kopfhöhe), Abseits zählt aber nur beim Abspiel.
+  const gap = boxAttackOn(m) ? boxGap(m, p.team, r) : null;
+  const spot = gap ? { x: gap.x, z: gap.z } : { x: r.supportSpot.x, z: r.supportSpot.z };
   const base = { type: 'pass', cone: -1, ttl: 0.3, targetId: r.id, through: spot };
   const lane = !m.players.some((o) => o.team !== p.team && o.state === 'normal' && distToSegment(o.pos, p.pos, spot) < 1.3 && dist2d(o.pos, p.pos) > 1);
   const byline = Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * 0.2;

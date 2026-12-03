@@ -77,7 +77,24 @@ wenige Kopfbälle aus der Nähe zustande (StatsBomb: 95 % der Kopfbälle aus der
 0,09 (n 3) je Spiel; die Kopfbälle rücken nicht näher (0–6 m 49, 6–9 m 240, 9–12 m 252, 12–16 m 221). Die Flanke landet dort, wohin
 der Läufer läuft (`pass` mit `through`), wird aber vorher abgefangen oder auf dem Weg geköpft.
 
-## 7. Offen
+## 7. Weg jeder Flanke (Nutzerentscheid „Flugbahn verfolgen“)
+
+200 Spiele je Lauf, Großfeld N5. Abstände zum Tor (Median):
+
+| | Flanken | Schütze | Kopfhöhe erreicht | Landepunkt | Erstkontakt Angreifer / Verteidiger / Torwart / keiner |
+|---|---|---|---|---|---|
+| ohne Schalter | 1 480 | 31,8 m | 11,7 m | 13,8 m | 32 / 31 / 27 / 8 % |
+| `BOX_ATTACK` nah (5–8 m) | 1 546 | 31,3 m | 11,1 m | 13,6 m | 28 / 31 / 29 / 11 % |
+| dazu Flanke in die Lücke selbst | 1 486 | – | 9,2 m | 10,5 m | 23 / 26 / 41 / 8 % |
+
+- Verteidiger kommen meist früh dran (Median 19 m vor dem Tor, flach); der Torwart meist am Boden (Höhe 0,1 m, 1,5 m vor dem Tor) –
+  Flanken, die keiner erreicht und die ihm zurollen.
+- Gefunden: Der Laufpunkt des Läufers ist bis zur Flanke auf die Abseitslinie gekürzt, die Flanke zielte darauf (Kopfhöhe 11–12 m).
+  Mit dem Schalter geht sie jetzt in die Lücke selbst (`crossInto`, Abseits zählt beim Abspiel). Dann kommt sie bei 9,2 m auf
+  Kopfhöhe – aber der Läufer ist zu spät, der Ball rollt zum Torwart (41 %). Kopfballtore 0,08 je Spiel, Tore 2,40.
+- Abfangen in der Luft (`KEEPER_CLAIM`) ist ein früherer Nutzerentscheid (2026-10-29, weniger Kopfballtore in Kauf genommen).
+
+## 8. Offen
 
 Die Engpässe liegen tiefer: Wer den hohen Ball zuerst erreicht (Torwart und Verteidiger nehmen 35 %), und wie oft ein Kopfball sauber
 getroffen wird (`HEAD_CLEAN`, Bedrängnis-Faktor 0,6 „gewählt, nicht gemessen“). Beides wurde auf die Torquote nach Ecken eingemessen
