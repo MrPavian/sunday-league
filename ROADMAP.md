@@ -19,7 +19,9 @@ Entscheide 2026-12-03: eigener Zufall für Wahrnehmung, Budget +20 % je Schicht 
 in allen Formaten, Personas zusammenlegen, abgeschaltete Schichten bleiben. **Schritt 2 ✅ 2026-12-03** Messrahmen `scripts/qa-fis.mjs` (A–I) und Basis
 (`docs/FIS-2.0-02-MESSRAHMEN.md`): Ballbesitze bei allen Stilen 1,3–1,5 Pässe, Pressing schadet dem Gegner nicht, Spielintelligenz
 wirkt nicht (`MIND` aus). **Schritt 3 ✅ 2026-12-03** (`docs/FIS-2.0-03-AUFTEILUNG.md`): `ai.js` → `sim/ai/*` (Mannschaft, ohne Ball,
-am Ball, Standards, Torwart) mit Fassade, `sim/context.js` (Tempo, Gegner nah) – bitgleich. Nächster Schritt 4: Feinrollen `roles.js`. Offene Punkte aus Balancing-QA B
+am Ball, Standards, Torwart) mit Fassade, `sim/context.js` (Tempo, Gegner nah) – bitgleich. **Schritt 4 ✅ 2026-12-03** Feinrollen `sim/roles.js`
+(`docs/FIS-2.0-04-ROLLEN.md`): TW, IV/AV, 6/8/10, FL, MS/FS für alle Systeme, nur lesend. Nächster Schritt 5: Spielphasen und
+Mannschaftsabsicht (`intent.js`, `coord.js`, Schalter). Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
