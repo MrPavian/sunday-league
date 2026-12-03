@@ -10,6 +10,11 @@
 //   counterpress – Gegenpressing: In der Phase VERLUST gehen die n Nächsten (außer dem Jäger) im Umkreis radius · halbe Länge auf den
 //                  Ball, statt nach dem Ballverlust CAUGHT_TIME lang „raus“ zu sein. Vorbild: Gegenpressing in den ersten Sekunden
 //                  nach Ballverlust (Masterprompt Abschnitt 11); n, radius sind Spielwerte.
+//                  duel (Schritt 5 Teil 2): die Gegenpresser dürfen den Zweikampf annehmen (stochern/grätschen wie der Jäger,
+//                  ai/decide.js chooseTackle) – vorher konnte nur der Jäger den Ball gewinnen.
+//                  choose (Kompendium 8.2/8.3, keine starre Reaktion): Gegenpressing nur, wenn es Aussicht hat – nicht im eigenen
+//                  Drittel, nicht bei tiefem Stil (line ≤ deepLine) und nur mit lokaler Gleich- oder Überzahl am Ball (eigene Feldspieler
+//                  gegen Gegner im Umkreis radius). Sonst verzögert der Jäger und die anderen ziehen sich zurück (wie vorher).
 //   lane         – Passweg zustellen: Bei Pressing (Stil/Befehl, styleOf press) stellt ein Mittelfeldspieler oder Stürmer den
 //                  gefährlichsten Passweg des Ballführenden zu (Punkt at des Wegs vom Ball zum Mitspieler). Ziel: der Gegner, der
 //                  zwischen min und max Metern entfernt am weitesten Richtung unseres Tores steht und frei ist. Die Aufgabe hält
@@ -23,7 +28,7 @@ export const INTENT = {
   on: false,
   win: 3,
   loss: 3,
-  counterpress: { on: true, n: 2, radius: 0.25 },
+  counterpress: { on: true, n: 2, radius: 0.25, duel: false, choose: false },
   lane: { on: true, min: 6, max: 18, at: 0.45, reach: 14, hold: 0.6 },
 };
 export const PHASES = ['BESITZ', 'GEWINN', 'VERLUST', 'GEGNER'];
@@ -46,6 +51,22 @@ export function updateIntent(m, possession) {
   }
 }
 
+// Lohnt Gegenpressing (choose)? Ball nicht im eigenen Drittel, Stil nicht tief, am Ball mindestens so viele eigene wie gegnerische
+// Feldspieler im Umkreis R. Spielwerte: deepLine.
+const DEEP_LINE = -0.1;
+function counterpressMakesSense(m, team, s, R) {
+  const { ball, pitch } = m;
+  if ((ball.pos.x * s) / pitch.halfLength < -1 / 3) return false;
+  if (styleOf(m, team).line <= DEEP_LINE) return false;
+  let own = 0, opp = 0;
+  for (const p of m.players) {
+    if (p.role === 'gk' || p.state !== 'normal' || dist2d(p.pos, ball.pos) >= R) continue;
+    if (p.team === team) own++;
+    else opp++;
+  }
+  return own >= opp;
+}
+
 // Gegen den Ball: Aufgaben aus der Absicht auf m.tactics legen. used – ids, die schon eine feste Aufgabe haben (Jäger, Absicherer,
 // zweiter Presser); pool – Feldspieler des Teams ohne den gesteuerten.
 export function applyIntentDefence(m, team, { used, pool }) {
@@ -58,9 +79,10 @@ export function applyIntentDefence(m, team, { used, pool }) {
   // Gegenpressing nach Ballverlust: die n Nächsten auf den Ball, einen Meter torseitig.
   if (INTENT.counterpress.on && phase === 'VERLUST') {
     const R = INTENT.counterpress.radius * pitch.halfLength;
-    const near = m.players.filter((p) => p.team === team && free(p) && dist2d(p.pos, ball.pos) < R).sort((a, b) => dist2d(a.pos, ball.pos) - dist2d(b.pos, ball.pos)).slice(0, INTENT.counterpress.n);
+    const ok = !INTENT.counterpress.choose || counterpressMakesSense(m, team, s, R);
+    const near = !ok ? [] : m.players.filter((p) => p.team === team && free(p) && dist2d(p.pos, ball.pos) < R).sort((a, b) => dist2d(a.pos, ball.pos) - dist2d(b.pos, ball.pos)).slice(0, INTENT.counterpress.n);
     for (const p of near) {
-      m.tactics[p.id] = { type: 'mark', ...clampToPitch(pitch, ball.pos.x - s * 1, ball.pos.z) };
+      m.tactics[p.id] = { type: 'mark', ...clampToPitch(pitch, ball.pos.x - s * 1, ball.pos.z), ...(INTENT.counterpress.duel ? { cp: true } : null) };
       busy.add(p.id);
     }
   }

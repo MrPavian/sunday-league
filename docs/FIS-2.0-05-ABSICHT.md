@@ -60,3 +60,27 @@ den Zweikampf annehmen darf.
 ## H. Risiken
 Mit Schalter an: Großfeld bis +11 % Rechenzeit (Budget E2: ≤ +20 %). Gegenpressing heute starr (immer), Kompendium 8.3 verlangt
 eine Wahl zwischen Gegenpressing, Verzögern und Rückzug – kommt mit der nächsten Teilschicht.
+
+## Teil 2 (Nutzerentscheid 2026-12-03 „Zweiter Mann darf angreifen“)
+
+Neue Teilschalter in `INTENT.counterpress` (beide aus):
+- `duel`: Gegenpresser dürfen den Zweikampf annehmen wie der Jäger (`ai/decide.js`, Feld `cp` am Auftrag; ohne Schalter fehlt es).
+- `choose` (Kompendium 8.2/8.3): Gegenpressing nur außerhalb des eigenen Drittels, nicht bei tiefem Stil (Linie ≤ −0,1) und nur bei
+  lokaler Gleich- oder Überzahl am Ball; sonst verzögert der Jäger, die anderen ziehen sich zurück (wie vorher).
+
+Schalter aus: Prüfsumme 8 Plätze × 2 Seeds gleich (bitgleich). Messung (`qa-fis`, Gegenpressing ohne Passweg-Schicht, Test F):
+
+| Format | Rückgewinn < 5 s: Basis / Gegenpressing / + Zweikampf / + Wahl | Gegendruck: Basis / + Zweikampf / + Wahl | Rechenzeit + Zweikampf / + Wahl |
+|---|---|---|---|
+| 5er | 50 / 49 / 49 / 50 % | 24 / 31 / 29 % | +3 / +5 % |
+| 7er | 47 / 45 / 48 / 46 % | 34 / 45 / 40 % | −1 / +2 % |
+| 9er | 42 / 42 / 42 / 41 % | 32 / 46 / 42 % | +4 / +4 % |
+| Großfeld | 33 / 35 / 35 / 33 % | 47 / 63 / 56 % | +10 / +8 % |
+
+Tore, xG und Passquote des Gegners bleiben im Rauschen.
+
+**Ergebnis Teil 2:** Auch mit Zweikampf für den zweiten Mann gewinnt die Mannschaft den Ball nach Verlust nicht öfter zurück; die Wahl
+(Kompendium 8.3) senkt den Gegendruck auf ein plausibles Maß, ohne Ertrag. Die erste Hypothese (nur der Jäger darf angreifen)
+erklärt den fehlenden Ertrag also nicht. Bleibt: Der Ballführende sieht und umgeht jeden Druck (allwissende Passwahl,
+`actions.js pass()`), und Druck macht seine Entscheidung nicht schlechter – das ist Schritt 6 (Wahrnehmung, eine Passentscheidung).
+`INTENT` bleibt aus; nach Schritt 6 wird Schritt 5 mit denselben Läufen neu gemessen.

@@ -23,7 +23,8 @@ wirkt nicht (`MIND` aus). **Schritt 3 ✅ 2026-12-03** (`docs/FIS-2.0-03-AUFTEIL
 am Ball, Standards, Torwart) mit Fassade, `sim/context.js` (Tempo, Gegner nah) – bitgleich. **Schritt 4 ✅ 2026-12-03** Feinrollen `sim/roles.js`
 (`docs/FIS-2.0-04-ROLLEN.md`): TW, IV/AV, 6/8/10, FL, MS/FS für alle Systeme, nur lesend. **Schritt 5 (Teil 1) 2026-12-03**
 (`docs/FIS-2.0-05-ABSICHT.md`): Spielphasen, Gegenpressing, Passweg zustellen (`intent.js`, `coord.js`) – Verhalten ändert sich,
-Ertrag nicht (kein Ballgewinn, kein Fehler beim Gegner); `INTENT` aus. Vermutung: Druck wirkt erst mit Wahrnehmung (Schritt 6). Offene Punkte aus Balancing-QA B
+Ertrag nicht (kein Ballgewinn, kein Fehler beim Gegner); `INTENT` aus. Teil 2: zweiter Mann darf angreifen, Wahl
+Gegenpressing/Rückzug – ebenfalls ohne Ertrag; Druck wirkt erst mit Wahrnehmung (Schritt 6), danach Schritt 5 neu messen. Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)

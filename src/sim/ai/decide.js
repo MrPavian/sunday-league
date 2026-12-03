@@ -121,6 +121,11 @@ export function outfieldIntent(m, p, dt) {
 
   p.dribbleDir = null;
   const t = m.tactics[p.id] ?? clampToPitch(pitch, p.home.x * 0.5 + ball.pos.x * 0.7, p.home.z + ball.pos.z * 0.3, 1.2);
+  // Gegenpresser (FIS 2.0 Schritt 5, intent.js counterpress.duel): darf den Zweikampf annehmen wie der Jäger. Ohne Schalter fehlt cp.
+  if (t.cp) {
+    const tk = fooled(m, p) ? null : chooseTackle(m, p, dist2d(p.pos, ball.pos));
+    if (tk) return { tackle: tk };
+  }
   const dx = t.x - p.pos.x;
   const dz = t.z - p.pos.z;
   const d = len(dx, dz);
