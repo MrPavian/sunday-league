@@ -241,3 +241,30 @@ Jeder Schritt endet mit Commit, Bericht und – wo Spielwerte sich ändern – d
 | E3 | Feinrollen auch auf Kleinfeldern? | Ja, soweit die Formation sie hergibt | **ja, alle Formate** |
 | E4 | Doppelte Personas (`aicoach.js`/`intel/philosophy.js`) in Schritt 3 zusammenlegen? | Ja, bitgleich | **ja** |
 | E5 | Abgeschaltete Schichten (`MIND`-Fehler-Modell, `ZONE_SHIFT`, `BOX_ATTACK`, `FREE_MAN`, `TRICK_SENSE` …) | bleiben bis Schritt 7 als Vergleich; danach entfernen, was FIS ersetzt (je mit Bericht) | **bleiben dauerhaft** (aus) |
+
+## 12. Abgleich mit dem Fachkompendium (Nutzer 2026-12-03, `docs/FIS-2.0-KOMPENDIUM.md`)
+
+Das Kompendium ist die fachliche Referenz. Abgleich mit Konzept und Code (Stand Schritt 5), Kennzeichnung nach Kompendium 20.C:
+**belegt** (Quelle im Kompendium), **Prinzip** (etablierte Taktik), **Modell** (eigene Modellierung), **offen** (noch nicht umgesetzt).
+
+| Kompendium | Konzept / Code | Stand und Folge |
+|---|---|---|
+| 1.2 Wahrnehmung, getrennt von der Welt | `perception.js` (Schritt 6) | offen; Konzept deckt Blickrichtung, Entfernung, Druck, Übersicht ab. **Ergänzung:** Sichtbehinderung (Gegner im Blickstrahl) und Spieltempo als Faktoren aufnehmen (Modell) |
+| 1.3 Antizipation: wahrgenommen / erwartet / eingetreten | heute nur nach dem Abpraller (`ANTICIPATE`) | offen; **Ergänzung:** `perception.js` führt erwartete Entwicklungen getrennt (z. B. wahrscheinlicher Passempfänger aus Körperstellung), Treffer nicht garantiert |
+| 2.4 Rückmeldung Spieler → Mannschaft | Ereignis `deviate`, Absicht 4 Hz | teilweise im Konzept; **Ergänzung:** verlorener Zweikampf, überspielte Pressinglinie und vorgerückter AV lösen eine sofortige Neubewertung der Absicht aus (Kompendium 14.3) |
+| 3 Dynamische Formation, Abstände | `intent.js shape` (Schritt 5 ff.), `roles.js` | Rollen ✅ (Schritt 4); Formversätze offen; Kompaktheit messbar (`qa-fis` C) |
+| 4 Raumkontrolle lokal, dynamisch, debugbar | `space.js` (Schritt 7) | offen; deckt sich mit Konzept Abschnitt 9 (Ankunftszeiten mit Geschwindigkeit und Richtung) |
+| 5 Läufe (Gegenbewegung, Bindungs-, Dritter-Mann-Lauf …) | `ai/support.js`, `combos.js` | teilweise; Schritt 8 |
+| 6.3 Entscheidung und Ausführung trennen | `options.js` + `pass()` nur ausführen (Schritt 6) | offen; Konzept 6.2/6.3 |
+| 7.3 Pressing: angreifen, absichern, Passweg | Jäger + Absicherer + zweiter Presser vorhanden; **Passweg zustellen** (`intent.js lane`) in Messung | Schritt 5 |
+| 7.4 Pressingauslöser | 2026-11-20 gebaut, ohne Wirkung entfernt | offen; mit Passweg-Schicht neu messen (Schritt 8) |
+| 8.2/8.3 Nach Ballverlust: Gegenpressing, Verzögerung, Rückzug – nicht starr | `intent.js counterpress` in Messung: heute **immer** die zwei Nächsten | **Ergänzung:** Entscheidung Gegenpressing / Verzögern / Rückzug nach Ballposition, Kontrolle des Gegners, eigener Überzahl und Stil (Kompendium 8.2) – nächste Teilschicht nach dieser Messung |
+| 9.2 Abseitsfalle | `LINES.step` nach Rückpass | offen (Schritt 8) |
+| 9.3 IFAB Regel 11 | `offside.js`: Stellung beim Pass ✅, Ausnahmen Einwurf/Abstoß/Ecke ✅, eigene Hälfte ✅, Bestrafung erst beim Spielen des Balls ✅ | **Lücken:** (1) nur nach Pässen geprüft – Abpraller von Torwart/Pfosten nach Schuss nicht (Vorteil erlangen); (2) jede Berührung eines Gegners hebt Abseits auf – nach IFAB nur bewusstes Spielen, nicht Abfälschen oder Parade; (3) Eingreifen ohne Ballberührung nicht abgebildet. Eigene Teilaufgabe in Schritt 8 (Abwehrkette/Abseits) |
+| 10 Spielertypen | `profiles.js` (9 Profile) | teilweise; fehlend: Techniker, Pressingspezialist, Abräumer, Kreativer, Unerfahrener – nur über vorhandene Werte ableiten (keine neuen Attribute) |
+| 11 Fehler kausal | Streuung aus Technik, Druck, Müdigkeit, Boden ✅ | Entscheidungsfehler offen (Schritt 6) |
+| 12 Ermüdung körperlich/mental | Kraft wirkt auf Tempo und Streuung | mentale Ermüdung offen (Schritt 9), nur mild (Kompendium 12.2) |
+| 13 Torwart | `ai/keeper.js` | Schritt 9 |
+| 14 Zeitebenen, Ereignisse, Determinismus | 60 Hz / 4 Hz / bei Entscheidung; eigener Zufall für Wahrnehmung (E1) | im Konzept; Ereignis-Neubewertung ergänzt (oben) |
+| 15 Messgrößen MEASURED/DERIVED/MODELED | `qa-fis`, `analytics.js` | teilweise; fehlend: vertikale Pässe, Seitenverlagerungen, Doppelpass/Dritter Mann je Spiel, Ballverlust kurz nach Gewinn – in `qa-fis` ergänzen, sobald die zugehörige Schicht kommt |
+| 18 Szenarien A–H | `qa-fis` Tests A–I | Zuordnung: Szenario A ≈ D, B/C ≈ F, D ≈ B (Mauern), E offen (Abwehrkette), F ≈ A, G offen (Ermüdung), H ≈ B |
