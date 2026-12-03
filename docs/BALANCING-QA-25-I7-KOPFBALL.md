@@ -59,7 +59,25 @@ Ecken (bis 4 s) bleiben. Zusammen mit `BOX_ATTACK` n 2, je 400 Spiele:
 Der Schalter greift (in 10 Spielen bei 32 von 93 Kopfbällen), ändert aber fast nichts – der Malus ist nicht der Engpass. Mit
 `BOX_ATTACK` fallen insgesamt eher weniger Tore (2,33 statt 2,58; Mittelfeldspieler verlassen ihre Räume).
 
-## 6. Offen
+## 6. Kette jedes Angreifer-Kopfballs (Nutzerentscheid „Genaue Kette messen“)
+
+400 Spiele, 2 070 Angreifer-Kopfbälle in der gegnerischen Hälfte (5,2 je Spiel; 1 264 davon über 16 m, meist nach langen Bällen):
+
+| Abstand | Kopfbälle | aufs Tor | Tore | Tor je Kopfball aufs Tor |
+|---|---|---|---|---|
+| 0–6 m | 54 | 36 | 6 | 17 % |
+| 6–9 m | 216 | 121 | 22 | 18 % |
+| 9–12 m | 261 | 171 | 5 | 3 % |
+| 12–16 m | 275 | 72 | 3 | 4 % |
+
+Kopfbälle aufs Tor (403): Torwart hält 36 %, Gegner klärt 27 %, daneben 19 %, Tor 9 %. Aus der Nähe trifft das Spiel gut; es kommen zu
+wenige Kopfbälle aus der Nähe zustande (StatsBomb: 95 % der Kopfbälle aus der Breite des Fünfers).
+
+`BOX_ATTACK` mit Lücken nur 5–8 m vor dem Tor und höchstens 0,8 Torbreiten zur Seite (`depth`, `width`): Kopfballtore 0,10 (n 2) /
+0,09 (n 3) je Spiel; die Kopfbälle rücken nicht näher (0–6 m 49, 6–9 m 240, 9–12 m 252, 12–16 m 221). Die Flanke landet dort, wohin
+der Läufer läuft (`pass` mit `through`), wird aber vorher abgefangen oder auf dem Weg geköpft.
+
+## 7. Offen
 
 Die Engpässe liegen tiefer: Wer den hohen Ball zuerst erreicht (Torwart und Verteidiger nehmen 35 %), und wie oft ein Kopfball sauber
 getroffen wird (`HEAD_CLEAN`, Bedrängnis-Faktor 0,6 „gewählt, nicht gemessen“). Beides wurde auf die Torquote nach Ecken eingemessen

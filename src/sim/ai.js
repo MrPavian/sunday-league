@@ -1442,7 +1442,9 @@ export const BIG_CROSS = { on: false, mul: 1.5 };
 // bei vielen Flanken steht keiner zentral im Strafraum. Nutzerentscheid 2026-12-03 „Strafraum-Läufe bauen“: Mit BOX_ATTACK greifen
 // bei einer eigenen Flanke bis zu n Mitspieler (Mittelfeld, Sturm) die Zonen erster Pfosten, zweiter Pfosten, Elfmeterpunkt an.
 // n ist ein Spielwert (per Messung eingestellt). Schalter aus = wie vorher.
-export const BOX_ATTACK = { on: false, n: 2 };
+// depth: Abstände vor dem Tor (m), width: seitlich in Torbreiten (½ Tor = 1). Kette der Kopfbälle (Bericht 25 Abschnitt 6): aus 6–9 m
+// 18 % Tore je Kopfball aufs Tor, aus 9–12 m 3 % – darum zentral und nah (StatsBomb: 95 % der Kopfbälle aus der Breite des Fünfers).
+export const BOX_ATTACK = { on: false, n: 2, depth: [4, 6, 8, 10, 12], width: [-1.6, -0.8, 0, 0.8, 1.6] };
 // Wie weit ein Mitspieler höchstens von der Zone weg sein darf, damit die Flanke dorthin geht: Flugzeit ≈ 1,5 s × Sprint ≈ 7 m/s
 // (hergeleitet aus der Messung oben).
 const BOX_REACH = 10;
@@ -1455,8 +1457,8 @@ function boxGap(m, team, p, avoid = []) {
   const s = attackDir(m, team);
   const gw = pitch.goalHalfWidth;
   let best = null;
-  for (const dx of [4, 6, 8, 10, 12]) {
-    for (const k of [-1.6, -0.8, 0, 0.8, 1.6]) {
+  for (const dx of BOX_ATTACK.depth) {
+    for (const k of BOX_ATTACK.width) {
       const spot = { x: s * (pitch.halfLength - dx), z: k * gw };
       if (avoid.some((a) => dist2d(a, spot) < 3)) continue;
       let free = 9;
