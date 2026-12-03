@@ -325,6 +325,22 @@ export function updateTactics(m, dt) {
           m.tactics[helper.id] = { type: 'support', ...clampToPitch(pitch, carrier.pos.x - s * 4, carrier.pos.z + side * 2.5, 0.8) };
         }
       }
+      // Eigene Flanke in der Luft (BOX_ATTACK, nur Großfeld): Abseits zählt nur beim Abspiel – jetzt greifen bis zu n Mitspieler
+      // die Zonen im Strafraum an (erster Pfosten, Elfmeterpunkt, zweiter Pfosten), jeweils der Nächste.
+      if (BOX_ATTACK.on && BOX_ATTACK.n > 0 && (pitch.base ?? pitch.id) === 'grossfeld' && m.pass?.cross && m.pass.team === team && !ball.holder && (ball.pos.y > 0.3 || ball.vel.y > 0.5)) {
+        // Die n Mitspieler, die dem Strafraum am nächsten sind, sprinten jeder in eine eigene Lücke (boxGap).
+        const goalPt = { x: s * pitch.halfLength, z: 0 };
+        const runners = rest.filter((p) => p.role !== 'def' && p.state === 'normal' && p.id !== m.pass.targetId && dist2d(p.pos, goalPt) < 28).sort((a, b) => dist2d(a.pos, goalPt) - dist2d(b.pos, goalPt)).slice(0, BOX_ATTACK.n);
+        const taken = [];
+        const target = m.pass.targetId != null ? getPlayer(m, m.pass.targetId) : null;
+        if (target) taken.push(target.pos);
+        for (const p of runners) {
+          const gap = boxGap(m, team, p, taken);
+          if (!gap) continue;
+          taken.push(gap);
+          m.tactics[p.id] = { type: 'run', ...clampToPitch(pitch, gap.x, gap.z, 0.5) };
+        }
+      }
     }
     if (m.manager && team === m.coachTeam) shoutTactics(m, team, rest);
     if (receiver && receiver.id !== m.controlledId) m.tactics[receiver.id] = { type: 'receive', ...receiveSpot(m, receiver) };
@@ -719,9 +735,16 @@ export function anchor(m, p, possession) {
     const farMid = p.role === 'mid' && Math.sign(p.home.z) === -Math.sign(ball.pos.z) && Math.abs(p.home.z) > pitch.halfWidth * 0.3;
     // Steht die Spitze nah am Ball, bleibt sie Anspielstation (Doppelpass, Ablage) – dann läuft nur der ballferne Außen.
     if (wideBall && ((p.role === 'fwd' && dist2d(p.pos, ball.pos) > 9) || farMid)) {
-      const gx = pitch.halfLength - (p.role === 'fwd' ? 4.5 : 6.5);
-      x = Math.max(x * s, Math.min(gx, top)) * s;
-      boxRun = -Math.sign(ball.pos.z) * (p.role === 'fwd' ? 0.4 : 1.6) * pitch.goalHalfWidth;
+      const gap = boxAttackOn(m) ? boxGap(m, p.team, p) : null;
+      if (gap) {
+        // BOX_ATTACK: in die Lücke statt an einen festen Punkt (vor der Flanke onside, siehe Abseitsgrenze unten).
+        x = Math.max(x * s, Math.min(Math.abs(gap.x), top)) * s;
+        boxRun = gap.z;
+      } else {
+        const gx = pitch.halfLength - (p.role === 'fwd' ? 4.5 : 6.5);
+        x = Math.max(x * s, Math.min(gx, top)) * s;
+        boxRun = -Math.sign(ball.pos.z) * (p.role === 'fwd' ? 0.4 : 1.6) * pitch.goalHalfWidth;
+      }
     }
     // Großfeld mit Abseits: Vorne bleibt man knapp vor der letzten Linie, solange der Ball dahinter ist.
     if (pitch.offside && m.defLine && p.role !== 'def') x = Math.min(x * s, Math.max(m.defLine[1 - p.team] * s - OFFSIDE_MARGIN, bx)) * s;
@@ -1075,8 +1098,23 @@ function crossInto(m, p, oppGoal) {
   const runners = m.players.filter((t) => t.team === p.team && t !== p && t.state === 'normal' && t.supportSpot?.box && m.tactics[t.id]?.type === 'run');
   const small = (pitch.format ?? 7) <= 7;
   const halfSpace = Math.abs(p.pos.z) < pitch.halfWidth * 0.62;
+  // BOX_ATTACK (Großfeld): Ohne Läufer zielt die Flanke auf die Zone (erster/zweiter Pfosten, Elfmeterpunkt), die ein Mitspieler in der
+  // Flugzeit erreicht (gemessen: Flug ≈ 1,5 s, Landepunkt im Median 8,5 m vor der Grundlinie, nächster Angreifer noch 5 m weg).
+  if (!runners.length && boxAttackOn(m)) {
+    let pick = null;
+    for (const t of m.players) {
+      if (t.team !== p.team || t === p || t.state !== 'normal' || t.role === 'gk' || t.role === 'def') continue;
+      const gap = boxGap(m, p.team, t);
+      if (gap && dist2d(t.pos, gap) < BOX_REACH && (!pick || gap.score > pick.gap.score)) pick = { t, gap };
+    }
+    if (pick) return { type: 'pass', lofted: 'cross', cone: -1, ttl: 0.3, targetId: pick.t.id, through: { x: pick.gap.x, z: pick.gap.z } };
+  }
   if (!runners.length) return small ? { type: 'pass', lofted: 'cross', driven: true, cone: -0.4, ttl: 0.3 } : { type: 'pass', lofted: 'cross', cone: -0.4, ttl: 0.3 };
-  const r = runners.reduce((a, b) => (dist2d(a.supportSpot, oppGoal) < dist2d(b.supportSpot, oppGoal) ? a : b));
+  // BOX_ATTACK: auf den Läufer, dessen Lücke am freiesten ist; sonst wie bisher auf den, der dem Tor am nächsten läuft.
+  const freeAt = (q) => Math.min(...m.players.filter((o) => o.team !== p.team && o.state === 'normal').map((o) => dist2d(o.pos, q.supportSpot)));
+  const r = boxAttackOn(m)
+    ? runners.reduce((a, b) => (freeAt(a) >= freeAt(b) ? a : b))
+    : runners.reduce((a, b) => (dist2d(a.supportSpot, oppGoal) < dist2d(b.supportSpot, oppGoal) ? a : b));
   const spot = { x: r.supportSpot.x, z: r.supportSpot.z };
   const base = { type: 'pass', cone: -1, ttl: 0.3, targetId: r.id, through: spot };
   const lane = !m.players.some((o) => o.team !== p.team && o.state === 'normal' && distToSegment(o.pos, p.pos, spot) < 1.3 && dist2d(o.pos, p.pos) > 1);
@@ -1158,7 +1196,7 @@ function aiDecide(m, p, oppGoal) {
     }
   }
   // Flügelspiel: Außen in Tornähe wird geflankt, nicht aus spitzem Winkel geschossen.
-  if (st.cross > 0.7 && Math.abs(p.pos.z) > pitch.goalHalfWidth * 2.2 && Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * 0.45 && rng.chance(0.75)) {
+  if (st.cross > 0.7 && Math.abs(p.pos.z) > pitch.goalHalfWidth * 2.2 && Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * 0.45 && rng.chance(crossK(m) === 1 ? 0.75 : Math.min(0.95, 0.75 * crossK(m)))) {
     p.pending = crossInto(m, p, oppGoal);
     return;
   }
@@ -1170,7 +1208,7 @@ function aiDecide(m, p, oppGoal) {
     // Ohne Abnehmer im Strafraum nur, wenn er bedrängt wird – sonst kurz warten, bis einer da ist
     // (gemessen: bei 92 % der Flanken stand keiner im Strafraum).
     const pressedA = m.players.some((o) => o.team !== p.team && o.role !== 'gk' && dist2d(o.pos, p.pos) < 2.2);
-    if ((boxMate || pressedA) && rng.chance(clamp(st.cross * (boxMate ? 1.2 : 0.6), 0.15, 0.95))) {
+    if ((boxMate || pressedA) && rng.chance(clamp(st.cross * (boxMate ? 1.2 : 0.6) * crossK(m), 0.15, 0.95))) {
       p.pending = crossInto(m, p, oppGoal);
       return;
     }
@@ -1180,7 +1218,7 @@ function aiDecide(m, p, oppGoal) {
   if (deepWide && st.channel !== 'centre') {
     const pressed = m.players.some((o) => o.team !== p.team && o.role !== 'gk' && dist2d(o.pos, p.pos) < 2.5);
     const runner = m.players.some((t) => t.team === p.team && t !== p && t.role !== 'gk' && Math.abs(t.pos.x - oppGoal.x) < pitch.halfLength * 0.32 && Math.abs(t.pos.z) < pitch.goalHalfWidth * 2.5);
-    if (runner && rng.chance(clamp(st.cross * (pressed ? 0.4 : 0.1), 0.03, 0.9))) {
+    if (runner && rng.chance(clamp(st.cross * (pressed ? 0.4 : 0.1) * crossK(m), 0.03, 0.9))) {
       p.pending = crossInto(m, p, oppGoal);
       return;
     }
@@ -1257,7 +1295,7 @@ function aiDecide(m, p, oppGoal) {
   }
   // Außen an der Grundlinie: Flanke in die Mitte.
   const wide = Math.abs(p.pos.z) > pitch.halfWidth * (st.cross > 0.7 ? 0.45 : 0.55) && Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * (st.cross > 0.7 ? 0.5 : 0.4);
-  if (wide && rng.chance(st.cross)) {
+  if (wide && rng.chance(crossK(m) === 1 ? st.cross : Math.min(0.95, st.cross * crossK(m)))) {
     p.pending = crossInto(m, p, oppGoal);
     return;
   }
@@ -1395,6 +1433,41 @@ export const KEEPER_CROSS_Z = 0.35;
 export const KEEPER_CLAIM = { depth: 5.5, height: 2.6, speed: 6.5 };
 // Enge Deckung bei Flanken: Abstand des Verteidigers vor seinem Mann zum eigenen Tor hin (m).
 export const CROSS_MARK_GAP = 0.3;
+// Balancing-QA I7/I14 (docs/BALANCING-QA-25-I7-KOPFBALL.md, Nutzerentscheid 2026-12-03: nur Großfeld): Kopfballtore 3,5 % aller Tore
+// (Premier League 13–19 %, Opta über premierleague.com), Kopfbälle aufs Tor 1,0 je Spiel, Verwertung 8,9 % (wie echt ≈ 10 %).
+// Es fehlen Flanken (7,6 je Spiel). Mit dem Schalter wird auf dem Großfeld mul-mal so gern geflankt. mul ist ein Spielwert
+// (per Messung eingestellt, Ziel 10–15 % Kopfballtore). Schalter aus = wie vorher.
+export const BIG_CROSS = { on: false, mul: 1.5 };
+// Gemessen: weder mehr Flanken (BIG_CROSS bis ×2,5) noch größere Kopfballreichweite (actions.js HEAD_REACH) bringen Kopfballtore –
+// bei vielen Flanken steht keiner zentral im Strafraum. Nutzerentscheid 2026-12-03 „Strafraum-Läufe bauen“: Mit BOX_ATTACK greifen
+// bei einer eigenen Flanke bis zu n Mitspieler (Mittelfeld, Sturm) die Zonen erster Pfosten, zweiter Pfosten, Elfmeterpunkt an.
+// n ist ein Spielwert (per Messung eingestellt). Schalter aus = wie vorher.
+export const BOX_ATTACK = { on: false, n: 2 };
+// Wie weit ein Mitspieler höchstens von der Zone weg sein darf, damit die Flanke dorthin geht: Flugzeit ≈ 1,5 s × Sprint ≈ 7 m/s
+// (hergeleitet aus der Messung oben).
+const BOX_REACH = 10;
+const boxAttackOn = (m) => BOX_ATTACK.on && BOX_ATTACK.n > 0 && (m.pitch.base ?? m.pitch.id) === 'grossfeld';
+// Freie Stelle im Strafraum (Nutzerhinweis 2026-12-03: Spieler suchen Räume, sprinten in Schnittstellen): Raster 4–12 m vor dem Tor,
+// bis 1,6 Torbreiten zur Seite. Wertung: Abstand zum nächsten Gegner (Lücke) minus Laufweg (erreichbar), dazu leicht zur Mitte.
+// avoid: schon vergebene Stellen (≥ 3 m Abstand). Gewichte gewählt (Spielwerte), Wirkung per Messung.
+function boxGap(m, team, p, avoid = []) {
+  const { pitch } = m;
+  const s = attackDir(m, team);
+  const gw = pitch.goalHalfWidth;
+  let best = null;
+  for (const dx of [4, 6, 8, 10, 12]) {
+    for (const k of [-1.6, -0.8, 0, 0.8, 1.6]) {
+      const spot = { x: s * (pitch.halfLength - dx), z: k * gw };
+      if (avoid.some((a) => dist2d(a, spot) < 3)) continue;
+      let free = 9;
+      for (const o of m.players) if (o.team !== team && o.state === 'normal') free = Math.min(free, dist2d(o.pos, spot) * (o.role === 'gk' ? 0.7 : 1));
+      const score = free - 0.15 * dist2d(p.pos, spot) - 0.08 * Math.abs(spot.z) - 0.05 * dx;
+      if (!best || score > best.score) best = { ...spot, score, free };
+    }
+  }
+  return best;
+}
+const crossK = (m) => (BIG_CROSS.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld' ? BIG_CROSS.mul : 1);
 export function keeperIntent(m, p, dt) {
   const { ball, pitch } = m;
   const s = attackDir(m, p.team);

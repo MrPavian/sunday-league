@@ -612,6 +612,11 @@ export const KEEPER_TIME = { from: 1, per: 0.4, max: 0.35 };
 // Kraftverlust sind Schützen im Schnitt nur noch etwa halb so müde (Müdigkeit bei Schüssen Großfeld 0,73 → 0,30, Rasen 0,64 → 0,35,
 // Parkplatz 0,43 → 0,34); die Eichungen der Torquoten hatten die ständige Erschöpfung stillschweigend eingerechnet. Doppelt gewichtet
 // zielt man frisch genauer, müde am Ende so schlecht wie vorher. Messung: docs/KONZEPT-SPIELERSTAERKE.md 11.4.
+// Balancing-QA I7/I14 (docs/BALANCING-QA-25-I7-KOPFBALL.md, nur Großfeld): Ein Viertel aller Flanken köpft ein Angreifer, aber nur
+// 10 % gehen aufs Tor – aufs Tor geköpft wird nur bis 2 m hinter den Elfmeterpunkt, der Rest wird abgelegt. Mit dem Schalter auf dem
+// Großfeld bis extra Meter weiter (Strafraum 16,5 m). extra ist ein Spielwert (per Messung eingestellt). Schalter aus = wie vorher.
+export const HEAD_REACH = { on: false, extra: 2 };
+const headReach = (m) => (HEAD_REACH.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld' ? HEAD_REACH.extra : 0);
 export const STAMINA = { drain: 1, skill: 2 };
 // Balancing-QA I4/I5 (docs/BALANCING-QA-23-I4I5-SPIELVERLAUF.md): Müdigkeit traf nur den Angriff (Streuung beim Schuss, Pass,
 // Annahme) – Zweikampf, Block und Ballgewinn rechneten ohne Kraftzustand. Darum fielen nach hinten heraus weniger Tore (2. Halbzeit
@@ -912,7 +917,7 @@ export function headerTouch(m) {
   const place = Math.min(pitch.goalHalfWidth * 0.8, HEAD_PLACE);
   const goal = { x: s * pitch.halfLength, z: rng.range(-place, place) };
   // Aufs Tor geköpft wird bis knapp hinter den Elfmeterpunkt (Großfeld 11 m) – fest 8 m hieß dort: nie.
-  const nearGoal = dist2d(p.pos, goal) < Math.max(8, (pitch.penaltyDistance ?? 0) + 2);
+  const nearGoal = dist2d(p.pos, goal) < Math.max(8, (pitch.penaltyDistance ?? 0) + 2 + headReach(m));
   let dir = nearGoal ? norm(goal.x - p.pos.x, goal.z - p.pos.z) : norm(s * 0.8 + p.facing.x * 0.2, p.facing.z * 0.5);
   dir = rotate(dir, rng.gauss() * ((nearGoal ? HEAD_AIM : 0.1) + 0.4 * (1 - skill)) * errScale(vs(m, p, 'heading')) * (monster ? 0.5 : 1));
   // Aufs Tor: Das Tempo der Flanke bleibt erhalten, der Kopf legt bis zu 4,5 m/s drauf (Sprung-/Standkopfball,

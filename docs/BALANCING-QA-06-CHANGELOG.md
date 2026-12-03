@@ -197,3 +197,10 @@ Nebenwirkungen, Prüfung (Auftrag Abschnitt 10).
 - **Änderung:** Tore je xG 0,77–0,90 → 0,96–0,99 auf den vier Plätzen; Spiel unverändert.
 - **Prüfung:** vitest 1 698 grün, Golden unverändert.
 
+## 2026-12-03 – I7/I14: Kopfball auf dem Großfeld (Diagnose, Schalter aus)
+
+- **Freigabe:** Nutzer 2026-12-03 „nur Großfeld“, „Strafraum-Läufe bauen“, Hinweis „Spieler suchen Räume, sprinten in Schnittstellen“.
+- **Änderung:** Schalter `BIG_CROSS`, `BOX_ATTACK` (`sim/ai.js`) und `HEAD_REACH` (`sim/actions.js`), alle **aus** – mehr Flanken,
+  Läufe in den Strafraum und größere Kopfballreichweite ändern die Kopfballtore nicht (Bericht 25).
+- **Prüfung:** Golden unverändert.
+

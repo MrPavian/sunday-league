@@ -1,0 +1,52 @@
+# Balancing & Simulation QA – 25. I7/I14 KOPFBALL AUF DEM GROSSFELD (Diagnose)
+
+Stand 2026-12-03. Punkte „Später“ aus `docs/BALANCING-QA-05-PROPOSAL.md`: I7 (Kopfball-Abschlüsse selten) und I14 (Kopfball ohne Wirkung).
+Nutzerentscheide 2026-12-03: nur Großfeld, dann „Strafraum-Läufe bauen“. **Ergebnis: keine Spieländerung**, drei Schalter aus.
+
+## 1. Vergleich
+
+Premier League: 13,3 % (2019/20, Tiefstwert) bis 19,3 % (2010/11, Höchstwert) aller Tore per Kopf (Opta, premierleague.com
+„Season trends: Headed goals drop despite rise of target men“ und „What are the biggest trends from 2025/26 so far?“). Verwertung von
+Kopfbällen 9,6 % (The Analyst, „Chances created from headers more valuable than you think“). Für Amateure keine Zahl; Ziel 10–15 %
+(Spielwert, unter den Profis).
+
+## 2. Befund (Großfeld, Niveau 5, 400 Spiele, KI gegen KI)
+
+| | je Spiel |
+|---|---|
+| Tore / davon Kopf | 2,58 / 0,09 (3,5 %) |
+| Flanken (davon hoch) | 7,6 (5,1) |
+| Kopfbälle / aufs Tor | 9,3 / 1,01 |
+| Tor je Kopfball aufs Tor | 8,9 % (echt ≈ 9,6 %) |
+
+Was aus einer Flanke wird: Angreifer köpft aufs Tor 10 %, Angreifer köpft weg vom Tor 15 %, Verteidiger köpft 9 %, Torwart 13 %,
+Angreifer am Fuß 12 %, Verteidiger am Fuß 13 %, Aus oder kein Kontakt 26 %. Eine Flanke fliegt im Median 1,5 s und landet 8,5 m vor der
+Grundlinie, 6 m neben der Mitte; der nächste Angreifer ist dann noch 5 m weg.
+
+## 3. Versuche (alle Schalter jetzt **aus**)
+
+| Schalter | Wirkung | Kopfballtore je Spiel | Kopfbälle aufs Tor |
+|---|---|---|---|
+| ohne | | 0,09 | 1,01 |
+| `BIG_CROSS` ×1,5 (`sim/ai.js`) | häufiger flanken | 0,07 | 0,98 |
+| `BIG_CROSS` ×2,5 | Flanken 7,6 → 9,9 | 0,09 | 1,13 |
+| `HEAD_REACH` +2 m (`sim/actions.js`) | aufs Tor köpfen bis 15 m | 0,08 | 1,24 |
+| `HEAD_REACH` +4 m | bis 17 m | 0,08 | 1,45 |
+| `BOX_ATTACK` n 2 / 3 (`sim/ai.js`) | Läufe in die Zonen erster/zweiter Pfosten, Elfmeterpunkt | 0,07 / 0,09 | 1,12 / 1,10 |
+| `BOX_ATTACK` + Flanke auf erreichbare Zone | | 0,08 / 0,09 | 1,11 / 1,02 |
+| `BOX_ATTACK` mit Lückensuche n 2 / 3 (Nutzerhinweis: Räume suchen, in Schnittstellen sprinten) | freie Stelle 4–12 m vor dem Tor, vor der Flanke onside, Flanke auf den freiesten Läufer | 0,07 / 0,07 | 1,10 / 0,93 |
+
+Je 400 Spiele; keiner bewegt die Kopfballtore über das Rauschen.
+
+## 4. Wo es scheitert
+
+20 Spiele ohne Schalter: 135 Flanken, 108 mit Ball in Kopfhöhe (1,3–2,7 m), bei 53 ein Angreifer näher als 1 m, 44 Kopfbälle von
+Angreifern (≈ 2,2 je Spiel). Die Angreifer kommen an den Ball – die Bewegung ist nicht der Engpass. Nur gut die Hälfte ihrer Kopfbälle
+geht aufs Tor (≈ 1,0 je Spiel): der Rest wird gestreift oder verfehlt (`HEAD_CLEAN`, unter Bedrängnis × 0,6). Saubere Kopfbälle aufs
+Tor werden zu 8,9 % verwandelt.
+
+## 5. Offen
+
+Die Engpässe liegen tiefer: Wer den hohen Ball zuerst erreicht (Torwart und Verteidiger nehmen 35 %), und wie oft ein Kopfball sauber
+getroffen wird (`HEAD_CLEAN`, Bedrängnis-Faktor 0,6 „gewählt, nicht gemessen“). Beides wurde auf die Torquote nach Ecken eingemessen
+(real 2–5 %) – eine Änderung dort wirkt auch auf Ecken. I7/I14 bleiben offen.
