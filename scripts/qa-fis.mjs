@@ -6,6 +6,7 @@
 //   node scripts/qa-fis.mjs --formats=grossfeld,7er   nur diese Formate
 //   node scripts/qa-fis.mjs --write-baseline   Basis neu schreiben (tests/fixtures/qa-fis-baseline.json) – nur mit Freigabe
 //   node scripts/qa-fis.mjs --json=out.json    Ergebnis zusätzlich als Datei
+//   node scripts/qa-fis.mjs --set="src/sim/intent.js#INTENT.on=true"   mit gesetzten Schaltern messen (mehrere mit ;)
 //
 // Tests (alle Spiele ohne KI-Trainer, damit Stil und Befehle nicht im Spiel umgestellt werden):
 //   A Klasse      – zentraler Mittelfeldspieler von Mannschaft 0: Technik, Passen, Spielintelligenz −0,3 / ±0 / +0,3; Werte dieses Spielers
@@ -36,6 +37,20 @@ import { setOrder } from '../src/sim/plan.js';
 import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
 import { AN } from '../src/sim/analytics.js';
 import { attackDir } from '../src/sim/players.js';
+
+// Schalter für einen Messlauf (gilt auch in den Arbeitsprozessen, über die Umgebung): --set="src/sim/intent.js#INTENT.on=true;…"
+const setArg = process.argv.find((a) => a.startsWith('--set='))?.slice(6);
+if (setArg) process.env.QA_SET = setArg;
+const SET = process.env.QA_SET ?? '';
+for (const part of SET.split(';').filter(Boolean)) {
+  const [lhs, val] = part.split('=');
+  const [file, path] = lhs.split('#');
+  const mod = await import(new URL(`../${file}`, import.meta.url));
+  const keys = path.split('.');
+  let o = mod;
+  for (const k of keys.slice(0, -1)) o = o[k];
+  o[keys.at(-1)] = JSON.parse(val);
+}
 
 const SELF = new URL(import.meta.url).pathname;
 const BASE = new URL('../tests/fixtures/qa-fis-baseline.json', import.meta.url).pathname;
@@ -223,7 +238,7 @@ const QUICK = process.argv.includes('--quick');
 const only = process.argv.find((a) => a.startsWith('--formats='))?.split('=')[1]?.split(',');
 const formats = FORMATS.filter(([label]) => !only || only.includes(label));
 const t0 = performance.now();
-const result = { at: new Date().toISOString(), quick: QUICK, formats: {} };
+const result = { at: new Date().toISOString(), quick: QUICK, set: SET || null, formats: {} };
 for (const [label, pitch, niv] of formats) {
   const jobs = [], keys = [];
   for (const [test, { n, variants }] of Object.entries(TESTS)) {
@@ -256,6 +271,7 @@ result.seconds = Math.round((performance.now() - t0) / 1000);
 
 if (process.argv.includes('--write-baseline')) {
   if (QUICK) { console.error('Basis nur aus der vollen Stufe (ohne --quick).'); process.exit(1); }
+  if (SET) { console.error('Basis nur ohne --set (Stand der Schalter im Code).'); process.exit(1); }
   writeFileSync(BASE, JSON.stringify(result, null, 1) + '\n');
   console.log(`Basis geschrieben: ${BASE} (${result.seconds} s)`);
 }
@@ -285,6 +301,7 @@ for (const [label, R] of Object.entries(result.formats)) {
   console.log(`I ${fmt(R.I.msMatch[0], 0)} ms je Spiel, ${fmt(R.I.usStep[0], 1)} µs je Schritt (${R.I.spiele} Spiele)${bi ? ` – Basis ${fmt(bi.msMatch[0], 0)} ms (${fmt((100 * R.I.msMatch[0]) / bi.msMatch[0] - 100, 0)} %)` : ''}`);
   if (!R.H.gleich || !R.H.ohneAnalytics) warn++;
 }
+if (SET) console.log(`\nSchalter: ${SET}`);
 console.log(`\nLegende: ° MEASURED, * MODELED, sonst DERIVED; ! ≥ 2, !! ≥ 3 Standardfehler zur Basis. ${base ? `${warn} Warnungen, ${hint} Hinweise.` : 'Keine Basis.'} (${result.seconds} s)`);
 const jsonOut = process.argv.find((a) => a.startsWith('--json='))?.split('=')[1];
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(result, null, 1));

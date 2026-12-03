@@ -13,6 +13,7 @@ import { CAUGHT_TIME, keeperZone } from './common.js';
 import { ANTICIPATE, BOX_ATTACK, LOOSE_ACTIONS, anchor, boxGap, incomingPass, lurking, overlap, reachSpot, receiveSpot, supportSpot } from './support.js';
 import { CORNER_RUN, cornerSpots, cornerStart, longThrowPlan, longThrowSpots, throwInOffers } from './setplays.js';
 import { CROSS_MARK_GAP } from './keeper.js';
+import { INTENT, applyIntentDefence, updateIntent } from '../intent.js';
 
 // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
 // Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
@@ -61,6 +62,8 @@ export function updateTactics(m, dt) {
   // (umdrehen, zurücklaufen) – er presst nicht sofort mit (siehe caught unten).
   if (possession != null && m.lastPossession != null && possession !== m.lastPossession) (m.lostAt ??= [-9, -9])[m.lastPossession] = m.time;
   m.lastPossession = possession;
+  // Spielphase je Mannschaft (FIS 2.0 Schritt 5, intent.js). Aus = wie vorher.
+  if (INTENT.on) updateIntent(m, possession);
   m.tactics = Object.create(null);
   m.looseSpot = [null, null];
   // Wie lange führt der aktuelle Ballführende den Ball schon? (CARRY_PASS)
@@ -220,6 +223,8 @@ export function updateTactics(m, dt) {
         if (!w || (t?.type !== 'zone' && t?.type !== 'mark')) continue;
         Object.assign(t, clampToPitch(pitch, t.x + (ball.pos.x - t.x) * MIND_FX.pull * w, t.z + (ball.pos.z - t.z) * MIND_FX.pull * w));
       }
+      // Mannschaftsabsicht gegen den Ball (FIS 2.0 Schritt 5, intent.js): Gegenpressing, Passweg zustellen. Aus = wie vorher.
+      if (INTENT.on) applyIntentDefence(m, team, { used: [chaser?.id, cover?.id, ...pressers], pool });
       // Weiter Einwurf des Gegners (longThrowPlan): Wie bei der Ecke stellen sich die Nächsten torseitig in die Zonen, in die seine
       // Angreifer laufen. Ohne Deckung fiel nach 14,7 % der weiten Einwürfe ein Tor (Sportplatz, 200 Spiele) – mehr als nach Ecken.
       const osp = m.setPiece;
