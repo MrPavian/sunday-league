@@ -15,7 +15,10 @@ import { dist2d, len } from '../core/math.js';
 import { distToSegment } from './players.js';
 import { pressureOn } from './profiles.js';
 
-export const PERCEPTION = { on: false, fov: 200, range: [25, 55], scanMin: 0.4, scanMax: 1.2, scanPress: 0.5, memory: 2, miss: 0.25, block: 0.5, every: 0.1 };
+// Unterschalter (Schritt 6 Teil 2, je einzeln gemessen): decide – auch die Frage, ob gepasst wird (freier Mann, Steilpass in
+// ai/decide.js), richtet sich nach der Wahrnehmung, nicht nur das Ziel; rush – Druck verkürzt die Bedenkzeit um rush · Druck
+// (Kompendium 1.2: unter Druck weniger Zeit für die Verarbeitung). Spielwerte.
+export const PERCEPTION = { on: false, fov: 200, range: [25, 55], scanMin: 0.4, scanMax: 1.2, scanPress: 0.5, memory: 2, miss: 0.25, block: 0.5, every: 0.1, decide: false, rush: 0 };
 
 // Gleichverteilt 0…1 aus Seed und Kennungen (FNV-1a), ohne m.rng.
 function hrand(m, ...keys) {
@@ -80,4 +83,10 @@ export function perceive(m, p) {
     (q.team === p.team ? mates : opps).push(seen);
   }
   return { mates, opps };
+}
+
+// Alle wahrgenommenen Spieler in einer Liste (Mitspieler, dann Gegner) – für ai/decide.js.
+export function perceiveAll(m, p) {
+  const v = perceive(m, p);
+  return [...v.mates, ...v.opps];
 }

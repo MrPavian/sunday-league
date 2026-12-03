@@ -65,3 +65,38 @@ Rückgewinn < 5 s (F) unverändert (Großfeld 33 → 35 %), Tore im Rauschen. Re
 2. Auch die Entscheidung *ob* gepasst wird (`ai/decide.js` freier Mann, Steilpass) über die Wahrnehmung, nicht nur *wohin*.
 3. Druck nicht nur auf die Streuung, sondern auf die Bedenkzeit (Kompendium 1.2: weniger Zeit zur Verarbeitung).
 Rechenzeit mit Schritt 5 + 6 zusammen: Großfeld +8 % (Budget E2: +20 % je Schicht, +50 % gesamt).
+
+## Teil 2 (Nutzerauftrag 2026-12-03 „Ja“: die drei Teilschritte aus H, je einzeln gemessen)
+
+Neue Unterschalter in `PERCEPTION` (Standard aus, Spielwerte):
+- `decide`: Auch *ob* gepasst wird, richtet sich nach der Wahrnehmung (`ai/decide.js`: freier Mann und Steilpass
+  `throughTarget` sehen nur `perceiveAll`, nicht alle Spieler).
+- `rush`: Druck verkürzt die Bedenkzeit, `decideTimer · (1 − rush · Druck)`.
+- `miss` (vorhanden) stärker: 0,25 → 0,6.
+
+Schalter aus: Prüfsumme 8 Plätze × 2 Seeds gleich (bitgleich). vitest 1707/1707.
+
+Messung (`qa-fis`, 550 Spiele je Format, jeweils Wahrnehmung an + genau eine Änderung; Fehler = Standardfehler):
+
+| Format | Spielmacher-Abstand Passquote (A): Basis / Wahrn. / miss 0,6 / decide / rush 0,5 | Gegner-Passquote gegen Pressing (D, kurz): gleiche Reihenfolge | Rechenzeit miss / decide / rush |
+|---|---|---|---|
+| 5er | 7,4 / 6,0 / 9,1 / 7,6 / 7,8 (±3) | 63,1 / 60,2 / 59,5 / 58,2 / 59,8 % (±1) | +1 / +3 / +1 % |
+| 7er | 10,8 / 12,7 / 13,4 / 10,3 / 13,7 (±3) | 64,4 / 60,4 / 62,4 / 60,7 / 62,1 % | −1 / +2 / +1 % |
+| 9er | 11,0 / 12,2 / 6,8 / **21,1** / 18,7 (±3,5) | 62,0 / 61,2 / 59,7 / 59,7 / 60,5 % | +7 / +15 / +9 % |
+| Großfeld | 7,0 / 6,9 / 10,6 / 10,7 / 9,4 (±3) | 60,7 / 59,1 / 60,6 / 58,6 / 59,5 % | +13 / +16 / +12 % |
+
+(Rechenzeit gegen die Basis aus Schritt 2; die Messmaschine ist geteilt, ±5 % sind Rauschen.)
+
+## G2. Ergebnis Teil 2
+- Keiner der drei Teilschritte vergrößert den Abstand guter/schwacher Spielmacher **in allen Formaten**. Einzelwerte springen
+  (9er `decide` +10 Punkte, etwa 2 Standardfehler), drehen aber in anderen Formaten (7er gleich, 9er `miss` sogar kleiner) –
+  das ist Rauschen, keine Wirkung.
+- Die Gegner-Passquote gegen Pressing liegt mit jedem Teilschritt etwa dort, wo sie mit Wahrnehmung allein lag (−1…5 Punkte gegen
+  die Basis); keiner legt sichtbar etwas drauf.
+- Ballbesitz bleibt kurz (1,1–1,4 Pässe je Besitz, B), mit jedem Schalter.
+- Nach der Regel bleiben `decide`, `rush` und `miss = 0,25` wie sie sind (aus bzw. alter Wert). Rechenzeit `decide` Großfeld +16 %
+  (unter Budget E2), aber ohne Ertrag nicht gerechtfertigt.
+
+Abgeleitet (Hypothese, nicht gemessen): Die Passwahl ist nicht der Engpass. Ballbesitz endet nach gut einem Pass unabhängig davon,
+was der Ballführende sieht – also eher in Ausführung, Annahme, Laufwegen ohne Ball oder Zweikampf nach dem Pass. Das muss vor
+weiteren Entscheidungsschichten gemessen werden (wie endet ein Ballbesitz?), sonst baut FIS 2.0 auf der falschen Stelle.

@@ -17,6 +17,8 @@ import { LINES } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, supportSpot } from './support.js';
 import { THROWIN, freeKickChoice, longThrowReady, throwInTarget } from './setplays.js';
 import { opponentNear, topSpeed } from '../context.js';
+import { PERCEPTION, perceiveAll } from '../perception.js';
+import { pressureOn } from '../profiles.js';
 
 const BIG_PITCH_HL = 30; // halbe Länge (m), ab der die Schussreichweite gedeckelt wird (Sportplatz, Großfeld, Stadion)
 const BIG_RANGE_CAP = 30; // m: größte Schussreichweite auf großen Plätzen (gemessen, 40 Spiele Großfeld: Median ~24 m, p90 ~28 m)
@@ -100,6 +102,8 @@ export function outfieldIntent(m, p, dt) {
     if (dBall < 1.3 && p.decideTimer <= 0 && !p.pending && !ball.holder) {
       // Amateure brauchen einen Moment, bis sie sich entscheiden.
       p.decideTimer = ((0.4 + (1 - cap1(vs(m, p, 'technique'))) * 0.4) * errScale(vs(m, p, 'technique')) + m.rng.next() * 0.25) / (aiSkill(m, p) * fst.tempo);
+      // Druck lässt weniger Zeit zum Überlegen (perception.js, Unterschalter rush; Kompendium 1.2). Aus = wie vorher.
+      if (PERCEPTION.on && PERCEPTION.rush) p.decideTimer *= 1 - PERCEPTION.rush * pressureOn(m, p);
       aiDecide(m, p, oppGoal);
     }
     // Ball am Fuß: mit dem Ball nach vorne, nicht um ihn herumlaufen. Wer vor dem
@@ -452,7 +456,7 @@ function aiDecide(m, p, oppGoal) {
   // und Stil machen ihn häufiger – aber liegt der Raum offen da (ein Mitspieler ist klar
   // vor seinem Gegenspieler), sieht ihn jeder mal, ein guter Passspieler öfter. Sonst würde
   // eine aufgerückte Abwehr nie bestraft.
-  const tb = throughTarget(m, p);
+  const tb = throughTarget(m, p, PERCEPTION.on && PERCEPTION.decide ? (p.seenNow = perceiveAll(m, p)) : null);
   if (tb) {
     // Je Entscheidung – der Ballführende entscheidet jetzt öfter selbst, daher etwas seltener.
     const seen = tb.margin > 0.4 ? (0.08 + 0.2 * soft(p.attrs.passing)) * (1 - (MIND.on ? MIND_FX.see * mindWeak(p, 'vision') : 0)) : 0; // Übersicht: wer schwach ist, übersieht ihn öfter (mind.js)
@@ -502,15 +506,18 @@ function aiDecide(m, p, oppGoal) {
   const s = attackDir(m, p.team);
   // Lange am Ball (CARRY_PASS): Wer schon eine Weile dribbelt, sucht zunehmend die Anspielstation – auch quer oder zurück.
   const held = CARRY_PASS.on && m.carry?.id === p.id && m.time - (p.holdUp ?? -9) > 1.5 ? Math.max(0, m.time - m.carry.t0 - CARRY_PASS.after) : 0;
-  const open = m.players.find((t) => {
+  // Wahrnehmung (perception.js, Unterschalter decide): ob ein Freier da ist, entscheidet, was er sieht. Aus = alle Spieler.
+  const seenAll = PERCEPTION.on && PERCEPTION.decide ? (p.seenNow ??= perceiveAll(m, p)) : m.players;
+  const open = seenAll.find((t) => {
     if (t.team !== p.team || t === p || t.role === 'gk' || t.state !== 'normal') return false;
     const ahead = (t.pos.x - p.pos.x) * s + (held > 0 ? CARRY_PASS.back : 0);
     const d = dist2d(t.pos, p.pos);
     // Vorne frei – oder außen frei auf gleicher Höhe (Spiel über die Flügel).
     const wideLevel = ahead > -2 && Math.abs(t.pos.z) > pitch.halfWidth * WIDE_LANE && Math.abs(t.pos.z - p.pos.z) > 4 && st.channel !== 'centre';
     if ((ahead < 3 && !wideLevel) || d > 16) return false;
-    return !m.players.some((o) => o.team !== p.team && (dist2d(o.pos, t.pos) < 2.5 || distToSegment(o.pos, p.pos, t.pos) < 1.3));
+    return !seenAll.some((o) => o.team !== p.team && (dist2d(o.pos, t.pos) < 2.5 || distToSegment(o.pos, p.pos, t.pos) < 1.3));
   });
+  if (p.seenNow) p.seenNow = null;
   const sees = MIND.on ? 1 - MIND_FX.open * mindWeak(p, 'vision') : 1; // Übersicht: wer schwach ist, übersieht den Freien öfter (mind.js)
   if (open && rng.chance(Math.min(0.92, (0.25 + 0.35 * soft(p.attrs.passing)) * aiSkill(m, p) * st.passRate * selfish * (1 + CARRY_PASS.k * held) * sees))) p.pending = { type: 'pass', ttl: 0.3, cone: -0.3, optional: true };
 }
@@ -522,18 +529,19 @@ function aiDecide(m, p, oppGoal) {
 // Mit dem Schalter erkennt der Passgeber eine klare Abseitsstellung mit Chance see und spielt dort nicht hin. see ist ein Spielwert
 // (per Messung eingestellt). Schalter aus = wie vorher.
 export const OFFSIDE_SENSE = { on: true, see: 0.85 };
-export function throughTarget(m, p) {
+export function throughTarget(m, p, seen = null) {
   const { pitch } = m;
   const s = attackDir(m, p.team);
-  const opps = m.players.filter((o) => o.team !== p.team && o.role !== 'gk' && o.state === 'normal');
+  const all = seen ?? m.players; // Wahrnehmung (perception.js, Unterschalter decide) oder alle
+  const opps = all.filter((o) => o.team !== p.team && o.role !== 'gk' && o.state === 'normal');
   if (!opps.length) return null;
   const lineX = Math.max(...opps.map((o) => o.pos.x * s)); // letzte Linie aus unserer Sicht
-  const keeper = m.players.find((o) => o.team !== p.team && o.role === 'gk');
+  const keeper = all.find((o) => o.team !== p.team && o.role === 'gk');
   const speed = (q) => topSpeed(q) * (0.72 + 0.28 * q.stamina) * 1.25;
   // Reichweite wächst mit dem Feld (bis zum 7er-Rasen 22 m wie bisher; Großfeld weiter).
   const reach = 22 * Math.max(1, pitch.halfLength / 26);
   let best = null;
-  for (const t of m.players) {
+  for (const t of all) {
     if (t.team !== p.team || t === p || t.role === 'gk' || t.role === 'def' || t.state !== 'normal') continue;
     const tx = t.pos.x * s;
     if (tx < p.pos.x * s - 1 || tx < lineX - 10) continue;

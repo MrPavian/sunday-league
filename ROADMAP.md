@@ -26,7 +26,9 @@ am Ball, Standards, Torwart) mit Fassade, `sim/context.js` (Tempo, Gegner nah) �
 Ertrag nicht (kein Ballgewinn, kein Fehler beim Gegner); `INTENT` aus. Teil 2: zweiter Mann darf angreifen, Wahl
 Gegenpressing/Rückzug – ebenfalls ohne Ertrag; Druck wirkt erst mit Wahrnehmung (Schritt 6), danach Schritt 5 neu messen.
 **Schritt 6 (Teil 1) 2026-12-03** (`docs/FIS-2.0-06-WAHRNEHMUNG.md`): Passzielwahl in `options.js` (bitgleich), Wahrnehmung
-`perception.js` (aus). Mit Schritt 5 wirkt Pressing auf 5er/7er erstmals (Passquote des Gegners −3…5 Punkte), Großfeld noch nicht. Offene Punkte aus Balancing-QA B
+`perception.js` (aus). Mit Schritt 5 wirkt Pressing auf 5er/7er erstmals (Passquote des Gegners −3…5 Punkte), Großfeld noch nicht.
+Teil 2: Unterschalter `decide` (ob gepasst wird, über Wahrnehmung), `rush` (Druck verkürzt Bedenkzeit), `miss` 0,6 – je einzeln
+gemessen, keine Wirkung über alle Formate; alles aus. Hypothese: Engpass ist nicht die Passwahl, sondern wie Ballbesitz endet. Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
