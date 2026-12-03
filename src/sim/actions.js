@@ -23,6 +23,7 @@ import { STAMINA_DRAIN } from './pitch.js';
 import { secondWind } from './mentality.js';
 import { setPieceDistance } from './setpieces.js';
 import { MIND, MIND_FX, mindWeak } from './mind.js';
+import { opponentNear, topSpeed } from './context.js';
 
 export const REACH = 0.75;
 
@@ -45,7 +46,7 @@ export function movePlayer(m, p, intent, dt, leaders) {
   // und Spiel im Mittel bei 7,1 m/s (p90 7,8). Real: Sprinttest 30 m, Amateure ≈ 29,7 km/h = 8,3 m/s, Profis 31,2 km/h = 8,7 m/s (österreichische
   // Studie, lida.sport-iat.de/dfb/Record/4080853); Spitzentempo im Spiel Profis ≈ 32,9 km/h = 9,1 m/s (Biol. Sport 2024, PMC11694206). Das Tempo
   // gilt auf allen Plätzen gleich und wurde nicht verändert; mittleres Tempo im Spiel 3,3 m/s ist höher als real (≈ 1,9 m/s einschließlich Stehen).
-  let maxSpeed = (4.6 + 2.6 * p.attrs.pace + (hasTrait(p, 'schnell') ? 0.6 : 0)) * (0.72 + 0.28 * p.stamina);
+  let maxSpeed = topSpeed(p) * (0.72 + 0.28 * p.stamina);
   if (sprint) maxSpeed *= 1.28;
   if (p.shielding) maxSpeed *= 0.55; // Körper zwischen Gegner und Ball
   if (p.heldUntil > m.time) maxSpeed *= p.heldFactor ?? STRENGTH_FX.heldBase; // wird am Trikot festgehalten (Körper des Halters/Gehaltenen: holding.js)
@@ -80,7 +81,7 @@ export function movePlayer(m, p, intent, dt, leaders) {
   if (INERTIA.on) {
     // Trägheit (Gameplay 2.0, Punkt 22): Antritt, Bremsen und Kurvenlauf getrennt begrenzt – wer schnell ist, muss
     // erst abbremsen, bevor er scharf abbiegt.
-    const vTop = (4.6 + 2.6 * p.attrs.pace + (hasTrait(p, 'schnell') ? 0.6 : 0)) * 1.28;
+    const vTop = topSpeed(p) * 1.28;
     const r = Math.min(1, speed / vTop);
     if (speed > 0.3) {
       const ux = p.vel.x / speed, uz = p.vel.z / speed;
@@ -398,7 +399,7 @@ function pass(m, p, a, fatigue, fromHands) {
     // Lieber nach vorn als quer, lieber frei als zugestellt.
     // Die KI spielt lieber nach vorne; zum eigenen Torwart nur, wenn es brennt.
     const ai = p.id !== m.controlledId;
-    const pressed = ai && m.players.some((o) => o.team !== p.team && dist2d(o.pos, p.pos) < 1.8);
+    const pressed = ai && opponentNear(m, p, 1.8);
     const gkMalus = t.role === 'gk' ? (ai && !pressed ? 2 : 0.8) : 0;
     const st = styleOf(m, p.team);
     // Die KI schaut sich um: Blickrichtung zählt nur halb (vorher voll – dann ging fast jeder Ball dorthin,
@@ -942,7 +943,7 @@ export function headerTouch(m) {
   // oder ins Seitenaus. Anteil gewählt, nicht gemessen: steigt mit Bedrängnis und sinkt mit Kopfballstärke.
   const own = -s;
   if (!nearGoal && ball.vel.x * own > 0 && p.pos.x * own > pitch.halfLength * 0.45 && incoming > 3) {
-    const pressed = m.players.some((o) => o.team !== p.team && o.role !== 'gk' && o.state === 'normal' && dist2d(o.pos, p.pos) < 2);
+    const pressed = opponentNear(m, p, 2, { field: true, normal: true });
     if (pressed && rng.chance(HEAD_MISS * (1.3 - skill) * errScale(vs(m, p, 'heading')))) {
       const d2 = rotate(norm(ball.vel.x, ball.vel.z), rng.gauss() * 0.5);
       const v = Math.max(5, incoming * rng.range(0.6, 0.9));

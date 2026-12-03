@@ -1,0 +1,398 @@
+// KI der Mannschaft (heute updateTactics): Jäger, Absicherer, zweiter Presser, Zonendeckung, Abwehrlinie, Lenken.
+// Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
+import { BONUS_SIM, hasBonus } from '../bonus.js';
+import { clamp, dist2d, norm } from '../../core/math.js';
+import { ballSpeed } from '../ball.js';
+import { attackDir, clampToPitch, getPlayer } from '../players.js';
+import { heeds } from '../coach.js';
+import { keeperBox } from '../actions.js';
+import { commitment, styleOf } from '../plan.js';
+import { comboRun, considerCombo } from '../combos.js';
+import { MIND, MIND_FX, mindWeak } from '../mind.js';
+import { CAUGHT_TIME, keeperZone } from './common.js';
+import { ANTICIPATE, BOX_ATTACK, LOOSE_ACTIONS, anchor, boxGap, incomingPass, lurking, overlap, reachSpot, receiveSpot, supportSpot } from './support.js';
+import { CORNER_RUN, cornerSpots, cornerStart, longThrowPlan, longThrowSpots, throwInOffers } from './setplays.js';
+import { CROSS_MARK_GAP } from './keeper.js';
+
+// Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
+// Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
+// näher als pressDist), sonst gapFree (ungestört mit Blick nach vorn: Linie fällt). Nach einem Rückpass des Gegners rückt sie
+// step Meter auf (für stepTime s). Im eigenen Drittel (deep, Anteil der halben Länge) wird normal gedeckt.
+// Pressing-Auslöser (Rückpass, verspringende Annahme, Seitenlinie: zweiter und dritter Mann drauf) wurden gebaut und gemessen
+// (2026-11-20, 60 Spiele je Platz): Ballgewinne in der gegnerischen Hälfte unverändert (Rasenplatz 15,5 / 15,5) – wieder entfernt.
+export const LINES = { on: true, gapPressed: 2, gapFree: 7, pressDist: 3.5, step: 3, stepTime: 1.5, deep: 0.45 };
+
+// Rückpass des Gegners (für LINES): einmal je Pass merken, wann und für wen.
+function noteBackPass(m) {
+  const pass = m.pass;
+  if (!pass || pass.seenBack || m.time - pass.time > 0.1) return;
+  pass.seenBack = true;
+  const s = attackDir(m, pass.team);
+  if (m.ball.vel.x * s < -2) (m.backPass ??= [-9, -9])[pass.team] = m.time;
+}
+
+// Gemeinsame Abwehrlinie (LINES): setzt die x-Werte der Verteidiger-Aufträge (zone/mark) auf eine Linie.
+function holdLine(m, team, s, skip) {
+  const { pitch, ball } = m;
+  if (!LINES.on || !pitch.offside) return;
+  const bx = ball.pos.x * s;
+  if (bx < -pitch.halfLength * LINES.deep) return; // vor dem eigenen Tor: normal decken
+  const defs = m.players.filter((p) => p.team === team && p.role === 'def' && !skip.has(p.id) && (m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark'));
+  if (defs.length < 2) return;
+  let L = defs.reduce((a, p) => a + m.tactics[p.id].x * s, 0) / defs.length;
+  if (m.time < (m.lineStep?.[team] ?? -9)) L += LINES.step;
+  const pressured = m.players.some((p) => p.team === team && dist2d(p.pos, ball.pos) < LINES.pressDist);
+  L = Math.min(L, bx - (pressured ? LINES.gapPressed : LINES.gapFree));
+  L = Math.max(L, -pitch.halfLength * 0.74);
+  for (const p of defs) m.tactics[p.id].x = L * s;
+}
+// Einmal pro Schritt: Rollen für beide Teams verteilen.
+//   chaser – geht auf den Ball
+//   cover  – sichert zwischen Ball und eigenem Tor ab
+//   mark   – deckt einen Gegenspieler (torseitig)
+//   support – läuft sich frei (bei eigenem Ballbesitz)
+export function updateTactics(m, dt) {
+  const { ball, pitch } = m;
+  const target = { x: ball.pos.x + ball.vel.x * 0.3, z: ball.pos.z + ball.vel.z * 0.3 };
+  const human = getPlayer(m, m.controlledId);
+  const holder = ball.holder && getPlayer(m, ball.holder);
+  const possession = holder ? holder.team : m.lastTouchTeam;
+  // Ballverlust merken: Wer in dem Moment vor dem Ball stand, ist kurz aus dem Spiel
+  // (umdrehen, zurücklaufen) – er presst nicht sofort mit (siehe caught unten).
+  if (possession != null && m.lastPossession != null && possession !== m.lastPossession) (m.lostAt ??= [-9, -9])[m.lastPossession] = m.time;
+  m.lastPossession = possession;
+  m.tactics = Object.create(null);
+  m.looseSpot = [null, null];
+  // Wie lange führt der aktuelle Ballführende den Ball schon? (CARRY_PASS)
+  if (!m.carry || m.carry.id !== ball.lastTouch) m.carry = { id: ball.lastTouch, t0: m.time };
+  considerCombo(m, keeperBox(pitch).depth);
+  // Letzte Linie je Team (x des hintersten Feldspielers) – für Läufe in die Tiefe.
+  m.defLine = [0, 1].map((t) => {
+    const ts = attackDir(m, t);
+    let min = Infinity;
+    for (const p of m.players) if (p.team === t && p.role !== 'gk' && p.pos.x * ts < min) min = p.pos.x * ts;
+    return Number.isFinite(min) ? min * ts : 0;
+  });
+
+  noteBackPass(m);
+  for (let team = 0; team < 2; team++) {
+    const s = attackDir(m, team);
+    const ownGoal = { x: -s * pitch.halfLength, z: 0 };
+    // Umschaltmoment: Kurz nach dem Ballverlust sind die, die vor dem Ball standen, noch
+    // auf dem Rückweg. Wer sich nach vorn reingeworfen hat, hat davon mehr.
+    const lost = m.lostAt?.[team] ?? -9;
+    // Stellungsspiel (mind.js, Fehler-Modell): wer schwach steht, braucht länger zurück in die Position.
+    const caughtUp = (p) => m.time - lost < (MIND.on ? CAUGHT_TIME * (1 + MIND_FX.caught * mindWeak(p, 'positioning')) : CAUGHT_TIME) && (p.pos.x - ball.pos.x) * s > 1.5;
+    const pool = m.players
+      .filter((p) => p.team === team && p.role !== 'gk' && p.id !== m.controlledId && !caughtUp(p))
+      .sort((a, b) => dist2d(a.pos, target) - dist2d(b.pos, target));
+    // Sie sprinten zurück in ihre Position gegen den Ball – pressen nicht mit, aber es kostet Kraft.
+    for (const p of m.players) if (p.team === team && p.role !== 'gk' && p.id !== m.controlledId && caughtUp(p)) {
+      const a = anchor(m, p, false);
+      m.tactics[p.id] = { type: 'zone', ...clampToPitch(pitch, a.x, a.z) };
+    }
+
+    // Hält der gegnerische Torwart den Ball, zieht sich das Team aus seinem Raum zurück.
+    // Kurz nach dem Abwurf gilt die Zone noch – sonst wird der kurze Wurf sofort abgefangen.
+    const rel = m.keeperRelease;
+    const fresh = rel && rel.team !== team && m.time - rel.time < 0.8 ? getPlayer(m, rel.id) : null;
+    const oppKeeper = holder && holder.team !== team && holder.role === 'gk' ? holder : fresh;
+    let chaser = oppKeeper ? null : pool[0] ?? null;
+    // Offener Pass ans eigene Team: Der Adressat holt sich den Ball, kein anderer rennt dazwischen.
+    const receiver = incomingPass(m, team);
+    if (receiver) chaser = null;
+    // Wer den Ball am Fuß hat, bleibt dran – auch wenn ein Mitspieler näher an der Stelle
+    // steht, wo der Ball gleich ist. Sonst entscheidet keiner, und der Ball ist weg.
+    const owner = !receiver && !oppKeeper ? getPlayer(m, ball.lastTouch) : null;
+    if (owner && owner !== chaser && owner.team === team && owner.state === 'normal' && pool.includes(owner) && dist2d(owner.pos, ball.pos) < 1.3 && ballSpeed(ball) < 9) chaser = owner;
+    // Pass in die Tiefe des Gegners: Die Abwehr braucht einen Moment, bis sie umschaltet.
+    if (m.pass?.through && m.pass.team !== team && m.time - m.pass.time < m.pass.react) chaser = null;
+    // Im eigenen Team läuft die KI nur an, wenn der gesteuerte Spieler weit weg ist.
+    // Abpraller antizipieren (Gameplay 2.0, Punkt 21): Nach Block, Abwehr, Grätsche oder Kopfball geht hin, wer den
+    // freien Ball zuerst erreicht – und zwar dorthin, wo er ihn erreicht, statt dem Ball hinterherzulaufen.
+    if (ANTICIPATE.on && chaser && chaser !== owner && !receiver && !ball.holder && LOOSE_ACTIONS.has(ball.lastAction)
+      && (ballSpeed(ball) > ANTICIPATE.minSpeed || ball.pos.y > 0.5)) {
+      let best = null;
+      for (const q of pool.slice(0, ANTICIPATE.pool)) {
+        const r = reachSpot(m, q, ANTICIPATE.react + (MIND.on ? MIND_FX.react * mindWeak(q, 'anticipation') : 0)); // Antizipation: wer schwach liest, startet später (mind.js)
+        if (!best || r.t < best.t) best = { q, ...r };
+      }
+      if (best) { chaser = best.q; m.looseSpot[team] = best.spot; }
+    }
+    if (human && team === m.humanTeam && chaser && !(dist2d(chaser.pos, target) < dist2d(human.pos, target) - 2.5)) chaser = null;
+    if (holder && holder.team === team) chaser = null;
+    m.chasers[team] = chaser?.id ?? null;
+    const rest = pool.filter((p) => p !== chaser);
+
+    if (possession !== null && possession !== team) {
+      // Absichern: Wer am schnellsten zwischen Ball und Tor kommt, macht das –
+      // nicht einfach der Nächste am Ball.
+      const dirG = norm(ownGoal.x - ball.pos.x, ownGoal.z - ball.pos.z);
+      const dG = Math.min(3.5, dist2d(ball.pos, ownGoal) * 0.5);
+      const coverPt = { x: ball.pos.x + dirG.x * dG, z: ball.pos.z + dirG.z * dG };
+      rest.sort((a, b) => dist2d(a.pos, coverPt) - dist2d(b.pos, coverPt));
+      const cover = rest.shift();
+      if (cover) {
+        const dir = norm(ownGoal.x - ball.pos.x, ownGoal.z - ball.pos.z);
+        const d = Math.min(3.5, dist2d(ball.pos, ownGoal) * 0.5);
+        // Lenken: Der Absichernde stellt den Weg nach innen zu (nach außen lenken) bzw. bleibt in der Mitte (Zentrum zumachen).
+        const fun = styleOf(m, team).funnel;
+        const fn = funnelOf(pitch);
+        const fade = funnelFade(pitch, ball.pos, ownGoal);
+        const inside = fun === 'wide' && Math.abs(ball.pos.z) > 1.5 ? -Math.sign(ball.pos.z) * fn.inside * pitch.halfWidth * fade : 0;
+        const cz = ball.pos.z + dir.z * d + inside;
+        m.tactics[cover.id] = { type: 'cover', ...clampToPitch(pitch, ball.pos.x + dir.x * d, fun === 'centre' ? cz * (1 - (1 - fn.centre) * fade) : cz) };
+      }
+      // Zonendeckung: Jeder bleibt in seinem Raum (Ankerpunkt aus dem System) und
+      // übernimmt den Gegner, der dort auftaucht – statt quer über den Platz
+      // seinem Mann hinterherzulaufen.
+      const carrier = ball.lastTouch;
+      const opponents = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.id !== carrier);
+      const taken = new Set();
+      const st = styleOf(m, team);
+      // Hohes Pressing: Gegenspieler früher und enger aufnehmen – kurze Anspielstationen zustellen.
+      const zone = clamp(pitch.halfLength * 0.22, 4, 6.5) * (st.pressZone === 'high' ? 1.4 : 1);
+      // Pressing: Der Nächste zum Ball geht zusätzlich drauf. Mittleres Pressing erst,
+      // wenn der Gegner aus seinem Drittel heraus ist; hohes Pressing überall und
+      // aus größerer Entfernung.
+      const ballAdv = (ball.pos.x * s) / pitch.halfLength;
+      const pressHere = !st.pressZone || st.pressZone === 'high' || ballAdv < 1 / 3;
+      // Einer bleibt immer hinten: im 4 gegen 4 geht der Absichernde nicht mit.
+      const pressers = new Set();
+      // Rückpass des Gegners: Die Abwehrlinie rückt auf (LINES).
+      if (LINES.on && m.time - (m.backPass?.[1 - team] ?? -9) < 0.1 && !(m.lineStep?.[team] > m.time)) (m.lineStep ??= [-9, -9])[team] = m.time + LINES.stepTime;
+      if (st.press && pressHere && rest.length > (st.pressZone === 'high' && pool.length >= 4 ? 1 : 2)) {
+        const second = rest.reduce((a, b) => (dist2d(b.pos, ball.pos) < dist2d(a.pos, ball.pos) ? b : a));
+        if (dist2d(second.pos, ball.pos) < (st.pressZone === 'high' ? 14 : st.pressZone === 'mid' ? 11 : 9)) {
+          // Nach außen lenken: auch der zweite Mann stellt den Weg nach innen zu.
+          const sIn = st.funnel === 'wide' && Math.abs(ball.pos.z) > 1.5 ? -Math.sign(ball.pos.z) * funnelOf(pitch).inside * pitch.halfWidth * funnelFade(pitch, ball.pos, ownGoal) : 0;
+          m.tactics[second.id] = { type: 'mark', ...clampToPitch(pitch, ball.pos.x, ball.pos.z + sIn) };
+          pressers.add(second.id);
+          rest.splice(rest.indexOf(second), 1);
+        }
+      }
+      const order = [...rest].sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
+      for (const p of order) {
+        const a = anchor(m, p, false);
+        // Der lauernde Stürmer übernimmt keinen Gegenspieler – er bleibt vorne im Raum.
+        if (lurking(m, p) > 0.5) {
+          m.tactics[p.id] = { type: 'zone', ...clampToPitch(pitch, a.x, a.z) };
+          continue;
+        }
+        let best = null;
+        let bestD = zone;
+        for (const o of opponents) {
+          if (taken.has(o.id)) continue;
+          const d = dist2d(o.pos, a);
+          if (d < bestD) {
+            bestD = d;
+            best = o;
+          }
+        }
+        if (!best) {
+          m.tactics[p.id] = { type: 'zone', ...clampToPitch(pitch, a.x, a.z) };
+          continue;
+        }
+        taken.add(best.id);
+        const dir = norm(ownGoal.x - best.pos.x, ownGoal.z - best.pos.z);
+        let gap = (st.pressZone === 'high' ? 1 : 1.5) * (hasBonus(best, 'star') ? BONUS_SIM.starMark : 1); // Star der Liga: enger decken (bonus.js)
+        // Nach außen lenken: Die Mitte wird eng gedeckt, auf den Außen bleibt Abstand – dorthin gehen die Anspiele.
+        if (st.funnel === 'wide') gap *= Math.abs(best.pos.z) > pitch.halfWidth * FUNNEL_WING ? funnelOf(pitch).loose : FUNNEL_TIGHT;
+        let mz = best.pos.z + dir.z * gap;
+        // Zentrum zumachen: Deckungen rücken zur Mitte, außen bleibt Platz.
+        if (st.funnel === 'centre') mz *= 1 - (1 - funnelOf(pitch).centre) * funnelFade(pitch, best.pos, ownGoal);
+        m.tactics[p.id] = { type: 'mark', ...clampToPitch(pitch, best.pos.x + dir.x * gap, mz) };
+      }
+      // Hohes Pressing: In der gegnerischen Hälfte geht auch der Absichernde mit drauf.
+      if (st.pressZone === 'high' && ballAdv > 0.2 && cover && pool.length >= 5 && m.tactics[cover.id]?.type === 'cover') m.tactics[cover.id] = { type: 'mark', ...clampToPitch(pitch, ball.pos.x, ball.pos.z) };
+      // Abwehrkette auf eine Linie (nicht der Ballnächste, nicht der Absichernde, nicht der zweite Presser).
+      holdLine(m, team, s, new Set([chaser?.id, cover?.id, ...pressers]));
+      // Stellungsspiel (mind.js, Fehler-Modell): Wer schwach steht, schaut zum Ball und wird von ihm angezogen – er verlässt seinen
+      // Raum bzw. seinen Mann um den Anteil pull · Schwäche des Wegs zum Ball. Wer gut steht, bleibt auf dem Punkt von oben.
+      if (ZONE_SHIFT.on && ZONE_SHIFT.pull) for (const p of order) {
+        const t = m.tactics[p.id];
+        if (t?.type !== 'zone' && t?.type !== 'mark') continue;
+        Object.assign(t, clampToPitch(pitch, t.x + (ball.pos.x - t.x) * ZONE_SHIFT.pull, t.z + (ball.pos.z - t.z) * ZONE_SHIFT.pull));
+      }
+      if (MIND.on) for (const p of order) {
+        const t = m.tactics[p.id];
+        const w = mindWeak(p, 'positioning');
+        if (!w || (t?.type !== 'zone' && t?.type !== 'mark')) continue;
+        Object.assign(t, clampToPitch(pitch, t.x + (ball.pos.x - t.x) * MIND_FX.pull * w, t.z + (ball.pos.z - t.z) * MIND_FX.pull * w));
+      }
+      // Weiter Einwurf des Gegners (longThrowPlan): Wie bei der Ecke stellen sich die Nächsten torseitig in die Zonen, in die seine
+      // Angreifer laufen. Ohne Deckung fiel nach 14,7 % der weiten Einwürfe ein Tor (Sportplatz, 200 Spiele) – mehr als nach Ecken.
+      const osp = m.setPiece;
+      if (osp?.type === 'throwin' && osp.team !== team && !osp.taken && osp.longPlan) {
+        const used = new Set();
+        for (const z of longThrowSpots(m, osp.team, osp.longPlan)) {
+          const d = pool.filter((q) => q.role !== 'gk' && !used.has(q.id)).sort((a, b) => dist2d(a.pos, z) - dist2d(b.pos, z))[0];
+          if (!d) break;
+          used.add(d.id);
+          m.tactics[d.id] = { type: 'mark', ...clampToPitch(pitch, z.x + Math.sign(ownGoal.x - z.x) * 1.0, z.z) }; // einen Meter torseitig
+        }
+      }
+    } else {
+      // Ecke fürs eigene Team: rein in den Strafraum – erster Pfosten, langer Pfosten,
+      // Elfmeterpunkt, Strafraumkante.
+      const sp = m.setPiece;
+      // Einlaufen (ROADMAP 11.18 Punkt 6): Bis zur Ausführung warten die Angreifer ein Stück vor ihrem Platz (cornerStart), mit
+      // dem Schuss sprinten sie hinein – bis zum ersten Kontakt (höchstens CORNER_RUN.window Sekunden), danach spielt jeder wie
+      // vorher weiter. Ein fester Einlauf von 1,4 s hielt die Angreifer zu lange im Strafraum: Tore nach Ecken (Großfeld, 120 Spiele)
+      // 7,4 → 12,4 %, fast alle aus Abprallern 2–6 s nach der Ecke.
+      const cornerWait = sp && sp.type === 'corner' && sp.team === team && !sp.taken && m.time - sp.time < 6;
+      const cornerGo = sp && sp.type === 'corner' && sp.team === team && sp.taken && ball.lastTouch === sp.takerId && m.time - (sp.takenAt ?? -99) < CORNER_RUN.window;
+      const boxSpots = cornerWait ? cornerSpots(m, team).map((q) => cornerStart(m, team, q)) : cornerGo ? cornerSpots(m, team) : null;
+      // Eigener Einwurf: Zwei Mitspieler bieten sich an – einer kurz, einer die Linie entlang (throwInOffers).
+      const ownThrow = sp && sp.type === 'throwin' && sp.team === team && !sp.taken;
+      const longPlan = ownThrow ? longThrowPlan(m, sp) : null;
+      const offers = ownThrow && !longPlan ? throwInOffers(m, team, rest) : null;
+      // Weiter Einwurf geplant: die vordersten Nicht-Verteidiger laufen in den Strafraum (longThrowSpots).
+      const longRunners = new Set();
+      if (longPlan) {
+        const spots = longThrowSpots(m, team, longPlan);
+        const runners = rest.filter((p) => p.role !== 'def' && p.id !== sp.takerId).sort((a, b) => dist2d(a.pos, longPlan) - dist2d(b.pos, longPlan)).slice(0, spots.length);
+        runners.forEach((p, i) => (longRunners.add(p.id), (m.tactics[p.id] = { type: 'run', ...clampToPitch(pitch, spots[i].x, spots[i].z, 0.5) })));
+      }
+      for (const p of rest) {
+        if (longRunners.has(p.id)) continue;
+        if (offers?.has(p.id)) {
+          m.tactics[p.id] = { type: 'run', ...offers.get(p.id) };
+          continue;
+        }
+        // Der Schütze selbst steht an der Fahne – er bekommt keinen Platz im Strafraum.
+        if (boxSpots?.length && p.role !== 'def' && p.id !== sp.takerId) {
+          const spot = boxSpots.shift();
+          m.tactics[p.id] = { type: cornerGo ? 'run' : 'support', ...clampToPitch(pitch, spot.x, spot.z, 0.5) };
+          continue;
+        }
+        const spot = supportSpot(m, p, dt);
+        // Absicherung: Abwehrspieler bleiben immer ein Stück hinter dem Ball – auch
+        // wenn der Ball schneller wandert, als sie ihren Laufweg neu planen.
+        if (p.role === 'def') {
+          const c = commitment(m, team);
+          const cap = Math.min(ball.pos.x * s - 5 + 2.5 * c, pitch.halfLength * (0.35 + 0.2 * c));
+          const j = overlap(m, p);
+          spot.x = Math.min(spot.x * s, cap + (Math.min(ball.pos.x * s + 2, pitch.halfLength - 3) - cap) * j) * s;
+        }
+        // Lauf in den Strafraum wird gesprintet (wie ein Lauf beim Doppelpass) – im Trab kam der Stürmer
+        // erst nach der Flanke an.
+        m.tactics[p.id] = { type: spot.box ? 'run' : 'support', ...clampToPitch(pitch, spot.x, spot.z, 0.5) };
+      }
+      // Kombination: Der Passgeber sprintet in den Raum für den Rückpass.
+      const run = comboRun(m, team);
+      if (run && rest.some((p) => p.id === run.runner)) m.tactics[run.runner] = { type: 'run', x: run.spot.x, z: run.spot.z };
+      // Behauptet einer vorne den Ball mit dem Rücken zum Tor, rückt der nächste Mitspieler
+      // zum Ablegen nach – schräg dahinter, mit Blick aufs Tor.
+      const carrier = getPlayer(m, ball.lastTouch);
+      if (carrier && carrier.team === team && m.time - (carrier.holdUp ?? -9) < 0.5) {
+        const helper = rest.filter((p) => p.id !== run?.runner && p.role !== 'def').sort((a, b) => dist2d(a.pos, carrier.pos) - dist2d(b.pos, carrier.pos))[0];
+        if (helper) {
+          const side = helper.pos.z >= carrier.pos.z ? 1 : -1;
+          m.tactics[helper.id] = { type: 'support', ...clampToPitch(pitch, carrier.pos.x - s * 4, carrier.pos.z + side * 2.5, 0.8) };
+        }
+      }
+      // Eigene Flanke in der Luft (BOX_ATTACK, nur Großfeld): Abseits zählt nur beim Abspiel – jetzt greifen bis zu n Mitspieler
+      // die Zonen im Strafraum an (erster Pfosten, Elfmeterpunkt, zweiter Pfosten), jeweils der Nächste.
+      if (BOX_ATTACK.on && BOX_ATTACK.n > 0 && (pitch.base ?? pitch.id) === 'grossfeld' && m.pass?.cross && m.pass.team === team && !ball.holder && (ball.pos.y > 0.3 || ball.vel.y > 0.5)) {
+        // Die n Mitspieler, die dem Strafraum am nächsten sind, sprinten jeder in eine eigene Lücke (boxGap).
+        const goalPt = { x: s * pitch.halfLength, z: 0 };
+        const runners = rest.filter((p) => p.role !== 'def' && p.state === 'normal' && p.id !== m.pass.targetId && dist2d(p.pos, goalPt) < 28).sort((a, b) => dist2d(a.pos, goalPt) - dist2d(b.pos, goalPt)).slice(0, BOX_ATTACK.n);
+        const taken = [];
+        const target = m.pass.targetId != null ? getPlayer(m, m.pass.targetId) : null;
+        if (target) taken.push(target.pos);
+        for (const p of runners) {
+          const gap = boxGap(m, team, p, taken);
+          if (!gap) continue;
+          taken.push(gap);
+          m.tactics[p.id] = { type: 'run', ...clampToPitch(pitch, gap.x, gap.z, 0.5) };
+        }
+      }
+    }
+    if (m.manager && team === m.coachTeam) shoutTactics(m, team, rest);
+    if (receiver && receiver.id !== m.controlledId) m.tactics[receiver.id] = { type: 'receive', ...receiveSpot(m, receiver) };
+    // Flanke oder Ecke des Gegners in der Luft: Der Verteidiger, der den Treffpunkt in Kopfhöhe am ehesten erreicht, geht ins
+    // Kopfballduell. Vorher blieben alle in ihrer Zone, nur der Angreifer lief hin – gemessen ging so fast die Hälfte der Ecken
+    // unberührt ins Aus (scripts/corner-check.mjs). In der Profiliga hat fast jede Ecke einen ersten Kontakt (Copa América 2021:
+    // 52,6 % davon ein Angreifer, Pergamos/UoA); dort wird um jeden hohen Ball gekämpft.
+    if (m.pass?.cross && m.pass.team !== team && !ball.holder && (ball.pos.y > 0.5 || ball.vel.y > 1)) {
+      let best = null;
+      for (const p of pool.slice(0, 4)) {
+        const spot = receiveSpot(m, p);
+        const d = dist2d(p.pos, spot);
+        if (!best || d < best.d) best = { p, spot, d };
+      }
+      if (best) m.tactics[best.p.id] = { type: 'receive', ...best.spot };
+      // Enge Deckung: Wer einen Angreifer im eigenen Strafraum hat, geht mit ihm zum Ball, einen Schritt torseitig – beim
+      // Adressaten der Flanke bis an den Kopfballpunkt. Vorher blieb die Deckung stehen, wo sie bei der Ausführung stand.
+      const ownX = -attackDir(m, team) * pitch.halfLength;
+      const used = new Set(best ? [best.p.id] : []);
+      const box = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.state === 'normal' && Math.abs(o.pos.x - ownX) < 18 && Math.abs(o.pos.z) < 20).sort((a, b) => (a.id === m.pass.targetId ? -1 : b.id === m.pass.targetId ? 1 : 0));
+      for (const a of box) {
+        const d = pool.filter((q) => !used.has(q.id)).sort((x, y) => dist2d(x.pos, a.pos) - dist2d(y.pos, a.pos))[0];
+        if (!d || dist2d(d.pos, a.pos) > 6) continue;
+        used.add(d.id);
+        const aim = a.id === m.pass.targetId ? receiveSpot(m, a) : a.pos;
+        m.tactics[d.id] = { type: 'receive', ...clampToPitch(pitch, aim.x + Math.sign(ownX - aim.x) * CROSS_MARK_GAP, aim.z, 0.3) };
+      }
+    }
+    if (oppKeeper) {
+      const r = keeperZone(pitch);
+      for (const p of pool) {
+        const t = m.tactics[p.id] ?? { type: 'mark', x: p.pos.x, z: p.pos.z };
+        const d = dist2d(t, oppKeeper.pos);
+        if (d >= r) continue;
+        // Nach vorne aus der Zone heraus (Richtung Mittellinie), seitlich bleibt er, wo er ist.
+        const ks = attackDir(m, oppKeeper.team);
+        const dz = clamp(t.z - oppKeeper.pos.z, -r * 0.9, r * 0.9);
+        const x = oppKeeper.pos.x + ks * (Math.sqrt(r * r - dz * dz) + 0.5);
+        m.tactics[p.id] = { type: 'mark', ...clampToPitch(pitch, x, oppKeeper.pos.z + dz) };
+      }
+    }
+  }
+}
+
+// Taktische Zurufe des Trainers auf die Laufwege legen.
+function shoutTactics(m, team, players) {
+  const { pitch } = m;
+  const s = attackDir(m, team);
+  for (const p of players) {
+    const t = m.tactics[p.id];
+    if (!t) continue;
+    let { x, z } = t;
+    if (heeds(m, p, 'back')) x -= s * (p.role === 'fwd' ? 3 : 5);
+    if (heeds(m, p, 'forward')) x += s * (p.role === 'def' ? 3 : 5);
+    m.tactics[p.id] = { ...t, ...clampToPitch(pitch, x, z, 0.8) };
+  }
+}
+
+// Lenken (Befehle „Nach außen lenken“ / „Zentrum zumachen“), Spielwerte aus orders-check (7er Rasenplatz, 96 Spiele; Großfeld, 64):
+// inside – Versatz des Absichernden/zweiten Manns nach innen (Anteil der halben Breite); centre – Anteil der Breite, den
+// Deckungen und Absichernder im Zentrum behalten; wing/loose/tight – Außen (ab Anteil der halben Breite) werden mit dem
+// loose-fachen, die Mitte mit dem tight-fachen Abstand gedeckt. Auf dem Großfeld (halbe Breite 34 m) kräftiger, weil dort
+// mehr Raum zwischen den Spielern liegt (Übergang linear zwischen halber Breite 17 m und 34 m).
+const FUNNEL_WING = 0.4;
+const FUNNEL_TIGHT = 0.6;
+const funnelCache = new Map();
+function funnelOf(pitch) {
+  let f = funnelCache.get(pitch.halfWidth);
+  if (!f) {
+    const k = clamp((pitch.halfWidth - 17) / 17, 0, 1);
+    f = { inside: 0.15 + 0.07 * k, centre: 0.5 - 0.2 * k, loose: 4 + k };
+    funnelCache.set(pitch.halfWidth, f);
+  }
+  return f;
+}
+// Seite absichern: um diesen Anteil der halben Breite verschiebt der Block gegen den Ball (Spielwert, gemessen mit blockZ).
+export const COVER_SHIFT = 0.2;
+// Vor dem eigenen Tor wird nicht gelenkt, sondern normal gedeckt: 0 im Strafraumbereich … 1 ab der Mitte des Verteidigungsdrittels.
+const funnelFade = (pitch, pos, goal) => clamp((dist2d(pos, goal) - pitch.halfLength * 0.25) / (pitch.halfLength * 0.3), 0, 1);
+
+// Freilaufen: Kandidaten rund um die Grundposition bewerten – Abstand zu
+// Gegnern, freie Passlinie vom Ball, Richtung Tor. Alle ~0.7 s neu überlegt.
+const ROLE_ORDER = { def: 0, mid: 1, fwd: 2, gk: 3 };
+
+// Ballorientiertes Verteidigen (Balancing-QA V1, Befund I15 in docs/BALANCING-QA-03-ISSUES.md): Ohne Ball rückt jeder Zielpunkt
+// (Raum und Gegenspieler) um den Anteil pull des Wegs zum Ball – die Mannschaft verschiebt zum Ball statt auf ihren Punkten zu
+// warten. Schalter aus = Verhalten wie vorher. pull ist ein Spielwert, gemessen in docs/BALANCING-QA-11-V1-ZONE.md.
+export const ZONE_SHIFT = { on: false, pull: 0.3 };

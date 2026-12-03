@@ -172,7 +172,7 @@ Es gibt **kein** gemeinsames Register „wer übernimmt welchen Raum / welche Au
    Eigenschaft anders. Vorhersage und Wirklichkeit laufen auseinander.
 5. **Flugbahn-Vorhersage drei Mal:** `reachSpot`, `receiveSpot`, Flankenabfangen in `keeperIntent` – je eigene Schleife über
    `flightPath`.
-6. **Trainer-Charaktere doppelt:** `sim/aicoach.js PERSONAS` (like/avoid) und `intel/philosophy.js` („wie im Spiel“).
+6. ~~Trainer-Charaktere doppelt~~ – Korrektur 2026-12-03: `intel/philosophy.js` liest `PERSONAS` aus `sim/aicoach.js` und ergänzt nur; keine Doppelung.
 7. **Zwei Dinge heißen „Profil“:** `sim/profiles.js` (Spielweise) und `intel/profiles.js` (Saisonstatistik).
 8. **Abseitslogik in drei Schichten:** Klemme an der Linie (`anchor:751`, `OFFSIDE_MARGIN`), Ausnahme für getimte Läufe
    (`timedRun`), Passgeber sieht Abseits (`OFFSIDE_SENSE`).
