@@ -107,6 +107,7 @@ export function startSetPiece(m, { type, team, spot = { x: 0, z: 0 }, takerId = 
   m.phaseTimer = FREEZE[type];
   m.setPiece = { type, team, takerId: taker.id, time: m.time, taken: false };
   m.offside = null;
+  m.offsideNext = null;
   m.wallIds = type === 'freekick' ? buildWall(m, team, spot) : null;
   if (m.wallIds && taker.setPieceAction == null) taker.setPieceAction = 'freekick'; // KI-Varianten: ai.js freeKickChoice
   if (type === 'corner') lineUpCorner(m, team, taker);

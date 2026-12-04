@@ -39,7 +39,10 @@ Abdrehen und Abschirmen verworfen (Tore brechen ein bzw. mehr Verluste). Ablegen
 Regress-Basis neu); dabei Freistoß aus der eigenen Hälfte behoben (`setplays.js`, FK_HALF).
 **Raum- und Druckmodell 2026-12-04** (`docs/FIS-2.0-08-RAUM.md`): `space.js` (Ankunftszeit, Kontrolle), `SPACE` (aus) für
 Freilaufen und Passwahl, je einzeln gemessen. Abgefangene Pässe gehen nicht zurück; flache Pässe beim Freilaufen +1…2,5 Punkte,
-aber bis +12 % Rechenzeit und weniger Tore im 5er. Beide aus, Baustein für Schritt 8. Offene Punkte aus Balancing-QA B
+aber bis +12 % Rechenzeit und weniger Tore im 5er. Beide aus, Baustein für Schritt 8.
+**Abseits nach IFAB-Regel 11 2026-12-04** (`docs/FIS-2.0-09-ABSEITS.md`, Schritt 8a): `OFFSIDE_LAW` (aus) schließt die Lücken
+Direktpass aus dem Abseits, Abpraller nach Schuss/Kopfball, Abfälschen/Parade, Eingreifen ohne Ballberührung. Gemessen
+(Großfeld): zusammen etwa +1,3 Abseits je Spiel (6,0 → 7,3), Tore im Rauschen. Einschalten offen (Nutzerentscheid). Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)

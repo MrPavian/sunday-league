@@ -24,7 +24,7 @@ import { shout } from './coach.js';
 import { createStats, trackStep } from './stats.js';
 import { createReferee, stepReferee } from './referee.js';
 import { carRule, keepOffThrower, restartFromOut, startSetPiece } from './setpieces.js';
-import { checkOffside } from './offside.js';
+import { checkOffside, offsideVision } from './offside.js';
 import { applyHold } from './holding.js';
 import { settleAdvantage, stepAdvantage, stepContactFouls } from './fouls.js';
 import { checkIncident, incidentOnBall, planIncident, stepIncident, stepLeftovers } from './incidents.js';
@@ -427,7 +427,9 @@ function defenceSwitch(m) {
 function handleBallEvent(m, ev) {
   // Flog der Ball hoch oder scharf ins Aus? (Für „Ball über den Zaun".)
   if (ev.type === 'out') ev.flying = m.ball.pos.y > 0.6 || hypot(m.ball.vel.x, m.ball.vel.z) > 9;
-  if (ev.type === 'goal') onGoal(m, teamAttacking(m, ev.side));
+  if (ev.type === 'goal') {
+    if (!offsideVision(m, teamAttacking(m, ev.side), startSetPiece)) onGoal(m, teamAttacking(m, ev.side));
+  }
   else if (ev.type === 'out') restartFromOut(m, ev);
   else if (ev.type === 'car') carRule(m, ev);
   else m.events.push(ev); // post, bar

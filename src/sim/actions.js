@@ -12,7 +12,7 @@ import { aiSkill, keeperReaction, LONG_THROW, FREE_KICK } from './ai.js';
 // Bonus für den freien Mann außen bei der Passwahl der KI (Stellschraube, gemessen mit scripts/orders-audit.mjs).
 export const WIDE_OPEN = 0.55;
 import { knockSpeed } from './knocks.js';
-import { markOffside } from './offside.js';
+import { OFFSIDE_LAW, judgeKick, markOffside } from './offside.js';
 import { clutchAim } from './bonus.js';
 import { hasProfile, pressureChaos } from './profiles.js';
 import { fooled, tryTrick } from './tricks.js';
@@ -210,7 +210,8 @@ export function tryExecute(m, p) {
   ball.lastAction = a.type === 'shoot' && !holds ? 'shoot' : 'pass';
   ball.lastTouch = p.id;
   m.lastTouchTeam = p.team;
-  if (ball.lastAction === 'pass') markOffside(m, p, restart);
+  if (OFFSIDE_LAW.on) judgeKick(m, p, restart, ball.lastAction);
+  else if (ball.lastAction === 'pass') markOffside(m, p, restart);
   else m.offside = null;
 }
 
@@ -851,6 +852,7 @@ export function headerTouch(m) {
     ball.lastTouch = p.id;
     ball.lastAction = 'header';
     m.lastTouchTeam = p.team;
+    if (OFFSIDE_LAW.on) judgeKick(m, p, null, 'header');
     m.events.push({ type: 'header', playerId: p.id, onGoal: false, graze: true });
     return;
   }
@@ -881,6 +883,7 @@ export function headerTouch(m) {
       ball.lastTouch = p.id;
       ball.lastAction = 'header';
       m.lastTouchTeam = p.team;
+      if (OFFSIDE_LAW.on) judgeKick(m, p, null, 'header');
       m.events.push({ type: 'header', playerId: p.id, onGoal: false });
       return;
     }
@@ -898,6 +901,7 @@ export function headerTouch(m) {
   ball.lastTouch = p.id;
   ball.lastAction = 'header';
   m.lastTouchTeam = p.team;
+  if (OFFSIDE_LAW.on) judgeKick(m, p, null, 'header');
   p.facing = dir;
   if (nearGoal) {
     markShooter(m, p);
