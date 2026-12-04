@@ -32,7 +32,10 @@ gemessen, keine Wirkung über alle Formate; alles aus. Hypothese: Engpass ist ni
 **Diagnose Ballbesitz 2026-12-03** (`docs/FIS-2.0-06b-BALLBESITZ.md`, `scripts/qa-poss.mjs`): größte Lücke ist Ballsicherung nach
 der Annahme (7–11 % aller Besitze enden < 1 s danach ohne Zweikampf), dann Pässe ohne Ziel (5er 10 % aller Pässe, 4 % kommen an).
 Teil 2 korrigiert: verloren wird beim Führen in einen Gegner hinein (Annahme sicher); Pässe ohne Ziel sind meist gewollte
-Befreiungsschläge. Nächste Schicht: Entscheidung beim Führen mit Gegner in Reichweite. Offene Punkte aus Balancing-QA B
+Befreiungsschläge. Nächste Schicht: Entscheidung beim Führen mit Gegner in Reichweite.
+**Ball sichern beim Führen 2026-12-04** (`docs/FIS-2.0-07-BALLSICHERN.md`): `CARRY_SAFE` (aus) mit Ablegen / Abdrehen / Abschirmen,
+je einzeln gemessen. Ablegen wirkt in allen Formaten (−1…2 Punkte Verluste beim Führen, längere Besitze, Tore leicht weniger);
+Abdrehen und Abschirmen verworfen (Tore brechen ein bzw. mehr Verluste). Einschalten von Ablegen: Nutzerentscheid. Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)

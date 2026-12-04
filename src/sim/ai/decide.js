@@ -235,13 +235,19 @@ function carryIntent(m, p, oppGoal, wall) {
     p.shielding = true;
     return { move: { x: -s * 0.15, z: 0 }, sprint: false };
   }
-  if (dx * s < 0.15) dx = s * 0.15;
+  const turnAway = CARRY_SAFE.on && CARRY_SAFE.turn && blocked;
+  if (turnAway) {
+    // Weg vom nächsten Gegner (Körper zwischen Gegner und Ball), auch quer oder zurück.
+    let near = null, nd = Infinity;
+    for (const o of m.players) if (o.team !== p.team && o.state === 'normal' && o.role !== 'gk') { const d = dist2d(o.pos, p.pos); if (d < nd) { nd = d; near = o; } }
+    if (near) { const a = norm(p.pos.x - near.pos.x, p.pos.z - near.pos.z); dx = a.x + (wall.near ? wall.x * 0.9 : 0); dz = a.z + (wall.near ? wall.z * 0.9 : 0); }
+  } else if (dx * s < 0.15) dx = s * 0.15;
   dir = norm(dx, dz);
   p.dribbleDir = dir;
   // Zugestellt: abbremsen, Ball behaupten und bald abspielen statt durchzulaufen.
   if (blocked) {
     // Sicher spielen: Körper rein, Ball abschirmen, auf den freien Mann warten.
-    if (st.risk < -0.3) p.shielding = true;
+    if (st.risk < -0.3 || (CARRY_SAFE.on && CARRY_SAFE.shield)) p.shielding = true;
     else if (p.decideTimer > (hasProfile(p, 'solist') ? 0.45 : 0.25)) p.decideTimer = hasProfile(p, 'solist') ? 0.45 : 0.25;
     return { move: { x: dir.x * 0.45, z: dir.z * 0.45 }, sprint: false };
   }
@@ -316,6 +322,13 @@ const LAYOFF_TTL = 0.5;
 // Nicht für den Stürmer, der den Ball gerade festmacht (holdUp): Der legt über die Ablage ab (combos.js).
 export const CARRY_PASS = { on: true, after: 1.2, k: 0.8, back: 5 };
 export const PRESS_OUT = { on: true, cone: -0.8 };
+// Ball sichern beim Führen (FIS 2.0, docs/FIS-2.0-07-BALLSICHERN.md; Diagnose docs/FIS-2.0-06b-BALLBESITZ.md Teil 2): 7–11 % aller
+// Ballbesitze enden 0,2 s nach einer eigenen Berührung beim Führen, ein Gegner stand schon in Reichweite. Schalter aus = wie vorher.
+// Teilschalter (je einzeln gemessen, Spielwerte):
+//   lay    – Ablegen: bedrängt (Gegner < 2,2 m vor ihm) wird die Abspielneigung mit lay multipliziert (1 = wie vorher, Obergrenze 0,95).
+//   turn   – Abdrehen: zugestellt (Gegner < 2,2 m vor ihm) dreht er vom nächsten Gegner weg, auch quer und zurück.
+//   shield – Abschirmen: zugestellt schirmt jeder den Ball ab (vorher nur bei vorsichtigem Stil, risk < −0,3).
+export const CARRY_SAFE = { on: false, lay: 1, turn: false, shield: false };
 // Langer Ball nur zum freien Stürmer (Balancing-QA V2, docs/BALANCING-QA-14-V2-STYLES.md): Mauern und Konter schlagen den Ball
 // aus der eigenen Hälfte nur lang, wenn kein Gegner näher als `radius` Meter an der Spitze steht. Ohne diese Prüfung landete der
 // Ball auf dem Kleinfeld fast immer direkt vor dem Tor (Befund I16). `radius` ist ein Spielwert, eingestellt per Messung (2–5 m):
@@ -493,7 +506,8 @@ function aiDecide(m, p, oppGoal) {
     p.pending = { type: 'pass', ttl: 0.3, cone: -0.2, clear: true };
     return;
   }
-  if (underPressure && rng.chance(Math.min(0.95, (0.45 + 0.4 * soft(p.attrs.passing)) * aiSkill(m, p) * st.passRate * (1 - 0.2 * st.risk) * selfish))) {
+  const lay = CARRY_SAFE.on ? CARRY_SAFE.lay : 1;
+  if (underPressure && rng.chance(Math.min(0.95, (0.45 + 0.4 * soft(p.attrs.passing)) * aiSkill(m, p) * st.passRate * (1 - 0.2 * st.risk) * selfish * lay))) {
     p.pending = { type: 'pass', ttl: 0.3, cone: PRESS_OUT.on ? PRESS_OUT.cone : -0.2 };
     return;
   }
