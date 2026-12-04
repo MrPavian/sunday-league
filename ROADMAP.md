@@ -49,7 +49,10 @@ sind normale Pässe auf den Abseitsstehenden, 36 % parkten ≥ 2 s hinter der Li
 (Nutzerentscheid). **Offen – Abseitssituationen:** Mit allen drei Teilen nur etwa 1,8 Abseitspfiffe je Spiel auf dem Großfeld, unter dem
 Zielband 4–5 aus I23 (Bundesliga etwa 2,4 je Mannschaft). Wieder anheben über die Abwehrseite (Abwehrkette, Abseitsfalle, Schritt 8
 „Abwehrkette/Abseitsfalle“) und über das Timing der Läufe in die Tiefe (Start beim Abspiel, zu früh gestartet = Abseits), nicht über
-die Regel. Offene Punkte aus Balancing-QA B
+die Regel.
+**Pressingauslöser 2026-12-04** (`docs/FIS-2.0-11-PRESSING.md`, Schritt 8c): `INTENT.trigger` (aus) – Rückpass, langsamer Pass,
+Seitenlinie, Rücken zum Spielfeld, verunglückte Annahme; die zwei Nächsten laufen schon beim Pass an. Gemessen ohne gleichgerichtete
+Wirkung (hohe Ballgewinne Großfeld +1,3, 7er/9er −0,9/−1,2), Rechenzeit bis +12 %. Bleibt aus. Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)

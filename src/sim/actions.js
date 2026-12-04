@@ -1084,6 +1084,7 @@ export function dribbleTouch(m) {
     ball.vel.x *= 0.9;
     ball.vel.z *= 0.9;
     m.events.push({ type: 'miscontrol', playerId: p.id, kind: 'unterfuss' });
+    p.badTouchAt = m.time; // für Pressingauslöser (intent.js trigger), sonst ungenutzt
     return;
   }
   // Ping-Pong-Bremse A + B (docs/agent/pingpong-audit-2026-10.md, Mechanismus 1, Varianten „losslock“ und „winlock“):
@@ -1108,6 +1109,7 @@ export function dribbleTouch(m) {
     ball.vel.z = ball.vel.z * -0.35 + rng.gauss() * 2;
     ball.vel.y = 0.5 + rng.next() * 1.5;
     m.events.push({ type: 'miscontrol', playerId: p.id });
+    p.badTouchAt = m.time; // für Pressingauslöser (intent.js trigger), sonst ungenutzt
     return;
   }
 

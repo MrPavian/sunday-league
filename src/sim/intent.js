@@ -19,7 +19,13 @@
 //                  gefährlichsten Passweg des Ballführenden zu (Punkt at des Wegs vom Ball zum Mitspieler). Ziel: der Gegner, der
 //                  zwischen min und max Metern entfernt am weitesten Richtung unseres Tores steht und frei ist. Die Aufgabe hält
 //                  hold Sekunden (coord.js). Masterprompt Abschnitt 11: „dritter Spieler schließt Passwege“. Spielwerte.
-import { dist2d } from '../core/math.js';
+//   trigger      – Pressingauslöser (FIS 2.0 Schritt 8c, docs/FIS-2.0-11-PRESSING.md; Masterprompt Abschnitt 11): Beim Abspiel des
+//                  Gegners prüft die Mannschaft den Pass – Rückpass (back), langsamer Pass (slow, m/s), Empfänger an der Seitenlinie
+//                  (side, Anteil der halben Breite), Empfänger mit dem Rücken zum Spielfeld (turned) – und eine verunglückte Annahme
+//                  (touch). Dann laufen die n Nächsten im Umkreis radius · halbe Länge sofort auf den Empfänger (Sprint, Zweikampf
+//                  erlaubt), für window Sekunden oder bis der Ball gewonnen ist. Anders als der 2026-11-20 entfernte Versuch starten
+//                  sie schon beim Pass, nicht erst nach der Annahme. Alle Werte Spielwerte.
+import { dist2d, hypot } from '../core/math.js';
 import { assign, holders, release } from './coord.js';
 import { attackDir, clampToPitch, getPlayer } from './players.js';
 import { styleOf } from './plan.js';
@@ -30,6 +36,7 @@ export const INTENT = {
   loss: 3,
   counterpress: { on: true, n: 2, radius: 0.25, duel: false, choose: false },
   lane: { on: true, min: 6, max: 18, at: 0.45, reach: 14, hold: 0.6 },
+  trigger: { on: false, n: 2, radius: 0.3, window: 1.5, back: true, slow: 7, side: 0.8, turned: true, touch: true },
 };
 export const PHASES = ['BESITZ', 'GEWINN', 'VERLUST', 'GEGNER'];
 
@@ -86,6 +93,7 @@ export function applyIntentDefence(m, team, { used, pool }) {
       busy.add(p.id);
     }
   }
+  if (INTENT.trigger.on && (phase === 'GEGNER' || phase === 'VERLUST')) pressTrigger(m, team, s, free, busy);
   // Passweg zustellen beim Pressing.
   const st = styleOf(m, team);
   if (INTENT.lane.on && st.press && (phase === 'GEGNER' || phase === 'VERLUST')) {
@@ -113,3 +121,51 @@ export function applyIntentDefence(m, team, { used, pool }) {
   } else release(m, team, 'lane');
 }
 
+
+// Pressingauslöser (trigger): erkennen und die n Nächsten auf den Empfänger schicken. Zählt Auslöser in m.trigStats (nur Messung).
+function pressTrigger(m, team, s, free, busy) {
+  const T = INTENT.trigger;
+  const { ball, pitch } = m;
+  const act = (m.pressTrig ??= [null, null]);
+  let why = null, id = null;
+  const ps = m.pass;
+  if (ps && ps.team !== team && m.time - ps.time < 0.3 && !(ps.trig ??= [false, false])[team]) {
+    ps.trig[team] = true;
+    const r = getPlayer(m, ps.targetId);
+    if (r) {
+      const v = hypot(ball.vel.x, ball.vel.z);
+      if (T.back && ball.vel.x * s > 2) why = 'back';
+      if (!why && T.slow && v < T.slow) why = 'slow';
+      if (!why && T.side && Math.abs(r.pos.z) > pitch.halfWidth * T.side) why = 'side';
+      if (!why && T.turned && r.facing && r.facing.x * s > 0.5) why = 'turned';
+      if (why) id = r.id;
+    }
+  }
+  if (!why && T.touch) {
+    const c = getPlayer(m, ball.lastTouch);
+    if (c && c.team !== team && c.badTouchAt != null && m.time - c.badTouchAt < 0.3 && c.badTouchSeen !== c.badTouchAt) {
+      c.badTouchSeen = c.badTouchAt;
+      why = 'touch';
+      id = c.id;
+    }
+  }
+  if (why) {
+    act[team] = { id, from: m.time, until: m.time + T.window, why };
+    const st = (m.trigStats ??= {});
+    st[why] = (st[why] ?? 0) + 1;
+  }
+  const a = act[team];
+  if (!a) return;
+  const r = getPlayer(m, a.id);
+  if (m.time > a.until || !r || m.lastTouchTeam === team || (m.pass && m.pass.time > a.from && m.pass.kicker === a.id)) { // abgelaufen, Ball gewonnen oder weitergespielt
+    act[team] = null;
+    return;
+  }
+  const R = T.radius * pitch.halfLength;
+  const spot = clampToPitch(pitch, r.pos.x - s * 1, r.pos.z); // einen Meter vor dem Empfänger, auf der Seite unseres Tores
+  const near = m.players.filter((p) => p.team === team && free(p) && dist2d(p.pos, r.pos) < R).sort((a, b) => dist2d(a.pos, r.pos) - dist2d(b.pos, r.pos)).slice(0, T.n);
+  for (const p of near) {
+    m.tactics[p.id] = { type: 'run', ...spot, cp: true };
+    busy.add(p.id);
+  }
+}
