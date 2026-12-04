@@ -42,7 +42,10 @@ Freilaufen und Passwahl, je einzeln gemessen. Abgefangene Pässe gehen nicht zur
 aber bis +12 % Rechenzeit und weniger Tore im 5er. Beide aus, Baustein für Schritt 8.
 **Abseits nach IFAB-Regel 11 2026-12-04** (`docs/FIS-2.0-09-ABSEITS.md`, Schritt 8a): `OFFSIDE_LAW` (aus) schließt die Lücken
 Direktpass aus dem Abseits, Abpraller nach Schuss/Kopfball, Abfälschen/Parade, Eingreifen ohne Ballberührung. Gemessen
-(Großfeld): zusammen etwa +1,3 Abseits je Spiel (6,0 → 7,3), Tore im Rauschen. Einschalten offen (Nutzerentscheid). Offene Punkte aus Balancing-QA B
+(Großfeld): zusammen etwa +1,3 Abseits je Spiel (6,0 → 7,3), Tore im Rauschen. Eingeschaltet (Nutzerentscheid).
+**Läufe und Abseitslinie 2026-12-04** (`docs/FIS-2.0-10-LAEUFE.md`, Schritt 8b): `RUNS` (aus). Diagnose: 78 % der Abseitsstellungen
+sind normale Pässe auf den Abseitsstehenden, 36 % parkten ≥ 2 s hinter der Linie. `hold` (Freilaufen nicht über die Linie): Abseits
+7,5 → 2,9, Tore +0,34; `sense` (Passgeber erkennt Abseits): 7,5 → 3,9, Tore gleich; `back` ohne Wirkung. Einschalten offen. Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)

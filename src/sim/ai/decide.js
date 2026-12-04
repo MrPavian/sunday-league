@@ -12,6 +12,7 @@ import { hasProfile } from '../profiles.js';
 import { backToGoal, comboK, comboReturn, cutbackMate, layoffMate, shotOn } from '../combos.js';
 import { MIND, MIND_FX, mindWeak } from '../mind.js';
 import { LEVEL_TOL } from '../offside.js';
+import { RUNS, offsideNow } from '../runs.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, supportSpot } from './support.js';
@@ -168,8 +169,10 @@ export function outfieldIntent(m, p, dt) {
   // Freilaufen (Punkt 20): Wer sich anbietet, läuft zügig in den freien Raum – vorher Trab (75 %) und Sprint erst ab 9 m Rückstand;
   // gemessen lagen die Anbietenden im Schnitt 7 m hinter ihrem Laufziel und kamen nie an (Rasenplatz, 20 Spiele).
   const offer = SUPPORT_FREE.on && t.type === 'support' && p.role !== 'def';
-  const k = urgent || run ? Math.min(1, d / 2) : offer ? Math.min(1, d / 2) : Math.min(1, d / 3) * 0.75;
-  return { move: { x: n.x * k, z: n.z * k }, sprint: d > (urgent ? 5 : run ? 3 : offer ? SUPPORT_FREE.sprint : 9) && p.stamina > 0.35 };
+  // RUNS.back: Im Ballbesitz im Abseits und das Ziel liegt dahinter – zügig zurück (FIS 2.0 Schritt 8b).
+  const backOn = RUNS.on && RUNS.back && t.type === 'support' && p.role !== 'def' && dx * attackDir(m, p.team) < -0.5 && offsideNow(m, p);
+  const k = urgent || run || backOn ? Math.min(1, d / 2) : offer ? Math.min(1, d / 2) : Math.min(1, d / 3) * 0.75;
+  return { move: { x: n.x * k, z: n.z * k }, sprint: (backOn ? d > 1 : d > (urgent ? 5 : run ? 3 : offer ? SUPPORT_FREE.sprint : 9)) && p.stamina > (backOn ? 0.25 : 0.35) };
 }
 
 // Dribbeln: Richtung Tor (leicht versetzt auf die Zielseite), Gegnern vor sich

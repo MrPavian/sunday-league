@@ -11,6 +11,7 @@ import { COVER_SHIFT } from './team.js';
 import { timedRun } from './decide.js';
 import { baseSpeed } from '../context.js';
 import { SPACE, arrival, control } from '../space.js';
+import { RUNS, offsideLineX, offsideNow } from '../runs.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -256,6 +257,8 @@ export function supportSpot(m, p, dt) {
     const sp = p.supportSpot;
     if (m.players.some((o) => o.team !== p.team && o.state === 'normal' && (dist2d(o.pos, sp) < 2 || distToSegment(o.pos, ball.pos, sp) < 1.2))) p.supportTimer = 0;
   }
+  // RUNS.hold: Wer im Abseits steht, sucht sofort einen neuen Platz (vor der Linie).
+  if (RUNS.on && RUNS.hold && p.supportSpot && p.supportTimer > 0 && !p.supportSpot.box && p.role !== 'def' && offsideNow(m, p)) p.supportTimer = 0;
   if (p.supportSpot && p.supportTimer > 0) return { ...p.supportSpot };
 
   const s = attackDir(m, p.team);
@@ -278,8 +281,11 @@ export function supportSpot(m, p, dt) {
   const offsets = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [2.5, 2.5], [2.5, -2.5], [-2.5, 2.5], [-2.5, -2.5], ...deep, ...(SUPPORT_FREE.on ? SUPPORT_RING : [])];
   let best = base;
   let bestScore = -Infinity;
+  // RUNS.hold: Grenze für die Kandidaten – knapp vor der Abseitslinie (nicht beim getimten Lauf in den Strafraum).
+  const holdX = RUNS.on && RUNS.hold && pitch.offside && !back && !a.box ? offsideLineX(m, p.team) - OFFSIDE_MARGIN : Infinity;
   for (const [ox, oz] of offsets) {
     const c = clampToPitch(pitch, base.x + ox * s, base.z + oz, margin);
+    if (c.x * s > holdX) c.x = holdX * s;
     let score = (back || drops ? 0 : s * c.x * 0.05) - len(c.x - base.x, c.z - base.z) * 0.16;
     if (!back && (st.focus || st.channel)) score += laneScore(m, p, st, c) * 0.9;
     // Nicht auf den Ballführenden drauflaufen: Anspielstation heißt Abstand (Spielwert), sonst Gewühle am Ball.

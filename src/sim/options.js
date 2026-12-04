@@ -11,6 +11,7 @@ import { laneScore, WIDE_LANE } from './ai.js';
 import { FREE_MAN, PASS_SAFETY, passRisk, shortHanded, WIDE_OPEN } from './actions.js';
 import { opponentNear } from './context.js';
 import { SPACE, arrival, control } from './space.js';
+import { RUNS, offsideNow } from './runs.js';
 
 // a – Passauftrag; cone, outfieldThrow, zone wie in pass(); view – Wahrnehmung { mates, opps } oder null (alles).
 export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = null }) {
@@ -42,6 +43,8 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
     if (d < (a.minDist ?? 2) || (outfieldThrow && d > 16)) continue;
     const dot = (dx * p.facing.x + dz * p.facing.z) / d;
     if (dot < cone) continue;
+    // RUNS.sense: Steht er klar im Abseits, sieht der Passgeber (KI) das meist und spielt ihn nicht an (FIS 2.0 Schritt 8b).
+    if (RUNS.on && RUNS.sense && p.id !== m.controlledId && !a.targetId && t.role !== 'gk' && offsideNow(m, t, opps) && m.rng.chance(RUNS.see)) continue;
     // Lieber nach vorn als quer, lieber frei als zugestellt.
     // Die KI spielt lieber nach vorne; zum eigenen Torwart nur, wenn es brennt.
     const ai = p.id !== m.controlledId;
