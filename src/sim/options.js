@@ -10,6 +10,7 @@ import { hasProfile } from './profiles.js';
 import { laneScore, WIDE_LANE } from './ai.js';
 import { FREE_MAN, PASS_SAFETY, passRisk, shortHanded, WIDE_OPEN } from './actions.js';
 import { opponentNear } from './context.js';
+import { SPACE, arrival, control } from './space.js';
 
 // a – Passauftrag; cone, outfieldThrow, zone wie in pass(); view – Wahrnehmung { mates, opps } oder null (alles).
 export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = null }) {
@@ -68,6 +69,13 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
       if (near < 2.5) score -= (2.5 - near) * (p.role === 'gk' ? 0.5 : 0.2) * riskK;
     }
     if (ai && PASS_SAFETY.on && !a.lofted) score -= PASS_SAFETY.k * passRisk(m, p, t.pos, clamp(3.5 + d * 0.75, 5.5, 16), opps) * riskK;
+    // Raumkontrolle am Annahmepunkt (space.js, Schalter SPACE.options): Ist der Empfänger dort, wenn der Ball ankommt, vor dem
+    // Gegner? Annahmepunkt und Balltempo wie in pass() (Ziel + 0,35 s Bewegung; Tempo wie bei passRisk). Aus = wie vorher.
+    if (ai && SPACE.on && SPACE.options && !a.lofted && t.role !== 'gk') {
+      const rp = { x: t.pos.x + t.vel.x * 0.35, z: t.pos.z + t.vel.z * 0.35 };
+      const ballT = d / clamp(3.5 + d * 0.75, 5.5, 16);
+      score += SPACE.options * (control(m, p.team, rp, { own: Math.max(arrival(t, rp), ballT), list: opps }) - 0.5);
+    }
     // Überzahl sucht den freien Mann (V5 Teil 2): je Spieler mehr ein Bonus für Mitspieler ohne Gegner im Umkreis.
     if (ai && FREE_MAN.on && t.role !== 'gk') {
       const plus = shortHanded(m, 1 - p.team);

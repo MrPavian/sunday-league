@@ -10,6 +10,7 @@ import { BOX_RUN_FROM, LURK_GAP, OFFSIDE_MARGIN, STRETCH, WIDE_LANE, dropK } fro
 import { COVER_SHIFT } from './team.js';
 import { timedRun } from './decide.js';
 import { baseSpeed } from '../context.js';
+import { SPACE, arrival, control } from '../space.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -293,6 +294,8 @@ export function supportSpot(m, p, dt) {
     for (const t of m.players) {
       if (t.team === p.team && t !== p && dist2d(t.pos, c) < 3) score -= 1;
     }
+    // Raumkontrolle (space.js, Schalter SPACE.support): Kommt er dort vor dem Gegner an? Aus = wie vorher.
+    if (SPACE.on && SPACE.support && !back) score += SPACE.support * (control(m, p.team, c, { own: arrival(p, c) }) - 0.5);
     if (score > bestScore) {
       bestScore = score;
       best = c;

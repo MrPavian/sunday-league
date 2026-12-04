@@ -36,7 +36,10 @@ Befreiungsschläge. Nächste Schicht: Entscheidung beim Führen mit Gegner in Re
 **Ball sichern beim Führen 2026-12-04** (`docs/FIS-2.0-07-BALLSICHERN.md`): `CARRY_SAFE` (aus) mit Ablegen / Abdrehen / Abschirmen,
 je einzeln gemessen. Ablegen wirkt in allen Formaten (−1…2 Punkte Verluste beim Führen, längere Besitze, Tore leicht weniger);
 Abdrehen und Abschirmen verworfen (Tore brechen ein bzw. mehr Verluste). Ablegen eingeschaltet (Nutzerentscheid, Golden und
-Regress-Basis neu); dabei Freistoß aus der eigenen Hälfte behoben (`setplays.js`, FK_HALF). Offene Punkte aus Balancing-QA B
+Regress-Basis neu); dabei Freistoß aus der eigenen Hälfte behoben (`setplays.js`, FK_HALF).
+**Raum- und Druckmodell 2026-12-04** (`docs/FIS-2.0-08-RAUM.md`): `space.js` (Ankunftszeit, Kontrolle), `SPACE` (aus) für
+Freilaufen und Passwahl, je einzeln gemessen. Abgefangene Pässe gehen nicht zurück; flache Pässe beim Freilaufen +1…2,5 Punkte,
+aber bis +12 % Rechenzeit und weniger Tore im 5er. Beide aus, Baustein für Schritt 8. Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
