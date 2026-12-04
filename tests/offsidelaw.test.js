@@ -41,8 +41,8 @@ function touch(m, p, action) {
 }
 
 describe('Abseits nach IFAB-Regel 11 (OFFSIDE_LAW)', () => {
-  it('Schalter ist aus', () => {
-    expect(keep).toMatchObject({ on: false, shots: false, deflect: false, interfere: false });
+  it('Standard (Nutzerentscheid 2026-12-04): alle Teile an', () => {
+    expect(keep).toMatchObject({ on: true, shots: true, deflect: true, interfere: true });
   });
 
   it('Direktpass aus der Abseitsstellung wird gepfiffen (mit on)', () => {

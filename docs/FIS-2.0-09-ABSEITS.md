@@ -63,3 +63,10 @@ Rechenzeit gleich (150–180 s je Lauf, Schwankung durch Last). Tore: alle Ände
 
 ## G. Risiken
 Mit Schalter aus keine. Mit Schalter an mehr Spielunterbrechungen auf dem Großfeld; „Angreifen“ hängt am Spielwert `near`.
+
+## Nachtrag 2026-12-04: eingeschaltet (Nutzerentscheid „Einschalten und weiter mit 8b“)
+`OFFSIDE_LAW = { on: true, shots: true, deflect: true, interfere: true }`. Test „Standard“ in `offsidelaw.test.js` auf den neuen
+Standard umgestellt. Golden enthält kein Großfeld und bleibt gleich; Prüfsumme ändert sich nur auf dem Großfeld. `qa-regress`:
+Großfeld ohne Hinweis (Tore 2,71 gegen Basis 2,81, z −0,8). Eine Warnung zur Laufzeit im 7er (+27 %), obwohl der 7er kein
+Abseits hat und alle Werte genau gleich sind (z 0,0) – Last auf der Maschine, kein Effekt. Basis-Dateien unverändert.
+vitest 1720/1720.

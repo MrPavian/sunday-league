@@ -6,7 +6,7 @@
 // In der Bezirksliga gibt es keine Schiedsrichter-Assistenten: Der Schiri allein sieht
 // nicht alles (MISS) – mal läuft einer durch, der klar drüber war.
 //
-// IFAB-Regel 11, Lücken (FIS 2.0 Schritt 8a, docs/FIS-2.0-09-ABSEITS.md). Schalter OFFSIDE_LAW, aus = wie vorher (bitgleich).
+// IFAB-Regel 11, Lücken (FIS 2.0 Schritt 8a, docs/FIS-2.0-09-ABSEITS.md). Schalter OFFSIDE_LAW (an; aus = wie vor Schritt 8a).
 // Mit on wird die neue Stellung erst nach der Prüfung der alten übernommen (m.offsideNext): Wer direkt aus der Abseitsstellung
 // weiterspielt (Direktpass, Direktschuss), wird jetzt erkannt. Teilschalter:
 //   shots     – auch Schuss und Kopfball sind ein „Spielen des Balls“: Abpraller von Torwart, Pfosten, Latte zu einem, der beim
@@ -22,7 +22,8 @@ import { clampToPitch } from './players.js';
 export const LEVEL_TOL = 0.3; // „gleiche Höhe ist kein Abseits" – plus Augenmaß
 export const MISS = 0.15; // so oft übersieht der Schiri ohne Assistenten ein Abseits
 const NO_OFFSIDE = new Set(['throwin', 'goalkick', 'corner']);
-export const OFFSIDE_LAW = { on: false, shots: false, deflect: false, interfere: false, near: 1.5, vision: 0.6 };
+// Eingeschaltet (Nutzerentscheid 2026-12-04, „Einschalten und weiter mit 8b“).
+export const OFFSIDE_LAW = { on: true, shots: true, deflect: true, interfere: true, near: 1.5, vision: 0.6 };
 
 export function markOffside(m, kicker, restart) {
   m.offside = null;
