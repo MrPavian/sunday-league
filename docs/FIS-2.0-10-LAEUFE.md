@@ -65,3 +65,19 @@ durch Last (Basis 179 s), keine Teilschicht über +20 %.
 ## G. Risiken
 Mit Schalter aus keine. `hold` ändert das Angriffsspiel auf dem Großfeld spürbar (mehr Schüsse und Tore). Golden enthält kein
 Großfeld; `qa-regress` Großfeld wäre vor dem Einschalten zu prüfen.
+
+## Nachtrag 2026-12-04: alle drei eingeschaltet (Nutzerentscheid „3 und die Abseitssituationen dann auf die Roadmap“)
+`RUNS = { on: true, hold: true, back: true, sense: true }`. Test „Standard“ in `runs.test.js` auf den neuen Standard umgestellt.
+Prüfsumme ändert sich nur auf dem Großfeld; Golden (ohne Großfeld) gleich.
+
+`qa-regress` Großfeld gegen die Basis: Tore 2,80 (Basis 2,81, ok); Warnungen Schüsse 21,6 → 23,0, Pässe 160,6 → 164,9,
+Passquote 63,0 → 65,8 % (weniger Pässe ins Abseits); Hinweis Heimsiege 35,9 → 44,4 % (z 2,2; Auswärtssiege 40,0 → 33,8, z −1,6;
+bei 320 Spielen ein Ausreißer im Rahmen mehrerer Prüfgrößen, Heimvorteil-Tore 0,17 ± 0,11). Basis-Dateien unverändert
+(Neuschreiben braucht Nutzerfreigabe).
+
+Abseitszahl (etwa 1,8 je Spiel) liegt unter dem Zielband 4–5 – steht als offener Punkt auf der ROADMAP.
+
+Mitgefunden: `tests/analytics.test.js` (Spieldaten gegen Spielprotokoll) schlug im Großfeld-Spiel Seed 7403 um einen Pass fehl.
+Ursache (vorher schon da, durch den anderen Spielverlauf sichtbar): Der Passgeber lag nach dem Pass verletzt und wurde ausgewechselt,
+bevor der Pass entschieden war; `analytics.js` fand ihn nicht mehr und zählte den Pass nicht, `matchlog.js` schon. Behoben in
+`analytics.js` (zählt für die Mannschaft und den ausgewechselten Spieler). Nur Mitschrift, das Spiel bleibt gleich.

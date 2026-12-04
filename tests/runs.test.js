@@ -34,8 +34,8 @@ function scene() {
 }
 
 describe('Läufe und Abseitslinie (RUNS)', () => {
-  it('Schalter ist aus', () => {
-    expect(keep).toMatchObject({ on: false, hold: false, back: false, sense: false });
+  it('Standard (Nutzerentscheid 2026-12-04): alle drei Teile an', () => {
+    expect(keep).toMatchObject({ on: true, hold: true, back: true, sense: true });
   });
 
   it('Abseitslinie: vorletzter Gegner (mit Torwart), mindestens Ball und Mittellinie', () => {

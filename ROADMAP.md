@@ -45,7 +45,11 @@ Direktpass aus dem Abseits, Abpraller nach Schuss/Kopfball, Abfälschen/Parade, 
 (Großfeld): zusammen etwa +1,3 Abseits je Spiel (6,0 → 7,3), Tore im Rauschen. Eingeschaltet (Nutzerentscheid).
 **Läufe und Abseitslinie 2026-12-04** (`docs/FIS-2.0-10-LAEUFE.md`, Schritt 8b): `RUNS` (aus). Diagnose: 78 % der Abseitsstellungen
 sind normale Pässe auf den Abseitsstehenden, 36 % parkten ≥ 2 s hinter der Linie. `hold` (Freilaufen nicht über die Linie): Abseits
-7,5 → 2,9, Tore +0,34; `sense` (Passgeber erkennt Abseits): 7,5 → 3,9, Tore gleich; `back` ohne Wirkung. Einschalten offen. Offene Punkte aus Balancing-QA B
+7,5 → 2,9, Tore +0,34; `sense` (Passgeber erkennt Abseits): 7,5 → 3,9, Tore gleich; `back` ohne Wirkung. Alle drei eingeschaltet
+(Nutzerentscheid). **Offen – Abseitssituationen:** Mit allen drei Teilen nur etwa 1,8 Abseitspfiffe je Spiel auf dem Großfeld, unter dem
+Zielband 4–5 aus I23 (Bundesliga etwa 2,4 je Mannschaft). Wieder anheben über die Abwehrseite (Abwehrkette, Abseitsfalle, Schritt 8
+„Abwehrkette/Abseitsfalle“) und über das Timing der Läufe in die Tiefe (Start beim Abspiel, zu früh gestartet = Abseits), nicht über
+die Regel. Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)

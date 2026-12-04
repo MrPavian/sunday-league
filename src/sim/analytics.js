@@ -162,8 +162,10 @@ export function stepAnalytics(m, dt) {
   const ps = an.pass;
   if (ps && ball.lastTouch && ball.lastTouch !== ps.id) {
     const r = byId(m, ball.lastTouch);
-    const g = byId(m, ps.id);
-    if (r && g && r.team === ps.team) {
+    // Der Passgeber kann inzwischen ausgewechselt sein (liegt verletzt, Unterbrechung ohne Foul): Der Pass zählt trotzdem, wie in
+    // matchlog.js (sonst weichen Mannschaftswerte und Spielprotokoll um diesen Pass ab).
+    const g = byId(m, ps.id) ?? { id: ps.id, team: ps.team };
+    if (r && r.team === ps.team) {
       add(an, g, 'passOk');
       if (ps.press) add(an, g, 'pressPassOk');
       const o = overplayed(m, ps.team, ps.fromAdv, advance(m, ps.team, ball.pos));

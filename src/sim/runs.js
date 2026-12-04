@@ -1,4 +1,4 @@
-// Läufe und Abseitslinie (FIS 2.0 Schritt 8b, docs/FIS-2.0-10-LAEUFE.md). Schalter RUNS, aus = wie vorher (bitgleich).
+// Läufe und Abseitslinie (FIS 2.0 Schritt 8b, docs/FIS-2.0-10-LAEUFE.md). Schalter RUNS (an; aus = wie vor Schritt 8b).
 // Diagnose (Großfeld, 240 Spiele): 78 % der Abseitsstellungen sind Pässe direkt auf den Abseitsstehenden (die Abseitserkennung
 // OFFSIDE_SENSE gab es nur beim Steilpass), 36 % standen schon ≥ 2 s hinter der Linie (Freilaufen wählte Punkte bis 5 m vor dem
 // Ankerpunkt, über die Linie hinaus). Teilschalter:
@@ -9,7 +9,8 @@
 import { LEVEL_TOL } from './offside.js';
 import { attackDir } from './players.js';
 
-export const RUNS = { on: false, hold: false, back: false, sense: false, see: 0.85 };
+// Eingeschaltet (Nutzerentscheid 2026-12-04: alle drei; Abseitszahl unter dem Zielband steht auf der ROADMAP).
+export const RUNS = { on: true, hold: true, back: true, sense: true, see: 0.85 };
 
 // Abseitslinie für team (in Angriffsrichtung, x · s): vorletzter Gegner, Ball, Mittellinie – wie offside.js. list – wahrgenommene
 // Spieler oder alle.
