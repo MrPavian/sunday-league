@@ -53,6 +53,7 @@ export const longThrowReady = (m, p, spot) => m.players.some((q) => q.team === p
 // wallH: Höhe über der Mauer (hergeleitet: Kopfhöhe um 1,8 m plus Sprung; gemessen blockte die Mauer bei 2,1 m die Hälfte der
 // Schüsse, weil sie beim Schuss vorrückt); goalH: Höhe auf der Torlinie als Anteil der Torhöhe.
 export const FREE_KICK = { shotMax: 27, central: 0.45, direct: 0.65, wideShot: 0.15, short: 0.2, shortMax: 12, wallH: 2.5, goalH: [0.6, 0.95] };
+const FK_HALF = 1.5;
 export function freeKickChoice(m, p, oppGoal) {
   const { ball, pitch, rng } = m;
   // Ansage von der Bank (Liveticker, touchline.js Punkt 36): gilt für diesen Freistoß.
@@ -60,7 +61,7 @@ export function freeKickChoice(m, p, oppGoal) {
   if (plan) {
     m.fkPlan[p.team] = null;
     const gw = pitch.goalHalfWidth;
-    if (plan === 'direkt') return { type: 'shoot', overWall: true, target: { x: oppGoal.x, z: (rng.chance(0.5) ? 1 : -1) * rng.range(gw * 0.4, gw * 0.85) }, power: 0.7, ttl: 0.5 };
+    if (plan === 'direkt' && ball.pos.x * Math.sign(oppGoal.x) > FK_HALF) return { type: 'shoot', overWall: true, target: { x: oppGoal.x, z: (rng.chance(0.5) ? 1 : -1) * rng.range(gw * 0.4, gw * 0.85) }, power: 0.7, ttl: 0.5 };
     if (plan === 'kurz') {
       const mate = m.players.filter((t) => t.team === p.team && t !== p && t.role !== 'gk' && t.state === 'normal').sort((a, b) => dist2d(a.pos, ball.pos) - dist2d(b.pos, ball.pos))[0];
       if (mate) return { type: 'pass', targetId: mate.id, cone: -1, minDist: 0.5, ttl: 0.4, fkShort: true };
@@ -68,8 +69,12 @@ export function freeKickChoice(m, p, oppGoal) {
     return { type: 'pass', lofted: 'cross', cone: -0.8, ttl: 0.4 };
   }
   const d = hypot(oppGoal.x - ball.pos.x, ball.pos.z);
+  // Aus der eigenen Hälfte zählt ein Tor nicht (Hausregel, match.js onGoal: Stelle des Schützen, tests/halfway.test.js) – dann kein
+  // direkter Freistoß. Auf kleinen Plätzen reicht die Mindestreichweite von 17 m sonst bis hinter die Mittellinie. Der Schütze steht
+  // beim Schuss hinter dem Ball, daher FK_HALF Meter Abstand des Balls zur Mittellinie (Spielwert).
+  const oppHalf = ball.pos.x * Math.sign(oppGoal.x) > FK_HALF;
   const central = Math.abs(ball.pos.z) / Math.max(d, 1) <= FREE_KICK.central;
-  const inRange = d <= Math.max(17, FREE_KICK.shotMax * (pitch.halfLength / 52.5));
+  const inRange = oppHalf && d <= Math.max(17, FREE_KICK.shotMax * (pitch.halfLength / 52.5));
   const shotP = inRange ? (central ? FREE_KICK.direct : FREE_KICK.wideShot) : 0;
   const r = rng.next();
   if (r < shotP) {

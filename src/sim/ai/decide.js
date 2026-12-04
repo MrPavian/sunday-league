@@ -323,12 +323,12 @@ const LAYOFF_TTL = 0.5;
 export const CARRY_PASS = { on: true, after: 1.2, k: 0.8, back: 5 };
 export const PRESS_OUT = { on: true, cone: -0.8 };
 // Ball sichern beim Führen (FIS 2.0, docs/FIS-2.0-07-BALLSICHERN.md; Diagnose docs/FIS-2.0-06b-BALLBESITZ.md Teil 2): 7–11 % aller
-// Ballbesitze enden 0,2 s nach einer eigenen Berührung beim Führen, ein Gegner stand schon in Reichweite. Schalter aus = wie vorher.
+// Ballbesitze enden 0,2 s nach einer eigenen Berührung beim Führen, ein Gegner stand schon in Reichweite. Schalter aus = wie vorher. Ablegen an (lay 2, Nutzerentscheid 2026-12-04);
 // Teilschalter (je einzeln gemessen, Spielwerte):
 //   lay    – Ablegen: bedrängt (Gegner < 2,2 m vor ihm) wird die Abspielneigung mit lay multipliziert (1 = wie vorher, Obergrenze 0,95).
 //   turn   – Abdrehen: zugestellt (Gegner < 2,2 m vor ihm) dreht er vom nächsten Gegner weg, auch quer und zurück.
 //   shield – Abschirmen: zugestellt schirmt jeder den Ball ab (vorher nur bei vorsichtigem Stil, risk < −0,3).
-export const CARRY_SAFE = { on: false, lay: 1, turn: false, shield: false };
+export const CARRY_SAFE = { on: true, lay: 2, turn: false, shield: false };
 // Langer Ball nur zum freien Stürmer (Balancing-QA V2, docs/BALANCING-QA-14-V2-STYLES.md): Mauern und Konter schlagen den Ball
 // aus der eigenen Hälfte nur lang, wenn kein Gegner näher als `radius` Meter an der Spitze steht. Ohne diese Prüfung landete der
 // Ball auf dem Kleinfeld fast immer direkt vor dem Tor (Befund I16). `radius` ist ein Spielwert, eingestellt per Messung (2–5 m):

@@ -55,3 +55,15 @@ Determinismus (H) in allen Läufen ja. Spielmacher-Abstand (A) und Pressing (D) 
 ## H. Risiken
 Ablegen senkt die Torzahl leicht; ob das Zielband (Tore je Spiel je Format) gehalten wird, muss vor dem Einschalten mit `qa-regress`
 geprüft werden. Basis-Dateien bleiben unverändert.
+
+## Nachtrag 2026-12-04: Ablegen eingeschaltet (Nutzerentscheid „Ja, neu schreiben“)
+`CARRY_SAFE = { on: true, lay: 2, turn: false, shield: false }`. `qa-regress` gegen die alte Basis: Tore, Fouls, Karten, Heimvorteil,
+Torverteilung in allen drei Formaten ohne Hinweis; Warnungen nur bei Pässen je Spiel (5er 92,9 → 105,6, 7er 106,4 → 115,1,
+Großfeld 155,3 → 160,6) – die gewollte Wirkung. Golden-Fingerabdrücke und Regress-Basis neu geschrieben (Freigabe), `qa-fis`-Basis
+bleibt die aus Schritt 2 (Vergleich über alle Schichten). Test `carrysafe.test.js` „Schalter ist aus“ auf den neuen Standard
+umgestellt; die anderen beiden stellen den Standard nach dem Test wieder her.
+
+Mitgefunden (durch den anderen Spielverlauf, Fehler war vorher schon da): `tests/halfway.test.js` – die KI schoss im Park einen
+direkten Freistoß 0,3 m hinter der Mittellinie aufs Tor. `ai/setplays.js freeKickChoice` prüfte die Hälfte nicht (Mindestreichweite
+17 m reicht auf kleinen Plätzen bis hinter die Mittellinie). Jetzt: direkter Freistoß (auch auf Ansage „direkt“) nur, wenn der Ball
+mehr als FK_HALF = 1,5 m in der gegnerischen Hälfte liegt (Spielwert: der Schütze steht beim Schuss hinter dem Ball).

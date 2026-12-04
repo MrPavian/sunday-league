@@ -30,11 +30,11 @@ function scene() {
 }
 
 describe('Ball sichern beim Führen', () => {
-  it('Schalter ist aus (Spiel wie vorher)', () => {
-    expect(CARRY_SAFE.on).toBe(false);
-    expect(CARRY_SAFE.lay).toBe(1);
+  it('Standard (Nutzerentscheid 2026-12-04): Ablegen an (lay 2), Abdrehen und Abschirmen aus', () => {
+    expect(CARRY_SAFE).toEqual({ on: true, lay: 2, turn: false, shield: false });
   });
-  it('ohne Schalter führt er den Ball nie nach hinten, mit turn dreht er vom Gegner weg', () => {
+  it('ohne Abdrehen führt er den Ball nie nach hinten, mit turn dreht er vom Gegner weg', () => {
+    const keep = { ...CARRY_SAFE };
     const a = scene();
     outfieldIntent(a.m, a.p, 1 / 60);
     expect(a.p.dribbleDir.x * a.s).toBeGreaterThan(0.1);
@@ -44,10 +44,11 @@ describe('Ball sichern beim Führen', () => {
       outfieldIntent(b.m, b.p, 1 / 60);
       expect(b.p.dribbleDir.x * b.s).toBeLessThan(0);
     } finally {
-      Object.assign(CARRY_SAFE, { on: false, turn: false });
+      Object.assign(CARRY_SAFE, keep);
     }
   });
   it('mit shield schirmt der Zugestellte den Ball ab', () => {
+    const keep = { ...CARRY_SAFE };
     Object.assign(CARRY_SAFE, { on: true, shield: true });
     try {
       const b = scene();
@@ -55,7 +56,7 @@ describe('Ball sichern beim Führen', () => {
       outfieldIntent(b.m, b.p, 1 / 60);
       expect(b.p.shielding).toBe(true);
     } finally {
-      Object.assign(CARRY_SAFE, { on: false, shield: false });
+      Object.assign(CARRY_SAFE, keep);
     }
   });
 });
