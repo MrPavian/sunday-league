@@ -52,7 +52,11 @@ Zielband 4–5 aus I23 (Bundesliga etwa 2,4 je Mannschaft). Wieder anheben über
 die Regel.
 **Pressingauslöser 2026-12-04** (`docs/FIS-2.0-11-PRESSING.md`, Schritt 8c): `INTENT.trigger` (aus) – Rückpass, langsamer Pass,
 Seitenlinie, Rücken zum Spielfeld, verunglückte Annahme; die zwei Nächsten laufen schon beim Pass an. Gemessen ohne gleichgerichtete
-Wirkung (hohe Ballgewinne Großfeld +1,3, 7er/9er −0,9/−1,2), Rechenzeit bis +12 %. Bleibt aus. Offene Punkte aus Balancing-QA B
+Wirkung (hohe Ballgewinne Großfeld +1,3, 7er/9er −0,9/−1,2), Rechenzeit bis +12 %. Bleibt aus.
+**Überzahl am Ball 2026-12-04** (`docs/FIS-2.0-12-UEBERZAHL.md`, Schritt 8d): `PRESS_COUNT` (aus) – Passstreuung steigt mit jedem
+weiteren Gegner im Umkreis 3 m und mit zugestellten Anspielstationen. Gemessen ohne Wirkung (Passquote je Gegnerzahl 0 bis −3 Punkte,
+hohe Ballgewinne uneinheitlich). Ursache ist der zu hohe Grunddruck (68–78 % der Pässe mit Gegner < 2 m, Serie A etwa 10,5 %);
+nächster Schritt: Grunddruck an Stil und Zone binden (A). Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)

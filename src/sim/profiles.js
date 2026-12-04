@@ -97,6 +97,37 @@ export function pressureOn(m, p) {
   return near < 2.2 ? (2.2 - near) / 2.2 : 0;
 }
 
+// Überzahl am Ball (FIS 2.0 Schritt 8d, docs/FIS-2.0-12-UEBERZAHL.md). Schalter PRESS_COUNT, aus = wie vorher (bitgleich).
+// Diagnose: Druck zählt heute nur über den nächsten Gegner (pressureOn); ob einer oder drei drücken, ist für den Pass gleich – so
+// bringen weitere Presser (Gegenpressing, Auslöser) keinen Ertrag. Nur wenn der Passgeber bedrängt ist (pressureOn > 0), wächst die
+// Passstreuung zusätzlich:
+//   count   – je weiterem Gegner im Umkreis radius (ohne den nächsten), gewichtet (radius − d) / radius
+//   options – mit dem Anteil zugestellter Anspielstationen (Mitspieler im Umkreis cone, ein Gegner höchstens near Meter dran)
+// Der nächste Gegner wirkt wie bisher (pressureChaos): Mit ihm liegt die Passquote unter Druck schon nah am Bezug (La Liga und
+// Premier League 2026/27, Kognia, 144 Spiele: nach vorn 63 % unter Druck, 75 % ohne). count, options, radius, near, cone sind Spielwerte.
+export const PRESS_COUNT = { on: false, count: 0, options: 0, radius: 3, near: 2, cone: 25 };
+export function pressCrowd(m, p) {
+  const P = PRESS_COUNT;
+  if (!P.on || !pressureOn(m, p)) return 1;
+  let f = 1;
+  if (P.count) {
+    const ds = [];
+    for (const o of m.players) if (o.team !== p.team && o.state === 'normal' && o.role !== 'gk') { const d = dist2d(o.pos, p.pos); if (d < P.radius) ds.push(d); }
+    ds.sort((a, b) => a - b);
+    for (let i = 1; i < ds.length; i++) f += P.count * (P.radius - ds[i]) / P.radius;
+  }
+  if (P.options) {
+    let n = 0, shut = 0;
+    for (const q of m.players) {
+      if (q.team !== p.team || q === p || q.role === 'gk' || q.state !== 'normal' || dist2d(q.pos, p.pos) > P.cone) continue;
+      n++;
+      if (m.players.some((o) => o.team !== p.team && o.state === 'normal' && dist2d(o.pos, q.pos) < P.near)) shut++;
+    }
+    if (n) f += P.options * shut / n;
+  }
+  return f;
+}
+
 // Wie stark wächst die Streuung unter Druck? Nervöse mehr, Ruhepole weniger – und
 // ein Ruhepol in der Nähe beruhigt auch die anderen.
 export function pressureChaos(m, p) {

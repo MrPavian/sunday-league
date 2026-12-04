@@ -14,7 +14,7 @@ export const WIDE_OPEN = 0.55;
 import { knockSpeed } from './knocks.js';
 import { OFFSIDE_LAW, judgeKick, markOffside } from './offside.js';
 import { clutchAim } from './bonus.js';
-import { hasProfile, pressureChaos } from './profiles.js';
+import { hasProfile, pressCrowd, pressureChaos } from './profiles.js';
 import { fooled, tryTrick } from './tricks.js';
 import { PINGPONG, STRENGTH_FX, strengthOf } from './strength.js';
 import { headerDuelFoul } from './fouls.js';
@@ -462,7 +462,7 @@ function pass(m, p, a, fatigue, fromHands) {
       // sonst kam er zu langsam auf und rollte zu kurz. Flugweite ≈ v · 2 vy / g, Tempo danach ≈ v · e^(−β c_D · Weg).
       if (BALL_AIR.on && vy > 1) speed *= Math.exp(BALL_AIR.beta * BALL_AIR.cd * speed * (2 * vy / 9.81));
     }
-    const sigma = ((0.02 + 0.12 * (1 - cap1(vs(m, p, 'passing')))) * errScale(vs(m, p, 'passing')) + 0.05 * STAMINA.skill * fatigue) * (eye ? 0.5 : 1) * (hasTrait(p, 'ex_profi') ? 0.6 : 1) * (hasProfile(p, 'spielmacher') ? 0.85 : 1) * pressureChaos(m, p) * clutchAim(m, p);
+    const sigma = ((0.02 + 0.12 * (1 - cap1(vs(m, p, 'passing')))) * errScale(vs(m, p, 'passing')) + 0.05 * STAMINA.skill * fatigue) * (eye ? 0.5 : 1) * (hasTrait(p, 'ex_profi') ? 0.6 : 1) * (hasProfile(p, 'spielmacher') ? 0.85 : 1) * pressureChaos(m, p) * pressCrowd(m, p) * clutchAim(m, p);
     const fwd = dir;
     dir = rotate(dir, rng.gauss() * sigma);
     // Hoher Ball von der Grundlinie (Ecke): Die Streuung darf ihn nicht direkt hinter die Linie schicken.
