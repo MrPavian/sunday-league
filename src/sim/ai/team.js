@@ -24,6 +24,25 @@ import { PERCEPTION, recordPositions } from '../perception.js';
 // (2026-11-20, 60 Spiele je Platz): Ballgewinne in der gegnerischen Hälfte unverändert (Rasenplatz 15,5 / 15,5) – wieder entfernt.
 export const LINES = { on: true, gapPressed: 2, gapFree: 7, pressDist: 3.5, step: 3, stepTime: 1.5, deep: 0.45 };
 
+// Grunddruck nach Stil und Zone (FIS 2.0 Schritt 8e, docs/FIS-2.0-13-GRUNDDRUCK.md). Schalter PRESS_BASE, aus = wie vorher (bitgleich).
+// Diagnose: Der Jäger läuft heute in jedem Stil und überall bis auf 0,35 m an den Ballführenden; 68–78 % der gezielten Pässe fallen
+// mit einem Gegner unter 2 m (Serie A, StatsBomb-Daten: etwa 10,5 % unter Druck). So ist jeder bedrängt, und Pressing kann keinen
+// Unterschied mehr machen. Mit Schalter: Führt ein Gegner den Ball außerhalb der eigenen Pressingzone, stellt der Jäger nur –
+// er bleibt hold Meter torseitig vor dem Ball und geht erst drauf, wenn der Ballführende auf ihn zukommt (Zweikampf ab 2,2 m wie
+// bisher). Pressingzone (Anteil der halben Länge, Ballposition aus Sicht des Verteidigers, + = gegnerische Hälfte):
+//   hohes Pressing (pressZone 'high' oder Stil mit press ohne Zone): überall
+//   mittleres Pressing (pressZone 'mid'): Ball unter mid
+//   sonst (kein Pressing): Ball unter block
+// flight: auch schon beim Pass des Gegners auf Abstand zum Adressaten gehen, wenn der ihn vor dem Jäger erreicht.
+// hold, mid, block sind Spielwerte (mid = 1/3 wie pressHere unten).
+export const PRESS_BASE = { on: false, hold: 3, mid: 1 / 3, block: 0, flight: false };
+export function pressEngage(m, team) {
+  const st = styleOf(m, team);
+  if (st.pressZone === 'high' || (st.press && !st.pressZone)) return true;
+  const adv = (m.ball.pos.x * attackDir(m, team)) / m.pitch.halfLength;
+  return adv < (st.pressZone === 'mid' ? PRESS_BASE.mid : PRESS_BASE.block);
+}
+
 // Rückpass des Gegners (für LINES): einmal je Pass merken, wann und für wen.
 function noteBackPass(m) {
   const pass = m.pass;

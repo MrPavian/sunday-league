@@ -14,7 +14,7 @@ import { MIND, MIND_FX, mindWeak } from '../mind.js';
 import { LEVEL_TOL } from '../offside.js';
 import { RUNS, offsideNow } from '../runs.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
-import { LINES } from './team.js';
+import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, supportSpot } from './support.js';
 import { THROWIN, freeKickChoice, longThrowReady, throwInTarget } from './setplays.js';
 import { opponentNear, topSpeed } from '../context.js';
@@ -118,6 +118,22 @@ export function outfieldIntent(m, p, dt) {
     if (ls && dBall > 1.2) {
       const dl = dist2d(p.pos, ls), k = INERTIA.on ? arriveScale(p, dl) : 1, n = norm(ls.x - p.pos.x, ls.z - p.pos.z);
       return { move: { x: n.x * k, z: n.z * k }, sprint: k >= 1 && dl > 1 && p.stamina > 0.25 };
+    }
+    // Grunddruck nach Stil und Zone (team.js PRESS_BASE): außerhalb der Pressingzone den Ballführenden nur stellen.
+    if (PRESS_BASE.on && !ball.holder) {
+      const opp = getPlayer(m, ball.lastTouch);
+      // flight: Auch beim Pass des Gegners, den der Adressat vor dem Jäger erreicht – dann auf Abstand zum Adressaten.
+      const ps = m.pass, rcv = PRESS_BASE.flight && ps && ps.team !== p.team && m.time - ps.time < 2 ? getPlayer(m, ps.targetId) : null;
+      const at = opp && opp.team !== p.team && opp.role !== 'gk' && dist2d(opp.pos, ball.pos) < 1.5 ? ball.pos
+        : rcv && rcv.team !== p.team && rcv.role !== 'gk' && dist2d(rcv.pos, ball.pos) < dBall ? rcv.pos : null;
+      if (at && !pressEngage(m, p.team)) {
+        const og = norm(-s * pitch.halfLength - at.x, -at.z);
+        const tx = at.x + og.x * PRESS_BASE.hold, tz = at.z + og.z * PRESS_BASE.hold;
+        const dh = len(tx - p.pos.x, tz - p.pos.z);
+        if (dh < 0.4) return { move: { x: 0, z: 0 }, sprint: false };
+        const n = norm(tx - p.pos.x, tz - p.pos.z);
+        return { move: { x: n.x * intensity, z: n.z * intensity }, sprint: dh > 4 && p.stamina > 0.3 };
+      }
     }
     const mv = norm(ax - p.pos.x, az - p.pos.z);
     const press = fst.pressZone === 'high';

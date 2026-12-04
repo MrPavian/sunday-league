@@ -56,7 +56,10 @@ Wirkung (hohe Ballgewinne Großfeld +1,3, 7er/9er −0,9/−1,2), Rechenzeit bis
 **Überzahl am Ball 2026-12-04** (`docs/FIS-2.0-12-UEBERZAHL.md`, Schritt 8d): `PRESS_COUNT` (aus) – Passstreuung steigt mit jedem
 weiteren Gegner im Umkreis 3 m und mit zugestellten Anspielstationen. Gemessen ohne Wirkung (Passquote je Gegnerzahl 0 bis −3 Punkte,
 hohe Ballgewinne uneinheitlich). Ursache ist der zu hohe Grunddruck (68–78 % der Pässe mit Gegner < 2 m, Serie A etwa 10,5 %);
-nächster Schritt: Grunddruck an Stil und Zone binden (A). Offene Punkte aus Balancing-QA B
+nächster Schritt: Grunddruck an Stil und Zone binden (A).
+**Grunddruck nach Stil und Zone 2026-12-04** (`docs/FIS-2.0-13-GRUNDDRUCK.md`, Schritt 8e): `PRESS_BASE` (aus) – außerhalb der
+Pressingzone stellt der Jäger nur (3 m Abstand). Druckanteil sinkt nur um 3–6 Punkte, keine zusätzlichen Ballgewinne. Der
+Ballführende läuft selbst in den Verteidiger und spielt erst bei Kontakt ab – gehört zu Schritt 9 (Pressingresistenz). Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
