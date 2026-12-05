@@ -10,7 +10,7 @@ import { adherence, commitment, styleOf } from '../plan.js';
 import { fooled } from '../tricks.js';
 import { hasProfile } from '../profiles.js';
 import { backToGoal, comboK, comboReturn, cutbackMate, layoffMate, shotOn } from '../combos.js';
-import { MIND, MIND_FX, mindWeak } from '../mind.js';
+import { MIND, MIND_FX, mindOf, mindWeak } from '../mind.js';
 import { LEVEL_TOL } from '../offside.js';
 import { RUNS, offsideNow, seeChance } from '../runs.js';
 import { TRANSITION, transitionSecure } from '../transition.js';
@@ -110,6 +110,7 @@ export function outfieldIntent(m, p, dt) {
       p.decideTimer = ((0.4 + (1 - cap1(vs(m, p, 'technique'))) * 0.4) * errScale(vs(m, p, 'technique')) + m.rng.next() * 0.25) / (aiSkill(m, p) * fst.tempo);
       // Druck lässt weniger Zeit zum Überlegen (perception.js, Unterschalter rush; Kompendium 1.2). Aus = wie vorher.
       if (PERCEPTION.on && PERCEPTION.rush) p.decideTimer *= 1 - PERCEPTION.rush * pressureOn(m, p);
+      if (QUICK_PLAY.on && QUICK_PLAY.tempo) p.decideTimer *= 1 - QUICK_PLAY.tempo * playQ(m, p);
       aiDecide(m, p, oppGoal);
     }
     // Ball am Fuß: mit dem Ball nach vorne, nicht um ihn herumlaufen. Wer vor dem
@@ -362,6 +363,16 @@ export const CARRY_SAFE = { on: true, lay: 2, turn: false, shield: false };
 //   – entscheidet er sofort (Bedenkzeit auf quick s gekürzt) und
 //   – wählt wie unter Druck (early): Abspielen zum Freien mit der Neigung von „bedrängt“ (CARRY_SAFE.lay).
 // radius, ttc, quick sind Spielwerte.
+// Ein- und zweikontaktiges Spiel (FIS 2.0 Phase 4, docs/FIS-2.0-20-SCHNELLSPIEL.md). Schalter QUICK_PLAY, aus = wie vorher (bitgleich).
+// Diagnose (Phase 4): 57–66 % der Pässe fallen mit Gegner unter 2 m; der Druck entsteht nach der Annahme. Ohne Druck spielt der
+// Ballführende nur ab, wenn ein Mitspieler vorn (≥ 3 m) oder außen frei ist; sonst dribbelt er 0,4–0,8 s bis zur nächsten Entscheidung,
+// und der Jäger ist da. Teilschalter (je einzeln messen):
+//   circ  – Ball laufen lassen: Ohne Druck und ohne freien Mann vorn spielt er mit Chance circ · Qualität einen sicheren Pass quer oder
+//           zurück (Mitspieler gap…reach m entfernt, kein Gegner im Umkreis 2,5 m, Passweg frei).
+//   tempo – Wer besser ist, entscheidet beim Dribbeln schneller neu: Bedenkzeit · (1 − tempo · Qualität).
+// Qualität: Passen (mit MIND-Schicht Übersicht), 0…1. Alle Werte Spielwerte.
+export const QUICK_PLAY = { on: false, circ: 0.5, gap: 4, reach: 16, tempo: 0.4 };
+const playQ = (m, p) => (MIND.on ? mindOf(p, 'vision') : cap1(vs(m, p, 'passing')));
 export const PRESS_RESIST = { on: false, early: true, radius: 6, ttc: 0.6, quick: 0.15 };
 export function pressComing(m, p) {
   for (const o of m.players) {
@@ -579,6 +590,16 @@ function aiDecide(m, p, oppGoal) {
   if (p.seenNow) p.seenNow = null;
   const sees = MIND.on ? 1 - MIND_FX.open * mindWeak(p, 'vision') : 1; // Übersicht: wer schwach ist, übersieht den Freien öfter (mind.js)
   if (open && rng.chance(Math.min(0.92, (0.25 + 0.35 * soft(p.attrs.passing)) * aiSkill(m, p) * st.passRate * selfish * (1 + CARRY_PASS.k * held) * sees))) p.pending = { type: 'pass', ttl: 0.3, cone: -0.3, optional: true };
+  // Ball laufen lassen (QUICK_PLAY.circ): ohne Druck und ohne freien Mann vorn – sicher quer oder zurück, statt in den Jäger zu dribbeln.
+  if (QUICK_PLAY.on && QUICK_PLAY.circ && !p.pending && !underPressure && !open && rng.chance(QUICK_PLAY.circ * playQ(m, p))) {
+    const safe = seenAll.some((t) => {
+      if (t.team !== p.team || t === p || t.role === 'gk' || t.state !== 'normal') return false;
+      const d = dist2d(t.pos, p.pos);
+      if (d < QUICK_PLAY.gap || d > QUICK_PLAY.reach) return false;
+      return !seenAll.some((o) => o.team !== p.team && (dist2d(o.pos, t.pos) < 2.5 || distToSegment(o.pos, p.pos, t.pos) < 1.3));
+    });
+    if (safe) p.pending = { type: 'pass', ttl: 0.3, cone: -1, optional: true };
+  }
 }
 
 // Raum hinter der Abwehr: Welcher Mitspieler kommt vor den Verteidigern an den Ball,

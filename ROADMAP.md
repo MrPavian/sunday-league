@@ -78,7 +78,10 @@ geordneten Gegner (`secure`), Läufe in die Tiefe und Pass nach vorn gegen ungeo
 Schwachpunkt sind schnelle Verluste im Gewühl (30–50 % binnen 3 s). Ohne gleichgerichtete Wirkung. Bleibt aus.
 **Phase 4 Gesamtintegration 2026-12-05** (`docs/FIS-2.0-19-INTEGRATION.md`): Diagnose aller Prüfpunkte – Ballknäuel, Laufwege,
 Positionswechsel, Team- gegen Spieler-KI, Einzelaktionen, Passquote unauffällig; auffällig nur der Druckanteil (57–66 % der Pässe mit
-Gegner < 2 m). `MARK_LOOSE` (aus, lockere Deckung ballfern) ohne Wirkung – der Druck entsteht nach der Annahme (Bedenkzeit). Offene Punkte aus Balancing-QA B
+Gegner < 2 m). `MARK_LOOSE` (aus, lockere Deckung ballfern) ohne Wirkung – der Druck entsteht nach der Annahme (Bedenkzeit).
+**Ein- und zweikontaktiges Spiel 2026-12-05** (`docs/FIS-2.0-20-SCHNELLSPIEL.md`): `QUICK_PLAY` (aus) – ohne Druck Ball quer/zurück
+laufen lassen, schneller neu entscheiden. Druckanteil höchstens −4 Punkte, uneinheitlich. Bleibt aus. Der Druckanteil ist gegen alle
+einzelnen Eingriffe robust; vermutlich Platzdichte und Maß (zählt auch nicht angreifende Gegner). Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
