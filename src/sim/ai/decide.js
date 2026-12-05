@@ -94,6 +94,8 @@ export function outfieldIntent(m, p, dt) {
     p.dribbleDir = norm(oppGoal.x - p.pos.x, p.aimZ - p.pos.z);
     // In der Ecke nicht lange fackeln: abspielen oder raus Richtung Mitte.
     if (wall.corner && dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > 0.15) p.decideTimer = 0.15;
+    // Pressingresistenz (PRESS_RESIST): Kommt ein Gegner heran, entscheidet er jetzt – bevor der ihn erreicht.
+    if (PRESS_RESIST.on && dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > PRESS_RESIST.quick && pressComing(m, p)) p.decideTimer = PRESS_RESIST.quick;
     // Abschlussinstinkt: In guter Lage vor dem Tor wird nicht lange gefackelt – sonst ist
     // der Ball weg, bevor er sich entschieden hat. Die Wand beim Doppelpass spielt direkt.
     if (dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > 0.1) {
@@ -348,6 +350,25 @@ export const PRESS_OUT = { on: true, cone: -0.8 };
 //   turn   – Abdrehen: zugestellt (Gegner < 2,2 m vor ihm) dreht er vom nächsten Gegner weg, auch quer und zurück.
 //   shield – Abschirmen: zugestellt schirmt jeder den Ball ab (vorher nur bei vorsichtigem Stil, risk < −0,3).
 export const CARRY_SAFE = { on: true, lay: 2, turn: false, shield: false };
+// Pressingresistenz (FIS 2.0 Schritt 9, docs/FIS-2.0-14-PRESSRESIST.md). Schalter aus = wie vorher (bitgleich).
+// Diagnose (Schritt 8e): Bei 87–88 % der bedrängten Pässe ist der nächste Gegner der Jäger; auch wenn er nur stellt, läuft der
+// Ballführende selbst auf ihn zu und spielt erst ab, wenn er ihn erreicht hat (Zeit vom Druck bis zum Pass 0,7–1,0 s).
+// Mit Schalter: Kommt ein Gegner heran (näher als radius m und erreicht die 2,2 m – Grenze von „bedrängt“ – in weniger als ttc s),
+//   – entscheidet er sofort (Bedenkzeit auf quick s gekürzt) und
+//   – wählt wie unter Druck (early): Abspielen zum Freien mit der Neigung von „bedrängt“ (CARRY_SAFE.lay).
+// radius, ttc, quick sind Spielwerte.
+export const PRESS_RESIST = { on: false, early: true, radius: 6, ttc: 0.6, quick: 0.15 };
+export function pressComing(m, p) {
+  for (const o of m.players) {
+    if (o.team === p.team || o.role === 'gk' || o.state !== 'normal') continue;
+    const rx = o.pos.x - p.pos.x, rz = o.pos.z - p.pos.z, d = len(rx, rz);
+    if (d >= PRESS_RESIST.radius) continue;
+    if (d < 2.2) return true;
+    const v = -((o.vel.x - p.vel.x) * rx + (o.vel.z - p.vel.z) * rz) / d; // Annäherung in m/s
+    if (v > 0.5 && (d - 2.2) / v < PRESS_RESIST.ttc) return true;
+  }
+  return false;
+}
 // Langer Ball nur zum freien Stürmer (Balancing-QA V2, docs/BALANCING-QA-14-V2-STYLES.md): Mauern und Konter schlagen den Ball
 // aus der eigenen Hälfte nur lang, wenn kein Gegner näher als `radius` Meter an der Spitze steht. Ohne diese Prüfung landete der
 // Ball auf dem Kleinfeld fast immer direkt vor dem Tor (Befund I16). `radius` ist ein Spielwert, eingestellt per Messung (2–5 m):
@@ -518,7 +539,7 @@ function aiDecide(m, p, oppGoal) {
     const dz = o.pos.z - p.pos.z;
     const d = len(dx, dz);
     return d < 2.2 && (dx * toG.x + dz * toG.z) / (d || 1) > 0.2;
-  });
+  }) || (PRESS_RESIST.on && PRESS_RESIST.early && pressComing(m, p));
   const selfish = hasProfile(p, 'solist') || hasProfile(p, 'ballmagnet') ? 0.75 : hasProfile(p, 'teamplayer') ? 1.2 : 1;
   // Befreiungsschlag: Bedrängt im eigenen Drittel schlägt die Abwehr den Ball lieber weg, als ihn im Aufbau zu verlieren.
   if (underPressure && pitch.boundary === 'lines' && p.role === 'def' && p.pos.x * s0 < -pitch.halfLength * CLEAR_ZONE && rng.chance(CLEAR_CHANCE * (1.2 - cap1(vs(m, p, 'passing'))) * errScale(vs(m, p, 'passing')) * (1 - 0.3 * st.risk))) {
