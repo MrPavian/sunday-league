@@ -7,7 +7,10 @@
 //   sense – Passwahl (options.js): Der Passgeber erkennt eine klare Abseitsstellung mit Chance see und spielt dort nicht hin
 //           (wie OFFSIDE_SENSE beim Steilpass, gleicher Spielwert).
 import { LEVEL_TOL } from './offside.js';
-import { attackDir } from './players.js';
+import { attackDir, clampToPitch, getPlayer } from './players.js';
+import { dist2d } from '../core/math.js';
+import { cap1, vs } from './skill.js';
+import { MIND, mindOf } from './mind.js';
 
 // Eingeschaltet (Nutzerentscheid 2026-12-04: alle drei; Abseitszahl unter dem Zielband steht auf der ROADMAP).
 export const RUNS = { on: true, hold: true, back: true, sense: true, see: 0.85 };
@@ -29,4 +32,46 @@ export function offsideLineX(m, team, list = m.players) {
 // Steht q jetzt im Abseits (aus Sicht seines Teams)?
 export function offsideNow(m, q, list = m.players) {
   return !!m.pitch.offside && q.pos.x * attackDir(m, q.team) > offsideLineX(m, q.team, list) + LEVEL_TOL;
+}
+
+// Timing und Fehler an der Abseitslinie (FIS 2.0 Schritt 11, docs/FIS-2.0-16-TIMING.md). Schalter RUN_TIMING, aus = wie vorher
+// (bitgleich). Diagnose (Schritt 10): Der Stürmer steht fehlerfrei vor der Linie (hold), der Passgeber erkennt Abseits mit festen 85 %
+// (sense, OFFSIDE_SENSE) – so bleiben etwa 2 Abseits je Spiel auf dem Großfeld (Ziel aus I23: 4–5). Teilschalter (je einzeln messen):
+//   misjudge – Der Stürmer schätzt die Linie falsch: Bei jeder neuen Platzwahl ein Fehler gauss · mis · (1,2 − Qualität) Meter
+//              (+ = zu weit vorn); danach richten sich Freilaufen (hold) und der Ankerpunkt.
+//   see      – Der Passgeber erkennt Abseits je nach Qualität: Chance see − seeK · (1 − Qualität) statt fest see.
+//   depth    – Lauf in die Tiefe: Steht ein Stürmer höchstens near Meter vor der Linie und hat ein Mitspieler den Ball (mindestens
+//              gap Meter hinter der Linie), startet er mit Chance chance einen Lauf hinter die Kette – geplant lead s vor dem Abspiel,
+//              gestreut um jitter · (1,2 − Qualität) s. Wer zu früh startet, steht beim Pass im Abseits; höchstens einmal je every s.
+// Qualität: Stürmer Technik (mit MIND-Schicht Antizipation), Passgeber Passen (mit MIND Übersicht), je 0…1. Alle Werte Spielwerte.
+export const RUN_TIMING = { on: false, misjudge: true, mis: 1.5, see: true, seeK: 0.4, depth: true, near: 3, gap: 8, chance: 0.5, lead: 0.15, jitter: 0.5, every: 3, run: 8, time: 1.5 };
+const runQ = (m, p) => (MIND.on ? mindOf(p, 'anticipation') : cap1(vs(m, p, 'technique')));
+const passQ = (m, p) => (MIND.on ? mindOf(p, 'vision') : cap1(vs(m, p, 'passing')));
+// Neue Einschätzung der Linie (bei jeder neuen Platzwahl).
+export function rollLineErr(m, p) {
+  if (RUN_TIMING.on && RUN_TIMING.misjudge) p.lineErr = m.rng.gauss() * RUN_TIMING.mis * (1.2 - runQ(m, p));
+}
+export const lineErr = (p) => (RUN_TIMING.on && RUN_TIMING.misjudge ? p.lineErr ?? 0 : 0);
+// Steht q nach eigener Einschätzung im Abseits? (Schalter aus: offsideNow)
+export const offsideSelf = (m, q) => (RUN_TIMING.on && RUN_TIMING.misjudge ? !!m.pitch.offside && q.pos.x * attackDir(m, q.team) > offsideLineX(m, q.team) + LEVEL_TOL + lineErr(q) : offsideNow(m, q));
+// Chance, dass Passgeber p eine Abseitsstellung erkennt (base = RUNS.see oder OFFSIDE_SENSE.see).
+export const seeChance = (m, p, base) => (RUN_TIMING.on && RUN_TIMING.see ? Math.max(0, base - RUN_TIMING.seeK * (1 - passQ(m, p))) : base);
+// Lauf in die Tiefe: Zielpunkt (box: als Lauf gesprintet) oder null.
+export function depthRun(m, p) {
+  if (!RUN_TIMING.on || !RUN_TIMING.depth || !m.pitch.offside || p.role !== 'fwd') return null;
+  const s = attackDir(m, p.team), line = offsideLineX(m, p.team);
+  const c = getPlayer(m, m.chasers[p.team]);
+  const onBall = c && c !== p && !m.ball.holder && dist2d(c.pos, m.ball.pos) < 1.3;
+  if (p.depth && (m.time > p.depth.until || m.lastTouchTeam !== p.team)) p.depth = null;
+  if (!p.depth) {
+    if (!onBall || c.pending || m.time < (p.depthNext ?? -9)) return null;
+    const px = p.pos.x * s;
+    if (px > line + LEVEL_TOL || line - px > RUN_TIMING.near || line - c.pos.x * s < RUN_TIMING.gap) return null;
+    p.depthNext = m.time + RUN_TIMING.every;
+    if (!m.rng.chance(RUN_TIMING.chance)) return null;
+    const at = m.time + Math.max(0, c.decideTimer) - RUN_TIMING.lead + m.rng.gauss() * RUN_TIMING.jitter * (1.2 - runQ(m, p));
+    p.depth = { at, until: Math.max(at, m.time) + RUN_TIMING.time, x: line + RUN_TIMING.run };
+  }
+  if (m.time < p.depth.at) return null;
+  return { ...clampToPitch(m.pitch, Math.min(p.depth.x, m.pitch.halfLength - 4) * s, p.pos.z, 1), box: true };
 }

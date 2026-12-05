@@ -65,7 +65,10 @@ anlaufenden Gegner und entscheidet sofort. Druckanteil −15 bis −29 Punkte, a
 −2 bis −7 Punkte; ohne `early` neutral. Bleibt aus.
 **Abseitsfalle 2026-12-05** (`docs/FIS-2.0-15-ABSEITSFALLE.md`, Schritt 10): `LINE_TRAP` (aus) – die stehende Kette rückt heraus,
 wenn ein Angreifer an der Linie steht und der Ballführende gleich abspielt; jeder Verteidiger mit eigener Verzögerung. Abseits nur
-2,1 → 2,5 je Spiel: Die Kette kommt aus dem Stand nicht rechtzeitig heraus. Bleibt aus. Offene Punkte aus Balancing-QA B
+2,1 → 2,5 je Spiel: Die Kette kommt aus dem Stand nicht rechtzeitig heraus. Bleibt aus.
+**Timing und Fehler an der Abseitslinie 2026-12-05** (`docs/FIS-2.0-16-TIMING.md`, Schritt 11): `RUN_TIMING` (aus) – Stürmer
+schätzt die Linie je nach Qualität falsch (`misjudge`), Passgeber erkennt Abseits je nach Qualität (`see`), Lauf in die Tiefe mit
+Timingfehler (`depth`). Zusammen Abseits 2,1 → 5,5 je Spiel (Großfeld), Tore gleich, Passquote −2,5. Einschalten per Nutzerentscheid. Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)

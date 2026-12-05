@@ -12,7 +12,7 @@ import { hasProfile } from '../profiles.js';
 import { backToGoal, comboK, comboReturn, cutbackMate, layoffMate, shotOn } from '../combos.js';
 import { MIND, MIND_FX, mindWeak } from '../mind.js';
 import { LEVEL_TOL } from '../offside.js';
-import { RUNS, offsideNow } from '../runs.js';
+import { RUNS, offsideNow, seeChance } from '../runs.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, supportSpot } from './support.js';
@@ -602,7 +602,7 @@ export function throughTarget(m, p, seen = null) {
     const tx = t.pos.x * s;
     if (tx < p.pos.x * s - 1 || tx < lineX - 10) continue;
     // Steht er im Abseits, sieht der Passgeber das meist (OFFSIDE_SENSE) und spielt ihn nicht an.
-    if (OFFSIDE_SENSE.on && pitch.offside && tx > Math.max(lineX, m.ball.pos.x * s) + LEVEL_TOL && m.rng.chance(OFFSIDE_SENSE.see)) continue;
+    if (OFFSIDE_SENSE.on && pitch.offside && tx > Math.max(lineX, m.ball.pos.x * s) + LEVEL_TOL && m.rng.chance(seeChance(m, p, OFFSIDE_SENSE.see))) continue;
     // Nicht in den Torwartraum – dort holt ihn der Keeper.
     const px = Math.min(Math.max(lineX + 3, tx + 4), pitch.halfLength - keeperBox(pitch).depth - 1);
     if (px < tx + 1.5) continue;

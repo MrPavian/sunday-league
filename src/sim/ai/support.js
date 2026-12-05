@@ -11,7 +11,7 @@ import { COVER_SHIFT } from './team.js';
 import { timedRun } from './decide.js';
 import { baseSpeed } from '../context.js';
 import { SPACE, arrival, control } from '../space.js';
-import { RUNS, offsideLineX, offsideNow } from '../runs.js';
+import { RUNS, depthRun, lineErr, offsideLineX, offsideSelf, rollLineErr } from '../runs.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -194,7 +194,7 @@ export function anchor(m, p, possession) {
       }
     }
     // Großfeld mit Abseits: Vorne bleibt man knapp vor der letzten Linie, solange der Ball dahinter ist.
-    if (pitch.offside && m.defLine && p.role !== 'def' && !(boxRun != null && timedRun(m, p))) x = Math.min(x * s, Math.max(m.defLine[1 - p.team] * s - OFFSIDE_MARGIN, bx)) * s;
+    if (pitch.offside && m.defLine && p.role !== 'def' && !(boxRun != null && timedRun(m, p))) x = Math.min(x * s, Math.max(m.defLine[1 - p.team] * s - OFFSIDE_MARGIN + lineErr(p), bx)) * s;
   }
   const width = possession ? st.width : st.defWidth;
   let z = p.home.z * width + ball.pos.z * (possession ? 0.2 : 0.32);
@@ -258,8 +258,12 @@ export function supportSpot(m, p, dt) {
     if (m.players.some((o) => o.team !== p.team && o.state === 'normal' && (dist2d(o.pos, sp) < 2 || distToSegment(o.pos, ball.pos, sp) < 1.2))) p.supportTimer = 0;
   }
   // RUNS.hold: Wer im Abseits steht, sucht sofort einen neuen Platz (vor der Linie).
-  if (RUNS.on && RUNS.hold && p.supportSpot && p.supportTimer > 0 && !p.supportSpot.box && p.role !== 'def' && offsideNow(m, p)) p.supportTimer = 0;
+  // RUN_TIMING.depth: Lauf in die Tiefe hat Vorrang (runs.js).
+  const dr = depthRun(m, p);
+  if (dr) return dr;
+  if (RUNS.on && RUNS.hold && p.supportSpot && p.supportTimer > 0 && !p.supportSpot.box && p.role !== 'def' && offsideSelf(m, p)) p.supportTimer = 0;
   if (p.supportSpot && p.supportTimer > 0) return { ...p.supportSpot };
+  rollLineErr(m, p); // RUN_TIMING.misjudge: neue Einschätzung der Linie
 
   const s = attackDir(m, p.team);
   // Mit Auslinien nicht direkt an der Linie anbieten.
@@ -282,7 +286,7 @@ export function supportSpot(m, p, dt) {
   let best = base;
   let bestScore = -Infinity;
   // RUNS.hold: Grenze für die Kandidaten – knapp vor der Abseitslinie (nicht beim getimten Lauf in den Strafraum).
-  const holdX = RUNS.on && RUNS.hold && pitch.offside && !back && !a.box ? offsideLineX(m, p.team) - OFFSIDE_MARGIN : Infinity;
+  const holdX = RUNS.on && RUNS.hold && pitch.offside && !back && !a.box ? offsideLineX(m, p.team) - OFFSIDE_MARGIN + lineErr(p) : Infinity;
   for (const [ox, oz] of offsets) {
     const c = clampToPitch(pitch, base.x + ox * s, base.z + oz, margin);
     if (c.x * s > holdX) c.x = holdX * s;
