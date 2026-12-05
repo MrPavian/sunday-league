@@ -75,7 +75,10 @@ Ballkontrolle oder Pass unterwegs, Reaktion schneller je nach Qualität. Die St�
 erfolgreicher (2,7 % statt 3,2 %), Abseits 5,7 → 6,2. Bleibt aus.
 **Umschalten nach Ballgewinn 2026-12-05** (`docs/FIS-2.0-18-UMSCHALTEN.md`, Schritt 13): `TRANSITION` (aus) – Ball sichern gegen
 geordneten Gegner (`secure`), Läufe in die Tiefe und Pass nach vorn gegen ungeordneten (`runs`, `look`). Diagnose: Konter wirken schon,
-Schwachpunkt sind schnelle Verluste im Gewühl (30–50 % binnen 3 s). Ohne gleichgerichtete Wirkung. Bleibt aus. Offene Punkte aus Balancing-QA B
+Schwachpunkt sind schnelle Verluste im Gewühl (30–50 % binnen 3 s). Ohne gleichgerichtete Wirkung. Bleibt aus.
+**Phase 4 Gesamtintegration 2026-12-05** (`docs/FIS-2.0-19-INTEGRATION.md`): Diagnose aller Prüfpunkte – Ballknäuel, Laufwege,
+Positionswechsel, Team- gegen Spieler-KI, Einzelaktionen, Passquote unauffällig; auffällig nur der Druckanteil (57–66 % der Pässe mit
+Gegner < 2 m). `MARK_LOOSE` (aus, lockere Deckung ballfern) ohne Wirkung – der Druck entsteht nach der Annahme (Bedenkzeit). Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)

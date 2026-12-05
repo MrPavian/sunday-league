@@ -86,6 +86,13 @@ function lineTrap(m, team, s) {
   (m.lineStep ??= [-9, -9])[team] = m.time + LINES.stepTime;
 }
 
+// Lockere Deckung ballfern (FIS 2.0 Phase 4, docs/FIS-2.0-19-INTEGRATION.md). Schalter MARK_LOOSE, aus = wie vorher (bitgleich).
+// Diagnose (Phase 4, Gesamtintegration): 57–66 % der gezielten Pässe fallen mit einem Gegner unter 2 m (Serie A etwa 10,5 % unter
+// Druck, StatsBomb ab etwa 5 m). Die Zonendeckung stellt jeden Gegner in der eigenen Zone mit 1,5 m Abstand (hohes Pressing 1 m) zu,
+// egal wie weit der Ball weg ist; bekommt er den Ball, ist sein Bewacher sofort der Jäger. Mit Schalter: ballnah (Gegner höchstens
+// near m vom Ball) eng wie bisher, ballfern wächst der Abstand um k je Meter, höchstens auf max m. Alle Werte Spielwerte.
+export const MARK_LOOSE = { on: false, near: 8, k: 0.25, max: 5 };
+
 // Rückpass des Gegners (für LINES): einmal je Pass merken, wann und für wen.
 function noteBackPass(m) {
   const pass = m.pass;
@@ -273,6 +280,7 @@ export function updateTactics(m, dt) {
         taken.add(best.id);
         const dir = norm(ownGoal.x - best.pos.x, ownGoal.z - best.pos.z);
         let gap = (st.pressZone === 'high' ? 1 : 1.5) * (hasBonus(best, 'star') ? BONUS_SIM.starMark : 1); // Star der Liga: enger decken (bonus.js)
+        if (MARK_LOOSE.on) { const db = dist2d(best.pos, ball.pos); if (db > MARK_LOOSE.near) gap = Math.max(gap, Math.min(MARK_LOOSE.max, gap + MARK_LOOSE.k * (db - MARK_LOOSE.near))); }
         // Nach außen lenken: Die Mitte wird eng gedeckt, auf den Außen bleibt Abstand – dorthin gehen die Anspiele.
         if (st.funnel === 'wide') gap *= Math.abs(best.pos.z) > pitch.halfWidth * FUNNEL_WING ? funnelOf(pitch).loose : FUNNEL_TIGHT;
         let mz = best.pos.z + dir.z * gap;
