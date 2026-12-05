@@ -15,6 +15,7 @@ import { CORNER_RUN, cornerSpots, cornerStart, longThrowPlan, longThrowSpots, th
 import { CROSS_MARK_GAP } from './keeper.js';
 import { INTENT, applyIntentDefence, updateIntent } from '../intent.js';
 import { PERCEPTION, recordPositions } from '../perception.js';
+import { cap1, vs } from '../skill.js';
 
 // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
 // Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
@@ -43,6 +44,35 @@ export function pressEngage(m, team) {
   return adv < (st.pressZone === 'mid' ? PRESS_BASE.mid : PRESS_BASE.block);
 }
 
+// Abseitsfalle (FIS 2.0 Schritt 10, docs/FIS-2.0-15-ABSEITSFALLE.md). Schalter LINE_TRAP, aus = wie vorher (bitgleich).
+// Diagnose: Die Kette rückt nur nach einem Rückpass auf (LINES.step) – daraus entsteht praktisch nie ein Abseits; auf dem Großfeld
+// bleiben etwa 1,9 Abseits je Spiel (Ziel aus I23: 4–5). Mit Schalter: Steht ein Angreifer höchstens near Meter vor der Kette und
+// spielt der Ballführende gleich ab (Pass angesetzt oder Bedenkzeit unter read s), rückt die Kette mit Chance chance auf
+// (LINES.step Meter für LINES.stepTime s; höchstens einmal je every s). Die Falle darf scheitern: Jeder Verteidiger reagiert mit
+// Verzögerung lag · (1,2 − Zweikampf) · Zufall 0,5…1,5 s; wer zu spät kommt, hebt das Abseits auf. Alle Werte sind Spielwerte.
+export const LINE_TRAP = { on: false, chance: 0.5, near: 2, read: 0.35, every: 3, lag: 0.5, flat: 3 };
+function lineTrap(m, team, s) {
+  if (!LINE_TRAP.on || !LINES.on || !m.pitch.offside) return;
+  const tr = (m.lineTrap ??= [{ at: -9, next: -9, lag: {} }, { at: -9, next: -9, lag: {} }])[team];
+  if (m.time < tr.next || m.lineStep?.[team] > m.time) return;
+  const { ball } = m;
+  if (ball.pos.x * s < -m.pitch.halfLength * LINES.deep) return; // vor dem eigenen Tor wird gedeckt (holdLine)
+  const c = getPlayer(m, m.chasers[1 - team]);
+  if (!c || ball.holder || dist2d(c.pos, ball.pos) > 1.3 || !(c.pending?.type === 'pass' || c.decideTimer < LINE_TRAP.read)) return;
+  const defs = m.players.filter((p) => p.team === team && p.role === 'def' && p.state === 'normal');
+  if (defs.length < 2) return;
+  const L = Math.min(...defs.map((p) => p.pos.x * s));
+  // Nur aus einer stehenden Kette: auf einer Linie (höchstens flat m tief gestaffelt), nicht gerade auf dem Rückweg.
+  if (Math.max(...defs.map((p) => p.pos.x * s)) - L > LINE_TRAP.flat || defs.some((p) => p.vel.x * s < -2)) return;
+  if (!m.players.some((o) => o.team !== team && o.role !== 'gk' && o !== c && o.pos.x * s >= L - 0.3 && o.pos.x * s - L < LINE_TRAP.near)) return;
+  tr.next = m.time + LINE_TRAP.every;
+  if (!m.rng.chance(LINE_TRAP.chance)) return;
+  tr.at = m.time;
+  tr.lag = {};
+  for (const p of defs) tr.lag[p.id] = LINE_TRAP.lag * (1.2 - cap1(vs(m, p, 'tackling'))) * (0.5 + m.rng.next());
+  (m.lineStep ??= [-9, -9])[team] = m.time + LINES.stepTime;
+}
+
 // Rückpass des Gegners (für LINES): einmal je Pass merken, wann und für wen.
 function noteBackPass(m) {
   const pass = m.pass;
@@ -61,11 +91,20 @@ function holdLine(m, team, s, skip) {
   const defs = m.players.filter((p) => p.team === team && p.role === 'def' && !skip.has(p.id) && (m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark'));
   if (defs.length < 2) return;
   let L = defs.reduce((a, p) => a + m.tactics[p.id].x * s, 0) / defs.length;
+  const L0 = L;
   if (m.time < (m.lineStep?.[team] ?? -9)) L += LINES.step;
   const pressured = m.players.some((p) => p.team === team && dist2d(p.pos, ball.pos) < LINES.pressDist);
-  L = Math.min(L, bx - (pressured ? LINES.gapPressed : LINES.gapFree));
+  const gap = pressured ? LINES.gapPressed : LINES.gapFree;
+  L = Math.min(L, bx - gap);
   L = Math.max(L, -pitch.halfLength * 0.74);
-  for (const p of defs) m.tactics[p.id].x = L * s;
+  // Abseitsfalle (LINE_TRAP): Wer noch nicht reagiert hat, bleibt auf der alten Linie.
+  const tr = LINE_TRAP.on ? m.lineTrap?.[team] : null;
+  const late = tr && m.time < (m.lineStep?.[team] ?? -9) ? Math.max(-pitch.halfLength * 0.74, Math.min(L0, bx - gap)) : null;
+  for (const p of defs) {
+    const slow = late != null && m.time - tr.at < (tr.lag[p.id] ?? 0);
+    m.tactics[p.id].x = (slow ? late : L) * s;
+    if (late != null && !slow) m.tactics[p.id].trap = true; // herausrücken: zügig, nicht traben (ai/decide.js)
+  }
 }
 // Einmal pro Schritt: Rollen für beide Teams verteilen.
 //   chaser – geht auf den Ball
@@ -231,6 +270,7 @@ export function updateTactics(m, dt) {
       // Hohes Pressing: In der gegnerischen Hälfte geht auch der Absichernde mit drauf.
       if (st.pressZone === 'high' && ballAdv > 0.2 && cover && pool.length >= 5 && m.tactics[cover.id]?.type === 'cover') m.tactics[cover.id] = { type: 'mark', ...clampToPitch(pitch, ball.pos.x, ball.pos.z) };
       // Abwehrkette auf eine Linie (nicht der Ballnächste, nicht der Absichernde, nicht der zweite Presser).
+      lineTrap(m, team, s);
       holdLine(m, team, s, new Set([chaser?.id, cover?.id, ...pressers]));
       // Stellungsspiel (mind.js, Fehler-Modell): Wer schwach steht, schaut zum Ball und wird von ihm angezogen – er verlässt seinen
       // Raum bzw. seinen Mann um den Anteil pull · Schwäche des Wegs zum Ball. Wer gut steht, bleibt auf dem Punkt von oben.

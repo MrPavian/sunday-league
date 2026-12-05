@@ -62,7 +62,10 @@ Pressingzone stellt der Jäger nur (3 m Abstand). Druckanteil sinkt nur um 3–6
 Ballführende läuft selbst in den Verteidiger und spielt erst bei Kontakt ab – gehört zu Schritt 9 (Pressingresistenz).
 **Pressingresistenz 2026-12-05** (`docs/FIS-2.0-14-PRESSRESIST.md`, Schritt 9): `PRESS_RESIST` (aus) – der Ballführende erkennt den
 anlaufenden Gegner und entscheidet sofort. Druckanteil −15 bis −29 Punkte, aber weniger Abschlüsse, mehr Befreiungsschläge, Passquote
-−2 bis −7 Punkte; ohne `early` neutral. Bleibt aus. Offene Punkte aus Balancing-QA B
+−2 bis −7 Punkte; ohne `early` neutral. Bleibt aus.
+**Abseitsfalle 2026-12-05** (`docs/FIS-2.0-15-ABSEITSFALLE.md`, Schritt 10): `LINE_TRAP` (aus) – die stehende Kette rückt heraus,
+wenn ein Angreifer an der Linie steht und der Ballführende gleich abspielt; jeder Verteidiger mit eigener Verzögerung. Abseits nur
+2,1 → 2,5 je Spiel: Die Kette kommt aus dem Stand nicht rechtzeitig heraus. Bleibt aus. Offene Punkte aus Balancing-QA B
 (I7/I14 Kopfball, V10, I6, I9, I11/I12) laufen danach weiter oder gehen in FIS auf – Entscheidung nach dem Audit.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)

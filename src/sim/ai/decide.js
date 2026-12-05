@@ -189,6 +189,8 @@ export function outfieldIntent(m, p, dt) {
   const offer = SUPPORT_FREE.on && t.type === 'support' && p.role !== 'def';
   // RUNS.back: Im Ballbesitz im Abseits und das Ziel liegt dahinter – zügig zurück (FIS 2.0 Schritt 8b).
   const backOn = RUNS.on && RUNS.back && t.type === 'support' && p.role !== 'def' && dx * attackDir(m, p.team) < -0.5 && offsideNow(m, p);
+  // Abseitsfalle (LINE_TRAP, ai/team.js): Die Kette rückt im Sprint heraus.
+  if (t.trap) return { move: { x: n.x * Math.min(1, d), z: n.z * Math.min(1, d) }, sprint: d > 1 && p.stamina > 0.25 };
   const k = urgent || run || backOn ? Math.min(1, d / 2) : offer ? Math.min(1, d / 2) : Math.min(1, d / 3) * 0.75;
   return { move: { x: n.x * k, z: n.z * k }, sprint: (backOn ? d > 1 : d > (urgent ? 5 : run ? 3 : offer ? SUPPORT_FREE.sprint : 9)) && p.stamina > (backOn ? 0.25 : 0.35) };
 }
