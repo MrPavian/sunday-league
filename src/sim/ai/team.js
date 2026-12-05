@@ -8,7 +8,7 @@ import { heeds } from '../coach.js';
 import { keeperBox } from '../actions.js';
 import { commitment, styleOf } from '../plan.js';
 import { comboRun, considerCombo } from '../combos.js';
-import { MIND, MIND_FX, mindWeak } from '../mind.js';
+import { MIND, MIND_FX, mindOf, mindWeak } from '../mind.js';
 import { CAUGHT_TIME, keeperZone } from './common.js';
 import { ANTICIPATE, BOX_ATTACK, LOOSE_ACTIONS, anchor, boxGap, incomingPass, lurking, overlap, reachSpot, receiveSpot, supportSpot } from './support.js';
 import { CORNER_RUN, cornerSpots, cornerStart, longThrowPlan, longThrowSpots, throwInOffers } from './setplays.js';
@@ -51,15 +51,27 @@ export function pressEngage(m, team) {
 // (LINES.step Meter für LINES.stepTime s; höchstens einmal je every s). Die Falle darf scheitern: Jeder Verteidiger reagiert mit
 // Verzögerung lag · (1,2 − Zweikampf) · Zufall 0,5…1,5 s; wer zu spät kommt, hebt das Abseits auf. Alle Werte sind Spielwerte.
 // Eingeschaltet (Nutzerentscheid 2026-12-05, zusammen mit RUN_TIMING).
-export const LINE_TRAP = { on: true, chance: 0.5, near: 2, read: 0.35, every: 3, lag: 0.5, flat: 3 };
+// Antizipation (Unterschalter antic, FIS 2.0 Schritt 12, docs/FIS-2.0-17-ANTIZIPATION.md; aus = wie vorher, bitgleich): Diagnose
+// Schritt 10/11 – die Falle löst erst kurz vor dem Pass aus (im Mittel 0,55 s davor); aus dem Stand kommt die Kette in der Zeit
+// kaum 1 m heraus, und der langsamste Verteidiger hält alle onside (3 % der Fallen gelingen). Mit antic liest die Kette die Lage
+// früher: Sie rückt schon heraus, wenn der Gegner den Ball kontrolliert (ohne read-Bedingung) oder ein Pass zu ihm unterwegs ist,
+// und jeder Verteidiger reagiert schneller, je besser er ist: Verzögerung · (1 − antQ · Qualität). Qualität: Zweikampf, mit
+// MIND-Schicht Antizipation (0…1). antQ ist ein Spielwert.
+export const LINE_TRAP = { on: true, chance: 0.5, near: 2, read: 0.35, every: 3, lag: 0.5, flat: 3, antic: false, antQ: 0.6 };
+const defQ = (m, p) => (MIND.on ? mindOf(p, 'anticipation') : cap1(vs(m, p, 'tackling')));
 function lineTrap(m, team, s) {
   if (!LINE_TRAP.on || !LINES.on || !m.pitch.offside) return;
   const tr = (m.lineTrap ??= [{ at: -9, next: -9, lag: {} }, { at: -9, next: -9, lag: {} }])[team];
   if (m.time < tr.next || m.lineStep?.[team] > m.time) return;
   const { ball } = m;
   if (ball.pos.x * s < -m.pitch.halfLength * LINES.deep) return; // vor dem eigenen Tor wird gedeckt (holdLine)
-  const c = getPlayer(m, m.chasers[1 - team]);
-  if (!c || ball.holder || dist2d(c.pos, ball.pos) > 1.3 || !(c.pending?.type === 'pass' || c.decideTimer < LINE_TRAP.read)) return;
+  let c = getPlayer(m, m.chasers[1 - team]);
+  if (LINE_TRAP.antic) {
+    // Antizipation: Pass des Gegners unterwegs – der Adressat ist der nächste Ballführende.
+    const fl = m.pass?.team === 1 - team && !ball.holder ? getPlayer(m, m.pass.targetId) : null;
+    if (fl && dist2d(fl.pos, ball.pos) > 1.3) c = fl;
+    else if (!c || ball.holder || dist2d(c.pos, ball.pos) > 1.3) return;
+  } else if (!c || ball.holder || dist2d(c.pos, ball.pos) > 1.3 || !(c.pending?.type === 'pass' || c.decideTimer < LINE_TRAP.read)) return;
   const defs = m.players.filter((p) => p.team === team && p.role === 'def' && p.state === 'normal');
   if (defs.length < 2) return;
   const L = Math.min(...defs.map((p) => p.pos.x * s));
@@ -70,7 +82,7 @@ function lineTrap(m, team, s) {
   if (!m.rng.chance(LINE_TRAP.chance)) return;
   tr.at = m.time;
   tr.lag = {};
-  for (const p of defs) tr.lag[p.id] = LINE_TRAP.lag * (1.2 - cap1(vs(m, p, 'tackling'))) * (0.5 + m.rng.next());
+  for (const p of defs) tr.lag[p.id] = LINE_TRAP.lag * (1.2 - cap1(vs(m, p, 'tackling'))) * (0.5 + m.rng.next()) * (LINE_TRAP.antic ? 1 - LINE_TRAP.antQ * defQ(m, p) : 1);
   (m.lineStep ??= [-9, -9])[team] = m.time + LINES.stepTime;
 }
 

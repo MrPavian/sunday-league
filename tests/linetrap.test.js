@@ -60,4 +60,26 @@ describe('Abseitsfalle (LINE_TRAP)', () => {
     expect(Math.max(...late)).toBeLessThan(Math.max(...up));
     expect(b.defs.some((p) => b.m.tactics[p.id]?.trap)).toBe(false);
   });
+  it('Antizipation (antic, Standard aus): Falle schon bei Ballkontrolle, nicht erst kurz vor dem Pass', () => {
+    expect(keep.antic).toBe(false);
+    LINE_TRAP.on = true;
+    LINE_TRAP.chance = 1;
+    for (const antic of [false, true]) {
+      LINE_TRAP.antic = antic;
+      const { m, defs } = scene();
+      const c = m.players.find((p) => p.id === m.chasers[1]);
+      c.decideTimer = 0.8; // Bedenkzeit noch lang: ohne antic keine Falle
+      updateTactics(m, 1 / 60);
+      expect(m.lineTrap?.[0]?.at === m.time).toBe(antic);
+      void defs;
+    }
+    // Gleiche Lage, beide Male ausgelöst: Mit antic reagiert jeder Verteidiger schneller (Faktor 1 − antQ · Qualität < 1).
+    const lags = [false, true].map((antic) => {
+      LINE_TRAP.antic = antic;
+      const { m } = scene();
+      updateTactics(m, 1 / 60);
+      return m.lineTrap[0].lag;
+    });
+    for (const id of Object.keys(lags[0])) expect(lags[1][id]).toBeLessThan(lags[0][id]);
+  });
 });
