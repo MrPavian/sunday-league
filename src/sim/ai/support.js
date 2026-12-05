@@ -12,6 +12,7 @@ import { timedRun } from './decide.js';
 import { baseSpeed } from '../context.js';
 import { SPACE, arrival, control } from '../space.js';
 import { RUNS, depthRun, lineErr, offsideLineX, offsideSelf, rollLineErr } from '../runs.js';
+import { TRANSITION, transitionOf } from '../transition.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -261,6 +262,13 @@ export function supportSpot(m, p, dt) {
   // RUN_TIMING.depth: Lauf in die Tiefe hat Vorrang (runs.js).
   const dr = depthRun(m, p);
   if (dr) return dr;
+  // Umschalten nach Ballgewinn (TRANSITION.runs, transition.js): Gegner ungeordnet – sofort in die Tiefe, im Sprint.
+  if (TRANSITION.on && TRANSITION.runs && p.role !== 'def' && p.role !== 'gk' && transitionOf(m, p.team) === 'open') {
+    const s = attackDir(m, p.team);
+    let x = Math.min(p.pos.x * s + TRANSITION.push, pitch.halfLength - 4);
+    if (pitch.offside) x = Math.min(x, Math.max(offsideLineX(m, p.team) - OFFSIDE_MARGIN + lineErr(p), ball.pos.x * s));
+    if (x > p.pos.x * s + 1) return { ...clampToPitch(pitch, x * s, p.pos.z, 1), box: true };
+  }
   if (RUNS.on && RUNS.hold && p.supportSpot && p.supportTimer > 0 && !p.supportSpot.box && p.role !== 'def' && offsideSelf(m, p)) p.supportTimer = 0;
   if (p.supportSpot && p.supportTimer > 0) return { ...p.supportSpot };
   rollLineErr(m, p); // RUN_TIMING.misjudge: neue Einschätzung der Linie

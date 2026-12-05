@@ -12,6 +12,7 @@ import { FREE_MAN, PASS_SAFETY, passRisk, shortHanded, WIDE_OPEN } from './actio
 import { opponentNear } from './context.js';
 import { SPACE, arrival, control } from './space.js';
 import { RUNS, offsideNow, seeChance } from './runs.js';
+import { TRANSITION, transitionOf } from './transition.js';
 
 // a – Passauftrag; cone, outfieldThrow, zone wie in pass(); view – Wahrnehmung { mates, opps } oder null (alles).
 export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = null }) {
@@ -60,6 +61,8 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
     }
     // Angriffsseite und -kanal: dorthin wird der Ball eher verteilt (nicht bei Rückpässen).
     if (ai && (st.focus || st.channel) && (t.pos.x - p.pos.x) * attackDir(m, p.team) > -2) score += laneScore(m, p, st, t.pos) * 0.7;
+    // Umschalten nach Ballgewinn (TRANSITION.look, transition.js): Gegner ungeordnet – der Pass nach vorn zählt mehr.
+    if (ai && TRANSITION.on && TRANSITION.look && transitionOf(m, p.team) === 'open') score += (t.pos.x - p.pos.x) * attackDir(m, p.team) * TRANSITION.fwd;
     const riskK = ai ? (1 - 0.35 * st.risk) * (hasProfile(p, 'teamplayer') ? 1.2 : 1) : 1;
     // Flanken sollen in Tornähe landen.
     if (a.lofted) score -= Math.abs(t.pos.x - attackDir(m, p.team) * pitch.halfLength) * 0.08;

@@ -13,6 +13,7 @@ import { backToGoal, comboK, comboReturn, cutbackMate, layoffMate, shotOn } from
 import { MIND, MIND_FX, mindWeak } from '../mind.js';
 import { LEVEL_TOL } from '../offside.js';
 import { RUNS, offsideNow, seeChance } from '../runs.js';
+import { TRANSITION, transitionSecure } from '../transition.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, supportSpot } from './support.js';
@@ -96,6 +97,8 @@ export function outfieldIntent(m, p, dt) {
     if (wall.corner && dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > 0.15) p.decideTimer = 0.15;
     // Pressingresistenz (PRESS_RESIST): Kommt ein Gegner heran, entscheidet er jetzt – bevor der ihn erreicht.
     if (PRESS_RESIST.on && dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > PRESS_RESIST.quick && pressComing(m, p)) p.decideTimer = PRESS_RESIST.quick;
+    // Umschalten nach Ballgewinn (TRANSITION.secure, transition.js): frisch gewonnen und bedrängt – gleich abspielen, Ball sichern.
+    if (TRANSITION.on && TRANSITION.secure && dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > TRANSITION.quick && transitionSecure(m, p)) p.decideTimer = TRANSITION.quick;
     // Abschlussinstinkt: In guter Lage vor dem Tor wird nicht lange gefackelt – sonst ist
     // der Ball weg, bevor er sich entschieden hat. Die Wand beim Doppelpass spielt direkt.
     if (dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > 0.1) {
@@ -541,7 +544,7 @@ function aiDecide(m, p, oppGoal) {
     const dz = o.pos.z - p.pos.z;
     const d = len(dx, dz);
     return d < 2.2 && (dx * toG.x + dz * toG.z) / (d || 1) > 0.2;
-  }) || (PRESS_RESIST.on && PRESS_RESIST.early && pressComing(m, p));
+  }) || (PRESS_RESIST.on && PRESS_RESIST.early && pressComing(m, p)) || (TRANSITION.on && transitionSecure(m, p));
   const selfish = hasProfile(p, 'solist') || hasProfile(p, 'ballmagnet') ? 0.75 : hasProfile(p, 'teamplayer') ? 1.2 : 1;
   // Befreiungsschlag: Bedrängt im eigenen Drittel schlägt die Abwehr den Ball lieber weg, als ihn im Aufbau zu verlieren.
   if (underPressure && pitch.boundary === 'lines' && p.role === 'def' && p.pos.x * s0 < -pitch.halfLength * CLEAR_ZONE && rng.chance(CLEAR_CHANCE * (1.2 - cap1(vs(m, p, 'passing'))) * errScale(vs(m, p, 'passing')) * (1 - 0.3 * st.risk))) {
