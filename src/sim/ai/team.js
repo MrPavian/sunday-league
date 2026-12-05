@@ -50,7 +50,8 @@ export function pressEngage(m, team) {
 // spielt der Ballführende gleich ab (Pass angesetzt oder Bedenkzeit unter read s), rückt die Kette mit Chance chance auf
 // (LINES.step Meter für LINES.stepTime s; höchstens einmal je every s). Die Falle darf scheitern: Jeder Verteidiger reagiert mit
 // Verzögerung lag · (1,2 − Zweikampf) · Zufall 0,5…1,5 s; wer zu spät kommt, hebt das Abseits auf. Alle Werte sind Spielwerte.
-export const LINE_TRAP = { on: false, chance: 0.5, near: 2, read: 0.35, every: 3, lag: 0.5, flat: 3 };
+// Eingeschaltet (Nutzerentscheid 2026-12-05, zusammen mit RUN_TIMING).
+export const LINE_TRAP = { on: true, chance: 0.5, near: 2, read: 0.35, every: 3, lag: 0.5, flat: 3 };
 function lineTrap(m, team, s) {
   if (!LINE_TRAP.on || !LINES.on || !m.pitch.offside) return;
   const tr = (m.lineTrap ??= [{ at: -9, next: -9, lag: {} }, { at: -9, next: -9, lag: {} }])[team];

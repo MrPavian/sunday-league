@@ -44,12 +44,13 @@ export function offsideNow(m, q, list = m.players) {
 //              gap Meter hinter der Linie), startet er mit Chance chance einen Lauf hinter die Kette – geplant lead s vor dem Abspiel,
 //              gestreut um jitter · (1,2 − Qualität) s. Wer zu früh startet, steht beim Pass im Abseits; höchstens einmal je every s.
 // Qualität: Stürmer Technik (mit MIND-Schicht Antizipation), Passgeber Passen (mit MIND Übersicht), je 0…1. Alle Werte Spielwerte.
-export const RUN_TIMING = { on: false, misjudge: true, mis: 1.5, see: true, seeK: 0.4, depth: true, near: 3, gap: 8, chance: 0.5, lead: 0.15, jitter: 0.5, every: 3, run: 8, time: 1.5 };
+// Eingeschaltet (Nutzerentscheid 2026-12-05: alle drei Teile, „1 ja 2 ja 3 ja“).
+export const RUN_TIMING = { on: true, misjudge: true, mis: 1.5, see: true, seeK: 0.4, depth: true, near: 3, gap: 8, chance: 0.5, lead: 0.15, jitter: 0.5, every: 3, run: 8, time: 1.5 };
 const runQ = (m, p) => (MIND.on ? mindOf(p, 'anticipation') : cap1(vs(m, p, 'technique')));
 const passQ = (m, p) => (MIND.on ? mindOf(p, 'vision') : cap1(vs(m, p, 'passing')));
 // Neue Einschätzung der Linie (bei jeder neuen Platzwahl).
 export function rollLineErr(m, p) {
-  if (RUN_TIMING.on && RUN_TIMING.misjudge) p.lineErr = m.rng.gauss() * RUN_TIMING.mis * (1.2 - runQ(m, p));
+  if (RUN_TIMING.on && RUN_TIMING.misjudge && m.pitch.offside) p.lineErr = m.rng.gauss() * RUN_TIMING.mis * (1.2 - runQ(m, p));
 }
 export const lineErr = (p) => (RUN_TIMING.on && RUN_TIMING.misjudge ? p.lineErr ?? 0 : 0);
 // Steht q nach eigener Einschätzung im Abseits? (Schalter aus: offsideNow)

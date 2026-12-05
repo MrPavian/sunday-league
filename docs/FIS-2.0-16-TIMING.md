@@ -54,6 +54,17 @@ Mit `LINE_TRAP` kommen 3,2 % der Fallen zum Erfolg (vorher 1,7 %); das bringt +0
 - Die Passquote sinkt um etwa 2,5 Punkte, weil Pässe ins Abseits jetzt vorkommen.
 - Einschalten nur per Nutzerentscheid. Mit Schalter an ändert sich die Regressionsbasis für das Großfeld (Freigabe nötig).
 
+## H. Eingeschaltet (Nutzerentscheid 2026-12-05, „1 ja 2 ja 3 ja“)
+- `RUN_TIMING` an (alle drei Teile), `LINE_TRAP` an (`docs/FIS-2.0-15-ABSEITSFALLE.md`), Regressionsbasis neu geschrieben.
+- Korrektur beim Einschalten: Der Linienfehler wird nur noch auf Plätzen mit Abseits gewürfelt – vorher zog er auch auf den kleinen
+  Plätzen Zufallszahlen und änderte dort den Spielverlauf. Jetzt ändert sich nur das Großfeld (Prüfsumme der 7 anderen Plätze gleich).
+- `qa-regress` gegen die alte Basis (Stand vor Schritt 8a, Großfeld seitdem nicht neu geschrieben): 5er, 7er gleich. Großfeld Tore
+  2,81 → 2,43 (Warnung, Grenze 1,2–3,5), Pässe 160,6 → 164,4, Passquote 63,0 → 64,1. Ein Teil davon stammt aus den Schritten 8a/8b
+  (Abseitsregel, Läufe); laut `linediag` (60 Spiele) bringen die beiden neuen Schichten selbst 2,65 → 2,48 Tore (± 0,2).
+- Teständerungen (Nutzerentscheid): `tests/pokal2.test.js` Profi gegen Amateur Grenze < 15 → < 18 Tore (Seed 70 jetzt 16; über
+  20 Seeds im Mittel 7,5 statt 8,7). `tests/lines.test.js` 12 Seeds statt 3, Grenze 0,92 → 0,95 (Falle lässt Verteidiger
+  absichtlich verspätet stehen). Standard-Tests in `tests/runtiming.test.js` und `tests/linetrap.test.js` auf „an“.
+
 ## G. Risiken
 Mit Schalter aus keine. Mit Schalter an: `see` betrifft nur KI-Passgeber. `misjudge` und `depth` steuern die
 Läufe der KI-Mitspieler – auch wenn der Spieler selbst passt, stehen seine Stürmer dann öfter knapp im Abseits.

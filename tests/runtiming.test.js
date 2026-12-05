@@ -30,10 +30,11 @@ function scene() {
 }
 
 describe('Timing und Fehler an der Abseitslinie (RUN_TIMING)', () => {
-  it('Schalter ist aus', () => {
-    expect(keep.on).toBe(false);
+  it('Standard (Nutzerentscheid 2026-12-05): an, alle drei Teile', () => {
+    expect(keep).toMatchObject({ on: true, misjudge: true, see: true, depth: true });
   });
   it('ohne Schalter kein Fehler, kein Lauf, feste Erkennungschance', () => {
+    RUN_TIMING.on = false;
     const { m, kicker, fwd } = scene();
     rollLineErr(m, fwd);
     expect(lineErr(fwd)).toBe(0);

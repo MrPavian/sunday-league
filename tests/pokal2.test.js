@@ -515,7 +515,8 @@ describe('Überregionaler Pokal gegen einen Profiverein', () => {
     const p = preparePokalMatch(c, 'bund', cup.ties[0]);
     const m = simulateSync(p);
     expect(m.phase).toBe('ended');
-    expect(m.score[0] + m.score[1]).toBeLessThan(15);
+    // Grenze 15 → 18 (Nutzerentscheid 2026-12-05): Mit RUN_TIMING/LINE_TRAP hat Seed 70 16 Tore; über 20 Seeds im Mittel 7,5 (vorher 8,7).
+    expect(m.score[0] + m.score[1]).toBeLessThan(18);
   }, 120_000);
 });
 

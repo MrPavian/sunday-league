@@ -55,3 +55,6 @@ Schnelltests (12 Spiele): `chance` 1, `read` 0,8, `near` 4, `lag` 0 und ohne Spr
 
 ## G. Risiken
 Mit Schalter aus keine.
+
+## H. Eingeschaltet
+Nutzerentscheid 2026-12-05 zusammen mit `RUN_TIMING` (Schritt 11, `docs/FIS-2.0-16-TIMING.md`): zusammen 5,7 Abseits je Spiel.

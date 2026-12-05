@@ -33,10 +33,11 @@ function scene() {
 const lineX = (m, s, defs) => defs.map((p) => m.tactics[p.id]?.x * s).filter((x) => Number.isFinite(x));
 
 describe('Abseitsfalle (LINE_TRAP)', () => {
-  it('Schalter ist aus', () => {
-    expect(keep.on).toBe(false);
+  it('Standard (Nutzerentscheid 2026-12-05): an', () => {
+    expect(keep.on).toBe(true);
   });
   it('ohne Schalter keine Falle', () => {
+    LINE_TRAP.on = false;
     const { m } = scene();
     updateTactics(m, 1 / 60);
     expect(m.lineTrap).toBeUndefined();

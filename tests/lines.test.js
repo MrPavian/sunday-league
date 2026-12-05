@@ -39,10 +39,13 @@ function spread(venue, seeds, on) {
 
 describe('Abwehrkette auf einer Linie', () => {
   it('Großfeld: Die Verteidiger stehen enger auf einer Höhe als ohne gemeinsame Linie', () => {
-    const on = spread('grossfeld', [901, 902, 903], true);
-    const off = spread('grossfeld', [901, 902, 903], false);
-    expect(on.spread).toBeLessThan(off.spread * 0.92); // gemessen 4,7 gegen 6,0 m (40 Spiele)
-  }, 300000);
+    // 12 Seeds statt 3, Grenze 0,92 → 0,95 (Nutzerentscheid 2026-12-05): Die Abseitsfalle (LINE_TRAP) lässt Verteidiger
+    // absichtlich verspätet stehen, die Kette wird 2–3 % weniger flach (Seeds 910–921: 0,897 → 0,923).
+    const seeds = [901, 902, 903, 904, 905, 906, 907, 908, 909, 910, 911, 912];
+    const on = spread('grossfeld', seeds, true);
+    const off = spread('grossfeld', seeds, false);
+    expect(on.spread).toBeLessThan(off.spread * 0.95); // gemessen 4,7 gegen 6,0 m (40 Spiele, vor LINE_TRAP)
+  }, 900000);
 
   it('ohne Abseits (kleinere Plätze) ändert sich nichts', () => {
     const on = spread('sportplatz', [905], true);
