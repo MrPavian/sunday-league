@@ -1,4 +1,5 @@
 import { tr } from '../core/i18n.js';
+import { kbd } from './ds.js';
 
 const dateText = (t) => (t ? new Date(t).toLocaleString(tr('de-DE', 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
