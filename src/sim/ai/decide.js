@@ -17,6 +17,7 @@ import { TRANSITION, transitionSecure } from '../transition.js';
 import { WING_PLAY, wingOn } from '../wing.js';
 import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
+import { POSSESS, safeOption, spaceAhead } from '../possess.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, supportSpot } from './support.js';
@@ -596,6 +597,14 @@ function aiDecide(m, p, oppGoal) {
   if (rng.chance(0.05 * st.passRate)) {
     p.pending = { type: 'pass', ttl: 0.3, cone: -0.2, optional: true };
     return;
+  }
+  // Ballbesitzspiel (possess.js POSSESS.keep): vorn kein Raum – sicherer Pass statt Dribbling in den Gegner.
+  if (POSSESS.on && POSSESS.keep && !spaceAhead(m, p)) {
+    const t = safeOption(m, p);
+    if (t && rng.chance(POSSESS.k)) {
+      p.pending = { type: 'pass', targetId: t.id, ttl: 0.3, cone: -1 };
+      return;
+    }
   }
   // Rollenverhalten (roleplay.js ROLE_PLAY.layoff): Mittelstürmer legt auf einen freien Mitspieler neben oder hinter sich ab.
   if (ROLE_PLAY.on && ROLE_PLAY.layoff && p.pos.x * s0 > 0 && roleOf(m, p) === 'MS') {

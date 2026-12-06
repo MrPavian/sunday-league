@@ -127,6 +127,10 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    5,6 → 7,5, Tore eher mehr), `six` (6er 5 m tiefer), `build` (nicht nötig: TW spielt schon 75 % kurz). Nächster Teil: IV und 6er als
    Verteiler. **Teil 2** `dist` (aus): IV passen kaum mehr (4,7 → 5,0), weil sie den Ball selten bekommen – es wird kaum zurück-
    gespielt. Das Rollenbild hängt am Ballbesitzspiel insgesamt (Ball halten, zurück- und querspielen, neu aufbauen).
+   **Ballbesitzspiel (A) 2026-12-06** (`docs/FIS-2.0-28-BALLBESITZ.md`, Nutzerentscheid „A, dann B dann C, dann weiter“): 0,66–0,99 Pässe
+   je Ballbesitz (Opta 2,84–5,1 je Spielzug), 46–58 % ohne Pass. Ursache: 36–42 % der geplanten KI-Pässe verfallen (Sperre nach der
+   Dribbel-Berührung). `POSSESS` (aus): `exec` (+31 % gespielte Pässe), `keep`; zusammen 1,0–1,3 Pässe je Ballbesitz. Offen: Passquote,
+   Ballverluste beim Dribbeln. Danach B (AV, TW), dann C (Zwischenstand, Einschalten).
 2. **Stürmer (MS, FS):** Tiefe und Abseitslinie halten, Läufe hinter die Kette, Wandspieler/Ablage, Strafraum besetzen bei Flanken,
    Flügelstürmer diagonal nach innen, Pressing als erste Linie.
 3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen

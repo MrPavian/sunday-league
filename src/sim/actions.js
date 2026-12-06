@@ -1,4 +1,5 @@
 import { styleOf } from './plan.js';
+import { POSSESS } from './possess.js';
 import { HUMAN, isShaken } from './nerves.js';
 import { roughness } from './ground.js';
 import { cap1, contest, errScale, over, soft, sure, tilt, vs } from './skill.js';
@@ -170,7 +171,7 @@ export function tryExecute(m, p) {
     // Die kurze Sperre nach einer Dribbel-Berührung gilt nicht für einen gewollten
     // Schuss oder Pass – sonst verfällt die Aktion, bevor sie ausgeführt wird.
     // Auch die KI: Ein beschlossener Schuss geht aus dem Dribbling heraus sofort.
-    const ownDribble = (p.id === m.controlledId || a?.type === 'shoot') && ball.lastTouch === p.id && ball.lastAction === 'dribble';
+    const ownDribble = (p.id === m.controlledId || a?.type === 'shoot' || (POSSESS.on && POSSESS.exec && a?.type === 'pass')) && ball.lastTouch === p.id && ball.lastAction === 'dribble';
     if (ball.holder || (p.kickCooldown > 0 && !ownDribble) || fooled(m, p)) return;
     // Der gesteuerte Spieler kommt etwas weiter an den Ball – Taste gedrückt, Ball gespielt.
     if (dist2d(p.pos, ball.pos) > (p.id === m.controlledId ? REACH * 1.3 : REACH) || ball.pos.y > 1.1) return;
