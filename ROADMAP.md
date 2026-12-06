@@ -120,6 +120,9 @@ letzten Schritte, die an den Rollen hängen:
 Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einzeln messen, Werte belegt oder als Spielwert markiert):
 1. **Diagnose je Rolle** (nur messen): Positionen im Ballbesitz und gegen den Ball, Laufwege, Aktionen (Pässe, Dribblings, Zweikämpfe,
    Schüsse, Flanken, Kopfbälle) je Feinrolle und Format; Vergleich mit belegten Profi-Werten, wo es sie gibt.
+   ✅ 2026-12-06 (`docs/FIS-2.0-26-ROLLEN.md`): Stürmer sind die Ballführenden (meiste Kontakte, Dribblings, Verluste; passen öfter
+   als IV, echt IV ≈ 4× MS laut FA); Spielaufbau über die Abwehr fehlt; 6 und 8 gleich tief; AV flanken nie; TW verliert 1,6
+   1-gegen-1 je Spiel. Vorschlag: zuerst Spielaufbau und Stürmer.
 2. **Stürmer (MS, FS):** Tiefe und Abseitslinie halten, Läufe hinter die Kette, Wandspieler/Ablage, Strafraum besetzen bei Flanken,
    Flügelstürmer diagonal nach innen, Pressing als erste Linie.
 3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen
