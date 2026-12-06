@@ -91,6 +91,10 @@ Offen: Druckanteil, Tore Großfeld etwas niedrig, Kopfballtore 5 %, Phase 3 Punk
 Kopfbälle aufs Tor (PL 4,0 Kopfballschüsse), Kopfballtore 2,2 %. Der Ball kommt zu selten außen an (14,5 Ballbesitze außen vorn je Spiel),
 die Außen im Mittelfeld stehen 10,5 m hinter dem Ball. `WING_PLAY` (aus) mit `pass`, `carry`, `high`: Flanken höchstens 9,0, Kopfballtore
 im Rauschen. Bleibt aus. I7/I14 offen – nächster Hebel Grundordnung im Ballbesitz oder Verwertung aus 9–12 m (Nutzerentscheid).
+**Druckanteil – Diagnose 2026-12-06** (`docs/FIS-2.0-23-DRUCK.md`): Auch nach StatsBomb-Maß (Verteidiger läuft selbst an) 72–82 % der
+Pässe unter Druck; frei Angenommene werden binnen 1,2–1,8 s angelaufen, zu vier Fünfteln vom Jäger. Proben mit `PRESS_BASE` und
+`PRESS_RESIST` (aus): einzeln ohne Wirkung, zusammen < 2 m 12–14 %, < 5 m 56–64 %, aber kaum noch Ballverluste. Braucht neues
+Abwehr- und Angriffsmodell (Mittelfeldblock, Abspiel vor dem Kontakt) – Nutzerentscheid.
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
 Reihenfolge: erst die Spielqualität (A), dann Ausbau des Bestehenden (B), dann die neuen Ideen (C). Der Test auf einem echten
