@@ -46,5 +46,28 @@ Beobachtungen:
   stehenden Block: Pass in die Tiefe, Doppelpass, Dribbling in freie Räume) – sonst wird das Spiel ruhiger und torärmer. Wie weit der
   Druck sinken soll, ist eine Nutzerentscheidung.
 
+## E. Teil 3: Angriff gegen den stehenden Block (Nutzerentscheid „A“, erster Durchgang)
+Werkzeug `goaldiag` (30 Spiele je Format): Woher kommen Schüsse und Tore?
+
+| | 5er | 7er | 9er | Großfeld |
+|---|---|---|---|---|
+| Schüsse ohne / mit `BLOCK` | 26,7 / 21,0 | 24,0 / 18,4 | 26,0 / 22,8 | 23,3 / 18,0 |
+| Schüsse ≤ 10 s nach Ballgewinn (ohne `BLOCK`) | 89 % | 86 % | 78 % | 63 % |
+| Ballgewinne je Spiel ohne / mit | 56,4 / 50,6 | 62,1 / 50,3 | 78,8 / 67,5 | 75,8 / 64,7 |
+| Strafraumbetretungen ohne / mit | 63,8 / 68,1 | 42,6 / 37,8 | 26,4 / 20,5 | 11,9 / 7,8 |
+| gelungene Dribblings ohne / mit | 3,5 / 2,0 | 4,6 / 1,9 | 6,6 / 4,2 | 10,1 / 4,3 |
+
+Befund: Fast alle Schüsse entstehen kurz nach einem Ballgewinn. Weniger Druck heißt weniger Ballgewinne und damit weniger Schüsse; der
+Angriff gegen eine geordnete Abwehr ist schwach (weniger Strafraumbetretungen, halb so viele gelungene Dribblings).
+
+Proben (alle aus):
+- `relZone` 0,33 (`release` nur außerhalb des Angriffsdrittels; vorn bleibt das Eins-gegen-eins): Tore 2,50 / 2,00 / 2,00 / 1,73,
+  Dribblings Großfeld 4,3 → 6,0, Druck < 2 m unverändert 18–26 %.
+- dazu `gap` 3,5 m (näher stellen): Tore 2,63 / 1,90 / 2,70 / 2,03, Schüsse weiter 20–28 % unter dem Stand ohne `BLOCK`.
+
+Ergebnis: Ein einzelner Hebel holt die Tore nicht zurück. Nötig wäre ein stärkerer Angriff gegen den geordneten Gegner (Spielverlagerung
+auf die freie Seite, Pass in die Tiefe hinter die Kette, Doppelpass am Strafraum, Eins-gegen-eins im Angriffsdrittel) – ein eigenes
+Vorhaben über mehrere Schritte.
+
 ## D. Risiken
 Mit Schalter aus keine.

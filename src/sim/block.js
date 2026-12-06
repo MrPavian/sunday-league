@@ -13,16 +13,17 @@
 //          gap Meter torseitig vor den Adressaten, statt mit dem Ball am Annahmepunkt anzukommen.
 //   release – Angriff: Steht ein Gegner höchstens front Meter vor dem Ballführenden (Richtung Tor, Kegel cone), entscheidet er sofort
 //          (Bedenkzeit quick s) und gilt als bedrängt (ai/decide.js underPressure) – Abspiel vor dem Kontakt statt Dribbling in den
-//          Verteidiger. Nicht in Schusslage.
+//          Verteidiger. Nicht in Schusslage und nur bis relZone · halbe Länge (Angriffsdrittel: Eins-gegen-eins bleibt erlaubt).
 // Alle Werte Spielwerte.
 import { attackDir } from './players.js';
 import { styleOf } from './plan.js';
 
-export const BLOCK = { on: false, hold: true, gap: 6, zone: -1 / 3, mid: 1 / 3, side: 0.8, turned: true, touch: true, touchT: 0.6, flight: false, release: false, front: 4.5, cone: 0.6, quick: 0.15 };
+export const BLOCK = { on: false, hold: true, gap: 6, zone: -1 / 3, mid: 1 / 3, side: 0.8, turned: true, touch: true, touchT: 0.6, flight: false, release: false, front: 4.5, cone: 0.6, quick: 0.15, relZone: 9 };
 
 // Steht vor dem Ballführenden p (Richtung gegnerisches Tor) ein Gegner im Weg?
 export function blockedAhead(m, p) {
   const s = attackDir(m, p.team);
+  if (p.pos.x * s > m.pitch.halfLength * BLOCK.relZone) return false;
   for (const o of m.players) {
     if (o.team === p.team || o.role === 'gk' || o.state !== 'normal') continue;
     const rx = o.pos.x - p.pos.x, rz = o.pos.z - p.pos.z, d = Math.hypot(rx, rz);
