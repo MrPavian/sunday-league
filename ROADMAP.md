@@ -106,6 +106,31 @@ Ballgewinn; Tore aus geordnetem Angriff bleiben gleich. Großfeld: geordneter An
 19 m vor dem Tor. `ATTACK_SET` (aus) mit `box`, `ahead` ohne Wirkung. Nächste Kandidaten: Pass in die Tiefe hinter die Kette,
 Dribbling, Doppelpass (Nutzerentscheid).
 
+### FIS 2.0 – Verhalten der Spielerrollen und Positionen (Nutzerauftrag 2026-12-06)
+Wortlaut: „Stürmerverhalten, Mittelfeld, Abwehr, Torwart bzw. Verhalten einzelner Spielerrollen, Positionen muss auf die Roadmap.“
+Ausgangslage: Die Feinrollen sind schon berechnet (`src/sim/roles.js`, Schritt 4: TW, IV/AV, 6/8/10, FL, MS/FS, Seite L/C/R, alle
+Formate nach Nutzerentscheid E3), das Spiel nutzt sie aber nicht – heute entscheidet nur die Grundrolle (gk/def/mid/fwd). Befunde der
+letzten Schritte, die an den Rollen hängen:
+- Stürmer bringen auf dem Großfeld 74 % der Bälle selbst ins Angriffsdrittel, der zweite Stürmer steht auf Ballhöhe, vorn 0,74 Mitspieler
+  gegen 3,6 Gegner (`docs/FIS-2.0-25-ANGRIFF.md`); geordnete Angriffe erreichen den Strafraum nur in 4,5 %.
+- Außen im Mittelfeld stehen im Mittel 10,5 m hinter dem Ball (`docs/FIS-2.0-22-FLUEGEL.md`); Flanken 8,3 je Spiel (PL 22,4).
+- Den Druck macht immer der Nächste (Jäger), egal welche Rolle (`docs/FIS-2.0-23-DRUCK.md`).
+- Kopfballtore 2,2 %, Kopfbälle aus 9–12 m kaum verwandelt (I7/I14).
+
+Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einzeln messen, Werte belegt oder als Spielwert markiert):
+1. **Diagnose je Rolle** (nur messen): Positionen im Ballbesitz und gegen den Ball, Laufwege, Aktionen (Pässe, Dribblings, Zweikämpfe,
+   Schüsse, Flanken, Kopfbälle) je Feinrolle und Format; Vergleich mit belegten Profi-Werten, wo es sie gibt.
+2. **Stürmer (MS, FS):** Tiefe und Abseitslinie halten, Läufe hinter die Kette, Wandspieler/Ablage, Strafraum besetzen bei Flanken,
+   Flügelstürmer diagonal nach innen, Pressing als erste Linie.
+3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen
+   den Linien, Steilpass, Abschluss vom Strafraumrand; Flügel Breite halten, 1-gegen-1, Flanke.
+4. **Abwehr (IV, AV):** Linie und Abseitsfalle, Herausrücken auf den Gegenspieler, Absichern; AV Breite, Hinterlaufen, Rückwärtsbewegung,
+   Flanken verhindern; Spieleröffnung.
+5. **Torwart (TW):** Stellungsspiel, Herauslaufen, Flanken abfangen, Spieleröffnung kurz/lang, mitspielen hinter hoher Linie
+   (überschneidet sich mit Phase 3 Punkt 9 Torwart).
+6. **Zusammenspiel:** mit `BLOCK` (Rollen im Mittelfeldblock) und `ATTACK_SET` (Angriff gegen geordneten Gegner) messen; Nutzerentscheid
+   zum Einschalten.
+
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
 Reihenfolge: erst die Spielqualität (A), dann Ausbau des Bestehenden (B), dann die neuen Ideen (C). Der Test auf einem echten
 Android-Gerät steht nach Nutzerentscheid ganz am Ende.
