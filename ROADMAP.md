@@ -101,6 +101,10 @@ der Pressingzone, Anlaufen nur bei Auslösern), `release` (Abspiel vor dem Konta
 – Nutzerentscheid zu Teil 3 (Angriff gegen stehenden Block). Teil 3 erster Durchgang: 63–89 % der Schüsse fallen ≤ 10 s nach Ballgewinn;
 mit `BLOCK` weniger Ballgewinne, Strafraumbetretungen und Dribblings. `relZone`, `gap` 3,5 holen die Tore nicht zurück – braucht
 eigenes Vorhaben „Angriff gegen geordneten Gegner“.
+**Angriff gegen geordneten Gegner 2026-12-06** (`docs/FIS-2.0-25-ANGRIFF.md`, Nutzerentscheid „A“): `BLOCK` kostet die Tore direkt nach
+Ballgewinn; Tore aus geordnetem Angriff bleiben gleich. Großfeld: geordneter Angriff erreicht den Strafraum nur in 4,5 %, letzte Linie
+19 m vor dem Tor. `ATTACK_SET` (aus) mit `box`, `ahead` ohne Wirkung. Nächste Kandidaten: Pass in die Tiefe hinter die Kette,
+Dribbling, Doppelpass (Nutzerentscheid).
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
 Reihenfolge: erst die Spielqualität (A), dann Ausbau des Bestehenden (B), dann die neuen Ideen (C). Der Test auf einem echten

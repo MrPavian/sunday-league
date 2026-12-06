@@ -14,6 +14,7 @@ import { SPACE, arrival, control } from '../space.js';
 import { RUNS, depthRun, lineErr, offsideLineX, offsideSelf, rollLineErr } from '../runs.js';
 import { TRANSITION, transitionOf } from '../transition.js';
 import { WING_PLAY, wingOn } from '../wing.js';
+import { ATTACK_SET } from '../attack.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -178,6 +179,8 @@ export function anchor(m, p, possession) {
       // In die Tiefe: auf Höhe der letzten Linie lauern, bereit zum Start.
       // Auch ohne Befehl, wenn hinter der gegnerischen Abwehr Platz ist (siehe lurking).
       if ((st.through > 0.3 || (!drops && lurking(m, p) > 0)) && m.defLine) x = Math.max(x, m.defLine[1 - p.team] * s - 1);
+      // Angriff gegen den geordneten Gegner (attack.js ATTACK_SET.ahead): Ball in der gegnerischen Hälfte – an die letzte Linie.
+      if (ATTACK_SET.on && ATTACK_SET.ahead && bx > 0 && m.defLine) x = Math.max(x, m.defLine[1 - p.team] * s - OFFSIDE_MARGIN);
       x = Math.min(x, top) * s;
     }
     // Ball außen im letzten Drittel: Stürmer zwischen die Pfosten, der Mittelfeldmann von der anderen
@@ -185,7 +188,9 @@ export function anchor(m, p, possession) {
     const wideBall = Math.abs(ball.pos.z) > pitch.halfWidth * WIDE_LANE && bx > pitch.halfLength * BOX_RUN_FROM;
     const farMid = p.role === 'mid' && Math.sign(p.home.z) === -Math.sign(ball.pos.z) && Math.abs(p.home.z) > pitch.halfWidth * 0.3;
     // Steht die Spitze nah am Ball, bleibt sie Anspielstation (Doppelpass, Ablage) – dann läuft nur der ballferne Außen.
-    if (wideBall && ((p.role === 'fwd' && dist2d(p.pos, ball.pos) > 9) || farMid)) {
+    // Angriff gegen den geordneten Gegner (attack.js ATTACK_SET.box): Ball im Angriffsdrittel, auch in der Mitte – Stürmer in den Strafraum.
+    const setBox = ATTACK_SET.on && ATTACK_SET.box && p.role === 'fwd' && bx > pitch.halfLength * ATTACK_SET.from;
+    if ((wideBall || setBox) && ((p.role === 'fwd' && dist2d(p.pos, ball.pos) > 9) || (wideBall && farMid))) {
       const gap = boxAttackOn(m) ? boxGap(m, p.team, p) : null;
       if (gap) {
         // BOX_ATTACK: in die Lücke statt an einen festen Punkt (vor der Flanke onside, siehe Abseitsgrenze unten).
@@ -306,10 +311,11 @@ export function supportSpot(m, p, dt) {
     // Nicht auf den Ballführenden drauflaufen: Anspielstation heißt Abstand (Spielwert), sonst Gewühle am Ball.
     if (SUPPORT_FREE.on && !back) score -= Math.max(0, SUPPORT_FREE.near - dist2d(c, ball.pos)) * 0.5;
     if (demands) for (const o of m.players) if (o.team !== p.team && dist2d(o.pos, c) < 3) score -= 0.4; // Spielmacher sucht sich freie Räume
+    const nearK = ATTACK_SET.on && ATTACK_SET.ahead && p.role === 'fwd' && ball.pos.x * s > 0 ? ATTACK_SET.nearK : 1;
     for (const o of m.players) {
       if (o.team === p.team) continue;
       const d = dist2d(o.pos, c);
-      if (d < 4) score -= 4 - d;
+      if (d < 4) score -= (4 - d) * nearK;
       if (distToSegment(o.pos, ball.pos, c) < 1.2) score -= 1.5;
     }
     for (const t of m.players) {
