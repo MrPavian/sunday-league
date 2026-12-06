@@ -87,6 +87,10 @@ Nachtrag 2026-12-06: auch mit aktivem Druck (Gegner < 5 m läuft an) 52–57 % �
 **Phase 5 Abschlussaudit ✅ 2026-12-06** (`docs/FIS-2.0-21-ABSCHLUSSAUDIT.md`): vitest 1756/1756, Build, E2E, Determinismus gleich,
 Langzeit 8 Saisons ohne Fehler, Regression 0 Warnungen, Rechenzeit unverändert. Großfeld (match-audit): 2,78 Tore, 4,2 Abseits.
 Offen: Druckanteil, Tore Großfeld etwas niedrig, Kopfballtore 5 %, Phase 3 Punkte 7–10.
+**Kopfball und Flügelspiel 2026-12-06** (`docs/FIS-2.0-22-FLUEGEL.md`, I7/I14): Befund Großfeld 8,3 Flanken je Spiel (PL 22,4), 1,1
+Kopfbälle aufs Tor (PL 4,0 Kopfballschüsse), Kopfballtore 2,2 %. Der Ball kommt zu selten außen an (14,5 Ballbesitze außen vorn je Spiel),
+die Außen im Mittelfeld stehen 10,5 m hinter dem Ball. `WING_PLAY` (aus) mit `pass`, `carry`, `high`: Flanken höchstens 9,0, Kopfballtore
+im Rauschen. Bleibt aus. I7/I14 offen – nächster Hebel Grundordnung im Ballbesitz oder Verwertung aus 9–12 m (Nutzerentscheid).
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
 Reihenfolge: erst die Spielqualität (A), dann Ausbau des Bestehenden (B), dann die neuen Ideen (C). Der Test auf einem echten

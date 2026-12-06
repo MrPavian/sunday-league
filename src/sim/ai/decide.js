@@ -14,6 +14,7 @@ import { MIND, MIND_FX, mindOf, mindWeak } from '../mind.js';
 import { LEVEL_TOL } from '../offside.js';
 import { RUNS, offsideNow, seeChance } from '../runs.js';
 import { TRANSITION, transitionSecure } from '../transition.js';
+import { WING_PLAY, wingOn } from '../wing.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, supportSpot } from './support.js';
@@ -205,7 +206,7 @@ function carryIntent(m, p, oppGoal, wall) {
   const { pitch } = m;
   const st = styleOf(m, p.team);
   // Flügelspiel: Wer außen ist, bleibt außen und geht bis zur Grundlinie.
-  const onWing = Math.abs(p.pos.z) > pitch.halfWidth * 0.4 && (st.cross > 0.7 || st.channel === 'wide');
+  const onWing = Math.abs(p.pos.z) > pitch.halfWidth * 0.4 && (st.cross > 0.7 || st.channel === 'wide' || (WING_PLAY.carry && wingOn(m) && st.channel !== 'centre' && p.pos.x * attackDir(m, p.team) > pitch.halfLength * WING_PLAY.from));
   // Auch ohne Befehl: Wer außen den Ball hat, bleibt bis zum letzten Drittel außen und zieht erst
   // dann nach innen – vorher liefen alle sofort zur Mitte (gemessen: 74–86 % der Angriffe zentral).
   const keepWide = !onWing && st.channel !== 'centre' && Math.abs(p.pos.z) > pitch.halfWidth * WIDE_LANE && Math.abs(p.pos.x - oppGoal.x) > pitch.halfLength * 0.4;

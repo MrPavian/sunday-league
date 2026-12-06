@@ -13,6 +13,7 @@ import { opponentNear } from './context.js';
 import { SPACE, arrival, control } from './space.js';
 import { RUNS, offsideNow, seeChance } from './runs.js';
 import { TRANSITION, transitionOf } from './transition.js';
+import { WING_PLAY, wingOn } from './wing.js';
 
 // a – Passauftrag; cone, outfieldThrow, zone wie in pass(); view – Wahrnehmung { mates, opps } oder null (alles).
 export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = null }) {
@@ -59,6 +60,8 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
       const free = !opps.some((o) => o.team !== p.team && dist2d(o.pos, t.pos) < 3.5);
       if (free) score += WIDE_OPEN * (st.channel === 'wide' ? 1.6 : st.channel === 'centre' ? 0.3 : 1);
     }
+    // Flügelspiel (WING_PLAY.pass, wing.js): freier Mann außen vorn zählt mehr.
+    if (ai && WING_PLAY.pass && wingOn(m) && !a.lofted && t.role !== 'gk' && Math.abs(t.pos.z) > pitch.halfWidth * WIDE_LANE && t.pos.x * attackDir(m, p.team) > pitch.halfLength * WING_PLAY.from && st.channel !== 'centre' && !opps.some((o) => o.team !== p.team && dist2d(o.pos, t.pos) < WING_PLAY.free)) score += WING_PLAY.bonus;
     // Angriffsseite und -kanal: dorthin wird der Ball eher verteilt (nicht bei Rückpässen).
     if (ai && (st.focus || st.channel) && (t.pos.x - p.pos.x) * attackDir(m, p.team) > -2) score += laneScore(m, p, st, t.pos) * 0.7;
     // Umschalten nach Ballgewinn (TRANSITION.look, transition.js): Gegner ungeordnet – der Pass nach vorn zählt mehr.

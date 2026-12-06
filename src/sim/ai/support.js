@@ -13,6 +13,7 @@ import { baseSpeed } from '../context.js';
 import { SPACE, arrival, control } from '../space.js';
 import { RUNS, depthRun, lineErr, offsideLineX, offsideSelf, rollLineErr } from '../runs.js';
 import { TRANSITION, transitionOf } from '../transition.js';
+import { WING_PLAY, wingOn } from '../wing.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -164,6 +165,8 @@ export function anchor(m, p, possession) {
       // Defensiv: Das Mittelfeld bleibt hinter dem Ball statt sich davor anzubieten.
       const hold = clamp((-commitment(m, p.team) - 0.15) / 0.6, 0, 1);
       x = Math.min(Math.max(x * s, bx + 2 - 5 * hold), top) * s;
+      // Flügelspiel (WING_PLAY.high, wing.js): Ball vor at · halbe Länge – die Außen rücken vor den Ball.
+      if (WING_PLAY.high && wingOn(m) && bx > pitch.halfLength * WING_PLAY.at && Math.abs(p.home.z) > pitch.halfWidth * 0.3 && st.channel !== 'centre') x = Math.min(Math.max(x * s, bx + WING_PLAY.push), top) * s;
     }
     else if (p.role === 'fwd') {
       // „Stürmer lässt sich fallen" (dropK): kurz vor den Ball, nicht lauern – sonst
