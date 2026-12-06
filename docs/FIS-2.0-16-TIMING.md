@@ -65,6 +65,10 @@ Mit `LINE_TRAP` kommen 3,2 % der Fallen zum Erfolg (vorher 1,7 %); das bringt +0
   20 Seeds im Mittel 7,5 statt 8,7). `tests/lines.test.js` 12 Seeds statt 3, Grenze 0,92 → 0,95 (Falle lässt Verteidiger
   absichtlich verspätet stehen). Standard-Tests in `tests/runtiming.test.js` und `tests/linetrap.test.js` auf „an“.
 
+## I. Feinjustierung 2026-12-06 (Nutzerentscheid)
+`depth`-Chance 0,5 → 0,35 (`linediag` 60 Spiele, Großfeld, mit `LINE_TRAP`): Abseits 5,68 → 4,95 je Spiel, Tore 2,48 → 2,48. Mit 0,25:
+4,82, Tore 2,23. Regressionsbasis Großfeld neu geschrieben.
+
 ## G. Risiken
 Mit Schalter aus keine. Mit Schalter an: `see` betrifft nur KI-Passgeber. `misjudge` und `depth` steuern die
 Läufe der KI-Mitspieler – auch wenn der Spieler selbst passt, stehen seine Stürmer dann öfter knapp im Abseits.

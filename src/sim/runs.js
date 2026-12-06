@@ -45,7 +45,8 @@ export function offsideNow(m, q, list = m.players) {
 //              gestreut um jitter · (1,2 − Qualität) s. Wer zu früh startet, steht beim Pass im Abseits; höchstens einmal je every s.
 // Qualität: Stürmer Technik (mit MIND-Schicht Antizipation), Passgeber Passen (mit MIND Übersicht), je 0…1. Alle Werte Spielwerte.
 // Eingeschaltet (Nutzerentscheid 2026-12-05: alle drei Teile, „1 ja 2 ja 3 ja“).
-export const RUN_TIMING = { on: true, misjudge: true, mis: 1.5, see: true, seeK: 0.4, depth: true, near: 3, gap: 8, chance: 0.5, lead: 0.15, jitter: 0.5, every: 3, run: 8, time: 1.5 };
+// depth.chance 0,5 → 0,35 (Nutzerentscheid 2026-12-06): Abseits Großfeld 5,7 → 5,0 je Spiel (Zielband 4–5), Tore gleich (60 Spiele).
+export const RUN_TIMING = { on: true, misjudge: true, mis: 1.5, see: true, seeK: 0.4, depth: true, near: 3, gap: 8, chance: 0.35, lead: 0.15, jitter: 0.5, every: 3, run: 8, time: 1.5 };
 const runQ = (m, p) => (MIND.on ? mindOf(p, 'anticipation') : cap1(vs(m, p, 'technique')));
 const passQ = (m, p) => (MIND.on ? mindOf(p, 'vision') : cap1(vs(m, p, 'passing')));
 // Neue Einschätzung der Linie (bei jeder neuen Platzwahl).

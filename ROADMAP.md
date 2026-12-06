@@ -69,7 +69,7 @@ wenn ein Angreifer an der Linie steht und der Ballführende gleich abspielt; jed
 **Timing und Fehler an der Abseitslinie 2026-12-05** (`docs/FIS-2.0-16-TIMING.md`, Schritt 11): `RUN_TIMING` (aus) – Stürmer
 schätzt die Linie je nach Qualität falsch (`misjudge`), Passgeber erkennt Abseits je nach Qualität (`see`), Lauf in die Tiefe mit
 Timingfehler (`depth`). Zusammen Abseits 2,1 → 5,5 je Spiel (Großfeld), Tore gleich, Passquote −2,5. **Eingeschaltet** zusammen mit `LINE_TRAP`
-(Nutzerentscheid 2026-12-05), Regressionsbasis Großfeld neu geschrieben. Offen: Kette rückt aus dem Stand zu langsam heraus (Antizipation).
+(Nutzerentscheid 2026-12-05), Regressionsbasis Großfeld neu geschrieben. Feinjustierung 2026-12-06: `depth`-Chance 0,5 → 0,35, Abseits 5,7 → 5,0. Offen: Kette rückt aus dem Stand zu langsam heraus (Antizipation).
 **Antizipation der Kette 2026-12-05** (`docs/FIS-2.0-17-ANTIZIPATION.md`, Schritt 12): `LINE_TRAP.antic` (aus) – Falle schon bei
 Ballkontrolle oder Pass unterwegs, Reaktion schneller je nach Qualität. Die Stürmer weichen im gleichen Maß zurück; Falle nicht
 erfolgreicher (2,7 % statt 3,2 %), Abseits 5,7 → 6,2. Bleibt aus.

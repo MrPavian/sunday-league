@@ -50,3 +50,18 @@ Schalter aus: Prüfsumme 8 Plätze × 2 Seeds gleich (bitgleich). vitest 1753/17
 
 ## E. Risiken
 Mit Schalter aus keine.
+
+## F. Nachtrag 2026-12-06: aktiver Druck
+Das Maß „Gegner unter 2 m beim Abspiel“ zählt auch Gegner, die nicht angreifen. Nachgemessen mit aktivem Druck wie bei StatsBomb (Gegner
+läuft mit mehr als 1 m/s auf den Passgeber zu; `integdiag`, 30 Spiele je Format):
+
+| | 5er | 7er | 9er | Großfeld |
+|---|---|---|---|---|
+| Gegner < 2 m (bisheriges Maß) | 66,2 % | 66,1 % | 57,2 % | 56,7 % |
+| aktiver Druck, Gegner < 5 m | 56,9 % | 56,4 % | 51,8 % | 52,7 % |
+| aktiver Druck, Gegner < 2 m | 40,2 % | 37,8 % | 32,2 % | 32,7 % |
+| Gegner < 2 m vor dem Passgeber | 59,0 % | 56,6 % | 47,6 % | 48,1 % |
+
+Ergebnis: Auch mit aktivem Druck bis 5 m fallen 52–57 % der Pässe unter Druck, etwa fünfmal so viele wie in der Serie A (etwa 10,5 %,
+StatsBomb ab etwa 5 m). Der hohe Druckanteil ist ein echter Befund, kein Artefakt des Maßes. Er bleibt offen; alle bisherigen einzelnen
+Eingriffe (Schritte 8e, 9, `MARK_LOOSE`, `QUICK_PLAY`) senken ihn nicht ohne Nebenwirkung.
