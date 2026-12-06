@@ -20,7 +20,7 @@ import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { POSSESS, safeOption, spaceAhead } from '../possess.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
-import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, supportSpot } from './support.js';
+import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, overlap, supportSpot } from './support.js';
 import { THROWIN, freeKickChoice, longThrowReady, throwInTarget } from './setplays.js';
 import { opponentNear, topSpeed } from '../context.js';
 import { PERCEPTION, perceiveAll } from '../perception.js';
@@ -214,7 +214,7 @@ export function outfieldIntent(m, p, dt) {
   }
   // Engagiert nach vorn: Läufe nach vorn (Anbieten vor dem Ball) werden gesprintet – mehr
   // Leute vor dem Ball, dafür fehlen sie beim Ballverlust hinten, und es kostet Kraft.
-  const run = t.type === 'support' && dx * attackDir(m, p.team) > 1.5 && commitment(m, p.team) > 0.3;
+  const run = t.type === 'support' && dx * attackDir(m, p.team) > 1.5 && (commitment(m, p.team) > 0.3 || (ROLE_PLAY.on && ROLE_PLAY.fb && p.role === 'def' && roleOf(m, p) === 'AV' && overlap(m, p) > 0));
   // Freilaufen (Punkt 20): Wer sich anbietet, läuft zügig in den freien Raum – vorher Trab (75 %) und Sprint erst ab 9 m Rückstand;
   // gemessen lagen die Anbietenden im Schnitt 7 m hinter ihrem Laufziel und kamen nie an (Rasenplatz, 20 Spiele).
   const offer = SUPPORT_FREE.on && t.type === 'support' && p.role !== 'def';

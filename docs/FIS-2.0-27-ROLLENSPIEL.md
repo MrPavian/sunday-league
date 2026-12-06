@@ -59,5 +59,26 @@ Befund: Die IV spielen kaum mehr Pässe, weil sie den Ball selten bekommen (Ball
 zurück zu den IV wird kaum gespielt; Ballbesitze dauern im Mittel nur wenige Sekunden (`docs/FIS-2.0-25-ANGRIFF.md`). Das Rollenbild
 hängt am Ballbesitzspiel insgesamt: Ball halten, zurück- und querspielen, neu aufbauen. `dist` bleibt aus.
 
+## F. Teil B: Außenverteidiger und Torwart (Nutzerentscheid „A, dann B dann C“)
+Befund: Das Aufrücken des Außenverteidigers (`overlap`, `src/sim/ai/support.js`) setzt ein Engagement über 0,15 voraus; im Stil
+„ausgewogen“ ist es etwa 0 – der AV rückte nie auf und flankte nie. Rückt sein Laufziel vor, hängt er 15–25 m dahinter (Abwehrspieler
+traben mit 75 % und sprinten erst ab 9 m Rückstand).
+
+`fb` (`ROLE_PLAY`, aus): Ball in der gegnerischen Hälfte – der ballnahe AV rückt mit Anteil `fbJ` = 0,7 auf und läuft dabei wie bei einem
+Lauf nach vorn (Sprint ab 3 m Rückstand). Neuer Test in `tests/roleplay.test.js`.
+
+| Großfeld, 4 Systeme × 24 Spiele | aus | `fb` ohne Sprint | `fb` |
+|---|---|---|---|
+| AV: Abstand zum eigenen Tor im Ballbesitz | 32,2 m | 32,9 m | 34,4 m |
+| AV: Flanken je Spiel | 0,00 | 0,03 | 0,05 |
+| Flanken je Spiel (`hdrdiag`, 200 Spiele) | 8,39 | 7,96 | 8,71 |
+| Tore je Spiel (`hdrdiag` / `possdiag`) | 2,44 / 2,47 | 2,40 / – | 2,45 / 2,07 |
+
+Ergebnis: kaum Wirkung – die Angriffe dauern im Mittel nur wenige Sekunden, der AV kommt nicht an. `fb` bleibt aus.
+
+Torwart: Vergleichswert FIFA Training Centre (U20-Frauen-WM): Torhüter halten 30,6 % (2022) bzw. 34,7 % (2024) der Eins-gegen-eins. Das
+Spiel zählt nur das Hineinwerfen in die Füße (`beaten`, 1,6 je Spiel verloren gegen 6,1 Paraden/Fänge auf dem Großfeld), nicht alle
+Eins-gegen-eins; ein sauberer Vergleich braucht eine eigene Zählung. Keine Änderung.
+
 ## D. Risiken
 Mit Schalter aus keine.

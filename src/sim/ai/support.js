@@ -239,7 +239,9 @@ export function lurking(m, p) {
 // Schiebt dieser Abwehrspieler bei Ballbesitz mit nach vorn? Nur der ballnahe von
 // mindestens zwei, nie einer aus der Restverteidigung. 0 … 1, je nach Engagement.
 export function overlap(m, p) {
-  const j = clamp((commitment(m, p.team) - 0.15) / 0.6, 0, 1);
+  let j = clamp((commitment(m, p.team) - 0.15) / 0.6, 0, 1);
+  // Rollenverhalten (roleplay.js ROLE_PLAY.fb): Außenverteidiger rückt bei Ball in der gegnerischen Hälfte auch ohne offensiven Stil mit auf.
+  if (ROLE_PLAY.on && ROLE_PLAY.fb && m.ball.pos.x * attackDir(m, p.team) > 0 && roleOf(m, p) === 'AV') j = Math.max(j, ROLE_PLAY.fbJ);
   if (j <= 0 || !m.ball.pos.z) return 0;
   const defs = m.players.filter((d) => d.team === p.team && d.role === 'def' && d.state === 'normal');
   if (defs.length < 2 || staysBack(m, p, styleOf(m, p.team))) return 0;

@@ -11,11 +11,15 @@
 //   dist   – Verteiler: IV und 6er in der eigenen Hälfte ohne Schuss spielen mit Chance kd auf den am weitesten vorn stehenden freien
 //            Mitspieler (dGap bis dReach m, höchstens dBack m zurück, kein Gegner < 2,5 m, Passweg frei), statt den Ball nach vorn
 //            zu tragen (ai/decide.js aiDecide). Gemessen: IV passen weniger als MS (echt etwa viermal so viel, FA).
+//   fb     – Außenverteidiger: Ball in der gegnerischen Hälfte – der ballnahe AV rückt mit Anteil fbJ zum Ball auf (ai/support.js
+//            overlap), auch ohne offensiven Stil. Gemessen: Im Stil „ausgewogen“ ist das Engagement etwa 0, der AV rückte nie auf und
+//            flankte nie (0,00 je Spiel). Beim Aufrücken läuft er wie bei einem Lauf nach vorn (Sprint ab 3 m Rückstand statt Trab und
+//            Sprint erst ab 9 m; ai/decide.js) – sonst hing er 15–25 m hinter seinem Laufziel.
 //   six    – Der 6er steht sixBack m tiefer als sein Systemplatz ergäbe, im Ballbesitz wie gegen den Ball (ai/support.js anchor).
 // Alle Werte Spielwerte.
 import { teamRoles } from './roles.js';
 
-export const ROLE_PLAY = { on: false, layoff: true, k: 0.6, gap: 4, reach: 16, six: false, sixBack: 6, build: false, bDepth: 16, bWide: 0.45, gkReach: 25, dist: false, kd: 0.7, dGap: 4, dReach: 25, dBack: 6 };
+export const ROLE_PLAY = { on: false, layoff: true, k: 0.6, gap: 4, reach: 16, six: false, sixBack: 6, build: false, bDepth: 16, bWide: 0.45, gkReach: 25, dist: false, kd: 0.7, dGap: 4, dReach: 25, dBack: 6, fb: false, fbJ: 0.7 };
 
 // Feinrolle von p ('TW', 'IV', …) – je Spiel zwischengespeichert, alle 2 s neu (Wechsel, Systemwechsel).
 export function roleOf(m, p) {

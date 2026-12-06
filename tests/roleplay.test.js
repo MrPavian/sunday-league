@@ -29,6 +29,20 @@ describe('Verhalten der Spielerrollen (ROLE_PLAY)', () => {
     expect(keep.six).toBe(false);
     expect(keep.build).toBe(false);
     expect(keep.dist).toBe(false);
+    expect(keep.fb).toBe(false);
+  });
+  it('fb: Außenverteidiger rückt bei Ball in der gegnerischen Hälfte auch ohne offensiven Stil auf', async () => {
+    const { overlap } = await import('../src/sim/ai/support.js');
+    const m = match433();
+    const av = m.players.find((p) => p.team === 0 && roleOf(m, p) === 'AV');
+    const s = attackDir(m, 0);
+    m.ball.pos = { x: 12 * s, y: 0.11, z: Math.sign(av.home.z) * 15 };
+    m.ball.lastTouch = m.players.find((p) => p.team === 0 && p.role === 'mid').id;
+    Object.assign(ROLE_PLAY, { on: false });
+    const off = overlap(m, av);
+    Object.assign(ROLE_PLAY, { on: true, layoff: false, fb: true });
+    expect(overlap(m, av)).toBeGreaterThan(off);
+    expect(overlap(m, av)).toBeGreaterThanOrEqual(keep.fbJ);
   });
   it('roleOf liefert die Feinrolle aus roles.js', () => {
     const m = match433();

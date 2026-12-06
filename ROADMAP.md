@@ -131,6 +131,8 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    je Ballbesitz (Opta 2,84–5,1 je Spielzug), 46–58 % ohne Pass. Ursache: 36–42 % der geplanten KI-Pässe verfallen (Sperre nach der
    Dribbel-Berührung). `POSSESS` (aus): `exec` (+31 % gespielte Pässe), `keep`; zusammen 1,0–1,3 Pässe je Ballbesitz. Offen: Passquote,
    Ballverluste beim Dribbeln. Danach B (AV, TW), dann C (Zwischenstand, Einschalten).
+   **B 2026-12-06**: `ROLE_PLAY.fb` (aus) – AV rückt im Stil „ausgewogen“ nie auf (Engagement ≈ 0) und hängt 15–25 m hinter dem
+   Laufziel; mit Schalter kaum Wirkung (Flanken AV 0,00 → 0,05). Torwart: kein sauberer Vergleich (eigene Zählung nötig), keine Änderung.
 2. **Stürmer (MS, FS):** Tiefe und Abseitslinie halten, Läufe hinter die Kette, Wandspieler/Ablage, Strafraum besetzen bei Flanken,
    Flügelstürmer diagonal nach innen, Pressing als erste Linie.
 3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen
