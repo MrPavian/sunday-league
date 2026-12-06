@@ -28,6 +28,7 @@ describe('Verhalten der Spielerrollen (ROLE_PLAY)', () => {
     expect(keep.on).toBe(false);
     expect(keep.six).toBe(false);
     expect(keep.build).toBe(false);
+    expect(keep.dist).toBe(false);
   });
   it('roleOf liefert die Feinrolle aus roles.js', () => {
     const m = match433();

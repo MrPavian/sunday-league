@@ -612,6 +612,24 @@ function aiDecide(m, p, oppGoal) {
       return;
     }
   }
+  // Rollenverhalten (roleplay.js ROLE_PLAY.dist): IV und 6er verteilen in der eigenen Hälfte, statt den Ball nach vorn zu tragen.
+  if (ROLE_PLAY.on && ROLE_PLAY.dist && p.pos.x * s0 < 0 && (p.role === 'def' || p.role === 'mid')) {
+    const r = roleOf(m, p);
+    if (r === 'IV' || r === '6') {
+      let best = null, bx = -Infinity;
+      for (const t of m.players) {
+        if (t.team !== p.team || t === p || t.role === 'gk' || t.state !== 'normal') continue;
+        const d = dist2d(t.pos, p.pos), ahead = (t.pos.x - p.pos.x) * s0;
+        if (d < ROLE_PLAY.dGap || d > ROLE_PLAY.dReach || ahead < -ROLE_PLAY.dBack) continue;
+        if (m.players.some((o) => o.team !== p.team && o.state === 'normal' && (dist2d(o.pos, t.pos) < 2.5 || distToSegment(o.pos, p.pos, t.pos) < 1.3))) continue;
+        if (ahead > bx) { bx = ahead; best = t; }
+      }
+      if (best && rng.chance(ROLE_PLAY.kd)) {
+        p.pending = { type: 'pass', targetId: best.id, ttl: 0.3, cone: -1 };
+        return;
+      }
+    }
+  }
   // Ein Mitspieler steht weiter vorn frei? Dann den Ball laufen lassen, statt allein
   // durch drei Leute zu dribbeln – wie oft, hängt vom Passspiel ab.
   const s = attackDir(m, p.team);

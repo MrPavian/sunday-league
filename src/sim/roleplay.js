@@ -8,11 +8,14 @@
 //   build  – Spielaufbau: Hält der eigene Torwart den Ball, kommen die IV breit an die Strafraumgrenze (bDepth m vor dem Tor, |z| =
 //            bWide · halbe Breite, ai/support.js anchor), und der Torwart sucht kurze Anspielstationen bis gkReach m statt 16 m
 //            (ai/keeper.js). Gemessen: TW 74 % der Pässe nach vorn, IV im Ballbesitz 32 m vor dem eigenen Tor.
+//   dist   – Verteiler: IV und 6er in der eigenen Hälfte ohne Schuss spielen mit Chance kd auf den am weitesten vorn stehenden freien
+//            Mitspieler (dGap bis dReach m, höchstens dBack m zurück, kein Gegner < 2,5 m, Passweg frei), statt den Ball nach vorn
+//            zu tragen (ai/decide.js aiDecide). Gemessen: IV passen weniger als MS (echt etwa viermal so viel, FA).
 //   six    – Der 6er steht sixBack m tiefer als sein Systemplatz ergäbe, im Ballbesitz wie gegen den Ball (ai/support.js anchor).
 // Alle Werte Spielwerte.
 import { teamRoles } from './roles.js';
 
-export const ROLE_PLAY = { on: false, layoff: true, k: 0.6, gap: 4, reach: 16, six: false, sixBack: 6, build: false, bDepth: 16, bWide: 0.45, gkReach: 25 };
+export const ROLE_PLAY = { on: false, layoff: true, k: 0.6, gap: 4, reach: 16, six: false, sixBack: 6, build: false, bDepth: 16, bWide: 0.45, gkReach: 25, dist: false, kd: 0.7, dGap: 4, dReach: 25, dBack: 6 };
 
 // Feinrolle von p ('TW', 'IV', …) – je Spiel zwischengespeichert, alle 2 s neu (Wechsel, Systemwechsel).
 export function roleOf(m, p) {

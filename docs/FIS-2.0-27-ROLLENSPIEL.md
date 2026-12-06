@@ -41,5 +41,23 @@ IV an der Strafraumgrenze als „nach vorn“ – der Spielaufbau vom Torwart is
 - Alle Schalter bleiben aus. Nächster Teil: Innenverteidiger und 6er als Verteiler (abspielen statt andribbeln), Stürmer bekommen den
   Ball seltener im Lauf aus der Tiefe und behaupten ihn öfter mit dem Rücken zum Tor.
 
+## E. Teil 2: Innenverteidiger und 6er als Verteiler (Nutzerauftrag „Gut weiter“)
+`dist` (IV, 6; `src/sim/ai/decide.js`): In der eigenen Hälfte ohne Schuss spielt der Spieler mit Chance `kd` = 0,7 auf den am weitesten vorn
+stehenden freien Mitspieler (4–25 m, höchstens 6 m zurück, kein Gegner < 2,5 m, Passweg frei), statt den Ball nach vorn zu tragen.
+
+| je Spieler und Spiel (Großfeld, 4 Systeme × 24 Spiele) | aus | `dist` | `dist` + `layoff` |
+|---|---|---|---|
+| IV: Pässe / Ballkontakte / Dribblings ≥ 2 s | 4,7 / 27,1 / 2,98 | 5,0 / 17,1 / 2,61 | 5,1 / 16,5 / 2,51 |
+| 6: Pässe / Ballkontakte | 4,8 / 36,5 | 5,6 / 32,0 | 6,5 / 39,9 |
+| MS: Pässe | 5,6 | 5,8 | 7,4 |
+| Verhältnis Pässe IV : MS (echt etwa 4 : 1, FA) | 0,84 | 0,86 | 0,69 |
+| Tore je Spiel (`posdiag`, 30 Spiele) | 2,47 | 2,40 | 2,40 |
+
+7er (`dist` + `layoff`): IV Pässe 6,0 → 7,0, MS 5,4 → 6,0.
+
+Befund: Die IV spielen kaum mehr Pässe, weil sie den Ball selten bekommen (Ballkontakte sinken sogar). Der Ball läuft fast nur nach vorn,
+zurück zu den IV wird kaum gespielt; Ballbesitze dauern im Mittel nur wenige Sekunden (`docs/FIS-2.0-25-ANGRIFF.md`). Das Rollenbild
+hängt am Ballbesitzspiel insgesamt: Ball halten, zurück- und querspielen, neu aufbauen. `dist` bleibt aus.
+
 ## D. Risiken
 Mit Schalter aus keine.

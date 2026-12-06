@@ -125,7 +125,8 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    1-gegen-1 je Spiel. Vorschlag: zuerst Spielaufbau und Stürmer.
    **Teil 1 Spielaufbau und Stürmer 2026-12-06** (`docs/FIS-2.0-27-ROLLENSPIEL.md`): `ROLE_PLAY` (aus) – `layoff` (MS legt ab: Pässe
    5,6 → 7,5, Tore eher mehr), `six` (6er 5 m tiefer), `build` (nicht nötig: TW spielt schon 75 % kurz). Nächster Teil: IV und 6er als
-   Verteiler.
+   Verteiler. **Teil 2** `dist` (aus): IV passen kaum mehr (4,7 → 5,0), weil sie den Ball selten bekommen – es wird kaum zurück-
+   gespielt. Das Rollenbild hängt am Ballbesitzspiel insgesamt (Ball halten, zurück- und querspielen, neu aufbauen).
 2. **Stürmer (MS, FS):** Tiefe und Abseitslinie halten, Läufe hinter die Kette, Wandspieler/Ablage, Strafraum besetzen bei Flanken,
    Flügelstürmer diagonal nach innen, Pressing als erste Linie.
 3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen
