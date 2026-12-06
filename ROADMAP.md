@@ -95,6 +95,10 @@ im Rauschen. Bleibt aus. I7/I14 offen – nächster Hebel Grundordnung im Ballbe
 Pässe unter Druck; frei Angenommene werden binnen 1,2–1,8 s angelaufen, zu vier Fünfteln vom Jäger. Proben mit `PRESS_BASE` und
 `PRESS_RESIST` (aus): einzeln ohne Wirkung, zusammen < 2 m 12–14 %, < 5 m 56–64 %, aber kaum noch Ballverluste. Braucht neues
 Abwehr- und Angriffsmodell (Mittelfeldblock, Abspiel vor dem Kontakt) – Nutzerentscheid.
+**Mittelfeldblock 2026-12-06** (`docs/FIS-2.0-24-BLOCK.md`, Nutzerentscheid „A“): `BLOCK` (aus) – `hold`/`flight` (Jäger stellt außerhalb
+der Pressingzone, Anlaufen nur bei Auslösern), `release` (Abspiel vor dem Kontakt). Druck < 2 m 49–69 % → 18–25 %, < 5 m 72–82 % →
+49–58 %; Tore sinken (Großfeld 2,47 → 1,60, mit Block nur in der gegnerischen Hälfte 2,10). Bleibt aus; Zielkonflikt Druck gegen Tore
+– Nutzerentscheid zu Teil 3 (Angriff gegen stehenden Block).
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
 Reihenfolge: erst die Spielqualität (A), dann Ausbau des Bestehenden (B), dann die neuen Ideen (C). Der Test auf einem echten

@@ -15,6 +15,7 @@ import { LEVEL_TOL } from '../offside.js';
 import { RUNS, offsideNow, seeChance } from '../runs.js';
 import { TRANSITION, transitionSecure } from '../transition.js';
 import { WING_PLAY, wingOn } from '../wing.js';
+import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, supportSpot } from './support.js';
@@ -98,6 +99,8 @@ export function outfieldIntent(m, p, dt) {
     if (wall.corner && dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > 0.15) p.decideTimer = 0.15;
     // Pressingresistenz (PRESS_RESIST): Kommt ein Gegner heran, entscheidet er jetzt – bevor der ihn erreicht.
     if (PRESS_RESIST.on && dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > PRESS_RESIST.quick && pressComing(m, p)) p.decideTimer = PRESS_RESIST.quick;
+    // Abspiel vor dem Kontakt (block.js BLOCK.release): Gegner im Weg nach vorn – jetzt entscheiden, nicht hineindribbeln.
+    if (BLOCK.on && BLOCK.release && dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > BLOCK.quick && !shotOn(m, p, oppGoal) && blockedAhead(m, p)) p.decideTimer = BLOCK.quick;
     // Umschalten nach Ballgewinn (TRANSITION.secure, transition.js): frisch gewonnen und bedrängt – gleich abspielen, Ball sichern.
     if (TRANSITION.on && TRANSITION.secure && dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > TRANSITION.quick && transitionSecure(m, p)) p.decideTimer = TRANSITION.quick;
     // Abschlussinstinkt: In guter Lage vor dem Tor wird nicht lange gefackelt – sonst ist
@@ -125,6 +128,27 @@ export function outfieldIntent(m, p, dt) {
     if (ls && dBall > 1.2) {
       const dl = dist2d(p.pos, ls), k = INERTIA.on ? arriveScale(p, dl) : 1, n = norm(ls.x - p.pos.x, ls.z - p.pos.z);
       return { move: { x: n.x * k, z: n.z * k }, sprint: k >= 1 && dl > 1 && p.stamina > 0.25 };
+    }
+    // Mittelfeldblock (block.js BLOCK.hold): außerhalb der Pressingzone und ohne Auslöser nur stellen, gap m torseitig vor dem Ball.
+    if (BLOCK.on && BLOCK.hold && !ball.holder) {
+      const opp = getPlayer(m, ball.lastTouch);
+      const ps = m.pass, rcv = BLOCK.flight && ps && ps.team !== p.team && m.time - ps.time < 2 ? getPlayer(m, ps.targetId) : null;
+      const c = opp && opp.team !== p.team && opp.role !== 'gk' && dist2d(opp.pos, ball.pos) < 1.5 ? opp
+        : rcv && rcv.team !== p.team && rcv.role !== 'gk' && rcv.state === 'normal' && dist2d(rcv.pos, ball.pos) < dBall ? rcv : null;
+      if (c && !blockEngage(m, p.team, c)) {
+        const at = c === opp ? ball.pos : c.pos;
+        const og = norm(-s * pitch.halfLength - at.x, -at.z);
+        const tx = at.x + og.x * BLOCK.gap, tz = at.z + og.z * BLOCK.gap;
+        const dh = len(tx - p.pos.x, tz - p.pos.z);
+        if (dh < 0.4) return { move: { x: 0, z: 0 }, sprint: false };
+        let n = norm(tx - p.pos.x, tz - p.pos.z);
+        // Auf dem Weg zum Stellplatz nicht an den Ballführenden heran: Anteil auf ihn zu streichen (außen herum laufen).
+        if (dist2d(p.pos, at) < BLOCK.gap + 1) {
+          const u = norm(at.x - p.pos.x, at.z - p.pos.z), k = n.x * u.x + n.z * u.z;
+          if (k > 0) n = norm(n.x - k * u.x, n.z - k * u.z);
+        }
+        return { move: { x: n.x * intensity, z: n.z * intensity }, sprint: dh > 4 && p.stamina > 0.3 };
+      }
     }
     // Grunddruck nach Stil und Zone (team.js PRESS_BASE): außerhalb der Pressingzone den Ballführenden nur stellen.
     if (PRESS_BASE.on && !ball.holder) {
@@ -556,7 +580,7 @@ function aiDecide(m, p, oppGoal) {
     const dz = o.pos.z - p.pos.z;
     const d = len(dx, dz);
     return d < 2.2 && (dx * toG.x + dz * toG.z) / (d || 1) > 0.2;
-  }) || (PRESS_RESIST.on && PRESS_RESIST.early && pressComing(m, p)) || (TRANSITION.on && transitionSecure(m, p));
+  }) || (PRESS_RESIST.on && PRESS_RESIST.early && pressComing(m, p)) || (TRANSITION.on && transitionSecure(m, p)) || (BLOCK.on && BLOCK.release && blockedAhead(m, p));
   const selfish = hasProfile(p, 'solist') || hasProfile(p, 'ballmagnet') ? 0.75 : hasProfile(p, 'teamplayer') ? 1.2 : 1;
   // Befreiungsschlag: Bedrängt im eigenen Drittel schlägt die Abwehr den Ball lieber weg, als ihn im Aufbau zu verlieren.
   if (underPressure && pitch.boundary === 'lines' && p.role === 'def' && p.pos.x * s0 < -pitch.halfLength * CLEAR_ZONE && rng.chance(CLEAR_CHANCE * (1.2 - cap1(vs(m, p, 'passing'))) * errScale(vs(m, p, 'passing')) * (1 - 0.3 * st.risk))) {
