@@ -123,6 +123,9 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    ✅ 2026-12-06 (`docs/FIS-2.0-26-ROLLEN.md`): Stürmer sind die Ballführenden (meiste Kontakte, Dribblings, Verluste; passen öfter
    als IV, echt IV ≈ 4× MS laut FA); Spielaufbau über die Abwehr fehlt; 6 und 8 gleich tief; AV flanken nie; TW verliert 1,6
    1-gegen-1 je Spiel. Vorschlag: zuerst Spielaufbau und Stürmer.
+   **Teil 1 Spielaufbau und Stürmer 2026-12-06** (`docs/FIS-2.0-27-ROLLENSPIEL.md`): `ROLE_PLAY` (aus) – `layoff` (MS legt ab: Pässe
+   5,6 → 7,5, Tore eher mehr), `six` (6er 5 m tiefer), `build` (nicht nötig: TW spielt schon 75 % kurz). Nächster Teil: IV und 6er als
+   Verteiler.
 2. **Stürmer (MS, FS):** Tiefe und Abseitslinie halten, Läufe hinter die Kette, Wandspieler/Ablage, Strafraum besetzen bei Flanken,
    Flügelstürmer diagonal nach innen, Pressing als erste Linie.
 3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen

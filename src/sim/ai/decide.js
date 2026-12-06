@@ -16,6 +16,7 @@ import { RUNS, offsideNow, seeChance } from '../runs.js';
 import { TRANSITION, transitionSecure } from '../transition.js';
 import { WING_PLAY, wingOn } from '../wing.js';
 import { BLOCK, blockEngage, blockedAhead } from '../block.js';
+import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, supportSpot } from './support.js';
@@ -595,6 +596,21 @@ function aiDecide(m, p, oppGoal) {
   if (rng.chance(0.05 * st.passRate)) {
     p.pending = { type: 'pass', ttl: 0.3, cone: -0.2, optional: true };
     return;
+  }
+  // Rollenverhalten (roleplay.js ROLE_PLAY.layoff): Mittelstürmer legt auf einen freien Mitspieler neben oder hinter sich ab.
+  if (ROLE_PLAY.on && ROLE_PLAY.layoff && p.pos.x * s0 > 0 && roleOf(m, p) === 'MS') {
+    let best = null, bd = Infinity;
+    for (const t of m.players) {
+      if (t.team !== p.team || t === p || t.role === 'gk' || t.state !== 'normal') continue;
+      const d = dist2d(t.pos, p.pos);
+      if (d < ROLE_PLAY.gap || d > ROLE_PLAY.reach || (t.pos.x - p.pos.x) * s0 > 2) continue;
+      if (m.players.some((o) => o.team !== p.team && o.state === 'normal' && (dist2d(o.pos, t.pos) < 2.5 || distToSegment(o.pos, p.pos, t.pos) < 1.3))) continue;
+      if (d < bd) { bd = d; best = t; }
+    }
+    if (best && rng.chance(ROLE_PLAY.k)) {
+      p.pending = { type: 'pass', targetId: best.id, ttl: 0.3, cone: -1 };
+      return;
+    }
   }
   // Ein Mitspieler steht weiter vorn frei? Dann den Ball laufen lassen, statt allein
   // durch drei Leute zu dribbeln – wie oft, hängt vom Passspiel ab.

@@ -15,6 +15,7 @@ import { RUNS, depthRun, lineErr, offsideLineX, offsideSelf, rollLineErr } from 
 import { TRANSITION, transitionOf } from '../transition.js';
 import { WING_PLAY, wingOn } from '../wing.js';
 import { ATTACK_SET } from '../attack.js';
+import { ROLE_PLAY, roleOf } from '../roleplay.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -144,6 +145,14 @@ export function anchor(m, p, possession) {
   // Strafraumkante, das Mittelfeld davor.
   u = clamp(u, p.role === 'def' ? -0.74 : p.role === 'mid' ? -0.52 : -0.35, 0.82);
   let x = u * pitch.halfLength * s;
+  // Rollenverhalten (roleplay.js ROLE_PLAY.six): Der 6er steht tiefer als die übrigen zentralen Mittelfeldspieler.
+  const six = ROLE_PLAY.on && ROLE_PLAY.six && p.role === 'mid' && roleOf(m, p) === '6' ? ROLE_PLAY.sixBack : 0;
+  if (six) x = (x * s - six) * s;
+  // Spielaufbau (ROLE_PLAY.build): Torwart hält den Ball – IV breit an die Strafraumgrenze, als Anspielstation.
+  if (ROLE_PLAY.on && ROLE_PLAY.build && possession && p.role === 'def' && ball.holder != null && roleOf(m, p) === 'IV') {
+    const h = m.players.find((q) => q.id === ball.holder);
+    if (h && h.team === p.team && h.role === 'gk') return { x: (-pitch.halfLength + ROLE_PLAY.bDepth) * s, z: (Math.sign(p.home.z) || 1) * pitch.halfWidth * ROLE_PLAY.bWide };
+  }
   let boxRun = null; // z-Ziel für den Lauf in den Strafraum (s. u.)
   // Bei eigenem Ballbesitz: Die Abwehr bleibt hinter dem Ball, Mittelfeld und
   // Sturm bieten sich davor an – sonst gibt es keinen Pass nach vorne.
@@ -165,7 +174,7 @@ export function anchor(m, p, possession) {
     } else if (p.role === 'mid') {
       // Defensiv: Das Mittelfeld bleibt hinter dem Ball statt sich davor anzubieten.
       const hold = clamp((-commitment(m, p.team) - 0.15) / 0.6, 0, 1);
-      x = Math.min(Math.max(x * s, bx + 2 - 5 * hold), top) * s;
+      x = Math.min(Math.max(x * s, bx + 2 - 5 * hold - six), top) * s;
       // Flügelspiel (WING_PLAY.high, wing.js): Ball vor at · halbe Länge – die Außen rücken vor den Ball.
       if (WING_PLAY.high && wingOn(m) && bx > pitch.halfLength * WING_PLAY.at && Math.abs(p.home.z) > pitch.halfWidth * 0.3 && st.channel !== 'centre') x = Math.min(Math.max(x * s, bx + WING_PLAY.push), top) * s;
     }

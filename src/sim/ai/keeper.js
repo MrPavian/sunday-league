@@ -7,6 +7,7 @@ import { attackDir, distToSegment, getPlayer } from '../players.js';
 import { HAND_ZONE, inHandZone } from '../actions.js';
 import { keeperReaction, keeperZone } from './common.js';
 import { opponentNear } from '../context.js';
+import { ROLE_PLAY } from '../roleplay.js';
 
 // Mitspieler in Wurfweite, um den im Umkreis von 4 m kein Gegner steht.
 function openMate(m, gk) {
@@ -16,7 +17,7 @@ function openMate(m, gk) {
   for (const t of m.players) {
     if (t.team !== gk.team || t === gk || t.state !== 'normal') continue;
     const d = dist2d(t.pos, gk.pos);
-    if (d < 4 || d > 16 || (t.pos.x - gk.pos.x) * s < -1) continue;
+    if (d < 4 || d > (ROLE_PLAY.on && ROLE_PLAY.build ? ROLE_PLAY.gkReach : 16) || (t.pos.x - gk.pos.x) * s < -1) continue;
     const near = Math.min(...m.players.filter((o) => o.team !== gk.team).map((o) => dist2d(o.pos, t.pos)));
     const lane = m.players.some((o) => o.team !== gk.team && distToSegment(o.pos, gk.pos, t.pos) < 1.5);
     if (near < 4 || lane) continue;

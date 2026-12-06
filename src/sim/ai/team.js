@@ -8,6 +8,7 @@ import { heeds } from '../coach.js';
 import { keeperBox } from '../actions.js';
 import { commitment, styleOf } from '../plan.js';
 import { comboRun, considerCombo } from '../combos.js';
+import { ROLE_PLAY } from '../roleplay.js';
 import { MIND, MIND_FX, mindOf, mindWeak } from '../mind.js';
 import { CAUGHT_TIME, keeperZone } from './common.js';
 import { ANTICIPATE, BOX_ATTACK, LOOSE_ACTIONS, anchor, boxGap, incomingPass, lurking, overlap, reachSpot, receiveSpot, supportSpot } from './support.js';
@@ -357,7 +358,8 @@ export function updateTactics(m, dt) {
         const spot = supportSpot(m, p, dt);
         // Absicherung: Abwehrspieler bleiben immer ein Stück hinter dem Ball – auch
         // wenn der Ball schneller wandert, als sie ihren Laufweg neu planen.
-        if (p.role === 'def') {
+        const gkBuild = ROLE_PLAY.on && ROLE_PLAY.build && holder && holder.team === team && holder.role === 'gk';
+        if (p.role === 'def' && !gkBuild) {
           const c = commitment(m, team);
           const cap = Math.min(ball.pos.x * s - 5 + 2.5 * c, pitch.halfLength * (0.35 + 0.2 * c));
           const j = overlap(m, p);
