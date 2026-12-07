@@ -35,3 +35,30 @@ Realistischer Druck (`BLOCK` + `release` + `flight`: 13 % der Pässe mit Gegner 
 passsicherer, kostet aber Tore in allen Formaten (Großfeld etwa − 0,6, 7er − 0,75), weil die meisten Tore nach Ballgewinnen fallen.
 Nutzerentscheid 2026-12-07: „Block an, Tore anders holen“ – `BLOCK` + `release` + `flight` wird die Mess-Basis; darauf werden
 Schichten gesucht, die die Chancen im geordneten Angriff heben. Eingeschaltet wird erst nach breiter Messung und Nutzer-OK.
+
+## E. Angriffsschichten auf der Block-Basis (`BLOCK` + `release` + `flight`)
+`goaldiag` 60 Spiele je Format, Tore 5er / 7er / 9er / Großfeld:
+
+| Zusatz | Tore | Großfeld: Schüsse aus dem Strafraum |
+|---|---|---|
+| keiner (Basis) | 2,25 / 1,85 / 2,70 / 1,82 | 27,8 % |
+| `MID_RUN` | – / – / – / 1,90 | 28,4 % |
+| `CROSS_WAIT` | – / – / – / 1,87 | 32,7 % |
+| `ATTACK_SET.box` | 2,15 / 1,63 / 2,37 / 1,92 | 30,1 % |
+| `ATTACK_SET.ahead` | 2,47 / 1,57 / 2,00 / 1,77 | 27,9 % |
+| `WING_PLAY` + `high` | – / – / – / 1,52 | 29,9 % |
+| `SHOT_RANGE` 25 m | – / – / 2,48 / 2,02 | 42,6 % |
+| `BOX_ATTACK` | – / – / – / 2,22 | 30,6 % |
+
+(– = Schicht wirkt nur auf dem Großfeld bzw. auf großen Plätzen, Wert wie Basis.) Gegenprobe Großfeld mit `hdrdiag` je 200 Spiele:
+
+| | Tore | Kopfballtore | Ecken | Schüsse |
+|---|---|---|---|---|
+| Basis | 2,06 | 0,040 | 2,35 | 16,1 |
+| `BOX_ATTACK` | 1,86 | 0,055 | 2,41 | 15,6 |
+| `BOX_ATTACK` + `SHOT_RANGE` 25 | 2,02 | 0,020 | 1,25 | 12,8 |
+| dazu `MID_RUN` | 2,17 | 0,035 | 1,17 | 12,7 |
+
+Keine Schicht holt die Tore zurück (Unterschiede im Rauschen); die Torquote je Schuss passt schon (Basis 16,1 Schüsse für 2,06 Tore,
+7,8 je Tor; echt 8,1–9,0). Mit weniger Ballgewinnen gibt es weniger Abschlüsse. Der einzige gemessene Hebel, der die Verhältnisse nicht
+verzerrt, ist die Spielzeit (`docs/BALANCING-QA-12-V4-ATTACK.md` Abschnitt 4: Tore wachsen etwa mit der Spieldauer).
