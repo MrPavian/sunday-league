@@ -161,6 +161,10 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    22,4) und Ecken (2,9 statt 9,6–10,3).
 3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen
    den Linien, Steilpass, Abschluss vom Strafraumrand; Flügel Breite halten, 1-gegen-1, Flanke.
+   **Flügel 2026-12-07** (Großfeld, `widediag`/`hdrdiag` 200 Spiele): Nur 27,5 % der Ballbesitze im letzten Drittel laufen über außen
+   (11,5 je Spiel); außen: Flanke 28 %, Pass 44 %, Ballverlust 25 %, Abnehmer im Strafraum nur bei 29 %. `WING_PLAY` (aus) mit `exec` neu
+   gemessen: außen 27,5 → 29,3 % (`pass`) bzw. 33,7 % (+ `high`), Flanken 7,5 → 8,1, Tore 2,52 → 2,44 / 2,22, Kopfballtore im Rauschen –
+   bleibt aus.
 4. **Abwehr (IV, AV):** Linie und Abseitsfalle, Herausrücken auf den Gegenspieler, Absichern; AV Breite, Hinterlaufen, Rückwärtsbewegung,
    Flanken verhindern; Spieleröffnung.
 5. **Torwart (TW):** Stellungsspiel, Herauslaufen, Flanken abfangen, Spieleröffnung kurz/lang, mitspielen hinter hoher Linie
