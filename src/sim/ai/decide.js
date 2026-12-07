@@ -18,6 +18,7 @@ import { WING_PLAY, wingOn } from '../wing.js';
 import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { POSSESS, safeOption, spaceAhead } from '../possess.js';
+import { DEEP_PASS } from '../deeppass.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, overlap, supportSpot } from './support.js';
@@ -713,9 +714,30 @@ export function throughTarget(m, p, seen = null) {
     // Wer direkt am Ballführer klebt, ist Druck, kein zugestellter Passweg.
     const lofted = opps.some((o) => dist2d(o.pos, p.pos) > 1.5 && dist2d(o.pos, point) > 2 && distToSegment(o.pos, p.pos, point) < 1.3);
     const score = margin - (lofted ? 0.3 : 0) + (hasProfile(t, 'sprinter') ? 0.25 : 0);
-    if (!best || score > best.score) best = { target: t, point, margin, lofted, score };
+    if (!best || score > best.score) best = { target: t, point, margin, lofted, score, lineX, px, tx };
   }
+  if (best && DEEP_PASS.on) deepen(m, p, best, opps, keeper, speed, reach, s);
   return best;
+}
+
+// Tiefer in den Strafraum (deeppass.js DEEP_PASS): Wen und ob er anspielt, entscheidet weiter der Punkt 3 m hinter der Linie;
+// gespielt wird auf den tiefsten Punkt, bei dem der Läufer das Laufduell noch gewinnt (gleiche Rechnung wie oben).
+function deepen(m, p, b, opps, keeper, speed, reach, s) {
+  const { pitch } = m, t = b.target;
+  const xMax = pitch.halfLength - keeperBox(pitch).depth - 1;
+  for (const dd of DEEP_PASS.depths) {
+    const qx = Math.min(Math.max(b.lineX + dd, b.tx + 4), xMax);
+    if (qx <= b.px) continue;
+    const q = { x: qx * s, z: b.point.z };
+    if (dist2d(p.pos, q) > reach) continue;
+    const runner = dist2d(t.pos, q) / speed(t) - (t.vel.x * s > 2.5 ? 0.3 : 0);
+    const chaser = Math.min(...opps.map((o) => dist2d(o.pos, q) / speed(o) + (o.facing.x * s < 0 ? 0.35 : 0.1)));
+    const gk = keeper ? dist2d(keeper.pos, q) / (speed(keeper) * 0.9) : Infinity;
+    if (Math.min(chaser, gk) - runner < DEEP_PASS.need) continue;
+    b.px = qx;
+    b.point = q;
+    b.lofted = opps.some((o) => dist2d(o.pos, p.pos) > 1.5 && dist2d(o.pos, q) > 2 && distToSegment(o.pos, p.pos, q) < 1.3);
+  }
 }
 
 // Die KI geht in den Zweikampf, wenn ein Gegner den Ball am Fuß hat. Auf
