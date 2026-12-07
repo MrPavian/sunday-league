@@ -107,6 +107,9 @@ Ballgewinn; Tore aus geordnetem Angriff bleiben gleich. Großfeld: geordneter An
 Dribbling, Doppelpass (Nutzerentscheid).
 
 ### FIS 2.0 – Verhalten der Spielerrollen und Positionen (Nutzerauftrag 2026-12-06)
+**Maßstab (Nutzerhinweis 2026-12-07, `docs/FIS-2.0-33-MASSSTAB.md`):** Ein Großfeld-Spiel sind 10 Minuten in echtem Tempo – echte Werte
+je Spiel auf die gespielte Zeit herunterrechnen (Faktor 1/9) oder je Tor bzw. je Schuss vergleichen. Je Tor: Flanken 3,0 (echt 7,8),
+Ecken 1,2 (echt 3,3–3,6), Kopfball-Schüsse 0,7 (echt 1,4); Schüsse je Tor passen.
 Wortlaut: „Stürmerverhalten, Mittelfeld, Abwehr, Torwart bzw. Verhalten einzelner Spielerrollen, Positionen muss auf die Roadmap.“
 Ausgangslage: Die Feinrollen sind schon berechnet (`src/sim/roles.js`, Schritt 4: TW, IV/AV, 6/8/10, FL, MS/FS, Seite L/C/R, alle
 Formate nach Nutzerentscheid E3), das Spiel nutzt sie aber nicht – heute entscheidet nur die Grundrolle (gk/def/mid/fwd). Befunde der
