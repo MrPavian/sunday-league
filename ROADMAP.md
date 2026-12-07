@@ -138,6 +138,9 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    **Offen – Großfeld-Tore anders anheben** (Nutzerauftrag 2026-12-07: „Tore auf dem Großfeld muss anders angehoben werden“): Mit den
    neuen Schaltern sinken die Tore im Stil „ausgewogen“ auf dem Großfeld 1,13 → 0,80 je Spiel. Ursache suchen (Abschlüsse aus dem
    geordneten Angriff, Strafraum nur 4,5–5,9 %, Kopfballtore), nicht über weniger Druck oder Torwartschwäche ausgleichen.
+   **Diagnose 2026-12-07** (`docs/FIS-2.0-29-GROSSFELDTORE.md`): Torquote je Schuss unverändert, es fehlen Abschlüsse; nur 25 % der
+   Schüsse aus dem Strafraum (Premier League etwa 67 %, Opta). `SHOT_RANGE` 22/25 m hebt die Tore etwas, kostet aber Ecken (3,15 → 0,9)
+   und Kopfballtore – bleibt aus. Hebel: Weg in den Strafraum hinter die Kette (Steilpass mit getimtem Lauf, Dribbling, Doppelpass).
 2. **Stürmer (MS, FS):** Tiefe und Abseitslinie halten, Läufe hinter die Kette, Wandspieler/Ablage, Strafraum besetzen bei Flanken,
    Flügelstürmer diagonal nach innen, Pressing als erste Linie.
 3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen
