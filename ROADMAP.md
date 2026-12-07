@@ -165,6 +165,9 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    (11,5 je Spiel); außen: Flanke 28 %, Pass 44 %, Ballverlust 25 %, Abnehmer im Strafraum nur bei 29 %. `WING_PLAY` (aus) mit `exec` neu
    gemessen: außen 27,5 → 29,3 % (`pass`) bzw. 33,7 % (+ `high`), Flanken 7,5 → 8,1, Tore 2,52 → 2,44 / 2,22, Kopfballtore im Rauschen –
    bleibt aus.
+   **Abnehmer bei Flanken 2026-12-07** (`docs/FIS-2.0-34-FLANKE.md`): Flanke 0,63 s nach Eintritt außen, im Strafraum nur MS 0,78, 8er
+   0,23, ballferner Außen 0,16 (8er 30 m, Außen 34 m vom Tor). `CROSS_WAIT` (aus, warten auf 2 Abnehmer) ohne Wirkung. Engpass: Nachrücken
+   des 8ers.
 4. **Abwehr (IV, AV):** Linie und Abseitsfalle, Herausrücken auf den Gegenspieler, Absichern; AV Breite, Hinterlaufen, Rückwärtsbewegung,
    Flanken verhindern; Spieleröffnung.
 5. **Torwart (TW):** Stellungsspiel, Herauslaufen, Flanken abfangen, Spieleröffnung kurz/lang, mitspielen hinter hoher Linie

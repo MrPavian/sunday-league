@@ -19,6 +19,7 @@ import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { POSSESS, safeOption, spaceAhead } from '../possess.js';
 import { DEEP_PASS, deepOn } from '../deeppass.js';
+import { holdCross } from '../crosswait.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, overlap, supportSpot } from './support.js';
@@ -474,7 +475,7 @@ function aiDecide(m, p, oppGoal) {
     }
   }
   // Flügelspiel: Außen in Tornähe wird geflankt, nicht aus spitzem Winkel geschossen.
-  if (st.cross > 0.7 && Math.abs(p.pos.z) > pitch.goalHalfWidth * 2.2 && Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * 0.45 && rng.chance(crossK(m) === 1 ? 0.75 : Math.min(0.95, 0.75 * crossK(m)))) {
+  if (st.cross > 0.7 && Math.abs(p.pos.z) > pitch.goalHalfWidth * 2.2 && Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * 0.45 && !holdCross(m, p, oppGoal) && rng.chance(crossK(m) === 1 ? 0.75 : Math.min(0.95, 0.75 * crossK(m)))) {
     p.pending = crossInto(m, p, oppGoal);
     return;
   }
@@ -486,7 +487,7 @@ function aiDecide(m, p, oppGoal) {
     // Ohne Abnehmer im Strafraum nur, wenn er bedrängt wird – sonst kurz warten, bis einer da ist
     // (gemessen: bei 92 % der Flanken stand keiner im Strafraum).
     const pressedA = opponentNear(m, p, 2.2, { field: true });
-    if ((boxMate || pressedA) && rng.chance(clamp(st.cross * (boxMate ? 1.2 : 0.6) * crossK(m), 0.15, 0.95))) {
+    if ((boxMate || pressedA) && !holdCross(m, p, oppGoal) && rng.chance(clamp(st.cross * (boxMate ? 1.2 : 0.6) * crossK(m), 0.15, 0.95))) {
       p.pending = crossInto(m, p, oppGoal);
       return;
     }
@@ -496,7 +497,7 @@ function aiDecide(m, p, oppGoal) {
   if (deepWide && st.channel !== 'centre') {
     const pressed = opponentNear(m, p, 2.5, { field: true });
     const runner = m.players.some((t) => t.team === p.team && t !== p && t.role !== 'gk' && Math.abs(t.pos.x - oppGoal.x) < pitch.halfLength * 0.32 && Math.abs(t.pos.z) < pitch.goalHalfWidth * 2.5);
-    if (runner && rng.chance(clamp(st.cross * (pressed ? 0.4 : 0.1) * crossK(m), 0.03, 0.9))) {
+    if (runner && !holdCross(m, p, oppGoal) && rng.chance(clamp(st.cross * (pressed ? 0.4 : 0.1) * crossK(m), 0.03, 0.9))) {
       p.pending = crossInto(m, p, oppGoal);
       return;
     }
@@ -573,7 +574,7 @@ function aiDecide(m, p, oppGoal) {
   }
   // Außen an der Grundlinie: Flanke in die Mitte.
   const wide = Math.abs(p.pos.z) > pitch.halfWidth * (st.cross > 0.7 ? 0.45 : 0.55) && Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * (st.cross > 0.7 ? 0.5 : 0.4);
-  if (wide && rng.chance(crossK(m) === 1 ? st.cross : Math.min(0.95, st.cross * crossK(m)))) {
+  if (wide && !holdCross(m, p, oppGoal) && rng.chance(crossK(m) === 1 ? st.cross : Math.min(0.95, st.cross * crossK(m)))) {
     p.pending = crossInto(m, p, oppGoal);
     return;
   }
