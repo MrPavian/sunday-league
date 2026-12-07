@@ -153,6 +153,9 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    (`goaldiag` 60) bzw. 2,52 → 2,35 (`hdrdiag` 200), Steilpass im Strafraum angenommen 12,8 → 14,7 % – im Rauschen, bleibt aus.
    Stand je Spiel (`roldiag`, 4 Systeme × 12): MS 69 Ballkontakte, 9,5 Pässe, 5,6 Dribblings ≥ 2 s, 4,0 Ballverluste, 2,7 Schüsse,
    0,33 Tore; im Ballbesitz 16 m vor dem Ball, etwa 6 m vor der letzten Linie.
+   **Kopfball 2026-12-07** (`docs/FIS-2.0-32-KOPFBALL.md`): `HEAD_SHOT` (aus) – Kopfball weiter in die Ecke bzw. mehr Tempo: Kopfballtore
+   0,06 → höchstens 0,085 je Spiel, im Rauschen. Es fehlen Kopfball-Abschlüsse überhaupt (1,7 statt 4 je Spiel), also Flanken (7,5 statt
+   22,4) und Ecken (2,9 statt 9,6–10,3).
 3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen
    den Linien, Steilpass, Abschluss vom Strafraumrand; Flügel Breite halten, 1-gegen-1, Flanke.
 4. **Abwehr (IV, AV):** Linie und Abseitsfalle, Herausrücken auf den Gegenspieler, Absichern; AV Breite, Hinterlaufen, Rückwärtsbewegung,

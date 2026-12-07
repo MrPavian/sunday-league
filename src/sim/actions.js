@@ -1,5 +1,6 @@
 import { styleOf } from './plan.js';
 import { POSSESS } from './possess.js';
+import { HEAD_SHOT } from './headshot.js';
 import { HUMAN, isShaken } from './nerves.js';
 import { roughness } from './ground.js';
 import { cap1, contest, errScale, over, soft, sure, tilt, vs } from './skill.js';
@@ -860,7 +861,7 @@ export function headerTouch(m) {
 
   const s = attackDir(m, p.team);
   // Wohin geköpft wird: nicht bis in den Winkel eines Großfeldtors – ein Kopfball ist selten so platziert (HEAD_PLACE, Meter).
-  const place = Math.min(pitch.goalHalfWidth * 0.8, HEAD_PLACE);
+  const place = HEAD_SHOT.on && HEAD_SHOT.place ? pitch.goalHalfWidth * HEAD_SHOT.place : Math.min(pitch.goalHalfWidth * 0.8, HEAD_PLACE);
   const goal = { x: s * pitch.halfLength, z: rng.range(-place, place) };
   // Aufs Tor geköpft wird bis knapp hinter den Elfmeterpunkt (Großfeld 11 m) – fest 8 m hieß dort: nie.
   const nearGoal = dist2d(p.pos, goal) < Math.max(8, (pitch.penaltyDistance ?? 0) + 2 + headReach(m));
@@ -895,7 +896,7 @@ export function headerTouch(m) {
   // Verwertung von Kopfbällen aufs Tor (real 11–13 %: MLS 2011–2015, Frauen-WM 2019) und die Torquote nach Ecken
   // (scripts/corner-check.mjs).
   const clear = !nearGoal && p.pos.x * own > pitch.halfLength * 0.4; // am eigenen Tor
-  const speed = nearGoal ? Math.min(incoming * HEAD_KEEP + 1.5 + 3 * skill + (monster ? 1.5 : 0), HEAD_VMAX) : clear ? HEAD_CLEAR.speed + 5 * skill : 4 + 4 * skill + (monster ? 1.5 : 0);
+  const speed = nearGoal ? Math.min(incoming * (HEAD_SHOT.on && HEAD_SHOT.keep ? HEAD_SHOT.keep : HEAD_KEEP) + 1.5 + 3 * skill + (monster ? 1.5 : 0), HEAD_VMAX) : clear ? HEAD_CLEAR.speed + 5 * skill : 4 + 4 * skill + (monster ? 1.5 : 0);
   ball.vel.x = dir.x * speed;
   ball.vel.y = nearGoal ? rng.range(-1.5, 0.5) : clear ? rng.range(HEAD_CLEAR.vy[0], HEAD_CLEAR.vy[1]) : rng.range(1, 3);
   ball.vel.z = dir.z * speed;
