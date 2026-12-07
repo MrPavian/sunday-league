@@ -144,6 +144,9 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    **Tiefe 2026-12-07** (`docs/FIS-2.0-30-TIEFE.md`): Steilpässe werden 35 m vor dem Tor angenommen (3 % im Strafraum), Zielpunkt fest
    3 m hinter der Linie. `DEEP_PASS` (aus): tiefster Punkt, an dem der Läufer das Laufduell gewinnt – Großfeld „ausgewogen“ 0,80 → 1,50
    Tore (qa-fis 550 Spiele), andere Formate im Rauschen. **Eingeschaltet** (Nutzerentscheid), nur auf dem Großfeld.
+   **Ballverluste 2026-12-07** (`docs/FIS-2.0-31-BALLVERLUSTE.md`): 15,5 je Spiel, der Ballführende dribbelt in den Gegner vor ihm
+   (3,4 Mitspieler frei). `BLOCK.release`/`PRESS_RESIST` senken sie auf 4–5, kosten aber Tore in allen Formaten (Tore nach Ballgewinn).
+   Nutzerentscheid: aus lassen, erst die Rollenpunkte, dann neu messen.
 2. **Stürmer (MS, FS):** Tiefe und Abseitslinie halten, Läufe hinter die Kette, Wandspieler/Ablage, Strafraum besetzen bei Flanken,
    Flügelstürmer diagonal nach innen, Pressing als erste Linie.
 3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen
