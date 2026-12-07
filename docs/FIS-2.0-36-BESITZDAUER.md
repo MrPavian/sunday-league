@@ -62,3 +62,15 @@ Schichten gesucht, die die Chancen im geordneten Angriff heben. Eingeschaltet wi
 Keine Schicht holt die Tore zurück (Unterschiede im Rauschen); die Torquote je Schuss passt schon (Basis 16,1 Schüsse für 2,06 Tore,
 7,8 je Tor; echt 8,1–9,0). Mit weniger Ballgewinnen gibt es weniger Abschlüsse. Der einzige gemessene Hebel, der die Verhältnisse nicht
 verzerrt, ist die Spielzeit (`docs/BALANCING-QA-12-V4-ATTACK.md` Abschnitt 4: Tore wachsen etwa mit der Spieldauer).
+
+## F. Breite Messung (`qa-fis`, 550 Spiele je Format, gegen den Stand mit `DEEP_PASS`)
+
+| Format | Tore „ausgewogen“: heute / `BLOCK` / `BLOCK` + `release` + `flight` | Tore „effekt“ | Pässe je Ballbesitz „ausgewogen“ |
+|---|---|---|---|
+| 5er | 1,80 / 1,40 / 1,03 | 2,15 / 1,80 / 1,30 | 1,58 / 1,74 / 2,21 |
+| 7er | 1,67 / 0,97 / 1,03 | 2,43 / 1,27 / 1,40 | 1,51 / 1,70 / 2,35 |
+| 9er | 1,23 / 1,03 / 1,37 | 3,02 / 2,65 / 2,63 | 1,66 / 1,77 / 1,96 |
+| Großfeld | 1,50 / 1,03 / 0,83 | 3,70 / 2,88 / 2,98 | 1,95 / 2,19 / 2,25 |
+
+Beide Stufen kosten in der breiten Messung mehr Tore als in der Vorabmessung (`posdiag` 60 Spiele), vor allem auf dem 7er und dem
+Großfeld. Nutzerentscheid 2026-12-07 nach der vollen Stufe: „Noch nicht“; die sanftere Stufe hilft kaum. Beide bleiben aus.
