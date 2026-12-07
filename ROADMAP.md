@@ -170,6 +170,9 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    des 8ers.
    **8er 2026-12-07** (`docs/FIS-2.0-35-ACHTER.md`): `MID_RUN` (aus, 8er sprintet in den Strafraum) – 8er im Strafraum 0,23 → 0,35 je
    Flanke, Tore im Rauschen eher weniger. Laufwege allein sind nicht der Engpass; Angriffe im letzten Drittel sind sehr kurz.
+   **Ballbesitz länger 2026-12-07** (`docs/FIS-2.0-36-BESITZDAUER.md`): Dauerdruck – Großfeld 47 % der Pässe mit Gegner < 2 m (echt etwa
+   10,5 % unter Druck). `BLOCK` + `release` + `flight`: 13 %, ruhigeres Spiel, aber Tore − 0,6 bis − 0,8. Nutzerentscheid: Block an, Tore
+   anders holen – Block als Mess-Basis, Angriffsschichten darauf neu messen.
 4. **Abwehr (IV, AV):** Linie und Abseitsfalle, Herausrücken auf den Gegenspieler, Absichern; AV Breite, Hinterlaufen, Rückwärtsbewegung,
    Flanken verhindern; Spieleröffnung.
 5. **Torwart (TW):** Stellungsspiel, Herauslaufen, Flanken abfangen, Spieleröffnung kurz/lang, mitspielen hinter hoher Linie
