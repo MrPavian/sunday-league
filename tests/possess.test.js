@@ -30,9 +30,10 @@ function scene() {
 }
 
 describe('Ballbesitzspiel (POSSESS)', () => {
-  it('Schalter ist aus', () => {
-    expect(keep.on).toBe(false);
-    expect(keep.exec).toBe(false);
+  it('Standard: exec an, keep aus (Nutzerentscheid 2026-12-07)', () => {
+    expect(keep.on).toBe(true);
+    expect(keep.exec).toBe(true);
+    expect(keep.keep).toBe(false);
   });
   it('spaceAhead und safeOption', () => {
     const { m, s, p, mate, opp } = scene();

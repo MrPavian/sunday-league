@@ -1,5 +1,5 @@
 // Verhalten der Spielerrollen (FIS 2.0, ROADMAP „Verhalten der Spielerrollen und Positionen“, docs/FIS-2.0-27-ROLLENSPIEL.md).
-// Schalter ROLE_PLAY, aus = wie vorher (bitgleich). Nutzt die Feinrollen aus roles.js (TW, IV, AV, 6, 8, 10, FL, MS, FS).
+// Schalter ROLE_PLAY, aus = wie vorher (bitgleich). Seit 2026-12-07 an mit layoff und six (Nutzerentscheid Teil C), Rest aus. Nutzt die Feinrollen aus roles.js (TW, IV, AV, 6, 8, 10, FL, MS, FS).
 // Diagnose (docs/FIS-2.0-26-ROLLEN.md, Großfeld): Stürmer sind die Ballführenden – meiste Kontakte, Dribblings, Ballverluste, und sie
 // passen öfter als Innenverteidiger (Premier League: IV fast viermal so viele Pässe wie Mittelstürmer, FA). 6 und 8 stehen gleich tief.
 // Teilschalter (je einzeln messen):
@@ -19,7 +19,7 @@
 // Alle Werte Spielwerte.
 import { teamRoles } from './roles.js';
 
-export const ROLE_PLAY = { on: false, layoff: true, k: 0.6, gap: 4, reach: 16, six: false, sixBack: 6, build: false, bDepth: 16, bWide: 0.45, gkReach: 25, dist: false, kd: 0.7, dGap: 4, dReach: 25, dBack: 6, fb: false, fbJ: 0.7 };
+export const ROLE_PLAY = { on: true, layoff: true, k: 0.6, gap: 4, reach: 16, six: true, sixBack: 6, build: false, bDepth: 16, bWide: 0.45, gkReach: 25, dist: false, kd: 0.7, dGap: 4, dReach: 25, dBack: 6, fb: false, fbJ: 0.7 };
 
 // Feinrolle von p ('TW', 'IV', …) – je Spiel zwischengespeichert, alle 2 s neu (Wechsel, Systemwechsel).
 export function roleOf(m, p) {

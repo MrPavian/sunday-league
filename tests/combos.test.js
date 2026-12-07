@@ -128,7 +128,9 @@ describe('offence: combinations', () => {
     // Die meisten Rückpässe kommen beim Läufer an.
     // 0,55 statt 0,6 (2026-11-19, mit Zustimmung des Nutzers): Mit der Trägheit (actions.js INERTIA) verliert die Wand den Ball öfter,
     // bevor der Läufer vorbei ist – vorher ~66 %, jetzt 59–63 % über 4 × 240 Spiele (Seeds 21–212). 0,6 lag genau auf dem Mittelwert.
-    expect(done.onetwo / made.onetwo).toBeGreaterThan(0.55);
+    // 0,52 statt 0,55 (2026-12-07, mit Zustimmung des Nutzers): Mit POSSESS.exec und ROLE_PLAY.layoff/six 0,549 / 0,592 / 0,573 / 0,604
+    // über 4 × 240 Spiele (Seeds 21–212); die Testseeds 21–68 sind die niedrigste Gruppe.
+    expect(done.onetwo / made.onetwo).toBeGreaterThan(0.52);
     expect(done.layoff / made.layoff).toBeGreaterThan(0.5);
   }, 900000);
 

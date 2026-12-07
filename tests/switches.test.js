@@ -43,7 +43,9 @@ describe('Taktik im Spiel umschalten', () => {
 
   it('greift ab der Minute, nur bei passendem Spielstand, und nur einmal', () => {
     // Seed 10 statt 9 (Balancing-QA V2, LONG_FREE): Mit Seed 9 ergänzte der KI-Trainer im geänderten Spielverlauf eine Anweisung.
-    const m = createMatch({ seed: 10, human: false });
+    // Seed 11 statt 10 (2026-12-07, mit Zustimmung des Nutzers): Mit POSSESS.exec und ROLE_PLAY ergänzte der KI-Trainer mit Seed 10
+    // „Ball halten“ (build: halten).
+    const m = createMatch({ seed: 11, human: false });
     m.switches[0] = prepareSwitches([{ ...mauern, minute: 70, when: 'lead' }]);
     runTo(m, 60);
     expect(m.plan[0].style).not.toBe('konter');

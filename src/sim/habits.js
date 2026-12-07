@@ -15,7 +15,9 @@ import { hasTrait } from '../data/traits.js';
 // Nähe zum Tor (Anteil der halben Platzlänge) zieht er rein; insideAim – Ziel quer (Anteil der jetzigen Seitenposition);
 // insideChance – so oft entscheidet er sich dafür (je Anlauf, neu nach insideHold Sekunden; sonst geht er wie alle anderen
 // außen weiter – immer nach innen nahm dem Spiel die Flanken: Kopfballtore Großfeld 5–8 % → 2,7 % der Tore). Bis auf left Spielwerte.
-export const HABITS = { on: true, left: 0.21, inside: 0.4, insideTech: 0.45, insideFrom: 0.45, insideAim: 0.15, insideChance: 0.6, insideHold: 3 };
+// insideChance 0,6 → 0,9 (2026-12-07, Nutzerentscheid „Gewohnheit verstärken“): Mit POSSESS.exec dribbelt der Außen seltener, der
+// Anteil nach innen sank auf 0,66 (60 Spiele); mit 0,9 wieder 0,79. Flanken Großfeld 7,84 → 7,88, Kopfballtore 2,6 → 2,8 % (200 Spiele).
+export const HABITS = { on: true, left: 0.21, inside: 0.4, insideTech: 0.45, insideFrom: 0.45, insideAim: 0.15, insideChance: 0.9, insideHold: 3 };
 
 export const HABIT_INFO = {
   nachinnen: { label: tr('Zieht nach innen', 'Cuts inside'), desc: tr('Außen auf der falschen Seite: geht im letzten Drittel mit dem starken Fuß zur Mitte.', 'On the opposite wing: cuts inside onto his stronger foot in the final third.') },

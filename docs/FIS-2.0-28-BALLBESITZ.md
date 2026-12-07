@@ -56,3 +56,27 @@ Mit `exec` verfallen auf dem Großfeld noch rund 200 statt 699 geplante Pässe (
 
 ## F. Risiken
 Mit Schalter aus keine.
+
+## G. Teil C: Zwischenstand und Einschalten (Nutzerentscheid 2026-12-07 „2“)
+Gemessen mit `qa-fis` (550 Spiele je Format) gegen die bisherige Basis; Stil „ausgewogen“ (B) und „effekt“ (E):
+
+| Format | Pässe je Ballbesitz: aus / `exec` / `exec` + `layoff` + `six` | Passquote B: aus / alle drei | Tore B: aus / `exec` / alle drei |
+|---|---|---|---|
+| 5er | 1,30 / 1,38 / 1,54 | 65,4 / 65,0 % | 1,57 / 2,07 / 1,93 |
+| 7er | 1,29 / 1,39 / 1,57 | 65,2 / 66,9 % | 1,40 / 1,13 / 1,40 |
+| 9er | 1,33 / 1,43 / 1,68 | 62,0 / 64,9 % | 1,23 / 1,63 / 1,20 |
+| Großfeld | 1,44 / 1,67 / 2,04 | 63,9 / 66,8 % | 1,13 / 1,63 / 0,80 |
+
+Eingeschaltet: `POSSESS.on` + `exec` (ohne `keep`), `ROLE_PLAY.on` + `layoff` + `six`. Alle anderen Schalter (`BLOCK`, `ATTACK_SET`,
+`WING_PLAY`, `ROLE_PLAY.dist`/`build`/`fb`, `POSSESS.keep`, `QUICK_PLAY`, `MARK_LOOSE`, `TRANSITION`, `PRESS_RESIST`, `PRESS_BASE`,
+`LINE_TRAP.antic`) bleiben aus. Die Großfeld-Tore sinken – Nutzerauftrag: anders anheben (ROADMAP).
+
+Folgen für Tests (je mit Zustimmung des Nutzers):
+- `tests/combos.test.js`: Rückpass kommt an, Grenze 0,55 → 0,52 (4 × 240 Spiele: 0,549 / 0,592 / 0,573 / 0,604).
+- `tests/habits.test.js`: 60 statt 20 Spiele (24 statt 82 Messpunkte). Dazu `HABITS.insideChance` 0,6 → 0,9 (Spielwert, Entscheid
+  „Gewohnheit verstärken“): Anteil nach innen 0,66 → 0,79 (ohne Gewohnheit 0,44); Flanken Großfeld 7,84 → 7,88, Kopfballtore
+  2,6 → 2,8 % (200 Spiele). Ein Versuch, `exec` beim Hineinziehen auszusetzen, wirkte nicht und wurde verworfen.
+- `tests/incidents_scene.test.js` Taube: Seed 3 → 4 (kein Schuss in 40 s); `tests/switches.test.js`: Seed 10 → 11 (KI-Trainer ergänzte
+  „Ball halten“).
+- `tests/possess.test.js`, `tests/roleplay.test.js`: „Schalter ist aus“ → prüft den neuen Standard.
+- Golden-Fingerabdrücke (`tests/fixtures/golden.json`) und `qa-regress`-Basis neu geschrieben.

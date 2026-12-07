@@ -24,9 +24,10 @@ const match433 = () => {
 };
 
 describe('Verhalten der Spielerrollen (ROLE_PLAY)', () => {
-  it('Schalter ist aus', () => {
-    expect(keep.on).toBe(false);
-    expect(keep.six).toBe(false);
+  it('Standard: layoff und six an, Rest aus (Nutzerentscheid 2026-12-07)', () => {
+    expect(keep.on).toBe(true);
+    expect(keep.layoff).toBe(true);
+    expect(keep.six).toBe(true);
     expect(keep.build).toBe(false);
     expect(keep.dist).toBe(false);
     expect(keep.fb).toBe(false);

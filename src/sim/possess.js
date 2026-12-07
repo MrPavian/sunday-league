@@ -1,5 +1,5 @@
 // Ballbesitzspiel (FIS 2.0, Nutzerentscheid 2026-12-06 „A“; docs/FIS-2.0-28-BALLBESITZ.md). Schalter POSSESS, aus = wie vorher
-// (bitgleich).
+// (bitgleich). Seit 2026-12-07 an mit exec, ohne keep (Nutzerentscheid Teil C).
 // Diagnose (possdiag, 30 Spiele je Format): 0,66–0,99 Pässe je Ballbesitz aus dem Spiel (Opta: 2,84–5,1 Pässe je Spielzug, je nach
 // Mannschaft), 46–58 % der Ballbesitze ohne einen Pass; die meisten davon dauern über 0,5 s und enden mit Ballverlust – der Ballführende
 // dribbelt, ohne abzuspielen. Ohne Druck spielt er bisher nur ab, wenn vorn einer frei ist (ai/decide.js aiDecide, open).
@@ -13,7 +13,7 @@
 import { dist2d } from '../core/math.js';
 import { attackDir, distToSegment } from './players.js';
 
-export const POSSESS = { on: false, keep: true, exec: false, k: 0.8, space: 6, cone: 0.7, gap: 4, reach: 20, back: 10, free: 2.5 };
+export const POSSESS = { on: true, keep: false, exec: true, k: 0.8, space: 6, cone: 0.7, gap: 4, reach: 20, back: 10, free: 2.5 };
 
 // Ist vor p (Richtung gegnerisches Tor) Raum zum Dribbeln?
 export function spaceAhead(m, p) {

@@ -66,7 +66,9 @@ describe('Gewohnheiten', () => {
       let inward = 0;
       try {
         // 20 statt 6 Seeds (Balancing-QA V2, LONG_FREE): In den ersten 6 kam kein passendes Dribbling mehr vor (60 Seeds: 0,85).
-        for (let seed = 3001; seed <= 3020; seed++) {
+        // 60 statt 20 Spiele (2026-12-07, mit Zustimmung des Nutzers): Mit POSSESS.exec dribbelt der Außen dort seltener – in 20 Spielen
+        // blieben 24 Messpunkte (vorher 82), der Anteil schwankte 0,38–0,58.
+        for (let seed = 3001; seed <= 3060; seed++) {
           const pitch = PITCHES.rasenplatz;
           HABITS.on = true;
           const m = createMatch({ seed, pitch, human: false, duration: matchDuration(pitch), aiCoach: false });

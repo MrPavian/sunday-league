@@ -133,6 +133,11 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    Ballverluste beim Dribbeln. Danach B (AV, TW), dann C (Zwischenstand, Einschalten).
    **B 2026-12-06**: `ROLE_PLAY.fb` (aus) – AV rückt im Stil „ausgewogen“ nie auf (Engagement ≈ 0) und hängt 15–25 m hinter dem
    Laufziel; mit Schalter kaum Wirkung (Flanken AV 0,00 → 0,05). Torwart: kein sauberer Vergleich (eigene Zählung nötig), keine Änderung.
+   **C 2026-12-07** (Nutzerentscheid „2“): `POSSESS.exec` + `ROLE_PLAY.layoff` + `ROLE_PLAY.six` **an** (qa-fis 550 Spiele je Format:
+   Pässe je Ballbesitz Großfeld 1,44 → 2,04, Passquote 63,9 → 66,8 %). Alle anderen Schalter bleiben aus.
+   **Offen – Großfeld-Tore anders anheben** (Nutzerauftrag 2026-12-07: „Tore auf dem Großfeld muss anders angehoben werden“): Mit den
+   neuen Schaltern sinken die Tore im Stil „ausgewogen“ auf dem Großfeld 1,13 → 0,80 je Spiel. Ursache suchen (Abschlüsse aus dem
+   geordneten Angriff, Strafraum nur 4,5–5,9 %, Kopfballtore), nicht über weniger Druck oder Torwartschwäche ausgleichen.
 2. **Stürmer (MS, FS):** Tiefe und Abseitslinie halten, Läufe hinter die Kette, Wandspieler/Ablage, Strafraum besetzen bei Flanken,
    Flügelstürmer diagonal nach innen, Pressing als erste Linie.
 3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen
