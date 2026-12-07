@@ -16,6 +16,7 @@ import { TRANSITION, transitionOf } from '../transition.js';
 import { WING_PLAY, wingOn } from '../wing.js';
 import { ATTACK_SET } from '../attack.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
+import { MID_RUN, midRunOn } from '../midrun.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -211,6 +212,11 @@ export function anchor(m, p, possession) {
         boxRun = -Math.sign(ball.pos.z) * (p.role === 'fwd' ? 0.4 : 1.6) * pitch.goalHalfWidth;
       }
     }
+    // Der 8er rückt nach (midrun.js MID_RUN): Ball im letzten Drittel – der dem Strafraum nächste 8er sprintet hinein.
+    if (boxRun == null && p.role === 'mid' && midRunOn(m) && bx > pitch.halfLength * MID_RUN.from && roleOf(m, p) === '8' && leadEight(m, p, s)) {
+      x = Math.max(x * s, Math.min(pitch.halfLength - MID_RUN.depth, top)) * s;
+      boxRun = -(Math.sign(ball.pos.z) || 1) * MID_RUN.z * pitch.goalHalfWidth;
+    }
     // Großfeld mit Abseits: Vorne bleibt man knapp vor der letzten Linie, solange der Ball dahinter ist.
     if (pitch.offside && m.defLine && p.role !== 'def' && !(boxRun != null && timedRun(m, p))) x = Math.min(x * s, Math.max(m.defLine[1 - p.team] * s - OFFSIDE_MARGIN + lineErr(p), bx)) * s;
   }
@@ -226,6 +232,14 @@ export function anchor(m, p, possession) {
   if (boxRun != null) z = boxRun;
   z = clamp(z, -pitch.halfWidth * 0.9, pitch.halfWidth * 0.9);
   return boxRun != null ? { x, z, box: true } : { x, z };
+}
+
+// Ist p der 8er seines Teams, der dem Strafraum am nächsten ist (nicht am Ball)? (midrun.js MID_RUN)
+function leadEight(m, p, s) {
+  if (m.ball.lastTouch === p.id) return false;
+  const gx = (m.pitch.halfLength - MID_RUN.depth) * s;
+  const d = (q) => Math.hypot(q.pos.x - gx, q.pos.z);
+  return !m.players.some((q) => q.team === p.team && q !== p && q.state === 'normal' && q.role === 'mid' && m.ball.lastTouch !== q.id && roleOf(m, q) === '8' && (d(q) < d(p) || (d(q) === d(p) && q.id < p.id)));
 }
 
 // Lauert dieser Stürmer gegen den Ball vorne? Je mehr Platz hinter der gegnerischen

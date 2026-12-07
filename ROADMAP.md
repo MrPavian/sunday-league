@@ -168,6 +168,8 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    **Abnehmer bei Flanken 2026-12-07** (`docs/FIS-2.0-34-FLANKE.md`): Flanke 0,63 s nach Eintritt außen, im Strafraum nur MS 0,78, 8er
    0,23, ballferner Außen 0,16 (8er 30 m, Außen 34 m vom Tor). `CROSS_WAIT` (aus, warten auf 2 Abnehmer) ohne Wirkung. Engpass: Nachrücken
    des 8ers.
+   **8er 2026-12-07** (`docs/FIS-2.0-35-ACHTER.md`): `MID_RUN` (aus, 8er sprintet in den Strafraum) – 8er im Strafraum 0,23 → 0,35 je
+   Flanke, Tore im Rauschen eher weniger. Laufwege allein sind nicht der Engpass; Angriffe im letzten Drittel sind sehr kurz.
 4. **Abwehr (IV, AV):** Linie und Abseitsfalle, Herausrücken auf den Gegenspieler, Absichern; AV Breite, Hinterlaufen, Rückwärtsbewegung,
    Flanken verhindern; Spieleröffnung.
 5. **Torwart (TW):** Stellungsspiel, Herauslaufen, Flanken abfangen, Spieleröffnung kurz/lang, mitspielen hinter hoher Linie
