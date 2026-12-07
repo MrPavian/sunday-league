@@ -18,7 +18,7 @@ import { WING_PLAY, wingOn } from '../wing.js';
 import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { POSSESS, safeOption, spaceAhead } from '../possess.js';
-import { DEEP_PASS } from '../deeppass.js';
+import { DEEP_PASS, deepOn } from '../deeppass.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, overlap, supportSpot } from './support.js';
@@ -716,7 +716,7 @@ export function throughTarget(m, p, seen = null) {
     const score = margin - (lofted ? 0.3 : 0) + (hasProfile(t, 'sprinter') ? 0.25 : 0);
     if (!best || score > best.score) best = { target: t, point, margin, lofted, score, lineX, px, tx };
   }
-  if (best && DEEP_PASS.on) deepen(m, p, best, opps, keeper, speed, reach, s);
+  if (best && deepOn(m)) deepen(m, p, best, opps, keeper, speed, reach, s);
   return best;
 }
 

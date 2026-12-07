@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
-import { DEEP_PASS } from '../src/sim/deeppass.js';
+import { DEEP_PASS, deepOn } from '../src/sim/deeppass.js';
 import { OFFSIDE_SENSE, throughTarget } from '../src/sim/ai/decide.js';
 
 const keep = { ...DEEP_PASS };
@@ -11,8 +11,13 @@ const sense = OFFSIDE_SENSE.on;
 afterEach(() => { Object.assign(DEEP_PASS, keep); OFFSIDE_SENSE.on = sense; });
 
 describe('Pass in die Tiefe (DEEP_PASS)', () => {
-  it('Schalter ist aus', () => {
-    expect(keep.on).toBe(false);
+  it('Standard: an (Nutzerentscheid 2026-12-07)', () => {
+    expect(keep.on).toBe(true);
+  });
+  it('nur auf dem Großfeld', () => {
+    expect(deepOn(createMatch({ seed: 1, pitch: PITCHES.grossfeld, human: false }))).toBe(true);
+    expect(deepOn(createMatch({ seed: 1, pitch: PITCHES.rasenplatz, human: false }))).toBe(false);
+    expect(deepOn(createMatch({ seed: 1, pitch: PITCHES.sportplatz, human: false }))).toBe(false);
   });
   it('gleicher Empfänger, Zielpunkt nie flacher, oft tiefer', () => {
     const m = createMatch({ seed: 4, pitch: PITCHES.grossfeld, human: false, aiCoach: false });

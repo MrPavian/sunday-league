@@ -53,7 +53,10 @@ Standardfehler etwa ± 0,2–0,35; außer dem Großfeld „ausgewogen“ (über 
 
 ## D. Ergebnis
 `DEEP_PASS` hebt die Großfeld-Tore im geordneten Spiel deutlich, ohne Druck oder Torwart zu ändern; Ecken und Kopfballtore halten.
-Kandidat zum Einschalten (Nutzerentscheid). Bis dahin aus; Code bleibt.
+**Eingeschaltet 2026-12-07** (Nutzerentscheid), nur auf dem Großfeld (`deepOn`): Auf allen Plätzen eingeschaltet brachen vier Tests auf
+kleineren Plätzen (u. a. 7er-Ecken 2,98 → 2,67 in 48 Spielen), wo die Schicht keinen Gewinn brachte. Auf dem Großfeld gilt die Messung
+oben unverändert. Golden-Fingerabdrücke und `qa-regress`-Basis neu geschrieben; Test „Schalter ist aus“ prüft jetzt den Standard, neuer
+Test „nur auf dem Großfeld“.
 
 ## E. Risiken
 Mit Schalter aus keine.
