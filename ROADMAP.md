@@ -13,6 +13,8 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 **Reihenfolge und Arbeitsregeln (Nutzerauftrag 2026-12-08):**
 1. Zuerst „Verhalten der Spielerrollen und Positionen“ (unten) zu Ende bringen – mit allen Nebensträngen, auch künftigen.
 2. Dann am Fachkompendium entlang prüfen (Kapitel für Kapitel: was kann das Spiel schon, was fehlt).
+   ✅ **2026-12-08** (`docs/FIS-2.0-42-KOMPENDIUM-ABGLEICH.md`): alle 18 Kapitel; da / gebaut, aus / fehlt; zur Entscheidung: Kraftschub nach
+   Anschlusstreffer, verdeckte Boni, Heimvorteil (Kompendium 11.2); Vorschlag für die Folgeaufträge.
 3. Dann die 8 Folgeaufträge des Masterprompts (`docs/FIS-2.0-FOLGEAUFTRAEGE.md`); jeden zuerst gegen den Stand prüfen (Phase 0 und
    das Architekturkonzept Phase 1 sind schon erledigt – Folgeauftrag 1 heißt dann Überarbeitung, nicht Neubau).
 
