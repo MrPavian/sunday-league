@@ -30,10 +30,13 @@ const decide = () => {
 };
 
 describe('Spielaufbau absichern (BUILD_SAFE)', () => {
-  it('Schalter ist aus', () => {
-    expect(keep.on).toBe(false);
+  it('Standard: gk an, pass aus (Nutzerentscheid 2026-12-08)', () => {
+    expect(keep.on).toBe(true);
+    expect(keep.gk).toBe(true);
+    expect(keep.pass).toBe(false);
   });
   it('gk: kurz nur, wenn um den Mitspieler gkNear m frei sind – sonst weit', () => {
+    Object.assign(BUILD_SAFE, { on: false });
     const off = decide();
     expect(off.pending.targetId).toBe(off.mate.id);
     Object.assign(BUILD_SAFE, { on: true, gk: true, pass: false });

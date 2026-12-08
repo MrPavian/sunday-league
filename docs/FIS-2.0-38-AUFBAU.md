@@ -45,7 +45,11 @@ Neu `tests/buildsafe.test.js` (2 Tests). Schalter aus: bitgleich.
 - `gk` wirkt wie gewollt: Keine billigen Ballverluste mehr nach kurzem Abstoß. Weniger hohe Ballgewinne für den Gegner – vor allem der
   Stil „effekt“ verliert dadurch Tore (Großfeld 3,70 → 3,00, 9er 2,98 → 2,73); im Stil „ausgewogen“ im Rauschen.
 - `pass` ohne Wirkung (der Verteidiger klärt, der Ball kommt zurück).
-- Beide aus, bis der Nutzer entscheidet; Code bleibt.
+- **`gk` eingeschaltet 2026-12-08** (Nutzerentscheid), `pass` bleibt aus. Golden-Fingerabdrücke und `qa-regress`-Basis neu geschrieben.
+  Teständerungen mit Zustimmung: `tests/lines.test.js` 24 statt 12 Seeds (Verhältnis je 12er-Gruppe 0,86–1,00, auch ohne Änderung;
+  901–912 mit `gk` 0,951 bei Grenze 0,95), Zeitlimit 900 → 1800 s; `tests/habits.test.js` „nach innen“ 120 statt 60 Spiele (0,71 in
+  3001–3060, 0,92 in 3061–3120; zusammen 0,80, ohne Gewohnheit 0,46), Zeitlimit 240 → 480 s; `tests/buildsafe.test.js` prüft den
+  neuen Standard.
 
 ## E. Risiken
 Mit Schalter aus keine.

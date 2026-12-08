@@ -7,4 +7,5 @@
 //   gk   – Abstoß/Abwurf kurz nur, wenn um den Mitspieler gkNear m frei sind (vorher 4 m, ai/keeper.js openMate); sonst weit.
 //   pass – Verteidiger im eigenen Drittel (KI): Steht am gewählten Mitspieler ein Gegner näher als near m, wird geklärt
 //          (Befreiungsschlag wie actions.js CLEAR) statt kurz gespielt.
-export const BUILD_SAFE = { on: false, gk: true, gkNear: 8, pass: true, near: 4 };
+// Eingeschaltet 2026-12-08 (Nutzerentscheid): nur gk; pass ohne Wirkung, aus.
+export const BUILD_SAFE = { on: true, gk: true, gkNear: 8, pass: false, near: 4 };
