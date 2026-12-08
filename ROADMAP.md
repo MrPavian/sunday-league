@@ -10,7 +10,26 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 ## 1. Als Nächstes
 
 ### FIS 2.0 – Mannschafts- und Einzelspieler-KI (Nutzerauftrag 2026-12-03)
-Wortlaut: `docs/FIS-2.0-MASTERPROMPT.md` (dazu 8 Folgeaufträge, noch nicht übergeben); fachliche Referenz
+**Reihenfolge und Arbeitsregeln (Nutzerauftrag 2026-12-08):**
+1. Zuerst „Verhalten der Spielerrollen und Positionen“ (unten) zu Ende bringen – mit allen Nebensträngen, auch künftigen.
+2. Dann am Fachkompendium entlang prüfen (Kapitel für Kapitel: was kann das Spiel schon, was fehlt).
+3. Dann die 8 Folgeaufträge des Masterprompts (`docs/FIS-2.0-FOLGEAUFTRAEGE.md`); jeden zuerst gegen den Stand prüfen (Phase 0 und
+   das Architekturkonzept Phase 1 sind schon erledigt – Folgeauftrag 1 heißt dann Überarbeitung, nicht Neubau).
+
+| Dokument | Aufgabe |
+|---|---|
+| Masterprompt (`docs/FIS-2.0-MASTERPROMPT.md`) | Ziel, Architektur, Arbeitsweise, Entwicklungsphasen |
+| Fachkompendium (`docs/FIS-2.0-KOMPENDIUM.md`) | fußballfachliches Wissen und Qualitätsmaßstäbe – **kein Bauauftrag** |
+| Ist-Audit (`docs/FIS-2.0-00-AUDIT.md`, beim Kompendium-Abgleich fortgeschrieben) | was im Repository schon existiert und was fehlt |
+| Einzelaufträge (`docs/FIS-2.0-FOLGEAUFTRAEGE.md`, Nutzerentscheide) | konkrete Umsetzung einzelner Bereiche |
+
+- Das Kompendium nie als Auftrag lesen, alles sofort einzubauen: erst die vorhandene Umsetzung (u. a. `src/sim/ai/*`, `tactics.js`,
+  `formation.js`, `combos.js`, `plan.js`) gegen die fachliche Anforderung prüfen; kein zweites Pressing-, Pass- oder Positionssystem,
+  Vorhandenes erweitern.
+- Fachlicher Nachweis bei jeder größeren Umsetzung: Welches beobachtbare Fußballverhalten ist besser geworden – und woran wird es
+  gemessen (Messgröße, vorher → nachher)? Wirkt eine Schicht nicht, wird das ebenso klar gesagt.
+
+Wortlaut: `docs/FIS-2.0-MASTERPROMPT.md` (dazu 8 Folgeaufträge: `docs/FIS-2.0-FOLGEAUFTRAEGE.md`, übergeben 2026-12-08); fachliche Referenz
 `docs/FIS-2.0-KOMPENDIUM.md` (Abgleich: Konzept Abschnitt 12). Weiterentwicklung der bestehenden Engine,
 kein Neubau. Phasen: **0 Ist-Audit** (nur lesen, keine Dateien ändern) → Freigabe → 1 Architekturkonzept → 2 Team- und Player-AI
 → 3 Spezialsysteme → 4 Gesamtintegration → 5 Abschlussaudit. Jede Phase wartet auf Freigabe.
