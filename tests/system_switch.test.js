@@ -65,7 +65,7 @@ describe('Systemwechsel im Spiel', () => {
     expect(withSwitch).toBeLessThan(without); // näher an den neuen Grundpositionen als ohne Umstellung
     while (last.phase !== 'ended') stepMatch(last, undefined, 1 / 60);
     expect(last.score.every(Number.isFinite)).toBe(true); // läuft ohne Fehler zu Ende
-  }, 120000); // ein ganzes Großfeldspiel: allein rund 59 s gemessen (2026-10-29), im vollen Lauf mit allen Workern länger
+  }, 300000); // ein ganzes Großfeldspiel: allein rund 59 s gemessen (2026-10-29), im vollen Lauf mit allen Workern länger; 120 → 300 s (2026-12-08, mit Zustimmung des Nutzers: im vollen Lauf zweimal über 120 s, seit Kette und „nach innen“ mehr Spiele rechnen)
 
   it('nach einem Platzverweis: weniger Spieler als Plätze, jeder bekommt trotzdem einen', () => {
     const m = createMatch({ seed: 4, pitch: PITCHES.rasenplatz, human: false });

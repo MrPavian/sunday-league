@@ -198,6 +198,8 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    führt zu etwa 0,9 der 2,4 Tore je Spiel (14 % Tor); Pässe hinter die Kette 0,47 Tore. Kette: vorderster–hinterster Verteidiger 5,2 m.
    **Aufbau 2026-12-08** (`docs/FIS-2.0-38-AUFBAU.md`): `BUILD_SAFE` (aus) – `gk` (kurz nur bei 8 m Platz): Verluste im Aufbau 10,9 → 8,9,
    Stil „effekt“ verliert Tore (Großfeld 3,70 → 3,00); `pass` ohne Wirkung. **`gk` eingeschaltet** (Nutzerentscheid 2026-12-08).
+   **Kette 2026-12-08** (`docs/FIS-2.0-39-KETTE.md`): Kettenspieler 6,6 m vor ihrem Linienziel (Linie fällt mit dem Ball). `LINE_DROP`
+   (aus, Sprint zurück) ohne Wirkung auf Pässe hinter die Kette.
 5. **Torwart (TW):** Stellungsspiel, Herauslaufen, Flanken abfangen, Spieleröffnung kurz/lang, mitspielen hinter hoher Linie
    (überschneidet sich mit Phase 3 Punkt 9 Torwart).
 6. **Zusammenspiel:** mit `BLOCK` (Rollen im Mittelfeldblock) und `ATTACK_SET` (Angriff gegen geordneten Gegner) messen; Nutzerentscheid

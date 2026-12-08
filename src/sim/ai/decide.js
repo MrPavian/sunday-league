@@ -20,6 +20,7 @@ import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { POSSESS, safeOption, spaceAhead } from '../possess.js';
 import { DEEP_PASS, deepOn } from '../deeppass.js';
 import { holdCross } from '../crosswait.js';
+import { LINE_DROP } from '../linedrop.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, overlap, supportSpot } from './support.js';
@@ -224,6 +225,8 @@ export function outfieldIntent(m, p, dt) {
   const backOn = RUNS.on && RUNS.back && t.type === 'support' && p.role !== 'def' && dx * attackDir(m, p.team) < -0.5 && offsideNow(m, p);
   // Abseitsfalle (LINE_TRAP, ai/team.js): Die Kette rückt im Sprint heraus.
   if (t.trap) return { move: { x: n.x * Math.min(1, d), z: n.z * Math.min(1, d) }, sprint: d > 1 && p.stamina > 0.25 };
+  // Kette fällt zügig zurück (linedrop.js LINE_DROP): Linienziel hinter dem Verteidiger – im Sprint zurück.
+  if (LINE_DROP.on && p.role === 'def' && pitch.offside && (t.type === 'zone' || t.type === 'mark') && -dx * attackDir(m, p.team) > LINE_DROP.from) return { move: n, sprint: p.stamina > 0.25 };
   const k = urgent || run || backOn ? Math.min(1, d / 2) : offer ? Math.min(1, d / 2) : Math.min(1, d / 3) * 0.75;
   return { move: { x: n.x * k, z: n.z * k }, sprint: (backOn ? d > 1 : d > (urgent ? 5 : run ? 3 : offer ? SUPPORT_FREE.sprint : 9)) && p.stamina > (backOn ? 0.25 : 0.35) };
 }
