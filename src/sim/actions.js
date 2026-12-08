@@ -1,6 +1,7 @@
 import { styleOf } from './plan.js';
 import { POSSESS } from './possess.js';
 import { HEAD_SHOT } from './headshot.js';
+import { BUILD_SAFE } from './buildsafe.js';
 import { HUMAN, isShaken } from './nerves.js';
 import { roughness } from './ground.js';
 import { cap1, contest, errScale, over, soft, sure, tilt, vs } from './skill.js';
@@ -375,10 +376,17 @@ function pass(m, p, a, fatigue, fromHands) {
   const outfieldThrow = fromHands && p.role !== 'gk';
 
   const zone = a.zone ? cornerZone(m, p, a.zone) : a.longThrow ?? null; // weiter Einwurf: Zielpunkt aus ai.js longThrowTarget
-  const { target, bestScore } = choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view: perceptionFor(m, p, a, zone) });
+  let { target, bestScore } = choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view: perceptionFor(m, p, a, zone) });
 
   // Freiwilliger Pass der KI, aber keiner wirklich frei? Dann lieber weiterdribbeln.
   if (a.optional && (!target || bestScore < 0.35 - (p.id !== m.controlledId ? 0.12 * styleOf(m, p.team).risk : 0))) return false;
+  // Spielaufbau absichern (buildsafe.js BUILD_SAFE.pass): Verteidiger im eigenen Drittel klärt, statt auf einen bedrängten Mitspieler zu spielen.
+  if (BUILD_SAFE.on && BUILD_SAFE.pass && target && p.role === 'def' && p.id !== m.controlledId && !a.zone && !fromHands && !a.through
+    && p.pos.x * attackDir(m, p.team) < -pitch.halfLength / 3
+    && m.players.some((o) => o.team !== p.team && o.state === 'normal' && dist2d(o.pos, target.pos) < BUILD_SAFE.near)) {
+    target = null;
+    a = { ...a, clear: true };
+  }
 
   let dir;
   let speed;

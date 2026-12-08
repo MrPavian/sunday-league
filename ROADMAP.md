@@ -177,6 +177,8 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    Flanken verhindern; Spieleröffnung.
    **Diagnose 2026-12-08** (`docs/FIS-2.0-37-ABWEHR.md`): Großfeld – eigener Ballverlust im Abwehrdrittel gegen ungeordnete Abwehr
    führt zu etwa 0,9 der 2,4 Tore je Spiel (14 % Tor); Pässe hinter die Kette 0,47 Tore. Kette: vorderster–hinterster Verteidiger 5,2 m.
+   **Aufbau 2026-12-08** (`docs/FIS-2.0-38-AUFBAU.md`): `BUILD_SAFE` (aus) – `gk` (kurz nur bei 8 m Platz): Verluste im Aufbau 10,9 → 8,9,
+   Stil „effekt“ verliert Tore (Großfeld 3,70 → 3,00); `pass` ohne Wirkung. Nutzerentscheid offen.
 5. **Torwart (TW):** Stellungsspiel, Herauslaufen, Flanken abfangen, Spieleröffnung kurz/lang, mitspielen hinter hoher Linie
    (überschneidet sich mit Phase 3 Punkt 9 Torwart).
 6. **Zusammenspiel:** mit `BLOCK` (Rollen im Mittelfeldblock) und `ATTACK_SET` (Angriff gegen geordneten Gegner) messen; Nutzerentscheid
