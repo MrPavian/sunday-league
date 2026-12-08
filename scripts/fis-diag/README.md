@@ -25,6 +25,7 @@ Prüfsumme (bitgleich): `node scripts/fis-hash.mjs > a.txt` – nach einer Ände
 | `gkdiag.mjs [set] [n]` | Torwart-Pässe: Länge, Ziel | 27 |
 | `transdiag.mjs` | Ballgewinne je Zone: weg, Schuss, Tor | 18, 37 |
 | `pressdiag.mjs`, `integdiag.mjs`, `whodiag.mjs` | Druck, Ballgewinne, nächster Gegner beim Pass | 13, 19 |
+| `decdiag.mjs` | Entscheidungsqualität beim Pass: beste Anspielstation gewählt? (Erwartungswert = Ankommen × Zonenwert) | Folgeauftrag 3 |
 | `offdiag.mjs`, `offlaw.mjs` | Abseits: Entstehung, IFAB-Teile | 9, 10 |
 | `cmp.mjs <ordner> <lauf1> <lauf2> …` | Vergleich zweier `qa-fis`-Ausgaben (Textdateien) | – |
 
