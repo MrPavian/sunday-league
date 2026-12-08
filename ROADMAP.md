@@ -175,6 +175,8 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    anders holen – Block als Mess-Basis, Angriffsschichten darauf neu messen.
 4. **Abwehr (IV, AV):** Linie und Abseitsfalle, Herausrücken auf den Gegenspieler, Absichern; AV Breite, Hinterlaufen, Rückwärtsbewegung,
    Flanken verhindern; Spieleröffnung.
+   **Diagnose 2026-12-08** (`docs/FIS-2.0-37-ABWEHR.md`): Großfeld – eigener Ballverlust im Abwehrdrittel gegen ungeordnete Abwehr
+   führt zu etwa 0,9 der 2,4 Tore je Spiel (14 % Tor); Pässe hinter die Kette 0,47 Tore. Kette: vorderster–hinterster Verteidiger 5,2 m.
 5. **Torwart (TW):** Stellungsspiel, Herauslaufen, Flanken abfangen, Spieleröffnung kurz/lang, mitspielen hinter hoher Linie
    (überschneidet sich mit Phase 3 Punkt 9 Torwart).
 6. **Zusammenspiel:** mit `BLOCK` (Rollen im Mittelfeldblock) und `ATTACK_SET` (Angriff gegen geordneten Gegner) messen; Nutzerentscheid
