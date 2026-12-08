@@ -16,10 +16,10 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    ✅ **2026-12-08** (`docs/FIS-2.0-42-KOMPENDIUM-ABGLEICH.md`): alle 18 Kapitel; da / gebaut, aus / fehlt. Nutzerentscheid: Kraftschub nach
    Anschlusstreffer (mentaler Schub), verdeckte Boni und Heimvorteil bleiben; „abgezockt führen“ (Ballbesitz/Konter) für Folgeauftrag 3
    vorgemerkt. Nutzer liest den Bericht, bevor die Folgeaufträge beginnen.
-3. **Folgeauftrag 1 ✅ 2026-12-08** (`docs/FIS-2.0-43-ARCHITEKTUR-2.md`): Architektur fortgeschrieben (gebaut gegen geplant, Zuständigkeiten,
-   Schnittstellen am Spielobjekt, Datenfluss je Schritt, Takte, Schicht-Muster, Einbauorte je Folgeauftrag, Testkonzept). Offen: A1–A4.
 3. Dann die 8 Folgeaufträge des Masterprompts (`docs/FIS-2.0-FOLGEAUFTRAEGE.md`); jeden zuerst gegen den Stand prüfen (Phase 0 und
    das Architekturkonzept Phase 1 sind schon erledigt – Folgeauftrag 1 heißt dann Überarbeitung, nicht Neubau).
+   **Folgeauftrag 1 ✅ 2026-12-08** (`docs/FIS-2.0-43-ARCHITEKTUR-2.md`): Architektur fortgeschrieben (gebaut gegen geplant, Zuständigkeiten,
+   Schnittstellen am Spielobjekt, Datenfluss je Schritt, Takte, Schicht-Muster, Einbauorte je Folgeauftrag, Testkonzept). Offen: A1–A4.
 
 | Dokument | Aufgabe |
 |---|---|
