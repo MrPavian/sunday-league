@@ -202,6 +202,9 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    (aus, Sprint zurück) ohne Wirkung auf Pässe hinter die Kette.
 5. **Torwart (TW):** Stellungsspiel, Herauslaufen, Flanken abfangen, Spieleröffnung kurz/lang, mitspielen hinter hoher Linie
    (überschneidet sich mit Phase 3 Punkt 9 Torwart).
+   **Diagnose 2026-12-08** (`docs/FIS-2.0-40-TORWART.md`): Paradenquote 77,5 % (beste PL-Torhüter 73,5–82,4 %), 50 % der Schüsse aufs Tor
+   (PL etwa 45–50 %). Schüsse aus 11–25 m gehen zu oft rein (16–25 m: 11,6 % Tor je Schuss, echt außerhalb des Strafraums 4,2 %).
+   Spieleröffnung: `BUILD_SAFE.gk` an (`docs/FIS-2.0-38-AUFBAU.md`).
 6. **Zusammenspiel:** mit `BLOCK` (Rollen im Mittelfeldblock) und `ATTACK_SET` (Angriff gegen geordneten Gegner) messen; Nutzerentscheid
    zum Einschalten.
 
