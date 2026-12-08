@@ -207,6 +207,8 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    Spieleröffnung: `BUILD_SAFE.gk` an (`docs/FIS-2.0-38-AUFBAU.md`).
 6. **Zusammenspiel:** mit `BLOCK` (Rollen im Mittelfeldblock) und `ATTACK_SET` (Angriff gegen geordneten Gegner) messen; Nutzerentscheid
    zum Einschalten.
+   ✅ **2026-12-08** (`docs/FIS-2.0-41-ROLLEN-ABSCHLUSS.md`): auf der Block-Basis gemessen (`docs/FIS-2.0-36-BESITZDAUER.md` E); Stand
+   aller Schalter und fachliche Befunde für den Kompendium-Abgleich. **Strang abgeschlossen.**
 
 ### 11.18 Spielqualität und neue Ideen (vom Nutzer festgelegt, 2026-11-11)
 Reihenfolge: erst die Spielqualität (A), dann Ausbau des Bestehenden (B), dann die neuen Ideen (C). Der Test auf einem echten
