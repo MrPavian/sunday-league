@@ -258,8 +258,13 @@ benannte Phasen-Strukturen (z. B. Aufbau mit Dreierkette); Antizipation als eige
 überspielter Linie; vorausschauendes Fallen der Kette; Spielertypen Techniker, Pressingspezialist, Abräumer, Kreativer, Unerfahrener;
 mentale Ermüdung; Messung der Entscheidungsqualität getrennt von der Ausführung; Szenario G (Ermüdung).
 
-**Zur Nutzerentscheidung:** Kraftschub nach Anschlusstreffer (`mentality.js`), verdeckte Boni (`bonus.js`) und Heimvorteil gegen
-Kompendium 11.2 / Grundsatz 10.
+**Nutzerentscheid 2026-12-08 zu Kompendium 11.2 / Grundsatz 10:** Alle drei bleiben.
+- (1) Kraftschub nach Anschlusstreffer: ein mentaler Schub (man will unbedingt den Ausgleich), also ein psychologischer Faktor nach
+  Kompendium 12.3 (Spielstand, Erfolgserlebnis), keine künstliche Comeback-Mechanik. Die Gegenseite reagiert ebenfalls: Das führende
+  Team kann nervös werden (`mentality.js` „Zittern“, gedämpft durch Ruhepol und Führungsspieler) oder abgezockt bleiben – über
+  Ballbesitz oder Konter. Ob „abgezockt“ heute als Verhalten sichtbar ist (z. B. KI-Trainer stellt auf Ball halten/Konter um), ist für
+  den Folgeauftrag 3 (Persönlichkeit, Druck) vorgemerkt.
+- (2) Verdeckte Boni (`bonus.js`) und (3) Heimvorteil (`skill.js` `HOME_EDGE`): bleiben.
 
 **Beobachtung über alle Kapitel:** Mehrere fachlich richtige Schichten (Wahrnehmung, Gegenpressing-Wahl, Pressingauslöser, Block,
 Passweg) ändern das Verhalten, aber nicht den Ertrag – meist wegen des Dauerdrucks: Fast jeder Ballführende ist bedrängt, und die
