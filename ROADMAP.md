@@ -19,7 +19,9 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 3. Dann die 8 Folgeaufträge des Masterprompts (`docs/FIS-2.0-FOLGEAUFTRAEGE.md`); jeden zuerst gegen den Stand prüfen (Phase 0 und
    das Architekturkonzept Phase 1 sind schon erledigt – Folgeauftrag 1 heißt dann Überarbeitung, nicht Neubau).
    **Folgeauftrag 1 ✅ 2026-12-08** (`docs/FIS-2.0-43-ARCHITEKTUR-2.md`): Architektur fortgeschrieben (gebaut gegen geplant, Zuständigkeiten,
-   Schnittstellen am Spielobjekt, Datenfluss je Schritt, Takte, Schicht-Muster, Einbauorte je Folgeauftrag, Testkonzept). Offen: A1–A4.
+   Schnittstellen am Spielobjekt, Datenfluss je Schritt, Takte, Schicht-Muster, Einbauorte je Folgeauftrag, Testkonzept).
+   Nutzerentscheide: **A1** Prüfsumme und Diagnosewerkzeuge im Repository (`scripts/fis-hash.mjs`, `scripts/fis-diag/`) ✅; **A4** Reihenfolge
+   3 → 2 → 4 → 5 → 6 → 7 → 8; A2 (`context.js` vereinheitlichen) mit 5, A3 (Raum-Register) mit 4.
 
 | Dokument | Aufgabe |
 |---|---|

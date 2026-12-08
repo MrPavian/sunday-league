@@ -1,0 +1,5 @@
+const S = {}; for (const l of (await import('node:fs')).readFileSync(0, 'utf8').trim().split('\n')) for (const [k, v] of Object.entries(JSON.parse(l))) S[k] = (S[k] ?? 0) + v;
+const g = S.games, pc = (a, b) => (b ? (100 * a / b).toFixed(1) + ' %' : '–'), f = (k) => S[k] ?? 0;
+console.log(`Spiele ${g}  Tore ${(S.goals / g).toFixed(2)}  Schüsse (inkl. Kopfball aufs Tor) ${(S.shots / g).toFixed(1)}  aufs Tor (Tor+Parade) ${((f('goal') + f('save')) / g).toFixed(1)}`);
+console.log(`Paradenquote ${pc(f('save'), f('save') + f('goal'))}  geblockt ${pc(f('blocked'), S.shots)}  Pfosten ${pc(f('post'), S.shots)}  sonst/daneben ${pc(f('other'), S.shots)}  TW ausgespielt ${(S.beaten / g).toFixed(2)}  hohe Bälle gefangen ${(S.catchHigh / g).toFixed(2)}`);
+for (const b of ['a0-6', 'b6-11', 'c11-16', 'd16-25', 'e25+']) console.log(`  ${b.slice(1).padEnd(7)} Schüsse ${(f('shots_' + b) / g).toFixed(2)}  aufs Tor ${pc(f('goal_' + b) + f('save_' + b), f('shots_' + b))}  Paraden ${pc(f('save_' + b), f('save_' + b) + f('goal_' + b))}  Tor je Schuss ${pc(f('goal_' + b), f('shots_' + b))}`);

@@ -1,0 +1,6 @@
+import fs from 'fs';
+const dir = process.argv[2]; const runs = process.argv.slice(3);
+const want = [['A effekt','pass°'],['A effekt','passPct'],['A minus','passPct'],['B ausgewogen','passPct'],['B ausgewogen','passPerPoss'],['B ausgewogen','goals°'],['D kontrolle.gegner','passPct'],['D press_kurz.gegner','passPct'],['D press_direkt.gegner','passPct'],['D press_kurz','highWins'],['D press_kurz.gegner','pressPct*'],['E effekt','goals°'],['E effekt','passPct']];
+const parse = (f) => { const out = {}; let fmt; for (const l of fs.readFileSync(`${dir}/${f}.txt`,'utf8').split('\n')) { const m = l.match(/^=== (.+) ===/); if (m) { fmt = m[1]; out[fmt] = {}; continue; } if (!fmt) continue; const i = l.match(/^I (\d+) ms/); if (i) { out[fmt].I = i[1]; continue; } const k = l.slice(0,25).trim(); for (const part of l.slice(25).split(' · ')) { const mm = part.trim().match(/^(\S+) (-?[\d,]+)±([\d,]+)/); if (mm) out[fmt][k+'|'+mm[1]] = mm[2]+'±'+mm[3]; } } return out; };
+const D = Object.fromEntries(runs.map((r) => [r, parse(r)]));
+for (const fmt of Object.keys(D[runs[0]])) { console.log('== '+fmt+'  '+runs.join(' | ')); for (const [a,b] of want) console.log((a+' '+b).padEnd(32), runs.map((r)=>(D[r][fmt]?.[a+'|'+b]??'-').padEnd(12)).join(' ')); console.log('I ms'.padEnd(32), runs.map((r)=>(D[r][fmt]?.I??'-').padEnd(12)).join(' ')); }

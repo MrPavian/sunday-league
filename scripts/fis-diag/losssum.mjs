@@ -1,0 +1,10 @@
+const S = {}; for (const l of (await import('node:fs')).readFileSync(0, 'utf8').trim().split('\n')) for (const [k, v] of Object.entries(JSON.parse(l))) S[k] = (S[k] ?? 0) + v;
+const g = S.games, pc = (a, b) => (b ? (100 * a / b).toFixed(1) + ' %' : '–');
+console.log(`Spiele ${g}  Ballführung im Angriffsdrittel je Spiel ${(S.spells / g).toFixed(1)}, Dauer Mittel ${(S.durSum / S.spells).toFixed(2)} s`);
+console.log(`  Ende: Pass ${pc(S.passed, S.spells)}  Schuss ${pc(S.shot, S.spells)}  Ballverlust ${pc(S.lost, S.spells)}  sonst ${pc(S.otherEnd, S.spells)}`);
+console.log(`  Dauer bis Pass ${(S.durPassed / S.passed).toFixed(2)} s, bis Verlust ${(S.durLost / S.lost).toFixed(2)} s`);
+console.log(`Verluste je Spiel ${(S.lost / g).toFixed(1)}: Grätsche ${pc(S.l_tackle, S.lost)}  Stochern ${pc(S.l_poke, S.lost)}  abgelaufen ${pc(S.l_run, S.lost)}  sonst ${pc(S.l_other, S.lost)}`);
+console.log(`  beim Verlust: Gegner ≤ 3 m Mittel ${(S.opp3sum / S.lost).toFixed(2)}, ≥ 2 Gegner ${pc(S.opp2, S.lost)}, Gegner vor ihm ${pc(S.front, S.lost)}, außen ${pc(S.wide, S.lost)}`);
+console.log(`  freie Mitspieler ≤ 25 m: zu Beginn ${(S.freeMates0 / S.lost).toFixed(2)}, beim Verlust ${(S.freeMates / S.lost).toFixed(2)}, keiner frei ${pc(S.noMate, S.lost)}`);
+console.log(`  geplanter Pass ${pc(S.pend, S.lost)}, Trick versucht ${pc(S.trick, S.lost)}, abgeschirmt ${pc(S.hold, S.lost)}; Stürmer/Mittelfeld/Abwehr ${pc(S.r_fwd, S.lost)} / ${pc(S.r_mid, S.lost)} / ${pc(S.r_def, S.lost)}`);
+console.log(`  Ort der Verluste: Angriffs-/Mittel-/Abwehrdrittel ${pc(S.z_att ?? 0, S.lost)} / ${pc(S.z_mid ?? 0, S.lost)} / ${pc(S.z_def ?? 0, S.lost)}`);
