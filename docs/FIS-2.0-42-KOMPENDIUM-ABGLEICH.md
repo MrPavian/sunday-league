@@ -238,7 +238,7 @@ Vergleich mit echten Werten nach dem Maßstab je Tor oder je Schuss bzw. je 10 M
 | B Umschalten nach Ballgewinn | `qa-fis` F, `transdiag` | gemessen |
 | C Gegenpressing nach Ballverlust | `qa-fis` F (Zeit bis Gegendruck, Rückgewinn), `INTENT.counterpress` (aus) | gemessen; „wann nicht mehr sinnvoll“ nur mit `choose` (aus) |
 | D Angriff gegen tiefen Block | `qa-fis` B („mauern“), `posdiag`, `widediag` | gemessen; Breite da, Halbräume/Überladung schwach |
-| E Abwehrkette gegen Tiefenläufe | `linediag`, `kettediag`, `throughdiag`, Abseits `tests/offside*.test.js` | gemessen |
+| E Abwehrkette gegen Tiefenläufe | `linediag`, `kettediag`, `throughdiag`, Abseits `tests/offsidelaw.test.js` | gemessen |
 | F Spielertypen | `qa-fis` A (Klasse eines Spielers), `roldiag` | teilweise (Typen-Vergleich je Profil fehlt) |
 | G Ermüdung | – | **fehlt** als Szenario |
 | H Mannschaftstaktiken | `qa-fis` B, D | gemessen |
