@@ -15,6 +15,7 @@ import { RUNS, offsideNow, seeChance } from './runs.js';
 import { TRANSITION, transitionOf } from './transition.js';
 import { WING_PLAY, wingOn } from './wing.js';
 import { ATTACK_SET, inBox } from './attack.js';
+import { PASS_READ, readWeak } from './passread.js';
 
 // a – Passauftrag; cone, outfieldThrow, zone wie in pass(); view – Wahrnehmung { mates, opps } oder null (alles).
 export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = null }) {
@@ -26,6 +27,9 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
   // Ohne Sympathien wäre der hier dran gewesen – für „Kalle ignoriert Jens".
   let plainBest = null;
   let plainScore = -Infinity;
+  // Übersicht bei der Passwahl (passread.js): schwache Übersicht → ungenauere Bewertung je Station. Nur flache Pässe (Nutzerentscheid
+  // 2026-12-08: mit Flanken sank der Kopfballtor-Anteil Großfeld von 4,8 auf 2,9 %).
+  const readK = PASS_READ.on && p.id !== m.controlledId && !a.targetId && !a.lofted ? PASS_READ.k * readWeak(p) : 0;
   // Ecke mit Ansage: kurz, erster Pfosten oder langer Pfosten – der Mitspieler,
   // der der Zielzone am nächsten steht, wird angespielt.
   for (const t of (a.clear ? [] : mates)) {
@@ -104,6 +108,7 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
     // (gemessen 0,97 statt 1,32 mehr Pässe), mit 0,65 wieder 1,27 (96 Spiele, Parkplatz).
     if (ai && hasProfile(t, 'spielmacher')) score += 0.65;
     if (ai && hasProfile(t, 'ballmagnet')) score += 0.12;
+    if (readK) score += readK * m.rng.gauss();
     if (score > bestScore) {
       bestScore = score;
       target = t;

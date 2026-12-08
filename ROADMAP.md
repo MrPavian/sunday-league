@@ -22,6 +22,10 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Schnittstellen am Spielobjekt, Datenfluss je Schritt, Takte, Schicht-Muster, Einbauorte je Folgeauftrag, Testkonzept).
    Nutzerentscheide: **A1** Prüfsumme und Diagnosewerkzeuge im Repository (`scripts/fis-hash.mjs`, `scripts/fis-diag/`) ✅; **A4** Reihenfolge
    3 → 2 → 4 → 5 → 6 → 7 → 8; A2 (`context.js` vereinheitlichen) mit 5, A3 (Raum-Register) mit 4.
+   **Folgeauftrag 3 (läuft):** Messgröße Entscheidungsqualität (`scripts/fis-diag/decdiag.mjs`) ✅; Wahrnehmung (`PERCEPTION`) bleibt aus
+   (macht alle gleich schlechter, Nutzerentscheid); **Übersicht bei der Passwahl** (`src/sim/passread.js`, `PASS_READ`) an, k = 1,2, nur
+   flache Pässe: viel/wenig Übersicht treffen die beste Station 5–12 Punkte verschieden oft (vorher 0–3). Offen: Spielertypen, abgezockt
+   führen, mentale Ermüdung. Nebenbefund: Feldspieler stehen im normalen Spiel manchmal im Pfostenkasten (Parkplatz, 0,1–0,2 % der Bilder).
 
 | Dokument | Aufgabe |
 |---|---|

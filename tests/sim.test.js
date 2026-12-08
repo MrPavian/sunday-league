@@ -52,8 +52,8 @@ describe('ball', () => {
 });
 
 describe('match', () => {
-  const run = (seed, seconds) => {
-    const m = createMatch({ seed });
+  const run = (seed, seconds, human = true) => {
+    const m = createMatch({ seed, human });
     for (let i = 0; i < seconds * 60; i++) {
       stepMatch(m, undefined, DT);
       m.events.length = 0;
@@ -69,7 +69,9 @@ describe('match', () => {
   });
 
   it('keeps everyone on the parking lot and the AI actually plays', () => {
-    const m = run(3, 180);
+    // Ohne menschlichen Spieler (2026-12-08, mit Zustimmung des Nutzers): Mit ihm stößt nach einem Tor der gesteuerte Spieler an –
+    // ohne Eingabe nie; der Ball blieb auf dem Mittelpunkt liegen (Seed 3 mit PASS_READ). Ohne Mensch nie länger als 3 s (30 Spiele).
+    const m = run(3, 180, false);
     for (const p of m.players) {
       expect(Math.abs(p.pos.x)).toBeLessThanOrEqual(PARKING_LOT.wallX);
       expect(Math.abs(p.pos.z)).toBeLessThanOrEqual(PARKING_LOT.halfWidth);

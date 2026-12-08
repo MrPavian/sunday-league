@@ -33,7 +33,7 @@ if (part == null) {
   const pct = (a, b) => (b ? ((100 * a) / b).toFixed(1) + ' %' : '–');
   const line = (label, f) => console.log(label.padEnd(52) + rows.map(([, S]) => String(f(S)).padStart(12)).join(''));
   console.log(''.padEnd(52) + rows.map(([n]) => n.padStart(12)).join(''));
-  for (const g of ['alle', 'vision+', 'vision-', 'spielmacher', 'gedrängt', 'frei']) {
+  for (const g of ['alle', 'vision+', 'vision-', 'vision oben', 'vision unten', 'spielmacher', 'gedrängt', 'frei']) {
     console.log(`-- ${g}`);
     line('  Pässe ausgewertet', (S) => S[g].n);
     line('  Kandidaten je Pass (Mittel)', (S) => (S[g].k / S[g].n).toFixed(1));
@@ -50,13 +50,14 @@ if (part == null) {
 
 function evaluate(passes, V) {
   const G = {};
-  for (const g of ['alle', 'vision+', 'vision-', 'spielmacher', 'gedrängt', 'frei']) G[g] = { n: 0, k: 0, hit: 0, rnd: 0, top3: 0, regret: 0, ev: 0 };
+  for (const g of ['alle', 'vision+', 'vision-', 'vision oben', 'vision unten', 'spielmacher', 'gedrängt', 'frei']) G[g] = { n: 0, k: 0, hit: 0, rnd: 0, top3: 0, regret: 0, ev: 0 };
   for (const p of passes) {
     const ev = p.c.map(([zone, ok]) => ok * V[zone]);
     const chosen = ev[p.ch];
     const best = Math.max(...ev);
     const rank = ev.filter((e) => e > chosen).length;
     const groups = ['alle', p.vis >= 0.5 ? 'vision+' : 'vision-', p.pressed ? 'gedrängt' : 'frei'];
+    if (p.vis >= 0.56) groups.push('vision oben'); else if (p.vis < 0.42) groups.push('vision unten'); // oberes/unteres Viertel des Pools
     if (p.sm) groups.push('spielmacher');
     for (const g of groups) {
       const s = G[g];
