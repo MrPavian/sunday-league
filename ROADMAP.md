@@ -25,7 +25,8 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    **Folgeauftrag 3 (läuft):** Messgröße Entscheidungsqualität (`scripts/fis-diag/decdiag.mjs`) ✅; Wahrnehmung (`PERCEPTION`) bleibt aus
    (macht alle gleich schlechter, Nutzerentscheid); **Übersicht bei der Passwahl** (`src/sim/passread.js`, `PASS_READ`) an, k = 1,2, nur
    flache Pässe: viel/wenig Übersicht treffen die beste Station 5–12 Punkte verschieden oft (vorher 0–3). Offen: Spielertypen, abgezockt
-   führen, mentale Ermüdung. Nebenbefund: Feldspieler stehen im normalen Spiel manchmal im Pfostenkasten (Parkplatz, 0,1–0,2 % der Bilder).
+   führen, mentale Ermüdung. Nebenbefund behoben (2026-12-09): Feldspieler standen manchmal in Hindernissen (Parkplatz 0,18 % der Bilder,
+   Großfeld 0,013 %); `clampPlayer` schiebt sie heraus, jetzt 0 % auf allen 10 Plätzen.
 
 | Dokument | Aufgabe |
 |---|---|
