@@ -27,7 +27,7 @@ import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, 
 import { THROWIN, freeKickChoice, longThrowReady, throwInTarget } from './setplays.js';
 import { opponentNear, topSpeed } from '../context.js';
 import { PERCEPTION, perceiveAll } from '../perception.js';
-import { pressureOn } from '../profiles.js';
+import { VOLL, pressureOn } from '../profiles.js';
 
 const BIG_PITCH_HL = 30; // halbe Länge (m), ab der die Schussreichweite gedeckelt wird (Sportplatz, Großfeld, Stadion)
 const BIG_RANGE_CAP = 30; // m: größte Schussreichweite auf großen Plätzen (gemessen, 40 Spiele Großfeld: Median ~24 m, p90 ~28 m)
@@ -516,7 +516,9 @@ function aiDecide(m, p, oppGoal) {
   const justShot = m.time - (m.lastShotAt?.[p.team] ?? -9) < 0.9 && dGoal > 5;
   // Freie Bahn in guter Lage: Dann wird geschossen – auch aus der Drehung.
   const onTarget = shotOn(m, p, oppGoal);
-  const hold = !onTarget && ((blockedLane && rng.chance(0.5 - 0.2 * st.risk)) || (justShot && rng.chance(0.6)));
+  // Vollstrecker (profiles.js VOLL): hält den Schuss bei verstellter Bahn seltener zurück.
+  const vk = VOLL.on && hasProfile(p, 'vollstrecker') ? VOLL.hold : 1;
+  const hold = !onTarget && ((blockedLane && rng.chance((0.5 - 0.2 * st.risk) * vk)) || (justShot && rng.chance(0.6)));
   // Aus der eigenen Hälfte zählt ein Tor nicht – dann gar nicht erst schießen.
   const ownHalf = p.pos.x * attackDir(m, p.team) <= 0.3;
   // Spitzer Winkel: von außen nur aus der Nähe abziehen (gemessen vorher: 12 % der Ballbesitze außen

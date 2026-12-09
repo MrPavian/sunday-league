@@ -32,7 +32,8 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Mannschaftsspieler ohne messbare Wirkung (nachschärfen offen). **Pressingspezialist** (`PRESSER`) an: läuft im 7er/9er
    +1,4–3,4 s je 10 min mehr am gegnerischen Ballführenden, dafür müder; kein Erfolgsbonus. Torwart-Antritt (`KEEPER_STEP`) aus
    (Großfeld-Tore sanken), Fausttest an die gemessene Rate angepasst (Ursache: Trägheit seit Commit 9508215).
-   Nächste Typen: Vollstrecker, Wandspieler, Abfangjäger, Hitzkopf, Laufwunder, Abgezockter.
+   **Vollstrecker** (`VOLL`) an: Stürmer mit starkem Schuss schießt 6–17 % öfter, xG gesamt gleich (kein Erfolgsbonus).
+   Nächste Typen: Wandspieler, Abfangjäger, Hitzkopf, Laufwunder, Abgezockter.
 
 | Dokument | Aufgabe |
 |---|---|

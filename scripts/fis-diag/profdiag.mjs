@@ -22,7 +22,7 @@ const N = +(arg('n') ?? 60), PARTS = 4, part = arg('part'), only = arg('fmt'), D
 const SELF = new URL(import.meta.url).pathname;
 const FORMATS = [['5er', 'ascheplatz', 1], ['7er', 'rasenplatz', 1], ['9er', 'sportplatz', 3], ['grossfeld', 'grossfeld', 5]];
 const BENCH = { 4: ['mid', 'fwd'], 5: ['def', 'mid', 'fwd'], 7: ['def', 'mid', 'fwd'], 9: ['gk', 'def', 'mid', 'fwd'], 11: ['gk', 'def', 'def', 'mid', 'mid', 'fwd', 'fwd'] };
-const PROFS = ['presser', 'spielmacher', 'kaempfer', 'sprinter', 'ballmagnet', 'teamplayer', 'solist', 'nervoes', 'ruhepol', 'zweiteluft', '(ohne Profil)'];
+const PROFS = ['vollstrecker', 'presser', 'spielmacher', 'kaempfer', 'sprinter', 'ballmagnet', 'teamplayer', 'solist', 'nervoes', 'ruhepol', 'zweiteluft', '(ohne Profil)'];
 const KEYS = ['sec', 'own', 'touches', 'sought', 'pass', 'passOk', 'pressPass', 'pressPassOk', 'duelWon', 'duelLost', 'loose', 'tricks', 'shots', 'xg', 'st2', 'st2n', 'near', 'winHigh'];
 
 if (part == null) {
@@ -55,6 +55,7 @@ if (part == null) {
         ['Ballgewinn gegn. Hälfte / 10 min', (s) => per10(s, 'winHigh')],
         ['Schüsse / 10 min', (s) => per10(s, 'shots')],
         ['xG / 10 min ×100', (s) => 100 * per10(s, 'xg')],
+        ['xG je Schuss ×100', (s) => (s.shots ? (100 * s.xg) / s.shots : NaN)],
         ['Kraft 2. Hälfte (Mittel)', (s) => (s.st2n ? s.st2 / s.st2n : NaN)],
       ];
       for (const [label, f] of rows) {

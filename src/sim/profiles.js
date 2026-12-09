@@ -27,6 +27,7 @@ export const PROFILES = {
   nervoes: { label: tr('Nervös', 'Nervy'), desc: tr('Unter Druck unterlaufen ihm mehr Fehler.', 'Makes more mistakes under pressure.') },
   ruhepol: { label: tr('Ruhepol', 'Calming presence'), desc: tr('Bleibt unter Druck ruhig und beruhigt die anderen.', 'Stays calm under pressure and settles the others.') },
   zweiteluft: { label: tr('Zweite Luft', 'Second wind'), desc: tr('Holt sich spät im Spiel noch einmal Kraft, wenn er müde ist.', 'Finds fresh legs late in the game when he is tired.') },
+  vollstrecker: { label: tr('Vollstrecker', 'Finisher'), desc: tr('Schließt im Strafraum lieber selbst ab.', 'Would rather finish it himself in the box.') },
   presser: { label: tr('Pressingspezialist', 'Pressing specialist'), desc: tr('Läuft den Ballführenden auch ohne Kommando an.', 'Closes down the man on the ball even without being told.') },
 };
 
@@ -45,6 +46,15 @@ export const PROFILES = {
 // Pressing, Ballgewinne in der gegnerischen Hälfte 3,17 → 2,03 (er ging statt eines Näheren); mit pull 0 3,10.
 // Eingeschaltet mit pull 0 (Nutzerentscheid 2026-12-09).
 export const PRESSER = { on: true, min: 0.55, minPace: 0.45, solo: 15, zone: -0.34, minSt: 0.35, pull: 0 };
+
+// Vollstrecker (FIS 2.0 Folgeauftrag 3, Spielertypen). Schalter aus = wie vorher (bitgleich; das Profil wird nicht vergeben).
+// Stürmer, der lieber selbst abschließt: Schießen über min (oberes Viertel der Stürmer im Pool: 0,566) und mindestens gap über
+// seinem Passen. Wirkung (ai/decide.js): Steht ein Gegner in der Schussbahn, legt er seltener quer bzw. dribbelt weiter – die
+// Chance, den Schuss zurückzuhalten, wird mit hold multipliziert. Kein Erfolgsbonus: Schussgenauigkeit unverändert.
+// min, gap, hold sind Spielwerte. Gemessen (profdiag, je 300 Spiele, derselbe Stürmer mit/ohne Profil): Schüsse je 10 min 5er
+// +17 %, 9er +7 %, Großfeld +6 %, Pässe etwas weniger, xG je Schuss etwas niedriger, xG gesamt gleich. qa-fis: alles im Rauschen.
+// Eingeschaltet (Nutzerentscheid 2026-12-09).
+export const VOLL = { on: true, min: 0.56, gap: 0.1, hold: 0.4 };
 
 function hash(s) {
   let h = 2166136261;
@@ -90,6 +100,7 @@ export function profilesOf(p) {
   // Nervosität: junge, unsichere Spieler – und ein paar, bei denen es einfach so ist.
   add('nervoes', young && a.technique < 0.4 ? 0.2 : hash(p.name ?? p.id) % 11 === 0 && !hasTrait(p, 'ballsicher') ? 0.05 : 0);
   // Zweite Luft: etwa jeder Fünfzehnte mit wenigstens mittlerer Ausdauer, nie der Raucher (Spielwert, ohne Zufallsstrom).
+  if (VOLL.on && pos === 'fwd' && a.shooting - a.passing >= VOLL.gap) add('vollstrecker', a.shooting - VOLL.min);
   if (PRESSER.on && pos !== 'gk') add('presser', hasTrait(p, 'pferdelunge') && a.pace >= PRESSER.minPace ? 0.6 : (a.pace + a.stamina) / 2 - PRESSER.min);
   if (pos !== 'gk') add('zweiteluft', (hash(`${p.name ?? p.id}:luft`) % 15 === 0 && a.stamina >= 0.45 && !hasTrait(p, 'raucher')) ? 0.3 : 0);
   out.sort((x, y) => y[1] - x[1]);
