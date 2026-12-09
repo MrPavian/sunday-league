@@ -634,8 +634,11 @@ describe('feel: parries, corners, set pieces', () => {
   it('a high ball in the six-yard box is punched forward, away from goal, or claimed', () => {
     let punches = 0;
     let highCatches = 0;
-    // 18 statt 6 Spiele: Mit 6 lag man zufällig mal genau auf der Grenze (gemessen 1,6–1,8 Fausten je Spiel).
-    const seeds = Array.from({ length: 18 }, (_, i) => i + 1);
+    // 36 Spiele, Grenze mehr als 4 je 6 Spiele (Nutzerentscheid 2026-12-09). Früher 1,6–1,8 Fausten je Spiel; seit der Trägheit
+    // (INERTIA, Commit 9508215: der Torwart beschleunigt wie ein Feldspieler) etwa 1,0 (Parkplatz, 120 Spiele: 1,04). Mit 18 Spielen
+    // und mehr als 5 je 6 lag der Test auf der Grenze (15 von 15). Ein stärkerer Antritt im Torraum (actions.js KEEPER_STEP) hob
+    // die Rate auf 1,36, kostete auf dem Großfeld aber Tore und bleibt aus.
+    const seeds = Array.from({ length: 36 }, (_, i) => i + 1);
     for (const seed of seeds) {
       const m = createMatch({ seed, pitch: PARKING_LOT, human: false });
       for (let i = 0; i < 60 * 600 && m.phase !== 'ended'; i++) {
@@ -654,9 +657,9 @@ describe('feel: parries, corners, set pieces', () => {
         m.events.length = 0;
       }
     }
-    expect(punches).toBeGreaterThan(5 * (seeds.length / 6)); // gleiche Rate wie vorher (mehr als 5 in 6 Spielen)
+    expect(punches).toBeGreaterThan(4 * (seeds.length / 6)); // mehr als 4 in 6 Spielen (bei 1,0 je Spiel etwa 2 % Zufallsfehler)
     expect(highCatches).toBeGreaterThan(0);
-  }, 120000);
+  }, 240000);
 
   it('nobody gets stuck in the corners of a walled pitch', () => {
     const pitch = PITCHES.hinterhof;

@@ -17,6 +17,7 @@ import { CROSS_MARK_GAP } from './keeper.js';
 import { INTENT, applyIntentDefence, updateIntent } from '../intent.js';
 import { PERCEPTION, recordPositions } from '../perception.js';
 import { cap1, vs } from '../skill.js';
+import { PRESSER, hasProfile } from '../profiles.js';
 
 // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
 // Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
@@ -38,6 +39,9 @@ export const LINES = { on: true, gapPressed: 2, gapFree: 7, pressDist: 3.5, step
 // flight: auch schon beim Pass des Gegners auf Abstand zum Adressaten gehen, wenn der ihn vor dem Jäger erreicht.
 // hold, mid, block sind Spielwerte (mid = 1/3 wie pressHere unten).
 export const PRESS_BASE = { on: false, hold: 3, mid: 1 / 3, block: 0, flight: false };
+// Pressingspezialist (profiles.js PRESSER): geht er jetzt von sich aus drauf? Ball vor zone, er nah genug und noch bei Kraft.
+const presserGo = (m, p, ball, s, pitch) => hasProfile(p, 'presser') && (ball.pos.x * s) / pitch.halfLength > PRESSER.zone && p.stamina > PRESSER.minSt && dist2d(p.pos, ball.pos) < PRESSER.solo;
+
 export function pressEngage(m, team) {
   const st = styleOf(m, team);
   if (st.pressZone === 'high' || (st.press && !st.pressZone)) return true;
@@ -247,13 +251,24 @@ export function updateTactics(m, dt) {
       // Rückpass des Gegners: Die Abwehrlinie rückt auf (LINES).
       if (LINES.on && m.time - (m.backPass?.[1 - team] ?? -9) < 0.1 && !(m.lineStep?.[team] > m.time)) (m.lineStep ??= [-9, -9])[team] = m.time + LINES.stepTime;
       if (st.press && pressHere && rest.length > (st.pressZone === 'high' && pool.length >= 4 ? 1 : 2)) {
-        const second = rest.reduce((a, b) => (dist2d(b.pos, ball.pos) < dist2d(a.pos, ball.pos) ? b : a));
+        const pd = (q) => dist2d(q.pos, ball.pos) - (PRESSER.on && hasProfile(q, 'presser') ? PRESSER.pull : 0); // Pressingspezialist bevorzugt (profiles.js)
+        const second = rest.reduce((a, b) => (pd(b) < pd(a) ? b : a));
         if (dist2d(second.pos, ball.pos) < (st.pressZone === 'high' ? 14 : st.pressZone === 'mid' ? 11 : 9)) {
           // Nach außen lenken: auch der zweite Mann stellt den Weg nach innen zu.
           const sIn = st.funnel === 'wide' && Math.abs(ball.pos.z) > 1.5 ? -Math.sign(ball.pos.z) * funnelOf(pitch).inside * pitch.halfWidth * funnelFade(pitch, ball.pos, ownGoal) : 0;
           m.tactics[second.id] = { type: 'mark', ...clampToPitch(pitch, ball.pos.x, ball.pos.z + sIn) };
           pressers.add(second.id);
           rest.splice(rest.indexOf(second), 1);
+        }
+      }
+      // Pressingspezialist (profiles.js PRESSER): ohne Pressing-Stil geht er von sich aus als zweiter Mann drauf.
+      if (PRESSER.on && !st.press && rest.length > 2) {
+        let q = null;
+        for (const r of rest) if (presserGo(m, r, ball, s, pitch) && (!q || dist2d(r.pos, ball.pos) < dist2d(q.pos, ball.pos))) q = r;
+        if (q) {
+          m.tactics[q.id] = { type: 'mark', ...clampToPitch(pitch, ball.pos.x, ball.pos.z) };
+          pressers.add(q.id);
+          rest.splice(rest.indexOf(q), 1);
         }
       }
       const order = [...rest].sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);

@@ -27,7 +27,24 @@ export const PROFILES = {
   nervoes: { label: tr('Nervös', 'Nervy'), desc: tr('Unter Druck unterlaufen ihm mehr Fehler.', 'Makes more mistakes under pressure.') },
   ruhepol: { label: tr('Ruhepol', 'Calming presence'), desc: tr('Bleibt unter Druck ruhig und beruhigt die anderen.', 'Stays calm under pressure and settles the others.') },
   zweiteluft: { label: tr('Zweite Luft', 'Second wind'), desc: tr('Holt sich spät im Spiel noch einmal Kraft, wenn er müde ist.', 'Finds fresh legs late in the game when he is tired.') },
+  presser: { label: tr('Pressingspezialist', 'Pressing specialist'), desc: tr('Läuft den Ballführenden auch ohne Kommando an.', 'Closes down the man on the ball even without being told.') },
 };
+
+// Pressingspezialist (FIS 2.0 Folgeauftrag 3, Spielertypen). Schalter aus = wie vorher (bitgleich; das Profil wird gar nicht vergeben).
+// Diagnose (scripts/fis-diag/profdiag.mjs): Außer im Stil „Pressing“ geht nur der Jäger auf den Ballführenden, alle anderen decken
+// Räume – ob einer laufstark ist, sieht man nicht. Abgeleitet nur aus vorhandenen Werten: Mittel aus Tempo und Ausdauer über
+// min (oberes Zehntel des Pools: 0,551 bei Niveau 1–5, das Niveau hebt beide nicht) oder Eigenschaft „Pferdelunge“ mit Tempo ab
+// minPace. Wirkung (ai/team.js): Ohne Pressing-Stil geht er, wenn er nicht der Jäger ist, als zweiter Mann auf den Ballführenden –
+// höchstens solo Meter vom Ball, Ball weiter vorn als zone (Anteil der halben Länge in Angriffsrichtung seiner Mannschaft,
+// 0 = Mittellinie, −0,34 = ab dem Mittelfeld-Drittel) und nur mit Kraft über minSt. Im Stil „Pressing“ wird er als zweiter
+// Presser bevorzugt (zählt pull Meter näher). solo, zone, minSt, pull, min, minPace sind Spielwerte.
+// Gemessen (profdiag, je 100 Spiele, derselbe Spieler mit/ohne Profil): 10 m und ab Mittellinie wirkt nicht; mit 15 m ab dem
+// Mittelfeld-Drittel im 7er +3,4 s je 10 min am gegnerischen Ballführenden, Kraft 2. Hälfte −0,09; Großfeld ohne Wirkung (er
+// startet im Mittel 8–10 m entfernt, der Gegner spielt nach etwa 1 s ab). Ohne Wirkung und wieder entfernt: Absichern an den
+// Nächsten abgeben, angesetzten Lauf 2 s durchziehen. Bevorzugung im Pressing-Stil (pull 3) gemessen schädlich: qa-fis 7er
+// Pressing, Ballgewinne in der gegnerischen Hälfte 3,17 → 2,03 (er ging statt eines Näheren); mit pull 0 3,10.
+// Eingeschaltet mit pull 0 (Nutzerentscheid 2026-12-09).
+export const PRESSER = { on: true, min: 0.55, minPace: 0.45, solo: 15, zone: -0.34, minSt: 0.35, pull: 0 };
 
 function hash(s) {
   let h = 2166136261;
@@ -73,6 +90,7 @@ export function profilesOf(p) {
   // Nervosität: junge, unsichere Spieler – und ein paar, bei denen es einfach so ist.
   add('nervoes', young && a.technique < 0.4 ? 0.2 : hash(p.name ?? p.id) % 11 === 0 && !hasTrait(p, 'ballsicher') ? 0.05 : 0);
   // Zweite Luft: etwa jeder Fünfzehnte mit wenigstens mittlerer Ausdauer, nie der Raucher (Spielwert, ohne Zufallsstrom).
+  if (PRESSER.on && pos !== 'gk') add('presser', hasTrait(p, 'pferdelunge') && a.pace >= PRESSER.minPace ? 0.6 : (a.pace + a.stamina) / 2 - PRESSER.min);
   if (pos !== 'gk') add('zweiteluft', (hash(`${p.name ?? p.id}:luft`) % 15 === 0 && a.stamina >= 0.45 && !hasTrait(p, 'raucher')) ? 0.3 : 0);
   out.sort((x, y) => y[1] - x[1]);
   // Ballmagnet und Einzelkämpfer schließen sich mit Mannschaftsspieler aus.

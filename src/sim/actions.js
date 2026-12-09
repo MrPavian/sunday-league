@@ -39,6 +39,18 @@ export const REACH = 0.75;
 // Vollsprint: 10 % langsamer im 17-m-Radius (Diaz et al. 2024, J Exp Biol; PMC11093109), 9 m/s → v²/r ≈ 4,7 m/s² (hergeleitet);
 // latLow – enge Haken aus dem Traben (Spielwert). turnLow/turnTop – Körperdrehung (rad/s) im Stand/im Lauf (Spielwerte).
 export const INERTIA = { on: true, acc: 6.5, accMin: 1.5, brake: 9, latLow: 9, latTop: 4.7, turnLow: 14, turnTop: 6 };
+// Torwart-Antritt (KEEPER_STEP). Diagnose 2026-12-09: Seit der Trägheit (INERTIA, Commit 9508215) beschleunigt der Torwart wie ein
+// Feldspieler; Parkplatz, 120 Spiele, an jenem Commit mit/ohne Trägheit: Fauststöße 1,08/1,50 je Spiel, hohe Bälle gefangen
+// 0,42/0,58, Paraden 4,4/5,4. Mit Schalter: Im eigenen Torraum (keeperBox, 1 m Rand) gilt für ihn Antritt acc (m/s², statt
+// INERTIA.acc) – ein Torwart steht in der Grundstellung und stößt sich ab. acc ist ein Spielwert. Aus = wie vorher (bitgleich).
+// Gemessen (Parkplatz, 120 Spiele, heute): Fauststöße 1,04 → 1,26 (acc 9) → 1,36 (acc 12), Paraden 5,4 → 6,0, Tore 2,07 → 2,16.
+// Schnellere Körperdrehung (×2) ohne Wirkung (1,03), daher nicht eingebaut. Breit (qa-fis, 550 Spiele je Format): Großfeld-Tore
+// Stil ausgewogen 1,13 → 0,83, 9er Technik 3,50 → 2,58, 5er/7er eher mehr Tore – bleibt aus (Nutzerentscheid 2026-12-09).
+export const KEEPER_STEP = { on: false, acc: 12 };
+const inOwnBox = (m, p) => {
+  const kb = keeperBox(m.pitch), gx = -attackDir(m, p.team) * m.pitch.halfLength;
+  return Math.abs(p.pos.x - gx) < kb.depth + 1 && Math.abs(p.pos.z) < kb.halfWidth + 1;
+};
 
 export function movePlayer(m, p, intent, dt, leaders) {
   const { pitch } = m;
@@ -83,6 +95,8 @@ export function movePlayer(m, p, intent, dt, leaders) {
   let dvx = tvx - p.vel.x;
   let dvz = tvz - p.vel.z;
   const dv = len(dvx, dvz);
+  const kStep = KEEPER_STEP.on && p.role === 'gk' && inOwnBox(m, p);
+  const acc = kStep ? KEEPER_STEP.acc : INERTIA.acc;
   if (INERTIA.on) {
     // Trägheit (Gameplay 2.0, Punkt 22): Antritt, Bremsen und Kurvenlauf getrennt begrenzt – wer schnell ist, muss
     // erst abbremsen, bevor er scharf abbiegt.
@@ -92,13 +106,13 @@ export function movePlayer(m, p, intent, dt, leaders) {
       const ux = p.vel.x / speed, uz = p.vel.z / speed;
       let al = dvx * ux + dvz * uz;
       let lx = dvx - al * ux, lz = dvz - al * uz;
-      al = al > 0 ? Math.min(al, Math.max(INERTIA.accMin, INERTIA.acc * (1 - r)) * dt) : Math.max(al, -INERTIA.brake * dt);
+      al = al > 0 ? Math.min(al, Math.max(INERTIA.accMin, acc * (1 - r)) * dt) : Math.max(al, -INERTIA.brake * dt);
       const lat = len(lx, lz), latMax = (INERTIA.latLow + (INERTIA.latTop - INERTIA.latLow) * r) * dt;
       if (lat > latMax) { lx *= latMax / lat; lz *= latMax / lat; }
       dvx = al * ux + lx;
       dvz = al * uz + lz;
     } else {
-      const lim = (moving ? INERTIA.acc : INERTIA.brake) * dt;
+      const lim = (moving ? acc : INERTIA.brake) * dt;
       if (dv > lim) { dvx *= lim / dv; dvz *= lim / dv; }
     }
   } else {

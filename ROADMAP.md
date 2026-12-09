@@ -27,6 +27,12 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    flache Pässe: viel/wenig Übersicht treffen die beste Station 5–12 Punkte verschieden oft (vorher 0–3). Offen: Spielertypen, abgezockt
    führen, mentale Ermüdung. Nebenbefund behoben (2026-12-09): Feldspieler standen manchmal in Hindernissen (Parkplatz 0,18 % der Bilder,
    Großfeld 0,013 %); `clampPlayer` schiebt sie heraus, jetzt 0 % auf allen 10 Plätzen.
+   Spielertypen (2026-12-09): Wirkung der 9 Profile gemessen (`scripts/fis-diag/profdiag.mjs`, gleiche Spiele mit/ohne Profile):
+   Spielmacher, Ballmagnet, Einzelkämpfer, Zweite Luft wirken deutlich; Ruhepol, Nervös schwach; Sprinter nur 7er; Kämpfer und
+   Mannschaftsspieler ohne messbare Wirkung (nachschärfen offen). **Pressingspezialist** (`PRESSER`) an: läuft im 7er/9er
+   +1,4–3,4 s je 10 min mehr am gegnerischen Ballführenden, dafür müder; kein Erfolgsbonus. Torwart-Antritt (`KEEPER_STEP`) aus
+   (Großfeld-Tore sanken), Fausttest an die gemessene Rate angepasst (Ursache: Trägheit seit Commit 9508215).
+   Nächste Typen: Vollstrecker, Wandspieler, Abfangjäger, Hitzkopf, Laufwunder, Abgezockter.
 
 | Dokument | Aufgabe |
 |---|---|
