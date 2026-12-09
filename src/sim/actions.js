@@ -28,6 +28,7 @@ import { MIND, MIND_FX, mindWeak } from './mind.js';
 import { opponentNear, topSpeed } from './context.js';
 import { choosePassTarget } from './options.js';
 import { perceptionFor } from './perception.js';
+import { walkObstacles } from './shelter.js';
 
 export const REACH = 0.75;
 
@@ -130,6 +131,16 @@ export function clampPlayer(pitch, p, x, z) {
   const zMax = pitch.boundary === 'lines' ? pitch.halfWidth + 1.2 : pitch.halfWidth - 0.3;
   p.pos.x = clampWallX(pitch, x, z);
   p.pos.z = clamp(z, -zMax, zMax);
+  // Nicht in Hindernissen stehen (Jackenhaufen an den Pfosten, Getränkekisten, Trainerbänke – shelter.js): Wer hineinläuft, wird an die
+  // nächste Kante geschoben. Vorher stand auf dem Parkplatz in 0,18 % der Bilder ein Spieler im Jackenhaufen, auf dem Großfeld in der
+  // Trainerbank (2026-12-08, 6 Spiele je Platz).
+  for (const r of walkObstacles(pitch)) {
+    const { x: px, z: pz } = p.pos;
+    if (px <= r.x0 || px >= r.x1 || pz <= r.z0 || pz >= r.z1) continue;
+    const dx0 = px - r.x0, dx1 = r.x1 - px, dz0 = pz - r.z0, dz1 = r.z1 - pz;
+    const mn = Math.min(dx0, dx1, dz0, dz1);
+    if (mn === dx0) p.pos.x = r.x0; else if (mn === dx1) p.pos.x = r.x1; else if (mn === dz0) p.pos.z = r.z0; else p.pos.z = r.z1;
+  }
 }
 
 export function separatePlayers(m) {
