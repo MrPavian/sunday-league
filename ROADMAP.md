@@ -35,7 +35,9 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    **Vollstrecker** (`VOLL`) an: Stürmer mit starkem Schuss schießt 6–17 % öfter, xG gesamt gleich (kein Erfolgsbonus).
    **Wandspieler** (`WALL`) an: kräftiger Stürmer schirmt ab, wird gezielt angespielt (`seek`) und bedrängt lang gesucht (`long`);
    Großfeld +6,9 s Ball / 10 min, 9er-Tore 1,27 → 1,73, Großfeld-Tore gleich. Tests combos/lines auf mehr Seeds (Nutzerentscheid).
-   Nächste Typen: Abfangjäger, Hitzkopf, Laufwunder, Abgezockter.
+   **Abfangjäger** (`INTERCEPT`) an: liest das Spiel (Antizipation + Stellungsspiel), rückt beim Decken 2 m in den Passweg;
+   abgefangene Pässe 5er +1,1 / 9er +0,7 je 10 min, hohe Ballgewinne Großfeld 3,30 → 4,23, 9er-Tore 1,73 → 1,33.
+   Nächste Typen: Hitzkopf, Laufwunder, Abgezockter.
 
 | Dokument | Aufgabe |
 |---|---|

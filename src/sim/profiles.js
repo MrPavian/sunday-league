@@ -28,6 +28,7 @@ export const PROFILES = {
   ruhepol: { label: tr('Ruhepol', 'Calming presence'), desc: tr('Bleibt unter Druck ruhig und beruhigt die anderen.', 'Stays calm under pressure and settles the others.') },
   zweiteluft: { label: tr('Zweite Luft', 'Second wind'), desc: tr('Holt sich spät im Spiel noch einmal Kraft, wenn er müde ist.', 'Finds fresh legs late in the game when he is tired.') },
   wand: { label: tr('Wandspieler', 'Target man'), desc: tr('Behauptet den Ball mit dem Rücken zum Tor.', 'Holds the ball up with his back to goal.') },
+  abfang: { label: tr('Abfangjäger', 'Interceptor'), desc: tr('Liest das Spiel und stellt sich in die Passwege.', 'Reads the game and steps into passing lanes.') },
   vollstrecker: { label: tr('Vollstrecker', 'Finisher'), desc: tr('Schließt im Strafraum lieber selbst ab.', 'Would rather finish it himself in the box.') },
   presser: { label: tr('Pressingspezialist', 'Pressing specialist'), desc: tr('Läuft den Ballführenden auch ohne Kommando an.', 'Closes down the man on the ball even without being told.') },
 };
@@ -69,6 +70,16 @@ export const VOLL = { on: true, min: 0.56, gap: 0.1, hold: 0.4 };
 // mehr Ballbesitz (Großfeld +6,9 s / 10 min) und mehr Anspiele; 9er-Tore ausgewogen 1,27 → 1,73, hohe Ballgewinne 9er 3,23 → 3,93;
 // Großfeld-Tore unverändert. Eingeschaltet (Nutzerentscheid 2026-12-09, beide Teile).
 export const WALL = { on: true, min: 0.56, seek: 0.65, long: 0.25 };
+
+// Abfangjäger (FIS 2.0 Folgeauftrag 3, Spielertypen). Schalter aus = wie vorher (bitgleich; das Profil wird nicht vergeben).
+// Abwehr und Mittelfeld, die das Spiel lesen: Mittel aus Antizipation und Stellungsspiel (attrs, mind.js deriveMind) über min
+// (oberes Viertel Abwehr+Mittelfeld im Pool: Abwehr 0,583, Mittelfeld 0,560 → 0,57, hergeleitet).
+// Wirkung (ai/team.js, gegen den Ball): Deckt er einen Gegenspieler (mark), rückt er um lane Meter in den Passweg zum Ball,
+// höchstens bis keep Meter vor dem Ball (Modell). Kein Erfolgsbonus: Abfangen läuft über die normale Ballannahme.
+// Messung (300 Spielpaare je Format; qa-fis gegen den Stand mit Wandspieler): Pässe abgefangen 5er +1,1, 9er +0,7 je 10 min;
+// hohe Ballgewinne Großfeld 3,30 → 4,23, 9er 3,93 → 4,47; Passquote 7er 65,5 → 62,1 %; 9er-Tore ausgewogen 1,73 → 1,33.
+// Eingeschaltet (Nutzerentscheid 2026-12-09).
+export const INTERCEPT = { on: true, min: 0.57, lane: 2, keep: 4 };
 
 function hash(s) {
   let h = 2166136261;
@@ -114,6 +125,7 @@ export function profilesOf(p) {
   // Nervosität: junge, unsichere Spieler – und ein paar, bei denen es einfach so ist.
   add('nervoes', young && a.technique < 0.4 ? 0.2 : hash(p.name ?? p.id) % 11 === 0 && !hasTrait(p, 'ballsicher') ? 0.05 : 0);
   // Zweite Luft: etwa jeder Fünfzehnte mit wenigstens mittlerer Ausdauer, nie der Raucher (Spielwert, ohne Zufallsstrom).
+  if (INTERCEPT.on && (pos === 'def' || pos === 'mid')) add('abfang', ((p.attrs?.anticipation ?? 0.5) + (p.attrs?.positioning ?? 0.5)) / 2 - INTERCEPT.min);
   if (WALL.on && pos === 'fwd') add('wand', (p.attrs?.strength ?? 0.5) - WALL.min);
   if (VOLL.on && pos === 'fwd' && a.shooting - a.passing >= VOLL.gap) add('vollstrecker', a.shooting - VOLL.min);
   if (PRESSER.on && pos !== 'gk') add('presser', hasTrait(p, 'pferdelunge') && a.pace >= PRESSER.minPace ? 0.6 : (a.pace + a.stamina) / 2 - PRESSER.min);

@@ -17,7 +17,7 @@ import { CROSS_MARK_GAP } from './keeper.js';
 import { INTENT, applyIntentDefence, updateIntent } from '../intent.js';
 import { PERCEPTION, recordPositions } from '../perception.js';
 import { cap1, vs } from '../skill.js';
-import { PRESSER, hasProfile } from '../profiles.js';
+import { INTERCEPT, PRESSER, hasProfile } from '../profiles.js';
 
 // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
 // Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
@@ -309,6 +309,15 @@ export function updateTactics(m, dt) {
       // Abwehrkette auf eine Linie (nicht der Ballnächste, nicht der Absichernde, nicht der zweite Presser).
       lineTrap(m, team, s);
       holdLine(m, team, s, new Set([chaser?.id, cover?.id, ...pressers]));
+      // Abfangjäger (profiles.js INTERCEPT): Wer einen Gegenspieler deckt, rückt in den Passweg zum Ball.
+      if (INTERCEPT.on) for (const p of order) {
+        const t = m.tactics[p.id];
+        if (t?.type !== 'mark' || p === chaser || p === cover || pressers.has(p.id) || !hasProfile(p, 'abfang')) continue;
+        const d = dist2d(t, ball.pos);
+        if (d <= INTERCEPT.keep) continue;
+        const k = Math.min(INTERCEPT.lane, d - INTERCEPT.keep) / d;
+        Object.assign(t, clampToPitch(pitch, t.x + (ball.pos.x - t.x) * k, t.z + (ball.pos.z - t.z) * k));
+      }
       // Stellungsspiel (mind.js, Fehler-Modell): Wer schwach steht, schaut zum Ball und wird von ihm angezogen – er verlässt seinen
       // Raum bzw. seinen Mann um den Anteil pull · Schwäche des Wegs zum Ball. Wer gut steht, bleibt auf dem Punkt von oben.
       if (ZONE_SHIFT.on && ZONE_SHIFT.pull) for (const p of order) {

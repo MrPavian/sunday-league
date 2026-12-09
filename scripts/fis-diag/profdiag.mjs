@@ -22,8 +22,8 @@ const N = +(arg('n') ?? 60), PARTS = 4, part = arg('part'), only = arg('fmt'), D
 const SELF = new URL(import.meta.url).pathname;
 const FORMATS = [['5er', 'ascheplatz', 1], ['7er', 'rasenplatz', 1], ['9er', 'sportplatz', 3], ['grossfeld', 'grossfeld', 5]];
 const BENCH = { 4: ['mid', 'fwd'], 5: ['def', 'mid', 'fwd'], 7: ['def', 'mid', 'fwd'], 9: ['gk', 'def', 'mid', 'fwd'], 11: ['gk', 'def', 'def', 'mid', 'mid', 'fwd', 'fwd'] };
-const PROFS = ['wand', 'vollstrecker', 'presser', 'spielmacher', 'kaempfer', 'sprinter', 'ballmagnet', 'teamplayer', 'solist', 'nervoes', 'ruhepol', 'zweiteluft', '(ohne Profil)'];
-const KEYS = ['sec', 'own', 'touches', 'sought', 'pass', 'passOk', 'pressPass', 'pressPassOk', 'duelWon', 'duelLost', 'loose', 'tricks', 'shots', 'xg', 'st2', 'st2n', 'near', 'winHigh'];
+const PROFS = ['abfang', 'wand', 'vollstrecker', 'presser', 'spielmacher', 'kaempfer', 'sprinter', 'ballmagnet', 'teamplayer', 'solist', 'nervoes', 'ruhepol', 'zweiteluft', '(ohne Profil)'];
+const KEYS = ['sec', 'own', 'touches', 'sought', 'pass', 'passOk', 'pressPass', 'pressPassOk', 'duelWon', 'duelLost', 'loose', 'tricks', 'shots', 'xg', 'st2', 'st2n', 'near', 'winHigh', 'intc'];
 
 if (part == null) {
   console.log(`SET ${SET || '(keine)'}  je Format ${N} Spielpaare (ausgewogen gegen ausgewogen), Werte: mit | ohne | Differenz (±1,96 SE gepaart)`);
@@ -53,6 +53,7 @@ if (part == null) {
         ['Tricks / 10 min', (s) => per10(s, 'tricks')],
         ['am gegn. Ballführenden s / 10 min', (s) => per10(s, 'near')],
         ['Ballgewinn gegn. Hälfte / 10 min', (s) => per10(s, 'winHigh')],
+        ['Pass abgefangen / 10 min', (s) => per10(s, 'intc')],
         ['Schüsse / 10 min', (s) => per10(s, 'shots')],
         ['xG / 10 min ×100', (s) => 100 * per10(s, 'xg')],
         ['xG je Schuss ×100', (s) => (s.shots ? (100 * s.xg) / s.shots : NaN)],
@@ -103,7 +104,7 @@ function play(i, off) {
     if (off) p._profiles = DROP ? profs[p.id].filter((id) => id !== DROP) : []; // profilesOf hat _profiles schon (beschreibbar) angelegt
   }
   const S = {}; for (const p of m.players) S[p.id] = blank();
-  let owner = null; const half = m.duration / 2;
+  let owner = null, ownerAct = null; const half = m.duration / 2;
   while (m.phase !== 'ended') {
     stepMatch(m, undefined, 1 / 60);
     const b = m.ball, play = m.phase === 'play';
@@ -117,8 +118,13 @@ function play(i, off) {
       }
     }
     if (cur != null && S[cur]) S[cur].own += 1 / 60;
-    if (play && b.lastTouch != null && b.lastTouch !== owner && S[b.lastTouch]) S[b.lastTouch].touches++;
-    owner = b.lastTouch;
+    if (play && b.lastTouch != null && b.lastTouch !== owner && S[b.lastTouch]) {
+      S[b.lastTouch].touches++;
+      // Abgefangen: erster Kontakt nach einem Pass des Gegners
+      const prev = owner != null ? m.players.find((q) => q.id === owner) : null, now = m.players.find((q) => q.id === b.lastTouch);
+      if (prev && now && prev.team !== now.team && ownerAct === 'pass') S[b.lastTouch].intc++;
+    }
+    owner = b.lastTouch; ownerAct = b.lastAction;
     for (const e of m.events) {
       if (e.type === 'pass' && e.targetId && S[e.targetId]) S[e.targetId].sought++;
       else if (e.type === 'trick' && S[e.playerId]) S[e.playerId].tricks++;
