@@ -35,8 +35,10 @@ describe('offence: finishing from a good position', () => {
   it('shoots from a promising position most of the time instead of dithering', () => {
     let chances = 0;
     let shots = 0;
+    // Seeds 11–22 statt 11–13, Grenze mitskaliert 40 → 160 (Nutzerentscheid 2026-12-09): Mit dem Wandspieler (profiles.js WALL)
+    // fielen die Chancen auf 11–13 von 42 auf 38; auf 14–25 blieb es gleich (212 → 213), die Abschlussquote stieg (0,60 → 0,63).
     for (const id of ['parkplatz', 'hinterhof', 'ascheplatz', 'rasenplatz']) {
-      for (const seed of [11, 12, 13]) {
+      for (const seed of [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]) {
         const m = createMatch({ seed, pitch: PITCHES[id], human: false, duration: 240, incidents: false });
         let spell = null;
         for (let i = 0; i < 60 * 600 && m.phase !== 'ended'; i++) {
@@ -61,9 +63,9 @@ describe('offence: finishing from a good position', () => {
         }
       }
     }
-    expect(chances).toBeGreaterThan(40);
+    expect(chances).toBeGreaterThan(160);
     expect(shots / chances).toBeGreaterThan(0.5);
-  }, 60000);
+  }, 240000);
 });
 
 describe('offence: combinations', () => {

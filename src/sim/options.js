@@ -6,7 +6,7 @@ import { clamp, dist2d, len } from '../core/math.js';
 import { attackDir, distToSegment } from './players.js';
 import { styleOf } from './plan.js';
 import { bondBonus, bondOf, isBad } from './bonds.js';
-import { hasProfile } from './profiles.js';
+import { WALL, hasProfile } from './profiles.js';
 import { laneScore, WIDE_LANE } from './ai.js';
 import { FREE_MAN, PASS_SAFETY, passRisk, shortHanded, WIDE_OPEN } from './actions.js';
 import { opponentNear } from './context.js';
@@ -108,6 +108,8 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
     // (gemessen 0,97 statt 1,32 mehr Pässe), mit 0,65 wieder 1,27 (96 Spiele, Parkplatz).
     if (ai && hasProfile(t, 'spielmacher')) score += 0.65;
     if (ai && hasProfile(t, 'ballmagnet')) score += 0.12;
+    // Wandspieler (profiles.js WALL.seek): Man sucht ihn als Anspielstation.
+    if (ai && WALL.on && WALL.seek && hasProfile(t, 'wand')) score += WALL.seek;
     if (readK) score += readK * m.rng.gauss();
     if (score > bestScore) {
       bestScore = score;

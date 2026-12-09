@@ -27,6 +27,7 @@ export const PROFILES = {
   nervoes: { label: tr('Nervös', 'Nervy'), desc: tr('Unter Druck unterlaufen ihm mehr Fehler.', 'Makes more mistakes under pressure.') },
   ruhepol: { label: tr('Ruhepol', 'Calming presence'), desc: tr('Bleibt unter Druck ruhig und beruhigt die anderen.', 'Stays calm under pressure and settles the others.') },
   zweiteluft: { label: tr('Zweite Luft', 'Second wind'), desc: tr('Holt sich spät im Spiel noch einmal Kraft, wenn er müde ist.', 'Finds fresh legs late in the game when he is tired.') },
+  wand: { label: tr('Wandspieler', 'Target man'), desc: tr('Behauptet den Ball mit dem Rücken zum Tor.', 'Holds the ball up with his back to goal.') },
   vollstrecker: { label: tr('Vollstrecker', 'Finisher'), desc: tr('Schließt im Strafraum lieber selbst ab.', 'Would rather finish it himself in the box.') },
   presser: { label: tr('Pressingspezialist', 'Pressing specialist'), desc: tr('Läuft den Ballführenden auch ohne Kommando an.', 'Closes down the man on the ball even without being told.') },
 };
@@ -55,6 +56,19 @@ export const PRESSER = { on: true, min: 0.55, minPace: 0.45, solo: 15, zone: -0.
 // +17 %, 9er +7 %, Großfeld +6 %, Pässe etwas weniger, xG je Schuss etwas niedriger, xG gesamt gleich. qa-fis: alles im Rauschen.
 // Eingeschaltet (Nutzerentscheid 2026-12-09).
 export const VOLL = { on: true, min: 0.56, gap: 0.1, hold: 0.4 };
+
+// Wandspieler (FIS 2.0 Folgeauftrag 3, Spielertypen). Schalter aus = wie vorher (bitgleich; das Profil wird nicht vergeben).
+// Stürmer mit Körper: Kraft (attrs.strength, aus dem Aussehen abgeleitet) über min (oberes Viertel der Stürmer im Pool: 0,556).
+// Wirkung (ai/decide.js carryIntent): Steht ein Gegner direkt vor ihm (zugestellt), schirmt er den Ball mit dem Körper ab
+// (shielding wie im sicheren Stil) statt hektisch abzuspielen. Kein Erfolgsbonus: Abschirmen wirkt für jeden gleich
+// (strength.js STRENGTH_FX, holding.js). min ist ein Spielwert.
+// Nachgeschärft (Nutzerentscheid 2026-12-09, nur Abschirmen brachte keine messbare Ballbehauptung), je einzeln zu messen:
+// seek – Anspielbonus in options.js choosePassTarget (wie der Spielmacher, dort 0,65); 0 = aus.
+// long – bedrängt in der eigenen Hälfte: Chance je Entscheidung auf den langen Ball auf ihn (ai/decide.js); 0 = aus. Beide Modell.
+// Messung (300 Spielpaare je Format, gleicher Stürmer mit/ohne Profil; qa-fis gegen den Stand davor): mit seek 0,65 und long 0,25
+// mehr Ballbesitz (Großfeld +6,9 s / 10 min) und mehr Anspiele; 9er-Tore ausgewogen 1,27 → 1,73, hohe Ballgewinne 9er 3,23 → 3,93;
+// Großfeld-Tore unverändert. Eingeschaltet (Nutzerentscheid 2026-12-09, beide Teile).
+export const WALL = { on: true, min: 0.56, seek: 0.65, long: 0.25 };
 
 function hash(s) {
   let h = 2166136261;
@@ -100,6 +114,7 @@ export function profilesOf(p) {
   // Nervosität: junge, unsichere Spieler – und ein paar, bei denen es einfach so ist.
   add('nervoes', young && a.technique < 0.4 ? 0.2 : hash(p.name ?? p.id) % 11 === 0 && !hasTrait(p, 'ballsicher') ? 0.05 : 0);
   // Zweite Luft: etwa jeder Fünfzehnte mit wenigstens mittlerer Ausdauer, nie der Raucher (Spielwert, ohne Zufallsstrom).
+  if (WALL.on && pos === 'fwd') add('wand', (p.attrs?.strength ?? 0.5) - WALL.min);
   if (VOLL.on && pos === 'fwd' && a.shooting - a.passing >= VOLL.gap) add('vollstrecker', a.shooting - VOLL.min);
   if (PRESSER.on && pos !== 'gk') add('presser', hasTrait(p, 'pferdelunge') && a.pace >= PRESSER.minPace ? 0.6 : (a.pace + a.stamina) / 2 - PRESSER.min);
   if (pos !== 'gk') add('zweiteluft', (hash(`${p.name ?? p.id}:luft`) % 15 === 0 && a.stamina >= 0.45 && !hasTrait(p, 'raucher')) ? 0.3 : 0);

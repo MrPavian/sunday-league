@@ -33,7 +33,9 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    +1,4–3,4 s je 10 min mehr am gegnerischen Ballführenden, dafür müder; kein Erfolgsbonus. Torwart-Antritt (`KEEPER_STEP`) aus
    (Großfeld-Tore sanken), Fausttest an die gemessene Rate angepasst (Ursache: Trägheit seit Commit 9508215).
    **Vollstrecker** (`VOLL`) an: Stürmer mit starkem Schuss schießt 6–17 % öfter, xG gesamt gleich (kein Erfolgsbonus).
-   Nächste Typen: Wandspieler, Abfangjäger, Hitzkopf, Laufwunder, Abgezockter.
+   **Wandspieler** (`WALL`) an: kräftiger Stürmer schirmt ab, wird gezielt angespielt (`seek`) und bedrängt lang gesucht (`long`);
+   Großfeld +6,9 s Ball / 10 min, 9er-Tore 1,27 → 1,73, Großfeld-Tore gleich. Tests combos/lines auf mehr Seeds (Nutzerentscheid).
+   Nächste Typen: Abfangjäger, Hitzkopf, Laufwunder, Abgezockter.
 
 | Dokument | Aufgabe |
 |---|---|

@@ -22,7 +22,7 @@ const N = +(arg('n') ?? 60), PARTS = 4, part = arg('part'), only = arg('fmt'), D
 const SELF = new URL(import.meta.url).pathname;
 const FORMATS = [['5er', 'ascheplatz', 1], ['7er', 'rasenplatz', 1], ['9er', 'sportplatz', 3], ['grossfeld', 'grossfeld', 5]];
 const BENCH = { 4: ['mid', 'fwd'], 5: ['def', 'mid', 'fwd'], 7: ['def', 'mid', 'fwd'], 9: ['gk', 'def', 'mid', 'fwd'], 11: ['gk', 'def', 'def', 'mid', 'mid', 'fwd', 'fwd'] };
-const PROFS = ['vollstrecker', 'presser', 'spielmacher', 'kaempfer', 'sprinter', 'ballmagnet', 'teamplayer', 'solist', 'nervoes', 'ruhepol', 'zweiteluft', '(ohne Profil)'];
+const PROFS = ['wand', 'vollstrecker', 'presser', 'spielmacher', 'kaempfer', 'sprinter', 'ballmagnet', 'teamplayer', 'solist', 'nervoes', 'ruhepol', 'zweiteluft', '(ohne Profil)'];
 const KEYS = ['sec', 'own', 'touches', 'sought', 'pass', 'passOk', 'pressPass', 'pressPassOk', 'duelWon', 'duelLost', 'loose', 'tricks', 'shots', 'xg', 'st2', 'st2n', 'near', 'winHigh'];
 
 if (part == null) {

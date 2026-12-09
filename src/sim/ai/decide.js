@@ -27,7 +27,7 @@ import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, 
 import { THROWIN, freeKickChoice, longThrowReady, throwInTarget } from './setplays.js';
 import { opponentNear, topSpeed } from '../context.js';
 import { PERCEPTION, perceiveAll } from '../perception.js';
-import { VOLL, pressureOn } from '../profiles.js';
+import { VOLL, WALL, pressureOn } from '../profiles.js';
 
 const BIG_PITCH_HL = 30; // halbe Länge (m), ab der die Schussreichweite gedeckelt wird (Sportplatz, Großfeld, Stadion)
 const BIG_RANGE_CAP = 30; // m: größte Schussreichweite auf großen Plätzen (gemessen, 40 Spiele Großfeld: Median ~24 m, p90 ~28 m)
@@ -306,7 +306,7 @@ function carryIntent(m, p, oppGoal, wall) {
   // Zugestellt: abbremsen, Ball behaupten und bald abspielen statt durchzulaufen.
   if (blocked) {
     // Sicher spielen: Körper rein, Ball abschirmen, auf den freien Mann warten.
-    if (st.risk < -0.3 || (CARRY_SAFE.on && CARRY_SAFE.shield)) p.shielding = true;
+    if (st.risk < -0.3 || (CARRY_SAFE.on && CARRY_SAFE.shield) || (WALL.on && hasProfile(p, 'wand'))) p.shielding = true; // Wandspieler (profiles.js WALL)
     else if (p.decideTimer > (hasProfile(p, 'solist') ? 0.45 : 0.25)) p.decideTimer = hasProfile(p, 'solist') ? 0.45 : 0.25;
     return { move: { x: dir.x * 0.45, z: dir.z * 0.45 }, sprint: false };
   }
@@ -595,6 +595,14 @@ function aiDecide(m, p, oppGoal) {
   if (underPressure && pitch.boundary === 'lines' && p.role === 'def' && p.pos.x * s0 < -pitch.halfLength * CLEAR_ZONE && rng.chance(CLEAR_CHANCE * (1.2 - cap1(vs(m, p, 'passing'))) * errScale(vs(m, p, 'passing')) * (1 - 0.3 * st.risk))) {
     p.pending = { type: 'pass', ttl: 0.3, cone: -0.2, clear: true };
     return;
+  }
+  // Wandspieler (profiles.js WALL.long): bedrängt in der eigenen Hälfte lang auf ihn – er macht den Ball fest.
+  if (WALL.on && WALL.long && underPressure && p.role !== 'gk' && p.pos.x * s0 < 0) {
+    const wall = m.players.find((t) => t.team === p.team && t !== p && t.state !== 'down' && hasProfile(t, 'wand') && (t.pos.x - p.pos.x) * s0 > 8);
+    if (wall && rng.chance(WALL.long)) {
+      p.pending = { type: 'pass', lofted: true, targetId: wall.id, ttl: 0.4, cone: -0.3 };
+      return;
+    }
   }
   const lay = CARRY_SAFE.on ? CARRY_SAFE.lay : 1;
   if (underPressure && rng.chance(Math.min(0.95, (0.45 + 0.4 * soft(p.attrs.passing)) * aiSkill(m, p) * st.passRate * (1 - 0.2 * st.risk) * selfish * lay))) {
