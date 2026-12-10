@@ -21,6 +21,7 @@ import { POSSESS, safeOption, spaceAhead } from '../possess.js';
 import { DEEP_PASS, deepOn } from '../deeppass.js';
 import { holdCross } from '../crosswait.js';
 import { LINE_DROP } from '../linedrop.js';
+import { leadHold } from '../leadplay.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
 import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, overlap, supportSpot } from './support.js';
@@ -48,7 +49,7 @@ export function outfieldIntent(m, p, dt) {
     const sp = m.setPiece;
     const ownSp = sp?.type === 'throwin' && sp.takerId === p.id && !sp.taken;
     const wait = ownSp && p.holdTimer < THROWIN.wait && (sp.longPlan ? !longThrowReady(m, p, sp.longPlan) : !throwInTarget(m, p));
-    if (p.holdTimer > 0.8 && !wait && !p.pending) {
+    if (p.holdTimer > 0.8 + leadHold(m, p.team) && !wait && !p.pending) { // bei Führung: Zeit lassen (leadplay.js LEAD.manage)
       // Nah an der gegnerischen Grundlinie: mal weit in den Strafraum (LONG_THROW), sonst kurz zu einer Anspielstation.
       const far = sp?.type === 'throwin' && sp.takerId === p.id && !sp.taken ? sp.longPlan ?? null : null;
       p.pending = far ? { type: 'pass', lofted: 'cross', longThrow: far, ttl: 0.5 } : { type: 'pass', ttl: 0.5, cone: -0.6 };

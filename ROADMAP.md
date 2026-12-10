@@ -41,7 +41,15 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    5er +29 % (sicher), 7er/9er/Großfeld +7 bis +14 % (nicht sicher), Mannschaftswerte unverändert.
    **Laufwunder** (`LUNG`) bleibt aus: sofort zurück nach Ballverlust und Lauf in den Strafraum, je einzeln und zusammen gemessen –
    keine sichere Wirkung, Mannschaft eher schlechter. Code bleibt.
-   Nächster Typ: Abgezockter.
+   **Offen (Nutzerauftrag 2026-12-10): Laufwunder überarbeiten und integrieren** – neue Wirkung finden (der Rückweg und der
+   Lauf nach vorn tragen nicht), dann messen und einschalten.
+   **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
+   Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
+   Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.
+   **I4-Ursache** (4 320 Ligaspiele): Halbzeitführung gewinnt 81 % (echt 69–74 %). Die zurückliegende Mannschaft trifft nach der
+   Pause seltener als die führende, auch bei gleicher Stärke (0,52 zu 0,62 Tore je 45 min); schon gleich starke Mannschaften ohne
+   Aufholjagd ergäben im Poisson-Modell 75–78 % – echt fehlt also eine Aufholjagd. Dazu zu viele Tore vor der Pause und weite
+   Stärkestreuung im Großfeld. Als Nächstes (Nutzerauftrag 2026-12-10): Aufholjagd als eigene Schicht, danach Abgezockter.
 
 | Dokument | Aufgabe |
 |---|---|

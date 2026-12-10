@@ -9,6 +9,7 @@ import { keeperReaction, keeperZone } from './common.js';
 import { opponentNear } from '../context.js';
 import { ROLE_PLAY } from '../roleplay.js';
 import { BUILD_SAFE } from '../buildsafe.js';
+import { leadHold } from '../leadplay.js';
 
 // Mitspieler in Wurfweite, um den im Umkreis von 4 m kein Gegner steht.
 function openMate(m, gk) {
@@ -52,7 +53,8 @@ export function keeperIntent(m, p, dt) {
     // seit 1.7.2025; sonst Eckstoß für den Gegner) – der Torwart wird nie vom Menschen gesteuert und bleibt immer darunter.
     // Ist ein Mitspieler frei, wirft er kurz – sonst Abschlag weit nach vorne.
     const crowded = opponentNear(m, p, keeperZone(pitch) * 0.6);
-    if (!p.pending && (p.holdTimer > 3 || (p.holdTimer > 1.0 && !crowded))) {
+    const lh = leadHold(m, p.team); // bei Führung: Zeit lassen (leadplay.js LEAD.manage), unter den 8 s der Regel
+    if (!p.pending && (p.holdTimer > 3 + lh || (p.holdTimer > 1.0 + lh && !crowded))) {
       const free = openMate(m, p);
       p.pending = free ? { type: 'pass', ttl: 0.5, cone: -0.2, targetId: free.id } : { type: 'pass', ttl: 0.5, cone: -0.2, lofted: true, minDist: 9 };
     }

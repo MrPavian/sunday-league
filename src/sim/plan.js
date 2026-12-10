@@ -11,6 +11,7 @@ import { hasTrait } from '../data/traits.js';
 import { isBad, isGood } from './bonds.js';
 import { formationSpot } from './formation.js';
 import { applyPositionMalus } from './position.js';
+import { LEAD, leadTarget, leading } from './leadplay.js';
 import { STYLES, systemFormation, systemsFor } from './tactics.js';
 
 // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
@@ -192,8 +193,11 @@ export function planMods(m, team) {
   if (cached && (!cached.orders || cached.bucket === bucket)) return cached.mods;
   const base = { ...NEUTRAL, ...(STYLES[m.plan?.[team]?.style] ?? STYLES.ausgewogen) };
   const orders = ordersOf(m, team);
-  if (!orders || !Object.keys(orders).length) {
-    m.modsCache[team] = { mods: base, orders: false };
+  // Spielverhalten bei Führung (leadplay.js LEAD): wirkt wie zusätzliche Befehle, darum auch ohne Befehle regelmäßig neu bewerten.
+  const lead = leading(m, team);
+  if ((!orders || !Object.keys(orders).length) && !lead) {
+    m.modsCache[team] = { mods: base, orders: LEAD.on };
+    if (LEAD.on) m.modsCache[team].bucket = bucket;
     return base;
   }
   // Feste Reihenfolge der Gruppen (Aufbau → Angriff → … → Risiko), nicht die Klickreihenfolge:
@@ -201,9 +205,10 @@ export function planMods(m, team) {
   // lange Bälle 0,45 oder 0,14). So gewinnt immer der speziellere Befehl (Tempo, Risiko, Form).
   let target = base;
   for (const group of ORDER_GROUPS) {
-    const fx = orders[group] != null ? ORDER_EFFECTS[group]?.[orders[group]] : null;
+    const fx = orders?.[group] != null ? ORDER_EFFECTS[group]?.[orders[group]] : null;
     if (fx) target = { ...target, ...fx(target) };
   }
+  if (lead) target = leadTarget(target, orders);
   // Umsetzung: Zahlen wandern nur so weit Richtung Befehl, wie die Mannschaft es kann.
   // Schalter (Pressing an/aus, Kanal, Lenken) gelten ganz – ob gut, zeigt dann der Platz.
   const k = execution(m, team);
