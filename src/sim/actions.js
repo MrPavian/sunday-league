@@ -87,6 +87,7 @@ export function movePlayer(m, p, intent, dt, leaders) {
     // Kurze Spiele: Die Kraft reicht trotzdem nur für ein Spiel – sonst wird nie jemand müde.
     drain *= shortGame(m);
     drain *= chaseDrain(m, p); // Aufholjagd (comeback.js, Schalter COMEBACK)
+    if (STAMINA_CURVE.on) drain *= STAMINA_CURVE.k + (1 - STAMINA_CURVE.k) * (1 - p.stamina); // Kraftverlauf (STAMINA_CURVE)
     if (leaders.some((l) => l !== p && l.team === p.team && dist2d(l.pos, p.pos) < 8)) drain *= 0.85;
   }
   p.stamina = clamp(p.stamina - drain * dt, 0, 1);
@@ -589,6 +590,12 @@ export const KEEPER_TIME = { from: 1, per: 0.4, max: 0.35 };
 export const HEAD_REACH = { on: false, extra: 2 };
 const headReach = (m) => (HEAD_REACH.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld' ? HEAD_REACH.extra : 0);
 export const STAMINA = { drain: 1, skill: 2 };
+// Kraftverlauf (I5 Torverteilung, Nutzerauftrag 2026-12-10). Schalter STAMINA_CURVE, aus = wie vorher (bitgleich).
+// Diagnose (200 KI-Spiele je Format): Die Kraft fällt schon in der ersten Hälfte stark (Großfeld zur Pause 0,45, 63 % der Feldspieler
+// unter 0,45; Sprints 31 → 17 %) – die Müdigkeit kommt zu früh, die Tore fallen früh. Mit Schalter wächst der Kraftverbrauch beim
+// Laufen mit der Müdigkeit: Faktor k + (1 − k) · (1 − Kraft) – frisch verbraucht man k, ganz leer voll. Die Kraft hält in der ersten
+// Hälfte länger, am Ende wird es trotzdem eng. k ist ein Spielwert.
+export const STAMINA_CURVE = { on: false, k: 0.5 };
 // Balancing-QA I4/I5 (docs/BALANCING-QA-23-I4I5-SPIELVERLAUF.md): Müdigkeit traf nur den Angriff (Streuung beim Schuss, Pass,
 // Annahme) – Zweikampf, Block und Ballgewinn rechneten ohne Kraftzustand. Darum fielen nach hinten heraus weniger Tore (2. Halbzeit
 // 45 % statt echt 53–56 %). Mit dem Schalter sinken Stochern, Block und Ballklau des Verteidigers um k × Müdigkeit (1 − Kraft).

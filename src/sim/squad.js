@@ -21,6 +21,12 @@ export const LIMITED_SUBS = { limit: 4, reentry: false, windows: Infinity }; // 
 export const AMATEUR_SUBS = { limit: 5, reentry: false, windows: Infinity };
 export const PRO_SUBS = { limit: 5, reentry: false, windows: 3 };
 export const BEZIRK_SUBS = AMATEUR_SUBS; // alter Name
+// Späte Wechsel der KI (I5 Torverteilung, Nutzerauftrag 2026-12-10). Schalter SUB_LATE, aus = wie vorher (bitgleich).
+// Diagnose (200 KI-Spiele je Format): Die KI wechselt, sobald einer unter 0,45 Kraft fällt – die Hälfte der Wechsel vor 32 % der
+// Spielzeit, die Bank ist zur Pause meist leer, am Ende fehlen frische Beine. Echt wird fast nur nach der Pause gewechselt.
+// Mit Schalter wechselt die KI vor from · Spielzeit nur in der Halbzeitpause oder wenn einer unter hard Kraft fällt (Verletzte
+// immer). Spielwerte (from 0,5 = nach der Pause, hergeleitet; hard Spielwert).
+export const SUB_LATE = { on: false, from: 0.5, hard: 0.2 };
 
 // Welche Regel gilt? mode aus den Einstellungen: 'liga' (Freizeitliga frei, ab der Kreisklasse fünf Wechsel, Profiligen
 // zusätzlich drei Gelegenheiten; Freundschaftsspiele frei), 'frei' oder 'begrenzt'.
@@ -210,6 +216,7 @@ function processTeam(m, team) {
     const onPitch = m.players.filter((p) => p.team === team && p.role !== 'gk');
     const tired = onPitch.reduce((a, b) => (b.stamina < a.stamina ? b : a), onPitch[0]);
     if (!tired) return;
+    if (!human && SUB_LATE.on && m.time < m.duration * SUB_LATE.from && !atHalftime(m) && tired.stamina > SUB_LATE.hard) return;
     // Die KI wechselt erst, wenn jemand wirklich platt ist.
     if (!human && (tired.stamina > 0.45 || m.rng.next() < 0.3)) return;
     // Die KI wechselt nur auf die eigene Position. Gibt es keinen frischen Ersatz dafür, bleibt der Müde draußen
