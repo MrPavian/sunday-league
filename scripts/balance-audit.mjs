@@ -9,15 +9,15 @@
 // Drei Spielweisen im Wechsel je Seed: „passiv“ (nichts außer Ereignissen), „aktiv“ (Sponsoren annehmen, Leute holen,
 // ausbauen, Platz pflegen – der Bot aus longrun.mjs in klein), „aktiv+privat“ (dazu Geld ausgeben wie üblich in der Liga).
 // Nach einer Entlassung übernimmt der Trainer das erste Angebot. Gemessen wird am Ende jeder Saison.
+import { liftTo } from './qa-lift.mjs';
 import { createCareer, currentFixtures, finishRound, humanClub, maxSquad, migrateCareer, nextSeason, nudge, prepareMatch, recordResult, recruit, scoutRumor, seasonOver, simulateSync } from '../src/career/career.js';
 import { resolveEvent } from '../src/career/events.js';
 import { acceptSponsor } from '../src/career/sponsors.js';
 import { build, canBuild, FACILITIES } from '../src/career/facilities.js';
 import { care, platz } from '../src/career/platz.js';
 import { board, trustOf } from '../src/career/pressure.js';
-import { startCash, takeOver } from '../src/career/clubchange.js';
+import { takeOver } from '../src/career/clubchange.js';
 import { facilities } from '../src/career/facilities.js';
-import { playerOf } from '../src/career/career.js';
 import { auftreten, buy, EXPECT, GOODS, moveHome, privat, typus } from '../src/career/privat.js';
 import { createRng } from '../src/core/rng.js';
 import { writeFileSync } from 'node:fs';
@@ -29,28 +29,6 @@ const STYLES = ['passiv', 'aktiv', 'aktiv+privat'];
 const START = +((process.argv.find((a) => a.startsWith('--start=')) ?? '').split('=')[1] ?? 1) || 1;
 const evCount = {}; // id → { n, perLevel }
 const norm = (id) => (id.startsWith('story:') ? 'story:' + id.slice(6).split('-')[0] : id);
-function liftTo(c, level) {
-  c.level = level - 1;
-  c.cash = 1e8;
-  for (const id of ['stadion', 'flutlicht', 'drittliga', 'flutlicht800', 'arena', 'rasenheizung', 'flutlicht1200', 'sitzplatz8000', 'flutlicht1800']) facilities(c).built[id] = 1;
-  const me = humanClub(c).id;
-  while (!seasonOver(c)) {
-    for (const f of c.fixtures[c.round]) f.result ??= f.home === me ? { home: 2, away: 0 } : f.away === me ? { home: 0, away: 2 } : { home: 1, away: 1 };
-    finishRound(c);
-  }
-  nextSeason(c);
-  const top11 = (club) => { const r = club.squad.map((i) => playerOf(c, i).rating).sort((a, b) => b - a).slice(0, 11); return r.reduce((s, x) => s + x, 0) / r.length; };
-  const sorted = c.clubs.filter((x) => !x.human).sort((a, b) => top11(b) - top11(a));
-  const mid = sorted[Math.floor(sorted.length / 2)];
-  const mine = humanClub(c);
-  const keep = mine.squad.filter((i) => i === c.coach?.idx);
-  const swap = mid.squad;
-  mid.squad = mine.squad.filter((i) => i !== c.coach?.idx);
-  mine.squad = [...swap, ...keep];
-  for (const idx of mine.squad) if (c.players[idx]) delete c.players[idx].contract;
-  c.cash = startCash(c.level);
-  if (c.board) Object.assign(c.board, { trust: 60, warned: false, ultimatum: null, losses: 0, fired: null });
-}
 
 function activeBot(c) {
   const w = c.week;

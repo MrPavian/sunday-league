@@ -7,10 +7,9 @@
 // --start=L: Karriere in Liga L setzen wie scripts/balance-audit.mjs liftTo (erzwungene Aufstiegssaison aus L−1, dann Kader
 // eines mittleren CPU-Vereins). Die Aufstiegssaison wird nicht gemessen. Ohne das bleibt die Karriere in Liga 1–2.
 // Mehrere Seeds: mehrere Prozesse (scripts/qa-report.mjs liest alle Dateien zusammen).
+import { liftTo } from './qa-lift.mjs';
 import { writeFileSync, appendFileSync } from 'node:fs';
 import { createCareer, currentFixtures, finishRound, humanClub, migrateCareer, nextSeason, playerOf, prepareMatch, recordResult, seasonOver, table } from '../src/career/career.js';
-import { startCash } from '../src/career/clubchange.js';
-import { facilities } from '../src/career/facilities.js';
 import { SAMPLE } from '../src/intel/sample.js';
 import { createChanceLog, feedChances } from '../src/sim/chances.js';
 import { footballMinute } from '../src/sim/minute.js';
@@ -101,29 +100,6 @@ function record(c, f, { m, log, goals, cards, xi }) {
   });
 }
 
-// Wie scripts/balance-audit.mjs liftTo (unverändert übernommen).
-function liftTo(c, level) {
-  c.level = level - 1;
-  c.cash = 1e8;
-  for (const id of ['stadion', 'flutlicht', 'drittliga', 'flutlicht800', 'arena', 'rasenheizung', 'flutlicht1200', 'sitzplatz8000', 'flutlicht1800']) facilities(c).built[id] = 1;
-  const me = humanClub(c).id;
-  while (!seasonOver(c)) {
-    for (const f of c.fixtures[c.round]) f.result ??= f.home === me ? { home: 2, away: 0 } : f.away === me ? { home: 0, away: 2 } : { home: 1, away: 1 };
-    finishRound(c);
-  }
-  nextSeason(c);
-  const top11 = (club) => { const r = club.squad.map((i) => playerOf(c, i).rating).sort((a, b) => b - a).slice(0, 11); return r.reduce((s, x) => s + x, 0) / r.length; };
-  const sorted = c.clubs.filter((x) => !x.human).sort((a, b) => top11(b) - top11(a));
-  const mid = sorted[Math.floor(sorted.length / 2)];
-  const mine = humanClub(c);
-  const keep = mine.squad.filter((i) => i === c.coach?.idx);
-  const swap = mid.squad;
-  mid.squad = mine.squad.filter((i) => i !== c.coach?.idx);
-  mine.squad = [...swap, ...keep];
-  for (const idx of mine.squad) if (c.players[idx]) delete c.players[idx].contract;
-  c.cash = startCash(c.level);
-  if (c.board) Object.assign(c.board, { trust: 60, warned: false, ultimatum: null, losses: 0, fired: null });
-}
 
 const t0 = performance.now();
 let c = createCareer({ seed: SEED, leagueSize: SIZE });

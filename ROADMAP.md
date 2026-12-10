@@ -53,7 +53,11 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    **Aufholjagd** (`COMEBACK`, `sim/comeback.js`) bleibt aus: weniger Kraftverbrauch der zurückliegenden Mannschaft ab der Pause,
    0,6× und 0,3× gemessen (400 Spielpaare je Format, KI gegen KI) – Halbzeitführung gewinnt kaum seltener (0,3×: im Schnitt −2
    Punkte, sicher nur Großfeld 74 → 68 %). Gleich starke Mannschaften liegen schon heute bei 72–77 %. Code bleibt.
-   Als Nächstes (Nutzerauftrag 2026-12-10): Stärkestreuung der Ligen prüfen (ohne Spieländerung), danach Abgezockter.
+   **Stärkestreuung**: Die weite Streuung im Großfeld (SD 23) war ein Fehler im Prüfskript – `liftTo` gab einem CPU-Verein den
+   schwachen Kader des Menschen (0 Punkte, 0:76 Tore in Liga 8). Behoben in `scripts/qa-lift.mjs` (gemeinsam für qa-league,
+   qa-career, balance-audit); ältere Läufe mit `--start` sind davon betroffen. Bereinigt: SD 9, Halbzeitführung weiter 81 %;
+   Poisson-Modell mit den Torzahlen des Spiels 78 % – Rest vor allem Torverteilung (54 % vor der Pause, echt 45 %).
+   Als Nächstes (Nutzerauftrag 2026-12-10, „1, dann 2“): Abgezockter, danach Torverteilung (I5).
 
 | Dokument | Aufgabe |
 |---|---|
