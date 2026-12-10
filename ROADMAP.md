@@ -39,7 +39,9 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    abgefangene Pässe 5er +1,1 / 9er +0,7 je 10 min, hohe Ballgewinne Großfeld 3,30 → 4,23, 9er-Tore 1,73 → 1,33.
    **Hitzkopf** (`HOTHEAD`) an: junger Feldspieler (unter 23) mit Zweikampf − Technik ≥ 0,1, 1,4-mal so rau; Fouls je Spieler
    5er +29 % (sicher), 7er/9er/Großfeld +7 bis +14 % (nicht sicher), Mannschaftswerte unverändert.
-   Nächste Typen: Laufwunder, Abgezockter.
+   **Laufwunder** (`LUNG`) bleibt aus: sofort zurück nach Ballverlust und Lauf in den Strafraum, je einzeln und zusammen gemessen –
+   keine sichere Wirkung, Mannschaft eher schlechter. Code bleibt.
+   Nächster Typ: Abgezockter.
 
 | Dokument | Aufgabe |
 |---|---|

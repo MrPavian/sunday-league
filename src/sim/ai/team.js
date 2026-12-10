@@ -17,7 +17,7 @@ import { CROSS_MARK_GAP } from './keeper.js';
 import { INTENT, applyIntentDefence, updateIntent } from '../intent.js';
 import { PERCEPTION, recordPositions } from '../perception.js';
 import { cap1, vs } from '../skill.js';
-import { INTERCEPT, PRESSER, hasProfile } from '../profiles.js';
+import { INTERCEPT, LUNG, PRESSER, hasProfile } from '../profiles.js';
 
 // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
 // Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
@@ -171,7 +171,8 @@ export function updateTactics(m, dt) {
     // auf dem Rückweg. Wer sich nach vorn reingeworfen hat, hat davon mehr.
     const lost = m.lostAt?.[team] ?? -9;
     // Stellungsspiel (mind.js, Fehler-Modell): wer schwach steht, braucht länger zurück in die Position.
-    const caughtUp = (p) => m.time - lost < (MIND.on ? CAUGHT_TIME * (1 + MIND_FX.caught * mindWeak(p, 'positioning')) : CAUGHT_TIME) && (p.pos.x - ball.pos.x) * s > 1.5;
+    // Laufwunder (profiles.js LUNG): ist schneller wieder hinten.
+    const caughtUp = (p) => m.time - lost < (MIND.on ? CAUGHT_TIME * (1 + MIND_FX.caught * mindWeak(p, 'positioning')) : CAUGHT_TIME) * (LUNG.on && hasProfile(p, 'laufwunder') ? LUNG.caught : 1) && (p.pos.x - ball.pos.x) * s > 1.5;
     const pool = m.players
       .filter((p) => p.team === team && p.role !== 'gk' && p.id !== m.controlledId && !caughtUp(p))
       .sort((a, b) => dist2d(a.pos, target) - dist2d(b.pos, target));

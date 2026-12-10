@@ -5,7 +5,7 @@ import { BALL_AIR, BALL_RADIUS, BOARD_BOUNCE, flightPath, rollDistance } from '.
 import { attackDir, clampToPitch, distToSegment, getPlayer } from '../players.js';
 import { INERTIA } from '../actions.js';
 import { commitment, styleOf } from '../plan.js';
-import { hasProfile } from '../profiles.js';
+import { LUNG, hasProfile } from '../profiles.js';
 import { BOX_RUN_FROM, LURK_GAP, OFFSIDE_MARGIN, STRETCH, WIDE_LANE, dropK } from './common.js';
 import { COVER_SHIFT } from './team.js';
 import { timedRun } from './decide.js';
@@ -214,6 +214,11 @@ export function anchor(m, p, possession) {
     }
     // Der 8er rückt nach (midrun.js MID_RUN): Ball im letzten Drittel – der dem Strafraum nächste 8er sprintet hinein.
     if (boxRun == null && p.role === 'mid' && midRunOn(m) && bx > pitch.halfLength * MID_RUN.from && roleOf(m, p) === '8' && leadEight(m, p, s)) {
+      x = Math.max(x * s, Math.min(pitch.halfLength - MID_RUN.depth, top)) * s;
+      boxRun = -(Math.sign(ball.pos.z) || 1) * MID_RUN.z * pitch.goalHalfWidth;
+    }
+    // Laufwunder (profiles.js LUNG.fwd): geht bei Ball im letzten Drittel mit in den Strafraum, in jedem Format.
+    if (boxRun == null && p.role === 'mid' && LUNG.on && LUNG.fwd && bx > pitch.halfLength * MID_RUN.from && m.ball.lastTouch !== p.id && p.stamina > LUNG.minSt && hasProfile(p, 'laufwunder')) {
       x = Math.max(x * s, Math.min(pitch.halfLength - MID_RUN.depth, top)) * s;
       boxRun = -(Math.sign(ball.pos.z) || 1) * MID_RUN.z * pitch.goalHalfWidth;
     }

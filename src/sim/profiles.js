@@ -28,6 +28,7 @@ export const PROFILES = {
   ruhepol: { label: tr('Ruhepol', 'Calming presence'), desc: tr('Bleibt unter Druck ruhig und beruhigt die anderen.', 'Stays calm under pressure and settles the others.') },
   zweiteluft: { label: tr('Zweite Luft', 'Second wind'), desc: tr('Holt sich spät im Spiel noch einmal Kraft, wenn er müde ist.', 'Finds fresh legs late in the game when he is tired.') },
   wand: { label: tr('Wandspieler', 'Target man'), desc: tr('Behauptet den Ball mit dem Rücken zum Tor.', 'Holds the ball up with his back to goal.') },
+  laufwunder: { label: tr('Laufwunder', 'Box-to-box'), desc: tr('Läuft von Strafraum zu Strafraum: nach Ballverlust als Erster wieder hinten.', 'Covers every blade of grass: first one back after losing the ball.') },
   hitzkopf: { label: tr('Hitzkopf', 'Hothead'), desc: tr('Jung und ungestüm: geht lieber rein, als den Ball zu spielen.', 'Young and reckless: would rather go in hard than play the ball.') },
   abfang: { label: tr('Abfangjäger', 'Interceptor'), desc: tr('Liest das Spiel und stellt sich in die Passwege.', 'Reads the game and steps into passing lanes.') },
   vollstrecker: { label: tr('Vollstrecker', 'Finisher'), desc: tr('Schließt im Strafraum lieber selbst ab.', 'Would rather finish it himself in the box.') },
@@ -82,6 +83,17 @@ export const WALL = { on: true, min: 0.56, seek: 0.65, long: 0.25 };
 // Eingeschaltet (Nutzerentscheid 2026-12-09).
 export const INTERCEPT = { on: true, min: 0.57, lane: 2, keep: 4 };
 
+// Laufwunder (FIS 2.0 Folgeauftrag 3, Spielertypen). Schalter aus = wie vorher (bitgleich; das Profil wird nicht vergeben).
+// Mittelfeldspieler mit Ausdauer ab min (0,6 = obere 16 % der Mittelfeldspieler, 6,4 % aller Feldspieler im Pool, hergeleitet).
+// Wirkung, je Teil einzeln messbar (Spielwerte):
+//   caught – nach Ballverlust nur caught · CAUGHT_TIME auf dem Rückweg, danach verteidigt er wieder mit (ai/team.js caughtUp).
+//            Gemessen mit 0,5 (je 300 Spiele): keine sichere Wirkung, darum nachgeschärft auf 0 (sofort wieder dabei).
+//   fwd    – Ball im letzten Drittel (ab MID_RUN.from): er sprintet in den Strafraum wie der 8er (midrun.js), in jedem Format
+//            (ai/support.js anchor). Kraft ab minSt, sonst nicht.
+// Gemessen (profdiag je 300 Spiele, qa-fis): weder caught noch fwd noch beide ändern seine Werte sicher (am Ballführenden, Schüsse,
+// xG); Mannschaft eher schlechter (Großfeld Tore 0,93 → 0,67, im Rauschen). Bleibt aus (Nutzerentscheid 2026-12-10), Code bleibt.
+export const LUNG = { on: false, min: 0.6, caught: 0, fwd: true, minSt: 0.35 };
+
 // Hitzkopf (FIS 2.0 Folgeauftrag 3, Spielertypen). Schalter aus = wie vorher (bitgleich; das Profil wird nicht vergeben).
 // Junger Feldspieler (unter 23), der lieber reingeht als den Ball spielt: Zweikampf − Technik ab gap (0,1 = obere 22 % der Jungen,
 // 4,5 % aller Feldspieler im Pool, hergeleitet). Wirkung (fouls.js roughness): rauer um den Faktor rough – Spielwert wie der
@@ -131,6 +143,7 @@ export function profilesOf(p) {
   add('ruhepol', hasTrait(p, 'ballsicher') || hasTrait(p, 'ex_profi') ? 1 : (p.age ?? 0) >= 32 && a.technique >= 0.6 ? 0.1 + a.technique - 0.6 : 0);
   // Nervosität: junge, unsichere Spieler – und ein paar, bei denen es einfach so ist.
   add('nervoes', young && a.technique < 0.4 ? 0.2 : hash(p.name ?? p.id) % 11 === 0 && !hasTrait(p, 'ballsicher') ? 0.05 : 0);
+  if (LUNG.on && pos === 'mid') add('laufwunder', a.stamina - LUNG.min);
   if (HOTHEAD.on && pos !== 'gk' && young && a.tackling - a.technique >= HOTHEAD.gap) add('hitzkopf', a.tackling - a.technique);
   if (INTERCEPT.on && (pos === 'def' || pos === 'mid')) add('abfang', ((p.attrs?.anticipation ?? 0.5) + (p.attrs?.positioning ?? 0.5)) / 2 - INTERCEPT.min);
   if (WALL.on && pos === 'fwd') add('wand', (p.attrs?.strength ?? 0.5) - WALL.min);
