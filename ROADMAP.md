@@ -57,7 +57,10 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    schwachen Kader des Menschen (0 Punkte, 0:76 Tore in Liga 8). Behoben in `scripts/qa-lift.mjs` (gemeinsam für qa-league,
    qa-career, balance-audit); ältere Läufe mit `--start` sind davon betroffen. Bereinigt: SD 9, Halbzeitführung weiter 81 %;
    Poisson-Modell mit den Torzahlen des Spiels 78 % – Rest vor allem Torverteilung (54 % vor der Pause, echt 45 %).
-   Als Nächstes (Nutzerauftrag 2026-12-10, „1, dann 2“): Abgezockter, danach Torverteilung (I5).
+   **Abgezockter** (`CYNIC`) eingeschaltet (Nutzerentscheid 2026-12-10): ab 30 Jahren mit Antizipation ab 0,6 (Abwehr/Mittelfeld,
+   10 % der Feldspieler); überlaufen im Mittelfeld hält er sechsmal so oft fest (taktisches Foul). Fouls des Typs 5er +100 %,
+   7er +43 %, 9er +46 %, Großfeld +63 % (alle sicher), Mannschaftswerte unverändert.
+   Als Nächstes (Nutzerauftrag 2026-12-10): Torverteilung (I5).
 
 | Dokument | Aufgabe |
 |---|---|

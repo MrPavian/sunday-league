@@ -30,7 +30,7 @@ import { cap1, errScale, vs } from './skill.js';
 import { clamp, dist2d, len } from '../core/math.js';
 import { createRng } from '../core/rng.js';
 import { hasTrait } from '../data/traits.js';
-import { HOTHEAD, hasProfile } from './profiles.js';
+import { CYNIC, HOTHEAD, hasProfile } from './profiles.js';
 import { inPenaltyBox, penaltyBox } from './actions.js';
 import { foulInjury } from './knocks.js';
 import { attackDir, getPlayer } from './players.js';
@@ -274,6 +274,8 @@ export function stepContactFouls(m, dt) {
     if (carrier.shielding) rate *= 0.7;
     if (o.cautious) rate *= CAUTIOUS_CONTACT; // Ansage nach Gelb (touchline.js): Hände weg, kein Ziehen und Schubsen
     if (inAttackBox(m, carrier)) rate *= FOUL.box * boxFactor(m.pitch);
+    // Abgezockter (profiles.js CYNIC): überlaufen im Mittelfeld – lieber festhalten als den Konter laufen lassen.
+    else if (CYNIC.on && beaten && Math.abs(carrier.pos.x) < m.pitch.halfLength * CYNIC.zone && hasProfile(o, 'abgezockt')) rate *= CYNIC.cyn;
     if (!m.referee) rate *= FOUL.noRef;
     if (!ball.holder && dist2d(o.pos, ball.pos) < 0.7) rate *= 0.4; // am Ball: eher sauberer Zweikampf (der Stochern-Pfad regelt das)
     if (!foulRng(m).chance(rate * dt)) continue;

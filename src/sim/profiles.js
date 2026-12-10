@@ -32,6 +32,7 @@ export const PROFILES = {
   hitzkopf: { label: tr('Hitzkopf', 'Hothead'), desc: tr('Jung und ungestüm: geht lieber rein, als den Ball zu spielen.', 'Young and reckless: would rather go in hard than play the ball.') },
   abfang: { label: tr('Abfangjäger', 'Interceptor'), desc: tr('Liest das Spiel und stellt sich in die Passwege.', 'Reads the game and steps into passing lanes.') },
   vollstrecker: { label: tr('Vollstrecker', 'Finisher'), desc: tr('Schließt im Strafraum lieber selbst ab.', 'Would rather finish it himself in the box.') },
+  abgezockt: { label: tr('Abgezockter', 'Old head'), desc: tr('Erfahren und clever: stoppt einen Konter notfalls mit einem taktischen Foul.', 'Experienced and streetwise: stops a counter with a tactical foul if he must.') },
   presser: { label: tr('Pressingspezialist', 'Pressing specialist'), desc: tr('Läuft den Ballführenden auch ohne Kommando an.', 'Closes down the man on the ball even without being told.') },
 };
 
@@ -100,6 +101,16 @@ export const LUNG = { on: false, min: 0.6, caught: 0, fwd: true, minSt: 0.35 };
 // Wesenszug „hart im Nehmen" (1,4). Mehr Fouls, damit mehr Karten und Elfmeter; der Zweikampf selbst bleibt gleich.
 export const HOTHEAD = { on: true, gap: 0.1, rough: 1.4 };
 
+// Abgezockter (FIS 2.0 Folgeauftrag 3, Spielertypen; Grundlage „abgezockt führen“). Schalter aus = wie vorher (bitgleich).
+// Erfahrener Abwehr- oder Mittelfeldspieler: Alter ab age (30 = Median der Feldspieler im Pool) und Antizipation ab min (0,6 ≈ oberes
+// Viertel dieser Gruppe; zusammen 10 % aller Feldspieler, hergeleitet). Wirkung (fouls.js stepContactFouls): Ist er überlaufen und
+// der Ballführende im Mittelfeld (|x| < zone · halbe Feldlänge, nicht im Strafraum), hält er ihn um den Faktor cyn öfter fest –
+// das taktische Foul gegen den Konter, mit Gelbrisiko. Spielwerte.
+// Messung (scripts/fis-diag/profdiag.mjs, 300 Spielpaare je Format): cyn 3 – Fouls nur 5er und 9er sicher mehr; cyn 6 – Fouls
+// 5er +100 %, 7er +43 %, 9er +46 %, Großfeld +63 % (alle sicher), Karten 9er 0,07 → 0,13 je 10 min; Mannschaftswerte (qa-fis)
+// unverändert. Eingeschaltet mit cyn 6 (Nutzerentscheid 2026-12-10).
+export const CYNIC = { on: true, age: 30, min: 0.6, zone: 0.5, cyn: 6 };
+
 function hash(s) {
   let h = 2166136261;
   for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
@@ -144,6 +155,7 @@ export function profilesOf(p) {
   // Nervosität: junge, unsichere Spieler – und ein paar, bei denen es einfach so ist.
   add('nervoes', young && a.technique < 0.4 ? 0.2 : hash(p.name ?? p.id) % 11 === 0 && !hasTrait(p, 'ballsicher') ? 0.05 : 0);
   if (LUNG.on && pos === 'mid') add('laufwunder', a.stamina - LUNG.min);
+  if (CYNIC.on && (pos === 'def' || pos === 'mid') && (p.age ?? 0) >= CYNIC.age) add('abgezockt', (p.attrs?.anticipation ?? 0.5) - CYNIC.min);
   if (HOTHEAD.on && pos !== 'gk' && young && a.tackling - a.technique >= HOTHEAD.gap) add('hitzkopf', a.tackling - a.technique);
   if (INTERCEPT.on && (pos === 'def' || pos === 'mid')) add('abfang', ((p.attrs?.anticipation ?? 0.5) + (p.attrs?.positioning ?? 0.5)) / 2 - INTERCEPT.min);
   if (WALL.on && pos === 'fwd') add('wand', (p.attrs?.strength ?? 0.5) - WALL.min);
