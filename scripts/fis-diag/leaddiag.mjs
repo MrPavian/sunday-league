@@ -1,5 +1,6 @@
 // Spielverhalten bei Führung (src/sim/leadplay.js LEAD). Diagnose, ändert keinen Spielcode:
-//   node leaddiag.mjs [repo] [--n=300] [--fmt=grossfeld] [--set=…]
+//   node leaddiag.mjs [repo] [--n=300] [--fmt=grossfeld] [--set=…] [--flag=src/sim/comeback.js#COMEBACK]
+// --flag: welcher Schalter je Lauf umgeschaltet wird (Standard src/sim/leadplay.js#LEAD); z. B. die Aufholjagd (comeback.js).
 // Jedes Spiel läuft zweimal mit gleichem Seed und gleichen Kadern (KI gegen KI, ausgewogen, ohne KI-Trainer): LEAD aus | LEAD an
 // (--set setzt die Teilschalter, on wird je Lauf umgeschaltet). Bis zur Schwelle LEAD.from sind beide Läufe gleich, ab dort gepaart:
 //   Spiele mit knapper Führung (1–max Tore) bei from · Spielzeit: Sieg / Remis / Niederlage des Führenden, Tore danach (Führender,
@@ -10,16 +11,17 @@ import { spawn } from 'node:child_process';
 const R = (await import('node:path')).resolve((process.argv[2]?.startsWith('--') ? undefined : process.argv[2]) ?? new URL('../..', import.meta.url).pathname);
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const SET = arg('set') ?? process.env.QA_SET ?? '';
+const FLAG = arg('flag') ?? process.env.QA_FLAG ?? 'src/sim/leadplay.js#LEAD';
 const N = +(arg('n') ?? 300), PARTS = 4, part = arg('part'), only = arg('fmt');
 const SELF = new URL(import.meta.url).pathname;
 const FORMATS = [['5er', 'ascheplatz', 1], ['7er', 'rasenplatz', 1], ['9er', 'sportplatz', 3], ['grossfeld', 'grossfeld', 5]];
 const BENCH = { 4: ['mid', 'fwd'], 5: ['def', 'mid', 'fwd'], 7: ['def', 'mid', 'fwd'], 9: ['gk', 'def', 'mid', 'fwd'], 11: ['gk', 'def', 'def', 'mid', 'mid', 'fwd', 'fwd'] };
 
 if (part == null) {
-  console.log(`SET ${SET || '(keine)'}  je Format ${N} Spielpaare, Werte: aus | an | Differenz (±1,96 SE gepaart)`);
+  console.log(`FLAG ${FLAG}  SET ${SET || '(keine)'}  je Format ${N} Spielpaare, Werte: aus | an | Differenz (±1,96 SE gepaart)`);
   for (const [name] of FORMATS.filter((f) => !only || f[0] === only)) {
     const outs = await Promise.all([...Array(PARTS)].map((_, k) => new Promise((res) => {
-      const c = spawn('node', [SELF, R, `--n=${N}`, `--part=${k}`, `--fmt=${name}`], { env: { ...process.env, QA_SET: SET } });
+      const c = spawn('node', [SELF, R, `--n=${N}`, `--part=${k}`, `--fmt=${name}`], { env: { ...process.env, QA_SET: SET, QA_FLAG: FLAG } });
       let o = ''; c.stdout.on('data', (d) => (o += d)); c.stderr.on('data', (d) => process.stderr.write(d)); c.on('close', () => res(JSON.parse(o)));
     })));
     const G = outs.flat();
@@ -66,11 +68,12 @@ const { lifted } = await import(`${R}/src/sim/niveau.js`);
 const { PITCHES } = await import(`${R}/src/sim/pitch.js`);
 const { normalizeTactic, systemFormation } = await import(`${R}/src/sim/tactics.js`);
 const { LEAD } = await import(`${R}/src/sim/leadplay.js`);
+const SW = (await import(`${R}/${FLAG.split('#')[0]}`))[FLAG.split('#')[1]];
 const [, pitchId, niv] = FORMATS.find((f) => f[0] === only);
 const sign = (v) => (v > 0 ? 1 : v < 0 ? -1 : 0);
 
 function play(i, on) {
-  LEAD.on = on;
+  SW.on = on;
   const pitch = PITCHES[pitchId], format = pitch.format ?? 5;
   const t = normalizeTactic(TEAM_PRESETS[0].tactic, format);
   const roles = [...systemFormation(format, t.system).map((f) => f.role), ...(BENCH[format] ?? [])];

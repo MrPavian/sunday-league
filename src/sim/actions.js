@@ -23,6 +23,7 @@ import { PINGPONG, STRENGTH_FX, strengthOf } from './strength.js';
 import { headerDuelFoul } from './fouls.js';
 import { STAMINA_DRAIN } from './pitch.js';
 import { secondWind } from './mentality.js';
+import { chaseDrain } from './comeback.js';
 import { setPieceDistance } from './setpieces.js';
 import { MIND, MIND_FX, mindWeak } from './mind.js';
 import { opponentNear, topSpeed } from './context.js';
@@ -84,6 +85,7 @@ export function movePlayer(m, p, intent, dt, leaders) {
     drain *= 1 + SHORT_HANDED.drain * shortHanded(m, p.team); // Unterzahl: mehr Raum je Spieler
     // Kurze Spiele: Die Kraft reicht trotzdem nur für ein Spiel – sonst wird nie jemand müde.
     drain *= shortGame(m);
+    drain *= chaseDrain(m, p); // Aufholjagd (comeback.js, Schalter COMEBACK)
     if (leaders.some((l) => l !== p && l.team === p.team && dist2d(l.pos, p.pos) < 8)) drain *= 0.85;
   }
   p.stamina = clamp(p.stamina - drain * dt, 0, 1);

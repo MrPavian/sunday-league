@@ -49,7 +49,11 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    **I4-Ursache** (4 320 Ligaspiele): Halbzeitführung gewinnt 81 % (echt 69–74 %). Die zurückliegende Mannschaft trifft nach der
    Pause seltener als die führende, auch bei gleicher Stärke (0,52 zu 0,62 Tore je 45 min); schon gleich starke Mannschaften ohne
    Aufholjagd ergäben im Poisson-Modell 75–78 % – echt fehlt also eine Aufholjagd. Dazu zu viele Tore vor der Pause und weite
-   Stärkestreuung im Großfeld. Als Nächstes (Nutzerauftrag 2026-12-10): Aufholjagd als eigene Schicht, danach Abgezockter.
+   Stärkestreuung im Großfeld.
+   **Aufholjagd** (`COMEBACK`, `sim/comeback.js`) bleibt aus: weniger Kraftverbrauch der zurückliegenden Mannschaft ab der Pause,
+   0,6× und 0,3× gemessen (400 Spielpaare je Format, KI gegen KI) – Halbzeitführung gewinnt kaum seltener (0,3×: im Schnitt −2
+   Punkte, sicher nur Großfeld 74 → 68 %). Gleich starke Mannschaften liegen schon heute bei 72–77 %. Code bleibt.
+   Als Nächstes (Nutzerauftrag 2026-12-10): Stärkestreuung der Ligen prüfen (ohne Spieländerung), danach Abgezockter.
 
 | Dokument | Aufgabe |
 |---|---|
