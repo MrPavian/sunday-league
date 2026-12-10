@@ -22,8 +22,8 @@ const N = +(arg('n') ?? 60), PARTS = 4, part = arg('part'), only = arg('fmt'), D
 const SELF = new URL(import.meta.url).pathname;
 const FORMATS = [['5er', 'ascheplatz', 1], ['7er', 'rasenplatz', 1], ['9er', 'sportplatz', 3], ['grossfeld', 'grossfeld', 5]];
 const BENCH = { 4: ['mid', 'fwd'], 5: ['def', 'mid', 'fwd'], 7: ['def', 'mid', 'fwd'], 9: ['gk', 'def', 'mid', 'fwd'], 11: ['gk', 'def', 'def', 'mid', 'mid', 'fwd', 'fwd'] };
-const PROFS = ['abfang', 'wand', 'vollstrecker', 'presser', 'spielmacher', 'kaempfer', 'sprinter', 'ballmagnet', 'teamplayer', 'solist', 'nervoes', 'ruhepol', 'zweiteluft', '(ohne Profil)'];
-const KEYS = ['sec', 'own', 'touches', 'sought', 'pass', 'passOk', 'pressPass', 'pressPassOk', 'duelWon', 'duelLost', 'loose', 'tricks', 'shots', 'xg', 'st2', 'st2n', 'near', 'winHigh', 'intc'];
+const PROFS = ['hitzkopf', 'abfang', 'wand', 'vollstrecker', 'presser', 'spielmacher', 'kaempfer', 'sprinter', 'ballmagnet', 'teamplayer', 'solist', 'nervoes', 'ruhepol', 'zweiteluft', '(ohne Profil)'];
+const KEYS = ['sec', 'own', 'touches', 'sought', 'pass', 'passOk', 'pressPass', 'pressPassOk', 'duelWon', 'duelLost', 'loose', 'tricks', 'shots', 'xg', 'st2', 'st2n', 'near', 'winHigh', 'intc', 'fouls', 'cards'];
 
 if (part == null) {
   console.log(`SET ${SET || '(keine)'}  je Format ${N} Spielpaare (ausgewogen gegen ausgewogen), Werte: mit | ohne | Differenz (±1,96 SE gepaart)`);
@@ -54,6 +54,8 @@ if (part == null) {
         ['am gegn. Ballführenden s / 10 min', (s) => per10(s, 'near')],
         ['Ballgewinn gegn. Hälfte / 10 min', (s) => per10(s, 'winHigh')],
         ['Pass abgefangen / 10 min', (s) => per10(s, 'intc')],
+        ['Fouls / 10 min', (s) => per10(s, 'fouls')],
+        ['Karten / 10 min', (s) => per10(s, 'cards')],
         ['Schüsse / 10 min', (s) => per10(s, 'shots')],
         ['xG / 10 min ×100', (s) => 100 * per10(s, 'xg')],
         ['xG je Schuss ×100', (s) => (s.shots ? (100 * s.xg) / s.shots : NaN)],
@@ -126,6 +128,8 @@ function play(i, off) {
     }
     owner = b.lastTouch; ownerAct = b.lastAction;
     for (const e of m.events) {
+      if (e.type === 'foul' && !e.offensive && S[e.playerId]) S[e.playerId].fouls++;
+      if (e.type === 'card' && S[e.playerId]) S[e.playerId].cards++;
       if (e.type === 'pass' && e.targetId && S[e.targetId]) S[e.targetId].sought++;
       else if (e.type === 'trick' && S[e.playerId]) S[e.playerId].tricks++;
       else if ((e.type === 'tackle' || e.type === 'poke_won') && S[e.playerId]) { const q = m.players.find((r) => r.id === e.playerId); if (q && m.ball.pos.x * attackDir(m, q.team) > 0) S[e.playerId].winHigh++; }

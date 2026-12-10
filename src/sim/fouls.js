@@ -30,6 +30,7 @@ import { cap1, errScale, vs } from './skill.js';
 import { clamp, dist2d, len } from '../core/math.js';
 import { createRng } from '../core/rng.js';
 import { hasTrait } from '../data/traits.js';
+import { HOTHEAD, hasProfile } from './profiles.js';
 import { inPenaltyBox, penaltyBox } from './actions.js';
 import { foulInjury } from './knocks.js';
 import { attackDir, getPlayer } from './players.js';
@@ -89,6 +90,7 @@ export function roughness(m, p) {
   if (behind > 0 && m.frustration !== false) r *= 1 + Math.min(0.5, 0.2 * behind); // Frust: wer hinten liegt, wird ruppiger
   if (hasTrait(p, 'hart_im_nehmen')) r *= 1.4;
   if (hasTrait(p, 'meckerer')) r *= 1.15;
+  if (HOTHEAD.on && hasProfile(p, 'hitzkopf')) r *= HOTHEAD.rough; // Hitzkopf (profiles.js HOTHEAD)
   return r;
 }
 

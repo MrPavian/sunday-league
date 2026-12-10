@@ -44,9 +44,10 @@ describe('coach feed', () => {
     let follows = 0;
     for (const seed of [1, 3, 4, 5]) {
       let chosen = null;
-      const { m, follow } = coached(seed, (mm) => {
+      // Geprüft wird die erste Anweisungskarte: Ein Wechselvorschlag (SUB) setzt keine Anweisung.
+      const { m, follow } = coached(seed, (mm, card) => {
         const opt = answerCard(mm, 0, 0);
-        chosen ??= opt;
+        if (card.type !== 'SUB') chosen ??= opt;
       });
       if (!chosen) continue;
       expect(m.decisions.some((d) => d.group === chosen.group && d.by === 'card')).toBe(true);
