@@ -60,7 +60,10 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    **Abgezockter** (`CYNIC`) eingeschaltet (Nutzerentscheid 2026-12-10): ab 30 Jahren mit Antizipation ab 0,6 (Abwehr/Mittelfeld,
    10 % der Feldspieler); überlaufen im Mittelfeld hält er sechsmal so oft fest (taktisches Foul). Fouls des Typs 5er +100 %,
    7er +43 %, 9er +46 %, Großfeld +63 % (alle sicher), Mannschaftswerte unverändert.
-   Als Nächstes (Nutzerauftrag 2026-12-10): Torverteilung (I5).
+   **Müde Ordnung** (`TIRED`, `sim/tiredshape.js`) bleibt aus: müde Abwehr schaltet beim Steilpass später um (lag) bzw. steht
+   weniger kompakt (spread), je 400 Spielpaare je Format – Anteil der Tore nach der Pause unverändert (46–49 %, echt 53–56 %);
+   spread nur Großfeld +0,5 Tore in beiden Hälften. Code bleibt. Als Nächstes (Nutzerauftrag 2026-12-10): Kraftverlauf und
+   Einwechslungen prüfen (Diagnose).
 
 | Dokument | Aufgabe |
 |---|---|

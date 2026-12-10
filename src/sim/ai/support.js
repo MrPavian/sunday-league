@@ -17,6 +17,7 @@ import { WING_PLAY, wingOn } from '../wing.js';
 import { ATTACK_SET } from '../attack.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { MID_RUN, midRunOn } from '../midrun.js';
+import { tiredSpread } from '../tiredshape.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -133,7 +134,7 @@ export function anchor(m, p, possession) {
     if (st.fwdDrop && p.role === 'fwd') u -= 0.14 * st.fwdDrop; // Stürmer kommt entgegen
   }
   else {
-    u = e.x * st.compact + adv * 0.22 + st.line + mood - 0.04;
+    u = e.x * st.compact * tiredSpread(m, p.team) + adv * 0.22 + st.line + mood - 0.04; // müde: weniger kompakt (tiredshape.js)
     if (p.role === 'fwd') u += st.fwdHold;
     // Stürmer lauert: Steht die gegnerische Abwehr hoch (viel Platz dahinter), bleibt er
     // auf Höhe ihrer letzten Linie, statt mit nach hinten zu arbeiten – für den Konter.

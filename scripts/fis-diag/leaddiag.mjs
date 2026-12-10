@@ -46,9 +46,9 @@ if (part == null) {
     row('Ballbesitz Führender danach %', L, (r) => (r.pLead + r.pTrail ? (100 * r.pLead) / (r.pLead + r.pTrail) : NaN), 1);
     console.log('  -- alle Spiele');
     const H = G.filter((g) => g.off.ht !== 0);
-    row('Halbzeitführung gewinnt %', H, (r) => 100 * (r.htRes === 1), 1);
-    row('Halbzeitführung Remis %', H, (r) => 100 * (r.htRes === 0), 1);
-    row('Halbzeitführung verliert %', H, (r) => 100 * (r.htRes === -1), 1);
+    row('Halbzeitführung gewinnt %', H, (r) => (r.htRes == null ? NaN : 100 * (r.htRes === 1)), 1); // ohne Halbzeitführung im Lauf: nicht gezählt
+    row('Halbzeitführung Remis %', H, (r) => (r.htRes == null ? NaN : 100 * (r.htRes === 0)), 1); // ohne Halbzeitführung im Lauf: nicht gezählt
+    row('Halbzeitführung verliert %', H, (r) => (r.htRes == null ? NaN : 100 * (r.htRes === -1)), 1); // ohne Halbzeitführung im Lauf: nicht gezählt
     row('Tore je Spiel', G, (r) => r.goals);
     row('Tore 2. Hälfte %', G, (r) => (r.goals ? (100 * r.g2) / r.goals : NaN), 1);
   }
