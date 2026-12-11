@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIGHTER, NERVY, SPRINT, TEAMPLAY, pressureChaos } from '../src/sim/profiles.js';
+import { FIGHTER, LUNG, NERVY, SPRINT, TEAMPLAY, pressureChaos } from '../src/sim/profiles.js';
 
 // Nachgeschärfte Spielertypen (profiles.js): Nervös, Kämpfer und Mannschaftsspieler eingeschaltet; Sprinter gebaut, bleibt aus
 // (gemessen ohne Wirkung, ROADMAP).
@@ -19,6 +19,14 @@ describe('Spielertypen nachgeschärft', () => {
     expect(FIGHTER.steal).toBeGreaterThan(0);
     expect(FIGHTER.block).toBeGreaterThan(0);
     expect(TEAMPLAY.risk).toBeGreaterThan(1.2);
+  });
+  it('Laufwunder: nur die Ausdauer ist eingeschaltet (Nutzerentscheid 2026-12-11)', () => {
+    expect(LUNG.on).toBe(true);
+    expect(LUNG.drain).toBeGreaterThan(0);
+    expect(LUNG.drain).toBeLessThan(1);
+    expect(LUNG.press).toBe(0);
+    expect(LUNG.caught).toBe(1);
+    expect(LUNG.fwd).toBe(false);
   });
   it('der Nervöse streut unter Druck stärker als ohne Schalter', () => {
     const { m, p } = scene(['nervoes']);

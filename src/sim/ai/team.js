@@ -342,6 +342,13 @@ export function updateTactics(m, dt) {
       }
       // Mannschaftsabsicht gegen den Ball (FIS 2.0 Schritt 5, intent.js): Gegenpressing, Passweg zustellen. Aus = wie vorher.
       if (INTENT.on) applyIntentDefence(m, team, { used: [chaser?.id, cover?.id, ...pressers], pool });
+      // Laufwunder (profiles.js LUNG.press): bis pressT Sekunden nach Ballverlust geht er auf den Ball, wenn er im Umkreis
+      // press · 0,25 · halbe Länge steht (Umkreis wie das Gegenpressing in intent.js) und noch Kraft hat; er darf den Zweikampf annehmen.
+      if (LUNG.on && LUNG.press > 0 && m.time - lost < LUNG.pressT) for (const p of m.players) {
+        if (p.team !== team || p.role === 'gk' || p.id === m.controlledId || p === chaser || p === cover || p.state !== 'normal') continue;
+        if (!hasProfile(p, 'laufwunder') || p.stamina <= LUNG.minSt || dist2d(p.pos, ball.pos) >= LUNG.press * 0.25 * pitch.halfLength) continue;
+        m.tactics[p.id] = { type: 'mark', ...clampToPitch(pitch, ball.pos.x - s * 1, ball.pos.z), cp: true };
+      }
       // Weiter Einwurf des Gegners (longThrowPlan): Wie bei der Ecke stellen sich die Nächsten torseitig in die Zonen, in die seine
       // Angreifer laufen. Ohne Deckung fiel nach 14,7 % der weiten Einwürfe ein Tor (Sportplatz, 200 Spiele) – mehr als nach Ecken.
       const osp = m.setPiece;

@@ -49,10 +49,12 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    abgefangene Pässe 5er +1,1 / 9er +0,7 je 10 min, hohe Ballgewinne Großfeld 3,30 → 4,23, 9er-Tore 1,73 → 1,33.
    **Hitzkopf** (`HOTHEAD`) an: junger Feldspieler (unter 23) mit Zweikampf − Technik ≥ 0,1, 1,4-mal so rau; Fouls je Spieler
    5er +29 % (sicher), 7er/9er/Großfeld +7 bis +14 % (nicht sicher), Mannschaftswerte unverändert.
-   **Laufwunder** (`LUNG`) bleibt aus: sofort zurück nach Ballverlust und Lauf in den Strafraum, je einzeln und zusammen gemessen –
+   **Laufwunder** (`LUNG`), erste Fassung: sofort zurück nach Ballverlust und Lauf in den Strafraum, je einzeln und zusammen gemessen –
    keine sichere Wirkung, Mannschaft eher schlechter. Code bleibt.
-   **Offen (Nutzerauftrag 2026-12-10): Laufwunder überarbeiten und integrieren** – neue Wirkung finden (der Rückweg und der
-   Lauf nach vorn tragen nicht), dann messen und einschalten.
+   **Laufwunder überarbeitet (Nutzerentscheid 2026-12-11): nur Ausdauer an** (`LUNG.drain` 0,6, ermüdet langsamer): Kraft
+   2. Hälfte 7er/9er/Großfeld +0,08 bis +0,12 (sicher), 9er +1,4 s je 10 min am gegnerischen Ballführenden; 5er spielt er 179
+   statt 83 s (wird nicht mehr müde ausgewechselt). Gegenpressing (`LUNG.press`) gebaut, bleibt aus (kaum Wirkung, 7er weniger
+   hohe Ballgewinne). Mannschaft ohne Abweichung ≥ 2 SE. Ecken-Test 7er auf 400 Spiele (Nutzerentscheid).
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

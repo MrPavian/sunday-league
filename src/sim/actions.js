@@ -17,7 +17,7 @@ export const WIDE_OPEN = 0.55;
 import { knockSpeed } from './knocks.js';
 import { OFFSIDE_LAW, judgeKick, markOffside } from './offside.js';
 import { clutchAim } from './bonus.js';
-import { FIGHTER, SPRINT, hasProfile, pressCrowd, pressureChaos } from './profiles.js';
+import { FIGHTER, LUNG, SPRINT, hasProfile, pressCrowd, pressureChaos } from './profiles.js';
 import { fooled, tryTrick } from './tricks.js';
 import { PINGPONG, STRENGTH_FX, strengthOf } from './strength.js';
 import { headerDuelFoul } from './fouls.js';
@@ -82,6 +82,7 @@ export function movePlayer(m, p, intent, dt, leaders) {
     drain *= (1.3 - 0.6 * p.attrs.stamina) * (m.pitch.heat ?? 1) * (m.pitch.heavy ?? 1); // Hitze und tiefer Boden kosten Kraft
     if (hasTrait(p, 'pferdelunge')) drain *= 0.5;
     if (hasTrait(p, 'raucher')) drain *= 1.3;
+    if (LUNG.drain !== 1 && hasProfile(p, 'laufwunder')) drain *= LUNG.drain; // Laufwunder ermüdet langsamer (profiles.js LUNG.drain)
     if (p.injury) drain *= 1 + 0.1 * p.injury.severity;
     drain *= styleOf(m, p.team).tire ?? 1; // Pressing kostet Puste
     drain *= 1 + SHORT_HANDED.drain * shortHanded(m, p.team); // Unterzahl: mehr Raum je Spieler

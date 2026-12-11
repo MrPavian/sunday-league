@@ -93,7 +93,16 @@ export const INTERCEPT = { on: true, min: 0.57, lane: 2, keep: 4 };
 //            (ai/support.js anchor). Kraft ab minSt, sonst nicht.
 // Gemessen (profdiag je 300 Spiele, qa-fis): weder caught noch fwd noch beide ändern seine Werte sicher (am Ballführenden, Schüsse,
 // xG); Mannschaft eher schlechter (Großfeld Tore 0,93 → 0,67, im Rauschen). Bleibt aus (Nutzerentscheid 2026-12-10), Code bleibt.
-export const LUNG = { on: false, min: 0.6, caught: 0, fwd: true, minSt: 0.35 };
+// Überarbeitung (Nutzerauftrag 2026-12-10/11, „Beides“), zwei weitere Regler, je einzeln messbar (Spielwerte, 1 bzw. 0 = ohne Wirkung):
+//   drain – ermüdet langsamer: Kraftverlust beim Laufen/Sprinten · drain (actions.js), wie die Pferdelunge (0,5), aber nur Profil.
+//   press – Gegenpressing (ai/team.js, unabhängig vom Schalter INTENT): bis pressT Sekunden nach Ballverlust (wie INTENT.loss)
+//           geht er auf den Ball, wenn er im Umkreis press · 0,25 · halbe Länge steht (wie INTENT.counterpress.radius), und darf
+//           den Zweikampf annehmen (cp). Kraft ab minSt, sonst nicht.
+// Gemessen (profdiag je 300 Spiele, nur drain 0,6): Kraft 2. Hälfte 7er/9er/Großfeld +0,08 bis +0,12 (sicher), 9er +1,4 s je 10 min
+// am gegnerischen Ballführenden; 5er: spielt 179 statt 83 s (wird nicht mehr müde ausgewechselt). press allein kaum Wirkung (7er
+// +3,1 s am Ballführenden, aber weniger Ballgewinne in der gegnerischen Hälfte). Mannschaft (qa-fis, drain + press) ohne Abweichung
+// ≥ 2 SE. Eingeschaltet nur die Ausdauer (Nutzerentscheid 2026-12-11): caught 1 und fwd aus (= ohne Wirkung), press 0.
+export const LUNG = { on: true, min: 0.6, caught: 1, fwd: false, minSt: 0.35, drain: 0.6, press: 0, pressT: 3 };
 
 // Hitzkopf (FIS 2.0 Folgeauftrag 3, Spielertypen). Schalter aus = wie vorher (bitgleich; das Profil wird nicht vergeben).
 // Junger Feldspieler (unter 23), der lieber reingeht als den Ball spielt: Zweikampf − Technik ab gap (0,1 = obere 22 % der Jungen,
