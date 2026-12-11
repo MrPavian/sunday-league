@@ -17,7 +17,7 @@ export const WIDE_OPEN = 0.55;
 import { knockSpeed } from './knocks.js';
 import { OFFSIDE_LAW, judgeKick, markOffside } from './offside.js';
 import { clutchAim } from './bonus.js';
-import { hasProfile, pressCrowd, pressureChaos } from './profiles.js';
+import { FIGHTER, SPRINT, hasProfile, pressCrowd, pressureChaos } from './profiles.js';
 import { fooled, tryTrick } from './tricks.js';
 import { PINGPONG, STRENGTH_FX, strengthOf } from './strength.js';
 import { headerDuelFoul } from './fouls.js';
@@ -66,7 +66,7 @@ export function movePlayer(m, p, intent, dt, leaders) {
   // Studie, lida.sport-iat.de/dfb/Record/4080853); Spitzentempo im Spiel Profis ≈ 32,9 km/h = 9,1 m/s (Biol. Sport 2024, PMC11694206). Das Tempo
   // gilt auf allen Plätzen gleich und wurde nicht verändert; mittleres Tempo im Spiel 3,3 m/s ist höher als real (≈ 1,9 m/s einschließlich Stehen).
   let maxSpeed = topSpeed(p) * (0.72 + 0.28 * p.stamina);
-  if (sprint) maxSpeed *= 1.28;
+  if (sprint) maxSpeed *= 1.28 * (SPRINT.on && hasProfile(p, 'sprinter') ? 1 + SPRINT.burst : 1); // Sprinter (profiles.js SPRINT.burst)
   if (p.shielding) maxSpeed *= 0.55; // Körper zwischen Gegner und Ball
   if (p.heldUntil > m.time) maxSpeed *= p.heldFactor ?? STRENGTH_FX.heldBase; // wird am Trikot festgehalten (Körper des Halters/Gehaltenen: holding.js)
   if (p.holdingId != null) maxSpeed *= 0.7;
@@ -994,7 +994,7 @@ function shielded(m, p) {
   if (!carrier || carrier.team === p.team || carrier.state !== 'normal' || dist2d(carrier.pos, ball.pos) > REACH * 1.5) return false;
   // Körper (strength.js): Abschirmen im Stehen hängt am eigenen Körper (vorher fest 0,2), im Duell zählt der Unterschied.
   const shield = carrier.shielding ? STRENGTH_FX.shieldBase + STRENGTH_FX.shieldPerStrength * strengthOf(carrier) : 0;
-  let steal = clamp(0.3 - defTired(p) + 0.3 * p.attrs.tackling - 0.3 * carrier.attrs.technique - shield - (carrier.id === m.controlledId ? 0.08 : 0) + STRENGTH_FX.duel * (strengthOf(p) - strengthOf(carrier)), 0.05, 0.5);
+  let steal = clamp(0.3 - defTired(p) + 0.3 * p.attrs.tackling - 0.3 * carrier.attrs.technique - shield - (carrier.id === m.controlledId ? 0.08 : 0) + STRENGTH_FX.duel * (strengthOf(p) - strengthOf(carrier)) + (FIGHTER.on && hasProfile(p, 'kaempfer') ? FIGHTER.steal : 0), 0.05, 0.5);
   // Ping-Pong-Bremse B (docs/agent/pingpong-audit-2026-10.md, Mechanismus 1): Wer den Ball gerade per Berührung gewonnen hat,
   // ist kurz geschützt – die Klauchance halbiert sich. Ohne Schutz nahm der Ex-Ballführer ihn im 0,35-s-Takt zurück.
   if (carrier.protectUntil > m.time) steal *= PINGPONG.protectedStealMul;
@@ -1045,7 +1045,7 @@ function passBeatsPresser(m, c) {
     const dx = c.pos.x - ball.pos.x;
     const dz = c.pos.z - ball.pos.z;
     const ahead = (dx * ball.vel.x + dz * ball.vel.z) / ((len(dx, dz) || 1) * (bs || 1)); // 1 = mitten im Weg
-    const block = clamp(0.55 - defTired(c) + 0.5 * (cap1(c.attrs.tackling) - 0.5) - 0.7 * (cap1(kicker.attrs.passing) - 0.5) + contest(c.attrs.tackling, kicker.attrs.passing, 0.6) + 0.2 * ahead - 0.03 * (bs - 9), 0.1, 0.92);
+    const block = clamp(0.55 - defTired(c) + 0.5 * (cap1(c.attrs.tackling) - 0.5) - 0.7 * (cap1(kicker.attrs.passing) - 0.5) + contest(c.attrs.tackling, kicker.attrs.passing, 0.6) + 0.2 * ahead - 0.03 * (bs - 9) + (FIGHTER.on && hasProfile(c, 'kaempfer') ? FIGHTER.block : 0), 0.1, 0.92);
     lp.duel[c.id] = !m.rng.chance(block);
   }
   if (!lp.duel[c.id]) return false;

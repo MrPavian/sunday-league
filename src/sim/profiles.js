@@ -101,6 +101,25 @@ export const LUNG = { on: false, min: 0.6, caught: 0, fwd: true, minSt: 0.35 };
 // Wesenszug „hart im Nehmen" (1,4). Mehr Fouls, damit mehr Karten und Elfmeter; der Zweikampf selbst bleibt gleich.
 export const HOTHEAD = { on: true, gap: 0.1, rough: 1.4 };
 
+// Nachschärfen der schwachen Typen (Folgeauftrag 3, Nutzerauftrag 2026-12-11). Messung vorher (scripts/fis-diag/profdiag.mjs,
+// 300 Spielpaare je Format, mit gegen ohne Profile): Kämpfer, Mannschaftsspieler, Sprinter und Nervös ändern ihre Zielwerte kaum
+// (Zweikampfquote, Passquote, Tiefenläufe, Pass unter Druck) – je ein Schalter, aus = wie vorher (bitgleich). Spielwerte.
+//   FIGHTER  – Kämpfer: Ballklau beim Anlaufen (actions.js) und Block (actions.js) je um steal/block besser.
+//   TEAMPLAY – Mannschaftsspieler: Passwahl meidet Risiko stärker – Faktor risk statt 1,2 (options.js).
+//   SPRINT   – Sprinter (Stürmer): startet den Tiefenlauf hinter die Abwehr run-mal so oft (runs.js depthRun);
+//              läuft er gerade, bekommt er seek als Anspielbonus (options.js); im Steilpass zählt er through statt 0,25
+//              (ai/decide.js), und im Sprint ist er um burst schneller (actions.js) – wirkt auf allen Plätzen.
+//   NERVY    – Nervös: Streuung unter Druck k statt 0,6 (pressureChaos).
+// Messung nachher (gleiche Messung, Differenz ±1,96 SE): Nervös Pass unter Druck −1,4 bis −5,1 Punkte (9er signifikant);
+// Kämpfer (0,2) Pass abgefangen +0,17 bis +0,53 je 10 min (9er/Großfeld signifikant), Zweikampf +0,7 bis +2,6 Punkte;
+// Mannschaftsspieler (2,2) Pass unter Druck +0,8 bis +3,0 Punkte (5er signifikant). Mannschaftswerte (scripts/qa-fis.mjs, alle
+// drei zusammen) ohne Abweichung ≥ 2 SE → eingeschaltet. Sprinter: weder öfter angespielt noch mehr Schüsse/xG in keinem
+// Format (Großfeld: Läufe +74 %, Anspiele in den Lauf ×2, ohne Ertrag) → bleibt aus.
+export const FIGHTER = { on: true, steal: 0.2, block: 0.2 };
+export const TEAMPLAY = { on: true, risk: 2.2 };
+export const SPRINT = { on: false, run: 2, seek: 0.4, through: 0.6, burst: 0.06 };
+export const NERVY = { on: true, k: 1.2 };
+
 // Abgezockter (FIS 2.0 Folgeauftrag 3, Spielertypen; Grundlage „abgezockt führen“). Schalter aus = wie vorher (bitgleich).
 // Erfahrener Abwehr- oder Mittelfeldspieler: Alter ab age (30 = Median der Feldspieler im Pool) und Antizipation ab min (0,6 ≈ oberes
 // Viertel dieser Gruppe; zusammen 10 % aller Feldspieler, hergeleitet). Wirkung (fouls.js stepContactFouls): Ist er überlaufen und
@@ -225,7 +244,7 @@ export function pressureChaos(m, p) {
   let k = 0.3;
   let jitter = 0.5; // Ergebnisdruck (mentality.js): verstärkt die Streuung beim knapp Führenden
   if (hasBonus(p, 'weltklasse') || hasBonus(p, 'fuehrung')) (k = 0.1), (jitter = 0); // verdeckte Boni (bonus.js): unbeirrt
-  else if (hasProfile(p, 'nervoes')) (k = 0.6), (jitter = 1);
+  else if (hasProfile(p, 'nervoes')) (k = NERVY.on ? NERVY.k : 0.6), (jitter = 1);
   else if (hasProfile(p, 'ruhepol')) (k = 0.1), (jitter = 0);
   else if (m.players.some((q) => q !== p && q.team === p.team && hasProfile(q, 'ruhepol') && dist2d(q.pos, p.pos) < 10)) (k = 0.2), (jitter = 0.25);
   else if (m.players.some((q) => q !== p && q.team === p.team && hasBonus(q, 'fuehrung') && dist2d(q.pos, p.pos) < BONUS_SIM.leaderRange)) (k = 0.2), (jitter = 0.25);

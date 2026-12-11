@@ -11,6 +11,7 @@ import { attackDir, clampToPitch, getPlayer } from './players.js';
 import { dist2d } from '../core/math.js';
 import { cap1, vs } from './skill.js';
 import { MIND, mindOf } from './mind.js';
+import { SPRINT, hasProfile } from './profiles.js';
 
 // Eingeschaltet (Nutzerentscheid 2026-12-04: alle drei; Abseitszahl unter dem Zielband steht auf der ROADMAP).
 export const RUNS = { on: true, hold: true, back: true, sense: true, see: 0.85 };
@@ -70,7 +71,7 @@ export function depthRun(m, p) {
     const px = p.pos.x * s;
     if (px > line + LEVEL_TOL || line - px > RUN_TIMING.near || line - c.pos.x * s < RUN_TIMING.gap) return null;
     p.depthNext = m.time + RUN_TIMING.every;
-    if (!m.rng.chance(RUN_TIMING.chance)) return null;
+    if (!m.rng.chance(Math.min(1, RUN_TIMING.chance * (SPRINT.on && hasProfile(p, 'sprinter') ? SPRINT.run : 1)))) return null; // Sprinter öfter (profiles.js SPRINT)
     const at = m.time + Math.max(0, c.decideTimer) - RUN_TIMING.lead + m.rng.gauss() * RUN_TIMING.jitter * (1.2 - runQ(m, p));
     p.depth = { at, until: Math.max(at, m.time) + RUN_TIMING.time, x: line + RUN_TIMING.run };
   }

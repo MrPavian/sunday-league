@@ -28,7 +28,7 @@ import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, 
 import { THROWIN, freeKickChoice, longThrowReady, throwInTarget } from './setplays.js';
 import { opponentNear, topSpeed } from '../context.js';
 import { PERCEPTION, perceiveAll } from '../perception.js';
-import { VOLL, WALL, pressureOn } from '../profiles.js';
+import { SPRINT, VOLL, WALL, pressureOn } from '../profiles.js';
 
 const BIG_PITCH_HL = 30; // halbe Länge (m), ab der die Schussreichweite gedeckelt wird (Sportplatz, Großfeld, Stadion)
 const BIG_RANGE_CAP = 30; // m: größte Schussreichweite auf großen Plätzen (gemessen, 40 Spiele Großfeld: Median ~24 m, p90 ~28 m)
@@ -728,7 +728,7 @@ export function throughTarget(m, p, seen = null) {
     // Zugestellt? Dann eben gelupft – ungenauer, aber drüber.
     // Wer direkt am Ballführer klebt, ist Druck, kein zugestellter Passweg.
     const lofted = opps.some((o) => dist2d(o.pos, p.pos) > 1.5 && dist2d(o.pos, point) > 2 && distToSegment(o.pos, p.pos, point) < 1.3);
-    const score = margin - (lofted ? 0.3 : 0) + (hasProfile(t, 'sprinter') ? 0.25 : 0);
+    const score = margin - (lofted ? 0.3 : 0) + (hasProfile(t, 'sprinter') ? (SPRINT.on ? SPRINT.through : 0.25) : 0);
     if (!best || score > best.score) best = { target: t, point, margin, lofted, score, lineX, px, tx };
   }
   if (best && deepOn(m)) deepen(m, p, best, opps, keeper, speed, reach, s);

@@ -31,8 +31,11 @@ describe('Ecken', () => {
     // (2,81 mit „zieht nach innen“); über 96 Spiele 3,13 ohne und 3,25 mit der Gewohnheit.
     // > 2,8 statt > 3 (2026-11-30, mit Zustimmung des Nutzers, V5 Unterzahl): 48 Spiele 2,98; über 200 andere Spiele 2,98 ohne und
     // 2,94 mit der Änderung, also kein echter Unterschied – die Schwelle lag auf dem Mittelwert. Vorher 2,2.
-    expect(corners('rasenplatz', 48)).toBeGreaterThan(2.8); // gemessen 3,23 (48 Spiele, Seeds 900–947), seit V5 2,98
-  }, 720000);
+    // 200 statt 48 Spiele und > 2,6 statt > 2,8 (2026-12-11, mit Zustimmung des Nutzers, nachgeschärfte Spielertypen): die 48 Spiele
+    // fielen auf 2,79. Über 400 gleiche Spiele (Seeds 900–1299) 2,91 mit und 2,99 ohne die Typen, je Typ einzeln aus 2,84–2,96 –
+    // kein echter Unterschied; der Wert schwankt aber je 100er-Seed-Block um bis zu 0,5 (Seeds 900–999: 2,57).
+    expect(corners('rasenplatz', 200)).toBeGreaterThan(2.6); // gemessen 2,79 (Seeds 900–1099), über 400 Spiele 2,91
+  }, 3000000);
   it('Großfeld: über 1,5 Ecken je Spiel (vorher 0,5)', () => {
     // 24 statt 12 Spiele (gleiche Schwelle je Spiel): Seit die Flanken in Kopfhöhe ankommen (2026-10-23) lagen die 12 Spiele
     // genau auf 1,5; über 40 Spiele unverändert 1,95 → 1,88 je Spiel.

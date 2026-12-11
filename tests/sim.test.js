@@ -623,6 +623,9 @@ describe('feel: parries, corners, set pieces', () => {
         // Nur der Flug der Parade selbst: Berührt ein anderer Spieler den Abpraller, endet die Messung (vom Nutzer bestätigt
         // 2026-10-31 – vorher zählte ein hochgespielter Nachschuss eines Feldspielers als Paradenhöhe).
         if (watch > 0 && m.ball.lastTouch !== keeper) watch = 0;
+        // Ebenso, wenn der Torwart den Ball nach der Parade selbst weiterspielt (Pass, Abschlag) – das ist kein Paradenflug mehr
+        // (vom Nutzer bestätigt 2026-12-11: Seed 2 zählte einen gewollt hohen Pass 1/60 s nach einer weichen Abwehr mit 3 m).
+        if (watch > 0 && (m.ball.lastAction === 'pass' || m.ball.lastAction === 'shoot')) watch = 0;
         if (watch-- > 0 && !m.ball.holder) maxY = Math.max(maxY, m.ball.pos.y);
         m.events.length = 0;
       }

@@ -29,7 +29,13 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Großfeld 0,013 %); `clampPlayer` schiebt sie heraus, jetzt 0 % auf allen 10 Plätzen.
    Spielertypen (2026-12-09): Wirkung der 9 Profile gemessen (`scripts/fis-diag/profdiag.mjs`, gleiche Spiele mit/ohne Profile):
    Spielmacher, Ballmagnet, Einzelkämpfer, Zweite Luft wirken deutlich; Ruhepol, Nervös schwach; Sprinter nur 7er; Kämpfer und
-   Mannschaftsspieler ohne messbare Wirkung (nachschärfen offen). **Pressingspezialist** (`PRESSER`) an: läuft im 7er/9er
+   Mannschaftsspieler ohne messbare Wirkung. **Nachgeschärft (Nutzerentscheid 2026-12-11)**, je eigener Schalter in
+   `profiles.js`: **Nervös** (`NERVY`, Streuung unter Druck 1,2 statt 0,6) an – Pass unter Druck −1,4 bis −5,1 Punkte;
+   **Kämpfer** (`FIGHTER`, Ballklau/Block +0,2) an – Pass abgefangen +0,17 bis +0,53 je 10 min (9er/Großfeld sicher);
+   **Mannschaftsspieler** (`TEAMPLAY`, Risikofaktor 2,2) an – Pass unter Druck +0,8 bis +3,0 Punkte (5er sicher).
+   Mannschaftswerte mit allen drei ohne Abweichung ≥ 2 SE. **Sprinter** (`SPRINT`) bleibt aus: öfter Tiefenlauf (nur Großfeld,
+   +74 %), gezieltes Anspiel im Lauf, stärker im Steilpass, im Sprint 6 % schneller – keine Wirkung auf Anspiele, Schüsse, xG.
+   **Pressingspezialist** (`PRESSER`) an: läuft im 7er/9er
    +1,4–3,4 s je 10 min mehr am gegnerischen Ballführenden, dafür müder; kein Erfolgsbonus. Torwart-Antritt (`KEEPER_STEP`) aus
    (Großfeld-Tore sanken), Fausttest an die gemessene Rate angepasst (Ursache: Trägheit seit Commit 9508215).
    **Vollstrecker** (`VOLL`) an: Stürmer mit starkem Schuss schießt 6–17 % öfter, xG gesamt gleich (kein Erfolgsbonus).

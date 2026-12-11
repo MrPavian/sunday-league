@@ -6,7 +6,7 @@ import { clamp, dist2d, len } from '../core/math.js';
 import { attackDir, distToSegment } from './players.js';
 import { styleOf } from './plan.js';
 import { bondBonus, bondOf, isBad } from './bonds.js';
-import { WALL, hasProfile } from './profiles.js';
+import { SPRINT, TEAMPLAY, WALL, hasProfile } from './profiles.js';
 import { laneScore, WIDE_LANE } from './ai.js';
 import { FREE_MAN, PASS_SAFETY, passRisk, shortHanded, WIDE_OPEN } from './actions.js';
 import { opponentNear } from './context.js';
@@ -73,7 +73,7 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
     if (ai && (st.focus || st.channel) && (t.pos.x - p.pos.x) * attackDir(m, p.team) > -2) score += laneScore(m, p, st, t.pos) * 0.7;
     // Umschalten nach Ballgewinn (TRANSITION.look, transition.js): Gegner ungeordnet – der Pass nach vorn zählt mehr.
     if (ai && TRANSITION.on && TRANSITION.look && transitionOf(m, p.team) === 'open') score += (t.pos.x - p.pos.x) * attackDir(m, p.team) * TRANSITION.fwd;
-    const riskK = ai ? (1 - 0.35 * st.risk) * (hasProfile(p, 'teamplayer') ? 1.2 : 1) : 1;
+    const riskK = ai ? (1 - 0.35 * st.risk) * (hasProfile(p, 'teamplayer') ? (TEAMPLAY.on ? TEAMPLAY.risk : 1.2) : 1) : 1;
     // Flanken sollen in Tornähe landen.
     if (a.lofted) score -= Math.abs(t.pos.x - attackDir(m, p.team) * pitch.halfLength) * 0.08;
     for (const o of opps) {
@@ -110,6 +110,8 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
     if (ai && hasProfile(t, 'ballmagnet')) score += 0.12;
     // Wandspieler (profiles.js WALL.seek): Man sucht ihn als Anspielstation.
     if (ai && WALL.on && WALL.seek && hasProfile(t, 'wand')) score += WALL.seek;
+    // Sprinter im Tiefenlauf (profiles.js SPRINT.seek): Der Passgeber sucht ihn.
+    if (ai && SPRINT.on && t.depth && m.time >= t.depth.at && hasProfile(t, 'sprinter')) score += SPRINT.seek;
     if (readK) score += readK * m.rng.gauss();
     if (score > bestScore) {
       bestScore = score;
