@@ -18,6 +18,7 @@ import { INTENT, applyIntentDefence, updateIntent } from '../intent.js';
 import { PERCEPTION, recordPositions } from '../perception.js';
 import { cap1, vs } from '../skill.js';
 import { INTERCEPT, LUNG, PRESSER, hasProfile } from '../profiles.js';
+import { mfatPull } from '../mentalfatigue.js';
 
 // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
 // Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
@@ -331,6 +332,13 @@ export function updateTactics(m, dt) {
         const w = mindWeak(p, 'positioning');
         if (!w || (t?.type !== 'zone' && t?.type !== 'mark')) continue;
         Object.assign(t, clampToPitch(pitch, t.x + (ball.pos.x - t.x) * MIND_FX.pull * w, t.z + (ball.pos.z - t.z) * MIND_FX.pull * w));
+      }
+      // Mentale Ermüdung (mentalfatigue.js MFAT.pull): spät im Spiel schauen alle mehr zum Ball und verlassen ihren Raum/Mann.
+      const mp = mfatPull(m);
+      if (mp) for (const p of order) {
+        const t = m.tactics[p.id];
+        if (t?.type !== 'zone' && t?.type !== 'mark') continue;
+        Object.assign(t, clampToPitch(pitch, t.x + (ball.pos.x - t.x) * mp, t.z + (ball.pos.z - t.z) * mp));
       }
       // Mannschaftsabsicht gegen den Ball (FIS 2.0 Schritt 5, intent.js): Gegenpressing, Passweg zustellen. Aus = wie vorher.
       if (INTENT.on) applyIntentDefence(m, team, { used: [chaser?.id, cover?.id, ...pressers], pool });

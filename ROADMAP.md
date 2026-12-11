@@ -25,7 +25,11 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    **Folgeauftrag 3 (läuft):** Messgröße Entscheidungsqualität (`scripts/fis-diag/decdiag.mjs`) ✅; Wahrnehmung (`PERCEPTION`) bleibt aus
    (macht alle gleich schlechter, Nutzerentscheid); **Übersicht bei der Passwahl** (`src/sim/passread.js`, `PASS_READ`) an, k = 1,2, nur
    flache Pässe: viel/wenig Übersicht treffen die beste Station 5–12 Punkte verschieden oft (vorher 0–3). Offen: Spielertypen, abgezockt
-   führen, mentale Ermüdung. Nebenbefund behoben (2026-12-09): Feldspieler standen manchmal in Hindernissen (Parkplatz 0,18 % der Bilder,
+   führen. **Mentale Ermüdung** (`src/sim/mentalfatigue.js`, `MFAT`) bleibt aus (Nutzerentscheid 2026-12-11): wächst ab der
+   Halbzeit bis zum Abpfiff, drei Regler je einzeln an 400 gepaarten Spielen je Format gemessen (`leaddiag.mjs`): Konzentration
+   (`skill` −0,1) und Abwehr reagiert später (`read` +0,3 / +0,8 s) ohne sichere Wirkung auf Tore, Tore 2. Hälfte (48 %) oder
+   Halbzeitführung; Raum verlassen (`pull` 20 %) ohne Wirkung, 50 % Großfeld −0,31 Tore, 2. Hälfte 48 → 40 % (falsche Richtung).
+   Code bleibt. Hinweis: der Teil „knappe Führung“ von `leaddiag.mjs` gilt nur für Schalter, die erst ab `LEAD.from` wirken. Nebenbefund behoben (2026-12-09): Feldspieler standen manchmal in Hindernissen (Parkplatz 0,18 % der Bilder,
    Großfeld 0,013 %); `clampPlayer` schiebt sie heraus, jetzt 0 % auf allen 10 Plätzen.
    Spielertypen (2026-12-09): Wirkung der 9 Profile gemessen (`scripts/fis-diag/profdiag.mjs`, gleiche Spiele mit/ohne Profile):
    Spielmacher, Ballmagnet, Einzelkämpfer, Zweite Luft wirken deutlich; Ruhepol, Nervös schwach; Sprinter nur 7er; Kämpfer und

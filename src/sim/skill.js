@@ -1,4 +1,5 @@
 import { MIND_SET } from './mind.js';
+import { mfatSkill } from './mentalfatigue.js';
 // Werte über 1 (docs/KONZEPT-SPIELERSTAERKE.md 12, Weg A, vom Nutzer gewählt 2026-10-31): Höhere Ligen bekommen Technikwerte über 1.
 // Jede Formel rechnet bis 1 genau wie bisher (Werte lagen immer bei höchstens 0,98 – Golden bleibt gleich). Darüber wird ein Spieler
 // weiter besser, mit abnehmendem Ertrag statt gegen eine feste Grenze:
@@ -53,7 +54,7 @@ export function vs(m, p, attr) {
   const o = VS[attr];
   const v = p.attrs[attr];
   if (!o || !m?.players) return v;
-  return v - PRESS.w * (teamLevel(m, 1 - p.team, o) - REF[o]);
+  return v - PRESS.w * (teamLevel(m, 1 - p.team, o) - REF[o]) - mfatSkill(m); // mentale Ermüdung (mentalfatigue.js MFAT.skill)
 }
 
 // Heimvorteil (Balancing-QA V3, docs/BALANCING-QA-13-V3-HOME.md; Nutzerentscheid 2026-11-29: Wirkweg Platzgewöhnung, Bonus auf

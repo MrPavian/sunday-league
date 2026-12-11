@@ -25,6 +25,7 @@ import { STAMINA_DRAIN } from './pitch.js';
 import { secondWind } from './mentality.js';
 import { chaseDrain } from './comeback.js';
 import { tiredLag } from './tiredshape.js';
+import { mfatRead } from './mentalfatigue.js';
 import { setPieceDistance } from './setpieces.js';
 import { MIND, MIND_FX, mindWeak } from './mind.js';
 import { opponentNear, topSpeed } from './context.js';
@@ -535,6 +536,7 @@ function pass(m, p, a, fatigue, fromHands) {
     // Antizipation der Abwehr (mind.js, Fehler-Modell): wer den Steilpass schlecht kommen sieht, schaltet später um.
     if (MIND.on && defs.length) m.pass.react += MIND_FX.read * (defs.reduce((s2, o) => s2 + mindWeak(o, 'anticipation'), 0) / defs.length);
     m.pass.react += tiredLag(defs); // müde Abwehr schaltet später um (tiredshape.js, Schalter TIRED)
+    m.pass.react += mfatRead(m); // mentale Ermüdung (mentalfatigue.js MFAT.read)
   }
   // Rückpass beim Doppelpass: in den Lauf gespielt, aber kein Ball hinter die Abwehrlinie.
   if (a.combo && m.combo?.wall === p.id && !m.combo.returned) {
