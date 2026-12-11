@@ -67,7 +67,11 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    der Spielzeit. Zwei Schalter gebaut, beide aus: `SUB_LATE` (`sim/squad.js`, KI wechselt erst nach der Pause – Median dann 59–65 %)
    und `STAMINA_CURVE` (`sim/actions.js`, Verbrauch wächst mit der Müdigkeit – Kraft zur Pause Großfeld 0,60, 7er/9er +0,3 Tore,
    9er Halbzeitführung 72 → 84 %). Anteil der Tore nach der Pause bei beiden unverändert (400 Spielpaare je Format).
-   Als Nächstes (Nutzerauftrag 2026-12-10): Torzeiten genauer untersuchen (Diagnose).
+   **Torzeiten** (Diagnose, 200 KI-Spiele je Format): Tore, Schüsse und Trefferquote fast gleich über alle Sechstel – es fehlt der
+   Anstieg zum Ende. Tore kurz nach Anstoß/Abstoß im Kleinfeld trifft meist die ausführende Mannschaft nach 3–9 s (40-m-Platz) –
+   kein Fehler. **Nachspielzeit** (`STOPPAGE`, `sim/stoppage.js`) eingeschaltet (Nutzerentscheid 2026-12-11): zweite Hälfte 4,5 %
+   länger (Premier League 2016/17: 2,9 / ≈ 5,1 min, hergeleitet), Anzeige zur Pause 45. Tore nach der Pause 9er 47 → 51 %
+   (sicher), Großfeld 47 → 52 %; Torzahl gleich. I4/I5 bleiben teilweise offen.
 
 | Dokument | Aufgabe |
 |---|---|

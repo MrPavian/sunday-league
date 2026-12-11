@@ -1,5 +1,6 @@
 // Deterministische Match-Simulation. Kennt kein three.js – dieselbe Logik soll
 // später auch ungespielte Partien simulieren und online laufen können.
+import { halfSplit } from './stoppage.js';
 import { homeEdgeAttrs } from './skill.js';
 import { trackNerves } from './nerves.js';
 import { createRng } from '../core/rng.js';
@@ -251,7 +252,7 @@ function step(m, input, dt) {
   }
 
   m.time += dt;
-  if (m.half === 1 && m.time >= m.duration / 2) {
+  if (m.half === 1 && m.time >= m.duration * halfSplit()) { // Nachspielzeit: zweite Hälfte länger (stoppage.js)
     m.half = 2;
     m.phase = 'halftime';
     m.phaseTimer = 3;
