@@ -54,6 +54,9 @@ so wenig Kontext und Arbeit wie möglich für ein korrektes Ergebnis. Antworten 
 ## Arbeitsweise
 - Zuerst Auftrag und Abnahmekriterien klären; nur das ändern, was der Auftrag verlangt (keine ungefragten
   Refactorings, Umbenennungen oder Zusatzfunktionen). Nach erfolgreicher Umsetzung stoppen.
+- Einfachste Lösung zuerst; keine Abstraktion für einmal genutzten Code. Ausnahme: Schalter je Spielschicht (messen, dann
+  ein- oder ausschalten).
+- Eigener verwaister Code (Imports, Funktionen) wird entfernt; fremden toten Code nur melden.
 - Nur die nötigen Dateien lesen; bekannte Inhalte nicht erneut lesen; `node_modules`, `dist`, `android/` nur bei
   konkretem Bezug. `docs/agent/*.md` (TASK, ROUTE, EFFORT, CHECKS, CONTEXT) nur, wenn für die Aufgabe relevant.
 - Fehler gezielt eingrenzen (Ursache reproduzieren, betroffene Datei lesen) statt das Repository neu zu analysieren.
