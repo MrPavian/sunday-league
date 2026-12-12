@@ -16,12 +16,12 @@ import { attackDir, distToSegment } from './players.js';
 export const POSSESS = { on: true, keep: false, exec: true, k: 0.8, space: 6, cone: 0.7, gap: 4, reach: 20, back: 10, free: 2.5 };
 
 // Ist vor p (Richtung gegnerisches Tor) Raum zum Dribbeln?
-export function spaceAhead(m, p) {
+export function spaceAhead(m, p, space = POSSESS.space) {
   const s = attackDir(m, p.team);
   for (const o of m.players) {
     if (o.team === p.team || o.role === 'gk' || o.state !== 'normal') continue;
     const rx = o.pos.x - p.pos.x, rz = o.pos.z - p.pos.z, d = Math.hypot(rx, rz);
-    if (d < POSSESS.space && d > 0 && (rx * s) / d > POSSESS.cone) return false;
+    if (d < space && d > 0 && (rx * s) / d > POSSESS.cone) return false;
   }
   return true;
 }

@@ -55,6 +55,14 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    2. Hälfte 7er/9er/Großfeld +0,08 bis +0,12 (sicher), 9er +1,4 s je 10 min am gegnerischen Ballführenden; 5er spielt er 179
    statt 83 s (wird nicht mehr müde ausgewechselt). Gegenpressing (`LUNG.press`) gebaut, bleibt aus (kaum Wirkung, 7er weniger
    hohe Ballgewinne). Mannschaft ohne Abweichung ≥ 2 SE. Ecken-Test 7er auf 400 Spiele (Nutzerentscheid).
+   **Folgeauftrag 2 (Team Intelligence), begonnen 2026-12-12.** Ist-Messung (qa-fis, gleiche Kader/Seeds): Stile ändern Form und
+   Passart deutlich (Pressing-Linie 2,3–7 m höher, Konter/Mauern viel mehr lange Bälle, Flügel +1,6–4,9 Flanken), aber kaum den
+   Ballbesitz (Kurzpass 50 %, Passquote sogar −2 bis −7 Punkte). `INTENT` neu einzeln gemessen, bleibt aus: Gegenpressing drückt
+   schneller (0,4–1,0 s) und öfter (+10–12 Punkte), Rückgewinn in 5 s kaum besser; Passweg zustellen und Pressingauslöser senken
+   hohe Ballgewinne (9er 5,1 → 3,7 / 4,0). **Spielphilosophie** (`src/sim/philosophy.js`, `PHIL`) an, nur `keep`: Kurzpass spielt
+   den sicheren Pass, wenn vorn kein Raum ist (Chance 1,0, 9 m) – Pässe je Ballbesitz +0,15 bis +0,57, Ballbesitz +0,5 bis +3,0
+   Punkte, Passquote 5er +7,7, Chancen fast gleich. Passrisiko/Zug nach vorn je Stil gebaut, aus (Kurzpass passiv: xG −0,22 bis
+   −0,35; Konter ohne Gewinn). Offen: Ballbesitz bleibt bei 51–53 %; weitere Teile (Raumkontrolle, Aufgabenverteilung).
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

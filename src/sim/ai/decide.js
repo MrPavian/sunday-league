@@ -18,6 +18,7 @@ import { WING_PLAY, wingOn } from '../wing.js';
 import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { POSSESS, safeOption, spaceAhead } from '../possess.js';
+import { PHIL, philKeep } from '../philosophy.js';
 import { DEEP_PASS, deepOn } from '../deeppass.js';
 import { holdCross } from '../crosswait.js';
 import { LINE_DROP } from '../linedrop.js';
@@ -615,9 +616,11 @@ function aiDecide(m, p, oppGoal) {
     return;
   }
   // Ballbesitzspiel (possess.js POSSESS.keep): vorn kein Raum – sicherer Pass statt Dribbling in den Gegner.
-  if (POSSESS.on && POSSESS.keep && !spaceAhead(m, p)) {
+  // Spielphilosophie (philosophy.js PHIL.keep): auch nur für den Stil, dessen Absicht Ballbesitz ist.
+  const phk = philKeep(m, p.team);
+  if (POSSESS.on && (POSSESS.keep || phk) && !spaceAhead(m, p, phk ? PHIL.keepSpace : POSSESS.space)) {
     const t = safeOption(m, p);
-    if (t && rng.chance(POSSESS.k)) {
+    if (t && rng.chance(phk ? PHIL.keepK : POSSESS.k)) {
       p.pending = { type: 'pass', targetId: t.id, ttl: 0.3, cone: -1 };
       return;
     }
