@@ -18,6 +18,7 @@ import { ATTACK_SET } from '../attack.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { MID_RUN, midRunOn } from '../midrun.js';
 import { tiredSpread } from '../tiredshape.js';
+import { PHIL, philOffer } from '../philosophy.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -325,7 +326,14 @@ export function supportSpot(m, p, dt) {
   // mied der Stürmer genau den Raum, in den die Flanke kommt (gemessen: 13,5 m statt 3 m vor der Torlinie).
   const st = styleOf(m, p.team);
   const demands = hasProfile(p, 'spielmacher') || hasProfile(p, 'ballmagnet');
-  const base = clampToPitch(pitch, a.x, a.z, margin);
+  let base = clampToPitch(pitch, a.x, a.z, margin);
+  // Spielphilosophie (philosophy.js PHIL.offer): nächste Anspielstationen bleiben in Passdistanz und meiden Gegner und Passweg stärker.
+  const offer = !a.box && p.role !== 'def' && philOffer(m, p);
+  if (offer) {
+    const db = dist2d(base, ball.pos);
+    if (db > PHIL.offerDist) base = clampToPitch(pitch, ball.pos.x + (base.x - ball.pos.x) * PHIL.offerDist / db, ball.pos.z + (base.z - ball.pos.z) * PHIL.offerDist / db, margin);
+  }
+  const offK = offer ? PHIL.offerK : 1;
   const drops = p.role === 'fwd' && dropK(st) >= 0.5;
   const deep = p.role === 'fwd' ? (drops ? [[-2.5, 0], [-2.5, 2.5], [-2.5, -2.5]] : [[4, 0], [4, 2.5], [4, -2.5]]) : [];
   const back = p.role === 'def';
@@ -346,8 +354,8 @@ export function supportSpot(m, p, dt) {
     for (const o of m.players) {
       if (o.team === p.team) continue;
       const d = dist2d(o.pos, c);
-      if (d < 4) score -= (4 - d) * nearK;
-      if (distToSegment(o.pos, ball.pos, c) < 1.2) score -= 1.5;
+      if (d < 4) score -= (4 - d) * nearK * offK;
+      if (distToSegment(o.pos, ball.pos, c) < 1.2) score -= 1.5 * offK;
     }
     for (const t of m.players) {
       if (t.team === p.team && t !== p && dist2d(t.pos, c) < 3) score -= 1;

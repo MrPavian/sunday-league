@@ -17,11 +17,22 @@ import { STYLES } from './tactics.js';
 //                Konter ohne Gewinn, Passquote 7er/Großfeld −1,4/−1,8. Bleiben aus.
 //   keep       – Chance 1,0, Raum 9 m: Pässe je Ballbesitz +0,15 bis +0,57 (sicher), Ballbesitz +0,5 bis +3,0 Punkte,
 //                Passquote 5er +7,7, Chancen fast gleich. Eingeschaltet (Nutzerentscheid 2026-12-12).
+// Diagnose danach (60 Spiele je Format, flache Pässe von Kurzpass): 45–50 % gehen durch einen Passweg mit Gegner < 1,5 m, davon
+// 31–33 % abgefangen (freier Weg 7–12 %); auf einen gedeckten Mitspieler (Gegner < 3 m) 33–36 % abgefangen; Annahme 5–8 % verloren.
+// Zwei weitere Teile (Nutzerentscheid „Beides, einzeln gemessen“), Spielwerte:
+//   offer – Freilaufen (ai/support.js supportSpot): die offerN Mitspieler, die dem Ballführenden am nächsten sind, suchen sich
+//           eine Anspielstation höchstens offerDist m vom Ball, mit offerK-fach stärkerer Strafe für Gegner am Platz und im Passweg.
+//   safe  – Passwahl (options.js): Passweg mit Gegner < 1,5 m und Ziel mit Gegner < 3 m kosten je safeK Punkte zusätzlich; gibt es
+//           eine freie Station, wird sie gewählt, sonst bleibt die Wahl wie vorher (alle Optionen gleich teurer).
+// Gemessen (100 gepaarte Spiele je Format, nur Kurzpass): offer 2/2 und safe 0,6 kaum Wirkung; safe 2 Ballbesitz +0,6 bis +2,3
+// Punkte, offer 3/4 Pässe je Ballbesitz +0,12 bis +0,34; beide zusammen Ballbesitz +0,8 bis +3,5 Punkte (sicher), Pässe je
+// Ballbesitz +0,13 bis +0,35, Passquote +0,9 bis +2,4, Chancen etwas weniger (nicht sicher). Beide an (Nutzerentscheid 2026-12-12).
 export const PHIL = {
   on: true,
   risk: false, fwd: false, keep: true, keepK: 1, keepSpace: 9, // keepK/keepSpace wie POSSESS.k/space, hier je Stil schärfbar
+  offer: true, offerN: 3, offerDist: 12, offerK: 4, safe: true, safeK: 2,
   styles: {
-    kurzpass: { risk: -0.7, fwd: 0.6, keep: true },
+    kurzpass: { risk: -0.7, fwd: 0.6, keep: true, offer: true, safe: true },
     konter: { risk: 0.5, fwd: 1.4, keep: false },
   },
 };
@@ -38,3 +49,21 @@ export function philBase(style, base) {
 
 // Spielt diese Mannschaft nach ihrer Philosophie sicher statt ins Dribbling, wenn vorn kein Raum ist?
 export const philKeep = (m, team) => PHIL.on && PHIL.keep && !!PHIL.styles[m.plan?.[team]?.style]?.keep;
+
+// Teil offer/safe für diese Mannschaft an?
+export const philOn = (m, team, part) => PHIL.on && PHIL[part] && !!PHIL.styles[m.plan?.[team]?.style]?.[part];
+
+// Ist p eine der offerN nächsten Anspielstationen am eigenen Ballführenden (Feldspieler, nicht der Ballführende)?
+export function philOffer(m, p) {
+  if (!philOn(m, p.team, 'offer') || p.role === 'gk') return false;
+  const ball = m.ball, holder = ball.lastTouch;
+  if (m.lastTouchTeam !== p.team || holder === p.id) return false;
+  const d = Math.hypot(p.pos.x - ball.pos.x, p.pos.z - ball.pos.z);
+  if (d > PHIL.offerDist * 2) return false;
+  let closer = 0;
+  for (const q of m.players) {
+    if (q.team !== p.team || q === p || q.id === holder || q.role === 'gk' || q.state !== 'normal') continue;
+    if (Math.hypot(q.pos.x - ball.pos.x, q.pos.z - ball.pos.z) < d && ++closer >= PHIL.offerN) return false;
+  }
+  return true;
+}

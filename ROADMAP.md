@@ -62,7 +62,12 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    hohe Ballgewinne (9er 5,1 → 3,7 / 4,0). **Spielphilosophie** (`src/sim/philosophy.js`, `PHIL`) an, nur `keep`: Kurzpass spielt
    den sicheren Pass, wenn vorn kein Raum ist (Chance 1,0, 9 m) – Pässe je Ballbesitz +0,15 bis +0,57, Ballbesitz +0,5 bis +3,0
    Punkte, Passquote 5er +7,7, Chancen fast gleich. Passrisiko/Zug nach vorn je Stil gebaut, aus (Kurzpass passiv: xG −0,22 bis
-   −0,35; Konter ohne Gewinn). Offen: Ballbesitz bleibt bei 51–53 %; weitere Teile (Raumkontrolle, Aufgabenverteilung).
+   −0,35; Konter ohne Gewinn). Diagnose Ballverluste Kurzpass (60 Spiele je Format): gleich viele Verluste wie „ausgewogen“, Dribbel-
+   gegen Passverluste getauscht; 45–50 % der flachen Pässe durch einen Passweg mit Gegner < 1,5 m (31–33 % abgefangen, frei 7–12 %),
+   Annahme kein Problem (5–8 %). Dazu an (Nutzerentscheid 2026-12-12): **Freilaufen** (`PHIL.offer`, 3 nächste Mitspieler ≤ 12 m vom
+   Ball, Gegner am Platz/im Passweg 4-fach gemieden) und **strengere Passwahl** (`PHIL.safe`, zugestellter Weg/gedecktes Ziel je −2):
+   zusammen Ballbesitz +0,8 bis +3,5 Punkte (5er 52,5 → 56,0 %), Pässe je Ballbesitz +0,13 bis +0,35, Passquote +0,9 bis +2,4,
+   Chancen etwas weniger (nicht sicher). Nächster Teil: Gegenpressing schärfen (`INTENT.counterpress`, Zweikampf, Aussicht).
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

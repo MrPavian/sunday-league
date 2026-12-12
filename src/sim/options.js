@@ -16,6 +16,7 @@ import { TRANSITION, transitionOf } from './transition.js';
 import { WING_PLAY, wingOn } from './wing.js';
 import { ATTACK_SET, inBox } from './attack.js';
 import { PASS_READ, readWeak } from './passread.js';
+import { PHIL, philOn } from './philosophy.js';
 
 // a – Passauftrag; cone, outfieldThrow, zone wie in pass(); view – Wahrnehmung { mates, opps } oder null (alles).
 export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = null }) {
@@ -83,6 +84,11 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
       // Wer eng gedeckt ist, bekommt den Ball ungern – vor allem nicht vom Torwart.
       const near = dist2d(o.pos, t.pos);
       if (near < 2.5) score -= (2.5 - near) * (p.role === 'gk' ? 0.5 : 0.2) * riskK;
+    }
+    // Spielphilosophie (philosophy.js PHIL.safe): zugestellter Passweg und gedecktes Ziel kosten zusätzlich.
+    if (ai && !a.lofted && t.role !== 'gk' && philOn(m, p.team, 'safe')) {
+      if (opps.some((o) => o.team !== p.team && o.role !== 'gk' && distToSegment(o.pos, p.pos, t.pos) < 1.5)) score -= PHIL.safeK;
+      if (opps.some((o) => o.team !== p.team && o.role !== 'gk' && dist2d(o.pos, t.pos) < 3)) score -= PHIL.safeK;
     }
     if (ai && PASS_SAFETY.on && !a.lofted) score -= PASS_SAFETY.k * passRisk(m, p, t.pos, clamp(3.5 + d * 0.75, 5.5, 16), opps) * riskK;
     // Raumkontrolle am Annahmepunkt (space.js, Schalter SPACE.options): Ist der Empfänger dort, wenn der Ball ankommt, vor dem
