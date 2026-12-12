@@ -768,6 +768,7 @@ function chooseTackle(m, p, dBall) {
   if (!opp || opp.team === p.team || opp.role === 'gk' || dist2d(opp.pos, ball.pos) > 1.2) return null;
   const tb = norm(ball.pos.x - p.pos.x, ball.pos.z - p.pos.z);
   if (tb.x * p.facing.x + tb.z * p.facing.z < 0.8) return null;
+  if (DUEL.on && dBall >= DUEL.reach) return null; // Zweikampf annehmen (DUEL): erst prüfen, wenn Stochern möglich ist
   const tst = styleOf(m, p.team);
   p.decideTimer = (tst.pressZone === 'high' ? 0.7 : tst.press ? 0.8 : 1.3) / aiSkill(m, p); // nicht im Sekundentakt reingehen
 
@@ -780,6 +781,18 @@ function chooseTackle(m, p, dBall) {
   if (dBall < 1.4 && rng.chance((0.15 + 0.25 * soft(p.attrs.tackling)) * aiSkill(m, p) * (p.cautious ? 0.5 : 1))) return 'poke';
   return null;
 }
+
+// Zweikampf annehmen (FIS 2.0 Folgeauftrag 2, Nutzerentscheid 2026-12-12 „Ursache jetzt suchen“). Schalter DUEL, aus = wie vorher.
+// Diagnose (60 Spiele je Format, ausgewogen gegen ausgewogen): nach Ballverlust ist in 76–85 % ein Spieler ≤ 2 m am Ballführenden,
+// aber nur in 5–6 % gibt es einen Zweikampfversuch; mit Versuch Rückgewinn ≤ 5 s 54–64 %, ohne 28–46 %. Ursache: chooseTackle prüft,
+// sobald der Jäger 2,2 m nah ist, und setzt dann die Sperre (1,3 s bei „ausgewogen“) – gezählt (6 Spiele 7er): 554 Prüfungen bei
+// 1,4–2,2 m (nur die seltene Grätsche möglich), 56 unter 1,4 m (Stochern möglich). Erst „nach 0,3 s neu prüfen“ (retry) brachte nur
+// 5–6 % → 9 % Versuche und Rückgewinn ±2 Punkte. Mit Schalter: geprüft wird erst ab reach m (wie die Stocher-Grenze), dann sind
+// Stochern und Grätsche möglich. reach ist die vorhandene Stocher-Reichweite, kein neuer Spielwert.
+// Gemessen mit POKE_KEEP (40/60 Spiele je Format): gewonnene Zweikämpfe 27–33 % → 40–43 %, Versuche je Spiel 8–25 → 18–37,
+// Fouls gleich, Ballrückgewinn ≤ 5 s gleich (5er 49 → 53 %, sonst ±2); Mannschaftswerte (qa-fis) ohne Abweichung ≥ 2 SE.
+// Eingeschaltet zusammen mit POKE_KEEP, Grundwert 0,55 (Nutzerentscheid 2026-12-12).
+export const DUEL = { on: true, reach: 1.4 };
 
 // Befreiungsschlag der Abwehr: im eigenen Drittel (Anteil der halben Länge), Grundchance je Entscheidung unter Druck (gewählt, nicht gemessen).
 export const CLEAR_ZONE = 0.3;

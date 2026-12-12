@@ -156,7 +156,9 @@ describe('offence: the coach can ask for combination play', () => {
     const count = (orders) => {
       const r = { onetwo: 0, layoff: 0, layoff_pass: 0 };
       // 108 statt 36 Spiele je Befehl: Das Verhältnis der Ablagen schwankt um die Schwelle 1,2 (36 Spiele: 1,19-1,24; 108 Spiele: 1,29).
-      for (let i = 0; i < 108; i++) {
+      // 324 statt 108 Spiele (Nutzerentscheid 2026-12-12, Zweikampf-Schalter DUEL/POKE_KEEP, Schwelle bleibt): Seeds 300–407 fielen
+      // auf 1,05, Seeds 408–623 1,29; über alle 324 Seeds 1,21 (ohne die Schalter 1,34) – die Schalter erhöhen die Ablagen auch ohne Befehl.
+      for (let i = 0; i < 324; i++) {
         const m = createMatch({ seed: 300 + i, pitch: PITCHES.parkplatz, human: false, duration: 150, aiCoach: false });
         for (const o of orders) setOrder(m, 0, ...o.split(':'));
         while (m.phase !== 'ended') {
@@ -175,5 +177,5 @@ describe('offence: the coach can ask for combination play', () => {
     // je nach Seeds (vorher 1,31).
     expect(asked.layoff_pass).toBeGreaterThan(free.layoff_pass * 1.1);
     expect(asked.onetwo + asked.layoff).toBeGreaterThan((free.onetwo + free.layoff) * 1.4);
-  }, 600000);
+  }, 1800000);
 });

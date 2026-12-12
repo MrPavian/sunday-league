@@ -32,7 +32,7 @@ export function fingerprint([pitchId, seed, styleA, styleB]) {
     events += m.events.length;
     m.events.length = 0;
   }
-  const r = (v) => Math.round(v * 1000) / 1000;
+  const r = (v) => Math.round(v * 1000) / 1000 + 0; // + 0: aus -0 wird 0 (JSON speichert kein -0, toEqual unterscheidet sie)
   return {
     score: m.score,
     events,

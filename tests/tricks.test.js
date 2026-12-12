@@ -31,7 +31,11 @@ describe('Tricks und Akrobatik', () => {
   it('im Spiel: nur Spieler mit Repertoire tricksen, gelingt mal, misslingt mal', () => {
     const seen = { n: 0, ok: 0, kinds: new Set() };
     // 12 Spiele – bei rund der Hälfte gelungener Tricks sind 6 Spiele zu wenig, um beides sicher zu sehen.
-    for (const [id, seed] of [['rasenplatz', 1], ['ascheplatz', 2], ['halle', 3], ['park', 4], ['parkplatz', 5], ['rasenplatz', 6], ['rasenplatz', 7], ['ascheplatz', 8], ['halle', 9], ['park', 10], ['parkplatz', 11], ['rasenplatz', 12]]) {
+    // 36 statt 12 Spiele, Schwelle > 9 statt > 3 (proportional; Nutzerentscheid 2026-12-12, Zweikampf-Schalter DUEL/POKE_KEEP): die
+    // 12 Seeds lagen bei 2 Tricks, über 120 Spiele gleicher Plätze 0,52 ohne / 0,57 mit den Schaltern je Spiel – kein echter Rückgang.
+    const games = [['rasenplatz', 1], ['ascheplatz', 2], ['halle', 3], ['park', 4], ['parkplatz', 5], ['rasenplatz', 6], ['rasenplatz', 7], ['ascheplatz', 8], ['halle', 9], ['park', 10], ['parkplatz', 11], ['rasenplatz', 12],
+      ['rasenplatz', 13], ['ascheplatz', 14], ['halle', 15], ['park', 16], ['parkplatz', 17], ['rasenplatz', 18], ['ascheplatz', 19], ['halle', 20], ['park', 21], ['parkplatz', 22], ['rasenplatz', 23], ['ascheplatz', 24], ['halle', 25], ['park', 26], ['parkplatz', 27], ['rasenplatz', 28], ['ascheplatz', 29], ['halle', 30], ['park', 31], ['parkplatz', 32], ['rasenplatz', 33], ['ascheplatz', 34], ['halle', 35], ['park', 36]];
+    for (const [id, seed] of games) {
       const m = newMatch(id, seed);
       while (m.phase !== 'ended') {
         stepMatch(m, undefined, 1 / 60);
@@ -47,10 +51,10 @@ describe('Tricks und Akrobatik', () => {
         m.events.length = 0;
       }
     }
-    expect(seen.n).toBeGreaterThan(3);
+    expect(seen.n).toBeGreaterThan(9);
     expect(seen.ok).toBeGreaterThan(0);
     expect(seen.ok).toBeLessThan(seen.n);
-  }, 240000);
+  }, 720000);
 
   it('Fallrückzieher: Rücken zum Tor, Ball in Brusthöhe → Schuss aufs Tor, danach liegt er kurz', () => {
     const m = newMatch('rasenplatz', 3);

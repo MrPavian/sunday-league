@@ -67,7 +67,16 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Annahme kein Problem (5–8 %). Dazu an (Nutzerentscheid 2026-12-12): **Freilaufen** (`PHIL.offer`, 3 nächste Mitspieler ≤ 12 m vom
    Ball, Gegner am Platz/im Passweg 4-fach gemieden) und **strengere Passwahl** (`PHIL.safe`, zugestellter Weg/gedecktes Ziel je −2):
    zusammen Ballbesitz +0,8 bis +3,5 Punkte (5er 52,5 → 56,0 %), Pässe je Ballbesitz +0,13 bis +0,35, Passquote +0,9 bis +2,4,
-   Chancen etwas weniger (nicht sicher). Nächster Teil: Gegenpressing schärfen (`INTENT.counterpress`, Zweikampf, Aussicht).
+   Chancen etwas weniger (nicht sicher). Gegenpressing (`INTENT.counterpress`, auch mit `duel`/`choose`) bleibt aus: Druck kommt
+   schneller, Ballrückgewinn ≤ 5 s gleich. Ursache gemessen: nach Ballverlust in 76–85 % ein Spieler ≤ 2 m am Ballführenden, aber nur
+   5–6 % Zweikampfversuche – der Jäger prüft schon bei 1,4–2,2 m (nur Grätsche möglich) und wartet dann 1,3 s. Gewonnene Zweikämpfe
+   27–33 % (Profis: Premier League 2025/26 ~59 % laut FootyMetrics, Bodenzweikämpfe 45–55 %; Ziel 45–55 %, Nutzerentscheid).
+   An (Nutzerentscheid 2026-12-12): **Zweikampf annehmen** (`DUEL` in `ai/decide.js`, Prüfung erst ab 1,4 m) und **Stochern erobert**
+   (`POKE_KEEP` in `tackles.js`: getroffener Ball zum Stochernden gezogen, Ballführender 0,5 s gesperrt, Grundwert 0,32 → 0,55):
+   gewonnene Zweikämpfe 40–43 %, Versuche 8–25 → 18–37 je Spiel, Fouls gleich; Ballrückgewinn ≤ 5 s weiter gleich (5er 49 → 53 %),
+   Mannschaftswerte ohne Abweichung ≥ 2 SE. Tests Tricks (36 Spiele, > 9) und Kombinationen (324 Spiele) mit Nutzerentscheid
+   vergrößert; golden-Fingerabdruck rundet -0 zu 0. **Folgeauftrag 2 abgeschlossen 2026-12-12**; offen: Ballbesitz bleibt 51–56 %,
+   Ballrückgewinn hängt nicht an der Zweikampfquote (Folgeauftrag 5/6).
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

@@ -28,6 +28,20 @@ export const GET_UP = { tackle: 0.55, down: 0.6 };
 export const SLIDE_DODGE = { on: true, k: 1, max: 0.5 };
 export const slideDodge = (p, carrier) => clamp(SLIDE_DODGE.k * (cap1(carrier.attrs.technique) - cap1(p.attrs.tackling)) + contest(carrier.attrs.technique, p.attrs.tackling, SLIDE_DODGE.k), 0, SLIDE_DODGE.max);
 
+// Stochern erobert den Ball (FIS 2.0 Folgeauftrag 2, Nutzerentscheid 2026-12-12, Ziel 45–55 % gewonnene Zweikämpfe). Schalter POKE_KEEP,
+// aus = wie vorher. Diagnose (40 Spiele je Format, ausgewogen gegen ausgewogen): Stochern trifft den Ball in 20–34 % der Versuche,
+// danach gewinnt die Mannschaft ihn nur in 45–58 % (er springt 3–5 m/s weg, oft zum Gegner) – je Versuch ~15–20 % Ballgewinn.
+// Vergleich: Premier League 2025/26 etwa 59 % gewonnene Tackles (FootyMetrics), Bodenzweikämpfe Profis 45–55 %.
+// Mit Schalter: getroffener Ball gegen einen Ballführenden wird mit min…max m/s zum Stochernden gezogen (nicht nach vorn durch
+// den Gegner). Erste Fassung (nach vorn, 1–2 m/s) gemessen schlechter: Ballgewinn nach Treffer 45–58 % → 26–35 %. Spielwerte.
+// lock: so lange (s) kommt der Ballführende danach nicht an den Ball – etwa die Erholzeit des Stochernden (0,28 + 0,25 s); mit
+// lock 0 holte er ihn sich in ~50 % gleich zurück (PINGPONG.tackleLock ist 0).
+// base: Grundwert der Gewinnchance beim Stochern (bisher 0,32, Spielwert). Gemessen (8 Spiele 7er + Großfeld): 25–27 % der Versuche
+// erreichen den Ball nicht, sonst mittlere Gewinnchance 35–38 % – Regler zum stufenweisen Messen (Nutzerentscheid 2026-12-12).
+// Stufen (mit DUEL): Grundwert 0,32 → gewonnene Zweikämpfe 33–35 %, 0,45 → 38–40 %, 0,55 → 40–43 % (Ziel 45–55 % knapp verfehlt);
+// Ballrückgewinn in allen Stufen gleich. Eingeschaltet mit 0,55 (Nutzerentscheid 2026-12-12).
+export const POKE_KEEP = { on: true, min: 1, max: 2, lock: 0.5, base: 0.55 };
+
 export function startTackle(m, p) {
   if (p.state !== 'normal' || p.role === 'gk') return;
   const speed = Math.max(len(p.vel.x, p.vel.z) + 1.5, 6.5);
@@ -108,9 +122,10 @@ export function injure(m, p) {
   m.events.push({ type: 'scrape', playerId: p.id, label });
 }
 
-function knockBall(m, p, spread, minSpeed, maxSpeed) {
+function knockBall(m, p, spread, minSpeed, maxSpeed, back = false) {
   const { ball, rng } = m;
-  const dir = rotate(p.facing, rng.gauss() * spread * (1 - cap1(vs(m, p, 'tackling'))));
+  const face = back ? { x: -p.facing.x, z: -p.facing.z } : p.facing; // back: zu sich heranziehen (POKE_KEEP)
+  const dir = rotate(face, rng.gauss() * spread * (1 - cap1(vs(m, p, 'tackling'))));
   const speed = rng.range(minSpeed, maxSpeed);
   ball.vel.x = dir.x * speed;
   ball.vel.y = 0.3;
@@ -146,11 +161,15 @@ export function resolveTackles(m) {
         m.events.push({ type: 'tackle', playerId: p.id });
       } else {
         const win = contested
-          ? clamp(0.32 - defTired(p) + 0.45 * cap1(p.attrs.tackling) - 0.35 * cap1(opp.attrs.technique) + contest(p.attrs.tackling, opp.attrs.technique, 0.4) - (hasTrait(opp, 'ballsicher') ? 0.1 : 0) - (opp.shielding ? STRENGTH_FX.pokeShieldBase + STRENGTH_FX.pokeShieldPerStrength * strengthOf(opp) : 0) + STRENGTH_FX.poke * (strengthOf(p) - strengthOf(opp)) + (hasProfile(p, 'kaempfer') ? 0.08 : 0) + (hasProfile(opp, 'nervoes') ? 0.05 : 0), 0.1, 0.9)
+          ? clamp((POKE_KEEP.on ? POKE_KEEP.base : 0.32) - defTired(p) + 0.45 * cap1(p.attrs.tackling) - 0.35 * cap1(opp.attrs.technique) + contest(p.attrs.tackling, opp.attrs.technique, 0.4) - (hasTrait(opp, 'ballsicher') ? 0.1 : 0) - (opp.shielding ? STRENGTH_FX.pokeShieldBase + STRENGTH_FX.pokeShieldPerStrength * strengthOf(opp) : 0) + STRENGTH_FX.poke * (strengthOf(p) - strengthOf(opp)) + (hasProfile(p, 'kaempfer') ? 0.08 : 0) + (hasProfile(opp, 'nervoes') ? 0.05 : 0), 0.1, 0.9)
           : 0.95;
         p.tackleWon = rng.chance(win) ? true : 'missed';
         if (p.tackleWon === true) {
-          knockBall(m, p, 0.5, 3, 5);
+          if (POKE_KEEP.on && contested) {
+            knockBall(m, p, 0.5, POKE_KEEP.min, POKE_KEEP.max, true); // Ball zu sich gezogen statt weggespitzelt
+            opp.kickCooldown = Math.max(opp.kickCooldown, POKE_KEEP.lock); // der Gestellte kommt nicht sofort wieder dran
+          }
+          else knockBall(m, p, 0.5, 3, 5);
           m.events.push({ type: 'poke_won', playerId: p.id });
         }
       }
