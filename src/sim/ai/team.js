@@ -399,7 +399,7 @@ export function updateTactics(m, dt) {
         // Absicherung: Abwehrspieler bleiben immer ein Stück hinter dem Ball – auch
         // wenn der Ball schneller wandert, als sie ihren Laufweg neu planen.
         const gkBuild = ROLE_PLAY.on && ROLE_PLAY.build && holder && holder.team === team && holder.role === 'gk';
-        if (p.role === 'def' && !gkBuild) {
+        if (p.role === 'def' && !gkBuild && !spot.ovl) { // Hinterlaufen (offball.js) ist von der Absicherung ausgenommen
           const c = commitment(m, team);
           const cap = Math.min(ball.pos.x * s - 5 + 2.5 * c, pitch.halfLength * (0.35 + 0.2 * c));
           const j = overlap(m, p);
@@ -407,7 +407,7 @@ export function updateTactics(m, dt) {
         }
         // Lauf in den Strafraum wird gesprintet (wie ein Lauf beim Doppelpass) – im Trab kam der Stürmer
         // erst nach der Flanke an.
-        m.tactics[p.id] = { type: spot.box ? 'run' : 'support', ...clampToPitch(pitch, spot.x, spot.z, 0.5) };
+        m.tactics[p.id] = { type: spot.box || spot.burst ? 'run' : 'support', ...clampToPitch(pitch, spot.x, spot.z, 0.5) }; // burst: Ablösen (offball.js) im Sprint
       }
       // Kombination: Der Passgeber sprintet in den Raum für den Rückpass.
       const run = comboRun(m, team);

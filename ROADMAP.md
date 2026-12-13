@@ -77,6 +77,15 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Mannschaftswerte ohne Abweichung ≥ 2 SE. Tests Tricks (36 Spiele, > 9) und Kombinationen (324 Spiele) mit Nutzerentscheid
    vergrößert; golden-Fingerabdruck rundet -0 zu 0. **Folgeauftrag 2 abgeschlossen 2026-12-12**; offen: Ballbesitz bleibt 51–56 %,
    Ballrückgewinn hängt nicht an der Zweikampfquote (Folgeauftrag 5/6).
+   **Folgeauftrag 4 (Laufwege ohne Ball), 2026-12-13** (`src/sim/offball.js`, `OFFBALL`): Ist-Messung (40 Spiele je Format):
+   besetzte Längsstreifen in der gegnerischen Hälfte 1,2–2,4 von 5, frei anspielbar vor dem Ball 0,14–0,56, auf/hinter der Kette
+   0,3–0,85, Hinterlaufen nie. **Hinterlaufen** an (Start beim Anspiel auf den Flügel, 5 s): 0 → 0,4–0,6 je Team/Spiel, xG neutral.
+   **Antritt je Spieler** (`ACCEL` in `actions.js`, Tempo-abhängig ~5,5–7,7 m/s² statt 6,5 für alle) an. Aus (Code bleibt):
+   Raumbesetzung (Streifen +0,02…0,17), Lauf auf die Kette ohne Abseits (+0,01…0,07), Ablösen im Entscheidungsmoment und nach
+   Spielverständnis (frei anspielbar ±0,1). Ursache: die Gegner stehen beim Ablösen schon 6–8 m weg und schieben nicht nach – Engpass
+   ist der Passweg; aus dem Stand schafft ein Spieler in 1,2 s nur ~4 m. Mannschaftswerte (qa-fis): 9er Klasse-Test 13,8 → 4,8 (> 2 SE,
+   als Streuung gewertet, Nutzerentscheid). Test weiter Einwurf: Schwelle 4 → 4,5 m (Nutzerentscheid). Offen: Freilaufen auf den
+   freien Passweg zum Ballführenden ausrichten.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

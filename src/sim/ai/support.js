@@ -19,6 +19,7 @@ import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { MID_RUN, midRunOn } from '../midrun.js';
 import { tiredSpread } from '../tiredshape.js';
 import { PHIL, philOffer } from '../philosophy.js';
+import { OFFBALL, burstNow, depthNoOffside, laneSpots, laneValue, overlapRun } from '../offball.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -302,6 +303,9 @@ export function supportSpot(m, p, dt) {
   // RUN_TIMING.depth: Lauf in die Tiefe hat Vorrang (runs.js).
   const dr = depthRun(m, p);
   if (dr) return dr;
+  // Laufwege ohne Ball (offball.js OFFBALL): Hinterlaufen des Außenverteidigers, Lauf auf die Kette ohne Abseits.
+  const ob = overlapRun(m, p) ?? depthNoOffside(m, p);
+  if (ob) return ob;
   // Umschalten nach Ballgewinn (TRANSITION.runs, transition.js): Gegner ungeordnet – sofort in die Tiefe, im Sprint.
   if (TRANSITION.on && TRANSITION.runs && p.role !== 'def' && p.role !== 'gk' && transitionOf(m, p.team) === 'open') {
     const s = attackDir(m, p.team);
@@ -310,7 +314,8 @@ export function supportSpot(m, p, dt) {
     if (x > p.pos.x * s + 1) return { ...clampToPitch(pitch, x * s, p.pos.z, 1), box: true };
   }
   if (RUNS.on && RUNS.hold && p.supportSpot && p.supportTimer > 0 && !p.supportSpot.box && p.role !== 'def' && offsideSelf(m, p)) p.supportTimer = 0;
-  if (p.supportSpot && p.supportTimer > 0) return { ...p.supportSpot };
+  const burst = burstNow(m, p); // Freilaufen im richtigen Moment (offball.js OFFBALL.timing): sofort neu wählen
+  if (p.supportSpot && p.supportTimer > 0 && !burst) return { ...p.supportSpot };
   rollLineErr(m, p); // RUN_TIMING.misjudge: neue Einschätzung der Linie
 
   const s = attackDir(m, p.team);
@@ -337,7 +342,7 @@ export function supportSpot(m, p, dt) {
   const drops = p.role === 'fwd' && dropK(st) >= 0.5;
   const deep = p.role === 'fwd' ? (drops ? [[-2.5, 0], [-2.5, 2.5], [-2.5, -2.5]] : [[4, 0], [4, 2.5], [4, -2.5]]) : [];
   const back = p.role === 'def';
-  const offsets = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [2.5, 2.5], [2.5, -2.5], [-2.5, 2.5], [-2.5, -2.5], ...deep, ...(SUPPORT_FREE.on ? SUPPORT_RING : [])];
+  const offsets = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [2.5, 2.5], [2.5, -2.5], [-2.5, 2.5], [-2.5, -2.5], ...deep, ...(SUPPORT_FREE.on ? SUPPORT_RING : []), ...(back ? [] : laneSpots(m, base.z, burst))];
   let best = base;
   let bestScore = -Infinity;
   // RUNS.hold: Grenze für die Kandidaten – knapp vor der Abseitslinie (nicht beim getimten Lauf in den Strafraum).
@@ -362,6 +367,7 @@ export function supportSpot(m, p, dt) {
     }
     // Raumkontrolle (space.js, Schalter SPACE.support): Kommt er dort vor dem Gegner an? Aus = wie vorher.
     if (SPACE.on && SPACE.support && !back) score += SPACE.support * (control(m, p.team, c, { own: arrival(p, c) }) - 0.5);
+    if (OFFBALL.on && (OFFBALL.lanes || burst) && !back) score += laneValue(m, p, c, true); // besetzte Längsstreifen meiden (offball.js)
     if (score > bestScore) {
       bestScore = score;
       best = c;
@@ -370,6 +376,11 @@ export function supportSpot(m, p, dt) {
   if (a.box) {
     p.supportSpot = { ...best, box: true };
     p.supportTimer = 0.25;
+    return { ...p.supportSpot };
+  }
+  if (burst) {
+    p.supportSpot = { ...best, burst: true };
+    p.supportTimer = OFFBALL.tHold;
     return { ...p.supportSpot };
   }
   p.supportSpot = { ...best };

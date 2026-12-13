@@ -50,6 +50,14 @@ export const INERTIA = { on: true, acc: 6.5, accMin: 1.5, brake: 9, latLow: 9, l
 // Schnellere Körperdrehung (×2) ohne Wirkung (1,03), daher nicht eingebaut. Breit (qa-fis, 550 Spiele je Format): Großfeld-Tore
 // Stil ausgewogen 1,13 → 0,83, 9er Technik 3,50 → 2,58, 5er/7er eher mehr Tore – bleibt aus (Nutzerentscheid 2026-12-09).
 export const KEEPER_STEP = { on: false, acc: 12 };
+// Antritt je Spieler (FIS 2.0 Folgeauftrag 4, Nutzerentscheid 2026-12-13 „Beides, je einzeln“). Schalter ACCEL, aus = wie vorher.
+// Bisher beschleunigt jeder Feldspieler mit INERTIA.acc (6,5 m/s²); nur das Spitzentempo hängt an Tempo. Mit Schalter:
+// acc · (1 + k · (Tempo − mid)), mid = Median Tempo im Spielerpool (0,38, gemessen über 960 erzeugte Spieler; 10./90. Perzentil
+// 0,23/0,57 → etwa 5,5/7,7 m/s² bei k 1). Spanne angelehnt an Startkraft 6,0–6,7 N/kg (PubMed 33331801), bei Amateuren breiter
+// angenommen (Spielwert k).
+// Gemessen (40 Spiele je Format): frei anspielbar im Entscheidungsmoment −0,07 bis +0,04; eingeschaltet als Einzelwert (schnelle
+// Spieler spritziger, Nutzerentscheid 2026-12-13), Mannschaftswerte siehe offball.js.
+export const ACCEL = { on: true, k: 1, mid: 0.38 };
 const inOwnBox = (m, p) => {
   const kb = keeperBox(m.pitch), gx = -attackDir(m, p.team) * m.pitch.halfLength;
   return Math.abs(p.pos.x - gx) < kb.depth + 1 && Math.abs(p.pos.z) < kb.halfWidth + 1;
@@ -102,7 +110,7 @@ export function movePlayer(m, p, intent, dt, leaders) {
   let dvz = tvz - p.vel.z;
   const dv = len(dvx, dvz);
   const kStep = KEEPER_STEP.on && p.role === 'gk' && inOwnBox(m, p);
-  const acc = kStep ? KEEPER_STEP.acc : INERTIA.acc;
+  const acc = kStep ? KEEPER_STEP.acc : ACCEL.on && p.role !== 'gk' ? INERTIA.acc * Math.max(0.5, 1 + ACCEL.k * ((p.attrs.pace ?? ACCEL.mid) - ACCEL.mid)) : INERTIA.acc;
   if (INERTIA.on) {
     // Trägheit (Gameplay 2.0, Punkt 22): Antritt, Bremsen und Kurvenlauf getrennt begrenzt – wer schnell ist, muss
     // erst abbremsen, bevor er scharf abbiegt.

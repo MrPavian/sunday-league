@@ -47,7 +47,9 @@ describe('Weiter Einwurf', () => {
       // bis kurz vor dem Wurf (höchstens 5 s)
       for (let i = 0; i < 300 && !m.setPiece.taken && !m.players.find((p) => p.id === m.setPiece.takerId)?.pending; i++) stepMatch(m, undefined, 1 / 60);
       const spots = longThrowSpots(m, 0, plan);
-      const near = (team) => spots.filter((z) => m.players.some((p) => p.team === team && p.role !== 'gk' && dist2d(p.pos, z) < 4)).length;
+      // 4,5 statt 4 m (Nutzerentscheid 2026-12-13, Antritt je Spieler ACCEL): langsamere Verteidiger standen in 5 von 21 Plänen
+      // (Seeds 4–40) beim Wurf 4,0–4,4 m an der nächsten Zone; ohne ACCEL alle unter 4 m.
+      const near = (team) => spots.filter((z) => m.players.some((p) => p.team === team && p.role !== 'gk' && dist2d(p.pos, z) < 4.5)).length;
       expect(near(0)).toBeGreaterThanOrEqual(1);
       expect(near(1)).toBeGreaterThanOrEqual(1);
     }
