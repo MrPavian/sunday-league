@@ -84,8 +84,14 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Raumbesetzung (Streifen +0,02…0,17), Lauf auf die Kette ohne Abseits (+0,01…0,07), Ablösen im Entscheidungsmoment und nach
    Spielverständnis (frei anspielbar ±0,1). Ursache: die Gegner stehen beim Ablösen schon 6–8 m weg und schieben nicht nach – Engpass
    ist der Passweg; aus dem Stand schafft ein Spieler in 1,2 s nur ~4 m. Mannschaftswerte (qa-fis): 9er Klasse-Test 13,8 → 4,8 (> 2 SE,
-   als Streuung gewertet, Nutzerentscheid). Test weiter Einwurf: Schwelle 4 → 4,5 m (Nutzerentscheid). Offen: Freilaufen auf den
-   freien Passweg zum Ballführenden ausrichten.
+   als Streuung gewertet, Nutzerentscheid). Test weiter Einwurf: Schwelle 4 → 4,5 m (Nutzerentscheid).
+   Ursache Passweg (10 Spiele 7er/Großfeld): 60–63 % der „Passweg-Blocker“ waren der Jäger am Ballführenden – er liegt rechnerisch
+   auf jeder Linie; Zählung korrigiert (`laneBlocker`: dicht am Passgeber nur in Passrichtung), frei anspielbar damit 1,3–2,8 statt
+   0,7–2,1. **Passweg freilaufen** (`shadow`) danach +0,03…0,11, xG 5er/9er −0,35 → aus. Vor dem Ball standen 4,1 / 6,8 Gegner gegen
+   1,8 / 2,8 eigene: **Mittelfeld vor den Ball** (`front`, 6 statt 2 m) an (Nutzerentscheid 2026-12-13): eigene vor dem Ball +0,06…0,31,
+   Dritter Mann +0,35…1,6, xG 5er/7er/9er +0,18/+0,40/+0,17; qa-fis 7er Schüsse 11,4 → 14,2, Tore 1,10 → 1,70 (≥ 2 SE, gewollt),
+   Großfeld Passquote des Gegners unter unserem Pressing 47 → 52 %. Tests (Nutzerentscheid): Flügel „high“ off + 3 → off + 1,
+   Taube Seed 4 → 1, Verletzungsarten 120 statt 60 Spiele. **Folgeauftrag 4 abgeschlossen 2026-12-13.**
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

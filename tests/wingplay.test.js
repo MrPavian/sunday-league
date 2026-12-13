@@ -35,7 +35,9 @@ describe('Flügelspiel (WING_PLAY)', () => {
   it('high: Außen im Mittelfeld steht auf dem Großfeld push m vor dem Ball', () => {
     const off = wideAnchor('grossfeld', false), on = wideAnchor('grossfeld', true);
     expect(on.on).toBe(true);
-    expect(on.x).toBeGreaterThan(off.x + 3);
+    // off + 1 statt off + 3 (Nutzerentscheid 2026-12-13): mit OFFBALL.front steht der Außen schon ohne Flügel-Schalter 6 m vor dem
+    // Ball (gemessen: Flügel-Schalter aus 8, an 10 m; ohne front 4 und 10 m); die Pflicht „≥ push m vor dem Ball“ unten bleibt.
+    expect(on.x).toBeGreaterThan(off.x + 1);
     expect(on.x).toBeGreaterThanOrEqual(2 + keep.push - 0.01);
   });
   it('nur Großfeld: auf dem Rasenplatz ohne Wirkung', () => {

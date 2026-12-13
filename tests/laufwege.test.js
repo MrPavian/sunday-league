@@ -3,14 +3,16 @@ import { ACCEL } from '../src/sim/actions.js';
 import { OFFBALL, overlapRun } from '../src/sim/offball.js';
 
 // Laufwege ohne Ball (offball.js OFFBALL, Folgeauftrag 4) und Antritt je Spieler (actions.js ACCEL), Nutzerentscheid 2026-12-13:
-// Hinterlaufen und Antritt an; Raumbesetzung, Lauf auf die Kette, Ablösen im richtigen Moment bleiben aus.
+// Hinterlaufen, Antritt und Mittelfeld vor den Ball an; Raumbesetzung, Passweg, Lauf auf die Kette, Ablösen im richtigen Moment bleiben aus.
 const pl = (id, team, role, x, z) => ({ id, team, role, state: 'normal', pos: { x, z }, home: { x, z }, attrs: {} });
 
 describe('Laufwege ohne Ball', () => {
-  it('nur Hinterlaufen und Antritt sind eingeschaltet', () => {
+  it('nur Hinterlaufen, Mittelfeld vor den Ball und Antritt sind eingeschaltet', () => {
     expect(OFFBALL.on).toBe(true);
     expect(OFFBALL.overlap).toBe(true);
-    for (const k of ['lanes', 'depth', 'timing', 'read']) expect(OFFBALL[k]).toBe(false);
+    expect(OFFBALL.front).toBe(true);
+    expect(OFFBALL.fMid).toBeGreaterThan(2); // vorher 2 m vor dem Ball
+    for (const k of ['lanes', 'depth', 'timing', 'read', 'shadow']) expect(OFFBALL[k]).toBe(false);
     expect(ACCEL.on).toBe(true);
   });
   it('der äußere Verteidiger hinterläuft den ballführenden Flügelspieler außen', () => {

@@ -30,7 +30,9 @@ describe('everyday life and injuries', () => {
 
   it('matches cause injuries of all kinds; the sick list counts down', () => {
     const seen = new Set();
-    for (let seed = 1; seed <= 60; seed++) {
+    // 120 statt 60 Spiele, Schwelle bleibt (Nutzerentscheid 2026-12-13, OFFBALL.front): Seeds 1–60 brachten 3 Arten (Bänder,
+    // Muskelfaser, Zerrung), 1–120 vier (dazu Prellung).
+    for (let seed = 1; seed <= 120; seed++) {
       const c = createCareer({ seed: 400 + seed });
       const prepared = prepareMatch(c, humanFixture(c), { duration: 20 });
       simulateSync(prepared);

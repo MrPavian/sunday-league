@@ -19,7 +19,7 @@ import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { MID_RUN, midRunOn } from '../midrun.js';
 import { tiredSpread } from '../tiredshape.js';
 import { PHIL, philOffer } from '../philosophy.js';
-import { OFFBALL, burstNow, depthNoOffside, laneSpots, laneValue, overlapRun } from '../offball.js';
+import { OFFBALL, burstNow, depthNoOffside, laneSpots, laneBlocker, laneValue, overlapRun, shadowCost } from '../offball.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
 // anderes den Ball berührt oder nach drei Sekunden.
@@ -178,7 +178,7 @@ export function anchor(m, p, possession) {
     } else if (p.role === 'mid') {
       // Defensiv: Das Mittelfeld bleibt hinter dem Ball statt sich davor anzubieten.
       const hold = clamp((-commitment(m, p.team) - 0.15) / 0.6, 0, 1);
-      x = Math.min(Math.max(x * s, bx + 2 - 5 * hold - six), top) * s;
+      x = Math.min(Math.max(x * s, bx + (OFFBALL.on && OFFBALL.front ? OFFBALL.fMid : 2) - 5 * hold - six), top) * s; // front: offball.js
       // Flügelspiel (WING_PLAY.high, wing.js): Ball vor at · halbe Länge – die Außen rücken vor den Ball.
       if (WING_PLAY.high && wingOn(m) && bx > pitch.halfLength * WING_PLAY.at && Math.abs(p.home.z) > pitch.halfWidth * 0.3 && st.channel !== 'centre') x = Math.min(Math.max(x * s, bx + WING_PLAY.push), top) * s;
     }
@@ -297,7 +297,9 @@ export function supportSpot(m, p, dt) {
   if (p.supportSpot && p.supportTimer > 0 && SUPPORT_FREE.on && !p.supportSpot.box && m.time - (p.supportCheck ?? -9) >= SUPPORT_FREE.recheck) {
     p.supportCheck = m.time;
     const sp = p.supportSpot;
-    if (m.players.some((o) => o.team !== p.team && o.state === 'normal' && (dist2d(o.pos, sp) < 2 || distToSegment(o.pos, ball.pos, sp) < 1.2))) p.supportTimer = 0;
+    const laneTol = OFFBALL.on && OFFBALL.shadow ? OFFBALL.shW : 1.2; // Passweg freilaufen (offball.js OFFBALL.shadow)
+    const inLane = (o) => (OFFBALL.on && OFFBALL.shadow ? laneBlocker(o, ball.pos, sp, laneTol, distToSegment) < laneTol : distToSegment(o.pos, ball.pos, sp) < laneTol);
+    if (m.players.some((o) => o.team !== p.team && o.state === 'normal' && (dist2d(o.pos, sp) < 2 || inLane(o)))) p.supportTimer = 0;
   }
   // RUNS.hold: Wer im Abseits steht, sucht sofort einen neuen Platz (vor der Linie).
   // RUN_TIMING.depth: Lauf in die Tiefe hat Vorrang (runs.js).
@@ -367,7 +369,8 @@ export function supportSpot(m, p, dt) {
     }
     // Raumkontrolle (space.js, Schalter SPACE.support): Kommt er dort vor dem Gegner an? Aus = wie vorher.
     if (SPACE.on && SPACE.support && !back) score += SPACE.support * (control(m, p.team, c, { own: arrival(p, c) }) - 0.5);
-    if (OFFBALL.on && (OFFBALL.lanes || burst) && !back) score += laneValue(m, p, c, true); // besetzte Längsstreifen meiden (offball.js)
+    if (OFFBALL.on && (OFFBALL.lanes || burst) && !back) score += laneValue(m, p, c, true);
+    if (OFFBALL.on && OFFBALL.shadow && !back) score -= shadowCost(m, p, c, distToSegment); // Passweg frei (offball.js) // besetzte Längsstreifen meiden (offball.js)
     if (score > bestScore) {
       bestScore = score;
       best = c;

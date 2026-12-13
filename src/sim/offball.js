@@ -17,6 +17,18 @@
 //   read    – (mit timing) Zeitpunkt nach Spielverständnis: Fenster rMin…rMax s vor der Entscheidung, linear nach Antizipation
 //             (Schicht MIND an: mindOf; sonst wie mind.js abgeleitet 0,5 · Zweikampf + 0,5 · Technik, zwischen rLo und rHi).
 //             Gute Spielleser lösen sich früher. Spielwerte.
+//   shadow  – Passweg freilaufen (Nutzerentscheid 2026-12-13): Gegner (ohne TW) näher als shW m an der Linie Ball → Platz kosten
+//             shK · (shW − Abstand) je Gegner (bisher nur −1,5 unter 1,2 m); der Platz wird auch dann neu gewählt, wenn ein Gegner
+//             später näher als shW m in diese Linie rückt. Spielwerte.
+//             Mit korrigierter Zählung (Gegner dicht am Passgeber nur in Passrichtung, laneBlocker) gemessen: frei anspielbar im
+//             Entscheidungsmoment +0,03 … +0,11, vorn +0,02 … +0,06, xG 5er/9er −0,35 – bleibt aus.
+//   front   – Mehr Spieler vor den Ball (Nutzerentscheid 2026-12-13): Gemessen (10 Spiele 7er/Großfeld) stehen vor dem Ballführenden
+//             4,1 / 6,8 Gegner gegen 1,8 / 2,8 eigene. Das Mittelfeld bietet sich bei Ballbesitz mindestens fMid m (statt 2) vor dem
+//             Ball an (ai/support.js anchor; wer absichert – commitment –, bleibt wie bisher dahinter). Spielwert.
+//             Gemessen (40 Spiele je Format): eigene vor dem Ball +0,06 … +0,31, frei vorn +0,03 … +0,11, Dritter Mann +0,35 … +1,6,
+//             xG 5er/7er/9er +0,18/+0,40/+0,17, Großfeld −0,14; Mannschaftswerte (qa-fis) 7er Schüsse 11,4 → 14,2, xG 1,39 → 1,75,
+//             Tore 1,10 → 1,70 (≥ 2 SE, gewollte Richtung), Großfeld Passquote unter Druck des Gegners bei Pressing 47 → 52 %.
+//             Eingeschaltet (Nutzerentscheid 2026-12-13).
 // Erste Fassung (laneK 0,6, empty 0,5, nur ±5 m; Hinterlaufen erst am Ball, 3 s; Kette chance 0,35, run 4, dTime 2, dNear 6) gemessen
 // fast ohne Wirkung (Streifen +0,02…0,14, Hinterlaufen 0,1 je Spiel, hinter der Kette 0,29 → 0,30) – nachgeschärft (Nutzerentscheid).
 //   overlap – Hinterlaufen: führt ein eigener Feldspieler (kein Verteidiger) den Ball außen (|z| > wide · halbe Breite) in der
@@ -36,6 +48,8 @@ export const OFFBALL = {
   on: true,
   lanes: false, laneK: 1, empty: 1.5, near: 12, reach: 10,
   timing: false, tWin: 0.4, tDist: 25, tCool: 1, tHold: 0.6, read: false, rMin: 0.3, rMax: 1, rLo: 0.2, rHi: 0.7,
+  shadow: false, shW: 2.5, shK: 1.5,
+  front: true, fMid: 6,
   overlap: true, wide: 0.35, ahead: 6, outside: 3, ovTime: 5,
   depth: false, dNear: 10, chance: 0.7, every: 2, run: 6, dTime: 3,
 };
@@ -126,4 +140,28 @@ function readWin(p) {
   const a = MIND.on ? mindOf(p, 'anticipation') : 0.5 * (p.attrs.tackling ?? 0.4) + 0.5 * (p.attrs.technique ?? 0.4);
   const q = Math.min(1, Math.max(0, (a - OFFBALL.rLo) / (OFFBALL.rHi - OFFBALL.rLo)));
   return OFFBALL.rMin + (OFFBALL.rMax - OFFBALL.rMin) * q;
+}
+
+// Steht der Gegner o im Passweg from → to? Ein Gegner dicht am Passgeber (< near m) liegt rechnerisch auf jeder Linie – er zählt
+// nur, wenn er in Passrichtung steht (Winkel < 35°). Gemessen (10 Spiele 7er/Großfeld): 60–63 % der „Blocker“ waren der Jäger am Ball.
+export function laneBlocker(o, from, to, w, distToSegment, near = 2) {
+  if (distToSegment(o.pos, from, to) >= w) return Infinity;
+  const ox = o.pos.x - from.x, oz = o.pos.z - from.z, od = Math.hypot(ox, oz);
+  if (od < near) {
+    const tx = to.x - from.x, tz = to.z - from.z, td = Math.hypot(tx, tz) || 1;
+    if (od > 0 && (ox * tx + oz * tz) / (od * td) < Math.cos(Math.PI * 35 / 180)) return Infinity;
+  }
+  return distToSegment(o.pos, from, to);
+}
+
+// Kosten des Deckungsschattens für den Platz c (0 ohne Schalter).
+export function shadowCost(m, p, c, distToSegment) {
+  if (!OFFBALL.on || !OFFBALL.shadow) return 0;
+  let k = 0;
+  for (const o of m.players) {
+    if (o.team === p.team || o.role === 'gk' || o.state !== 'normal') continue;
+    const d = laneBlocker(o, m.ball.pos, c, OFFBALL.shW, distToSegment);
+    if (d < OFFBALL.shW) k += OFFBALL.shK * (OFFBALL.shW - d);
+  }
+  return k;
 }

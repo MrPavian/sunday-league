@@ -179,7 +179,9 @@ describe('Vorfälle als Szene', () => {
   it('Taube: sitzt auf der Latte, flattert beim Schuss auf und landet dann neben dem Ball', () => {
     // Seed 4 statt 3 (2026-12-07, mit Zustimmung des Nutzers): Mit POSSESS.exec und ROLE_PLAY fiel mit Seed 3 in 40 s kein Schuss auf
     // das Tor der Taube – sie flog nach Zeit auf, nicht durch den Schuss.
-    const m = createMatch({ seed: 4, pitch: PITCHES.rasenplatz, human: false, duration: 200, incidents: true });
+    // Seed 1 statt 4 (2026-12-13, mit Zustimmung des Nutzers): Mit OFFBALL.front flog die Taube bei Seed 4 auf, bevor sie auf der
+    // Latte saß; Seeds 1–3, 8–14, 18–20 zeigen den vollen Ablauf.
+    const m = createMatch({ seed: 1, pitch: PITCHES.rasenplatz, human: false, duration: 200, incidents: true });
     m.incidentPlan = { type: 'taube', at: 2 };
     const seen = [];
     let shotWhilePerched = false;
