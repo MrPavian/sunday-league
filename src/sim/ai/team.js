@@ -65,6 +65,17 @@ export function pressEngage(m, team) {
 // und jeder Verteidiger reagiert schneller, je besser er ist: Verzögerung · (1 − antQ · Qualität). Qualität: Zweikampf, mit
 // MIND-Schicht Antizipation (0…1). antQ ist ein Spielwert.
 export const LINE_TRAP = { on: true, chance: 0.5, near: 2, read: 0.35, every: 3, lag: 0.5, flat: 3, antic: false, antQ: 0.6 };
+// Reaktion der Angreifer auf die Linie (FIS 2.0 Folgeauftrag 5, Nutzerentscheid 2026-12-14 „Angreifer-Reaktion verzögern“). Schalter
+// LINE_SEEN, aus = wie vorher. Diagnose (Großfeld, 120 Spiele, press:hoch): mit/ohne Falle gleiche Pässe in die Tiefe (19,3/18,4),
+// Durchbrüche (7,6/7,6), Abseits (4,3/4,3), Gegner-xG (1,05/1,10); auch früher auslösen (read 0,8), weniger Verzögerung (lag 0,15),
+// größerer Schritt (5 m) ohne Wirkung. Die Angreifer richten sich nach m.defLine, der Linie in genau diesem Schritt – sie gehen mit
+// dem Herausrücken sofort zurück. Mit Schalter sehen sie die tiefste Linie der letzten react Sekunden (Reaktionszeit, Spielwert;
+// einfache visuelle Reaktionszeit etwa 0,2 s, dazu Umdrehen/Schulterblick). Das Abseits selbst wird weiter nach den echten
+// Positionen gepfiffen (offside.js).
+// Gemessen (Großfeld, 120 Spiele): Abseits des Gegners ohne Befehl 2,5 → 2,9, press:hoch 4,3 → 5,1; Pässe in die Tiefe,
+// Durchbrüche und Gegner-xG im Rauschen; die Falle bleibt auch damit ohne eigene Wirkung (mit/ohne Falle gleich). An seit
+// 2026-12-14 (Nutzerentscheid). Nur Plätze mit Abseits.
+export const LINE_SEEN = { on: true, react: 0.5 };
 const defQ = (m, p) => (MIND.on ? mindOf(p, 'anticipation') : cap1(vs(m, p, 'tackling')));
 function lineTrap(m, team, s) {
   if (!LINE_TRAP.on || !LINES.on || !m.pitch.offside) return;
@@ -162,7 +173,14 @@ export function updateTactics(m, dt) {
     const ts = attackDir(m, t);
     let min = Infinity;
     for (const p of m.players) if (p.team === t && p.role !== 'gk' && p.pos.x * ts < min) min = p.pos.x * ts;
-    return Number.isFinite(min) ? min * ts : 0;
+    if (!Number.isFinite(min)) return 0;
+    // Angreifer sehen das Herausrücken verzögert (LINE_SEEN): die tiefste Linie der letzten react Sekunden.
+    if (LINE_SEEN.on && pitch.offside) {
+      const h = ((m.lineHist ??= [[], []])[t] = m.lineHist[t].filter((e) => m.time - e.t < LINE_SEEN.react));
+      h.push({ t: m.time, v: min });
+      for (const e of h) if (e.v < min) min = e.v;
+    }
+    return min * ts;
   });
 
   noteBackPass(m);

@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { LINE_LEVEL, lineShift } from '../src/sim/linelevel.js';
+import { LINE_SEEN } from '../src/sim/ai/team.js';
 
 // Kettenhöhe je Pressingbefehl (linelevel.js LINE_LEVEL, Folgeauftrag 5), eingeschaltet (Nutzerentscheid 2026-12-14).
 // Mannschaft 0 greift nach +x an; u = Anteil der halben Länge (−1 eigenes Tor, +1 gegnerisches Tor).
 const scene = (press, ballX) => ({ orders: [{ press }, {}], pitch: { halfLength: 52.5 }, ball: { pos: { x: ballX, z: 0 } } });
 
 describe('Kettenhöhe', () => {
+  it('Angreifer sehen das Herausrücken der Kette verzögert (LINE_SEEN)', () => {
+    expect(LINE_SEEN.on).toBe(true);
+    expect(LINE_SEEN.react).toBeGreaterThan(0);
+  });
   it('ist eingeschaltet, Stufen hoch > mittel > tief', () => {
     expect(LINE_LEVEL.on).toBe(true);
     expect(LINE_LEVEL.high).toBeGreaterThan(LINE_LEVEL.mid);

@@ -114,8 +114,13 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Befehl/mittel/hoch 28,5/29,7/33,9 m vor dem Tor – alles tiefer Block; Richtwerte hoch 45–55, Mittelfeldblock 35–45, tief 20–30 m.
    Jetzt Zielhöhe als Anteil der Feldlänge (hoch 0,45, mittel 0,36, tief 0,24), nie näher als 7 m an den Ball. Gemessen (60 Spiele je
    Format): Großfeld hoch 40,4 m, mittel 36,0 m, tief unverändert; Abseits des Gegners hoch 2,7 → 4,6; Gegentore gleich oder weniger.
-   Test `tests/kettenhoehe.test.js`. Abseitsfalle Ist: 3–5 Fallen je Spiel, nur etwa 1 % führen zu Abseits (Abseits kommt aus dem
-   Lauf-Timing). Nächster Schritt: Abseitsfalle schärfen.
+   Test `tests/kettenhoehe.test.js`. **Abseitsfalle** (`LINE_TRAP`, an): mit/ohne Falle (Großfeld, 120 Spiele, press:hoch) gleiche
+   Pässe in die Tiefe (19,3/18,4), Durchbrüche (7,6/7,6), Abseits (4,3/4,3), Gegner-xG (1,05/1,10) – die Kette rückt bis zum Pass nur
+   0,7 m heraus, die Angreifer gehen sofort mit. Früher auslösen, weniger Verzögerung, größerer Schritt ohne Wirkung. Neu und an
+   (Nutzerentscheid): `LINE_SEEN` (`ai/team.js`) – Angreifer sehen die tiefste Linie der letzten 0,5 s; Abseits ohne Befehl 2,5 → 2,9,
+   press:hoch 4,3 → 5,1, sonst im Rauschen; die Falle bleibt auch damit ohne eigene Wirkung (bleibt an, schadet nicht).
+   **Folgeauftrag 5 abgeschlossen** (Restverteidigung, hohes Pressing, Kettenhöhe je Stufe, Abseitsfalle/-linie). Offen: Presser-Duell
+   (Durchspielen am Presser 65–75 %) recherchieren und bewerten.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.
