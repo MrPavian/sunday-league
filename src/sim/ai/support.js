@@ -21,6 +21,7 @@ import { tiredSpread } from '../tiredshape.js';
 import { PHIL, philOffer } from '../philosophy.js';
 import { DEEP, deepBlock } from '../deepblock.js';
 import { restSpot } from '../restdef.js';
+import { LINE_LEVEL, lineShift } from '../linelevel.js';
 import { OFFBALL, burstNow, depthNoOffside, laneSpots, laneBlocker, laneValue, overlapRun, shadowCost } from '../offball.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
@@ -158,6 +159,17 @@ export function anchor(m, p, possession) {
     if (lurk > 0) u = Math.max(u, u + ((m.defLine[1 - p.team] * s - 1.5) / pitch.halfLength - u) * lurk);
     // Hohes Pressing: Hat der Gegner den Ball in seiner Hälfte, schiebt der ganze Block nach.
     if (st.pressZone === 'high' && adv > 0) u += adv * (p.role === 'def' ? 0.11 : 0.3); // die Abwehr nur halb – einer muss den langen Ball ablaufen
+  }
+  // Kettenhöhe je Pressingbefehl (linelevel.js LINE_LEVEL): ganzer Block so verschoben, dass die Abwehr auf der Zielhöhe steht.
+  if (!possession && LINE_LEVEL.on) {
+    let dx = Infinity;
+    for (const q of m.players) if (q.team === p.team && q.role === 'def') dx = Math.min(dx, (q.formationEntry ?? { x: -0.4 }).x);
+    if (Number.isFinite(dx)) {
+      const k = st.compact * tiredSpread(m, p.team);
+      const defU = deepBlock(st) ? (DEEP.ref + (dx - DEEP.ref) * DEEP.squeeze) * k + adv * 0.22 + st.line + mood - 0.04
+        : dx * k + adv * 0.22 + st.line + mood - 0.04 + (st.pressZone === 'high' && adv > 0 ? adv * 0.11 : 0);
+      u += lineShift(m, p.team, defU);
+    }
   }
   // Nicht auf die eigene Torlinie zurückfallen: Die Abwehr steht höchstens an der
   // Strafraumkante, das Mittelfeld davor.

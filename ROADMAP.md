@@ -109,7 +109,13 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    „zugestellt“ war meist der Presser direkt am Passgeber (gewürfeltes Durchspielen). Gemessen (120 Spiele je Format): Gegner-Passquote
    7er/9er/GF −1,1/−2,3/−3,0, Ballgewinn ≤ 5 s +1,3/+2,2/+5,3, Gegner-xG −0,12/−0,12/−0,15; 5er unverändert. Abfangen für alle Teams
    verkürzte jeden Ballbesitz um 10–13 % (qa-fis) – daher nur bei hohem Pressing; qa-fis damit unverändert (kein Test nutzt press:hoch).
-   Golden unverändert, qa-Basis neu, Test `tests/hohespressing.test.js`. Offen in Folgeauftrag 5: Mittelfeldblock, Abseitsfalle.
+   Golden unverändert, qa-Basis neu, Test `tests/hohespressing.test.js`.
+   **Kettenhöhe je Pressingbefehl** an (Nutzerentscheid 2026-12-14): `src/sim/linelevel.js` (`LINE_LEVEL`). Ist: Großfeld-Kette ohne
+   Befehl/mittel/hoch 28,5/29,7/33,9 m vor dem Tor – alles tiefer Block; Richtwerte hoch 45–55, Mittelfeldblock 35–45, tief 20–30 m.
+   Jetzt Zielhöhe als Anteil der Feldlänge (hoch 0,45, mittel 0,36, tief 0,24), nie näher als 7 m an den Ball. Gemessen (60 Spiele je
+   Format): Großfeld hoch 40,4 m, mittel 36,0 m, tief unverändert; Abseits des Gegners hoch 2,7 → 4,6; Gegentore gleich oder weniger.
+   Test `tests/kettenhoehe.test.js`. Abseitsfalle Ist: 3–5 Fallen je Spiel, nur etwa 1 % führen zu Abseits (Abseits kommt aus dem
+   Lauf-Timing). Nächster Schritt: Abseitsfalle schärfen.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.
