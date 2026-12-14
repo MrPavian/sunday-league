@@ -100,8 +100,8 @@ describe('match', () => {
 });
 
 describe('tackles', () => {
-  const setup = (surface = 'grass') => {
-    const m = createMatch({ seed: 11, pitch: { ...PARKING_LOT, surface: SURFACES[surface] }, kickoff: false });
+  const setup = (surface = 'grass', seed = 11) => {
+    const m = createMatch({ seed, pitch: { ...PARKING_LOT, surface: SURFACES[surface] }, kickoff: false });
     m.noKnocks = true; // Regeltest: niemand bleibt verletzt liegen
     const tackler = getPlayer(m, '0-1');
     const victim = getPlayer(m, '1-1');
@@ -147,7 +147,9 @@ describe('tackles', () => {
   });
 
   it('plays the ball first: clean tackle, no free kick', () => {
-    const { m, tackler } = setup();
+    // Seed 5 statt 11 (Nutzerentscheid 2026-12-14): Auch eine saubere Grätsche wird mit Restrisiko als Foul gewertet – gemessen in
+    // diesem Aufbau 60/300 Seeds ohne, 50/300 mit Restverteidigung (REST); Seed 11 fiel mit REST darunter, Seed 5 ist mit und ohne sauber.
+    const { m, tackler } = setup('grass', 5);
     Object.assign(m.ball.pos, { x: -0.4, z: 0 });
     startTackle(m, tackler);
     const seen = runUntil(m, 'tackle');

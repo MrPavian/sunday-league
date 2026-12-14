@@ -19,6 +19,8 @@ import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { MID_RUN, midRunOn } from '../midrun.js';
 import { tiredSpread } from '../tiredshape.js';
 import { PHIL, philOffer } from '../philosophy.js';
+import { DEEP, deepBlock } from '../deepblock.js';
+import { restSpot } from '../restdef.js';
 import { OFFBALL, burstNow, depthNoOffside, laneSpots, laneBlocker, laneValue, overlapRun, shadowCost } from '../offball.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
@@ -134,6 +136,13 @@ export function anchor(m, p, possession) {
   if (possession) {
     u = e.x * 0.95 + st.push * 1.3 + adv * (p.role === 'def' ? 0.6 : 0.45) + st.line * 0.5 + mood + (p.role === 'fwd' ? 0.06 : p.role === 'mid' ? 0.03 : 0);
     if (st.fwdDrop && p.role === 'fwd') u -= 0.14 * st.fwdDrop; // Stürmer kommt entgegen
+  }
+  else if (deepBlock(st)) {
+    // Tiefer Block kompakt (deepblock.js DEEP): enger zusammen, Stürmer arbeiten mit nach hinten (kein Halten vorn, kein Lauern).
+    // Zusammenschieben auf die Abwehrhöhe (ref = Systemplatz der Abwehr), nicht auf die Feldmitte – sonst rückt die Kette mit vor.
+    const k = st.compact * tiredSpread(m, p.team);
+    u = (DEEP.ref + (e.x - DEEP.ref) * DEEP.squeeze) * k + adv * 0.22 + st.line + mood - 0.04;
+    if (p.role === 'fwd' && DEEP.keepFwd) u += st.fwdHold; // eine Spitze bleibt für den Konter (ohne Lauern)
   }
   else {
     u = e.x * st.compact * tiredSpread(m, p.team) + adv * 0.22 + st.line + mood - 0.04; // müde: weniger kompakt (tiredshape.js)
@@ -308,6 +317,8 @@ export function supportSpot(m, p, dt) {
   // Laufwege ohne Ball (offball.js OFFBALL): Hinterlaufen des Außenverteidigers, Lauf auf die Kette ohne Abseits.
   const ob = overlapRun(m, p) ?? depthNoOffside(m, p);
   if (ob) return ob;
+  const rs = restSpot(m, p); // Restverteidigung (restdef.js REST): Konter-Abnehmer zustellen
+  if (rs) return rs;
   // Umschalten nach Ballgewinn (TRANSITION.runs, transition.js): Gegner ungeordnet – sofort in die Tiefe, im Sprint.
   if (TRANSITION.on && TRANSITION.runs && p.role !== 'def' && p.role !== 'gk' && transitionOf(m, p.team) === 'open') {
     const s = attackDir(m, p.team);

@@ -92,6 +92,17 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Dritter Mann +0,35…1,6, xG 5er/7er/9er +0,18/+0,40/+0,17; qa-fis 7er Schüsse 11,4 → 14,2, Tore 1,10 → 1,70 (≥ 2 SE, gewollt),
    Großfeld Passquote des Gegners unter unserem Pressing 47 → 52 %. Tests (Nutzerentscheid): Flügel „high“ off + 3 → off + 1,
    Taube Seed 4 → 1, Verletzungsarten 120 statt 60 Spiele. **Folgeauftrag 4 abgeschlossen 2026-12-13.**
+   **Folgeauftrag 5 (Pressing, Abwehr), 2026-12-13/14.** Ist-Messung (40 Spiele je Format, press hoch/mittel/tief gegen ohne): Kette
+   hoch gegen tief nur 2,6–7 m höher; „tief“ macht den Block länger statt kürzer, Großfeld Gegner-xG 1,19 → 1,45; „hoch“ senkt PPDA
+   (−0,6…−1,4), kostet Kraft, Gegner-Passquote und Gegentore kaum anders. **Tiefer Block kompakt** (`src/sim/deepblock.js`, `DEEP`)
+   gebaut, aus: Block 1,5–13 m kürzer, Gegner-xG gleich, eigene Tore deutlich weniger. Ursache: Gegnerschüsse kommen fast nur aus
+   schnellen Ballbesitzen < 10 s nach Ballverlust und Standards, kaum aus Aufbau. **Restverteidigung** (`src/sim/restdef.js`, `REST`)
+   an (Nutzerentscheid 2026-12-14): bei Ballbesitz stellen die zwei tiefsten Verteidiger die vordersten Gegner zu (ungerade Kette:
+   der mittlere bleibt; nur laufendes Spiel; höchstens bis Mittellinie und 0,45 halbe Länge hinter dem Ball) – 7er Gegner-xG
+   1,62 → 1,36, sonst neutral; qa-fis: mehr Druck nach Ballverlust, weniger Gegner-xG in mehreren Tests, eigene Passquote teils −3…−4,
+   Konterabschlüsse 7er/9er −5 Punkte. Tests (Nutzerentscheid): Kette ohne die ersten 3 s nach Ballverlust, Gewitter 6 s, Begleiter
+   ≤ 5 Wechsel, sauberes Tackling Seed 11 → 5 (saubere Grätsche 60/300 bzw. 50/300 trotzdem Foul – kein Anstieg). Nächster Schritt:
+   hohes Pressing wirksam machen.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

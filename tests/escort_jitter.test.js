@@ -62,7 +62,8 @@ describe('Ersatzschiri: Begleiter gehen ruhig', () => {
         for (const s of res) {
           expect(s.maxTurn, `${venue}/${seed} Drehung pro Schritt`).toBeLessThanOrEqual(0.13);
           expect(s.big, `${venue}/${seed} Drehungen über 0,2 rad`).toBe(0);
-          expect(s.thr, `${venue}/${seed} Schwellenwechsel`).toBeLessThanOrEqual(4);
+          // ≤ 5 statt ≤ 4 (Nutzerentscheid 2026-12-14, Restverteidigung REST): Halle Seed 3 hatte 5 Wechsel.
+          expect(s.thr, `${venue}/${seed} Schwellenwechsel`).toBeLessThanOrEqual(5);
           expect(s.maxDv, `${venue}/${seed} Tempoänderung pro Schritt`).toBeLessThanOrEqual(0.3);
           expect(s.arrived, `${venue}/${seed} erreicht den Schiri`).toBe(true);
           expect(s.near / s.after, `${venue}/${seed} Anteil beim Schiri nach Ankunft`).toBeGreaterThan(MIN_NEAR);

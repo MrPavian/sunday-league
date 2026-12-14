@@ -25,6 +25,9 @@ function spread(venue, seeds, on) {
         const def = 1 - m.lastTouchTeam;
         const s = attackDir(m, def);
         const xs = m.players.filter((p) => p.team === def && p.role === 'def').map((p) => p.pos.x * s);
+        // Die ersten 3 s nach dem eigenen Ballverlust zählen nicht (Nutzerentscheid 2026-12-14, Restverteidigung REST): die zwei
+        // Zusteller stehen dann kurz nicht auf der Linie; mit ihnen lag das Verhältnis bei 0,955 (Grenze 0,95).
+        if (m.time - (m.lostAt?.[def] ?? -99) < 3) continue;
         if (xs.length < 2 || m.ball.pos.x * s < -pitch.halfLength * 0.45) continue;
         sum += Math.max(...xs) - Math.min(...xs);
         n++;
