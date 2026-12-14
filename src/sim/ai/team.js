@@ -18,6 +18,7 @@ import { INTENT, applyIntentDefence, updateIntent } from '../intent.js';
 import { PERCEPTION, recordPositions } from '../perception.js';
 import { cap1, vs } from '../skill.js';
 import { INTERCEPT, LUNG, PRESSER, hasProfile } from '../profiles.js';
+import { HIPRESS, highPress } from '../hipress.js';
 import { mfatPull } from '../mentalfatigue.js';
 
 // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
@@ -210,6 +211,17 @@ export function updateTactics(m, dt) {
       }
       if (best) { chaser = best.q; m.looseSpot[team] = best.spot; }
     }
+    // Pass des Gegners abfangen (support.js ANTICIPATE.pass): nur bei hohem Pressing, nur wer vor dem Adressaten am Ball ist.
+    if (ANTICIPATE.on && ANTICIPATE.pass && styleOf(m, team).pressZone === 'high' && chaser && !receiver && !ball.holder && ball.lastAction === 'pass' && m.pass && m.pass.team !== team && ballSpeed(ball) > ANTICIPATE.minSpeed) {
+      const rcv = getPlayer(m, m.pass.targetId);
+      const tR = rcv && rcv.state === 'normal' ? reachSpot(m, rcv, 0).t : Infinity;
+      let best = null;
+      for (const q of pool.slice(0, ANTICIPATE.pool)) {
+        const r = reachSpot(m, q, ANTICIPATE.react + (MIND.on ? MIND_FX.react * mindWeak(q, 'anticipation') : 0));
+        if (r.t < tR && (!best || r.t < best.t)) best = { q, ...r };
+      }
+      if (best) { chaser = best.q; m.looseSpot[team] = best.spot; }
+    }
     if (human && team === m.humanTeam && chaser && !(dist2d(chaser.pos, target) < dist2d(human.pos, target) - 2.5)) chaser = null;
     if (holder && holder.team === team) chaser = null;
     m.chasers[team] = chaser?.id ?? null;
@@ -349,6 +361,8 @@ export function updateTactics(m, dt) {
         if (!hasProfile(p, 'laufwunder') || p.stamina <= LUNG.minSt || dist2d(p.pos, ball.pos) >= LUNG.press * 0.25 * pitch.halfLength) continue;
         m.tactics[p.id] = { type: 'mark', ...clampToPitch(pitch, ball.pos.x - s * 1, ball.pos.z), cp: true };
       }
+      // Hohes Pressing wirksam (hipress.js HIPRESS): kurze Anspielstationen im Aufbau des Gegners zustellen.
+      if (HIPRESS.on) highPress(m, team, st, new Set([chaser?.id, cover?.id, ...pressers].filter(Boolean)), oppKeeper);
       // Weiter Einwurf des Gegners (longThrowPlan): Wie bei der Ecke stellen sich die Nächsten torseitig in die Zonen, in die seine
       // Angreifer laufen. Ohne Deckung fiel nach 14,7 % der weiten Einwürfe ein Tor (Sportplatz, 200 Spiele) – mehr als nach Ecken.
       const osp = m.setPiece;

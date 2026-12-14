@@ -101,8 +101,15 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    der mittlere bleibt; nur laufendes Spiel; höchstens bis Mittellinie und 0,45 halbe Länge hinter dem Ball) – 7er Gegner-xG
    1,62 → 1,36, sonst neutral; qa-fis: mehr Druck nach Ballverlust, weniger Gegner-xG in mehreren Tests, eigene Passquote teils −3…−4,
    Konterabschlüsse 7er/9er −5 Punkte. Tests (Nutzerentscheid): Kette ohne die ersten 3 s nach Ballverlust, Gewitter 6 s, Begleiter
-   ≤ 5 Wechsel, sauberes Tackling Seed 11 → 5 (saubere Grätsche 60/300 bzw. 50/300 trotzdem Foul – kein Anstieg). Nächster Schritt:
-   hohes Pressing wirksam machen.
+   ≤ 5 Wechsel, sauberes Tackling Seed 11 → 5 (saubere Grätsche 60/300 bzw. 50/300 trotzdem Foul – kein Anstieg).
+   **Hohes Pressing wirksam** an (Nutzerentscheid 2026-12-14; nur über den Befehl press:hoch): `src/sim/hipress.js` (`HIPRESS`,
+   Stürmer/Mittelfeld stellen im Verteidigungsdrittel des Gegners die 4 nächsten kurzen Anspielstationen bei 0,9 der Strecke zu, auch
+   bei Abstoß/Torwart) und `ANTICIPATE.pass` (`ai/support.js`, bei Pass des Gegners läuft der Schnellste auf den Abfangpunkt vor dem
+   Adressaten). Ursache vorher: eigene Spieler 6–9 m vom Ziel, echte Blocker im Passweg kamen dem Ball nur auf 1,3/4,7 m nahe (7er/GF);
+   „zugestellt“ war meist der Presser direkt am Passgeber (gewürfeltes Durchspielen). Gemessen (120 Spiele je Format): Gegner-Passquote
+   7er/9er/GF −1,1/−2,3/−3,0, Ballgewinn ≤ 5 s +1,3/+2,2/+5,3, Gegner-xG −0,12/−0,12/−0,15; 5er unverändert. Abfangen für alle Teams
+   verkürzte jeden Ballbesitz um 10–13 % (qa-fis) – daher nur bei hohem Pressing; qa-fis damit unverändert (kein Test nutzt press:hoch).
+   Golden unverändert, qa-Basis neu, Test `tests/hohespressing.test.js`. Offen in Folgeauftrag 5: Mittelfeldblock, Abseitsfalle.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

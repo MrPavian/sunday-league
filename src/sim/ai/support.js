@@ -40,7 +40,12 @@ export function incomingPass(m, team) {
 // dem Bodenmodell aus ball.js (Rollwiderstand + Luftwiderstand ∝ v²) vorausberechnet; der Spieler läuft zum ersten erreichbaren Punkt.
 // Abpraller (Punkt 21): Spielwerte. react – Reaktionszeit (s), bis der Spieler losläuft (hergeleitet: einfache
 // Reaktionszeit auf visuelle Reize ~0,2 s); pool – so viele der Nächsten werden geprüft; minSpeed – darunter rollt der Ball aus.
-export const ANTICIPATE = { on: true, react: 0.2, pool: 4, minSpeed: 2.5 };
+// pass – auch beim Pass des Gegners (FIS 2.0 Folgeauftrag 5, Nutzerentscheid 2026-12-14): Wer den Ball vor dem Adressaten erreicht,
+//        läuft auf diesen Abfangpunkt statt auf den Ball. Diagnose (press:hoch, 60 Spiele): echte Blocker im Passweg kamen dem Ball
+//        im Schnitt nur auf 1,3 m (7er) bzw. 4,7 m (Großfeld) nahe; kam er in Reichweite, gewannen sie ihn in 75–92 %. Aus = wie vorher.
+//        Nur bei hohem Pressing (Nutzerentscheid 2026-12-14): für alle Mannschaften verkürzte es jeden Ballbesitz um 10–13 %
+//        (qa-fis, Pässe je Ballbesitz 9er/Großfeld). An seit 2026-12-14 zusammen mit hipress.js HIPRESS (Messung dort).
+export const ANTICIPATE = { on: true, react: 0.2, pool: 4, minSpeed: 2.5, pass: true };
 export const LOOSE_ACTIONS = new Set(['block', 'save', 'tackle', 'header']);
 // Wo und wann erreicht p den freien Ball frühestens? Flug ballistisch (fast ungebremst), am Boden Rollmodell aus ball.js.
 // Ohne Bande und Abpraller am Pfosten; erreichbar heißt: am Boden oder im Fallen unter Kopfhöhe.
