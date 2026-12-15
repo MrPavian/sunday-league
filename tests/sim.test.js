@@ -227,11 +227,12 @@ describe('surfaces', () => {
       let n = 0;
       // 36 Spiele: Bei zwölf schwankt das Verhältnis zu sehr (gemessen 2,3 bis 2,8 je nach Engine-Stand,
       // mit 36 Spielen stabil bei 3,1).
-      for (let seed = 1; seed <= 36; seed++) n += drain(createMatch({ seed, pitch: onSurface(id), human: false }), 300).filter((t) => t === 'slide').length;
+      // 72 statt 36 Spiele (2026-12-15, mit Zustimmung des Nutzers): Mit SHOT_PICK 2,47 in 1–36, 3,25 in 37–72.
+      for (let seed = 1; seed <= 72; seed++) n += drain(createMatch({ seed, pitch: onSurface(id), human: false }), 300).filter((t) => t === 'slide').length;
       return n;
     };
     expect(slides('asphalt') * 2.5).toBeLessThan(slides('grass'));
-  }, 180000);
+  }, 360000);
 });
 
 describe('rules & set pieces', () => {

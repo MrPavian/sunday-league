@@ -1,7 +1,7 @@
 // KI am Ball: Entscheidung (Schuss, Pass, Flanke, Dribbling), Steilpass, Zweikampf.
 // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
 import { cap1, errScale, soft, sure, vs } from '../skill.js';
-import { aimZ } from '../shotaim.js';
+import { aimZ, SHOT_PICK, shootRel } from '../shotaim.js';
 import { clamp, dist2d, len, norm } from '../../core/math.js';
 import { hasTrait } from '../../data/traits.js';
 import { attackDir, clampToPitch, distToSegment, getPlayer, wallPush } from '../players.js';
@@ -467,7 +467,8 @@ function aiDecide(m, p, oppGoal) {
   // 59 % der Schüsse aus mehr als 35 % der Feldlänge). Bezug: 7er-Feld (halbe Länge 26 m) bleibt gleich.
   const small = Math.min(1, Math.max(0.75, pitch.halfLength / 22));
   const bigPitch = pitch.halfLength > BIG_PITCH_HL;
-  const rawRange = (10 + soft(p.attrs.shooting) * 5 + (hasTrait(p, 'hammer') ? 4 : 0) + st.shoot + st.risk * 0.8 + brisk * 2.5) * small + Math.max(0, (pitch.halfLength - 20) * 0.45);
+  const rel = shootRel(m, p); // Schussauswahl nach Schusswert (shotaim.js SHOT_PICK), aus = 0
+  const rawRange = (10 + soft(p.attrs.shooting) * 5 + (hasTrait(p, 'hammer') ? 4 : 0) + st.shoot + st.risk * 0.8 + brisk * 2.5 + SHOT_PICK.range * rel) * small + Math.max(0, (pitch.halfLength - 20) * 0.45);
   // Große Plätze (halbe Länge > 30 m): Reichweite deckeln. Ungedeckelt wuchs sie mit Platzlänge und Raffung auf ~40 m
   // (gemessen: Median 31 m, p90 43 m; echte Profiligen im Mittel ~17 m, CIES 2018/19). Kleinere Plätze bleiben unverändert.
   const range = bigPitch ? Math.min(rawRange, SHOT_RANGE.on ? SHOT_RANGE.cap : BIG_RANGE_CAP) : rawRange;
@@ -521,7 +522,8 @@ function aiDecide(m, p, oppGoal) {
   const onTarget = shotOn(m, p, oppGoal);
   // Vollstrecker (profiles.js VOLL): hält den Schuss bei verstellter Bahn seltener zurück.
   const vk = VOLL.on && hasProfile(p, 'vollstrecker') ? VOLL.hold : 1;
-  const hold = !onTarget && ((blockedLane && rng.chance((0.5 - 0.2 * st.risk) * vk)) || (justShot && rng.chance(0.6)));
+  const pk = SHOT_PICK.on ? clamp(1 - SHOT_PICK.hold * rel, 0, 2) : 1; // schwache Schützen halten öfter zurück (SHOT_PICK)
+  const hold = !onTarget && ((blockedLane && rng.chance((0.5 - 0.2 * st.risk) * vk * pk)) || (justShot && rng.chance(0.6)));
   // Aus der eigenen Hälfte zählt ein Tor nicht – dann gar nicht erst schießen.
   const ownHalf = p.pos.x * attackDir(m, p.team) <= 0.3;
   // Spitzer Winkel: von außen nur aus der Nähe abziehen (gemessen vorher: 12 % der Ballbesitze außen

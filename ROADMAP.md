@@ -128,7 +128,12 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    `SHOT_AIM.factor` (`sim/shotaim.js`) eingeschaltet (Nutzerentscheid): Der Schusswert skaliert die ganze Streuung (× 0,5–1,6). 160 Spiele,
    Tor je Schuss schwach/stark 5er 11,2/13,7 → 7,7/15,9 %, 7er 10,1/10,7 → 8,1/13,3 %, 9er 7,4/9,8 → 8,0/12,7 %, Großfeld unverändert.
    qa-fis: ausgewogen ohne Auffälligkeit; stark gegen schwach etwa +1 Tor je Spiel bei gleichen Schüssen und xG. Zielwahl (`aim`) und
-   Streuungssteigung (`slope`) bleiben aus (schwach/uneinheitlich). Offen: Wählen gute Spieler bessere Aktionen (Teil 2)?
+   Streuungssteigung (`slope`) bleiben aus (schwach/uneinheitlich).
+   **Teil 2 (Aktionswahl)**: Ist (60 Spiele je Format, Wert-Drittel innerhalb der Rolle): Pass/Schuss/Verlust-Anteile, Haltezeit,
+   Dribbel- und Passraumgewinn fast gleich; Steilpass +2–3 Punkte, Pass kommt an +4–5, Verlust −1–3; xG je Schuss ohne Unterschied.
+   Nutzerentscheid: Schuss, Pass, Dribbling nacheinander. `SHOT_PICK` (`sim/shotaim.js`) eingeschaltet: Schussweite ± 20 m je Wertpunkt
+   und Zurückhalten bei verstellter Bahn nach Abstand zum Mittel der eigenen Rolle. Schüsse schwach/stark 5er 352/429 → 308/572,
+   7er 352/394 → 300/490; Summe xG gleich; Großfeld fast ohne Wirkung (Weite gedeckelt). Offen: Passwahl, Dribbelwahl.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

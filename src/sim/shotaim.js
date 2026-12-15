@@ -33,3 +33,29 @@ export const aimSlope = () => (SHOT_AIM.on && SHOT_AIM.slope ? SHOT_AIM.sig : 0.
 
 // Faktor auf die ganze Schussstreuung (actions.js shoot).
 export const aimFactor = (m, p) => (SHOT_AIM.on && SHOT_AIM.factor ? clamp(1 + SHOT_AIM.fk * (SHOT_AIM.mid - cap1(vs(m, p, 'shooting'))), SHOT_AIM.fMin, SHOT_AIM.fMax) : 1);
+
+// Schussauswahl nach Schusswert (Folgeauftrag 6 Teil 2, Nutzerentscheid 2026-12-15 „alle drei nacheinander“). Schalter SHOT_PICK, aus =
+// wie vorher (kein Zufallszug mehr oder weniger). Diagnose (60 Spiele je Format, Drittel innerhalb der Rolle): xG je Schuss schwach/stark
+// gleich (5er 0,138/0,131, Großfeld 0,113/0,119) – die Schussweite hängt nur mit 5 m · Wert am Schusswert (± 1 m innerhalb einer Rolle),
+// das Zurückhalten bei verstellter Bahn gar nicht. Bezug ist der Mittelwert der gleichen Rolle im Spiel: Mit dem Mittel aller Feldspieler
+// lagen fast alle Schützen (Stürmer) darüber, und es gab mehr Schüsse (5er +23 %).
+//   range – Meter Schussweite je Wertpunkt über/unter dem Mittel (mal Platzfaktor small). Spielwert.
+//   hold  – Zurückhalten bei verstellter Bahn: Chance · (1 − hold · Abstand zum Mittel). Spielwert.
+// Messung (60 Spiele, Schüsse schwach/mittel/stark, xG je Schuss): 5er 352/378/429 (0,136/0,138/0,130) → 308/348/572 (0,138/0,136/0,116),
+// 7er 352/380/394 → 300/365/490, 9er 411/455/459 → 352/477/488, Großfeld fast gleich (Weite dort gedeckelt). Summe xG gleich.
+// qa-fis: ausgewogen im Rauschen; stark gegen schwach auf 5er/7er etwa 3 Schüsse mehr fürs starke Team, xG/Tore nicht deutlich.
+// Eingeschaltet (Nutzerentscheid 2026-12-15).
+export const SHOT_PICK = { on: true, range: 20, hold: 2 };
+const meanShoot = new WeakMap();
+export function shootRel(m, p) {
+  if (!SHOT_PICK.on) return 0;
+  let means = meanShoot.get(m);
+  if (!means) meanShoot.set(m, (means = new Map()));
+  let v = means.get(p.role);
+  if (v == null) {
+    const f = m.players.filter((q) => q.role === p.role);
+    v = f.reduce((s, q) => s + q.attrs.shooting, 0) / Math.max(1, f.length);
+    means.set(p.role, v);
+  }
+  return p.attrs.shooting - v;
+}
