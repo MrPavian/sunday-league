@@ -17,6 +17,7 @@
 //   slope – Ausführung: Streuung wächst stärker mit schwachem Schusswert (sig statt 0,16 je fehlendem Wertpunkt). Spielwert.
 import { cap1, vs } from './skill.js';
 import { clamp } from '../core/math.js';
+import { roleRel } from './actpick.js';
 
 export const SHOT_AIM = { on: true, aim: false, lo: 0.35, k: 0.5, spread: 0.15, slope: false, sig: 0.24, factor: true, mid: 0.5, fk: 2, fMin: 0.5, fMax: 1.6 };
 
@@ -46,16 +47,4 @@ export const aimFactor = (m, p) => (SHOT_AIM.on && SHOT_AIM.factor ? clamp(1 + S
 // qa-fis: ausgewogen im Rauschen; stark gegen schwach auf 5er/7er etwa 3 Schüsse mehr fürs starke Team, xG/Tore nicht deutlich.
 // Eingeschaltet (Nutzerentscheid 2026-12-15).
 export const SHOT_PICK = { on: true, range: 20, hold: 2 };
-const meanShoot = new WeakMap();
-export function shootRel(m, p) {
-  if (!SHOT_PICK.on) return 0;
-  let means = meanShoot.get(m);
-  if (!means) meanShoot.set(m, (means = new Map()));
-  let v = means.get(p.role);
-  if (v == null) {
-    const f = m.players.filter((q) => q.role === p.role);
-    v = f.reduce((s, q) => s + q.attrs.shooting, 0) / Math.max(1, f.length);
-    means.set(p.role, v);
-  }
-  return p.attrs.shooting - v;
-}
+export const shootRel = (m, p) => (SHOT_PICK.on ? roleRel(m, p, 'shooting') : 0);

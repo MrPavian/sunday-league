@@ -2,6 +2,7 @@
 // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
 import { cap1, errScale, soft, sure, vs } from '../skill.js';
 import { aimZ, SHOT_PICK, shootRel } from '../shotaim.js';
+import { PASS_PICK, passK, passRisk } from '../actpick.js';
 import { clamp, dist2d, len, norm } from '../../core/math.js';
 import { hasTrait } from '../../data/traits.js';
 import { attackDir, clampToPitch, distToSegment, getPlayer, wallPush } from '../players.js';
@@ -568,7 +569,7 @@ function aiDecide(m, p, oppGoal) {
   if (tb) {
     // Je Entscheidung – der Ballführende entscheidet jetzt öfter selbst, daher etwas seltener.
     const seen = tb.margin > 0.4 ? (0.08 + 0.2 * soft(p.attrs.passing)) * (1 - (MIND.on ? MIND_FX.see * mindWeak(p, 'vision') : 0)) : 0; // Übersicht: wer schwach ist, übersieht ihn öfter (mind.js)
-    if (rng.chance(Math.min(0.9, st.through * 0.55 * adherence(m, p) + seen))) {
+    if (rng.chance(Math.min(0.9, st.through * 0.55 * adherence(m, p) + seen * passK(m, p, PASS_PICK.see)))) { // Passwahl nach Wert (actpick.js)
       p.pending = { type: 'pass', through: tb.point, targetId: tb.target.id, lofted: tb.lofted || undefined, ttl: 0.4, cone: -0.6 };
       return;
     }
@@ -679,7 +680,7 @@ function aiDecide(m, p, oppGoal) {
   });
   if (p.seenNow) p.seenNow = null;
   const sees = MIND.on ? 1 - MIND_FX.open * mindWeak(p, 'vision') : 1; // Übersicht: wer schwach ist, übersieht den Freien öfter (mind.js)
-  if (open && rng.chance(Math.min(0.92, (0.25 + 0.35 * soft(p.attrs.passing)) * aiSkill(m, p) * st.passRate * selfish * (1 + CARRY_PASS.k * held) * sees))) p.pending = { type: 'pass', ttl: 0.3, cone: -0.3, optional: true };
+  if (open && rng.chance(Math.min(0.92, (0.25 + 0.35 * soft(p.attrs.passing)) * aiSkill(m, p) * st.passRate * selfish * (1 + CARRY_PASS.k * held) * sees * passK(m, p, PASS_PICK.open)))) p.pending = { type: 'pass', ttl: 0.3, cone: -0.3, optional: true };
   // Ball laufen lassen (QUICK_PLAY.circ): ohne Druck und ohne freien Mann vorn – sicher quer oder zurück, statt in den Jäger zu dribbeln.
   if (QUICK_PLAY.on && QUICK_PLAY.circ && !p.pending && !underPressure && !open && rng.chance(QUICK_PLAY.circ * playQ(m, p))) {
     const safe = seenAll.some((t) => {
@@ -730,7 +731,7 @@ export function throughTarget(m, p, seen = null) {
     const margin = Math.min(chaser, gk) - runner;
     if (m.debugThrough) (m.debugThrough.margins ??= []).push(+margin.toFixed(2));
     // Risiko: Aggressiv spielt man ihn auch ins Laufduell, sicher nur, wenn er frei ist.
-    if (margin < -0.25 - 0.2 * styleOf(m, p.team).risk) continue;
+    if (margin < -0.25 - 0.2 * styleOf(m, p.team).risk - passRisk(m, p)) continue; // guter Passgeber traut sich ins engere Laufduell (actpick.js)
     // Zugestellt? Dann eben gelupft – ungenauer, aber drüber.
     // Wer direkt am Ballführer klebt, ist Druck, kein zugestellter Passweg.
     const lofted = opps.some((o) => dist2d(o.pos, p.pos) > 1.5 && dist2d(o.pos, point) > 2 && distToSegment(o.pos, p.pos, point) < 1.3);

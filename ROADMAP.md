@@ -133,7 +133,10 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Dribbel- und Passraumgewinn fast gleich; Steilpass +2–3 Punkte, Pass kommt an +4–5, Verlust −1–3; xG je Schuss ohne Unterschied.
    Nutzerentscheid: Schuss, Pass, Dribbling nacheinander. `SHOT_PICK` (`sim/shotaim.js`) eingeschaltet: Schussweite ± 20 m je Wertpunkt
    und Zurückhalten bei verstellter Bahn nach Abstand zum Mittel der eigenen Rolle. Schüsse schwach/stark 5er 352/429 → 308/572,
-   7er 352/394 → 300/490; Summe xG gleich; Großfeld fast ohne Wirkung (Weite gedeckelt). Offen: Passwahl, Dribbelwahl.
+   7er 352/394 → 300/490; Summe xG gleich; Großfeld fast ohne Wirkung (Weite gedeckelt).
+   `PASS_PICK` (`sim/actpick.js`) eingeschaltet: Steilpass-Laufduell, Steilpass erkannt und freier Mann vorn nach Passwert relativ zur
+   Rolle. Steilpass-Anteil schwach/stark 9er 10,0/12,7 → 7,6/15,4 %, Großfeld 11,9/14,2 → 9,0/17,8 %; 120 Spielpaare 9er/Großfeld:
+   Tore, Schüsse, xG im Rauschen. Offen: Dribbelwahl.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.
