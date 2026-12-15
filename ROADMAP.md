@@ -136,7 +136,10 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    7er 352/394 → 300/490; Summe xG gleich; Großfeld fast ohne Wirkung (Weite gedeckelt).
    `PASS_PICK` (`sim/actpick.js`) eingeschaltet: Steilpass-Laufduell, Steilpass erkannt und freier Mann vorn nach Passwert relativ zur
    Rolle. Steilpass-Anteil schwach/stark 9er 10,0/12,7 → 7,6/15,4 %, Großfeld 11,9/14,2 → 9,0/17,8 %; 120 Spielpaare 9er/Großfeld:
-   Tore, Schüsse, xG im Rauschen. Offen: Dribbelwahl.
+   Tore, Schüsse, xG im Rauschen.
+   `DRIBBLE_PICK` (`sim/actpick.js`) mit `trick` 6 eingeschaltet: Trickversuche nach Technik relativ zur Rolle; oberes Drittel Tricks
+   Großfeld 1,4 → 2,2 %, 9er 1,8 → 2,5 %, 5er 1,1 → 1,6 %, Verluste unverändert; qa-fis ohne |z| ≥ 3. `press` (bedrängt seltener
+   abspielen) bleibt 0: bei 6 Verluste 7er 17,0 → 20,0 %, 5er 15,8 → 17,8 %. Teil 2 abgeschlossen.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

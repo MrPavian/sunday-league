@@ -32,3 +32,13 @@ export function roleRel(m, p, attr) {
 // Faktor 1 + k · Abstand, begrenzt 0…2; Schalter aus → 1.
 export const passK = (m, p, k) => (PASS_PICK.on ? clamp(1 + k * roleRel(m, p, 'passing'), 0, 2) : 1);
 export const passRisk = (m, p) => (PASS_PICK.on ? PASS_PICK.risk * roleRel(m, p, 'passing') : 0);
+
+// Dribbelwahl nach Technik (Folgeauftrag 6 Teil 2). Diagnose (60 Spiele, Technik-Drittel innerhalb der Rolle): Pass-Anteil 5er
+// 54,6/54,5/56,3 %, Dribbel-Raumgewinn 1,33/1,28/1,36 m, Verlust 17,7/17,1/14,5 % – wer technisch stark ist, behält den Ball nicht öfter.
+//   press – bedrängt abspielen: Chance · (1 − press · Abstand zum Mittel der Rolle); der Starke dribbelt sich eher frei. Spielwert.
+//   trick – Trick versuchen (tricks.js tryTrick): Chance · (1 + trick · Abstand). Spielwert.
+// Je Schlüssel einzeln gemessen (0 = aus). press 3: Pass/Verlust im Rauschen; press 6: Pass 7er 53,8 → 49,1 %, aber Verlust
+// 7er 17,0 → 20,0 %, 5er 15,8 → 17,8 % → aus. trick 6 (oberes Technik-Drittel): Tricks GF 1,4 → 2,2 %, 9er 1,8 → 2,5 %,
+// 5er 1,1 → 1,6 %, Verluste unverändert; qa-fis ohne |z| ≥ 3, Tore im Rauschen. Eingeschaltet (Nutzerentscheid 2026-12-15).
+export const DRIBBLE_PICK = { on: true, press: 0, trick: 6 };
+export const dribbleK = (m, p, k) => (DRIBBLE_PICK.on && k ? clamp(1 + k * roleRel(m, p, 'technique'), 0, 2) : 1);

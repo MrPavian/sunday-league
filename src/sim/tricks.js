@@ -13,6 +13,7 @@ import { attackDir } from './players.js';
 import { hasProfile } from './profiles.js';
 import { acroInjury } from './knocks.js';
 import { styleOf } from './plan.js';
+import { DRIBBLE_PICK, dribbleK } from './actpick.js';
 
 // need: nötige Technik (ein Namens-Streuwert verschiebt sie um bis zu ±0,06).
 export const TRICKS = {
@@ -102,7 +103,7 @@ export function tryTrick(m, p) {
   if (TRICK_SENSE.on && trickOdds(m, p, victim) < TRICK_SENSE.min) return false;
   const st = styleOf(m, p.team);
   const mood = (hasProfile(p, 'solist') ? 1.6 : 1) * (hasProfile(p, 'teamplayer') ? 0.5 : 1) * (1 + 0.3 * (st.risk ?? 0));
-  if (!rng.chance(0.2 * mood)) return false;
+  if (!rng.chance(0.2 * mood * dribbleK(m, p, DRIBBLE_PICK.trick))) return false; // Dribbelwahl nach Technik (actpick.js)
   const kind = rng.pick(rep.tricks);
   p.trickCooldown = m.time + rng.range(3, 6);
   performTrick(m, p, kind, victim);

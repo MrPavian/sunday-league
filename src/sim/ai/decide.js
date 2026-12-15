@@ -2,7 +2,7 @@
 // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
 import { cap1, errScale, soft, sure, vs } from '../skill.js';
 import { aimZ, SHOT_PICK, shootRel } from '../shotaim.js';
-import { PASS_PICK, passK, passRisk } from '../actpick.js';
+import { DRIBBLE_PICK, dribbleK, PASS_PICK, passK, passRisk } from '../actpick.js';
 import { clamp, dist2d, len, norm } from '../../core/math.js';
 import { hasTrait } from '../../data/traits.js';
 import { attackDir, clampToPitch, distToSegment, getPlayer, wallPush } from '../players.js';
@@ -611,7 +611,7 @@ function aiDecide(m, p, oppGoal) {
     }
   }
   const lay = CARRY_SAFE.on ? CARRY_SAFE.lay : 1;
-  if (underPressure && rng.chance(Math.min(0.95, (0.45 + 0.4 * soft(p.attrs.passing)) * aiSkill(m, p) * st.passRate * (1 - 0.2 * st.risk) * selfish * lay))) {
+  if (underPressure && rng.chance(Math.min(0.95, (0.45 + 0.4 * soft(p.attrs.passing)) * aiSkill(m, p) * st.passRate * (1 - 0.2 * st.risk) * selfish * lay * dribbleK(m, p, -DRIBBLE_PICK.press)))) { // Dribbelwahl (actpick.js)
     p.pending = { type: 'pass', ttl: 0.3, cone: PRESS_OUT.on ? PRESS_OUT.cone : -0.2 };
     return;
   }
