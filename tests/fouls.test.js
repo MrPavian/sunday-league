@@ -254,7 +254,8 @@ describe('Fouls im Spielgeschehen', () => {
   it('Zeitraffer-Lauf mit Schiri erzeugt Fouls verschiedener Art und bleibt konsistent (Mannschaft in Unterzahl, Phase gültig)', () => {
     const kinds = new Set();
     let cards = 0;
-    for (let seed = 1; seed <= 6; seed++) {
+    // 12 statt 6 Spiele (2026-12-15, mit Zustimmung des Nutzers): Mit SHOT_AIM.factor kamen in Seeds 1–6 nur 2 Foularten vor.
+    for (let seed = 1; seed <= 12; seed++) {
       const m = createMatch({ seed, pitch: PITCHES.rasenplatz, human: false, duration: 150 });
       m.noKnocks = true; // sentOff soll nur die Platzverweise enthalten
       let dismissed = 0;

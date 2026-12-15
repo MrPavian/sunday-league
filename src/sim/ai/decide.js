@@ -1,6 +1,7 @@
 // KI am Ball: Entscheidung (Schuss, Pass, Flanke, Dribbling), Steilpass, Zweikampf.
 // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
 import { cap1, errScale, soft, sure, vs } from '../skill.js';
+import { aimZ } from '../shotaim.js';
 import { clamp, dist2d, len, norm } from '../../core/math.js';
 import { hasTrait } from '../../data/traits.js';
 import { attackDir, clampToPitch, distToSegment, getPlayer, wallPush } from '../players.js';
@@ -208,7 +209,7 @@ export function outfieldIntent(m, p, dt) {
       p.firstTry = m.pass;
       if (m.rng.chance(sure(0.35 + 0.45 * cap1(vs(m, p, 'technique')), vs(m, p, 'technique')))) {
         const gw = pitch.goalHalfWidth;
-        p.pending = { type: 'shoot', power: clamp(0.35 + dist2d(p.pos, oppGoal) / 20, 0.4, 0.9), target: { x: oppGoal.x, z: (m.rng.chance(0.5) ? 1 : -1) * m.rng.range(gw * 0.4, gw * 1.0) }, ttl: 0.35, first: true };
+        p.pending = { type: 'shoot', power: clamp(0.35 + dist2d(p.pos, oppGoal) / 20, 0.4, 0.9), target: { x: oppGoal.x, z: aimZ(m, p, gw, 0.4, 1.0) }, ttl: 0.35, first: true };
       }
     }
     if (d < 0.3) return { move: { x: 0, z: 0 }, sprint: false };
@@ -532,7 +533,7 @@ function aiDecide(m, p, oppGoal) {
       type: 'shoot',
       power: clamp(0.3 + dGoal / 20, 0.35, 0.95),
       // Die KI zielt auf die Ecken – mal drin, mal knapp daneben.
-      target: { x: oppGoal.x, z: (rng.chance(0.5) ? 1 : -1) * rng.range(gw * 0.45, gw * 1.05) },
+      target: { x: oppGoal.x, z: aimZ(m, p, gw, 0.45, 1.05) }, // Zielwahl nach Schusswert (shotaim.js SHOT_AIM.aim)
       ttl: 0.3,
       turn: facingDot < 0.3 || undefined,
     };
@@ -543,7 +544,7 @@ function aiDecide(m, p, oppGoal) {
   const space = !m.players.some((o) => o.team !== p.team && o.role !== 'gk' && dist2d(o.pos, p.pos) < 3 && (o.pos.x - p.pos.x) * toG.x + (o.pos.z - p.pos.z) * toG.z > 0);
   if (!hold && !ownHalf && angleOk && dGoal >= range && dGoal < longRange && facingDot > 0.5 && space && (p.attrs.shooting > 0.55 || hasTrait(p, 'hammer')) && rng.chance((0.18 + brisk * 0.12) * (1 + 0.3 * st.risk))) {
     const gw = pitch.goalHalfWidth;
-    p.pending = { type: 'shoot', power: 0.95, target: { x: oppGoal.x, z: (rng.chance(0.5) ? 1 : -1) * rng.range(gw * 0.4, gw * 1.0) }, ttl: 0.3 };
+    p.pending = { type: 'shoot', power: 0.95, target: { x: oppGoal.x, z: aimZ(m, p, gw, 0.4, 1.0) }, ttl: 0.3 };
     return;
   }
   // Doppelpass: Die Wand spielt direkt in den Lauf zurück.

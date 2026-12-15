@@ -120,7 +120,15 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    (Nutzerentscheid): `LINE_SEEN` (`ai/team.js`) – Angreifer sehen die tiefste Linie der letzten 0,5 s; Abseits ohne Befehl 2,5 → 2,9,
    press:hoch 4,3 → 5,1, sonst im Rauschen; die Falle bleibt auch damit ohne eigene Wirkung (bleibt an, schadet nicht).
    **Folgeauftrag 5 abgeschlossen** (Restverteidigung, hohes Pressing, Kettenhöhe je Stufe, Abseitsfalle/-linie). Offen: Presser-Duell
-   (Durchspielen am Presser 65–75 %) recherchieren und bewerten.
+   (Durchspielen am Presser 65–75 %) recherchieren und bewerten – erledigt: keine Ligawerte gefunden; Passquote im Spiel frei/unter Druck
+   68/58 % (7er), 77/63 % (Großfeld) liegt in der Richtung echter Daten; Duell bleibt unverändert.
+   **Folgeauftrag 6 (individuelle Aktionen), 2026-12-15.** Ist (60 Spiele, Wert-Drittel schwach/mittel/stark): Zweikämpfe trennen gut
+   (10–19 Punkte), Pass und Annahme wenig (3–5), Tor je Schuss auf 5er/7er gar nicht nach Schusswert (Großfeld 8 → 22 %). Ursache: Die KI
+   zielt für jeden Schützen gleich in die Ecke; Wucht, Müdigkeit und KI-Grundstreuung hängen nicht am Wert und verdünnen den Unterschied.
+   `SHOT_AIM.factor` (`sim/shotaim.js`) eingeschaltet (Nutzerentscheid): Der Schusswert skaliert die ganze Streuung (× 0,5–1,6). 160 Spiele,
+   Tor je Schuss schwach/stark 5er 11,2/13,7 → 7,7/15,9 %, 7er 10,1/10,7 → 8,1/13,3 %, 9er 7,4/9,8 → 8,0/12,7 %, Großfeld unverändert.
+   qa-fis: ausgewogen ohne Auffälligkeit; stark gegen schwach etwa +1 Tor je Spiel bei gleichen Schüssen und xG. Zielwahl (`aim`) und
+   Streuungssteigung (`slope`) bleiben aus (schwach/uneinheitlich). Offen: Wählen gute Spieler bessere Aktionen (Teil 2)?
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

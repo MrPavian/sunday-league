@@ -70,7 +70,8 @@ describe('Gewohnheiten', () => {
         // blieben 24 Messpunkte (vorher 82), der Anteil schwankte 0,38–0,58.
         // 120 statt 60 Spiele (2026-12-08, mit Zustimmung des Nutzers): Mit BUILD_SAFE.gk 0,71 in 3001–3060, 0,92 in 3061–3120
         // (zusammen 0,80, ohne Gewohnheit 0,46).
-        for (let seed = 3001; seed <= 3120; seed++) {
+        // 240 statt 120 Spiele (2026-12-15, mit Zustimmung des Nutzers): Mit SHOT_AIM.factor 0,74 in 3001–3120, 0,82 in 3121–3240.
+        for (let seed = 3001; seed <= 3240; seed++) {
           const pitch = PITCHES.rasenplatz;
           HABITS.on = true;
           const m = createMatch({ seed, pitch, human: false, duration: matchDuration(pitch), aiCoach: false });
@@ -101,5 +102,5 @@ describe('Gewohnheiten', () => {
     const off = share(false);
     expect(on).toBeGreaterThan(0.75); // gemessen 0,90 (60 Spiele)
     expect(on).toBeGreaterThan(off + 0.2); // ohne: 0,52
-  }, 480000);
+  }, 960000);
 });

@@ -1,4 +1,5 @@
 import { styleOf } from './plan.js';
+import { SHOT_AIM, aimFactor, aimSlope } from './shotaim.js';
 import { POSSESS } from './possess.js';
 import { HEAD_SHOT } from './headshot.js';
 import { BUILD_SAFE } from './buildsafe.js';
@@ -271,11 +272,12 @@ function shoot(m, p, a, fatigue) {
   const power = clamp(a.power ?? 0.5, 0.1, 1);
   // Streuung: Technik, Müdigkeit, Wucht. Die KI streut etwas mehr als der Mensch,
   // der selbst zielt – sonst treffen Amateure wie Profis.
-  const sigma = (0.025 + 0.16 * (1 - cap1(vs(m, p, 'shooting')))) * errScale(vs(m, p, 'shooting')) + 0.08 * STAMINA.skill * fatigue + 0.05 * power + (hammer ? 0.03 : 0) + (p.id === m.controlledId ? 0 : 0.005 + (aiSkill(m, p) < 1 ? 0.05 : aiSkill(m, p) > 1 ? -0.015 : 0));
+  const sigma = (0.025 + aimSlope() * (1 - cap1(vs(m, p, 'shooting')))) /* Streuung je Wertpunkt: shotaim.js SHOT_AIM.slope */ * errScale(vs(m, p, 'shooting')) + 0.08 * STAMINA.skill * fatigue + 0.05 * power + (hammer ? 0.03 : 0) + (p.id === m.controlledId ? 0 : 0.005 + (aiSkill(m, p) < 1 ? 0.05 : aiSkill(m, p) > 1 ? -0.015 : 0));
+  const sigmaAll = SHOT_AIM.on ? sigma * aimFactor(m, p) : sigma; // Schusswert skaliert die ganze Streuung (shotaim.js SHOT_AIM.factor)
   // Elfmeter: in Ruhe platziert, ohne Gegner am Fuß – deutlich weniger Streuung.
   // Ebene 3: Wer bedrängt abzieht, streut mehr – nervöse Spieler noch mehr.
   // Direktabnahme und Schuss aus der Drehung sind schwerer zu platzieren.
-  dir = rotate(dir, rng.gauss() * sigma * (isShaken(m, p) ? HUMAN.shakenAim : 1) * (a.placed ? 0.35 : pressureChaos(m, p)) * (a.first ? 1.2 : 1) * (a.turn ? 1.25 : 1) * (flat?.aimBoost ?? 1) * clutchAim(m, p));
+  dir = rotate(dir, rng.gauss() * sigmaAll * (isShaken(m, p) ? HUMAN.shakenAim : 1) * (a.placed ? 0.35 : pressureChaos(m, p)) * (a.first ? 1.2 : 1) * (a.turn ? 1.25 : 1) * (flat?.aimBoost ?? 1) * clutchAim(m, p));
   let speed = (8 + 18 * power) * (0.85 + 0.15 * soft(p.attrs.shooting)) * (hammer ? 1.15 : 1) * (flat?.shotBoost ?? 1);
   let vy = 0.8 + 5 * power * power + Math.abs(rng.gauss()) * 1.2 * (1 - cap1(vs(m, p, 'shooting'))) * power;
   const lob = a.overWall && a.target ? overWall(m, p, a.target) : null;
