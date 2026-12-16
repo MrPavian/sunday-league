@@ -156,6 +156,23 @@ export function movePlayer(m, p, intent, dt, leaders) {
   }
 }
 
+// Rechteck um die Platzmitte (|x| < a, |z| < b), das kein Hindernis berührt – einmal je Hindernisliste (fest je Platz). Ein Hindernis
+// liegt außerhalb, wenn es in x ganz jenseits von a oder in z ganz jenseits von b liegt; sonst wird die Seite gekürzt, die weniger kostet.
+const OBS_FREE = new WeakMap();
+function freeBox(pitch, obs) {
+  let a = pitch.halfLength + 5, b = pitch.halfWidth + 5;
+  for (const r of obs) {
+    const gx = Math.max(r.x0, -r.x1), gz = Math.max(r.z0, -r.z1);
+    if (gx >= a || gz >= b) continue;
+    if (gx <= 0 && gz <= 0) a = b = 0;
+    else if (gz > 0 && (gx <= 0 || gz / b >= gx / a)) b = gz;
+    else a = gx;
+  }
+  const fb = { a, b };
+  OBS_FREE.set(obs, fb);
+  return fb;
+}
+
 export function clampPlayer(pitch, p, x, z) {
   const zMax = pitch.boundary === 'lines' ? pitch.halfWidth + 1.2 : pitch.halfWidth - 0.3;
   p.pos.x = clampWallX(pitch, x, z);
@@ -163,7 +180,10 @@ export function clampPlayer(pitch, p, x, z) {
   // Nicht in Hindernissen stehen (Jackenhaufen an den Pfosten, Getränkekisten, Trainerbänke – shelter.js): Wer hineinläuft, wird an die
   // nächste Kante geschoben. Vorher stand auf dem Parkplatz in 0,18 % der Bilder ein Spieler im Jackenhaufen, auf dem Großfeld in der
   // Trainerbank (2026-12-08, 6 Spiele je Platz).
-  for (const r of walkObstacles(pitch)) {
+  const obs = walkObstacles(pitch);
+  const fb = OBS_FREE.get(obs) ?? freeBox(pitch, obs);
+  if (Math.abs(p.pos.x) < fb.a && Math.abs(p.pos.z) < fb.b) return; // innen: in keinem Hindernis (nur schneller, gleiches Ergebnis)
+  for (const r of obs) {
     const { x: px, z: pz } = p.pos;
     if (px <= r.x0 || px >= r.x1 || pz <= r.z0 || pz >= r.z1) continue;
     const dx0 = px - r.x0, dx1 = r.x1 - px, dz0 = pz - r.z0, dz1 = r.z1 - pz;

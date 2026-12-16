@@ -154,6 +154,9 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    **Klumpen behoben (teilweise), 2026-12-16:** Ursache Restverteidigung – die zwei Zusteller standen am selben Fleck. `REST.spread`
    0,5 eingeschaltet (Nutzerentscheid): Klumpen 5er 0,58 → 0,28, 7er 0,62 → 0,28, 9er 0,89 → 0,45, 11er 0,42 → 0,23 (Ausgangsstand
    0,13–0,18); qa-fis nur Abwehr breiter, Gegner-xG gleich. Zweite Bälle bleiben (Stochern erobert den Ball, Nutzerentscheid).
+   **Rechenzeit, 2026-12-16 (bitgleich):** Hindernis-Vorabtest in `clampPlayer`, Listen der Restverteidigung einmal je Schritt,
+   Abstände vor dem Sortieren in `updateTactics`, Linienverlauf ohne Neuaufbau. Abwechselnd gemessen (bester von 4): 7er 1094 →
+   1049 ms, Großfeld 3399 → 3168 ms je Spiel (−4 / −7 %). Rest ist Spiellogik; mehr nur mit seltenerer Taktikrechnung (nicht bitgleich).
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

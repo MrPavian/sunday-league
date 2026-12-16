@@ -176,7 +176,11 @@ export function updateTactics(m, dt) {
     if (!Number.isFinite(min)) return 0;
     // Angreifer sehen das Herausrücken verzögert (LINE_SEEN): die tiefste Linie der letzten react Sekunden.
     if (LINE_SEEN.on && pitch.offside) {
-      const h = ((m.lineHist ??= [[], []])[t] = m.lineHist[t].filter((e) => m.time - e.t < LINE_SEEN.react));
+      // Ältere Einträge vorn abschneiden statt die Liste je Schritt neu zu bauen (Zeit läuft nur vorwärts: gleiches Ergebnis).
+      const h = (m.lineHist ??= [[], []])[t];
+      let k = 0;
+      while (k < h.length && !(m.time - h[k].t < LINE_SEEN.react)) k++;
+      if (k) h.splice(0, k);
       h.push({ t: m.time, v: min });
       for (const e of h) if (e.v < min) min = e.v;
     }
@@ -193,11 +197,15 @@ export function updateTactics(m, dt) {
     // Stellungsspiel (mind.js, Fehler-Modell): wer schwach steht, braucht länger zurück in die Position.
     // Laufwunder (profiles.js LUNG): ist schneller wieder hinten.
     const caughtUp = (p) => m.time - lost < (MIND.on ? CAUGHT_TIME * (1 + MIND_FX.caught * mindWeak(p, 'positioning')) : CAUGHT_TIME) * (LUNG.on && hasProfile(p, 'laufwunder') ? LUNG.caught : 1) && (p.pos.x - ball.pos.x) * s > 1.5;
-    const pool = m.players
-      .filter((p) => p.team === team && p.role !== 'gk' && p.id !== m.controlledId && !caughtUp(p))
-      .sort((a, b) => dist2d(a.pos, target) - dist2d(b.pos, target));
+    // Je Spieler einmal prüfen und den Abstand zum Ball einmal rechnen (gleiches Ergebnis wie vorher, nur schneller).
+    const pool = [], caught = [], dT = new Map();
+    for (const p of m.players) if (p.team === team && p.role !== 'gk' && p.id !== m.controlledId) {
+      if (caughtUp(p)) caught.push(p);
+      else (pool.push(p), dT.set(p, dist2d(p.pos, target)));
+    }
+    pool.sort((a, b) => dT.get(a) - dT.get(b));
     // Sie sprinten zurück in ihre Position gegen den Ball – pressen nicht mit, aber es kostet Kraft.
-    for (const p of m.players) if (p.team === team && p.role !== 'gk' && p.id !== m.controlledId && caughtUp(p)) {
+    for (const p of caught) {
       const a = anchor(m, p, false);
       m.tactics[p.id] = { type: 'zone', ...clampToPitch(pitch, a.x, a.z) };
     }
@@ -251,7 +259,8 @@ export function updateTactics(m, dt) {
       const dirG = norm(ownGoal.x - ball.pos.x, ownGoal.z - ball.pos.z);
       const dG = Math.min(3.5, dist2d(ball.pos, ownGoal) * 0.5);
       const coverPt = { x: ball.pos.x + dirG.x * dG, z: ball.pos.z + dirG.z * dG };
-      rest.sort((a, b) => dist2d(a.pos, coverPt) - dist2d(b.pos, coverPt));
+      const dC = new Map(rest.map((q) => [q, dist2d(q.pos, coverPt)]));
+      rest.sort((a, b) => dC.get(a) - dC.get(b));
       const cover = rest.shift();
       if (cover) {
         const dir = norm(ownGoal.x - ball.pos.x, ownGoal.z - ball.pos.z);

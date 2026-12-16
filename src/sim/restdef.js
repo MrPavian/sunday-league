@@ -28,22 +28,31 @@ import { attackDir, clampToPitch } from './players.js';
 // 7er Tore ausgewogen 1,13 → 1,87 (z 2,2, xG +0,18). Eingeschaltet mit 0,5 (Nutzerentscheid 2026-12-16).
 export const REST = { on: true, n: 2, gap: 2, side: 0.8, behind: 4, keepMid: true, play: true, maxX: 0, maxBack: 0.45, spread: 0.5 };
 
+// Zusteller und vorderste Gegner je Team, einmal je Schritt: restSpot läuft nur in updateTactics (support.js supportSpot), dort
+// bewegt sich niemand; m.tactics wird je Schritt neu angelegt und dient als Schlüssel. Nur schneller, gleiches Ergebnis.
+const LISTS = new WeakMap();
+function lists(m, team, s) {
+  let c = m.tactics ? LISTS.get(m.tactics) : [null, null]; // ohne m.tactics (Einzeltest): ohne Zwischenspeicher
+  if (!c) LISTS.set(m.tactics, (c = [null, null]));
+  if (c[team]) return c[team];
+  let defs = m.players.filter((q) => q.team === team && q.role === 'def' && q.state === 'normal').sort((a, b) => a.home.x * s - b.home.x * s);
+  // Ungerade Kette (z. B. 9er mit drei Verteidigern): der zentrale bleibt im Raum, nur die übrigen stellen zu (keepMid).
+  if (REST.keepMid && defs.length % 2 === 1 && defs.length >= 3) {
+    const mid = defs.reduce((a, b) => (Math.abs(a.home.z) <= Math.abs(b.home.z) ? a : b));
+    defs = defs.filter((q) => q !== mid);
+  }
+  // gegnerische Feldspieler, die am weitesten Richtung unseres Tores stehen
+  const opps = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.state === 'normal').sort((a, b) => a.pos.x * s - b.pos.x * s);
+  return (c[team] = { chosen: defs.slice(0, REST.n), opps });
+}
+
 // Platz für den Verteidiger p bei eigenem Ballbesitz oder null.
 export function restSpot(m, p) {
   if (!REST.on || p.role !== 'def' || p.state !== 'normal' || (REST.play && (m.phase !== 'play' || (m.setPiece && !m.setPiece.taken)))) return null;
   const s = attackDir(m, p.team), { ball, pitch } = m;
-  let defs = m.players.filter((q) => q.team === p.team && q.role === 'def' && q.state === 'normal').sort((a, b) => a.home.x * s - b.home.x * s);
-  // Ungerade Kette (z. B. 9er mit drei Verteidigern): der zentrale bleibt im Raum, nur die übrigen stellen zu (keepMid).
-  if (REST.keepMid && defs.length % 2 === 1 && defs.length >= 3) {
-    const mid = defs.reduce((a, b) => (Math.abs(a.home.z) <= Math.abs(b.home.z) ? a : b));
-    if (mid === p) return null;
-    defs = defs.filter((q) => q !== mid);
-  }
-  const chosen = defs.slice(0, REST.n);
+  const { chosen, opps } = lists(m, p.team, s);
   const i = chosen.indexOf(p);
   if (i < 0) return null;
-  // gegnerische Feldspieler, die am weitesten Richtung unseres Tores stehen
-  const opps = m.players.filter((o) => o.team !== p.team && o.role !== 'gk' && o.state === 'normal').sort((a, b) => a.pos.x * s - b.pos.x * s);
   const o = opps[i];
   if (!o) return null;
   const x = Math.max(Math.min(o.pos.x * s - REST.gap, ball.pos.x * s - REST.behind, pitch.halfLength * REST.maxX), ball.pos.x * s - pitch.halfLength * REST.maxBack);
