@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { REST, restSpot } from '../src/sim/restdef.js';
 
-// Restverteidigung (restdef.js REST, Folgeauftrag 5), eingeschaltet (Nutzerentscheid 2026-12-14).
+// Restverteidigung (restdef.js REST, Folgeauftrag 5), eingeschaltet (Nutzerentscheid 2026-12-14); Mindestabstand spread
+// eingeschaltet (Nutzerentscheid 2026-12-16).
 const pl = (id, team, role, x, z) => ({ id, team, role, state: 'normal', pos: { x, z }, home: { x, z } });
 const scene = (defs) => {
   const opp = [pl(10, 1, 'fwd', -10, 4), pl(11, 1, 'fwd', -8, -6), pl(12, 1, 'mid', 5, 0)];
@@ -31,5 +32,15 @@ describe('Restverteidigung', () => {
     expect(restSpot(m, l)).not.toBeNull();
     m.setPiece = { taken: false };
     expect(restSpot(m, l)).toBeNull();
+  });
+  it('zwei Zusteller halten quer Abstand, auch wenn die Gegner dicht beieinander stehen', () => {
+    expect(REST.spread).toBeGreaterThan(0);
+    const d1 = pl(1, 0, 'def', -20, -8), d2 = pl(2, 0, 'def', -20, 8);
+    const m = scene([d1, d2]);
+    m.players[2].pos.z = 1; // die zwei vordersten Gegner fast nebeneinander
+    m.players[3].pos.z = -1;
+    const a = restSpot(m, d1), b = restSpot(m, d2);
+    expect(Math.abs(a.z - b.z)).toBeGreaterThanOrEqual(REST.spread * 25 - 1e-9);
+    expect(a.z).toBeLessThan(b.z); // jeder auf der Seite seines Systemplatzes
   });
 });

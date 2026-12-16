@@ -112,11 +112,14 @@ Konter enden auf dem 11er seltener in einem Abschluss.
 | Schüsse je Mannschaft | 14,6 → 12,8 | 11,5 → 12,1 | 14,9 → 16,9 ! | 12,3 → 10,8 |
 | xG je Mannschaft | 2,02 → 1,76 | 1,35 → 1,45 | 1,57 → 1,62 | 1,61 → 1,46 |
 | Tore je Mannschaft | 1,97 → 1,40 | 1,57 → 1,13 | 1,67 → 1,77 | 1,63 → 1,40 |
-| E Ballverlust ohne Pass („loose“, schwach / stark) | 12,4 / 11,2 → 20,4 / 19,4 % !! | 16,1 / 14,2 → 21,2 / 22,0 % !! | 24,1 / 19,9 → 30,7 / 29,1 % !! | 24,4 / 20,4 → 29,2 / 28,9 % !! |
+| E gewonnene zweite Bälle (`loose`, schwach / stark; offen nach Zweikampf, Block, Verspringer, Kopfball, Parade) | 12,4 / 11,2 → 20,4 / 19,4 % !! | 16,1 / 14,2 → 21,2 / 22,0 % !! | 24,1 / 19,9 → 30,7 / 29,1 % !! | 24,4 / 20,4 → 29,2 / 28,9 % !! |
 
 **Befund:** Mehr Kombinationsspiel (Pässe je Ballbesitz, Steilpässe), auf 9er/11er bessere Passquote. Chancen und Tore bei
-gleich starken Mannschaften sind auf 5er und 11er etwas weniger (< 2 SE). **Rückschritt:** Der Anteil der Ballbesitze, die ohne
-Pass oder Schuss verloren gehen, ist in allen Formaten um 5–9 Punkte gestiegen.
+gleich starken Mannschaften sind auf 5er und 11er etwas weniger (< 2 SE). Es gibt deutlich mehr zweite Bälle (offene Bälle nach
+Zweikampf, Block, Verspringer usw.), +5–9 je Mannschaft und Spiel. Ballverluste je Ballbesitz-Phase (`choicediag`) sind dagegen
+gesunken oder gleich (nach Passwert-Drittel schwach/mittel/stark): 5er 19,5/18,2/15,7 → 16,9/16,2/15,8 %,
+11er 23,1/21,0/19,8 → 19,4/19,6/17,2 %. *Korrektur 2026-12-16: In der ersten Fassung stand hier fälschlich
+„Ballverlust ohne Pass“ – `loose` zählt gewonnene zweite Bälle (`src/sim/analytics.js`).*
 
 ### 2.6 Determinismus und Rechenzeit
 
@@ -146,15 +149,36 @@ heute auf dieser Maschine ~90 µs je 1/60-s-Schritt.
 **Gemessene Rückschritte**
 - Rechenzeit +19 % (5er) bis +52 % (11er).
 - Spieler stehen 3- bis 5-mal so oft dicht beieinander (< 5 m); auf 5er/7er seltener jemand frei anspielbar.
-- Ballverlust ohne Pass oder Schuss in allen Formaten +5–9 Punkte.
+- Mehr zweite Bälle (+5–9 je Mannschaft und Spiel); Ursache vor allem Stochern erobert den Ball (`77f4c7c`, gewollt) und mehr Verspringer/Luftlöcher.
 - Hohes Pressing gewinnt auf 9er/11er seltener hoch den Ball (PPDA schlechter).
 - 11er: Konter enden seltener in einem Abschluss (19,9 → 15,2 %).
 - 5er: beste Anspielstation seltener gewählt (55,7 → 50,4 %).
 
 **Offen**
-- Ursache der Klumpen und der höheren Ballverluste (vermutlich zusammenhängend: mehr Läufe und Unterstützung in Ballnähe).
+- Klumpen: Ursache gefunden – Restverteidigung (`1118f72`), die zwei Zusteller standen oft am selben Fleck; siehe Nachtrag.
 - Rechenzeit: `updateTactics` und `supportSpot` als erste Kandidaten.
 - Stilunterschiede wirken kaum auf Tore; Angriff gegen geordneten Gegner (Aufgabe #19) und Spiel bei Führung (`LEAD`, #35) offen.
 - Stärke-Abstand: Niveau n+3 gegen n auf 9er/11er 4,9–5,7 zu 0,1–0,3 Toren – ob das zu deutlich ist, ist nicht gegen echte Daten
   geprüft.
 - Darstellung (Folgeauftrag 7) nur an Einzelposen geprüft; Gerätetest steht aus.
+
+## 4. Nachtrag 2026-12-16: Klumpen und zweite Bälle
+
+Messung je Stand mit Commit-Proben (7er, 10 Spiele, Klumpen-Paare < 5 m je Probe am Ball): Sprung 0,22 → 0,62 mit `1118f72`
+(Restverteidigung `REST`), davon fast alles Verteidiger–Verteidiger-Paare (7er 0,02 → 0,37, 11er 0,02 → 0,26). Die zwei Zusteller
+stellten sich vor die zwei vordersten Gegner; standen diese dicht beieinander, landeten beide am selben Fleck. Neu `REST.spread`:
+mindestens 0,5 · halbe Breite Abstand quer, jeder auf seiner Seite (Nutzerentscheid, eingeschaltet).
+
+| Klumpen-Paare | Ausgangsstand | vorher | spread 0,5 |
+|---|---|---|---|
+| 5er | 0,14 | 0,58 | 0,28 |
+| 7er | 0,13 | 0,62 | 0,28 |
+| 9er | 0,18 | 0,89 | 0,45 |
+| 11er | 0,14 | 0,42 | 0,23 |
+
+qa-fis mit spread 0,5 gegen vorher (550 Spiele je Format): ab 3 SE nur die Abwehr breiter (5er +0,5 m, gewollt); Gegner-xG gleich;
+7er Tore ausgewogen 1,13 → 1,87 (z 2,2, xG +0,18 – nicht nachgemessen).
+
+Zweite Bälle: Sprung der Stocher-Ballgewinne 0,2 → 6,3 je Spiel (7er) mit `77f4c7c` (Zweikampf annehmen, Stochern erobert den Ball,
+freigegeben); Verspringer 14 → 20 und Luftlöcher 6,8 → 10 je Spiel stiegen schrittweise. Bleibt so (Nutzerentscheid).
+

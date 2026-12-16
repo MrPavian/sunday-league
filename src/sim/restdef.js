@@ -20,7 +20,13 @@ import { attackDir, clampToPitch } from './players.js';
 // Block höchstens +1,7 m. qa-fis: mehr Druck nach Ballverlust (+7 … +14 Punkte), weniger Gegner-xG in mehreren Tests; dafür eigene
 // Passquote in einigen Stilen −3 … −4 Punkte, Konterabschlüsse ≤ 10 s 7er 40,6 → 35,5 %, 9er 32,2 → 27,1 %.
 // Eingeschaltet (Nutzerentscheid 2026-12-14).
-export const REST = { on: true, n: 2, gap: 2, side: 0.8, behind: 4, keepMid: true, play: true, maxX: 0, maxBack: 0.45 };
+// spread (Folgeauftrag 8, Klumpen): Stehen die zwei vordersten Gegner nah beieinander, landeten beide Zusteller fast am selben Fleck
+// (7er Verteidiger-Paare < 5 m je Probe 0,02 → 0,37, Großfeld 0,02 → 0,26). Mit spread > 0 halten die zwei Zusteller quer mindestens
+// spread · halbe Breite Abstand, jeder auf der Seite seines Systemplatzes. Spielwert, 0 = aus (bitgleich).
+// Gemessen (10 Spiele je Format, Klumpen-Paare < 5 m je Probe, 0 / 0,3 / 0,5): 5er 0,58/0,45/0,28, 7er 0,62/0,46/0,28, 9er 0,89/0,72/0,45,
+// Großfeld 0,42/0,28/0,23 (Ausgangsstand 02dff2b 0,13–0,18). qa-fis 0,5: nur die Abwehr breiter (5er +0,5 m, ≥ 3 SE), Gegner-xG gleich,
+// 7er Tore ausgewogen 1,13 → 1,87 (z 2,2, xG +0,18). Eingeschaltet mit 0,5 (Nutzerentscheid 2026-12-16).
+export const REST = { on: true, n: 2, gap: 2, side: 0.8, behind: 4, keepMid: true, play: true, maxX: 0, maxBack: 0.45, spread: 0.5 };
 
 // Platz für den Verteidiger p bei eigenem Ballbesitz oder null.
 export function restSpot(m, p) {
@@ -33,12 +39,18 @@ export function restSpot(m, p) {
     if (mid === p) return null;
     defs = defs.filter((q) => q !== mid);
   }
-  const i = defs.slice(0, REST.n).indexOf(p);
+  const chosen = defs.slice(0, REST.n);
+  const i = chosen.indexOf(p);
   if (i < 0) return null;
   // gegnerische Feldspieler, die am weitesten Richtung unseres Tores stehen
   const opps = m.players.filter((o) => o.team !== p.team && o.role !== 'gk' && o.state === 'normal').sort((a, b) => a.pos.x * s - b.pos.x * s);
   const o = opps[i];
   if (!o) return null;
   const x = Math.max(Math.min(o.pos.x * s - REST.gap, ball.pos.x * s - REST.behind, pitch.halfLength * REST.maxX), ball.pos.x * s - pitch.halfLength * REST.maxBack);
-  return { ...clampToPitch(pitch, x * s, o.pos.z * REST.side, 1), rest: true };
+  let z = o.pos.z * REST.side;
+  if (REST.spread && chosen.length === 2 && opps.length >= 2) {
+    const partner = chosen[1 - i], pz = opps[1 - i].pos.z * REST.side, min = REST.spread * pitch.halfWidth;
+    if (Math.abs(z - pz) < min) z = (z + pz) / 2 + (p.home.z < partner.home.z ? -0.5 : 0.5) * min;
+  }
+  return { ...clampToPitch(pitch, x * s, z, 1), rest: true };
 }

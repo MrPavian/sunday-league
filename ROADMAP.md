@@ -149,8 +149,11 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    **Folgeauftrag 8 (Validierung), 2026-12-16** (`docs/FIS-2.0-44-VALIDIERUNG.md`, kein Spielcode geändert): Ausgangsstand `02dff2b`
    gegen heute, gleiche Seeds/Kader, 5er/7er/9er/11er. Besser: Klasse wirkt über die Aktionswahl (Steilpass-Effekt 11er 0,55 → 3,85),
    Spielverständnis trennt die Passwahl, Dritter Mann 1,3 → 5,9 (11er), Gegendruck +8–13 Punkte, Kurzpass klar unterscheidbar.
-   Schlechter: Rechenzeit +19 % (5er) bis +52 % (11er), Klumpen < 5 m ×3–5, Ballverlust ohne Pass +5–9 Punkte, hohes Pressing
+   Schlechter: Rechenzeit +19 % (5er) bis +52 % (11er), Klumpen < 5 m ×3–5 (Ursache Restverteidigung), mehr zweite Bälle (+5–9, Stochern erobert den Ball), hohes Pressing
    9er/11er seltener hoch erfolgreich, 5er beste Passwahl 55,7 → 50,4 %. Neue Werkzeuge `spacediag`, `choicediag`, `perfdiag`.
+   **Klumpen behoben (teilweise), 2026-12-16:** Ursache Restverteidigung – die zwei Zusteller standen am selben Fleck. `REST.spread`
+   0,5 eingeschaltet (Nutzerentscheid): Klumpen 5er 0,58 → 0,28, 7er 0,62 → 0,28, 9er 0,89 → 0,45, 11er 0,42 → 0,23 (Ausgangsstand
+   0,13–0,18); qa-fis nur Abwehr breiter, Gegner-xG gleich. Zweite Bälle bleiben (Stochern erobert den Ball, Nutzerentscheid).
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.
