@@ -22,7 +22,7 @@ import { FIGHTER, LUNG, SPRINT, hasProfile, pressCrowd, pressureChaos } from './
 import { fooled, tryTrick } from './tricks.js';
 import { PINGPONG, STRENGTH_FX, strengthOf } from './strength.js';
 import { headerDuelFoul } from './fouls.js';
-import { STAMINA_DRAIN } from './pitch.js';
+import { STAMINA_DRAIN, STAMINA_FIT } from './pitch.js';
 import { secondWind } from './mentality.js';
 import { chaseDrain } from './comeback.js';
 import { tiredLag } from './tiredshape.js';
@@ -88,6 +88,7 @@ export function movePlayer(m, p, intent, dt, leaders) {
   let drain = sprint ? 0.02 : speed > 2 ? 0.0012 : -0.008;
   if (drain > 0) {
     drain *= STAMINA.drain * (STAMINA_DRAIN[m.pitch.base ?? m.pitch.id] ?? 1);
+    if (STAMINA_FIT.on) drain *= STAMINA_FIT.k[m.pitch.base ?? m.pitch.id] ?? 1; // Nacheichung (pitch.js STAMINA_FIT)
     drain *= (1.3 - 0.6 * p.attrs.stamina) * (m.pitch.heat ?? 1) * (m.pitch.heavy ?? 1); // Hitze und tiefer Boden kosten Kraft
     if (hasTrait(p, 'pferdelunge')) drain *= 0.5;
     if (hasTrait(p, 'raucher')) drain *= 1.3;

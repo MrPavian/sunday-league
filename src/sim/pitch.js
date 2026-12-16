@@ -198,4 +198,9 @@ export const HALL = {
 // Sprintschwelle, und Ausdauer wirkte kaum (docs/KONZEPT-SPIELERSTAERKE.md, 11.4). Bisektion mit 12 Spielen je Schritt (Großfeld 6),
 // gerundet; die Unterschiede je Platz kommen von der Spiellänge (actions.js shortGame).
 export const STAMINA_DRAIN = { parkplatz: 0.61, hinterhof: 0.67, park: 0.56, ascheplatz: 0.41, rasenplatz: 0.29, sportplatz: 0.19, grossfeld: 0.15, halle: 0.67 };
+// Nachgeeicht (#19, 2026-12-16): Seit der Eichung kamen viele Laufschichten dazu; gemessen (30 Spiele, ausgewogen) fielen die Läufe über
+// 5 m/s in den letzten 15 % gegenüber den ersten 15 % um 49 % (5er) bis 66 % (9er), im Mittelfeld 69–76 % – über dem Zielband 35–45 %
+// (Mohr 2003, s. o.). Mit Schalter wird der Verbrauch je Platz mit k multipliziert (Bisektion auf 40 %). Aus = wie vorher (bitgleich).
+// Bisektion (16 Spiele je Schritt), Nachprüfung mit 40 Spielen je Platz (Rückgang schwankt dabei um etwa ± 8 Punkte), Werte gemittelt.
+export const STAMINA_FIT = { on: true, k: { parkplatz: 0.75, hinterhof: 0.75, park: 0.78, ascheplatz: 0.84, rasenplatz: 0.62, sportplatz: 0.65, grossfeld: 0.63, halle: 0.69 } };
 export const PITCHES = { parkplatz: PARKING_LOT, hinterhof: BACKYARD, park: PARK, ascheplatz: ASH_PITCH, rasenplatz: LAWN_PITCH, sportplatz: NINE_PITCH, grossfeld: BIG_PITCH, halle: HALL };

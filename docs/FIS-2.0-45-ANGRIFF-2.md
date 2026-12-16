@@ -71,3 +71,25 @@ den Ball (Laufziel vor dem Ball 7er 80 %, Großfeld 62 %), steht aber dahinter (
 Beide bleiben aus; der Code bleibt (`tests/nachruecken.test.js`). Auf dem Großfeld führt meist ein Stürmer den Ball ins Drittel (75 %),
 das Mittelfeld kommt aus der Tiefe, nicht aus einem Lauf neben dem Ball.
 
+
+## 7. Kraftverlauf nachgeeicht (`STAMINA_FIT`, an, Nutzerentscheid „Einschalten“)
+
+Zielband: 35–45 % weniger schnelle Läufe in den letzten 15 % gegenüber den ersten 15 % des Spiels
+([Mohr, Krustrup & Bangsbo 2003](https://read.qxmd.com/read/12848386), Eichung vom 30.10.). Gemessen (30 Spiele, ausgewogen, Läufe über
+5 m/s) lag der Rückgang inzwischen bei 49 % (5er) bis 66 % (9er), im Mittelfeld bei 69–76 %. `STAMINA_FIT.k` multipliziert den Verbrauch je
+Platz (Bisektion mit 16 Spielen je Schritt, zwei Nachprüfungen mit je 40 Spielen, Werte gemittelt; Rückgang streut um etwa ± 8 Punkte).
+
+| Platz | k | Rückgang Nachprüfung 1 / 2 |
+|---|---|---|
+| Parkplatz | 0,75 | 49 / 53 % |
+| Hinterhof | 0,75 | 30 / 33 % |
+| Park | 0,78 | 46 / 33 % |
+| Ascheplatz | 0,84 | 46 / 37 % |
+| Rasenplatz | 0,62 | 47 / 47 % |
+| Sportplatz | 0,65 | 46 / 42 % |
+| Großfeld | 0,63 | 44 / 43 % |
+| Halle | 0,69 | 37 % |
+
+Breiter Vergleich (qa-fis, 550 Spiele je Format): nur zwei Größen mit |z| ≥ 3, beide 5er (`through` 2,93 → 1,67; `taskDist` 5,01 → 5,42);
+Tore im Rauschen (|z| ≤ 1,9). Mittelfeld beim Eintritt ins Angriffsdrittel (20 Spiele): 7er −6,8 → −5,8 m hinter dem Ball, Großfeld
+−14,6 → −12,3 m (vor dem Ball 7 → 9 %). Kraft ist also nicht die Hauptursache des Rückstands. Test: `tests/kraftverlauf.test.js`.

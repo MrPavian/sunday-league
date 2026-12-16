@@ -163,6 +163,8 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    `QUICK_PLAY.direct` (aus): Dribbel- gegen Passverluste getauscht, Tore weniger. Engpass: vorn steht kaum einer frei. Alles aus.
    Angriffsordnung (Nutzerentscheid): Mittelfeld will vor den Ball, kommt aber nicht hinterher (Großfeld 12,9 m hinter dem Ball).
    `CATCH_UP` (Nachsprint) und `CARRY_WAIT` (Ballführender wartet) gebaut, aus: 7er etwas mehr vor dem Ball, Großfeld ohne Wirkung.
+   Kraftverlauf nachgeeicht (`STAMINA_FIT` in `sim/pitch.js`, an): Rückgang schneller Läufe war 49–66 %, jetzt im Zielband 35–45 %
+   (Mohr 2003); breit kaum Wirkung, Mittelfeld Großfeld 14,6 → 12,3 m hinter dem Ball.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.
