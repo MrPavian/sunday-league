@@ -28,6 +28,37 @@ function limpLayer(st) {
   model.plaster.visible = hurt;
 }
 
+// Neigung aus der Simulation (MatchView BODY_SIM.lean): lean > 0 vor (Antritt), < 0 zurück (Bremsen); roll = Kurvenlage.
+function leanLayer(st) {
+  const { bn, lean, roll, state } = st;
+  if (state !== 'normal' || (!lean && !roll)) return;
+  bn.spine.rotation.x += lean;
+  bn.head.rotation.x -= lean * 0.7; // der Blick bleibt nach vorn
+  bn.spine.rotation.z += roll;
+  bn.hips.rotation.z += roll * 0.4;
+}
+
+// Ball verspringt (MatchView BODY_SIM.misc, Ereignis miscontrol): misc = { t 0…1, side ±1, under }. Verspringer: Ball prallt
+// vom Fuß weg, Oberkörper zurück, Arme raus; unter dem Fuß durch: Fuß kommt zu spät, Blick hinterher. Winkel gewählt.
+function miscLayer(st) {
+  const { bn, misc, state } = st;
+  if (!misc || misc.t >= 1 || state !== 'normal') return;
+  const k = Math.sin(Math.PI * Math.min(1, misc.t * 1.2));
+  const s = misc.side > 0 ? 'R' : 'L';
+  if (misc.under) {
+    legTo(bn, s, -0.35, 0.25, 0.45, k);
+    bn.spine.rotation.x += 0.2 * k;
+    bn.head.rotation.x += 0.45 * k;
+  } else {
+    legTo(bn, s, -0.7, 0.55, 0.2, k);
+    bn.spine.rotation.x -= 0.25 * k;
+    bn.head.rotation.x += 0.25 * k;
+  }
+  armTo(bn, 'L', -0.25, 1.0, -0.4, k);
+  armTo(bn, 'R', -0.25, 1.0, -0.4, k);
+  st.face = 'surprised';
+}
+
 function kickLayer(st) {
   const { bn, model, dt, state, kick, kickAnim, kickTail, kickPrep, kickFoot } = st;
   // Schuss/Pass als Schicht über dem Laufen: Ausholen (kickPrep) blendet ein, Kontakt und Durchschwung
@@ -119,7 +150,7 @@ function headerLayer(st) {
 }
 
 // Ballannahme (Gameplay 2.0, Punkt 27): hoher Ball mit der Brust (Oberkörper zurück, Arme seitlich) oder dem Oberschenkel
-// (Knie hoch, Arme zum Ausbalancieren). ctrl = { kind: 'brust'|'schenkel', t 0…1 }. Winkel gewählt, Vorzeichen wie bei den Gesten
+// (Knie hoch, Arme zum Ausbalancieren). ctrl = { kind: 'brust'|'schenkel'|'fuss', t 0…1 }. Winkel gewählt, Vorzeichen wie bei den Gesten
 // (spine.rotation.x < 0 = zurück, upperLeg.rotation.x < 0 = nach vorn).
 function controlLayer(st) {
   const { bn, ctrl } = st;
@@ -130,6 +161,14 @@ function controlLayer(st) {
     bn.head.rotation.x += 0.3 * k;
     armTo(bn, 'L', -0.55, 0.95, -0.45, k);
     armTo(bn, 'R', -0.55, 0.95, -0.45, k);
+  } else if (ctrl.kind === 'fuss') {
+    // Flache Annahme (BODY_SIM.foot): Fuß dem Ball entgegen, Knie locker zum Abfedern, Blick zum Ball.
+    const s = ctrl.side > 0 ? 'R' : 'L';
+    legTo(bn, s, -0.45, 0.35, 0.3, k);
+    armTo(bn, 'L', -0.15, 0.55, -0.4, k);
+    armTo(bn, 'R', -0.15, 0.55, -0.4, k);
+    bn.spine.rotation.x += 0.12 * k;
+    bn.head.rotation.x += 0.35 * k;
   } else {
     const s = ctrl.side > 0 ? 'R' : 'L';
     legTo(bn, s, -1.35, 1.25, 0.35, k);
@@ -343,6 +382,7 @@ function finishLayer(st) {
 // Die Ebenen in fester Reihenfolge.
 const LAYERS = [
   limpLayer, // Schürfwunde: humpeln, Pflaster
+  leanLayer, // Vorlage, Rücklage, Kurvenlage aus der Simulation
   kickLayer, // Schuss und Pass (Ausholen, Kontakt, Ausklingen)
   keeperReadyLayer, // Torwart: Bereitschaft, Breitmachen
   keeperThrowLayer, // Torwart: Abwurf
@@ -351,7 +391,8 @@ const LAYERS = [
   keeperJumpLayer, // Torwart: Absprung zum hohen Ball
   keeperPunchLayer, // Torwart: Fausten
   headerLayer, // Kopfball
-  controlLayer, // Ballannahme mit Brust oder Oberschenkel
+  controlLayer, // Ballannahme mit Brust, Oberschenkel oder flach mit dem Fuß
+  miscLayer, // Ball verspringt
   wallLayer, // Mauer springt hoch und dreht sich weg
   trickLayer, // Trick am Ball
   fooledLayer, // ausgetrickst
@@ -389,7 +430,7 @@ const st = {};
 // nach rechts), duelShield 0…1 (Ball abschirmen: Rücken zum Gegner) und duelPush 0…1 (Kontakt: kurzer Stoß).
 // Fouls: act (Name der Pose, ACTS), actT (Sekunden seit dem Foul), actS (Seite ±1), actVr (Variation 0…1, nie Zufall), actW (Überblendung 0…1);
 // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
-export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, slideT = -1, ctrl = null, wallJump = 0 }) {
+export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, slideT = -1, ctrl = null, wallJump = 0, lean = 0, roll = 0, misc = null }) {
   const bn = model.bones;
   resetPose(model);
   model.bones.hood.scale.setScalar(HIDDEN);
@@ -428,6 +469,9 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
   st.throwT = throwT;
   st.jump = jump;
   st.ctrl = ctrl;
+  st.lean = lean;
+  st.roll = roll;
+  st.misc = misc;
   st.wallJump = wallJump;
   st.punch = punch;
   st.getUp = getUp;

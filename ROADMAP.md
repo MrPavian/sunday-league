@@ -140,6 +140,12 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    `DRIBBLE_PICK` (`sim/actpick.js`) mit `trick` 6 eingeschaltet: Trickversuche nach Technik relativ zur Rolle; oberes Drittel Tricks
    Großfeld 1,4 → 2,2 %, 9er 1,8 → 2,5 %, 5er 1,1 → 1,6 %, Verluste unverändert; qa-fis ohne |z| ≥ 3. `press` (bedrängt seltener
    abspielen) bleibt 0: bei 6 Verluste 7er 17,0 → 20,0 %, 5er 15,8 → 17,8 %. Teil 2 abgeschlossen.
+   **Folgeauftrag 7 (3D-Darstellung), 2026-12-16.** Ist: Blickrichtung und Drehtempo, Tricks, ausgetrickst, Zweikampf/Abschirmen,
+   Grätsche, Fouls, Annahme Brust/Oberschenkel und Luftloch folgen schon der Simulation. Neu (`BODY_SIM` in `render/MatchView.js`,
+   eingeschaltet, Simulation bitgleich): Vorlage/Rücklage/Kurvenlage aus der Tempoänderung der Simulation (leanK · atan(a/g), Totzone
+   2 m/s²; 7er |Vorlage| Mittel 1°, p90 9°, p99 16°; ohne Totzone wippte der Oberkörper mit 7°), Reaktion auf Verspringer (Ereignis
+   miscontrol, 5er ~11, Großfeld ~29 je Spiel) und flache Annahme (Ereignis touch nach fremdem Ballkontakt, 100–160 je Spiel).
+   Test `tests/koerper_sim.test.js`. Offen: Sichtprüfung im laufenden Spiel auf dem Gerät.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

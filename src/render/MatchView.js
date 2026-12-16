@@ -67,6 +67,18 @@ const CTRL_CHEST = 1.0;
 const CTRL_HIGH = 1.6;
 const CTRL_T = 0.45;
 const WALL_T = 0.6;
+// Körper folgt der Simulation (Folgeauftrag 7), je Ebene ein Schalter; nur Darstellung, keine eigene Entscheidung:
+//   lean – Vorlage beim Antritt, Rücklage beim Bremsen, Kurvenlage: aus der Geschwindigkeitsänderung der Simulation (p.vel) im
+//          Blickrahmen (p.facing). Neigung = leanK · atan(a / g): physikalische Gleichgewichtslage, gedämpft. Geglättet mit leanRate
+//          (1/s), unter leanDz (m/s²) keine Neigung – die KI regelt ihr Tempo ständig nach, ohne Totzone wippte der Oberkörper
+//          (7er, 3 Spiele: |Vorlage| Mittel 7°, mit Totzone 1°, p90 9°, p99 16°). Alle drei Spielwerte. Antritt (ACCEL nach
+//          Tempo), Bremsen und Kurvenlauf (INERTIA) kommen so je Spieler aus der Simulation.
+//   misc – Ball verspringt (Ereignis miscontrol): Arme raus, Oberkörper zurück bzw. Fuß zu spät, Blick zum Ball (MISC_T s).
+//   foot – flache Annahme (Ereignis touch, Ball unter CTRL_LOW, vorher von einem anderen gespielt): Fuß dem Ball entgegen (FOOT_T s).
+export const BODY_SIM = { lean: true, leanK: 0.5, leanRate: 5, leanDz: 2, misc: true, foot: true }; // eingeschaltet (Nutzerentscheid 2026-12-16)
+const MISC_T = 0.45;
+const FOOT_T = 0.3;
+const GRAV = 9.81;
 const REF_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal' };
 const WARM_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: null };
 const WARM_OUT = {};
@@ -100,6 +112,26 @@ const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) 
 
 // Überträgt den Simulationszustand auf die 3D-Modelle. Auch Ersatzspieler
 // bekommen ein Modell – sichtbar ist nur, wer auf dem Platz steht.
+// Neigung aus der Beschleunigung der Simulation (BODY_SIM.lean): vorwärts/seitlich im Blickrahmen, weich geglättet. Ein Sprung im
+// Tempo über ACC_JUMP m/s² (Versetzen bei Standards) zählt nicht; außerhalb des normalen Zustands (Grätsche, Sturz) keine Neigung.
+const ACC_JUMP = 30;
+const deadZone = (a) => Math.sign(a) * Math.max(0, Math.abs(a) - BODY_SIM.leanDz);
+export function bodyLean(m, p, yaw, dt, o) {
+  const pv = m.pvel ?? (m.pvel = { x: p.vel.x, z: p.vel.z });
+  let ax = dt > 0 ? (p.vel.x - pv.x) / dt : 0;
+  let az = dt > 0 ? (p.vel.z - pv.z) / dt : 0;
+  pv.x = p.vel.x;
+  pv.z = p.vel.z;
+  if (Math.hypot(ax, az) > ACC_JUMP || p.state !== 'normal') ax = az = 0;
+  const sy = Math.sin(yaw);
+  const cy = Math.cos(yaw);
+  const k = Math.min(1, dt * BODY_SIM.leanRate);
+  m.accF = (m.accF ?? 0) + (ax * sy + az * cy - (m.accF ?? 0)) * k;
+  m.accS = (m.accS ?? 0) + (ax * cy - az * sy - (m.accS ?? 0)) * k;
+  o.lean = BODY_SIM.leanK * Math.atan(deadZone(m.accF) / GRAV);
+  o.roll = -BODY_SIM.leanK * Math.atan(deadZone(m.accS) / GRAV);
+}
+
 export class MatchView {
   constructor(scene, match) {
     this.scene = scene;
@@ -111,6 +143,7 @@ export class MatchView {
     // Fouls, Pfiff, Karten (reactions.js): Szenen der Beteiligten, Gesten der anderen, Ausgeschlossene auf dem Weg vom Platz.
     this.shown = new Map(); // zuletzt gezeigte Stelle je Figur { x, z, yaw }: so ist beim Pfiff noch zu sehen, wo wer stand
     this.prevBall = { x: 0, y: 0, z: 0 };
+    this.prevTouch = null;
     this.fouls = [];
     this.cues = new Map();
     this.walkers = [];
@@ -372,6 +405,12 @@ export class MatchView {
         const y = match.ball.pos.y;
         const tp = mt && match.players.find((q) => q.id === e.playerId);
         if (tp && tp.role !== 'gk' && y > CTRL_LOW && y < CTRL_HIGH) mt.ctrl = { kind: y > CTRL_CHEST ? 'brust' : 'schenkel', t: 0, side: variation(e.playerId, match.time) < 0.5 ? -1 : 1 };
+        else if (BODY_SIM.foot && tp && tp.role !== 'gk' && y <= CTRL_LOW && this.prevTouch !== e.playerId && !(tp.kickAnim > 0)) mt.ctrl = { kind: 'fuss', t: 0, side: kickFoot(tp, match.ball, mt.footPref) };
+      }
+      if (e.type === 'miscontrol' && BODY_SIM.misc) {
+        const mt = this.models.get(e.playerId);
+        const tp = mt && match.players.find((q) => q.id === e.playerId);
+        if (tp && tp.role !== 'gk') (mt.ctrl = null), (mt.misc = { t: 0, side: kickFoot(tp, match.ball, mt.footPref), under: e.kind === 'unterfuss' });
       }
       if (e.type === 'slide' || e.type === 'scrape') this.soil(e.playerId, 0.12);
       else if (e.type === 'tackle' || e.type === 'poke_won') this.soil(e.playerId, 0.03);
@@ -1061,8 +1100,13 @@ export class MatchView {
       o.catchT = 0;
       o.jump = p.jumpAnim > 0 ? 1 - p.jumpAnim / 0.5 : 0;
       // Ballannahme läuft (CTRL_T Sekunden), Mauer springt mit dem Freistoß (WALL_T Sekunden).
-      if (m.ctrl && (m.ctrl.t += dt / CTRL_T) >= 1) m.ctrl = null;
+      if (m.ctrl && (m.ctrl.t += dt / (m.ctrl.kind === 'fuss' ? FOOT_T : CTRL_T)) >= 1) m.ctrl = null;
       o.ctrl = p.state === 'normal' ? m.ctrl : null;
+      if (m.misc && (m.misc.t += dt / MISC_T) >= 1) m.misc = null;
+      o.misc = p.state === 'normal' ? m.misc : null;
+      o.lean = 0;
+      o.roll = 0;
+      if (BODY_SIM.lean) bodyLean(m, p, angle, dt, o);
       const wsp = match.setPiece;
       o.wallJump = wsp?.type === 'freekick' && wsp.taken && match.wallIds?.includes(p.id) && wsp.takenAt != null ? Math.max(0, (match.time - wsp.takenAt) / WALL_T) : 0;
       o.punch = p.punchAnim > 0 ? 1 - p.punchAnim / 0.35 : 0;
@@ -1239,6 +1283,7 @@ export class MatchView {
       animatePlayer(this.referee, REF_ANIM);
       this.blob(this.referee, r.pos.x, r.pos.z);
     }
+    this.prevTouch = match.ball.lastTouch;
     this.prevBall.x = match.ball.pos.x;
     this.prevBall.y = match.ball.pos.y;
     this.prevBall.z = match.ball.pos.z;
