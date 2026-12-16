@@ -45,6 +45,21 @@ function passRate(on, circ) {
 describe('Ein- und zweikontaktiges Spiel (QUICK_PLAY)', () => {
   it('Schalter ist aus', () => {
     expect(keep.on).toBe(false);
+    expect(keep.direct).toBe(false);
+  });
+  it('direct: circ spielt den sicheren Mitspieler direkt an (#19)', () => {
+    QUICK_PLAY.on = true;
+    QUICK_PLAY.circ = 1;
+    QUICK_PLAY.direct = true;
+    let hit = 0;
+    for (let k = 0; k < 40; k++) {
+      const { m, carrier } = scene();
+      for (let j = 0; j < k; j++) m.rng.next();
+      outfieldIntent(m, carrier, 1 / 60);
+      const mate = m.players.find((p) => p.team === 0 && p.role !== 'gk' && p !== carrier && Math.abs(p.pos.z - 5) < 1e-9);
+      if (carrier.pending?.type === 'pass' && carrier.pending.targetId === mate.id && !carrier.pending.optional) hit++;
+    }
+    expect(hit).toBeGreaterThan(0);
   });
   it('circ: ohne Druck spielt er öfter quer oder zurück ab', () => {
     const off = passRate(false, keep.circ), on = passRate(true, 1);

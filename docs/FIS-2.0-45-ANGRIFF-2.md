@@ -1,0 +1,58 @@
+# FIS 2.0 – Angriff gegen geordneten Gegner, Teil 2 (#19): Diagnose
+
+Stand 2026-12-16. Nutzerentscheid „Tiefere Diagnose“. Vorher: `docs/FIS-2.0-25-ANGRIFF.md` (6.12.), `docs/FIS-2.0-31-BALLVERLUSTE.md` (7.12.).
+Neu im Code nur der Unterschalter `QUICK_PLAY.direct` (aus; `QUICK_PLAY` insgesamt aus, bitgleich).
+
+## 1. Ist (posdiag, 60 Spiele je Format, ausgewogen gegen ausgewogen)
+
+| | 5er | 7er | 9er | Großfeld |
+|---|---|---|---|---|
+| geordnete Ballbesitze (≥ 4 s) | 12 % | 18 % | 27 % | 39 % |
+| davon Strafraum mit Ball erreicht | 73 % | 43 % | 18 % | 6,1 % (6.12.: 4,5 %) |
+| Ende mit Ballverlust „Zweikampf“ (posdiag) | 23 % | 25 % | 33 % | 45 % |
+| Tore aus geordnetem Angriff je Spiel | 0,75 | 0,92 | 1,07 | 1,53 (6.12.: 1,30) |
+
+## 2. Woran geordnete Ballbesitze beim Gegner enden (`endsdiag`, 20 Spiele, letztes Ereignis ≤ 2 s davor)
+
+| je Spiel (Anteil) | 5er | 7er | 9er | Großfeld |
+|---|---|---|---|---|
+| Pass abgefangen / zu weit | 3,9 (55 %) | 6,0 (52 %) | 9,0 (42 %) | 9,8 (31 %) |
+| beim Führen abgelaufen, ohne Zweikampf | 1,1 (16 %) | 1,8 (15 %) | 4,9 (23 %) | 9,4 (29 %) |
+| Gegner grätscht / Zweikampf | 0,2 | 1,1 | 1,6 | 4,1 (13 %) |
+| Gegner stochert | 1,1 | 1,6 | 3,0 | 3,4 (10 %) |
+| eigener Kopfball verloren | – | 0,1 | 0,9 | 3,3 (10 %) |
+| übrige (Kopfball Gegner, Verspringer, Luftloch, Block) | 0,8 | 1,2 | 2,2 | 2,2 |
+
+„Zweikampf“ in posdiag heißt: verloren ≥ 3 s nach dem letzten eigenen Pass – also Dribbling, freie Bälle, Kopfbälle zusammen.
+
+## 3. Die Entscheidung vor dem Dribbel-Verlust (Werkzeug im Scratch, 20 Spiele je Format)
+
+Bei der letzten Entscheidung des Ballführenden vor dem Verlust (Großfeld; andere Formate ähnlich):
+- bedrängt (Gegner < 2,2 m vor ihm) nur 15 %; nächster Gegner meist 2,2–7 m entfernt;
+- frei vorn (Regel der KI: ≥ 3 m vor ihm oder außen, ≤ 16 m, Passweg frei) nur 17 %, irgendwo frei (3–16 m) 58 %;
+- Pass/Schuss geplant 3 %; der Verlust kommt 0,25–0,6 s nach der Entscheidung, vor der nächsten.
+
+Der Spieler dribbelt also weiter, weil vorn keiner frei ist, und der Gegner ist da, bevor er wieder entscheidet.
+
+## 4. Geprüfte Eingriffe (posdiag 60 Spiele je Format; Tore gesamt 5er / 7er / 9er / Großfeld)
+
+| Variante | Strafraum (geordnet) Großfeld | Tore geordnet Großfeld | Tore gesamt |
+|---|---|---|---|
+| heute | 6,1 % | 1,53 | 3,05 / 3,03 / 2,60 / 2,85 |
+| `BLOCK.release` allein (Abspiel vor dem Kontakt) | 5,9 % | 1,62 | 3,02 / 3,05 / 2,17 / 2,83 |
+| `PRESS_RESIST` (sofort entscheiden, wenn ein Gegner anläuft) | 5,5 % | 1,63 | 2,40 / 2,05 / 2,70 / 2,48 |
+| `QUICK_PLAY.circ` (ohne Druck sicher quer/zurück) | 5,7 % | 1,52 | 3,27 / 2,85 / 3,12 / 2,97 |
+| `circ` + `direct` (sicheren Mitspieler direkt anspielen) | 4,9 % | 1,13 | 3,42 / 2,60 / 3,07 / 2,73 |
+| `circ` + `direct` + `PRESS_RESIST` | 5,4 % | 1,33 | 2,45 / 2,22 / 2,22 / 2,17 |
+
+Befund zu `circ`: Ohne `direct` wirkte er nicht, weil ein freiwilliger KI-Pass (actions.js `pass`, `optional`) nur gespielt wird,
+wenn die Zielbewertung ≥ 0,35 ist; die Bewertung hängt an der Blickrichtung (0,25 + 0,75 · Richtung), Pässe quer/zurück aus dem
+Dribbling nach vorn bleiben darunter. Mit `direct` mehr und sicherere Pässe (+0,2 je Ballbesitz, Passquote +1–2 Punkte), aber nicht
+weniger Dribbel-Verluste. Mit `PRESS_RESIST` dazu: Stochern Großfeld 3,4 → 1,3, Pass abgefangen 9,8 → 15,9, Tore in allen Formaten
+weniger – Dribbel- gegen Passverluste getauscht wie am 7.12.
+
+## 5. Ergebnis
+
+Kein Eingriff an der Entscheidung des Ballführenden hilft: Weniger Dribbel-Verluste werden zu Passverlusten, und es fallen weniger
+Tore (vor allem nach Ballgewinn). Der Engpass liegt vor der Entscheidung: vorn steht kaum einer frei (Eintritt ins Angriffsdrittel
+Großfeld 0,86 Mitspieler vor dem Ball gegen 3,2 Gegner). Alle Schalter bleiben aus; der Code bleibt.

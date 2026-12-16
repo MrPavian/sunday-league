@@ -1,4 +1,4 @@
-// Druck bei Annahme und Pass – Diagnose (ändert keinen Spielcode): node integdiag.mjs <repo> [--n=30] [--set=…]
+// Geordnete Ballbesitze (≥ 4 s): Ende, Strafraum erreicht, Pässe, Mitspieler vor dem Ball, Tore – Diagnose (ändert keinen Spielcode): node posdiag.mjs <repo> [--n=30] [--set=…]
 import { spawn } from 'node:child_process';
 const R = (await import('node:path')).resolve((process.argv[2]?.startsWith('--') ? undefined : process.argv[2]) ?? new URL('../..', import.meta.url).pathname);
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);

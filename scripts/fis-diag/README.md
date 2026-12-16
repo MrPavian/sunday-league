@@ -1,7 +1,7 @@
 # FIS-Diagnosewerkzeuge
 
 Messcode zu den FIS-2.0-Berichten (`docs/FIS-2.0-*.md`), Nutzerentscheid A1 2026-12-08 (`docs/FIS-2.0-43-ARCHITEKTUR-2.md`).
-Ändert keinen Spielcode. Alle Werkzeuge lesen das Repository, in dem sie liegen (oder den Pfad als erstes Argument; `spacediag`, `choicediag`, `perfdiag` über `R=<pfad>`), und nehmen
+Ändert keinen Spielcode. Alle Werkzeuge lesen das Repository, in dem sie liegen (oder den Pfad als erstes Argument; `spacediag`, `choicediag`, `perfdiag`, `endsdiag` über `R=<pfad>`), und nehmen
 Schalter mit `--set="datei#OBJEKT.key=wert;…"` (z. B. `--set=src/sim/deeppass.js#DEEP_PASS.on=false`).
 
 Prüfsumme (bitgleich): `node scripts/fis-hash.mjs > a.txt` – nach einer Änderung mit Schalter aus muss `diff` leer sein.
@@ -32,6 +32,7 @@ Prüfsumme (bitgleich): `node scripts/fis-hash.mjs > a.txt` – nach einer Ände
 | `spacediag.mjs <format> <n>` | frei anspielbar, vor dem Ball, Korridore, Klumpen, Läufe, Hinterlaufen, Dritter Mann, Kombis | Folgeauftrag 4, 8 (44) |
 | `choicediag.mjs <format> <n>` | Aktionswahl am Ball je Wert-Drittel (Passen, Technik, Schuss) | Folgeauftrag 6, 8 (44) |
 | `perfdiag.mjs <format> <n>` | Rechenzeit je Spiel und Schritt (ein Prozess) | Folgeauftrag 8 (44) |
+| `endsdiag.mjs <format> <n>` | Woran geordnete Ballbesitze enden (Pass, abgelaufen, Zweikampf, Stochern, Kopfball, Verspringer) | 45 |
 
 Mehrteilige Werkzeuge (`--part`) laufen in vier Teilen parallel, z. B.:
 `for k in 0 1 2 3; do node scripts/fis-diag/throughdiag.mjs --n=40 --part=$k & done > t.jsonl; wait; node scripts/fis-diag/throughsum.mjs < t.jsonl`

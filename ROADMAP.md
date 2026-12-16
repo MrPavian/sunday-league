@@ -157,6 +157,10 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    **Rechenzeit, 2026-12-16 (bitgleich):** Hindernis-Vorabtest in `clampPlayer`, Listen der Restverteidigung einmal je Schritt,
    Abstände vor dem Sortieren in `updateTactics`, Linienverlauf ohne Neuaufbau. Abwechselnd gemessen (bester von 4): 7er 1094 →
    1049 ms, Großfeld 3399 → 3168 ms je Spiel (−4 / −7 %). Rest ist Spiellogik; mehr nur mit seltenerer Taktikrechnung (nicht bitgleich).
+   **#19 Angriff gegen geordneten Gegner, Teil 2, 2026-12-16** (`docs/FIS-2.0-45-ANGRIFF-2.md`, Diagnose): Großfeld Strafraum aus
+   geordnetem Angriff 6,1 %; Enden: Pass 31 %, beim Führen abgelaufen 29 %, Zweikampf/Stochern 23 %, Kopfball 10 %. Vor dem Dribbel-
+   Verlust war der Ballführende meist nicht bedrängt und vorn keiner frei. `BLOCK.release`, `PRESS_RESIST`, `QUICK_PLAY.circ` und neu
+   `QUICK_PLAY.direct` (aus): Dribbel- gegen Passverluste getauscht, Tore weniger. Engpass: vorn steht kaum einer frei. Alles aus.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

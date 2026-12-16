@@ -407,7 +407,10 @@ export const CARRY_SAFE = { on: true, lay: 2, turn: false, shield: false };
 //           zurück (Mitspieler gap…reach m entfernt, kein Gegner im Umkreis 2,5 m, Passweg frei).
 //   tempo – Wer besser ist, entscheidet beim Dribbeln schneller neu: Bedenkzeit · (1 − tempo · Qualität).
 // Qualität: Passen (mit MIND-Schicht Übersicht), 0…1. Alle Werte Spielwerte.
-export const QUICK_PLAY = { on: false, circ: 0.5, gap: 4, reach: 16, tempo: 0.4 };
+//   direct – (#19, 2026-12-16) circ spielt den sicheren Mitspieler direkt an. Ohne direct lief der Pass über die freiwillige Passwahl
+//           (actions.js pass, Schwelle 0,35), die Pässe quer/zurück über die Blickrichtung fast immer verwirft – circ wirkte nicht
+//           (Großfeld: Pässe je Ballbesitz, Verluste, Tore unverändert). Wahl: der sichere Mitspieler, der am weitesten vorn steht.
+export const QUICK_PLAY = { on: false, circ: 0.5, gap: 4, reach: 16, tempo: 0.4, direct: false };
 const playQ = (m, p) => (MIND.on ? mindOf(p, 'vision') : cap1(vs(m, p, 'passing')));
 export const PRESS_RESIST = { on: false, early: true, radius: 6, ttc: 0.6, quick: 0.15 };
 export function pressComing(m, p) {
@@ -683,13 +686,17 @@ function aiDecide(m, p, oppGoal) {
   if (open && rng.chance(Math.min(0.92, (0.25 + 0.35 * soft(p.attrs.passing)) * aiSkill(m, p) * st.passRate * selfish * (1 + CARRY_PASS.k * held) * sees * passK(m, p, PASS_PICK.open)))) p.pending = { type: 'pass', ttl: 0.3, cone: -0.3, optional: true };
   // Ball laufen lassen (QUICK_PLAY.circ): ohne Druck und ohne freien Mann vorn – sicher quer oder zurück, statt in den Jäger zu dribbeln.
   if (QUICK_PLAY.on && QUICK_PLAY.circ && !p.pending && !underPressure && !open && rng.chance(QUICK_PLAY.circ * playQ(m, p))) {
-    const safe = seenAll.some((t) => {
+    const safeT = (t) => {
       if (t.team !== p.team || t === p || t.role === 'gk' || t.state !== 'normal') return false;
       const d = dist2d(t.pos, p.pos);
       if (d < QUICK_PLAY.gap || d > QUICK_PLAY.reach) return false;
       return !seenAll.some((o) => o.team !== p.team && (dist2d(o.pos, t.pos) < 2.5 || distToSegment(o.pos, p.pos, t.pos) < 1.3));
-    });
-    if (safe) p.pending = { type: 'pass', ttl: 0.3, cone: -1, optional: true };
+    };
+    if (QUICK_PLAY.direct) {
+      let best = null;
+      for (const t of seenAll) if (safeT(t) && (!best || (t.pos.x - best.pos.x) * s > 0)) best = t;
+      if (best) p.pending = { type: 'pass', targetId: best.id, ttl: 0.3, cone: -1 };
+    } else if (seenAll.some(safeT)) p.pending = { type: 'pass', ttl: 0.3, cone: -1, optional: true };
   }
 }
 
