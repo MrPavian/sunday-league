@@ -146,6 +146,11 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    2 m/s²; 7er |Vorlage| Mittel 1°, p90 9°, p99 16°; ohne Totzone wippte der Oberkörper mit 7°), Reaktion auf Verspringer (Ereignis
    miscontrol, 5er ~11, Großfeld ~29 je Spiel) und flache Annahme (Ereignis touch nach fremdem Ballkontakt, 100–160 je Spiel).
    Test `tests/koerper_sim.test.js`. Offen: Sichtprüfung im laufenden Spiel auf dem Gerät.
+   **Folgeauftrag 8 (Validierung), 2026-12-16** (`docs/FIS-2.0-44-VALIDIERUNG.md`, kein Spielcode geändert): Ausgangsstand `02dff2b`
+   gegen heute, gleiche Seeds/Kader, 5er/7er/9er/11er. Besser: Klasse wirkt über die Aktionswahl (Steilpass-Effekt 11er 0,55 → 3,85),
+   Spielverständnis trennt die Passwahl, Dritter Mann 1,3 → 5,9 (11er), Gegendruck +8–13 Punkte, Kurzpass klar unterscheidbar.
+   Schlechter: Rechenzeit +19 % (5er) bis +52 % (11er), Klumpen < 5 m ×3–5, Ballverlust ohne Pass +5–9 Punkte, hohes Pressing
+   9er/11er seltener hoch erfolgreich, 5er beste Passwahl 55,7 → 50,4 %. Neue Werkzeuge `spacediag`, `choicediag`, `perfdiag`.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.
