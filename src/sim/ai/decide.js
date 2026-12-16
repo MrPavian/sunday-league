@@ -232,6 +232,8 @@ export function outfieldIntent(m, p, dt) {
   // Kette fällt zügig zurück (linedrop.js LINE_DROP): Linienziel hinter dem Verteidiger – im Sprint zurück.
   if (LINE_DROP.on && p.role === 'def' && pitch.offside && (t.type === 'zone' || t.type === 'mark') && -dx * attackDir(m, p.team) > LINE_DROP.from) return { move: n, sprint: p.stamina > 0.25 };
   const k = urgent || run || backOn ? Math.min(1, d / 2) : offer ? Math.min(1, d / 2) : Math.min(1, d / 3) * 0.75;
+  // Nachrücken (CATCH_UP, #19): Mittelfeldspieler weit hinter seinem Platz vor dem Ball sprintet nach.
+  if (CATCH_UP.on && offer && p.role === 'mid' && dx * attackDir(m, p.team) > CATCH_UP.lag && p.stamina > CATCH_UP.minSt) return { move: n, sprint: true };
   return { move: { x: n.x * k, z: n.z * k }, sprint: (backOn ? d > 1 : d > (urgent ? 5 : run ? 3 : offer ? SUPPORT_FREE.sprint : 9)) && p.stamina > (backOn ? 0.25 : 0.35) };
 }
 
@@ -314,7 +316,13 @@ function carryIntent(m, p, oppGoal, wall) {
     else if (p.decideTimer > (hasProfile(p, 'solist') ? 0.45 : 0.25)) p.decideTimer = hasProfile(p, 'solist') ? 0.45 : 0.25;
     return { move: { x: dir.x * 0.45, z: dir.z * 0.45 }, sprint: false };
   }
-  const pace = space ? 1 : 0.7;
+  let pace = space ? 1 : 0.7;
+  // Auf Nachrücker warten (CARRY_WAIT, #19): im geordneten Ballbesitz und mit zu wenigen Mitspielern vor sich nicht davonsprinten.
+  if (CARRY_WAIT.on && m.time - (m.lostAt?.[1 - p.team] ?? -99) >= CARRY_WAIT.after) {
+    let ahead = 0;
+    for (const q of m.players) if (q.team === p.team && q !== p && q.role !== 'gk' && q.state === 'normal' && (q.pos.x - p.pos.x) * s > 1) ahead++;
+    if (ahead < CARRY_WAIT.n) return { move: { x: dir.x * Math.min(pace, CARRY_WAIT.pace), z: dir.z * Math.min(pace, CARRY_WAIT.pace) }, sprint: false };
+  }
   return { move: { x: dir.x * pace, z: dir.z * pace }, sprint: space && p.stamina > 0.5 && Math.abs(p.pos.x - oppGoal.x) > 8 };
 }
 
@@ -384,6 +392,15 @@ const LAYOFF_TTL = 0.5;
 // back – so viele Meter darf die Anspielstation dann auch hinter Ballhöhe stehen (ahead-Schwelle 3 m wird um back verschoben).
 // Nicht für den Stürmer, der den Ball gerade festmacht (holdUp): Der legt über die Ablage ab (combos.js).
 export const CARRY_PASS = { on: true, after: 1.2, k: 0.8, back: 5 };
+// Nachrücken im Ballbesitz (#19, docs/FIS-2.0-45-ANGRIFF-2.md): Beim Eintritt ins Angriffsdrittel aus geordnetem Ballbesitz stand das
+// Mittelfeld auf dem Großfeld 12,9 m hinter dem Ball und 15 m hinter seinem Laufziel, nur 23 % sprinteten (Sprint beim Anbieten erst ab
+// 0,35 Kraft, mittlere Kraft 0,49). Mit Schalter: Liegt das Ziel lag m vor ihm (Richtung Tor), sprintet er hin, solange die Kraft über
+// minSt liegt. lag, minSt Spielwerte; aus = wie vorher (bitgleich).
+export const CATCH_UP = { on: false, lag: 6, minSt: 0.2 };
+// Auf Nachrücker warten (#19): Der Ballführende lief dem Mittelfeld davon (Sprint, sobald 5 m vor ihm frei sind). Mit Schalter führt er
+// den Ball im geordneten Ballbesitz (seit after s; Ballgewinn aus team.js m.lostAt) mit höchstens pace (Anteil des Lauftempos, kein
+// Sprint), solange weniger als n Mitspieler vor ihm stehen (> 1 m). Konter (kürzer am Ball) unberührt. Spielwerte; aus = wie vorher.
+export const CARRY_WAIT = { on: false, after: 4, n: 2, pace: 0.6 };
 export const PRESS_OUT = { on: true, cone: -0.8 };
 // Ball sichern beim Führen (FIS 2.0, docs/FIS-2.0-07-BALLSICHERN.md; Diagnose docs/FIS-2.0-06b-BALLBESITZ.md Teil 2): 7–11 % aller
 // Ballbesitze enden 0,2 s nach einer eigenen Berührung beim Führen, ein Gegner stand schon in Reichweite. Schalter aus = wie vorher. Ablegen an (lay 2, Nutzerentscheid 2026-12-04);

@@ -56,3 +56,18 @@ weniger – Dribbel- gegen Passverluste getauscht wie am 7.12.
 Kein Eingriff an der Entscheidung des Ballführenden hilft: Weniger Dribbel-Verluste werden zu Passverlusten, und es fallen weniger
 Tore (vor allem nach Ballgewinn). Der Engpass liegt vor der Entscheidung: vorn steht kaum einer frei (Eintritt ins Angriffsdrittel
 Großfeld 0,86 Mitspieler vor dem Ball gegen 3,2 Gegner). Alle Schalter bleiben aus; der Code bleibt.
+
+## 6. Angriffsordnung (Nutzerentscheid „Angriffsordnung bauen“)
+
+Diagnose beim Eintritt ins Angriffsdrittel aus geordnetem Ballbesitz (≥ 4 s, 20 Spiele, Werkzeug im Scratch): Das Mittelfeld will vor
+den Ball (Laufziel vor dem Ball 7er 80 %, Großfeld 62 %), steht aber dahinter (7er −4,0 m, Großfeld −12,9 m; vor dem Ball 16 % / 6 %),
+15 m (Großfeld) hinter seinem Ziel, 23 % sprinten, Kraft im Mittel 0,49. Es kommt nicht hinterher; der Ballführende ist schneller.
+
+| Schalter (aus) | Wirkung |
+|---|---|
+| `CATCH_UP` (Mittelfeld sprintet nach, Rückstand > 6 m, Kraft > 0,2) | Großfeld vor dem Ball 6 → 6 %, Sprintanteil 23 → 26 %; bei Eintritt erst 5,3 m/s |
+| `CARRY_WAIT` (geordnet, < 2 Mitspieler vor ihm: Ball im Trab führen, höchstens 0,6) | 7er Mittelfeld vor dem Ball 16 → 26 %; Großfeld 6 → 7 %; Strafraum Großfeld 6,1 → 6,4 %; Enden gleich; Tore gesamt 3,05/3,03/2,60/2,85 → 3,23/3,07/3,00/2,25 |
+
+Beide bleiben aus; der Code bleibt (`tests/nachruecken.test.js`). Auf dem Großfeld führt meist ein Stürmer den Ball ins Drittel (75 %),
+das Mittelfeld kommt aus der Tiefe, nicht aus einem Lauf neben dem Ball.
+
