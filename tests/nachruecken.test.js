@@ -1,10 +1,51 @@
-// #19 Angriffsordnung (ai/decide.js CATCH_UP, CARRY_WAIT; docs/FIS-2.0-45-ANGRIFF-2.md): gemessen ohne Wirkung auf dem Großfeld, beide aus.
+// #19 Angriffsordnung (ai/decide.js CATCH_UP, CARRY_WAIT; ai/team.js PUSH_AHEAD; docs/FIS-2.0-45-ANGRIFF-2.md).
+// CATCH_UP und CARRY_WAIT gemessen ohne Wirkung auf dem Großfeld, beide aus; PUSH_AHEAD (vorausschauend nachrücken) an.
 import { describe, expect, it } from 'vitest';
+import { createRng } from '../src/core/rng.js';
+import { TEAM_PRESETS } from '../src/data/teams.js';
 import { CARRY_WAIT, CATCH_UP } from '../src/sim/ai/decide.js';
+import { PUSH_AHEAD } from '../src/sim/ai/team.js';
+import { generateTeam } from '../src/sim/generator.js';
+import { createMatch, stepMatch } from '../src/sim/match.js';
+import { PITCHES } from '../src/sim/pitch.js';
+import { attackDir } from '../src/sim/players.js';
+import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
+
+// Mittlerer Abstand der Mittelfeldspieler hinter dem Ball, während ein Mitspieler den Ball in der gegnerischen Hälfte führt.
+function midLag(on, seconds = 900) {
+  const keep = PUSH_AHEAD.on;
+  PUSH_AHEAD.on = on;
+  try {
+    const pitch = PITCHES.grossfeld, format = pitch.format ?? 5;
+    const t0 = normalizeTactic(TEAM_PRESETS[0].tactic, format);
+    const roles = systemFormation(format, t0.system).map((f) => f.role);
+    const kader = () => generateTeam(createRng(3002), TEAM_PRESETS[0], roles).players;
+    const m = createMatch({ seed: 21002, pitch, human: false, aiCoach: false,
+      teams: [{ ...TEAM_PRESETS[0], players: kader(), tactic: { system: t0.system, style: 'ausgewogen' } },
+        { ...TEAM_PRESETS[1], players: kader(), tactic: { system: t0.system, style: 'ausgewogen' } }] });
+    let sum = 0, n = 0;
+    while (m.phase !== 'ended' && m.time < seconds) {
+      stepMatch(m, undefined, 1 / 60); m.events.length = 0;
+      if (m.phase !== 'play' || m.ball.lastAction !== 'dribble') continue;
+      const c = m.players.find((q) => q.id === m.ball.lastTouch);
+      if (!c) continue;
+      const s = attackDir(m, c.team);
+      if (m.ball.pos.x * s < 0) continue;
+      for (const q of m.players) if (q.team === c.team && q.role === 'mid' && q !== c) { sum += (m.ball.pos.x - q.pos.x) * s; n++; }
+    }
+    return sum / n;
+  } finally { PUSH_AHEAD.on = keep; }
+}
 
 describe('Nachrücken im Ballbesitz', () => {
-  it('Schalter sind aus', () => {
+  it('Schalter: CATCH_UP und CARRY_WAIT aus, PUSH_AHEAD an', () => {
     expect(CATCH_UP.on).toBe(false);
     expect(CARRY_WAIT.on).toBe(false);
+    expect(PUSH_AHEAD.on).toBe(true);
+  });
+
+  it('vorausschauend: Mittelfeld steht beim Führen in der gegnerischen Hälfte näher am Ball', () => {
+    const off = midLag(false), on = midLag(true);
+    expect(on).toBeLessThan(off);
   });
 });

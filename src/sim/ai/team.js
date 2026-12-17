@@ -27,6 +27,11 @@ import { mfatPull } from '../mentalfatigue.js';
 // step Meter auf (für stepTime s). Im eigenen Drittel (deep, Anteil der halben Länge) wird normal gedeckt.
 // Pressing-Auslöser (Rückpass, verspringende Annahme, Seitenlinie: zweiter und dritter Mann drauf) wurden gebaut und gemessen
 // (2026-11-20, 60 Spiele je Platz): Ballgewinne in der gegnerischen Hälfte unverändert (Rasenplatz 15,5 / 15,5) – wieder entfernt.
+// Vorausschauendes Nachrücken (#19 Punkt 1, 2026-12-16): Das Mittelfeld richtet sein Laufziel im Ballbesitz nicht nach dem Ball von jetzt,
+// sondern nach dem Ball in t Sekunden – beim eigenen Pass nach dem Adressaten, beim Führen nach dem Tempo des Ballführenden (nur nach vorn,
+// höchstens max Meter). Gemessen standen Mittelfeldspieler beim Eintritt ins Angriffsdrittel 12 m (Großfeld) hinter dem Ball, obwohl ihr
+// Ziel davor lag. Spielwerte. Aus = wie vorher.
+export const PUSH_AHEAD = { on: true, t: 1.5, max: 10 };
 export const LINES = { on: true, gapPressed: 2, gapFree: 7, pressDist: 3.5, step: 3, stepTime: 1.5, deep: 0.45 };
 
 // Grunddruck nach Stil und Zone (FIS 2.0 Schritt 8e, docs/FIS-2.0-13-GRUNDDRUCK.md). Schalter PRESS_BASE, aus = wie vorher (bitgleich).
@@ -424,6 +429,7 @@ export function updateTactics(m, dt) {
         const runners = rest.filter((p) => p.role !== 'def' && p.id !== sp.takerId).sort((a, b) => dist2d(a.pos, longPlan) - dist2d(b.pos, longPlan)).slice(0, spots.length);
         runners.forEach((p, i) => (longRunners.add(p.id), (m.tactics[p.id] = { type: 'run', ...clampToPitch(pitch, spots[i].x, spots[i].z, 0.5) })));
       }
+      const lead = PUSH_AHEAD.on ? aheadLead(m, team, s) : 0;
       for (const p of rest) {
         if (longRunners.has(p.id)) continue;
         if (offers?.has(p.id)) {
@@ -437,6 +443,7 @@ export function updateTactics(m, dt) {
           continue;
         }
         const spot = supportSpot(m, p, dt);
+        if (lead > 0 && p.role === 'mid' && !spot.box && !spot.burst) spot.x += s * lead; // vorausschauend (PUSH_AHEAD)
         // Absicherung: Abwehrspieler bleiben immer ein Stück hinter dem Ball – auch
         // wenn der Ball schneller wandert, als sie ihren Laufweg neu planen.
         const gkBuild = ROLE_PLAY.on && ROLE_PLAY.build && holder && holder.team === team && holder.role === 'gk';
@@ -567,3 +574,16 @@ const ROLE_ORDER = { def: 0, mid: 1, fwd: 2, gk: 3 };
 // (Raum und Gegenspieler) um den Anteil pull des Wegs zum Ball – die Mannschaft verschiebt zum Ball statt auf ihren Punkten zu
 // warten. Schalter aus = Verhalten wie vorher. pull ist ein Spielwert, gemessen in docs/BALANCING-QA-11-V1-ZONE.md.
 export const ZONE_SHIFT = { on: false, pull: 0.3 };
+
+// Wie weit kommt der eigene Ball in PUSH_AHEAD.t Sekunden nach vorn? Pass: bis zum Adressaten; Führen: Tempo × t. Nie nach hinten.
+function aheadLead(m, team, s) {
+  const { ball } = m;
+  const r = incomingPass(m, team);
+  let d = 0;
+  if (r) d = (r.pos.x - ball.pos.x) * s;
+  else {
+    const c = getPlayer(m, ball.lastTouch);
+    if (c && c.team === team && ball.lastAction === 'dribble' && dist2d(c.pos, ball.pos) < 1.5) d = c.vel.x * s * PUSH_AHEAD.t;
+  }
+  return clamp(d, 0, PUSH_AHEAD.max);
+}

@@ -93,3 +93,20 @@ Platz (Bisektion mit 16 Spielen je Schritt, zwei Nachprüfungen mit je 40 Spiele
 Breiter Vergleich (qa-fis, 550 Spiele je Format): nur zwei Größen mit |z| ≥ 3, beide 5er (`through` 2,93 → 1,67; `taskDist` 5,01 → 5,42);
 Tore im Rauschen (|z| ≤ 1,9). Mittelfeld beim Eintritt ins Angriffsdrittel (20 Spiele): 7er −6,8 → −5,8 m hinter dem Ball, Großfeld
 −14,6 → −12,3 m (vor dem Ball 7 → 9 %). Kraft ist also nicht die Hauptursache des Rückstands. Test: `tests/kraftverlauf.test.js`.
+
+## 8. Vorausschauend nachrücken (`PUSH_AHEAD` in `ai/team.js`, an, Nutzerentscheid „Einschalten“)
+
+Das Mittelfeld richtet sein Laufziel im Ballbesitz nach dem Ball in `t` = 1,5 s: beim eigenen Pass nach dem Adressaten, beim Führen nach
+dem Tempo des Ballführenden (nur nach vorn, höchstens 10 m). Spielwerte.
+
+| posdiag (60 Spiele je Format) | 5er | 7er | 9er | Großfeld |
+|---|---|---|---|---|
+| Mitspieler vor dem Ball beim Eintritt ins Angriffsdrittel | 0,28 → 0,33 | 0,65 → 0,75 | 0,89 → 1,00 | 0,92 → 1,07 |
+| Ende geordnet: Dribbel-/Zweikampfverlust | 27,4 → 23,0 % | 28,0 → 25,2 % | 32,6 → 32,4 % | 42,0 → 42,3 % |
+| Ende geordnet: Schuss | 33,6 → 38,5 % | 24,3 → 26,9 % | 22,7 → 23,5 % | 20,1 → 20,4 % |
+| Strafraum mit Ball | 75,0 → 74,4 % | 43,6 → 46,7 % | 18,1 → 20,5 % | 6,2 → 6,1 % |
+| Tore gesamt je Spiel | 3,50 → 3,48 | 3,38 → 3,37 | 3,35 → 3,17 | 2,95 → 3,13 |
+
+Mittelfeld beim Eintritt ins Angriffsdrittel (20 Spiele): 7er −5,8 → −4,6 m, Großfeld −12,3 → −10,2 m hinter dem Ball. Mit `t` = 3 s
+nicht besser. Breit (qa-fis, 550 Spiele je Format): keine Größe über |z| 3,3, Grenzfälle in beide Richtungen, Tore im Rauschen.
+Test: `tests/nachruecken.test.js`.
