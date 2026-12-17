@@ -172,3 +172,26 @@ Pressing hoch Punkte 0,34 → 0,58, Tore für 0,70 → 0,95, Tore gegen 0,92 →
 Mitteldrittel 6,6 → 12,7; Aufrücken und Risiko ohne gesicherte Wirkung auf Tore; kein Befehl hebt den Ballbesitz. Pressing hoch
 wirkt also stark, kostet aber nichts; Aufrücken wirkt kaum. Nächster Schritt: Befehle wirksam und mit Preis machen, dann CHASE neu
 messen. LEAD und CHASE bleiben aus, der Code bleibt.
+
+## 12. Frei durch (`BREAKAWAY` in `ai/decide.js`, an, Nutzerentscheid „Einschalten“)
+
+Diagnose zu Abschnitt 11 (Scratch, Großfeld, Befehl für den Zurückliegenden ab der Halbzeit, gepaart): „Pressing hoch“ brachte mehr
+Tore **und** weniger Gegentore, also keinen Preis. Echt verteidigen Zurückliegende höher und gewinnen den Ball weiter vorn
+([Fernandez-Navarro et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7104793/)), dafür ist hinter der hohen Linie Platz.
+Im Spiel spielte der Gegner gegen hohes Pressing 8,5 Steilpässe mehr (3,2 angekommen), aber ohne zusätzliche Schüsse. Verfolgung der
+angenommenen Steilpässe (160 Spiele): torseitig im Mittel nur 1,1 Verteidiger, trotzdem 32 % Pass zurück und 21 % Schuss; ohne die
+Ablage des Mittelstürmers (`ROLE_PLAY.layoff`) 20 % zurück, 32 % Schuss. Dazu trat der Ballführende erst ab Kraft 0,5 an.
+
+Frei durch = gegnerische Hälfte, kein Feldspieler des Gegners torseitig (ab 1 m hinter ihm) im Streifen ± `wide` = 6 m.
+Teil `pass`: kein Ablegen, kein Abspiel – mit dem Ball aufs Tor, die Schusswahl bleibt. Teil `run`: Antritt ab Kraft `minSt` = 0,15.
+Beides Spielwerte.
+
+| Großfeld, 200 Paare, Mannschaft 0 presst hoch (Differenz zu ohne Pressing) | vorher | nur pass | nur run | beide |
+|---|---|---|---|---|
+| Tore Pressende | +0,36 | +0,31 | +0,23 | +0,36 |
+| Tore Gegner | −0,28 | −0,21 | −0,28 | −0,13 |
+| Schüsse Gegner | −2,79 | −0,79 | −2,65 | −0,69 |
+
+Steilpass-Verfolgung mit Schalter (gegen hohes Pressing): Pass zurück 32 → 23 %, Schuss 21 → 34 %. qa-fis (550 Spiele je Format):
+Tore im Rauschen; mit |z| ≥ 3 kürzere Ballbesitze des Gegners pressender Teams (Pässe je Ballbesitz Großfeld 2,58 → 2,29),
+9er weniger Steilpässe in Konter/Flügel. Test `tests/freidurch.test.js`: Abspiele aus „frei durch“ Großfeld 900 s 10 → 4.

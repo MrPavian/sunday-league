@@ -317,13 +317,14 @@ function carryIntent(m, p, oppGoal, wall) {
     return { move: { x: dir.x * 0.45, z: dir.z * 0.45 }, sprint: false };
   }
   let pace = space ? 1 : 0.7;
+  const free = BREAKAWAY.on && BREAKAWAY.run && clearRun(m, p, s); // frei durch: antreten
   // Auf Nachrücker warten (CARRY_WAIT, #19): im geordneten Ballbesitz und mit zu wenigen Mitspielern vor sich nicht davonsprinten.
-  if (CARRY_WAIT.on && m.time - (m.lostAt?.[1 - p.team] ?? -99) >= CARRY_WAIT.after) {
+  if (CARRY_WAIT.on && !free && m.time - (m.lostAt?.[1 - p.team] ?? -99) >= CARRY_WAIT.after) {
     let ahead = 0;
     for (const q of m.players) if (q.team === p.team && q !== p && q.role !== 'gk' && q.state === 'normal' && (q.pos.x - p.pos.x) * s > 1) ahead++;
     if (ahead < CARRY_WAIT.n) return { move: { x: dir.x * Math.min(pace, CARRY_WAIT.pace), z: dir.z * Math.min(pace, CARRY_WAIT.pace) }, sprint: false };
   }
-  return { move: { x: dir.x * pace, z: dir.z * pace }, sprint: space && p.stamina > 0.5 && Math.abs(p.pos.x - oppGoal.x) > 8 };
+  return { move: { x: dir.x * pace, z: dir.z * pace }, sprint: ((space && p.stamina > 0.5) || (free && p.stamina > BREAKAWAY.minSt)) && Math.abs(p.pos.x - oppGoal.x) > 8 };
 }
 
 // Flanke in den Lauf: Wer läuft gerade in den Strafraum (Laufziel aus supportSpot)? Ziel ist sein Laufpunkt,
@@ -401,6 +402,17 @@ export const CATCH_UP = { on: false, lag: 6, minSt: 0.2 };
 // den Ball im geordneten Ballbesitz (seit after s; Ballgewinn aus team.js m.lostAt) mit höchstens pace (Anteil des Lauftempos, kein
 // Sprint), solange weniger als n Mitspieler vor ihm stehen (> 1 m). Konter (kürzer am Ball) unberührt. Spielwerte; aus = wie vorher.
 export const CARRY_WAIT = { on: false, after: 4, n: 2, pace: 0.6 };
+// Frei durch (Nutzer 2026-12-17, Befehle wirksam machen): Diagnose Großfeld, Steilpässe hinter eine hohe Linie (Gegner presst hoch): der
+// Empfänger hat im Mittel 1,1 Verteidiger torseitig, spielt aber in 32 % zurück (Ablage des Mittelstürmers, ROLE_PLAY.layoff) und kommt in
+// 2 s nur 2 m/s voran (Antritt erst ab Kraft 0,5) – der Raum hinter der Linie bleibt ungenutzt, hohes Pressing kostet nichts.
+// Frei durch = in der gegnerischen Hälfte, kein Feldspieler des Gegners torseitig (ab 1 m hinter ihm) im Streifen ± wide m.
+//   pass – kein Ablegen, kein Pass: mit dem Ball aufs Tor (Schuss entscheidet weiter die Schusswahl)
+//   run  – Antritt, solange Kraft > minSt (statt 0,5). Spielwerte.
+export const BREAKAWAY = { on: true, pass: true, run: true, wide: 6, minSt: 0.15 };
+function clearRun(m, p, s) {
+  if (p.pos.x * s <= 0) return false;
+  return !m.players.some((o) => o.team !== p.team && o.role !== 'gk' && o.state === 'normal' && (o.pos.x - p.pos.x) * s > -1 && Math.abs(o.pos.z - p.pos.z) < BREAKAWAY.wide);
+}
 // Ball behaupten, bis Hilfe kommt (#19 Punkt 3): Stürmer im Angriffsdrittel, geordneter Ballbesitz (seit after s), Gegner bis 3 m vor ihm
 // und kein Mitspieler (ohne Abwehr/TW) näher als near m: Er schirmt den Ball ab (wie mit dem Rücken zum Tor), bis zu wait s × Technik;
 // in der Zeit rückt der nächste Mitspieler zum Ablegen nach (ai/team.js). Spielwerte; aus = wie vorher.
@@ -582,6 +594,8 @@ function aiDecide(m, p, oppGoal) {
     p.pending = { type: 'shoot', power: 0.95, target: { x: oppGoal.x, z: aimZ(m, p, gw, 0.4, 1.0) }, ttl: 0.3 };
     return;
   }
+  // Frei durch (BREAKAWAY.pass): nicht ablegen, nicht zurückspielen – weiter aufs Tor (carryIntent).
+  if (BREAKAWAY.on && BREAKAWAY.pass && clearRun(m, p, sd)) return;
   // Doppelpass: Die Wand spielt direkt in den Lauf zurück.
   const back = comboReturn(m, p);
   if (back === 'wait') {
