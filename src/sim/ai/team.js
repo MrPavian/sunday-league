@@ -32,6 +32,10 @@ import { mfatPull } from '../mentalfatigue.js';
 // höchstens max Meter). Gemessen standen Mittelfeldspieler beim Eintritt ins Angriffsdrittel 12 m (Großfeld) hinter dem Ball, obwohl ihr
 // Ziel davor lag. Spielwerte. Aus = wie vorher.
 export const PUSH_AHEAD = { on: true, t: 1.5, max: 10 };
+// Block rückt auf (#19 Punkt 2, 2026-12-17): Im geordneten Ballbesitz (seit after s) steht die Abwehr up Meter weiter vorn als sonst
+// (Laufziel und Absicherung hinter dem Ball, unten). Gemessen stand der letzte Verteidiger bei Ball in der gegnerischen Hälfte 31 m (Großfeld) hinter
+// dem Ball, Mannschaftslänge 42 m. Spielwerte. Aus = wie vorher.
+export const BLOCK_UP = { on: false, after: 4, up: 6 };
 export const LINES = { on: true, gapPressed: 2, gapFree: 7, pressDist: 3.5, step: 3, stepTime: 1.5, deep: 0.45 };
 
 // Grunddruck nach Stil und Zone (FIS 2.0 Schritt 8e, docs/FIS-2.0-13-GRUNDDRUCK.md). Schalter PRESS_BASE, aus = wie vorher (bitgleich).
@@ -449,9 +453,10 @@ export function updateTactics(m, dt) {
         const gkBuild = ROLE_PLAY.on && ROLE_PLAY.build && holder && holder.team === team && holder.role === 'gk';
         if (p.role === 'def' && !gkBuild && !spot.ovl) { // Hinterlaufen (offball.js) ist von der Absicherung ausgenommen
           const c = commitment(m, team);
-          const cap = Math.min(ball.pos.x * s - 5 + 2.5 * c, pitch.halfLength * (0.35 + 0.2 * c));
+          const up = BLOCK_UP.on && m.time - (m.lostAt?.[1 - team] ?? -99) >= BLOCK_UP.after ? BLOCK_UP.up : 0;
+          const cap = Math.min(ball.pos.x * s - 5 + 2.5 * c, pitch.halfLength * (0.35 + 0.2 * c)) + up;
           const j = overlap(m, p);
-          spot.x = Math.min(spot.x * s, cap + (Math.min(ball.pos.x * s + 2, pitch.halfLength - 3) - cap) * j) * s;
+          spot.x = Math.min(spot.x * s + up, cap + (Math.min(ball.pos.x * s + 2, pitch.halfLength - 3) - cap) * j) * s;
         }
         // Lauf in den Strafraum wird gesprintet (wie ein Lauf beim Doppelpass) – im Trab kam der Stürmer
         // erst nach der Flanke an.

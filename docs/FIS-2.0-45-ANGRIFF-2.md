@@ -125,3 +125,19 @@ schirmt den Ball bis zu 2 s × Technik ab; der nächste Mitspieler rückt zum Ab
 
 Mit 3,5 s Wartezeit praktisch gleich. Mehr Ballverluste beim Behaupten, weniger Tore aus geordnetem Angriff (9er, Großfeld): bleibt aus,
 der Code bleibt.
+
+## 10. Block rückt auf (`BLOCK_UP` in `ai/team.js`, aus)
+
+Ist (20 Spiele, geordneter Ballbesitz, Ball in der gegnerischen Hälfte): letzter Verteidiger 5er/7er/9er/Großfeld 10,8 / 13,9 / 21,2 /
+31,5 m hinter dem Ball, Mannschaftslänge 13,3 / 19,8 / 31,0 / 41,9 m. Auf dem Großfeld liegt das im echten Bereich (Übersicht von
+Rico-González, Pino-Ortega & Castellano: Mannschaftslänge 31–46 m, im Ballbesitz größer; vgl. [Castellano et al. 2013](https://ddd.uab.cat/pub/revpsidep/revpsidep_a2013v22n2/revpsidep_a2013v22n2p437.pdf)).
+Mit Schalter steht die Abwehr im geordneten Ballbesitz `up` Meter weiter vorn (Laufziel und Absicherung). up = 6: Verteidiger Großfeld
+31,5 → 29,0 m hinter dem Ball, Länge 41,9 → 39,4 m.
+
+| posdiag (60 Spiele je Format) | 5er | 7er | 9er | Großfeld |
+|---|---|---|---|---|
+| Mitspieler vor dem Ball (Angriffsdrittel), aus / up 6 / up 12 | 0,33 / 0,33 / 0,33 | 0,75 / 0,80 / 0,79 | 1,00 / 1,03 / 1,04 | 1,07 / 1,09 / 1,10 |
+| Tore aus geordnetem Angriff je Spiel | 0,98 / 0,90 / 0,77 | 0,93 / 0,75 / 0,65 | 1,12 / 1,23 / 1,32 | 1,65 / 1,48 / 1,73 |
+| Tore gesamt je Spiel | 3,48 / 3,58 / 3,77 | 3,37 / 2,98 / 2,87 | 3,17 / 3,17 / 3,50 | 3,13 / 3,23 / 3,32 |
+
+Kaum Wirkung aufs Nachrücken, Tore uneinheitlich: bleibt aus, der Code bleibt.
