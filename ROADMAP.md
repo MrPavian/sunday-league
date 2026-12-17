@@ -167,6 +167,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    (Mohr 2003); breit kaum Wirkung, Mittelfeld Großfeld 14,6 → 12,3 m hinter dem Ball.
    Vorausschauend nachrücken (`PUSH_AHEAD` in `ai/team.js`, an): Laufziel nach dem Ball in 1,5 s; mehr Mitspieler vor dem Ball
    (Großfeld 0,92 → 1,07), Mittelfeld Großfeld 12,3 → 10,2 m hinter dem Ball, Tore im Rauschen.
+   Ball behaupten, bis Hilfe kommt (`HOLD_WAIT` in `ai/decide.js`, aus): mehr Ballverluste, weniger Tore aus geordnetem Angriff.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

@@ -110,3 +110,18 @@ dem Tempo des Ballführenden (nur nach vorn, höchstens 10 m). Spielwerte.
 Mittelfeld beim Eintritt ins Angriffsdrittel (20 Spiele): 7er −5,8 → −4,6 m, Großfeld −12,3 → −10,2 m hinter dem Ball. Mit `t` = 3 s
 nicht besser. Breit (qa-fis, 550 Spiele je Format): keine Größe über |z| 3,3, Grenzfälle in beide Richtungen, Tore im Rauschen.
 Test: `tests/nachruecken.test.js`.
+
+## 9. Ball behaupten, bis Hilfe kommt (`HOLD_WAIT` in `ai/decide.js`, aus)
+
+Stürmer im Angriffsdrittel, geordneter Ballbesitz (≥ 4 s), Gegner bis 3 m vor ihm, kein Mitspieler aus Mittelfeld/Sturm in 8 m: Er
+schirmt den Ball bis zu 2 s × Technik ab; der nächste Mitspieler rückt zum Ablegen nach (vorhandener Ablauf in `ai/team.js`).
+
+| posdiag (60 Spiele je Format) | 5er | 7er | 9er | Großfeld |
+|---|---|---|---|---|
+| Ende geordnet: Dribbel-/Zweikampfverlust | 23,0 → 23,9 % | 25,2 → 27,1 % | 32,4 → 34,4 % | 42,3 → 43,0 % |
+| Strafraum mit Ball | 74,4 → 74,9 % | 46,7 → 47,3 % | 20,5 → 21,2 % | 6,1 → 7,1 % |
+| Tore aus geordnetem Angriff je Spiel | 0,98 → 1,03 | 0,93 → 0,90 | 1,12 → 0,92 | 1,65 → 1,45 |
+| Tore gesamt je Spiel | 3,48 → 3,45 | 3,37 → 3,58 | 3,17 → 3,02 | 3,13 → 2,80 |
+
+Mit 3,5 s Wartezeit praktisch gleich. Mehr Ballverluste beim Behaupten, weniger Tore aus geordnetem Angriff (9er, Großfeld): bleibt aus,
+der Code bleibt.

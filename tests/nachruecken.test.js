@@ -1,9 +1,9 @@
 // #19 Angriffsordnung (ai/decide.js CATCH_UP, CARRY_WAIT; ai/team.js PUSH_AHEAD; docs/FIS-2.0-45-ANGRIFF-2.md).
-// CATCH_UP und CARRY_WAIT gemessen ohne Wirkung auf dem Großfeld, beide aus; PUSH_AHEAD (vorausschauend nachrücken) an.
+// CATCH_UP, CARRY_WAIT und HOLD_WAIT (ai/decide.js) gemessen ohne Nutzen, aus; PUSH_AHEAD (vorausschauend nachrücken) an.
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../src/core/rng.js';
 import { TEAM_PRESETS } from '../src/data/teams.js';
-import { CARRY_WAIT, CATCH_UP } from '../src/sim/ai/decide.js';
+import { CARRY_WAIT, CATCH_UP, HOLD_WAIT } from '../src/sim/ai/decide.js';
 import { PUSH_AHEAD } from '../src/sim/ai/team.js';
 import { generateTeam } from '../src/sim/generator.js';
 import { createMatch, stepMatch } from '../src/sim/match.js';
@@ -38,9 +38,10 @@ function midLag(on, seconds = 900) {
 }
 
 describe('Nachrücken im Ballbesitz', () => {
-  it('Schalter: CATCH_UP und CARRY_WAIT aus, PUSH_AHEAD an', () => {
+  it('Schalter: CATCH_UP, CARRY_WAIT und HOLD_WAIT aus, PUSH_AHEAD an', () => {
     expect(CATCH_UP.on).toBe(false);
     expect(CARRY_WAIT.on).toBe(false);
+    expect(HOLD_WAIT.on).toBe(false);
     expect(PUSH_AHEAD.on).toBe(true);
   });
 

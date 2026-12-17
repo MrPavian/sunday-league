@@ -401,6 +401,10 @@ export const CATCH_UP = { on: false, lag: 6, minSt: 0.2 };
 // den Ball im geordneten Ballbesitz (seit after s; Ballgewinn aus team.js m.lostAt) mit höchstens pace (Anteil des Lauftempos, kein
 // Sprint), solange weniger als n Mitspieler vor ihm stehen (> 1 m). Konter (kürzer am Ball) unberührt. Spielwerte; aus = wie vorher.
 export const CARRY_WAIT = { on: false, after: 4, n: 2, pace: 0.6 };
+// Ball behaupten, bis Hilfe kommt (#19 Punkt 3): Stürmer im Angriffsdrittel, geordneter Ballbesitz (seit after s), Gegner bis 3 m vor ihm
+// und kein Mitspieler (ohne Abwehr/TW) näher als near m: Er schirmt den Ball ab (wie mit dem Rücken zum Tor), bis zu wait s × Technik;
+// in der Zeit rückt der nächste Mitspieler zum Ablegen nach (ai/team.js). Spielwerte; aus = wie vorher.
+export const HOLD_WAIT = { on: false, after: 4, near: 8, wait: 2 };
 export const PRESS_OUT = { on: true, cone: -0.8 };
 // Ball sichern beim Führen (FIS 2.0, docs/FIS-2.0-07-BALLSICHERN.md; Diagnose docs/FIS-2.0-06b-BALLBESITZ.md Teil 2): 7–11 % aller
 // Ballbesitze enden 0,2 s nach einer eigenen Berührung beim Führen, ein Gegner stand schon in Reichweite. Schalter aus = wie vorher. Ablegen an (lay 2, Nutzerentscheid 2026-12-04);
@@ -474,6 +478,14 @@ function aiDecide(m, p, oppGoal) {
     }
     if (m.time - (p.holdUpStart ?? -9) > 3) p.holdUpStart = m.time;
     if (m.time - p.holdUpStart < 0.8 + 1.0 * soft(vs(m, p, 'technique'))) {
+      p.holdUp = m.time;
+      p.decideTimer = 0.25;
+      return;
+    }
+  }
+  if (HOLD_WAIT.on && p.role === 'fwd' && p.pos.x * sd > pitch.halfLength / 3 && m.time - (m.lostAt?.[1 - p.team] ?? -99) >= HOLD_WAIT.after && aloneUnderPressure(m, p, toG)) {
+    if (m.time - (p.holdWaitStart ?? -9) > HOLD_WAIT.wait + 3) p.holdWaitStart = m.time;
+    if (m.time - p.holdWaitStart < HOLD_WAIT.wait * (0.5 + 0.5 * soft(vs(m, p, 'technique')))) {
       p.holdUp = m.time;
       p.decideTimer = 0.25;
       return;
@@ -825,3 +837,15 @@ export const DUEL = { on: true, reach: 1.4 };
 // Befreiungsschlag der Abwehr: im eigenen Drittel (Anteil der halben Länge), Grundchance je Entscheidung unter Druck (gewählt, nicht gemessen).
 export const CLEAR_ZONE = 0.3;
 export const CLEAR_CHANCE = 0.5;
+
+// HOLD_WAIT: Gegner bis 3 m vor ihm (Richtung Tor) und kein Mitspieler aus Mittelfeld/Sturm in HOLD_WAIT.near Metern.
+function aloneUnderPressure(m, p, toG) {
+  let pressed = false;
+  for (const o of m.players) {
+    if (o.state !== 'normal' || o === p || o.role === 'gk') continue;
+    const d = dist2d(o.pos, p.pos);
+    if (o.team === p.team) { if (o.role !== 'def' && d < HOLD_WAIT.near) return false; }
+    else if (d < 3 && (o.pos.x - p.pos.x) * toG.x + (o.pos.z - p.pos.z) * toG.z > 0) pressed = true;
+  }
+  return pressed;
+}
