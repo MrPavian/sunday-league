@@ -141,3 +141,34 @@ Mit Schalter steht die Abwehr im geordneten Ballbesitz `up` Meter weiter vorn (L
 | Tore gesamt je Spiel | 3,48 / 3,58 / 3,77 | 3,37 / 2,98 / 2,87 | 3,17 / 3,17 / 3,50 | 3,13 / 3,23 / 3,32 |
 
 Kaum Wirkung aufs Nachrücken, Tore uneinheitlich: bleibt aus, der Code bleibt.
+
+## 11. Führung und Aufholjagd (`LEAD` in `leadplay.js`, `CHASE` in `aicoach.js`, beide aus)
+
+Echt gewinnt eine Halbzeitführung 69–74 %; im Spiel 76 / 75 / 82 / 80 % (5er / 7er / 9er / Großfeld, leaddiag 400 Paare, ohne
+KI-Trainer). Belegt ist die Richtung: Führende haben weniger Ballbesitz und stehen tiefer ([Lago-Peñas & Dellal 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3588697/)),
+Zurückliegende verteidigen höher und gewinnen den Ball weiter vorn ([Fernandez-Navarro et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7104793/)).
+
+| leaddiag (400 Paare), Halbzeitführung gewinnt % aus → an | 5er | 7er | 9er | Großfeld |
+|---|---|---|---|---|
+| LEAD Grundeinstellung (Rückzug + Verwalten) | 76,4 → 76,8 | 74,5 → 78,6 | 82,1 → 76,7 | 80,4 → 77,0 |
+| LEAD nur Rückzug | 76,4 → 72,9 | 74,5 → 77,8 | 82,1 → 80,9 | 80,4 → 80,4 |
+| LEAD Rückzug + Konterabsicherung | 76,4 → 75,7 | 74,5 → 80,7 | 82,1 → 76,7 | 80,4 → 81,5 |
+| Versuch: jeder Zurückliegende ab Halbzeit Pressing hoch + Aufrücken | 76,4 → 72,1 | 74,5 → 72,4 | 82,1 → 76,3 | 80,4 → 71,7 |
+
+LEAD mit Verwalten hebt den Ballbesitz des Führenden um 3–8 Punkte (falsche Richtung). Der automatische Versuch wirkte, aber nicht
+jedes Team presst sofort (Nutzer). Darum `CHASE`: Der KI-Trainer entscheidet je Persönlichkeit, ob (Reaktionsfreude `react`), ab wann
+(`at` 55–80 % der Spielzeit, bei 2+ Toren früher) und was (`plan`); dein Team stellt nie von selbst um; nach dem Ausgleich nimmt er die
+Befehle zurück. Zeitpunkte und Pläne sind Spielwerte. leaddiag `--coach` (KI-Trainer beidseits, Persönlichkeit zufällig):
+
+| leaddiag --coach (400 Paare), Halbzeitführung gewinnt % aus → an | 5er | 7er | 9er | Großfeld |
+|---|---|---|---|---|
+| CHASE, 1–3 Befehle je Persönlichkeit | 71,2 → 74,4 | 77,7 → 79,0 | 77,5 → 79,3 | 79,4 → 81,7 |
+| CHASE, alle ab Halbzeit | 71,2 → 77,8 | 77,7 → 74,7 | 77,5 → 75,8 | 79,4 → 74,6 |
+| CHASE, stärkerer Plan (2–4 Befehle) | 71,2 → 75,6 | 77,7 → 78,2 | 77,5 → 80,1 | 79,4 → 78,7 |
+| dazu `react` +0,3 | 71,2 → 76,4 | 77,7 → 74,4 | 77,5 → 78,4 | 79,4 → 80,9 |
+
+Keine gesicherte Wirkung (±7 Punkte). Diagnose (Scratch, Befehl je Arm ab Halbzeit für den Zurückliegenden, gepaart), Großfeld:
+Pressing hoch Punkte 0,34 → 0,58, Tore für 0,70 → 0,95, Tore gegen 0,92 → 0,70, Konterschüsse gegen 3,2 → 2,1, Ballgewinne
+Mitteldrittel 6,6 → 12,7; Aufrücken und Risiko ohne gesicherte Wirkung auf Tore; kein Befehl hebt den Ballbesitz. Pressing hoch
+wirkt also stark, kostet aber nichts; Aufrücken wirkt kaum. Nächster Schritt: Befehle wirksam und mit Preis machen, dann CHASE neu
+messen. LEAD und CHASE bleiben aus, der Code bleibt.

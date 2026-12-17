@@ -1,6 +1,8 @@
 // Spielverhalten bei Führung (src/sim/leadplay.js LEAD). Diagnose, ändert keinen Spielcode:
 //   node leaddiag.mjs [repo] [--n=300] [--fmt=grossfeld] [--set=…] [--flag=src/sim/comeback.js#COMEBACK]
 // --flag: welcher Schalter je Lauf umgeschaltet wird (Standard src/sim/leadplay.js#LEAD); z. B. die Aufholjagd (comeback.js).
+// --coach: mit KI-Trainer auf beiden Seiten, Persönlichkeit je Spiel zufällig (fester Seed 7000+i, in beiden Läufen gleich),
+//          z. B. --coach --flag=src/sim/aicoach.js#CHASE. Zusätzliche Zeile: Aufholjagd-Befehle (aicoach.js CHASE) je Spiel.
 // Jedes Spiel läuft zweimal mit gleichem Seed und gleichen Kadern (KI gegen KI, ausgewogen, ohne KI-Trainer): LEAD aus | LEAD an
 // (--set setzt die Teilschalter, on wird je Lauf umgeschaltet). Bis zur Schwelle LEAD.from sind beide Läufe gleich, ab dort gepaart:
 //   Spiele mit knapper Führung (1–max Tore) bei from · Spielzeit: Sieg / Remis / Niederlage des Führenden, Tore danach (Führender,
@@ -12,6 +14,7 @@ const R = (await import('node:path')).resolve((process.argv[2]?.startsWith('--')
 const arg = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const SET = arg('set') ?? process.env.QA_SET ?? '';
 const FLAG = arg('flag') ?? process.env.QA_FLAG ?? 'src/sim/leadplay.js#LEAD';
+const COACH = process.argv.includes('--coach') || process.env.QA_COACH === '1';
 const N = +(arg('n') ?? 300), PARTS = 4, part = arg('part'), only = arg('fmt');
 const SELF = new URL(import.meta.url).pathname;
 const FORMATS = [['5er', 'ascheplatz', 1], ['7er', 'rasenplatz', 1], ['9er', 'sportplatz', 3], ['grossfeld', 'grossfeld', 5]];
@@ -21,7 +24,7 @@ if (part == null) {
   console.log(`FLAG ${FLAG}  SET ${SET || '(keine)'}  je Format ${N} Spielpaare, Werte: aus | an | Differenz (±1,96 SE gepaart)`);
   for (const [name] of FORMATS.filter((f) => !only || f[0] === only)) {
     const outs = await Promise.all([...Array(PARTS)].map((_, k) => new Promise((res) => {
-      const c = spawn('node', [SELF, R, `--n=${N}`, `--part=${k}`, `--fmt=${name}`], { env: { ...process.env, QA_SET: SET, QA_FLAG: FLAG } });
+      const c = spawn('node', [SELF, R, `--n=${N}`, `--part=${k}`, `--fmt=${name}`], { env: { ...process.env, QA_SET: SET, QA_FLAG: FLAG, QA_COACH: COACH ? '1' : '' } });
       let o = ''; c.stdout.on('data', (d) => (o += d)); c.stderr.on('data', (d) => process.stderr.write(d)); c.on('close', () => res(JSON.parse(o)));
     })));
     const G = outs.flat();
@@ -51,6 +54,7 @@ if (part == null) {
     row('Halbzeitführung verliert %', H, (r) => (r.htRes == null ? NaN : 100 * (r.htRes === -1)), 1); // ohne Halbzeitführung im Lauf: nicht gezählt
     row('Tore je Spiel', G, (r) => r.goals);
     row('Tore 2. Hälfte %', G, (r) => (r.goals ? (100 * r.g2) / r.goals : NaN), 1);
+    if (COACH) row('Aufholjagd-Befehle je Spiel', G, (r) => r.chase);
   }
   process.exit(0);
 }
@@ -68,6 +72,7 @@ const { lifted } = await import(`${R}/src/sim/niveau.js`);
 const { PITCHES } = await import(`${R}/src/sim/pitch.js`);
 const { normalizeTactic, systemFormation } = await import(`${R}/src/sim/tactics.js`);
 const { LEAD } = await import(`${R}/src/sim/leadplay.js`);
+const { PERSONAS } = await import(`${R}/src/sim/aicoach.js`);
 const SW = (await import(`${R}/${FLAG.split('#')[0]}`))[FLAG.split('#')[1]];
 const [, pitchId, niv] = FORMATS.find((f) => f[0] === only);
 const sign = (v) => (v > 0 ? 1 : v < 0 ? -1 : 0);
@@ -78,9 +83,10 @@ function play(i, on) {
   const t = normalizeTactic(TEAM_PRESETS[0].tactic, format);
   const roles = [...systemFormation(format, t.system).map((f) => f.role), ...(BENCH[format] ?? [])];
   const kader = (k) => generateTeam(createRng(5000 + 2 * i + k), TEAM_PRESETS[k], roles).players.map((p) => lifted(p, niv));
-  const m = createMatch({ seed: 41000 + i, pitch, human: false, aiCoach: false,
+  const m = createMatch({ seed: 41000 + i, pitch, human: false, aiCoach: COACH,
     teams: [0, 1].map((k) => ({ ...TEAM_PRESETS[k], players: kader(k), tactic: { system: t.system, style: 'ausgewogen' } })) });
-  const r = { late: false, goals: 0, g2: 0, ht: 0, gLead: 0, gTrail: 0, sLead: 0, sTrail: 0, pLead: 0, pTrail: 0 };
+  if (COACH) { const pr = createRng(7000 + i), names = Object.keys(PERSONAS); m.coachPersona = [0, 1].map(() => names[Math.floor(pr.next() * names.length)]); }
+  const r = { chase: 0, late: false, goals: 0, g2: 0, ht: 0, gLead: 0, gTrail: 0, sLead: 0, sTrail: 0, pLead: 0, pTrail: 0 };
   let leader = null, htDone = false;
   const teamOf = (id) => m.players.find((q) => q.id === id)?.team;
   while (m.phase !== 'ended') {
@@ -93,6 +99,7 @@ function play(i, on) {
     }
     for (const e of m.events) {
       if (e.type === 'goal') { r.goals++; if (m.half === 2) r.g2++; if (leader != null) e.team === leader ? r.gLead++ : r.gTrail++; }
+      if (e.type === 'ai_coach' && e.situation === 'CHASE') r.chase++;
       if (e.type === 'shot' && leader != null) teamOf(e.playerId) === leader ? r.sLead++ : r.sTrail++;
     }
     m.events.length = 0;

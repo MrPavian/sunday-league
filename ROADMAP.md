@@ -169,6 +169,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    (Großfeld 0,92 → 1,07), Mittelfeld Großfeld 12,3 → 10,2 m hinter dem Ball, Tore im Rauschen.
    Ball behaupten, bis Hilfe kommt (`HOLD_WAIT` in `ai/decide.js`, aus): mehr Ballverluste, weniger Tore aus geordnetem Angriff.
    Block rückt auf (`BLOCK_UP` in `ai/team.js`, aus): Mannschaftslänge Großfeld schon im echten Bereich (42 m), kaum Wirkung.
+   Führung und Aufholjagd (`LEAD`, `CHASE` in `aicoach.js`, aus): keine gesicherte Wirkung; Diagnose: Pressing hoch ohne Preis, Aufrücken wirkungslos → Befehle zuerst.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

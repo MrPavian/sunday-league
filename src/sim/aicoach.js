@@ -23,21 +23,70 @@ export const PERSONAS = {
 export const DIFFICULTY = { easy: 0.5, normal: 1, hard: 1.35 };
 const MAX_CHANGES = 4;
 
+// Aufholjagd (I4, Nutzer 2026-12-17): Liegt die Mannschaft hinten, stellt der KI-Trainer – je nach Persönlichkeit – um. Schalter CHASE,
+// aus = wie vorher (bitgleich). Ob: Würfel mit react (wie jede Umstellung); ab wann: at · Spielzeit ± jitter, bei 2+ Toren twoGoals früher;
+// was: plan, nur in Gruppen ohne Befehl. Gleicht die Mannschaft aus oder geht vorn, nimmt er die eigenen Befehle zurück.
+// Dein Team stellt nie von selbst um (aiCoaches). Wie gut die Mannschaft das umsetzt, hängt an Kraft und Können (plan.js execution).
+// Richtung belegt: Zurückliegende haben mehr Ballbesitz, Führende stehen tiefer (Lago-Peñas & Dellal 2010, J Hum Kinet 25: 93–100;
+// PMC3588697). Ein automatisches Pressing aller Zurückliegenden ab der Pause (comeback.js-Versuch) brachte Halbzeitführung gewinnt
+// 72/72/76/72 % (echt 69–74) – aber nicht jeder Trainer reagiert so (Nutzer). Zeitpunkte und Pläne: Spielwerte.
+export const CHASE = {
+  on: false,
+  at: { grossmaul: 0.55, oldschool: 0.65, stratege: 0.65, normal: 0.7, ballbesitz: 0.75, kumpeltyp: 0.8 },
+  jitter: 0.05,
+  twoGoals: 0.1,
+  react: 0, // Zuschlag auf die Reaktionsfreude (react) nur für die Aufholjagd
+  // Nachgeschärft (Nutzer 2026-12-17, „Stärkerer Plan“: je Persönlichkeit nur 1–3 Befehle zeigte keine gesicherte Wirkung).
+  plan: {
+    grossmaul: ['press:hoch', 'shape:aufruecken', 'risk:aggressiv', 'tempo:schnell'],
+    oldschool: ['press:hoch', 'shape:aufruecken', 'build:direkt'],
+    stratege: ['press:hoch', 'shape:aufruecken', 'risk:aggressiv'],
+    normal: ['press:hoch', 'shape:aufruecken', 'risk:aggressiv'],
+    ballbesitz: ['press:mittel', 'shape:aufruecken', 'tempo:schnell'],
+    kumpeltyp: ['press:mittel', 'shape:aufruecken'],
+  },
+};
+
 const personaOf = (m, team) => PERSONAS[m.coachPersona?.[team]] ?? PERSONAS.normal;
+const coachRng = (m) => (m.coachRng ??= createRng(((m.seed ?? 1) * 2246822519) >>> 0));
+const skillOf = (m, team) => (m.humanTeam != null && team !== m.humanTeam ? DIFFICULTY[m.difficulty] ?? 1 : 1);
+
+function stepChase(m, team) {
+  const d = m.score[1 - team] - m.score[team];
+  const all = (m.chaseState ??= [null, null]);
+  let st = all[team];
+  if (d < 1) {
+    for (const [g, v] of st?.set ?? []) if (m.orders?.[team]?.[g] === v) setOrder(m, team, g, null, { by: 'ai' });
+    all[team] = null;
+    return;
+  }
+  const name = PERSONAS[m.coachPersona?.[team]] ? m.coachPersona[team] : 'normal';
+  if (!st) st = all[team] = { j: (coachRng(m).next() * 2 - 1) * CHASE.jitter, done: false, set: [] };
+  if (st.done || m.time < m.duration * (CHASE.at[name] + st.j - (d >= 2 ? CHASE.twoGoals : 0))) return;
+  st.done = true;
+  if (!coachRng(m).chance(Math.min(0.95, (personaOf(m, team).react + CHASE.react) * skillOf(m, team)))) return;
+  for (const item of CHASE.plan[name]) {
+    const [group, value] = item.split(':');
+    if (m.orders?.[team]?.[group] != null || !setOrder(m, team, group, value, { by: 'ai' })) continue;
+    st.set.push([group, value]);
+    m.events.push({ type: 'ai_coach', team, situation: 'CHASE', group, value });
+  }
+}
 
 // Coacht die KI diese Mannschaft? Nicht, wenn du selbst an der Linie stehst oder spielst.
 export const aiCoaches = (m, team) => m.aiCoach !== false && team !== m.humanTeam && !(m.manager && team === m.coachTeam);
 
 export function stepAiCoach(m, team) {
   if (!aiCoaches(m, team) || m.phase !== 'play') return;
+  if (CHASE.on) stepChase(m, team);
   const st = (m.aiCoachState ??= [null, null])[team] ?? (m.aiCoachState[team] = { next: m.duration * 0.15, changes: 0 });
   if (m.time < st.next || st.changes >= MAX_CHANGES) return;
   st.next = m.time + 2;
   const top = (m.situations?.[team] ?? []).find((s) => s.severity * s.confidence >= 0.3);
   if (!top) return;
   const p = personaOf(m, team);
-  const rng = (m.coachRng ??= createRng(((m.seed ?? 1) * 2246822519) >>> 0));
-  const skill = m.humanTeam != null && team !== m.humanTeam ? DIFFICULTY[m.difficulty] ?? 1 : 1;
+  const rng = coachRng(m);
+  const skill = skillOf(m, team);
   // Überlegt – und nicht gleich wieder.
   st.next = m.time + Math.max(25, m.duration * 0.16);
   if (!rng.chance(Math.min(0.95, p.react * skill))) return;
@@ -55,6 +104,6 @@ export function stepAiCoach(m, team) {
 // Halbzeit: Seitenbefehle sind Momentaufnahmen – die KI überlegt neu.
 export function aiCoachHalftime(m, team) {
   if (!aiCoaches(m, team)) return;
-  const rng = (m.coachRng ??= createRng(((m.seed ?? 1) * 2246822519) >>> 0));
+  const rng = coachRng(m);
   for (const g of ['side', 'cover']) if (m.orders?.[team]?.[g] && rng.chance(0.5)) setOrder(m, team, g, null, { by: 'ai' });
 }
