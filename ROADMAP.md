@@ -169,7 +169,8 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    (Großfeld 0,92 → 1,07), Mittelfeld Großfeld 12,3 → 10,2 m hinter dem Ball, Tore im Rauschen.
    Ball behaupten, bis Hilfe kommt (`HOLD_WAIT` in `ai/decide.js`, aus): mehr Ballverluste, weniger Tore aus geordnetem Angriff.
    Block rückt auf (`BLOCK_UP` in `ai/team.js`, aus): Mannschaftslänge Großfeld schon im echten Bereich (42 m), kaum Wirkung.
-   Führung und Aufholjagd (`LEAD`, `CHASE` in `aicoach.js`, aus): keine gesicherte Wirkung; Diagnose: Pressing hoch ohne Preis, Aufrücken wirkungslos → Befehle zuerst.
+   Führung (`LEAD`, aus): keine gesicherte Wirkung. Aufholjagd über den KI-Trainer (`CHASE` in `aicoach.js`, an, seit „frei durch“ wirksam): Halbzeitführung 9er 83,6 → 78,5 %, Großfeld 82,6 → 76,8 %; teilt das Budget von 4 Umstellungen je Spiel.
+   Aufrücken wirksam (`PUSH_UP` in `ai/support.js`, aus): kaum Wirkung, Grenze ist die Abseitslinie.
    Frei durch (`BREAKAWAY` in `ai/decide.js`, an): kein Ablegen/Abspiel, Antritt; hohes Pressing hat jetzt einen Preis (Großfeld: Schüsse Gegner −2,8 → −0,7).
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –

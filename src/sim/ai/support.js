@@ -193,7 +193,8 @@ export function anchor(m, p, possession) {
       // Abstand der Abwehr zum Ball und Höhe der Linie folgen dem Engagement: wer vorne
       // mitmacht, steht dicht am Ball (Raum im Rücken), wer absichert, bleibt weiter weg.
       const c = commitment(m, p.team);
-      x = Math.min(x * s, bx - 4 + 2.5 * c, pitch.halfLength * (0.3 + st.line + 0.2 * c)) * s;
+      const up = PUSH_UP.on ? PUSH_UP.def * Math.max(0, c) : 0; // Aufrücken wirksam (PUSH_UP.def)
+      x = Math.min(x * s, bx - 4 + 2.5 * c + up, pitch.halfLength * (0.3 + st.line + 0.2 * c) + up) * s;
       // Restverteidigung / abgesicherte Seite: bleibt hinter der Mittellinie.
       if (staysBack(m, p, st)) x = Math.min(x * s, -pitch.halfLength * 0.1) * s;
       // Offensiv: Der ballnahe Außenverteidiger schiebt mit nach vorn (hinten wird es dünn).
@@ -203,8 +204,10 @@ export function anchor(m, p, possession) {
       }
     } else if (p.role === 'mid') {
       // Defensiv: Das Mittelfeld bleibt hinter dem Ball statt sich davor anzubieten.
-      const hold = clamp((-commitment(m, p.team) - 0.15) / 0.6, 0, 1);
-      x = Math.min(Math.max(x * s, bx + (OFFBALL.on && OFFBALL.front ? OFFBALL.fMid : 2) - 5 * hold - six), top) * s; // front: offball.js
+      const cm = commitment(m, p.team);
+      const hold = clamp((-cm - 0.15) / 0.6, 0, 1);
+      const up = PUSH_UP.on ? PUSH_UP.mid * Math.max(0, cm) : 0; // Aufrücken wirksam (PUSH_UP.mid)
+      x = Math.min(Math.max(x * s, bx + (OFFBALL.on && OFFBALL.front ? OFFBALL.fMid : 2) - 5 * hold - six + up), top) * s; // front: offball.js
       // Flügelspiel (WING_PLAY.high, wing.js): Ball vor at · halbe Länge – die Außen rücken vor den Ball.
       if (WING_PLAY.high && wingOn(m) && bx > pitch.halfLength * WING_PLAY.at && Math.abs(p.home.z) > pitch.halfWidth * 0.3 && st.channel !== 'centre') x = Math.min(Math.max(x * s, bx + WING_PLAY.push), top) * s;
     }
@@ -308,6 +311,12 @@ function staysBack(m, p, st) {
 // (scripts/play-audit.mjs, openAhead). Neu: auch 5 m weiter weg nach freiem Raum suchen (ring), zugestellte Plätze nach `recheck` s
 // neu wählen, Abstand `near` m zum Ball halten und zügig hinlaufen (Sprint ab `sprint` m Rückstand). Spielwerte.
 export const SUPPORT_FREE = { on: true, ring: 5, recheck: 0.3, near: 4, sprint: 5 };
+// Aufrücken wirksam (Nutzer 2026-12-17, Befehle wirksam machen): Diagnose Großfeld, Befehl „Aufrücken“ das ganze Spiel: Schwerpunkt
+// im Ballbesitz nur +2,9 m, im Angriffsdrittel +0,23 Spieler, vor dem Ball +0,09 – die Ballregeln unten (Mittelfeld ≥ 2 m vor dem Ball,
+// Abwehr ≤ 4 m hinter dem Ball) überdecken die vorgeschobene Grundposition. Mit Schalter wirkt das Engagement (plan.js commitment,
+// > 0 bei Aufrücken, Risiko, offensivem Stil) auch dort: Mittelfeld mid · c m weiter vor den Ball, Abwehr def · c m dichter heran.
+// Teile einzeln messen (mid oder def 0 = aus). Spielwerte.
+export const PUSH_UP = { on: false, mid: 6, def: 4 };
 const SUPPORT_RING = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [0.7, -0.7], [-0.7, 0.7], [-0.7, -0.7]].map(([x, z]) => [x * SUPPORT_FREE.ring, z * SUPPORT_FREE.ring]);
 
 export function supportSpot(m, p, dt) {

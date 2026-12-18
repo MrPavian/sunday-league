@@ -195,3 +195,17 @@ Beides Spielwerte.
 Steilpass-Verfolgung mit Schalter (gegen hohes Pressing): Pass zurück 32 → 23 %, Schuss 21 → 34 %. qa-fis (550 Spiele je Format):
 Tore im Rauschen; mit |z| ≥ 3 kürzere Ballbesitze des Gegners pressender Teams (Pässe je Ballbesitz Großfeld 2,58 → 2,29),
 9er weniger Steilpässe in Konter/Flügel. Test `tests/freidurch.test.js`: Abspiele aus „frei durch“ Großfeld 900 s 10 → 4.
+
+## 13. Aufrücken wirksam (`PUSH_UP` in `ai/support.js`, aus) und Aufholjagd (`CHASE`, an, Nutzerentscheid „Einschalten“)
+
+Aufrücken (Befehl das ganze Spiel, Großfeld, 200 Paare): Schwerpunkt im Ballbesitz +2,9 m, im Angriffsdrittel +0,23 Spieler,
+Schüsse +1,2, Tore +0,20 (Rauschen), Konterschüsse gegen unverändert. Im Ballbesitz bestimmen Ballregeln die Lage (Mittelfeld ≥ 2 m
+vor dem Ball, Abwehr ≤ 4 m dahinter). `PUSH_UP` lässt das Engagement (plan.js `commitment`) auch dort wirken (`mid` 6 m, `def` 4 m,
+Spielwerte): im Angriffsdrittel +0,34 / +0,27 / +0,35 (nur mid / nur def / beide), Schwerpunkt weiter +3 m, Tore und Konter im
+Rauschen. Grenze ist offenbar die Abseitslinie des Gegners, nicht die Ballregel. Bleibt aus, der Code bleibt.
+
+CHASE mit `BREAKAWAY` an (leaddiag --coach, 400 Paare, Halbzeitführung gewinnt % aus → an): 5er 75,0 → 76,8, 7er 80,5 → 76,9,
+9er 83,6 → 78,5 (gesichert), Großfeld 82,6 → 76,8 (Remis 10,0 → 17,4, gesichert; Tore je Spiel +0,20, gesichert); 1,0–1,3
+Aufholjagd-Befehle je Spiel. Die Aufholjagd teilt das Budget des KI-Trainers (`MAX_CHANGES` 4 je Spiel, jede Umstellung und
+Rücknahme zählt; Test `commands.test.js`). Vorher (ohne „frei durch“) keine Wirkung: Pressing hoch kostete nichts, also auch kein
+Hebel für den Gegner. Eingeschaltet; Test `tests/aufholjagd.test.js`. Echt 69–74 % – auf den großen Feldern noch 2–5 Punkte darüber.

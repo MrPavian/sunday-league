@@ -25,13 +25,14 @@ const MAX_CHANGES = 4;
 
 // Aufholjagd (I4, Nutzer 2026-12-17): Liegt die Mannschaft hinten, stellt der KI-Trainer – je nach Persönlichkeit – um. Schalter CHASE,
 // aus = wie vorher (bitgleich). Ob: Würfel mit react (wie jede Umstellung); ab wann: at · Spielzeit ± jitter, bei 2+ Toren twoGoals früher;
-// was: plan, nur in Gruppen ohne Befehl. Gleicht die Mannschaft aus oder geht vorn, nimmt er die eigenen Befehle zurück.
+// was: plan, nur in Gruppen ohne Befehl. Gleicht die Mannschaft aus oder geht vorn, nimmt er die eigenen Befehle zurück. Jede Umstellung
+// und Rücknahme zählt wie jede andere Umstellung (MAX_CHANGES je Spiel).
 // Dein Team stellt nie von selbst um (aiCoaches). Wie gut die Mannschaft das umsetzt, hängt an Kraft und Können (plan.js execution).
 // Richtung belegt: Zurückliegende haben mehr Ballbesitz, Führende stehen tiefer (Lago-Peñas & Dellal 2010, J Hum Kinet 25: 93–100;
 // PMC3588697). Ein automatisches Pressing aller Zurückliegenden ab der Pause (comeback.js-Versuch) brachte Halbzeitführung gewinnt
 // 72/72/76/72 % (echt 69–74) – aber nicht jeder Trainer reagiert so (Nutzer). Zeitpunkte und Pläne: Spielwerte.
 export const CHASE = {
-  on: false,
+  on: true,
   at: { grossmaul: 0.55, oldschool: 0.65, stratege: 0.65, normal: 0.7, ballbesitz: 0.75, kumpeltyp: 0.8 },
   jitter: 0.05,
   twoGoals: 0.1,
@@ -51,12 +52,12 @@ const personaOf = (m, team) => PERSONAS[m.coachPersona?.[team]] ?? PERSONAS.norm
 const coachRng = (m) => (m.coachRng ??= createRng(((m.seed ?? 1) * 2246822519) >>> 0));
 const skillOf = (m, team) => (m.humanTeam != null && team !== m.humanTeam ? DIFFICULTY[m.difficulty] ?? 1 : 1);
 
-function stepChase(m, team) {
+function stepChase(m, team, budget) {
   const d = m.score[1 - team] - m.score[team];
   const all = (m.chaseState ??= [null, null]);
   let st = all[team];
   if (d < 1) {
-    for (const [g, v] of st?.set ?? []) if (m.orders?.[team]?.[g] === v) setOrder(m, team, g, null, { by: 'ai' });
+    for (const [g, v] of st?.set ?? []) if (budget.changes < MAX_CHANGES && m.orders?.[team]?.[g] === v && setOrder(m, team, g, null, { by: 'ai' })) budget.changes++;
     all[team] = null;
     return;
   }
@@ -67,7 +68,8 @@ function stepChase(m, team) {
   if (!coachRng(m).chance(Math.min(0.95, (personaOf(m, team).react + CHASE.react) * skillOf(m, team)))) return;
   for (const item of CHASE.plan[name]) {
     const [group, value] = item.split(':');
-    if (m.orders?.[team]?.[group] != null || !setOrder(m, team, group, value, { by: 'ai' })) continue;
+    if (budget.changes >= MAX_CHANGES || m.orders?.[team]?.[group] != null || !setOrder(m, team, group, value, { by: 'ai' })) continue;
+    budget.changes++; // gleiches Budget wie jede Umstellung (MAX_CHANGES)
     st.set.push([group, value]);
     m.events.push({ type: 'ai_coach', team, situation: 'CHASE', group, value });
   }
@@ -78,8 +80,8 @@ export const aiCoaches = (m, team) => m.aiCoach !== false && team !== m.humanTea
 
 export function stepAiCoach(m, team) {
   if (!aiCoaches(m, team) || m.phase !== 'play') return;
-  if (CHASE.on) stepChase(m, team);
   const st = (m.aiCoachState ??= [null, null])[team] ?? (m.aiCoachState[team] = { next: m.duration * 0.15, changes: 0 });
+  if (CHASE.on) stepChase(m, team, st);
   if (m.time < st.next || st.changes >= MAX_CHANGES) return;
   st.next = m.time + 2;
   const top = (m.situations?.[team] ?? []).find((s) => s.severity * s.confidence >= 0.3);
