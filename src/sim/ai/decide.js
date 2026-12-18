@@ -27,7 +27,7 @@ import { LINE_DROP } from '../linedrop.js';
 import { leadHold } from '../leadplay.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
 import { LINES, PRESS_BASE, pressEngage } from './team.js';
-import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, overlap, supportSpot } from './support.js';
+import { BOX_ATTACK, BOX_REACH, SUPPORT_FREE, arriveScale, boxAttackOn, boxGap, crossK, overlap, supportSpot, WIDE_ROUTE } from './support.js';
 import { THROWIN, freeKickChoice, longThrowReady, throwInTarget } from './setplays.js';
 import { opponentNear, topSpeed } from '../context.js';
 import { PERCEPTION, perceiveAll } from '../perception.js';
@@ -465,6 +465,15 @@ export function pressComing(m, p) {
 export const LONG_FREE = { on: true, radius: 5 };
 export const strikerFree = (m, t) => !LONG_FREE.on || !m.players.some((o) => o.team !== t.team && o.state === 'normal' && dist2d(o.pos, t.pos) < LONG_FREE.radius);
 
+
+// Flanke beim Befehl „Über außen“ (WIDE_ROUTE.wait, ai/support.js): nur mit Abnehmer im Strafraum (wie beim spitzen Winkel unten).
+// Ohne den Befehl (auch Stil „Flügel“) und mit Schalter aus immer erlaubt (wie vorher).
+function crossTarget(m, p, oppGoal) {
+  if (!WIDE_ROUTE.on || !WIDE_ROUTE.wait || m.orders?.[p.team]?.route !== 'aussen') return true;
+  const { pitch } = m;
+  return m.players.some((t) => t.team === p.team && t !== p && t.role !== 'gk' && t.state === 'normal' && Math.abs(t.pos.x - oppGoal.x) < pitch.halfLength * 0.28 && Math.abs(t.pos.z) < pitch.goalHalfWidth * 2.2);
+}
+
 function aiDecide(m, p, oppGoal) {
   const { rng, pitch } = m;
   if (wallPush(pitch, m.ball.pos, 1.2).corner) {
@@ -527,7 +536,7 @@ function aiDecide(m, p, oppGoal) {
     }
   }
   // Flügelspiel: Außen in Tornähe wird geflankt, nicht aus spitzem Winkel geschossen.
-  if (st.cross > 0.7 && Math.abs(p.pos.z) > pitch.goalHalfWidth * 2.2 && Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * 0.45 && !holdCross(m, p, oppGoal) && rng.chance(crossK(m) === 1 ? 0.75 : Math.min(0.95, 0.75 * crossK(m)))) {
+  if (st.cross > 0.7 && Math.abs(p.pos.z) > pitch.goalHalfWidth * 2.2 && Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * 0.45 && !holdCross(m, p, oppGoal) && crossTarget(m, p, oppGoal) && rng.chance(crossK(m) === 1 ? 0.75 : Math.min(0.95, 0.75 * crossK(m)))) {
     p.pending = crossInto(m, p, oppGoal);
     return;
   }
@@ -631,7 +640,7 @@ function aiDecide(m, p, oppGoal) {
   }
   // Außen an der Grundlinie: Flanke in die Mitte.
   const wide = Math.abs(p.pos.z) > pitch.halfWidth * (st.cross > 0.7 ? 0.45 : 0.55) && Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * (st.cross > 0.7 ? 0.5 : 0.4);
-  if (wide && !holdCross(m, p, oppGoal) && rng.chance(crossK(m) === 1 ? st.cross : Math.min(0.95, st.cross * crossK(m)))) {
+  if (wide && !holdCross(m, p, oppGoal) && crossTarget(m, p, oppGoal) && rng.chance(crossK(m) === 1 ? st.cross : Math.min(0.95, st.cross * crossK(m)))) {
     p.pending = crossInto(m, p, oppGoal);
     return;
   }

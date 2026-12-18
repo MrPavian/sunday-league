@@ -390,7 +390,7 @@ export function supportSpot(m, p, dt) {
     const c = clampToPitch(pitch, base.x + ox * s, base.z + oz, margin);
     if (c.x * s > holdX) c.x = holdX * s;
     let score = (back || drops ? 0 : s * c.x * 0.05) - len(c.x - base.x, c.z - base.z) * 0.16;
-    if (!back && (st.focus || st.channel)) score += laneScore(m, p, st, c) * 0.9;
+    if (!back && (st.focus || st.channel)) score += laneScore(m, p, st, c, WIDE_ROUTE.on && WIDE_ROUTE.fwdBox && p.role === 'fwd') * 0.9;
     // Nicht auf den Ballführenden drauflaufen: Anspielstation heißt Abstand (Spielwert), sonst Gewühle am Ball.
     if (SUPPORT_FREE.on && !back) score -= Math.max(0, SUPPORT_FREE.near - dist2d(c, ball.pos)) * 0.5;
     if (demands) for (const o of m.players) if (o.team !== p.team && dist2d(o.pos, c) < 3) score -= 0.4; // Spielmacher sucht sich freie Räume
@@ -428,12 +428,21 @@ export function supportSpot(m, p, dt) {
   return best;
 }
 
+// Befehl „Über außen“ (WIDE_ROUTE, Spielwert-Schalter): Wirkungstabelle Großfeld (200 Paare) – Flanken +2,9, Schüsse nach Flanke
+// unverändert (0,68 → 0,67), übrige Schüsse −3,0, Tore −0,63. Der Kanal „außen“ zog alle Anspielstationen nach außen, auch die
+// Stürmer – bei der Flanke fehlte der Abnehmer (im Strafraum 2,0 → 1,2 Mitspieler). fwdBox: Stürmer bleiben bei „außen“ zentral
+// (allein: Tore −0,63 → −0,34, Strafraum unverändert 1,2). wait: bei Flankenwert > 0,7 (ai/decide.js) wird nur mit Abnehmer im
+// Strafraum geflankt – vorher zu 75–80 % sofort, auch ohne; nur mit dem Befehl „Über außen“ (Nutzerentscheid „Nur beim Befehl“:
+// überall gab es beim Stil „Flügel“ weniger hohe Flanken, wing.test). Aus = wie vorher (bitgleich).
+export const WIDE_ROUTE = { on: true, fwdBox: true, wait: true };
+
 // Wie gut passt eine Stelle zu Angriffsseite und -kanal? -1 … +1, gewichtet mit der
-// Umsetzung des Spielers.
-export function laneScore(m, p, st, pos) {
+// Umsetzung des Spielers. centre: bei Kanal „außen“ trotzdem zentral (WIDE_ROUTE.fwdBox).
+export function laneScore(m, p, st, pos, centre = false) {
   const side = (pos.z * attackDir(m, p.team)) / m.pitch.halfWidth; // -1 links … +1 rechts
   let v = st.focus ? st.focus * side : 0;
-  if (st.channel === 'wide') v += Math.abs(side) - 0.4;
+  if (st.channel === 'wide' && centre) v += 0.4 - Math.abs(side);
+  else if (st.channel === 'wide') v += Math.abs(side) - 0.4;
   else if (st.channel === 'centre') v += 0.4 - Math.abs(side);
   return v; // Wie stark, regelt schon die Umsetzung (st.focus ist mit ihr gewichtet).
 }

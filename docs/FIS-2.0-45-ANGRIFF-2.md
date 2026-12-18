@@ -233,3 +233,27 @@ Abschnitt Team Intelligence), nur für die Mannschaft mit dem Befehl. Gemessen �
 safe): Passquote −0,3 → +4,0* (+1,4* / +2,7* / +1,4*), Pässe −2 → +20*, Ballbesitz +0,4 → +2,4*, Ballverluste +0,9* → −1,5*,
 Schüsse Gegner −0,3 → −1,4*, Gegentore −0,17 → −0,27*, eigene Schüsse ±0. „Ball halten“: Passquote +1,3 → +4,8*, Ballbesitz
 +0,9 → +3,1*, Gegentore −0,20 → −0,34*, Schüsse Gegner −0,6 → −1,7*. Eingeschaltet; Test `tests/sicher.test.js`.
+
+## 15. „Über außen“ (`WIDE_ROUTE` in `ai/support.js`, an, Nutzerentscheid „Einschalten“)
+
+Diagnose (Großfeld, Befehl das ganze Spiel, 200 Paare): Flanken +2,9*, Schüsse nach Flanke unverändert (0,68 → 0,67), übrige Schüsse
+−3,0*, Tore −0,63*. Bei der eigenen Flanke standen 1,2 statt 2,0 Mitspieler im Strafraum. Zwei Ursachen: Der Kanal „außen“ zog alle
+Anspielstationen nach außen, auch die Stürmer (`laneScore`); und bei Flankenwert > 0,7 flankte der Außen zu 75–80 % sofort, auch
+ohne Abnehmer (`ai/decide.js`, zwei Zweige; nur der spitze Winkel wartete).
+
+Teile (Spielwerte): `fwdBox` – Stürmer bleiben bei „außen“ zentral; `wait` – diese Flanken nur mit Mitspieler im Strafraum
+(`crossTarget`). Gemessen (an − aus, Tore / Schüsse / Flanken / im Strafraum bei Flanke / Schüsse nach Flanke):
+
+| Variante | Tore | Schüsse | Flanken | Strafraum | Schüsse nach Flanke |
+|---|---|---|---|---|---|
+| bisher | −0,63* | −3,0* | +2,9* | 1,2 | ±0 |
+| nur fwdBox | −0,34* | −2,5* | +2,7* | 1,2 | +0,14 |
+| nur wait | −0,05 | −1,2* | +0,6* | 2,05 | +0,10 |
+| beide | +0,14 | −0,9* | +0,8* | 2,07 | +0,28* |
+
+Überall eingeschaltet wirkte `wait` auch beim Stil „Flügel“ (Flankenwert 0,85), qa-fis: weniger, aber besser besetzte Flanken
+(Großfeld 8,8 → 6,9, 9er 14,2 → 11,1), Tore im Rauschen; im kompletten Testlauf fielen dabei die hohen Flanken auf dem Großfeld
+(`wing.test`) und drei knappe Schwellen. Nutzerentscheid „Nur beim Befehl“: `wait` gilt nur mit dem Befehl „Über außen“; ohne ihn
+läuft das Spiel wie vorher (Prüfsumme mit Schalter aus bitgleich, an nur Spiele mit diesem Befehl des KI-Trainers verändert).
+Offen: Flügelteams flanken noch zu selten. Eingeschaltet; Test `tests/wideroute.test.js` (Flanken ohne Abnehmer im Strafraum 34 % → 9 %).
+
