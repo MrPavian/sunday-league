@@ -172,7 +172,8 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Führung (`LEAD`, aus): keine gesicherte Wirkung. Aufholjagd über den KI-Trainer (`CHASE` in `aicoach.js`, an, seit „frei durch“ wirksam): Halbzeitführung 9er 83,6 → 78,5 %, Großfeld 82,6 → 76,8 %; teilt das Budget von 4 Umstellungen je Spiel.
    Aufrücken wirksam (`PUSH_UP` in `ai/support.js`, aus): kaum Wirkung, Grenze ist die Abseitslinie.
    Frei durch (`BREAKAWAY` in `ai/decide.js`, an): kein Ablegen/Abspiel, Antritt; hohes Pressing hat jetzt einen Preis (Großfeld: Schüsse Gegner −2,8 → −0,7).
-   Befehle „Sicher“ / „Ball halten“ (`SAFE_ORDER` in `philosophy.js`, an): Werkzeuge des Kurzpass-Stils; Großfeld Passquote +4–5, Ballbesitz +2,4–3,1 Punkte. Offen: „Tempo rein“ kaum Wirkung, Flügelteams flanken zu selten, Doppelpässe führen selten zu Abschlüssen.
+   Befehle „Sicher“ / „Ball halten“ (`SAFE_ORDER` in `philosophy.js`, an): Werkzeuge des Kurzpass-Stils; Großfeld Passquote +4–5, Ballbesitz +2,4–3,1 Punkte. Offen: „Tempo rein“ kaum Wirkung, „Tief stehen“ (Konterschüsse gegen +0,74), Flügelteams flanken zu selten, Doppelpässe führen selten zu Abschlüssen.
+   „Konter absichern“ (`GUARD_ORDER` in `restdef.js`, an): ein Zusteller mehr in der Restverteidigung; Gegentore −0,31, Konterschüsse gegen −1,1.
    „Tempo raus“ (`TEMPO_ORDER` in `philosophy.js`, an): Abspielrate bleibt, ruhig mit den Werkzeugen von „Sicher“; Ballbesitz +2,1, Gegentore −0,39.
    „Über außen“ (`WIDE_ROUTE` in `ai/support.js`, an): Stürmer zentral, Flanke nur mit Abnehmer im Strafraum; Tore mit Befehl −0,63 → +0,14.
    „Kombinieren“ (`COMBO_ORDER` in `combos.js`, an): Doppelpass mit Befehl (nur Großfeld) erst in der gegnerischen Hälfte und nur mit Gegner vor dem Passgeber; Passquote −8,1 → −2,3.

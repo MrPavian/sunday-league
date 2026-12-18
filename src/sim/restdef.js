@@ -28,6 +28,12 @@ import { attackDir, clampToPitch } from './players.js';
 // 7er Tore ausgewogen 1,13 → 1,87 (z 2,2, xG +0,18). Eingeschaltet mit 0,5 (Nutzerentscheid 2026-12-16).
 export const REST = { on: true, n: 2, gap: 2, side: 0.8, behind: 4, keepMid: true, play: true, maxX: 0, maxBack: 0.45, spread: 0.5 };
 
+// Befehl „Konter absichern“ (GUARD_ORDER, Spielwert-Schalter): Wirkungstabelle Großfeld (200 Paare) – Gegentore −0,16, Gegner-Schüsse
+// −0,55, Konterschüsse gegen −0,08 (alles Rauschen). Der Befehl setzte nur rest 2 (ai/support.js staysBack: zwei Verteidiger rücken
+// außen nicht mit); die Restverteidigung stellt aber für jede Mannschaft schon zwei Zusteller. Mit dem Befehl stellen extra weitere
+// Verteidiger zu. Aus = wie vorher (bitgleich).
+export const GUARD_ORDER = { on: true, extra: 1 };
+
 // Zusteller und vorderste Gegner je Team, einmal je Schritt: restSpot läuft nur in updateTactics (support.js supportSpot), dort
 // bewegt sich niemand; m.tactics wird je Schritt neu angelegt und dient als Schlüssel. Nur schneller, gleiches Ergebnis.
 const LISTS = new WeakMap();
@@ -43,7 +49,8 @@ function lists(m, team, s) {
   }
   // gegnerische Feldspieler, die am weitesten Richtung unseres Tores stehen
   const opps = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.state === 'normal').sort((a, b) => a.pos.x * s - b.pos.x * s);
-  return (c[team] = { chosen: defs.slice(0, REST.n), opps });
+  const n = REST.n + (GUARD_ORDER.on && m.orders?.[team]?.guard === 'konter' ? GUARD_ORDER.extra : 0);
+  return (c[team] = { chosen: defs.slice(0, n), opps });
 }
 
 // Platz für den Verteidiger p bei eigenem Ballbesitz oder null.

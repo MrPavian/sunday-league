@@ -286,3 +286,15 @@ eigene Schüsse): nur keepRate −0,5* / +1,0* / +0,5 / +0,02 / +0,7*; nur calm 
 Ballbesitz 1,45 → 1,75 in 4 Spielen). „Tempo rein“ unverändert: ohne höhere Abspielrate, dafür mehr Zug nach vorn, Schüsse +0,8*,
 sonst kaum anders.
 
+## 18. Kontroll-Wirkungstabelle und „Konter absichern“ (`GUARD_ORDER` in `restdef.js`, an, Nutzerentscheid „+1 Verteidiger“)
+
+Wirkungstabelle neu (Stand nach Abschnitt 17, Großfeld, 200 Paare je Befehl): Alle nicht umgebauten Befehle liefern exakt die Werte
+aus Abschnitt 14 – die Umbauten stören sich nicht. Weiter schwach: „Konter absichern“, „Tief stehen“ (Konterschüsse gegen +0,74*,
+Gegentore +0,15), „Tempo rein“.
+
+„Konter absichern“ setzte nur `rest` 2 (`ai/support.js` `staysBack`: zwei Verteidiger rücken außen nicht mit); die Restverteidigung
+(`REST`, Abschnitt Folgeauftrag 5) stellt aber für jede Mannschaft schon zwei Zusteller. Mit `GUARD_ORDER` stellen beim Befehl `extra`
+Verteidiger mehr zu (Spielwert). Gemessen (an − aus; Gegentore / Gegner-Schüsse / Konterschüsse gegen / eigene Schüsse / Passquote):
+vorher −0,16 / −0,55 / −0,08 / −0,12 / +0,5; extra 1 −0,31* / −1,6* / −1,1* / +0,5 / ±0; extra 2 −0,25* / −2,5* / −1,6* / +0,4 /
+−0,1. Eingeschaltet mit 1; Test `tests/kontersichern.test.js`.
+
