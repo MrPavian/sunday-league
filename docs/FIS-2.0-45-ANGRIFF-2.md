@@ -298,3 +298,20 @@ Verteidiger mehr zu (Spielwert). Gemessen (an − aus; Gegentore / Gegner-Schüs
 vorher −0,16 / −0,55 / −0,08 / −0,12 / +0,5; extra 1 −0,31* / −1,6* / −1,1* / +0,5 / ±0; extra 2 −0,25* / −2,5* / −1,6* / +0,4 /
 −0,1. Eingeschaltet mit 1; Test `tests/kontersichern.test.js`.
 
+## 19. „Tief stehen“ (`DEEP_SAFE` in `philosophy.js`, an, Nutzerentscheid „Größerer Umbau“, dann „Einschalten“)
+
+Wirkungstabelle: Linie nur 2 m tiefer (29,2 → 27,3 m vor dem eigenen Tor), Gegentore +0,15, Konterschüsse gegen +0,74*, eigene
+Ballverluste im eigenen Drittel +0,68*. Varianten ohne Wirkung oder schlechter (an − aus; Gegentore / Gegner-Schüsse / Konterschüsse
+gegen): Block zusammenschieben (`deepblock.js` `DEEP`) +0,01 / +0,28 / +1,3*, eigene Tore −0,37*; Linie 5 m tiefer (`line` ≤ −0,2)
++0,23 / +1,6* / +1,4*; beides +0,19 / +1,8* / +2,3*.
+
+Diagnose (100 Paare, je Spiel aus → an): Gegner-Schüsse fast nur nach schnellen Ballgewinnen ≤ 10 s, vor allem in unserem Drittel
+(2,4 → 3,1); aufgebaut > 10 s nur 1,6. Unsere Ballverluste im eigenen Drittel (3,9 → 4,5) meist < 3 s nach dem eigenen Gewinn (2,6 → 3,1)
+und ohne Pass davor, letzte Aktion flacher Pass (1,27 → 1,55) oder Parade des Torwarts (0,89 → 1,07). Der Block hält, aber nach dem
+Ballgewinn geht der Ball sofort wieder verloren.
+
+`DEEP_SAFE`: Mit dem Befehl spielt die Mannschaft sicher heraus (Werkzeuge von „Sicher“, Abschnitt 14). Gemessen: Gegentore −0,28*,
+Gegner-Schüsse −1,4*, Konterschüsse gegen −0,70*, Ballverluste im eigenen Drittel −0,67*, Ballbesitz +2,5*, Passquote +3,9*, eigene
+Tore −0,14 (Rauschen). Mit tieferer Linie dazu: Gegentore ±0 – nicht übernommen. Eingeschaltet; Test `tests/tiefstehen.test.js`
+(3 Spiele: Pässe 274 → 366).
+

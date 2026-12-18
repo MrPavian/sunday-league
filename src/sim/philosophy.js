@@ -57,7 +57,13 @@ export const SAFE_ORDER = { on: true, keep: true, offer: true, safe: true, order
 // Ballverluste +1,0 (je gesichert): seltener abspielen (passRate × 0,7) hieß mehr Dribbling, nicht ruhiger Aufbau. keepRate: Abspielrate
 // bleibt (plan.js); calm: dazu die Werkzeuge von „Sicher“ (SAFE_ORDER keep/offer/safe). Aus = wie vorher (bitgleich).
 export const TEMPO_ORDER = { on: true, keepRate: true, calm: true };
-const safeOrder = (m, team, part) => SAFE_ORDER.on && SAFE_ORDER[part] && !!m.orders?.[team] && (SAFE_ORDER.orders.some((o) => { const [g, v] = o.split(':'); return m.orders[team][g] === v; }) || (TEMPO_ORDER.on && TEMPO_ORDER.calm && m.orders[team].tempo === 'ruhig'));
+// Befehl „Tief stehen“ (DEEP_SAFE, Spielwert-Schalter): Wirkungstabelle Großfeld (200 Paare) – Linie nur 2 m tiefer, Gegentore +0,15,
+// Konterschüsse gegen +0,74*. Diagnose (100 Paare): Gegner-Schüsse fast nur aus schnellen Ballgewinnen ≤ 10 s, vor allem in unserem
+// Drittel (2,4 → 3,1 je Spiel); unsere Ballverluste dort meist ohne Pass < 3 s nach dem Gewinn, letzte Aktion flacher Pass (1,27 → 1,55).
+// Tiefere Linie oder zusammengeschobener Block (deepblock.js DEEP) machten es schlechter. Mit Schalter spielt die Mannschaft mit dem
+// Befehl sicher heraus: die Werkzeuge von „Sicher“ (SAFE_ORDER keep/offer/safe). Aus = wie vorher (bitgleich).
+export const DEEP_SAFE = { on: true };
+const safeOrder = (m, team, part) => SAFE_ORDER.on && SAFE_ORDER[part] && !!m.orders?.[team] && (SAFE_ORDER.orders.some((o) => { const [g, v] = o.split(':'); return m.orders[team][g] === v; }) || (TEMPO_ORDER.on && TEMPO_ORDER.calm && m.orders[team].tempo === 'ruhig') || (DEEP_SAFE.on && m.orders[team].press === 'tief'));
 
 // Spielt diese Mannschaft nach ihrer Philosophie sicher statt ins Dribbling, wenn vorn kein Raum ist?
 export const philKeep = (m, team) => PHIL.on && PHIL.keep && (!!PHIL.styles[m.plan?.[team]?.style]?.keep || safeOrder(m, team, 'keep'));
