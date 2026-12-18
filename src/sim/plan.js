@@ -12,7 +12,7 @@ import { isBad, isGood } from './bonds.js';
 import { formationSpot } from './formation.js';
 import { applyPositionMalus } from './position.js';
 import { LEAD, leadTarget, leading } from './leadplay.js';
-import { philBase } from './philosophy.js';
+import { philBase, TEMPO_ORDER } from './philosophy.js';
 import { STYLES, systemFormation, systemsFor } from './tactics.js';
 
 // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
@@ -77,7 +77,7 @@ export const ORDER_EFFECTS = {
   },
   // Tempo: Bedenkzeit, wie oft abgespielt wird – und Kraft (ruhig spart, schnell kostet).
   tempo: {
-    ruhig: (s) => ({ tempo: 0.7, passRate: s.passRate * 0.7, tire: s.tire * 0.8 }),
+    ruhig: (s) => ({ tempo: 0.7, passRate: TEMPO_ORDER.on && TEMPO_ORDER.keepRate ? s.passRate : s.passRate * 0.7, tire: s.tire * 0.8 }), // TEMPO_ORDER (philosophy.js)
     schnell: (s) => ({ tempo: 1.35, passRate: s.passRate * 1.3, tire: s.tire * 1.12 }),
   },
   risk: {

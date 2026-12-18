@@ -271,4 +271,18 @@ Varianten (Passquote / Kombipässe / Tore): Gegner vor dem Passgeber nötig −4
 Kleinfeld (Parkplatz, 324 Spiele) brachte der Befehl damit kaum mehr Doppelpässe als freies Spiel (`combos.test.js` verlangt das 1,6-Fache). Eingeschaltet;
 Test `tests/kombinieren.test.js` (3 Spiele: Doppelpässe vor der Zone 14 → 0, danach 23 → 25). Offen: Doppelpässe führen selten zu
 Abschlüssen – der Befehl schadet kaum noch, bringt aber noch keine Chancen.
+Nachgemessen (Nutzerentscheid „So lassen“): Nach einem Rückpass im Doppelpass oder nach Ablage (40 Paare) bekommt der Läufer den Ball
+in 59 %, Schuss ≤ 6 s 25 % (Angriffsdrittel 29 %, Mittelfeld 17 %), Ballverlust 67 %; der Läufer ist 32,5 m vom Tor, 1,2 Gegner
+torseitig vor ihm. Doppelpass erst im Angriffsdrittel: Passquote ±0, Kombipässe nur +0,8, Tore +0,13 (Rauschen) – nicht übernommen.
+
+## 17. „Tempo raus“ (`TEMPO_ORDER` in `philosophy.js`, an, Nutzerentscheid „Einschalten“, Test angepasst)
+
+Wirkungstabelle (Abschnitt 14): Pässe −6,8*, Pässe je Ballbesitz −0,14*, Ballverluste +1,0*, nur Kraft +0,05*. Seltener abspielen
+(`passRate` × 0,7) hieß mehr Dribbling, nicht ruhiger Aufbau. Teile (Spielwerte): `keepRate` – Abspielrate bleibt; `calm` – dazu die
+Werkzeuge von „Sicher“ (Abschnitt 14). Gemessen (Großfeld, 200 Paare, an − aus; Ballbesitz / Passquote / Ballverluste / Gegentore /
+eigene Schüsse): nur keepRate −0,5* / +1,0* / +0,5 / +0,02 / +0,7*; nur calm +1,7* / +3,2* / −1,4* / −0,28* / +1,0*; beide +2,1* /
++4,0* / −1,9* / −0,39* / +1,35*; Kraft weiter +0,05*. Eingeschaltet. Test: `orders.test.js` verlangte „Tempo raus spielt weniger ab“
+(`passRate` kleiner) – mit Nutzerentscheid „Beide, Test anpassen“ jetzt `passRate` unverändert; neu `tests/tempo.test.js` (Pässe je
+Ballbesitz 1,45 → 1,75 in 4 Spielen). „Tempo rein“ unverändert: ohne höhere Abspielrate, dafür mehr Zug nach vorn, Schüsse +0,8*,
+sonst kaum anders.
 

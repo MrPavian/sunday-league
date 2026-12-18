@@ -53,7 +53,11 @@ export function philBase(style, base) {
 // orders = welche Befehle das auslösen. Aus = wie vorher (bitgleich). Gemessen (alle Teile): „Sicher“ Passquote +4,0, Ballbesitz +2,4,
 // Ballverluste −1,5, Schüsse Gegner −1,4; „Ball halten“ Passquote +4,8, Ballbesitz +3,1 (je gesichert). An (Nutzerentscheid „Einschalten“).
 export const SAFE_ORDER = { on: true, keep: true, offer: true, safe: true, orders: ['risk:sicher', 'build:halten'] };
-const safeOrder = (m, team, part) => SAFE_ORDER.on && SAFE_ORDER[part] && !!m.orders?.[team] && SAFE_ORDER.orders.some((o) => { const [g, v] = o.split(':'); return m.orders[team][g] === v; });
+// Befehl „Tempo raus“ (TEMPO_ORDER, Spielwerte): Wirkungstabelle Großfeld (200 Paare) – Pässe −6,8, Pässe je Ballbesitz −0,14,
+// Ballverluste +1,0 (je gesichert): seltener abspielen (passRate × 0,7) hieß mehr Dribbling, nicht ruhiger Aufbau. keepRate: Abspielrate
+// bleibt (plan.js); calm: dazu die Werkzeuge von „Sicher“ (SAFE_ORDER keep/offer/safe). Aus = wie vorher (bitgleich).
+export const TEMPO_ORDER = { on: true, keepRate: true, calm: true };
+const safeOrder = (m, team, part) => SAFE_ORDER.on && SAFE_ORDER[part] && !!m.orders?.[team] && (SAFE_ORDER.orders.some((o) => { const [g, v] = o.split(':'); return m.orders[team][g] === v; }) || (TEMPO_ORDER.on && TEMPO_ORDER.calm && m.orders[team].tempo === 'ruhig'));
 
 // Spielt diese Mannschaft nach ihrer Philosophie sicher statt ins Dribbling, wenn vorn kein Raum ist?
 export const philKeep = (m, team) => PHIL.on && PHIL.keep && (!!PHIL.styles[m.plan?.[team]?.style]?.keep || safeOrder(m, team, 'keep'));

@@ -28,12 +28,14 @@ describe('Trainerbefehle kombinieren', () => {
 });
 
 describe('Befehle springen an', () => {
-  it('„Tempo raus" spart Kraft und spielt weniger ab, „Tempo rein" umgekehrt', () => {
+  // „Tempo raus“ spielt nicht mehr seltener ab (Nutzerentscheid 2026-12-18, TEMPO_ORDER.keepRate): seltener abspielen hieß mehr
+  // Dribbling und mehr Ballverluste. Dass er ruhiger aufbaut (mehr Pässe je Ballbesitz), prüft tests/tempo.test.js im Spiel.
+  it('„Tempo raus" spart Kraft und behält die Abspielrate, „Tempo rein" kostet Kraft und spielt mehr ab', () => {
     const base = mods([]);
     const ruhig = mods(['tempo:ruhig']);
     const schnell = mods(['tempo:schnell']);
     expect(ruhig.tire).toBeLessThan(base.tire);
-    expect(ruhig.passRate).toBeLessThan(base.passRate);
+    expect(ruhig.passRate).toBe(base.passRate);
     expect(schnell.tire).toBeGreaterThan(base.tire);
     expect(schnell.passRate).toBeGreaterThan(base.passRate);
   });
