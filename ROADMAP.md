@@ -172,8 +172,9 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Führung (`LEAD`, aus): keine gesicherte Wirkung. Aufholjagd über den KI-Trainer (`CHASE` in `aicoach.js`, an, seit „frei durch“ wirksam): Halbzeitführung 9er 83,6 → 78,5 %, Großfeld 82,6 → 76,8 %; teilt das Budget von 4 Umstellungen je Spiel.
    Aufrücken wirksam (`PUSH_UP` in `ai/support.js`, aus): kaum Wirkung, Grenze ist die Abseitslinie.
    Frei durch (`BREAKAWAY` in `ai/decide.js`, an): kein Ablegen/Abspiel, Antritt; hohes Pressing hat jetzt einen Preis (Großfeld: Schüsse Gegner −2,8 → −0,7).
-   Befehle „Sicher“ / „Ball halten“ (`SAFE_ORDER` in `philosophy.js`, an): Werkzeuge des Kurzpass-Stils; Großfeld Passquote +4–5, Ballbesitz +2,4–3,1 Punkte. Offen: „Kombinieren“ (Passquote −8), „Tempo“ (nur Kraft), Flügelteams flanken zu selten.
+   Befehle „Sicher“ / „Ball halten“ (`SAFE_ORDER` in `philosophy.js`, an): Werkzeuge des Kurzpass-Stils; Großfeld Passquote +4–5, Ballbesitz +2,4–3,1 Punkte. Offen: „Tempo“ (nur Kraft), Flügelteams flanken zu selten, Doppelpässe führen selten zu Abschlüssen.
    „Über außen“ (`WIDE_ROUTE` in `ai/support.js`, an): Stürmer zentral, Flanke nur mit Abnehmer im Strafraum; Tore mit Befehl −0,63 → +0,14.
+   „Kombinieren“ (`COMBO_ORDER` in `combos.js`, an): Doppelpass mit Befehl (nur Großfeld) erst in der gegnerischen Hälfte und nur mit Gegner vor dem Passgeber; Passquote −8,1 → −2,3.
    **Spielverhalten bei Führung** (`LEAD`, `sim/leadplay.js`) bleibt aus: Rückzug (tief, kompakt, Konterabsicherung, direkt) und
    Verwalten (Ball halten, ruhig, länger am Ball) je einzeln gemessen (`scripts/fis-diag/leaddiag.mjs`, 400 Spielpaare je Format) –
    Ausgang uneinheitlich; Verwalten gibt dem Führenden mehr Ballbesitz, echt hat er weniger. Code bleibt.

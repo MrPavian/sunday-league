@@ -257,3 +257,18 @@ Teile (Spielwerte): `fwdBox` – Stürmer bleiben bei „außen“ zentral; `wai
 läuft das Spiel wie vorher (Prüfsumme mit Schalter aus bitgleich, an nur Spiele mit diesem Befehl des KI-Trainers verändert).
 Offen: Flügelteams flanken noch zu selten. Eingeschaltet; Test `tests/wideroute.test.js` (Flanken ohne Abnehmer im Strafraum 34 % → 9 %).
 
+## 16. „Kombinieren“ (`COMBO_ORDER` in `combos.js`, an, Nutzerentscheid „CA als Schalter, dann tiefer“)
+
+Diagnose (Großfeld, Befehl das ganze Spiel, 200 Paare): Passquote −8,1*, Kombipässe +10,4*, Tore ±0. Die Kombipässe selbst kommen
+besser an (52 → 67 %), die übrigen Pässe schlechter (Mittelfeld 70 → 56 %, Angriffsdrittel 55 → 42 %; 40 Paare nach Lage des
+Passgebers). Ablation der Befehlsteile: nur `combo` × 2,3 −8,3*, `shortPass` +0,1, `fwdDrop` −0,2; im Code (Scratch-Kopien) nur das
+Auslösen des Doppelpasses (`considerCombo`, `eager`) – ohne es −1,5; Rückspiel der Wand und Ablage/Rückpass ohne Wirkung. Mit dem
+Befehl startete der Passgeber fast nach jedem Pass einen Lauf (Chance bis 0,9), auch im Mittelfeld und ohne Gegner vor sich.
+
+Varianten (Passquote / Kombipässe / Tore): Gegner vor dem Passgeber nötig −4,1 / +5,5 / −0,17; Chance höchstens 0,5 −4,7 / +5,4 /
+−0,26 (wirkt auch ohne Befehl); erst in der gegnerischen Hälfte −4,9 / +6,1 / −0,06; **beides (CA)** −2,3* / +3,3* / +0,01, Schüsse
++0,3 (Rauschen). `COMBO_ORDER` (`half`, `beat`, Spielwerte) gilt nur mit dem Befehl, nicht für den Stil Kurzpass, und nur auf dem Großfeld: Auf dem
+Kleinfeld (Parkplatz, 324 Spiele) brachte der Befehl damit kaum mehr Doppelpässe als freies Spiel (`combos.test.js` verlangt das 1,6-Fache). Eingeschaltet;
+Test `tests/kombinieren.test.js` (3 Spiele: Doppelpässe vor der Zone 14 → 0, danach 23 → 25). Offen: Doppelpässe führen selten zu
+Abschlüssen – der Befehl schadet kaum noch, bringt aber noch keine Chancen.
+
