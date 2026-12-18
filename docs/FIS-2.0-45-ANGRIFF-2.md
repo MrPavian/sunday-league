@@ -209,3 +209,27 @@ CHASE mit `BREAKAWAY` an (leaddiag --coach, 400 Paare, Halbzeitführung gewinnt 
 Aufholjagd-Befehle je Spiel. Die Aufholjagd teilt das Budget des KI-Trainers (`MAX_CHANGES` 4 je Spiel, jede Umstellung und
 Rücknahme zählt; Test `commands.test.js`). Vorher (ohne „frei durch“) keine Wirkung: Pressing hoch kostete nichts, also auch kein
 Hebel für den Gegner. Eingeschaltet; Test `tests/aufholjagd.test.js`. Echt 69–74 % – auf den großen Feldern noch 2–5 Punkte darüber.
+
+## 14. Wirkungstabelle aller Befehle (Großfeld) und „Sicher“ / „Ball halten“ (`SAFE_ORDER`, an, Nutzerentscheid „Einschalten“)
+
+Messung: Mannschaft 0 spielt den Befehl das ganze Spiel, gleiche Seeds und Kader ohne Befehl (Scratch-Diagnose, 200 Paare,
+Differenz an − aus, * = gesichert). Auffällig:
+
+| Befehl | Tore | Schüsse | Passquote | Ballbesitz | Ballverluste | Urteil |
+|---|---|---|---|---|---|---|
+| Hoch pressen | +0,36* | +2,0* | −4,2* | +0,5* | +2,2* | wirkt |
+| Ball halten | 0 | −0,6 | +1,3* | +0,9* | −0,2 | zu schwach |
+| Sicher | −0,10 | −0,4 | −0,3 | +0,4* | +0,9* | wirkt nicht |
+| Über außen | −0,63* | −3,0* | −2,7* | −0,3 | −1,3* | schadet |
+| Kombinieren | −0,14 | −0,2 | −8,1* | −0,1 | +1,1* | schadet |
+| Tempo raus / rein | +0,13 / +0,04 | +0,7* / +0,3 | +0,2 / 0 | −0,4 / −0,4* | +1,0* / −0,7 | nur Kraft |
+| Mehr Risiko | +0,10 | +1,5* | −1,5* | −1,1* | +0,5 | wirkt |
+| In die Tiefe / Konter / Direkt | +0,18 / +0,07 / +0,22 | +0,9* / +1,2* / +1,6* | −2,9* / −4,1* / −4,2* | −1,6* / −1,6* / −1,7* | | wirken |
+
+Kein Befehl verschiebt den Ballbesitz um mehr als 1,7 Punkte.
+
+`SAFE_ORDER` (`philosophy.js`): „Sicher“ und „Ball halten“ bekommen die Werkzeuge des Kurzpass-Stils (`keep`, `offer`, `safe`,
+Abschnitt Team Intelligence), nur für die Mannschaft mit dem Befehl. Gemessen „Sicher“ (vorher → alle Teile; einzeln keep / offer /
+safe): Passquote −0,3 → +4,0* (+1,4* / +2,7* / +1,4*), Pässe −2 → +20*, Ballbesitz +0,4 → +2,4*, Ballverluste +0,9* → −1,5*,
+Schüsse Gegner −0,3 → −1,4*, Gegentore −0,17 → −0,27*, eigene Schüsse ±0. „Ball halten“: Passquote +1,3 → +4,8*, Ballbesitz
++0,9 → +3,1*, Gegentore −0,20 → −0,34*, Schüsse Gegner −0,6 → −1,7*. Eingeschaltet; Test `tests/sicher.test.js`.

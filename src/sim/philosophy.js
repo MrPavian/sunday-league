@@ -47,11 +47,19 @@ export function philBase(style, base) {
   return out;
 }
 
+// Befehl „Sicher“ / „Ball halten“ (SAFE_ORDER, Spielwerte): Wirkungstabelle Großfeld (200 Paare, Befehl das ganze Spiel) –
+// „Sicher“ änderte Passquote und Schüsse nicht, Ballverluste +0,9 (gesichert); „Ball halten“ nur Ballbesitz +0,9 Punkte.
+// Mit dem Schalter bekommen diese Befehle die Werkzeuge des Kurzpass-Stils (keep, offer, safe), je Teil einzeln messbar;
+// orders = welche Befehle das auslösen. Aus = wie vorher (bitgleich). Gemessen (alle Teile): „Sicher“ Passquote +4,0, Ballbesitz +2,4,
+// Ballverluste −1,5, Schüsse Gegner −1,4; „Ball halten“ Passquote +4,8, Ballbesitz +3,1 (je gesichert). An (Nutzerentscheid „Einschalten“).
+export const SAFE_ORDER = { on: true, keep: true, offer: true, safe: true, orders: ['risk:sicher', 'build:halten'] };
+const safeOrder = (m, team, part) => SAFE_ORDER.on && SAFE_ORDER[part] && !!m.orders?.[team] && SAFE_ORDER.orders.some((o) => { const [g, v] = o.split(':'); return m.orders[team][g] === v; });
+
 // Spielt diese Mannschaft nach ihrer Philosophie sicher statt ins Dribbling, wenn vorn kein Raum ist?
-export const philKeep = (m, team) => PHIL.on && PHIL.keep && !!PHIL.styles[m.plan?.[team]?.style]?.keep;
+export const philKeep = (m, team) => PHIL.on && PHIL.keep && (!!PHIL.styles[m.plan?.[team]?.style]?.keep || safeOrder(m, team, 'keep'));
 
 // Teil offer/safe für diese Mannschaft an?
-export const philOn = (m, team, part) => PHIL.on && PHIL[part] && !!PHIL.styles[m.plan?.[team]?.style]?.[part];
+export const philOn = (m, team, part) => PHIL.on && PHIL[part] && (!!PHIL.styles[m.plan?.[team]?.style]?.[part] || safeOrder(m, team, part));
 
 // Ist p eine der offerN nächsten Anspielstationen am eigenen Ballführenden (Feldspieler, nicht der Ballführende)?
 export function philOffer(m, p) {
