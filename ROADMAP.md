@@ -608,7 +608,10 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     2D-Draufsicht der gefährlichen Szenen (Punkte und Pfeile) und eine Druck-Leiste über das Spiel (Chancen, xG).
 
 **I – Bindung an die Mannschaft und Langzeitmotivation** (vom Nutzer ausgewählt, 2026-11-19)
-39. **Vereinsrekorde zum Jagen** (S): Rekordtorschütze, längste Serie, höchster Sieg, meiste Zuschauer; Meldung, sobald einer fällt.
+39. **Vereinsrekorde zum Jagen** (S): ✅ **2026-12-19** (`career/records.js`, Museum, `tests/vereinsrekorde.test.js`; Spielwerte):
+    Kreisblatt meldet höchsten Sieg (ab 3 Tore Unterschied), Siegserie (ab 4), ungeschlagen (ab 6), Saisontore (ab 8), Rekordtorschütze
+    (ab 15); Zuschauerrekord wie bisher (attendance.js). Museum mit Serien, Saisontoren, Zuschauerrekord. Gemessen: 2 Meldungen in
+    3 Saisons (2 Startwerte). Ursprünglich: Rekordtorschütze, längste Serie, höchster Sieg, meiste Zuschauer; Meldung, sobald einer fällt.
 40. **Mannschaftsfoto jede Saison** (S): Eine Wand im Vereinsheim füllt sich Jahr für Jahr; ein Tipp zeigt die Tabelle von damals.
 41. **Kapitän mit Gewicht** (M): ✅ **2026-11-22** (career/captain.js, tests/captain.test.js; Spielwerte): fester Kapitän, sonst der
     mit der größten Führungsstärke (Alter, Spiele, Anführer/Ex-Profi/Ruhepol, Meckerer zieht ab); „Zum Kapitän machen“ auf der

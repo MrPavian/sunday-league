@@ -91,6 +91,7 @@ import { reserveMatchday, reserveSeasonEnd } from './reserve.js';
 import { ensureU19, u19Growth, u19Matchday, u19SeasonEnd } from './u19.js';
 import { rankTable } from '../core/standings.js';
 import { careerAchievements, matchAchievements, seasonAchievements } from './achievements.js';
+import { matchRecords } from './records.js';
 
 export const SAVE_VERSION = 1;
 export const POOL_SEED = 1921;
@@ -1468,6 +1469,11 @@ export function recordResult(career, fixture, prepared) {
     heirMoments(career); // erstes Tor des Juniors
     matchAchievements(career, m, allPlayers(m)); // Erfolge (achievements.js)
     afterMatchPositions(career, m, humanClub(career).squad); // Gewöhnung & Murren (positions.js)
+    {
+      const homeH = fixture.home === humanId;
+      const oppC = career.clubs.find((x) => x.id === (homeH ? fixture.away : fixture.home));
+      matchRecords(career, homeH ? fixture.result.home : fixture.result.away, homeH ? fixture.result.away : fixture.result.home, oppC?.name ?? ''); // Vereinsrekorde (records.js, Punkt 39) – vor afterMatchVoice (c.meetings)
+    }
     afterMatchVoice(career, prepared, fixture.home === humanId ? fixture.away : fixture.home);
     const homeSide = fixture.home === humanId;
     recordReferee(career, prepared, homeSide ? fixture.result.home : fixture.result.away, homeSide ? fixture.result.away : fixture.result.home);

@@ -5,6 +5,7 @@ import { BUND_NAME } from './bundespokal.js';
 import { humanClub, playerOf } from './career.js';
 import { clubLegends } from './legends.js';
 import { canRelease, retiredNumbers } from './numbers.js';
+import { recordLines } from './records.js';
 
 export function museum(c) {
   const club = humanClub(c);
@@ -25,6 +26,7 @@ export function museum(c) {
     records.push({ label: g.won ? tr(`${BUND_NAME}: Sensation`, `${BUND_NAME}: sensation`) : tr(`${BUND_NAME}: achtbar verloren`, `${BUND_NAME}: honourable defeat`), text: `${g.gf}:${g.ga}${g.et ? ` ${tr('n. V.', 'a.e.t.')}` : ''}${g.pens ? ` (${g.pens} ${tr('i. E.', 'on pens')})` : ''} ${tr('gegen den Profiverein', 'v professional club')} ${g.opp} (S${g.season})` });
   }
   const nemesis = Object.entries(c.nemesis ?? {}).sort((a, b) => b[1] - a[1])[0];
+  records.push(...recordLines(c)); // Serien, Saisontore, Zuschauer (records.js, Punkt 39)
   if (nemesis && nemesis[1] >= 2) records.push({ label: tr('Angstgegner', 'Bogeyman'), text: `${playerOf(c, Number(nemesis[0]))?.name ?? '?'} – ${nemesis[1]} ${tr('Tore gegen uns', 'goals against us')}` });
 
   // Legenden: meiste Tore für den Verein – aktuelle Spieler und Ehemalige.
