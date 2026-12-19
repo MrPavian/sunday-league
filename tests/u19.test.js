@@ -87,5 +87,6 @@ describe('A-Jugend als eigenes Team', () => {
     expect(c.u19.history.some((h) => h.season === 1)).toBe(true);
     expect(c.u19.group.round).toBe(0);
     expect(Object.values(c.players).some((r) => r.appsU19)).toBe(false);
-  }, 60000);
+    // Zeitgrenze 180 s statt 60 s (Nutzerentscheid 2026-12-19): lokal ~52 s, auf GitHub zweimal über 60 s.
+  }, 180000);
 });

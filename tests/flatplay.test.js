@@ -38,7 +38,8 @@ describe('Hallencup: flach spielen', () => {
     const a = measure('halle', seeds);
     expect(a.passes).toBeGreaterThan(400);
     expect(a.high / a.passes).toBeLessThan(0.03); // vorher 19 %
-  });
+    // Zeitgrenze 60 s statt 20 s (Nutzerentscheid 2026-12-19): lokal ~9 s, auf GitHub einmal über 20 s.
+  }, 60000);
 
   it('Schüsse aus der Distanz bleiben flach, hoch nur vorm Tor', () => {
     const a = measure('halle', seeds);
