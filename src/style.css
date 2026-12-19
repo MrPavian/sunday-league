@@ -549,6 +549,8 @@ body.in-menu .edge { display: none; }
 .creator button.style.on { background: var(--accent); color: #111; text-shadow: none; }
 .creator .preview { border: 2px solid #000; background: #23231c; padding: 8px 12px; }
 .creator .preview p { margin: 2px 0 6px; }
+.creator .cc-figure { display: block; margin: 0 auto 6px; image-rendering: pixelated; background: linear-gradient(#3d5a3a, #2c4a2a); border: 2px solid #000; }
+.creator .choice.hairstyles { flex-wrap: wrap; }
 .creator .actions { display: flex; justify-content: flex-end; gap: 10px; }
 @media (max-width: 760px) { .creator-grid { grid-template-columns: 1fr; } }
 

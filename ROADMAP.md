@@ -635,11 +635,13 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     viceOf/setVice, Knopf auf der Spielerkarte, „EK“ im Kader; Binde geht bei Auswechslung an ihn, sonst an den Ältesten,
     `sim/squad.js`, Figur neu eingekleidet `MatchView.js`; `tests/ersatzkapitaen.test.js`). Teil B ✅ **2026-12-19** Spielerrat
     (`career/council.js`, `tests/spielerrat.test.js`): die drei Führungsstärksten; Anliegen bei angespannter Stimmung (Training,
-    Bank, Mannschaftsabend), Kapitänsvorschlag, wenn der Rat einen deutlich Führungsstärkeren will. Ein Spielerrat (drei, vier Spieler) spricht für die Mannschaft
+    Bank, Mannschaftsabend), Kapitänsvorschlag, wenn der Rat einen deutlich Führungsstärkeren will. Ursprünglich: Ein Spielerrat (drei, vier Spieler) spricht für die Mannschaft
     mit dem Trainer und kann den Kapitän wählen; ein fester Ersatzkapitän übernimmt die Binde, wenn der Kapitän fehlt oder ausgewechselt
     wird. Alternativ als einstellbare Regel: Die Binde übernimmt der Dienstälteste im Verein oder der mit den meisten Spielen.
     Baut auf 41 auf.
-45. **Trainer-Editor zum Start** (M, Nutzerwunsch 2026-11-23): Statt nur Haut-, Haarfarbe und Bart ein kleiner Editor für das
+45. **Trainer-Editor zum Start** (M, Nutzerwunsch 2026-11-23): ✅ **2026-12-19** (`ui/CoachCreator.js`, `render/figurePreview.js`,
+    `tests/trainereditor.test.js`): 13 Frisuren, Halbglatze, Größe, Statur, Vorschau der Figur wie im Spiel; gewählte Frisur in
+    `render/player/model.js` (ohne Wahl wie bisher). Spielertypen gab es schon; Punkte selbst verteilen nicht gebaut. Ursprünglich: Statt nur Haut-, Haarfarbe und Bart ein kleiner Editor für das
     eigene Alter Ego: Frisuren, Bart, Haarfarbe, Größe, Gewicht und mehr, mit Vorschau der Figur. Für den Spielertrainer verschiedene
     Spielertypen (z. B. Knipser, Arbeiter, Techniker, Abwehrchef), die die Fähigkeitspunkte verteilen – oder selbst verteilen.
 46. **Fußballschuhe** (S, Nutzerwunsch 2026-11-23): verschiedene Schuhmodelle und Farben für die Spieler – angelehnt an aktuelle

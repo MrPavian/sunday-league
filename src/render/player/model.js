@@ -126,7 +126,8 @@ function designPlayer(look, kit, { number, keeper, sponsor, sleeve, textured, at
   const oldStyle = styleRoll < 5 ? 'short' : styleRoll < 9 ? 'sidepart' : styleRoll < 12 ? 'spiky' : styleRoll < 15 ? 'long' : styleRoll < 18 ? 'curly' : styleRoll < 19 ? 'mohawk' : 'buzz';
   // Neue Frisuren aus eigenem Würfel: 24 % der Haarträger (je 4 % Dutt, Undercut, Afro, Pferdeschwanz,
   // Vokuhila, kurze Locken); alle anderen behalten ihre bisherige Frisur.
-  const style = roll(hash, 10, 100) < 24 ? ['bun', 'undercut', 'afro', 'ponytail', 'mullet', 'coils'][roll(hash, 14, 6)] : oldStyle;
+  // Selbst gewählt (Trainer-Editor, look.style) geht vor dem Würfel; ohne Wahl bleibt alles wie bisher.
+  const style = look.style && FRISUREN[look.style] ? look.style : roll(hash, 10, 100) < 24 ? ['bun', 'undercut', 'afro', 'ponytail', 'mullet', 'coils'][roll(hash, 14, 6)] : oldStyle;
   const hairStyle = look.bald ? 'bald' : look.halbglatze ? 'halbglatze' : style;
   // Zubehör (fest aus dem Aussehen, eigener Würfel je Teil; nicht jeder trägt etwas, etwa 43 % haben mindestens ein Teil):
   // Stutzen runter 22 %, Schweißband 12 % (Torwart nie, mit Manschette), Knöcheltape 9 %, Handtape 6 %, Sportbrille 4 %.

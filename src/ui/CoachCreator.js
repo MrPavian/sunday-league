@@ -6,6 +6,16 @@ import { createCoachPlayer, RELATIONS, STYLES } from '../career/personal.js';
 import { POSITIONS } from '../sim/generator.js';
 import { esc, hex } from './ds.js';
 import { portraitSVG } from './portrait.js';
+import { figurePreviewURL } from '../render/figurePreview.js';
+
+// Trainer-Editor (ROADMAP Punkt 45): Frisuren der Spielfigur (render/player/model.js FRISUREN), Größe und Statur.
+const HAIRSTYLES = tr(
+  { short: 'Kurz', sidepart: 'Seitenscheitel', spiky: 'Stachelig', buzz: 'Raspel', long: 'Lang', curly: 'Locken', coils: 'Kurze Locken', afro: 'Afro', undercut: 'Undercut', mohawk: 'Irokese', mullet: 'Vokuhila', bun: 'Dutt', ponytail: 'Zopf' },
+  { short: 'Short', sidepart: 'Side parting', spiky: 'Spiky', buzz: 'Buzz cut', long: 'Long', curly: 'Curly', coils: 'Tight curls', afro: 'Afro', undercut: 'Undercut', mohawk: 'Mohawk', mullet: 'Mullet', bun: 'Bun', ponytail: 'Ponytail' },
+);
+const HEIGHTS = [[0.95, tr('klein', 'short')], [1, tr('mittel', 'average')], [1.05, tr('groß', 'tall')]];
+const BUILDS = [[0, tr('sportlich', 'athletic')], [0.35, tr('normal', 'average')], [0.75, tr('kräftig', 'stocky')]];
+const PREVIEW_KIT = { shirt: 0xf2efe6, shorts: 0x1c1c1c, socks: 0xf2efe6, pattern: 'uni' };
 
 const ATTR_LABELS = tr({ pace: 'Tempo', stamina: 'Ausdauer', technique: 'Technik', passing: 'Passen', shooting: 'Schuss', tackling: 'Zweikampf', heading: 'Kopfball', keeping: 'Torwart', strength: 'Körper' }, { pace: 'Pace', stamina: 'Stamina', technique: 'Technique', passing: 'Passing', shooting: 'Shooting', tackling: 'Tackling', heading: 'Heading', keeping: 'Goalkeeping', strength: 'Strength' });
 const JOBS = [...PROFESSIONS.filter((j) => !j.startsWith('Azubi') && !j.startsWith('Student')), 'Mechatroniker', 'Polizist', 'Koch', 'Landschaftsgärtner', 'Erzieher', 'Vertriebler'];
@@ -23,7 +33,7 @@ export class CoachCreator {
       difficulty: 'normal', // Schwierigkeitsgrad (career/difficulty.js)
       profession: '', // leer – du trägst deinen Beruf selbst ein (sonst „Angestellter")
       style: 'spielmacher',
-      look: { skin: SKIN_TONES[1], hair: HAIR_COLORS[1], bald: false, beard: false },
+      look: { skin: SKIN_TONES[1], hair: HAIR_COLORS[1], bald: false, beard: false, halbglatze: false, style: 'short', height: 1, belly: 0.35 },
       children: [],
     };
     this.error = '';
@@ -73,7 +83,11 @@ export class CoachCreator {
     else if (action === 'careerLevel') d.difficulty = value;
     else if (action === 'skin') d.look.skin = Number(value);
     else if (action === 'hair') d.look.hair = Number(value);
-    else if (action === 'bald') d.look.bald = !d.look.bald;
+    else if (action === 'bald') (d.look.bald = !d.look.bald), (d.look.halbglatze = false);
+    else if (action === 'halbglatze') (d.look.halbglatze = !d.look.halbglatze), (d.look.bald = false);
+    else if (action === 'hairstyle') (d.look.style = value), (d.look.bald = false), (d.look.halbglatze = false);
+    else if (action === 'height') d.look.height = Number(value);
+    else if (action === 'build') d.look.belly = Number(value);
     else if (action === 'beard') d.look.beard = !d.look.beard;
     else if (action === 'addChild' && d.children.length < 3) d.children.push({ name: '', age: 6, sex: 'm' });
     else if (action === 'removeChild') d.children.splice(Number(value), 1);
@@ -155,8 +169,15 @@ export class CoachCreator {
             <div class="swatch-row"><span>${tr('Haare', 'Hair')}</span>${swatch('hair', HAIR_COLORS, d.look.hair)}</div>
             <div class="choice">
               <button type="button" class="${d.look.bald ? 'active' : ''}" data-action="bald">${tr('Glatze', 'Bald')}</button>
+              <button type="button" class="${d.look.halbglatze ? 'active' : ''}" data-action="halbglatze">${tr('Halbglatze', 'Receding')}</button>
               <button type="button" class="${d.look.beard ? 'active' : ''}" data-action="beard">${tr('Bart', 'Beard')}</button>
             </div>
+            <div class="swatch-row"><span>${tr('Frisur', 'Hairstyle')}</span></div>
+            <div class="choice hairstyles">${Object.entries(HAIRSTYLES).map(([id, label]) => `<button type="button" class="${!d.look.bald && !d.look.halbglatze && d.look.style === id ? 'active' : ''}" data-action="hairstyle" data-value="${id}">${label}</button>`).join('')}</div>
+            <div class="swatch-row"><span>${tr('Größe', 'Height')}</span></div>
+            <div class="choice">${HEIGHTS.map(([v, label]) => `<button type="button" class="${d.look.height === v ? 'active' : ''}" data-action="height" data-value="${v}">${label}</button>`).join('')}</div>
+            <div class="swatch-row"><span>${tr('Statur', 'Build')}</span></div>
+            <div class="choice">${BUILDS.map(([v, label]) => `<button type="button" class="${d.look.belly === v ? 'active' : ''}" data-action="build" data-value="${v}">${label}</button>`).join('')}</div>
           </section>
           <section>
             ${only ? '' : `<h4>${tr('Spielertyp', 'Player type')}</h4><div class="styles">${styles}</div>`}
@@ -180,8 +201,11 @@ export class CoachCreator {
     const el = this.root.querySelector('.preview');
     if (!el) return;
     const d = this.data;
+    // Figur wie im Spiel (render/figurePreview.js); ohne WebGL nur das Porträt.
+    const fig = figurePreviewURL(d.look, PREVIEW_KIT);
+    const figure = fig ? `<img class="cc-figure" src="${fig}" width="120" height="180" alt="${tr('Vorschau deiner Figur', 'Preview of your figure')}">` : '';
     if (d.mode === 'coachOnly') {
-      el.innerHTML = `<div class="portrait-row">${portraitSVG(d.look, { size: 72, label: tr('Dein Trainer', 'Your manager') })}<div><p><b>${esc(`${d.first || tr('Du', 'You')} ${d.last}`.trim())}</b> · ${d.age}${tr(' J.', ' yrs')}</p><p class="empty">${tr('Als Trainer zählt kein Spielerwert – nur wie du aussiehst und wen du an der Linie spielen lässt.', 'As a manager there is no player rating – only how you look and who you let play.')}</p></div></div>`;
+      el.innerHTML = `${figure}<div class="portrait-row">${portraitSVG(d.look, { size: 72, label: tr('Dein Trainer', 'Your manager') })}<div><p><b>${esc(`${d.first || tr('Du', 'You')} ${d.last}`.trim())}</b> · ${d.age}${tr(' J.', ' yrs')}</p><p class="empty">${tr('Als Trainer zählt kein Spielerwert – nur wie du aussiehst und wen du an der Linie spielen lässt.', 'As a manager there is no player rating – only how you look and who you let play.')}</p></div></div>`;
       return;
     }
     const p = createCoachPlayer({ ...d, first: d.first || tr('Du', 'You'), last: d.last }, this.seed);
@@ -190,6 +214,6 @@ export class CoachCreator {
       .map(([k, label]) => `<div class="me-bar"><span>${label}</span><i style="--v:${Math.round(p.attrs[k] * 100)}%"></i><small>${Math.round(p.attrs[k] * 100)}</small></div>`)
       .join('');
     const trait = p.traits[0] ? `<p>${tr('Besonderheit', 'Special trait')}: <b>${TRAITS[p.traits[0]].name}</b> <small>– ${TRAITS[p.traits[0]].desc}</small></p>` : '';
-    el.innerHTML = `<p><b>${esc(p.name)}</b> · ${p.age}${tr(' J.', ' yrs')} · ${POSITIONS[p.position]} · ${tr('Stärke', 'Rating')} <b>${p.rating}</b></p>${trait}<div class="me-bars">${attrs}</div>`;
+    el.innerHTML = `${figure}<p><b>${esc(p.name)}</b> · ${p.age}${tr(' J.', ' yrs')} · ${POSITIONS[p.position]} · ${tr('Stärke', 'Rating')} <b>${p.rating}</b></p>${trait}<div class="me-bars">${attrs}</div>`;
   }
 }
