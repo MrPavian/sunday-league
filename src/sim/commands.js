@@ -44,6 +44,46 @@ export const ORDERS = {
   'risk:aggressiv': { label: tr('Mehr Risiko', 'More risk'), hint: tr('Pässe in die Lücke, öfter abziehen.', 'Passes into gaps, shoot more often.') },
 };
 
+// Gemessene Wirkung je Befehl (Modell: Großfeld, Mannschaft spielt den Befehl das ganze Spiel gegen dieselben Seeds und Kader ohne
+// Befehl, 200 Paare; docs/FIS-2.0-45-ANGRIFF-2.md Abschnitte 14–21). Nur gesicherte Unterschiede (±1,96 SE), und nur spürbare:
+// Tore/Gegentore jeder gesicherte, Schüsse/Schüsse Gegner ab 0,8, Ballbesitz ab 1 Punkt, Kraft ab 0,03. +1 = mehr, −1 = weniger.
+// Fehlt ein Befehl, ist er nicht gemessen; {} = gemessen, kaum Wirkung.
+export const ORDER_EFFECT = {
+  'build:halten': { against: -1, oppShots: -1, poss: 1 },
+  'build:kurz': {},
+  'build:direkt': { shots: 1, poss: -1 },
+  'route:aussen': { shots: -1 },
+  'route:mitte': { shots: 1 },
+  'route:tiefe': { shots: 1, poss: -1 },
+  'route:kombi': {},
+  'route:konter': { shots: 1, poss: -1 },
+  'press:hoch': { goals: 1, shots: 1, tire: 1 },
+  'press:mittel': { oppShots: -1, tire: 1 },
+  'press:tief': { against: -1, oppShots: -1, poss: 1 },
+  'guard:zentrum': { poss: -1 },
+  'guard:konter': { against: -1, oppShots: -1 },
+  'shape:aufruecken': { shots: 1, tire: 1 },
+  'shape:kompakt': { against: -1, shots: 1, oppShots: -1 },
+  'tempo:ruhig': { against: -1, shots: 1, oppShots: -1, poss: 1, tire: -1 },
+  'tempo:schnell': { shots: 1 },
+  'risk:sicher': { against: -1, oppShots: -1, poss: 1 },
+  'risk:aggressiv': { shots: 1, poss: -1, tire: 1 },
+};
+const EFFECT_LABELS = { goals: tr('Tore', 'Goals'), against: tr('Gegentore', 'Goals against'), shots: tr('Schüsse', 'Shots'), oppShots: tr('Schüsse Gegner', 'Shots against'), poss: tr('Ballbesitz', 'Possession'), tire: tr('Kraftverbrauch', 'Energy use') };
+const EFFECT_GOOD = { goals: 1, against: -1, shots: 1, oppShots: -1, poss: 1, tire: -1 };
+// [{ id, label, dir: 1|-1, good }] oder null (nicht gemessen); leeres Feld = kaum Wirkung.
+export const orderEffect = (key) => {
+  const e = ORDER_EFFECT[key];
+  if (!e) return null;
+  return Object.keys(EFFECT_LABELS).filter((k) => e[k]).map((k) => ({ id: k, label: EFFECT_LABELS[k], dir: e[k], good: e[k] === EFFECT_GOOD[k] }));
+};
+// Als Text: „Tore ↑ · Kraftverbrauch ↑“ bzw. „kaum messbar“; '' wenn nicht gemessen.
+export const orderEffectText = (key) => {
+  const list = orderEffect(key);
+  if (!list) return '';
+  return list.length ? list.map((x) => `${x.label} ${x.dir > 0 ? '↑' : '↓'}`).join(' · ') : tr('kaum messbar', 'barely measurable');
+};
+
 export const orderKey = (group, value) => `${group}:${value}`;
 export const orderLabel = (group, value) => (value == null ? tr('frei', 'free') : ORDERS[orderKey(group, value)]?.label ?? value);
 

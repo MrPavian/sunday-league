@@ -1,5 +1,5 @@
 import { tr } from '../core/i18n.js';
-import { applySimple, GROUP_LABELS, ORDERS, packLines, simpleActive, SIMPLE, SIMPLE_IDS } from '../sim/commands.js';
+import { applySimple, GROUP_LABELS, orderEffect, orderEffectText, ORDERS, packLines, simpleActive, SIMPLE, SIMPLE_IDS } from '../sim/commands.js';
 import { activeShouts, shout, SHOUTS } from '../sim/coach.js';
 import { execution, ORDER_GROUPS, orderOf, planTarget, setOrder, setStyle, setSystem } from '../sim/plan.js';
 import { STYLES, systemsFor } from '../sim/tactics.js';
@@ -8,6 +8,16 @@ import { button, esc, haptic, kbd } from './ds.js';
 import { setCoachLevel } from './prefs.js';
 import { TacticBoard } from './TacticBoard.js';
 import { trainerCard } from './world.js';
+
+// Gemessene Wirkung eines Befehls (commands.js ORDER_EFFECT) als kleine Zeile unter der Vorschau.
+function effectRow(key) {
+  const list = key ? orderEffect(key) : null;
+  if (!list) return '';
+  const items = list.length
+    ? list.map((x) => `<span class="${x.good ? 'good' : 'bad'}">${esc(x.label)} ${x.dir > 0 ? '↑' : '↓'}</span>`).join('')
+    : `<span>${tr('kaum messbar', 'barely measurable')}</span>`;
+  return `<span class="tp-effect" title="${tr('Gemessen auf dem Großfeld: 200 Spiele mit gegen ohne Befehl', 'Measured on the full-size pitch: 200 matches with against without the order')}"><small>${tr('Wirkung', 'Effect')}</small>${items}</span>`;
+}
 
 // Taktik-Blatt im Spiel (UI 2.0): Das Spiel steht, man stellt in Ruhe um. Links die Taktiktafel
 // (zeigt, was die Befehle verstellen), rechts: aktive Befehle, die vier Zurufe, die sechs
@@ -31,14 +41,14 @@ export class PlanPanel {
       } else if (action === 'order') {
         const off = value === '' || orderOf(m, this.team, group) === value;
         setOrder(m, this.team, group, off ? null : value, { by: 'plan' });
-        this.preview = off ? { label: GROUP_LABELS[group], text: tr('zurück auf den Grundstil', 'back to the base style') } : { label: ORDERS[`${group}:${value}`].label, text: ORDERS[`${group}:${value}`].hint };
+        this.preview = off ? { label: GROUP_LABELS[group], text: tr('zurück auf den Grundstil', 'back to the base style') } : { label: ORDERS[`${group}:${value}`].label, text: ORDERS[`${group}:${value}`].hint, effect: `${group}:${value}` };
       } else if (action === 'shout') {
         // Direkt setzen: Solange das Blatt offen ist, liest die Spielschleife keine Zurufe.
         const [g, v] = SHOUTS[value].order;
         const wasOn = orderOf(m, this.team, g) === v;
         if (wasOn) setOrder(m, this.team, g, null, { by: 'coach' });
         else shout(m, value, { force: true });
-        this.preview = { label: SHOUTS[value].label, text: wasOn ? tr('aufgehoben', 'called off') : (ORDERS[`${g}:${v}`]?.hint ?? '') };
+        this.preview = { label: SHOUTS[value].label, text: wasOn ? tr('aufgehoben', 'called off') : (ORDERS[`${g}:${v}`]?.hint ?? ''), effect: wasOn ? null : `${g}:${v}` };
       } else if (action === 'system') {
         if (setSystem(m, this.team, value)) this.preview = { label: systemsFor(m.pitch.format)[value].label, text: tr('Die Spieler laufen ihre neuen Positionen an – bis alle stehen, wackelt die Ordnung.', 'The players head for their new positions – until everyone is in place, the shape wobbles.') };
       } else if (action === 'style') {
@@ -133,7 +143,7 @@ export class PlanPanel {
       const values = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`)).map((k) => k.split(':')[1]);
       const cur = orderOf(m, team, g) ?? '';
       const seg = [['', '–'], ...values.map((v) => [v, ORDERS[`${g}:${v}`].label])]
-        .map(([v, label]) => `<button data-action="order" data-group="${g}" data-value="${v}" aria-pressed="${cur === v}" title="${v ? esc(ORDERS[`${g}:${v}`].hint) : tr('aus', 'off')}">${label}</button>`)
+        .map(([v, label]) => `<button data-action="order" data-group="${g}" data-value="${v}" aria-pressed="${cur === v}" title="${v ? esc(ORDERS[`${g}:${v}`].hint + (orderEffectText(`${g}:${v}`) ? ` – ${tr('gemessen', 'measured')}: ${orderEffectText(`${g}:${v}`)}` : '')) : tr('aus', 'off')}">${label}</button>`)
         .join('');
       return `<div class="plan-group"><h4>${GROUP_LABELS[g]}</h4><div class="ui-seg">${seg}</div></div>`;
     }).join('');
@@ -143,7 +153,7 @@ export class PlanPanel {
     this.root.querySelector('.tp-controls').innerHTML = `
       <p class="ui-section-title">${tr('Aktiv', 'Active')}</p>
       <div class="ui-chips">${active.length ? active.map((a) => `<span class="ui-chip">${a}</span>`).join('') : `<span class="ui-chip plain">${tr('nur der Grundstil', 'base style only')} · ${STYLES[style].label}</span>`}</div>
-      ${this.preview ? `<p class="tp-preview" aria-live="polite"><b>${esc(this.preview.label)}</b> ${esc(this.preview.text)}</p>` : ''}
+      ${this.preview ? `<p class="tp-preview" aria-live="polite"><b>${esc(this.preview.label)}</b> ${esc(this.preview.text)}${effectRow(this.preview.effect)}</p>` : ''}
       ${this.presetRow()}
       <p class="ui-section-title">${tr('System', 'System')}</p>
       <div class="chips systems">${systems}</div>

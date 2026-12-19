@@ -1271,6 +1271,10 @@ body.touch #shoutbar kbd { display: none; }
 .tp-controls .ui-section-title:first-child { margin-top: 0; }
 .tp-preview { margin: var(--s2) 0 0; padding: var(--s2) var(--s3); background: var(--surface-3); border-left: 4px solid var(--accent); font-size: var(--fs-secondary); }
 .tp-preview b { color: var(--accent); font-weight: inherit; margin-right: 6px; }
+.tp-effect { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; align-items: baseline; }
+.tp-effect small { color: var(--ink-2); }
+.tp-effect .good { color: var(--ok-ink); }
+.tp-effect .bad { color: var(--bad-ink); }
 .plan-panel .chips.shouts button { flex: 1 1 22%; min-height: var(--touch); }
 .plan-panel .chips button[aria-pressed='true'], .plan-panel .chips button.active { color: var(--on-accent); background: var(--accent); text-shadow: none; }
 .plan-panel .ui-seg button { min-height: var(--touch-min); font-size: var(--fs-caption); background: transparent; border: 0; border-left: 2px solid #000; padding: 0 6px; box-shadow: none; }

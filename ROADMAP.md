@@ -817,7 +817,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     führen selten zu Abschlüssen → Punkt 55.
 49. **Taktik sichtbar machen** (M): Wirkt ein Befehl, zeigt das Feld kurz Pfeile oder der Ticker einen Hinweis („Pressing greift:
     Ballgewinn in der gegnerischen Hälfte“). Liest nur aus der Simulation.
-50. **Befehlswirkung im Menü** (S): Jeder Befehl zeigt seine gemessene Wirkung als einfache Pfeile (Tore, Gegentore, Kraft) aus der
+50. **Befehlswirkung im Menü** (S): ✅ **2026-12-19** (`ORDER_EFFECT` in `sim/commands.js`, `ui/PlanPanel.js`,
+    `tests/ordereffects.test.js`): Tipp auf einen Befehl zeigt „Wirkung: Tore ↑ · …“, gut grün, schlecht rot; nur gesicherte,
+    spürbare Unterschiede, nicht gemessene Befehle (Seite, Absichern, Stürmer lässt sich fallen) ohne Zeile. Ursprünglich: Jeder Befehl zeigt seine gemessene Wirkung als einfache Pfeile (Tore, Gegentore, Kraft) aus der
     Wirkungstabelle (`docs/FIS-2.0-45-ANGRIFF-2.md`).
 51. **Ein Satz zum Spiel** (S): Nach dem Abpfiff oben ein Satz, warum gewonnen oder verloren („Viele Ballverluste im Aufbau, zwei
     Gegentore nach Kontern“), die Zahlen darunter.
