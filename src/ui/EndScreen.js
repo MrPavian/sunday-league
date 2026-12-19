@@ -6,6 +6,8 @@ import { matchMinute } from './Hud.js';
 import { chanceStats } from '../sim/report.js';
 import { shootoutScore } from '../sim/shootout.js';
 import { coachReviewHtml } from './coachReview.js';
+import { matchVerdict } from '../sim/verdict.js';
+import { esc } from './ds.js';
 import { matchNote, matchRows } from './analyticsView.js';
 
 const surname = (p) => p.name.split(' ').slice(1).join(' ');
@@ -48,12 +50,14 @@ export function newsPages(m) {
   const shootout = m.shootout?.done ? `<p class="place"><b>${tr(`${m.pitch.id === 'halle' ? 'Siebenmeterschießen' : 'Elfmeterschießen'}: ${shootoutScore(m.shootout).join(':')}`, `Penalties: ${shootoutScore(m.shootout).join('-')}`)}</b> · ${m.shootout.kicks.map((k) => k.map((x) => (x ? '●' : '○')).join('')).join(' | ')}</p>` : '';
   const incidents = (m.incidents ?? []).map((i) => `<p class="incident">${i.report.replace('{min}', matchMinute(m, i.time))}</p>`).join('');
   const review = coachReviewHtml(m, m.manager ? m.coachTeam : m.humanTeam);
+  const verdict = matchVerdict(m, m.manager ? m.coachTeam : m.humanTeam); // Ein Satz zum Spiel (sim/verdict.js)
   const pages = [
     {
       id: 'front',
       label: tr('Titelseite', 'Front page'),
       html: `<h2>${m.derby ? 'Derby: ' : ''}${headline(m, grades)}</h2>
         <div class="result"><span class="t0">${t0.name}</span><b>${m.score[0]} : ${m.score[1]}</b><span class="t1">${t1.name}</span></div>
+        ${verdict ? `<p class="verdict">${esc(verdict)}</p>` : ''}
         ${shootout}
         <p class="place">${m.pitch.name} · ${m.pitch.surface.name}${m.referee ? ` · ${tr('Schiedsrichter', 'Referee')}: ${m.referee.name}` : ''}</p>
         ${potm ? `<p class="potm">${tr('Spieler des Spiels', 'Player of the match')}: <b>${potm.name}</b> (${m.teams[potm.team].short}), ${tr('Note', 'rating')} ${gradeText(grades[potm.id])}</p>` : ''}`,

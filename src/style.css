@@ -271,6 +271,7 @@ kbd {
 #end .stats td { width: 90px; text-align: center; }
 #end .stats th { font-weight: 400; opacity: 0.7; padding: 1px 12px; }
 #end .potm { text-align: center; margin: 6px 0 12px; }
+.verdict { text-align: center; margin: 4px auto 10px; max-width: 34em; font-weight: bold; }
 #end .lineups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 #end h3 { margin: 0 0 4px; font-size: 15px; }
 #end ol { margin: 0; padding: 0; list-style: none; font-size: 13px; display: grid; gap: 2px; }

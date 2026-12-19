@@ -825,7 +825,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     `tests/ordereffects.test.js`): Tipp auf einen Befehl zeigt „Wirkung: Tore ↑ · …“, gut grün, schlecht rot; nur gesicherte,
     spürbare Unterschiede, nicht gemessene Befehle (Seite, Absichern, Stürmer lässt sich fallen) ohne Zeile. Ursprünglich: Jeder Befehl zeigt seine gemessene Wirkung als einfache Pfeile (Tore, Gegentore, Kraft) aus der
     Wirkungstabelle (`docs/FIS-2.0-45-ANGRIFF-2.md`).
-51. **Ein Satz zum Spiel** (S): Nach dem Abpfiff oben ein Satz, warum gewonnen oder verloren („Viele Ballverluste im Aufbau, zwei
+51. **Ein Satz zum Spiel** (S): ✅ **2026-12-19** (`sim/verdict.js`, `ui/EndScreen.js` Titelseite, `ui/Ticker.js` Ende,
+    `tests/verdict.test.js`): z. B. „Verdient gewonnen – Schüsse 17:7; 2 Tore nach Standards.“ Aus dem Spielprotokoll: Schüsse
+    (deutlich mehr = 1,3-fach plus 1), Entstehung der Tore (Ballgewinn vorn, Konter ≤ 8 s, Standard ≤ 10 s), sonst Großchancen.
+    Ursprünglich: Nach dem Abpfiff oben ein Satz, warum gewonnen oder verloren („Viele Ballverluste im Aufbau, zwei
     Gegentore nach Kontern“), die Zahlen darunter.
 52. **Wochenübersicht als Startseite** (M): nächster Gegner mit Stärken und Schwächen, Verletzte, ein offener Termin – auf einem Blick.
 53. **Danach Karriere-Geschichten:** 39, 43, 44; weitere Ideen: Derby-Woche, Saisonziele mit Wahl, Gegnertrainer reagiert hörbar auf

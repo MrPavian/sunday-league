@@ -1,5 +1,5 @@
 import { tr } from '../core/i18n.js';
-import { kbd } from './ds.js';
+import { esc, kbd } from './ds.js';
 import { halfLabel } from './Hud.js';
 import { stepMatch } from '../sim/match.js';
 import { createCommentator, tickerMinute } from '../sim/commentary.js';
@@ -8,6 +8,7 @@ import { shout, SHOUTS } from '../sim/coach.js';
 import { systemsFor, tacticLabel } from '../sim/tactics.js';
 import { setSystem } from '../sim/plan.js';
 import { coachReviewHtml } from './coachReview.js';
+import { matchVerdict } from '../sim/verdict.js';
 import { createChanceLog, feedChances, XG } from '../sim/chances.js';
 import { createOrderFeedback, feedOrderFeedback } from '../sim/orderfeedback.js';
 import { pressureSvg, sceneCaption, sceneSvg, xgText } from './tickerPicture.js';
@@ -267,7 +268,7 @@ export class Ticker {
       const poss = st[0].possession + st[1].possession || 1;
       foot.innerHTML = `
         <p class="stats">${tr('Schüsse', 'Shots')} ${st[0].shots}:${st[1].shots} · ${tr('Ballbesitz', 'Possession')} ${Math.round((st[0].possession / poss) * 100)}:${Math.round((st[1].possession / poss) * 100)} % · ${tr('Fouls', 'Fouls')} ${st[0].fouls}:${st[1].fouls}${XG.on ? ` · xG ${xgText(this.chances.xg[0])}:${xgText(this.chances.xg[1])}` : ''}</p>
-        ${this.tl ? coachReviewHtml(m, this.tl.team) : ''}
+        ${this.tl ? `<p class="verdict">${esc(matchVerdict(m, this.tl.team))}</p>${coachReviewHtml(m, this.tl.team)}` : ''}
         <button class="go" data-action="done">${tr('Weiter', 'Continue')}${kbd('Enter')}</button>`;
       return;
     }
