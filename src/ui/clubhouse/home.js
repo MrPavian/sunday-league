@@ -54,6 +54,16 @@ function unfitNote(c, club) {
   const names = low.map((idx) => `${playerOf(c, idx).name.split(' ').at(-1)} (${fitnessPct(fitnessOf(c, idx))} %)`).join(', ');
   return tr(`Nicht ganz fit: ${names} – spielen lassen oder schonen?`, `Not fully fit: ${names} – play them or give them a rest?`);
 }
+// Wochenübersicht (ROADMAP Punkt 52): wer verletzt fehlt und wie lange noch – auf der Startseite statt nur im Kader.
+function injuredNote(c, club) {
+  const out = club.squad.filter((idx) => c.players[idx]?.injuryWeeks > 0);
+  if (!out.length) return '';
+  const names = out.map((idx) => {
+    const r = c.players[idx];
+    return `${playerOf(c, idx).name.split(' ').at(-1)} (${r.injury?.label ? `${r.injury.label}, ` : ''}${tr(`noch ${r.injuryWeeks} Wo.`, `${r.injuryWeeks} more wk`)})`;
+  }).join(', ');
+  return tr(`Verletzt: ${names}.`, `Injured: ${names}.`);
+}
 import { hex, first, euro, shareChooser } from './shared.js';
 import { travelCost } from '../../career/travel.js';
 import { unrestStage } from '../../career/unrest.js';
@@ -147,6 +157,7 @@ export const homeScreens = {
       count('yes') < venue.format ? tr('Zu wenige Zusagen – es hilft jemand aus dem Bekanntenkreis aus.', 'Not enough players – someone from a mate\'s circle will help out.') : '',
       vacant(c) ? tr('Trainerstelle vakant – im Präsidium einen neuen Trainer verpflichten.', 'Manager post vacant – hire a new manager from the president\'s office.') : '',
       deepGround(w.weather, venue.surface.id) ? tr('Tiefer Boden: Der Ball bleibt im Matsch hängen, das Laufen kostet mehr Kraft.', 'Heavy pitch: the ball sticks in the mud, running costs more energy.') : '',
+      injuredNote(c, club),
       unfitNote(c, club),
       youthNote(c),
       [null, tr('Unruhe in der Kabine: Grüppchen.', 'Unrest in the dressing room: cliques.'), tr('Unruhe: Das Klima in der Kabine ist vergiftet.', 'Unrest: the atmosphere in the dressing room is poisonous.')][Math.min(2, unrestStage(c))] ?? '', // unrest.js

@@ -830,7 +830,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     (deutlich mehr = 1,3-fach plus 1), Entstehung der Tore (Ballgewinn vorn, Konter ≤ 8 s, Standard ≤ 10 s), sonst Großchancen.
     Ursprünglich: Nach dem Abpfiff oben ein Satz, warum gewonnen oder verloren („Viele Ballverluste im Aufbau, zwei
     Gegentore nach Kontern“), die Zahlen darunter.
-52. **Wochenübersicht als Startseite** (M): nächster Gegner mit Stärken und Schwächen, Verletzte, ein offener Termin – auf einem Blick.
+52. **Wochenübersicht als Startseite** (M): ✅ **2026-12-19** – war fast vollständig da (Startseite „Heute“: nächstes Spiel,
+    Zu-/Absagen, nicht ganz fit, Gegner-Check mit Stärken/Schwächen, offene Entscheidungen, Schwarzes Brett). Ergänzt: Zeile
+    „Verletzt: Name (Verletzung, noch n Wo.)“ (`ui/clubhouse/home.js`, `tests/wochenuebersicht.test.js`). Ursprünglich: nächster Gegner mit Stärken und Schwächen, Verletzte, ein offener Termin – auf einem Blick.
 53. **Danach Karriere-Geschichten:** 39, 43, 44; weitere Ideen: Derby-Woche, Saisonziele mit Wahl, Gegnertrainer reagiert hörbar auf
     Umstellungen, Wetter und Platzzustand mit Wirkung, Spielerwünsche statt Gehalt, Fragezeichen an Fachwörtern, große Knöpfe für die
     vier häufigsten Befehle.
