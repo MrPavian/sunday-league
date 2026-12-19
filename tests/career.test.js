@@ -547,6 +547,7 @@ describe('youth & retirement', () => {
 });
 
 describe('player development and awards', () => {
+  // Zeitgrenze 60 s statt 20 s (Nutzerentscheid 2026-12-19): eine ganze Saison am Stück, lokal ~10 s, auf GitHub 25–38 s.
   it('logs form and season history and names a player of the month every four matchdays', () => {
     const c = createCareer({ seed: 21 });
     while (!seasonOver(c)) {
@@ -568,7 +569,7 @@ describe('player development and awards', () => {
     const logged = humanClub(c).squad.map((i) => c.players[i]).filter((r) => r.seasons?.length);
     expect(logged.length).toBeGreaterThan(3);
     expect(logged[0].seasons[0]).toMatchObject({ season: 1 });
-  });
+  }, 60000);
 });
 
 describe('leagues and relegation play-offs', () => {

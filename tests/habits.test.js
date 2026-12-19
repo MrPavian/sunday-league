@@ -71,7 +71,8 @@ describe('Gewohnheiten', () => {
     // Schneller (2026-12-19, Nutzerentscheid „langsame Tests schneller machen“): dieselben Seeds und dieselbe Zählung
     // (tests/habitsShare.js), verteilt auf Worker-Threads – auf GitHub lief der Test sonst über 16 Minuten.
     const seeds = Array.from({ length: 240 }, (_, i) => 3001 + i);
-    const threads = Math.max(2, Math.min(8, availableParallelism()));
+    // Höchstens die Hälfte der Kerne: Die übrigen Testdateien laufen gleichzeitig und brauchen ihre Rechenzeit (sonst laufen sie über die Zeit).
+    const threads = Math.max(2, Math.floor(availableParallelism() / 2));
     const share = async (on) => {
       const parts = Array.from({ length: threads }, (_, k) => seeds.filter((_, i) => i % threads === k));
       const res = await Promise.all(parts.map((part) => new Promise((resolve, reject) => {
@@ -82,7 +83,8 @@ describe('Gewohnheiten', () => {
       const n = res.reduce((s, r) => s + r.n, 0), inward = res.reduce((s, r) => s + r.inward, 0);
       return inward / Math.max(1, n);
     };
-    const [on, off] = await Promise.all([share(true), share(false)]);
+    const on = await share(true);
+    const off = await share(false);
     expect(on).toBeGreaterThan(0.75); // gemessen 0,90 (60 Spiele)
     expect(on).toBeGreaterThan(off + 0.2); // ohne: 0,52
   }, 960000);
