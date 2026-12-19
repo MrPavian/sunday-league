@@ -9,6 +9,7 @@ import { systemsFor, tacticLabel } from '../sim/tactics.js';
 import { setSystem } from '../sim/plan.js';
 import { coachReviewHtml } from './coachReview.js';
 import { createChanceLog, feedChances, XG } from '../sim/chances.js';
+import { createOrderFeedback, feedOrderFeedback } from '../sim/orderfeedback.js';
 import { pressureSvg, sceneCaption, sceneSvg, xgText } from './tickerPicture.js';
 
 const hex = (n) => `#${(n ?? 0x888888).toString(16).padStart(6, '0')}`;
@@ -56,6 +57,7 @@ export class Ticker {
     document.dispatchEvent(new Event('sl:match-start')); // offene Blätter wie „Was ist neu" schließen
     this.match = prepared.match;
     this.tl = coachTeam === null ? null : createTouchline(prepared.match, coachTeam);
+    this.orderFb = coachTeam === null ? null : createOrderFeedback(prepared.match, coachTeam); // Taktik sichtbar (sim/orderfeedback.js)
     this.onDone = onDone;
     this.title = title;
     this.speed = 0;
@@ -159,6 +161,8 @@ export class Ticker {
     stepMatch(m, undefined, 1 / 60);
     feedChances(this.chances, m, m.events, tickerMinute(m));
     this.commentator.feed(m.events);
+    const tip = this.orderFb && feedOrderFeedback(this.orderFb, m.events);
+    if (tip) this.commentator.lines.push({ minute: tickerMinute(m), text: `${tr('Taktik', 'Tactics')}: ${tip}`, kind: 'coach' });
     if (this.tl) checkDecision(this.tl, m.events);
     m.events.length = 0;
   }

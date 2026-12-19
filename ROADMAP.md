@@ -815,7 +815,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 **K – Taktik sichtbar, Übersicht, Geschichten** (Brainstorming 2026-12-19, Reihenfolge vom Nutzer bestätigt: „Ok, so vorgehen“)
 48. **Offene Befehle zu Ende** (M): „Tempo rein“ ✅ 2026-12-19 (`TEMPO_UP`); Flügelteams flanken zu selten → Punkt 54; Doppelpässe
     führen selten zu Abschlüssen → Punkt 55.
-49. **Taktik sichtbar machen** (M): Wirkt ein Befehl, zeigt das Feld kurz Pfeile oder der Ticker einen Hinweis („Pressing greift:
+49. **Taktik sichtbar machen** (M): ✅ **2026-12-19** (`sim/orderfeedback.js`, `main.js`, `ui/Ticker.js`, `tests/orderfeedback.test.js`;
+    Spielwerte): Greift ein eigener Befehl, kurze Einblendung bzw. Tickerzeile „Taktik: …“ – Pressing (Ballgewinn im gegnerischen
+    Drittel), Block hält (Gegner im letzten Drittel ohne Abschluss), Ball läuft (8 Pässe), Konter (Abschluss ≤ 10 s), Flanke kommt an,
+    Doppelpass klappt, Steilpass kommt an. Je Regel höchstens alle 15 %, insgesamt alle 5 % der Spielzeit; gemessen 1–6 je Spiel.
+    Liest nur, das Spiel bleibt gleich. Ohne Pfeile auf dem Feld (einfachste Lösung zuerst). Ursprünglich: Wirkt ein Befehl, zeigt das Feld kurz Pfeile oder der Ticker einen Hinweis („Pressing greift:
     Ballgewinn in der gegnerischen Hälfte“). Liest nur aus der Simulation.
 50. **Befehlswirkung im Menü** (S): ✅ **2026-12-19** (`ORDER_EFFECT` in `sim/commands.js`, `ui/PlanPanel.js`,
     `tests/ordereffects.test.js`): Tipp auf einen Befehl zeigt „Wirkung: Tore ↑ · …“, gut grün, schlecht rot; nur gesicherte,

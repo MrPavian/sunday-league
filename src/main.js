@@ -7,6 +7,7 @@ import '@fontsource/pixelify-sans/600.css';
 import { Sound } from './audio/Sound.js';
 import { Music } from './audio/Music.js';
 import { createAnnouncer, hasAnnouncer } from './sim/announcer.js';
+import { createOrderFeedback, feedOrderFeedback } from './sim/orderfeedback.js';
 import { announcerMode } from './ui/prefs.js';
 import { loadCareer, saveCareer } from './career/career.js';
 import { createRng } from './core/rng.js';
@@ -246,6 +247,8 @@ function showMatch(m) {
   // Stadionsprecher (sim/announcer.js): nur mit eigener Mannschaft und Lautsprecheranlage; dazu Einlaufmusik.
   announcer = m.humanTeam !== null && announcerMode() !== 'aus' && hasAnnouncer(m) ? createAnnouncer(m, seed) : null;
   if (announcer) music.walkout();
+  // Taktik sichtbar (sim/orderfeedback.js): Greift ein eigener Befehl, kurzer Hinweis.
+  orderFeedback = m.humanTeam !== null ? createOrderFeedback(m, m.manager ? m.coachTeam : m.humanTeam) : null;
   if (m.manager) shoutBar.show();
   else shoutBar.hide();
 }
@@ -253,6 +256,7 @@ function showMatch(m) {
 // human: Testspiel mit eigener Mannschaft (Trainer-Modus, nur über die Test-URLs); false: Kulisse.
 // Durchsagen: Gong, Einblendung (nach der Tormeldung), auf Wunsch Sprachausgabe; beim Heimtor ruft die Kurve den Nachnamen.
 let announcer = null;
+let orderFeedback = null;
 function announce(lines) {
   for (const l of lines) {
     // Halbzeit und Abpfiff: erst nach der großen Einblendung des Spiels (Hud.js: 3,5 s bzw. „ABPFIFF“), sonst geht die Durchsage unter.
@@ -531,6 +535,10 @@ function frame(now) {
     crowd?.handleEvents(match);
     if (mode === 'play') sound.handle(match, rig.target.x);
     if (mode === 'play' && announcer) announce(announcer.feed(match.events));
+    if (mode === 'play' && orderFeedback?.m === match) {
+      const tip = feedOrderFeedback(orderFeedback, match.events);
+      if (tip) hud.toastQueued(`${tr('Taktik', 'Tactics')}: ${tip}`, 2.6, 1);
+    }
     if (mode === 'play' && match.events.some((e) => e.type === 'end')) {
       const ended = match;
       commitCareerMatch();
