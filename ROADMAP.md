@@ -863,6 +863,18 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     auf bei Chancen, Trainer und Betreuer reagieren, Zuschauer mit Gesten, Balljungen, Aufwärmen am Rand. Nur Darstellung aus den
     Simulationszuständen (wie Folgeauftrag 7), das Spiel bleibt bitgleich.
 
+58. **Barrierefreiheit prüfen** (M, Nutzerwunsch 2026-12-19): Spiel gegen die Liste von gameaccessibilityguidelines.com
+    (Grund/Mittel/Fortgeschritten) durchgehen; vorhanden sind u. a. Farbschutz-Trikots und reduzierte Bewegung. Lücken sammeln und
+    beheben, z. B. Textgröße einstellbar, Untertitel zur Sprachausgabe (Stadionsprecher), Bedienung mit einer Hand am Handy,
+    Mindestgröße der Tippflächen, Kontraste, Pausieren jederzeit. Ergebnis als Liste mit Stand je Punkt.
+59. **Animationskurven** (S, Nutzerwunsch 2026-12-19; gehört zu 57): Einblendungen, Torjubel, Karten, Taktik-Hinweise und
+    Menüwechsel mit passenden Kurven (easings.net: ease-out für Erscheinen, ease-in für Verschwinden, „back“/„elastic“ sparsam für
+    Jubel). Nur Darstellung, Spiel bleibt gleich; reduzierte Bewegung schaltet sie ab.
+60. **Mehr Soundeffekte** (M, Nutzerwunsch 2026-12-19): Ton entsteht bisher im Code (`src/audio/Sound.js`, keine Tondateien).
+    Mit sfxr.me (Effekte) und beepbox.co (Chiptune-Musik) neue Klänge entwerfen und als Parameter in den Code übernehmen, z. B.
+    Pfiff-Varianten, Pfosten, Parade, Jubel je Torart, Menü-Klicks, Taktik-Hinweis, Rekordmeldung. Ohne Fremddateien mit
+    unklarer Lizenz (freesound nur mit geprüfter Lizenz je Datei).
+
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste
     abarbeiten.
