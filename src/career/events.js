@@ -41,6 +41,7 @@ import { PRESS_EVENTS } from './presse.js';
 import { NEMESIS_EVENTS } from './coachrival.js';
 import { LEGEND_EVENTS } from './legends.js';
 import { TEAM_EVENTS } from './teamevents.js';
+import { arcChainDue, CLUB_ARCS } from './clubarcs.js';
 
 const EVENT_CHANCE = 0.65; // pro Woche
 const NO_REPEAT = 4; // Wochen, bevor dasselbe Ereignis wiederkommen darf
@@ -653,6 +654,7 @@ const eventPacks = () => (packs ??= [
   { pack: NEMESIS_EVENTS, roll: true }, // Trainer-Rivale (coachrival.js)
   { pack: LEGEND_EVENTS, roll: true }, // Vereinslegenden (legends.js)
   { pack: TEAM_EVENTS, roll: true }, // Zweite Mannschaft und Frauenteam (teamevents.js)
+  { pack: CLUB_ARCS, roll: true }, // Vereinskrisen und -chancen über mehrere Wochen (clubarcs.js, ROADMAP Punkt 43)
 ]);
 const rolledEntries = () => eventPacks().filter((x) => x.roll).flatMap((x) => Object.entries(x.pack));
 // Für Messungen (scripts/events-count.mjs): alle Ereignisse, die wöchentlich gezogen werden können.
@@ -667,7 +669,7 @@ export function rollWeekEvent(career) {
   if (humanClub(career).squad.filter((i) => !isCoach(career, i)).length < 2) return null; // ohne Mannschaft keine Geschichten (Langzeitlauf 2026-11-06)
   // Was im Chat hochkocht, landet diese Woche beim Trainer.
   const chatHeat = [career.flags?.chatFeud, career.flags?.dauerabsager].some((f) => f && f.round === career.round && f.season === career.season);
-  const urgent = derbyThisWeek(career) || career.flags?.injuryNews || career.flags?.invalid || chatHeat || chainDue(career) || phaseChainDue(career) || tigerChainDue(career);
+  const urgent = derbyThisWeek(career) || career.flags?.injuryNews || career.flags?.invalid || chatHeat || chainDue(career) || phaseChainDue(career) || tigerChainDue(career) || arcChainDue(career);
   if (!rng.chance(EVENT_CHANCE) && !urgent) return null; // Derby, Diagnose & Co. kommen immer
   const recent = new Set(career.eventLog.filter((e) => e.season === career.season && career.round - e.round < NO_REPEAT).map((e) => e.id));
   const candidates = [];

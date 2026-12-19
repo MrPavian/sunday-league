@@ -626,7 +626,10 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     jedes vierte Spiel), ein getrenntes Grüppchen kostet etwas Stimmung. Torjubel: Kumpels umarmen den Schützen schon aus 2,6 m,
     ein Rivale jubelt nicht mit. Freunde spielen sich schon lieber an (sim/bonds.js). Ursprünglich: Freunde spielen sich lieber an (sichtbar auf dem Platz); wer Freunde trennt,
     spürt es in der Stimmung. Baut auf 29 auf.
-43. **Vereinskrisen und -chancen als kleine Geschichten** (M): Sponsor springt ab, Platz muss saniert werden, Talent aus dem
+43. **Vereinskrisen und -chancen als kleine Geschichten** (M): ✅ **2026-12-19** (`career/clubarcs.js`, `tests/vereinskrisen.test.js`;
+    Spielwerte): drei Ketten mit Auftakt und Folge drei Wochen später, Folge hängt von der ersten Antwort ab – Hauptsponsor will
+    aussteigen, Platz muss saniert werden, Talent aus dem Nachbardorf (landet als Gerücht auf dem Transfermarkt). Gemessen: in der
+    Anfangsliga (10 Spieltage) einmal in 8 Saisons, in längeren Ligen öfter. Ursprünglich: Sponsor springt ab, Platz muss saniert werden, Talent aus dem
     Nachbardorf will kommen; über mehrere Wochen mit verschiedenen Ausgängen.
 44. **Spielerrat und Ersatzkapitän** (M, Nutzerwunsch 2026-11-22): Ein Spielerrat (drei, vier Spieler) spricht für die Mannschaft
     mit dem Trainer und kann den Kapitän wählen; ein fester Ersatzkapitän übernimmt die Binde, wenn der Kapitän fehlt oder ausgewechselt
