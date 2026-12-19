@@ -11,3 +11,8 @@
 export const WING_PLAY = { on: false, pass: true, carry: false, high: false, push: 8, at: -0.3, from: 0.2, bonus: 0.5, free: 3.5 };
 
 export const wingOn = (m) => WING_PLAY.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld';
+// Nur für Flügelteams (WING_TEAM, Spielwert-Schalter, aus): WING_PLAY galt für alle und kostete Tore (docs/FIS-2.0-34-FLANKE.md).
+// Hier gelten die Teile von WING_PLAY (pass, high) nur für Mannschaften mit Stil „Flügelspiel“ (cross > 0,7) oder Befehl „Über außen“.
+// Diagnose 2026-12-19 (40 Spiele Großfeld): Flügelteam führt den Ball außen im letzten Drittel 5,7 s je Spiel, ausgewogen 5,9 s.
+export const WING_TEAM = { on: false };
+export const wingFor = (m, st) => wingOn(m) || (WING_TEAM.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld' && (st.cross > 0.7 || st.channel === 'wide'));

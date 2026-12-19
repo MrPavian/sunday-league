@@ -323,3 +323,16 @@ in die Tiefe (`through` mindestens 0,25). Gemessen (Großfeld, 200 Paare, an −
 Ballbesitz mit Strafraum / Passquote): nur fwd +0,67* / +0,01 / −0,07 / −0,3 / +0,7 / −1,1*; nur through +0,99* / +0,23 / −0,16 /
 +5,6* / +3,1* / −1,1*; beide +1,32* / +0,12 / −0,14 / +4,6* / +3,2* / −2,6*. Kraft bei allen −0,02–0,03* (wie vorher). Eingeschaltet
 nur through; fwd ohne Nutzen entfernt. Test `tests/temporein.test.js` (4 Spiele: Steilpässe 24 → 38).
+
+## 21. Flügelteams (`WING_TEAM` in `wing.js`, aus, Nutzerentscheid „Großer Umbau auf die Roadmap“)
+
+Diagnose (Skript `wingdiag`, 40 Spiele Großfeld, Mannschaft 0 mit Stil Flügelspiel bzw. ausgewogen gegen ausgewogen; je Spiel):
+Flanken 8,4 / 3,8; Ballführung außen im letzten Drittel (|z| > 0,55 halbe Breite) 5,7 / 5,9 s, im Halbraum 9,0 / 6,3 s, in der Mitte
+5,2 / 6,7 s; Ballbesitze außen im letzten Drittel 12,7 / 9,7 (0,23 / 0,40 s lang), danach Flanke 31 / 26 %, Pass nach innen 8 / 13 %,
+Ballverlust 20 / 20 %. Das Flügelteam flankt, sobald der Ball außen vorn ist – er kommt nur nicht öfter dorthin. Vergleich Premier
+League: 22,4 Flanken aus dem Spiel je Spiel (premierleague.com „Talking Tactics“; ob je Team oder beide, nennt die Quelle nicht).
+
+`WING_TEAM` (Spielwert-Schalter): die Teile von `WING_PLAY` (Abschnitt `docs/FIS-2.0-22-FLUEGEL.md`) nur für Mannschaften mit Stil
+Flügelspiel oder Befehl „Über außen“. Gemessen (200 Paare, Stil Flügelspiel, an − aus; Flanken / Tore / Gegentore / Schüsse):
+nur pass +0,23 / −0,15 / +0,07 / −0,50*; nur high +0,30 / −0,13 / −0,02 / −0,59*; beide +0,04 / +0,06 / −0,02 / −0,69*. Ohne Nutzen,
+bleibt aus, Code bleibt. Ohne Schalter bitgleich. Großer Umbau als ROADMAP-Punkt 54.

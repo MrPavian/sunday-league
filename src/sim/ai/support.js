@@ -13,7 +13,7 @@ import { baseSpeed } from '../context.js';
 import { SPACE, arrival, control } from '../space.js';
 import { RUNS, depthRun, lineErr, offsideLineX, offsideSelf, rollLineErr } from '../runs.js';
 import { TRANSITION, transitionOf } from '../transition.js';
-import { WING_PLAY, wingOn } from '../wing.js';
+import { WING_PLAY, wingFor, wingOn } from '../wing.js';
 import { ATTACK_SET } from '../attack.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { MID_RUN, midRunOn } from '../midrun.js';
@@ -209,7 +209,7 @@ export function anchor(m, p, possession) {
       const up = PUSH_UP.on ? PUSH_UP.mid * Math.max(0, cm) : 0; // Aufrücken wirksam (PUSH_UP.mid)
       x = Math.min(Math.max(x * s, bx + (OFFBALL.on && OFFBALL.front ? OFFBALL.fMid : 2) - 5 * hold - six + up), top) * s; // front: offball.js
       // Flügelspiel (WING_PLAY.high, wing.js): Ball vor at · halbe Länge – die Außen rücken vor den Ball.
-      if (WING_PLAY.high && wingOn(m) && bx > pitch.halfLength * WING_PLAY.at && Math.abs(p.home.z) > pitch.halfWidth * 0.3 && st.channel !== 'centre') x = Math.min(Math.max(x * s, bx + WING_PLAY.push), top) * s;
+      if (WING_PLAY.high && wingFor(m, st) && bx > pitch.halfLength * WING_PLAY.at && Math.abs(p.home.z) > pitch.halfWidth * 0.3 && st.channel !== 'centre') x = Math.min(Math.max(x * s, bx + WING_PLAY.push), top) * s;
     }
     else if (p.role === 'fwd') {
       // „Stürmer lässt sich fallen" (dropK): kurz vor den Ball, nicht lauern – sonst

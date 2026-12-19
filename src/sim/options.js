@@ -13,7 +13,7 @@ import { opponentNear } from './context.js';
 import { SPACE, arrival, control } from './space.js';
 import { RUNS, offsideNow, seeChance } from './runs.js';
 import { TRANSITION, transitionOf } from './transition.js';
-import { WING_PLAY, wingOn } from './wing.js';
+import { WING_PLAY, wingFor, wingOn } from './wing.js';
 import { ATTACK_SET, inBox } from './attack.js';
 import { PASS_READ, readWeak } from './passread.js';
 import { PHIL, philOn } from './philosophy.js';
@@ -67,7 +67,7 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
       if (free) score += WIDE_OPEN * (st.channel === 'wide' ? 1.6 : st.channel === 'centre' ? 0.3 : 1);
     }
     // Flügelspiel (WING_PLAY.pass, wing.js): freier Mann außen vorn zählt mehr.
-    if (ai && WING_PLAY.pass && wingOn(m) && !a.lofted && t.role !== 'gk' && Math.abs(t.pos.z) > pitch.halfWidth * WIDE_LANE && t.pos.x * attackDir(m, p.team) > pitch.halfLength * WING_PLAY.from && st.channel !== 'centre' && !opps.some((o) => o.team !== p.team && dist2d(o.pos, t.pos) < WING_PLAY.free)) score += WING_PLAY.bonus;
+    if (ai && WING_PLAY.pass && wingFor(m, st) && !a.lofted && t.role !== 'gk' && Math.abs(t.pos.z) > pitch.halfWidth * WIDE_LANE && t.pos.x * attackDir(m, p.team) > pitch.halfLength * WING_PLAY.from && st.channel !== 'centre' && !opps.some((o) => o.team !== p.team && dist2d(o.pos, t.pos) < WING_PLAY.free)) score += WING_PLAY.bonus;
     // Angriff gegen den geordneten Gegner (ATTACK_SET.box, attack.js): freier Mitspieler im Strafraum zählt mehr.
     if (ai && ATTACK_SET.on && ATTACK_SET.box && !a.lofted && t.role !== 'gk' && inBox(m, t.pos, attackDir(m, p.team)) && !opps.some((o) => o.team !== p.team && o.role !== 'gk' && dist2d(o.pos, t.pos) < ATTACK_SET.free)) score += ATTACK_SET.bonus;
     // Angriffsseite und -kanal: dorthin wird der Ball eher verteilt (nicht bei Rückpässen).
