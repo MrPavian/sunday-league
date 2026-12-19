@@ -74,7 +74,7 @@ import { matchStories, trackScoring } from './storylines.js';
 import { afterMatchFriends } from './friends.js';
 import { patternOrders } from './patterns.js';
 import { matchPlan } from '../intel/matchplan.js';
-import { afterMatchCaptain, armbandFor, fixArmband } from './captain.js';
+import { afterMatchCaptain, armbandFor, fixArmband, viceOf } from './captain.js';
 import { defaultCrest } from '../ui/crest.js';
 import { clubTactic, normalizeTactic, systemFormation } from '../sim/tactics.js';
 import { shirtSponsor, sleeveSponsor, sponsorColor, SPONSORS } from './sponsors.js';
@@ -1312,6 +1312,7 @@ export function teamForMatch(career, club, format, availability, rng) {
   // Kapitänsbinde (captain.js, Punkt 41): nur Anzeige im Spiel.
   const band = armbandFor(career, club, lineup.filter((idx) => !helpers.includes(idx) && !late.includes(idx))); // wer später kommt, steht anfangs nicht auf dem Platz
   for (const p of players) if (p.poolIndex === band) p.captain = true;
+  if (club.human) { const vice = viceOf(career); for (const p of players) if (p.poolIndex === vice && !p.captain) p.vice = true; } // Ersatzkapitän: übernimmt bei Auswechslung (squad.js)
   tagStories(career, club, players); // Ehemalige, Angstgegner
   if (club.human) applyChemistry(career, lineup.filter((idx) => !helpers.includes(idx)), players); // Kumpels & Rivalen
   // Beziehungen und Form fürs Spiel: Kumpels spielen sich an, wer in Form ist, brennt.

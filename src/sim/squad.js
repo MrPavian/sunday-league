@@ -253,6 +253,13 @@ export function substitute(m, out, incoming, { forced = false } = {}) {
   out.charging = false;
   out.charge = 0;
   m.players[idx] = incoming;
+  // Kapitänsbinde (nur Anzeige, ROADMAP Punkt 44): Geht der Kapitän raus, übernimmt der Ersatzkapitän auf dem Platz, sonst der Älteste.
+  if (out.captain) {
+    delete out.captain;
+    const mates = m.players.filter((q) => q.team === out.team);
+    const next = mates.find((q) => q.vice) ?? [...mates].sort((a, b) => (b.age ?? 0) - (a.age ?? 0))[0];
+    if (next) next.captain = true;
+  }
   if (m.controlledId === out.id) m.controlledId = incoming.id;
   if (m.ball.holder === out.id) m.ball.holder = null;
   m.events.push({ type: 'sub', team: out.team, outId: out.id, inId: incoming.id, forced });

@@ -44,12 +44,29 @@ export function captainOf(c) {
   return pick;
 }
 
-// Wer trägt heute die Binde? Der Kapitän, wenn er spielt – sonst der Führungsstärkste auf dem Platz. Gegner: der Älteste.
+// Ersatzkapitän (ROADMAP Punkt 44): fest bestimmt (c.vice), sonst der Zweite nach Führungsstärke.
+export function viceOf(c) {
+  const squad = humanClub(c).squad;
+  const cap = captainOf(c);
+  if (c.vice != null && c.vice !== cap && squad.includes(c.vice)) return c.vice;
+  return byLead(c, squad.filter((i) => i !== cap))[0] ?? null;
+}
+export function setVice(c, idx) {
+  if (idx === captainOf(c) || !humanClub(c).squad.includes(idx) || idx === c.vice) return false;
+  c.vice = idx;
+  news(c, tr(`${shortName(c, idx)} ist Ersatzkapitän. Fehlt der Kapitän, trägt er die Binde.`, `${shortName(c, idx)} is vice-captain. If the captain is missing, he wears the armband.`));
+  return true;
+}
+
+// Wer trägt heute die Binde? Der Kapitän, wenn er spielt – sonst der Ersatzkapitän, sonst der Führungsstärkste auf dem Platz.
+// Gegner: der Älteste.
 export function armbandFor(c, club, lineup) {
   if (!lineup.length) return null;
   if (!club.human) return [...lineup].sort((a, b) => (playerOf(c, b)?.age ?? 0) - (playerOf(c, a)?.age ?? 0) || a - b)[0];
   const cap = captainOf(c);
-  return lineup.includes(cap) ? cap : byLead(c, lineup)[0];
+  if (lineup.includes(cap)) return cap;
+  const vice = viceOf(c);
+  return lineup.includes(vice) ? vice : byLead(c, lineup)[0];
 }
 
 // Trainer bestimmt den Kapitän. Der Alte ist angefressen, die Kabine redet.

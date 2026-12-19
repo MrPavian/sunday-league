@@ -947,6 +947,7 @@ export class MatchView {
     const model = createPlayerModel(p.look, keeper ? team.keeperKit : team.kit, { number, keeper, sponsor: team.sponsor ?? null, sleeve: team.sleeve ?? null, atlas: typeof document !== 'undefined' ? this.atlasFor(p.team, keeper) : null, captain: !!p.captain });
     model.number = number;
     model.keeperKit = keeper;
+    model.armband = !!p.captain; // Binde wandert bei der Auswechslung (sim/squad.js) – dann neu einkleiden
     model.celebration = celebrationFor(p.id);
     model.footPref = footOf(p); // starker Fuß, fest je Spieler (sim/habits.js)
     if (p.hot) {
@@ -984,7 +985,7 @@ export class MatchView {
     for (const p of match.players) {
       idx++;
       let m = this.models.get(p.id);
-      if (m.keeperKit !== (p.role === 'gk')) m = this.rekit(match, p);
+      if (m.keeperKit !== (p.role === 'gk') || m.armband !== !!p.captain) m = this.rekit(match, p);
       m.group.visible = true;
       this.throwInState(m, p, match, tin, dt);
       const px = p.pos.x - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Einwerfers: hinter dem Punkt
