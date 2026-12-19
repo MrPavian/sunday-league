@@ -172,9 +172,10 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    Führung (`LEAD`, aus): keine gesicherte Wirkung. Aufholjagd über den KI-Trainer (`CHASE` in `aicoach.js`, an, seit „frei durch“ wirksam): Halbzeitführung 9er 83,6 → 78,5 %, Großfeld 82,6 → 76,8 %; teilt das Budget von 4 Umstellungen je Spiel.
    Aufrücken wirksam (`PUSH_UP` in `ai/support.js`, aus): kaum Wirkung, Grenze ist die Abseitslinie.
    Frei durch (`BREAKAWAY` in `ai/decide.js`, an): kein Ablegen/Abspiel, Antritt; hohes Pressing hat jetzt einen Preis (Großfeld: Schüsse Gegner −2,8 → −0,7).
-   Befehle „Sicher“ / „Ball halten“ (`SAFE_ORDER` in `philosophy.js`, an): Werkzeuge des Kurzpass-Stils; Großfeld Passquote +4–5, Ballbesitz +2,4–3,1 Punkte. Offen: „Tempo rein“ kaum Wirkung, Flügelteams flanken zu selten, Doppelpässe führen selten zu Abschlüssen.
+   Befehle „Sicher“ / „Ball halten“ (`SAFE_ORDER` in `philosophy.js`, an): Werkzeuge des Kurzpass-Stils; Großfeld Passquote +4–5, Ballbesitz +2,4–3,1 Punkte. Offen: Flügelteams flanken zu selten, Doppelpässe führen selten zu Abschlüssen.
    „Tief stehen“ (`DEEP_SAFE` in `philosophy.js`, an): nach Ballgewinn sicher herausspielen; Gegentore +0,15 → −0,28, Konterschüsse gegen +0,74 → −0,70.
    „Konter absichern“ (`GUARD_ORDER` in `restdef.js`, an): ein Zusteller mehr in der Restverteidigung; Gegentore −0,31, Konterschüsse gegen −1,1.
+   „Tempo rein“ (`TEMPO_UP` in `philosophy.js`, an): mit Lust auf den Pass in die Tiefe; Schüsse +0,99, Steilpässe +5,6, Tore +0,23, Passquote −1,1.
    „Tempo raus“ (`TEMPO_ORDER` in `philosophy.js`, an): Abspielrate bleibt, ruhig mit den Werkzeugen von „Sicher“; Ballbesitz +2,1, Gegentore −0,39.
    „Über außen“ (`WIDE_ROUTE` in `ai/support.js`, an): Stürmer zentral, Flanke nur mit Abnehmer im Strafraum; Tore mit Befehl −0,63 → +0,14.
    „Kombinieren“ (`COMBO_ORDER` in `combos.js`, an): Doppelpass mit Befehl (nur Großfeld) erst in der gegnerischen Hälfte und nur mit Gegner vor dem Passgeber; Passquote −8,1 → −2,3.
@@ -810,6 +811,20 @@ Reihenfolge G–I: 24 → 32 → 35 → 25 → 26 + 27 → 33 → 34 → 28 → 
 Begründung: Zuerst der kleine Rest der Ballphysik (24), dann zwei schnell spürbare Verbesserungen (32, 35). Danach die großen
 Spielschichten (25–27), zwischendurch kleine Würze (33, 34). Persönlichkeit (29) vor Freundschaften und Kapitän (42, 41), weil
 diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+
+**K – Taktik sichtbar, Übersicht, Geschichten** (Brainstorming 2026-12-19, Reihenfolge vom Nutzer bestätigt: „Ok, so vorgehen“)
+48. **Offene Befehle zu Ende** (M): „Tempo rein“ ✅ 2026-12-19 (`TEMPO_UP`); Flügelteams flanken zu selten; Doppelpässe führen selten
+    zu Abschlüssen.
+49. **Taktik sichtbar machen** (M): Wirkt ein Befehl, zeigt das Feld kurz Pfeile oder der Ticker einen Hinweis („Pressing greift:
+    Ballgewinn in der gegnerischen Hälfte“). Liest nur aus der Simulation.
+50. **Befehlswirkung im Menü** (S): Jeder Befehl zeigt seine gemessene Wirkung als einfache Pfeile (Tore, Gegentore, Kraft) aus der
+    Wirkungstabelle (`docs/FIS-2.0-45-ANGRIFF-2.md`).
+51. **Ein Satz zum Spiel** (S): Nach dem Abpfiff oben ein Satz, warum gewonnen oder verloren („Viele Ballverluste im Aufbau, zwei
+    Gegentore nach Kontern“), die Zahlen darunter.
+52. **Wochenübersicht als Startseite** (M): nächster Gegner mit Stärken und Schwächen, Verletzte, ein offener Termin – auf einem Blick.
+53. **Danach Karriere-Geschichten:** 39, 43, 44; weitere Ideen: Derby-Woche, Saisonziele mit Wahl, Gegnertrainer reagiert hörbar auf
+    Umstellungen, Wetter und Platzzustand mit Wirkung, Spielerwünsche statt Gehalt, Fragezeichen an Fachwörtern, große Knöpfe für die
+    vier häufigsten Befehle.
 
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste

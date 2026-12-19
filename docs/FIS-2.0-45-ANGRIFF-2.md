@@ -315,3 +315,11 @@ Gegner-Schüsse −1,4*, Konterschüsse gegen −0,70*, Ballverluste im eigenen 
 Tore −0,14 (Rauschen). Mit tieferer Linie dazu: Gegentore ±0 – nicht übernommen. Eingeschaltet; Test `tests/tiefstehen.test.js`
 (3 Spiele: Pässe 274 → 366).
 
+## 20. „Tempo rein“ (`TEMPO_UP` in `philosophy.js`, an, Nutzerentscheid „Nur Tiefe“)
+
+Wirkungstabelle (Abschnitt 18): Pässe +3,4*, sonst kaum Wirkung (Tore +0,04, Schüsse +0,28) – schneller entscheiden und öfter
+abspielen hieß nur schneller quer spielen. Teile (Spielwerte): `fwd` – Zug nach vorn (`forward` +0,03); `through` – Lust auf den Pass
+in die Tiefe (`through` mindestens 0,25). Gemessen (Großfeld, 200 Paare, an − aus; Schüsse / Tore / Gegentore / Steilpässe /
+Ballbesitz mit Strafraum / Passquote): nur fwd +0,67* / +0,01 / −0,07 / −0,3 / +0,7 / −1,1*; nur through +0,99* / +0,23 / −0,16 /
++5,6* / +3,1* / −1,1*; beide +1,32* / +0,12 / −0,14 / +4,6* / +3,2* / −2,6*. Kraft bei allen −0,02–0,03* (wie vorher). Eingeschaltet
+nur through; fwd ohne Nutzen entfernt. Test `tests/temporein.test.js` (4 Spiele: Steilpässe 24 → 38).
