@@ -849,6 +849,16 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Rückpass aufs Tor gehen ändert nichts. Zu suchen: warum 40 % der Rückpässe nicht ankommen, Doppelpass an der Strafraumgrenze
     gegen die letzte Linie, Abnehmer und Laufwege der Mitspieler danach.
 
+56. **Textmodus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Aktionen und mehr Texte im Liveticker. Ideen: mehr
+    Entscheidungsmomente (Wechsel nach Verletzung, Umstellung nach Platzverweis, Zeitspiel in der Schlussphase, Ansprache in der
+    Trinkpause), Befehle direkt aus dem Ticker mit kurzer Rückmeldung (`sim/orderfeedback.js`), mehr Fassungen je Ereignis
+    (Zweikampf, Parade, Abseits, Standard, Torjubel), Stimmen von Bank, Kapitän und Zuschauern, Wetter und Platz im Text.
+57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
+    Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
+    Torwart-Paraden mehr Formen, Diskussion mit dem Schiri, Rudelbildung, Trösten nach Fehlern, Abklatschen bei Wechseln, Bank steht
+    auf bei Chancen, Trainer und Betreuer reagieren, Zuschauer mit Gesten, Balljungen, Aufwärmen am Rand. Nur Darstellung aus den
+    Simulationszuständen (wie Folgeauftrag 7), das Spiel bleibt bitgleich.
+
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste
     abarbeiten.
