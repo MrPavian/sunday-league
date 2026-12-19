@@ -1,8 +1,10 @@
 // Spielerpersönlichkeit auf dem Platz (Gameplay 2.0, Punkt 29): starker Fuß und „zieht nach innen“.
+import { availableParallelism } from 'node:os';
+import { Worker } from 'node:worker_threads';
 import { describe, expect, it } from 'vitest';
 import { cutsInside, footOf, HABITS, habitsOf } from '../src/sim/habits.js';
 import { kickFoot, WEAK_FOOT } from '../src/render/reactions.js';
-import { createMatch, matchDuration, stepMatch } from '../src/sim/match.js';
+import { createMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 import { WIDE_LANE } from '../src/sim/ai.js';
@@ -59,47 +61,28 @@ describe('Gewohnheiten', () => {
     expect(kickFoot(p, at(-WEAK_FOOT * 1.5), -1)).toBe(1);
   });
 
-  it('im Spiel: Wer nach innen zieht, dribbelt auf der falschen Seite meist zur Mitte – ohne die Schicht nicht', () => {
-    const share = (on) => {
-      HABITS.on = on;
-      let n = 0;
-      let inward = 0;
-      try {
-        // 20 statt 6 Seeds (Balancing-QA V2, LONG_FREE): In den ersten 6 kam kein passendes Dribbling mehr vor (60 Seeds: 0,85).
-        // 60 statt 20 Spiele (2026-12-07, mit Zustimmung des Nutzers): Mit POSSESS.exec dribbelt der Außen dort seltener – in 20 Spielen
-        // blieben 24 Messpunkte (vorher 82), der Anteil schwankte 0,38–0,58.
-        // 120 statt 60 Spiele (2026-12-08, mit Zustimmung des Nutzers): Mit BUILD_SAFE.gk 0,71 in 3001–3060, 0,92 in 3061–3120
-        // (zusammen 0,80, ohne Gewohnheit 0,46).
-        // 240 statt 120 Spiele (2026-12-15, mit Zustimmung des Nutzers): Mit SHOT_AIM.factor 0,74 in 3001–3120, 0,82 in 3121–3240.
-        for (let seed = 3001; seed <= 3240; seed++) {
-          const pitch = PITCHES.rasenplatz;
-          HABITS.on = true;
-          const m = createMatch({ seed, pitch, human: false, duration: matchDuration(pitch), aiCoach: false });
-          const ins = m.players.filter((q) => habitsOf(q).includes('nachinnen'));
-          HABITS.on = on;
-          let k = 0;
-          while (m.phase !== 'ended') {
-            stepMatch(m, undefined, 1 / 60);
-            m.events.length = 0;
-            if (m.phase !== 'play' || k++ % 6) continue;
-            for (const q of ins) {
-              if (m.ball.lastTouch !== q.id || m.ball.lastAction !== 'dribble' || !q.dribbleDir) continue;
-              const s = attackDir(m, q.team);
-              const goalX = s * pitch.halfLength;
-              if (Math.abs(q.pos.z) < pitch.halfWidth * WIDE_LANE || Math.abs(goalX - q.pos.x) > pitch.halfLength * HABITS.insideFrom) continue;
-              if (Math.sign(q.pos.z * s) !== footOf(q)) continue;
-              n++;
-              if (q.dribbleDir.z * -Math.sign(q.pos.z) > 0.25) inward++;
-            }
-          }
-        }
-      } finally {
-        HABITS.on = true;
-      }
+  it('im Spiel: Wer nach innen zieht, dribbelt auf der falschen Seite meist zur Mitte – ohne die Schicht nicht', async () => {
+    // 20 statt 6 Seeds (Balancing-QA V2, LONG_FREE): In den ersten 6 kam kein passendes Dribbling mehr vor (60 Seeds: 0,85).
+    // 60 statt 20 Spiele (2026-12-07, mit Zustimmung des Nutzers): Mit POSSESS.exec dribbelt der Außen dort seltener – in 20 Spielen
+    // blieben 24 Messpunkte (vorher 82), der Anteil schwankte 0,38–0,58.
+    // 120 statt 60 Spiele (2026-12-08, mit Zustimmung des Nutzers): Mit BUILD_SAFE.gk 0,71 in 3001–3060, 0,92 in 3061–3120
+    // (zusammen 0,80, ohne Gewohnheit 0,46).
+    // 240 statt 120 Spiele (2026-12-15, mit Zustimmung des Nutzers): Mit SHOT_AIM.factor 0,74 in 3001–3120, 0,82 in 3121–3240.
+    // Schneller (2026-12-19, Nutzerentscheid „langsame Tests schneller machen“): dieselben Seeds und dieselbe Zählung
+    // (tests/habitsShare.js), verteilt auf Worker-Threads – auf GitHub lief der Test sonst über 16 Minuten.
+    const seeds = Array.from({ length: 240 }, (_, i) => 3001 + i);
+    const threads = Math.max(2, Math.min(8, availableParallelism()));
+    const share = async (on) => {
+      const parts = Array.from({ length: threads }, (_, k) => seeds.filter((_, i) => i % threads === k));
+      const res = await Promise.all(parts.map((part) => new Promise((resolve, reject) => {
+        const w = new Worker(new URL('./habitsShare.js', import.meta.url), { workerData: { habitsShare: true, on, seeds: part } });
+        w.once('message', resolve);
+        w.once('error', reject);
+      })));
+      const n = res.reduce((s, r) => s + r.n, 0), inward = res.reduce((s, r) => s + r.inward, 0);
       return inward / Math.max(1, n);
     };
-    const on = share(true);
-    const off = share(false);
+    const [on, off] = await Promise.all([share(true), share(false)]);
     expect(on).toBeGreaterThan(0.75); // gemessen 0,90 (60 Spiele)
     expect(on).toBeGreaterThan(off + 0.2); // ohne: 0,52
   }, 960000);
