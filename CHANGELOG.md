@@ -6,6 +6,16 @@ Was sich in Sunday League geändert hat – neueste Lieferung oben, in normaler 
 Die jüngsten Wochen stehen ausführlich da, die frühen Tage des Spiels (25. September bis 6. Oktober) kompakt.
 Im Spiel findest du dieselben Highlights unter **Einstellungen → Was ist neu**.
 
+## 2026-12-19-2 – Taktik sichtbar: Wirkung im Menü, Hinweise im Spiel, ein Satz zum Spiel
+
+### Geändert
+- **Befehlswirkung im Taktik-Blatt** (sim/commands.js `ORDER_EFFECT`, ROADMAP Punkt 50): gemessene Wirkung je Befehl (Großfeld, 200 Spielpaare), nur gesicherte und spürbare Unterschiede; gut grün, schlecht rot.
+- **Taktik sichtbar** (sim/orderfeedback.js, Punkt 49): kurzer Hinweis, wenn ein eigener Befehl greift – Pressing, Block, Ball läuft, Konter, Flanke, Doppelpass, Steilpass; im Spiel und im Liveticker, höchstens alle 5 % der Spielzeit.
+- **„Tempo rein“** (philosophy.js `TEMPO_UP`, docs/FIS-2.0-45-ANGRIFF-2.md Abschnitt 20): mit Lust auf den Pass in die Tiefe; Schüsse +0,99, Steilpässe +5,6, Tore +0,23.
+- **Ein Satz zum Spiel** (sim/verdict.js, Punkt 51): auf der Titelseite nach dem Abpfiff und am Ende des Livetickers.
+- **Startseite**: Verletzte mit Dauer (Punkt 52).
+- Gemessen ohne Nutzen und als großer Umbau in die ROADMAP: Flügelteams (Punkt 54), Doppelpässe (Punkt 55). Tests auf GitHub auf 8 Maschinen verteilt.
+
 ## 2026-12-19-1 – Fußball mit Plan: Befehle wirken, klügere Gegner, Spieldaten
 
 ### Geändert

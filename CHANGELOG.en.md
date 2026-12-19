@@ -6,6 +6,16 @@ What has changed in Sunday League – newest delivery first, in plain player lan
 The most recent weeks are covered in detail, the early days of the game (25 September to 6 October) briefly.
 In the game, the same highlights are under **Settings → What's new**.
 
+## 2026-12-19-2 – Tactics you can see: effects in the menu, hints in the match, one line on the match
+
+### Changed
+- **Order effects in the tactics sheet** (sim/commands.js `ORDER_EFFECT`, ROADMAP item 50): measured effect per order (full-size pitch, 200 match pairs), only significant and noticeable differences; good in green, bad in red.
+- **Tactics you can see** (sim/orderfeedback.js, item 49): a short hint when one of your orders works – pressing, block, ball circulation, counter, cross, one-two, through ball; in the match and in the live ticker, at most every 5 % of the match.
+- **“Speed it up”** (philosophy.js `TEMPO_UP`, docs/FIS-2.0-45-ANGRIFF-2.md section 20): looks for balls in behind; shots +0.99, through balls +5.6, goals +0.23.
+- **One line on the match** (sim/verdict.js, item 51): on the front page after the final whistle and at the end of the live ticker.
+- **Home page**: injured players with how long they are out (item 52).
+- Measured without benefit and moved to the ROADMAP as a bigger rebuild: wing teams (item 54), one-twos (item 55). Tests on GitHub split across 8 machines.
+
 ## 2026-12-19-1 – Football with a plan: orders that work, smarter opponents, match data
 
 ### Changed
