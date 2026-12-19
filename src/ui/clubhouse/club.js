@@ -8,6 +8,7 @@ import { achievementList } from '../../career/achievements.js';
 import { clubLife, FEE_NAMES, neighborText } from '../../career/clublife.js';
 import { reviewHTML } from '../review.js';
 import { button, esc, tabs as uiTabs } from '../ds.js';
+import { teamPhoto } from '../ClubScene.js';
 import { CREST_BAND_TEXTS, CREST_COLORS, CREST_DIVISION_GROUPS, CREST_DIVISIONS, CREST_OVERLAYS, CREST_SHAPES, CREST_SYMBOL_GROUPS, CREST_SYMBOLS, crestExtras, crestOf, crestSVG, defaultCrest, THIRD_COLOR_DIVISIONS } from '../crest.js';
 import { awayKitOf, clubById, humanClub, KIT_COLLARS, KIT_COLORS, KIT_PATTERNS, KIT_SLEEVES, kitEditable, updateCrest, setFounded, clampFounded, foundedRange, playerOf, table } from '../../career/career.js';
 import { spielberichtStreng } from '../../career/spielbericht.js';
@@ -43,6 +44,18 @@ import { licenseNeeds } from '../../career/license.js';
 import { trustLabel, trustOf, weight } from '../../career/pressure.js';
 
 // Unterseiten des Reiters Verein.
+
+// Fotowand (ROADMAP Punkt 40): je Saison das Mannschaftsfoto; ein Tipp zeigt die Abschlusstabelle von damals.
+function photoWall(c) {
+  const seasons = [...(c.history ?? [])].filter((h) => h.photo).reverse();
+  if (!seasons.length) return `<p class="empty">${tr('Nach der ersten Saison hängt hier das erste Mannschaftsfoto.', 'After the first season the first team photo hangs here.')}</p>`;
+  return `<div class="photo-wall" data-testid="photo-wall">${seasons
+    .map((h) => {
+      const rows = (h.table ?? []).map((r, i) => `<tr class="${r.me ? 'me' : ''}"><td>${i + 1}.</td><td>${esc(r.name)}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td><b>${r.pts}</b></td></tr>`).join('');
+      return `<details class="photo-card"><summary>${teamPhoto(h.photo, h.season)}<span>${esc(h.league ?? '')} · ${h.pos}. ${tr('Platz', 'place')}${h.promoted ? tr(' · Aufstieg', ' · promoted') : h.relegated ? tr(' · Abstieg', ' · relegated') : ''}</span></summary>${rows ? `<table class="photo-table">${rows}</table>` : ''}</details>`;
+    })
+    .join('')}</div>`;
+}
 
 export const clubScreens = {
   profileCard() {
@@ -613,6 +626,7 @@ export const clubScreens = {
       <section><h4>${tr('Ehrentafel', 'Roll of honour')}</h4>${awards}${coachAwards}</section>
       <section><h4>${tr('Rekorde', 'Records')}</h4>${records}</section>
       <section><h4>${tr('Vereinslegenden', 'Club legends')}</h4>${legends}${honoured}${retired}</section>
+      <section><h4>${tr('Fotowand', 'Photo wall')}</h4>${photoWall(c)}</section>
       <section><h4>${tr('Trikot- und Wappenarchiv', 'Kit and crest archive')}</h4>${kits}${crests}</section>
       ${(c.reviews ?? []).length ? `<section><h4>${tr('Sonderhefte', 'Season specials')}</h4>${[...c.reviews].reverse().map((r) => `<details><summary>${r.year}/${String(r.year + 1).slice(2)} · ${r.headline}</summary>${reviewHTML(r, { page: r.season })}</details>`).join('')}</section>` : ''}
     </div>`;

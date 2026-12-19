@@ -396,7 +396,11 @@ export function nextSeason(career) {
   const relegated = (level > 1 && pos === rows.length) || !!rel?.relegated;
   const scorer = humanClub(career).squad.map((idx) => ({ idx, goals: career.players[idx]?.goals ?? 0 })).sort((a, b) => b.goals - a.goals)[0];
   const topScorer = scorer?.goals ? { name: playerOf(career, scorer.idx).name, goals: scorer.goals } : null;
-  career.history = [...(career.history ?? []), { season: career.season, league: career.league, pos, champion: rows[0].club.name, topScorer, promoted, relegated, ...(career.pro ? { level, upBlock } : {}) }];
+  const me = humanClub(career);
+  // Mannschaftsfoto und Abschlusstabelle für die Fotowand im Museum (ROADMAP Punkt 40).
+  const photo = { shirt: me.kit.shirt, shorts: me.kit.shorts, keeper: me.keeperKit?.shirt, n: me.squad.length };
+  const finalTable = rows.map((r) => ({ name: r.club.short ?? r.club.name, pts: r.pts, gd: r.gf - r.ga, ...(r.club.human ? { me: true } : {}) }));
+  career.history = [...(career.history ?? []), { season: career.season, league: career.league, pos, champion: rows[0].club.name, topScorer, promoted, relegated, photo, table: finalTable, ...(career.pro ? { level, upBlock } : {}) }];
   seasonAchievements(career, { pos, size: rows.length, own: rows[pos - 1], promoted });
   const euroNote = euroSeasonEnd(career, { pos, level, rows }); // Europapokal: Rest ausspielen, Startplatz für die nächste Saison (europa.js)
   if (career.pro && ((level === 10 && pos <= 4) || level >= 11)) career.bundQual = career.season + 1; // 3. Liga: die besten vier im überregionalen Pokal (DFB-Regel); 2. und 1. Liga: alle

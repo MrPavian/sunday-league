@@ -612,7 +612,8 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     Kreisblatt meldet höchsten Sieg (ab 3 Tore Unterschied), Siegserie (ab 4), ungeschlagen (ab 6), Saisontore (ab 8), Rekordtorschütze
     (ab 15); Zuschauerrekord wie bisher (attendance.js). Museum mit Serien, Saisontoren, Zuschauerrekord. Gemessen: 2 Meldungen in
     3 Saisons (2 Startwerte). Ursprünglich: Rekordtorschütze, längste Serie, höchster Sieg, meiste Zuschauer; Meldung, sobald einer fällt.
-40. **Mannschaftsfoto jede Saison** (S): Eine Wand im Vereinsheim füllt sich Jahr für Jahr; ein Tipp zeigt die Tabelle von damals.
+40. **Mannschaftsfoto jede Saison** (S): ✅ **2026-12-19** (`career.js` Saisonende: Foto und Abschlusstabelle in `history`;
+    Museum „Fotowand“ in `ui/clubhouse/club.js`, Bild aus `ClubScene.js teamPhoto`; `tests/fotowand.test.js`). Ursprünglich: Eine Wand im Vereinsheim füllt sich Jahr für Jahr; ein Tipp zeigt die Tabelle von damals.
 41. **Kapitän mit Gewicht** (M): ✅ **2026-11-22** (career/captain.js, tests/captain.test.js; Spielwerte): fester Kapitän, sonst der
     mit der größten Führungsstärke (Alter, Spiele, Anführer/Ex-Profi/Ruhepol, Meckerer zieht ab); „Zum Kapitän machen“ auf der
     Spielerkarte, K im Kader. Binde am linken Oberarm (gelb, auf hellem Trikot schwarz), je Mannschaft einer auf dem Platz.

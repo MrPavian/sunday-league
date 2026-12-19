@@ -1442,6 +1442,13 @@ line.tb-chalk { stroke-width: 1; }
 .cs-shot i.back { top: 16%; height: calc(var(--u) * 1.9); }
 .cs-shot i.front { top: 46%; height: calc(var(--u) * 1.6); transform: translateX(calc(var(--u) / 2 + 1px)); }
 .cs-shot i.front::after { height: calc(var(--u) * 0.95); }
+.photo-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 10px; }
+.photo-card summary { list-style: none; cursor: pointer; display: grid; gap: 4px; justify-items: center; font-size: var(--fs-secondary); }
+.photo-card summary::-webkit-details-marker { display: none; }
+.photo-table { width: 100%; margin-top: 6px; font-size: 12px; border-collapse: collapse; }
+.photo-table td { padding: 1px 4px; }
+.photo-table td:nth-child(3), .photo-table td:nth-child(4) { text-align: right; }
+.photo-table tr.me { font-weight: bold; background: rgba(255, 255, 255, 0.08); }
 .cs-teamphoto small { padding-top: 3px; font-size: 9px; letter-spacing: 0.08em; color: #2a2620; text-align: center; text-transform: uppercase; }
 @media (max-height: 520px) and (orientation: landscape) {
   .wall-gross .cs-art, .cs-cabinet .cs-art, .cs-photo .cs-art { height: 96px; }

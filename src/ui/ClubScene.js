@@ -35,6 +35,16 @@ function tile(cls, { action, value, part, label, info, badge = 0, aria }) {
   </button>`;
 }
 
+// Mannschaftsfoto als kleines Bild (Vereinsheim-Wand, Fotowand im Museum): Kader in zwei Reihen (hinten stehend, vorn hockend;
+// 5–14 im Bild), der Torwart hinten links in seinen Farben.
+export function teamPhoto({ shirt, shorts, keeper, n }, season) {
+  const inPhoto = Math.max(5, Math.min(14, n ?? 11));
+  const backRow = Math.ceil(inPhoto / 2);
+  const k = hex(keeper ?? 0xe0b020), sh = hex(shirt ?? 0xffffff), so = hex(shorts ?? 0x1c1c1c);
+  const people = (row, count) => Array.from({ length: count }, (_, i) => `<i class="${row}" style="--x:${i};--n:${count};--k:${row === 'back' && i === 0 ? k : sh};--s:${so}"></i>`).join('');
+  return `<span class="cs-teamphoto"><span class="cs-shot">${people('back', backRow)}${people('front', inPhoto - backRow)}</span><small>${tr('Saison', 'Season')} ${season}</small></span>`;
+}
+
 // Wand-Varianten (prefs.js wallView): Reihenfolge beim Durchschalten und Namen für Knopf und Einstellungen.
 const WALL_NEXT = { vitrine: 'foto', foto: 'gross', gross: 'vitrine' };
 
@@ -143,13 +153,7 @@ export function clubScene(c, { results = null, classic = false, wall: wallKind =
     : tr('Noch leer', 'Still empty');
   // Mannschaftsfoto: der Kader in zwei Reihen (hinten stehend, vorn hockend; höchstens 14 im Bild), der Torwart hinten
   // links in seinen Farben. Jede Saison ein neues.
-  const inPhoto = Math.max(5, Math.min(14, club.squad.length));
-  const backRow = Math.ceil(inPhoto / 2);
-  const keeper = hex(club.keeperKit?.shirt ?? 0xe0b020);
-  const shirt = hex(club.kit.shirt);
-  const shorts = hex(club.kit.shorts ?? 0x1c1c1c);
-  const people = (row, count) => Array.from({ length: count }, (_, k) => `<i class="${row}" style="--x:${k};--n:${count};--k:${row === 'back' && k === 0 ? keeper : shirt};--s:${shorts}"></i>`).join('');
-  const photo = `<span class="cs-teamphoto"><span class="cs-shot">${people('back', backRow)}${people('front', inPhoto - backRow)}</span><small>${tr('Saison', 'Season')} ${c.season}</small></span>`;
+  const photo = teamPhoto({ shirt: club.kit.shirt, shorts: club.kit.shorts, keeper: club.keeperKit?.shirt, n: club.squad.length }, c.season);
   const wall = [
     !classic && wallKind !== 'vitrine' ? '' : obj('cs-cabinet', { action: 'tab', value: 'leben', part: 'museum', art: `<span class="cs-vitrine${cab.length ? '' : ' empty'}">${cabArt}</span>`, label: tr('Vitrine', 'Trophy cabinet'), info: cabInfo }),
     classic || wallKind !== 'foto' ? '' : obj('cs-photo', { action: 'tab', value: 'squad', art: photo, label: tr('Mannschaftsfoto', 'Team photo'), info: `${esc(leagueName(c))} · ${club.squad.length} ${tr('Spieler', 'players')}` }),
