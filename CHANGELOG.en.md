@@ -6,6 +6,17 @@ What has changed in Sunday League – newest delivery first, in plain player lan
 The most recent weeks are covered in detail, the early days of the game (25 September to 6 October) briefly.
 In the game, the same highlights are under **Settings → What's new**.
 
+## 2026-12-19-1 – Football with a plan: orders that work, smarter opponents, match data
+
+### Changed
+- **Orders work** (docs/FIS-2.0-45-ANGRIFF-2.md, sections 12–19, 200 measured match pairs each on the full-size pitch): “Safe” and “Keep the ball” with a safe build-up (possession +2.4 / +3.1 points), “Slow it down” as a calm build-up (goals against −0.39), “Guard against the counter” with one more marker (goals against −0.31), “Sit deep” plays out safely after winning the ball (goals against +0.15 → −0.28), “Down the wings” only crosses with a target (goals −0.63 → ±0), “Combine” without losing pass accuracy (−8 → −2 points). Pressing high now has a price (“clear through”).
+- **AI coach chases the game**: when behind, the opposing coach changes things depending on his type; half-time leads on the full-size pitch are held less often (82.6 → 76.8 %, real 69–74 %).
+- **Full-size pitch play** (FIS 2.0): offside by IFAB Law 11, runs and offside trap at the last line, balls in behind, rest defence, midfield pushes up ahead of the ball, safer goal kicks. Longer halves on the 9-a-side and full-size pitch, stoppage time, home advantage from knowing the pitch.
+- **Player types and decisions**: target man, interceptor, finisher, pressing specialist, hothead, cool head, nervous, fighter, team player; pass, shot and dribble choice by skill; mistakes that look human; stamina curve recalibrated (drop in fast runs 35–45 %, Mohr 2003).
+- **Opposing coaches with a signature** (scouting, counter-measures), **half-time talk** with effects by personality.
+- **Match data** (packing, pressure, duels, second balls, xG/xA, territory) in the match report, on the player card and in the table; **live ticker with pictures** (scenes, pressure bar, xG); hints from the assistant coach based on the data.
+- **Balancing**: measurement framework and regression check of the simulation, xG calibrated per pitch, bonuses no longer cap attributes, empty coffers by difficulty, players avoid obstacles (piles of jackets, crates, benches), faster computation.
+
 ## 2026-11-22-1 – Gameplay 2.0: character on the pitch, captain, atmosphere
 
 ### Changed

@@ -6,6 +6,17 @@ Was sich in Sunday League geändert hat – neueste Lieferung oben, in normaler 
 Die jüngsten Wochen stehen ausführlich da, die frühen Tage des Spiels (25. September bis 6. Oktober) kompakt.
 Im Spiel findest du dieselben Highlights unter **Einstellungen → Was ist neu**.
 
+## 2026-12-19-1 – Fußball mit Plan: Befehle wirken, klügere Gegner, Spieldaten
+
+### Geändert
+- **Befehle wirken** (docs/FIS-2.0-45-ANGRIFF-2.md, Abschnitte 12–19, je 200 gemessene Spielpaare auf dem Großfeld): „Sicher“ und „Ball halten“ mit sicherem Aufbau (Ballbesitz +2,4 / +3,1 Punkte), „Tempo raus“ als ruhiger Aufbau (Gegentore −0,39), „Konter absichern“ mit einem Zusteller mehr (Gegentore −0,31), „Tief stehen“ spielt nach Ballgewinn sicher heraus (Gegentore +0,15 → −0,28), „Über außen“ flankt nur mit Abnehmer (Tore −0,63 → ±0), „Kombinieren“ ohne Passquoten-Verlust (−8 → −2 Punkte). Hohes Pressing bekommt einen Preis („frei durch“).
+- **KI-Trainer mit Aufholjagd**: Im Rückstand stellt der Gegnertrainer je nach Typ um; Halbzeitführungen auf dem Großfeld seltener gehalten (82,6 → 76,8 %, echt 69–74 %).
+- **Spiel auf dem Großfeld** (FIS 2.0): Abseits nach IFAB-Regel 11, Läufe und Abseitsfalle an der letzten Linie, Pass in die Tiefe, Restverteidigung, Mittelfeld rückt vorausschauend nach, Abstoß abgesichert. Längere Halbzeiten auf 9er und Großfeld, Nachspielzeit, Heimvorteil durch Platzgewöhnung.
+- **Spielertypen und Entscheidungen**: Wandspieler, Abfangjäger, Vollstrecker, Pressingspezialist, Hitzkopf, Abgezockter, Nervös, Kämpfer, Mannschaftsspieler; Pass-, Schuss- und Dribbelwahl nach Wert; Fehler, die menschlich wirken; Kraftverlauf nachgeeicht (Rückgang schneller Läufe 35–45 %, Mohr 2003).
+- **Gegnertrainer mit Handschrift** (Scouting, Gegenmittel), **Halbzeitansprache** mit Wirkung je Persönlichkeit.
+- **Spieldaten** (Packing, Druck, Zweikämpfe, zweite Bälle, xG/xA, Territorium) im Spielbericht, auf der Spielerkarte und in der Tabelle; **Liveticker mit Bild** (Szenen, Druck-Leiste, xG); Hinweise des Co-Trainers aus den Daten.
+- **Balancing**: Messrahmen und Regressionsprüfung der Simulation, xG je Platz geeicht, Boni kappen Werte nicht mehr, leere Kasse je Schwierigkeitsgrad, Spieler meiden Hindernisse (Jackenhaufen, Kisten, Bänke), schnellere Rechnung.
+
 ## 2026-11-22-1 – Gameplay 2.0: Charakter auf dem Platz, Kapitän, Stimmung im Spiel
 
 ### Geändert
