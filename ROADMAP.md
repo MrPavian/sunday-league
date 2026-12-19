@@ -875,6 +875,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Pfiff-Varianten, Pfosten, Parade, Jubel je Torart, Menü-Klicks, Taktik-Hinweis, Rekordmeldung. Ohne Fremddateien mit
     unklarer Lizenz (freesound nur mit geprüfter Lizenz je Datei).
 
+61. **Bildschirme nach Vorbild aufräumen** (M, Nutzerwunsch 2026-12-19): In gameuidatabase.com Bildschirme anderer Spiele nach
+    Typ ansehen (Kader, Taktik, Tabelle, Startseite/Hub, Spielbericht, Transfers; v. a. Sport- und Managerspiele) und daraus Regeln
+    für unsere Seiten ableiten: was steht oben, wie viel auf einen Blick, wie werden Werte und Zustände gezeigt. Nur Muster
+    übernehmen, keine fremden Layouts oder Grafiken nachbauen. Zuerst Startseite „Heute“ und Taktik-Blatt, dann Kader und Tabelle;
+    jede Änderung am Handy hoch und quer prüfen.
+
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste
     abarbeiten.
