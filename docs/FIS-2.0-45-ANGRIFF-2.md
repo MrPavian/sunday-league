@@ -336,3 +336,18 @@ League: 22,4 Flanken aus dem Spiel je Spiel (premierleague.com „Talking Tactic
 Flügelspiel oder Befehl „Über außen“. Gemessen (200 Paare, Stil Flügelspiel, an − aus; Flanken / Tore / Gegentore / Schüsse):
 nur pass +0,23 / −0,15 / +0,07 / −0,50*; nur high +0,30 / −0,13 / −0,02 / −0,59*; beide +0,04 / +0,06 / −0,02 / −0,69*. Ohne Nutzen,
 bleibt aus, Code bleibt. Ohne Schalter bitgleich. Großer Umbau als ROADMAP-Punkt 54.
+
+## 22. Doppelpässe (`COMBO_ORDER.near`, `.drive` in `combos.js`, aus)
+
+Diagnose (Skripte `combotrace`, `combotrace2`, 60 Spiele Großfeld, Befehl „Kombinieren“): 6,1 Rückpässe je Spiel (Doppelpass 4,9,
+Ablage 1,2), davon kommen 60 % beim Läufer an. Angenommen im Mittel 30,6 m vor dem Tor: unter 16,5 m 8 %, 16,5–25 m 23 %,
+25–35 m 40 %, weiter 30 %; Gegner torseitig (±8 m) 1,16. Erste Aktion des Läufers: Pass 65 %, Schuss 28 % (davon die Hälfte aus
+25–35 m), Ballverlust 4 %.
+
+Teile (Spielwerte, nur mit dem Befehl, nur Großfeld). Gemessen (200 Paare, Befehl in beiden Armen, an − aus; Tore / Schüsse /
+Doppelpässe / Passquote):
+- `near` – Doppelpass erst ab `from` · halbe Länge in der gegnerischen Hälfte: from 0,35 +0,14 / +0,05 / −2,8* / +2,7*; from 0,5
+  −0,01 / −0,13 / −4,4* / +4,1*. Halbiert nur die Doppelpässe.
+- `drive` – Läufer geht nach dem Rückpass aufs Tor (bis 35 m, kein Gegner näher als `free`, bis 3 s nach dem Rückpass; dazu merkt
+  `actions.js` den Rückpass in `m.comboBack`): free 1,5 +0,01 / +0,10 / −0,3* / −0,1; free 2,5 −0,01 / −0,04 / −0,1 / −0,1.
+Ohne Nutzen, beide aus, Code bleibt; ohne Schalter bitgleich. Großer Umbau als ROADMAP-Punkt 55.

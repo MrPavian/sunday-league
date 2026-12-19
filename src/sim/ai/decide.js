@@ -11,7 +11,7 @@ import { HABITS, cutsInside } from '../habits.js';
 import { adherence, commitment, styleOf } from '../plan.js';
 import { fooled } from '../tricks.js';
 import { hasProfile } from '../profiles.js';
-import { backToGoal, comboK, comboReturn, cutbackMate, layoffMate, shotOn } from '../combos.js';
+import { backToGoal, comboDrive, comboK, comboReturn, cutbackMate, layoffMate, shotOn } from '../combos.js';
 import { MIND, MIND_FX, mindOf, mindWeak } from '../mind.js';
 import { LEVEL_TOL } from '../offside.js';
 import { RUNS, offsideNow, seeChance } from '../runs.js';
@@ -605,6 +605,8 @@ function aiDecide(m, p, oppGoal) {
   }
   // Frei durch (BREAKAWAY.pass): nicht ablegen, nicht zurückspielen – weiter aufs Tor (carryIntent).
   if (BREAKAWAY.on && BREAKAWAY.pass && clearRun(m, p, sd)) return;
+  // Nach dem Doppelpass mit „Kombinieren“ (COMBO_ORDER.drive, combos.js): weiter aufs Tor statt abspielen.
+  if (comboDrive(m, p, dGoal)) return;
   // Doppelpass: Die Wand spielt direkt in den Lauf zurück.
   const back = comboReturn(m, p);
   if (back === 'wait') {

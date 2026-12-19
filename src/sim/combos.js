@@ -16,10 +16,19 @@ import { adherence, styleOf } from './plan.js';
 // Mittelfeld 70 → 56 %). half: mit dem Befehl erst ab 10 % in der gegnerischen Hälfte; beat: nur mit Gegner vor dem Passgeber.
 // Nur mit dem Befehl (nicht Stil Kurzpass) und nur auf dem Großfeld: Auf dem Kleinfeld (Parkplatz) brachte der Befehl damit nicht
 // mehr Doppelpässe als freies Spiel (combos.test.js verlangt das 1,6-Fache, gemessen 333 zu 342). Aus = wie vorher (bitgleich).
-export const COMBO_ORDER = { on: true, half: true, beat: true };
+// near (aus, Spielwert, 2026-12-19): Doppelpass mit dem Befehl erst ab from · halbe Länge in der gegnerischen Hälfte. Diagnose
+// (60 Spiele): 6,1 Rückpässe je Spiel, 40 % kommen nicht an; angenommen im Mittel 30,6 m vor dem Tor (70 % weiter als 25 m),
+// erste Aktion Schuss 28 % (davon die Hälfte aus 25–35 m), Pass 65 %.
+// drive (aus, Spielwert): Wer nach dem Doppelpass den Rückpass hat, spielt nicht gleich wieder ab, sondern geht aufs Tor
+// (bis zu reach m vor dem Tor, solange kein Gegner näher als free m ist, höchstens time s nach dem Rückpass).
+export const COMBO_ORDER = { on: true, half: true, beat: true, near: false, from: 0.35, drive: false, reach: 35, free: 1.5, time: 3 };
 
 const COMBO_TIME = 2.6; // s, so lange gilt ein Laufweg nach dem Abspiel
 const RETURN_WAIT = 1.1; // s, so lange wartet die Wand auf eine freie Bahn zurück
+
+// Läufer nach dem Rückpass mit dem Befehl (COMBO_ORDER.drive): weiter aufs Tor statt abspielen.
+export const comboDrive = (m, p, dGoal) => COMBO_ORDER.on && COMBO_ORDER.drive && m.comboBack?.runner === p.id && m.time - m.comboBack.time < COMBO_ORDER.time && (m.pitch.base ?? m.pitch.id) === 'grossfeld' && m.orders?.[p.team]?.route === 'kombi' && dGoal < COMBO_ORDER.reach
+  && !m.players.some((o) => o.team !== p.team && o.role !== 'gk' && o.state === 'normal' && dist2d(o.pos, p.pos) < COMBO_ORDER.free);
 
 // Lust aufs Kombinieren (Stil, Befehl), gewichtet mit der Umsetzung des Spielers.
 export const comboK = (m, p) => 1 + (styleOf(m, p.team).combo - 1) * adherence(m, p);
@@ -130,7 +139,7 @@ export function considerCombo(m, keeperDepth) {
   const d = dist2d(a.pos, b.pos);
   // Mit „Kombinieren“ auch schon kurz vor der Mittellinie (-0,25 statt -0,1 der halben Länge): Mit der Trägheit (actions.js INERTIA)
   // gab es insgesamt weniger Doppelpässe, und der Befehl hob sie nur noch auf das 1,6-Fache (gemessen 40 Spiele Parkplatz).
-  if (d < 3 || d > (eager ? 15 : 11) || a.pos.x * s < (ord && COMBO_ORDER.half ? pitch.halfLength * 0.1 : -pitch.halfLength * (eager ? 0.25 : 0.1)) || a.stamina < 0.3) return;
+  if (d < 3 || d > (eager ? 15 : 11) || a.pos.x * s < (ord && COMBO_ORDER.near ? pitch.halfLength * COMBO_ORDER.from : ord && COMBO_ORDER.half ? pitch.halfLength * 0.1 : -pitch.halfLength * (eager ? 0.25 : 0.1)) || a.stamina < 0.3) return;
   const beat = opponents(m, a.team).some((o) => {
     const rel = (o.pos.x - a.pos.x) * s;
     return rel > 0 && rel < (eager ? 8 : 5) && Math.abs(o.pos.z - a.pos.z) < (eager ? 4.5 : 3);

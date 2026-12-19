@@ -573,6 +573,7 @@ function pass(m, p, a, fatigue, fromHands) {
   // Rückpass beim Doppelpass: in den Lauf gespielt, aber kein Ball hinter die Abwehrlinie.
   if (a.combo && m.combo?.wall === p.id && !m.combo.returned) {
     m.combo.returned = true;
+    m.comboBack = { runner: m.combo.runner, time: m.time }; // für COMBO_ORDER.drive (combos.js)
     m.events.push({ type: 'combo', kind: m.combo.kind, playerId: m.combo.runner, wallId: p.id });
   }
   m.events.push({ type: 'pass', playerId: p.id, targetId: target?.id ?? null, lofted: !!a.lofted, ...(a.longThrow ? { longThrow: true } : null), cross: isCross || undefined, crossKind: isCross ? (a.low ? 'flach' : a.driven ? 'halbhoch' : 'hoch') : undefined, from: { x: p.pos.x, z: p.pos.z }, to: target ? { x: target.pos.x, z: target.pos.z } : null, through: !!(a.through && target && !a.combo && !isCross), combo: a.combo || undefined });

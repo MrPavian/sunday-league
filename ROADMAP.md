@@ -814,7 +814,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 
 **K – Taktik sichtbar, Übersicht, Geschichten** (Brainstorming 2026-12-19, Reihenfolge vom Nutzer bestätigt: „Ok, so vorgehen“)
 48. **Offene Befehle zu Ende** (M): „Tempo rein“ ✅ 2026-12-19 (`TEMPO_UP`); Flügelteams flanken zu selten → Punkt 54; Doppelpässe
-    führen selten zu Abschlüssen.
+    führen selten zu Abschlüssen → Punkt 55.
 49. **Taktik sichtbar machen** (M): Wirkt ein Befehl, zeigt das Feld kurz Pfeile oder der Ticker einen Hinweis („Pressing greift:
     Ballgewinn in der gegnerischen Hälfte“). Liest nur aus der Simulation.
 50. **Befehlswirkung im Menü** (S): Jeder Befehl zeigt seine gemessene Wirkung als einfache Pfeile (Tore, Gegentore, Kraft) aus der
@@ -831,6 +831,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     der Ball ist nicht öfter außen im letzten Drittel (5,7 gegen 5,9 s je Spiel). Die Flügel-Werkzeuge nur für Flügelteams
     (`WING_TEAM` in `wing.js`, aus) brachten nichts (`docs/FIS-2.0-45-ANGRIFF-2.md` Abschnitt 21). Zu suchen: wo der Ball am Flügel
     verloren geht, warum Außen nicht frei werden, Hinterlaufen der Außenverteidiger nur für Flügelteams, Abnehmer im Strafraum.
+
+55. **Großer Umbau Doppelpass** (L, 2026-12-19): Mit „Kombinieren“ 6,1 Rückpässe je Spiel, 40 % kommen nicht an; angenommen im
+    Mittel 30,6 m vor dem Tor, danach Schuss 28 % (die Hälfte aus 25–35 m), Pass 65 %. Gemessen ohne Nutzen (`COMBO_ORDER.near`,
+    `.drive` in `combos.js`, aus; `docs/FIS-2.0-45-ANGRIFF-2.md` Abschnitt 22): später starten halbiert nur die Doppelpässe, nach dem
+    Rückpass aufs Tor gehen ändert nichts. Zu suchen: warum 40 % der Rückpässe nicht ankommen, Doppelpass an der Strafraumgrenze
+    gegen die letzte Linie, Abnehmer und Laufwege der Mitspieler danach.
 
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste
