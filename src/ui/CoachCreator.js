@@ -15,6 +15,10 @@ const HAIRSTYLES = tr(
 );
 const HEIGHTS = [[0.95, tr('klein', 'short')], [1, tr('mittel', 'average')], [1.05, tr('groß', 'tall')]];
 const BUILDS = [[0, tr('sportlich', 'athletic')], [0.35, tr('normal', 'average')], [0.75, tr('kräftig', 'stocky')]];
+const BOOTS = tr(
+  { klassik: 'Schwarzer Klassiker', zweifarbig: 'Zweifarbig', neon: 'Neon', weiss: 'Weiß', retro: 'Retro mit Streifen', hoch: 'Hoher Schaft' },
+  { klassik: 'Black classic', zweifarbig: 'Two-tone', neon: 'Neon', weiss: 'White', retro: 'Retro with stripe', hoch: 'High collar' },
+);
 const PREVIEW_KIT = { shirt: 0xf2efe6, shorts: 0x1c1c1c, socks: 0xf2efe6, pattern: 'uni' };
 
 const ATTR_LABELS = tr({ pace: 'Tempo', stamina: 'Ausdauer', technique: 'Technik', passing: 'Passen', shooting: 'Schuss', tackling: 'Zweikampf', heading: 'Kopfball', keeping: 'Torwart', strength: 'Körper' }, { pace: 'Pace', stamina: 'Stamina', technique: 'Technique', passing: 'Passing', shooting: 'Shooting', tackling: 'Tackling', heading: 'Heading', keeping: 'Goalkeeping', strength: 'Strength' });
@@ -33,7 +37,7 @@ export class CoachCreator {
       difficulty: 'normal', // Schwierigkeitsgrad (career/difficulty.js)
       profession: '', // leer – du trägst deinen Beruf selbst ein (sonst „Angestellter")
       style: 'spielmacher',
-      look: { skin: SKIN_TONES[1], hair: HAIR_COLORS[1], bald: false, beard: false, halbglatze: false, style: 'short', height: 1, belly: 0.35 },
+      look: { skin: SKIN_TONES[1], hair: HAIR_COLORS[1], bald: false, beard: false, halbglatze: false, style: 'short', height: 1, belly: 0.35, boots: 'klassik' },
       children: [],
     };
     this.error = '';
@@ -88,6 +92,7 @@ export class CoachCreator {
     else if (action === 'hairstyle') (d.look.style = value), (d.look.bald = false), (d.look.halbglatze = false);
     else if (action === 'height') d.look.height = Number(value);
     else if (action === 'build') d.look.belly = Number(value);
+    else if (action === 'boots') d.look.boots = value;
     else if (action === 'beard') d.look.beard = !d.look.beard;
     else if (action === 'addChild' && d.children.length < 3) d.children.push({ name: '', age: 6, sex: 'm' });
     else if (action === 'removeChild') d.children.splice(Number(value), 1);
@@ -178,6 +183,8 @@ export class CoachCreator {
             <div class="choice">${HEIGHTS.map(([v, label]) => `<button type="button" class="${d.look.height === v ? 'active' : ''}" data-action="height" data-value="${v}">${label}</button>`).join('')}</div>
             <div class="swatch-row"><span>${tr('Statur', 'Build')}</span></div>
             <div class="choice">${BUILDS.map(([v, label]) => `<button type="button" class="${d.look.belly === v ? 'active' : ''}" data-action="build" data-value="${v}">${label}</button>`).join('')}</div>
+            <div class="swatch-row"><span>${tr('Schuhe', 'Boots')}</span></div>
+            <div class="choice hairstyles">${Object.entries(BOOTS).map(([id, label]) => `<button type="button" class="${d.look.boots === id ? 'active' : ''}" data-action="boots" data-value="${id}">${label}</button>`).join('')}</div>
           </section>
           <section>
             ${only ? '' : `<h4>${tr('Spielertyp', 'Player type')}</h4><div class="styles">${styles}</div>`}

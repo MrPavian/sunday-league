@@ -644,7 +644,9 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     `render/player/model.js` (ohne Wahl wie bisher). Spielertypen gab es schon; Punkte selbst verteilen nicht gebaut. Ursprünglich: Statt nur Haut-, Haarfarbe und Bart ein kleiner Editor für das
     eigene Alter Ego: Frisuren, Bart, Haarfarbe, Größe, Gewicht und mehr, mit Vorschau der Figur. Für den Spielertrainer verschiedene
     Spielertypen (z. B. Knipser, Arbeiter, Techniker, Abwehrchef), die die Fähigkeitspunkte verteilen – oder selbst verteilen.
-46. **Fußballschuhe** (S, Nutzerwunsch 2026-11-23): verschiedene Schuhmodelle und Farben für die Spieler – angelehnt an aktuelle
+46. **Fußballschuhe** (S, Nutzerwunsch 2026-11-23): ✅ **2026-12-19** (`render/player/model.js` bootsFor, Trainer-Editor,
+    `tests/schuhe.test.js`, Figuren-Schnappschuss neu mit Nutzer-OK): sechs Modelle ohne Marken (Klassiker 35 %, Neon 20 %,
+    zweifarbig 15 %, weiß, Retro mit Seitenstreifen, hoher Schaft je 10 %; Spielwerte), fest je Spieler, Schiri schwarz. Ursprünglich: verschiedene Schuhmodelle und Farben für die Spieler – angelehnt an aktuelle
     und klassische Formen (schlichter schwarzer Klassiker, knallige Neonfarben, hoher Schaft, Retro mit weißen Streifen), ohne
     echte Marken, Namen oder Logos.
 
@@ -884,7 +886,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Pfiff-Varianten, Pfosten, Parade, Jubel je Torart, Menü-Klicks, Taktik-Hinweis, Rekordmeldung. Ohne Fremddateien mit
     unklarer Lizenz (freesound nur mit geprüfter Lizenz je Datei).
 
-61. **Bildschirme nach Vorbild aufräumen** (M, Nutzerwunsch 2026-12-19): In gameuidatabase.com Bildschirme anderer Spiele nach
+61. **Bildschirme nach Vorbild aufräumen** (M, Nutzerwunsch 2026-12-19; zurückgestellt: gameuidatabase.com sperrt automatische
+    Zugriffe mit 403, Nutzerentscheid „Punkt 61 später“): In gameuidatabase.com Bildschirme anderer Spiele nach
     Typ ansehen (Kader, Taktik, Tabelle, Startseite/Hub, Spielbericht, Transfers; v. a. Sport- und Managerspiele) und daraus Regeln
     für unsere Seiten ableiten: was steht oben, wie viel auf einen Blick, wie werden Werte und Zustände gezeigt. Nur Muster
     übernehmen, keine fremden Layouts oder Grafiken nachbauen. Zuerst Startseite „Heute“ und Taktik-Blatt, dann Kader und Tabelle;

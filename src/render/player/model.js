@@ -88,7 +88,6 @@ function designPlayer(look, kit, { number, keeper, sponsor, sleeve, textured, at
   const glove = greenish(shirt) ? 0xff7a1a : 0xc6ff2a;
   const gloveCuff = 0x1c1c1c;
   const pad = mixHex(shirt, 0x000000, 0.4);
-  const shoe = 0x1f1f1f;
 
   // Maße (Meter, vor dem Größenfaktor): Kopf ~12 % größer als früher, Beine etwas kürzer.
   const thigh = 0.37 * legK;
@@ -140,7 +139,8 @@ function designPlayer(look, kit, { number, keeper, sponsor, sleeve, textured, at
   // Dreiecksbudget (700 je Figur, auch Torwart): teure Frisuren lassen nur so viel Zubehör zu, wie noch hineinpasst.
   // Grundlast je Frisur (inkl. Bart, gemessen als Höchstwert) plus 48 beim Torwart (Manschetten, Polster).
   const BASE = { curly: 576, spiky: 540, coils: 540, sidepart: 516, long: 516 };
-  let room = 700 - (BASE[hairStyle] ?? 504) - (keeper ? 48 : 0);
+  const boots = bootsFor(look, hash, edge === 'neutral');
+  let room = 700 - (BASE[hairStyle] ?? 504) - (keeper ? 48 : 0) - (boots.extra ? 24 : 0); // Schuh-Zusatzteil: ein Quader je Fuß
   const cost = () => (socksDown ? 24 : 0) + sweat * 12 + (tapeFoot ? 12 : 0) + (tapeHand ? 12 : 0) + (specs ? 36 : 0);
   if (cost() > room && specs) specs = false;
   if (cost() > room && sweat === 2) sweat = 1;
@@ -157,12 +157,31 @@ function designPlayer(look, kit, { number, keeper, sponsor, sleeve, textured, at
   const hairC = luminance(hair) < 0.12 ? mixHex(hair, 0x4a4038, 0.3) : hair;
   const hairD = mixHex(hairC, 0x000000, 0.18); // Seiten und Nacken etwas dunkler
   const features = faceFeatures(hash, look);
-  return { look, kit, number, keeper, referee, edge, hash, belly, paunch, bulk, shoulderK, useAtlas, atlas, tile, skin, hair, shirt, accent, glove, gloveCuff, pad, shoe, thigh, shin, ankle, hipY, torsoH, shoulderX, headW, headH, jaw, rest, hairStyle, socksDown, sweat, sweatSide, tapeFoot, tapeHand, specs, trousers, legCol, shinCol, hairC, hairD, features };
+  return { boots, look, kit, number, keeper, referee, edge, hash, belly, paunch, bulk, shoulderK, useAtlas, atlas, tile, skin, hair, shirt, accent, glove, gloveCuff, pad, thigh, shin, ankle, hipY, torsoH, shoulderX, headW, headH, jaw, rest, hairStyle, socksDown, sweat, sweatSide, tapeFoot, tapeHand, specs, trousers, legCol, shinCol, hairC, hairD, features };
+}
+
+// Fußballschuhe (ROADMAP Punkt 46): Modelle und Farben ohne Marken, fest je Spieler aus dem Aussehen (eigener Würfel, Salz 30),
+// selbst gewählt über look.boots. Schiedsrichter und Leute am Rand: schlicht schwarz. Anteile (Spielwerte): Klassiker schwarz 35 %,
+// zweifarbig 15 %, Neon 20 %, weiß 10 %, Retro mit Seitenstreifen 10 %, hoher Schaft 10 %.
+const NEON = [0xc6ff2a, 0xff6a1a, 0xff3fa4, 0x2ae0ff, 0xffe02a];
+export const BOOT_MODELS = ['klassik', 'zweifarbig', 'neon', 'weiss', 'retro', 'hoch'];
+export function bootsFor(look, hash, plain = false) {
+  const black = 0x1f1f1f;
+  const pick = look?.boots && BOOT_MODELS.includes(look.boots) ? look.boots : plain ? 'klassik' : ['klassik', 'klassik', 'klassik', 'klassik', 'klassik', 'klassik', 'klassik', 'zweifarbig', 'zweifarbig', 'zweifarbig', 'neon', 'neon', 'neon', 'neon', 'weiss', 'weiss', 'retro', 'retro', 'hoch', 'hoch'][roll(hash, 30, 20)];
+  const neon = NEON[roll(hash, 31, NEON.length)];
+  switch (pick) {
+    case 'zweifarbig': return { model: pick, upper: 0x2b4fd6, toe: 0xf4f1e8, extra: null };
+    case 'neon': return { model: pick, upper: neon, toe: neon, sole: 0x1c1c1c, extra: 'sole' };
+    case 'weiss': return { model: pick, upper: 0xf4f1e8, toe: 0xf4f1e8, sole: neon, extra: 'sole' };
+    case 'retro': return { model: pick, upper: black, toe: black, stripe: 0xf4f1e8, extra: 'stripe' };
+    case 'hoch': return { model: pick, upper: neon === 0xffe02a ? black : mixHex(neon, black, 0.55), toe: mixHex(neon, black, 0.55), extra: 'collar' };
+    default: return { model: 'klassik', upper: black, toe: black, extra: null };
+  }
 }
 
 // Beine: Hosenbein, Oberschenkel, Knie, Stutzen mit Ring, Schuh mit Ferse und Spitze (plus Pflaster).
 function buildLegs(b, d) {
-  const { kit, skin, bulk, thigh, shin, ankle, socksDown, tapeFoot, trousers, legCol, shinCol, accent, shoe } = d;
+  const { kit, skin, bulk, thigh, shin, ankle, socksDown, tapeFoot, trousers, legCol, shinCol, accent, boots } = d;
   for (const s of ['L', 'R']) {
     b.add(`upperLeg${s}`, prism(0.19, 0.18, 0.2, 0.21, 0.2), kit.shorts, { at: [0, -0.09, 0], uv: 'leg' });
     b.add(`upperLeg${s}`, prism(0.145 * bulk, 0.13 * bulk, thigh - 0.17, 0.16 * bulk, 0.145 * bulk), legCol, { at: [0, -0.19 - (thigh - 0.17) / 2 + 0.01, 0], uv: 'leg' });
@@ -182,8 +201,12 @@ function buildLegs(b, d) {
       if (!trousers) b.box(`lowerLeg${s}`, 0.15, 0.035, 0.166, accent, [0, -0.1, 0]);
     }
     if (tapeFoot === s) b.box(`lowerLeg${s}`, 0.152 * Math.min(1, bulk * 0.97 + 0.03), 0.045, 0.17, 0xf4f1e8, [0, -shin + 0.03, 0]); // Tape am Knöchel
-    b.box(`foot${s}`, 0.14, 0.09, 0.15, shoe, [0, -ankle + 0.045, -0.01]);
-    b.add(`foot${s}`, prism(0.11, 0.135, 0.06, 0.12, 0.16), shoe, { at: [0, -ankle + 0.03, 0.13] }); // Spitze etwas länger (Profil)
+    b.box(`foot${s}`, 0.14, 0.09, 0.15, boots.upper, [0, -ankle + 0.045, -0.01]);
+    b.add(`foot${s}`, prism(0.11, 0.135, 0.06, 0.12, 0.16), boots.toe, { at: [0, -ankle + 0.03, 0.13] }); // Spitze etwas länger (Profil)
+    // Schuhmodell (bootsFor): Sohle, hoher Schaft oder ein Seitenstreifen – höchstens ein Zusatzteil je Fuß.
+    if (boots.extra === 'sole') b.box(`foot${s}`, 0.146, 0.022, 0.29, boots.sole, [0, -ankle + 0.002, 0.05]);
+    else if (boots.extra === 'collar') b.box(`foot${s}`, 0.15, 0.06, 0.15, boots.upper, [0, -ankle + 0.115, -0.01]);
+    else if (boots.extra === 'stripe') b.box(`foot${s}`, 0.148, 0.028, 0.12, boots.stripe, [0, -ankle + 0.05, 0.02]);
   }
   // Pflaster auf dem rechten Schienbein (Farbe kommt aus dem Atlas).
   if (!trousers) b.box('lowerLegR', 0.1, 0.07, 0.02, 0xffffff, [0, -0.16, 0.074], { uv: 'plaster' });

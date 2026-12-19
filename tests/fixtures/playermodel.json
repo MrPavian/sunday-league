@@ -36,7 +36,7 @@
   "standard": {
    "verts": 1296,
    "bones": 15,
-   "geo": "1b199466373b1014",
+   "geo": "b2a33b7230b2d9d2",
    "skeleton": "b44d5934651fe50c",
    "inverse": "2421b64b975b0e67",
    "meta": "b8fb84985b66f077",
@@ -54,7 +54,7 @@
   "standard-ohne-atlas": {
    "verts": 1404,
    "bones": 15,
-   "geo": "e29f29639060049a",
+   "geo": "375231232d7a8ce1",
    "skeleton": "b44d5934651fe50c",
    "inverse": "2421b64b975b0e67",
    "meta": "1bbb0cb4bffa70ca",
@@ -65,7 +65,7 @@
   "glatze": {
    "verts": 1332,
    "bones": 15,
-   "geo": "12fad332c31b9c91",
+   "geo": "860c27f31b372a9f",
    "skeleton": "b44d5934651fe50c",
    "inverse": "2421b64b975b0e67",
    "meta": "26a94f7eb4441ee1",
@@ -83,7 +83,7 @@
   "halbglatze": {
    "verts": 1368,
    "bones": 15,
-   "geo": "15092c7ea766dd1f",
+   "geo": "59edfd9984af1ee9",
    "skeleton": "b44d5934651fe50c",
    "inverse": "2421b64b975b0e67",
    "meta": "c8abcb3d00785c29",
@@ -101,7 +101,7 @@
   "halbglatze-bart": {
    "verts": 1476,
    "bones": 15,
-   "geo": "a66cb095f49f73bb",
+   "geo": "5fa885ba868bba86",
    "skeleton": "b44d5934651fe50c",
    "inverse": "2421b64b975b0e67",
    "meta": "5f126a5fa5843301",
@@ -130,7 +130,7 @@
   "mutze-polizei-ohne-atlas": {
    "verts": 1440,
    "bones": 15,
-   "geo": "b6c31c27d666c15b",
+   "geo": "50fe1958aefda0af",
    "skeleton": "b44d5934651fe50c",
    "inverse": "2421b64b975b0e67",
    "meta": "b80db08508a3acd8",
@@ -141,7 +141,7 @@
   "torwart": {
    "verts": 1440,
    "bones": 15,
-   "geo": "9572ae3315438793",
+   "geo": "8c9b5fca8bb6d36e",
    "skeleton": "b44d5934651fe50c",
    "inverse": "2421b64b975b0e67",
    "meta": "e8c1c461c55021ec",
@@ -159,7 +159,7 @@
   "torwart-gruen-hell": {
    "verts": 1440,
    "bones": 15,
-   "geo": "b1beb8cd0f4367aa",
+   "geo": "1a94adae443d762c",
    "skeleton": "b44d5934651fe50c",
    "inverse": "2421b64b975b0e67",
    "meta": "0056839ea64c73d2",
@@ -177,7 +177,7 @@
   "sponsor-aermel": {
    "verts": 1368,
    "bones": 15,
-   "geo": "6cf1de34389190e8",
+   "geo": "9bf61a3e2bc47e52",
    "skeleton": "f0faf40e53bf07dc",
    "inverse": "090282890d310aa8",
    "meta": "ce081059c614eb66",
@@ -195,7 +195,7 @@
   "bauch": {
    "verts": 1296,
    "bones": 15,
-   "geo": "18cde8d687b2a51a",
+   "geo": "ec01ff9dff1e3577",
    "skeleton": "46773899af51fa96",
    "inverse": "a26540339a4f4cc0",
    "meta": "82be4b404d5a86cb",
@@ -213,7 +213,7 @@
   "paunch": {
    "verts": 1296,
    "bones": 15,
-   "geo": "188c469a7699a2d2",
+   "geo": "0256998894d35794",
    "skeleton": "716c47cd1c89a2ce",
    "inverse": "c4ee37a2c977f3ba",
    "meta": "b8fb84985b66f077",
@@ -249,7 +249,7 @@
   "dose-ohne-atlas": {
    "verts": 1512,
    "bones": 15,
-   "geo": "14331a3fbfc6112a",
+   "geo": "8e60ebdf28d2e3d5",
    "skeleton": "b44d5934651fe50c",
    "inverse": "2421b64b975b0e67",
    "meta": "1bbb0cb4bffa70ca",
@@ -278,7 +278,7 @@
   "schiri-ohne-atlas": {
    "verts": 1512,
    "bones": 18,
-   "geo": "1d50874f4d9f0d55",
+   "geo": "815b34aa540126db",
    "skeleton": "2fc18ea32c43886f",
    "inverse": "350b1ae4eb5c45db",
    "meta": "b80db08508a3acd8",
@@ -287,12 +287,12 @@
    "material": "MeshToonMaterial"
   },
   "lange-hose": {
-   "verts": 1332,
+   "verts": 1404,
    "bones": 15,
-   "geo": "54f9c8051a083e87",
+   "geo": "68ab7628aa45f4ba",
    "skeleton": "00b4c541491e9209",
    "inverse": "dca85ff59957c687",
-   "meta": "e3d87622bdcf87e4",
+   "meta": "50e8a74dd6c18bda",
    "look": "long|moustache|{\"socksDown\":false,\"sweat\":0,\"tapeFoot\":null,\"tapeHand\":\"R\",\"specs\":false}",
    "cloth": {
     "tile": 0,
@@ -307,7 +307,7 @@
   "bartstil-schnauzer": {
    "verts": 1404,
    "bones": 15,
-   "geo": "e29f29639060049a",
+   "geo": "375231232d7a8ce1",
    "skeleton": "b44d5934651fe50c",
    "inverse": "2421b64b975b0e67",
    "meta": "11f33502f8e3e996",
@@ -318,7 +318,7 @@
   "bartstil-koteletten": {
    "verts": 1296,
    "bones": 15,
-   "geo": "1b199466373b1014",
+   "geo": "b2a33b7230b2d9d2",
    "skeleton": "b44d5934651fe50c",
    "inverse": "2421b64b975b0e67",
    "meta": "43176a246e0d8879",
@@ -347,7 +347,7 @@
   "erzeugt-1": {
    "verts": 1368,
    "bones": 15,
-   "geo": "345b4f6f041bf3aa",
+   "geo": "f9309be43c3b5f7f",
    "skeleton": "31bb42902043204f",
    "inverse": "bac48f317458b7d4",
    "meta": "413d64ca9747ee29",
@@ -356,9 +356,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-2": {
-   "verts": 1656,
+   "verts": 1728,
    "bones": 15,
-   "geo": "014a02c01a206273",
+   "geo": "a5061f6d9e05223e",
    "skeleton": "0369656ca9d6f981",
    "inverse": "5e9b74e56bbf87a2",
    "meta": "aef240cc6a83f01f",
@@ -369,7 +369,7 @@
   "erzeugt-3": {
    "verts": 1548,
    "bones": 15,
-   "geo": "17c19eb2fee4bb9d",
+   "geo": "7031aaf660f54ecf",
    "skeleton": "4cd233e60010799e",
    "inverse": "3ccf0ec6d4ee03f2",
    "meta": "5b1d15d20a0fb056",
@@ -411,9 +411,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-7": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "6151783d64132a5d",
+   "geo": "796241b568a1d17e",
    "skeleton": "22019facccae4562",
    "inverse": "b52059615cdea4ef",
    "meta": "43384ff412eca589",
@@ -422,9 +422,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-8": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "3ae5d5d35fb4eda0",
+   "geo": "40230ca2d9d09c85",
    "skeleton": "ca50ed06d741d7ce",
    "inverse": "2b347b4e52b9f80e",
    "meta": "b63f05d7ead1b102",
@@ -433,9 +433,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-9": {
-   "verts": 1692,
+   "verts": 1764,
    "bones": 15,
-   "geo": "6b179a14e1d0e564",
+   "geo": "f55378fe11859293",
    "skeleton": "e87559fda427976e",
    "inverse": "d87f3bd69b775433",
    "meta": "f0ecfca5d0f5ecee",
@@ -444,9 +444,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-10": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "c380365a0ff7ce2a",
+   "geo": "eb0a080618e29b5e",
    "skeleton": "fe5e33fabe5a9508",
    "inverse": "f70cbf26692eb406",
    "meta": "1f0ac44c75c1f7be",
@@ -455,9 +455,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-11": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "e3ef0b8df0c24946",
+   "geo": "1fbe5df3f5e08413",
    "skeleton": "6855e127b35dbbd9",
    "inverse": "c35b4993764a90b9",
    "meta": "2beb499c9a709e42",
@@ -488,9 +488,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-14": {
-   "verts": 1476,
+   "verts": 1548,
    "bones": 15,
-   "geo": "38d4f32e4988787a",
+   "geo": "4225d7a59f7661e7",
    "skeleton": "db2779d1e0ec023b",
    "inverse": "c977035f0990f992",
    "meta": "deaab09e2f357445",
@@ -499,9 +499,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-15": {
-   "verts": 1584,
+   "verts": 1656,
    "bones": 15,
-   "geo": "b3555a2dfd59e49b",
+   "geo": "a8d63feab8e066f6",
    "skeleton": "b75748e3f71168fc",
    "inverse": "34d2813a8046af65",
    "meta": "4e36821cd3c523f6",
@@ -512,7 +512,7 @@
   "erzeugt-16": {
    "verts": 1656,
    "bones": 15,
-   "geo": "d06f4b7bc2ea1dc5",
+   "geo": "a2f5b009e6d4bc30",
    "skeleton": "b3096a2bb985737c",
    "inverse": "49c41796bf83af15",
    "meta": "f0fdef39a129379e",
@@ -521,9 +521,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-17": {
-   "verts": 1584,
+   "verts": 1656,
    "bones": 15,
-   "geo": "96bce15b0b65ac53",
+   "geo": "6e143d41ab0551ed",
    "skeleton": "e37aba1322aedd07",
    "inverse": "a0046daa38a21950",
    "meta": "09b0ba2df6ccf12b",
@@ -534,7 +534,7 @@
   "erzeugt-18": {
    "verts": 1512,
    "bones": 15,
-   "geo": "17f53cfec8ad6933",
+   "geo": "b105d45b29dd8eb5",
    "skeleton": "1f91e8c98407a25b",
    "inverse": "20b88a15811feda9",
    "meta": "91a57953e71f98b6",
@@ -545,7 +545,7 @@
   "erzeugt-19": {
    "verts": 1440,
    "bones": 15,
-   "geo": "a4ea07769a4a3ca4",
+   "geo": "3eb9b1c8a93ed7ce",
    "skeleton": "eb96d0cec5b07264",
    "inverse": "401d57df86f783c8",
    "meta": "fdbfd2f7f8e9da14",
@@ -576,9 +576,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-22": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "e71440248e85d938",
+   "geo": "c4802e67ccd35a9e",
    "skeleton": "44c2544de4ccf737",
    "inverse": "9c27f20c1d18ea57",
    "meta": "c1947e18779633c5",
@@ -598,9 +598,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-24": {
-   "verts": 1476,
+   "verts": 1548,
    "bones": 15,
-   "geo": "0cd61e22d0159f96",
+   "geo": "d1ffb13fabb3c948",
    "skeleton": "50a1325064b8713a",
    "inverse": "ff944b450b292543",
    "meta": "34395d7c542f2cc1",
@@ -609,9 +609,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-25": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "0e686733b26aa96e",
+   "geo": "e618651123f68f8b",
    "skeleton": "e62a549b5981d0f8",
    "inverse": "b865fa3418b1f13d",
    "meta": "5c6871148bf01dc6",
@@ -631,9 +631,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-27": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "f134659866e0ce9a",
+   "geo": "4ec6c686484e7b23",
    "skeleton": "b4a71e785c6bb784",
    "inverse": "9cfe4cc19064ee05",
    "meta": "e5cdc8d00c952634",
@@ -642,9 +642,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-28": {
-   "verts": 1296,
+   "verts": 1368,
    "bones": 15,
-   "geo": "88ec6460ba61fb49",
+   "geo": "e9976251b16bc413",
    "skeleton": "e9c49acab615510e",
    "inverse": "d9b5100bace7c0b4",
    "meta": "6b1f825fe9c01c4f",
@@ -655,7 +655,7 @@
   "erzeugt-29": {
    "verts": 1548,
    "bones": 15,
-   "geo": "b863935d1f45c3ea",
+   "geo": "86e13146386f5a88",
    "skeleton": "613226e52f54d984",
    "inverse": "6496dae6ae8971ee",
    "meta": "34ce7bce3d065a9a",
@@ -664,9 +664,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-30": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "a9d10fd51279b1b3",
+   "geo": "e07c6b4623be3d63",
    "skeleton": "4af95417ab2b782c",
    "inverse": "87431669087ddc97",
    "meta": "2a13db00e94b34c4",
@@ -697,9 +697,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-33": {
-   "verts": 1620,
+   "verts": 1692,
    "bones": 15,
-   "geo": "edf99b54926d11b8",
+   "geo": "3e87d730a3136504",
    "skeleton": "1f91e8c98407a25b",
    "inverse": "20b88a15811feda9",
    "meta": "651e51ef6cdb3b8b",
@@ -708,9 +708,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-34": {
-   "verts": 1656,
+   "verts": 1728,
    "bones": 15,
-   "geo": "ac3d89d837680258",
+   "geo": "77cd94502b4fb186",
    "skeleton": "50a1325064b8713a",
    "inverse": "ff944b450b292543",
    "meta": "3d4f5ee6f298480f",
@@ -721,7 +721,7 @@
   "erzeugt-35": {
    "verts": 1548,
    "bones": 15,
-   "geo": "9fbc71b226606e91",
+   "geo": "a29ee25b8f339b2c",
    "skeleton": "73564deb6ebcd5d6",
    "inverse": "8b2c98caa714c200",
    "meta": "fbdcec2fcb792d1b",
@@ -730,9 +730,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-36": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "0d60f9acb02a45d4",
+   "geo": "ce6264c3584ed61c",
    "skeleton": "3c32006e0b2168ea",
    "inverse": "0bb52f92bf795c68",
    "meta": "715fe1e1abc91ca1",
@@ -743,7 +743,7 @@
   "erzeugt-37": {
    "verts": 1584,
    "bones": 15,
-   "geo": "0ea70396222c9275",
+   "geo": "098d17a3af607443",
    "skeleton": "e735b9f02751f6b0",
    "inverse": "a2daf8f5db3ce297",
    "meta": "2913a1c25010e240",
@@ -752,9 +752,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-38": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "a9a303e4b526be88",
+   "geo": "ce2536fb14f3dc14",
    "skeleton": "1f91e8c98407a25b",
    "inverse": "20b88a15811feda9",
    "meta": "1de9763e91367e58",
@@ -820,7 +820,7 @@
   "erzeugt-44": {
    "verts": 1512,
    "bones": 15,
-   "geo": "7e1bee888cb5b410",
+   "geo": "719e42cec05eb3fa",
    "skeleton": "045f397717c0bb48",
    "inverse": "4d547f17b6a20095",
    "meta": "a37905838b785fee",
@@ -840,9 +840,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-46": {
-   "verts": 1476,
+   "verts": 1548,
    "bones": 15,
-   "geo": "828b6471882cc233",
+   "geo": "682c0742ed239f04",
    "skeleton": "a30052d6df1e9487",
    "inverse": "35ed4f028ef4e550",
    "meta": "e26f7a6eeaca45bd",
@@ -851,9 +851,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-47": {
-   "verts": 1476,
+   "verts": 1548,
    "bones": 15,
-   "geo": "4b6ae2f59987e32e",
+   "geo": "c5e27645ebdcebf2",
    "skeleton": "cf6ed6fa263d2980",
    "inverse": "beb80f5adfec47ec",
    "meta": "6d0873f2556e16ff",
@@ -864,7 +864,7 @@
   "erzeugt-48": {
    "verts": 1656,
    "bones": 15,
-   "geo": "11883b4f0acf9fb4",
+   "geo": "80436b999aa684c4",
    "skeleton": "4b37b1cfe0175031",
    "inverse": "df6a6dde0a41b545",
    "meta": "af17d33e1499af02",
@@ -884,9 +884,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-50": {
-   "verts": 1836,
+   "verts": 1908,
    "bones": 15,
-   "geo": "3f368b5f65550480",
+   "geo": "f14adcb8afa2725a",
    "skeleton": "d77535f1ad330339",
    "inverse": "fe5c98913bcb9e54",
    "meta": "5c4fb6af197a8be9",
@@ -895,9 +895,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-51": {
-   "verts": 1656,
+   "verts": 1728,
    "bones": 15,
-   "geo": "215a2d106f54baf4",
+   "geo": "c5d21a5a51b509d7",
    "skeleton": "3b84e70665a9b2a9",
    "inverse": "6e388abc05cd4495",
    "meta": "ea01b42185f8f7be",
@@ -928,9 +928,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-54": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "06b1ff45b823c5a1",
+   "geo": "d5b99a6f0feef2fd",
    "skeleton": "e87559fda427976e",
    "inverse": "d87f3bd69b775433",
    "meta": "56c091bc6a76c231",
@@ -939,9 +939,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-55": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "6df63050551e0be6",
+   "geo": "58bec6bf2f7bb3cf",
    "skeleton": "4af95417ab2b782c",
    "inverse": "87431669087ddc97",
    "meta": "977e09982070619d",
@@ -950,9 +950,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-56": {
-   "verts": 1656,
+   "verts": 1728,
    "bones": 15,
-   "geo": "dfe7a7758e6086be",
+   "geo": "f6d1d38e5d540e3e",
    "skeleton": "3bac13c6a32b59f2",
    "inverse": "94d87a2e22b7e987",
    "meta": "bee77bf8cabcae99",
@@ -961,9 +961,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-57": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "e79df6fcc28eaf8e",
+   "geo": "9c572289f86efb69",
    "skeleton": "b0157cde85ef9d99",
    "inverse": "fd57c3fcddccd217",
    "meta": "8455f2ccea87c51a",
@@ -983,9 +983,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-59": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "eb68a9ff93ea39c9",
+   "geo": "d09324dd9092e3e8",
    "skeleton": "a78c90ef01217619",
    "inverse": "6618c091fdaeaab5",
    "meta": "1093496de41cbd2b",
@@ -996,7 +996,7 @@
   "erzeugt-60": {
    "verts": 1620,
    "bones": 15,
-   "geo": "af3b8c9f43a02e1a",
+   "geo": "e08bfba5d9b0ee30",
    "skeleton": "19e588ed6dcb9036",
    "inverse": "502ef1df713b7e31",
    "meta": "275cc42de1798b78",
@@ -1038,9 +1038,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-64": {
-   "verts": 1656,
+   "verts": 1728,
    "bones": 15,
-   "geo": "7c8fab97527dc77c",
+   "geo": "d09f70c4529a3bd2",
    "skeleton": "ddf5e3c385abe035",
    "inverse": "5bee10fe415cbae4",
    "meta": "b40336a449b677e2",
@@ -1060,9 +1060,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-66": {
-   "verts": 1620,
+   "verts": 1692,
    "bones": 15,
-   "geo": "3bf3062a08108ccf",
+   "geo": "057fc124df116024",
    "skeleton": "29b3de066750fa15",
    "inverse": "219983b69b629681",
    "meta": "e9d4410c523c42ec",
@@ -1071,9 +1071,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-67": {
-   "verts": 1368,
+   "verts": 1440,
    "bones": 15,
-   "geo": "7576085d768f1f73",
+   "geo": "e75637c45281b123",
    "skeleton": "cd96ad6b421685e4",
    "inverse": "cf929b620813bfe4",
    "meta": "c830b7f876232a1c",
@@ -1082,9 +1082,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-68": {
-   "verts": 1584,
+   "verts": 1656,
    "bones": 15,
-   "geo": "c4b229b272511dc9",
+   "geo": "f18fc56e82c0cc2e",
    "skeleton": "68586d38325ac2d7",
    "inverse": "2a5f7a3080643b8d",
    "meta": "1da6a812711f019a",
@@ -1093,9 +1093,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-69": {
-   "verts": 1476,
+   "verts": 1548,
    "bones": 15,
-   "geo": "d791436461932655",
+   "geo": "ff36f7f0a5173de3",
    "skeleton": "02bc6d5d89a1c7e6",
    "inverse": "d0c6fce303586ff0",
    "meta": "e8ddaae6cc356758",
@@ -1104,9 +1104,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-70": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "f29de9089ac720f2",
+   "geo": "f743844ab2b256f0",
    "skeleton": "2c7ade658be53168",
    "inverse": "61ad57e2cc5d63e7",
    "meta": "bdf7014db58049e9",
@@ -1117,7 +1117,7 @@
   "erzeugt-71": {
    "verts": 1476,
    "bones": 15,
-   "geo": "01091d3d9b7d0fb2",
+   "geo": "2193a9993d8e45b8",
    "skeleton": "a30052d6df1e9487",
    "inverse": "35ed4f028ef4e550",
    "meta": "1010e6e92361deda",
@@ -1126,9 +1126,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-72": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "5782d7b335fa28ff",
+   "geo": "d4ee4ec38838418d",
    "skeleton": "fc2211792ccc3285",
    "inverse": "176eec0761eefb82",
    "meta": "a563b83f1555ea6d",
@@ -1139,7 +1139,7 @@
   "erzeugt-73": {
    "verts": 1440,
    "bones": 15,
-   "geo": "f0ee2752c85c4e69",
+   "geo": "a3814f0114f24196",
    "skeleton": "4cd233e60010799e",
    "inverse": "3ccf0ec6d4ee03f2",
    "meta": "b0049cd2443fe0a4",
@@ -1148,9 +1148,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-74": {
-   "verts": 1404,
+   "verts": 1476,
    "bones": 15,
-   "geo": "bef23e656d08ea28",
+   "geo": "b7b07817aee646ca",
    "skeleton": "a78c90ef01217619",
    "inverse": "6618c091fdaeaab5",
    "meta": "3832e85c66fb2310",
@@ -1170,9 +1170,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-76": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "658ae3da25b7203d",
+   "geo": "1e00fecf38772da7",
    "skeleton": "29eda3329b6e5609",
    "inverse": "58191b476e4e13b2",
    "meta": "c7c9854885b220e7",
@@ -1181,9 +1181,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-77": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "4c24bf67e027b59e",
+   "geo": "6bdbbd6bf3fd63d1",
    "skeleton": "c1c142bc85b91562",
    "inverse": "625231aafc0c9364",
    "meta": "dacc7c7d3b864625",
@@ -1205,7 +1205,7 @@
   "erzeugt-79": {
    "verts": 1656,
    "bones": 15,
-   "geo": "7d9c04f7f5908363",
+   "geo": "10908b0db9f3d8c3",
    "skeleton": "92644b4156a0b9ae",
    "inverse": "8d8151f2ae94dcfb",
    "meta": "1668768ac72259c8",
@@ -1216,7 +1216,7 @@
   "erzeugt-80": {
    "verts": 1476,
    "bones": 15,
-   "geo": "cee015ef1282dae0",
+   "geo": "84ae8b2fee790a7a",
    "skeleton": "19e588ed6dcb9036",
    "inverse": "502ef1df713b7e31",
    "meta": "6677bc6e920e54cf",
@@ -1225,9 +1225,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-81": {
-   "verts": 1656,
+   "verts": 1728,
    "bones": 15,
-   "geo": "9ab02ca7eb9340a2",
+   "geo": "ddbbb8dba20be32f",
    "skeleton": "b0fae79ad317fe14",
    "inverse": "c82e146f86f0e006",
    "meta": "7af2b324c81f7690",
@@ -1236,9 +1236,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-82": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "14a5fa6d048b7470",
+   "geo": "96b3defccfeb242d",
    "skeleton": "c773d296e093f571",
    "inverse": "df5dd6845ba05056",
    "meta": "31e948ee36ea8968",
@@ -1247,9 +1247,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-83": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "71fd606837221b55",
+   "geo": "7777bf5cc4f41454",
    "skeleton": "ca50ed06d741d7ce",
    "inverse": "2b347b4e52b9f80e",
    "meta": "3fa51cae5e1122c3",
@@ -1258,9 +1258,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-84": {
-   "verts": 1656,
+   "verts": 1728,
    "bones": 15,
-   "geo": "75aa1eef8b6105ba",
+   "geo": "685a454e43d0fdb6",
    "skeleton": "02bc6d5d89a1c7e6",
    "inverse": "d0c6fce303586ff0",
    "meta": "58ef71524b1537b0",
@@ -1269,9 +1269,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-85": {
-   "verts": 1800,
+   "verts": 1872,
    "bones": 15,
-   "geo": "2f084c6fd7d6251c",
+   "geo": "0867dc3e71982f14",
    "skeleton": "2c7ade658be53168",
    "inverse": "61ad57e2cc5d63e7",
    "meta": "bd6d157bb762df96",
@@ -1291,9 +1291,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-87": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "6a860f93b47f1f3a",
+   "geo": "49f33f8430b722d8",
    "skeleton": "cf6ed6fa263d2980",
    "inverse": "beb80f5adfec47ec",
    "meta": "00f185f3e24c0b85",
@@ -1302,9 +1302,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-88": {
-   "verts": 1404,
+   "verts": 1476,
    "bones": 15,
-   "geo": "d8bad701b4262c79",
+   "geo": "dc85c78904ea7981",
    "skeleton": "b54c30597edc04ea",
    "inverse": "c394e158ca8519d3",
    "meta": "f143e1cd756f5109",
@@ -1346,9 +1346,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-92": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "0ea1562040d36464",
+   "geo": "7759cd38a9fe407c",
    "skeleton": "b0157cde85ef9d99",
    "inverse": "fd57c3fcddccd217",
    "meta": "bf70ead91998ccf5",
@@ -1357,9 +1357,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-93": {
-   "verts": 1764,
+   "verts": 1836,
    "bones": 15,
-   "geo": "350699c46a254b2c",
+   "geo": "4015d3aac33e5add",
    "skeleton": "2dbc421681077f42",
    "inverse": "f2e28ddda8e1ee34",
    "meta": "f1fd34733d4fe8a7",
@@ -1368,9 +1368,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-94": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "1093d31c279e3272",
+   "geo": "6c18ace08e56767f",
    "skeleton": "0037a4d7f52ef043",
    "inverse": "e8744d50427fe95d",
    "meta": "bc5534ed53ca672b",
@@ -1379,9 +1379,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-95": {
-   "verts": 1692,
+   "verts": 1764,
    "bones": 15,
-   "geo": "bfbbb80eeaff517d",
+   "geo": "e9d3c1a99059b2f9",
    "skeleton": "86bd289e3e039bb4",
    "inverse": "8a800357d1e539f5",
    "meta": "57dfa3677db978d1",
@@ -1392,7 +1392,7 @@
   "erzeugt-96": {
    "verts": 1620,
    "bones": 15,
-   "geo": "cc0187bafb7a5510",
+   "geo": "f2a627e75084c50d",
    "skeleton": "2a935d325e870788",
    "inverse": "4841235257d24331",
    "meta": "36fdc21143e9726c",
@@ -1401,9 +1401,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-97": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "6c32ae9478ebd007",
+   "geo": "9b492e07a5fd7452",
    "skeleton": "0da46b1680609b6f",
    "inverse": "770767846d5ddcd7",
    "meta": "0bae91106a43218c",
@@ -1423,9 +1423,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-99": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "26724154effd5d79",
+   "geo": "731431086e131a0f",
    "skeleton": "045f397717c0bb48",
    "inverse": "4d547f17b6a20095",
    "meta": "254254e961bec1bc",
@@ -1445,9 +1445,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-101": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "c96565d5f57c2b83",
+   "geo": "9f6f805ae4a46dc5",
    "skeleton": "46bf42addf41e3de",
    "inverse": "013b11775a6151b6",
    "meta": "31700c88f23615ce",
@@ -1500,9 +1500,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-106": {
-   "verts": 1656,
+   "verts": 1728,
    "bones": 15,
-   "geo": "91dfc09495d63ba9",
+   "geo": "38c5ce389753e09b",
    "skeleton": "6855e127b35dbbd9",
    "inverse": "c35b4993764a90b9",
    "meta": "8df3ad8ae7f503e8",
@@ -1513,7 +1513,7 @@
   "erzeugt-107": {
    "verts": 1368,
    "bones": 15,
-   "geo": "bd23bde3568326a3",
+   "geo": "dc3fe1fefb68eaff",
    "skeleton": "c1c142bc85b91562",
    "inverse": "625231aafc0c9364",
    "meta": "c384b27e4b87ffc3",
@@ -1524,7 +1524,7 @@
   "erzeugt-108": {
    "verts": 1512,
    "bones": 15,
-   "geo": "161669596a2177b6",
+   "geo": "660885fadfb6786a",
    "skeleton": "b48cffbf43576c5f",
    "inverse": "c7e8cc2232444c4c",
    "meta": "c2bd45a5258fa1b5",
@@ -1555,9 +1555,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-111": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "85a2593e965356e6",
+   "geo": "baea8d7641f65834",
    "skeleton": "efefc8fd3c59fa1b",
    "inverse": "deb848b402063c9f",
    "meta": "db2a95862e34e674",
@@ -1566,9 +1566,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-112": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "e98ba13c67e428a8",
+   "geo": "f2770000aa2f610a",
    "skeleton": "b0157cde85ef9d99",
    "inverse": "fd57c3fcddccd217",
    "meta": "7d164d80abd2a97c",
@@ -1577,9 +1577,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-113": {
-   "verts": 1476,
+   "verts": 1548,
    "bones": 15,
-   "geo": "56c36bc8a4bcf03c",
+   "geo": "10c62e330e13da79",
    "skeleton": "4b37b1cfe0175031",
    "inverse": "df6a6dde0a41b545",
    "meta": "09c0865284c2ea7c",
@@ -1599,9 +1599,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-115": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "e4c289b5d896ef75",
+   "geo": "b1e26ea6e67c4c63",
    "skeleton": "716c47cd1c89a2ce",
    "inverse": "c4ee37a2c977f3ba",
    "meta": "ca2d7c3d0bc51ae4",
@@ -1610,9 +1610,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-116": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "4cd465ac9f2473a7",
+   "geo": "e7c0117c33ea052a",
    "skeleton": "4c757d01c2c617b8",
    "inverse": "346eae3ff835ba9b",
    "meta": "5f880dd852a20bfa",
@@ -1632,9 +1632,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-118": {
-   "verts": 1512,
+   "verts": 1584,
    "bones": 15,
-   "geo": "71905048add94743",
+   "geo": "f2596f292dd80ef2",
    "skeleton": "1016bc27646428ff",
    "inverse": "bb31742085b6f2ee",
    "meta": "c4a826c3b4d8241e",
@@ -1645,7 +1645,7 @@
   "erzeugt-119": {
    "verts": 1692,
    "bones": 15,
-   "geo": "e2147a31515640ce",
+   "geo": "20756aabcc9e5c0a",
    "skeleton": "46773899af51fa96",
    "inverse": "a26540339a4f4cc0",
    "meta": "f71a9fcdad0b729a",
@@ -1667,7 +1667,7 @@
   "erzeugt-121": {
    "verts": 1584,
    "bones": 15,
-   "geo": "d3343e6d31b1544c",
+   "geo": "2507f47beefa1290",
    "skeleton": "5e28b841b73c216d",
    "inverse": "26b108cd367109f0",
    "meta": "0b67566ebbd574bc",
@@ -1687,9 +1687,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-123": {
-   "verts": 1620,
+   "verts": 1692,
    "bones": 15,
-   "geo": "52913a91966fbd84",
+   "geo": "14d6be579734cdfc",
    "skeleton": "4cd233e60010799e",
    "inverse": "3ccf0ec6d4ee03f2",
    "meta": "8bb0ec64e1b91c98",
@@ -1709,9 +1709,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-125": {
-   "verts": 1584,
+   "verts": 1656,
    "bones": 15,
-   "geo": "3c420e7243eecdcf",
+   "geo": "85d0453e5352b210",
    "skeleton": "24c464a5d34d252f",
    "inverse": "bfa58a70cae25ec6",
    "meta": "caf3553e40436941",
@@ -1722,7 +1722,7 @@
   "erzeugt-126": {
    "verts": 1548,
    "bones": 15,
-   "geo": "f999da10d44e04cb",
+   "geo": "3b00735ea50ea5c4",
    "skeleton": "29eda3329b6e5609",
    "inverse": "58191b476e4e13b2",
    "meta": "2714bb390964638d",
@@ -1742,9 +1742,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-128": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "ffb085c6e2f7c4dc",
+   "geo": "62ff4888802e829b",
    "skeleton": "96d263d55250a9fe",
    "inverse": "6fc9db96d32b5132",
    "meta": "aec7d226599875cc",
@@ -1753,9 +1753,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-129": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "1bddb8485fa9acfe",
+   "geo": "21099e3b6e678a67",
    "skeleton": "ad537a4d267a28ff",
    "inverse": "d4fb160c084d8511",
    "meta": "1f1fda91332a36a1",
@@ -1775,9 +1775,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-131": {
-   "verts": 1476,
+   "verts": 1548,
    "bones": 15,
-   "geo": "9dc4d435e10a2f7e",
+   "geo": "0ce4ddadc069ce13",
    "skeleton": "31bb42902043204f",
    "inverse": "bac48f317458b7d4",
    "meta": "119b54c92745fa34",
@@ -1786,9 +1786,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-132": {
-   "verts": 1692,
+   "verts": 1764,
    "bones": 15,
-   "geo": "c0f74798160f327b",
+   "geo": "f907d62cc929b9da",
    "skeleton": "39ac0fd934460fac",
    "inverse": "5eddd6abff906d01",
    "meta": "b8f851a5d1c9dc9b",
@@ -1797,9 +1797,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-133": {
-   "verts": 1728,
+   "verts": 1800,
    "bones": 15,
-   "geo": "94aa909c98112a92",
+   "geo": "544a8ba68b461f9c",
    "skeleton": "582ee32d0d3dc780",
    "inverse": "73048a3e667819d1",
    "meta": "d7a87c70aed569c8",
@@ -1819,9 +1819,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-135": {
-   "verts": 1656,
+   "verts": 1728,
    "bones": 15,
-   "geo": "a36c9e56675569a7",
+   "geo": "ea1adfd2a03e16f8",
    "skeleton": "73564deb6ebcd5d6",
    "inverse": "8b2c98caa714c200",
    "meta": "4c39a158e51b1cfe",
@@ -1830,9 +1830,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-136": {
-   "verts": 1584,
+   "verts": 1656,
    "bones": 15,
-   "geo": "ae08f689edeff9a7",
+   "geo": "9b3c70137efca5f4",
    "skeleton": "46bf42addf41e3de",
    "inverse": "013b11775a6151b6",
    "meta": "4f65832a7a5a797d",
@@ -1843,7 +1843,7 @@
   "erzeugt-137": {
    "verts": 1476,
    "bones": 15,
-   "geo": "0ac53944f32e5aa0",
+   "geo": "46b7a6c009f2da50",
    "skeleton": "e37aba1322aedd07",
    "inverse": "a0046daa38a21950",
    "meta": "13094934843f3d90",
@@ -1852,9 +1852,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-138": {
-   "verts": 1476,
+   "verts": 1548,
    "bones": 15,
-   "geo": "383e9f547fba1455",
+   "geo": "0e6153cc1d8d21ee",
    "skeleton": "334d7f6782dba561",
    "inverse": "3367d6955bdae61c",
    "meta": "1af438b1db4de466",
@@ -1863,9 +1863,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-139": {
-   "verts": 1584,
+   "verts": 1656,
    "bones": 15,
-   "geo": "89e183b7bda54689",
+   "geo": "635aafeed0e3c9d4",
    "skeleton": "5672f6d675afebe9",
    "inverse": "96f87a2838a4a93d",
    "meta": "faf3787d7b2bc7a8",
@@ -1874,9 +1874,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-140": {
-   "verts": 1476,
+   "verts": 1548,
    "bones": 15,
-   "geo": "b78787aa87a36c2c",
+   "geo": "e1b44cc378a8d68e",
    "skeleton": "e62a549b5981d0f8",
    "inverse": "b865fa3418b1f13d",
    "meta": "4468a83462fa1f9b",
@@ -1896,9 +1896,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-142": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "3e9b870af5b0ba57",
+   "geo": "4731c5e92e553727",
    "skeleton": "cd96ad6b421685e4",
    "inverse": "cf929b620813bfe4",
    "meta": "ee6d06f2829262cf",
@@ -1918,9 +1918,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-144": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "16be479c12cb9e11",
+   "geo": "fabaa7c41badfb9a",
    "skeleton": "02bc6d5d89a1c7e6",
    "inverse": "d0c6fce303586ff0",
    "meta": "c28a5a33b50b6ddf",
@@ -1929,9 +1929,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-145": {
-   "verts": 1368,
+   "verts": 1440,
    "bones": 15,
-   "geo": "2d5f049e166fb470",
+   "geo": "fe163558b5190f10",
    "skeleton": "716c47cd1c89a2ce",
    "inverse": "c4ee37a2c977f3ba",
    "meta": "f90dad518416bdc6",
@@ -1962,9 +1962,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-148": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "52f75865a00ad3ef",
+   "geo": "0a181e12704e4cb2",
    "skeleton": "334d7f6782dba561",
    "inverse": "3367d6955bdae61c",
    "meta": "924200cab5dab3fd",
@@ -1973,9 +1973,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-149": {
-   "verts": 1620,
+   "verts": 1692,
    "bones": 15,
-   "geo": "f98fc4ea9c38b443",
+   "geo": "2138a03c20c9b1f0",
    "skeleton": "091a364aa65f6cb2",
    "inverse": "48c691b0afe56826",
    "meta": "7089d49927506360",
@@ -1995,9 +1995,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-151": {
-   "verts": 1476,
+   "verts": 1548,
    "bones": 15,
-   "geo": "0038642505af6eab",
+   "geo": "9cfcea66b48cf183",
    "skeleton": "5e28b841b73c216d",
    "inverse": "26b108cd367109f0",
    "meta": "a4ad9ffd3610d65c",
@@ -2006,9 +2006,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-152": {
-   "verts": 1476,
+   "verts": 1548,
    "bones": 15,
-   "geo": "7d28049ad50b0d92",
+   "geo": "e6eb545edc6dea51",
    "skeleton": "c773d296e093f571",
    "inverse": "df5dd6845ba05056",
    "meta": "d1f4476153e0ddab",
@@ -2028,9 +2028,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-154": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "65ede4040d9929fe",
+   "geo": "189a093d4b8e7bef",
    "skeleton": "045f397717c0bb48",
    "inverse": "4d547f17b6a20095",
    "meta": "e5a4c79c463705af",
@@ -2039,9 +2039,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-155": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "65b588f4e68bf707",
+   "geo": "413ee4909f7bbb48",
    "skeleton": "b75748e3f71168fc",
    "inverse": "34d2813a8046af65",
    "meta": "6da831f920bd3178",
@@ -2061,9 +2061,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-157": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "b7d958c5fc111158",
+   "geo": "1f3d4f8d9074325a",
    "skeleton": "6916f6250742f889",
    "inverse": "1aa323e0ef14aa27",
    "meta": "a10842861ec55ac8",
@@ -2072,9 +2072,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-158": {
-   "verts": 1440,
+   "verts": 1512,
    "bones": 15,
-   "geo": "008ea4cf8abf0a85",
+   "geo": "7787194dac77f078",
    "skeleton": "4cd233e60010799e",
    "inverse": "3ccf0ec6d4ee03f2",
    "meta": "702e6ce9f5dacb30",
@@ -2083,9 +2083,9 @@
    "material": "MeshToonMaterial"
   },
   "erzeugt-159": {
-   "verts": 1548,
+   "verts": 1620,
    "bones": 15,
-   "geo": "018d80f5c9ef0255",
+   "geo": "9d51af94a9099da2",
    "skeleton": "50a1325064b8713a",
    "inverse": "ff944b450b292543",
    "meta": "e6c0bde19a5d80db",
@@ -6912,7 +6912,7 @@
   }
  },
  "misc": {
-  "gesichtDreck": "485409414fb2f217",
+  "gesichtDreck": "dafa5111f2ea70bd",
   "pose": "446c2161fd3b54c1",
   "faceArt": "9c88a21106519957",
   "bones": "root,hips,spine,head,upperArmL,lowerArmL,upperArmR,lowerArmR,upperLegL,lowerLegL,footL,upperLegR,lowerLegR,footR,hood"

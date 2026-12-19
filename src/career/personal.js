@@ -104,7 +104,7 @@ export function createCoachPlayer(input, seed = 1) {
   p.attrs.stamina = clampAttr(p.attrs.stamina - Math.max(0, age - 33) * 0.01);
   p.attrs.technique = clampAttr(p.attrs.technique + Math.min(Math.max(age - 20, 0), 12) * 0.004);
   const look = { ...p.look, belly: age > 28 ? rng.next() * 0.7 : rng.next() * 0.25 };
-  for (const k of ['skin', 'hair', 'bald', 'beard', 'style', 'halbglatze', 'height', 'belly']) if (input.look?.[k] !== undefined) look[k] = input.look[k];
+  for (const k of ['skin', 'hair', 'bald', 'beard', 'style', 'halbglatze', 'height', 'belly', 'boots']) if (input.look?.[k] !== undefined) look[k] = input.look[k];
   const player = {
     ...p,
     name: `${input.first} ${input.last}`.trim(),
