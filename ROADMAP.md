@@ -633,7 +633,9 @@ Schicht für Schicht, per Schalter, gegen den alten Stand gemessen. Gewicht: (S)
     Nachbardorf will kommen; über mehrere Wochen mit verschiedenen Ausgängen.
 44. **Spielerrat und Ersatzkapitän** (M, Nutzerwunsch 2026-11-22): Teil A ✅ **2026-12-19** Ersatzkapitän (`career/captain.js`
     viceOf/setVice, Knopf auf der Spielerkarte, „EK“ im Kader; Binde geht bei Auswechslung an ihn, sonst an den Ältesten,
-    `sim/squad.js`, Figur neu eingekleidet `MatchView.js`; `tests/ersatzkapitaen.test.js`). Offen: Teil B Spielerrat. Ein Spielerrat (drei, vier Spieler) spricht für die Mannschaft
+    `sim/squad.js`, Figur neu eingekleidet `MatchView.js`; `tests/ersatzkapitaen.test.js`). Teil B ✅ **2026-12-19** Spielerrat
+    (`career/council.js`, `tests/spielerrat.test.js`): die drei Führungsstärksten; Anliegen bei angespannter Stimmung (Training,
+    Bank, Mannschaftsabend), Kapitänsvorschlag, wenn der Rat einen deutlich Führungsstärkeren will. Ein Spielerrat (drei, vier Spieler) spricht für die Mannschaft
     mit dem Trainer und kann den Kapitän wählen; ein fester Ersatzkapitän übernimmt die Binde, wenn der Kapitän fehlt oder ausgewechselt
     wird. Alternativ als einstellbare Regel: Die Binde übernimmt der Dienstälteste im Verein oder der mit den meisten Spielen.
     Baut auf 41 auf.

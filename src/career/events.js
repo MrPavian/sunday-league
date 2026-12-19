@@ -42,6 +42,7 @@ import { NEMESIS_EVENTS } from './coachrival.js';
 import { LEGEND_EVENTS } from './legends.js';
 import { TEAM_EVENTS } from './teamevents.js';
 import { arcChainDue, CLUB_ARCS } from './clubarcs.js';
+import { COUNCIL_EVENTS } from './council.js';
 
 const EVENT_CHANCE = 0.65; // pro Woche
 const NO_REPEAT = 4; // Wochen, bevor dasselbe Ereignis wiederkommen darf
@@ -655,6 +656,7 @@ const eventPacks = () => (packs ??= [
   { pack: LEGEND_EVENTS, roll: true }, // Vereinslegenden (legends.js)
   { pack: TEAM_EVENTS, roll: true }, // Zweite Mannschaft und Frauenteam (teamevents.js)
   { pack: CLUB_ARCS, roll: true }, // Vereinskrisen und -chancen über mehrere Wochen (clubarcs.js, ROADMAP Punkt 43)
+  { pack: COUNCIL_EVENTS, roll: true }, // Spielerrat (council.js, ROADMAP Punkt 44)
 ]);
 const rolledEntries = () => eventPacks().filter((x) => x.roll).flatMap((x) => Object.entries(x.pack));
 // Für Messungen (scripts/events-count.mjs): alle Ereignisse, die wöchentlich gezogen werden können.
