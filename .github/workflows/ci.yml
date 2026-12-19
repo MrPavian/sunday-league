@@ -5,7 +5,25 @@ on:
   pull_request:
 
 jobs:
-  test-and-build:
+  # Tests auf 4 Maschinen aufgeteilt (Nutzerentscheid 2026-12-19): ein Lauf
+  # dauerte auf einer Maschine 45–85 min und riss Zeitgrenzen. Jede Testdatei
+  # läuft weiter genau einmal, nur verteilt.
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run --shard=${{ matrix.shard }}/4
+
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,5 +32,4 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npm run build
