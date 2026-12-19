@@ -49,5 +49,7 @@ describe('Nachrücken im Ballbesitz', () => {
   it('vorausschauend: Mittelfeld steht beim Führen in der gegnerischen Hälfte näher am Ball', () => {
     const off = midLag(false), on = midLag(true);
     expect(on).toBeLessThan(off);
-  });
+    // Zeitgrenze 60 s statt 20 s (Nutzerentscheid 2026-12-19): lokal ~9 s,
+    // auf einer langsamen GitHub-Maschine 26 s.
+  }, 60000);
 });
