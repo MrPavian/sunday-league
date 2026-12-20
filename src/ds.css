@@ -312,6 +312,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 }
 /* Dieselbe Wirkung per Einstellung (ROADMAP 58, ds.js setMotionReduced), auch ohne Systemeinstellung. */
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+/* Hoher Kontrast (ROADMAP 58, ds.js setContrastHigh): Nebentext fast so hell wie Haupttext, deutlichere Linien, dunklere Flächen.
+   Wirkt über die Farb-Tokens – Bildschirme mit fest eingetragenen Farben bleiben, wie sie sind. */
+:root[data-contrast="hoch"] { --ink-2: rgba(255, 255, 255, 0.95); --ink-3: rgba(255, 255, 255, 0.78); --line-soft: rgba(255, 255, 255, 0.4); --surface-1: #000; --surface-2: #101215; --surface-3: #1a1d21; --paper-ink: #000; }
 /* Größerer Text in Menüs und Blättern (ROADMAP 58, ds.js setTextSize); das Spielfeld und die Spielanzeige bleiben gleich. */
 :root[data-textsize="gross"] :is(#menu, #end, #club .club-body, #club .club-id, #creator, #hire, #settings, #ticker, #saves, .plan-panel, #hud .toast) { zoom: 1.15; }
 :root[data-textsize="sehrgross"] :is(#menu, #end, #club .club-body, #club .club-id, #creator, #hire, #settings, #ticker, #saves, .plan-panel, #hud .toast) { zoom: 1.3; }

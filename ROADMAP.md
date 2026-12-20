@@ -876,8 +876,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 
 58. **Barrierefreiheit prüfen** (M, Nutzerwunsch 2026-12-19): ✅ **2026-12-20** Prüfbericht `docs/BARRIEREFREIHEIT.md`;
     behoben: Textgröße (Normal/Groß/Sehr groß), Bewegung reduzierbar per Einstellung, Gewitterblitz ohne Flackern
-    (`ui/ds.js`, `ds.css`, `tests/barrierefreiheit.test.js`). Getrennte Lautstärkeregler ✅ 2026-12-20 (`audio/Sound.js` levels, `tests/lautstaerke.test.js`). Offen laut Bericht: Kontrast-Option,
-    Einblendungen zum Nachlesen, TalkBack-Test, Tastenbelegung. Ursprünglich: Spiel gegen die Liste von gameaccessibilityguidelines.com
+    (`ui/ds.js`, `ds.css`, `tests/barrierefreiheit.test.js`). Getrennte Lautstärkeregler ✅ 2026-12-20 (`audio/Sound.js` levels, `tests/lautstaerke.test.js`). Kontrast „Hoch“ und Meldungen zum Nachlesen (Spielinfo) ✅ 2026-12-20 (`tests/meldungen.test.js`).
+    Offen laut Bericht: TalkBack-Test am Gerät, Tastenbelegung. Ursprünglich: Spiel gegen die Liste von gameaccessibilityguidelines.com
     (Grund/Mittel/Fortgeschritten) durchgehen; vorhanden sind u. a. Farbschutz-Trikots und reduzierte Bewegung. Lücken sammeln und
     beheben, z. B. Textgröße einstellbar, Untertitel zur Sprachausgabe (Stadionsprecher), Bedienung mit einer Hand am Handy,
     Mindestgröße der Tippflächen, Kontraste, Pausieren jederzeit. Ergebnis als Liste mit Stand je Punkt.

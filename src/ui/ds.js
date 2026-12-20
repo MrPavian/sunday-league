@@ -81,6 +81,7 @@ export function setHaptics(on) {
 // Wurzelelement (CSS in ds.css/style.css). Das Spielfeld selbst bleibt unverändert.
 const TEXT_KEY = 'sunday-league:textsize';
 const MOTION_KEY = 'sunday-league:motion';
+const CONTRAST_KEY = 'sunday-league:contrast';
 export const TEXT_SIZES = ['normal', 'gross', 'sehrgross'];
 const readPref = (key, fallback) => {
   try {
@@ -98,13 +99,19 @@ const writePref = (key, v) => {
 };
 export const textSize = () => (TEXT_SIZES.includes(readPref(TEXT_KEY, 'normal')) ? readPref(TEXT_KEY, 'normal') : 'normal');
 export const motionReduced = () => readPref(MOTION_KEY, '0') === '1';
+export const contrastHigh = () => readPref(CONTRAST_KEY, '0') === '1';
 export function applyAccess(root = globalThis.document?.documentElement) {
   if (!root) return;
   root.dataset.textsize = textSize();
   root.dataset.motion = motionReduced() ? 'reduced' : 'full';
+  root.dataset.contrast = contrastHigh() ? 'hoch' : 'normal';
 }
 export function setTextSize(v) {
   writePref(TEXT_KEY, TEXT_SIZES.includes(v) ? v : 'normal');
+  applyAccess();
+}
+export function setContrastHigh(on) {
+  writePref(CONTRAST_KEY, on ? '1' : '0');
   applyAccess();
 }
 export function setMotionReduced(on) {

@@ -2,7 +2,7 @@
 // der Gewitterblitz flackert nicht mehr.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { applyAccess, motionReduced, setMotionReduced, setTextSize, textSize } from '../src/ui/ds.js';
+import { applyAccess, contrastHigh, motionReduced, setContrastHigh, setMotionReduced, setTextSize, textSize } from '../src/ui/ds.js';
 
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
@@ -16,9 +16,19 @@ describe('Barrierefreiheit', () => {
     setTextSize('sehrgross');
     setMotionReduced(true);
     applyAccess(root);
-    expect(root.dataset).toEqual({ textsize: 'sehrgross', motion: 'reduced' });
+    expect(root.dataset).toEqual({ textsize: 'sehrgross', motion: 'reduced', contrast: 'normal' });
     setTextSize('riesig');
     expect(textSize()).toBe('normal');
+  });
+
+  it('Kontrast: gemerkt und als Attribut gesetzt; CSS hebt Nebentext und Linien an', () => {
+    const root = { dataset: {} };
+    expect(contrastHigh()).toBe(false);
+    setContrastHigh(true);
+    applyAccess(root);
+    expect(root.dataset.contrast).toBe('hoch');
+    const ds = readFileSync(new URL('../src/ds.css', import.meta.url), 'utf8');
+    expect(ds).toMatch(/data-contrast="hoch"\] \{[^}]*--ink-2: rgba\(255, 255, 255, 0\.95\)/);
   });
 
   it('CSS: Vergrößerung für Menüs (ohne Navigationsleiste), reduzierte Bewegung auch per Einstellung, Blitz ohne Flackern', () => {

@@ -18,6 +18,8 @@ export const matchMinute = (match, t) => footballMinute(match, t);
 // „1. Halbzeit" / „Verlängerung" für die Uhr.
 export const halfLabel = (match) => (match.extra ? tr('Verlängerung', 'Extra time') : `${match.half}${tr('. Halbzeit', match.half === 1 ? 'st half' : 'nd half')}`);
 
+const HISTORY = 12; // so viele Einblendungen bleiben zum Nachlesen
+
 export class Hud {
   constructor(root) {
     root.innerHTML = `
@@ -46,6 +48,8 @@ export class Hud {
 
   init(match) {
     this.spectator = match.humanTeam == null;
+    this.match = match;
+    this.history = []; // Einblendungen zum Nachlesen (Spielinfo, Barrierefreiheit ROADMAP 58)
     this.refreshHelp();
     // Tastenhilfe: zum Anpfiff sichtbar, nach einigen Sekunden weg (vom Nutzer gemeldet: sie überlagerte die Anzeigetafel);
     // H blendet sie wieder ein und aus.
@@ -120,6 +124,10 @@ export class Hud {
 
   toast(text, seconds = 2, priority = 1) {
     if (this.toastTimer > 0 && priority < this.toastPriority) return;
+    if (this.match && this.history && this.history.at(-1)?.text !== text) {
+      this.history.push({ text, minute: matchMinute(this.match, this.match.time) });
+      if (this.history.length > HISTORY) this.history.shift();
+    }
     this.toastPriority = priority;
     const el = this.$('.toast');
     el.textContent = text;

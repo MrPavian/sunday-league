@@ -3,7 +3,7 @@ import { HALF_MAX, HALF_MIN, matchDuration, presetHalf } from '../sim/match.js';
 import { PITCHES } from '../sim/pitch.js';
 import { BUND_NAME } from '../career/bundespokal.js';
 import { whatsNewListHtml } from './whatsnew.js';
-import { kbd, kbdNote, motionReduced, textSize } from './ds.js';
+import { contrastHigh, kbd, kbdNote, motionReduced, textSize } from './ds.js';
 import { WALL_LABEL, WALL_VIEWS } from './prefs.js';
 
 // Halbzeit je Platz: Voreinstellung als Ausgangspunkt, dann pro Platz in Viertelminuten anpassbar.
@@ -149,6 +149,9 @@ export class Settings {
         <h4>${tr('Bewegung', 'Motion')}</h4>
         <div class="choice">${toggle('motion', !motionReduced(), tr('Normal', 'Normal'), tr('Reduziert', 'Reduced'))}</div>
         <p class="hint">${tr('Reduziert schaltet Animationen in Menüs und Einblendungen ab (auch ohne Systemeinstellung).', 'Reduced turns off animations in menus and pop-ups (even without the system setting).')}</p>
+        <h4>${tr('Kontrast', 'Contrast')}</h4>
+        <div class="choice">${toggle('contrast', contrastHigh(), tr('Hoch', 'High'), tr('Normal', 'Normal'))}</div>
+        <p class="hint">${tr('Hellerer Nebentext, deutlichere Linien und dunklere Flächen in Menüs und Blättern.', 'Brighter secondary text, clearer lines and darker panels in menus and sheets.')}</p>
         <h4>${tr('Trikots', 'Kits')}</h4>
         <div class="choice">${toggle('safekits', !s.safeKits, tr('Vereinsfarben', 'Club colours'), tr('Farbenblind-sicher', 'Colour-blind safe'))}</div>
         <p class="hint">${tr('Blau gegen Orange mit hellen und dunklen Hosen – gut unterscheidbar auch bei Rot-Grün-Schwäche. Nur die Anzeige ändert sich.', 'Blue against orange with light and dark shorts – easy to tell apart even with red-green colour blindness. Only the display changes.')}</p>

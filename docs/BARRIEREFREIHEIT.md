@@ -27,12 +27,12 @@ Zeichen: ✅ erfüllt · 🔶 teilweise · ❌ fehlt · – trifft nicht zu (z. 
 | Einfache Steuerung oder einfachere Alternative | ✅ | Einsteiger-Ansicht (Trainerkarten statt aller Befehle), Ticker statt Spiel |
 | Tasten belegbar | ❌ | Tastenkürzel fest (nur Rechner betroffen) |
 | Kein Flackern | ✅ neu | Gewitterblitz war zweimaliges weißes Aufblitzen (0,85 → 0,1 → 0,6) – jetzt ein sanftes Aufhellen (0,45 → 0) |
-| Texte im eigenen Tempo | 🔶 | Entscheidungen warten; Einblendungen im Spiel verschwinden nach 2–3 s (Stadionsprecher wartet, wenn Wichtigeres läuft) |
+| Texte im eigenen Tempo | ✅ neu | Entscheidungen warten; Einblendungen verschwinden nach 2–3 s, die letzten 12 stehen mit Minute in der Spielinfo (Info-Taste) |
 | Interaktive Einführung | ✅ | Tutorial im Vereinsheim, einzeln abschaltbar |
 | Einfache, klare Sprache | ✅ | Hausregel (kurze Sätze, Erklärung beim Antippen) |
 | Start ohne viele Menüebenen | ✅ | Anpfiff auf der Startseite |
 | Einfache Textformatierung / gut lesbare Standardgröße | ✅ | Tokens 12–32 px (ds.css), Fließtext 16 px |
-| Hoher Kontrast Text/Hintergrund | 🔶 | helle Schrift auf dunklem Grund bzw. Zeitungspapier; keine Kontrast-Option |
+| Hoher Kontrast Text/Hintergrund | ✅ | helle Schrift auf dunklem Grund bzw. Zeitungspapier; dazu Kontrast „Hoch“ |
 | Sichtfeld 3D / VR | – | feste Kamera, kein VR |
 | Keine Information nur über Farbe | ✅ | Ergebnisse S/U/N mit Buchstaben, Befehlswirkung mit Pfeilen, Formpfeile; Trikots „farbenblind-sicher“ wählbar |
 | Untertitel klar lesbar / für wichtige Sprache | ✅ | Stadionsprecher als Einblendung, Stimme nur zusätzlich |
@@ -57,7 +57,7 @@ Zeichen: ✅ erfüllt · 🔶 teilweise · ❌ fehlt · – trifft nicht zu (z. 
 | Schwierigkeit im Spiel änderbar | 🔶 | beim Start gewählt |
 | Untertitel anpassbar / Sprecher kenntlich | 🔶 | „Stadionsprecher:“ vorangestellt; Größe über Textgröße |
 | Bildschirmleser (mobil) | 🔶 | Knöpfe benannt (0 ohne Namen), einzelne aria-live-Bereiche (11); nicht mit Bildschirmleser geprüft |
-| Kontrast-Option | ❌ | offen |
+| Kontrast-Option | ✅ neu | Einstellungen → Kontrast „Hoch“: Nebentext 0,72 → 0,95 Deckkraft, deutlichere Linien, dunklere Flächen (über die Farb-Tokens; Bildschirme mit fest eingetragenen Farben bleiben gleich) |
 
 ## Advanced (Auswahl)
 
@@ -69,7 +69,5 @@ Zeichen: ✅ erfüllt · 🔶 teilweise · ❌ fehlt · – trifft nicht zu (z. 
 
 ## Offen (Vorschläge, nicht gebaut)
 
-1. Kontrast-Option (heller Text auf noch dunklerem Grund, dickere Rahmen).
-2. Einblendungen im Spiel länger stehen lassen bzw. Verlauf zum Nachlesen.
-3. Prüfung mit Bildschirmleser (TalkBack) auf dem Gerät.
-4. Tastenbelegung am Rechner änderbar.
+1. Prüfung mit Bildschirmleser (TalkBack) auf dem Gerät.
+2. Tastenbelegung am Rechner änderbar.

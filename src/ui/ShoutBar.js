@@ -124,6 +124,7 @@ export class ShoutBar {
       <p class="ui-section-title">${tr('Aufstellung & Befehle', 'Shape & orders')}</p>
       <p class="t-2">${m.teams.map((t, i) => `${esc(t.short ?? t.name)}: ${tacticLabel(m.plan?.[i], m.pitch.format)}`).join(' – ')}</p>
       <div class="ui-chips">${orders.length ? orders.map((o) => `<span class="ui-chip">${o}</span>`).join('') : `<span class="ui-chip plain">${tr('keine Befehle', 'no orders')}</span>`}</div>
+      ${this.hud?.history?.length ? `<p class="ui-section-title">${tr('Meldungen', 'Messages')}</p><ul class="toast-log">${[...this.hud.history].reverse().map((h) => `<li><b>${h.minute}'</b> ${esc(h.text)}</li>`).join('')}</ul>` : ''}
       <p class="ui-section-title">${tr('Anzeige', 'Display')}</p>
       <div class="ui-row">${button(tr('Tempo wechseln', 'Change tempo'), { 'data-info': 'tempo' })}${button(tr('Ton an/aus', 'Sound on/off'), { 'data-info': 'mute' })}</div>`;
   }
