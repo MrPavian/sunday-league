@@ -3,7 +3,7 @@ import { HALF_MAX, HALF_MIN, matchDuration, presetHalf } from '../sim/match.js';
 import { PITCHES } from '../sim/pitch.js';
 import { BUND_NAME } from '../career/bundespokal.js';
 import { whatsNewListHtml } from './whatsnew.js';
-import { kbd, kbdNote } from './ds.js';
+import { kbd, kbdNote, motionReduced, textSize } from './ds.js';
 import { WALL_LABEL, WALL_VIEWS } from './prefs.js';
 
 // Halbzeit je Platz: Voreinstellung als Ausgangspunkt, dann pro Platz in Viertelminuten anpassbar.
@@ -139,6 +139,12 @@ export class Settings {
         <h4>${tr('Grafikeffekte', 'Graphics effects')}</h4>
         <div class="choice">${toggle('effects', s.effects, tr('An', 'On'), tr('Aus (schneller)', 'Off (faster)'))}</div>
         <p class="hint">${tr('Kontaktschatten, Glühen, Vignette und Dithering. Auf langsamen Rechnern lieber aus.', 'Contact shadows, glow, vignette and dithering. Better off on slow computers.')}${kbdNote(tr(' Im Spiel: Taste G.', ' In a match: key G.'))}</p>
+        <h4>${tr('Textgröße', 'Text size')}</h4>
+        <div class="choice">${[['normal', tr('Normal', 'Normal')], ['gross', tr('Groß', 'Large')], ['sehrgross', tr('Sehr groß', 'Extra large')]].map(([v, l]) => `<button class="${textSize() === v ? 'active' : ''}" data-action="textsize" data-value="${v}">${l}</button>`).join('')}</div>
+        <p class="hint">${tr('Vergrößert Menüs, Vereinsheim, Ticker, Taktik-Blatt und Einblendungen. Das Spielfeld bleibt gleich.', 'Enlarges menus, clubhouse, ticker, tactics sheet and pop-ups. The pitch stays the same.')}</p>
+        <h4>${tr('Bewegung', 'Motion')}</h4>
+        <div class="choice">${toggle('motion', !motionReduced(), tr('Normal', 'Normal'), tr('Reduziert', 'Reduced'))}</div>
+        <p class="hint">${tr('Reduziert schaltet Animationen in Menüs und Einblendungen ab (auch ohne Systemeinstellung).', 'Reduced turns off animations in menus and pop-ups (even without the system setting).')}</p>
         <h4>${tr('Trikots', 'Kits')}</h4>
         <div class="choice">${toggle('safekits', !s.safeKits, tr('Vereinsfarben', 'Club colours'), tr('Farbenblind-sicher', 'Colour-blind safe'))}</div>
         <p class="hint">${tr('Blau gegen Orange mit hellen und dunklen Hosen – gut unterscheidbar auch bei Rot-Grün-Schwäche. Nur die Anzeige ändert sich.', 'Blue against orange with light and dark shorts – easy to tell apart even with red-green colour blindness. Only the display changes.')}</p>

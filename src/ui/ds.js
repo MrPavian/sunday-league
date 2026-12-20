@@ -77,6 +77,41 @@ export function setHaptics(on) {
   }
 }
 
+// Barrierefreiheit (ROADMAP Punkt 58): Textgröße der Menüs und Bewegung reduzieren – gemerkt im Browser, als Attribut am
+// Wurzelelement (CSS in ds.css/style.css). Das Spielfeld selbst bleibt unverändert.
+const TEXT_KEY = 'sunday-league:textsize';
+const MOTION_KEY = 'sunday-league:motion';
+export const TEXT_SIZES = ['normal', 'gross', 'sehrgross'];
+const readPref = (key, fallback) => {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+const writePref = (key, v) => {
+  try {
+    localStorage.setItem(key, v);
+  } catch {
+    // egal
+  }
+};
+export const textSize = () => (TEXT_SIZES.includes(readPref(TEXT_KEY, 'normal')) ? readPref(TEXT_KEY, 'normal') : 'normal');
+export const motionReduced = () => readPref(MOTION_KEY, '0') === '1';
+export function applyAccess(root = globalThis.document?.documentElement) {
+  if (!root) return;
+  root.dataset.textsize = textSize();
+  root.dataset.motion = motionReduced() ? 'reduced' : 'full';
+}
+export function setTextSize(v) {
+  writePref(TEXT_KEY, TEXT_SIZES.includes(v) ? v : 'normal');
+  applyAccess();
+}
+export function setMotionReduced(on) {
+  writePref(MOTION_KEY, on ? '1' : '0');
+  applyAccess();
+}
+
 export function haptic(kind = 'tap', nav = globalThis.navigator) {
   if (!hapticsOn() || typeof nav?.vibrate !== 'function') return false;
   const pattern = HAPTICS[kind] ?? HAPTICS.tap;

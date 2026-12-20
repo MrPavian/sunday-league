@@ -3,7 +3,7 @@
 import { setDifficulty } from '../career/difficulty.js';
 import { langChosen, setLang, tr } from '../core/i18n.js';
 import { saveFile } from '../core/files.js';
-import { button, haptic, hapticsOn, setHaptics, Sheet } from '../ui/ds.js';
+import { button, haptic, hapticsOn, setHaptics, setMotionReduced, setTextSize, Sheet } from '../ui/ds.js';
 import { checkWhatsNew, whatsNewLatestHtml } from '../ui/whatsnew.js';
 import { activeSlot, createCareer, deleteCareer, exportCareer, humanClub, importCareer, loadCareer, restoreBackup, saveCareer, setActiveSlot, slotSummaries } from '../career/career.js';
 import { HALF_MAX, HALF_MIN, MATCH, MATCH_LENGTHS, matchDuration } from '../sim/match.js';
@@ -72,6 +72,8 @@ export function createMenus(ctx) {
             remember('sunday-league:safekits', ctx.colorSafe ? '1' : '0');
             if (ctx.match) showMatch(ctx.match); // Kulisse im Menü sofort umfärben
           }
+          if (key === 'textsize') setTextSize(value); // Barrierefreiheit (ds.js, ROADMAP 58)
+          if (key === 'motion') setMotionReduced(value === 'off');
           if (key === 'haptics') {
             setHaptics(value === 'on');
             haptic('select');

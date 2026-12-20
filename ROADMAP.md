@@ -874,7 +874,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     auf bei Chancen, Trainer und Betreuer reagieren, Zuschauer mit Gesten, Balljungen, Aufwärmen am Rand. Nur Darstellung aus den
     Simulationszuständen (wie Folgeauftrag 7), das Spiel bleibt bitgleich.
 
-58. **Barrierefreiheit prüfen** (M, Nutzerwunsch 2026-12-19): Spiel gegen die Liste von gameaccessibilityguidelines.com
+58. **Barrierefreiheit prüfen** (M, Nutzerwunsch 2026-12-19): ✅ **2026-12-20** Prüfbericht `docs/BARRIEREFREIHEIT.md`;
+    behoben: Textgröße (Normal/Groß/Sehr groß), Bewegung reduzierbar per Einstellung, Gewitterblitz ohne Flackern
+    (`ui/ds.js`, `ds.css`, `tests/barrierefreiheit.test.js`). Offen laut Bericht: getrennte Lautstärkeregler, Kontrast-Option,
+    Einblendungen zum Nachlesen, TalkBack-Test, Tastenbelegung. Ursprünglich: Spiel gegen die Liste von gameaccessibilityguidelines.com
     (Grund/Mittel/Fortgeschritten) durchgehen; vorhanden sind u. a. Farbschutz-Trikots und reduzierte Bewegung. Lücken sammeln und
     beheben, z. B. Textgröße einstellbar, Untertitel zur Sprachausgabe (Stadionsprecher), Bedienung mit einer Hand am Handy,
     Mindestgröße der Tippflächen, Kontraste, Pausieren jederzeit. Ergebnis als Liste mit Stand je Punkt.

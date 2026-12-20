@@ -9,6 +9,7 @@ import { Music } from './audio/Music.js';
 import { createAnnouncer, hasAnnouncer } from './sim/announcer.js';
 import { createOrderFeedback, feedOrderFeedback } from './sim/orderfeedback.js';
 import { announcerMode } from './ui/prefs.js';
+import { applyAccess } from './ui/ds.js';
 import { loadCareer, saveCareer } from './career/career.js';
 import { createRng } from './core/rng.js';
 import { Input } from './input/Input.js';
@@ -96,6 +97,7 @@ const gfx = new DebugOverlay(pixel, { visible: params.has('gfx') });
 
 const shakeDir = new THREE.Vector3();
 let lightMood = null;
+applyAccess(); // Textgröße und Bewegung (ds.js, ROADMAP 58)
 try {
   if (localStorage.getItem('sunday-league:fx') === '0') pixel.setEffects(false);
 } catch {

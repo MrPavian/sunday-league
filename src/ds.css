@@ -310,3 +310,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focu
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+/* Dieselbe Wirkung per Einstellung (ROADMAP 58, ds.js setMotionReduced), auch ohne Systemeinstellung. */
+:root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+/* Größerer Text in Menüs und Blättern (ROADMAP 58, ds.js setTextSize); das Spielfeld und die Spielanzeige bleiben gleich. */
+:root[data-textsize="gross"] :is(#menu, #end, #club .club-body, #club .club-id, #creator, #hire, #settings, #ticker, #saves, .plan-panel, #hud .toast) { zoom: 1.15; }
+:root[data-textsize="sehrgross"] :is(#menu, #end, #club .club-body, #club .club-id, #creator, #hire, #settings, #ticker, #saves, .plan-panel, #hud .toast) { zoom: 1.3; }
