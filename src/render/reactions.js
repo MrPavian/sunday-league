@@ -610,16 +610,21 @@ export const isAerial = (prevBall, pos) => !!prevBall && prevBall.y >= 1.1 && Ma
 // Wer geht zum Schiri? Bis zu zwei Mitspieler des Foulenden (Protest), einer der Gefoulten-Mannschaft bei Elfmeter oder
 // Karte (fordert sie). Nur Feldspieler im Umkreis von 16 m um den Schiri, nie die Beteiligten. Liefert [{ id, kind: 'protest' | 'fordern', x, z }]
 // mit dem Ziel: 2 m vor dem Schiri auf der Linie von der eigenen Stelle (Wege höchstens 6 m: es ist Darstellung, die Simulation hält sie fest).
-export function refCrowd(match, offId, vicId, ref, demand = false) {
+// Rudelbildung (ROADMAP 57, Teil 2): Bei Rot oder Gelb-Rot (mob) kommen mehr – bis zu drei des Foulenden, zwei der anderen
+// Mannschaft, aus bis zu 20 m (Spielwerte). Die Wege bleiben höchstens 6 m lang.
+export const RUDEL = { on: true, own: 3, foe: 2, reach: 20 };
+export function refCrowd(match, offId, vicId, ref, demand = false, mob = false) {
   if (!ref) return [];
   const off = match.players.find((p) => p.id === offId);
   const vic = match.players.find((p) => p.id === vicId);
   if (!off || !vic) return [];
+  const rudel = mob && RUDEL.on;
+  const reach = rudel ? RUDEL.reach : 16;
   const near = (team, n) =>
     match.players
       .filter((p) => p.team === team && p.id !== offId && p.id !== vicId && p.role !== 'gk' && p.state === 'normal')
       .map((p) => ({ p, d: Math.hypot(ref.pos.x - p.pos.x, ref.pos.z - p.pos.z) }))
-      .filter((c) => c.d < 16 && c.d > 2.5)
+      .filter((c) => c.d < reach && c.d > 2.5)
       .sort((a, b) => a.d - b.d)
       .slice(0, n);
   const out = [];
@@ -627,8 +632,8 @@ export function refCrowd(match, offId, vicId, ref, demand = false) {
     const k = Math.min(6, d - 2) / d;
     out.push({ id: p.id, kind, x: p.pos.x + (ref.pos.x - p.pos.x) * k, z: p.pos.z + (ref.pos.z - p.pos.z) * k });
   };
-  for (const c of near(off.team, demand ? 1 : 2)) go(c, 'protest');
-  if (demand) for (const c of near(vic.team, 1)) go(c, 'fordern');
+  for (const c of near(off.team, rudel ? RUDEL.own : demand ? 1 : 2)) go(c, 'protest');
+  if (demand || rudel) for (const c of near(vic.team, rudel ? RUDEL.foe : 1)) go(c, 'fordern');
   return out;
 }
 

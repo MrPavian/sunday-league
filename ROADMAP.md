@@ -883,6 +883,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     🟡 **Teil 1, 2026-12-20** (render/coaches.js `COACH_CHANCES`, render/MatchView.js, tests/animationskurven.test.js): Die Trainer
     reagieren auf Großchancen – Hände an den Kopf bei Pfosten, Latte oder gehaltenem Schuss der eigenen Mannschaft, geballte Faust bei
     der Parade des eigenen Torwarts. Vieles aus der Liste gab es schon (Trösten, Abklatschen bei Wechseln, Aufwärmen, Schiri-Gesten).
+    🟡 **Teil 2, 2026-12-20** (render/reactions.js `RUDEL`, tests/rudel.test.js): Rudelbildung bei Rot und Gelb-Rot – bis zu drei
+    Spieler des Foulenden protestieren, zwei der anderen Mannschaft fordern, aus bis zu 20 m. Zuschauer bei Chancen und Spieler am
+    Schiri nach Karten gab es schon. Offen: Balljungen (Grafik-Budget), weitere Torwartparaden.
 
 58. **Barrierefreiheit prüfen** (M, Nutzerwunsch 2026-12-19): ✅ **2026-12-20** Prüfbericht `docs/BARRIEREFREIHEIT.md`;
     behoben: Textgröße (Normal/Groß/Sehr groß), Bewegung reduzierbar per Einstellung, Gewitterblitz ohne Flackern

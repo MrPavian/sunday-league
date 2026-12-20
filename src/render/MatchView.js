@@ -534,7 +534,7 @@ export class MatchView {
       if (!sentOff) this.addCue(o.id, { g: 'unschuld', from: wt.off[0], to: wt.off[1] });
       if (wt.vic) this.addCue(v.id, { g: 'reklamieren', from: wt.vic[0], to: wt.vic[1] });
       if (ref)
-        for (const c of refCrowd(match, o.id, v.id, ref, plan.penalty || myCards.length > 0)) {
+        for (const c of refCrowd(match, o.id, v.id, ref, plan.penalty || myCards.length > 0, sentOff)) {
           const p = findAnyPlayer(match, c.id);
           this.addCue(c.id, { g: c.kind === 'protest' ? 'reklamieren' : 'schulter', from: 0.3, to: 2.6, mv: { x0: p.pos.x, z0: p.pos.z, x1: c.x, z1: c.z }, face: { x: ref.pos.x, z: ref.pos.z } });
         }
