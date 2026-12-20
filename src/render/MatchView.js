@@ -3,7 +3,7 @@ import { GET_UP } from '../sim/tackles.js';
 import * as THREE from 'three';
 import { ACRO, TRICKS } from '../sim/tricks.js';
 import { len } from '../core/math.js';
-import { advantageGesture, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, mateCelebration, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
+import { advantageGesture, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
 import { allPlayers, findAnyPlayer } from '../sim/squad.js';
 import { attackDir } from '../sim/players.js';
 import { BallView } from './BallView.js';
@@ -45,7 +45,7 @@ import { WeatherFx } from './weather.js';
 
 // Wiederverwendete Animations-Optionen (keine Objekte pro Figur und Bild).
 const ANIM = {};
-const DIVE = { t: 0, side: 1, high: 0, caught: false, rec: null };
+const DIVE = { t: 0, side: 1, high: 0, caught: false, rec: null, oneHand: false };
 const FUMBLE_T = 0.55; // Abpraller: so lange klappen die Hände zurück (s, zählt erst nach dem Hechtsprung)
 const CATCH_T = 0.5; // Fangen: so lange dauert es, bis der Ball an der Brust liegt (s)
 // Linienrichter aus dem Verein (staffFrame): Tempo in m/s, Spielwert.
@@ -1029,6 +1029,7 @@ export class MatchView {
       if (p.diveAnim > 0 && !this.diving.has(p.id)) {
         this.diving.add(p.id);
         m.diveHigh = Math.max(0, Math.min(1, (match.ball.pos.y - 0.35) / 1.1)); // flach oder hoch, je nach Ball
+        m.diveStart = match.time;
         m.diveRec = null;
         this.soil(p.id, 0.1);
         this.effects.splash(p.pos.x + p.facing.x * 0.6, p.pos.z + p.facing.z * 0.6, 6, 1.3, 1.2);
@@ -1160,6 +1161,7 @@ export class MatchView {
         DIVE.high = m.diveHigh ?? 0;
         DIVE.caught = match.ball.holder === p.id;
         DIVE.rec = null;
+        DIVE.oneHand = oneHandDive(DIVE.high, DIVE.caught, p.id, m.diveStart ?? 0);
         m.diveSideView = DIVE.side;
         o.dive = DIVE;
       } else if (m.diveRec && p.state === 'normal' && m.diveRec.t < DIVE_REC) {
@@ -1168,6 +1170,7 @@ export class MatchView {
         DIVE.high = m.diveHigh ?? 0;
         DIVE.caught = match.ball.holder === p.id;
         DIVE.rec = Math.min(1, m.diveRec.t / DIVE_REC);
+        DIVE.oneHand = false;
         o.dive = DIVE;
       } else {
         m.diveRec = null;

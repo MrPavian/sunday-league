@@ -223,6 +223,11 @@ function diveFlight(bn, dive, d, hipY) {
     bn.spine.rotation.set(0.25 * (1 - k), 0, lerp(0.1, 0.12, k) * side);
     arm(bn, 'L', lerp(-1.3, reach, ka), lerp(0.6, 0.2, ka), lerp(-0.4, -0.1, ka));
     arm(bn, 'R', lerp(-1.3, reach, ka), lerp(0.6, 0.2, ka), lerp(-0.4, -0.1, ka));
+    // Einhändig (reactions.js oneHandDive): die obere Hand streckt sich weiter, die untere bleibt angewinkelt am Körper.
+    if (dive.oneHand) {
+      arm(bn, top, lerp(-1.3, reach - 0.2, ka), lerp(0.6, 0.1, ka), lerp(-0.4, 0, ka));
+      arm(bn, low, lerp(-1.3, -0.6, ka), lerp(0.6, 0.4, ka), lerp(-0.4, -1.4, ka));
+    }
     leg(bn, low, lerp(-0.6, -0.2, k), lerp(1.1, 0.7, k), lerp(-0.4, 0.3, k));
     leg(bn, top, lerp(-0.6, 0.1, k), lerp(1.1, 0.15, k), lerp(-0.4, 0.3, k));
   } else {
@@ -236,6 +241,10 @@ function diveFlight(bn, dive, d, hipY) {
     const fwd = reach + 0.15 * f;
     arm(bn, 'L', lerp(fwd, -1.05, tuck), lerp(0.2, -0.28, tuck), lerp(-0.1, -1.25, tuck));
     arm(bn, 'R', lerp(fwd, -1.05, tuck), lerp(0.2, -0.28, tuck), lerp(-0.1, -1.25, tuck));
+    if (dive.oneHand) {
+      arm(bn, top, fwd - 0.2, 0.1, 0);
+      arm(bn, low, -0.6, 0.4, -1.4);
+    }
     leg(bn, low, -0.2 - 0.3 * f, 0.7 + 0.5 * f, 0.3);
     leg(bn, top, 0.1 - 0.4 * f, 0.15 + 0.6 * f, 0.3);
   }

@@ -890,7 +890,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     der Parade des eigenen Torwarts. Vieles aus der Liste gab es schon (Trösten, Abklatschen bei Wechseln, Aufwärmen, Schiri-Gesten).
     🟡 **Teil 2, 2026-12-20** (render/reactions.js `RUDEL`, tests/rudel.test.js): Rudelbildung bei Rot und Gelb-Rot – bis zu drei
     Spieler des Foulenden protestieren, zwei der anderen Mannschaft fordern, aus bis zu 20 m. Zuschauer bei Chancen und Spieler am
-    Schiri nach Karten gab es schon. Offen: Balljungen (Grafik-Budget), weitere Torwartparaden.
+    Schiri nach Karten gab es schon.
+    🟡 **Teil 3, 2026-12-20** (render/reactions.js `ONE_HAND`, render/player/keeper.js, tests/paraden.test.js): einhändige Parade – bei
+    hohen Bällen, die er nicht fängt, streckt sich der Torwart in 60 % der Sprünge nur mit der oberen Hand (Spielwert). Offen: Balljungen
+    (Grafik-Budget), Fußabwehr.
 
 58. **Barrierefreiheit prüfen** (M, Nutzerwunsch 2026-12-19): ✅ **2026-12-20** Prüfbericht `docs/BARRIEREFREIHEIT.md`;
     behoben: Textgröße (Normal/Groß/Sehr groß), Bewegung reduzierbar per Einstellung, Gewitterblitz ohne Flackern

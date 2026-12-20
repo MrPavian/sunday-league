@@ -476,6 +476,11 @@ export function variation(...keys) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+// Einhändige Parade (ROADMAP 57): Bei hohen Bällen (Ballhöhe-Anteil ≥ ONE_HAND.high) streckt sich der Torwart in ONE_HAND.share der
+// Fälle nur mit der oberen Hand – nur, wenn er den Ball nicht fängt. Feste Variation je Sprung (Spieler, Startzeit). Spielwerte.
+export const ONE_HAND = { on: true, high: 0.45, share: 0.6 };
+export const oneHandDive = (high, caught, id, t) => ONE_HAND.on && !caught && high >= ONE_HAND.high && variation('hand', id, Math.round(t * 60)) < ONE_HAND.share;
+
 // Zeiten des Sturzes (PlayerModel.js fallPose): Ruck/Stoß, Fall, Liegen, Aufstehen; Taumeln dauert stumble.
 // Zusammen ≈ 1,46 s – kurz genug, dass der Gefoulte beim Freistoß (Pause 1,3 s) wieder steht.
 export const FALL = { yank: 0.3, down: 0.32, lie: 0.22, up: 0.62, stumble: 0.95 };
