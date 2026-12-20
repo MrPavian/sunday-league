@@ -481,6 +481,17 @@ export function variation(...keys) {
 export const ONE_HAND = { on: true, high: 0.45, share: 0.6 };
 export const oneHandDive = (high, caught, id, t) => ONE_HAND.on && !caught && high >= ONE_HAND.high && variation('hand', id, Math.round(t * 60)) < ONE_HAND.share;
 
+// Breitmachen im Eins-gegen-eins (ROADMAP 57): Wirft sich der Torwart einem Dribbler vor die Füße (Gegner am Ball höchstens
+// BLOCK_DIVE.carrier m vom Ball, Ball flach und höchstens BLOCK_DIVE.near m vom Torwart), hechtet er nicht zur Seite, sondern
+// spreizt Beine und Arme vor dem Schützen. Spielwerte.
+export const BLOCK_DIVE = { on: true, carrier: 1.2, near: 2.5 };
+export function blockDive(match, gk) {
+  if (!BLOCK_DIVE.on) return false;
+  const b = match.ball;
+  if (b.pos.y > 0.5 || Math.hypot(b.pos.x - gk.pos.x, b.pos.z - gk.pos.z) > BLOCK_DIVE.near) return false;
+  return match.players.some((o) => o.team !== gk.team && o.role !== 'gk' && o.state === 'normal' && Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < BLOCK_DIVE.carrier);
+}
+
 // Zeiten des Sturzes (PlayerModel.js fallPose): Ruck/Stoß, Fall, Liegen, Aufstehen; Taumeln dauert stumble.
 // Zusammen ≈ 1,46 s – kurz genug, dass der Gefoulte beim Freistoß (Pause 1,3 s) wieder steht.
 export const FALL = { yank: 0.3, down: 0.32, lie: 0.22, up: 0.62, stumble: 0.95 };

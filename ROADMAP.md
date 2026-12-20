@@ -892,8 +892,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Spieler des Foulenden protestieren, zwei der anderen Mannschaft fordern, aus bis zu 20 m. Zuschauer bei Chancen und Spieler am
     Schiri nach Karten gab es schon.
     🟡 **Teil 3, 2026-12-20** (render/reactions.js `ONE_HAND`, render/player/keeper.js, tests/paraden.test.js): einhändige Parade – bei
-    hohen Bällen, die er nicht fängt, streckt sich der Torwart in 60 % der Sprünge nur mit der oberen Hand (Spielwert). Offen: Balljungen
-    (Grafik-Budget), Fußabwehr.
+    hohen Bällen, die er nicht fängt, streckt sich der Torwart in 60 % der Sprünge nur mit der oberen Hand (Spielwert). Breitmachen
+    (`BLOCK_DIVE`): wirft er sich einem Dribbler vor die Füße, spreizt er Beine und Arme statt zur Seite zu hechten. Offen: Balljungen
+    (Grafik-Budget).
 
 58. **Barrierefreiheit prüfen** (M, Nutzerwunsch 2026-12-19): ✅ **2026-12-20** Prüfbericht `docs/BARRIEREFREIHEIT.md`;
     behoben: Textgröße (Normal/Groß/Sehr groß), Bewegung reduzierbar per Einstellung, Gewitterblitz ohne Flackern

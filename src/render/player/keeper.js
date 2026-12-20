@@ -165,10 +165,31 @@ export function keeperDiveLayer(st) {
     // Arme am Ende der Landung: gefangen an der Brust, sonst noch lang.
     const armEnd = dive.caught ? [-1.05, -0.28, -1.25] : [reach + 0.15, 0.2, -0.1];
     const d = { side, high, lie, reach, roll, low, top, armEnd };
-    if (dive.rec != null) diveRise(bn, dive, d, hipY);
+    if (dive.block && dive.rec == null) blockSpread(bn, dive, hipY);
+    else if (dive.rec != null) diveRise(bn, dive, d, hipY);
     else diveFlight(bn, dive, d, hipY);
     st.face = 'effort';
   }
+}
+
+// Breitmachen vor dem Dribbler (reactions.js blockDive, dive.t 0,5 → 0): tief in die Knie, ein Knie fast am Boden, das andere Bein
+// lang zur Seite, Arme gespreizt nach unten – füllt die Lücke vor dem Ball. Am Ende kommt er wieder hoch.
+function blockSpread(bn, dive, hipY) {
+  const pr = Math.min(1, Math.max(0, 1 - dive.t / 0.5));
+  const k = smooth(0, 0.3, pr) * (1 - smooth(0.8, 1, pr));
+  const side = dive.side;
+  const out = side > 0 ? 'L' : 'R'; // Bein zur Ballseite lang
+  const knee = out === 'L' ? 'R' : 'L';
+  bn.hips.position.y = hipY - 0.42 * k;
+  bn.hips.rotation.set(0, 0, side * 0.12 * k);
+  bn.spine.rotation.set(0.35 * k, 0, 0);
+  bn.head.rotation.x = -0.2 * k;
+  leg(bn, out, -0.35 * k, 0.25 * k, 0.2 * k);
+  bn[`upperLeg${out}`].rotation.z = (out === 'L' ? -1 : 1) * 0.95 * k;
+  leg(bn, knee, -0.9 * k, 2.0 * k, -0.6 * k);
+  bn[`upperLeg${knee}`].rotation.z = (knee === 'L' ? -1 : 1) * 0.25 * k;
+  arm(bn, 'L', -0.35 * k, 1.05 * k, -0.15 * k);
+  arm(bn, 'R', -0.35 * k, 1.05 * k, -0.15 * k);
 }
 
 // Abrollen und Aufstehen nach dem Hechtsprung (dive.rec 0 → 1).
