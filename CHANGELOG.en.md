@@ -6,6 +6,17 @@ What has changed in Sunday League – newest delivery first, in plain player lan
 The most recent weeks are covered in detail, the early days of the game (25 September to 6 October) briefly.
 In the game, the same highlights are under **Settings → What's new**.
 
+## 2026-12-20-1 – Club history, coach editor, accessibility and new sounds
+
+### Changed
+- **Club history** (career/records.js, photo wall in clubhouse/club.js, ROADMAP 39/40): club records with announcement and museum, a photo wall per season.
+- **Crises and a say for the players** (career/clubarcs.js, career/council.js, vice-captain in captain.js; ROADMAP 43/44): three club stories (sponsor, pitch, talent), players' council, vice-captain.
+- **Coach editor and boots** (CoachCreator.js, render/player/model.js `BOOT_MODELS`): hairstyle, receding hairline, height, build, six boot models.
+- **Accessibility** (docs/BARRIEREFREIHEIT.md, ROADMAP 58): text size, reduced motion, high contrast, separate volumes, messages to read again, thunderstorms without flicker; volume bug (NaN) fixed.
+- **New sounds** (audio/Sound.js, ROADMAP 60): offside double whistle, block, boards, concern at injuries, tactics hint.
+- **Live ticker** (sim/commentary.js, sim/touchline.js, ROADMAP 56): more variants, blocked shots, voices around the pitch, weather, a question after a sending-off.
+- **3D and messages** (render/coaches.js, render/reactions.js `RUDEL`, ds.css curves; ROADMAP 57/59): managers react to big chances, a crowd round the referee after a red card, smooth messages. Simulation unchanged (bit-identical).
+
 ## 2026-12-19-2 – Tactics you can see: effects in the menu, hints in the match, one line on the match
 
 ### Changed

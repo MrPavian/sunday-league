@@ -6,6 +6,17 @@ Was sich in Sunday League geändert hat – neueste Lieferung oben, in normaler 
 Die jüngsten Wochen stehen ausführlich da, die frühen Tage des Spiels (25. September bis 6. Oktober) kompakt.
 Im Spiel findest du dieselben Highlights unter **Einstellungen → Was ist neu**.
 
+## 2026-12-20-1 – Vereinsgeschichte, Trainer-Editor, Barrierefreiheit und neue Töne
+
+### Geändert
+- **Vereinsgeschichte** (career/records.js, Fotowand in clubhouse/club.js, ROADMAP 39/40): Vereinsrekorde mit Ansage und Museum, Fotowand je Saison.
+- **Krisen und Mitsprache** (career/clubarcs.js, career/council.js, Ersatzkapitän in captain.js; ROADMAP 43/44): drei Vereinsgeschichten (Sponsor, Platz, Talent), Spielerrat, Ersatzkapitän.
+- **Trainer-Editor und Schuhe** (CoachCreator.js, render/player/model.js `BOOT_MODELS`): Frisur, Halbglatze, Größe, Statur, sechs Schuhmodelle.
+- **Barrierefreiheit** (docs/BARRIEREFREIHEIT.md, ROADMAP 58): Textgröße, Bewegung reduzieren, hoher Kontrast, getrennte Lautstärken, Meldungen zum Nachlesen, Gewitter ohne Flackern; Lautstärke-Fehler (NaN) behoben.
+- **Neue Töne** (audio/Sound.js, ROADMAP 60): Abseits-Doppelpfiff, Block, Bande, Sorge bei Verletzung, Taktik-Hinweis.
+- **Liveticker** (sim/commentary.js, sim/touchline.js, ROADMAP 56): mehr Fassungen, geblockter Schuss, Stimmen am Platz, Wetter, Frage bei Platzverweis.
+- **3D und Einblendungen** (render/coaches.js, render/reactions.js `RUDEL`, ds.css-Kurven; ROADMAP 57/59): Trainer bei Großchancen, Rudelbildung bei Rot, weiche Einblendungen. Simulation unverändert (bitgleich).
+
 ## 2026-12-19-2 – Taktik sichtbar: Wirkung im Menü, Hinweise im Spiel, ein Satz zum Spiel
 
 ### Geändert
