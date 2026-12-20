@@ -481,6 +481,12 @@ kbd {
 .stories li::marker { content: '» '; }
 
 /* Vorfälle im Spiel */
+.toast.pop { animation: toast-in var(--dur) var(--ease-out); }
+.toast.pop.big { animation: toast-big 0.42s var(--ease-back); }
+.toast.out { animation: toast-out var(--dur-out) var(--ease-in) forwards; }
+@keyframes toast-in { from { opacity: 0; transform: translateX(-50%) translateY(10px); } }
+@keyframes toast-big { from { opacity: 0; transform: translateX(-50%) scale(0.6); } }
+@keyframes toast-out { to { opacity: 0; transform: translateX(-50%) translateY(-8px); } }
 .toast.long { font-size: 22px; white-space: normal; width: min(760px, 86vw); text-align: center; line-height: 1.25; }
 .flash { position: absolute; inset: 0; background: #eef4ff; opacity: 0; pointer-events: none; }
 .flash.on { animation: lightning 0.7s steps(4) forwards; }
@@ -955,7 +961,7 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
 @media (max-width: 520px) { .sub-cols { grid-template-columns: 1fr; } }
 
 /* Lagekarte des Co-Trainers: was passiert, drei große Antworten, läuft von selbst ab. */
-#shoutbar .coach-card { position: relative; align-self: center; width: min(620px, 100%); pointer-events: auto; background: rgba(22, 24, 28, 0.95); border: 3px solid #000; border-left: 6px solid var(--accent); box-shadow: 4px 4px 0 #000; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; animation: card-in 0.25s steps(3); }
+#shoutbar .coach-card { position: relative; align-self: center; width: min(620px, 100%); pointer-events: auto; background: rgba(22, 24, 28, 0.95); border: 3px solid #000; border-left: 6px solid var(--accent); box-shadow: 4px 4px 0 #000; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; animation: card-in var(--dur) var(--ease-out); }
 #shoutbar .coach-card[hidden] { display: none; }
 @keyframes card-in { from { transform: translateY(24px); opacity: 0; } }
 #shoutbar .coach-card header { display: flex; justify-content: space-between; align-items: center; }

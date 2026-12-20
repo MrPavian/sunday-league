@@ -377,12 +377,14 @@ export class MatchView {
     if (this.coaches?.length) {
       const teamOf = (id) => findAnyPlayer(match, id)?.team;
       for (const e of match.events) {
+        if (e.type === 'shot' || (e.type === 'header' && e.onGoal)) this.coachShotTeam = teamOf(e.playerId);
         for (const c of this.coaches) {
-          const cue = coachCue(c.team, e, teamOf, match.coachHeat ?? 0);
+          const cue = coachCue(c.team, e, teamOf, match.coachHeat ?? 0, this.coachShotTeam ?? null);
           if (cue && (!c.st.cue || c.st.cue.prio <= cue.prio)) c.st.cue = cue;
           if (e.type === 'coachclash') c.st.clashT = COACH.clash;
           if (e.type === 'coachcard' && e.team === c.team && e.color === 'red') c.st.gone = true;
         }
+        if (e.type === 'goal' || e.type === 'save' || e.type === 'post' || e.type === 'bar') this.coachShotTeam = null;
       }
     }
     if (this.tigerSt) {

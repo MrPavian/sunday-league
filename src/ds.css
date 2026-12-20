@@ -63,6 +63,11 @@
   --dur-fast: 0.12s;
   --dur: 0.22s;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Kurven nach easings.net (ROADMAP 59): easeOutCubic zum Erscheinen, easeInCubic zum Verschwinden, easeOutBack sparsam für Jubel. */
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-in: cubic-bezier(0.32, 0, 0.67, 0);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-out: 0.16s;
 }
 
 /* ---------- Typografie ---------- */

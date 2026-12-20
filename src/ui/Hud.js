@@ -20,6 +20,8 @@ export const halfLabel = (match) => (match.extra ? tr('Verlängerung', 'Extra ti
 
 const HISTORY = 12; // so viele Einblendungen bleiben zum Nachlesen
 
+const TOAST_OUT_MS = 160; // Dauer des Ausblendens (Spielwert, wie --dur-out)
+
 export class Hud {
   constructor(root) {
     root.innerHTML = `
@@ -132,6 +134,12 @@ export class Hud {
     const el = this.$('.toast');
     el.textContent = text;
     el.classList.toggle('long', text.length > 40);
+    // Animationskurven (ROADMAP 59): erscheinen mit ease-out, wichtige Meldungen (Tor) mit leichtem Nachfedern („back“).
+    clearTimeout(this.toastOut);
+    for (const c of ['pop', 'big', 'out']) el.classList.toggle(c, false);
+    void el.offsetWidth; // Animation neu starten
+    el.classList.toggle('pop', true);
+    el.classList.toggle('big', priority >= 3);
     el.hidden = false;
     this.toastTimer = seconds;
   }
@@ -147,10 +155,18 @@ export class Hud {
   }
 
   hideToast() {
-    this.$('.toast').hidden = true;
+    const el = this.$('.toast');
     this.toastTimer = 0;
     const next = this.toastQueue?.shift();
-    if (next) this.toast(next.text, next.seconds, next.priority);
+    if (next) return this.toast(next.text, next.seconds, next.priority);
+    // Verschwinden mit ease-in, danach ausblenden (bei reduzierter Bewegung sofort).
+    if (el.hidden) return;
+    el.classList.toggle('pop', false);
+    el.classList.toggle('big', false);
+    el.classList.toggle('out', true);
+    clearTimeout(this.toastOut);
+    const reduced = typeof document !== 'undefined' && document.documentElement.dataset.motion === 'reduced';
+    this.toastOut = setTimeout(() => ((el.hidden = true), el.classList.toggle('out', false)), reduced ? 0 : TOAST_OUT_MS);
   }
 
   handleEvents(match) {

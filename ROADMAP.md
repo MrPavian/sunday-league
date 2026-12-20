@@ -880,6 +880,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Torwart-Paraden mehr Formen, Diskussion mit dem Schiri, Rudelbildung, Trösten nach Fehlern, Abklatschen bei Wechseln, Bank steht
     auf bei Chancen, Trainer und Betreuer reagieren, Zuschauer mit Gesten, Balljungen, Aufwärmen am Rand. Nur Darstellung aus den
     Simulationszuständen (wie Folgeauftrag 7), das Spiel bleibt bitgleich.
+    🟡 **Teil 1, 2026-12-20** (render/coaches.js `COACH_CHANCES`, render/MatchView.js, tests/animationskurven.test.js): Die Trainer
+    reagieren auf Großchancen – Hände an den Kopf bei Pfosten, Latte oder gehaltenem Schuss der eigenen Mannschaft, geballte Faust bei
+    der Parade des eigenen Torwarts. Vieles aus der Liste gab es schon (Trösten, Abklatschen bei Wechseln, Aufwärmen, Schiri-Gesten).
 
 58. **Barrierefreiheit prüfen** (M, Nutzerwunsch 2026-12-19): ✅ **2026-12-20** Prüfbericht `docs/BARRIEREFREIHEIT.md`;
     behoben: Textgröße (Normal/Groß/Sehr groß), Bewegung reduzierbar per Einstellung, Gewitterblitz ohne Flackern
@@ -891,6 +894,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 59. **Animationskurven** (S, Nutzerwunsch 2026-12-19; gehört zu 57): Einblendungen, Torjubel, Karten, Taktik-Hinweise und
     Menüwechsel mit passenden Kurven (easings.net: ease-out für Erscheinen, ease-in für Verschwinden, „back“/„elastic“ sparsam für
     Jubel). Nur Darstellung, Spiel bleibt gleich; reduzierte Bewegung schaltet sie ab.
+    ✅ **2026-12-20** (ds.css `--ease-out`/`--ease-in`/`--ease-back`, ui/Hud.js, style.css): Meldungen erscheinen mit
+    easeOutCubic, Tore und wichtige Meldungen mit easeOutBack, verschwinden mit easeInCubic; Trainerkarten gleiten statt zu springen.
 60. **Mehr Soundeffekte** (M, Nutzerwunsch 2026-12-19): ✅ **2026-12-20** Teil 1 (`audio/Sound.js`, `tests/soundeffekte.test.js`):
     Abseits-Doppelpfiff, geblockter Schuss, Ball an Bande/Wand (beim Aufprall), Raunen bei Verletzung, Zweiklang beim
     Taktik-Hinweis; alles im Code erzeugt, über den Effekte-Regler. Menü-Klicks bewusst weggelassen (Vibration reicht). Ursprünglich: Ton entsteht bisher im Code (`src/audio/Sound.js`, keine Tondateien).

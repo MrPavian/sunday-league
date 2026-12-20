@@ -46,7 +46,10 @@ export function coachIdle(t, heat = 0) {
 }
 
 // Reaktion auf ein Ereignis des Spiels (Geste, Dauer, Vorrang). teamOf: Spieler-ID → Mannschaft.
-export function coachCue(team, e, teamOf, heat = 0) {
+// shotTeam: Mannschaft des letzten Schusses (für Pfosten/Latte, die keinen Spieler tragen). Großchancen (ROADMAP 57): Hände an
+// den Kopf beim eigenen Pfosten/Latte oder der gehaltenen Chance, geballte Faust bei der Parade des eigenen Torwarts.
+export const COACH_CHANCES = { on: true };
+export function coachCue(team, e, teamOf, heat = 0, shotTeam = null) {
   const cue = (gesture, time, prio, face) => ({ gesture, time, prio, ...(face ? { face } : {}) });
   switch (e.type) {
     case 'goal': {
@@ -58,6 +61,12 @@ export function coachCue(team, e, teamOf, heat = 0) {
       return teamOf(e.playerId) === team ? cue('unschuld', 1.6, 1) : null;
     case 'card':
       return teamOf(e.playerId) === team ? cue('reklamieren', 2.2, 2, 'angry') : null;
+    case 'post':
+    case 'bar':
+      return COACH_CHANCES.on && shotTeam === team ? cue('haende', 1.8, 1, 'sad') : null;
+    case 'save':
+      if (!COACH_CHANCES.on || shotTeam == null) return null;
+      return teamOf(e.playerId) === team ? cue('geballt', 1.2, 1, 'happy') : shotTeam === team ? cue('haende', 1.6, 1, 'sad') : null;
     case 'coachclash':
       return cue('schimpfen', COACH.clash, 4, 'angry');
     case 'coachcard':
