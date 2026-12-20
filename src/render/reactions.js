@@ -448,8 +448,23 @@ export function duelPairs(match) {
   }
   if (!foe) return out;
   const k = clamp01((DUEL_FAR - fd) / (DUEL_FAR - DUEL_NEAR));
-  out.push({ id: c.id, foe: foe.id, k, shield: !!c.shielding }, { id: foe.id, foe: c.id, k, shield: false });
+  const hold = duelHold(c, foe, match.time);
+  out.push({ id: c.id, foe: foe.id, k, shield: !!c.shielding, held: hold }, { id: foe.id, foe: c.id, k, shield: false, hold });
   return out;
+}
+
+// Am Trikot halten ohne Foul (ROADMAP 57): Läuft der Gegner neben oder hinter dem Ballführenden her (nicht vor ihm, gemessen an
+// dessen Laufrichtung), greift er in HOLD.share der Zweikämpfe mit der Hand ans Trikot; der Ballführende schüttelt den Arm ab.
+// Fest je Paar und Zeitfenster von HOLD.window s. Nur Darstellung, Spielwerte.
+export const HOLD = { on: true, share: 0.4, window: 2, ahead: 0.3 };
+export function duelHold(c, foe, time) {
+  if (!HOLD.on) return false;
+  const v = Math.hypot(c.vel?.x ?? 0, c.vel?.z ?? 0);
+  if (v < 1) return false;
+  const dx = foe.pos.x - c.pos.x, dz = foe.pos.z - c.pos.z;
+  const d = Math.hypot(dx, dz) || 1;
+  if ((dx * c.vel.x + dz * c.vel.z) / (d * v) > HOLD.ahead) return false; // steht vor ihm: kein Halten
+  return variation('hold', c.id, foe.id, Math.floor(time / HOLD.window)) < HOLD.share;
 }
 
 // Richtung zum Gegner in der Figur (0 = vorn, positiv = rechts), aus Blickwinkel a (Bogenmaß, wie

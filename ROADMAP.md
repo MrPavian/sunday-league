@@ -895,7 +895,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     hohen Bällen, die er nicht fängt, streckt sich der Torwart in 60 % der Sprünge nur mit der oberen Hand (Spielwert). Breitmachen
     (`BLOCK_DIVE`): wirft er sich einem Dribbler vor die Füße, spreizt er Beine und Arme statt zur Seite zu hechten.
     🟡 **Teil 4, 2026-12-20** (render/reactions.js `slideDodger`, animate.js `hopLayer`, tests/ausweichen.test.js): Weicht ein Dribbler einer
-    Grätsche aus (tackles.js SLIDE_DODGE, gemessen 14 in 40 Spielen), springt er jetzt sichtbar drüber. Offen: Balljungen (Grafik-Budget).
+    Grätsche aus (tackles.js SLIDE_DODGE, gemessen 14 in 40 Spielen), springt er jetzt sichtbar drüber. Am Trikot halten ohne Foul
+    (`HOLD`, tests/trikothalten.test.js): Läuft der Gegner neben oder hinter dem Ballführenden, greift er in 40 % der Zweikämpfe ans
+    Trikot, der Ballführende schlägt den Arm weg (Spielwerte). Offen: Balljungen (Grafik-Budget).
 
 58. **Barrierefreiheit prüfen** (M, Nutzerwunsch 2026-12-19): ✅ **2026-12-20** Prüfbericht `docs/BARRIEREFREIHEIT.md`;
     behoben: Textgröße (Normal/Groß/Sehr groß), Bewegung reduzierbar per Einstellung, Gewitterblitz ohne Flackern

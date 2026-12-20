@@ -662,7 +662,9 @@ export class MatchView {
     let want = 0;
     let foe = null;
     let shield = 0;
-    for (const d of duels) if (d.id === p.id) (want = d.k), (foe = d.foe), (shield = d.shield ? 1 : 0);
+    let hold = 0;
+    let held = 0;
+    for (const d of duels) if (d.id === p.id) (want = d.k), (foe = d.foe), (shield = d.shield ? 1 : 0), (hold = d.hold ? 1 : 0), (held = d.held ? 1 : 0);
     const b = m.duelBurst;
     if (b && (b.t -= dt) > 0) {
       want = 1;
@@ -672,6 +674,8 @@ export class MatchView {
     m.duelK = k + (want - k) * Math.min(1, dt * (want > k ? DUEL_ON : DUEL_OFF));
     m.duelPush = b ? Math.max(0, b.t / DUEL_BURST) : Math.max(0, (m.duelPush ?? 0) - dt / DUEL_BURST);
     m.duelShield = (m.duelShield ?? 0) + (shield - (m.duelShield ?? 0)) * Math.min(1, dt * 6);
+    m.duelHold = (m.duelHold ?? 0) + (hold - (m.duelHold ?? 0)) * Math.min(1, dt * 6);
+    m.duelHeld = (m.duelHeld ?? 0) + (held - (m.duelHeld ?? 0)) * Math.min(1, dt * 6);
     o.duel = 0;
     o.duelPush = 0;
     if (foe != null) m.duelFoe = foe;
@@ -689,6 +693,8 @@ export class MatchView {
     o.duelDir = Math.atan2(m.duelX, m.duelZ);
     o.duelShield = m.duelShield;
     o.duelPush = m.duelPush;
+    o.duelHold = m.duelHold;
+    o.duelHeld = m.duelHeld;
   }
 
   // Kontakt im Zweikampf: kurzer Stoß (Schulter rein), auch wenn der Ball danach schon weg ist.
