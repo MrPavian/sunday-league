@@ -20,6 +20,10 @@ const vary = (tl, key, list) => {
   return list[h % list.length];
 };
 
+// Platzverweis als Frage (ROADMAP 56, Textmodus): eigene Rote Karte → umstellen? Gegnerische → Überzahl nutzen? Nur eine Frage,
+// die Antwort nutzt vorhandene Mittel (Grundhaltung, Zuruf). Schalter für den Vergleich.
+export const RED_MOMENT = { on: true };
+
 export function createTouchline(m, team) {
   enableManager(m, team);
   m.ticker = true; // Wechsel fragt der Ticker selbst (subDecision), keine Wechselkarten des Co-Trainers (coachfeed.js)
@@ -44,8 +48,10 @@ export function checkDecision(tl, events) {
   const pen = events.some((e) => e.type === 'setpiece' && e.kind === 'penalty' && e.team === team) && m.setPiece?.type === 'penalty' && !m.setPiece.taken;
   const fk = events.some((e) => e.type === 'setpiece' && e.kind === 'freekick' && e.team === team) && m.setPiece?.type === 'freekick' && !m.setPiece.taken && m.wallIds?.length;
   const booked = events.map((e) => (e.type === 'card' && e.color === 'yellow' ? m.players.find((p) => p.id === e.playerId && p.team === team && p.state !== 'off') : null)).find(Boolean);
+  const red = RED_MOMENT.on && events.map((e) => (e.type === 'card' && (e.color === 'red' || e.color === 'yellowred') ? m.players.find((p) => p.id === e.playerId) : null)).find(Boolean);
   if (pen) d = penaltyDecision(tl);
   else if (fk) d = freeKickDecision(tl);
+  else if (red && minute < 88) d = redDecision(tl, red);
   else if (booked) d = yellowDecision(tl, booked);
   else if (minute >= 2 && once('start')) d = startDecision(tl);
   else if (events.some((e) => e.type === 'halftime') && once('halftime')) d = halftimeDecision(tl);
@@ -331,6 +337,36 @@ function finaleDecision(tl) {
           opt(tl.m.mentality, tr('Geduld – die Chance kommt', 'Patience – the chance will come'), tr('Der Trainer bleibt ruhig auf der Bank sitzen.', 'The manager stays calmly on the bench.')),
           opt('defensive', tr(d === 0 ? 'Den Punkt sichern' : 'Nicht noch höher verlieren', d === 0 ? 'Settle for the point' : 'Avoid a heavier defeat'), tr('Der Trainer macht die Geste fürs Zurückziehen.', 'The manager signals to drop back.')),
         ],
+  };
+}
+
+function redDecision(tl, p) {
+  const own = p.team === tl.team;
+  const opt = (value, label, line, extra) => ({ label, line, apply: (m) => (setMentality(m, value), extra?.(m)) });
+  const keep = tl.m.mentality ?? 'normal';
+  if (own) return {
+    id: 'red-own',
+    question: vary(tl, 'red-own', [
+      tr(`Rot für ${surname(p)}! Wir sind nur noch zu zehnt, ${board(tl)}. Wie reagierst du?`, `Red for ${surname(p)}! We're down a man, ${board(tl)}. How do you react?`),
+      tr(`${surname(p)} muss runter. Einer weniger bei ${board(tl)} – was jetzt?`, `${surname(p)} is sent off. One man short at ${board(tl)} – what now?`),
+    ]),
+    options: [
+      opt('defensive', tr('Kompakt stehen', 'Stay compact'), tr('Der Trainer zieht die Reihen zusammen: „Eng stehen, jeder läuft einen Meter mehr!"', 'The manager pulls the lines together: "Stay tight, everyone runs an extra yard!"')),
+      opt(keep, tr('Nichts ändern', 'No change'), tr('Der Trainer bleibt ruhig: „Weiter wie bisher, wir schaffen das auch zu zehnt."', 'The manager stays calm: "Carry on, we can do this with ten."')),
+      opt('offensive', tr('Jetzt erst recht!', 'Now more than ever!'), tr('Von der Seitenlinie: „Jetzt erst recht! Zeigt es denen!"', 'From the touchline: "Now more than ever! Show them!"'), call('press')),
+    ],
+  };
+  return {
+    id: 'red-opp',
+    question: vary(tl, 'red-opp', [
+      tr(`Rot für ${surname(p)} beim Gegner! Überzahl bei ${board(tl)}. Was machst du daraus?`, `Red for ${surname(p)} on their side! We have an extra man at ${board(tl)}. What do you make of it?`),
+      tr(`Die sind nur noch zu zehnt, ${board(tl)}. Deine Ansage?`, `They're down to ten, ${board(tl)}. Your call?`),
+    ]),
+    options: [
+      opt('offensive', tr('Druck machen!', 'Turn up the pressure!'), tr('Der Trainer winkt alle nach vorne: „Jetzt laufen die sich tot!"', 'The manager waves everyone forward: "Now run them into the ground!"'), call('forward')),
+      opt(keep, tr('Ball laufen lassen', 'Let the ball do the work'), tr('Von der Seitenlinie: „Geduld! Ball laufen lassen, die müssen mehr rennen."', 'From the touchline: "Patience! Pass it around, they have to run more."')),
+      opt(keep, tr('Über die Flügel', 'Use the wings'), tr('Von der Seitenlinie: „Breit machen, über außen!"', 'From the touchline: "Spread out, go wide!"'), call('wide')),
+    ],
   };
 }
 

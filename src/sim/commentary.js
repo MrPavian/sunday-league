@@ -18,13 +18,14 @@ const last = (p) => p.name.split(' ').slice(1).join(' ') || p.name;
 
 const pools = {
   save: tr(
-    ['{gk} ist unten und hält.', '{gk} pariert stark!', 'Glanzparade von {gk}!', '{gk} faustet den Ball weg.', '{gk} ist zur Stelle.'],
-    ['{gk} gets down and saves.', 'Strong save from {gk}!', 'Superb stop by {gk}!', '{gk} punches it clear.', '{gk} is equal to it.'],
+    ['{gk} ist unten und hält.', '{gk} pariert stark!', 'Glanzparade von {gk}!', '{gk} faustet den Ball weg.', '{gk} ist zur Stelle.', '{gk} reißt die Arme hoch – gehalten!', 'Mit der Fußspitze! {gk} lenkt ihn um den Pfosten.', '{gk} bleibt lange stehen und hat ihn.'],
+    ['{gk} gets down and saves.', 'Strong save from {gk}!', 'Superb stop by {gk}!', '{gk} punches it clear.', '{gk} is equal to it.', '{gk} throws up an arm – saved!', 'With the toes! {gk} turns it round the post.', '{gk} stays big and keeps it out.'],
   ),
-  punch: tr(['{gk} steigt hoch und faustet den Ball weg!', 'Fäuste raus – {gk} klärt im Getümmel.', '{gk} faustet, der Ball fliegt bis zur Mittellinie.'], ['{gk} rises and punches it away!', 'Fists out – {gk} clears in the crowd.', '{gk} punches, the ball flies to halfway.']),
-  high: tr(['{gk} pflückt den Ball aus der Luft.', 'Hoch gesprungen – {gk} hat ihn.', '{gk} holt sich den hohen Ball.'], ['{gk} plucks it out of the air.', 'Up he goes – {gk} has it.', '{gk} claims the high ball.']),
-  catch: tr(['{gk} fängt sicher.', 'Kein Problem für {gk}.', '{gk} packt zu.'], ['{gk} holds on comfortably.', 'No trouble for {gk}.', '{gk} gathers it.']),
-  wide: tr(['Knapp vorbei!', 'Drüber. Weit drüber.', 'Vorbei – der Ball rollt bis zum Zaun.', 'Das war eher eine Flanke.'], ['Just wide!', 'Over. Well over.', 'Wide – the ball rolls all the way to the fence.', 'That was more of a cross.']),
+  punch: tr(['{gk} steigt hoch und faustet den Ball weg!', 'Fäuste raus – {gk} klärt im Getümmel.', '{gk} faustet, der Ball fliegt bis zur Mittellinie.', '{gk} faustet beidhändig, die Abwehr atmet durch.', 'Weg mit dem Ding – {gk} boxt ihn raus.'], ['{gk} rises and punches it away!', 'Fists out – {gk} clears in the crowd.', '{gk} punches, the ball flies to halfway.', '{gk} punches with both fists, the defence breathes again.', 'Get rid – {gk} boxes it clear.']),
+  high: tr(['{gk} pflückt den Ball aus der Luft.', 'Hoch gesprungen – {gk} hat ihn.', '{gk} holt sich den hohen Ball.', '{gk} kommt raus und fängt die Flanke.', 'Sicher in der Luft: {gk}.'], ['{gk} plucks it out of the air.', 'Up he goes – {gk} has it.', '{gk} claims the high ball.', '{gk} comes off the line and catches the cross.', 'Safe hands in the air: {gk}.']),
+  catch: tr(['{gk} fängt sicher.', 'Kein Problem für {gk}.', '{gk} packt zu.', '{gk} nimmt ihn auf und schaut sich um.', 'Gefangen. {gk} lässt sich Zeit.', '{gk} hält fest, als wäre es ein Ei.'], ['{gk} holds on comfortably.', 'No trouble for {gk}.', '{gk} gathers it.', '{gk} gathers and looks up.', 'Caught. {gk} takes their time.', '{gk} holds on as if it were an egg.']),
+  wide: tr(['Knapp vorbei!', 'Drüber. Weit drüber.', 'Vorbei – der Ball rollt bis zum Zaun.', 'Das war eher eine Flanke.', 'Am langen Pfosten vorbei.', 'Der Ball landet im Gebüsch hinterm Tor.', 'Zu viel Rücklage – drüber.', 'Abgefälscht und vorbei.'], ['Just wide!', 'Over. Well over.', 'Wide – the ball rolls all the way to the fence.', 'That was more of a cross.', 'Past the far post.', 'The ball ends up in the bushes behind the goal.', 'Leaning back too far – over.', 'Deflected and wide.']),
+  block: tr(['Geblockt! {p} wirft sich rein.', '{p} ist dazwischen – der Schuss prallt ab.', 'Hängen geblieben an {p}.', '{p} stellt sich in den Weg. Mutig.'], ['Blocked! {p} throws themselves in the way.', '{p} gets in the way – the shot rebounds.', 'Charged down by {p}.', '{p} stands in the way. Brave.']),
   quiet: tr(
     [
       '{team} schiebt den Ball hinten rum. Vorne wartet man auf Ideen.',
@@ -35,7 +36,7 @@ const pools = {
       '{team} drückt jetzt aufs Tempo.',
       'Zweikampf an der Seitenlinie. Keiner will zurückstecken.',
       'Ein Zuschauer ruft: „Spielt doch mal flach!“',
-    ],
+    , 'Der Ball ist mehr in der Luft als auf dem Boden.', '{team} sortiert sich neu.', 'Die Ersatzbank zählt die Minuten.', 'Langer Ball, kurzer Applaus.'],
     [
       '{team} knock it around at the back. Up front they are waiting for ideas.',
       'Lots of midfield, not much penalty box.',
@@ -45,7 +46,7 @@ const pools = {
       '{team} are upping the tempo now.',
       'A tussle on the touchline. Nobody wants to back down.',
       'A spectator shouts: "Keep it on the floor!"',
-    ],
+    , 'The ball spends more time in the air than on the ground.', '{team} are regrouping.', 'The bench is counting the minutes.', 'Long ball, short applause.'],
   ),
 };
 
@@ -101,6 +102,7 @@ export function createCommentator(m, seed = 1) {
     else if (outcome === 'high') add(`${shotLine(s)} ${pick(pools.high, { gk })}`, 'chance');
     else if (outcome === 'save') add(`${shotLine(s)} ${pick(pools.save, { gk })}`, 'chance');
     else if (outcome === 'catch') add(`${shotLine(s)} ${pick(pools.catch, { gk })}`, 'chance');
+    else if (outcome === 'block') add(`${shotLine(s)} ${pick(pools.block, { p: surname(who(gkId)) })}`, 'chance');
     else if (outcome === 'post') add(`${shotLine(s)} ${tr('Pfosten!', 'Off the post!')}`, 'chance');
     else if (outcome === 'bar') add(`${shotLine(s)} ${tr('An die Latte!', 'Off the bar!')}`, 'chance');
     else if (outcome === 'wide' && (s.dist < 9 || rng.chance(0.2))) add(`${shotLine(s)} ${pick(pools.wide, {})}`, 'chance');
@@ -140,6 +142,9 @@ export function createCommentator(m, seed = 1) {
         case 'save':
         case 'catch':
           if (pendingShot) resolveShot(e.punch ? 'punch' : e.high ? 'high' : e.type, e.playerId);
+          break;
+        case 'block':
+          if (pendingShot) resolveShot('block', e.playerId);
           break;
         case 'post':
         case 'bar':

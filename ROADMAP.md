@@ -868,6 +868,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Entscheidungsmomente (Wechsel nach Verletzung, Umstellung nach Platzverweis, Zeitspiel in der Schlussphase, Ansprache in der
     Trinkpause), Befehle direkt aus dem Ticker mit kurzer Rückmeldung (`sim/orderfeedback.js`), mehr Fassungen je Ereignis
     (Zweikampf, Parade, Abseits, Standard, Torjubel), Stimmen von Bank, Kapitän und Zuschauern, Wetter und Platz im Text.
+    🟡 **Teil 1, 2026-12-20** (sim/commentary.js, sim/touchline.js, tests/textmodus.test.js): mehr Fassungen für Parade, Fausten,
+    Fangen, Hohe Bälle, Vorbei und ruhige Phasen; neue Zeile für den geblockten Schuss mit Namen des Blockers; neue Frage bei
+    Platzverweis (eigene Rote/Gelb-Rote Karte: umstellen; beim Gegner: Überzahl nutzen), Schalter `RED_MOMENT`. Texte wählen
+    ohne den Zufall des Spiels, Simulation bitgleich. Offen: Wechsel nach Verletzung, Zeitspiel, Trinkpause, Stimmen, Wetter.
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
     Torwart-Paraden mehr Formen, Diskussion mit dem Schiri, Rudelbildung, Trösten nach Fehlern, Abklatschen bei Wechseln, Bank steht
