@@ -541,7 +541,10 @@ function frame(now) {
     if (mode === 'play' && announcer) announce(announcer.feed(match.events));
     if (mode === 'play' && orderFeedback?.m === match) {
       const tip = feedOrderFeedback(orderFeedback, match.events);
-      if (tip) hud.toastQueued(`${tr('Taktik', 'Tactics')}: ${tip}`, 2.6, 1);
+      if (tip) {
+        hud.toastQueued(`${tr('Taktik', 'Tactics')}: ${tip}`, 2.6, 1);
+        sound.hint(); // leiser Zweiklang (ROADMAP 60)
+      }
     }
     if (mode === 'play' && match.events.some((e) => e.type === 'end')) {
       const ended = match;

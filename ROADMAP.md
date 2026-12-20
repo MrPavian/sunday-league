@@ -884,7 +884,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 59. **Animationskurven** (S, Nutzerwunsch 2026-12-19; gehört zu 57): Einblendungen, Torjubel, Karten, Taktik-Hinweise und
     Menüwechsel mit passenden Kurven (easings.net: ease-out für Erscheinen, ease-in für Verschwinden, „back“/„elastic“ sparsam für
     Jubel). Nur Darstellung, Spiel bleibt gleich; reduzierte Bewegung schaltet sie ab.
-60. **Mehr Soundeffekte** (M, Nutzerwunsch 2026-12-19): Ton entsteht bisher im Code (`src/audio/Sound.js`, keine Tondateien).
+60. **Mehr Soundeffekte** (M, Nutzerwunsch 2026-12-19): ✅ **2026-12-20** Teil 1 (`audio/Sound.js`, `tests/soundeffekte.test.js`):
+    Abseits-Doppelpfiff, geblockter Schuss, Ball an Bande/Wand (beim Aufprall), Raunen bei Verletzung, Zweiklang beim
+    Taktik-Hinweis; alles im Code erzeugt, über den Effekte-Regler. Menü-Klicks bewusst weggelassen (Vibration reicht). Ursprünglich: Ton entsteht bisher im Code (`src/audio/Sound.js`, keine Tondateien).
     Mit sfxr.me (Effekte) und beepbox.co (Chiptune-Musik) neue Klänge entwerfen und als Parameter in den Code übernehmen, z. B.
     Pfiff-Varianten, Pfosten, Parade, Jubel je Torart, Menü-Klicks, Taktik-Hinweis, Rekordmeldung. Ohne Fremddateien mit
     unklarer Lizenz (freesound nur mit geprüfter Lizenz je Datei).

@@ -222,11 +222,46 @@ export class Sound {
     } else if (kind === 'long') {
       blow(t, 0.35);
       blow(t + 0.45, 0.9);
+    } else if (kind === 'offside') {
+      // Abseits: zwei kurze Pfiffe (ROADMAP 60)
+      blow(t, 0.11);
+      blow(t + 0.17, 0.11);
     } else if (kind === 'final') {
       blow(t, 0.3);
       blow(t + 0.4, 0.3);
       blow(t + 0.8, 1.1);
     }
+  }
+
+  // Geblockter Schuss: dumpfer Aufprall am Körper (ROADMAP 60, Spielwerte).
+  block(pan = 0) {
+    const d = this.out(pan);
+    this.tone('sine', 140, 70, 0.1, 0.35, d);
+    this.noise('lowpass', 420, 0.8, 0.08, 0.2, d);
+  }
+
+  // Ball an die Bande (Halle): kurzes Holzklopfen.
+  board(pan = 0) {
+    const d = this.out(pan);
+    this.tone('triangle', 230, 170, 0.11, 0.22, d);
+    this.noise('bandpass', 1800, 4, 0.04, 0.12, d);
+  }
+
+  // Verletzung: besorgtes, leises Raunen der Leute am Rand.
+  concern() {
+    if (this.crowdLevel < 0.05) return;
+    const d = this.out(0);
+    const f = this.noise('lowpass', 520, 0.9, 1.1, 0.07 + 0.08 * Math.min(1, this.crowdLevel), d, undefined, 0.25);
+    f.frequency.exponentialRampToValueAtTime(300, this.ctx.currentTime + 1.1);
+  }
+
+  // Taktik-Hinweis (sim/orderfeedback.js): leiser Zweiklang, nur wenn der Ton an ist.
+  hint() {
+    if (!this.ctx || this.silent()) return;
+    const d = this.out(0);
+    const t = this.ctx.currentTime;
+    this.tone('sine', 880, 880, 0.12, 0.08, d, t);
+    this.tone('sine', 1320, 1320, 0.16, 0.07, d, t + 0.09);
   }
 
   post(pan = 0) {
@@ -516,6 +551,15 @@ export class Sound {
     // Knapp vorbei: Die Menge raunt (Punkt 33).
     if (this.missMatch !== match) (this.missMatch = match), (this.missMemo = {});
     if (nearMiss(match, this.missMemo)) this.oooh();
+    // Ball an die Bande/Wand (Plätze mit Wänden): Aufprall = Richtung kehrt sich am Rand um, mit Schwung (ROADMAP 60).
+    if (match.pitch.boundary === 'walls') {
+      const b = match.ball;
+      const pv = this.prevBall?.match === match ? this.prevBall : null;
+      const edgeZ = Math.abs(b.pos.z) > match.pitch.halfWidth - 1.2;
+      const edgeX = Math.abs(b.pos.x) > match.pitch.halfLength - 1.2 && Math.abs(b.pos.z) > (match.pitch.goalHalfWidth ?? 1.5) + 0.3;
+      if (pv && ((edgeZ && Math.sign(b.vel.z) !== Math.sign(pv.vz) && Math.abs(pv.vz) > 3) || (edgeX && Math.sign(b.vel.x) !== Math.sign(pv.vx) && Math.abs(pv.vx) > 3))) this.board(pan);
+      this.prevBall = { match, vx: b.vel.x, vz: b.vel.z };
+    }
     for (const e of match.events) {
       switch (e.type) {
         case 'shot':
@@ -533,6 +577,15 @@ export class Sound {
           break;
         case 'header':
           this.header(pan);
+          break;
+        case 'offside':
+          this.whistle('offside');
+          break;
+        case 'block':
+          this.block(pan);
+          break;
+        case 'injury':
+          this.concern();
           break;
         case 'save':
           this.save(pan);
