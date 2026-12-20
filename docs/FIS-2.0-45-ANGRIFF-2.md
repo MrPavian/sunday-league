@@ -371,3 +371,19 @@ Teile (Spielwerte, nur Großfeld, nur Mannschaften mit Spielstil Flügelspiel �
 Bezug: ausgewogen mit denselben Seeds 1,60 Tore, 11,4 Schüsse, 4,6 Flanken. Mit `wait` liegt das Flügelteam gleichauf (1,64 Tore,
 10,6 Schüsse) und flankt weiter mehr (6,5). `wait` an (Nutzerentscheid), `run` ohne gesicherte Wirkung aus, Code bleibt. Test
 `tests/fluegelumbau.test.js`.
+
+## 24. Großer Umbau Doppelpass (`COMBO_ORDER.safe`, `.line` in `combos.js`, aus, ROADMAP 55)
+
+Diagnose (Skript `returndiag`, 60 Spiele Großfeld, Befehl „Kombinieren“): 6,1 Rückpässe je Spiel; beim Läufer an 59,5 %, vom Gegner
+abgefangen 36,4 % (4–10 m von der Wand, also beim Läufer, 25,8 %; unter 4 m 9,8 %), Abseits 1,1 %. Bei 85 % stand ein Gegner näher als
+1,5 m an der Bahn Wand–Läufer. Die Wand prüfte die Bahn nur 0,85 m breit und den Zielpunkt gar nicht.
+
+Teile (Spielwerte, nur mit dem Befehl, nur Großfeld). Gemessen (Skript `pairs`, 200 Paare, Befehl in beiden Armen, an − aus):
+
+| Teil | Tore | Gegentore | Schüsse | Rückpässe | angekommen | abgefangen |
+|---|---|---|---|---|---|---|
+| `safe` – Bahn 1,4 m frei, kein Gegner näher am Zielpunkt als der Läufer | −0,12 | −0,03 | −0,12 | −2,47* | −1,25* | −1,20* |
+| `line` – Wand ≤ 8 m vor der letzten Linie: Lauf 4 m hinter die Linie | −0,05 | −0,01 | −0,48 | +0,48* | +0,24 | +0,23* |
+
+`safe` macht den Rückpass sicherer (60 → 66 % an), aber seltener; Tore bringt beides nicht. Mit `near` und `drive` (Abschnitt 22)
+sind vier Ansätze ohne Nutzen gemessen. Beide aus, Code bleibt; ohne Schalter bitgleich.

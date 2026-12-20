@@ -866,6 +866,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     `.drive` in `combos.js`, aus; `docs/FIS-2.0-45-ANGRIFF-2.md` Abschnitt 22): später starten halbiert nur die Doppelpässe, nach dem
     Rückpass aufs Tor gehen ändert nichts. Zu suchen: warum 40 % der Rückpässe nicht ankommen, Doppelpass an der Strafraumgrenze
     gegen die letzte Linie, Abnehmer und Laufwege der Mitspieler danach.
+    🟡 **2026-12-20** (Abschnitt 24): 36 % der Rückpässe fängt der Gegner beim Läufer ab. Sicherer Rückpass (`safe`) und Lauf hinter die
+    Kette (`line`) gemessen, beide ohne Wirkung auf Tore, aus. Vier Ansätze ohne Nutzen – offen, ob der Doppelpass hier überhaupt Tore bringen kann.
 
 56. **Textmodus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Aktionen und mehr Texte im Liveticker. Ideen: mehr
     Entscheidungsmomente (Wechsel nach Verletzung, Umstellung nach Platzverweis, Zeitspiel in der Schlussphase, Ansprache in der

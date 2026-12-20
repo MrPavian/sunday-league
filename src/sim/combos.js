@@ -21,7 +21,12 @@ import { adherence, styleOf } from './plan.js';
 // erste Aktion Schuss 28 % (davon die Hälfte aus 25–35 m), Pass 65 %.
 // drive (aus, Spielwert): Wer nach dem Doppelpass den Rückpass hat, spielt nicht gleich wieder ab, sondern geht aufs Tor
 // (bis zu reach m vor dem Tor, solange kein Gegner näher als free m ist, höchstens time s nach dem Rückpass).
-export const COMBO_ORDER = { on: true, half: true, beat: true, near: false, from: 0.35, drive: false, reach: 35, free: 1.5, time: 3 };
+// safe (aus, Spielwert, ROADMAP 55, 2026-12-20): Diagnose (60 Spiele, Befehl): 36 % der Rückpässe fängt der Gegner ab, 26 % 4–10 m
+// von der Wand – beim Läufer; bei 85 % stand ein Gegner näher als 1,5 m an der Bahn. Die Wand prüfte die Bahn nur 0,85 m breit und
+// den Zielpunkt gar nicht. Mit safe: Bahn lane m breit frei und kein Gegner näher am Zielpunkt als der Läufer (plus race m).
+export const COMBO_ORDER = { on: true, half: true, beat: true, near: false, from: 0.35, drive: false, reach: 35, free: 1.5, time: 3, safe: false, lane: 1.4, race: 0, line: false, near8: 8, behind: 4 };
+// line (aus, Spielwert, ROADMAP 55): Steht die Wand höchstens near8 m vor der letzten Linie des Gegners, geht der Lauf hinter die Linie
+// (behind m dahinter) statt 7 m geradeaus – der Doppelpass soll die Kette überspielen.
 
 const COMBO_TIME = 2.6; // s, so lange gilt ein Laufweg nach dem Abspiel
 const RETURN_WAIT = 1.1; // s, so lange wartet die Wand auf eine freie Bahn zurück
@@ -147,7 +152,11 @@ export function considerCombo(m, keeperDepth) {
   // Wer kombinieren soll, spielt den Doppelpass auch ohne Gegenspieler direkt vor sich – sonst bliebe der
   // Befehl wirkungslos, seit mehr Spiel von selbst entsteht (gemessen ohne: 84, mit: 103 in 108 Spielen).
   if (!beat && (!eager || (ord && COMBO_ORDER.beat))) return;
-  const x = Math.min(a.pos.x * s + 7, limit);
+  let x = Math.min(a.pos.x * s + 7, limit);
+  if (ord && COMBO_ORDER.line && m.defLine) {
+    const line = m.defLine[1 - a.team] * s;
+    if (line - b.pos.x * s < COMBO_ORDER.near8) x = Math.min(Math.max(x, line + COMBO_ORDER.behind), limit);
+  }
   if (x - a.pos.x * s < 2.5) return;
   const z = clamp(a.pos.z + (b.pos.z - a.pos.z) * 0.25, -pitch.halfWidth * 0.85, pitch.halfWidth * 0.85);
   const k = hasProfile(a, 'solist') ? 0.5 : hasProfile(a, 'teamplayer') ? 1.3 : 1;
@@ -179,7 +188,9 @@ export function comboReturn(m, p, direct = false) {
   // Direkt (der Ball kommt gerade an): Der Gegner hat keine Zeit mehr zu reagieren – engere Lücke und knapper vor der Wand
   // reichen. Wer den Ball erst annimmt und dann wartet, verlor ihn mit der Trägheit oft (gemessen 34 % der Doppelpässe).
   const tight = direct || eager;
-  if ((point.x - p.pos.x) * s < (direct ? 1 : 1.5) || dist2d(point, p.pos) < 2 || !laneFree(m, p, point, tight ? 0.85 : 1.1)) {
+  const safe = COMBO_ORDER.on && COMBO_ORDER.safe && (m.pitch.base ?? m.pitch.id) === 'grossfeld' && m.orders?.[p.team]?.route === 'kombi';
+  const raced = safe && opponents(m, p.team).some((o) => dist2d(o.pos, point) < dist2d(r.pos, point) + COMBO_ORDER.race);
+  if ((point.x - p.pos.x) * s < (direct ? 1 : 1.5) || dist2d(point, p.pos) < 2 || !laneFree(m, p, point, safe ? COMBO_ORDER.lane : tight ? 0.85 : 1.1) || raced) {
     if (fresh) return 'wait';
     m.combo = null;
     return null;
