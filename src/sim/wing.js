@@ -1,3 +1,4 @@
+import { STYLES } from './tactics.js';
 // Flügelspiel auf dem Großfeld (I7/I14, docs/FIS-2.0-22-FLUEGEL.md). Schalter WING_PLAY, aus = wie vorher (bitgleich).
 // Diagnose (200 Spiele, Großfeld N5): 8,4 Flanken je Spiel (Premier League 22,4 aus dem Spiel, Opta), nur 14,5 Ballbesitze je Spiel
 // außen in den letzten 31 m – 31 % aller Ballbesitze dort. Mehr Flankenneigung (BIG_CROSS ×2,5) bringt nur 10,1 Flanken: Der Ball
@@ -16,3 +17,14 @@ export const wingOn = (m) => WING_PLAY.on && (m.pitch.base ?? m.pitch.id) === 'g
 // Diagnose 2026-12-19 (40 Spiele Großfeld): Flügelteam führt den Ball außen im letzten Drittel 5,7 s je Spiel, ausgewogen 5,9 s.
 export const WING_TEAM = { on: false };
 export const wingFor = (m, st) => wingOn(m) || (WING_TEAM.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld' && (st.cross > 0.7 || st.channel === 'wide'));
+
+// Großer Umbau Flügelspiel (ROADMAP 54, Spielwert-Schalter, aus = bitgleich). Diagnose 2026-12-20 (40 Spiele Großfeld, Stil
+// Flügelspiel gegen ausgewogen): 44,5 % der Flanken ohne Mitspieler im Strafraum (ausgewogen 9,8 %), 59 % aus 11–25 m vor der
+// Grundlinie; Schuss in 4 s nach der Flanke 15,8 % (ausgewogen 28,8 %). Teile (je einzeln messen):
+//   wait – Flügelteams (Flankenwert des Spielstils > 0,7; der Befehl „Über außen“ hat dafür WIDE_ROUTE.wait) flanken nur mit Abnehmer im Strafraum, wie beim Befehl „Über außen“ (decide.js crossTarget).
+//   run  – Bei Flügelteams rückt der 8er in den Strafraum nach (Regel von midrun.js MID_RUN, dort für alle aus), damit bei der Flanke
+//          mehr als ein Abnehmer da ist (gemessen: 1,2 Mitspieler im Strafraum je Flanke).
+export const WING_REBUILD = { on: true, wait: true, run: false };
+export const wingRebuild = (m) => WING_REBUILD.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld';
+// Flügelteam nach Spielstil (nicht nach Befehl – „Über außen“ hat WIDE_ROUTE).
+export const wingStyle = (m, team) => (STYLES[m.plan?.[team]?.style]?.cross ?? 0) > 0.7;

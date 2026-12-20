@@ -13,7 +13,7 @@ import { baseSpeed } from '../context.js';
 import { SPACE, arrival, control } from '../space.js';
 import { RUNS, depthRun, lineErr, offsideLineX, offsideSelf, rollLineErr } from '../runs.js';
 import { TRANSITION, transitionOf } from '../transition.js';
-import { WING_PLAY, wingFor, wingOn } from '../wing.js';
+import { WING_PLAY, WING_REBUILD, wingFor, wingOn, wingRebuild, wingStyle } from '../wing.js';
 import { ATTACK_SET } from '../attack.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { MID_RUN, midRunOn } from '../midrun.js';
@@ -245,7 +245,7 @@ export function anchor(m, p, possession) {
       }
     }
     // Der 8er rückt nach (midrun.js MID_RUN): Ball im letzten Drittel – der dem Strafraum nächste 8er sprintet hinein.
-    if (boxRun == null && p.role === 'mid' && midRunOn(m) && bx > pitch.halfLength * MID_RUN.from && roleOf(m, p) === '8' && leadEight(m, p, s)) {
+    if (boxRun == null && p.role === 'mid' && (midRunOn(m) || (wingRebuild(m) && WING_REBUILD.run && wingStyle(m, p.team))) && bx > pitch.halfLength * MID_RUN.from && roleOf(m, p) === '8' && leadEight(m, p, s)) {
       x = Math.max(x * s, Math.min(pitch.halfLength - MID_RUN.depth, top)) * s;
       boxRun = -(Math.sign(ball.pos.z) || 1) * MID_RUN.z * pitch.goalHalfWidth;
     }

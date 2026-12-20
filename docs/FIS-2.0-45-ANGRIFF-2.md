@@ -351,3 +351,23 @@ Doppelpässe / Passquote):
 - `drive` – Läufer geht nach dem Rückpass aufs Tor (bis 35 m, kein Gegner näher als `free`, bis 3 s nach dem Rückpass; dazu merkt
   `actions.js` den Rückpass in `m.comboBack`): free 1,5 +0,01 / +0,10 / −0,3* / −0,1; free 2,5 −0,01 / −0,04 / −0,1 / −0,1.
 Ohne Nutzen, beide aus, Code bleibt; ohne Schalter bitgleich. Großer Umbau als ROADMAP-Punkt 55.
+
+## 23. Großer Umbau Flügelspiel (`WING_REBUILD` in `wing.js`, ROADMAP 54, Nutzerentscheid „Teil 1 einschalten“)
+
+Diagnose (Skript `crossdiag`, 40 Spiele Großfeld, Mannschaft 0 mit Stil Flügelspiel bzw. ausgewogen gegen ausgewogen; je Spiel):
+Flanken 8,4 / 3,8; ohne Mitspieler im Strafraum 44,5 % / 9,8 %; Herkunft 11–25 m vor der Grundlinie 59 % / 37 %, unter 11 m 34 % / 61 %;
+Abnehmer im Strafraum je Flanke 1,2 / 2,2; erste Berührung durch den Gegner 53 % / 64 %; Schuss in 4 s danach 15,8 % / 28,8 %, Tor in
+4 s 3,0 % / 5,9 %. Ursache: Beim Flankenwert des Stils > 0,7 flankt der Außen zu 75 % sofort (`ai/decide.js`), auch ohne Abnehmer – die
+Abnehmer-Prüfung (`crossTarget`) galt bisher nur mit dem Befehl „Über außen“ (Abschnitt 15).
+
+Teile (Spielwerte, nur Großfeld, nur Mannschaften mit Spielstil Flügelspiel – der Befehl „Über außen“ hat `WIDE_ROUTE`). Gemessen
+(Skript `pairs`, 200 Paare, Stil Flügelspiel gegen ausgewogen, Seiten im Wechsel; an − aus):
+
+| Teil | Tore | Gegentore | Schüsse | Flanken | ohne Abnehmer | Schüsse nach Flanke |
+|---|---|---|---|---|---|---|
+| `wait` – Flanke nur mit Abnehmer im Strafraum | +0,29* | −0,03 | +1,28* | −2,25* | −2,77* | +0,09 |
+| `run` – der 8er rückt nach (zusätzlich zu `wait`) | +0,02 | −0,19 | +0,26 | +0,12 | −0,05 | +0,10 |
+
+Bezug: ausgewogen mit denselben Seeds 1,60 Tore, 11,4 Schüsse, 4,6 Flanken. Mit `wait` liegt das Flügelteam gleichauf (1,64 Tore,
+10,6 Schüsse) und flankt weiter mehr (6,5). `wait` an (Nutzerentscheid), `run` ohne gesicherte Wirkung aus, Code bleibt. Test
+`tests/fluegelumbau.test.js`.

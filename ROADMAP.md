@@ -857,6 +857,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     der Ball ist nicht öfter außen im letzten Drittel (5,7 gegen 5,9 s je Spiel). Die Flügel-Werkzeuge nur für Flügelteams
     (`WING_TEAM` in `wing.js`, aus) brachten nichts (`docs/FIS-2.0-45-ANGRIFF-2.md` Abschnitt 21). Zu suchen: wo der Ball am Flügel
     verloren geht, warum Außen nicht frei werden, Hinterlaufen der Außenverteidiger nur für Flügelteams, Abnehmer im Strafraum.
+    🟡 **Teil 1, 2026-12-20** (`WING_REBUILD` in `wing.js`, Abschnitt 23, `tests/fluegelumbau.test.js`): 44,5 % der Flanken eines
+    Flügelteams gingen ohne Abnehmer in den Strafraum. Jetzt nur mit Abnehmer: Tore 1,34 → 1,64, Schüsse 9,4 → 10,6 – gleichauf mit
+    ausgewogen (1,60). Eingeschaltet (Nutzerentscheid). Nachrücken des 8ers ohne Wirkung, aus. Offen: Hinterlaufen, Außen frei spielen.
 
 55. **Großer Umbau Doppelpass** (L, 2026-12-19): Mit „Kombinieren“ 6,1 Rückpässe je Spiel, 40 % kommen nicht an; angenommen im
     Mittel 30,6 m vor dem Tor, danach Schuss 28 % (die Hälfte aus 25–35 m), Pass 65 %. Gemessen ohne Nutzen (`COMBO_ORDER.near`,

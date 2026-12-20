@@ -16,7 +16,7 @@ import { MIND, MIND_FX, mindOf, mindWeak } from '../mind.js';
 import { LEVEL_TOL } from '../offside.js';
 import { RUNS, offsideNow, seeChance } from '../runs.js';
 import { TRANSITION, transitionSecure } from '../transition.js';
-import { WING_PLAY, wingOn } from '../wing.js';
+import { WING_PLAY, WING_REBUILD, wingOn, wingRebuild, wingStyle } from '../wing.js';
 import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { POSSESS, safeOption, spaceAhead } from '../possess.js';
@@ -469,7 +469,8 @@ export const strikerFree = (m, t) => !LONG_FREE.on || !m.players.some((o) => o.t
 // Flanke beim Befehl „Über außen“ (WIDE_ROUTE.wait, ai/support.js): nur mit Abnehmer im Strafraum (wie beim spitzen Winkel unten).
 // Ohne den Befehl (auch Stil „Flügel“) und mit Schalter aus immer erlaubt (wie vorher).
 function crossTarget(m, p, oppGoal) {
-  if (!WIDE_ROUTE.on || !WIDE_ROUTE.wait || m.orders?.[p.team]?.route !== 'aussen') return true;
+  const rebuild = wingRebuild(m) && WING_REBUILD.wait && wingStyle(m, p.team);
+  if (!rebuild && (!WIDE_ROUTE.on || !WIDE_ROUTE.wait || m.orders?.[p.team]?.route !== 'aussen')) return true;
   const { pitch } = m;
   return m.players.some((t) => t.team === p.team && t !== p && t.role !== 'gk' && t.state === 'normal' && Math.abs(t.pos.x - oppGoal.x) < pitch.halfLength * 0.28 && Math.abs(t.pos.z) < pitch.goalHalfWidth * 2.2);
 }
