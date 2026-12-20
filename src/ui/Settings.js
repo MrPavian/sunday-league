@@ -25,7 +25,7 @@ export class Settings {
     this.root = root;
     root.addEventListener('click', (e) => {
       const t = e.target.closest('[data-action]');
-      if (!t) return;
+      if (!t || t.tagName === 'INPUT') return; // Regler (Lautstärke) laufen über 'input' – ein Klick darauf hat keinen Wert
       const { action, value } = t.dataset;
       if (action === 'lang') this.h.onLang?.(value);
       else if (action === 'back') this.h.onBack?.();
@@ -40,6 +40,7 @@ export class Settings {
     });
     root.addEventListener('input', (e) => {
       if (e.target.dataset.action === 'volume') this.h.onChange?.('volume', Number(e.target.value));
+      if (e.target.dataset.action === 'level') this.h.onChange?.('level', `${e.target.dataset.value}:${Number(e.target.value)}`);
     });
     window.addEventListener('keydown', (e) => {
       if (this.root.hidden || this.firstRun) return;
@@ -116,6 +117,9 @@ export class Settings {
         <div class="choice">${toggle('sound', !s.muted, tr('An', 'On'), tr('Aus', 'Off'))}</div>
         <h4>${tr('Lautstärke', 'Volume')}</h4>
         <div class="choice"><input type="range" min="0" max="100" step="5" value="${Math.round(s.volume * 100)}" data-action="volume" aria-label="${tr('Lautstärke', 'Volume')}"></div>
+        <h4>${tr('Lautstärke je Bereich', 'Volume per channel')}</h4>
+        ${[['fx', tr('Effekte', 'Effects')], ['music', tr('Musik', 'Music')], ['speech', tr('Stadionsprecher (Stimme)', 'Announcer (voice)')]].map(([k, l]) => `<div class="choice level-row"><span>${l}</span><input type="range" min="0" max="100" step="5" value="${Math.round((s.levels?.[k] ?? 1) * 100)}" data-action="level" data-value="${k}" aria-label="${l}"></div>`).join('')}
+        <p class="hint">${tr('Jeder Bereich einzeln, unter der Gesamtlautstärke.', 'Each channel separately, below the overall volume.')}</p>
         <h4>${tr('Musik', 'Music')}</h4>
         <div class="choice">${toggle('music', s.music, tr('An', 'On'), tr('Aus', 'Off'))}</div>
         <p class="hint">${tr('Ruhige Musik im Vereinsheim und eine kurze Fanfare zum Einlaufen – selbst komponiert, leise unter allem anderen.', 'Calm music in the clubhouse and a short fanfare as the teams walk out – our own tunes, quietly underneath everything else.')}</p>

@@ -52,7 +52,7 @@ export function createMenus(ctx) {
     onSettings() {
       ctx.menu.paused = true;
       settings.show({
-        state: () => ({ muted: sound.muted, effects: pixel.effects, tempo: ctx.tempo, tempos: ctx.TEMPOS, volume: sound.volume, music: ctx.music?.on ?? true, announcer: announcerMode(), safeKits: ctx.colorSafe, length: MATCH.halves ? 'custom' : MATCH.length, cupShort: MATCH.cupShare < 1, pokalExtra: MATCH.pokalExtra, subs: MATCH.subs, coachLevel: coachLevel(), advice: adviceMode(), homeView: homeView(), wallView: wallView(), haptics: hapticsOn(), leagueSize: ctx.career ? ctx.career.nextLeagueSize ?? ctx.career.leagueSize ?? 6 : ctx.leagueSize, leagueSizeNow: ctx.career?.leagueSize ?? null, tutorial: ctx.career && !ctx.career.founding ? (tutorialActive(ctx.career, 'club') ? 'running' : 'off') : null }),
+        state: () => ({ muted: sound.muted, effects: pixel.effects, tempo: ctx.tempo, tempos: ctx.TEMPOS, volume: sound.volume, levels: { ...sound.levels }, music: ctx.music?.on ?? true, announcer: announcerMode(), safeKits: ctx.colorSafe, length: MATCH.halves ? 'custom' : MATCH.length, cupShort: MATCH.cupShare < 1, pokalExtra: MATCH.pokalExtra, subs: MATCH.subs, coachLevel: coachLevel(), advice: adviceMode(), homeView: homeView(), wallView: wallView(), haptics: hapticsOn(), leagueSize: ctx.career ? ctx.career.nextLeagueSize ?? ctx.career.leagueSize ?? 6 : ctx.leagueSize, leagueSizeNow: ctx.career?.leagueSize ?? null, tutorial: ctx.career && !ctx.career.founding ? (tutorialActive(ctx.career, 'club') ? 'running' : 'off') : null }),
         onLang: switchLanguage,
         onChange(key, value) {
           if (key === 'sound' && sound.muted !== (value === 'off')) sound.toggleMute();
@@ -65,6 +65,10 @@ export function createMenus(ctx) {
             remember('sunday-league:tempo', ctx.TEMPOS[ctx.tempo].id);
           }
           if (key === 'volume') sound.setVolume(value / 100);
+          if (key === 'level') {
+            const [kind, v] = String(value).split(':');
+            sound.setLevel(kind, Number(v) / 100); // getrennte Regler (Barrierefreiheit)
+          }
           if (key === 'music') ctx.music?.setOn(value === 'on');
           if (key === 'announcer') setAnnouncerMode(value);
           if (key === 'safekits') {

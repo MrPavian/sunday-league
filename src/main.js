@@ -119,6 +119,7 @@ let drainInput = false; // nach dem Schließen der Wechseltafel: liegengeblieben
 const endScreen = new EndScreen(document.getElementById('end'));
 const sound = new Sound();
 const music = new Music(sound);
+sound.onLevel = (kind) => kind === 'music' && music.applyLevel(); // getrennte Regler (Barrierefreiheit)
 sound.onStart = () => music.want && music.theme();
 const settings = new Settings(document.getElementById('settings'));
 // Ältere Einbettungen kennen den Container fürs Startbild noch nicht.
@@ -285,7 +286,7 @@ function speak(text) {
   try {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = tr('de-DE', 'en-GB');
-    u.volume = Math.min(1, sound.volume);
+    u.volume = Math.min(1, sound.volume * (sound.levels?.speech ?? 1)); // Regler „Stadionsprecher“
     window.speechSynthesis.speak(u);
   } catch {
     // ohne Sprachausgabe bleibt die Einblendung

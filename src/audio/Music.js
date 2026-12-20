@@ -66,10 +66,20 @@ export class Music {
     return this.sound.ctx;
   }
 
+  // Grundpegel 0,35 mal Musik-Regler (Sound.levels.music, Barrierefreiheit).
+  level() {
+    return 0.35 * (this.sound.levels?.music ?? 1);
+  }
+
+  // Regler geändert: läuft die Musik, sofort nachziehen.
+  applyLevel() {
+    if (this.bus && this.ctx && this.timer) this.bus.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.1);
+  }
+
   ensureBus() {
     if (this.bus || !this.ctx) return;
     this.bus = this.ctx.createGain();
-    this.bus.gain.value = 0.35;
+    this.bus.gain.value = this.level();
     this.bus.connect(this.sound.master);
   }
 
@@ -88,7 +98,7 @@ export class Music {
     this.bar = 0;
     this.next = this.ctx.currentTime + 0.2;
     this.bus.gain.cancelScheduledValues(this.ctx.currentTime);
-    this.bus.gain.setTargetAtTime(0.35, this.ctx.currentTime, 0.5);
+    this.bus.gain.setTargetAtTime(this.level(), this.ctx.currentTime, 0.5);
     this.timer = setInterval(() => this.schedule(), 200);
     this.schedule();
   }
@@ -149,7 +159,7 @@ export class Music {
     if (!this.on || !this.ctx || this.sound.silent()) return;
     this.ensureBus();
     this.bus.gain.cancelScheduledValues(this.ctx.currentTime);
-    this.bus.gain.setValueAtTime(0.35, this.ctx.currentTime);
+    this.bus.gain.setValueAtTime(this.level(), this.ctx.currentTime);
     const t = this.ctx.currentTime + 0.1;
     const seq = [[65, 0, 0.5], [69, 0.5, 0.5], [72, 1, 0.5], [77, 1.5, 1.2], [76, 3, 0.4], [77, 3.5, 0.4], [79, 4, 0.5], [81, 4.5, 1.6]];
     for (const [n, b, l] of seq) {

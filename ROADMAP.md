@@ -876,7 +876,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 
 58. **Barrierefreiheit prüfen** (M, Nutzerwunsch 2026-12-19): ✅ **2026-12-20** Prüfbericht `docs/BARRIEREFREIHEIT.md`;
     behoben: Textgröße (Normal/Groß/Sehr groß), Bewegung reduzierbar per Einstellung, Gewitterblitz ohne Flackern
-    (`ui/ds.js`, `ds.css`, `tests/barrierefreiheit.test.js`). Offen laut Bericht: getrennte Lautstärkeregler, Kontrast-Option,
+    (`ui/ds.js`, `ds.css`, `tests/barrierefreiheit.test.js`). Getrennte Lautstärkeregler ✅ 2026-12-20 (`audio/Sound.js` levels, `tests/lautstaerke.test.js`). Offen laut Bericht: Kontrast-Option,
     Einblendungen zum Nachlesen, TalkBack-Test, Tastenbelegung. Ursprünglich: Spiel gegen die Liste von gameaccessibilityguidelines.com
     (Grund/Mittel/Fortgeschritten) durchgehen; vorhanden sind u. a. Farbschutz-Trikots und reduzierte Bewegung. Lücken sammeln und
     beheben, z. B. Textgröße einstellbar, Untertitel zur Sprachausgabe (Stadionsprecher), Bedienung mit einer Hand am Handy,
@@ -890,7 +890,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     unklarer Lizenz (freesound nur mit geprüfter Lizenz je Datei).
 
 61. **Bildschirme nach Vorbild aufräumen** (M, Nutzerwunsch 2026-12-19; zurückgestellt: gameuidatabase.com sperrt automatische
-    Zugriffe mit 403, Nutzerentscheid „Punkt 61 später“): In gameuidatabase.com Bildschirme anderer Spiele nach
+    Zugriffe mit 403, Nutzerentscheid „Punkt 61 später“; Nutzer hat dort selbst nachgesehen: keine passenden Managerspiele –
+    bei Bedarf ohne Vorbild nach allgemeinen Regeln für Übersichtlichkeit, mit eigenen Bildschirmfotos am Handy): In gameuidatabase.com Bildschirme anderer Spiele nach
     Typ ansehen (Kader, Taktik, Tabelle, Startseite/Hub, Spielbericht, Transfers; v. a. Sport- und Managerspiele) und daraus Regeln
     für unsere Seiten ableiten: was steht oben, wie viel auf einen Blick, wie werden Werte und Zustände gezeigt. Nur Muster
     übernehmen, keine fremden Layouts oder Grafiken nachbauen. Zuerst Startseite „Heute“ und Taktik-Blatt, dann Kader und Tabelle;

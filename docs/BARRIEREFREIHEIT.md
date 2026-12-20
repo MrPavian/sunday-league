@@ -37,7 +37,7 @@ Zeichen: ✅ erfüllt · 🔶 teilweise · ❌ fehlt · – trifft nicht zu (z. 
 | Keine Information nur über Farbe | ✅ | Ergebnisse S/U/N mit Buchstaben, Befehlswirkung mit Pfeilen, Formpfeile; Trikots „farbenblind-sicher“ wählbar |
 | Untertitel klar lesbar / für wichtige Sprache | ✅ | Stadionsprecher als Einblendung, Stimme nur zusätzlich |
 | Keine Information nur über Ton | ✅ | Tore, Pfiffe, Karten auch als Einblendung |
-| Getrennte Lautstärke für Effekte, Sprache, Musik | 🔶 | Gesamtlautstärke, Ton an/aus, Musik an/aus, Sprecher Text/Stimme/aus – keine getrennten Regler |
+| Getrennte Lautstärke für Effekte, Sprache, Musik | ✅ neu | Gesamtlautstärke plus je ein Regler für Effekte, Musik und Stadionsprecher (Einstellungen → Ton & Vibration) |
 | Sprache nicht nötig | ✅ | keine Spracheingabe |
 | Rückmeldung zur Barrierefreiheit erbitten / im Spiel erklären | 🔶 neu | Einstellungen → Grafik & Sprache: Textgröße, Bewegung, Trikots mit Erklärung; kein eigener Rückmeldeweg |
 | Einstellungen werden gemerkt | ✅ | localStorage je Einstellung |
@@ -69,8 +69,7 @@ Zeichen: ✅ erfüllt · 🔶 teilweise · ❌ fehlt · – trifft nicht zu (z. 
 
 ## Offen (Vorschläge, nicht gebaut)
 
-1. Getrennte Regler für Effekte, Musik und Sprecher.
-2. Kontrast-Option (heller Text auf noch dunklerem Grund, dickere Rahmen).
-3. Einblendungen im Spiel länger stehen lassen bzw. Verlauf zum Nachlesen.
-4. Prüfung mit Bildschirmleser (TalkBack) auf dem Gerät.
-5. Tastenbelegung am Rechner änderbar.
+1. Kontrast-Option (heller Text auf noch dunklerem Grund, dickere Rahmen).
+2. Einblendungen im Spiel länger stehen lassen bzw. Verlauf zum Nachlesen.
+3. Prüfung mit Bildschirmleser (TalkBack) auf dem Gerät.
+4. Tastenbelegung am Rechner änderbar.

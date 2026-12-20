@@ -6,6 +6,8 @@
 
 const STORAGE_KEY = 'sunday-league:muted';
 const VOLUME_KEY = 'sunday-league:volume';
+const LEVELS_KEY = 'sunday-league:levels'; // getrennte Regler (Barrierefreiheit, ROADMAP 58): Effekte, Musik, Stadionsprecher
+export const LEVEL_KINDS = ['fx', 'music', 'speech'];
 
 import { crowdMood, nearMiss } from '../render/mood.js';
 
@@ -14,7 +16,10 @@ export class Sound {
     this.ctx = null;
     this.muted = false;
     this.volume = 0.8; // 0…1, Regler in den Einstellungen
+    this.levels = { fx: 1, music: 1, speech: 1 }; // je 0…1, unter der Gesamtlautstärke
     try {
+      const lv = JSON.parse(localStorage.getItem(LEVELS_KEY) ?? 'null');
+      if (lv) for (const k of LEVEL_KINDS) if (Number.isFinite(lv[k])) this.levels[k] = Math.min(1, Math.max(0, lv[k]));
       this.muted = localStorage.getItem(STORAGE_KEY) === '1';
       const v = Number(localStorage.getItem(VOLUME_KEY));
       if (localStorage.getItem(VOLUME_KEY) !== null && Number.isFinite(v)) this.volume = Math.min(1, Math.max(0, v));
@@ -39,6 +44,9 @@ export class Sound {
     this.master = this.ctx.createGain();
     this.master.gain.value = this.gain();
     this.master.connect(this.ctx.destination);
+    this.fx = this.ctx.createGain(); // alle Effekte laufen hierüber, die Musik direkt auf master
+    this.fx.gain.value = this.levels.fx;
+    this.fx.connect(this.master);
     this.noiseBuffer = this.makeNoise();
     // Hall: in der Halle kräftig, im Hinterhof zwischen den Hauswänden ein wenig.
     this.reverb = this.ctx.createConvolver();
@@ -79,7 +87,21 @@ export class Sound {
     else this.ctx.resume?.().catch(() => {});
   }
 
+  // Getrennter Regler: 'fx' | 'music' | 'speech' (0…1), gemerkt.
+  setLevel(kind, v) {
+    if (!LEVEL_KINDS.includes(kind) || !Number.isFinite(v)) return;
+    this.levels[kind] = Math.min(1, Math.max(0, v));
+    try {
+      localStorage.setItem(LEVELS_KEY, JSON.stringify(this.levels));
+    } catch {
+      // egal
+    }
+    if (kind === 'fx' && this.fx) this.fx.gain.value = this.levels.fx;
+    this.onLevel?.(kind);
+  }
+
   setVolume(v) {
+    if (!Number.isFinite(v)) return; // ungültig (z. B. Klick ohne Wert) – Lautstärke bleibt
     this.volume = Math.min(1, Math.max(0, v));
     try {
       localStorage.setItem(VOLUME_KEY, String(this.volume));
@@ -113,7 +135,7 @@ export class Sound {
   out(pan = 0) {
     const p = this.ctx.createStereoPanner();
     p.pan.value = Math.max(-1, Math.min(1, pan));
-    p.connect(this.master);
+    p.connect(this.fx);
     return p;
   }
 
@@ -413,7 +435,7 @@ export class Sound {
     f.Q.value = 0.7;
     const g = this.ctx.createGain();
     g.gain.value = 0;
-    src.connect(f).connect(g).connect(this.master);
+    src.connect(f).connect(g).connect(this.fx);
     src.start();
     this.crowdBed = { src, gain: g, filter: f };
   }
@@ -439,7 +461,7 @@ export class Sound {
     f.frequency.value = id === 'park' ? 900 : 280;
     const g = this.ctx.createGain();
     g.gain.value = id === 'hinterhof' ? 0.025 : 0.035;
-    src.connect(f).connect(g).connect(this.master);
+    src.connect(f).connect(g).connect(this.fx);
     src.start();
     this.bed = src;
     this.venueWet = id === 'halle' ? 0.32 : id === 'hinterhof' ? 0.1 : 0;
