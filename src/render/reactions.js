@@ -492,6 +492,12 @@ export function blockDive(match, gk) {
   return match.players.some((o) => o.team !== gk.team && o.role !== 'gk' && o.state === 'normal' && Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < BLOCK_DIVE.carrier);
 }
 
+// Über die Grätsche springen (ROADMAP 57): Die Simulation lässt den Dribbler einer Grätsche ausweichen (tackles.js SLIDE_DODGE:
+// tackleWon 'missed', der Dribbler steht in tackleHits) – im Bild hüpft er jetzt drüber. Liefert die ID des Springenden oder null.
+// HOP_T: Dauer des Sprungs (s, Spielwert).
+export const HOP_T = 0.45;
+export const slideDodger = (p) => (p.state === 'tackle' && p.tackleWon === 'missed' && p.tackleHits?.length ? p.tackleHits[p.tackleHits.length - 1] : null);
+
 // Zeiten des Sturzes (PlayerModel.js fallPose): Ruck/Stoß, Fall, Liegen, Aufstehen; Taumeln dauert stumble.
 // Zusammen ≈ 1,46 s – kurz genug, dass der Gefoulte beim Freistoß (Pause 1,3 s) wieder steht.
 export const FALL = { yank: 0.3, down: 0.32, lie: 0.22, up: 0.62, stumble: 0.95 };

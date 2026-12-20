@@ -3,7 +3,7 @@ import { GET_UP } from '../sim/tackles.js';
 import * as THREE from 'three';
 import { ACRO, TRICKS } from '../sim/tricks.js';
 import { len } from '../core/math.js';
-import { advantageGesture, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, blockDive, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
+import { advantageGesture, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
 import { allPlayers, findAnyPlayer } from '../sim/squad.js';
 import { attackDir } from '../sim/players.js';
 import { BallView } from './BallView.js';
@@ -184,6 +184,8 @@ export class MatchView {
     this.dirtColor = wet > 2 && d !== DIRT.ash && d.rate > 0.3 ? 0x3e3020 : d.color;
     this.dirt = new Map();
     this.diving = new Set();
+    this.hopSeen = new Set(); // Grätschen, deren Ausweichen schon gezeigt wird (reactions.js slideDodger)
+    this.hops = new Map(); // Spieler-ID → Startzeit des Sprungs über die Grätsche
     // ?dirt=0.8 – zum Anschauen gleich verdreckt anfangen.
     const pre = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('dirt')) : 0;
     if (pre > 0) for (const p of allPlayers(match)) this.soil(p.id, pre / Math.max(0.01, this.dirtRate));
@@ -1113,6 +1115,13 @@ export class MatchView {
       o.roll = 0;
       if (BODY_SIM.lean) bodyLean(m, p, angle, dt, o);
       const wsp = match.setPiece;
+      // Über die Grätsche springen (reactions.js slideDodger): der Grätschende merkt sich den Ausweichenden, der hüpft HOP_T s lang.
+      const dodger = slideDodger(p);
+      if (dodger != null && !this.hopSeen.has(p.id)) (this.hopSeen.add(p.id), this.hops.set(dodger, match.time));
+      else if (p.state !== 'tackle') this.hopSeen.delete(p.id);
+      const hopAt = this.hops.get(p.id);
+      o.hop = hopAt != null && p.state === 'normal' ? (match.time - hopAt) / HOP_T : 0;
+      if (o.hop >= 1 || (hopAt != null && p.state !== 'normal')) (this.hops.delete(p.id), (o.hop = 0));
       o.wallJump = wsp?.type === 'freekick' && wsp.taken && match.wallIds?.includes(p.id) && wsp.takenAt != null ? Math.max(0, (match.time - wsp.takenAt) / WALL_T) : 0;
       o.punch = p.punchAnim > 0 ? 1 - p.punchAnim / 0.35 : 0;
       o.punchStyle = m.punchStyle ?? 'beide';

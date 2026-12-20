@@ -194,6 +194,19 @@ function wallLayer(st) {
   bn.spine.rotation.x += 0.2 * k;
 }
 
+// Über die Grätsche springen (reactions.js slideDodger): hop 0…1 – kurzer Hüpfer, Knie angezogen, Arme zur Balance raus.
+function hopLayer(st) {
+  const { bn, hop } = st;
+  if (!(hop > 0) || hop >= 1) return;
+  const k = Math.sin(Math.PI * hop);
+  bn.hips.position.y += 0.38 * k;
+  legTo(bn, 'L', -0.9, 1.5, 0.2, k);
+  legTo(bn, 'R', -0.4, 1.1, 0.2, k);
+  armTo(bn, 'L', -0.4, 1.0, -0.4, k);
+  armTo(bn, 'R', -0.4, 1.0, -0.4, k);
+  bn.spine.rotation.x += 0.15 * k;
+}
+
 function trickLayer(st) {
   const { bn, state, kickAnim, trick, trickT, trickSide } = st;
   if (trick && state === 'normal' && kickAnim <= 0) {
@@ -394,6 +407,7 @@ const LAYERS = [
   controlLayer, // Ballannahme mit Brust, Oberschenkel oder flach mit dem Fuß
   miscLayer, // Ball verspringt
   wallLayer, // Mauer springt hoch und dreht sich weg
+  hopLayer, // über die Grätsche springen
   trickLayer, // Trick am Ball
   fooledLayer, // ausgetrickst
   duelLayer, // Zweikampf, Abschirmen
@@ -430,7 +444,7 @@ const st = {};
 // nach rechts), duelShield 0…1 (Ball abschirmen: Rücken zum Gegner) und duelPush 0…1 (Kontakt: kurzer Stoß).
 // Fouls: act (Name der Pose, ACTS), actT (Sekunden seit dem Foul), actS (Seite ±1), actVr (Variation 0…1, nie Zufall), actW (Überblendung 0…1);
 // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
-export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, slideT = -1, ctrl = null, wallJump = 0, lean = 0, roll = 0, misc = null }) {
+export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, slideT = -1, ctrl = null, wallJump = 0, hop = 0, lean = 0, roll = 0, misc = null }) {
   const bn = model.bones;
   resetPose(model);
   model.bones.hood.scale.setScalar(HIDDEN);
@@ -473,6 +487,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
   st.roll = roll;
   st.misc = misc;
   st.wallJump = wallJump;
+  st.hop = hop;
   st.punch = punch;
   st.getUp = getUp;
   st.cover = cover;
