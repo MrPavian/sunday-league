@@ -7,7 +7,7 @@ import { TRICKS } from './tricks.js';
 import { MATCH_INJURIES } from './knocks.js';
 import { bondOf, isBad, isGood } from './bonds.js';
 import { tr } from '../core/i18n.js';
-import { extraMinutes, footballMinute, matchMinutes } from './minute.js';
+import { extraMinutes, footballMinute, matchMinutes, minute90 } from './minute.js';
 import { createRng } from '../core/rng.js';
 import { attackDir } from './players.js';
 import { findAnyPlayer } from './squad.js';
@@ -26,6 +26,10 @@ const pools = {
   catch: tr(['{gk} fängt sicher.', 'Kein Problem für {gk}.', '{gk} packt zu.', '{gk} nimmt ihn auf und schaut sich um.', 'Gefangen. {gk} lässt sich Zeit.', '{gk} hält fest, als wäre es ein Ei.'], ['{gk} holds on comfortably.', 'No trouble for {gk}.', '{gk} gathers it.', '{gk} gathers and looks up.', 'Caught. {gk} takes their time.', '{gk} holds on as if it were an egg.']),
   wide: tr(['Knapp vorbei!', 'Drüber. Weit drüber.', 'Vorbei – der Ball rollt bis zum Zaun.', 'Das war eher eine Flanke.', 'Am langen Pfosten vorbei.', 'Der Ball landet im Gebüsch hinterm Tor.', 'Zu viel Rücklage – drüber.', 'Abgefälscht und vorbei.'], ['Just wide!', 'Over. Well over.', 'Wide – the ball rolls all the way to the fence.', 'That was more of a cross.', 'Past the far post.', 'The ball ends up in the bushes behind the goal.', 'Leaning back too far – over.', 'Deflected and wide.']),
   block: tr(['Geblockt! {p} wirft sich rein.', '{p} ist dazwischen – der Schuss prallt ab.', 'Hängen geblieben an {p}.', '{p} stellt sich in den Weg. Mutig.'], ['Blocked! {p} throws themselves in the way.', '{p} gets in the way – the shot rebounds.', 'Charged down by {p}.', '{p} stands in the way. Brave.']),
+  crowd: tr(['Die Zuschauer am Zaun springen auf.', 'Vom Vereinsheim her hupt jemand.', 'Am Grill wird kurz nicht gewendet – alle schauen hin.', 'Die paar Fans hinterm Tor singen sich warm.'], ['The fans by the fence leap up.', 'Someone honks a horn by the clubhouse.', 'Nobody turns the sausages for a moment – all eyes on the pitch.', 'The handful of fans behind the goal start singing.']),
+  bench: tr(['Auf der Bank {team} springen alle auf.', 'Die Bank von {team} stürmt fast aufs Feld.', 'Der Betreuer von {team} wirft die Wasserflasche in die Luft.'], ['The {team} bench are all on their feet.', 'The {team} bench nearly storm the pitch.', 'The {team} physio throws the water bottle in the air.']),
+  groan: tr(['Ein Stöhnen geht über den Platz.', 'Auf der Bank schlagen sie die Hände vors Gesicht.', 'So nah dran! Die Zuschauer raufen sich die Haare.'], ['A groan goes round the ground.', 'Hands over faces on the bench.', 'So close! The crowd can\'t believe it.']),
+  captain: tr(['{c} klatscht in die Hände: „Weiter, Kopf hoch!"', 'Kapitän {c} sammelt die Mannschaft am Mittelkreis.', '{c} brüllt die Abwehr zusammen.'], ['{c} claps: "Come on, heads up!"', 'Captain {c} gathers the team at the centre circle.', '{c} bellows at the defence.']),
   quiet: tr(
     [
       '{team} schiebt den Ball hinten rum. Vorne wartet man auf Ideen.',
@@ -61,6 +65,17 @@ export function goalStoryLine(p, n = 1) {
   if (s.run) return tr(` Die Serie hält: ${s.run + 1} Spiele in Folge mit Tor.`, ` The run goes on: ${s.run + 1} games in a row with a goal.`);
   return '';
 }
+
+// Stimmen am Platz und Wetter im Text (ROADMAP 56, Teil 2): Zuschauer und Bank nach Toren (in der Schlussphase immer), der
+// Kapitän nach dem Gegentor, ein Stöhnen nach Pfosten und Latte, das Wetter beim Anpfiff. Nur Text, Zufall des Tickers.
+export const VOICES = { on: true };
+const WEATHER_LINE = {
+  rain: ['Es regnet, der Ball springt flach und schnell.', 'It is raining – the ball skids low and quick.'],
+  snow: ['Schnee auf dem Platz, die Linien sind kaum zu sehen.', 'Snow on the pitch – the lines are hard to make out.'],
+  fog: ['Nebel – vom anderen Tor sieht man nur die Umrisse.', 'Fog – from one goal you can barely see the other.'],
+  frost: ['Der Boden ist hart gefroren, jeder Sturz tut weh.', 'The ground is frozen hard – every fall hurts.'],
+  leaves: ['Laub auf dem Rasen, der Ball bleibt gern mal liegen.', 'Leaves on the grass – the ball likes to stop dead.'],
+};
 
 export function createCommentator(m, seed = 1) {
   const rng = createRng(seed * 7919 + 17);
@@ -105,6 +120,7 @@ export function createCommentator(m, seed = 1) {
     else if (outcome === 'block') add(`${shotLine(s)} ${pick(pools.block, { p: surname(who(gkId)) })}`, 'chance');
     else if (outcome === 'post') add(`${shotLine(s)} ${tr('Pfosten!', 'Off the post!')}`, 'chance');
     else if (outcome === 'bar') add(`${shotLine(s)} ${tr('An die Latte!', 'Off the bar!')}`, 'chance');
+    if (VOICES.on && (outcome === 'post' || outcome === 'bar') && rng.chance(0.5)) add(pick(pools.groan, {}), 'info');
     else if (outcome === 'wide' && (s.dist < 9 || rng.chance(0.2))) add(`${shotLine(s)} ${pick(pools.wide, {})}`, 'chance');
   };
 
@@ -119,6 +135,7 @@ export function createCommentator(m, seed = 1) {
       started = true;
       const where = m.pitch?.name ? tr(` – ${m.pitch.name}`, ` – ${m.pitch.name}`) : '';
       add(tr(`Anpfiff! ${m.teams[0].name} gegen ${m.teams[1].name}${where}.`, `Kick-off! ${m.teams[0].name} v ${m.teams[1].name}${where}.`), 'whistle');
+      if (VOICES.on && WEATHER_LINE[m.weather]) add(tr(...WEATHER_LINE[m.weather]), 'info');
       if (m.surprise) add(m.surprise.text, 'info');
       for (const st of m.stories ?? []) add(st.text, 'info'); // Anlässe dieser Partie (career/storylines.js)
     }
@@ -182,6 +199,12 @@ export function createCommentator(m, seed = 1) {
             text += goalStoryLine(p, m.stats?.players?.[e.scorerId ?? e.playerId]?.goals ?? 1); // Debüt, Flaute, Jubiläum, Serie (Punkt 34)
           }
           add(text, 'goal');
+          if (VOICES.on) {
+            const late = minute90(m) >= 80;
+            if (late || rng.chance(0.4)) add(late || rng.chance(0.5) ? pick(pools.crowd, {}) : pick(pools.bench, { team: team(e.team) }), 'info');
+            const cap = m.players.find((q) => q.captain && q.team !== e.team && q.state !== 'off');
+            if (cap && rng.chance(0.35)) add(pick(pools.captain, { c: surname(cap) }), 'info');
+          }
           break;
         }
         case 'offside': {

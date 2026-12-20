@@ -59,3 +59,36 @@ describe('Textmodus: geblockter Schuss im Ticker', () => {
     expect(added).toContain(blocker.name.split(' ').slice(-1)[0]);
   });
 });
+
+describe('Textmodus: Stimmen am Platz und Wetter', () => {
+  const lines = (m, c) => c.lines.map((l) => l.text).join(' | ');
+  it('Wetter steht beim Anpfiff im Ticker', () => {
+    const m = createMatch({ seed: 5, pitch: PITCHES.rasenplatz, human: false, duration: 120 });
+    m.weather = 'rain';
+    const c = createCommentator(m, 3);
+    c.feed([]);
+    expect(lines(m, c)).toMatch(/regnet/);
+  });
+
+  it('spätes Tor: Zuschauerzeile folgt immer; Schalter aus: keine', async () => {
+    const { VOICES } = await import('../src/sim/commentary.js');
+    const run = () => {
+      const m = createMatch({ seed: 5, pitch: PITCHES.rasenplatz, human: false, duration: 120 });
+      m.time = m.duration * 0.95;
+      m.half = 2;
+      const c = createCommentator(m, 3);
+      c.feed([]);
+      const n = c.lines.length;
+      const p = m.players.find((q) => q.team === 0 && q.role !== 'gk');
+      c.feed([{ type: 'goal', team: 0, scorerId: p.id }]);
+      return c.lines.length - n;
+    };
+    expect(run()).toBeGreaterThanOrEqual(2);
+    VOICES.on = false;
+    try {
+      expect(run()).toBe(1);
+    } finally {
+      VOICES.on = true;
+    }
+  });
+});
