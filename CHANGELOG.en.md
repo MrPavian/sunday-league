@@ -6,6 +6,14 @@ What has changed in Sunday League – newest delivery first, in plain player lan
 The most recent weeks are covered in detail, the early days of the game (25 September to 6 October) briefly.
 In the game, the same highlights are under **Settings → What's new**.
 
+## 2026-12-21-1 – Wing play with a plan, livelier keepers and duels
+
+### Changed
+- **Wing play rebuild** (sim/wing.js `WING_REBUILD`, ROADMAP 54, docs/FIS-2.0-45-ANGRIFF-2.md section 23): teams with the wing play style only cross with a target in the box on the full-size pitch. Measured (200 pairs): goals 1.34 → 1.64, shots 9.4 → 10.6, crosses into empty space 3.6 → 0.8 per match.
+- **One-twos** (sim/combos.js, ROADMAP 55, section 24): safer return pass and runs behind the back line measured, neither changes goals – off, game unchanged.
+- **Keeper** (render/reactions.js `ONE_HAND`, `BLOCK_DIVE`; ROADMAP 57): one-handed saves on high balls, spreading in front of a dribbler.
+- **Duels** (render/reactions.js `slideDodger`, `HOLD`): jumping over a sliding tackle, shirt tugging without a foul. Display only, simulation bit-identical.
+
 ## 2026-12-20-1 – Club history, coach editor, accessibility and new sounds
 
 ### Changed

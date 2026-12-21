@@ -6,6 +6,14 @@ Was sich in Sunday League geändert hat – neueste Lieferung oben, in normaler 
 Die jüngsten Wochen stehen ausführlich da, die frühen Tage des Spiels (25. September bis 6. Oktober) kompakt.
 Im Spiel findest du dieselben Highlights unter **Einstellungen → Was ist neu**.
 
+## 2026-12-21-1 – Flügelspiel mit Plan, Torwart und Zweikämpfe lebendiger
+
+### Geändert
+- **Flügelspiel-Umbau** (sim/wing.js `WING_REBUILD`, ROADMAP 54, docs/FIS-2.0-45-ANGRIFF-2.md Abschnitt 23): Teams mit Spielstil Flügelspiel flanken auf dem Großfeld nur mit Abnehmer im Strafraum. Gemessen (200 Paare): Tore 1,34 → 1,64, Schüsse 9,4 → 10,6, Flanken ins Leere 3,6 → 0,8 je Spiel.
+- **Doppelpass** (sim/combos.js, ROADMAP 55, Abschnitt 24): sicherer Rückpass und Lauf hinter die Kette gemessen, beide ohne Wirkung auf Tore – aus, Spiel unverändert.
+- **Torwart** (render/reactions.js `ONE_HAND`, `BLOCK_DIVE`; ROADMAP 57): einhändige Parade bei hohen Bällen, Breitmachen vor dem Dribbler.
+- **Zweikämpfe** (render/reactions.js `slideDodger`, `HOLD`): Sprung über die Grätsche, Halten am Trikot ohne Foul. Nur Darstellung, Simulation bitgleich.
+
 ## 2026-12-20-1 – Vereinsgeschichte, Trainer-Editor, Barrierefreiheit und neue Töne
 
 ### Geändert
