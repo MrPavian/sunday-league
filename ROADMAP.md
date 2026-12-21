@@ -893,6 +893,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     weiter ohne Angriffswirkung; Konter erspielt gegen die Mauer echte Zusatzchancen – nächste Frage. Tests: temporein 8 statt 4 Seeds,
     wideroute 24 Seeds (Nutzerentscheide).
 
+63. **Taktik-Kern: Spielweisen von Grund auf neu** (XL, Nutzerentscheid 2026-12-21, `docs/TAKTIK-KERN-01-ZIELBILD.md`): Taktik-Ebene
+    neu nach Spielphasen (FIFA EFI) und Spielstil-Bausteinen (Stats Perform), Engine bleibt. Abnahme: messbares Profil je Spielweise,
+    Gegenmittel-Matrix mit Stärken und Schwächen, kein Dauersieger, Gesamtwerte unverändert, KI-Trainer wählt Gegenmittel. Schritte:
+    Zielbild → Ist-Messung (Profile, 7×7-Matrix) → Phasen-Erkennung → Kern je Phase → KI-Trainer/Scouting → Umschalten.
+    🟡 **Schritt 1, 2026-12-21:** Zielbild als Entwurf.
+
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
     Torwart-Paraden mehr Formen, Diskussion mit dem Schiri, Rudelbildung, Trösten nach Fehlern, Abklatschen bei Wechseln, Bank steht
