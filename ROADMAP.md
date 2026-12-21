@@ -899,6 +899,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Zielbild → Ist-Messung (Profile, 7×7-Matrix) → Phasen-Erkennung → Kern je Phase → KI-Trainer/Scouting → Umschalten.
     🟡 **Schritt 1, 2026-12-21:** Zielbild abgenommen (Nutzer: „Grundlegend stimmen diese Annahmen“), Recherche
     `docs/TAKTIK-KERN-02-RECHERCHE.md`, drei neue Spielweisen (Gegenpressing, Langer Ball auf Zielspieler, Positionsspiel).
+    🟡 **Schritt 2, 2026-12-21** (`docs/TAKTIK-KERN-03-IST.md`): Profile der sieben Spielweisen und 7×7-Matrix – Rangfolge statt
+    Gegenmittel (4 von 16 Zielfeldern in richtiger Richtung), Mauern hält Konter nicht auf, kein Block kompakt.
+    🟡 **Schritt 3, 2026-12-21** (`src/sim/phases.js`, nur lesen, `tests/phasen.test.js`, `docs/TAKTIK-KERN-04-PHASEN.md`):
+    Phasen nach Jerome et al. 2024 (Stats Perform). Umschalten 18,9 % statt 8,9 %, schnelle Angriffe 9,8 % statt 3,8 %, Aufbau 9,0 %
+    statt 18,2 % der Nettospielzeit; Spielweisen verschieben die Phasen nur um 1–2 Punkte.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
