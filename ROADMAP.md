@@ -883,6 +883,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     🟡 **Teil 2, 2026-12-20** (sim/commentary.js, Schalter `VOICES`): Zuschauer und Bank nach Toren (ab Minute 80 immer), der
     Kapitän der Mannschaft mit dem Gegentor, Stöhnen nach Pfosten/Latte, Wetter beim Anpfiff (Regen, Schnee, Nebel, Frost, Laub).
     Offen: Wechsel nach Verletzung (läuft heute automatisch), Zeitspiel, Trinkpause.
+62. **Steuerbarkeit: Herausspielen muss sich lohnen** (L, Nutzerauftrag 2026-12-21, `docs/FIS-2.0-46-URSACHEN.md`): Ursachenanalyse
+    – Fernschüsse treffen zu oft und zu häufig, direktes Spiel schlägt jeden Gegner (auch die Mauer), Kopfbälle nach Flanke treffen zu
+    selten, die Deckung reagiert ohne Zeitverzug. Gebaut, aus: `FAR_SHOT`, `DEF_REACT`. Plan: (1) Torwart- und Schussmodell nach
+    Entfernung eichen und die KI-Schusswahl am Chancenwert ausrichten; (2) Kopfbälle; (3) Gegnerabhängigkeit: Mauer verteidigt lange
+    Bälle und Fernschüsse, hohe Linie ist anfällig für Steilpässe; danach Flügelspiel und Doppelpass neu messen.
+
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
     Torwart-Paraden mehr Formen, Diskussion mit dem Schiri, Rudelbildung, Trösten nach Fehlern, Abklatschen bei Wechseln, Bank steht

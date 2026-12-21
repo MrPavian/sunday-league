@@ -294,7 +294,8 @@ function shoot(m, p, a, fatigue) {
   // Streuung: Technik, Müdigkeit, Wucht. Die KI streut etwas mehr als der Mensch,
   // der selbst zielt – sonst treffen Amateure wie Profis.
   const sigma = (0.025 + aimSlope() * (1 - cap1(vs(m, p, 'shooting')))) /* Streuung je Wertpunkt: shotaim.js SHOT_AIM.slope */ * errScale(vs(m, p, 'shooting')) + 0.08 * STAMINA.skill * fatigue + 0.05 * power + (hammer ? 0.03 : 0) + (p.id === m.controlledId ? 0 : 0.005 + (aiSkill(m, p) < 1 ? 0.05 : aiSkill(m, p) > 1 ? -0.015 : 0));
-  const sigmaAll = SHOT_AIM.on ? sigma * aimFactor(m, p) : sigma; // Schusswert skaliert die ganze Streuung (shotaim.js SHOT_AIM.factor)
+  let sigmaAll = SHOT_AIM.on ? sigma * aimFactor(m, p) : sigma; // Schusswert skaliert die ganze Streuung (shotaim.js SHOT_AIM.factor)
+  if (FAR_SHOT.on && FAR_SHOT.acc && !a.placed) sigmaAll *= 1 + FAR_SHOT.acc * farBeyond(m, Math.hypot(attackDir(m, p.team) * m.pitch.halfLength - p.pos.x, p.pos.z)); // Fernschuss streut mehr
   // Elfmeter: in Ruhe platziert, ohne Gegner am Fuß – deutlich weniger Streuung.
   // Ebene 3: Wer bedrängt abzieht, streut mehr – nervöse Spieler noch mehr.
   // Direktabnahme und Schuss aus der Drehung sind schwerer zu platzieren.
@@ -608,6 +609,14 @@ function boardChoice(m, p, to, shot) {
 // weg ab 25 m. KEEPER_TIME: je Sekunde Flugzeit über 1 s 0,4 weniger Gegentreffer, höchstens 0,35 (ab 0,5 s kostete es auf
 // Rasen- und Sportplatz zu viele Tore: 9 % je Schuss statt 10–12 %).
 export const KEEPER_FAR = { from: 16.5, span: 8.5 };
+// Fernschüsse (Analyse 2026-12-21, docs/FIS-2.0-46-URSACHEN.md, ROADMAP 54/55): Großfeld, 80 Spiele – aus 16–22 m 18 % Tore je Schuss,
+// aus 22–30 m 6 % (14 solche Schüsse je Spiel), 57 % davon aufs Tor; bei 94 % der Fern-Tore war der Torwart dran und wurde geschlagen
+// (Ballgeschwindigkeit ~25 m/s zählt mehr als die Entfernung). Opta (Premier League, Quelle oben): von außerhalb 3–4 %, im Strafraum
+// 13–15 %. Damit lohnt kein Herausspielen: Flügelspiel und Doppelpass bringen keine besseren Chancen als ein Fernschuss.
+// Schalter FAR_SHOT (aus = bitgleich), Teile einzeln messen: acc – Streuung wächst ab from m um acc je 10 m Entfernung; keep – die
+// Chance, den Torwart zu schlagen, sinkt ab from m um keep je 10 m (höchstens auf min). Spielwerte.
+export const FAR_SHOT = { on: false, from: 16.5, acc: 0, keep: 0, min: 0.25 };
+const farBeyond = (m, d) => (FAR_SHOT.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld' ? Math.max(0, d - FAR_SHOT.from) / 10 : 0);
 // Torwart im Strafraum: Zuschlag für kurze Spiele höchstens wie auf dem 7er-Feld (halbe Länge 26 m), Reichweite wächst ab dem
 // 5-m-Tor (halbe Breite 2,5 m) mit der Torbreite. Gemessen (Schüsse aus < 16,5 m, 60–120 Spiele): Rasen 13,9 %, Sportplatz
 // 21 → 16 %, Großfeld 32 → 17 % Tore je Schuss.
@@ -761,7 +770,7 @@ export function keeperSaves(m) {
       const tFly = fromD > 0 ? fromD / Math.max(bsK, 1) : 0;
       const early = spotKick(m) ? 0 : clamp((tFly - KEEPER_TIME.from) * KEEPER_TIME.per, 0, KEEPER_TIME.max);
       const beaten = clamp((bsK - 8) * 0.02 + corner * 0.85 + pointBlank + postShot + brisk + (isShaken(m, p) ? HUMAN.keeperBeaten : 0) - early - 0.3 * cap1(p.attrs.keeping) - 0.3 * kEdge - (dist2d(p.pos, ball.pos) < 0.45 ? 0.15 : 0), 0.02, 0.7);
-      if (rng.chance(beaten)) {
+      if (rng.chance(FAR_SHOT.on && FAR_SHOT.keep && !spotKick(m) ? beaten * Math.max(FAR_SHOT.min, 1 - FAR_SHOT.keep * farBeyond(m, fromD)) : beaten)) {
         p.catchCooldown = 0.7; // zu spät – der Ball ist vorbei
         if (hands && ball.pos.y > 1.5) p.jumpAnim = 0.5; // hoch: springt vergeblich hoch
         else p.diveAnim = 0.5;

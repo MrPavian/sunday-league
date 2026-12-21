@@ -130,6 +130,22 @@ function noteBackPass(m) {
   if (m.ball.vel.x * s < -2) (m.backPass ??= [-9, -9])[pass.team] = m.time;
 }
 
+// Reaktionszeit der Deckung (Analyse 2026-12-21, docs/FIS-2.0-46-URSACHEN.md, ROADMAP 55): Die Manndeckung zielte in jedem Schritt
+// auf die aktuelle Stelle des Gegners – jeder Lauf (Doppelpass, Hinterlaufen) war im selben Moment erkannt; nach dem Doppelpass hatte
+// der Läufer beim Schuss im Mittel nur 1,7 m Platz (alle Schüsse 2,9 m). Mit Schalter DEF_REACT zielt die Deckung auf die Stelle von
+// vor react s (Spielwert; Gedächtnis in Schritten von every s). Aus = wie vorher (bitgleich).
+export const DEF_REACT = { on: false, react: 0.4, every: 0.1 };
+function reactPos(m, q) {
+  if (!DEF_REACT.on) return q.pos;
+  const h = (m.reactHist ??= []);
+  if (!h.length || m.time - h[h.length - 1].t >= DEF_REACT.every - 1e-9) {
+    h.push({ t: m.time, pos: new Map(m.players.map((o) => [o.id, { x: o.pos.x, z: o.pos.z }])) });
+    while (h.length > 2 && m.time - h[1].t > DEF_REACT.react) h.shift();
+  }
+  const old = h.find((e) => m.time - e.t <= DEF_REACT.react + 1e-9) ?? h[0];
+  return old.pos.get(q.id) ?? q.pos;
+}
+
 // Gemeinsame Abwehrlinie (LINES): setzt die x-Werte der Verteidiger-Aufträge (zone/mark) auf eine Linie.
 function holdLine(m, team, s, skip) {
   const { pitch, ball } = m;
@@ -345,15 +361,16 @@ export function updateTactics(m, dt) {
           continue;
         }
         taken.add(best.id);
-        const dir = norm(ownGoal.x - best.pos.x, ownGoal.z - best.pos.z);
+        const bp = reactPos(m, best); // Reaktionszeit der Deckung (DEF_REACT): wo der Gegner vor react s stand
+        const dir = norm(ownGoal.x - bp.x, ownGoal.z - bp.z);
         let gap = (st.pressZone === 'high' ? 1 : 1.5) * (hasBonus(best, 'star') ? BONUS_SIM.starMark : 1); // Star der Liga: enger decken (bonus.js)
         if (MARK_LOOSE.on) { const db = dist2d(best.pos, ball.pos); if (db > MARK_LOOSE.near) gap = Math.max(gap, Math.min(MARK_LOOSE.max, gap + MARK_LOOSE.k * (db - MARK_LOOSE.near))); }
         // Nach außen lenken: Die Mitte wird eng gedeckt, auf den Außen bleibt Abstand – dorthin gehen die Anspiele.
         if (st.funnel === 'wide') gap *= Math.abs(best.pos.z) > pitch.halfWidth * FUNNEL_WING ? funnelOf(pitch).loose : FUNNEL_TIGHT;
-        let mz = best.pos.z + dir.z * gap;
+        let mz = bp.z + dir.z * gap;
         // Zentrum zumachen: Deckungen rücken zur Mitte, außen bleibt Platz.
         if (st.funnel === 'centre') mz *= 1 - (1 - funnelOf(pitch).centre) * funnelFade(pitch, best.pos, ownGoal);
-        m.tactics[p.id] = { type: 'mark', ...clampToPitch(pitch, best.pos.x + dir.x * gap, mz) };
+        m.tactics[p.id] = { type: 'mark', ...clampToPitch(pitch, bp.x + dir.x * gap, mz) };
       }
       // Hohes Pressing: In der gegnerischen Hälfte geht auch der Absichernde mit drauf.
       if (st.pressZone === 'high' && ballAdv > 0.2 && cover && pool.length >= 5 && m.tactics[cover.id]?.type === 'cover') m.tactics[cover.id] = { type: 'mark', ...clampToPitch(pitch, ball.pos.x, ball.pos.z) };
