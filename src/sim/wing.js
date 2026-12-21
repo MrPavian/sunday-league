@@ -1,4 +1,5 @@
 import { STYLES } from './tactics.js';
+import { attackDir } from './players.js';
 // Flügelspiel auf dem Großfeld (I7/I14, docs/FIS-2.0-22-FLUEGEL.md). Schalter WING_PLAY, aus = wie vorher (bitgleich).
 // Diagnose (200 Spiele, Großfeld N5): 8,4 Flanken je Spiel (Premier League 22,4 aus dem Spiel, Opta), nur 14,5 Ballbesitze je Spiel
 // außen in den letzten 31 m – 31 % aller Ballbesitze dort. Mehr Flankenneigung (BIG_CROSS ×2,5) bringt nur 10,1 Flanken: Der Ball
@@ -24,7 +25,18 @@ export const wingFor = (m, st) => wingOn(m) || (WING_TEAM.on && (m.pitch.base ??
 //   wait – Flügelteams (Flankenwert des Spielstils > 0,7; der Befehl „Über außen“ hat dafür WIDE_ROUTE.wait) flanken nur mit Abnehmer im Strafraum, wie beim Befehl „Über außen“ (decide.js crossTarget).
 //   run  – Bei Flügelteams rückt der 8er in den Strafraum nach (Regel von midrun.js MID_RUN, dort für alle aus), damit bei der Flanke
 //          mehr als ein Abnehmer da ist (gemessen: 1,2 Mitspieler im Strafraum je Flanke).
-export const WING_REBUILD = { on: true, wait: true, run: false };
+//   av   – Der ballseitige Außenverteidiger eines Flügelteams rückt bei Ball in der gegnerischen Hälfte auf seiner Seite bis avGap m an
+//          den Ball heran (sonst bremst ihn die Absicherung in ai/team.js), damit das Hinterlaufen (offball.js) ankommt. Diagnose
+//          (40 Spiele): bei Ballbesitz außen vorn stand er im Mittel 31 m hinter dem Ball, vor dem Ball nur in 2,3 % der Fälle.
+//          sprint: dabei im Sprint (Auftrag „Lauf“) – im Trab hing er 20 m hinter seinem Zielpunkt.
+export const WING_REBUILD = { on: true, wait: true, run: false, av: false, avGap: 6, sprint: true };
 export const wingRebuild = (m) => WING_REBUILD.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld';
 // Flügelteam nach Spielstil (nicht nach Befehl – „Über außen“ hat WIDE_ROUTE).
 export const wingStyle = (m, team) => (STYLES[m.plan?.[team]?.style]?.cross ?? 0) > 0.7;
+
+// Rückt dieser Verteidiger als ballseitiger Außenverteidiger eines Flügelteams auf (WING_REBUILD.av)? Nur der äußerste seiner Seite.
+export function wingFullbackUp(m, p) {
+  if (!wingRebuild(m) || !WING_REBUILD.av || p.role !== 'def' || !wingStyle(m, p.team)) return false;
+  if (m.ball.pos.x * attackDir(m, p.team) <= 0 || !m.ball.pos.z || Math.sign(p.home.z) !== Math.sign(m.ball.pos.z)) return false;
+  return !m.players.some((q) => q.team === p.team && q.role === 'def' && q !== p && Math.sign(q.home.z) === Math.sign(p.home.z) && Math.abs(q.home.z) > Math.abs(p.home.z));
+}

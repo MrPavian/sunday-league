@@ -387,3 +387,22 @@ Teile (Spielwerte, nur mit dem Befehl, nur Großfeld). Gemessen (Skript `pairs`,
 
 `safe` macht den Rückpass sicherer (60 → 66 % an), aber seltener; Tore bringt beides nicht. Mit `near` und `drive` (Abschnitt 22)
 sind vier Ansätze ohne Nutzen gemessen. Beide aus, Code bleibt; ohne Schalter bitgleich.
+
+### 23b. Hinterlaufen für Flügelteams (`WING_REBUILD.av`, `.sprint`, aus)
+
+Diagnose (Skript `ovldiag`, 40 Spiele Großfeld; Flügelteam / ausgewogen): Ballbesitze außen vorn 14,0 / 9,9 je Spiel; dabei steht der
+ballseitige Außenverteidiger im Mittel 31 / 36 m hinter dem Ball, vor dem Ball nur in 2,3 / 0,8 % der Fälle; Pass zum Außenverteidiger
+0,9 / 0,5 %; Ballverlust 33 / 34 %. Das Hinterlaufen (`offball.js` overlap) kommt nicht an: Die Absicherung in `ai/team.js` hält die
+Verteidiger bis 0,35 halbe Länge vor der Mittellinie, und ein Lauf von 30–45 m (Sprint 6–7 m/s) dauert länger als der Angriff (meist
+6–7 s, dann Ballverlust) – Verlauf mit Skript `avtrace`.
+
+Teil `av` (Spielwerte): ballseitiger, äußerster Verteidiger eines Flügelteams bei Ball in der gegnerischen Hälfte bis `avGap` 6 m an den
+Ball (ausgenommen von der Absicherung), `sprint`: dabei im Sprint. Gemessen (200 Paare, an − aus, zusätzlich zu `wait`):
+
+| Teil | Tore | Gegentore | Schüsse | Flanken | Schüsse nach Flanke |
+|---|---|---|---|---|---|
+| `av` im Trab | +0,07 | +0,01 | +0,20 | +0,04 | −0,03 |
+| `av` mit `sprint` | −0,10 | +0,17 | −0,03 | −0,09 | −0,09 |
+
+Ohne Wirkung, aus, Code bleibt; ohne Schalter bitgleich. Ein echtes Hinterlaufen bräuchte höher stehende Außenverteidiger schon im
+Aufbau (mehr Risiko hinten) oder einen langsameren Angriff über außen.

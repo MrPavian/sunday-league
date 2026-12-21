@@ -20,6 +20,7 @@ import { cap1, vs } from '../skill.js';
 import { INTERCEPT, LUNG, PRESSER, hasProfile } from '../profiles.js';
 import { HIPRESS, highPress } from '../hipress.js';
 import { mfatPull } from '../mentalfatigue.js';
+import { WING_REBUILD, wingFullbackUp } from '../wing.js';
 
 // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
 // Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
@@ -454,7 +455,8 @@ export function updateTactics(m, dt) {
         if (p.role === 'def' && !gkBuild && !spot.ovl) { // Hinterlaufen (offball.js) ist von der Absicherung ausgenommen
           const c = commitment(m, team);
           const up = BLOCK_UP.on && m.time - (m.lostAt?.[1 - team] ?? -99) >= BLOCK_UP.after ? BLOCK_UP.up : 0;
-          const cap = Math.min(ball.pos.x * s - 5 + 2.5 * c, pitch.halfLength * (0.35 + 0.2 * c)) + up;
+          let cap = Math.min(ball.pos.x * s - 5 + 2.5 * c, pitch.halfLength * (0.35 + 0.2 * c)) + up;
+          if (wingFullbackUp(m, p)) (cap = Math.max(cap, ball.pos.x * s - WING_REBUILD.avGap)), (spot.burst = WING_REBUILD.sprint || spot.burst); // Flügelteam: Außenverteidiger rückt auf, im Sprint (wing.js)
           const j = overlap(m, p);
           spot.x = Math.min(spot.x * s + up, cap + (Math.min(ball.pos.x * s + 2, pitch.halfLength - 3) - cap) * j) * s;
         }

@@ -13,7 +13,7 @@ import { baseSpeed } from '../context.js';
 import { SPACE, arrival, control } from '../space.js';
 import { RUNS, depthRun, lineErr, offsideLineX, offsideSelf, rollLineErr } from '../runs.js';
 import { TRANSITION, transitionOf } from '../transition.js';
-import { WING_PLAY, WING_REBUILD, wingFor, wingOn, wingRebuild, wingStyle } from '../wing.js';
+import { WING_PLAY, WING_REBUILD, wingFor, wingFullbackUp, wingOn, wingRebuild, wingStyle } from '../wing.js';
 import { ATTACK_SET } from '../attack.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { MID_RUN, midRunOn } from '../midrun.js';
@@ -201,6 +201,8 @@ export function anchor(m, p, possession) {
       else {
         const j = overlap(m, p);
         if (j > 0) x = (x * s + (Math.min(bx + 2, top) - x * s) * j) * s;
+        // Flügelteam (wing.js WING_REBUILD.av): ballseitiger Außenverteidiger bis avGap m an den Ball.
+        if (wingFullbackUp(m, p)) x = Math.max(x * s, Math.min(bx - WING_REBUILD.avGap, top)) * s;
       }
     } else if (p.role === 'mid') {
       // Defensiv: Das Mittelfeld bleibt hinter dem Ball statt sich davor anzubieten.
