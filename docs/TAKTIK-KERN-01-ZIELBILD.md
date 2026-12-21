@@ -37,7 +37,7 @@ die sieben wählbaren Spielweisen; jede bekommt ein Profil aus diesen Bausteinen
 | Spielweise | Kern (Stats-Perform-Bausteine) | Gegen den Ball | Stärke gegen (Ziel) | Schwäche gegen (Ziel) |
 |---|---|---|---|---|
 | Ausgewogen | Build Up, etwas Direct Play | Mittelfeldblock | – (Bezugsgröße) | – |
-| Kurzpass / Ballbesitz | Maintenance, Build Up, Sustained Threat | Mittelfeldblock, Gegenpressing | Hohes Pressing mit schwachem Aufbau des Gegners? → nein: gegen Mauern Kontrolle, gegen alle weniger Gegentore | Konter (Ballverlust in der Vorwärtsbewegung) |
+| Kurzpass / Ballbesitz | Maintenance, Build Up, Sustained Threat | Mittelfeldblock, Gegenpressing | Mauern (Geduld, Kontrolle); gegen alle weniger Gegentore | Konter (Ballverlust in der Vorwärtsbewegung) |
 | Flügelspiel | Crossing, Sustained Threat | Mittelfeldblock | Mauern (enger Block lässt die Flügel frei) | Hohes Pressing (Außenbahn wird zugestellt) |
 | Konter | Counter Attack, Direct Play | Tiefer Block | Offensiv, Hohes Pressing (Raum hinter hoher Linie) | Mauern (kein Raum zum Kontern), Kurzpass |
 | Hohes Pressing | High Press, Fast Tempo | Hohes Pressing, Gegenpressing | Ausgewogen/Kurzpass mit schwachem Aufbau | Konter, langer Ball über die Linie |
