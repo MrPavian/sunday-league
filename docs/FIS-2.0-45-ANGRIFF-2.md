@@ -406,3 +406,11 @@ Ball (ausgenommen von der Absicherung), `sprint`: dabei im Sprint. Gemessen (200
 
 Ohne Wirkung, aus, Code bleibt; ohne Schalter bitgleich. Ein echtes Hinterlaufen bräuchte höher stehende Außenverteidiger schon im
 Aufbau (mehr Risiko hinten) oder einen langsameren Angriff über außen.
+
+### 23c. Abspiel statt Dribbling zur Grundlinie (`WING_REBUILD.release`, aus)
+
+Diagnose (Skript `widelose`, 40 Spiele Großfeld, Flügelteam): 14 Ballbesitze außen vorn je Spiel, 34 % verloren (ohne `wait` 37 %);
+von den Verlusten 46 % nach über 1,5 s am Ball, 30 % Ball ins Aus, 55 % beim Lauf zur Grundlinie; bei 59 % stand bei der Annahme ein
+Mitspieler frei (kein Gegner < 3 m, höchstens 20 m weg). Teil `release` (Spielwerte): Wer außen vorn länger als `hold` 1,2 s den Ball
+führt, spielt zum freien Mitspieler (`possess.js` safeOption). Gemessen (200 Paare, an − aus): Tore ±0,00, Gegentore −0,01, Schüsse
+−0,17, Flanken −0,23, Schüsse nach Flanke −0,18*. Ohne Nutzen, aus, Code bleibt; ohne Schalter bitgleich.

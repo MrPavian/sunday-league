@@ -564,6 +564,17 @@ function aiDecide(m, p, oppGoal) {
       return;
     }
   }
+  // Flügelteam (wing.js WING_REBUILD.release): Wer außen vorn schon länger als hold s den Ball führt, ohne zu flanken, spielt zum
+  // freien Mitspieler (possess.js safeOption) – statt bis zur Grundlinie zu laufen und den Ball zu verlieren.
+  if (wingRebuild(m) && WING_REBUILD.release && wingStyle(m, p.team) && Math.abs(p.pos.z) > pitch.halfWidth * 0.55 && Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * 0.55) {
+    if (p.wideAt == null || m.time - (p.wideSeen ?? -9) > 1.5) p.wideAt = m.time; // entschieden wird nur alle 0,4–1 s
+    p.wideSeen = m.time;
+    const mate = m.time - p.wideAt > WING_REBUILD.hold ? safeOption(m, p) : null;
+    if (mate) {
+      p.pending = { type: 'pass', targetId: mate.id, ttl: 0.3, cone: -1 };
+      return;
+    }
+  }
   // Schussauswahl: „hart" wartet auf die bessere Lage, „locker" schießt auch mal überhastet.
   const skill = aiSkill(m, p);
   const facingNeed = skill > 1 ? 0.45 : skill < 1 ? 0 : 0.2;

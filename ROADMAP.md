@@ -861,7 +861,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Flügelteams gingen ohne Abnehmer in den Strafraum. Jetzt nur mit Abnehmer: Tore 1,34 → 1,64, Schüsse 9,4 → 10,6 – gleichauf mit
     ausgewogen (1,60). Eingeschaltet (Nutzerentscheid). Nachrücken des 8ers ohne Wirkung, aus.
     🟡 **Teil 2, 2026-12-21** (Abschnitt 23b): Hinterlaufen – der Außenverteidiger steht 31 m hinter dem Ball und kommt auch im Sprint nicht
-    an, bevor der Angriff vorbei ist. Aufrücken (`av`, mit/ohne Sprint) ohne Wirkung, aus. Offen: höher stehende Außenverteidiger im Aufbau.
+    an, bevor der Angriff vorbei ist. Aufrücken (`av`, mit/ohne Sprint) ohne Wirkung, aus. Abspiel statt Dribbling zur Grundlinie
+    (`release`, Abschnitt 23c) ohne Wirkung, aus. Offen: höher stehende Außenverteidiger im Aufbau.
 
 55. **Großer Umbau Doppelpass** (L, 2026-12-19): Mit „Kombinieren“ 6,1 Rückpässe je Spiel, 40 % kommen nicht an; angenommen im
     Mittel 30,6 m vor dem Tor, danach Schuss 28 % (die Hälfte aus 25–35 m), Pass 65 %. Gemessen ohne Nutzen (`COMBO_ORDER.near`,
