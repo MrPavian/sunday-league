@@ -31,8 +31,8 @@ schaltet das Verhalten um – vorhandene Bausteine (Flügel-Teile, Doppelpass, B
 ## 2. Spielweisen (angelehnt an die acht Spielstile von Stats Perform)
 
 Stats Perform beschreibt acht Stile, die gleichzeitig auftreten können: Maintenance (Ball halten), Build Up (Aufbau), Sustained Threat
-(anhaltender Druck), Fast Tempo, Direct Play, Counter Attack, Crossing, High Press (https://www.statsperform.com/?p=9019). Im Spiel bleiben
-die sieben wählbaren Spielweisen; jede bekommt ein Profil aus diesen Bausteinen:
+(anhaltender Druck), Fast Tempo, Direct Play, Counter Attack, Crossing, High Press (https://www.statsperform.com/?p=9019). Im Spiel gibt es
+zehn wählbare Spielweisen (sieben bisherige, drei neue nach Nutzerentscheid 2026-12-21); jede bekommt ein Profil aus diesen Bausteinen:
 
 | Spielweise | Kern (Stats-Perform-Bausteine) | Gegen den Ball | Stärke gegen (Ziel) | Schwäche gegen (Ziel) |
 |---|---|---|---|---|
@@ -43,8 +43,12 @@ die sieben wählbaren Spielweisen; jede bekommt ein Profil aus diesen Bausteinen
 | Hohes Pressing | High Press, Fast Tempo | Hohes Pressing, Gegenpressing | Ausgewogen/Kurzpass mit schwachem Aufbau | Konter, langer Ball über die Linie |
 | Offensiv | Sustained Threat, Fast Tempo | Hoher Block | Mauern (Druck, zweite Bälle) | Konter |
 | Mauern | – (Ball abgeben, lange Bälle) | Tiefer Block | Konter (kein Raum), Offensiv ohne Breite | Flügelspiel, Kurzpass mit Geduld |
+| Gegenpressing (neu) | Fast Tempo, High Press nach Ballverlust | Gegenpressing 5–8 s, dann Mittelfeldblock | Ausgewogen, Kurzpass mit schwachem Aufbau | Langer Ball (Pressing überspielt), Konter bei fehlender Absicherung |
+| Langer Ball auf Zielspieler (neu) | Direct Play, zweite Bälle | Mittelfeldblock | Hohes Pressing, Gegenpressing (überspielt) | Mauern mit kopfballstarker Abwehr |
+| Positionsspiel (neu) | Maintenance, Build Up, Sustained Threat (fünf Streifen, Halbräume, dritter Mann) | Hoch, Gegenpressing | Mauern, Mittelfeldblock | Konter, Gegenpressing gegen schwachen Aufbau |
 
-Die Spalten „Stärke/Schwäche“ sind **Designziele** (Spielwerte), keine gemessene Realität: Fußball kennt kein sicheres Schere-Stein-
+Nutzerabnahme 2026-12-21: „Grundlegend stimmen diese Annahmen“; Klasse, Pressing, Gegenpressing, Pressingfallen, Formationen spielen
+eine tiefere Rolle (Recherche `TAKTIK-KERN-02`). Die Spalten „Stärke/Schwäche“ sind **Designziele** (Spielwerte), keine gemessene Realität: Fußball kennt kein sicheres Schere-Stein-
 Papier. Sie folgen der gängigen Lehrmeinung (Raum hinter hoher Linie, enger Block lässt Breite frei) und werden in der Abnahme geprüft.
 
 ## 3. Messgrößen (Definitionen nach Opta / Stats Perform)
@@ -78,7 +82,8 @@ höheres Angriffstempo, weniger Ballbesitz; Hohes Pressing: niedrigere PPDA, meh
 ## 5. Vorgehen
 
 1. Zielbild (dieses Dokument) – Nutzerabnahme.
-2. Ist-Messung: Profil aller sieben Spielweisen in den Messgrößen von Abschnitt 3 und volle Gegenmittel-Matrix (7 × 7) mit dem heutigen Spiel.
+2. Ist-Messung: Profil der sieben heutigen Spielweisen in den Messgrößen von Abschnitt 3 und volle Gegenmittel-Matrix (7 × 7) mit dem heutigen Spiel.
+   Recherche zu allen Themen: `docs/TAKTIK-KERN-02-RECHERCHE.md`.
 3. Phasen-Erkennung im Spiel (welche Phase hat jede Mannschaft gerade) – nur messen, nichts verändern.
 4. Kern bauen, Phase für Phase (zuerst gegen den Ball: Blockhöhe und Pressing, dann Aufbau, Vorwärtsspiel, letztes Drittel, Umschalten),
    je mit Abnahme 1–3 für die betroffenen Spielweisen. Großfeld zuerst, dann 9er, 7er, Kleinfeld.

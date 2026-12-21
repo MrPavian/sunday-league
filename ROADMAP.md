@@ -897,7 +897,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     neu nach Spielphasen (FIFA EFI) und Spielstil-Bausteinen (Stats Perform), Engine bleibt. Abnahme: messbares Profil je Spielweise,
     Gegenmittel-Matrix mit Stärken und Schwächen, kein Dauersieger, Gesamtwerte unverändert, KI-Trainer wählt Gegenmittel. Schritte:
     Zielbild → Ist-Messung (Profile, 7×7-Matrix) → Phasen-Erkennung → Kern je Phase → KI-Trainer/Scouting → Umschalten.
-    🟡 **Schritt 1, 2026-12-21:** Zielbild als Entwurf.
+    🟡 **Schritt 1, 2026-12-21:** Zielbild abgenommen (Nutzer: „Grundlegend stimmen diese Annahmen“), Recherche
+    `docs/TAKTIK-KERN-02-RECHERCHE.md`, drei neue Spielweisen (Gegenpressing, Langer Ball auf Zielspieler, Positionsspiel).
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
