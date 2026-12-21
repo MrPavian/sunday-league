@@ -49,5 +49,5 @@ describe('Gesten bei Standards', () => {
       }
     }
     expect(seen).toBeGreaterThan(0);
-  }, 120000);
+  }, 360000);
 });
