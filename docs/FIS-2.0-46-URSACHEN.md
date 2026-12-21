@@ -64,3 +64,19 @@ Die KI wählt den Schuss nicht nach seinem Wert: Bis 30 m wird geschossen, sobal
 Schuss aus 25 m (5,6 %) mehr bringt als der weitere Ballbesitz, gewinnt, wer am meisten schießt. Herausspielen (Flügel, Doppelpass)
 verschiebt Schüsse nur nach hinten. Lösung im nächsten Schritt: Schusswahl nach Chancenwert (xG der Lage gegen den Wert der besten
 Alternative), dazu Fernschüsse geeicht (`FAR_SHOT`), dann die Gegnerabhängigkeit neu messen.
+
+## 7. Schusswahl nach Chancenwert (`SHOT_VALUE` in `ai/decide.js`, aus)
+
+Die KI schießt nur, wenn die Chance (shotXg) mindestens `min` wert ist (weniger bei Stil-Schusswillen, gutem Schützen, unter Druck).
+Zusammen mit `FAR_SHOT.keep` 1, je 120 Spiele (Tore/Spiel, Schüsse/Spiel; je Band Schüsse/Spiel und Tore je Schuss):
+
+| Variante | Tore | Schüsse | unter 16,5 m | 16,5–22 m | 22–30 m |
+|---|---|---|---|---|---|
+| bisher | 3,00 | 24,2 | 7,0 · 22,8 % | 3,5 · 18,2 % | 13,7 · 5,6 % |
+| min 0,07 | 2,70 | 22,7 | 7,2 · 26,7 % | 3,9 · 13,5 % | 11,6 · 2,1 % |
+| min 0,10 | 2,91 | 21,6 | 7,7 · 25,2 % | 5,6 · 13,7 % | 8,3 · 2,5 % |
+
+Gegenmittel-Matrix mit min 0,10 (je 200 Paare, Stil statt ausgewogen): gegen Mauern – Flügel Tore −0,11, Gegentore −0,29*;
+Konter Tore +0,36*, Schüsse +4,1*; Kurzpass Tore −0,19, Schüsse beider Seiten −1,1*. Gegen hohes Pressing – Konter Tore +0,18,
+Schüsse +2,9*. Konter erspielt gegen die Mauer echte zusätzliche Chancen (auch mit Schusswahl nach Wert); Flügelspiel und Kurzpass
+weiterhin nicht. Offen: woher Konter die Chancen gegen die Mauer bekommt (Ballgewinne, Umschalten, hoch stehende Stürmer).

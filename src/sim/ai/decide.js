@@ -23,6 +23,7 @@ import { POSSESS, safeOption, spaceAhead } from '../possess.js';
 import { PHIL, philKeep } from '../philosophy.js';
 import { DEEP_PASS, deepOn } from '../deeppass.js';
 import { holdCross } from '../crosswait.js';
+import { shotXg } from '../chances.js';
 import { LINE_DROP } from '../linedrop.js';
 import { leadHold } from '../leadplay.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
@@ -38,6 +39,19 @@ const BIG_RANGE_CAP = 30; // m: größte Schussreichweite auf großen Plätzen (
 // Balancing-QA V4 (Torarmut I2): Schussreichweite auf großen Plätzen als schaltbare Schicht. Aus = BIG_RANGE_CAP wie vorher.
 // cap ist ein Spielwert, gemessen in docs/BALANCING-QA-12-V4-ATTACK.md.
 export const SHOT_RANGE = { on: false, cap: 30 };
+// Schusswahl nach Chancenwert (ROADMAP 62, docs/FIS-2.0-46-URSACHEN.md): Auf dem Großfeld lag die Schussreichweite für jeden Spieler
+// an der Kappe (30 m) – geschossen wurde, sobald die Lage es zuließ, egal wie gut der Schütze ist und welcher Stil gilt; 57 % der
+// Schüsse aus 22–30 m. Mit Schalter SHOT_VALUE schießt die KI nur, wenn die Chance (chances.js shotXg: Entfernung, Winkel, Gegner in
+// der Schussbahn, Torwart) mindestens min wert ist. Die Schwelle sinkt mit dem Stil-Schusswillen (style je Punkt), für gute Schützen
+// (rel je Punkt, shotaim.js shootRel) und unter Druck (Gegner näher als near m: Faktor press – der Ball ist sonst ohnehin weg).
+// Nur Großfeld. Spielwerte. An mit min 0,1 (Nutzerentscheid 2026-12-21): Tore 3,00 → 2,91, Schüsse aus 22–30 m 13,7 → 8,3 je Spiel.
+export const SHOT_VALUE = { on: true, min: 0.1, style: 0.15, rel: 0.3, near: 1.6, press: 0.6 };
+function shotWorth(m, p, st, rel) {
+  if (!SHOT_VALUE.on || (m.pitch.base ?? m.pitch.id) !== 'grossfeld') return true;
+  const pressed = opponentNear(m, p, SHOT_VALUE.near, { field: true });
+  const need = SHOT_VALUE.min * Math.max(0.3, 1 - SHOT_VALUE.style * (st.shoot ?? 0)) * Math.max(0.3, 1 - SHOT_VALUE.rel * rel) * (pressed ? SHOT_VALUE.press : 1);
+  return shotXg(m, p) >= need;
+}
 const BIG_LONG_EXTRA = 0; // m: Distanzschuss-Band über der Reichweite – dort 0 (die Reichweite selbst ist schon der Fernschuss)
 
 export function outfieldIntent(m, p, dt) {
@@ -595,7 +609,7 @@ function aiDecide(m, p, oppGoal) {
   // Spitzer Winkel: von außen nur aus der Nähe abziehen (gemessen vorher: 12 % der Ballbesitze außen
   // endeten mit einem Schuss von der Seite, kaum einer mit einer Flanke).
   const angleOk = Math.abs(p.pos.z) < pitch.goalHalfWidth * ACUTE_Z || dGoal < ACUTE_SHOT * Math.max(1, pitch.halfLength / 26); // Bezug 7er-Feld
-  if (!hold && !ownHalf && angleOk && dGoal < range * (skill > 1 ? 0.9 : 1) && facingDot > (onTarget ? -0.3 : facingNeed)) {
+  if (!hold && !ownHalf && angleOk && dGoal < range * (skill > 1 ? 0.9 : 1) && facingDot > (onTarget ? -0.3 : facingNeed) && shotWorth(m, p, st, rel)) {
     const gw = pitch.goalHalfWidth;
     p.pending = {
       type: 'shoot',
@@ -610,7 +624,7 @@ function aiDecide(m, p, oppGoal) {
   // Distanzschuss: Wer schießen kann und Platz hat, versucht es auch mal von weiter weg.
   const longRange = range + (bigPitch ? BIG_LONG_EXTRA : 7 * small);
   const space = !m.players.some((o) => o.team !== p.team && o.role !== 'gk' && dist2d(o.pos, p.pos) < 3 && (o.pos.x - p.pos.x) * toG.x + (o.pos.z - p.pos.z) * toG.z > 0);
-  if (!hold && !ownHalf && angleOk && dGoal >= range && dGoal < longRange && facingDot > 0.5 && space && (p.attrs.shooting > 0.55 || hasTrait(p, 'hammer')) && rng.chance((0.18 + brisk * 0.12) * (1 + 0.3 * st.risk))) {
+  if (!hold && !ownHalf && angleOk && dGoal >= range && dGoal < longRange && facingDot > 0.5 && space && shotWorth(m, p, st, rel) && (p.attrs.shooting > 0.55 || hasTrait(p, 'hammer')) && rng.chance((0.18 + brisk * 0.12) * (1 + 0.3 * st.risk))) {
     const gw = pitch.goalHalfWidth;
     p.pending = { type: 'shoot', power: 0.95, target: { x: oppGoal.x, z: aimZ(m, p, gw, 0.4, 1.0) }, ttl: 0.3 };
     return;

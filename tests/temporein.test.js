@@ -37,11 +37,11 @@ describe('Befehl Tempo rein', () => {
 
   it('mehr Steilpässe', () => {
     let off = 0, on = 0;
-    for (const seed of [35001, 35002, 35003, 35004]) {
+    for (const seed of [35001, 35002, 35003, 35004, 35005, 35006, 35007, 35008]) {
       off += throughPasses(false, seed);
       on += throughPasses(true, seed);
     }
     expect(off).toBeGreaterThan(10);
     expect(on).toBeGreaterThan(off * 1.2);
-  }, 240000);
+  }, 480000);
 });

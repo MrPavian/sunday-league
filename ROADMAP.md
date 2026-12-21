@@ -888,6 +888,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     selten, die Deckung reagiert ohne Zeitverzug. Gebaut, aus: `FAR_SHOT`, `DEF_REACT`. Plan: (1) Torwart- und Schussmodell nach
     Entfernung eichen und die KI-Schusswahl am Chancenwert ausrichten; (2) Kopfbälle; (3) Gegnerabhängigkeit: Mauer verteidigt lange
     Bälle und Fernschüsse, hohe Linie ist anfällig für Steilpässe; danach Flügelspiel und Doppelpass neu messen.
+    🟡 **Teil 1, 2026-12-21** (Abschnitt 7): Schusswahl nach Chancenwert (`SHOT_VALUE`, min 0,1) und Torwart gegen Fernschüsse
+    (`FAR_SHOT.keep` 1) eingeschaltet (Nutzerentscheid): Tore 3,00 → 2,91, Fernschüsse 13,7 → 8,3 je Spiel (2,5 % Tore). Stile danach
+    weiter ohne Angriffswirkung; Konter erspielt gegen die Mauer echte Zusatzchancen – nächste Frage. Tests: temporein 8 statt 4 Seeds,
+    wideroute 24 Seeds (Nutzerentscheide).
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

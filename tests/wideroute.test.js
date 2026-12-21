@@ -50,12 +50,12 @@ describe('Über außen', () => {
 
   it('kaum noch Flanken ins leere Zentrum, geflankt wird weiter', () => {
     const off = { all: 0, empty: 0 }, on = { all: 0, empty: 0 };
-    for (const seed of [32001, 32002, 32003, 32004]) {
+    for (let seed = 33000; seed < 33024; seed++) { // 24 Seeds (Nutzerentscheid 2026-12-21; mit 4 bzw. 8 zu wenige Flanken für die Schwelle)
       const a = crosses(false, seed), b = crosses(true, seed);
       off.all += a.all; off.empty += a.empty; on.all += b.all; on.empty += b.empty;
     }
     expect(off.empty).toBeGreaterThan(6);
     expect(on.empty).toBeLessThan(off.empty * 0.5);
     expect(on.all).toBeGreaterThan(20);
-  }, 240000);
+  }, 1440000);
 });

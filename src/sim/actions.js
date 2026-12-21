@@ -614,8 +614,9 @@ export const KEEPER_FAR = { from: 16.5, span: 8.5 };
 // (Ballgeschwindigkeit ~25 m/s zählt mehr als die Entfernung). Opta (Premier League, Quelle oben): von außerhalb 3–4 %, im Strafraum
 // 13–15 %. Damit lohnt kein Herausspielen: Flügelspiel und Doppelpass bringen keine besseren Chancen als ein Fernschuss.
 // Schalter FAR_SHOT (aus = bitgleich), Teile einzeln messen: acc – Streuung wächst ab from m um acc je 10 m Entfernung; keep – die
-// Chance, den Torwart zu schlagen, sinkt ab from m um keep je 10 m (höchstens auf min). Spielwerte.
-export const FAR_SHOT = { on: false, from: 16.5, acc: 0, keep: 0, min: 0.25 };
+// Chance, den Torwart zu schlagen, sinkt ab from m um keep je 10 m (höchstens auf min). Spielwerte. An mit keep 1 (Nutzerentscheid
+// 2026-12-21, zusammen mit ai/decide.js SHOT_VALUE): aus 22–30 m 2,5 % Tore je Schuss statt 5,6 %.
+export const FAR_SHOT = { on: true, from: 16.5, acc: 0, keep: 1, min: 0.25 };
 const farBeyond = (m, d) => (FAR_SHOT.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld' ? Math.max(0, d - FAR_SHOT.from) / 10 : 0);
 // Torwart im Strafraum: Zuschlag für kurze Spiele höchstens wie auf dem 7er-Feld (halbe Länge 26 m), Reichweite wächst ab dem
 // 5-m-Tor (halbe Breite 2,5 m) mit der Torbreite. Gemessen (Schüsse aus < 16,5 m, 60–120 Spiele): Rasen 13,9 %, Sportplatz
