@@ -44,3 +44,23 @@ Kurzpass wirkt (weniger Gegentore), aber nur defensiv.
 Die Schalter für einzelne Laufwege und Pässe können nicht wirken, solange (a) direkter Abschluss aus der Distanz sich mehr lohnt als
 Herausspielen und (b) das Angriffsspiel keinen Unterschied zwischen Gegnern macht (Mauer vs. hohe Linie). Die neuen Schalter
 `FAR_SHOT` (actions.js) und `DEF_REACT` (ai/team.js) sind gebaut und aus (bitgleich). Lösungsplan: siehe ROADMAP 62.
+
+## 5. Warum gerade „Konter“ gegen die Mauer gewinnt (je 200 Paare)
+
+- Konter schießt öfter, nicht besser: 18,0 statt 14,3 Schüsse je Spiel (aus allen Entfernungen, auch unter 16,5 m +1,2), gleiche
+  Trefferquote je Entfernung.
+- `shoot` im Stil wirkt auf dem Großfeld nicht: Die Schussreichweite (`ai/decide.js` rawRange) liegt dort für jeden Spieler über der
+  Kappe von 30 m (`BIG_RANGE_CAP`) – jeder Feldspieler schießt bis 30 m, egal wie gut er schießt und welcher Stil gilt (Konter mit
+  shoot 0 statt 1: identisches Ergebnis). Darum 57 % der Schüsse aus 22–30 m.
+- Lange Bälle tragen einen Teil: Konter ohne lange Bälle (long 0,1 statt 0,55) gegen die Mauer +0,41 statt +0,58 Tore; der Rest
+  kommt aus den hoch stehenden Stürmern (fwdHold 0,22).
+- Flache Schüsse wurden nie geblockt (Blocken nur bei 0,7–1,7 m Ballhöhe, 0,4 m an der Körpermitte). Schalter `SHOT_BLOCK` (aus):
+  flacher Schuss bis 0,75 m am Verteidiger vorbei, Chance 0,5 je Verteidiger. Konter gegen Mauer damit +0,57 (unverändert),
+  Flügelspiel gegen Mauer −0,03 – allein ohne Wirkung.
+
+## 6. Kern
+
+Die KI wählt den Schuss nicht nach seinem Wert: Bis 30 m wird geschossen, sobald die Lage es zulässt, für alle gleich. Weil auch ein
+Schuss aus 25 m (5,6 %) mehr bringt als der weitere Ballbesitz, gewinnt, wer am meisten schießt. Herausspielen (Flügel, Doppelpass)
+verschiebt Schüsse nur nach hinten. Lösung im nächsten Schritt: Schusswahl nach Chancenwert (xG der Lage gegen den Wert der besten
+Alternative), dazu Fernschüsse geeicht (`FAR_SHOT`), dann die Gegnerabhängigkeit neu messen.

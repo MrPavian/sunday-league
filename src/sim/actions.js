@@ -1005,12 +1005,23 @@ export function headerTouch(m) {
 }
 
 // Harte Bälle in Hüft- bis Brusthöhe prallen vom Körper eines Gegners ab.
+// Flache Schüsse blocken (Analyse 2026-12-21, docs/FIS-2.0-46-URSACHEN.md, ROADMAP 62): Geblockt wurde nur ein Ball in 0,7–1,7 m Höhe
+// höchstens 0,4 m von der Körpermitte – flache Schüsse gingen durch jeden Verteidiger (2 % der Fernschüsse geblockt). Darum lohnte
+// Draufhalten auch gegen eine Mauer (Stil Konter gegen Mauern: Tore +0,58, Schüsse +3,8). Mit Schalter SHOT_BLOCK: flacher Schuss
+// (unter 0,7 m) bis reach m an einem Verteidiger vorbei wird mit Chance p (je Verteidiger und Schuss einmal) mit dem Bein geblockt.
+// Mehr Verteidiger in der Schussbahn = öfter geblockt. Nur Großfeld. Spielwerte.
+export const SHOT_BLOCK = { on: false, reach: 0.75, p: 0.5 };
 export function bodyBlock(m) {
   const { ball, rng } = m;
-  if (ball.holder || ball.pos.y < 0.7 || ball.pos.y > 1.7 || ballSpeed(ball) < 7) return;
+  const low = SHOT_BLOCK.on && ball.lastAction === 'shoot' && ball.pos.y < 0.7 && (m.pitch.base ?? m.pitch.id) === 'grossfeld';
+  if (ball.holder || (ball.pos.y < 0.7 && !low) || ball.pos.y > 1.7 || ballSpeed(ball) < 7) return;
   for (const c of m.players) {
     if (c.team === m.lastTouchTeam || c.role === 'gk' || c.state === 'down') continue;
-    if (dist2d(c.pos, ball.pos) > 0.4) continue;
+    if (low) {
+      if (dist2d(c.pos, ball.pos) > SHOT_BLOCK.reach || c.blockTry === m.shotTime) continue;
+      c.blockTry = m.shotTime;
+      if (!rng.chance(SHOT_BLOCK.p)) continue;
+    } else if (dist2d(c.pos, ball.pos) > 0.4) continue;
     const side = rng.chance(0.5) ? 1 : -1;
     // Prallt ab und fällt vor die Füße – verliert fast den ganzen Schwung.
     ball.vel.x = -ball.vel.x * rng.range(0.05, 0.15);
