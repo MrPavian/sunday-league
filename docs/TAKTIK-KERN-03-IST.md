@@ -29,4 +29,60 @@ für die Mannschaft mit der Spielweise; * = gesichert anders als „Ausgewogen�
    höher (+0,5 hohe Ballgewinne), Kurzpass spielt mehr Aufbau und weniger lange Bälle.
 7. **Angriffstempo** 6–7 m/s (Opta nennt für direkte Teams ~2 m/s; die Definitionen sind nicht gleich, Vergleich nur mit Vorsicht).
 
-Gegenmittel-Matrix 7 × 7 (je 120 Spiele): läuft, Ergebnis folgt in diesem Dokument.
+## Gegenmittel-Matrix 7 × 7
+
+Je Feld 120 Spiele (Team A spielt die Zeilen-Spielweise, Team B die Spalten-Spielweise), Messskript `tk/profile.mjs --a --b --n=120`.
+Angegeben ist der **Torabstand von A gegenüber dem Bezug**: (Tore − Gegentore) der Zeile minus (Tore − Gegentore) von „Ausgewogen“
+gegen denselben Gegner. Das hebt eine Seitenverzerrung auf (Ausgewogen gegen Ausgewogen ergibt für A −0,23, Standardfehler 0,24,
+nicht signifikant). `*` = signifikant (|z| ≥ 1,96; Standardfehler aus Toren und Gegentoren als unabhängig angenähert).
+
+| A \ B | Ausgewogen | Offensiv | Konter | Flügel | Kurzpass | Pressing | Mauern | Mittel |
+|---|---|---|---|---|---|---|---|---|
+| Offensiv | −0,04 | +0,03 | −0,57* | −0,12 | −0,40 | −0,44 | −0,50* | −0,29 |
+| Konter | +0,59* | +0,38 | −0,17 | +0,73* | +0,31 | +0,12 | +0,47 | +0,35 |
+| Flügel | +0,42 | +0,16 | −0,35 | +0,58* | −0,06 | +0,05 | −0,03 | +0,11 |
+| Kurzpass | +0,22 | +0,67* | +0,22 | +0,73* | −0,01 | +0,31 | +0,01 | +0,31 |
+| Pressing | −0,02 | +0,01 | −0,42 | +0,07 | −0,30 | −0,25 | −0,30 | −0,17 |
+| Mauern | +0,21 | +0,14 | −0,49* | +0,17 | +0,27 | −0,36 | −0,09 | −0,02 |
+
+Nur 8 von 42 Feldern sind signifikant.
+
+### Abgleich mit den Zielfeldern (Zielbild Abschnitt 2)
+
+| Zielfeld | Ziel | Gemessen | Passt? |
+|---|---|---|---|
+| Kurzpass gegen Mauern | Stärke | +0,01 | nein |
+| Flügel gegen Mauern | Stärke | −0,03 | nein |
+| Konter gegen Offensiv | Stärke | +0,38 | Richtung ja, nicht signifikant |
+| Konter gegen Pressing | Stärke | +0,12 | Richtung ja, nicht signifikant |
+| Pressing gegen Ausgewogen | Stärke | −0,02 | nein |
+| Pressing gegen Kurzpass | Stärke | −0,30 | nein (Gegenteil) |
+| Offensiv gegen Mauern | Stärke | −0,50* | **nein, signifikant Gegenteil** |
+| Mauern gegen Konter | Stärke | −0,49* | **nein, signifikant Gegenteil** |
+| Kurzpass gegen Konter | Schwäche | +0,22 | nein |
+| Flügel gegen Pressing | Schwäche | +0,05 | nein |
+| Konter gegen Mauern | Schwäche | +0,47 | nein (Gegenteil) |
+| Konter gegen Kurzpass | Schwäche | +0,31 | nein (Gegenteil) |
+| Pressing gegen Konter | Schwäche | −0,42 | Richtung ja, nicht signifikant |
+| Offensiv gegen Konter | Schwäche | −0,57* | **ja, signifikant** |
+| Mauern gegen Flügel | Schwäche | +0,17 | nein |
+| Mauern gegen Kurzpass | Schwäche | +0,27 | nein |
+
+**4 von 16 Zielfeldern zeigen in die richtige Richtung, nur 1 davon signifikant; 2 sind signifikant falsch herum.**
+
+### Befunde der Matrix
+
+8. **Es gibt eine Rangfolge statt Gegenmittel:** Konter (+0,35) und Kurzpass (+0,31) sind gegen fast alle besser als der Bezug,
+   Offensiv (−0,29) und Pressing (−0,17) gegen fast alle schlechter. Eine Spielweise ist „gut“ oder „schlecht“, nicht „gut gegen X“.
+9. **Mauern hält Konter nicht auf** (−0,49*), Konter gewinnt gegen Mauern sogar (+0,47) – der tiefe Block nimmt keinen Raum weg
+   (Befund 3: Block 50,6 m lang).
+10. **Pressing kostet nur:** Gegentore 1,51–2,08 gegen jeden Gegner, aber kein Vorteil gegen Aufbau-Teams. Der höhere Ballgewinn
+    (Befund 6) wird nicht in Tore umgesetzt; die Lücke hinter dem Pressing wird bestraft.
+11. **Offensiv verliert gegen Mauern** (−0,50*): mehr Schüsse (13,2) bringen weniger als die Konter-Gegentore (1,93) kosten.
+
+### Folgerung für Schritt 4 (Reihenfolge bestätigt)
+
+Zuerst **gegen den Ball**: tiefer Block kompakt (Länge, Abstand zwischen den Ketten), Pressing mit Auslösern und Absicherung,
+damit Mauern gegen Konter und Pressing gegen schwachen Aufbau wirken. Danach **Aufbau** (Kurzpass/Flügel gegen Mauern brauchen
+Ballbesitzphasen, die es heute nicht gibt) und der **Wert langer Bälle**.
+
