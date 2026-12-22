@@ -77,5 +77,5 @@ describe('Erfolge', () => {
     expect(c.achievementsSeeded).toBe(true);
     expect(Object.keys(c.achievements).length).toBeGreaterThan(0);
     for (const a of Object.values(c.achievements)) expect(a.season).toBeGreaterThanOrEqual(1);
-  }, 60000);
+  }, 120000); // langsame Umgebungen (Nutzer-OK 2026-12-22: Zeitlimit verdoppelt)
 });

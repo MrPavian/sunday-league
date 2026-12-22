@@ -79,6 +79,25 @@ höheres Angriffstempo, weniger Ballbesitz; Hohes Pressing: niedrigere PPDA, meh
    (`FIS-2.0-46`, Abschnitt 7) – Abweichungen nur mit Nutzerentscheid.
 5. **KI-Trainer:** wählt nach dem Scouting das Gegenmittel; der Mensch sieht im Scouting, welche Spielweise der Gegner spielt und was hilft.
 
+Nutzervorgabe 2026-12-22: Ziel ist nicht der Durchschnitt, sondern die **Verteilung und das Unvorhersehbare** – 0:0, 1:0, 1:1 ebenso
+wie hohe Siege und torreiche knappe Spiele; der Schwächere gewinnt auch mal; defensiv starke Teams (Catenaccio, aggressiv-defensiv
+wie Atlético Madrid) bestehen gegen offensiv starke; Teams mit einem „Lauf“ spielen über ihre Verhältnisse; Glück und Pech gehören dazu.
+Spieldauer Großfeld: 2 × 4 min (Nutzerentscheid 2026-12-22, vorher 2 × 5 min).
+
+6. **Ergebnisverteilung:** Unentschieden-Anteil, häufigste Ergebnisse und Ausreißer in der Größenordnung echter Ligen (Bezug unten),
+   gemessen je Spielweisen-Paarung und über eine ganze Saison. Durchschnitt der Tore ist Spielwert (Nutzerentscheid), die Form der
+   Verteilung (0:0, knappe Ergebnisse, hohe Siege) soll echt wirken.
+7. **Außenseiter:** Der Stärkere (Kaderstärke) gewinnt deutlich öfter, aber nicht sicher – Bezug: Favorit gewinnt ~55 %, Unentschieden
+   ~24 % (Premier League); ein Mauern-Team kann gegen ein stärkeres Offensiv-Team mit tiefem Block und Konter bestehen.
+8. **Lauf, Glück, Pech:** Serien und Formschwankungen sind möglich (Selbstvertrauen, Moral), Zufall im Abschluss (Pfosten, Abpraller,
+   Torwartfehler) bleibt sichtbar – ohne dass ein Team dauerhaft über- oder unterperformt.
+
+Bezugswerte (Sekundärquellen, Größenordnung): Premier League 2005/06–2025/26 Heimsieg 45,6 %, Unentschieden 24,3 %, Auswärtssieg
+30,1 %, Favorit gewinnt 54,8 % (https://fixed-match.tips/premier-league-1x2-stats-home-draw-away.php); Unentschieden 24,4 %, bei
+gleich starken Teams 27,0 %, bei großem Unterschied 12,9 % (https://thesportsencounter.com/2026/12/09/why-draws-are-footballs-hardest-result-to-forecast/);
+häufigste Ergebnisse 1:1 ~11–12 %, 1:0 ~10–11 %, 2:1 ~8 %, 0:0 ~7–9 % (https://www.windrawwin.com/statistics/full-time-scores/,
+https://fivethirtyeight.com/features/in-126-years-english-football-has-seen-13475-nil-nil-draws).
+
 ## 5. Vorgehen
 
 1. Zielbild (dieses Dokument) – Nutzerabnahme.

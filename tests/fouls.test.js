@@ -273,7 +273,7 @@ describe('Fouls im Spielgeschehen', () => {
     }
     expect(kinds.size).toBeGreaterThanOrEqual(3);
     expect(cards).toBeGreaterThan(0);
-  });
+  }, 40000); // langsame Umgebungen (Nutzer-OK 2026-12-22: Standard 20 s verdoppelt)
 });
 
 describe('Sperren in der Karriere', () => {

@@ -249,4 +249,46 @@ geordneten Block: Tore entstehen heute fast nur aus Ballgewinnen und langen Bäl
 Aufbau und letztes Drittel Chancen erspielen, sinken die Tore (wie schon in `FIS-2.0-24`, `FIS-2.0-31`). Die Langen-Ball-Teile C1–C3
 senken den Vorteil von Konter/Mauern nur teilweise (C1 am stärksten).
 
-Alle Teile bleiben aus (`TACTIC_CORE.on: false`, Spiel bitgleich). Nächste Entscheidung beim Nutzer.
+Alle Teile bleiben aus (`TACTIC_CORE.on: false`, Spiel bitgleich). Nutzerentscheid 2026-12-22: „Angriff gegen Block bauen“.
+
+## 8. Teil D – Angriff gegen den geordneten Block: Diagnose (2026-12-22)
+
+Vorab Messfehler behoben (`phases.js`): Der schnelle Angriff verlangt jetzt wie die Quelle mindestens 2 Pässe/Annahmen in der
+gegnerischen Hälfte. Ausgewogen (8 Spiele): schnelle Angriffe 9,8 → 5,2 % (Quelle 3,8 %), Vorwärtsspiel 8,3 → 10,4 %, Umschalten
+18,9 → 20,6 %. Spiel bitgleich (die Phasen wirken nur bei eingeschaltetem Kern).
+
+Kern-Abwehr für die Diagnose: A1 + retreat, A2, B1, C1 (`tc4d/*.mjs`, 10–12 Spiele Ausgewogen gegen Ausgewogen).
+
+| Geordneter Angriff (je Mannschaft und Spiel) | ohne Kern | mit Kern-Abwehr |
+|---|---|---|
+| Anzahl | 27,4 | 28,2 |
+| Pässe je Angriff | 2,67 | 3,57 |
+| bis in den Strafraum | 37,1 % | 30,8 % |
+| mit Schuss | 22,2 % | 16,9 % |
+| Ende durch Abfangen / Abgrätschen | 17,6 / 13,4 % | 30,2 / 4,1 % |
+| Tore / xG | 0,67 / 0,80 | 0,75 / 0,77 |
+
+Die Tore aus geordnetem Spiel bleiben mit der Kern-Abwehr gleich – verloren gehen die Tore aus Umschalten und langen Bällen.
+Schüsse nach Vorlage (mit Kern): Dribbling/Abpraller 1,67 je Spiel (xG 0,12), flacher Querpass 1,17 (0,19), Steilpass flach 0,75
+(0,12), Flanke 0,42 (0,40).
+
+Ballverluste im geordneten Angriff: Quer- und Rückpässe im Mittelfeld kommen nur zu 72–73 % an. Abgefangen werden sie, wenn der
+nächste Gegner 1,6 m am Passweg und 3,6 m am Empfänger steht (angekommen: 3,2 / 7,7 m); zwei Drittel haben ein festes Ziel (B1
+`safeOption` u. a.), der Pass unter Druck ohne freie Option kommt nur zu 46 % an. Weder stärkere Gewichtung des Passwegs
+(`PASS_SAFETY.k` 1,4 → 5: 80 → 82 %) noch ohne Übersichts-Rauschen (`PASS_READ.k` 0) ändert das.
+
+**B2 `secure.strict`** (aus): sichere Station nach dem Abfangmodell (`passRisk` ≤ 0,25, Empfänger 4 m frei, in der eigenen Hälfte
+auch der Torwart). Abgefangene sichere Pässe 12,8 → 7,4 %, aber steriler: Pässe je Angriff 3,57 → 4,13, Strafraum 30,8 → 24,1 %,
+xG 0,77 → 0,49.
+
+Zwischenlinienraum (Gegner-Abwehr bis -Mittelfeld, mit Kern-Abwehr): Abstand 14,9 m, im Mittel 2,2 eigene Spieler darin, in 69 % der
+Proben einer frei (≥ 3 m); ein Drittel der Pässe im Aufbau geht zu ihm. Die Progression fehlt also nicht.
+
+### Befund: Takt des Spiels gegen echte Struktur
+
+Ein Großfeldspiel dauert 2 × 300 s (`PITCH_HALVES`), die Premier League hatte 2024/25 2,93 Tore je 90 Minuten
+([premierleague.com](https://www.premierleague.com/en/news/4322877)). Für ~3 Tore in 10 Minuten Spielzeit braucht das Spiel etwa die
+neunfache Chancendichte je Minute. Bisher liefern sie Ballverluste, Umschalten und lange Bälle auf freie Stürmer. Mit echter Struktur
+(kompakter Block, Ballsicherung, Kopfballduell) sinkt die Dichte – ein geordneter Angriff braucht Zeit. Geordnete Angriffe sind je
+Ballbesitz schon ergiebiger als real (17 % mit Schuss). Die Abnahme 4 („Gesamtwerte bleiben“) und echte Phasenanteile schließen sich
+bei 10 Minuten Spielzeit gegenseitig aus. Entscheidung beim Nutzer.

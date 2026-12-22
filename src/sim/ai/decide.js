@@ -20,7 +20,7 @@ import { WING_PLAY, WING_REBUILD, wingOn, wingRebuild, wingStyle } from '../wing
 import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { POSSESS, safeOption, spaceAhead } from '../possess.js';
-import { TACTIC_CORE, coreHold, secureK } from '../tacticcore.js';
+import { TACTIC_CORE, coreHold, coreSafeOption, secureK } from '../tacticcore.js';
 import { PHIL, philKeep } from '../philosophy.js';
 import { DEEP_PASS, deepOn } from '../deeppass.js';
 import { holdCross } from '../crosswait.js';
@@ -687,7 +687,7 @@ function aiDecide(m, p, oppGoal) {
   // Taktik-Kern B1: bedrängt (oder Gegner im Anlauf) im Aufbau – den sicheren freien Mitspieler anspielen.
   const sk = secureK(m, p);
   if (sk > 0 && (underPressure || pressComing(m, p)) && rng.chance(sk)) {
-    const mate = safeOption(m, p);
+    const mate = TACTIC_CORE.secure.strict ? coreSafeOption(m, p) : safeOption(m, p);
     if (mate) {
       p.pending = { type: 'pass', targetId: mate.id, ttl: 0.3, cone: -1 };
       return;

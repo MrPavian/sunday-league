@@ -65,7 +65,7 @@ describe('coach orders change real behaviour', () => {
     // Spiele stabil bei ≈ 0,07–0,08).
     const stamina = (ms) => mean(ms.map((m) => mean(m.players.filter((p) => p.team === 0 && p.role !== 'gk').map((p) => p.stamina))));
     expect(stamina(series(['press:hoch'], { n: 48 }))).toBeLessThan(stamina(series(['press:tief'], { n: 48 })) - 0.05);
-  }, SLOW);
+  }, SLOW * 2); // langsame Umgebungen (Nutzer-OK 2026-12-22: Zeitlimit verdoppelt)
 
   // Trainermodus 2.0: Liegt der Raum hinter der Abwehr offen da, spielt ihn jeder mal
   // (sonst wird eine aufgerückte Abwehr nie bestraft) – der Befehl macht es deutlich häufiger.

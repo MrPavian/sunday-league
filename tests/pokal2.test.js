@@ -905,5 +905,5 @@ describe('Außenseiterchance gegen Profis (gemessen)', () => {
     expect(rate).toBeLessThanOrEqual(MEASURED.zweit + 4 * sigma); // Band um den gemessenen Wert (≈ 0,30 oben)
     expect(ga).toBeGreaterThan(gf * 3); // gemessen: 4,4 : 0,7 Tore je Spiel
     expect(gf + ga).toBeGreaterThan(N); // das Spiel läuft, es fallen Tore
-  }, 600_000);
+  }, 1_200_000); // langsame Umgebungen (Nutzer-OK 2026-12-22: Zeitlimit verdoppelt)
 });

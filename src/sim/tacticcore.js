@@ -38,7 +38,12 @@
 //   entscheidet der Ballführende sofort (Bedenkzeit quick s); bedrängt spielt er mit Chance k (je Grundspielweise, Spielwerte) den
 //   sicheren freien Mitspieler an (possess.js safeOption). Das letzte Drittel bleibt frei (Dribbling, Abschluss). Frühere Versuche
 //   über das ganze Feld (BLOCK.release, PRESS_RESIST) kosteten Tore nach Ballgewinn – daher nur im Aufbau.
-import { dist2d } from '../core/math.js';
+//   strict (B2): Abgefangene „sichere“ Pässe hatten den nächsten Gegner 3,6 m am Empfänger und 1,6 m am Passweg (angekommene 7,7 / 3,2 m)
+//   – possess.js safeOption verlangt nur 2,5 / 1,3 m. Mit strict zählt als sicher, wer min…reach m entfernt ist, keinen Gegner binnen
+//   free m hat und dessen Passweg das Abfangmodell (actions.js passRisk: Reaktion, Laufweg, Balltempo) mit höchstens risk bewertet;
+//   in der eigenen Hälfte auch der Torwart. Gewählt wird der am weitesten vorn stehende. Spielwerte.
+import { clamp, dist2d } from '../core/math.js';
+import { passRisk } from './actions.js';
 import { attackDir as dirOf } from './players.js';
 import { phaseOf } from './phases.js';
 
@@ -47,7 +52,7 @@ export const TACTIC_CORE = { on: false, minFormat: 11, block: { on: true, gap: 1
   aerial: { on: false },
   step: { on: false, min: 4, max: 18 },
   squeeze: { on: false, gap: 12 },
-  secure: { on: false, phases: ['aufbau', 'vorwaerts', 'umschalten'], quick: 0.15, k: { kurzpass: 1, ausgewogen: 0.7, fluegel: 0.7, offensiv: 0.7, pressing: 0.7, konter: 0.4, mauern: 0.4 } } };
+  secure: { on: false, phases: ['aufbau', 'vorwaerts', 'umschalten'], quick: 0.15, strict: false, risk: 0.25, free: 4, min: 4, reach: 25, k: { kurzpass: 1, ausgewogen: 0.7, fluegel: 0.7, offensiv: 0.7, pressing: 0.7, konter: 0.4, mauern: 0.4 } } };
 
 const BLOCK_PHASES = new Set(['hoch', 'mittel', 'tief']);
 export const coreOn = (m) => TACTIC_CORE.on && (m.pitch.format ?? 5) >= TACTIC_CORE.minFormat;
@@ -103,4 +108,20 @@ export function squeezeLine(m, team, s) {
   let x = 0, n = 0;
   for (const q of m.players) if (q.team === team && q.role === 'mid') (x += q.pos.x * s), n++;
   return n ? x / n - TACTIC_CORE.squeeze.gap : null;
+}
+
+// Sichere Anspielstation für die Ballsicherung (B2 strict), oder null.
+export function coreSafeOption(m, p) {
+  const S = TACTIC_CORE.secure, s = dirOf(m, p.team), own = p.pos.x * s < 0;
+  let best = null, bx = -Infinity;
+  for (const t of m.players) {
+    if (t.team !== p.team || t === p || t.state !== 'normal' || (t.role === 'gk' && !own)) continue;
+    const d = dist2d(t.pos, p.pos);
+    if (d < S.min || d > S.reach) continue;
+    if (m.players.some((o) => o.team !== p.team && o.role !== 'gk' && dist2d(o.pos, t.pos) < S.free)) continue;
+    if (passRisk(m, p, t.pos, clamp(3.5 + d * 0.75, 5.5, 16)) > S.risk) continue;
+    const ahead = (t.pos.x - p.pos.x) * s - (t.role === 'gk' ? 30 : 0); // der Torwart nur, wenn sonst keiner frei ist
+    if (ahead > bx) (bx = ahead), (best = t);
+  }
+  return best;
 }

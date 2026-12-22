@@ -31,7 +31,7 @@ describe('long run', () => {
     const res = nextSeason(c);
     expect(res).toBeTruthy();
     expect(c.week?.chat.length).toBeGreaterThan(0);
-  }, 60000);
+  }, 120000); // langsame Umgebungen (Nutzer-OK 2026-12-22: Zeitlimit verdoppelt)
 
   it('an old save without the new memory fields keeps running', () => {
     const c = createCareer({ seed: 9002 });

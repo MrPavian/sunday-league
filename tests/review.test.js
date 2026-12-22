@@ -40,5 +40,5 @@ describe('season special', () => {
     expect(c.reviews[0].table).toHaveLength(r.table.length);
     expect(c.reviews[0].squad.length).toBeGreaterThan(5);
     expect(c.reviews[0]).toMatchObject({ season: 1, headline: r.headline, pos: r.pos });
-  }, 60000);
+  }, 120000); // langsame Umgebungen (Nutzer-OK 2026-12-22: Zeitlimit verdoppelt)
 });

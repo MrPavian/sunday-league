@@ -48,7 +48,7 @@ describe('everyday life and injuries', () => {
     finishRound(c);
     finishRound(c);
     expect(c.players[idx]?.injury ?? null).toBeNull(); // (oder er hat den Verein verlassen)
-  });
+  }, 40000); // langsame Umgebungen (Nutzer-OK 2026-12-22: Standard 20 s verdoppelt)
 
   it('a severe injury brings a diagnosis; sports invalidity ends the career but keeps him in the club', () => {
     for (let choice = 0; choice < INJURY_EVENTS.diagnose.options.length; choice++) {

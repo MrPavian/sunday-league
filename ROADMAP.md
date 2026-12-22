@@ -908,7 +908,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     `docs/TAKTIK-KERN-05-KERN.md`): A1 + retreat (Stürmer arbeiten im Block mit) – Mittelfeldblock 40,6 → 25,9 m (WM 2022 27–29 m),
     Zielfelder der Matrix 4 → 8 von 16 richtig; A2 (Pressing nach Linie/Auslöser) allein ohne Wirkung; B1 (Ballsicherung) Aufbau
     9,0 → 10,5 %, Ballverluste −13 %; C1–C3 (langer Ball: Kopfballduell, Herausrücken, Kette aufrücken) Proben, C1 wirkt. Alles
-    zusammen: Tore 3,14 → 2,08 je Spiel, Konter bleibt vorn – Angriff gegen den geordneten Block fehlt. Nutzerentscheid offen.
+    zusammen: Tore 3,14 → 2,08 je Spiel, Konter bleibt vorn – Angriff gegen den geordneten Block fehlt.
+    Nutzerentscheid „Angriff gegen Block bauen“; Diagnose 2026-12-22: geordnete Angriffe liefern mit Kern-Abwehr gleich viele Tore
+    (0,75 je Mannschaft), verloren gehen Umschalt-Tore. B2 `secure.strict` (aus) weniger Abfangen, aber steriler. Phasen: schneller
+    Angriff mit Pass-Bedingung (9,8 → 5,2 %). Zielkonflikt Spieldauer 10 min gegen echte Struktur – Nutzerentscheid offen.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

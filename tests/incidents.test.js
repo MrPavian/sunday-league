@@ -36,7 +36,7 @@ describe('match incidents', () => {
         expect(happened, `${venue}/${type}`).toBe(true);
       }
     }
-  }, 120000); // langsame Umgebungen: rechnet alle Plätze voll durch (gemessen gut 60 s)
+  }, 240000); // langsame Umgebungen: rechnet alle Plätze voll durch (gemessen gut 60 s; Nutzer-OK 2026-12-22: verdoppelt)
 
   it('a thunderstorm leaves the pitch wet; a hurt referee is replaced by a spectator', () => {
     const storm = createMatch({ seed: 3, pitch: PITCHES.rasenplatz, human: false, duration: 60, incidents: true });

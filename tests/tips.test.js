@@ -22,7 +22,7 @@ describe('beginner tips', () => {
     shown.push(...c.week.chat.filter((m) => m.tip).map((m) => m.tip));
     expect(new Set(shown).size).toBe(shown.length);
     expect(shown.length).toBeGreaterThanOrEqual(5);
-  }, 60000);
+  }, 120000); // langsame Umgebungen (Nutzer-OK 2026-12-22: Zeitlimit verdoppelt)
 
   it('can be switched off and are skipped for careers already under way', () => {
     const c = createCareer({ seed: 5151 });

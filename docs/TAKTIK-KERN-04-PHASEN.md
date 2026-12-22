@@ -24,8 +24,9 @@ https://pmc.ncbi.nlm.nih.gov/articles/PMC11534638/ – Stats-Perform-Daten, 1083
 
 Mit Ball zusammen 50,0 %, gegen den Ball spiegelbildlich ebenso. Standards bilden in der Quelle keine eigene Phase.
 
-Vereinfachungen im Spiel: Ballbesitz = bestätigter Besitz aus dem Spielprotokoll (0,7 s); die Bedingung „≥ 2 Pässe/Annahmen“ beim
-schnellen Angriff entfällt; der schnelle Angriff zählt erst ab Erreichen der 45 m (die Quelle zählt den Lauf mit) – unser Anteil
+Vereinfachungen im Spiel: Ballbesitz = bestätigter Besitz aus dem Spielprotokoll (0,7 s); „≥ 2 Pässe/Annahmen“ beim schnellen
+Angriff = eigene Pässe aus der gegnerischen Hälfte plus Ballführen dort (seit 2026-12-22; vorher fehlte die Bedingung, die Messung
+in Abschnitt 2 zählt daher zu viele schnelle Angriffe – Ausgewogen 9,8 statt 5,2 %, `TAKTIK-KERN-05` Abschnitt 8); der schnelle Angriff zählt erst ab Erreichen der 45 m (die Quelle zählt den Lauf mit) – unser Anteil
 „schnell“ ist damit eher zu niedrig. Kleinere Plätze: dieselben Anteile der Platzlänge (hergeleitet).
 
 Zusatz (keine Phase, Messgröße): **Gegenpressing-Anteil** = Anteil der Zeit „Umschalten gegen“, in der mindestens 2 eigene Feldspieler
