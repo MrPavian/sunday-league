@@ -962,6 +962,25 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     für unsere Seiten ableiten: was steht oben, wie viel auf einen Blick, wie werden Werte und Zustände gezeigt. Nur Muster
     übernehmen, keine fremden Layouts oder Grafiken nachbauen. Zuerst Startseite „Heute“ und Taktik-Blatt, dann Kader und Tabelle;
     jede Änderung am Handy hoch und quer prüfen.
+64. **Höhepunkte in 3D** (L, Nutzerwunsch 2026-12-22; Reihenfolge vom Nutzer: direkt nach der Fußstellung, Audit 4b): wählbar, was in 3D gezeigt wird – nur Tore, Höhepunkte
+    (Tore, große Chancen, Elfmeter), alles Wichtige (dazu Fouls, Karten, alle Schüsse) oder das ganze Spiel. Der Schlüsselszenen-Modus
+    (Punkt 32) erkennt Szenen erst, während sie passieren, und kann deshalb nur vorspulen. Weg: Die Simulation rechnet ungesehen
+    voraus bis zur nächsten Szene, gezeigt wird ab einige Sekunden davor; Eingriffe des Trainers wirken nach der gezeigten Szene.
+    Dieselbe Technik trägt Tor-Wiederholung und Zusammenfassung nach dem Abpfiff. Gemessen (12 Spiele Großfeld, Tempo „normal“,
+    Fenster 8 s vor bis 5 s nach dem Ereignis, Spielwerte): ganzes Spiel 10:09 min, Schlüsselszenen heute 7:14, nur Tore 0:47,
+    Tore und große Chancen 1:30, dazu Fouls und Karten 2:26, dazu alle Schüsse 4:39. Offen: Rechenzeit am Handy; bei „nur Tore“
+    verrät jede Szene das Ergebnis.
+65. **Wiederholungen und Spielzusammenfassung** (M, Nutzerentscheid 2026-12-22; Technik gemeinsam mit 64): Tore in Zeitlupe aus einer
+    zweiten Kamera, nach dem Abpfiff die besten Szenen des Spiels, im Kreisblatt das Tor des Monats. Heute gibt es keine
+    Wiederholung (nur eine Idee im Archiv, 8.2). Nur Darstellung, das Spiel bleibt bitgleich; überspringbar.
+66. **Eingespielte Spielidee** (L, Nutzerentscheid 2026-12-22; nach dem Taktik-Kern, Punkt 63): Was die Mannschaft über Wochen übt,
+    sitzt; ein plötzlicher Wechsel der Spielweise bringt erst einmal Fehler. Heute verbessert das Training nur Spielerwerte
+    (`career/teamtraining.js`), ein Stilwechsel kostet im Spiel nichts. Schalter aus, messen, Nutzerentscheid; Werte sind Spielwerte.
+67. **Vorbereitung mit Testspielen** (M, Nutzerentscheid 2026-12-22; gehört zu 66): im Sommer Spiele ohne Punkte, um eine Spielweise
+    oder Jugendspieler auszuprobieren. Heute kommen Testspiele nur in Texten vor.
+68. **Einzelaufgaben und Standards** (M, Nutzerentscheid 2026-12-22): wenige klare Entscheidungen – einen Gegenspieler zustellen
+    („Nimm ihren Zehner raus“), feste Schützen, zwei bis drei einstudierte Ecken. Heute bestimmt die Simulation Schützen und
+    Eckenvariante selbst. Kein Regler je Spieler.
 
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste

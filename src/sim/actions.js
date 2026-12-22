@@ -11,6 +11,7 @@ import { clamp, dist2d, hypot, len, norm, rotate } from '../core/math.js';
 import { hasTrait } from '../data/traits.js';
 import { BALL_AIR, BALL_RADIUS, ballSpeed, boardRoute, curlAim, lobFor, loftFor, rollSpeedFor, shotFor } from './ball.js';
 import { attackDir, clampWallX, distToSegment, setControlled, wallPush } from './players.js';
+import { FIRST_TOUCH, touchFail } from './firsttouch.js';
 import { aiSkill, keeperReaction, LONG_THROW, FREE_KICK } from './ai.js';
 
 // Bonus für den freien Mann außen bei der Passwahl der KI (Stellschraube, gemessen mit scripts/orders-audit.mjs).
@@ -1205,7 +1206,9 @@ export function dribbleTouch(m) {
 
   // Harte Bälle verspringen gerne mal.
   const pControl = sure(clamp(0.45 + 0.5 * cap1(tech) - (bs - 9) * 0.03, 0.2, 0.98), tech);
-  if (bs > 9 && !rng.chance(pControl)) {
+  // Erste Ballberührung nach Lage (firsttouch.js FIRST_TOUCH): Orientierung, Druck, Flughöhe, schwacher Fuß. Aus = wie vorher.
+  const ftFail = FIRST_TOUCH.on && !own ? touchFail(m, p, bs, 1 - pControl) : null;
+  if (ftFail != null ? ftFail > 0 && rng.chance(ftFail) : bs > 9 && !rng.chance(pControl)) {
     if (deflect(m, p, prevTeam)) return;
     ball.vel.x *= -0.35;
     ball.vel.z = ball.vel.z * -0.35 + rng.gauss() * 2;

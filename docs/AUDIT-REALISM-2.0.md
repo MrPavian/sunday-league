@@ -98,10 +98,24 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 1. First Touch nach Spec Kap. 6: Annahmequalität aus Balltempo, Flughöhe, Körperorientierung (Winkel Ball ↔ Blick), Druck
    (nächster Gegner), Technik, schwacher Fuß. Dateien `actions.js` (Annahme), `habits.js`. Abnahme: Fehlerquote steigt messbar mit
    Druck und ungünstiger Orientierung; Gesamtwerte (Ballverluste, Tore) im Rahmen; Test mit festen Szenarien.
+   🟡 **2026-12-22 gebaut und gemessen** (`FIRST_TOUCH`, Schalter aus, `TAKTIK-KERN-08` Abschnitt 3c): Orientierung und Flughöhe wirken
+   klar, Druck nur schwach, Ergebnisverteilung unverändert. Einschalten: Nutzerentscheid offen.
 2. ✅ Ermüdung kurzformat-kalibriert (2026-12-22, −20 %).
 3. Teamabstände/Kompaktheit: Taktik-Kern A1 + retreat (gemessen: Mittelfeldblock 26 m wie WM 2022) – Einschalten nach Messung
    im neuen Zeitformat (Nutzerentscheid).
 4. Fußfixierung in der Darstellung (Schritt-Phase an zurückgelegte Strecke koppeln) – nur Darstellung, bitgleich.
+
+4b. **Kontaktfläche des Fußes** (Nutzerfrage und Freigabe 2026-12-22; nach P0-1, danach ROADMAP 64/65) (Spec Kap. 6 „Kontaktmodelle je Körperteil“).
+   Ist: starker Fuß je Spieler (`habits.js` `footOf`) wirkt auf die gezeigte Schussseite und das Nach-innen-Ziehen, nicht auf
+   Schuss- und Passgenauigkeit; Schuss und Pass ohne Fläche; Effet nur bei Flanke und Freistoß, **Drehrichtung ausgewürfelt**
+   (`actions.js` `CURL`) statt aus Fuß und Seite; Hacke nur als Dribbling-Trick; Außenrist und Picke fehlen; eine Schusspose für
+   alles (`poses.js` `kickPose`, Pass = kleinere Ausholbewegung).
+   Teile: (a) Drehrichtung aus Fuß und Seite; (b) Pose je Fläche, nur Darstellung, bitgleich; (c) Fläche wirkt auf Tempo,
+   Streuung und schwachen Fuß, Schalter aus, messen. Die Fläche wählt der Spieler aus der Lage, kein neuer Trainerbefehl.
+   Bezug Häufigkeit: 28.271 Pässe EM 2012 – Innenseite 59,6 %, Innenspann 14,6 %, Spann 9,1 %, übrige (Außenrist, Zehen, Kopf …)
+   16,7 % ([Mitschke/Milani 2014](https://lida.sport-iat.de/dfb/Record/4034768?lng=en)). Bezug Tempo/Genauigkeit (19 erfahrene
+   Spieler): Vollspann 103, Innenspann 101, Innenseite 90 km/h; mittlere Abweichung beim genauen Schuss 46 / 40 / 29 cm
+   ([Sterzing u. a.](https://ojs.ub.uni-konstanz.de/cpa/article/view/3241/3043)).
 
 **P1 – Spielqualität**
 5. Awareness: `PERCEPTION` mit Kern messen (Schulterblick, begrenztes Sichtfeld) – heute aus.
