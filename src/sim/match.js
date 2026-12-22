@@ -62,7 +62,8 @@ export function setVenueHome(m, team) {
   for (const p of [...m.players.filter((q) => q.team === team), ...(m.bench?.[team] ?? [])]) homeEdgeAttrs(p.attrs);
 }
 
-export const PITCH_HALVES = { on: true, grossfeld: 300, sportplatz: 240 };
+// Großfeld 2 × 4 min (Nutzerentscheid 2026-12-22: „10 min sind zu viel, 2 × 4 min Halbzeit sind mehr als genug“), vorher 300 s.
+export const PITCH_HALVES = { on: true, grossfeld: 240, sportplatz: 240 };
 // Freundschaftsspiel: wie viele Leute schauen typischerweise zu?
 const CROWD_BY_PITCH = { hinterhof: 3, parkplatz: 6, park: 9, ascheplatz: 15, rasenplatz: 25, sportplatz: 40, grossfeld: 80, halle: 45 };
 

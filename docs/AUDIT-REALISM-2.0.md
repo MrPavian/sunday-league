@@ -1,0 +1,124 @@
+# Audit nach Realism Master Spec 2.0 (Kap. 17) – Stand 2026-12-22
+
+Auftrag: `docs/REALISM-SPEC-2.0.md` (Spec „Football is alive“). Nutzerentscheid 2026-12-22: Audit und Taktik-Kern parallel. Dieser
+Audit liest nur; er beruht auf Code-Stellen (Pfade), eigenen Messungen und den Diagnosen der letzten Wochen (`docs/FIS-2.0-*`,
+`docs/TAKTIK-KERN-*`). Status: ✅ vorhanden · 🟡 teilweise · ❌ fehlt · ⚠ fehlerhaft/widerspricht der Spec.
+
+## 1. Projekt, Laufzeit, Build
+
+- JavaScript (ES-Module), Rendering mit three.js 0.187, Build mit Vite 8, Android über Capacitor 8 (`package.json`,
+  `npm run android:apk`). Tests: Vitest, 346 Testdateien (`tests/`), dazu Mess-/Prüfskripte in `scripts/` (u. a. `fis-hash.mjs`
+  Bitgleichheit, `determinism.mjs`, `golden.mjs`, `longrun.mjs`, `e2e/`).
+- Spielschleife live: fester Schritt 1/60 s mit Akkumulator (`src/main.js` `STEP`, Zeile ~496–559), Rendering unabhängig.
+  Hintergrundspiele der Liga in Web-Workern (`src/career/bgsim.js`, `simworker.js`).
+- Simulationszeit Großfeld 2 × 240 s (`src/sim/match.js` `PITCH_HALVES`, seit 2026-12-22), Anzeige auf 90 Minuten hochgerechnet
+  (`src/sim/minute.js`, bewusste Ausnahme – Nutzerentscheid).
+
+## 2. Architektur (tatsächliche Pfade) gegen Spec Kap. 3
+
+| Spec-Schicht | Umsetzung | Status |
+|---|---|---|
+| Match Director | `src/sim/match.js` `createMatch`/`stepMatch` (Reihenfolge: `step` → `trackStep` → `trackNerves` → `stepLog` → `stepAnalytics` → `stepSituations` → Schalter/KI-Trainer), Standards `setpieces.js`, Zwischenfälle `incidents.js`, Elfmeterschießen `shootout.js` | ✅ |
+| Tactical AI | Stil/Plan `tactics.js`, `plan.js` (`STYLES`, `styleOf`), KI-Trainer `aicoach.js`, Situationen `situations.js`, Taktik-Kern `tacticcore.js` (aus) | 🟡 Stilwerte ungekoppelt (Ursachenanalyse `FIS-2.0-46`) |
+| Team AI | `src/sim/ai/team.js` (`updateTactics`: Jäger, Absicherung, Deckung, Linie `holdLine`), `intent.js` (Phasen, Gegenpressing, Auslöser – aus), `restdef.js`, `coord.js` | ✅/🟡 |
+| Player AI | `src/sim/ai/decide.js` (`aiDecide`, Bedenkzeit, Zweikampfwahl), `ai/support.js` (Anker, Freilaufen, Annahmepunkt), `options.js` (Passwahl), `actpick.js`, `mind.js` | ✅ |
+| Referee AI | `src/sim/referee.js` (Schiri-Typen mit Sichtchance `sees`), `fouls.js` (Vorteil, Karten) | 🟡 Sicht ist eine Wahrscheinlichkeit, keine Position/Sichtlinie |
+| Perception/Awareness/Memory | `src/sim/perception.js` (Sichtfeld, Schulterblick, Gedächtnis 2 s – Schalter `PERCEPTION` **aus**), `passread.js` (Übersicht, an) | 🟡 |
+| Movement & Locomotion | `src/sim/actions.js` (Bewegung, `INERTIA`, `arriveScale`), Kraft `pitch.js` `STAMINA_FIT` | ✅ |
+| Physics/Ball | `src/sim/ball.js` (Flug mit Luftwiderstand/Effet `BALL_AIR`, Rollreibung je Boden `ground.js`, Bande, Pfosten), Abpraller/Blocks `actions.js` `bodyBlock` | ✅ |
+| Contact System | Zweikampf `ai/decide.js` `DUEL`/`chooseTackle`, `tackles.js`, Fouls `fouls.js`, Stärke `strength.js` | 🟡 Kontakt als Ergebnisregel, keine Kontaktgeometrie/Balance |
+| Animation/IK | `src/render/player/animate.js` (geordnete Ebenen), `poses.js` `locomotion`, `keeper.js`, `gestures.js`, Reaktionen `render/reactions.js` | 🟡 prozedural, keine Fußfixierung/IK |
+| Broadcast/Audio/Crowd | `render/CameraRig.js` (120 Zeilen, eine Kamera), `audio/Sound.js` (Stereo-Panner), `render/crowd.js`, `spectators.js`, `coaches.js` | 🟡 |
+
+**Simulation vor Inszenierung:** ✅ Die Darstellung liest den Spielzustand nur (`render/MatchView.js` schreibt nur an eigene
+Figurenobjekte); seit Folgeauftrag 7 wird jede Darstellungsänderung mit `scripts/fis-hash.mjs` auf Bitgleichheit geprüft.
+**Eine Wahrheit:** Positionen, Ball, Kontakte, Fouls, Ereignisse liegen in `m` (Spielzustand); Ereignisse in `m.events`, Protokoll
+`m.log` (`matchlog.js`), Analysen `analytics.js` – alle lesen nur. Doppelte Zustandsquelle gefunden: Ballbesitz wird zweifach
+geführt – `m.lastTouchTeam`/`possession` (`ai/team.js`, sofort) und `m.log.cur` (bestätigt nach 0,7 s, `matchlog.js`); der
+Taktik-Kern nutzt die bestätigte, die übrige KI die sofortige (bewusst, aber zu dokumentieren).
+
+## 3. Gap-Analyse je Spec-Kapitel
+
+| Kap. | Anforderung | Status | Beleg / Lücke |
+|---|---|---|---|
+| 3 | fester Tick, Render getrennt, Event-Log, Seeds | ✅ | `main.js` STEP, `m.events`, `core/rng.js`, `fis-hash.mjs` |
+| 4.1 | Mikro-Bewegungen (Schulterblick, Korrekturschritte, Auftakt) | 🟡 | Schulterblick nur als Wahrnehmungsmodell (aus); Darstellung hat Gesten/Blick, keine Auftaktschritte in der Simulation |
+| 4.2 | Körperorientierung als spielmechanischer Zustand | 🟡 | `p.facing` steuert Passkegel und Dribbelrichtung; **erste Ballberührung hängt nicht davon ab** (`actions.js` ~1207) |
+| 4.3 | Beschleunigung, Höchsttempo, Bremsen, Richtungswechsel getrennt | ✅ | `INERTIA`, Drehrate `actions.js` ~151, Tempo aus Pace `context.js` |
+| 5 | Off-Ball: Breite, Tiefe, Halbräume, Drittmann-Läufe, kein Ballmagnet | 🟡 | `offball.js`, `runs.js`, Klumpen behoben (Folgeauftrag 8); Drittmann-Läufe nur über Doppelpass `combos.js` |
+| 5 | Defensive Bewegung: Kompaktheit, Passwege, Pressing-Auslöser, Restverteidigung | 🟡 | Block 35–51 m lang (`TAKTIK-KERN-04`), mit Kern-Teil A1 ~26 m (aus); Auslöser `INTENT.trigger` aus; `REST` an |
+| 5 | Negative Decision System | ❌ | keine ausdrückliche Bewertung unterlassener Aktionen (nur Einzelregeln, z. B. Abseits erkennen `OFFSIDE_SENSE`) |
+| 6 | Ballphysik (Trägheit, Gravitation, Luftwiderstand, Reibung, Rotation, Abprall) | ✅ | `ball.js`, `BALL_AIR`, `ground.js` |
+| 6 | Kontaktmodelle je Körperteil (Innenrist, Spann, Kopf, Brust …) | 🟡 | Schuss/Pass/Kopfball/Akrobatik getrennt; Annahme ohne Körperteil |
+| 6 | First Touch aus Passtempo, Flugbahn, Spin, Körperorientierung, Technik, schwachem Fuß, Druck | ⚠ | nur Technik und Balltempo (`actions.js` ~1207 `pControl`); schwacher Fuß nur in Gewohnheiten (`habits.js`) |
+| 7 | Zweikampf aus Position, Tempo, Balance, Timing, Geometrie; Foul getrennt von Kontakt | 🟡 | Zweikampf-Reichweite und Wahl in `decide.js`, Fouls nach Wucht/Winkel in `fouls.js`; Balance/Stolpern nicht modelliert; Halten/Rempeln nur Darstellung |
+| 8 | Torwart als eigenes System (Positionierung, Antizipation, Fausten/Fangen, Profile) | ✅ | `ai/keeper.js`, Paraden `actions.js`, Darstellung `render/player/keeper.js` |
+| 9 | Personality beeinflusst Entscheidungen; Awareness begrenzt; Memory/Anpassung | 🟡 | Profile/Eigenschaften (`profiles.js`, `traits`), Fehler-Modell `mind.js`; Wahrnehmung aus; Gegner-Muster lernen ❌ |
+| 10 | Match Tempo: Ruhephasen, kontrollierter Aufbau, Beschleunigung | 🟡 | Phasen messbar (`phases.js`); heute Dauer-Umschalten (Umschalten 20 % statt 9 %, `TAKTIK-KERN-04/05`) |
+| 10 | Ermüdung auf 8 Minuten abgestimmt | ⚠ | `STAMINA_FIT` auf 90-Minuten-Rückgang (Mohr 2003) geeicht – Nutzerentscheid: messen, dann Wert vorschlagen |
+| 11 | Schiri: Positionierung, Sichtlinien, Vorteil, Konsistenz | 🟡 | Vorteil/Karten ✅; Sicht als Typ-Wahrscheinlichkeit, Schiri-Position ohne Sichtlinienprüfung |
+| 12 | Animation: Motion Matching/Blending, Foot Planting/IK, Kontaktpunkte | 🟡 | Ebenen-System mit Überblendung; Schrittfrequenz an Tempo gekoppelt (`poses.js` ~120), aber keine Fußfixierung → Gleiten möglich |
+| 13 | Broadcast Director (Schnitte, Modi), räumliches Audio, Crowd | 🟡 | eine Kamera ohne Modi/Schnitte (`CameraRig.js`); Stereo-Panner; Publikum/Bank/Trainer reagieren |
+| 14 | Emergenz, glaubwürdiges Chaos, keine geskripteten Tore/Comebacks | 🟡 | keine Ergebnis-Skripte; Aufholjagd `comeback.js` wirkt über Verhalten (Laufbereitschaft), nicht über Torbonus – zu prüfen; Anteil Zufallstore ungemessen |
+| 15 | Football Turing Test, Telemetrie, Replays | 🟡 | Telemetrie/Analysen und Seeds ✅; kein Bewertungsverfahren mit Videosequenzen |
+| 16 | Kurzformat-Tempo | ⚠ | siehe Kap. 10 |
+
+## 4. Performance (Kap. 17)
+
+Großfeld, 2 × 240 s, ohne Darstellung (Node, `scratchpad/tick.mjs`, gemessen während paralleler Testläufe – Werte daher zu hoch):
+0,22–0,39 ms je Simulationsschritt im Mittel, Ausreißer bis 10–28 ms (wahrscheinlich Speicherbereinigung bzw. Last). Budget bei
+60 Hz: 16,7 ms. Nachmessung ohne Last und auf dem Gerät offen (kein Android-Gerät in dieser Umgebung).
+
+## 5. Tests und Reproduzierbarkeit
+
+346 Testdateien, volle Suite grün (2026-12-22, 1936 Tests); Zeitlimits von 9 Tests auf langsamer Umgebung verdoppelt
+(Nutzer-OK). Bitgleichheit über `scripts/fis-hash.mjs`; Seeds deterministisch. Lücke: keine Szenario-Tests der Spec
+(z. B. „Serie identischer Schüsse aus verschiedenen Winkeln gegen den Torwart“, Kap. 8) und keine Abnahme-Szenarien aus
+`TAKTIK-KERN-07` Abschnitt 3.
+
+## 6. Technische Schulden und Risiken (priorisiert)
+
+1. **Schalter-Wildwuchs:** 112 Schalter mit `on` in `src/sim` (69 an, 43 aus); viele ohne Wirkung gemessen, Wechselwirkungen
+   unübersichtlich (`FIS-2.0-46`). Risiko: neue Systeme bauen auf aus-geschaltete Bausteine. CLAUDE.md verlangt, verwaisten Code zu
+   entfernen – Sammelaufräumen offen.
+2. **Ungekoppelte Stilwerte** (`STYLES`): Spielweisen unterscheiden sich kaum (`TAKTIK-KERN-03`); Spec und Essenz-Papier fordern
+   gekoppelte Einstellungen.
+3. **Ermüdung auf 90 Minuten geeicht** in 8 Minuten Spielzeit (Spec-Widerspruch).
+4. **First Touch zu einfach** (nur Technik und Tempo) – P0 laut Spec.
+5. **Zwei Ballbesitz-Begriffe** (sofort/bestätigt) – dokumentieren, gezielt einsetzen.
+6. **Kontakt/Balance fehlen in der Simulation**, Darstellung zeigt Halten/Rempeln ohne Wirkung (Gefahr „visuelle Verbesserung
+   als Physikfortschritt“, Spec Kap. 18).
+7. **Kamera ohne Modi** (P3, niedrig).
+
+## 7. Roadmap-Entwurf P0–P3 (zur Abnahme durch den Nutzer – noch nichts davon begonnen)
+
+Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nutzerentscheid zum Einschalten (bestehende Regeln).
+
+**P0 – Fundament**
+1. First Touch nach Spec Kap. 6: Annahmequalität aus Balltempo, Flughöhe, Körperorientierung (Winkel Ball ↔ Blick), Druck
+   (nächster Gegner), Technik, schwacher Fuß. Dateien `actions.js` (Annahme), `habits.js`. Abnahme: Fehlerquote steigt messbar mit
+   Druck und ungünstiger Orientierung; Gesamtwerte (Ballverluste, Tore) im Rahmen; Test mit festen Szenarien.
+2. Ermüdung kurzformat-kalibriert: Ist-Verlauf in 2 × 4 min messen, Zielwert vorschlagen (Nutzerentscheid), `STAMINA_FIT` neu.
+3. Teamabstände/Kompaktheit: Taktik-Kern A1 + retreat (gemessen: Mittelfeldblock 26 m wie WM 2022) – Einschalten nach Messung
+   im neuen Zeitformat (Nutzerentscheid).
+4. Fußfixierung in der Darstellung (Schritt-Phase an zurückgelegte Strecke koppeln) – nur Darstellung, bitgleich.
+
+**P1 – Spielqualität**
+5. Awareness: `PERCEPTION` mit Kern messen (Schulterblick, begrenztes Sichtfeld) – heute aus.
+6. Entscheidung: Konterrisiko in der Passwahl (`options.js`, Essenz-Papier Kap. 10.2), Negative-Decision-Regeln (nicht in besetzte
+   Räume, Position nicht ohne Not verlassen).
+7. Pressing/Restverteidigung je Spielweise (Kern A2 mit Auslösern, Mann- vs. Zonenpressing), Restverteidigung je Stil.
+8. Physical Interaction: Balance/Stolpern nach Kontakt, Halten/Rempeln mit Wirkung (Foul getrennt).
+9. Torwart-Szenario-Test (identische Schüsse aus verschiedenen Winkeln).
+10. Kurzformat-Tempo: Ruhephasen/geordneter Aufbau (Phasenanteile Richtung Jerome et al.).
+
+**P2 – Tiefe**
+11. Memory/Anpassung: Muster des Gegners erkennen (wiederholte Passwege), graduell.
+12. Schiri-Sichtlinien und Position.
+13. Emergente Chaos-Ketten messen (Anteil Zufallstore 40–50 %, `TAKTIK-KERN-06`).
+
+**P3 – Präsentation**
+14. Broadcast Director (Modi, Schnitte bei Konter/Flanke/Tor), räumliches Audio, Spieler-Zurufe.
+
+Offene Entscheidungen beim Nutzer: Reihenfolge P0 1–4 und ob der Taktik-Kern (P1 6/7/10) parallel weiterläuft (entschieden:
+parallel); Zielwerte für Ermüdung und Tore im 8-Minuten-Format nach Messung.

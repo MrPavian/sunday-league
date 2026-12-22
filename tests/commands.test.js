@@ -32,7 +32,7 @@ describe('coach orders change real behaviour', () => {
     expect(left).toBeLessThan(none);
     expect(right).toBeGreaterThan(none);
     expect(right - left).toBeGreaterThan(0.12);
-  }, SLOW);
+  }, SLOW * 2); // langsame Umgebungen (Nutzer-OK 2026-12-22: Zeitlimit verdoppelt)
 
   it('high pressing squeezes the whole block up to the ball – and costs stamina', async () => {
     const { updateTactics, anchor } = await import('../src/sim/ai.js');

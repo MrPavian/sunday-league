@@ -911,7 +911,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     zusammen: Tore 3,14 → 2,08 je Spiel, Konter bleibt vorn – Angriff gegen den geordneten Block fehlt.
     Nutzerentscheid „Angriff gegen Block bauen“; Diagnose 2026-12-22: geordnete Angriffe liefern mit Kern-Abwehr gleich viele Tore
     (0,75 je Mannschaft), verloren gehen Umschalt-Tore. B2 `secure.strict` (aus) weniger Abfangen, aber steriler. Phasen: schneller
-    Angriff mit Pass-Bedingung (9,8 → 5,2 %). Zielkonflikt Spieldauer 10 min gegen echte Struktur – Nutzerentscheid offen.
+    Angriff mit Pass-Bedingung (9,8 → 5,2 %). Zielkonflikt Spieldauer 10 min gegen echte Struktur – Nutzerentscheid: Großfeld 2 × 4 min.
+    **2026-12-22:** Großfeld 2 × 4 min (`PITCH_HALVES.grossfeld` 240, Realism Spec 2.0); Ergebnisverteilung 400 Spiele
+    (`docs/TAKTIK-KERN-08-VERTEILUNG.md`): 2,67 Tore, 0:0 5,3 %, 1:1 11,8 %, Außenseiter q 0,43 – nah an echten Ligen; Ermüdung
+    −39 % schnelle Läufe (Ziel −20 %, Nutzerentscheid). Recherche `TAKTIK-KERN-06`, Essenz-Papier `TAKTIK-KERN-07`, Spec
+    `REALISM-SPEC-2.0.md`, Audit `AUDIT-REALISM-2.0.md` (Roadmap P0–P3 als Entwurf).
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

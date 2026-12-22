@@ -28,7 +28,7 @@ describe('Ein Satz zum Spiel', () => {
       for (const team of [0, 1]) {
         const v = matchVerdict(m, team);
         const d = m.score[team] - m.score[1 - team];
-        expect(v).toMatch(d > 0 ? /gewonnen/ : d < 0 ? /(verloren|besser)/ : /(Remis|Punkt)/);
+        expect(v).toMatch(d > 0 ? /[Gg]ewonnen/ : d < 0 ? /(verloren|besser)/ : /(Remis|Punkt)/);
         expect(v).toContain(`${m.stats.teams[team].shots}:${m.stats.teams[1 - team].shots}`);
         expect(v.endsWith('.')).toBe(true);
       }

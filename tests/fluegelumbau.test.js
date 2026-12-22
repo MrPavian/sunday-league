@@ -18,7 +18,7 @@ function crosses(on, seed, seconds = 900) {
     const t0 = normalizeTactic(TEAM_PRESETS[0].tactic, format);
     const roles = systemFormation(format, t0.system).map((f) => f.role);
     const kader = (k) => generateTeam(createRng(seed + 1000 + k), TEAM_PRESETS[k], roles).players;
-    const m = createMatch({ seed, pitch, human: false, aiCoach: false,
+    const m = createMatch({ seed, pitch, human: false, aiCoach: false, duration: 600, // Spiel wie vor 2 × 4 min (Nutzer-OK 2026-12-22)
       teams: [0, 1].map((k) => ({ ...TEAM_PRESETS[k], players: kader(k), tactic: { system: t0.system, style: k === 0 ? 'fluegel' : 'ausgewogen' } })) });
     const bx = m.pitch.penaltyBox;
     let all = 0, empty = 0;
