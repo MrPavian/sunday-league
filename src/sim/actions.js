@@ -12,6 +12,7 @@ import { hasTrait } from '../data/traits.js';
 import { BALL_AIR, BALL_RADIUS, ballSpeed, boardRoute, curlAim, lobFor, loftFor, rollSpeedFor, shotFor } from './ball.js';
 import { attackDir, clampWallX, distToSegment, setControlled, wallPush } from './players.js';
 import { FIRST_TOUCH, touchFail } from './firsttouch.js';
+import { FOOT, footFor, footFx, kickAngle, passSurface, shotSurface, spinSign } from './footwork.js';
 import { aiSkill, keeperReaction, LONG_THROW, FREE_KICK } from './ai.js';
 
 // Bonus für den freien Mann außen bei der Passwahl der KI (Stellschraube, gemessen mit scripts/orders-audit.mjs).
@@ -292,16 +293,20 @@ function shoot(m, p, a, fatigue) {
   const board = a.target && !a.placed ? boardChoice(m, p, a.target, true) : null;
   if (board) dir = norm(board.aim.x - p.pos.x, board.aim.z - p.pos.z);
   const power = clamp(a.power ?? 0.5, 0.1, 1);
+  // Fuß und Fläche (footwork.js): Notiz für die Darstellung, mit Schalter FOOT auch für Drehrichtung, Tempo und Streuung.
+  p.kickSide = footFor(p, ball);
+  p.kickSurf = shotSurface({ power, d: Math.hypot(attackDir(m, p.team) * m.pitch.halfLength - p.pos.x, p.pos.z), near: nearestFoe(m, p), over: !!(a.overWall && a.target), placed: !!a.placed });
   // Streuung: Technik, Müdigkeit, Wucht. Die KI streut etwas mehr als der Mensch,
   // der selbst zielt – sonst treffen Amateure wie Profis.
   const sigma = (0.025 + aimSlope() * (1 - cap1(vs(m, p, 'shooting')))) /* Streuung je Wertpunkt: shotaim.js SHOT_AIM.slope */ * errScale(vs(m, p, 'shooting')) + 0.08 * STAMINA.skill * fatigue + 0.05 * power + (hammer ? 0.03 : 0) + (p.id === m.controlledId ? 0 : 0.005 + (aiSkill(m, p) < 1 ? 0.05 : aiSkill(m, p) > 1 ? -0.015 : 0));
   let sigmaAll = SHOT_AIM.on ? sigma * aimFactor(m, p) : sigma; // Schusswert skaliert die ganze Streuung (shotaim.js SHOT_AIM.factor)
   if (FAR_SHOT.on && FAR_SHOT.acc && !a.placed) sigmaAll *= 1 + FAR_SHOT.acc * farBeyond(m, Math.hypot(attackDir(m, p.team) * m.pitch.halfLength - p.pos.x, p.pos.z)); // Fernschuss streut mehr
+  sigmaAll *= footFx('shot', 'aim', p.kickSurf);
   // Elfmeter: in Ruhe platziert, ohne Gegner am Fuß – deutlich weniger Streuung.
   // Ebene 3: Wer bedrängt abzieht, streut mehr – nervöse Spieler noch mehr.
   // Direktabnahme und Schuss aus der Drehung sind schwerer zu platzieren.
   dir = rotate(dir, rng.gauss() * sigmaAll * (isShaken(m, p) ? HUMAN.shakenAim : 1) * (a.placed ? 0.35 : pressureChaos(m, p)) * (a.first ? 1.2 : 1) * (a.turn ? 1.25 : 1) * (flat?.aimBoost ?? 1) * clutchAim(m, p));
-  let speed = (8 + 18 * power) * (0.85 + 0.15 * soft(p.attrs.shooting)) * (hammer ? 1.15 : 1) * (flat?.shotBoost ?? 1);
+  let speed = (8 + 18 * power) * (0.85 + 0.15 * soft(p.attrs.shooting)) * (hammer ? 1.15 : 1) * (flat?.shotBoost ?? 1) * footFx('shot', 'speed', p.kickSurf);
   let vy = 0.8 + 5 * power * power + Math.abs(rng.gauss()) * 1.2 * (1 - cap1(vs(m, p, 'shooting'))) * power;
   const lob = a.overWall && a.target ? overWall(m, p, a.target) : null;
   if (lob) ({ speed, vy } = lob);
@@ -316,7 +321,7 @@ function shoot(m, p, a, fatigue) {
     const dT = dist2d(p.pos, a.target);
     if (lob) {
       // Angeschnittener Freistoß um die Mauer: Effet nach Technik, Richtung zufällig (Fuß), vorgehalten aufs Ziel.
-      spin = (rng.chance(0.5) ? 1 : -1) * CURL.freeKick * (0.5 + 0.5 * cap1(vs(m, p, 'shooting')));
+      spin = spinSide(p, rng) * CURL.freeKick * (0.5 + 0.5 * cap1(vs(m, p, 'shooting')));
       dir = rotate(dir, curlAim(dT, speed, vy, spin));
     } else if (!a.placed && power > FLUTTER.power && dT > FLUTTER.dist && rng.chance(FLUTTER.chance)) {
       // Flatterball: voll draufgehalten, kaum Drehung – die Seitkraft wechselt im Flug (für Torwart und Schützen unberechenbar).
@@ -374,6 +379,18 @@ const airKeep = (d) => (BALL_AIR.on ? Math.exp(BALL_AIR.beta * BALL_AIR.cd * d) 
 export const CURL = { cross: 45, freeKick: 63 };
 // Flatterball (Spielwerte): ab power und Entfernung (m), Anteil der Schüsse, Seitbeschleunigung a (m/s²) mit Frequenz f (Hz).
 export const FLUTTER = { power: 0.85, dist: 16, chance: 0.35, a: 6, f: 1.5 };
+
+// Drehrichtung von Flanke und Freistoß: mit FOOT aus Fuß und Fläche, sonst gewürfelt. Gewürfelt wird immer (gleicher Zufallsverlauf).
+function spinSide(p, rng) {
+  const coin = rng.chance(0.5) ? 1 : -1;
+  return FOOT.on && FOOT.spin ? spinSign(p.kickSide, p.kickSurf) : coin;
+}
+// Abstand zum nächsten Gegner (ohne Torwart) in m.
+function nearestFoe(m, p) {
+  let d = Infinity;
+  for (const o of m.players) if (o.team !== p.team && o.role !== 'gk') d = Math.min(d, dist2d(o.pos, p.pos));
+  return d;
+}
 
 function cornerZone(m, p, kind) {
   const { pitch } = m;
@@ -457,6 +474,8 @@ function pass(m, p, a, fatigue, fromHands) {
   let vy;
   let spin = null;
   let board = null;
+  p.kickSide = footFor(p, ball);
+  p.kickSurf = target ? 'innenspann' : 'spann'; // hoch gespielt bzw. ins Blaue geklärt; flache Pässe unten nach Winkel und Tempo
   const lead = target && a.through && target.id === a.targetId ? a.through : null;
   // Rückpass beim Doppelpass nur nach vorn: Der Auftrag gilt bis 0,6 s – ist die Wand inzwischen am Zielpunkt vorbei,
   // spielt sie ihn nicht (sonst ginge er zurück statt in den Lauf).
@@ -513,12 +532,19 @@ function pass(m, p, a, fatigue, fromHands) {
       ({ speed, vy } = loftFor(d, speed, vy, arrive, vmax));
       // Bananenflanke: angeschnitten, mal nach innen, mal nach außen drehend; vorgehalten, damit sie am Ziel ankommt.
       if (BALL_AIR.on && a.lofted === 'cross') {
-        spin = (rng.chance(0.5) ? 1 : -1) * CURL.cross * (0.6 + 0.4 * cap1(vs(m, p, 'passing')));
+        spin = spinSide(p, rng) * CURL.cross * (0.6 + 0.4 * cap1(vs(m, p, 'passing')));
         // Von der Grundlinie (Ecke, Flanke von ganz außen): Der Vorhalt darf nicht hinter die Linie zeigen – sonst ist der Ball
         // im Aus, bevor er zurückdreht (Ecken gingen zu 28 % direkt ins Aus statt 17 %). Dann andersherum anschneiden.
         // Der Bogen wölbt sich zur Seite des Vorhalts: Er muss ins Feld zeigen, nicht über die Linie.
         let aim = curlAim(d, speed, vy, spin);
-        if (Math.abs(p.pos.x) > pitch.halfLength - 3 && (rotate(dir, aim).x - dir.x) * Math.sign(p.pos.x) > 0) {
+        if (FOOT.on && FOOT.spin) {
+          // Der Fuß dreht den Ball immer gleich herum: weniger Effet statt andersherum, bis der Ball im Feld startet.
+          const full = spin;
+          for (let k = 0.75; k >= 0 && Math.abs(p.pos.x) > pitch.halfLength - 3 && rotate(dir, aim).x * Math.sign(p.pos.x) > -0.05; k -= 0.25) {
+            spin = full * k || null;
+            aim = curlAim(d, speed, vy, spin);
+          }
+        } else if (Math.abs(p.pos.x) > pitch.halfLength - 3 && (rotate(dir, aim).x - dir.x) * Math.sign(p.pos.x) > 0) {
           spin = -spin;
           aim = curlAim(d, speed, vy, spin);
         }
@@ -536,7 +562,8 @@ function pass(m, p, a, fatigue, fromHands) {
       // sonst kam er zu langsam auf und rollte zu kurz. Flugweite ≈ v · 2 vy / g, Tempo danach ≈ v · e^(−β c_D · Weg).
       if (BALL_AIR.on && vy > 1) speed *= Math.exp(BALL_AIR.beta * BALL_AIR.cd * speed * (2 * vy / 9.81));
     }
-    const sigma = ((0.02 + 0.12 * (1 - cap1(vs(m, p, 'passing')))) * errScale(vs(m, p, 'passing')) + 0.05 * STAMINA.skill * fatigue) * (eye ? 0.5 : 1) * (hasTrait(p, 'ex_profi') ? 0.6 : 1) * (hasProfile(p, 'spielmacher') ? 0.85 : 1) * pressureChaos(m, p) * pressCrowd(m, p) * clutchAim(m, p);
+    p.kickSurf = passSurface({ angle: kickAngle(p.facing, dir, p.kickSide), d: dist2d(p.pos, target.pos), v: speed, near: nearestFoe(m, p), lofted: !!a.lofted });
+    const sigma = (fromHands ? 1 : footFx('pass', 'aim', p.kickSurf)) * ((0.02 + 0.12 * (1 - cap1(vs(m, p, 'passing')))) * errScale(vs(m, p, 'passing')) + 0.05 * STAMINA.skill * fatigue) * (eye ? 0.5 : 1) * (hasTrait(p, 'ex_profi') ? 0.6 : 1) * (hasProfile(p, 'spielmacher') ? 0.85 : 1) * pressureChaos(m, p) * pressCrowd(m, p) * clutchAim(m, p);
     const fwd = dir;
     dir = rotate(dir, rng.gauss() * sigma);
     // Hoher Ball von der Grundlinie (Ecke): Die Streuung darf ihn nicht direkt hinter die Linie schicken.
@@ -549,6 +576,7 @@ function pass(m, p, a, fatigue, fromHands) {
   }
   if (fromHands) vy = Math.max(vy, 1.5);
   if (outfieldThrow) speed = Math.min(speed, a.longThrow ? LONG_THROW.vmax : 12); // weiter Einwurf: bis 18 m/s (Spielwert)
+  if (fromHands) p.kickSurf = null;
   ball.vel.x = dir.x * speed;
   ball.vel.y = vy;
   ball.vel.z = dir.z * speed;

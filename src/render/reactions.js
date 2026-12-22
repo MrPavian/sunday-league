@@ -2,6 +2,7 @@
 // Ohne three.js und DOM, damit es sich mit der Simulation allein prüfen lässt (tests/reactions.test.js).
 
 import { bondOf, isBad, isGood } from '../sim/bonds.js';
+import { footOf } from '../sim/habits.js';
 import { attackDir } from '../sim/players.js';
 import { CLIMB, FAN_CLIMB } from '../sim/incidents.js';
 import { GEO } from '../sim/shelter.js';
@@ -422,9 +423,12 @@ export function throwInRun(match) {
 // Mit welchem Fuß geschossen wird: mit dem starken (pref ±1, sim/habits.js footOf) – nur wenn der Ball deutlich auf der anderen
 // Seite liegt (WEAK_FOOT m neben der Blickrichtung), mit dem schwachen. Profis nehmen den schwachen Fuß selten (Carey u. a. 2001,
 // WM 1998: rund vier von fünf Kontakten mit dem starken). Standbein steht dann neben dem Ball.
+// Achtung Seiten: Die Figur schaut nach +z, ihr Knochen „R“ liegt bei +x – das ist anatomisch ihre linke Seite. ±1 meint hier den
+// Knochen (1 = „R“), footOf dagegen den echten Fuß (1 = rechts). legPref übersetzt; ohne sie schossen Rechtsfüße mit links.
+export const legPref = (p) => -footOf(p);
 export const WEAK_FOOT = 0.3;
 export function kickFoot(p, ball, pref = 1) {
-  const lateral = (ball.pos.x - p.pos.x) * p.facing.z - (ball.pos.z - p.pos.z) * p.facing.x; // > 0: Ball rechts
+  const lateral = (ball.pos.x - p.pos.x) * p.facing.z - (ball.pos.z - p.pos.z) * p.facing.x; // > 0: Ball auf der Seite von „R“
   return lateral * pref < -WEAK_FOOT ? -pref : pref;
 }
 

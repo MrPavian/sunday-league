@@ -183,7 +183,9 @@ describe('Vorfälle als Szene', () => {
     // das Tor der Taube – sie flog nach Zeit auf, nicht durch den Schuss.
     // Seed 1 statt 4 (2026-12-13, mit Zustimmung des Nutzers): Mit OFFBALL.front flog die Taube bei Seed 4 auf, bevor sie auf der
     // Latte saß; Seeds 1–3, 8–14, 18–20 zeigen den vollen Ablauf.
-    const m = createMatch({ seed: 1, pitch: PITCHES.rasenplatz, human: false, duration: 200, incidents: true });
+    // Seed 2 statt 1 (2026-12-22, mit Zustimmung des Nutzers): Mit FIRST_TOUCH flog sie bei Seed 1 vor der Landung auf; 18 der Seeds
+    // 1–20 zeigen den vollen Ablauf (vorher 19).
+    const m = createMatch({ seed: 2, pitch: PITCHES.rasenplatz, human: false, duration: 200, incidents: true });
     m.incidentPlan = { type: 'taube', at: 2 };
     const seen = [];
     let shotWhilePerched = false;

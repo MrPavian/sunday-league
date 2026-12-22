@@ -29,7 +29,7 @@ export function countInward(on, seeds) {
           const s = attackDir(m, q.team);
           const goalX = s * pitch.halfLength;
           if (Math.abs(q.pos.z) < pitch.halfWidth * WIDE_LANE || Math.abs(goalX - q.pos.x) > pitch.halfLength * HABITS.insideFrom) continue;
-          if (Math.sign(q.pos.z * s) !== footOf(q)) continue;
+          if (Math.sign(q.pos.z * s) !== -footOf(q)) continue; // Seite des schwachen Fußes: links ist z·s < 0
           n++;
           if (q.dribbleDir.z * -Math.sign(q.pos.z) > 0.25) inward++;
         }

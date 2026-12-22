@@ -35,7 +35,7 @@ describe('Gewohnheiten', () => {
     const s = attackDir(m, p.team);
     const goalX = s * pitch.halfLength;
     const foot = footOf(p);
-    const wrongWing = foot * pitch.halfWidth * 0.8 * s; // z·s hat das Vorzeichen des Fußes
+    const wrongWing = -foot * pitch.halfWidth * 0.8 * s; // links vom Angreifer ist z·s < 0: Rechtsfuß links, Linksfuß rechts
     p.pos = { x: goalX - s * 8, z: wrongWing };
     expect(cutsInside(m, p, s, goalX, WIDE_LANE)).toBe(true);
     p.pos = { x: goalX - s * 8, z: -wrongWing }; // Seite des starken Fußes: bleibt außen

@@ -1,11 +1,11 @@
-import { footOf } from '../sim/habits.js';
 import { GET_UP } from '../sim/tackles.js';
 import * as THREE from 'three';
 import { ACRO, TRICKS } from '../sim/tricks.js';
 import { len } from '../core/math.js';
-import { advantageGesture, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
+import { advantageGesture, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
 import { allPlayers, findAnyPlayer } from '../sim/squad.js';
 import { attackDir } from '../sim/players.js';
+import { plannedSurface } from '../sim/footwork.js';
 import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
@@ -56,6 +56,9 @@ const HAND2 = new THREE.Vector3();
 const DIVE_REC = 0.8; // Abrollen und Aufstehen nach dem Hechtsprung (s, nur Darstellung)
 const IN_T = 0.42; // Einwurf: Wurf vom Loslassen der Haltung bis zum Durchschwung (s)
 const KICK_TAIL = 0.22; // Schuss/Pass: Ausklingen nach dem Durchschwung (s)
+// Hackenpass: so lange (s) hält die Figur ihre Richtung, danach dreht sie sich in HEEL_TURN s mit (Spielwerte fürs Aussehen).
+const HEEL_HOLD = 0.35;
+const HEEL_TURN = 0.25;
 const DUEL_ON = 8; // Zweikampf: wie schnell das Anlehnen ein- und ausgeblendet wird (1/s)
 const DUEL_OFF = 5;
 const DUEL_BURST = 0.45; // Kontakt (Zweikampf gewonnen, Festhalten, Block): so lange der Stoß nachwirkt (s)
@@ -959,7 +962,7 @@ export class MatchView {
     model.keeperKit = keeper;
     model.armband = !!p.captain; // Binde wandert bei der Auswechslung (sim/squad.js) – dann neu einkleiden
     model.celebration = celebrationFor(p.id);
-    model.footPref = footOf(p); // starker Fuß, fest je Spieler (sim/habits.js)
+    model.footPref = legPref(p); // Bein des starken Fußes, fest je Spieler (sim/habits.js)
     if (p.hot) {
       // In Form: eine kleine Pixelflamme über dem Kopf.
       model.flame = new THREE.Sprite(keepAlpha(new THREE.SpriteMaterial({ map: flameTexture(), transparent: true, depthWrite: false })));
@@ -1019,6 +1022,14 @@ export class MatchView {
       }
       // Einwerfer: im Anlauf läuft er längs der Linie, dreht erst am Punkt in die Wurfrichtung.
       if (m.inOff > 0.001) angle = lerpAngle(m.inDir * (Math.PI / 2), angle, m.inTurn);
+      // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.
+      if (p.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
+      m.kickSeen = p.kickAnim;
+      if (m.heelYaw != null) {
+        m.heelT += dt;
+        if (m.heelT >= HEEL_HOLD + HEEL_TURN) m.heelYaw = null;
+        else angle = lerpAngle(m.heelYaw, angle, Math.max(0, (m.heelT - HEEL_HOLD) / HEEL_TURN));
+      }
       m.group.rotation.y = angle;
       // Foul-Szene (Sturz, Griff) oder Geste am Schiri/Gehenden verschiebt und dreht die Figur gegenüber der Simulation.
       const fo = this.foulOf(p, px, p.pos.z, angle);
@@ -1222,8 +1233,11 @@ export class MatchView {
       // Schuss und Pass: Schussbein nach der Ballseite (beim Ausholen festgelegt), danach klingt die
       // Bewegung aus, statt in die Laufbewegung zu springen.
       if (o.kickAnim > 0 || o.kickPrep > 0) {
-        if (!m.kickOn) m.kickSide = kickFoot(p, match.ball, m.footPref);
+        // Ohne Ausholen: der Fuß, den die Simulation gewählt hat (p.kickSide echt rechts/links, m.kickSide Knochen wie legPref).
+        if (!m.kickOn) m.kickSide = o.kickAnim > 0 && p.kickSide ? -p.kickSide : kickFoot(p, match.ball, m.footPref);
         m.kickOn = true;
+        // Fläche des Fußes (sim/footwork.js): beim Ausholen die geplante, ab dem Kontakt die gespielte.
+        m.kickSurf = o.kickAnim > 0 ? p.kickSurf ?? null : p.pending ? plannedSurface(p.pending, Math.hypot(attackDir(match, p.team) * match.pitch.halfLength - p.pos.x, p.pos.z)) : m.kickSurf;
       } else m.kickOn = false;
       if (o.kickAnim > 0) (m.kickTail = 0), (m.kickWas = true), (m.kickKind = o.kick);
       else if (m.kickWas) (m.kickWas = false), (m.kickTail = 1);
@@ -1231,6 +1245,7 @@ export class MatchView {
       if (p.state !== 'normal') m.kickTail = 0;
       o.kickTail = m.kickTail ?? 0;
       o.kickFoot = m.kickSide ?? 1;
+      o.kickSurf = m.kickSurf ?? null;
       if (o.kickAnim <= 0 && o.kickTail > 0) o.kick = m.kickKind;
       this.duelState(m, p, o, match, duels, angle, dt);
       animatePlayer(m, o);

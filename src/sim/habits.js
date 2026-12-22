@@ -47,13 +47,14 @@ export function habitsOf(p) {
 export const hasHabit = (p, id) => HABITS.on && habitsOf(p).includes(id);
 
 // Zieht er gerade nach innen? s – Spielrichtung, wideLane – ab dieser Seitenposition gilt „außen“ (Anteil der halben Breite).
-// Rechts vom Angreifer ist z·s < 0: Ein Rechtsfuß steht links „falsch“ (z·s > 0), ein Linksfuß rechts.
+// Links vom Angreifer ist z·s < 0 (wie matchlog.js laneOf): Ein Rechtsfuß steht links „falsch“, ein Linksfuß rechts (z·s > 0).
+// Bis 2026-12-22 vertauscht: Rechtsfüße zogen vom rechten Flügel nach innen.
 export function cutsInside(m, p, s, goalX, wideLane) {
   if (!hasHabit(p, 'nachinnen')) return false;
   const { pitch } = m;
   if (Math.abs(p.pos.z) < pitch.halfWidth * wideLane) return false;
   if (Math.abs(goalX - p.pos.x) > pitch.halfLength * HABITS.insideFrom) return false;
-  if (Math.sign(p.pos.z * s) !== footOf(p)) return false;
+  if (Math.sign(p.pos.z * s) !== -footOf(p)) return false;
   // Je Anlauf einmal entscheiden (eigener Zufall der Partie).
   if (!(m.time - (p.cutAt ?? -99) < HABITS.insideHold)) {
     p.cutAt = m.time;

@@ -60,7 +60,7 @@ function miscLayer(st) {
 }
 
 function kickLayer(st) {
-  const { bn, model, dt, state, kick, kickAnim, kickTail, kickPrep, kickFoot } = st;
+  const { bn, model, dt, state, kick, kickAnim, kickTail, kickPrep, kickFoot, kickSurf } = st;
   // Schuss/Pass als Schicht über dem Laufen: Ausholen (kickPrep) blendet ein, Kontakt und Durchschwung
   // (kickAnim), danach klingt es aus (kickTail) und geht weich ins Laufen zurück. Eine Aktion ohne
   // Ausholen blendet in ~3 Bildern ein.
@@ -72,7 +72,7 @@ function kickLayer(st) {
     // Nach dem Kontakt (0,47) läuft der Durchschwung etwas langsamer, das Ausklingen hängt sich bei 0,8 an.
     const kt = kickAnim > 0 ? (t0 < 0.47 ? t0 : 0.47 + (t0 - 0.47) * 0.62) : kickTail > 0 ? 0.8 + 0.2 * (1 - kickTail) : 0.35 * Math.min(1, kickPrep);
     const base = snapPose(model);
-    kickPose(bn, kt, kick === 'pass' ? 0.55 : 1, kickFoot);
+    kickPose(bn, kt, kick === 'pass' ? 0.55 : 1, kickFoot, kickSurf);
     mixPose(model, base, model.kickW);
     st.face = 'effort';
   }
@@ -446,12 +446,12 @@ const st = {};
 // punchStyle 'beide'|'links'|'rechts' (Fausten), wide 0…1 (Breitmachen im 1 gegen 1), fumble 0…1
 // (Abpraller: Hände klappen zurück), drop 0…1 (Abschlag aus der Hand: Ball fallen lassen, Volley).
 // Fluss: kickTail 1 → 0 (Ausklingen nach dem Schuss, weich zurück ins Laufen), kickFoot ±1 (rechtes/linkes
-// Schussbein, je nach Ballseite), tinRun 0…1 (Einwurf: Anlauf und Ballhalten hinter dem Kopf), tinT 0…1 (Wurf, Loslassen
+// Schussbein, je nach Ballseite), kickSurf Fläche des Fußes (sim/footwork.js; null = ohne), tinRun 0…1 (Einwurf: Anlauf und Ballhalten hinter dem Kopf), tinT 0…1 (Wurf, Loslassen
 // bei IN_REL_AT), duel 0…1 (Zweikampf: Schulter rein) mit duelDir (Richtung des Gegners, Bogenmaß von vorn
 // nach rechts), duelShield 0…1 (Ball abschirmen: Rücken zum Gegner) und duelPush 0…1 (Kontakt: kurzer Stoß).
 // Fouls: act (Name der Pose, ACTS), actT (Sekunden seit dem Foul), actS (Seite ±1), actVr (Variation 0…1, nie Zufall), actW (Überblendung 0…1);
 // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
-export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, slideT = -1, ctrl = null, wallJump = 0, hop = 0, lean = 0, roll = 0, misc = null }) {
+export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, slideT = -1, ctrl = null, wallJump = 0, hop = 0, lean = 0, roll = 0, misc = null }) {
   const bn = model.bones;
   resetPose(model);
   model.bones.hood.scale.setScalar(HIDDEN);
@@ -507,6 +507,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
   st.drop = drop;
   st.kickTail = kickTail;
   st.kickFoot = kickFoot;
+  st.kickSurf = kickSurf;
   st.tinRun = tinRun;
   st.tinT = tinT;
   st.duel = duel;

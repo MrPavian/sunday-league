@@ -985,6 +985,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste
     abarbeiten.
+69. **Fertigstellung festlegen** (S, Nutzerentscheid 2026-12-22: ganz am Ende, wenn alles andere durch ist): eine Seite mit drei
+    Listen – muss noch rein, wird poliert, fällt weg –, der Nutzer entscheidet Punkt für Punkt. Bis dahin wächst die Roadmap nur,
+    nirgends steht, wann das Spiel fertig ist. Dazu gehören auch die ausgeschalteten Schalter ohne Wirkung (Audit Realism 2.0).
+    Idee aus dem Skill „cut“ von [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios).
 
 ## 2. Kleinere Vorhaben aus der Durchsicht vom 2026-11-11
 - **Wechsel auf dem Platz statt in Listen:** Bankspieler auf die Position in der Aufstellung ziehen, wie im Vereinsheim.

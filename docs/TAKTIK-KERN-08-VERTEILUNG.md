@@ -78,7 +78,7 @@ Stichprobenfehler bei 400 Spielen: Anteile um 25 % etwa ± 2,2 Punkte, um 7 % et
 Standardfehler). Die Verschiebung der Remis (21,8 → 25,5 %) liegt damit im Bereich von gut einem Standardfehler der Differenz –
 eine Verbesserung ist wahrscheinlich, aber nicht gesichert. **Dieser Stand ist der Bezug für alle weiteren Schritte.**
 
-## 3c. Erste Ballberührung nach Lage (`FIRST_TOUCH`, Audit P0-1, Schalter aus; 2026-12-22)
+## 3c. Erste Ballberührung nach Lage (`FIRST_TOUCH`, Audit P0-1; 2026-12-22 eingeschaltet)
 
 Code `src/sim/firsttouch.js`, eingehängt in `actions.js` (Annahme), Test `tests/ersteberuehrung.test.js`. Schalter aus: bitgleich
 (`scripts/fis-hash.mjs`). Alle Faktoren sind Spielwerte; eine belastbare Quelle für die echte Fehlerquote wurde nicht gefunden.
@@ -114,7 +114,24 @@ Ergebnisverteilung, je 800 Spiele, gleiche Seeds:
 | Außenseiter q | 0,415 | 0,434 | – |
 
 Keine Größe weicht gesichert ab. Der auffällige Remis-Anteil der ersten 400 Spiele (31,5 % mit `air` 0,5) war Zufall: 400 neue
-Spiele ergaben 21,0 %. **Einschalten: Nutzerentscheid offen.** Mit 800 Spielen ist der Bezug ohne Schalter genauer als in 3b.
+Spiele ergaben 21,0 %. Mit 800 Spielen ist der Bezug ohne Schalter genauer als in 3b.
+
+Die übrigen sieben Plätze, je 100 Spiele und Spalte, gleiche Seeds:
+
+| Platz | Tore aus → an | Remis aus → an |
+|---|---|---|
+| Hinterhof | 3,56 → 3,44 | 21 → 18 % |
+| Parkplatz | 2,77 → 2,74 | 25 → 25 % |
+| Park | 2,85 → 2,51 | 22 → 27 % |
+| Ascheplatz | 3,59 → 3,90 | 24 → 21 % |
+| Rasenplatz | 3,96 → 3,59 | 19 → 14 % |
+| Sportplatz | 3,71 → 3,54 | 19 → 18 % |
+| Halle | 2,68 → 3,09 | 28 → 23 % |
+
+Einzeln ist kein Unterschied gesichert (höchstens 1,6 Standardfehler), zusammen ändern sich die Tore um −0,05 ± 0,10 je Spiel.
+**Nutzerentscheid 2026-12-22: eingeschaltet.** Zusammen damit behoben: „zieht nach innen“ (`habits.js` `cutsInside`) galt auf der
+verkehrten Seite – Rechtsfüße zogen vom rechten Flügel nach innen. Golden-Fingerabdrücke neu (alle sechs Fälle). Neuer Bezug für
+Bitgleichheit: `scripts/fis-hash.mjs` ab diesem Stand.
 
 ## 4. Folgerung
 

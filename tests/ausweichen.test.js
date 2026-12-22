@@ -17,9 +17,9 @@ describe('Über die Grätsche springen', () => {
     expect(slideDodger({ state: 'tackle', tackleWon: false, tackleHits: [] })).toBeNull();
   });
 
-  it('kommt in echten Spielen vor (gemessen 2026-12-22: 5 in 40 Spielen je 120 s; Rasenplatz Seed 124 nach 22 s)', () => {
-    // Seed 124 statt 109 (Nutzer-OK 2026-12-22, Ermüdung Kurzformat).
-    const m = createMatch({ seed: 124, pitch: PITCHES.rasenplatz, human: false, aiCoach: false });
+  it('kommt in echten Spielen vor (gemessen 2026-12-22: 6 in 50 Spielen je 120 s; Rasenplatz Seed 129 nach 21 s)', () => {
+    // Seed 124 statt 109 (Nutzer-OK 2026-12-22, Ermüdung Kurzformat); 129 statt 124 (Nutzer-OK 2026-12-22, FIRST_TOUCH an).
+    const m = createMatch({ seed: 129, pitch: PITCHES.rasenplatz, human: false, aiCoach: false });
     let found = null;
     while (m.phase !== 'ended' && m.time < 120 && found == null) {
       stepMatch(m, undefined, 1 / 60);

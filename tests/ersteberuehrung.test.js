@@ -14,8 +14,8 @@ function lage({ from = 1, speed = 11, y = 0, opp = 20, side = 0, name = 'Test' }
 }
 
 describe('Erste Ballberührung (FIRST_TOUCH)', () => {
-  it('Schalter aus (Nutzerentscheid zum Einschalten steht aus)', () => {
-    expect(FIRST_TOUCH.on).toBe(false);
+  it('Schalter an (Nutzerentscheid 2026-12-22)', () => {
+    expect(FIRST_TOUCH.on).toBe(true);
   });
 
   it('erkennt Ball von vorn/hinten, Druck und Flughöhe', () => {

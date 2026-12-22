@@ -1,4 +1,5 @@
-// Erste Ballberührung (Realism Spec 2.0 Kap. 6, Audit P0-1, docs/AUDIT-REALISM-2.0.md). Schalter FIRST_TOUCH, aus = wie vorher
+// Erste Ballberührung (Realism Spec 2.0 Kap. 6, Audit P0-1, docs/AUDIT-REALISM-2.0.md). Schalter FIRST_TOUCH, an seit
+// 2026-12-22 (Nutzerentscheid; Messung docs/TAKTIK-KERN-08-VERTEILUNG.md 3c), aus = wie vorher
 // (bitgleich: der Zufall wird nur gezogen, wo er auch vorher gezogen wurde).
 // Diagnose (100 Spiele Großfeld, scratchpad ft/touchdiag.mjs): 19 % der Annahmen verunglücken, fast nur nach Balltempo (6–9 m/s 3 %,
 // 9–13 m/s 31 %, darüber 51 %); Gegnerdruck wirkt verkehrt herum (frei 23 %, bedrängt < 2 m 13 % – harte lange Bälle kommen zu
@@ -15,7 +16,7 @@
 import { clamp } from '../core/math.js';
 import { footOf } from './habits.js';
 
-export const FIRST_TOUCH = { on: false, hard: 9, orient: 0.8, press: 1, pressR: 3, air: 0.2, airY: 0.5, weak: 0.3, norm: 0.5, slow: 0.03 };
+export const FIRST_TOUCH = { on: true, hard: 9, orient: 0.8, press: 1, pressR: 3, air: 0.2, airY: 0.5, weak: 0.3, norm: 0.5, slow: 0.03 };
 
 // Lage der Annahme: cos (1 = Ball von vorn), Druck 0…1, in der Luft, schwacher Fuß.
 export function touchSituation(m, p) {

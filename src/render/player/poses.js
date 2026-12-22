@@ -168,8 +168,21 @@ export function locomotion(m, speed, dt, carry = 0) {
 // Schuss und Pass: Ausholen → Kontakt → Durchziehen → zurück. power 1 Schuss, ~0,55 Pass.
 // foot +1 rechtes, -1 linkes Schussbein. Das Standbein steht beim Kontakt neben dem Ball (Gitter-Suche:
 // Sohle flach auf dem Boden, Fußmitte 28 cm (Pass) bzw. 34 cm (Schuss) vor der Hüfte, 24–26 cm zur Seite).
-export function kickPose(bn, t, power, foot = 1) {
-  const P = power;
+// surf – Fläche des Fußes (sim/footwork.js); ohne surf wie vorher.
+// turn – Bein nach außen gedreht (rad; Innenseite zeigt zum Ziel, negativ = Außenrist); foot – Fuß gestreckt (+) oder angezogen (−);
+// tilt – Oberkörper zur Seite des Standbeins; wide – Bein schwingt nach dem Kontakt nach außen; open – Knie beim Kontakt offen; swing – Ausholen und Durchschwung (Faktor).
+// Alles Spielwerte für das Aussehen.
+export const KICK_SURF = {
+  innen: { turn: 1, foot: -0.1, tilt: 0, wide: 0, swing: 0.9, open: 0.25 },
+  innenspann: { turn: 0.6, foot: 0.45, tilt: 0.2, wide: 0.1, swing: 1 },
+  spann: { turn: 0, foot: 0.75, tilt: 0.06, wide: 0, swing: 1.1 },
+  aussen: { turn: -0.6, foot: 0.4, tilt: 0, wide: 0.3, swing: 0.8 },
+  picke: { turn: 0, foot: -0.15, tilt: 0, wide: 0, swing: 0.6 },
+};
+export function kickPose(bn, t, power, foot = 1, surf = null) {
+  if (surf === 'hacke') return heelPose(bn, t, foot);
+  const F = KICK_SURF[surf];
+  const P = F ? power * F.swing : power;
   let thigh;
   let knee;
   let twist;
@@ -215,6 +228,50 @@ export function kickPose(bn, t, power, foot = 1) {
   arm(bn, plant, -0.45 * P, 0.55 * P, -0.5);
   arm(bn, kick, 0.35 * P, 0.35 * P, -0.4);
   bn.head.rotation.x = 0.18; // Blick auf den Ball
+  if (!F) return;
+  // Fläche: beim Ausholen eindrehen, durch den Kontakt halten, am Ende lösen.
+  const h = smooth(0, 0.3, t) * (1 - smooth(0.75, 1, t));
+  const up = bn[`upperLeg${kick}`];
+  up.rotation.y = F.turn * foot * h;
+  up.rotation.z = foot * ((F.open ?? 0) * h + F.wide * smooth(0.45, 0.75, t) * (1 - smooth(0.8, 1, t)));
+  bn[`foot${kick}`].rotation.x = lerp(bn[`foot${kick}`].rotation.x, F.foot, h);
+  bn.spine.rotation.z = F.tilt * foot * h;
+  // Standbein steiler (Sohle flach, Fußmitte 23 cm vor der Hüfte): Die Hüfte sinkt nur 4,5 cm, das Schussbein hat Platz.
+  leg(bn, plant, -0.45 * w, 0.35 * w, 0.1 * w);
+  bn.hips.position.y += (lerp(0.12, 0.08, q) - 0.045) * w;
+  clearGround(bn, kick);
+}
+
+// Das Schussbein streift nicht durch den Boden: Knie weiter beugen (Bein unter oder hinter dem Körper) bzw. Oberschenkel höher
+// (Bein vorn), bis Sohle und Spitze frei sind. Maße des Schuhs: Sohle 8 cm unter dem Gelenk, Spitze 21 cm davor, Ferse 9 cm dahinter.
+function clearGround(bn, s) {
+  const up = bn[`upperLeg${s}`].rotation;
+  const lo = bn[`lowerLeg${s}`];
+  const ft = bn[`foot${s}`];
+  for (let i = 0; i < 20; i++) {
+    const shank = up.x + lo.rotation.x;
+    const sole = shank + ft.rotation.x;
+    const drop = 0.08 * Math.cos(sole) + (sole > 0 ? 0.21 : -0.09) * Math.sin(sole);
+    if (bn.hips.position.y + lo.position.y * Math.cos(up.x) + ft.position.y * Math.cos(shank) - drop >= 0) return;
+    if (shank > 0) (lo.rotation.x += 0.06), (up.x -= 0.04);
+    else up.x -= 0.05;
+  }
+}
+
+// Hacke: Bein kurz nach vorn, dann mit angewinkeltem Knie nach hinten; der Körper bleibt nach vorn gerichtet, der Blick geht zurück.
+function heelPose(bn, t, foot) {
+  const kick = foot > 0 ? 'R' : 'L';
+  const plant = foot > 0 ? 'L' : 'R';
+  const back = smooth(0.2, 0.5, t) * (1 - smooth(0.75, 1, t));
+  const fore = smooth(0, 0.25, t) * (1 - smooth(0.25, 0.5, t));
+  leg(bn, kick, 0.55 * back - 0.45 * fore, 0.25 + 0.1 * back + 0.85 * smooth(0.5, 0.7, t) * (1 - smooth(0.8, 1, t)), -0.1);
+  leg(bn, plant, -0.25, 0.45, -0.15);
+  bn.hips.position.y -= 0.06 * Math.max(back, fore);
+  bn.spine.rotation.x = 0.16 * back;
+  arm(bn, plant, -0.3 * back, 0.6 * back, -0.5);
+  arm(bn, kick, 0.2 * back, 0.6 * back, -0.5);
+  bn.head.rotation.y = -0.7 * foot * back;
+  clearGround(bn, kick);
 }
 
 // Tricks am Ball (t 0 → 1): Übersteiger, Hackentrick, Jay-Jay-Lupfer, Zidane-Drehung.
