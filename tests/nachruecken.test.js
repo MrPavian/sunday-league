@@ -12,15 +12,15 @@ import { attackDir } from '../src/sim/players.js';
 import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
 
 // Mittlerer Abstand der Mittelfeldspieler hinter dem Ball, während ein Mitspieler den Ball in der gegnerischen Hälfte führt.
-function midLag(on, seconds = 900) {
+function midLag(on, seconds = 900, seed = 21002, ks = 3002) {
   const keep = PUSH_AHEAD.on;
   PUSH_AHEAD.on = on;
   try {
     const pitch = PITCHES.grossfeld, format = pitch.format ?? 5;
     const t0 = normalizeTactic(TEAM_PRESETS[0].tactic, format);
     const roles = systemFormation(format, t0.system).map((f) => f.role);
-    const kader = () => generateTeam(createRng(3002), TEAM_PRESETS[0], roles).players;
-    const m = createMatch({ seed: 21002, pitch, human: false, aiCoach: false,
+    const kader = () => generateTeam(createRng(ks), TEAM_PRESETS[0], roles).players;
+    const m = createMatch({ seed, pitch, human: false, aiCoach: false,
       teams: [{ ...TEAM_PRESETS[0], players: kader(), tactic: { system: t0.system, style: 'ausgewogen' } },
         { ...TEAM_PRESETS[1], players: kader(), tactic: { system: t0.system, style: 'ausgewogen' } }] });
     let sum = 0, n = 0;
@@ -47,9 +47,12 @@ describe('Nachrücken im Ballbesitz', () => {
   });
 
   it('vorausschauend: Mittelfeld steht beim Führen in der gegnerischen Hälfte näher am Ball', () => {
-    const off = midLag(false), on = midLag(true);
+    // 6 Seeds statt 1 (Nutzer-OK 2026-12-22, Ermüdung Kurzformat): Seed 21002 allein kippte (7,76 / 8,38 m); über 6 Seeds
+    // gemessen Mittel 9,3 → 7,0 m, näher in 5 von 6 Spielen.
+    let off = 0, on = 0;
+    for (let k = 0; k < 6; k++) { off += midLag(false, 900, 21002 + k, 3002 + k); on += midLag(true, 900, 21002 + k, 3002 + k); }
     expect(on).toBeLessThan(off);
-    // Zeitgrenze 60 s statt 20 s (Nutzerentscheid 2026-12-19): lokal ~9 s,
-    // auf einer langsamen GitHub-Maschine 26 s.
-  }, 60000);
+    // Zeitgrenze 60 s statt 20 s (Nutzerentscheid 2026-12-19): lokal ~9 s, auf einer langsamen GitHub-Maschine 26 s;
+    // mit 6 Seeds × 6 (Nutzer-OK 2026-12-22).
+  }, 360000);
 });

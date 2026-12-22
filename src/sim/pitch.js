@@ -202,5 +202,10 @@ export const STAMINA_DRAIN = { parkplatz: 0.61, hinterhof: 0.67, park: 0.56, asc
 // 5 m/s in den letzten 15 % gegenüber den ersten 15 % um 49 % (5er) bis 66 % (9er), im Mittelfeld 69–76 % – über dem Zielband 35–45 %
 // (Mohr 2003, s. o.). Mit Schalter wird der Verbrauch je Platz mit k multipliziert (Bisektion auf 40 %). Aus = wie vorher (bitgleich).
 // Bisektion (16 Spiele je Schritt), Nachprüfung mit 40 Spielen je Platz (Rückgang schwankt dabei um etwa ± 8 Punkte), Werte gemittelt.
-export const STAMINA_FIT = { on: true, k: { parkplatz: 0.75, hinterhof: 0.75, park: 0.78, ascheplatz: 0.84, rasenplatz: 0.62, sportplatz: 0.65, grossfeld: 0.63, halle: 0.69 } };
+// Kurzformat (Nutzerentscheid 2026-12-22, Realism Spec 2.0 Kap. 1: „spürbar, aber keine 90-Minuten-Erschöpfung in acht Minuten“):
+// Ziel −20 % schnelle Läufe (letzte gegen erste 15 % der Spielzeit) statt der 35–45 % eines 90-Minuten-Spiels; Bezug vorübergehende
+// Ermüdung −12 % nach der intensivsten 5-Minuten-Phase (Mohr, Krustrup & Bangsbo 2003). Vorher mit Großfeld 2 × 4 min gemessen −39 %.
+// Bisektion (32 Spiele je Schritt), Nachprüfung 64 Spiele je Platz: Großfeld −21,6 %, Sportplatz −21,6, Rasen −17,5, Asche −14,6,
+// Park −19,4, Parkplatz −20,2, Hinterhof −17, Halle −19,1 (Streuung etwa ± 5 Punkte). Asche und Park lagen schon im Ziel (unverändert).
+export const STAMINA_FIT = { on: true, k: { parkplatz: 0.57, hinterhof: 0.49, park: 0.78, ascheplatz: 0.84, rasenplatz: 0.47, sportplatz: 0.46, grossfeld: 0.5, halle: 0.42 } };
 export const PITCHES = { parkplatz: PARKING_LOT, hinterhof: BACKYARD, park: PARK, ascheplatz: ASH_PITCH, rasenplatz: LAWN_PITCH, sportplatz: NINE_PITCH, grossfeld: BIG_PITCH, halle: HALL };

@@ -121,7 +121,7 @@ describe('career', () => {
     const storage = memoryStorage();
     expect(saveCareer(c, storage)).toBe(true);
     expect(loadCareer(storage)).toEqual(c);
-  });
+  }, 40000); // langsame Umgebungen (Nutzer-OK 2026-12-22: Standard 20 s verdoppelt)
 
   it('the human club is team 0 even when playing away', () => {
     const c = createCareer({ seed: 3 });

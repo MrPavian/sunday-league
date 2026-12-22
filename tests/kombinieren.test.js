@@ -47,12 +47,13 @@ describe('Befehl Kombinieren', () => {
 
   it('Doppelpässe erst in der gegnerischen Hälfte, dort weiter', () => {
     const off = { early: 0, late: 0 }, on = { early: 0, late: 0 };
-    for (const seed of [33001, 33002, 33003]) {
+    // 9 statt 3 Seeds (Nutzer-OK 2026-12-22, Ermüdung Kurzformat): gemessen ohne Befehl früh 31, mit 0, spät 47.
+    for (const seed of [33001, 33002, 33003, 33004, 33005, 33006, 33007, 33008, 33009]) {
       const a = starts(false, seed), b = starts(true, seed);
       off.early += a.early; off.late += a.late; on.early += b.early; on.late += b.late;
     }
-    expect(off.early).toBeGreaterThan(10);
+    expect(off.early).toBeGreaterThan(20);
     expect(on.early).toBeLessThan(off.early * 0.2);
-    expect(on.late).toBeGreaterThan(5);
-  }, 180000);
+    expect(on.late).toBeGreaterThan(15);
+  }, 540000);
 });

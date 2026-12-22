@@ -6,7 +6,8 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES, STAMINA_FIT } from '../src/sim/pitch.js';
 import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
 
-// Nacheichung des Kraftverbrauchs (pitch.js STAMINA_FIT, #19): Zielband 35–45 % Rückgang schneller Läufe (Mohr 2003).
+// Nacheichung des Kraftverbrauchs (pitch.js STAMINA_FIT): seit 2026-12-22 Kurzformat-Ziel −20 % schneller Läufe (Nutzerentscheid,
+// Realism Spec 2.0), vorher 35–45 % (Mohr 2003, 90-Minuten-Spiel). Untergrenze 0,5 → 0,4 mit den neuen Faktoren (Nutzer-OK 2026-12-22).
 function meanStamina(on, seconds = 600) {
   const keep = STAMINA_FIT.on;
   STAMINA_FIT.on = on;
@@ -29,7 +30,7 @@ describe('Kraftverlauf nachgeeicht (STAMINA_FIT)', () => {
     expect(STAMINA_FIT.on).toBe(true);
     for (const id of Object.keys(PITCHES)) {
       const k = STAMINA_FIT.k[PITCHES[id].base ?? id];
-      expect(k, id).toBeGreaterThan(0.5);
+      expect(k, id).toBeGreaterThan(0.4);
       expect(k, id).toBeLessThan(1);
     }
   });

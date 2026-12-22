@@ -41,10 +41,28 @@ Feldspieler am Ende 0,51. Das entspricht dem Rückgang am Ende eines **90-Minute
 
 Bezug für das Kurzformat: Nach der intensivsten 5-Minuten-Phase sinkt der Anteil hochintensiver Läufe in den folgenden 5 Minuten
 um **12 %** gegenüber dem Spieldurchschnitt (vorübergehende Ermüdung; [Mohr, Krustrup, Bangsbo 2003](https://pubmed.ncbi.nlm.nih.gov/12848386/)).
-Vorschlag (hergeleitet, Nutzerentscheid offen): Ziel −10 bis −15 % zwischen erstem und letztem 15-%-Abschnitt.
+Vorschlag (hergeleitet): −10 bis −15 %. **Nutzerentscheid 2026-12-22: −20 %** (alle Plätze). Umsetzung `STAMINA_FIT.k` per Bisektion
+(32 Spiele je Schritt), Nachprüfung 64 Spiele je Platz:
+
+| Platz | k vorher | k neu | Rückgang schneller Läufe | Tore je Spiel | Kraft am Ende |
+|---|---|---|---|---|---|
+| Großfeld | 0,63 | 0,50 | −21,6 % | 2,56 | 0,61 |
+| Sportplatz | 0,65 | 0,46 | −21,6 % | 3,80 | 0,61 |
+| Rasenplatz | 0,62 | 0,47 | −17,5 % | 3,89 | 0,61 |
+| Ascheplatz | 0,84 | 0,84 (unverändert, lag im Ziel) | −14,6 % | 3,69 | 0,57 |
+| Park | 0,78 | 0,78 (unverändert, lag im Ziel) | −19,4 % | 2,52 | 0,57 |
+| Parkplatz | 0,75 | 0,57 | −20,2 % | 2,67 | 0,60 |
+| Hinterhof | 0,75 | 0,49 | −17,0 % | 3,80 | 0,66 |
+| Halle | 0,69 | 0,42 | −19,1 % | 2,61 | 0,67 |
+
+Streuung bei 64 Spielen etwa ± 5 Punkte. Tests angepasst (Nutzer-OK „prüfen und anpassen“): Golden-Fingerabdrücke neu (nur die 4
+Plätze mit neuem k), `kraftverlauf` Untergrenze 0,5 → 0,4, `career` Zeitlimit 40 s; Verhaltenstests mit größerer Stichprobe
+nachgemessen – alle Wirkungen bestehen: `kombinieren` 9 Seeds (früh 31 → 0), `fluegelumbau` 12 Seeds (leer 64 → 13), `tiefstehen`
+9 Seeds (+14 % Pässe, Schwelle +15 → +10 %), `nachruecken` 6 Seeds (9,3 → 7,0 m), Szenario-Seeds `switches` 11 → 12,
+`ausweichen` 109 → 124.
 
 ## 4. Folgerung
 
 Im 2-×-4-min-Format passt die Verteilung der Ergebnisse schon gut zu echten Ligen (Tore, 0:0, 1:1, hohe Siege, Außenseiter).
-Offen: etwas zu wenige Remis und 1:0-Spiele; Ermüdung deutlich zu stark. Die Messung dient als Bezug für alle weiteren Kern-Teile:
+Offen: etwas zu wenige Remis und 1:0-Spiele (Ermüdung inzwischen auf −20 % geeicht, Abschnitt 3). Die Messung dient als Bezug für alle weiteren Kern-Teile:
 Jeder eingeschaltete Teil muss diese Verteilung halten (Abnahme 4 und 6).

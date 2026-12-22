@@ -55,7 +55,7 @@ Taktik-Kern nutzt die bestätigte, die übrige KI die sofortige (bewusst, aber z
 | 8 | Torwart als eigenes System (Positionierung, Antizipation, Fausten/Fangen, Profile) | ✅ | `ai/keeper.js`, Paraden `actions.js`, Darstellung `render/player/keeper.js` |
 | 9 | Personality beeinflusst Entscheidungen; Awareness begrenzt; Memory/Anpassung | 🟡 | Profile/Eigenschaften (`profiles.js`, `traits`), Fehler-Modell `mind.js`; Wahrnehmung aus; Gegner-Muster lernen ❌ |
 | 10 | Match Tempo: Ruhephasen, kontrollierter Aufbau, Beschleunigung | 🟡 | Phasen messbar (`phases.js`); heute Dauer-Umschalten (Umschalten 20 % statt 9 %, `TAKTIK-KERN-04/05`) |
-| 10 | Ermüdung auf 8 Minuten abgestimmt | ⚠ | `STAMINA_FIT` auf 90-Minuten-Rückgang (Mohr 2003) geeicht – Nutzerentscheid: messen, dann Wert vorschlagen |
+| 10 | Ermüdung auf 8 Minuten abgestimmt | ✅ | seit 2026-12-22 `STAMINA_FIT` auf −20 % schneller Läufe geeicht (Nutzerentscheid, `TAKTIK-KERN-08`) |
 | 11 | Schiri: Positionierung, Sichtlinien, Vorteil, Konsistenz | 🟡 | Vorteil/Karten ✅; Sicht als Typ-Wahrscheinlichkeit, Schiri-Position ohne Sichtlinienprüfung |
 | 12 | Animation: Motion Matching/Blending, Foot Planting/IK, Kontaktpunkte | 🟡 | Ebenen-System mit Überblendung; Schrittfrequenz an Tempo gekoppelt (`poses.js` ~120), aber keine Fußfixierung → Gleiten möglich |
 | 13 | Broadcast Director (Schnitte, Modi), räumliches Audio, Crowd | 🟡 | eine Kamera ohne Modi/Schnitte (`CameraRig.js`); Stereo-Panner; Publikum/Bank/Trainer reagieren |
@@ -83,7 +83,7 @@ Großfeld, 2 × 240 s, ohne Darstellung (Node, `scratchpad/tick.mjs`, gemessen w
    entfernen – Sammelaufräumen offen.
 2. **Ungekoppelte Stilwerte** (`STYLES`): Spielweisen unterscheiden sich kaum (`TAKTIK-KERN-03`); Spec und Essenz-Papier fordern
    gekoppelte Einstellungen.
-3. **Ermüdung auf 90 Minuten geeicht** in 8 Minuten Spielzeit (Spec-Widerspruch).
+3. ~~Ermüdung auf 90 Minuten geeicht~~ – erledigt 2026-12-22 (−20 %).
 4. **First Touch zu einfach** (nur Technik und Tempo) – P0 laut Spec.
 5. **Zwei Ballbesitz-Begriffe** (sofort/bestätigt) – dokumentieren, gezielt einsetzen.
 6. **Kontakt/Balance fehlen in der Simulation**, Darstellung zeigt Halten/Rempeln ohne Wirkung (Gefahr „visuelle Verbesserung
@@ -98,7 +98,7 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 1. First Touch nach Spec Kap. 6: Annahmequalität aus Balltempo, Flughöhe, Körperorientierung (Winkel Ball ↔ Blick), Druck
    (nächster Gegner), Technik, schwacher Fuß. Dateien `actions.js` (Annahme), `habits.js`. Abnahme: Fehlerquote steigt messbar mit
    Druck und ungünstiger Orientierung; Gesamtwerte (Ballverluste, Tore) im Rahmen; Test mit festen Szenarien.
-2. Ermüdung kurzformat-kalibriert: Ist-Verlauf in 2 × 4 min messen, Zielwert vorschlagen (Nutzerentscheid), `STAMINA_FIT` neu.
+2. ✅ Ermüdung kurzformat-kalibriert (2026-12-22, −20 %).
 3. Teamabstände/Kompaktheit: Taktik-Kern A1 + retreat (gemessen: Mittelfeldblock 26 m wie WM 2022) – Einschalten nach Messung
    im neuen Zeitformat (Nutzerentscheid).
 4. Fußfixierung in der Darstellung (Schritt-Phase an zurückgelegte Strecke koppeln) – nur Darstellung, bitgleich.

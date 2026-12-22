@@ -32,7 +32,7 @@ Acht Minuten **echte Simulationszeit** mit normalen Bewegungs- und Ballgeschwind
 |---|---|---|---|
 | K1 | 2 × 4 min reale Spielzeit | Großfeld bis 2026-12-22 2 × 300 s; **seit heute 2 × 240 s** (`PITCH_HALVES`, Nutzerentscheid, Suite läuft) | ✅ erfüllt nach Abschluss |
 | K2 | Keine 90-Minuten-Uhr im Faktor 11,25 („Modelle nicht vermischen“) | Anzeige rechnet die Spielzeit auf 90 Minuten hoch (`sim/minute.js` `matchMinutes` = 90); Kommentar, Berichte, Ereignisse nennen 90-Minuten-Werte | **Nutzerentscheid 2026-12-22: 90-Minuten-Anzeige bleibt** – bewusste Ausnahme nur für die Darstellung; die Simulation läuft 8 echte Minuten |
-| K3 | Ermüdung kurzformat-kalibriert, keine 90-Minuten-Erschöpfung in 8 min | `STAMINA_FIT` (an) eicht den Rückgang schneller Läufe auf 35–45 % zwischen erstem und letztem 15-%-Abschnitt – Bezug Mohr 2003 = **90-Minuten-Spiele** | **Konflikt** – Nutzerentscheid: mit 2 × 4 min messen, dann Zielwert vorschlagen |
+| K3 | Ermüdung kurzformat-kalibriert, keine 90-Minuten-Erschöpfung in 8 min | `STAMINA_FIT` (an) eicht den Rückgang schneller Läufe auf 35–45 % zwischen erstem und letztem 15-%-Abschnitt – Bezug Mohr 2003 = **90-Minuten-Spiele** | ✅ Nutzerentscheid 2026-12-22: Ziel −20 % (vorher −39 % gemessen), `STAMINA_FIT` neu geeicht (`TAKTIK-KERN-08` Abschnitt 3) |
 | K4 | „Kurzformat-Balance separat kalibrieren“ | Tor-Ziel ~3 je Spiel stammt aus 2 × 300 s; mit echter Struktur sinkt die Chancendichte (`TAKTIK-KERN-05` Abschnitt 8) | Nutzerentscheid: messen (Torverteilung, `TAKTIK-KERN-01` Abnahme 6–8), dann vorschlagen |
 | K5 | Spec schließt Manager/Karriere aus | Spiel hat Karriere, Liga, Wirtschaft | kein Konflikt – nur außerhalb des Spec-Umfangs |
 
