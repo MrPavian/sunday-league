@@ -20,6 +20,7 @@ import { cap1, vs } from '../skill.js';
 import { INTERCEPT, LUNG, PRESSER, hasProfile } from '../profiles.js';
 import { HIPRESS, highPress } from '../hipress.js';
 import { mfatPull } from '../mentalfatigue.js';
+import { TACTIC_CORE, aerialOn, squeezeLine, stepOn } from '../tacticcore.js';
 import { WING_REBUILD, wingFullbackUp } from '../wing.js';
 
 // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
@@ -154,11 +155,24 @@ function holdLine(m, team, s, skip) {
   if (bx < -pitch.halfLength * LINES.deep) return; // vor dem eigenen Tor: normal decken
   const defs = m.players.filter((p) => p.team === team && p.role === 'def' && !skip.has(p.id) && (m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark'));
   if (defs.length < 2) return;
+  // Taktik-Kern C2 (tacticcore.js TACTIC_CORE.step): der Verteidiger, dessen Mann sich vor die Kette fallen lässt, rückt mit heraus.
+  if (stepOn(m) && defs.length >= 3) {
+    let st = null, ahead = -Infinity;
+    for (const p of defs) if (m.tactics[p.id].type === 'mark' && m.tactics[p.id].x * s > ahead) (ahead = m.tactics[p.id].x * s), (st = p);
+    if (st) {
+      const rest = defs.filter((p) => p !== st);
+      const L1 = rest.reduce((a, p) => a + m.tactics[p.id].x * s, 0) / rest.length;
+      if (ahead - L1 >= TACTIC_CORE.step.min && ahead - L1 <= TACTIC_CORE.step.max) defs.splice(defs.indexOf(st), 1);
+    }
+  }
   let L = defs.reduce((a, p) => a + m.tactics[p.id].x * s, 0) / defs.length;
   const L0 = L;
   if (m.time < (m.lineStep?.[team] ?? -9)) L += LINES.step;
   const pressured = m.players.some((p) => p.team === team && dist2d(p.pos, ball.pos) < LINES.pressDist);
   const gap = pressured ? LINES.gapPressed : LINES.gapFree;
+  // Taktik-Kern C3 (tacticcore.js TACTIC_CORE.squeeze): höchstens gap m hinter dem eigenen Mittelfeld.
+  const sq = squeezeLine(m, team, s);
+  if (sq != null) L = Math.max(L, sq);
   L = Math.min(L, bx - gap);
   L = Math.max(L, -pitch.halfLength * 0.74);
   // Abseitsfalle (LINE_TRAP): Wer noch nicht reagiert hat, bleibt auf der alten Linie.
@@ -517,6 +531,16 @@ export function updateTactics(m, dt) {
     // Kopfballduell. Vorher blieben alle in ihrer Zone, nur der Angreifer lief hin – gemessen ging so fast die Hälfte der Ecken
     // unberührt ins Aus (scripts/corner-check.mjs). In der Profiliga hat fast jede Ecke einen ersten Kontakt (Copa América 2021:
     // 52,6 % davon ein Angreifer, Pergamos/UoA); dort wird um jeden hohen Ball gekämpft.
+    // Taktik-Kern C1 (tacticcore.js TACTIC_CORE.aerial): beim langen hohen Ball des Gegners geht der Schnellste zum Treffpunkt.
+    if (aerialOn(m, team) && !ball.holder && (ball.pos.y > 0.5 || ball.vel.y > 1)) {
+      let best = null;
+      for (const p of pool) {
+        const spot = receiveSpot(m, p);
+        const d = dist2d(p.pos, spot);
+        if (!best || d < best.d) best = { p, spot, d };
+      }
+      if (best) m.tactics[best.p.id] = { type: 'receive', ...best.spot };
+    }
     if (m.pass?.cross && m.pass.team !== team && !ball.holder && (ball.pos.y > 0.5 || ball.vel.y > 1)) {
       let best = null;
       for (const p of pool.slice(0, 4)) {

@@ -22,6 +22,7 @@ import { PHIL, philOffer } from '../philosophy.js';
 import { DEEP, deepBlock } from '../deepblock.js';
 import { restSpot } from '../restdef.js';
 import { LINE_LEVEL, lineShift } from '../linelevel.js';
+import { blockCapU, coreOn } from '../tacticcore.js';
 import { OFFBALL, burstNow, depthNoOffside, laneSpots, laneBlocker, laneValue, overlapRun, shadowCost } from '../offball.js';
 
 // Läuft gerade ein Pass zu einem Mitspieler dieses Teams? Dann gilt er, bis jemand
@@ -159,6 +160,14 @@ export function anchor(m, p, possession) {
     if (lurk > 0) u = Math.max(u, u + ((m.defLine[1 - p.team] * s - 1.5) / pitch.halfLength - u) * lurk);
     // Hohes Pressing: Hat der Gegner den Ball in seiner Hälfte, schiebt der ganze Block nach.
     if (st.pressZone === 'high' && adv > 0) u += adv * (p.role === 'def' ? 0.11 : 0.3); // die Abwehr nur halb – einer muss den langen Ball ablaufen
+    // Taktik-Kern A1 (tacticcore.js TACTIC_CORE.block): im geordneten Block höchstens gap m vor dem eigenen Mittelfeld.
+    if (p.role === 'fwd' && coreOn(m)) {
+      let mx = 0, mn = 0;
+      for (const q of m.players) if (q.team === p.team && q.role === 'mid') (mx += (q.formationEntry ?? { x: -0.4 }).x), mn++;
+      const midU = mn ? (mx / mn) * st.compact * tiredSpread(m, p.team) + adv * 0.22 + st.line + mood - 0.04 + (st.pressZone === 'high' && adv > 0 ? adv * 0.3 : 0) : null;
+      const cap = blockCapU(m, p, midU);
+      if (cap != null) u = Math.min(u, cap);
+    }
   }
   // Kettenhöhe je Pressingbefehl (linelevel.js LINE_LEVEL): ganzer Block so verschoben, dass die Abwehr auf der Zielhöhe steht.
   if (!possession && LINE_LEVEL.on) {

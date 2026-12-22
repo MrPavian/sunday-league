@@ -20,6 +20,7 @@ import { WING_PLAY, WING_REBUILD, wingOn, wingRebuild, wingStyle } from '../wing
 import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { POSSESS, safeOption, spaceAhead } from '../possess.js';
+import { TACTIC_CORE, coreHold, secureK } from '../tacticcore.js';
 import { PHIL, philKeep } from '../philosophy.js';
 import { DEEP_PASS, deepOn } from '../deeppass.js';
 import { holdCross } from '../crosswait.js';
@@ -126,6 +127,8 @@ export function outfieldIntent(m, p, dt) {
     if (BLOCK.on && BLOCK.release && dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > BLOCK.quick && !shotOn(m, p, oppGoal) && blockedAhead(m, p)) p.decideTimer = BLOCK.quick;
     // Umschalten nach Ballgewinn (TRANSITION.secure, transition.js): frisch gewonnen und bedrängt – gleich abspielen, Ball sichern.
     if (TRANSITION.on && TRANSITION.secure && dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > TRANSITION.quick && transitionSecure(m, p)) p.decideTimer = TRANSITION.quick;
+    // Taktik-Kern B1 (tacticcore.js TACTIC_CORE.secure): im Aufbau entscheidet er, sobald ein Gegner herankommt.
+    if (dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > TACTIC_CORE.secure.quick && secureK(m, p) > 0 && pressComing(m, p)) p.decideTimer = TACTIC_CORE.secure.quick;
     // Abschlussinstinkt: In guter Lage vor dem Tor wird nicht lange gefackelt – sonst ist
     // der Ball weg, bevor er sich entschieden hat. Die Wand beim Doppelpass spielt direkt.
     if (dBall < 1.3 && !p.pending && !ball.holder && p.decideTimer > 0.1) {
@@ -153,12 +156,13 @@ export function outfieldIntent(m, p, dt) {
       return { move: { x: n.x * k, z: n.z * k }, sprint: k >= 1 && dl > 1 && p.stamina > 0.25 };
     }
     // Mittelfeldblock (block.js BLOCK.hold): außerhalb der Pressingzone und ohne Auslöser nur stellen, gap m torseitig vor dem Ball.
-    if (BLOCK.on && BLOCK.hold && !ball.holder) {
+    // Taktik-Kern A2 (tacticcore.js TACTIC_CORE.press): gleiche Stellbewegung, Pressinglinie je Spielweise.
+    if (((BLOCK.on && BLOCK.hold) || (TACTIC_CORE.on && TACTIC_CORE.press.on)) && !ball.holder) {
       const opp = getPlayer(m, ball.lastTouch);
       const ps = m.pass, rcv = BLOCK.flight && ps && ps.team !== p.team && m.time - ps.time < 2 ? getPlayer(m, ps.targetId) : null;
       const c = opp && opp.team !== p.team && opp.role !== 'gk' && dist2d(opp.pos, ball.pos) < 1.5 ? opp
         : rcv && rcv.team !== p.team && rcv.role !== 'gk' && rcv.state === 'normal' && dist2d(rcv.pos, ball.pos) < dBall ? rcv : null;
-      if (c && !blockEngage(m, p.team, c)) {
+      if (c && (BLOCK.on && BLOCK.hold ? !blockEngage(m, p.team, c) : coreHold(m, p.team, c))) {
         const at = c === opp ? ball.pos : c.pos;
         const og = norm(-s * pitch.halfLength - at.x, -at.z);
         const tx = at.x + og.x * BLOCK.gap, tz = at.z + og.z * BLOCK.gap;
@@ -680,6 +684,15 @@ function aiDecide(m, p, oppGoal) {
     return d < 2.2 && (dx * toG.x + dz * toG.z) / (d || 1) > 0.2;
   }) || (PRESS_RESIST.on && PRESS_RESIST.early && pressComing(m, p)) || (TRANSITION.on && transitionSecure(m, p)) || (BLOCK.on && BLOCK.release && blockedAhead(m, p));
   const selfish = hasProfile(p, 'solist') || hasProfile(p, 'ballmagnet') ? 0.75 : hasProfile(p, 'teamplayer') ? 1.2 : 1;
+  // Taktik-Kern B1: bedrängt (oder Gegner im Anlauf) im Aufbau – den sicheren freien Mitspieler anspielen.
+  const sk = secureK(m, p);
+  if (sk > 0 && (underPressure || pressComing(m, p)) && rng.chance(sk)) {
+    const mate = safeOption(m, p);
+    if (mate) {
+      p.pending = { type: 'pass', targetId: mate.id, ttl: 0.3, cone: -1 };
+      return;
+    }
+  }
   // Befreiungsschlag: Bedrängt im eigenen Drittel schlägt die Abwehr den Ball lieber weg, als ihn im Aufbau zu verlieren.
   if (underPressure && pitch.boundary === 'lines' && p.role === 'def' && p.pos.x * s0 < -pitch.halfLength * CLEAR_ZONE && rng.chance(CLEAR_CHANCE * (1.2 - cap1(vs(m, p, 'passing'))) * errScale(vs(m, p, 'passing')) * (1 - 0.3 * st.risk))) {
     p.pending = { type: 'pass', ttl: 0.3, cone: -0.2, clear: true };

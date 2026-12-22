@@ -1,0 +1,252 @@
+# Taktik-Kern – 05: Kern je Phase (Schritt 4, ab 2026-12-21, ROADMAP 63)
+
+Code: `src/sim/tacticcore.js`, Schalter `TACTIC_CORE` (aus = Spiel bitgleich). Großfeld zuerst (`minFormat: 11`). Nutzerentscheid
+2026-12-21: „Beides als Teile nacheinander messen“ – Teil A (kompakter Block gegen den Ball) und Teil B (Ballsicherung im Aufbau)
+je mit eigenen Teilschaltern, einzeln gemessen, dann gemeinsam.
+
+Messung je Teil: Phasenprofil (`tk/phases.mjs`, 7 Spielweisen × 200 Spiele gegen „Ausgewogen“, Großfeld, Niveau 5, gleiche Seeds
+wie `TAKTIK-KERN-04`), Tore/Gegentore; danach die Zielfelder der Gegenmittel-Matrix.
+
+## 1. Teil A – Diagnose: Wer zieht den Block auseinander?
+
+12 Spiele je Spielweise, Phasen mittel/tief (`tc4/blockdiag.mjs`), Abstand vom eigenen Tor in m:
+
+| | Ausgewogen mittel | Ausgewogen tief | Mauern mittel | Mauern tief |
+|---|---|---|---|---|
+| Blocklänge (10 Feldspieler) | 41,5 | 42,5 | 42,4 | 44,4 |
+| Blocklänge ohne Stürmer | 18,6 | 17,6 | 19,2 | 17,6 |
+| Abwehr (Mittel) | 26,3 | 16,8 | 20,4 | 13,8 |
+| Mittelfeld | 36,8 | 26,8 | 32,0 | 25,6 |
+| Stürmer | 63,3 | 55,2 | 58,6 | 54,1 |
+| Stürmer-Ziel (anchor) | 68,0 | 53,0 | 66,5 | 53,0 |
+
+Abwehr und Mittelfeld sind kompakt (Abstand ~10 m). **Die Länge kommt allein von den Stürmern**: Sie stehen 27–38 m vor dem eigenen
+Mittelfeld, weil ihr Ziel gegen den Ball an der gegnerischen Kette liegt (`ai/support.js` anchor: Lauern `lurking`, bei Konter/Mauern
+zusätzlich `fwdHold`). In 98 % der Proben ist ein Stürmer der vorderste, ein Verteidiger der hinterste Spieler.
+
+## 2. Teil A1 – Stürmer arbeiten im Block mit (`TACTIC_CORE.block`)
+
+In den geordneten Phasen hoch/mittel/tief steht das Ziel eines Stürmers höchstens `gap` = 10 m vor der Höhe des eigenen Mittelfelds
+(hergeleitet: Bezug Mittelfeldblock ~28 m minus ~18 m Block ohne Stürmer). `keep`: Konter behält eine Spitze vorn (Spielwert,
+Zielbild „Konter: tiefer Block, Spitze für den Konter“).
+
+Erste Probe (12 Spiele): Ziel-Länge 46 → 17 m, tatsächliche Länge aber nur 41,5 → 33,5 m (Ausgewogen, mittel). Die Stürmer laufen mit
+5 m/s zurück, sind zu Beginn des geordneten Blocks (6 s nach Ballverlust) aber noch 18–24 m vor ihrem Platz – sie bleiben im
+Umschalten vorn. Daher Teilschalter **`retreat`** (aus): Grenze schon im Umschalten gegen den Ball für Stürmer, die weiter als 8 m
+vom Ball weg sind (näher: Gegenpressing wie bisher).
+
+### 2a. Messung A1 (7 Spielweisen × 200 Spiele gegen „Ausgewogen“; vorher → nachher, `*` signifikant)
+
+Blocklänge in m (10 Feldspieler) und Umschalt-/Tempowerte in % Nettospielzeit:
+
+| Spielweise | Mittelfeldblock A1 | Mittelfeldblock A1+retreat | Tiefer Block A1 | Tiefer Block A1+retreat | Schnelle Abwehr A1+retreat |
+|---|---|---|---|---|---|
+| Ausgewogen | 40,6 → 32,3* | 40,6 → 25,9* | 42,8 → 34,4* | 42,8 → 28,7* | 9,8 → 7,9* |
+| Offensiv | 37,9 → 29,7* | 37,9 → 23,4* | 40,6 → 33,9* | 40,6 → 29,5* | 9,9 → 8,5* |
+| Konter | 41,5 → 40,4* | 41,5 → 40,4* | 44,8 → 44,1* | 44,8 → 42,7* | 11,3 → 10,5* |
+| Flügel | 40,4 → 32,8* | 40,4 → 25,7* | 42,8 → 35,2* | 42,8 → 28,3* | 9,9 → 7,9* |
+| Kurzpass | 38,6 → 30,9* | 38,6 → 23,1* | 41,2 → 33,0* | 41,2 → 27,8* | 8,6 → 6,8* |
+| Pressing | 35,2 → 27,7* | 35,2 → 21,2* | 39,9 → 33,8* | 39,9 → 30,0* | 9,4 → 7,7* |
+| Mauern | 42,4 → 35,8* | 42,4 → 29,3* | 45,6 → 37,4* | 45,6 → 31,5* | 10,3 → 8,8* |
+
+Bezug Mittelfeldblock FIFA WM 2022: 27,3–29,1 m. Konter bleibt lang (eine Spitze bleibt vorn, `keep`).
+
+Tore / Gegentore (vorher aus `TAKTIK-KERN-03`, gleiche Seeds):
+
+| Spielweise | vorher | A1 | A1 + retreat |
+|---|---|---|---|
+| Ausgewogen | 1,46 / 1,68 | 1,50 / 1,48 | 1,24 / 1,41 |
+| Offensiv | 1,25 / 1,52 | 1,32 / 1,64 | 1,25 / 1,59 |
+| Konter | 1,82 / 1,46 | 1,90 / 1,41 | 1,81 / 1,42 |
+| Flügel | 1,55 / 1,32 | 1,40 / 1,40 | 1,34 / 1,14 |
+| Kurzpass | 1,40 / 1,23 | 1,21 / 1,20 | 1,43 / 1,19 |
+| Pressing | 1,43 / 1,71 | 1,39 / 1,57 | 1,34 / 1,51 |
+| Mauern | 1,79 / 1,85 | 1,52 / 1,64 | 1,57 / 1,40 |
+
+Befund: Erst mit `retreat` erreicht der Block die Bezugslänge. Weniger schnelle Angriffe des Gegners, weniger Gegentore – aber auch
+weniger Tore insgesamt (Ausgewogen gegen Ausgewogen 3,14 → 2,65 je Spiel). Abnahme 4 („Gesamtwerte bleiben“) braucht hier später
+einen Nutzerentscheid oder einen Ausgleich über Teil B. Der Aufbau-Anteil ändert sich nicht (Teil B).
+
+### 2b. Zielfelder der Gegenmittel-Matrix mit A1 + retreat (je 200 Spiele; vorher 120, `TAKTIK-KERN-03`)
+
+Torabstand gegenüber „Ausgewogen“ gegen denselben Gegner (beide Mannschaften mit Schalter), `*` signifikant:
+
+| Zielfeld | Ziel | vorher | A1 + retreat | Passt? |
+|---|---|---|---|---|
+| Kurzpass gegen Mauern | Stärke | +0,01 | **+0,47*** | ja, gesichert |
+| Flügel gegen Mauern | Stärke | −0,03 | +0,01 | knapp |
+| Konter gegen Offensiv | Stärke | +0,38 | **+0,79*** | ja, gesichert |
+| Konter gegen Pressing | Stärke | +0,12 | **+0,54*** | ja, gesichert |
+| Pressing gegen Ausgewogen | Stärke | −0,02 | −0,06 | nein |
+| Pressing gegen Kurzpass | Stärke | −0,30 | −0,56* | **nein, gesichert falsch** |
+| Offensiv gegen Mauern | Stärke | −0,50* | +0,09 | ja (vorher gesichert falsch) |
+| Mauern gegen Konter | Stärke | −0,49* | +0,05 | ja (vorher gesichert falsch) |
+| Kurzpass gegen Konter | Schwäche | +0,22 | +0,19 | nein |
+| Flügel gegen Pressing | Schwäche | +0,05 | +0,29 | nein |
+| Konter gegen Mauern | Schwäche | +0,47 | +0,81* | **nein, gesichert falsch** |
+| Konter gegen Kurzpass | Schwäche | +0,31 | +0,67* | **nein, gesichert falsch** |
+| Pressing gegen Konter | Schwäche | −0,42 | −0,07 | ja |
+| Offensiv gegen Konter | Schwäche | −0,57* | −0,27 | ja |
+| Mauern gegen Flügel | Schwäche | +0,17 | +0,02 | nein |
+| Mauern gegen Kurzpass | Schwäche | +0,27 | +0,17 | nein |
+
+**8 von 16 in richtiger Richtung (vorher 4), 3 davon gesichert (vorher 1); 3 gesichert falsch (vorher 2).** Konter wird noch stärker:
+Seine Spitze bleibt vorn (`keep`), während alle anderen zurückarbeiten – ein Dauersieger (Abnahme 3). Tore je Spiel (Ausgewogen gegen
+Ausgewogen) 3,14 → 2,62, Schüsse 10,3 → 8,9 je Mannschaft. Nächste Probe: Konter ohne `keep` (läuft).
+
+### 2c. Konter ohne gehaltene Spitze (`keep: {}`, A1 + retreat, je 200 Spiele)
+
+| Zielfeld | Ziel | keep Konter 1 | keep 0 |
+|---|---|---|---|
+| Konter gegen Offensiv | Stärke | +0,79* | +0,46* |
+| Konter gegen Pressing | Stärke | +0,54* | +0,25 |
+| Mauern gegen Konter | Stärke | +0,05 | +0,29 |
+| Kurzpass gegen Konter | Schwäche | +0,19 | +0,29 |
+| Konter gegen Mauern | Schwäche | +0,81* | +0,44* |
+| Konter gegen Kurzpass | Schwäche | +0,67* | +0,42* |
+| Pressing gegen Konter | Schwäche | −0,07 | +0,12 |
+| Offensiv gegen Konter | Schwäche | −0,27 | −0,01 |
+
+Ohne Spitze bleibt Konter gegen Mauern und Kurzpass gesichert vorn – die gehaltene Spitze ist nicht die Hauptursache. `keep` bleibt
+vorerst bei 1 (Zielbild).
+
+### 2d. Der lange Ball (10 Spiele Konter gegen Mauern, hohe Pässe aus der eigenen Hälfte, `tc4b/longdiag.mjs`)
+
+| | Konter Feldspieler | Konter Torwart | Mauern Feldspieler | Mauern Torwart | Bezug |
+|---|---|---|---|---|---|
+| je Spiel | 22,8 | 7,6 | 25,7 | 7,2 | – |
+| erster Kontakt eigen | 50 % | 68 % | 49 % | 74 % | Zielspieler gewinnt 47 % (StatsBomb) |
+| Ball nach 3 s eigen | 64 % | 99 % | 67 % | 96 % | zweite Bälle 24,5 % behalten (Lamberts) |
+| Schuss binnen 10 s | 34 % | 17 % | 28 % | 8 % | – |
+| Tor binnen 10 s | 3,9 % | 2,6 % | 1,9 % | 0 % | – |
+| Zielspieler frei (nächster Gegner) | 12,5 m | 7,8 m | 12,5 m | 5,8 m | – |
+
+Quellen: `TAKTIK-KERN-02` Abschnitt 6. Befund: Der lange Ball geht an einen freien Mann (12,5 m), und auch wenn der Gegner den ersten
+Kontakt hat, liegt der Ball nach 3 s zu zwei Dritteln wieder beim Angreifer – real umgekehrt. Das ist die Waffe von Konter und Mauern
+und der nächste Hebel (Teil C: Zuordnung der Stürmer gegen den Ball, zweite Bälle).
+
+Feiner (8 Spiele, `tc4b/secdiag.mjs`, 283 lange Bälle von Feldspielern): **56 % werden vom Angreifer sauber angenommen** (kein Duell),
+Kopfbälle sind selten (10 eigene, 28 des Gegners). Hat der Gegner den ersten Kontakt (99), holt den nächsten Ball zu 59 % wieder der
+Angreifer (46 zu 32), meist binnen 10 m. Kern des Problems ist also nicht das Luftduell, sondern der freie Zielspieler.
+
+### 2e. Teil C – Der freie Zielspieler (`tc4b/targetdiag.mjs`, 8 Spiele Konter gegen Mauern)
+
+Sauber angenommene lange Bälle: 145 von 156 durch Stürmer, zentral, 34 m vor dem Tor, **11,6 m vor der letzten Linie**, nächster
+Verteidiger 7,2 m; der Verteidiger beim Abspiel meist im hohen Block (70 von 156). Ursachen:
+
+1. **Niemand geht zum Treffpunkt:** Das Kopfballduell gibt es nur bei Flanken (`ai/team.js`). Teil **C1 `aerial`**: bei jedem hohen
+   Pass des Gegners (keine Flanke) geht der nächste eigene Feldspieler zum Treffpunkt. Erste Fassung wählte unter den 6 ballnächsten –
+   beim Abspiel stehen die beim Passgeber; nachgeschärft: alle Feldspieler.
+2. **Niemand deckt den abkippenden Stürmer:** Die Deckungsziele der Verteidiger liegen praktisch nie vor der Linie (82 von 30 400
+   Proben ≥ 6 m); `holdLine` zieht alle auf eine Linie. Teil **C2 `step`** (Herausrücken) greift daher kaum – ohne Wirkung.
+3. **Loch zwischen Abwehr und Mittelfeld im hohen Block:** Abwehr 37,6 m, Mittelfeld 58,1 m vor dem eigenen Tor (20,5 m; mittel/tief
+   ~10 m) – das Mittelfeld deckt weit vorn, die Kette bleibt. Teil **C3 `squeeze`**: Kette höchstens 12 m hinter dem eigenen Mittelfeld.
+
+Proben (10 Spiele Konter gegen Mauern, lange Bälle von Feldspielern; je Teil allein):
+
+| | vorher | C1 (6 ballnächste) | C1 (alle) | C2 | C3 | Bezug |
+|---|---|---|---|---|---|---|
+| erster Kontakt Angreifer Konter / Mauern | 50 / 49 % | 48 / 41 % | 42 / 39 % | 50 / 48 % | 48 / 47 % | Zielspieler 47 % |
+| Ball nach 3 s beim Angreifer | 64 / 67 % | 61 / 61 % | 55 / 58 % | 68 / 66 % | 65 / 61 % | 24,5 % |
+| Schuss binnen 10 s (Konter) | 34 % | 26 % | 26 % | 35 % | 34 % | – |
+
+C1 (alle) wirkt am stärksten; C2 ohne Wirkung; C3 verkürzt den Abstand zur Linie nur auf 9,5 m und lässt mehr Raum hinter der Kette
+(Tore Konter binnen 10 s 3,9 → 8,1 %). Der Rückgewinn zweiter Bälle bleibt weit über dem Bezug.
+
+## 3. Teil B – Diagnose: Warum ist das Spiel im Dauer-Umschalten?
+
+10 Spiele Großfeld, Ausgewogen gegen Ausgewogen, Schalter aus (`tc4b/lossdiag.mjs`, `spelldiag.mjs`, `loosediag.mjs`, `passdiag.mjs`).
+
+| Größe | Spiel | Bezug |
+|---|---|---|
+| Ballbesitzphasen je Mannschaft und Spiel | 47,8 | – |
+| Pässe je Ballbesitz | 1,88 (im Spiel gewonnen: 1,48) | Premier League 2,84 (Brentford) … 5,12 (Man City), Opta [1] |
+| Dauer je Ballbesitz | 6,2 s | ~9,6 s (Premier League 2025/26, Opta [2]) |
+| Ballbesitz ohne Pass | 27 % | – |
+| Passquote gesamt / flach < 15 m / flach ≥ 15 m / steil / Flanke | 75,5 / 89,2 / 68,9 / 55,2 / 39,7 % | – |
+| Pässe mit Gegner < 2,2 m beim Abspiel | 47 % | Serie A ~10,5 % mit anlaufendem Verteidiger < 5 m (StatsBomb, `block.js`) |
+
+[1] https://theanalyst.com/articles/premier-league-2025-26-more-direct-football ·
+[2] https://www.premierleague.com/en/news/4426039/opta-analyst-on-long-balls-long-throws-key-tactical-trends-spotted-in-2025-26-season
+
+Wie enden die Ballverluste im Spiel (bestätigt, 10 Spiele)? Letzte Aktion des Verlierers: Pass 275 (abgefangen 146, frei
+versprungen 101, Empfänger abgegrätscht 28), Dribbling 156 (abgegrätscht 99, frei 54), Kopfball 45, Schuss/Torwart 91 (keeper).
+Der letzte Ballführende vor einem Verlust ohne Abspiel hält den Ball 1,4 s, der nächste Gegner kommt von 4,6 auf 2,9 m heran – und
+3,1 Mitspieler stehen frei (kein Gegner binnen 5 m, binnen 30 m).
+
+Befund: Der Ballführende steht fast immer unter Druck (47 % der Pässe mit Gegner < 2,2 m), weil der nächste Verteidiger jeden
+Ballführenden anläuft (Jäger, `ai/team.js`). Gegenmittel liegt auf beiden Seiten: mit Ball sichern (B1), gegen den Ball nur auf
+Auslöser pressen (A2, Bausteine `BLOCK.hold` vorhanden). Frühere Versuche über das ganze Feld (`BLOCK`, `PRESS_RESIST`,
+`FIS-2.0-24`, `FIS-2.0-31`) senkten den Druck, kosteten aber Tore – die Tore entstehen heute fast nur aus Ballgewinnen.
+
+## 4. Teil B1 – Ballsicherung im Aufbau (`TACTIC_CORE.secure`)
+
+In den Phasen Aufbau, Vorwärtsspiel und Umschalten (eigener Ball): Kommt ein Gegner heran (`pressComing`), entscheidet der
+Ballführende sofort (0,15 s); bedrängt spielt er mit Chance k den sicheren freien Mitspieler an (`possess.js safeOption`).
+k je Grundspielweise (Spielwerte): Kurzpass 1; Ausgewogen, Flügel, Offensiv, Pressing 0,7; Konter, Mauern 0,4. Letztes Drittel frei.
+„Umschalten“ gehört dazu: Ballbesitz im Spiel dauert im Mittel 5,5 s, die meisten liegen ganz in den ersten 6 s nach Ballgewinn –
+nur mit Aufbau/Vorwärtsspiel griff der Schalter kaum (10 Spiele: Pässe je Ballbesitz 1,88 → 2,14).
+
+Probe (10 Spiele, Ausgewogen): Pässe je Ballbesitz 1,88 → 2,42, Dauer 6,2 → 6,5 s; Verluste durch Abgrätschen 128 → 39, aber
+abgefangene Pässe 149 → 187; Verluste im Spiel ohne Schuss −8 %.
+
+### 4a. Messung B1 allein (7 × 200 Spiele gegen „Ausgewogen“, `*` signifikant)
+
+| Spielweise | Aufbau | Vorwärtsspiel | Umschalten | Schneller Angriff | Ballverluste je Spiel | Tore / Gegentore (vorher → B1) |
+|---|---|---|---|---|---|---|
+| Ausgewogen | 9,0 → 10,5* | 8,3 → 8,9* | 18,9 → 17,0* | 9,8 → 10,0 | 32,8 → 28,5* | 1,46/1,68 → 1,31/1,31 |
+| Offensiv | 8,5 → 9,4* | 8,1 → 8,8* | 18,4 → 16,9* | 9,8 → 9,6 | 33,6 → 30,9* | 1,25/1,52 → 1,35/1,52 |
+| Konter | 7,8 → 8,2 | 7,4 → 7,9* | 18,5 → 17,1* | 10,0 → 10,1 | 34,5 → 31,9* | 1,82/1,46 → 1,86/1,49 |
+| Flügel | 8,3 → 9,7* | 8,3 → 9,3* | 19,1 → 16,9* | 9,7 → 9,8 | 31,7 → 28,7* | 1,55/1,32 → 1,24/1,46 |
+| Kurzpass | 9,3 → 11,6* | 10,3 → 10,9* | 19,5 → 17,6* | 8,8 → 8,4* | 32,7 → 30,5* | 1,40/1,23 → 1,42/1,39 |
+| Pressing | 8,5 → 9,6* | 8,6 → 9,8* | 19,2 → 16,8* | 9,4 → 9,5 | 34,1 → 30,2* | 1,43/1,71 → 1,47/1,67 |
+| Mauern | 8,3 → 8,9* | 7,5 → 8,2* | 19,0 → 17,3* | 10,5 → 10,4 | 34,7 → 31,7* | 1,79/1,85 → 1,67/1,67 |
+
+Bezug (Jerome et al. 2024): Aufbau 18,2 %, Umschalten 8,9 %, schneller Angriff 3,8 %. B1 wirkt in die richtige Richtung und trennt
+die Spielweisen (Kurzpass am meisten Aufbau), schließt die Lücke aber nur zu einem Sechstel. Schnelle Angriffe bleiben bei ~10 %.
+
+### 4b. Schnelle Angriffe – Herkunft (8 Spiele, Ausgewogen, `tc4b/fastdiag.mjs`)
+
+14,9 je Mannschaft und Spiel. Erster Pass: Torwart aus der eigenen Hälfte 46 %, Verteidiger 27 %, Mittelfeld 23 %; mit hohem Ball 68 %,
+nur flach 22 %; Start Standard (Abstoß) 45 %, Torwart 21 %, Ballgewinn 33 %; 49 % mit nur einem Pass. **Messfehler:** Die Quelle
+verlangt mindestens zwei Pässe/Annahmen in der gegnerischen Hälfte; ohne diese Bedingung zählt jeder lange Abstoß, der weit fliegt,
+als schneller Angriff. `phases.js` bekommt die Bedingung nach den laufenden Messungen (sie lesen die Phasen), danach wird neu gemessen.
+
+## 5. Teil A2 – Pressing nach Spielweise und Auslöser (`TACTIC_CORE.press`)
+
+Pressende (10 Spiele, `tc4b/pressdiag.mjs`): Bei 87 % der Pässe unter Druck ist der Druckmann der Jäger (keine Teamaufgabe). Mit A2
+stellt der Jäger in den geordneten Phasen nur (6 m torseitig, Bewegung aus `BLOCK.hold`), solange der Ball vor der Pressinglinie der
+Spielweise liegt – Pressing überall, Offensiv bis zum gegnerischen Drittel, Ausgewogen/Kurzpass/Flügel in der eigenen Hälfte,
+Konter/Mauern im eigenen Drittel (Spielwerte nach Zielbild); Auslöser Seitenlinie, Rücken zum Tor, verunglückte Annahme.
+
+Probe (10 Spiele, Ausgewogen): A2 allein ändert den Druck nicht (47 %) – der Ballführende dribbelt auf den stellenden Jäger zu.
+A2 + B1: Pässe unter Druck 47 → 33 %, Pässe je Spiel 1859 → 2193, Ballbesitz 6,2 → 6,4 s.
+
+## 6. Messung A2 allein und A1 + retreat + A2 + B1 zusammen (7 × 200 Spiele gegen „Ausgewogen“, `*` signifikant)
+
+A2 allein: keine nennenswerte Wirkung (Phasen ±0,5 Punkte, Tore im Rauschen) – wie in der Probe.
+
+Zusammen (A1 + retreat + A2 + B1):
+
+| Spielweise | Aufbau | Vorwärtsspiel | Umschalten | Schneller Angriff | Mittelfeldblock m | Ballverluste | Tore / Gegentore |
+|---|---|---|---|---|---|---|---|
+| Ausgewogen | 9,0 → 9,8* | 8,3 → 9,7* | 18,9 → 18,6 | 9,8 → 8,1* | 40,6 → 25,7* | 32,8 → 29,7* | 1,46/1,68 → 0,96/1,12 |
+| Offensiv | 8,5 → 8,7 | 8,1 → 9,6* | 18,4 → 18,5 | 9,8 → 7,8* | 37,9 → 23,2* | 33,6 → 30,4* | 1,25/1,52 → 0,98/1,24 |
+| Konter | 7,8 → 7,4 | 7,4 → 7,3 | 18,5 → 18,1 | 10,0 → 9,1* | 41,5 → 39,1* | 34,5 → 32,1* | 1,82/1,46 → 1,75/1,24 |
+| Flügel | 8,3 → 8,9* | 8,3 → 10,4* | 19,1 → 18,7 | 9,7 → 8,0* | 40,4 → 25,4* | 31,7 → 29,4* | 1,55/1,32 → 1,06/1,15 |
+| Kurzpass | 9,3 → 10,6* | 10,3 → 10,7 | 19,5 → 19,4 | 8,8 → 6,5* | 38,6 → 22,9* | 32,7 → 31,1* | 1,40/1,23 → 1,16/1,24 |
+| Pressing | 8,5 → 9,2* | 8,6 → 10,1* | 19,2 → 18,6* | 9,4 → 7,9* | 35,2 → 21,3* | 34,1 → 31,0* | 1,43/1,71 → 1,16/1,33 |
+| Mauern | 8,3 → 8,8* | 7,5 → 9,3* | 19,0 → 19,3 | 10,5 → 8,3* | 42,4 → 28,4* | 34,7 → 32,5* | 1,79/1,85 → 1,30/1,26 |
+
+Befund: Der Block wird real kompakt, schnelle Angriffe und Ballverluste gehen zurück – aber **Tore je Spiel fallen um ein Drittel**
+(Ausgewogen gegen Ausgewogen 3,14 → 2,08), der Aufbau wächst kaum (9,0 → 9,8 % statt 18,2 %), Umschalten bleibt bei ~18,6 %
+(mit B1 allein 17,0 %), und **Konter bleibt vorn** (1,75 Tore gegen 0,96 bei Ausgewogen).
+
+## 7. Zwischenstand und Zielkonflikt
+
+Die Abwehr-Teile wirken (Block 26 statt 41 m, wie WM 2022), die Ballsicherung wirkt in Maßen. Was fehlt, ist der Angriff gegen den
+geordneten Block: Tore entstehen heute fast nur aus Ballgewinnen und langen Bällen auf freie Stürmer. Wird das abgestellt, ohne dass
+Aufbau und letztes Drittel Chancen erspielen, sinken die Tore (wie schon in `FIS-2.0-24`, `FIS-2.0-31`). Die Langen-Ball-Teile C1–C3
+senken den Vorteil von Konter/Mauern nur teilweise (C1 am stärksten).
+
+Alle Teile bleiben aus (`TACTIC_CORE.on: false`, Spiel bitgleich). Nächste Entscheidung beim Nutzer.

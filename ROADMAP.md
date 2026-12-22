@@ -904,6 +904,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     🟡 **Schritt 3, 2026-12-21** (`src/sim/phases.js`, nur lesen, `tests/phasen.test.js`, `docs/TAKTIK-KERN-04-PHASEN.md`):
     Phasen nach Jerome et al. 2024 (Stats Perform). Umschalten 18,9 % statt 8,9 %, schnelle Angriffe 9,8 % statt 3,8 %, Aufbau 9,0 %
     statt 18,2 % der Nettospielzeit; Spielweisen verschieben die Phasen nur um 1–2 Punkte.
+    🟡 **Schritt 4, Zwischenstand 2026-12-22** (`src/sim/tacticcore.js` `TACTIC_CORE`, aus; `tests/taktikkern.test.js`;
+    `docs/TAKTIK-KERN-05-KERN.md`): A1 + retreat (Stürmer arbeiten im Block mit) – Mittelfeldblock 40,6 → 25,9 m (WM 2022 27–29 m),
+    Zielfelder der Matrix 4 → 8 von 16 richtig; A2 (Pressing nach Linie/Auslöser) allein ohne Wirkung; B1 (Ballsicherung) Aufbau
+    9,0 → 10,5 %, Ballverluste −13 %; C1–C3 (langer Ball: Kopfballduell, Herausrücken, Kette aufrücken) Proben, C1 wirkt. Alles
+    zusammen: Tore 3,14 → 2,08 je Spiel, Konter bleibt vorn – Angriff gegen den geordneten Block fehlt. Nutzerentscheid offen.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
