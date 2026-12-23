@@ -1257,6 +1257,23 @@ body.manager .venue { display: none; } /* steht jetzt im INFO-Blatt */
 @media (max-height: 520px) and (orientation: landscape) { #shoutbar .coach-card { padding: var(--s2) var(--s3) var(--s3); } #shoutbar .coach-card .answers button { min-height: var(--touch); } }
 body.touch #shoutbar kbd { display: none; }
 
+/* Regie (ui/SceneOverlay.js): Schild der Tor-Wiederholung und Tafel beim Vorauslaufen zur nächsten Szene. */
+#ahead, #replay { position: absolute; inset: 0; text-shadow: var(--shadow); }
+#ahead[hidden], #replay[hidden] { display: none; }
+#ahead { display: flex; align-items: flex-end; justify-content: center; padding: var(--s4) var(--s4) 160px; background: rgba(8, 9, 10, 0.62); }
+.ahead-card { width: min(520px, 100%); padding: var(--s4) var(--s5); text-align: center; background: var(--panel); border: var(--edge); box-shadow: var(--drop-lg); }
+.ahead-card b { font-size: var(--fs-h3); font-weight: inherit; color: var(--accent); }
+.ahead-card p { min-height: 2.8em; margin: var(--s2) 0; font-size: var(--fs-body); line-height: var(--lh-body); }
+.ahead-card i { display: block; height: 4px; background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 16px); animation: ahead-run 0.6s steps(4) infinite; }
+@keyframes ahead-run { to { background-position: 16px 0; } }
+#replay { z-index: 7; cursor: pointer; }
+#replay div { position: absolute; left: calc(var(--s3) + env(safe-area-inset-left)); bottom: calc(var(--s4) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; padding: var(--s2) var(--s3); background: var(--panel); border: var(--edge); border-left: 6px solid var(--accent); }
+#replay b { font-size: var(--fs-h3); font-weight: inherit; color: var(--accent); }
+body.replaying :is(#shoutbar, .scoreboard, .toast, .edge, .help, .storyline) { visibility: hidden; } /* Tippen überspringt: keine Knöpfe darunter; die Tafel zeigt schon den neuen Stand */
+#replay small { font-size: var(--fs-secondary); color: var(--ink-2); }
+#ahead:not([hidden]) ~ #hud .edge { visibility: hidden; }
+@media (max-height: 520px) and (orientation: landscape) { #ahead { padding-bottom: 84px; } .ahead-card { padding: var(--s2) var(--s4); } .ahead-card p { min-height: 0; } }
+
 /* INFO-Blatt */
 .info-score { display: flex; align-items: center; justify-content: center; gap: var(--s4); margin: var(--s2) 0; font-size: var(--fs-h3); }
 .info-sub { text-align: center; margin: 0 0 var(--s3); }

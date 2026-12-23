@@ -8,6 +8,7 @@ import { tacticLabel } from '../sim/tactics.js';
 import { button, esc, haptic, icon, Sheet, versus } from './ds.js';
 import { halfLabel, matchMinute } from './Hud.js';
 import { chatCount, coachChat } from './benchChat.js';
+import { goalReplay, setGoalReplay, setViewMode, viewMode, VIEW_LABEL } from './prefs.js';
 
 // Trainer-Modus (UI 2.0): Das Spielfeld steht im Vordergrund. Unten nur drei Knöpfe –
 // TAKTIK (Blatt mit Tafel, Zurufen, Befehlen; das Spiel steht), WECHSEL (Wechseltafel) und
@@ -61,6 +62,13 @@ export class ShoutBar {
     this.titles = new Map();
     this.seen = 0;
     this.info?.el.addEventListener('click', (e) => {
+      const v = e.target.closest('[data-view], [data-replay]');
+      if (v) {
+        if (v.dataset.view) setViewMode(v.dataset.view);
+        else setGoalReplay(!goalReplay());
+        haptic('select');
+        return this.refreshInfo();
+      }
       const b = e.target.closest('[data-info]');
       if (!b) return;
       this.input.tap(b.dataset.info); // Tempo / Ton laufen über die Eingabe wie die Tasten
@@ -102,7 +110,7 @@ export class ShoutBar {
   }
 
   infoBody() {
-    const m = this.match;
+    const m = this.shown;
     const st = m.stats.teams;
     const poss = st[0].possession + st[1].possession || 1;
     const ch = m.log ? [chanceStats(m, 0), chanceStats(m, 1)] : null;
@@ -115,7 +123,7 @@ export class ShoutBar {
       m.pitch.boundary === 'lines' ? versus(st[0].corners, tr('Ecken', 'Corners'), st[1].corners) : '',
     ].join('');
     const team = m.coachTeam ?? 0;
-    const orders = ORDER_GROUPS.map((g) => orderOf(m, team, g) && ORDERS[`${g}:${orderOf(m, team, g)}`]?.label).filter(Boolean);
+    const orders = ORDER_GROUPS.map((g) => orderOf(this.match, team, g) && ORDERS[`${g}:${orderOf(this.match, team, g)}`]?.label).filter(Boolean);
     const [a, b] = m.teams;
     return `
       <div class="info-score"><span>${esc(a.short ?? a.name)}</span><b class="t-score">${m.score[0]} : ${m.score[1]}</b><span>${esc(b.short ?? b.name)}</span></div>
@@ -126,7 +134,11 @@ export class ShoutBar {
       <div class="ui-chips">${orders.length ? orders.map((o) => `<span class="ui-chip">${o}</span>`).join('') : `<span class="ui-chip plain">${tr('keine Befehle', 'no orders')}</span>`}</div>
       ${this.hud?.history?.length ? `<p class="ui-section-title">${tr('Meldungen', 'Messages')}</p><ul class="toast-log">${[...this.hud.history].reverse().map((h) => `<li><b>${h.minute}'</b> ${esc(h.text)}</li>`).join('')}</ul>` : ''}
       <p class="ui-section-title">${tr('Anzeige', 'Display')}</p>
-      <div class="ui-row">${button(tr('Tempo wechseln', 'Change tempo'), { 'data-info': 'tempo' })}${button(tr('Ton an/aus', 'Sound on/off'), { 'data-info': 'mute' })}</div>`;
+      <div class="ui-stack">
+        <div class="ui-row">${Object.entries(VIEW_LABEL()).map(([id, label]) => button(label, { kind: 'toggle', pressed: viewMode() === id, 'data-view': id })).join('')}</div>
+        <div class="ui-row">${button(tr('Tor-Wiederholung', 'Goal replays'), { kind: 'toggle', pressed: goalReplay(), 'data-replay': '1' })}</div>
+        <div class="ui-row">${button(tr('Tempo wechseln', 'Change tempo'), { 'data-info': 'tempo' })}${button(tr('Ton an/aus', 'Sound on/off'), { 'data-info': 'mute' })}</div>
+      </div>`;
   }
 
   openComm() {
@@ -154,12 +166,12 @@ export class ShoutBar {
   }
 
   markSeen() {
-    this.seen = chatCount(this.match);
+    this.seen = chatCount(this.shown);
     this.renderBadge();
   }
 
   renderBadge() {
-    const n = this.match ? chatCount(this.match) - this.seen : 0;
+    const n = this.match ? chatCount(this.shown) - this.seen : 0;
     const badge = this.root.querySelector('.comm .ui-badge');
     if (!badge || badge.textContent === String(n)) return;
     badge.textContent = String(n);
@@ -167,7 +179,7 @@ export class ShoutBar {
   }
 
   commBody() {
-    const m = this.match;
+    const m = this.shown;
     const list = coachChat(m, this.titles);
     const bubble = (e) => {
       if (e.kind === 'card')
@@ -209,27 +221,30 @@ export class ShoutBar {
     this.chipsEl.innerHTML = labels.slice(0, 4).map((x) => `<span class="ui-chip">${esc(x.label)}</span>`).join('') + (labels.length > 4 ? `<span class="ui-chip plain">+${labels.length - 4}</span>` : '');
   }
 
-  update(match) {
+  // match: das echte Spiel (darauf wirken Antworten und Befehle); shown: was gerade zu sehen ist – mit Höhepunkten (sim/highlights.js)
+  // manchmal ein früherer Stand. Alles zum Ablesen kommt aus shown, damit nichts die nächste Szene verrät.
+  update(match, shown = match) {
     if (this.root.hidden) return;
     if (match !== this.match) {
       this.titles = new Map();
       this.seen = 0;
     }
     this.match = match;
-    const sec = Math.floor(match.time);
+    this.shown = shown;
+    const sec = Math.floor(shown.time);
     if (sec !== this.badgeSec) {
       this.badgeSec = sec;
       this.renderBadge();
     }
     // Nach dem Abpfiff gibt es nichts mehr zu entscheiden – die Karte darf nicht über dem Endbildschirm stehen.
-    const card = match.phase === 'ended' ? null : match.coachCard ?? null;
+    const card = shown.phase === 'ended' ? null : shown.coachCard ?? null;
     if (card !== this.card) this.renderCard(match, card);
     if (this.card) {
       const life = Math.max(14, match.duration * 0.07);
       this.cardEl.style.setProperty('--left', `${Math.max(0, 1 - (match.time - this.card.t) / life) * 100}%`);
     }
     this.renderChips(match);
-    const ended = match.phase === 'ended';
+    const ended = shown.phase === 'ended';
     if (ended !== this.ended) {
       this.ended = ended;
       this.root.classList.toggle('ended', ended);

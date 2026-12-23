@@ -22,6 +22,7 @@ export function installAndroidBack(ctx) {
     if (subPanel.isOpen) return subPanel.close();
     if (planPanel.isOpen) return planPanel.close();
     if (halfPanel.isOpen) return; // Halbzeit: erst entscheiden
+    if (ctx.regie?.state === 'replay') return ctx.regie.skip(); // Tor-Wiederholung überspringen
     if (!document.getElementById('hire')?.hidden) return hireScreen.cancel();
     if (!document.getElementById('creator')?.hidden) {
       creator.hide();

@@ -7,6 +7,7 @@
 //   PASS_PICK.see  – Steilpass erkannt: Chance · (1 + see · Abstand). Spielwert.
 //   PASS_PICK.open – freier Mann vorn: Abspielchance · (1 + open · Abstand). Spielwert.
 import { clamp } from '../core/math.js';
+import { sideMap } from '../core/sidemap.js';
 
 // Messung (60 Spiele, Steilpass-Anteil schwach/stark nach Passwert): 9er 10,0/12,7 → 7,6/15,4 %, Großfeld 11,9/14,2 → 9,0/17,8 %,
 // 5er/7er etwas; Pass-Anteil und Passquote der Starken gleich. qa-fis: Mannschaft plus/minus Steilpässe Großfeld 2,7/1,5 → 4,6/0,6;
@@ -14,7 +15,7 @@ import { clamp } from '../core/math.js';
 // 1,46/15,2/1,41, Großfeld 1,39/9,9/1,25 → 1,38/10,2/1,29 – im Rauschen. Eingeschaltet (Nutzerentscheid 2026-12-15).
 export const PASS_PICK = { on: true, risk: 1.5, see: 3, open: 2 };
 
-const means = new WeakMap();
+const means = sideMap();
 // Wert minus Mittel der gleichen Rolle (alle Spieler beider Teams in m.players, einmal je Spiel berechnet).
 export function roleRel(m, p, attr) {
   let byKey = means.get(m);

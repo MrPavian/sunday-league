@@ -17,6 +17,7 @@
 // lange Abstoß zählte (TAKTIK-KERN-05 Abschnitt 4b).
 // Ballbesitz: bestätigter Besitz aus dem Spielprotokoll (m.log.cur, sim/matchlog.js). Auf kleineren Plätzen dieselben Anteile der
 // Platzlänge (hergeleitet). Zeitwerte aus der Quelle.
+import { sideMap } from '../core/sidemap.js';
 import { attackDir } from './players.js';
 
 export const PHASE = { transition: 6, fast: 45 / 105, fastT: 8, fastHold: 7, fastActs: 2 };
@@ -25,7 +26,7 @@ export const PHASES_WITHOUT = ['hoch', 'mittel', 'tief', 'umschaltenGegen', 'sch
 const MIRROR = { aufbau: 'hoch', vorwaerts: 'mittel', letztes: 'tief', umschalten: 'umschaltenGegen', schnell: 'schnellGegen' };
 
 // Ballverlauf je Spiel (ohne Spuren im Spielzustand): Zeit und Ballposition in Spielrichtung der ballbesitzenden Mannschaft.
-const MEM = new WeakMap();
+const MEM = sideMap();
 
 // Pässe und Annahmen der ballbesitzenden Mannschaft in der gegnerischen Hälfte seit t0 (schneller Angriff).
 function actsInOppHalf(m, cur, t0) {

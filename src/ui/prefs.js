@@ -1,4 +1,5 @@
 import { tr } from '../core/i18n.js';
+import { VIEW_MODES } from '../sim/highlights.js';
 // Kleine Vorlieben der Oberfläche, die mehrere Bildschirme brauchen.
 const KEY = 'sunday-league:coachlevel';
 
@@ -91,6 +92,39 @@ export function adviceMode() {
 export function setAdviceMode(v) {
   try {
     localStorage.setItem(ADVICE_KEY, v === 'selten' || v === 'aus' ? v : 'an');
+  } catch {
+    // egal
+  }
+}
+
+// Was vom Spiel in 3D zu sehen ist (sim/highlights.js, ROADMAP 64) und ob Tore in Zeitlupe wiederholt werden (ROADMAP 65). Die
+// Spielschleife fragt in jedem Bild nach, deshalb im Speicher gehalten.
+const VIEW_KEY = 'sunday-league:viewmode';
+const REPLAY_KEY = 'sunday-league:goalreplay';
+export const VIEW_LABEL = () => ({ ganz: tr('Ganzes Spiel', 'Full match'), wichtig: tr('Alles Wichtige', 'Key events'), hoehepunkte: tr('Höhepunkte', 'Highlights'), tore: tr('Nur Tore', 'Goals only') });
+const stored = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+let view = VIEW_MODES.includes(stored(VIEW_KEY)) ? stored(VIEW_KEY) : 'ganz';
+let replays = stored(REPLAY_KEY) === '1';
+export const viewMode = () => view;
+export const goalReplay = () => replays;
+export function setViewMode(v) {
+  view = VIEW_MODES.includes(v) ? v : 'ganz';
+  try {
+    localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    // egal
+  }
+}
+export function setGoalReplay(on) {
+  replays = !!on;
+  try {
+    localStorage.setItem(REPLAY_KEY, replays ? '1' : '0');
   } catch {
     // egal
   }

@@ -1,4 +1,5 @@
 import { KEY_SCENE, keySceneApplies, keySceneHot } from './sim/keyscene.js';
+import { createDirector, HIGHLIGHTS } from './sim/highlights.js';
 import { crowdMood, MOOD } from './render/mood.js';
 import { tr } from './core/i18n.js';
 import * as THREE from 'three';
@@ -8,7 +9,7 @@ import { Sound } from './audio/Sound.js';
 import { Music } from './audio/Music.js';
 import { createAnnouncer, hasAnnouncer } from './sim/announcer.js';
 import { createOrderFeedback, feedOrderFeedback } from './sim/orderfeedback.js';
-import { announcerMode } from './ui/prefs.js';
+import { announcerMode, goalReplay, viewMode } from './ui/prefs.js';
 import { applyAccess } from './ui/ds.js';
 import { loadCareer, saveCareer } from './career/career.js';
 import { createRng } from './core/rng.js';
@@ -45,6 +46,7 @@ import { enableManager } from './sim/coach.js';
 import { Settings } from './ui/Settings.js';
 import { Ticker } from './ui/Ticker.js';
 import { SaveSlots } from './ui/SaveSlots.js';
+import { SceneOverlay } from './ui/SceneOverlay.js';
 import { tigerForMatch } from './career/tiger.js';
 import { installAndroidBack } from './app/android.js';
 import { applyTestSwitches, installDebugKeys, installGfxDebug, installTestHooks, testPitch } from './app/debug.js';
@@ -153,6 +155,7 @@ let venueInfo = null;
 let crowd = null; // Zuschauer des Spielorts (crowd.js)
 let pitch = null;
 let match = null;
+let regie = null; // Höhepunkte und Tor-Wiederholung (sim/highlights.js); null: ganzes Spiel ohne Wiederholung
 let view = null;
 let mode = 'menu'; // menu | play | club
 let career = loadCareer();
@@ -168,6 +171,7 @@ const ctx = {
   creator, hireScreen, ticker, subPanel, planPanel, halfPanel, testDuration, TEMPOS,
   loadVenue, showMatch, startMatch, setMode,
   get match() { return match; },
+  get regie() { return regie; },
   get view() { return view; },
   get crowd() { return crowd; },
   get venue() { return venue; },
@@ -239,6 +243,7 @@ function showMatch(m) {
   if (m.humanTeam !== null) enableManager(m);
   if (careerMatch?.prepared?.match === m) tigerForMatch(career, m, { home: !careerMatch.prepared.humanIsAway }); // Tim „Der Tiger“ am Zaun (nur Darstellung)
   match = m;
+  regie = null;
   view = new MatchView(scene, match);
   pixel.setWeather(view.weather.state);
   lightMood = null; // Lichtpaket neu an die frische Ansicht geben (Pfützenfarbe)
@@ -261,12 +266,13 @@ function showMatch(m) {
 // Durchsagen: Gong, Einblendung (nach der Tormeldung), auf Wunsch Sprachausgabe; beim Heimtor ruft die Kurve den Nachnamen.
 let announcer = null;
 let orderFeedback = null;
+const afterReplay = (fn, ms) => setTimeout(() => (regie?.state === 'replay' ? afterReplay(fn, 300) : fn()), ms); // die Tor-Wiederholung geht vor
 function announce(lines) {
   for (const l of lines) {
     // Halbzeit und Abpfiff: erst nach der großen Einblendung des Spiels (Hud.js: 3,5 s bzw. „ABPFIFF“), sonst geht die Durchsage unter.
     const delay = l.kind === 'goal' ? 2600 : l.kind === 'welcome' ? 1500 : l.kind === 'half' ? 3700 : l.kind === 'end' ? 1300 : 300;
     const m0 = match;
-    setTimeout(() => {
+    afterReplay(() => {
       if (m0 !== match || mode !== 'play') return;
       sound.gong();
       hud.toastQueued(`${tr('Stadionsprecher', 'Announcer')}: ${l.text}`, 3.2, l.kind === 'end' ? 9 : 2); // wartet, falls gerade Wichtigeres steht
@@ -351,9 +357,11 @@ function updateLighting() {
 
 // Exakte Canvasgröße in Gerätepixeln (Chrome/Android-WebView, Firefox); sonst geschätzt.
 let devSize = null;
+let resized = false; // Bild neu zeichnen, auch wenn die Darstellung gerade steht (Vorauslaufen, runAhead)
 function resize() {
   pixel.setSize(window.innerWidth, window.innerHeight, window.devicePixelRatio || 1, devSize);
   rig.resize(pixel.width, pixel.height);
+  resized = true;
 }
 window.addEventListener('resize', resize);
 try {
@@ -382,7 +390,7 @@ if (params.get('venue')) {
 
 // Automatische Qualität (siehe quality.js: Hysterese, Mindestverweildauer, Abklingzeit).
 function governQuality(dt) {
-  const next = governor.sample(dt, mode === 'play');
+  const next = governor.sample(dt, mode === 'play' && regie?.state !== 'ahead'); // Vorauslaufen kostet Rechenzeit, nicht Bilder
   if (!next) return;
   const down = LADDER[platform].indexOf(next) < LADDER[platform].indexOf(pixel.qualityId);
   setCurrentQuality(next);
@@ -418,7 +426,8 @@ function guardFps(dt) {
 
 // Tutorial am ersten Spieltag (Tutorial.js): Hinweise an der Seitenlinie, das Spiel steht, solange einer offen ist.
 const tutMatch = new TutorialBubble(document.body.appendChild(document.createElement('div')));
-function tutorialTick() {
+// m: was gerade zu sehen ist (mit Höhepunkten nicht immer das echte Spiel).
+function tutorialTick(m) {
   const on = mode === 'play' && careerMatch && career && match.manager && tutorialActive(career, 'match');
   if (!on) return void (tutMatch.open && tutMatch.hide());
   const steps = MATCH_STEPS();
@@ -435,9 +444,9 @@ function tutorialTick() {
   }
   if (subPanel.isOpen || planPanel.isOpen) return;
   const half = steps.findIndex((x) => x.id === 'half');
-  if (i < half && steps[half].when(match)) i = career.tutorial.match = half; // Halbzeit kam vor der ersten Lagekarte
-  if (match.phase === 'ended' || i >= steps.length) return done();
-  if (!steps[i].when(match)) return;
+  if (i < half && steps[half].when(m)) i = career.tutorial.match = half; // Halbzeit kam vor der ersten Lagekarte
+  if (m.phase === 'ended' || i >= steps.length) return done();
+  if (!steps[i].when(m)) return;
   tutMatch.show(steps[i], {
     index: i,
     total: steps.length,
@@ -451,23 +460,96 @@ function tutorialTick() {
   });
 }
 
+// Tasten, die nicht das Spiel betreffen (Hilfe, Ton, Effekte, Tempo).
+function uiKeys(intent) {
+  if (intent.help) hud.toggleHelp();
+  if (intent.mute) hud.toast(sound.toggleMute() ? tr('Ton aus', 'Sound off') : tr('Ton an', 'Sound on'), 1);
+  if (intent.fx) {
+    pixel.setEffects(!pixel.effects);
+    hud.toast(pixel.effects ? tr('Effekte an', 'Effects on') : tr('Effekte aus (schneller)', 'Effects off (faster)'), 1.2);
+    try {
+      localStorage.setItem('sunday-league:fx', pixel.effects ? '1' : '0');
+    } catch {
+      // egal
+    }
+  }
+  if (intent.tempo) {
+    tempo = (tempo + 1) % TEMPOS.length;
+    hud.toast(TEMPOS[tempo].label, 1.2, 2);
+    try {
+      localStorage.setItem('sunday-league:tempo', TEMPOS[tempo].id);
+    } catch {
+      // egal
+    }
+  }
+}
+
+// Höhepunkte und Tor-Wiederholung (sim/highlights.js): Die Regie gibt es nur, solange eine der beiden Einstellungen an ist – sonst
+// läuft das Spiel wie immer. Läuft gerade eine Szene, wird sie noch zu Ende gezeigt.
+const overlay = new SceneOverlay(hud.root, () => regie?.skip());
+let aheadFor = 0; // so lange rechnet das Spiel schon voraus (echte Sekunden)
+function updateRegie() {
+  const view = viewMode();
+  if (mode !== 'play' || (view === 'ganz' && !goalReplay() && !regie?.busy)) return void (regie = null);
+  regie ??= createDirector(match, { onHidden: hiddenEvents });
+  regie.mode = view;
+  regie.replays = goalReplay();
+}
+// Ungesehene Schritte: nur die eigenen Zurufe bestätigen; der Taktik-Hinweis liest mit, damit er später nichts Altes meldet.
+function hiddenEvents(events) {
+  if (orderFeedback?.m === match) feedOrderFeedback(orderFeedback, events);
+  const own = events.filter((e) => e.type === 'shout' || e.type === 'sub_requested');
+  if (own.length) hud.handleEvents(Object.create(match, { events: { value: own } }));
+}
+function runAhead(dt) {
+  aheadFor += dt;
+  const raw = input.poll();
+  uiKeys(raw);
+  if (raw.sub && match.manager) return subPanel.open(match, match.coachTeam, () => (drainInput = true));
+  if (raw.menu && !careerMatch) return openMenu();
+  regie.ahead(HIGHLIGHTS.budget, raw);
+  const { showAfter, minShow } = HIGHLIGHTS;
+  if (regie.found && (aheadFor < showAfter || aheadFor > showAfter + minShow)) regie.open();
+}
+// Wiederholung: Kamera schräg von hinten auf das Tor, in dem der Ball liegt; kein Ton, keine Einblendungen, keine Statistik.
+// turn – Drehung (rad), lift – Höhe (×), zoom – Bildausschnitt (×); ahead – die Bildmitte liegt um diesen Anteil des Wegs vom Ball zum
+// Tor vor dem Ball, höchstens aheadMax Meter: Schütze und Tor gemeinsam im Bild. Spielwerte.
+const REPLAY_CAM = { turn: 0.7, lift: 1.5, zoom: 0.72, ahead: 0.5, aheadMax: 8 };
+let goalSide = 0; // Seite des Tors, solange die Kamera gedreht ist
+function replayCamera(on) {
+  goalSide = on ? Math.sign(match.ball.pos.x || 1) : 0;
+  if (on) {
+    rig.setAngle(-goalSide * REPLAY_CAM.turn, REPLAY_CAM.lift, REPLAY_CAM.zoom);
+    hud.hideToast(); // der Torruf war schon zu sehen
+  } else rig.setAngle();
+  document.body.classList.toggle('replaying', on);
+}
+function followReplay(ball, dt) {
+  const dx = goalSide * pitch.halfLength - ball.x;
+  const k = Math.min(REPLAY_CAM.ahead, REPLAY_CAM.aheadMax / Math.max(1, Math.hypot(dx, ball.z)));
+  rig.follow(ball.x + dx * k, ball.z * (1 - k), dt, venueInfo.bounds);
+}
+
 let last = performance.now();
 let acc = 0;
 function frame(now) {
   if (DIAG) DIAG.frame++;
   const dt = Math.min(0.1, (now - last) / 1000);
-  guardFps(Math.min(0.5, (now - last) / 1000)); // lange Pausen (Tab im Hintergrund) nicht mitzählen
+  updateRegie();
+  const ahead = () => regie?.state === 'ahead' && regie.mode !== 'ganz';
+  if (!ahead()) guardFps(Math.min(0.5, (now - last) / 1000)); // lange Pausen (Tab im Hintergrund) nicht mitzählen
   governQuality((now - last) / 1000);
   gfx.update((now - last) / 1000);
   if (gfx.active) gfx.begin(performance.now());
   last = now;
   let speed = mode === 'play' ? TEMPOS[tempo].factor : 1;
-  if (mode === 'play' && TEMPOS[tempo].key && keySceneApplies(match)) {
+  if (mode === 'play' && TEMPOS[tempo].key && viewMode() === 'ganz' && keySceneApplies(match)) {
     // Weich zwischen normal und Zeitraffer wechseln (KEY_SCENE.ramp je Sekunde), nicht ruckartig.
     const target = keyMemo.hot ? TEMPOS[tempo].factor : KEY_SCENE.fast;
     keyMemo.factor += (target - keyMemo.factor) * Math.min(1, dt * KEY_SCENE.ramp);
     speed = keyMemo.factor;
   } else keyMemo.factor = TEMPOS[tempo].factor;
+  if (regie?.state === 'replay') speed = regie.speed();
   hud.setFastForward(mode === 'play' && speed > 1.5);
   acc += dt * speed;
   if (drainInput) {
@@ -493,8 +575,26 @@ function frame(now) {
     acc = 0;
     input.poll();
   }
-  while (acc >= STEP) {
+  const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open;
+  if (subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) regie?.touch(); // hier greift der Trainer ein
+  if (!ahead()) aheadFor = 0;
+  else if (paused) acc = 0;
+  else {
+    acc = 0;
+    if (DIAG) DIAG.sys = 'ahead';
+    runAhead(dt);
+  }
+  while (acc >= STEP && !ahead()) {
     let raw = input.poll();
+    if (regie?.state === 'replay') {
+      acc -= STEP;
+      const m = regie.nextReplay();
+      if (!m) break;
+      m.events = m.events.filter((e) => !['sub', 'card', 'coachcard'].includes(e.type)); // wer schon geht, geht nicht noch einmal
+      view.handleEvents(m);
+      m.events.length = 0;
+      continue;
+    }
     const subTeam = match.manager ? match.coachTeam : match.humanTeam;
     if (mode === 'play' && raw.sub && subTeam !== null && subTeam !== undefined && match.phase !== 'ended') {
       raw = { ...raw, sub: false };
@@ -502,27 +602,9 @@ function frame(now) {
     }
     const intent = mode === 'play' ? raw : undefined;
     if (mode === 'play') {
-      if (intent.help) hud.toggleHelp();
-      if (intent.mute) hud.toast(sound.toggleMute() ? tr('Ton aus', 'Sound off') : tr('Ton an', 'Sound on'), 1);
-      if (intent.fx) {
-        pixel.setEffects(!pixel.effects);
-        hud.toast(pixel.effects ? tr('Effekte an', 'Effects on') : tr('Effekte aus (schneller)', 'Effects off (faster)'), 1.2);
-        try {
-          localStorage.setItem('sunday-league:fx', pixel.effects ? '1' : '0');
-        } catch {
-          // egal
-        }
-      }
-      if (intent.tempo) {
-        tempo = (tempo + 1) % TEMPOS.length;
-        hud.toast(TEMPOS[tempo].label, 1.2, 2);
-        try {
-          localStorage.setItem('sunday-league:tempo', TEMPOS[tempo].id);
-        } catch {
-          // egal
-        }
-      }
-      if (match.phase === 'ended' && intent.restart) {
+      uiKeys(intent);
+      if (regie?.state === 'scene' && intent.shout != null && match.manager) hud.toast(tr('Gilt gleich nach dieser Szene', 'Takes effect right after this scene'), 1.4, 2);
+      if ((regie?.shown ?? match).phase === 'ended' && intent.restart) {
         if (careerMatch) finishCareerMatch();
         else startMatch(true);
       } else if (intent.menu && !careerMatch) openMenu();
@@ -530,14 +612,21 @@ function frame(now) {
       startMatch(false);
     }
     if (DIAG) (DIAG.sys = 'stepMatch'), DIAG.simStep++;
-    stepMatch(match, intent, STEP);
-    if (keyMemo.match !== match) Object.assign(keyMemo, { match, memo: {}, hot: true });
-    keyMemo.hot = keySceneHot(match, keyMemo.memo, match.events);
+    // m: das Spiel, das zu sehen ist – mit Regie manchmal eine Kopie, die auf das echte zuläuft (sim/highlights.js).
+    const m = regie ? regie.next(intent) : (stepMatch(match, intent, STEP), match);
+    if (keyMemo.match !== m) Object.assign(keyMemo, { match: m, memo: {}, hot: true });
+    keyMemo.hot = keySceneHot(m, keyMemo.memo, m.events);
     if (DIAG) DIAG.sys = 'handleEvents';
-    hud.handleEvents(match);
-    view.handleEvents(match);
-    crowd?.handleEvents(match);
-    if (mode === 'play') sound.handle(match, rig.target.x);
+    hud.match = m;
+    hud.handleEvents(m);
+    view.handleEvents(m);
+    crowd?.handleEvents(m);
+    if (mode === 'play') sound.handle(m, rig.target.x);
+    if (m !== match) {
+      m.events.length = 0;
+      acc -= STEP;
+      continue;
+    }
     if (mode === 'play' && announcer) announce(announcer.feed(match.events));
     if (mode === 'play' && orderFeedback?.m === match) {
       const tip = feedOrderFeedback(orderFeedback, match.events);
@@ -561,20 +650,33 @@ function frame(now) {
   }
   if (gfx.active) gfx.simDone(performance.now());
   if (DIAG) DIAG.sys = 'view.sync';
-  view.sync(match, dt);
+  const shown = regie?.shown ?? match;
+  const skipping = ahead();
+  const replaying = regie?.state === 'replay';
+  const board = skipping ? regie.board() : replaying ? match : shown; // für Anzeigetafel, Leiste und Tutorial
+  if (replaying) regie.glide(Math.min(1, acc / STEP), () => view.sync(shown, dt * speed));
+  else if (!skipping) view.sync(shown, dt);
   if (DIAG) DIAG.sys = 'hud';
-  hud.update(match, dt);
-  shoutBar.update(match);
-  tutorialTick();
+  overlay.update({ replay: replaying, ahead: skipping && aheadFor > HIGHLIGHTS.showAfter, line: skipping ? regie.line() : '' });
+  hud.update(board, replaying ? 0 : dt); // Einblendungen warten, bis die Wiederholung vorbei ist (style.css .replaying)
+  shoutBar.update(match, board);
+  tutorialTick(board);
   if (DIAG) DIAG.sys = 'sound/crowd/camera';
-  sound.update(dt, mode === 'play' ? match : null);
-  crowd?.update(dt);
-  const touchTeam = match.ball.lastTouch != null ? getPlayer(match, match.ball.lastTouch)?.team : null;
+  sound.update(dt, mode !== 'play' || skipping ? null : board);
+  if (crowd) crowd.match = shown;
+  if (!skipping) crowd?.update(dt);
+  const touchTeam = shown.ball.lastTouch != null ? getPlayer(shown, shown.ball.lastTouch)?.team : null;
+  if (replaying !== !!goalSide) replayCamera(replaying);
+  if (regie?.cut) {
+    regie.cut = false;
+    rig.snap = true;
+  }
   // Elfmeter: Die Kamera geht nah an den Schützen (render/mood.js, Punkt 33).
-  const focus = mode === 'play' ? crowdMood(match).focus : null;
-  rig.setZoom(focus?.zoom ?? 1, MOOD.zoomRate);
+  const focus = mode === 'play' && !replaying ? crowdMood(shown).focus : null;
+  rig.setZoom(replaying ? REPLAY_CAM.zoom : focus?.zoom ?? 1, MOOD.zoomRate);
   if (focus) rig.follow(focus.x, focus.z, dt, venueInfo.bounds, 0, 0, 0);
-  else rig.follow(match.ball.pos.x, match.ball.pos.z, dt, venueInfo.bounds, touchTeam != null ? attackDir(match, touchTeam) : 0, venueInfo.lead ?? 0, match.ball.vel.x);
+  else if (replaying) followReplay(shown.ball.pos, dt);
+  else rig.follow(shown.ball.pos.x, shown.ball.pos.z, dt, venueInfo.bounds, touchTeam != null ? attackDir(shown, touchTeam) : 0, venueInfo.lead ?? 0, shown.ball.vel.x);
   // Ball 2.0: bei Tor oder hartem Pfostentreffer zuckt das Bild um genau ein internes Pixel
   // (nur Darstellung; die Kameraführung selbst bleibt, wie sie ist).
   const shake = view.ballView?.shakeOffset(dt) ?? 0;
@@ -599,7 +701,8 @@ function frame(now) {
     setEmissiveLevel(pixel.quality.emissive);
     lightMood = null;
     pixel.renderIndoor(pubView.scene, pubView.camera, PUB_LOOK, { moving: true }); // eigenes Licht, nicht das des Platzes
-  } else {
+  } else if (!skipping || resized) {
+    resized = false;
     updateLighting();
     pixel.render(scene, rig.camera, { moving: !(subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) });
   }

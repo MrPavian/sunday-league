@@ -2,6 +2,7 @@
 // Autoalarm, Polizei wegen Lärm, Gewitter, Rasensprenger, Schiri verletzt, Taube, Krähe.
 // Die Uhr steht, solange ein Vorfall läuft. Alles deterministisch über einen
 // eigenen Zufallsstrom, damit Spiele ohne Vorfall unverändert bleiben.
+import { sideMap } from '../core/sidemap.js';
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { clamp, dist2d, hypot, norm, rotate } from '../core/math.js';
@@ -827,7 +828,7 @@ function glide(e, t, speed, dt) {
 // Wie walk, aber nur auf freiem Weg (Hindernisse des Spielorts, siehe shelter.js): Umweg um Ecken, und wer das Ziel nicht
 // erreichen kann (es liegt in oder hinter einem Hindernis), bleibt stehen. Rückgabe: false = steht fest.
 // Der Wegpunkt wird einige Bilder lang gemerkt (spart Rechenzeit), nichts davon liegt im Spielstand.
-const plans = new WeakMap();
+const plans = sideMap();
 function walkFree(m, e, target, speed, dt, dog = false) {
   const obs = walkObstacles(m.pitch, dog);
   if (!obs.length) {

@@ -11,6 +11,7 @@ export function createRng(seed = 1) {
   };
   return {
     next,
+    state: () => s, // Stand für Kopien (sim/replay.js): createRng(rng.state()) würfelt genau so weiter
     range: (a, b) => a + (b - a) * next(),
     int: (a, b) => Math.floor(a + (b - a + 1) * next()),
     chance: (p) => next() < p,

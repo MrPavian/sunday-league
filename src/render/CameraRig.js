@@ -68,6 +68,18 @@ export class CameraRig {
     return it.lookZ * w;
   }
 
+  // Zweite Perspektive für die Tor-Wiederholung (sim/highlights.js): Dieselbe Kamera schaut um turn (rad) um die Hochachse gedreht und
+  // um den Faktor lift höher aufs Geschehen, mit festem Ausschnitt zoom. Ohne Angaben zurück auf die Spielkamera.
+  setAngle(turn = 0, lift = 1, zoom = 1) {
+    this.home ??= this.offset.clone();
+    this.offset.copy(this.home).multiply(new THREE.Vector3(1, lift, 1)).applyAxisAngle(new THREE.Vector3(0, 1, 0), turn);
+    this.camera.position.copy(this.offset);
+    this.camera.lookAt(0, 0, 0);
+    this.turned = turn !== 0;
+    this.zoomNow = zoom;
+    this.snap = true;
+  }
+
   // Näher heran (f < 1) oder zurück (f = 1), weich mit rate (1/s) – z. B. beim Elfmeter auf den Schützen (render/mood.js).
   setZoom(f = 1, rate = 2.5) {
     this.zoomWant = f;
@@ -100,9 +112,11 @@ export class CameraRig {
     // Mit Vorausschau (lead > 0) zusätzlich ein Stück in Flugrichtung des Balls: Die Kamera hängt dem Ball sonst um ≈ vx/4 hinterher
     // (Folgerate 4/s) – lange Pässe auf dem Großfeld (bis 24 m/s) liefen aus dem Bild (gemessen: Ball 7 % der Spielzeit nicht im Bild).
     const flight = lead > 0 ? Math.max(-VEL_LEAD_MAX, Math.min(VEL_LEAD_MAX, vx * VEL_LEAD)) : 0;
-    const tx = Math.max(-maxX, Math.min(maxX, x + this.leadX + flight));
-    const tz = Math.max(-bounds.z, Math.min(bounds.z, z * 0.35)) + look;
-    const k = this.intro ? 1 : 1 - Math.exp(-dt * 4);
+    // Gedrehte Kamera (setAngle): direkt am Ball, die Grenzen gelten nur für den Blick von der Seite.
+    const tx = this.turned ? x : Math.max(-maxX, Math.min(maxX, x + this.leadX + flight));
+    const tz = this.turned ? z : Math.max(-bounds.z, Math.min(bounds.z, z * 0.35)) + look;
+    const k = this.intro || this.snap ? 1 : 1 - Math.exp(-dt * 4); // snap: Bildschnitt, sofort am Ball
+    this.snap = false;
     this.target.x += (tx - this.target.x) * k;
     this.target.z += (tz - this.target.z) * k;
 

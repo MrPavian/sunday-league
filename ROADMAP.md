@@ -970,9 +970,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Fenster 8 s vor bis 5 s nach dem Ereignis, Spielwerte): ganzes Spiel 10:09 min, Schlüsselszenen heute 7:14, nur Tore 0:47,
     Tore und große Chancen 1:30, dazu Fouls und Karten 2:26, dazu alle Schüsse 4:39. Offen: Rechenzeit am Handy; bei „nur Tore“
     verrät jede Szene das Ergebnis.
+    🟡 **2026-12-22 gebaut** (`sim/replay.js` kopiert ein laufendes Spiel, `sim/highlights.js` Regie, `ui/SceneOverlay.js`, Auswahl in
+    den Einstellungen und im Spiel unter „Info“; Tests `replay`, `highlights`). Voreinstellung „Ganzes Spiel“: unverändert. Härtetest:
+    368 Kopien auf allen acht Plätzen laufen 20 s bitgleich weiter. Halbzeit, Lagekarten, Vorfälle, eigene Verletzte und
+    Elfmeterschießen werden nie übersprungen. Offen: Rechenzeit am echten Handy; auf kleinen Plätzen spart „Alles Wichtige“ kaum Zeit.
 65. **Wiederholungen und Spielzusammenfassung** (M, Nutzerentscheid 2026-12-22; Technik gemeinsam mit 64): Tore in Zeitlupe aus einer
     zweiten Kamera, nach dem Abpfiff die besten Szenen des Spiels, im Kreisblatt das Tor des Monats. Heute gibt es keine
     Wiederholung (nur eine Idee im Archiv, 8.2). Nur Darstellung, das Spiel bleibt bitgleich; überspringbar.
+    🟡 **2026-12-22 Tor-Wiederholung gebaut** (mit 64; Zeitlupe um den Schuss, zweite Kamera, Tippen überspringt), Schalter in den
+    Einstellungen, aus. Offen: Zusammenfassung nach dem Abpfiff, Tor des Monats.
 66. **Eingespielte Spielidee** (L, Nutzerentscheid 2026-12-22; nach dem Taktik-Kern, Punkt 63): Was die Mannschaft über Wochen übt,
     sitzt; ein plötzlicher Wechsel der Spielweise bringt erst einmal Fehler. Heute verbessert das Training nur Spielerwerte
     (`career/teamtraining.js`), ein Stilwechsel kostet im Spiel nichts. Schalter aus, messen, Nutzerentscheid; Werte sind Spielwerte.
