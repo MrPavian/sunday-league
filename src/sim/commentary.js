@@ -40,7 +40,7 @@ const pools = {
       '{team} drückt jetzt aufs Tempo.',
       'Zweikampf an der Seitenlinie. Keiner will zurückstecken.',
       'Ein Zuschauer ruft: „Spielt doch mal flach!“',
-    , 'Der Ball ist mehr in der Luft als auf dem Boden.', '{team} sortiert sich neu.', 'Die Ersatzbank zählt die Minuten.', 'Langer Ball, kurzer Applaus.'],
+      'Der Ball ist mehr in der Luft als auf dem Boden.', '{team} sortiert sich neu.', 'Die Ersatzbank zählt die Minuten.', 'Langer Ball, kurzer Applaus.'],
     [
       '{team} knock it around at the back. Up front they are waiting for ideas.',
       'Lots of midfield, not much penalty box.',
@@ -50,7 +50,7 @@ const pools = {
       '{team} are upping the tempo now.',
       'A tussle on the touchline. Nobody wants to back down.',
       'A spectator shouts: "Keep it on the floor!"',
-    , 'The ball spends more time in the air than on the ground.', '{team} are regrouping.', 'The bench is counting the minutes.', 'Long ball, short applause.'],
+      'The ball spends more time in the air than on the ground.', '{team} are regrouping.', 'The bench is counting the minutes.', 'Long ball, short applause.'],
   ),
 };
 
