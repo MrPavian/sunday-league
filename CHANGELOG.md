@@ -6,6 +6,22 @@ Was sich in Sunday League geändert hat – neueste Lieferung oben, in normaler 
 Die jüngsten Wochen stehen ausführlich da, die frühen Tage des Spiels (25. September bis 6. Oktober) kompakt.
 Im Spiel findest du dieselben Highlights unter **Einstellungen → Was ist neu**.
 
+## 2026-12-23-1 – Höhepunkte und Zeitlupe, echter am Ball, kürzere Spiele auf dem Großfeld
+
+### Neu
+- **Höhepunkte in 3D** (sim/highlights.js, sim/replay.js, ROADMAP 64): Auswahl Ganzes Spiel (Voreinstellung), Alles Wichtige, Höhepunkte, Nur Tore. Das Ergebnis ist in jeder Ansicht dasselbe.
+- **Tor-Wiederholung** (ROADMAP 65): Zeitlupe aus einer zweiten Kamera, überspringbar, voreingestellt aus.
+- **Fußflächen** (sim/footwork.js `FOOT`, docs/AUDIT-REALISM-2.0.md 4b): eigene Bewegungen für Innenseite, Innenspann, Spann, Außenrist, Picke und Hacke; Drehrichtung nach Fuß, Tempo und Genauigkeit nach Fläche, je Platz ausgeglichen.
+
+### Geändert
+- **Ballannahme** (sim/firsttouch.js `FIRST_TOUCH`, docs/TAKTIK-KERN-08-VERTEILUNG.md 3c): Fehlerquote nach Richtung, Höhe und Gegnerdruck; insgesamt etwa gleich viele Fehler.
+- **Großfeld** 2 × 4 statt 2 × 5 Minuten; **Ermüdung** für kurze Spiele neu eingemessen (etwa −20 % schnelle Läufe zum Ende).
+- **Schusswahl** nach Chancenwert und **Torwart** gegen Fernschüsse (Großfeld, ROADMAP 62).
+
+### Behoben
+- Der **Liveticker** stürzte in etwa jedem zehnten Spiel ab (leere Textzeile, seit 2026-12-20).
+- In 3D schossen **Rechtsfüße mit dem linken Bein** und umgekehrt; „Zieht nach innen“ galt auf der verkehrten Seite.
+
 ## 2026-12-21-1 – Flügelspiel mit Plan, Torwart und Zweikämpfe lebendiger
 
 ### Geändert

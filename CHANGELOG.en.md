@@ -6,6 +6,22 @@ What has changed in Sunday League – newest delivery first, in plain player lan
 The most recent weeks are covered in detail, the early days of the game (25 September to 6 October) briefly.
 In the game, the same highlights are under **Settings → What's new**.
 
+## 2026-12-23-1 – Highlights and slow motion, truer on the ball, shorter full-size matches
+
+### New
+- **Highlights in 3D** (sim/highlights.js, sim/replay.js, ROADMAP 64): choose full match (default), key events, highlights or goals only. The result is the same in every view.
+- **Goal replays** (ROADMAP 65): slow motion from a second camera, can be skipped, off by default.
+- **Foot surfaces** (sim/footwork.js `FOOT`, docs/AUDIT-REALISM-2.0.md 4b): separate movements for inside, inner instep, instep, outside, toe and heel; curl follows the foot, pace and accuracy follow the surface, balanced per pitch.
+
+### Changed
+- **First touch** (sim/firsttouch.js `FIRST_TOUCH`, docs/TAKTIK-KERN-08-VERTEILUNG.md 3c): errors depend on direction, height and pressure; about as many errors overall.
+- **Full-size pitch** 2 × 4 instead of 2 × 5 minutes; **fatigue** recalibrated for short matches (about −20 % fast runs towards the end).
+- **Shot choice** by chance value and **keepers** against long shots (full-size pitch, ROADMAP 62).
+
+### Fixed
+- The **live ticker** crashed in roughly one match in ten (empty text line, since 2026-12-20).
+- In 3D, **right-footers shot with their left leg** and vice versa; “cuts inside” applied to the wrong side.
+
 ## 2026-12-21-1 – Wing play with a plan, livelier keepers and duels
 
 ### Changed
