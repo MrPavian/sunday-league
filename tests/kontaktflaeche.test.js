@@ -1,11 +1,11 @@
 // Kontaktfläche des Fußes (src/sim/footwork.js, docs/AUDIT-REALISM-2.0.md 4b): Fuß und Fläche folgen aus der Lage, die Drehrichtung
-// des Balls aus Fuß und Fläche. Schalter FOOT aus: Drehrichtung wie vorher gewürfelt (bitgleich, scripts/fis-hash.mjs).
+// des Balls aus Fuß und Fläche. Schalter FOOT aus: Drehrichtung gewürfelt, Fläche ohne Wirkung (scripts/fis-hash.mjs).
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { animatePlayer, createPlayerModel } from '../src/render/PlayerModel.js';
 import { KICK_SURF } from '../src/render/player/poses.js';
 import { BALL_RADIUS, createBall, stepBall } from '../src/sim/ball.js';
-import { FOOT, footFor, footFx, kickAngle, passSurface, plannedSurface, shotSurface, spinSign, SURF } from '../src/sim/footwork.js';
+import { FOOT, FOOT_MEAN, footFor, footFx, kickAngle, passSurface, plannedSurface, shotSurface, spinSign, SURF } from '../src/sim/footwork.js';
 import { footOf } from '../src/sim/habits.js';
 import { PITCHES } from '../src/sim/pitch.js';
 
@@ -13,19 +13,25 @@ const named = (foot) => Array.from({ length: 200 }, (_, i) => `Spieler ${i}`).fi
 const player = (foot) => ({ name: named(foot), pos: { x: 0, z: 0 }, facing: { x: 1, z: 0 } }); // Blick +x: rechts ist +z
 
 describe('Kontaktfläche des Fußes', () => {
-  it('Schalter aus (Nutzerentscheid zum Einschalten steht aus)', () => {
-    expect(FOOT.on).toBe(false);
+  it('Schalter an (Nutzerentscheid 2026-12-22)', () => {
+    expect(FOOT).toEqual({ on: true, spin: true, effect: true });
   });
 
-  it('Wirkung nur mit beiden Schaltern: Innenseite genauer und langsamer als der Vollspann', () => {
-    expect(footFx('shot', 'aim', 'innen')).toBe(1);
-    Object.assign(FOOT, { on: true, effect: true });
+  it('Wirkung nur mit beiden Schaltern: Innenseite genauer und langsamer als der Vollspann, je Platz ausgeglichen', () => {
+    const pitches = Object.values(PITCHES).filter((p) => FOOT_MEAN[p.id]);
+    expect(pitches.length).toBe(Object.keys(FOOT_MEAN).length);
+    FOOT.effect = false;
     try {
-      expect(footFx('shot', 'aim', 'innen')).toBeLessThan(footFx('shot', 'aim', 'spann'));
-      expect(footFx('shot', 'speed', 'innen')).toBeLessThan(footFx('shot', 'speed', 'spann'));
-      expect(footFx('pass', 'aim', 'innen')).toBeLessThan(footFx('pass', 'aim', 'spann'));
+      expect(footFx('aim', 'innen', PITCHES.grossfeld)).toBe(1);
+      FOOT.effect = true;
+      for (const pitch of pitches) {
+        for (const what of ['aim', 'speed', 'pass']) expect(footFx(what, 'innen', pitch)).toBeLessThan(footFx(what, 'spann', pitch));
+      }
+      // Hinterhof: fast alles Innenseite – ihr Faktor liegt nah bei 1, der Vollspann wäre dort ungewöhnlich hart.
+      expect(Math.abs(footFx('speed', 'innen', PITCHES.hinterhof) - 1)).toBeLessThan(0.03);
+      expect(footFx('speed', 'innen', { id: 'stadion', base: 'grossfeld' })).toBe(footFx('speed', 'innen', PITCHES.grossfeld));
     } finally {
-      Object.assign(FOOT, { on: false, effect: false });
+      FOOT.effect = true;
     }
   });
 

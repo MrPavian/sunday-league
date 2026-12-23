@@ -48,7 +48,9 @@ describe('Abwehrkette auf einer Linie', () => {
     // mit BUILD_SAFE.gk lagen 901–912 bei 0,951. Über 901–948 im Mittel 0,913 (ohne 0,910).
     // 48 statt 24 Seeds (Nutzerentscheid 2026-12-09): Mit dem Wandspieler (profiles.js WALL) 901–924 bei 0,953, 925–948 bei 0,924;
     // ohne 0,920 / 0,879. Mittel über 48 Seeds 0,938 (ohne 0,900) – die Kette wird leicht weniger flach.
-    const seeds = Array.from({ length: 48 }, (_, i) => 901 + i);
+    // 96 statt 48 Seeds (Nutzer-OK 2026-12-23): Mit FOOT (Fußflächen) 901–948 bei 0,979, 901–996 bei 0,916, über 144 Seeds 0,911 (ohne
+    // FOOT 0,942 bzw. 0,932 über 144) – je 12er-Gruppe 0,87–1,08. Beim Umbau der Abwehr (Taktik-Kern) neu prüfen.
+    const seeds = Array.from({ length: 96 }, (_, i) => 901 + i);
     const on = spread('grossfeld', seeds, true);
     const off = spread('grossfeld', seeds, false);
     expect(on.spread).toBeLessThan(off.spread * 0.95); // gemessen 4,7 gegen 6,0 m (40 Spiele, vor LINE_TRAP)

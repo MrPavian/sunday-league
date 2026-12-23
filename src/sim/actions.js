@@ -301,12 +301,12 @@ function shoot(m, p, a, fatigue) {
   const sigma = (0.025 + aimSlope() * (1 - cap1(vs(m, p, 'shooting')))) /* Streuung je Wertpunkt: shotaim.js SHOT_AIM.slope */ * errScale(vs(m, p, 'shooting')) + 0.08 * STAMINA.skill * fatigue + 0.05 * power + (hammer ? 0.03 : 0) + (p.id === m.controlledId ? 0 : 0.005 + (aiSkill(m, p) < 1 ? 0.05 : aiSkill(m, p) > 1 ? -0.015 : 0));
   let sigmaAll = SHOT_AIM.on ? sigma * aimFactor(m, p) : sigma; // Schusswert skaliert die ganze Streuung (shotaim.js SHOT_AIM.factor)
   if (FAR_SHOT.on && FAR_SHOT.acc && !a.placed) sigmaAll *= 1 + FAR_SHOT.acc * farBeyond(m, Math.hypot(attackDir(m, p.team) * m.pitch.halfLength - p.pos.x, p.pos.z)); // Fernschuss streut mehr
-  sigmaAll *= footFx('shot', 'aim', p.kickSurf);
+  sigmaAll *= footFx('aim', p.kickSurf, m.pitch);
   // Elfmeter: in Ruhe platziert, ohne Gegner am Fuß – deutlich weniger Streuung.
   // Ebene 3: Wer bedrängt abzieht, streut mehr – nervöse Spieler noch mehr.
   // Direktabnahme und Schuss aus der Drehung sind schwerer zu platzieren.
   dir = rotate(dir, rng.gauss() * sigmaAll * (isShaken(m, p) ? HUMAN.shakenAim : 1) * (a.placed ? 0.35 : pressureChaos(m, p)) * (a.first ? 1.2 : 1) * (a.turn ? 1.25 : 1) * (flat?.aimBoost ?? 1) * clutchAim(m, p));
-  let speed = (8 + 18 * power) * (0.85 + 0.15 * soft(p.attrs.shooting)) * (hammer ? 1.15 : 1) * (flat?.shotBoost ?? 1) * footFx('shot', 'speed', p.kickSurf);
+  let speed = (8 + 18 * power) * (0.85 + 0.15 * soft(p.attrs.shooting)) * (hammer ? 1.15 : 1) * (flat?.shotBoost ?? 1) * footFx('speed', p.kickSurf, m.pitch);
   let vy = 0.8 + 5 * power * power + Math.abs(rng.gauss()) * 1.2 * (1 - cap1(vs(m, p, 'shooting'))) * power;
   const lob = a.overWall && a.target ? overWall(m, p, a.target) : null;
   if (lob) ({ speed, vy } = lob);
@@ -563,7 +563,7 @@ function pass(m, p, a, fatigue, fromHands) {
       if (BALL_AIR.on && vy > 1) speed *= Math.exp(BALL_AIR.beta * BALL_AIR.cd * speed * (2 * vy / 9.81));
     }
     p.kickSurf = passSurface({ angle: kickAngle(p.facing, dir, p.kickSide), d: dist2d(p.pos, target.pos), v: speed, near: nearestFoe(m, p), lofted: !!a.lofted });
-    const sigma = (fromHands ? 1 : footFx('pass', 'aim', p.kickSurf)) * ((0.02 + 0.12 * (1 - cap1(vs(m, p, 'passing')))) * errScale(vs(m, p, 'passing')) + 0.05 * STAMINA.skill * fatigue) * (eye ? 0.5 : 1) * (hasTrait(p, 'ex_profi') ? 0.6 : 1) * (hasProfile(p, 'spielmacher') ? 0.85 : 1) * pressureChaos(m, p) * pressCrowd(m, p) * clutchAim(m, p);
+    const sigma = (fromHands ? 1 : footFx('pass', p.kickSurf, m.pitch)) * ((0.02 + 0.12 * (1 - cap1(vs(m, p, 'passing')))) * errScale(vs(m, p, 'passing')) + 0.05 * STAMINA.skill * fatigue) * (eye ? 0.5 : 1) * (hasTrait(p, 'ex_profi') ? 0.6 : 1) * (hasProfile(p, 'spielmacher') ? 0.85 : 1) * pressureChaos(m, p) * pressCrowd(m, p) * clutchAim(m, p);
     const fwd = dir;
     dir = rotate(dir, rng.gauss() * sigma);
     // Hoher Ball von der Grundlinie (Ecke): Die Streuung darf ihn nicht direkt hinter die Linie schicken.

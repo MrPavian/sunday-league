@@ -10,27 +10,41 @@
 // Bezug Häufigkeit (Pässe, EM 2012, Mitschke/Milani 2014, https://lida.sport-iat.de/dfb/Record/4034768?lng=en): Innenseite 59,6 %,
 // Innenspann 14,6 %, Spann 9,1 %, übrige (Außenrist, Zehen, Kopf …) 16,7 %. Alle Grenzen in SURF sind Spielwerte.
 //
-// Schalter FOOT (aus = bitgleich). spin – die Drehrichtung von Flanke und Freistoß folgt aus Fuß und Fläche statt aus dem Zufall:
+// Schalter FOOT, an seit 2026-12-22 (Nutzerentscheid; Messung docs/AUDIT-REALISM-2.0.md 4b), aus = bitgleich. spin – die Drehrichtung von Flanke und Freistoß folgt aus Fuß und Fläche statt aus dem Zufall:
 // Der Rechtsfuß dreht den Ball mit dem Innenspann nach links, der Linksfuß nach rechts, der Außenrist umgekehrt.
 // effect – die Fläche wirkt auf Tempo (nur Schuss) und Streuung (FOOT_FX). Kein Abzug für den schwachen Fuß: Profis nutzen ihn selten,
 // aber nicht schlechter (Carey u. a. 2001, https://pubmed.ncbi.nlm.nih.gov/11695507); für Amateure kein Messwert gefunden.
 import { footOf } from './habits.js';
 
-export const FOOT = { on: false, spin: true, effect: false };
+export const FOOT = { on: true, spin: true, effect: true };
 
-// Wirkung je Fläche als Faktor auf die geeichten Werte in actions.js. HERGELEITET aus Sterzing u. a. (19 erfahrene Spieler,
+// Wirkung je Fläche im Verhältnis zum Vollspann. HERGELEITET aus Sterzing u. a. (19 erfahrene Spieler,
 // https://ojs.ub.uni-konstanz.de/cpa/article/view/3241/3043): Höchsttempo Vollspann 103, Innenspann 101, Innenseite 90 km/h; Abweichung
-// beim genauen Schuss 46 / 40 / 29 cm. Verhältnisse zum Vollspann (Tempo 1 / 0,98 / 0,87; Streuung 1 / 0,86 / 0,63), geteilt durch
-// das Mittel nach den Anteilen im Spiel (8 Spiele Großfeld), damit Tempo und Streuung im Schnitt gleich bleiben.
-// Außenrist, Picke, Hacke: Spielwerte (die Picke ist ungenauer als der Spann, ebd.; Zahlen dazu nicht gefunden).
+// beim genauen Schuss 46 / 40 / 29 cm. Außenrist, Picke, Hacke: Spielwerte (die Picke ist ungenauer als der Spann, ebd.; Zahlen dazu
+// nicht gefunden). speed, aim – Tempo und Streuung beim Schuss; pass – Streuung beim Pass (Passtempo bleibt).
 export const FOOT_FX = {
-  shot: {
-    speed: { innen: 0.89, innenspann: 1, spann: 1.03, picke: 0.95 },
-    aim: { innen: 0.7, innenspann: 0.95, spann: 1.1, picke: 1.4 },
-  },
-  pass: { aim: { innen: 0.87, innenspann: 1.19, spann: 1.39, aussen: 1.39, hacke: 1.8 } },
+  speed: { innen: 0.87, innenspann: 0.98, spann: 1, picke: 0.93 },
+  aim: { innen: 0.63, innenspann: 0.86, spann: 1, picke: 1.27 },
+  pass: { innen: 0.63, innenspann: 0.86, spann: 1, aussen: 1, hacke: 1.3 },
 };
-export const footFx = (kind, what, surf) => (FOOT.on && FOOT.effect ? FOOT_FX[kind][what][surf] ?? 1 : 1);
+// Mittel dieser Verhältnisse je Platz nach den Anteilen im Spiel (14–24 Spiele je Platz, 225–958 Schüsse, 2026-12-22). Geteilt durch
+// dieses Mittel bleiben Tempo und Streuung im Schnitt wie geeicht. Je Platz, weil im Hinterhof 81 % der Schüsse mit der Innenseite
+// kommen, auf dem Großfeld 23 %: Mit einem Mittel für alle fielen auf den vier kleinsten Plätzen 0,25–0,67 Tore je Spiel weniger.
+export const FOOT_MEAN = {
+  hinterhof: { speed: 0.88, aim: 0.75, pass: 0.79 },
+  parkplatz: { speed: 0.91, aim: 0.75, pass: 0.76 },
+  park: { speed: 0.91, aim: 0.74, pass: 0.78 },
+  ascheplatz: { speed: 0.93, aim: 0.77, pass: 0.77 },
+  rasenplatz: { speed: 0.95, aim: 0.85, pass: 0.74 },
+  sportplatz: { speed: 0.96, aim: 0.87, pass: 0.73 },
+  grossfeld: { speed: 0.97, aim: 0.88, pass: 0.71 },
+  halle: { speed: 0.91, aim: 0.76, pass: 0.75 },
+};
+// Faktor auf die geeichten Werte in actions.js; ohne Schalter 1.
+export function footFx(what, surf, pitch) {
+  if (!(FOOT.on && FOOT.effect)) return 1;
+  return (FOOT_FX[what][surf] ?? 1) / (FOOT_MEAN[pitch.base ?? pitch.id] ?? FOOT_MEAN.rasenplatz)[what];
+}
 
 // other – so weit (m) liegt der Ball auf der Seite des schwachen Fußes, bis er ihn nimmt (wie render/reactions.js WEAK_FOOT);
 // Winkel in Grad zwischen Blick und Ballrichtung, d in m, v in m/s, near – nächster Gegner in m.

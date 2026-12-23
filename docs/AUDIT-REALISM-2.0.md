@@ -112,9 +112,9 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
    alles (`poses.js` `kickPose`, Pass = kleinere Ausholbewegung).
    Teile: (a) Drehrichtung aus Fuß und Seite; (b) Pose je Fläche, nur Darstellung, bitgleich; (c) Fläche wirkt auf Tempo und
    Streuung, Schalter aus, messen. Die Fläche wählt der Spieler aus der Lage, kein neuer Trainerbefehl.
-   🟡 **Stand 2026-12-22:** (b) gebaut (`sim/footwork.js` wählt Fuß und Fläche, `render/player/poses.js` `KICK_SURF`), dazu der
+   ✅ **2026-12-22 gebaut, gemessen, eingeschaltet** (Nutzerentscheid „beide“): (b) gebaut (`sim/footwork.js` wählt Fuß und Fläche, `render/player/poses.js` `KICK_SURF`), dazu der
    Fehler behoben, dass Rechtsfüße in 3D mit dem linken Bein schossen (`render/reactions.js` `legPref`) und das Schussbein bis zu
-   20 cm in den Boden tauchte. (a) und (c) gebaut, Schalter `FOOT` (`spin`, `effect`) aus, auf dem Großfeld gemessen (unten). Anteile im Spiel (8 Spiele Großfeld, Pässe): Innenseite
+   20 cm in den Boden tauchte. (a) und (c) mit Schalter `FOOT` (`spin`, `effect`), Messung unten. Anteile im Spiel (8 Spiele Großfeld, Pässe): Innenseite
    70,7 %, Innenspann 13,0 %, Außenrist 8,5 %, Spann 7,3 %, Hacke 0,5 %; Schüsse: Spann 55 %, Innenspann 30,5 %, Innenseite 13,7 %,
    Picke 0,8 %. Schwacher Fuß 16,8 % der Abspiele. **Kein Abzug für den schwachen Fuß:** Profis nutzen ihn selten, aber nicht
    schlechter ([Carey u. a. 2001](https://pubmed.ncbi.nlm.nih.gov/11695507)); für Amateure wurde kein Messwert gefunden.
@@ -128,8 +128,22 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 
    Kein Unterschied ist gesichert (höchstens 1,8 Standardfehler). Flanken und Ecken mit (a), 160 Spiele: Ecken ins Aus oder
    unberührt 23 → 17 %, mit Effet 100 → 72 % (Ecken vom Tor weg bekommen nur so viel Effet, dass der Ball im Feld startet), Tor
-   binnen 8 s nach einer Ecke 6,0 → 9,2 % (1,5 Standardfehler, beobachten). Offen: die sieben kleineren Plätze – dort liegen fast alle
-   Schüsse unter 14 m und kämen mit der Innenseite –, danach Nutzerentscheid.
+   binnen 8 s nach einer Ecke 6,0 → 9,2 % (1,5 Standardfehler, beobachten).
+
+   Kleinere Plätze: Dort kommen die meisten Schüsse mit der Innenseite (Hinterhof 81 %, Großfeld 23 %). Mit einem Mittel für alle
+   Plätze fielen auf den vier kleinsten 0,25–0,67 Tore je Spiel weniger (je 100 Spiele). Deshalb teilt `FOOT_MEAN` Tempo und
+   Streuung je Platz durch das Mittel der dortigen Anteile. Danach, beide Teile an:
+
+   | Platz | Tore aus → an | Spiele je Spalte |
+   |---|---|---|
+   | Hinterhof / Parkplatz | 3,71 → 3,60 / 2,63 → 2,56 | 200 |
+   | Park / Ascheplatz | 2,47 → 2,43 / 4,11 → 3,94 | 200 |
+   | Rasenplatz / Sportplatz | 3,49 → 3,65 / 4,08 → 3,85 | 200 |
+   | Halle | 2,79 → 2,71 | 200 |
+   | Großfeld | 2,69 → 2,58 | 800 |
+
+   Kein Unterschied ist gesichert (höchstens 1,4 Standardfehler); die sieben kleineren Plätze zusammen −0,07 ± 0,07 Tore je Spiel,
+   Großfeld Remis 25,3 → 26,0 %, 0:0 6,4 → 8,4 % (1,5 Standardfehler).
    Bezug Häufigkeit: 28.271 Pässe EM 2012 – Innenseite 59,6 %, Innenspann 14,6 %, Spann 9,1 %, übrige (Außenrist, Zehen, Kopf …)
    16,7 % ([Mitschke/Milani 2014](https://lida.sport-iat.de/dfb/Record/4034768?lng=en)). Bezug Tempo/Genauigkeit (19 erfahrene
    Spieler): Vollspann 103, Innenspann 101, Innenseite 90 km/h; mittlere Abweichung beim genauen Schuss 46 / 40 / 29 cm
