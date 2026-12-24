@@ -52,8 +52,23 @@ Eingeschaltet 2026-12-24 (Nutzerentscheid). Wirkung auf die Ergebnisse, 800 Spie
 | Pressing | +0,16 | +0,16 |
 | Mauern | −0,06 | +0,05 |
 
-Offen: „Ausgewogen“ ist der schwächste Stil. Der Rückgang um 0,22 liegt bei gut einem Standardfehler (0,17), ist also noch nicht
-gesichert – als Nächstes mit anderen Startwerten prüfen.
+**Nachprüfung mit neuen Paarungen (2026-12-24):** Die 800 Spiele oben nutzen immer dieselben Paarungen; „Ausgewogen“ hatte dort die
+schwächeren Kader (0,01 Kaderstärke = 0,17 Tore je Spiel). 600 neue Spiele von „Ausgewogen“ mit im Mittel gleich starken Kadern: −0,05 ± 0,07
+(xG −0,11 ± 0,04). 800 neue Spiele aller Stile: 2,76 Tore, 25,1 % mit 0/1 Tor, 15,1 % mit 5+, 7,1 % mit 6+, Außenseiter gewinnt 24,7 %.
+Stilstärke um Kader, Heimvorteil und Gegnerstil bereinigt (lineares Modell):
+
+| Tore je Spiel gegen den Durchschnitt | alte 800 (±0,11) | neue 800 (±0,11) | beide (±0,08) |
+|---|---|---|---|
+| Ausgewogen | −0,24 | −0,12 | −0,18 |
+| Offensiv | −0,12 | −0,08 | −0,10 |
+| Konter | +0,24 | +0,12 | +0,18 |
+| Flügelspiel | +0,12 | +0,19 | +0,16 |
+| Kurzpass | −0,14 | −0,12 | −0,13 |
+| Pressing | +0,15 | −0,01 | +0,07 |
+| Mauern | +0,00 | +0,01 | +0,01 |
+
+Alle Stile liegen innerhalb ±0,2 Toren je Spiel. „Ausgewogen“ bleibt mit allen drei Messungen zusammen etwa 0,1 im Minus, keine Änderung
+nötig. Lehre: Stile künftig auf neuen Paarungen messen und um die Kaderstärke bereinigen.
 
 Befehle (24 Spiele je Fassung) unverändert: „Sicher“ +21,6 → +20,5 % Pässe, Hinweis „Pressing greift“ in 22 → 23 von 24 Spielen. Zwei
 Tests hatten dafür zu wenige Spiele und wurden mit Nutzer-OK geändert: `sicher.test.js` 10 statt 3 Spiele, Schwelle 1,10 statt 1,15,

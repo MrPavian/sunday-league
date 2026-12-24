@@ -927,8 +927,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Strafraum 46 → 63 %, Ecken 1,3 → 2,5 je Spiel, 2,66 Tore; Konter und Mauern abgeschwächt.
     ✅ **Kopfballtore, 2026-12-24 eingeschaltet** (`src/sim/headshot.js` `HEAD_SHOT`, `docs/TAKTIK-KERN-10-KOPFBALL.md`, `tests/headshot.test.js`):
     Kopfbälle weiter in die Ecke, volles Flankentempo, Torwart öfter geschlagen. Großfeld: Kopfballtore 0,125 → 0,19 je Spiel, gehalten 36 →
-    19 % (echt 19), 2,78 Tore, 23,4 % Spiele mit 0/1 Tor, 15,6 % mit 5+. Mehr Spiel über außen kostete Tore und wurde verworfen. Offen:
-    Ausgewogen schwächster Stil (−0,32), Zahl der Flanken halb so hoch wie echt.
+    19 % (echt 19), 2,78 Tore, 23,4 % Spiele mit 0/1 Tor, 15,6 % mit 5+. Mehr Spiel über außen kostete Tore und wurde verworfen. Alle
+    Stile mit neuen Paarungen und um die Kaderstärke bereinigt innerhalb ±0,2 Tore je Spiel. Offen: Zahl der Flanken halb so hoch wie echt.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
