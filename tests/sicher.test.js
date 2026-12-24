@@ -53,9 +53,11 @@ describe('Befehl Sicher / Ball halten', () => {
   });
 
   it('mit dem Befehl spielt die Mannschaft mehr Pässe', () => {
+    // 10 Spiele: Gemessen +21 % (48 Spiele). Mit 3 Spielen und Schwelle 1,15 schlug der Test in 28 % der Fälle grundlos an,
+    // mit 10 Spielen und 1,10 in 2 % – und ein wirkungsloser Befehl rutscht in 1,6 statt 4,4 % durch.
     let off = 0, on = 0;
-    for (const seed of [31001, 31002, 31003]) { off += passes(false, seed); on += passes(true, seed); }
-    expect(off).toBeGreaterThan(150);
-    expect(on).toBeGreaterThan(off * 1.15);
-  }, 180000);
+    for (let seed = 31001; seed <= 31010; seed++) { off += passes(false, seed); on += passes(true, seed); }
+    expect(off).toBeGreaterThan(500);
+    expect(on).toBeGreaterThan(off * 1.1);
+  }, 480000);
 });

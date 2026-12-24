@@ -35,5 +35,7 @@ Bessere Kopfbälle allein heben die Kopfballtore höchstens um etwa 0,02 je Spie
 Kopfball-Abschlüsse überhaupt (1,7 statt 4 je Spiel, kaum aus der Nähe), und das hängt an Flanken (7,5 je Spiel, Premier League 22,4)
 und an Ecken (2,9 je Spiel, echt 9,6–10,3). `HEAD_SHOT` bleibt aus; der Code bleibt.
 
+**Nachtrag 2026-12-24:** mit neuen Werten und Torwart-Anteil eingeschaltet, siehe `TAKTIK-KERN-10-KOPFBALL.md`.
+
 ## E. Risiken
 Mit Schalter aus keine.

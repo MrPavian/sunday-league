@@ -370,7 +370,7 @@ Vorgehen (wie bisher: je Rolle eine Teilschicht mit Schalter, Standard aus, einz
    0,33 Tore; im Ballbesitz 16 m vor dem Ball, etwa 6 m vor der letzten Linie.
    **Kopfball 2026-12-07** (`docs/FIS-2.0-32-KOPFBALL.md`): `HEAD_SHOT` (aus) – Kopfball weiter in die Ecke bzw. mehr Tempo: Kopfballtore
    0,06 → höchstens 0,085 je Spiel, im Rauschen. Es fehlen Kopfball-Abschlüsse überhaupt (1,7 statt 4 je Spiel), also Flanken (7,5 statt
-   22,4) und Ecken (2,9 statt 9,6–10,3).
+   22,4) und Ecken (2,9 statt 9,6–10,3). Seit 2026-12-24 mit neuem Torwart-Anteil an, siehe Punkt 63.
 3. **Mittelfeld (6, 8, 10, FL):** 6 vor der Abwehr (absichern, Passwege zustellen, verteilen); 8 nachrücken, zweite Bälle; 10 zwischen
    den Linien, Steilpass, Abschluss vom Strafraumrand; Flügel Breite halten, 1-gegen-1, Flanke.
    **Flügel 2026-12-07** (Großfeld, `widediag`/`hdrdiag` 200 Spiele): Nur 27,5 % der Ballbesitze im letzten Drittel laufen über außen
@@ -924,7 +924,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ✅ **Öfter in den Strafraum, 2026-12-24 eingeschaltet** (`src/sim/boxplay.js` `BOX_PLAY`, `SHOT_BLOCK`, `docs/TAKTIK-KERN-09-STRAFRAUM.md`,
     `tests/strafraum.test.js`, `tests/beinblock.test.js`): Pass zum besser stehenden Mitspieler statt Fernschuss, Strafraum wird besetzt, Kette
     fällt mit, Schussbahn zugestellt, Schüsse werden mit dem Bein geblockt (eigene Bewegung), Klärungen gehen zur Ecke. Schüsse aus dem
-    Strafraum 46 → 63 %, Ecken 1,3 → 2,5 je Spiel, 2,66 Tore; Konter und Mauern abgeschwächt. Offen: Flanken und Kopfballtore.
+    Strafraum 46 → 63 %, Ecken 1,3 → 2,5 je Spiel, 2,66 Tore; Konter und Mauern abgeschwächt.
+    ✅ **Kopfballtore, 2026-12-24 eingeschaltet** (`src/sim/headshot.js` `HEAD_SHOT`, `docs/TAKTIK-KERN-10-KOPFBALL.md`, `tests/headshot.test.js`):
+    Kopfbälle weiter in die Ecke, volles Flankentempo, Torwart öfter geschlagen. Großfeld: Kopfballtore 0,125 → 0,19 je Spiel, gehalten 36 →
+    19 % (echt 19), 2,78 Tore, 23,4 % Spiele mit 0/1 Tor, 15,6 % mit 5+. Mehr Spiel über außen kostete Tore und wurde verworfen. Offen:
+    Ausgewogen schwächster Stil (−0,32), Zahl der Flanken halb so hoch wie echt.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

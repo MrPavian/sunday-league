@@ -2,7 +2,7 @@ import { styleOf } from './plan.js';
 import { SHOT_AIM, aimFactor, aimSlope } from './shotaim.js';
 import { POSSESS } from './possess.js';
 import { boxOut } from './boxplay.js';
-import { HEAD_SHOT } from './headshot.js';
+import { headShot } from './headshot.js';
 import { BUILD_SAFE } from './buildsafe.js';
 import { HUMAN, isShaken } from './nerves.js';
 import { roughness } from './ground.js';
@@ -801,7 +801,7 @@ export function keeperSaves(m) {
       // Lange Flugzeit: Der Torwart sieht den Ball kommen und steht richtig (KEEPER_TIME).
       const tFly = fromD > 0 ? fromD / Math.max(bsK, 1) : 0;
       const early = spotKick(m) ? 0 : clamp((tFly - KEEPER_TIME.from) * KEEPER_TIME.per, 0, KEEPER_TIME.max);
-      const beaten = clamp((bsK - 8) * 0.02 + corner * 0.85 + pointBlank + postShot + brisk + (isShaken(m, p) ? HUMAN.keeperBeaten : 0) - early - 0.3 * cap1(p.attrs.keeping) - 0.3 * kEdge - (dist2d(p.pos, ball.pos) < 0.45 ? 0.15 : 0), 0.02, 0.7);
+      const beaten = clamp((bsK - 8) * 0.02 + corner * 0.85 + pointBlank + postShot + brisk + (isShaken(m, p) ? HUMAN.keeperBeaten : 0) + (ball.lastAction === 'header' ? headShot(m)?.beat ?? 0 : 0) - early - 0.3 * cap1(p.attrs.keeping) - 0.3 * kEdge - (dist2d(p.pos, ball.pos) < 0.45 ? 0.15 : 0), 0.02, 0.7);
       if (rng.chance(FAR_SHOT.on && FAR_SHOT.keep && !spotKick(m) ? beaten * Math.max(FAR_SHOT.min, 1 - FAR_SHOT.keep * farBeyond(m, fromD)) : beaten)) {
         p.catchCooldown = 0.7; // zu spät – der Ball ist vorbei
         if (hands && ball.pos.y > 1.5) p.jumpAnim = 0.5; // hoch: springt vergeblich hoch
@@ -981,7 +981,8 @@ export function headerTouch(m) {
 
   const s = attackDir(m, p.team);
   // Wohin geköpft wird: nicht bis in den Winkel eines Großfeldtors – ein Kopfball ist selten so platziert (HEAD_PLACE, Meter).
-  const place = HEAD_SHOT.on && HEAD_SHOT.place ? pitch.goalHalfWidth * HEAD_SHOT.place : Math.min(pitch.goalHalfWidth * 0.8, HEAD_PLACE);
+  const hs = headShot(m); // Kopfball aufs Tor (headshot.js), null = wie vorher
+  const place = hs ? pitch.goalHalfWidth * hs.place : Math.min(pitch.goalHalfWidth * 0.8, HEAD_PLACE);
   const goal = { x: s * pitch.halfLength, z: rng.range(-place, place) };
   // Aufs Tor geköpft wird bis knapp hinter den Elfmeterpunkt (Großfeld 11 m) – fest 8 m hieß dort: nie.
   const nearGoal = dist2d(p.pos, goal) < Math.max(8, (pitch.penaltyDistance ?? 0) + 2 + headReach(m));
@@ -1016,7 +1017,7 @@ export function headerTouch(m) {
   // Verwertung von Kopfbällen aufs Tor (real 11–13 %: MLS 2011–2015, Frauen-WM 2019) und die Torquote nach Ecken
   // (scripts/corner-check.mjs).
   const clear = !nearGoal && p.pos.x * own > pitch.halfLength * 0.4; // am eigenen Tor
-  const speed = nearGoal ? Math.min(incoming * (HEAD_SHOT.on && HEAD_SHOT.keep ? HEAD_SHOT.keep : HEAD_KEEP) + 1.5 + 3 * skill + (monster ? 1.5 : 0), HEAD_VMAX) : clear ? HEAD_CLEAR.speed + 5 * skill : 4 + 4 * skill + (monster ? 1.5 : 0);
+  const speed = nearGoal ? Math.min(incoming * (hs ? hs.keep : HEAD_KEEP) + 1.5 + 3 * skill + (monster ? 1.5 : 0), HEAD_VMAX) : clear ? HEAD_CLEAR.speed + 5 * skill : 4 + 4 * skill + (monster ? 1.5 : 0);
   ball.vel.x = dir.x * speed;
   ball.vel.y = nearGoal ? rng.range(-1.5, 0.5) : clear ? rng.range(HEAD_CLEAR.vy[0], HEAD_CLEAR.vy[1]) : rng.range(1, 3);
   ball.vel.z = dir.z * speed;
