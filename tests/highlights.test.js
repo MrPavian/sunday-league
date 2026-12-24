@@ -46,6 +46,18 @@ function until(m, done, step) {
   }
 }
 
+// Erstes Spiel ab diesem Startwert, in dem ein Tor fällt (ein festes Spiel endet nach Änderungen an der Simulation auch mal 0:0).
+function seedWithGoal(pitch, seed) {
+  for (;; seed++) {
+    const m = game(pitch, seed);
+    while (m.phase !== 'ended') {
+      stepMatch(m, undefined, STEP);
+      if (m.score[0] + m.score[1] > 0) return seed;
+      m.events.length = 0;
+    }
+  }
+}
+
 const count = (list, type) => list.filter((e) => (e.type ?? e) === type).length;
 
 describe('Szenenwahl', () => {
@@ -118,7 +130,7 @@ describe('Regie', () => {
 
   // Großfeld: erstes Tor, nachdem alles davor übersprungen wurde.
   it('verrät das Tor nicht: Anzeige beim Vorauslaufen und Szene davor zeigen den alten Stand', () => {
-    const m = game('grossfeld', 5);
+    const m = game('grossfeld', seedWithGoal('grossfeld', 5));
     const d = createDirector(m, { mode: 'tore', now: () => 0 });
     const scored = () => m.events.some((e) => e.type === 'goal');
     until(m, scored, () => {

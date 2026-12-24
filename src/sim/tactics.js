@@ -70,7 +70,7 @@ export const STYLES = {
   konter: {
     label: tr('Auf Konter lauern', 'Counter-attack'),
     desc: tr('Tief und kompakt stehen, Ball erobern – und dann schnell und steil nach vorne. Die Spitzen lauern auf den Ballgewinn.', 'Sit deep and compact, win the ball – then go forward fast and direct. The strikers wait for the turnover.'),
-    line: -0.2, compact: 0.72, width: 0.9, push: 0.28, fwdHold: 0.22, forward: 0.1, shortPass: 0.02, passRate: 0.9, cross: 0.45, press: false, long: 0.55, tire: 0.95, shoot: 1,
+    line: -0.2, compact: 0.72, width: 0.9, push: 0.28, fwdHold: 0.22, forward: 0.07, shortPass: 0.02, passRate: 0.9, cross: 0.45, press: false, long: 0.3, tire: 1, shoot: 1,
   },
   fluegel: {
     label: tr('Flügelspiel', 'Wing play'),
@@ -90,7 +90,7 @@ export const STYLES = {
   mauern: {
     label: tr('Mauern', 'Park the bus'),
     desc: tr('Alle hinter den Ball, lange Bälle nach vorne. Hässlich, aber es gibt Punkte.', 'Everyone behind the ball, long balls forward. Ugly, but it earns points.'),
-    line: -0.22, compact: 0.62, width: 0.8, push: 0.12, fwdHold: 0.08, forward: 0.08, shortPass: 0.01, passRate: 0.8, cross: 0.4, press: false, long: 0.6, tire: 0.9, shoot: 0,
+    line: -0.22, compact: 0.62, width: 0.8, push: 0.12, fwdHold: 0.08, forward: 0.08, shortPass: 0.01, passRate: 0.8, cross: 0.4, press: false, long: 0.45, tire: 0.95, shoot: 0,
   },
 };
 export const STYLE_IDS = Object.keys(STYLES);

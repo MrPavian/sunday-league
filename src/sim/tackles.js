@@ -5,6 +5,7 @@ import { clamp, dist2d, len, rotate } from '../core/math.js';
 import { hasTrait } from '../data/traits.js';
 import { clampPlayer, defTired } from './actions.js';
 import { getPlayer } from './players.js';
+import { boxOut } from './boxplay.js';
 import { landAcro } from './tricks.js';
 import { hasProfile } from './profiles.js';
 import { judgeDissent } from './referee.js';
@@ -157,6 +158,7 @@ export function resolveTackles(m) {
         p.tackleHits.push(opp.id);
       } else if (slide) {
         knockBall(m, p, 0.4, 4, 7);
+        boxOut(m, p, 'tackle');
         p.tackleWon = true;
         m.events.push({ type: 'tackle', playerId: p.id });
       } else {
@@ -170,6 +172,7 @@ export function resolveTackles(m) {
             opp.kickCooldown = Math.max(opp.kickCooldown, POKE_KEEP.lock); // der Gestellte kommt nicht sofort wieder dran
           }
           else knockBall(m, p, 0.5, 3, 5);
+          boxOut(m, p, 'tackle'); // im eigenen Strafraum manchmal ins Toraus (boxplay.js)
           m.events.push({ type: 'poke_won', playerId: p.id });
         }
       }

@@ -68,7 +68,7 @@ export const DEEP_SAFE = { on: true };
 // Lust auf den Pass in die Tiefe (mind. 0,25): Schüsse +0,99*, Tore +0,23, Gegentore −0,16, Steilpässe +5,6*, Ballbesitz mit
 // Strafraum +3,1*, Passquote −1,1*. Gemessen ohne Nutzen und entfernt: Zug nach vorn (forward +0,03; Tore ±0, Passquote −1,1*).
 export const TEMPO_UP = { on: true };
-const safeOrder = (m, team, part) => SAFE_ORDER.on && SAFE_ORDER[part] && !!m.orders?.[team] && (SAFE_ORDER.orders.some((o) => { const [g, v] = o.split(':'); return m.orders[team][g] === v; }) || (TEMPO_ORDER.on && TEMPO_ORDER.calm && m.orders[team].tempo === 'ruhig') || (DEEP_SAFE.on && m.orders[team].press === 'tief'));
+export const safeOrder = (m, team, part) => SAFE_ORDER.on && SAFE_ORDER[part] && !!m.orders?.[team] && (SAFE_ORDER.orders.some((o) => { const [g, v] = o.split(':'); return m.orders[team][g] === v; }) || (TEMPO_ORDER.on && TEMPO_ORDER.calm && m.orders[team].tempo === 'ruhig') || (DEEP_SAFE.on && m.orders[team].press === 'tief'));
 
 // Spielt diese Mannschaft nach ihrer Philosophie sicher statt ins Dribbling, wenn vorn kein Raum ist?
 export const philKeep = (m, team) => PHIL.on && PHIL.keep && (!!PHIL.styles[m.plan?.[team]?.style]?.keep || safeOrder(m, team, 'keep'));

@@ -920,7 +920,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     duell beim langen Ball, Mittelfeld geht nach Ballverlust zuerst zum Ball (`stay`), Schussschwelle 0,12; Offensiv ohne überhastete
     Schüsse, Pressing mit echtem hohem Pressing, Konter steht tief. Großfeld (800 Spiele) 2,71 → 2,53 Tore, 0/1-Tor-Spiele 24,5 → 27,1 %,
     5+ Tore 12,4 → 11,9 %, Schüsse 16,2 → 12,0, Ecken 2,4 → 1,6; Spielweisen zwischen −0,11 und +0,22 Toren je Spiel. Offen: Konter auf
-    dem Sportplatz (+0,57); öfter in den Strafraum (Audit 7b).
+    dem Sportplatz (+0,57).
+    ✅ **Öfter in den Strafraum, 2026-12-24 eingeschaltet** (`src/sim/boxplay.js` `BOX_PLAY`, `SHOT_BLOCK`, `docs/TAKTIK-KERN-09-STRAFRAUM.md`,
+    `tests/strafraum.test.js`, `tests/beinblock.test.js`): Pass zum besser stehenden Mitspieler statt Fernschuss, Strafraum wird besetzt, Kette
+    fällt mit, Schussbahn zugestellt, Schüsse werden mit dem Bein geblockt (eigene Bewegung), Klärungen gehen zur Ecke. Schüsse aus dem
+    Strafraum 46 → 63 %, Ecken 1,3 → 2,5 je Spiel, 2,66 Tore; Konter und Mauern abgeschwächt. Offen: Flanken und Kopfballtore.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
@@ -1043,6 +1047,24 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Werksgelände, Parkdeck), verschiedene Sportplätze (Dorf, Stadtrand, Schule, Industriegebiet, am Deich, am Waldrand), Asche- und
     Kunstrasenplätze. Jeder Verein bekommt fest seinen Platz, passend zu Ort und Liga; Auswärtsspiele sehen dadurch verschieden aus.
     Zu klären: Anzahl der Varianten, ob der Käfig eigene Maße bekommt (dann neu eichen).
+75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
+    weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
+    Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten
+    unterscheiden sich. Schritte:
+    a. **Messen je Platz:** alle acht Plätze einzeln – Tordifferenz je Spielweise, Gegenmittel-Matrix, Wirkung jedes Trainerbefehls,
+       Ergebnisverteilung. Welche Spielweise verändert auf welchem Platz wirklich etwas, welche ist nur ein Name?
+       Erste Messung 2026-12-24 (je 400 Spiele, Tordifferenz je Spiel, Standardfehler 0,15–0,22): auffällig sind Ascheplatz
+       (Kurzpass −0,58, Konter +0,46), Sportplatz (Konter +0,35), Parkplatz (Pressing +0,34, Konter +0,28), Park (Offensiv +0,28,
+       Flügelspiel −0,27); Hinterhof, Halle und Rasenplatz liegen innerhalb ±0,2. Tore je Spiel: Park 2,4, Parkplatz 2,7, Halle 2,8,
+       Asche 3,4, Rasenplatz 3,8, Hinterhof und Sportplatz 3,9.
+    b. **Recherche** Futsal, Kleinfeld (5er/7er), Bolzplatz: echte Systeme, Rollen und Abläufe je Format mit Quellen.
+    c. **Auswahl je Platz:** Spielweisen, die dort nichts bewirken, werden nicht angeboten (Kandidaten: Flügelspiel im Hinterhof, Kette und
+       Abseitsfalle ohne Abseits). Dafür kleine Plätze mit eigenen Vorgaben, die es später nicht mehr gibt (Kandidaten: Manndeckung
+       über den ganzen Platz, Spiel über die Bande, Viereck 2-2 halten oder rotieren, Torwart als zusätzlicher Feldspieler bei Rückstand,
+       Dauerdruck mit kurzen Wechseln, Draufhalten aus der Distanz).
+    d. **Werte je Platzgröße** statt überall gleich; Ausgleich je Platz geprüft (Ziel wie Großfeld: keine Spielweise über etwa ±0,2 Toren).
+    e. **Aufstieg als Lernweg:** Beim Wechsel auf den nächstgrößeren Platz erklärt der Co-Trainer, was wegfällt und was neu dazukommt; alte
+       Spielstände und KI-Vereine bekommen die nächstliegende Spielweise.
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
 69. **Fertigstellung festlegen** (S, Nutzerentscheid 2026-12-22: ganz am Ende, wenn alles andere durch ist): eine Seite mit drei

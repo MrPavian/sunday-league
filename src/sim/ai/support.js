@@ -15,6 +15,7 @@ import { RUNS, depthRun, lineErr, offsideLineX, offsideSelf, rollLineErr } from 
 import { TRANSITION, transitionOf } from '../transition.js';
 import { WING_PLAY, WING_REBUILD, wingFor, wingFullbackUp, wingOn, wingRebuild, wingStyle } from '../wing.js';
 import { ATTACK_SET } from '../attack.js';
+import { BOX_PLAY, boxOn, boxSpot } from '../boxplay.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { MID_RUN, midRunOn } from '../midrun.js';
 import { tiredSpread } from '../tiredshape.js';
@@ -243,7 +244,12 @@ export function anchor(m, p, possession) {
     // Steht die Spitze nah am Ball, bleibt sie Anspielstation (Doppelpass, Ablage) – dann läuft nur der ballferne Außen.
     // Angriff gegen den geordneten Gegner (attack.js ATTACK_SET.box): Ball im Angriffsdrittel, auch in der Mitte – Stürmer in den Strafraum.
     const setBox = ATTACK_SET.on && ATTACK_SET.box && p.role === 'fwd' && bx > pitch.halfLength * ATTACK_SET.from;
-    if ((wideBall || setBox) && ((p.role === 'fwd' && dist2d(p.pos, ball.pos) > 9) || (wideBall && farMid))) {
+    // Spiel in den Strafraum (boxplay.js BOX_PLAY.fill): feste Plätze im Strafraum, sobald der Ball in Tornähe ist.
+    const fill = boxOn(m) && BOX_PLAY.fill ? boxSpot(m, p, s) : null;
+    if (fill) {
+      x = Math.max(x * s, fill.x * s) * s;
+      boxRun = fill.z;
+    } else if ((wideBall || setBox) && ((p.role === 'fwd' && dist2d(p.pos, ball.pos) > 9) || (wideBall && farMid))) {
       const gap = boxAttackOn(m) ? boxGap(m, p.team, p) : null;
       if (gap) {
         // BOX_ATTACK: in die Lücke statt an einen festen Punkt (vor der Flanke onside, siehe Abseitsgrenze unten).

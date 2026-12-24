@@ -511,6 +511,10 @@ export function blockDive(match, gk) {
   return match.players.some((o) => o.team !== gk.team && o.role !== 'gk' && o.state === 'normal' && Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) < BLOCK_DIVE.carrier);
 }
 
+// Schuss mit dem Bein geblockt (sim/actions.js SHOT_BLOCK): Der Verteidiger streckt das Bein auf der Ballseite in den Schuss. T: Dauer
+// (s, Spielwert), low: höher trifft der Ball den Körper (m, wie sim/actions.js bodyBlock).
+export const LEG_BLOCK = { T: 0.55, low: 0.7 };
+
 // Über die Grätsche springen (ROADMAP 57): Die Simulation lässt den Dribbler einer Grätsche ausweichen (tackles.js SLIDE_DODGE:
 // tackleWon 'missed', der Dribbler steht in tackleHits) – im Bild hüpft er jetzt drüber. Liefert die ID des Springenden oder null.
 // HOP_T: Dauer des Sprungs (s, Spielwert).

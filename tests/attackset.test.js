@@ -5,9 +5,10 @@ import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 import { anchor } from '../src/sim/ai/support.js';
 import { ATTACK_SET, inBox } from '../src/sim/attack.js';
+import { BOX_PLAY } from '../src/sim/boxplay.js';
 
-const keep = { ...ATTACK_SET };
-afterEach(() => Object.assign(ATTACK_SET, keep));
+const keep = { ...ATTACK_SET }, boxOn = BOX_PLAY.on;
+afterEach(() => { Object.assign(ATTACK_SET, keep); BOX_PLAY.on = boxOn; });
 
 describe('Angriff gegen den geordneten Gegner (ATTACK_SET)', () => {
   it('Schalter ist aus', () => {
@@ -25,6 +26,7 @@ describe('Angriff gegen den geordneten Gegner (ATTACK_SET)', () => {
     expect(inBox(m, { x: -L + 5, z: 0 }, 1)).toBe(false);
   });
   it('box: Ball zentral im Angriffsdrittel – Stürmer läuft in den Strafraum', () => {
+    BOX_PLAY.on = false; // sonst besetzt boxplay.js den Strafraum schon ohne ATTACK_SET
     const run = (on) => {
       Object.assign(ATTACK_SET, { on, box: true, ahead: false });
       const m = createMatch({ seed: 5, pitch: PITCHES.grossfeld, human: false });

@@ -1,6 +1,7 @@
 import { styleOf } from './plan.js';
 import { SHOT_AIM, aimFactor, aimSlope } from './shotaim.js';
 import { POSSESS } from './possess.js';
+import { boxOut } from './boxplay.js';
 import { HEAD_SHOT } from './headshot.js';
 import { BUILD_SAFE } from './buildsafe.js';
 import { HUMAN, isShaken } from './nerves.js';
@@ -276,6 +277,7 @@ export function tryExecute(m, p) {
   ball.lastAction = a.type === 'shoot' && !holds ? 'shoot' : 'pass';
   ball.lastTouch = p.id;
   m.lastTouchTeam = p.team;
+  if (ball.lastAction === 'pass' && !holds && !restart && boxOut(m, p, 'clear')) m.pass = null; // ins Toraus geklärt (boxplay.js)
   if (OFFSIDE_LAW.on) judgeKick(m, p, restart, ball.lastAction);
   else if (ball.lastAction === 'pass') markOffside(m, p, restart);
   else m.offside = null;
@@ -606,7 +608,7 @@ function pass(m, p, a, fatigue, fromHands) {
     m.comboBack = { runner: m.combo.runner, time: m.time }; // für COMBO_ORDER.drive (combos.js)
     m.events.push({ type: 'combo', kind: m.combo.kind, playerId: m.combo.runner, wallId: p.id });
   }
-  m.events.push({ type: 'pass', playerId: p.id, targetId: target?.id ?? null, lofted: !!a.lofted, ...(a.longThrow ? { longThrow: true } : null), cross: isCross || undefined, crossKind: isCross ? (a.low ? 'flach' : a.driven ? 'halbhoch' : 'hoch') : undefined, from: { x: p.pos.x, z: p.pos.z }, to: target ? { x: target.pos.x, z: target.pos.z } : null, through: !!(a.through && target && !a.combo && !isCross), combo: a.combo || undefined });
+  m.events.push({ type: 'pass', playerId: p.id, targetId: target?.id ?? null, lofted: !!a.lofted, ...(a.longThrow ? { longThrow: true } : null), cross: isCross || undefined, crossKind: isCross ? (a.low ? 'flach' : a.driven ? 'halbhoch' : 'hoch') : undefined, from: { x: p.pos.x, z: p.pos.z }, to: target ? { x: target.pos.x, z: target.pos.z } : null, through: !!(a.through && target && !a.combo && !a.box && !isCross), combo: a.combo || undefined });
   if (board) m.events.push({ type: 'bandenpass', kind: 'pass', playerId: p.id, targetId: target.id });
 }
 
@@ -1039,8 +1041,10 @@ export function headerTouch(m) {
 // höchstens 0,4 m von der Körpermitte – flache Schüsse gingen durch jeden Verteidiger (2 % der Fernschüsse geblockt). Darum lohnte
 // Draufhalten auch gegen eine Mauer (Stil Konter gegen Mauern: Tore +0,58, Schüsse +3,8). Mit Schalter SHOT_BLOCK: flacher Schuss
 // (unter 0,7 m) bis reach m an einem Verteidiger vorbei wird mit Chance p (je Verteidiger und Schuss einmal) mit dem Bein geblockt.
-// Mehr Verteidiger in der Schussbahn = öfter geblockt. Nur Großfeld. Spielwerte.
-export const SHOT_BLOCK = { on: false, reach: 0.75, p: 0.5 };
+// Mehr Verteidiger in der Schussbahn = öfter geblockt. Nur Großfeld. Spielwerte. An seit 2026-12-24 mit boxplay.js BOX_PLAY (Nutzerentscheid);
+// reach 1 m = so weit reicht das gestreckte Bein im Bild (render/player/animate.js legBlockLayer).
+// out: mit dieser Chance fälscht der Block den Ball ab, statt ihn zu stoppen (echt gehen 26 % der geblockten Schüsse zur Ecke, 8 % zum Einwurf ins Aus).
+export const SHOT_BLOCK = { on: true, reach: 1, p: 1, out: 0.35 };
 export function bodyBlock(m) {
   const { ball, rng } = m;
   const low = SHOT_BLOCK.on && ball.lastAction === 'shoot' && ball.pos.y < 0.7 && (m.pitch.base ?? m.pitch.id) === 'grossfeld';
@@ -1052,6 +1056,13 @@ export function bodyBlock(m) {
       c.blockTry = m.shotTime;
       if (!rng.chance(SHOT_BLOCK.p)) continue;
     } else if (dist2d(c.pos, ball.pos) > 0.4) continue;
+    if (low && SHOT_BLOCK.out > 0 && rng.chance(SHOT_BLOCK.out) && deflect(m, c, m.lastTouchTeam)) {
+      ball.lastTouch = c.id;
+      ball.lastAction = 'block';
+      m.lastTouchTeam = c.team;
+      m.events.push({ type: 'block', playerId: c.id });
+      return;
+    }
     const side = rng.chance(0.5) ? 1 : -1;
     // Prallt ab und fällt vor die Füße – verliert fast den ganzen Schwung.
     ball.vel.x = -ball.vel.x * rng.range(0.05, 0.15);
@@ -1206,7 +1217,7 @@ export function dribbleTouch(m) {
   const fatigue = 1 - p.stamina;
   const calm = hasTrait(p, 'ballsicher') || hasTrait(p, 'ex_profi') ? 0.5 : 1;
   const bs = ballSpeed(ball);
-  const prevTeam = m.lastTouchTeam;
+  const prevTeam = m.lastTouchTeam, prevAction = ball.lastAction;
   p.kickCooldown = 0.2 + rng.next() * 0.12;
   // Über den Fuß gesprungen (nerves.js, Punkt 31): Auf holprigem Boden rutscht ein rollender Pass unter dem Fuß durch.
   const rough = HUMAN.on && !own && ball.pos.y < 0.2 && bs > 2.5 && bs < 12 && roughness(pitch.surface) >= HUMAN.roughMin ? roughness(pitch.surface) : 0; // nur auf schlechtem Boden (Asche, Wiese)
@@ -1231,6 +1242,8 @@ export function dribbleTouch(m) {
   m.events.push({ type: 'touch', playerId: p.id });
   m.lastTouchTeam = p.team;
   if (m.pendingSwitch && p.id === m.pendingSwitch.receiver) setControlled(m, p.id);
+  // Pass des Gegners im eigenen Strafraum geblockt oder abgefangen: manchmal ins Toraus (boxplay.js).
+  if (prevTeam != null && prevTeam !== p.team && prevAction === 'pass' && boxOut(m, p, bs > 9 ? 'cut' : 'take')) return;
 
   // Harte Bälle verspringen gerne mal.
   const pControl = sure(clamp(0.45 + 0.5 * cap1(tech) - (bs - 9) * 0.03, 0.2, 0.98), tech);

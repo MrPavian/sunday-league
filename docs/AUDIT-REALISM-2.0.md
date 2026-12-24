@@ -188,6 +188,8 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
    Ecken je Abwehraktion am eigenen Tor (gleiche Quelle, im Strafraum / daneben): Block eines Passes 31 / 28 %, Zweikampf 17 / 10 %,
    abgefangener Pass 13 / 8 %, Klärung mit dem Fuß 12 / 2 %, mit dem Kopf 8 %. Im Spiel gibt es im Strafraum nur ~2 solche Aktionen je
    Spiel (echt ~50 auf 90 min) – mit echten Quoten nur +0,3 Ecken. Ursache ist, dass zu selten in den Strafraum gespielt wird.
+   ✅ **2026-12-24 gebaut, gemessen, eingeschaltet** (`BOX_PLAY`, `SHOT_BLOCK`, `TAKTIK-KERN-09-STRAFRAUM.md`): Schüsse aus dem Strafraum
+   46 → 63 % (echt 60), geblockt 1 → 18 %, Ecken 1,3 → 2,5, Schüsse 13,4 → 15,8 je Spiel; 2,66 Tore, 25,8 % Spiele mit 0/1 Tor, 14,9 % mit 5+.
 8. Physical Interaction: Balance/Stolpern nach Kontakt, Halten/Rempeln mit Wirkung (Foul getrennt).
 9. Torwart-Szenario-Test (identische Schüsse aus verschiedenen Winkeln).
 10. Kurzformat-Tempo: Ruhephasen/geordneter Aufbau (Phasenanteile Richtung Jerome et al.).

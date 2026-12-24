@@ -207,6 +207,35 @@ function hopLayer(st) {
   bn.spine.rotation.x += 0.15 * k;
 }
 
+// Schuss mit dem Bein blocken (reactions.js LEG_BLOCK): blockT 0…1, blockX/blockZ – Ball seitlich/vor der Figur (m). Das Bein auf der
+// Ballseite geht gestreckt zum Ball, das andere beugt sich, die Hüfte sinkt, bis der Standfuß steht; Arme am Körper.
+function legBlockLayer(st) {
+  const { bn, state, blockT, blockX, blockZ } = st;
+  if (!(blockT >= 0) || blockT >= 1 || state !== 'normal') return;
+  const k = smooth(0, 0.12, blockT) * (1 - smooth(0.35, 1, blockT));
+  const s = Math.sign(bn.upperLegL.position.x) === (Math.sign(blockX) || 1) ? 'L' : 'R', o = s === 'L' ? 'R' : 'L';
+  const out = Math.sign(bn[`upperLeg${s}`].position.x);
+  const a = Math.atan2(blockZ, Math.abs(blockX)); // 0 = genau seitlich, π/2 = genau vorn
+  const fwd = Math.max(-0.4, Math.min(1, Math.sin(a))), lat = Math.cos(a);
+  legTo(bn, s, -0.15 - 0.75 * fwd, 0.12, 0.05, k);
+  legTo(bn, o, -0.75, 1.25, -0.45, k);
+  bn[`upperLeg${s}`].rotation.z = lerp(bn[`upperLeg${s}`].rotation.z, out * 0.95 * lat, k);
+  bn[`upperLeg${o}`].rotation.z = lerp(bn[`upperLeg${o}`].rotation.z, -out * 0.12, k);
+  bn.hips.position.x += out * 0.14 * lat * k;
+  bn.hips.position.y -= Math.max(0, soleGap(bn, o)) * k;
+  bn.spine.rotation.z += out * 0.3 * lat * k;
+  bn.spine.rotation.x += 0.22 * k;
+  armTo(bn, 'L', 0.45, 0.35, -0.5, k);
+  armTo(bn, 'R', 0.45, 0.35, -0.5, k);
+  st.face = 'effort';
+}
+
+// Höhe der Sohle über dem Boden (m) aus den Gelenkwinkeln, ohne Matrizen.
+function soleGap(bn, s) {
+  const u = bn[`upperLeg${s}`], l = bn[`lowerLeg${s}`], f = bn[`foot${s}`], b = Math.cos(u.rotation.z), sh = l.rotation.x, a = u.rotation.x;
+  return bn.hips.position.y + u.position.y + l.position.y * b * Math.cos(a) + f.position.y * (Math.cos(sh) * b * Math.cos(a) - Math.sin(sh) * Math.sin(a)) - 0.08;
+}
+
 function trickLayer(st) {
   const { bn, state, kickAnim, trick, trickT, trickSide } = st;
   if (trick && state === 'normal' && kickAnim <= 0) {
@@ -415,6 +444,7 @@ const LAYERS = [
   miscLayer, // Ball verspringt
   wallLayer, // Mauer springt hoch und dreht sich weg
   hopLayer, // über die Grätsche springen
+  legBlockLayer, // Schuss mit dem Bein blocken
   trickLayer, // Trick am Ball
   fooledLayer, // ausgetrickst
   duelLayer, // Zweikampf, Abschirmen
@@ -451,7 +481,7 @@ const st = {};
 // nach rechts), duelShield 0…1 (Ball abschirmen: Rücken zum Gegner) und duelPush 0…1 (Kontakt: kurzer Stoß).
 // Fouls: act (Name der Pose, ACTS), actT (Sekunden seit dem Foul), actS (Seite ±1), actVr (Variation 0…1, nie Zufall), actW (Überblendung 0…1);
 // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
-export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, slideT = -1, ctrl = null, wallJump = 0, hop = 0, lean = 0, roll = 0, misc = null }) {
+export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, slideT = -1, ctrl = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, misc = null }) {
   const bn = model.bones;
   resetPose(model);
   model.bones.hood.scale.setScalar(HIDDEN);
@@ -495,6 +525,9 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
   st.misc = misc;
   st.wallJump = wallJump;
   st.hop = hop;
+  st.blockT = blockT;
+  st.blockX = blockX;
+  st.blockZ = blockZ;
   st.punch = punch;
   st.getUp = getUp;
   st.cover = cover;

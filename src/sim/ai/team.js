@@ -1,5 +1,6 @@
 // KI der Mannschaft (heute updateTactics): Jäger, Absicherer, zweiter Presser, Zonendeckung, Abwehrlinie, Lenken.
 // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
+import { BOX_PLAY, boxOn, dropX, laneSpot } from '../boxplay.js';
 import { BONUS_SIM, hasBonus } from '../bonus.js';
 import { clamp, dist2d, norm } from '../../core/math.js';
 import { ballSpeed } from '../ball.js';
@@ -302,7 +303,8 @@ export function updateTactics(m, dt) {
       const dirG = norm(ownGoal.x - ball.pos.x, ownGoal.z - ball.pos.z);
       const dG = Math.min(3.5, dist2d(ball.pos, ownGoal) * 0.5);
       const coverPt = { x: ball.pos.x + dirG.x * dG, z: ball.pos.z + dirG.z * dG };
-      const dC = new Map(rest.map((q) => [q, dist2d(q.pos, coverPt) + (q.role === 'def' ? stay : 0)]));
+      const lane = boxOn(m) && BOX_PLAY.lane && dist2d(ball.pos, ownGoal) < BOX_PLAY.laneFrom; // Schussbahn zustellen (boxplay.js)
+      const dC = new Map(rest.map((q) => [q, dist2d(q.pos, lane ? laneSpot(m, ownGoal, q.pos) : coverPt) + (q.role === 'def' ? stay : 0)]));
       rest.sort((a, b) => dC.get(a) - dC.get(b));
       const cover = rest.shift();
       if (cover) {
@@ -315,6 +317,7 @@ export function updateTactics(m, dt) {
         const inside = fun === 'wide' && Math.abs(ball.pos.z) > 1.5 ? -Math.sign(ball.pos.z) * fn.inside * pitch.halfWidth * fade : 0;
         const cz = ball.pos.z + dir.z * d + inside;
         m.tactics[cover.id] = { type: 'cover', ...clampToPitch(pitch, ball.pos.x + dir.x * d, fun === 'centre' ? cz * (1 - (1 - fn.centre) * fade) : cz) };
+        if (lane) Object.assign(m.tactics[cover.id], laneSpot(m, ownGoal, cover.pos)), (m.tactics[cover.id].trap = dist2d(cover.pos, m.tactics[cover.id]) > BOX_PLAY.sprint);
       }
       // Zonendeckung: Jeder bleibt in seinem Raum (Ankerpunkt aus dem System) und
       // übernimmt den Gegner, der dort auftaucht – statt quer über den Platz
@@ -394,6 +397,17 @@ export function updateTactics(m, dt) {
       // Abwehrkette auf eine Linie (nicht der Ballnächste, nicht der Absichernde, nicht der zweite Presser).
       lineTrap(m, team, s);
       holdLine(m, team, s, new Set([chaser?.id, cover?.id, ...pressers]));
+      // Spiel in den Strafraum (boxplay.js BOX_PLAY.drop): Ball nah am eigenen Tor – die Kette fällt mit zurück.
+      if (boxOn(m) && BOX_PLAY.drop) for (const p of order) {
+        const t = m.tactics[p.id], cap = (t?.type === 'zone' || t?.type === 'mark') && p !== chaser && p !== cover && !pressers.has(p.id) ? dropX(m, p, s) : null;
+        if (cap != null && t.x * s > cap) (t.x = cap * s), (t.trap = p.pos.x * s - cap > (p.role === 'def' ? BOX_PLAY.sprint : BOX_PLAY.midSprint));
+      }
+      // Schussbahn zustellen (BOX_PLAY.lane): der Nächste neben dem Absicherer geht auch in die Bahn.
+      if (lane && BOX_PLAY.laneTwo) {
+        let q = null, qd = BOX_PLAY.laneTwo;
+        for (const p of order) { const d = p === chaser || p === cover || pressers.has(p.id) ? 99 : dist2d(p.pos, laneSpot(m, ownGoal, p.pos)); if (d < qd) (qd = d), (q = p); }
+        if (q) m.tactics[q.id] = { type: 'mark', ...laneSpot(m, ownGoal, q.pos), trap: qd > BOX_PLAY.sprint };
+      }
       // Abfangjäger (profiles.js INTERCEPT): Wer einen Gegenspieler deckt, rückt in den Passweg zum Ball.
       if (INTERCEPT.on) for (const p of order) {
         const t = m.tactics[p.id];

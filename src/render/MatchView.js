@@ -2,7 +2,7 @@ import { GET_UP } from '../sim/tackles.js';
 import * as THREE from 'three';
 import { ACRO, TRICKS } from '../sim/tricks.js';
 import { len } from '../core/math.js';
-import { advantageGesture, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
+import { advantageGesture, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
 import { allPlayers, findAnyPlayer } from '../sim/squad.js';
 import { attackDir } from '../sim/players.js';
 import { plannedSurface } from '../sim/footwork.js';
@@ -480,7 +480,14 @@ export class MatchView {
         this.burst(e.playerId, e.victimId);
         this.burst(e.victimId, e.playerId);
       } else if (e.type === 'block') {
-        hitFrom(find(e.playerId), null, 0.8);
+        const p = find(e.playerId), m = this.models.get(e.playerId), b = match.ball.pos;
+        if (m && p && p.role !== 'gk' && b.y < LEG_BLOCK.low) {
+          // Flacher Schuss: Bein raus (seitlich/vorn aus Sicht der Figur)
+          const a = m.group.rotation.y, dx = b.x - p.pos.x, dz = b.z - p.pos.z;
+          m.blockT = 0;
+          m.blockX = dx * Math.cos(a) - dz * Math.sin(a);
+          m.blockZ = dx * Math.sin(a) + dz * Math.cos(a);
+        } else hitFrom(p, null, 0.8);
         this.burst(e.playerId, match.ball.lastTouch);
       }
       else if (e.type === 'tackle' || e.type === 'poke_won') {
@@ -1073,6 +1080,7 @@ export class MatchView {
       m.lastHeadAnim = p.headAnim;
       m.headPrepPeak = Math.max(m.headPrep, (m.headPrepPeak ?? 0) - dt * 3);
       if (m.hitInfo && m.hitInfo.t < 1) m.hitInfo.t = Math.min(1, m.hitInfo.t + dt / 0.35);
+      if (m.blockT >= 0) (m.blockT += dt / LEG_BLOCK.T), m.blockT >= 1 && (m.blockT = -1);
       if (m.faceTime > 0) m.faceTime -= dt;
       // Ein wiederverwendetes Optionsobjekt statt 22 neuer pro Bild (animatePlayer liest nur).
       const o = ANIM;
@@ -1090,6 +1098,9 @@ export class MatchView {
       o.headPrep = m.headPrep;
       o.headJump = m.headJump ?? 0;
       o.hit = m.hitInfo && m.hitInfo.t < 1 ? m.hitInfo : null;
+      o.blockT = m.blockT ?? -1;
+      o.blockX = m.blockX ?? 0;
+      o.blockZ = m.blockZ ?? 0;
       o.duck = m.duck > 0 ? 1 - m.duck : 0;
       o.face = m.faceTime > 0 ? m.faceHint : null;
       m.tired = tiredFace(p, m.tired);

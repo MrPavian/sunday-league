@@ -21,10 +21,11 @@ import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { POSSESS, safeOption, spaceAhead } from '../possess.js';
 import { TACTIC_CORE, coreHold, coreSafeOption, secureK } from '../tacticcore.js';
-import { PHIL, philKeep } from '../philosophy.js';
+import { PHIL, philKeep, safeOrder } from '../philosophy.js';
 import { DEEP_PASS, deepOn } from '../deeppass.js';
 import { holdCross } from '../crosswait.js';
 import { shotXg } from '../chances.js';
+import { BOX_PLAY, boxOn, boxOption, carryValue, inArea } from '../boxplay.js';
 import { LINE_DROP } from '../linedrop.js';
 import { leadHold } from '../leadplay.js';
 import { ACUTE_SHOT, ACUTE_Z, WIDE_LANE, aiSkill } from './common.js';
@@ -52,7 +53,8 @@ export const SHOT_VALUE = { on: true, min: 0.12, style: 0.15, rel: 0.3, near: 1.
 function shotWorth(m, p, st, rel) {
   if (!SHOT_VALUE.on || (m.pitch.base ?? m.pitch.id) !== 'grossfeld') return true;
   const pressed = opponentNear(m, p, SHOT_VALUE.near, { field: true });
-  const need = SHOT_VALUE.min * Math.max(0.3, 1 - SHOT_VALUE.style * (st.shoot ?? 0)) * Math.max(0.3, 1 - SHOT_VALUE.rel * rel) * (pressed ? SHOT_VALUE.press : 1);
+  const min = boxOn(m) && BOX_PLAY.shots ? (inArea(m, p.pos, attackDir(m, p.team)) ? BOX_PLAY.minIn : BOX_PLAY.minOut) : SHOT_VALUE.min; // boxplay.js
+  const need = min * Math.max(0.3, 1 - SHOT_VALUE.style * (st.shoot ?? 0)) * Math.max(0.3, 1 - SHOT_VALUE.rel * rel) * (pressed ? SHOT_VALUE.press : 1);
   return shotXg(m, p) >= need;
 }
 const BIG_LONG_EXTRA = 0; // m: Distanzschuss-Band über der Reichweite – dort 0 (die Reichweite selbst ist schon der Fernschuss)
@@ -399,7 +401,8 @@ function crossIntoRaw(m, p, oppGoal) {
   const lane = !m.players.some((o) => o.team !== p.team && o.state === 'normal' && distToSegment(o.pos, p.pos, spot) < 1.3 && dist2d(o.pos, p.pos) > 1);
   const byline = Math.abs(p.pos.x - oppGoal.x) < pitch.halfLength * 0.2;
   if (lane && (small || byline)) return { ...base, low: true };
-  if (small || halfSpace) return { ...base, lofted: 'cross', driven: true };
+  // Mit besetztem Strafraum (boxplay.js) gibt es fast immer einen Läufer: aus dem Halbfeld nur mit driven Anteil halbhoch, sonst hoch.
+  if (small || (halfSpace && (!boxOn(m) || m.rng.chance(BOX_PLAY.driven)))) return { ...base, lofted: 'cross', driven: true };
   return { ...base, lofted: 'cross' };
 }
 
@@ -614,7 +617,20 @@ function aiDecide(m, p, oppGoal) {
   const ownHalf = p.pos.x * attackDir(m, p.team) <= 0.3;
   // Spitzer Winkel: von außen nur aus der Nähe abziehen (gemessen vorher: 12 % der Ballbesitze außen
   // endeten mit einem Schuss von der Seite, kaum einer mit einer Flanke).
-  const angleOk = Math.abs(p.pos.z) < pitch.goalHalfWidth * ACUTE_Z || dGoal < ACUTE_SHOT * Math.max(1, pitch.halfLength / 26); // Bezug 7er-Feld
+  // Spiel in den Strafraum (boxplay.js BOX_PLAY): steht ein Mitspieler besser, geht der Ball zu ihm (box: zählt
+  // in der Statistik nicht als Steilpass); ist der Weg frei, erst näher heran.
+  let closer = false;
+  if (boxOn(m) && dGoal < BOX_PLAY.from && !ownHalf && p.role !== 'gk') {
+    const own = shotXg(m, p), worth = shotWorth(m, p, st, rel);
+    const o = BOX_PLAY.pass ? boxOption(m, p, (t) => !offsideNow(m, t)) : null;
+    const inside = inArea(m, p.pos, attackDir(m, p.team));
+    if (o && o.value > (worth ? own * (inside ? BOX_PLAY.kIn : BOX_PLAY.k) : safeOrder(m, p.team, 'keep') ? BOX_PLAY.minSafe : BOX_PLAY.min)) {
+      p.pending = { type: 'pass', targetId: o.target.id, ...(o.lead && !o.lofted ? { through: { x: o.x, z: o.z }, box: true } : null), lofted: o.lofted || undefined, ttl: 0.35, cone: -1 };
+      return;
+    }
+    closer = BOX_PLAY.carry && !inside && carryValue(m, p) > own;
+  }
+  const angleOk = !closer && Math.abs(p.pos.z) < pitch.goalHalfWidth * ACUTE_Z || !closer && dGoal < ACUTE_SHOT * Math.max(1, pitch.halfLength / 26); // Bezug 7er-Feld
   if (!hold && !ownHalf && angleOk && dGoal < range * (skill > 1 ? 0.9 : 1) && facingDot > (onTarget ? -0.3 : facingNeed) && shotWorth(m, p, st, rel)) {
     const gw = pitch.goalHalfWidth;
     p.pending = {
