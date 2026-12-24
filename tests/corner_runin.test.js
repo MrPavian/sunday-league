@@ -23,6 +23,7 @@ describe('Einlaufen bei Ecken', () => {
       let before = null;
       while (m.phase !== 'ended' && checked < 6) {
         stepMatch(m, undefined, 1 / 60);
+        m.events.length = 0; // wie im Spiel nach jedem Schritt geleert – sonst zählt jeder Schritt alle alten Ereignisse neu (86 statt 6 s je Spiel)
         const sp = m.setPiece;
         if (!sp || sp.type !== 'corner') continue;
         if (!sp.taken && m.phase === 'setpiece' && !before) {

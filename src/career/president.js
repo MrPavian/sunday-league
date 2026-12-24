@@ -79,7 +79,7 @@ const WISH = {
 
 const STYLE_ANSWER = {
   ausgewogen: tr('Jeder weiß, wo er steht, jeder hilft hinten. Kein Schnickschnack.', 'Everyone knows where he stands, everyone helps at the back. No frills.'),
-  offensiv: tr('Hoch stehen, früh schießen. Wir kriegen vielleicht ein Tor mehr, schießen aber zwei.', 'High line, shoot early. We may concede one more, but we score two.'),
+  offensiv: tr('Hoch stehen, viele Leute vorne. Wir kriegen vielleicht ein Tor mehr, schießen aber zwei.', 'High line, bodies forward. We may concede one more, but we score two.'),
   konter: tr('Tief stehen, Ball erobern, dann steil. Die anderen laufen sich müde.', 'Sit deep, win the ball, then go direct. The others run themselves tired.'),
   fluegel: tr('Breit machen und flanken. Hauptsache, vorne steht einer, der den Kopf hinhält.', 'Go wide and cross. As long as someone is up front to put his head on it.'),
   kurzpass: tr('Der Ball muss laufen, nicht die Spieler. Sieht schön aus – wenn es klappt.', 'The ball has to run, not the players. Looks lovely – when it works.'),

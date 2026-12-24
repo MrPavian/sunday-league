@@ -20,7 +20,7 @@ import { cap1, vs } from '../skill.js';
 import { INTERCEPT, LUNG, PRESSER, hasProfile } from '../profiles.js';
 import { HIPRESS, highPress } from '../hipress.js';
 import { mfatPull } from '../mentalfatigue.js';
-import { TACTIC_CORE, aerialOn, squeezeLine, stepOn } from '../tacticcore.js';
+import { TACTIC_CORE, aerialOn, squeezeLine, stayOn, stepOn } from '../tacticcore.js';
 import { WING_REBUILD, wingFullbackUp } from '../wing.js';
 
 // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
@@ -243,6 +243,9 @@ export function updateTactics(m, dt) {
       if (caughtUp(p)) caught.push(p);
       else (pool.push(p), dT.set(p, dist2d(p.pos, target)));
     }
+    // Taktik-Kern C4 (tacticcore.js TACTIC_CORE.stay): kurz nach dem Ballverlust geht das Mittelfeld zuerst zum Ball, die Kette bleibt zusammen.
+    const stay = possession != null && possession !== team && stayOn(m, team) && ball.pos.x * s >= -pitch.halfLength * LINES.deep ? TACTIC_CORE.stay.k : 0;
+    if (stay) for (const p of pool) if (p.role === 'def') dT.set(p, dT.get(p) + stay);
     pool.sort((a, b) => dT.get(a) - dT.get(b));
     // Sie sprinten zurück in ihre Position gegen den Ball – pressen nicht mit, aber es kostet Kraft.
     for (const p of caught) {
@@ -299,7 +302,7 @@ export function updateTactics(m, dt) {
       const dirG = norm(ownGoal.x - ball.pos.x, ownGoal.z - ball.pos.z);
       const dG = Math.min(3.5, dist2d(ball.pos, ownGoal) * 0.5);
       const coverPt = { x: ball.pos.x + dirG.x * dG, z: ball.pos.z + dirG.z * dG };
-      const dC = new Map(rest.map((q) => [q, dist2d(q.pos, coverPt)]));
+      const dC = new Map(rest.map((q) => [q, dist2d(q.pos, coverPt) + (q.role === 'def' ? stay : 0)]));
       rest.sort((a, b) => dC.get(a) - dC.get(b));
       const cover = rest.shift();
       if (cover) {

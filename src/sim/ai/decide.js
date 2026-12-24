@@ -46,7 +46,9 @@ export const SHOT_RANGE = { on: false, cap: 30 };
 // der Schussbahn, Torwart) mindestens min wert ist. Die Schwelle sinkt mit dem Stil-Schusswillen (style je Punkt), für gute Schützen
 // (rel je Punkt, shotaim.js shootRel) und unter Druck (Gegner näher als near m: Faktor press – der Ball ist sonst ohnehin weg).
 // Nur Großfeld. Spielwerte. An mit min 0,1 (Nutzerentscheid 2026-12-21): Tore 3,00 → 2,91, Schüsse aus 22–30 m 13,7 → 8,3 je Spiel.
-export const SHOT_VALUE = { on: true, min: 0.1, style: 0.15, rel: 0.3, near: 1.6, press: 0.6 };
+// min 0,12 mit dem Abwehr-Paket (Nutzerentscheid 2026-12-24, docs/TAKTIK-KERN-05-KERN.md Abschnitte 9–12): gleicht einen Teil der Tore aus, die der
+// kompakte Block kostet.
+export const SHOT_VALUE = { on: true, min: 0.12, style: 0.15, rel: 0.3, near: 1.6, press: 0.6 };
 function shotWorth(m, p, st, rel) {
   if (!SHOT_VALUE.on || (m.pitch.base ?? m.pitch.id) !== 'grossfeld') return true;
   const pressed = opponentNear(m, p, SHOT_VALUE.near, { field: true });

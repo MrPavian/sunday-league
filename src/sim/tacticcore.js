@@ -1,15 +1,18 @@
 // Taktik-Kern (ROADMAP 63, Schritt 4, docs/TAKTIK-KERN-05-KERN.md): Verhalten je Spielphase (sim/phases.js). Schalter TACTIC_CORE,
-// aus = Spiel bitgleich wie vorher. Großfeld zuerst (minFormat). Jeder Teil hat einen eigenen Schalter und wird einzeln gemessen
-// (Nutzerentscheid 2026-12-21 „Beides als Teile nacheinander messen“).
+// aus = Spiel wie ohne Kern. Großfeld zuerst (minFormat). Jeder Teil hat einen eigenen Schalter und wird einzeln gemessen
+// (Nutzerentscheid 2026-12-21 „Beides als Teile nacheinander messen“). An seit 2026-12-24 mit block, aerial, stay (Nutzerentscheid,
+// Messung Abschnitte 9–12).
 //
 // Teil A1 block – kompakter Block gegen den Ball. Diagnose (TAKTIK-KERN-05 Abschnitt 1): Ohne Stürmer ist der Block 17,6–19,2 m
 //   lang, mit ihnen 41–44 m – die Stürmer lauern 27–38 m vor dem eigenen Mittelfeld an der gegnerischen Kette. In den geordneten
 //   Phasen hoch/mittel/tief stehen die Stürmer höchstens gap m vor der Höhe des eigenen Mittelfelds (gap hergeleitet: Bezug
 //   Mittelfeldblock WM 2022 ~28 m Länge minus ~18 m Block ohne Stürmer). keep: so viele Stürmer bleiben je Grundspielweise vorn
-//   (Spielwerte; Konter: eine Spitze für den Konter, Zielbild). Nicht im Umschalten (Gegenpressing, Rückzug bleiben wie sie sind).
+//   (Spielwerte; derzeit keine: mit einer Spitze bei Konter gewann Konter gegen alle Spielweisen, +0,51 Tore je Spiel, ohne +0,18).
 //   retreat – Messung A1: Die Stürmer laufen mit 5 m/s zurück, sind aber zu Beginn des geordneten Blocks (6 s nach dem Ballverlust)
 //   noch 18–24 m vor ihrem Platz. Mit retreat gilt die Grenze schon im Umschalten gegen den Ball für Stürmer, die weiter als near m
 //   vom Ball weg sind (wer näher ist, presst nach). Spielwert near = 8 m wie phases-Messung Gegenpressing.
+//   front – Spielweisen, deren Stürmer vorn bleiben, solange der Gegner hinten aufbaut (Phase hoch, Umschalten): Offensiv und Pressing
+//   stören dort; im Mittelfeld- und tiefen Block arbeiten auch sie mit (Abschnitt 9).
 //
 // Teil A2 press – Pressing nach Spielweise und Auslöser. Diagnose (TAKTIK-KERN-05 Abschnitt 3): 47 % der Pässe fallen mit Gegner
 //   < 2,2 m, weil der Jäger (ai/team.js) jeden Ballführenden anläuft. Mit press stellt der Jäger in den geordneten Phasen hoch/mittel/tief
@@ -31,6 +34,11 @@
 //   (Abstand 20,5 m; mittel/tief ~10 m) – dort nimmt der Stürmer den langen Ball an. Mit squeeze steht die Kette in den Phasen
 //   hoch/mittel/tief höchstens gap m hinter dem Mittel der eigenen Mittelfeldspieler (hergeleitet: Mittelfeldblock ~28 m über drei
 //   Reihen), nie vor dem Ball (holdLine wie bisher).
+// Teil C4 stay – Kette bleibt nach Ballverlust zusammen. Diagnose (TAKTIK-KERN-05 Abschnitt 10): Die Laufziele der Kette liegen auf
+//   einer Linie, aber oft geht ein Verteidiger zum Ball oder sichert ihn ab, während die übrigen ~20 m dahinter stehen (18 m Lücke).
+//   Mit stay geht in den ersten Sekunden nach dem Ballverlust (Phase umschaltenGegen, Ball nicht vor dem eigenen Tor) das Mittelfeld
+//   zuerst: Ein Verteidiger wird nur Jäger oder Absicherer, wenn er k m näher ist als jeder andere. Spielwert.
+//   In allen Phasen angewandt fielen nur noch 2,2–2,3 statt 2,7 Tore je Spiel – daher nur nach Ballverlust.
 //
 // Teil B1 secure – Ballsicherung im Aufbau. Diagnose (TAKTIK-KERN-05 Abschnitt 3): 1,88 Pässe und 6,2 s je Ballbesitz (Opta: 2,84–5,12
 //   Pässe, ~9,6 s); 409 von 659 Verlusten ohne Abspiel – der Ballführende hält 1,4 s, der Gegner kommt von 4,6 auf 2,9 m heran, 3,1
@@ -47,9 +55,10 @@ import { passRisk } from './actions.js';
 import { attackDir as dirOf } from './players.js';
 import { phaseOf } from './phases.js';
 
-export const TACTIC_CORE = { on: false, minFormat: 11, block: { on: true, gap: 10, keep: { konter: 1 }, retreat: false, near: 8 },
+export const TACTIC_CORE = { on: true, minFormat: 11, block: { on: true, gap: 10, keep: {}, retreat: true, near: 8, front: { offensiv: true, pressing: true } },
   press: { on: false, line: { pressing: 1, offensiv: 1 / 3, ausgewogen: 0, kurzpass: 0, fluegel: 0, konter: -1 / 3, mauern: -1 / 3 }, side: 0.8, turned: true, touch: true, touchT: 0.6 },
-  aerial: { on: false },
+  aerial: { on: true },
+  stay: { on: true, k: 8 },
   step: { on: false, min: 4, max: 18 },
   squeeze: { on: false, gap: 12 },
   secure: { on: false, phases: ['aufbau', 'vorwaerts', 'umschalten'], quick: 0.15, strict: false, risk: 0.25, free: 4, min: 4, reach: 25, k: { kurzpass: 1, ausgewogen: 0.7, fluegel: 0.7, offensiv: 0.7, pressing: 0.7, konter: 0.4, mauern: 0.4 } } };
@@ -71,7 +80,9 @@ function keptUp(m, p) {
 export function blockCapU(m, p, midU) {
   if (!coreOn(m) || !TACTIC_CORE.block.on || p.role !== 'fwd' || midU == null) return null;
   const ph = phaseOf(m, p.team);
-  const on = BLOCK_PHASES.has(ph) || (TACTIC_CORE.block.retreat && ph === 'umschaltenGegen' && dist2d(p.pos, m.ball.pos) > TACTIC_CORE.block.near);
+  const front = TACTIC_CORE.block.front[m.plan?.[p.team]?.style];
+  if (front && ph === 'hoch') return null;
+  const on = BLOCK_PHASES.has(ph) || (!front && TACTIC_CORE.block.retreat && ph === 'umschaltenGegen' && dist2d(p.pos, m.ball.pos) > TACTIC_CORE.block.near);
   if (!on || keptUp(m, p)) return null;
   return midU + TACTIC_CORE.block.gap / m.pitch.halfLength;
 }
@@ -98,6 +109,9 @@ export function coreHold(m, team, c) {
 
 // Kopfballduell beim langen Ball (C1): gilt für team gerade?
 export const aerialOn = (m, team) => coreOn(m) && TACTIC_CORE.aerial.on && !!m.pass && !m.pass.cross && m.pass.team !== team;
+
+// Mittelfeld zuerst zum Ball nach Ballverlust (C4): gilt für team gerade?
+export const stayOn = (m, team) => coreOn(m) && TACTIC_CORE.stay.on && phaseOf(m, team) === 'umschaltenGegen';
 
 // Herausrücken (C2): gilt gerade?
 export const stepOn = (m) => coreOn(m) && TACTIC_CORE.step.on;

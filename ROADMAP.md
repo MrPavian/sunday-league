@@ -916,6 +916,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     (`docs/TAKTIK-KERN-08-VERTEILUNG.md`): 2,67 Tore, 0:0 5,3 %, 1:1 11,8 %, Außenseiter q 0,43 – nah an echten Ligen; Ermüdung
     −39 % schnelle Läufe (Ziel −20 %, Nutzerentscheid). Recherche `TAKTIK-KERN-06`, Essenz-Papier `TAKTIK-KERN-07`, Spec
     `REALISM-SPEC-2.0.md`, Audit `AUDIT-REALISM-2.0.md` (Roadmap P0–P3 als Entwurf).
+    ✅ **Kern-Abwehr eingeschaltet, 2026-12-24** (Audit P0-3, `docs/TAKTIK-KERN-05-KERN.md` Abschnitte 9–12): kompakter Block, Kopfball-
+    duell beim langen Ball, Mittelfeld geht nach Ballverlust zuerst zum Ball (`stay`), Schussschwelle 0,12; Offensiv ohne überhastete
+    Schüsse, Pressing mit echtem hohem Pressing, Konter steht tief. Großfeld (800 Spiele) 2,71 → 2,53 Tore, 0/1-Tor-Spiele 24,5 → 27,1 %,
+    5+ Tore 12,4 → 11,9 %, Schüsse 16,2 → 12,0, Ecken 2,4 → 1,6; Spielweisen zwischen −0,11 und +0,22 Toren je Spiel. Offen: Konter auf
+    dem Sportplatz (+0,57); öfter in den Strafraum (Audit 7b).
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
@@ -987,10 +992,59 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 68. **Einzelaufgaben und Standards** (M, Nutzerentscheid 2026-12-22): wenige klare Entscheidungen – einen Gegenspieler zustellen
     („Nimm ihren Zehner raus“), feste Schützen, zwei bis drei einstudierte Ecken. Heute bestimmt die Simulation Schützen und
     Eckenvariante selbst. Kein Regler je Spieler.
+70. **Bewegungen überarbeiten** (XL, Nutzerwunsch 2026-12-23): alle Bewegungen und Bewegungsmuster der 3D-Figuren natürlich und
+    realistisch. Schritte: (a) alles Vorhandene durchsehen und messen (Laufzyklus, Antritt, Bremsen, Richtungswechsel, Schuss, Pass,
+    Annahme, Dribbling, Kopfball, Zweikampf, Grätsche, Sturz und Aufstehen, Torwart, Jubel, Gesten, Schiri, Trainer) – mit Bildfolgen
+    je Bewegung und Mängelliste; (b) Recherche zu echten Bewegungsabläufen (Gelenkwinkel, Zeiten, Schrittfolgen) mit Quellen;
+    (c) Bewegung für Bewegung neu bauen, die auffälligsten zuerst, jeweils mit Vorher/Nachher-Bildern. Nur Darstellung, das Spiel
+    bleibt bitgleich. Zu klären: ob der gerasterte Laufzyklus (acht Posen je Schrittpaar, gewollter Pixel-Look) bleibt.
+    ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
+    Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
 
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste
     abarbeiten.
+74. **Animationen ausbauen: jeder Spieler bewegt sich anders** (XL, Nutzerwunsch 2026-12-23; nach Punkt 70, baut auf dem festen
+    Standfuß auf): Heute laufen und schießen alle Figuren gleich, nur Körperbau und Frisur unterscheiden sich. Vorhanden: 11 Jubel,
+    rund 30 Gesten, Tricks, Torwartparaden, Stürze. Alles nur Darstellung, fest aus Aussehen und Eigenschaften des Spielers abgeleitet
+    (nie gewürfelt), damit man ihn am Bewegungsbild wiedererkennt. Reihenfolge nach Wirkung je Aufwand:
+    a. **Laufstile** als wenige Regler (Schrittlänge, Kniehub, Oberkörperneigung, Armhaltung, Federn, Schulterrolle): Sprinter, Trabender,
+       Dauerläufer, Schwerer Typ, Techniker mit kurzen Schritten, Dorfkicker mit hängenden Armen. Kraft wirkt sichtbar: müde Spieler
+       schleppen, stützen die Hände in die Hüften, nach Verletzung hinken sie.
+    b. **Richtungswechsel und Tempo:** Antritt mit Vorlage, Bremsschritt, Abstoppen und Drehen über den Außenfuß, Seitschritt statt
+       Kreuzschritt, Rückwärtslauf, Kopf und Schultern drehen vor dem Körper zum Ball.
+    c. **Schussstile:** Anlauf und Ausholen je Spieler (kurzes Ausholen, weiter Durchschwung, Vollspann mit Absprung, Schlenzer mit
+       Körperlage), sichtbar passend zur Fußfläche; Freistoß- und Elfmeterrituale je Schütze (Schritte zurück, Verzögern).
+    d. **Ballkontakte:** Annahme mit Brust, Oberschenkel, Sohle und Innenseite, Mitnahme in den Lauf, Abschirmen, Hacke, Direktpass,
+       Flugkopfball, Seitfallzieher; der Fuß trifft den Ball wirklich (Kontaktpunkt wie beim Standfuß berechnet).
+    e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,
+       verschiedene Stürze und Arten aufzustehen.
+    f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
+    g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
+       Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
+    h. **Zwischen den Szenen:** Stutzen hochziehen, Schuh binden, trinken, dehnen, Trikot in die Hose, bei Kälte reiben, bei Hitze Wasser
+       über den Kopf; Mauer springt und schützt sich; Einlaufen, Seitenwahl, Mannschaftskreis, Handschlag nach dem Spiel.
+    i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Balljungen, Zuschauer mit Wellen, Schals und Enttäuschung.
+    Vorher klären: Rechenzeit am Handy je Baustein messen (Punkt 72c); ein Bewegungs-Prüfstand (alle Figuren und Bewegungen auf einer Seite, mit
+    Zeitlupe) erleichtert Beurteilung durch den Nutzer.
+72. **Grafik ausreizen** (XL, Nutzerwunsch 2026-12-23): Die Spielgrafik polieren, ohne den Pixel-Charme zu verlieren – alles prüfen, vom
+    kleinsten Platz bis zum Stadion. Heute: sieben Stufen in `render/quality.js` (PC_LOW … PC_ULTRA, ANDROID_LOW … ANDROID_HIGH; interne
+    Bildhöhe 250–500 Pixel), Licht, Wetter, Kantenzeichnung und Post-Effekte in einem Durchgang.
+    a. **Bestandsaufnahme:** Bilder von jedem Platz bei Tag, Abend, Flutlicht, Regen und Schnee, aus jeder Kamera; je Platz Mängelliste
+       (flache Flächen, leere Ränder, Tore und Netze, Linien, Bäume, Häuser, Zuschauer, Übergänge) und Rechenzeit.
+    b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
+       Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
+    c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
+       und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
+    Reihenfolge: a zuerst, dann nach Wirkung je Aufwand. Gehört zusammen mit Punkt 70 (Bewegungen) und 73 (Plätze).
+73. **Mehr Plätze für die unteren Ligen** (L, Nutzerwunsch 2026-12-23): Abwechslung statt immer desselben Hinterhofs. Heute acht Spielorte
+    und das Stadion. Neu als Varianten vorhandener Maße (gleiche Spielregeln und Eichung, andere Umgebung), damit das Spiel nicht neu
+    ausbalanciert werden muss: verschiedene Parks, Fußballkäfig im Sportpark (mit Bande), verschiedene Parkplätze (Supermarkt,
+    Werksgelände, Parkdeck), verschiedene Sportplätze (Dorf, Stadtrand, Schule, Industriegebiet, am Deich, am Waldrand), Asche- und
+    Kunstrasenplätze. Jeder Verein bekommt fest seinen Platz, passend zu Ort und Liga; Auswärtsspiele sehen dadurch verschieden aus.
+    Zu klären: Anzahl der Varianten, ob der Käfig eigene Maße bekommt (dann neu eichen).
+71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
+    differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
 69. **Fertigstellung festlegen** (S, Nutzerentscheid 2026-12-22: ganz am Ende, wenn alles andere durch ist): eine Seite mit drei
     Listen – muss noch rein, wird poliert, fällt weg –, der Nutzer entscheidet Punkt für Punkt. Bis dahin wächst die Roadmap nur,
     nirgends steht, wann das Spiel fertig ist. Dazu gehören auch die ausgeschalteten Schalter ohne Wirkung (Audit Realism 2.0).

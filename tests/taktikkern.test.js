@@ -1,5 +1,6 @@
 // Taktik-Kern (ROADMAP 63, src/sim/tacticcore.js TACTIC_CORE, docs/TAKTIK-KERN-05-KERN.md): Teil A1 + retreat – im geordneten Block
 // arbeiten die Stürmer mit, der Block wird kürzer. Gemessen (200 Spiele je Spielweise): Mittelfeldblock 40,6 → 25,9 m.
+// Teil C4 stay (Abschnitt 10): nach dem Ballverlust geht das Mittelfeld zuerst zum Ball.
 // Schalter aus: Spiel unverändert (scripts/fis-hash.mjs bitgleich).
 import { describe, expect, it } from 'vitest';
 import { createRng } from '../src/core/rng.js';
@@ -43,6 +44,45 @@ function blockLength(on, seed = 4300, seconds = 400) {
     TACTIC_CORE.block.retreat = keep.retreat;
   }
 }
+
+// Anteil der Momente kurz nach dem Ballverlust (Phase umschaltenGegen, Ball nicht vor dem eigenen Tor), in denen ein Verteidiger zum Ball geht.
+function defenderChases(on, seeds) {
+  const keep = { on: TACTIC_CORE.on, stay: TACTIC_CORE.stay.on };
+  TACTIC_CORE.on = true;
+  TACTIC_CORE.stay.on = on;
+  try {
+    const pitch = PITCHES.grossfeld;
+    let def = 0, n = 0;
+    for (const seed of seeds) {
+      const m = createMatch({ seed, pitch, human: false, aiCoach: false });
+      let next = 0;
+      while (m.phase !== 'ended' && m.time < 400) {
+        stepMatch(m, undefined, 1 / 60);
+        m.events.length = 0;
+        if (m.time < next) continue;
+        next = m.time + 0.25;
+        for (const team of [0, 1]) {
+          if (phaseOf(m, team) !== 'umschaltenGegen' || m.ball.pos.x * attackDir(m, team) < -pitch.halfLength * 0.45) continue;
+          const c = m.chasers[team] && m.players.find((p) => p.id === m.chasers[team]);
+          if (!c) continue;
+          n++;
+          if (c.role === 'def') def++;
+        }
+      }
+    }
+    return def / n;
+  } finally {
+    TACTIC_CORE.on = keep.on;
+    TACTIC_CORE.stay.on = keep.stay;
+  }
+}
+
+describe('Taktik-Kern C4: Kette bleibt nach Ballverlust zusammen', () => {
+  it('kurz nach dem Ballverlust geht seltener ein Verteidiger zum Ball', () => {
+    const off = defenderChases(false, [4400, 4401]), on = defenderChases(true, [4400, 4401]);
+    expect(on).toBeLessThan(off * 0.6);
+  }, 240000);
+});
 
 describe('Taktik-Kern A1: kompakter Block', () => {
   it('der Block im Mittelfeld- und tiefen Block wird mit dem Schalter deutlich kürzer', () => {

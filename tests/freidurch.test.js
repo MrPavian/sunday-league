@@ -12,15 +12,15 @@ import { attackDir } from '../src/sim/players.js';
 import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
 
 // Pässe aus „frei durch“ (gleiche Bedingung wie clearRun in decide.js), Mannschaft 0 presst hoch (hohe Linie, mehr Raum dahinter).
-function passesWhenFree(on, seconds = 900) {
+function passesWhenFree(on, k0, seconds = 900) {
   const keep = BREAKAWAY.on;
   BREAKAWAY.on = on;
   try {
     const pitch = PITCHES.grossfeld, format = pitch.format ?? 5;
     const t0 = normalizeTactic(TEAM_PRESETS[0].tactic, format);
     const roles = systemFormation(format, t0.system).map((f) => f.role);
-    const kader = (k) => generateTeam(createRng(3002 + k), TEAM_PRESETS[k], roles).players;
-    const m = createMatch({ seed: 21002, pitch, human: false, aiCoach: false,
+    const kader = (k) => generateTeam(createRng(3002 + k + 10 * k0), TEAM_PRESETS[k], roles).players;
+    const m = createMatch({ seed: 21002 + k0, pitch, human: false, aiCoach: false,
       teams: [0, 1].map((k) => ({ ...TEAM_PRESETS[k], players: kader(k), tactic: { system: t0.system, style: 'ausgewogen' } })) });
     setOrder(m, 0, 'press', 'hoch', { by: 'ai' });
     let n = 0;
@@ -51,8 +51,11 @@ describe('Frei durch', () => {
   });
 
   it('wer frei durch ist, spielt kaum noch ab', () => {
-    const off = passesWhenFree(false), on = passesWhenFree(true);
-    expect(off).toBeGreaterThan(5);
+    // 4 Spiele statt 1 (Nutzer-OK 2026-12-23): Mit dem Abwehr-Paket (TACTIC_CORE) war Spiel 0 das schwächste von 24 (10 → 7 Pässe);
+    // über 24 Spiele 295 → 60 (vorher 277 → 42). Die Grenze (höchstens halb so viele) bleibt, die Mindestzahl wächst mit (5 → 20).
+    const sum = (on) => [0, 1, 2, 3].reduce((a, k0) => a + passesWhenFree(on, k0), 0);
+    const off = sum(false), on = sum(true);
+    expect(off).toBeGreaterThan(20);
     expect(on).toBeLessThan(off * 0.5);
-  }, 120000);
+  }, 480000);
 });

@@ -40,7 +40,8 @@ describe('Befehl Tempo raus', () => {
 
   it('mehr Pässe je Ballbesitz', () => {
     const off = { passes: 0, n: 0 }, on = { passes: 0, n: 0 };
-    for (const seed of [34001, 34002, 34003, 34004]) {
+    // 6 statt 4 Spiele (Nutzerfreigabe 2026-12-24): seit 2 × 4 statt 2 × 5 min hat ein Spiel weniger Ballbesitze (4 Spiele: 145).
+    for (const seed of [34001, 34002, 34003, 34004, 34005, 34006]) {
       const a = passesPerPoss(false, seed), b = passesPerPoss(true, seed);
       off.passes += a.passes; off.n += a.n; on.passes += b.passes; on.n += b.n;
     }

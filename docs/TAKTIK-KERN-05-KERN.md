@@ -292,3 +292,209 @@ neunfache Chancendichte je Minute. Bisher liefern sie Ballverluste, Umschalten u
 (kompakter Block, Ballsicherung, Kopfballduell) sinkt die Dichte – ein geordneter Angriff braucht Zeit. Geordnete Angriffe sind je
 Ballbesitz schon ergiebiger als real (17 % mit Schuss). Die Abnahme 4 („Gesamtwerte bleiben“) und echte Phasenanteile schließen sich
 bei 10 Minuten Spielzeit gegenseitig aus. Entscheidung beim Nutzer.
+
+## 9. Kompakter Block im 2×4-min-Format: erster Kandidat (2026-12-23, Audit P0-3; eingeschaltete Fassung in Abschnitt 11)
+
+Großfeld, zufällige Spielweisen, First Touch und Kontaktfläche an. Der Block für alle (A1 + retreat) kostet Tore (2,58 → 2,21) und
+macht mehr Spiele knapp (26,8 → 35,0 % mit 0 oder 1 Tor, 6+ Tore 4,8 → 2,1 %). Umschalten (`TRANSITION`) gleicht das nicht aus
+(2,23–2,33 Tore). Kein Block mit gap 16 oder near 20 war besser.
+
+### Ursache: Die Spielweisen wirkten verkehrt herum
+
+Tore je Spiel je Paarung (je 120 Spiele, Offensiv heute 240, SE ~0,15):
+
+| Paarung | bisher | Kandidat | 0/1 Tor | 6+ Tore |
+|---|---|---|---|---|
+| Mauern – Mauern | 3,43 | 3,04 | 16 → 22 % | 15,0 → 5,0 % |
+| Konter – Mauern | 3,48 | 2,75 | 10 → 18 % | 12,5 → 2,5 % |
+| Ausgewogen – Ausgewogen | 2,58 | 2,33 | 24 → 32 % | 4,2 → 3,3 % |
+| Pressing – Pressing | 2,82 | 3,28 | 25 → 12 % | 5,8 → 9,2 % |
+| Offensiv – Offensiv | 2,39 | 3,15 | 34 → 15 % | 2,1 → 8,3 % |
+
+Herkunft (120 Spiele): Offensiv schoss viel (21,0 je Spiel), aber überhastet – 10,8 % Tore je Schuss, nach Ballgewinn gegen offene
+Abwehr 6,8 % (Ausgewogen 14,0 / 17,1 %). Grund: `STYLES.offensiv.shoot` 2 senkt die Schwelle in `SHOT_VALUE` um 30 %.
+Schussfreude 2 / 0 / −1: 2,39 / 2,77 / 3,12 Tore (240 Spiele je Wert, ohne Kern).
+
+### Bausteine
+
+1. Block (A1 + retreat) für alle; `front`: Bei Offensiv und Pressing bleiben die Stürmer in den Phasen hoch und Umschalten vorn.
+2. `keep` leer: Mit einer Spitze vorn gewann Konter gegen alle (+0,51 Tore je Spiel), ohne +0,18 (gegen Mauern −0,21; 400 Spiele).
+3. `aerial` (C1) an: kostet keine Tore (2,59 → 2,74), Außenseiter gewinnen eher (24,6 → 30,5 %, im Rauschen).
+4. `SHOT_VALUE.min` 0,10 → 0,12: hebt die Tore; 0,14 wäre zu viel (3,28 Tore, nur 14 % knappe Spiele). Fernschüsse (ab 16,5 m)
+   12,9 → 8,7 je Spiel, Anteil 70 → 60 % (Premier League 2024/25: 8,3 von außerhalb des Strafraums, 31,7 %,
+   [Opta](https://theanalyst.com/articles/premier-league-2024-25-shot-data)); Schüsse gesamt 18,5 → 14,5.
+5. `STYLES.offensiv.shoot` 2 → 0: Offensiv −0,31 → +0,01 je Spiel gegen alle anderen (−1 wäre +0,31). Auf Parkplatz, Halle, Rasen-
+   und Sportplatz ändert die Schussfreude die Tore nicht (je 200 Spiele, 2 gegen −1).
+
+### Ergebnis (dieselben 800 Spiele)
+
+| | bisher | Kandidat |
+|---|---|---|
+| Tore (SD) | 2,71 (1,58) | 2,71 (1,60) |
+| 0 oder 1 Tor | 24,5 % | 24,5 % |
+| Remis | 22,1 % | 23,8 % |
+| Abstand 3+ / 4+ | 16,2 / 7,0 % | 16,1 / 5,8 % |
+| 5+ / 6+ Tore | 12,4 / 5,1 % | 12,2 / 5,0 % |
+| Außenseiter gewinnt | 26,9 % | 32,5 % |
+
+Tordifferenz je Spielweise (SE ~0,12): Konter +0,20 → +0,24, Mauern −0,01 → +0,15, Kurzpass +0,13 → +0,02, Ausgewogen −0,07 → −0,02,
+Flügel +0,09 → −0,05, Offensiv −0,13 → −0,07, Pressing −0,22 → −0,26.
+
+Blocklänge gegen Ausgewogen (40 Spiele, Mittelfeldblock / tiefer Block; WM 2022 27–29 m):
+
+| Spielweise | bisher | Kandidat | schnelle Angriffe (Quelle 3,8 %) |
+|---|---|---|---|
+| Ausgewogen | 41,9 / 43,9 m | 26,0 / 25,4 m | 5,3 → 3,1 % |
+| Offensiv | 40,3 / 41,7 m | 33,5 / 32,3 m | 5,1 → 3,3 % |
+| Konter | 44,7 / 47,2 m | 28,9 / 25,7 m | 5,5 → 2,4 % |
+| Pressing | 36,7 / 41,2 m | 31,3 / 32,3 m | 4,8 → 2,7 % |
+| Mauern | 46,1 / 49,7 m | 30,4 / 27,3 m | 4,8 → 2,5 % |
+
+Offen: Pressing bleibt hinten (400 Spiele: −0,01 → −0,20; Block mild oder aus, Linie tiefer, ohne Kopfballduell: alles gleich) –
+gehört zu Audit P1 „Pressing je Spielweise“.
+
+## 10. Teil C4 – Kette bleibt nach Ballverlust zusammen (`TACTIC_CORE.stay`, 2026-12-23)
+
+Nutzerentscheid 2026-12-23: Das Paket aus Abschnitt 9 erst einschalten, wenn die Kette kurz nach Ballverlust besser hält. Der
+Kandidat aus Abschnitt 9 machte sie dort länger (Abstand vorderster–hinterster Verteidiger ab 3 s nach dem Verlust 10,0 → 11,9 m,
+96 Spiele).
+
+### Diagnose (48 Spiele, Phase Umschalten gegen den Ball)
+
+- Die Laufziele der Kettenspieler liegen auf einer Linie (1,6 m Unterschied) – die Zuordnung stimmt.
+- Wer beim Verlust vorn stand, sprintet schon zurück (> 6 m/s, Kraft 0,84), hat aber rund 17 m aufzuholen. `LINE_DROP`
+  (`FIS-2.0-39`) hilft deshalb nicht.
+- In gut einem Drittel der Momente ist der vorderste Verteidiger Jäger oder Absicherer am Ball, die übrigen stehen ~20 m dahinter:
+  Abstand 18 m.
+
+### Lösung
+
+Kurz nach dem Ballverlust (Phase `umschaltenGegen`, Ball nicht vor dem eigenen Tor) geht zuerst das Mittelfeld zum Ball und sichert ab;
+ein Verteidiger nur, wenn er `k` m näher ist als jeder andere (Spielwert 8).
+
+| Fassung | Kette nach Ballverlust (48 Spiele) | Tore je Spiel | 0/1 Tor | 5+ Tore |
+|---|---|---|---|---|
+| bisher (Version 173) | 10,2 m | 2,71 | 24,5 % | 12,4 % |
+| Abschnitt 9 ohne C4 | 10,8 m | 2,71 | 24,5 % | 12,2 % |
+| C4 in allen Phasen, k 5 / 8 | 9,4 / 8,6 m | 2,29 / 2,19 | 34 / 35 % | 8,4 / 6,4 % |
+| C4 nur nach Ballverlust, k 5 (400 Spiele) | 9,8 m | 2,56 | 25,5 % | 11,2 % |
+| C4 nur nach Ballverlust, k 8 (400 Spiele) | 9,0 m | 2,42 | 31,0 % | 9,8 % |
+| **C4 nur nach Ballverlust, k 8, `SHOT_VALUE.min` 0,13** | – | **2,65** | **27,1 %** | **14,4 %** |
+
+Der Druck auf den Ballführenden bleibt gleich (nächster Gegner < 5 m: bisher 73 %, Abschnitt 9 77 %, mit C4 76 %).
+
+### Fassung mit C4 gegen bisher (dieselben 800 Spiele)
+
+| | bisher | mit C4 |
+|---|---|---|
+| Tore (SD) | 2,71 (1,58) | 2,65 (1,68) |
+| 0:0 / 0 oder 1 Tor | 5,5 / 24,5 % | 7,5 / 27,1 % |
+| Remis | 22,1 % | 25,4 % |
+| Abstand 3+ / 4+ | 16,2 / 7,0 % | 15,2 / 3,4 % |
+| 5+ / 6+ Tore | 12,4 / 5,1 % | 14,4 / 5,2 % |
+| Außenseiter gewinnt | 26,9 % | 27,2 % |
+
+Tordifferenz je Spielweise (SE ~0,12): Konter +0,20 → +0,38, Offensiv −0,13 → +0,07, Mauern −0,01 → +0,01, Flügel +0,09 → −0,03,
+Kurzpass +0,13 → −0,03, Ausgewogen −0,07 → −0,08, Pressing −0,22 → −0,32.
+Kette mit C4 (96 Spiele, ab 3 s nach dem Verlust): nach Ballverlust 10,0 → 8,8 m, Mittelfeldblock 8,9 → 7,0 m.
+
+## 11. Pressing und Konter angeglichen (2026-12-23)
+
+Nutzerentscheid nach Abschnitt 10: erst Pressing (−0,32) und Konter (+0,38) angleichen. Messung: Spielweise gegen zufällige andere,
+je 200 Spiele, Tore und Chancenwert (`chances.js` `shotXg`; SE Chancenwert ~0,05, Tore ~0,1).
+
+### Pressing
+
+Diagnose: „Hohes Pressing“ hatte `press`, aber kein `pressZone: 'high'` – Anspielstationen zustellen (`HIPRESS`), Pässe vorausahnen
+(`ANTICIPATE.pass`) und der zweite Mann aus 14 m gab es nur mit dem Befehl „Pressing hoch“. Druck am Ball in der gegnerischen Hälfte
+wie Ausgewogen (31 %), dafür Kette 7,5 m höher, freie Schüsse des Gegners 4,3 statt 2,2, Restkraft 48 statt 64 %.
+
+| Fassung | Chancenwert-Differenz | Tordifferenz |
+|---|---|---|
+| wie Abschnitt 10 | −0,18 | −0,34 (400 Spiele −0,31) |
+| `pressZone` high | +0,09 | −0,15 (400 Spiele −0,27) |
+| … und `tire` 1 | +0,20 | +0,10 |
+| … und `line` 0 | +0,14 | −0,03 |
+| **`pressZone` high, `tire` 1,18** (wie der Befehl „Pressing hoch“), 400 Spiele | **+0,11** | **+0,04** |
+| … und `line` 0,06, 400 Spiele | +0,25 | +0,23 |
+
+### Konter
+
+Einzeln auf den Wert von Ausgewogen gestellt (Ausgangswert Chancenwert +0,36): Staffelung und Breite +0,13, `shoot` 0 +0,21, `forward`
++0,27, `fwdHold` +0,28, `long` +0,31, `line` 0 +0,53, Passspiel +0,42, `push` 0,1 +0,27. Die Kette stand nur 1,5 m tiefer als bei
+Ausgewogen, obwohl die Spielweise „tief stehen“ heißt; tiefer schwächt. `line` −0,14 → −0,2: Kette 30,5 → 27,9 m vor dem eigenen Tor,
+Chancenwert +0,18, Tore +0,15 (Spielwert, knapp über Mauern −0,22).
+
+### Fassung mit Schwelle 0,13 (dieselben 800 Spiele; eingeschaltet ist 0,12, Abschnitt 12)
+
+| | bisher (Version 173) | Schwelle 0,13 |
+|---|---|---|
+| Tore (SD) | 2,71 (1,58) | 2,60 (1,56) |
+| 0:0 / 0 oder 1 Tor | 5,5 / 24,5 % | 7,5 / 25,8 % |
+| Remis | 22,1 % | 27,4 % |
+| Abstand 3+ / 4+ | 16,2 / 7,0 % | 15,2 / 3,6 % |
+| 5+ / 6+ Tore | 12,4 / 5,1 % | 11,6 / 4,1 % |
+| Außenseiter gewinnt | 26,9 % | 25,9 % |
+
+| Tordifferenz je Spiel (SE ~0,12) | bisher | Schwelle 0,13 |
+|---|---|---|
+| Ausgewogen | −0,07 | −0,09 |
+| Offensiv | −0,13 | +0,02 |
+| Konter | +0,20 | +0,15 |
+| Flügel | +0,09 | −0,06 |
+| Kurzpass | +0,13 | −0,10 |
+| Pressing | −0,22 | −0,06 |
+| Mauern | −0,01 | +0,14 |
+
+Kleine Plätze (nur die Spielweisen wirken dort, je 200 Spiele, SE ~0,15), Tordifferenz vorher → nachher (Tore je Spiel):
+
+| Platz | Pressing | Konter |
+|---|---|---|
+| Parkplatz | +0,26 → +0,16 (2,54 → 2,82) | +0,34 → +0,01 (2,57 → 2,71) |
+| Halle | +0,23 → +0,27 (3,21 → 3,06) | +0,21 → −0,01 (2,71 → 2,90) |
+| Rasenplatz | +0,01 → +0,32 (3,85 → 4,22) | +0,12 → +0,36 (3,92 → 4,13) |
+| Sportplatz | −0,12 → −0,01 (3,80 → 4,41) | +0,67 → +0,57 (4,08 → 4,11) |
+
+Offen: Konter auf dem Sportplatz zu stark (schon vorher), hohe Siege (4+) seltener.
+
+## 12. Schüsse und Ecken: Schwelle 0,12, Paket eingeschaltet (Nutzerentscheid 2026-12-24)
+
+Der volle Testlauf fand einen Nebeneffekt, den der Vergleich von Toren und Ergebnissen nicht zeigte: Mit Schwelle 0,13 fielen die Ecken
+auf dem Großfeld von 2,38 auf 1,23 je Spiel und die Schüsse von 16,2 auf 11,2 (96 Spiele, `tests/corners.test.js` schlug an).
+
+| Schwelle `SHOT_VALUE.min` | Schüsse | Ecken (96 Spiele, SE ~0,14) | Tore | 0/1 Tor | 5+ Tore |
+|---|---|---|---|---|---|
+| Version 173 (0,10, ohne Paket) | 16,2 | 2,38 | 2,70 | 25,0 % | 11,5 % |
+| 0,10 | 14,6 | 2,17 (48 Spiele) | 2,33 | 30,8 % | 9,0 % |
+| 0,11 | 12,7 | 1,91 | 2,47 (800 Spiele 2,38) | 28,0 % | 9,8 % |
+| **0,12** | **12,0** | **1,62** | **2,55** | **26,8 %** | **12,5 %** |
+| 0,13 | 11,2 | 1,23 | 2,60 | 26,0 % | 10,2 % |
+
+Tore und Verteilung: dieselben 400 Spiele. 0,12 hält knappe und torreiche Spiele und kostet weniger Ecken.
+
+Eingeschaltete Fassung über dieselben 800 Spiele wie in Abschnitt 11:
+
+| | Version 173 | eingeschaltet (0,12) |
+|---|---|---|
+| Tore (SD) | 2,71 (1,58) | 2,53 (1,52) |
+| 0:0 / 0 oder 1 Tor | 5,5 / 24,5 % | 8,4 / 27,1 % |
+| Remis | 22,1 % | 26,8 % |
+| Abstand 3+ / 4+ | 16,2 / 7,0 % | 15,8 / 4,5 % |
+| 5+ / 6+ Tore | 12,4 / 5,1 % | 11,9 / 2,9 % |
+| Außenseiter gewinnt (394 ungleiche Spiele) | 26,9 % | 26,6 % |
+
+| Tordifferenz je Spiel (SE ~0,12) | Version 173 | eingeschaltet (0,12) |
+|---|---|---|
+| Ausgewogen | −0,07 | −0,11 |
+| Offensiv | −0,13 | +0,01 |
+| Konter | +0,20 | −0,01 |
+| Flügel | +0,09 | −0,10 |
+| Kurzpass | +0,13 | −0,10 |
+| Pressing | −0,22 | +0,22 |
+| Mauern | −0,01 | +0,09 |
+
+Es fallen etwas weniger Tore (−0,18, 2,3 Standardfehler), sehr hohe Ergebnisse (6+) sind seltener.
+
+Ursache: Fast alle Ecken entstehen im Spiel aus Paraden. Geblockt werden nur 2 % der Schüsse (echt 27 %), und Klärungen vor dem eigenen
+Tor gehen nie ins Toraus (echt kommen so zwei Drittel der Ecken zustande). Zahlen, Quelle und Proben: `AUDIT-REALISM-2.0.md` Punkt 7b.
+Nächster Schritt: öfter in den Strafraum spielen.

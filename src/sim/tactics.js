@@ -54,7 +54,7 @@ export const SYSTEMS = {
 //   fwdHold  – Stürmer bleiben bei Ballverlust vorne (Konter)
 //   forward  – Gewicht für Pässe nach vorne, shortPass – Strafe für lange Pässe
 //   passRate – wie gern statt Dribbling abgespielt wird, cross – Flankenlust
-//   press    – zweiter Mann geht drauf, shoot – Schussfreude (Meter Reichweite)
+//   press    – zweiter Mann geht drauf, pressZone 'high' – wie der Befehl „Pressing hoch“ (plan.js), shoot – Schussfreude (Meter Reichweite)
 //   tire     – Kraftverbrauch (Pressing kostet Puste), long – lange Bälle auf die Spitze
 export const STYLES = {
   ausgewogen: {
@@ -64,13 +64,13 @@ export const STYLES = {
   },
   offensiv: {
     label: tr('Offensiv', 'Attacking'),
-    desc: tr('Hoch stehen, viele Leute vorne, früh schießen. Hinten wird es luftig.', 'High line, bodies forward, shoot early. It gets draughty at the back.'),
-    line: 0.1, compact: 0.9, width: 1.05, push: 0.32, fwdHold: 0.05, forward: 0.07, shortPass: 0.03, passRate: 1, cross: 0.55, press: false, long: 0.1, tire: 1.12, shoot: 2,
+    desc: tr('Hoch stehen, viele Leute vorne, Druck auf das Tor. Hinten wird es luftig.', 'High line, bodies forward, pressure on their goal. It gets draughty at the back.'),
+    line: 0.1, compact: 0.9, width: 1.05, push: 0.32, fwdHold: 0.05, forward: 0.07, shortPass: 0.03, passRate: 1, cross: 0.55, press: false, long: 0.1, tire: 1.12, shoot: 0,
   },
   konter: {
     label: tr('Auf Konter lauern', 'Counter-attack'),
-    desc: tr('Tief und kompakt stehen, Ball erobern – und dann schnell und steil nach vorne. Die Spitzen bleiben oben.', 'Sit deep and compact, win the ball – then go forward fast and direct. The strikers stay high.'),
-    line: -0.14, compact: 0.72, width: 0.9, push: 0.28, fwdHold: 0.22, forward: 0.1, shortPass: 0.02, passRate: 0.9, cross: 0.45, press: false, long: 0.55, tire: 0.95, shoot: 1,
+    desc: tr('Tief und kompakt stehen, Ball erobern – und dann schnell und steil nach vorne. Die Spitzen lauern auf den Ballgewinn.', 'Sit deep and compact, win the ball – then go forward fast and direct. The strikers wait for the turnover.'),
+    line: -0.2, compact: 0.72, width: 0.9, push: 0.28, fwdHold: 0.22, forward: 0.1, shortPass: 0.02, passRate: 0.9, cross: 0.45, press: false, long: 0.55, tire: 0.95, shoot: 1,
   },
   fluegel: {
     label: tr('Flügelspiel', 'Wing play'),
@@ -85,7 +85,7 @@ export const STYLES = {
   pressing: {
     label: tr('Hohes Pressing', 'High press'),
     desc: tr('Den Gegner schon am Strafraum stören, zu zweit drauf. Kostet Puste – nach 70 Minuten wird es zäh.', 'Harass them at their own box, two men on the ball. Costs stamina – after 70 minutes it gets heavy.'),
-    line: 0.12, compact: 0.8, width: 1, push: 0.25, fwdHold: 0.08, forward: 0.06, shortPass: 0.035, passRate: 1.05, cross: 0.5, press: true, long: 0.1, tire: 1.3, shoot: 0,
+    line: 0.12, compact: 0.8, width: 1, push: 0.25, fwdHold: 0.08, forward: 0.06, shortPass: 0.035, passRate: 1.05, cross: 0.5, press: true, pressZone: 'high', long: 0.1, tire: 1.18, shoot: 0,
   },
   mauern: {
     label: tr('Mauern', 'Park the bus'),
