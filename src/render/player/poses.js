@@ -1,5 +1,6 @@
 import { FALL } from '../reactions.js';
 import { BONES, HIDDEN, REF_BONES } from './bones.js';
+import { plantFeet, stepRate } from './stride.js';
 
 // --- Posen --------------------------------------------------------------------------
 // Prozedural, ohne Zuteilungen pro Bild. Der Laufzyklus wird bewusst auf acht Posen
@@ -7,7 +8,7 @@ import { BONES, HIDDEN, REF_BONES } from './bones.js';
 // wie gezeichnete Pixel-Animation; Position und Blickrichtung bleiben fließend.
 // Reine Pose-Funktionen: setzen nur Knochenwinkel (bn = model.bones); welche Ebene wann gilt, steht in animate.js.
 export const TAU = Math.PI * 2;
-const STEP = TAU / 8;
+export const STEP = TAU / 8;
 export const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 export const smooth = (a, b, x) => {
   const t = clamp01((x - a) / (b - a));
@@ -58,7 +59,7 @@ export const CLIMB_MID = [-1.53, -0.13, -0.93];
 export const UNSCHULD = [-1.05, 0.55, -1.15];
 export const REKLAMIEREN = [-0.35, 1.25, -0.2];
 export const VORTEIL = [-1.5, 0.25, -0.08];
-export const TROESTEN = [-0.99, -0.67, -1.08];
+export const TROESTEN = [-0.95, -0.625, -1.21]; // über den ganzen Schritt höchstens 1 cm neben der Schulter
 export const KARTE = [-3.05, 0.12, -0.05];
 export const BUCH_L = [-0.5, -0.5, -1.2];
 export const BUCH_R = [-0.93, -0.96, -0.52]; // Hand auf der Seite des Buchs (Gitter-Suche, 0,1 cm)
@@ -112,27 +113,18 @@ export const inRunArm = (u) => (u < 0.35 ? IN_CARRY : mix3(IN_CARRY, IN_BACK, sm
 export const inRunLean = (u) => lerp(0.1, -0.15, smooth(0.35, 0.75, u));
 
 // Laufen: Kontakt → Abfedern → Durchschwingen → Abdruck, Arme gegengleich und leicht
-// verzögert, Hüfte kippt und dreht mit, Schultern drehen dagegen, Kopf bleibt ruhig.
+// verzögert, Hüfte kippt und dreht mit, Schultern drehen dagegen, Kopf bleibt ruhig. Beine mit festem Standfuß: stride.js.
 export function locomotion(m, speed, dt, carry = 0) {
   const bn = m.bones;
   const s = clamp01(speed / 7.5); // 0 Stand … 1 Sprint
   const move = smooth(0.15, 1.4, speed); // Übergang aus dem Stand
-  m.phase += dt * (2.4 + speed * 1.3);
+  m.phase += dt * Math.PI * stepRate(m, speed, carry * move);
   m.idle += dt;
   const ph = Math.round(m.phase / STEP) * STEP;
   const cp = Math.cos(ph);
   const sp = Math.sin(ph);
-  // Mit Ball am Fuß: kürzere, flachere Schritte, der Ball wird bei jedem Schritt angetippt (Fuß streckt sich nach vorn).
+  // Mit Ball am Fuß: kürzere, flachere Schritte, der Ball wird bei jedem Schritt angetippt (Fuß streckt sich nach vorn, stride.js).
   const cr = carry * move;
-  const at = (0.28 + 0.5 * s) * move * (1 - 0.22 * cr);
-  const ak = (0.35 + 1.05 * s) * move * (1 - 0.3 * cr);
-  for (const [side, p] of [['L', ph], ['R', ph + Math.PI]]) {
-    const thigh = -at * Math.cos(p);
-    const sw = Math.sin(p - Math.PI); // > 0: Schwungbein
-    const knee = sw > 0 ? 0.08 + ak * sw : 0.08 + 0.18 * s * move * Math.sin(p);
-    const foot = sw > 0 ? 0.25 * s * move - 0.35 * cr * Math.sin(p - Math.PI + 0.5) : -(thigh + knee) * 0.8;
-    leg(bn, side, thigh, knee, foot);
-  }
   // Arme: Gegenbewegung zum Bein, beim Sprint weiter und stärker angewinkelt.
   const lag = 0.35;
   const aa = (0.18 + 0.7 * s) * move * (1 - 0.45 * cr);
@@ -162,6 +154,7 @@ export function locomotion(m, speed, dt, carry = 0) {
     bn.upperArmL.rotation.z -= still * 0.06;
     bn.upperArmR.rotation.z += still * 0.06;
   }
+  plantFeet(m, speed, dt, s, cr, ph);
   return s;
 }
 

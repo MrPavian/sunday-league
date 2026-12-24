@@ -57,7 +57,7 @@ Taktik-Kern nutzt die bestätigte, die übrige KI die sofortige (bewusst, aber z
 | 10 | Match Tempo: Ruhephasen, kontrollierter Aufbau, Beschleunigung | 🟡 | Phasen messbar (`phases.js`); heute Dauer-Umschalten (Umschalten 20 % statt 9 %, `TAKTIK-KERN-04/05`) |
 | 10 | Ermüdung auf 8 Minuten abgestimmt | ✅ | seit 2026-12-22 `STAMINA_FIT` auf −20 % schneller Läufe geeicht (Nutzerentscheid, `TAKTIK-KERN-08`) |
 | 11 | Schiri: Positionierung, Sichtlinien, Vorteil, Konsistenz | 🟡 | Vorteil/Karten ✅; Sicht als Typ-Wahrscheinlichkeit, Schiri-Position ohne Sichtlinienprüfung |
-| 12 | Animation: Motion Matching/Blending, Foot Planting/IK, Kontaktpunkte | 🟡 | Ebenen-System mit Überblendung; Schrittfrequenz an Tempo gekoppelt (`poses.js` ~120), aber keine Fußfixierung → Gleiten möglich |
+| 12 | Animation: Motion Matching/Blending, Foot Planting/IK, Kontaktpunkte | 🟡 | Ebenen-System mit Überblendung; fester Standfuß seit 2026-12-23 (`stride.js`); übrige Bewegungen ROADMAP 70 |
 | 13 | Broadcast Director (Schnitte, Modi), räumliches Audio, Crowd | 🟡 | eine Kamera ohne Modi/Schnitte (`CameraRig.js`); Stereo-Panner; Publikum/Bank/Trainer reagieren |
 | 14 | Emergenz, glaubwürdiges Chaos, keine geskripteten Tore/Comebacks | 🟡 | keine Ergebnis-Skripte; Aufholjagd `comeback.js` wirkt über Verhalten (Laufbereitschaft), nicht über Torbonus – zu prüfen; Anteil Zufallstore ungemessen |
 | 15 | Football Turing Test, Telemetrie, Replays | 🟡 | Telemetrie/Analysen und Seeds ✅; kein Bewertungsverfahren mit Videosequenzen |
@@ -101,9 +101,24 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
    ✅ **2026-12-22 gebaut, gemessen, eingeschaltet** (`FIRST_TOUCH`, `TAKTIK-KERN-08` Abschnitt 3c): Orientierung und Flughöhe wirken
    klar, Druck nur schwach, Ergebnisverteilung unverändert.
 2. ✅ Ermüdung kurzformat-kalibriert (2026-12-22, −20 %).
-3. Teamabstände/Kompaktheit: Taktik-Kern A1 + retreat (gemessen: Mittelfeldblock 26 m wie WM 2022) – Einschalten nach Messung
-   im neuen Zeitformat (Nutzerentscheid).
-4. Fußfixierung in der Darstellung (Schritt-Phase an zurückgelegte Strecke koppeln) – nur Darstellung, bitgleich.
+3. ✅ **Teamabstände/Kompaktheit, 2026-12-24 eingeschaltet** (`TACTIC_CORE` mit `block`, `aerial`, `stay`; `TAKTIK-KERN-05` Abschnitte
+   9–12): Mittelfeldblock 42 → 26 m (WM 2022 27–29 m), Kette nach Ballverlust 10,0 → 8,8 m, Spielweisen zwischen −0,11 und +0,22
+   Toren je Spiel (vorher −0,22 … +0,20). Nebenwirkung: 2,71 → 2,53 Tore, Schüsse 16,2 → 12,0, Ecken 2,4 → 1,6 je Spiel – Punkt 7b.
+4. ✅ **Fester Standfuß, 2026-12-23** (`render/player/stride.js`, `tests/standfuss.test.js`; nur Darstellung, Spiel bitgleich): Der Fuß
+   bleibt beim Aufsetzen am Platz liegen, das Bein wird aus Hüfte und Fuß berechnet; Ferse setzt auf, Spitze stößt ab. Gilt vorwärts,
+   rückwärts, schräg und seitwärts; beim Drehen auf der Stelle setzen die Füße mit kleinen Schritten nach. Schrittfolge nach Messwerten
+   (Gehen [J NeuroEng Rehab 6:9](https://jneuroengrehab.biomedcentral.com/articles/10.1186/1743-0003-6-9/tables/1), Laufen
+   [PMC8473258](https://pmc.ncbi.nlm.nih.gov/articles/PMC8473258/), Fußballer im Sprint
+   [PMC12047830](https://pmc.ncbi.nlm.nih.gov/articles/PMC12047830)), dazwischen linear.
+
+   | Tempo (Großfeld) | Rutschen am Boden vorher → nachher (Anteil der Körperstrecke) | Fuß im Rasen vorher → nachher |
+   |---|---|---|
+   | 1–2 m/s | 149 → 7 % | 35 → 0,5 % der Zeit |
+   | 2–3,5 m/s | 131 → 3 % | 21 → 0,1 % |
+   | 3,5–5 m/s | 104 → 0 % | 14 → 0 % |
+   | über 5 m/s | 101 → 0 % | 12 → 0 % |
+
+   Rechenzeit 0,07 → 0,23–0,29 ms je Bild für 23 Figuren (Node, unter Last gemessen).
 
 4b. **Kontaktfläche des Fußes** (Nutzerfrage und Freigabe 2026-12-22; nach P0-1, danach ROADMAP 64/65) (Spec Kap. 6 „Kontaktmodelle je Körperteil“).
    Ist: starker Fuß je Spieler (`habits.js` `footOf`) wirkt auf die gezeigte Schussseite und das Nach-innen-Ziehen, nicht auf
@@ -153,7 +168,26 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 5. Awareness: `PERCEPTION` mit Kern messen (Schulterblick, begrenztes Sichtfeld) – heute aus.
 6. Entscheidung: Konterrisiko in der Passwahl (`options.js`, Essenz-Papier Kap. 10.2), Negative-Decision-Regeln (nicht in besetzte
    Räume, Position nicht ohne Not verlassen).
-7. Pressing/Restverteidigung je Spielweise (Kern A2 mit Auslösern, Mann- vs. Zonenpressing), Restverteidigung je Stil.
+7. Pressing/Restverteidigung je Spielweise (Kern A2 mit Auslösern, Mann- vs. Zonenpressing), Restverteidigung je Stil. Spielweise
+   Pressing nutzt seit 2026-12-23 das hohe Pressing des Befehls (`pressZone`); offen: Konter auf dem Sportplatz zu stark (+0,57).
+7b. **Schussausgang und Eckenherkunft** (Fund 2026-12-23 beim Abwehr-Paket): Ausgezählt aus 80 Spitzenspielen
+   ([StatsBomb Open Data](https://github.com/statsbomb/open-data): Premier League 2015/16, WM 2022, EM 2024; 24,6 Schüsse, 9,3 Ecken je Spiel):
+
+   | | echt | Spiel (Großfeld, 48 Spiele) |
+   |---|---|---|
+   | Schuss geblockt | 27 % | 2 % |
+   | gehalten / Tor / Pfosten / daneben | 23 / 11 / 2 / 37 % | 33 / 19 / 5 / 36 % |
+   | geblockter Schuss → Ecke / Einwurf | 26 / 8 % | fast nie |
+   | gehaltener Schuss → Ecke | 20 % | 32 % |
+   | Ecken je Schuss | 0,38 | 0,15 |
+   | Ecken ohne Schuss davor (Klärung, Pass, Flanke) | ~65 % | keine |
+
+   Probe mit `SHOT_BLOCK` (aus) und Abfälschen ins Aus: 12 % geblockt, 2,5 Ecken je Spiel, aber nur noch 1,9 Tore und 48 % Spiele mit 0
+   oder 1 Tor. Deshalb nur zusammen mit mehr und besseren Chancen (Punkt „Angriff gegen den geordneten Block“, `TAKTIK-KERN-05`
+   Abschnitt 8) umsetzen; dazu Klärungen und Flanken, die hinter die eigene Grundlinie gehen.
+   Ecken je Abwehraktion am eigenen Tor (gleiche Quelle, im Strafraum / daneben): Block eines Passes 31 / 28 %, Zweikampf 17 / 10 %,
+   abgefangener Pass 13 / 8 %, Klärung mit dem Fuß 12 / 2 %, mit dem Kopf 8 %. Im Spiel gibt es im Strafraum nur ~2 solche Aktionen je
+   Spiel (echt ~50 auf 90 min) – mit echten Quoten nur +0,3 Ecken. Ursache ist, dass zu selten in den Strafraum gespielt wird.
 8. Physical Interaction: Balance/Stolpern nach Kontakt, Halten/Rempeln mit Wirkung (Foul getrennt).
 9. Torwart-Szenario-Test (identische Schüsse aus verschiedenen Winkeln).
 10. Kurzformat-Tempo: Ruhephasen/geordneter Aufbau (Phasenanteile Richtung Jerome et al.).
@@ -165,6 +199,22 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 
 **P3 – Präsentation**
 14. Broadcast Director (Modi, Schnitte bei Konter/Flanke/Tor), räumliches Audio, Spieler-Zurufe.
+
+**Abschluss – Master-Test** (Nutzerwunsch 2026-12-23: „alle Auswirkungen, alle Tests … alles kreuz und quer, so genau und differenziert wie
+möglich“)
+15. Betatest aller Funktionen, wenn P0–P3 durch sind. Bericht mit Mängelliste nach Schwere, danach Fehler beheben und wiederholen:
+    a. alle automatischen Tests und Browser-Tests (hoch und quer);
+    b. Vergleich gegen den Stand vor dem Audit (Version 173) und gegen Quellen – alle Kennzahlen, nicht nur Tore: Schüsse, Ecken, Blocks,
+       Paraden, Fouls, Karten, Abseits, Pässe, Ballbesitz, Laufwege, Blocklänge, Verletzungen, Ergebnisverteilung, Außenseiter;
+    c. jede Spielweise × Gegner-Spielweise × Platz, jedes System, jeder Trainerbefehl (Wirkung wie angekündigt?), Wetter, Unterzahl;
+    d. jeder Schalter des Audits einzeln aus: Wer verursacht was, welche Teile beeinflussen sich;
+    e. Karriere über mehrere Saisons, alle Bereiche des Vereins, alte Spielstände laden, Speichern in jedem Zustand;
+    f. alle Bildschirme und 3D-Szenen von Hand durchspielen: Texte, Anzeigen, Animationen, Ton, Barrierefreiheit;
+    g. Rechenzeit und Speicher; Gerätetest durch den Nutzer;
+    h. Tests prüfen, die `m.events` nie leeren (Fund 2026-12-24, 17 von 81 Testdateien mit ganzen Spielen): Im Spiel wird die Liste nach
+       jedem Schritt geleert. Ohne das zählt jeder Schritt alle alten Ereignisse neu – anderer Spielverlauf (Großfeld und Rasenplatz
+       nachgewiesen) und bis zu 14-fache Rechenzeit. Liste: `grep -L "events.length = 0" $(grep -l stepMatch tests/*.test.js)`.
+    Anlass: Beim Abwehr-Paket (P0-3) halbierten sich Schüsse und Ecken unbemerkt, weil nur Tore und Ergebnisse verglichen wurden.
 
 Offene Entscheidungen beim Nutzer: Reihenfolge P0 1–4 und ob der Taktik-Kern (P1 6/7/10) parallel weiterläuft (entschieden:
 parallel); Zielwerte für Ermüdung und Tore im 8-Minuten-Format nach Messung.
