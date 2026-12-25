@@ -938,8 +938,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ✅ **Ruhigerer Aufbau, 2026-12-25 eingeschaltet** (`src/sim/actions.js` `PASS_FLAT`, `src/sim/tacticcore.js` `secure`,
     `docs/TAKTIK-KERN-13-AUFBAU.md`, `tests/aufbau.test.js`): Pässe über 16 m bleiben am Boden (zum freien Mitspieler 73 → 91 % angekommen);
     kommt im Aufbau ein Gegner heran, geht der Ball zum sicheren freien Mitspieler. Großfeld (1.600 Paarungen): Tore 2,70 → 2,78, Schüsse
-    nach mindestens 4 Pässen 28 → 36 % (echt 57), alle Spielweisen innerhalb ±0,2 Tore. Offen: schnelle Schüsse nach Ballgewinnen im
-    Mittelfeld (18 %, echt 4).
+    nach mindestens 4 Pässen 28 → 36 % (echt 57), alle Spielweisen innerhalb ±0,2 Tore.
+    ✅ **Ball beruhigen, 2026-12-25 eingeschaltet** (`src/sim/settle.js` `SETTLE`, `docs/TAKTIK-KERN-15-BERUHIGEN.md`, `tests/settle.test.js`):
+    Kurzpass-Mannschaften spielen nach dem Ballgewinn bis zu 3 s den freiesten Mann an, auch zurück; gegen einen ungeordneten Gegner
+    kontern sie. Direkte Duelle −0,13 → +0,02 Tore, Pässe 137 → 152; alle Spiele zusammen 2,77 → 2,72 Tore, 0:0 5,6 → 7,5 %. Für alle
+    Spielweisen kostete es 0,2–0,8 Tore und wurde verworfen: die vielen schnellen Schüsse nach Ballgewinnen (18 %, echt 4) sind
+    größtenteils der Preis von 2 × 4 min.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

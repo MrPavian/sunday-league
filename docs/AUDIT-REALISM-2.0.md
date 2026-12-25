@@ -199,7 +199,9 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 9. Torwart-Szenario-Test (identische Schüsse aus verschiedenen Winkeln).
 10. Kurzformat-Tempo: Ruhephasen/geordneter Aufbau (Phasenanteile Richtung Jerome et al.).
    ✅ **2026-12-25 eingeschaltet** (`PASS_FLAT`, `TACTIC_CORE.secure`, `TAKTIK-KERN-13-AUFBAU.md`): Schüsse nach mindestens 4 Pässen 28 → 36 %
-   (echt 57), Pässe je Ballbesitz 2,1 → 2,6; 2,78 Tore. Offen: schnelle Schüsse nach Ballgewinnen im Mittelfeld (18 %, echt 4).
+   (echt 57), Pässe je Ballbesitz 2,1 → 2,6; 2,78 Tore.
+   ✅ **Ball beruhigen 2026-12-25 eingeschaltet**, nur Kurzpass (`SETTLE`, `TAKTIK-KERN-15-BERUHIGEN.md`). Schnelle Schüsse nach Ballgewinnen
+   im Mittelfeld bleiben sonst bei 18 % (echt 4): größtenteils der Preis von 2 × 4 min, Ruhe für alle kostete 0,2–0,8 Tore.
 
 **P2 – Tiefe**
 11. Memory/Anpassung: Muster des Gegners erkennen (wiederholte Passwege), graduell.

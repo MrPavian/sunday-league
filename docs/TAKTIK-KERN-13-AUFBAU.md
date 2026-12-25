@@ -91,5 +91,6 @@ Spielen 31 ohne und 10 mit Regel, 125 Flanken.
 
 ## 7. Offen
 
-- Schuss binnen 10 s nach Ballgewinn im Mittelfeld: 18 % statt echt 4 %.
+- ~~Schuss binnen 10 s nach Ballgewinn im Mittelfeld: 18 % statt echt 4 %.~~ Untersucht in `TAKTIK-KERN-15-BERUHIGEN.md`: größtenteils der
+  Preis des Formats 2 × 4 min; „Ball beruhigen“ nur für Kurzpass.
 - Gegner stehen bei der Ballannahme enger als echt (Abschnitt 2): Laufwege und Abstände ohne Ball.

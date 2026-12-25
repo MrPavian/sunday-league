@@ -16,6 +16,7 @@ import { MIND, MIND_FX, mindOf, mindWeak } from '../mind.js';
 import { LEVEL_TOL } from '../offside.js';
 import { RUNS, offsideNow, seeChance } from '../runs.js';
 import { TRANSITION, transitionSecure } from '../transition.js';
+import { SETTLE, nearestOpp, settleMate, settling } from '../settle.js';
 import { WING_PLAY, WING_REBUILD, wingOn, wingRebuild, wingStyle } from '../wing.js';
 import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
@@ -503,6 +504,18 @@ function aiDecide(m, p, oppGoal) {
   if (wallPush(pitch, m.ball.pos, 1.2).corner) {
     p.pending = { type: 'pass', ttl: 0.4, cone: -0.9 };
     return;
+  }
+  // Ball beruhigen nach dem Ballgewinn (settle.js): erst den freiesten Mann anspielen, auch zurück; ungestört den Ball kurz halten.
+  if (settling(m, p.team)) {
+    const near = nearestOpp(m, p.team, p.pos), mate = settleMate(m, p);
+    if (mate && (near < SETTLE.press || rng.chance(SETTLE.k))) {
+      p.pending = { type: 'pass', targetId: mate.id, ttl: 0.3, cone: -1 };
+      return;
+    }
+    if (near >= 3.5) {
+      p.decideTimer = 0.25;
+      return;
+    }
   }
   const dGoal = dist2d(p.pos, oppGoal);
   const toG = norm(oppGoal.x - p.pos.x, oppGoal.z - p.pos.z);
