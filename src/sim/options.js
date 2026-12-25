@@ -17,6 +17,7 @@ import { WING_PLAY, wingFor, wingOn } from './wing.js';
 import { ATTACK_SET, inBox } from './attack.js';
 import { PASS_READ, readWeak } from './passread.js';
 import { PHIL, philOn } from './philosophy.js';
+import { LOSS_RISK, lossDanger, lossOn } from './lossrisk.js';
 
 // a – Passauftrag; cone, outfieldThrow, zone wie in pass(); view – Wahrnehmung { mates, opps } oder null (alles).
 export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = null }) {
@@ -90,7 +91,15 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
       if (opps.some((o) => o.team !== p.team && o.role !== 'gk' && distToSegment(o.pos, p.pos, t.pos) < 1.5)) score -= PHIL.safeK;
       if (opps.some((o) => o.team !== p.team && o.role !== 'gk' && dist2d(o.pos, t.pos) < 3)) score -= PHIL.safeK;
     }
-    if (ai && PASS_SAFETY.on && !a.lofted) score -= PASS_SAFETY.k * passRisk(m, p, t.pos, clamp(3.5 + d * 0.75, 5.5, 16), opps) * riskK;
+    // Konterrisiko (lossrisk.js LOSS_RISK): Ein unsicherer Pass kostet umso mehr, je gefährlicher der Ballverlust auf halbem Weg wäre.
+    const danger = ai && !a.lofted && t.role !== 'gk' && lossOn(m) ? lossDanger(m, p.team, (p.pos.x + t.pos.x) / 2, (p.pos.z + t.pos.z) / 2) : 0;
+    const rk = ai && !a.lofted && (PASS_SAFETY.on || danger > 0) ? passRisk(m, p, t.pos, clamp(3.5 + d * 0.75, 5.5, 16), opps) : 0;
+    if (PASS_SAFETY.on) score -= PASS_SAFETY.k * rk * riskK;
+    if (danger > 0) {
+      let near = Infinity;
+      for (const o of opps) if (o.team !== p.team && o.role !== 'gk') near = Math.min(near, dist2d(o.pos, t.pos));
+      score -= LOSS_RISK.k * (rk + LOSS_RISK.mark * Math.max(0, 1 - near / 2.5)) * danger * riskK;
+    }
     // Raumkontrolle am Annahmepunkt (space.js, Schalter SPACE.options): Ist der Empfänger dort, wenn der Ball ankommt, vor dem
     // Gegner? Annahmepunkt und Balltempo wie in pass() (Ziel + 0,35 s Bewegung; Tempo wie bei passRisk). Aus = wie vorher.
     if (ai && SPACE.on && SPACE.options && !a.lofted && t.role !== 'gk') {

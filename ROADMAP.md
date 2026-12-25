@@ -929,6 +929,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Kopfbälle weiter in die Ecke, volles Flankentempo, Torwart öfter geschlagen. Großfeld: Kopfballtore 0,125 → 0,19 je Spiel, gehalten 36 →
     19 % (echt 19), 2,78 Tore, 23,4 % Spiele mit 0/1 Tor, 15,6 % mit 5+. Mehr Spiel über außen kostete Tore und wurde verworfen. Alle
     Stile mit neuen Paarungen und um die Kaderstärke bereinigt innerhalb ±0,2 Tore je Spiel. Offen: Zahl der Flanken halb so hoch wie echt.
+    ✅ **Konterrisiko beim Passen, 2026-12-25 eingeschaltet** (`src/sim/lossrisk.js` `LOSS_RISK`, `docs/TAKTIK-KERN-11-KONTERRISIKO.md`,
+    `tests/konterrisiko.test.js`): In der eigenen Hälfte kostet ein unsicherer Pass umso mehr, je näher am eigenen Tor. Großfeld (1.600
+    Spiele): riskante Pässe trotz sicherer Station hinten 3,4 → 1,2 je Spiel, Tore 2,77 → 2,73. Vorsicht auch im Mittelfeld kostete Tore
+    und wurde verworfen. Offen: Konter ist die stärkste Spielweise (+0,40), schnelle Schüsse nach Ballgewinnen im Mittelfeld.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

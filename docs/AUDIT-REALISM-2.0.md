@@ -168,6 +168,9 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 5. Awareness: `PERCEPTION` mit Kern messen (Schulterblick, begrenztes Sichtfeld) – heute aus.
 6. Entscheidung: Konterrisiko in der Passwahl (`options.js`, Essenz-Papier Kap. 10.2), Negative-Decision-Regeln (nicht in besetzte
    Räume, Position nicht ohne Not verlassen).
+   ✅ **Konterrisiko 2026-12-25 eingeschaltet** (`LOSS_RISK`, `TAKTIK-KERN-11-KONTERRISIKO.md`): riskante Pässe trotz sicherer Station im
+   eigenen Drittel 3,4 → 1,2 je Spiel, Tore 2,77 → 2,73 (±0,05). Offen: schnelle Schüsse nach Ballgewinn im Mittelfeld 16,5 % (echt 4,0 %,
+   siehe Punkt 10), Negative-Decision-Regeln.
 7. Pressing/Restverteidigung je Spielweise (Kern A2 mit Auslösern, Mann- vs. Zonenpressing), Restverteidigung je Stil. Spielweise
    Pressing nutzt seit 2026-12-23 das hohe Pressing des Befehls (`pressZone`); offen: Konter auf dem Sportplatz zu stark (+0,57).
 7b. **Schussausgang und Eckenherkunft** (Fund 2026-12-23 beim Abwehr-Paket): Ausgezählt aus 80 Spitzenspielen
