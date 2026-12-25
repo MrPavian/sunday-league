@@ -46,7 +46,7 @@ export function matchVerdict(m, team) {
   const more = us.shots >= them.shots * 1.3 + 1, less = them.shots >= us.shots * 1.3 + 1;
   let lead;
   if (diff > 0) lead = more ? tr(`Verdient gewonnen – ${shots}`, `A deserved win – ${shots}`) : less ? tr(`Effizient gewonnen – weniger Schüsse (${us.shots}:${them.shots}), aber die Chancen genutzt`, `An efficient win – fewer shots (${us.shots}-${them.shots}), but the chances were taken`) : tr(`Gewonnen – ${shots}`, `Won – ${shots}`);
-  else if (diff < 0) lead = more ? tr(`Mehr vom Spiel, trotzdem verloren – ${shots}, vorn fehlte die Kaltschnäuzigkeit`, `More of the game, still lost – ${shots}, too wasteful up front`) : less ? tr(`Der Gegner war besser – ${shots}`, `The opponent were better – ${shots}`) : tr(`Knapp verloren – ${shots}`, `Narrowly beaten – ${shots}`);
+  else if (diff < 0) lead = more ? tr(`Mehr vom Spiel, trotzdem verloren – ${shots}, vorn fehlte die Kaltschnäuzigkeit`, `More of the game, still lost – ${shots}, too wasteful up front`) : less ? tr(`Der Gegner war besser – ${shots}`, `The opponent were better – ${shots}`) : diff === -1 ? tr(`Knapp verloren – ${shots}`, `Narrowly beaten – ${shots}`) : tr(`Klar verloren – ${shots}`, `Well beaten – ${shots}`);
   else lead = more ? tr(`Mehr vom Spiel, aber nur ein Remis – ${shots}`, `More of the game, but only a draw – ${shots}`) : less ? tr(`Glücklicher Punkt – ${shots}`, `A lucky point – ${shots}`) : tr(`Ein gerechtes Remis – ${shots}`, `A fair draw – ${shots}`);
   if (!reasons.length && (us.big || them.big) && Math.abs(us.big - them.big) >= 2) reasons.push(tr(`Großchancen ${us.big}:${them.big}`, `big chances ${us.big}-${them.big}`));
   return `${lead}${reasons.length ? `; ${reasons.slice(0, 2).join(', ')}` : ''}.`;
