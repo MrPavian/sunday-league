@@ -1012,7 +1012,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Kreisblatt“ = Schluss). Dafür läuft die Regie jetzt in jedem Spiel mit (eine Kopie alle zehn Sekunden). Tor des Monats
     (`career/goalofmonth.js`): alle vier Spieltage im Kreisblatt mit den Ergebnissen, aus allen Ligaspielen, mit Bild der Szene;
     eigenes Tor kommt in die Chronik. Simulation bitgleich. Tests `bestscenes`, `goalofmonth`, Browser `bestScenes`, `goalMonth`.
-    Offen: Rechenzeit und Speicher am echten Handy (je Szene gemessen 0,7–1,5 MB bis zum Verlassen des Spiels); Pokal- und
+    Offen: Rechenzeit und Speicher am echten Handy (am Rechner rund 1,5 ms je Kopie und 0,2 MB je Szene); Pokal- und
     Turnierspiele zählen nicht fürs Tor des Monats; im Liveticker gibt es keine 3D-Szenen.
 66. **Eingespielte Spielidee** (L, Nutzerentscheid 2026-12-22; nach dem Taktik-Kern, Punkt 63): Was die Mannschaft über Wochen übt,
     sitzt; ein plötzlicher Wechsel der Spielweise bringt erst einmal Fehler. Heute verbessert das Training nur Spielerwerte

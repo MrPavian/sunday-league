@@ -1,6 +1,6 @@
 // Beste Szenen des Spiels für die Zusammenfassung nach dem Abpfiff (ROADMAP 65): welche Szenen aufgehoben werden und in welcher
 // Reihenfolge sie laufen. Je Szene bleibt ein Schnappschuss des Spiels im Speicher (replay.js; gemessen 2026-12-25 am Spielende:
-// Parkplatz 0,7 MB, Großfeld 1,5 MB) – deshalb die Obergrenzen. Kennt kein three.js und keine Oberfläche.
+// Parkplatz und Großfeld je rund 0,2 MB) – deshalb die Obergrenzen. Kennt kein three.js und keine Oberfläche.
 import { STEP } from './replay.js';
 
 // Alles Spielwerte. max – so viele Szenen insgesamt, Tore gehen vor; chances – davon höchstens so viele große Chancen ohne Tor (die

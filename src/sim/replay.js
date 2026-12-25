@@ -9,8 +9,11 @@ export const STEP = 1 / 60;
 
 // Tiefe Kopie mit denselben inneren Bezügen (Spieler im Kader und auf dem Platz bleiben ein und dasselbe Objekt), dazu der Stand
 // des Zufalls und die Merker neben dem Spielstand (core/sidemap.js). Der Platz wird nie verändert, nur ersetzt – er wird geteilt.
+// Ebenso die Momentaufnahmen des Protokolls (matchlog.js, zwei je Sekunde): Nur die Liste wird kopiert, die Einträge bleiben, wie sie
+// sind. Sonst würde jede Kopie im Lauf des Spiels teurer.
 export function copyMatch(match) {
   const seen = new Map([[match.pitch, match.pitch]]);
+  if (match.log) seen.set(match.log.samples, match.log.samples.slice());
   const copy = (v) => {
     if (v === null || typeof v !== 'object') return v;
     if (seen.has(v)) return seen.get(v);
