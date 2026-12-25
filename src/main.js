@@ -155,7 +155,7 @@ let venueInfo = null;
 let crowd = null; // Zuschauer des Spielorts (crowd.js)
 let pitch = null;
 let match = null;
-let regie = null; // Höhepunkte und Tor-Wiederholung (sim/highlights.js); null: ganzes Spiel ohne Wiederholung
+let regie = null; // Höhepunkte, Tor-Wiederholung, beste Szenen (sim/highlights.js); null: gerade kein eigenes Spiel
 let view = null;
 let mode = 'menu'; // menu | play | club
 let career = loadCareer();
@@ -484,15 +484,14 @@ function uiKeys(intent) {
   }
 }
 
-// Höhepunkte und Tor-Wiederholung (sim/highlights.js): Die Regie gibt es nur, solange eine der beiden Einstellungen an ist – sonst
-// läuft das Spiel wie immer. Läuft gerade eine Szene, wird sie noch zu Ende gezeigt.
-const overlay = new SceneOverlay(hud.root, () => regie?.skip());
+// Höhepunkte, Tor-Wiederholung und beste Szenen (sim/highlights.js): Die Regie läuft in jedem Spiel mit und merkt sich die besten
+// Szenen für den Abpfiff. Sind Höhepunkte und Wiederholung aus, reicht sie jeden Schritt nur durch.
+const overlay = new SceneOverlay(hud.root, (all) => regie?.skip(all));
 let aheadFor = 0; // so lange rechnet das Spiel schon voraus (echte Sekunden)
 function updateRegie() {
-  const view = viewMode();
-  if (mode !== 'play' || (view === 'ganz' && !goalReplay() && !regie?.busy)) return void (regie = null);
+  if (mode !== 'play') return void (regie = null);
   regie ??= createDirector(match, { onHidden: hiddenEvents });
-  regie.mode = view;
+  regie.mode = viewMode();
   regie.replays = goalReplay();
 }
 // Ungesehene Schritte: nur die eigenen Zurufe bestätigen; der Taktik-Hinweis liest mit, damit er später nichts Altes meldet.
@@ -511,18 +510,22 @@ function runAhead(dt) {
   const { showAfter, minShow } = HIGHLIGHTS;
   if (regie.found && (aheadFor < showAfter || aheadFor > showAfter + minShow)) regie.open();
 }
+// Beste Szenen nach dem Abpfiff: Das Kreisblatt macht so lange Platz und kommt danach auf derselben Seite wieder.
+function playBest() {
+  if (regie?.playBest()) endScreen.hide();
+}
 // Wiederholung: Kamera schräg von hinten auf das Tor, in dem der Ball liegt; kein Ton, keine Einblendungen, keine Statistik.
 // turn – Drehung (rad), lift – Höhe (×), zoom – Bildausschnitt (×); ahead – die Bildmitte liegt um diesen Anteil des Wegs vom Ball zum
 // Tor vor dem Ball, höchstens aheadMax Meter: Schütze und Tor gemeinsam im Bild. Spielwerte.
 const REPLAY_CAM = { turn: 0.7, lift: 1.5, zoom: 0.72, ahead: 0.5, aheadMax: 8 };
 let goalSide = 0; // Seite des Tors, solange die Kamera gedreht ist
-function replayCamera(on) {
-  goalSide = on ? Math.sign(match.ball.pos.x || 1) : 0;
-  if (on) {
+function replayCamera(side) {
+  goalSide = side;
+  if (side) {
     rig.setAngle(-goalSide * REPLAY_CAM.turn, REPLAY_CAM.lift, REPLAY_CAM.zoom);
     hud.hideToast(); // der Torruf war schon zu sehen
   } else rig.setAngle();
-  document.body.classList.toggle('replaying', on);
+  document.body.classList.toggle('replaying', !!side);
 }
 function followReplay(ball, dt) {
   const dx = goalSide * pitch.halfLength - ball.x;
@@ -641,7 +644,7 @@ function frame(now) {
       // Karrierespiel: Das Menü führt hier nirgends hin (das Ergebnis zählt) – Knopf weg.
       shoutBar.root.classList.toggle('no-menu', !!careerMatch);
       const keys = careerMatch ? tr('<b>Enter</b> weiter ins Vereinsheim', '<b>Enter</b> back to the clubhouse') : undefined;
-      setTimeout(() => ended === match && mode === 'play' && endScreen.show(ended, { keys }), announcer ? 4600 : 1200); // mit Sprecher: Zeit für den Endstand
+      setTimeout(() => ended === match && mode === 'play' && endScreen.show(ended, { keys, scenes: regie?.bestCount() ?? 0, onScenes: playBest }), announcer ? 4600 : 1200); // mit Sprecher: Zeit für den Endstand
     }
     if (mode === 'play' && match.manager && match.events.some((e) => e.type === 'halftime')) openHalftime();
     match.events.length = 0;
@@ -657,7 +660,8 @@ function frame(now) {
   if (replaying) regie.glide(Math.min(1, acc / STEP), () => view.sync(shown, dt * speed));
   else if (!skipping) view.sync(shown, dt);
   if (DIAG) DIAG.sys = 'hud';
-  overlay.update({ replay: replaying, ahead: skipping && aheadFor > HIGHLIGHTS.showAfter, line: skipping ? regie.line() : '' });
+  if (endScreen.waiting && !regie?.clip) endScreen.resume(); // beste Szenen vorbei
+  overlay.update({ replay: replaying, clip: regie?.clip ?? null, ahead: skipping && aheadFor > HIGHLIGHTS.showAfter, line: skipping ? regie.line() : '' });
   hud.update(board, replaying ? 0 : dt); // Einblendungen warten, bis die Wiederholung vorbei ist (style.css .replaying)
   shoutBar.update(match, board);
   tutorialTick(board);
@@ -666,7 +670,8 @@ function frame(now) {
   if (crowd) crowd.match = shown;
   if (!skipping) crowd?.update(dt);
   const touchTeam = shown.ball.lastTouch != null ? getPlayer(shown, shown.ball.lastTouch)?.team : null;
-  if (replaying !== !!goalSide) replayCamera(replaying);
+  const side = replaying ? regie.side() : 0;
+  if (side !== goalSide) replayCamera(side);
   if (regie?.cut) {
     regie.cut = false;
     rig.snap = true;

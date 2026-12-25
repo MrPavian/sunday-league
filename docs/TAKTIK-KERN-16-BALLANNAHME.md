@@ -54,3 +54,25 @@ weiter. Und beim Abspiel springt der Körper in die Passrichtung, egal wie schne
   Premier League, im Mittel 0,44 Blicke je Sekunde).
 - „Erst hinschauen“ kostet nichts, senkt die Pässe hinter das Blickfeld aber nur so weit wie das Abbremsen allein (13 zu 12 %).
   Echte Blicke dauern im Mittel 0,40 s ([Aksum u. a. 2021](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0244118)).
+
+## 5. Schlussprüfung (Großfeld, gleiche Paarungen, je 800 Spiele, Startwerte 8000–8799)
+
+| | ohne Regel | mit Regel | Unterschied |
+|---|---|---|---|
+| Tore je Spiel | 2,81 | 2,82 | +0,01 ± 0,08 |
+| 0:0 | 8,0 % | 5,8 % | −2,3 ± 1,2 |
+| höchstens ein Tor | 24,8 % | 23,6 % | −1,1 ± 2,1 |
+| fünf Tore und mehr | 17,4 % | 15,6 % | −1,8 ± 1,8 |
+| Unentschieden | 24,5 % | 22,0 % | −2,5 ± 2,1 |
+| Außenseiter gewinnt | 28,4 % | 31,0 % | +2,6 ± 2,3 |
+| Schüsse / Chancenwert | 17,4 / 2,50 | 17,4 / 2,48 | +0,1 ± 0,2 / −0,02 ± 0,03 |
+| Pässe | 226 | 205 | −21 ± 1 |
+| Passquote | 69,0 % | 69,4 % | +0,4 ± 0,2 |
+| Schüsse nach vier und mehr Pässen | 34,5 % | 31,3 % | |
+
+Tordifferenz je Spielweise, gepaart: ausgewogen −0,04 ± 0,19, offensiv −0,09 ± 0,20, Konter −0,28 ± 0,20, Flügelspiel +0,06 ± 0,16,
+Kurzpass +0,10 ± 0,15, Pressing −0,06 ± 0,19, Mauern +0,26 ± 0,17. Keine davon ist über zwei Standardfehler; mit der Regel liegen alle
+sieben zwischen −0,11 und +0,23 Toren je Spiel (vorher −0,19 bis +0,24).
+
+Trainerbefehle (24 Spiele): „Sicher“ bringt 17 % mehr eigene Pässe (93 → 109, in 23 von 24 Spielen mehr), der Hinweis zum Pressing kommt
+in jedem Spiel (1–4 Mal).

@@ -1267,7 +1267,11 @@ body.touch #shoutbar kbd { display: none; }
 .ahead-card i { display: block; height: 4px; background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 16px); animation: ahead-run 0.6s steps(4) infinite; }
 @keyframes ahead-run { to { background-position: 16px 0; } }
 #replay { z-index: 7; cursor: pointer; }
-#replay div { position: absolute; left: calc(var(--s3) + env(safe-area-inset-left)); bottom: calc(var(--s4) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; padding: var(--s2) var(--s3); background: var(--panel); border: var(--edge); border-left: 6px solid var(--accent); }
+#replay .replay-card { position: absolute; left: calc(var(--s3) + env(safe-area-inset-left)); bottom: calc(var(--s4) + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); max-width: calc(100% - 2 * var(--s3) - env(safe-area-inset-left) - env(safe-area-inset-right)); padding: var(--s2) var(--s3); background: var(--panel); border: var(--edge); border-left: 6px solid var(--accent); }
+#replay .replay-card > div { display: flex; flex-direction: column; min-width: 0; }
+#replay span { font-size: var(--fs-body); }
+#replay button { min-height: var(--touch); padding: 0 var(--s4); font: inherit; font-size: var(--fs-body); color: var(--ink); background: var(--surface-2); border: var(--edge); cursor: pointer; }
+#replay [hidden] { display: none; }
 #replay b { font-size: var(--fs-h3); font-weight: inherit; color: var(--accent); }
 body.replaying :is(#shoutbar, .scoreboard, .toast, .edge, .help, .storyline) { visibility: hidden; } /* Tippen überspringt: keine Knöpfe darunter; die Tafel zeigt schon den neuen Stand */
 #replay small { font-size: var(--fs-secondary); color: var(--ink-2); }
@@ -1700,6 +1704,8 @@ line.tb-chalk { stroke-width: 1; }
 #end .news-foot button { min-width: var(--touch-min); min-height: var(--touch-min); font: inherit; font-size: 22px; color: #2a2620; background: #e4d8bd; border: 2px solid #2a2620; cursor: pointer; text-shadow: none; }
 #end .news-foot button:disabled { opacity: 0.35; cursor: default; }
 .news-count { font-size: var(--fs-secondary); }
+#end .news-scenes { margin: 10px 0; text-align: center; }
+#end .news-scenes button { min-height: var(--touch); padding: 0 18px; font: inherit; font-size: var(--fs-body); font-weight: 600; color: #f6efe0; background: #a33327; border: 2px solid #2a2620; box-shadow: 3px 3px 0 #2a2620; cursor: pointer; text-shadow: none; }
 #end .paper.news .keys { margin-top: 4px; font-size: var(--fs-secondary); }
 /* Touch: kein Tastatur-Hinweis, sondern Wischen/Knöpfe. */
 #end .keys-touch { display: none; text-align: center; margin: 4px 0 0; font-size: var(--fs-secondary); }
@@ -1838,6 +1844,12 @@ body.manager #end { padding-bottom: 84px; }
 .results-clip .results li.mine { background: linear-gradient(transparent 12%, rgba(255, 225, 77, 0.75) 12% 88%, transparent 88%); }
 .results-clip .mini li.mine { color: var(--paper-ink); background: rgba(255, 225, 77, 0.75); }
 .results-clip .mini li, .results-clip .results li { color: var(--paper-ink); }
+/* Tor des Monats: gerahmtes Bild der Szene zwischen Ergebnissen und Tabelle. */
+.goal-month { margin: var(--s3) 0; padding: var(--s2) 0; text-align: center; border-top: 1px solid var(--paper-ink); border-bottom: 1px solid var(--paper-ink); }
+.goal-month h4 { margin: 0; font-size: var(--fs-h3); color: #a33327; }
+.goal-month p { margin: var(--s1) 0; }
+.goal-month .t-2 { color: rgba(42, 38, 32, 0.8); }
+.goal-month .scene-svg { display: block; width: 100%; max-width: 340px; margin: 0 auto; border: 2px solid var(--paper-ink); }
 
 /* Co-Trainer im Spiel: das Blatt ist ein quer gehaltenes Handy (Rahmen, Kamera links, Display) */
 #comm-sheet { background: var(--phone); border: 3px solid #000; border-radius: 22px 22px 0 0; box-shadow: 0 -4px 0 #000; }
@@ -2168,11 +2180,11 @@ body.manager #end { padding-bottom: 84px; }
 .ticker-panel .press rect { stroke: #000; stroke-width: 0.5; }
 .ticker-panel .scene .empty { margin: auto; opacity: 0.7; text-align: center; }
 .ticker-panel .scene-svg { flex: 1; min-height: 0; }
-.ticker-panel .scene-svg .turf { fill: #2e6b34; stroke: #f6f1e4; stroke-width: var(--sw); }
-.ticker-panel .scene-svg .ln { fill: none; stroke: #f6f1e4; stroke-width: var(--sw); opacity: 0.7; }
-.ticker-panel .scene-svg .goal { stroke: #fff; stroke-width: calc(var(--sw) * 4); }
-.ticker-panel .scene-svg .shot { stroke-width: calc(var(--sw) * 3); }
-.ticker-panel .scene-svg .pass { stroke: #cfd8dc; stroke-width: calc(var(--sw) * 2); stroke-dasharray: calc(var(--sw) * 6) calc(var(--sw) * 4); }
+.scene-svg .turf { fill: #2e6b34; stroke: #f6f1e4; stroke-width: var(--sw); }
+.scene-svg .ln { fill: none; stroke: #f6f1e4; stroke-width: var(--sw); opacity: 0.7; }
+.scene-svg .goal { stroke: #fff; stroke-width: calc(var(--sw) * 4); }
+.scene-svg .shot { stroke-width: calc(var(--sw) * 3); }
+.scene-svg .pass { stroke: #cfd8dc; stroke-width: calc(var(--sw) * 2); stroke-dasharray: calc(var(--sw) * 6) calc(var(--sw) * 4); }
 .ticker-panel .scene .cap { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.2; }
 .ticker-panel .scene .cap span { flex: 1; text-align: center; }
 .ticker-panel .scene .cap button { font: inherit; color: var(--ink); background: var(--panel); border: 2px solid #000; padding: 0 8px; cursor: pointer; }

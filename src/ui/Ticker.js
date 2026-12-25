@@ -64,7 +64,7 @@ export class Ticker {
     this.speed = 0;
     this.acc = 0;
     this.shown = 0;
-    this.chances = createChanceLog(this.match);
+    this.chances = this.match.chances = createChanceLog(this.match); // auch fürs Tor des Monats (career/goalofmonth.js)
     this.sceneIdx = null; // null: immer die neueste Szene
     this.scenesShown = -1;
     this.commentator = createCommentator(this.match, (Math.random() * 1e6) | 0); // nicht m.rng – das Ergebnis bleibt unverändert

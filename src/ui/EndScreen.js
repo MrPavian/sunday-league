@@ -17,7 +17,8 @@ const gradeText = (g) => tr(g.toFixed(1).replace('.', ','), g.toFixed(1));
 // langen Wand: 1 Titelseite (Schlagzeile, Ergebnis, Spieler des Spiels), 2 Spielbericht (Tore,
 // Vorfälle), 3 Statistik & Noten, 4 „Dein Spiel" (wenn es eine Analyse gibt). Umblättern per
 // Wischen, Pfeiltasten ←/→ oder die Seitenknöpfe. Inhalt unverändert, nur auf Seiten verteilt.
-export function newsPages(m) {
+// scenes: so viele beste Szenen gibt es zum Ansehen (sim/highlights.js) – dafür steht auf der Titelseite ein Knopf.
+export function newsPages(m, { scenes = 0 } = {}) {
   const grades = gradePlayers(m);
   const potm = playerOfTheMatch(m, grades);
   const [t0, t1] = m.teams;
@@ -57,6 +58,7 @@ export function newsPages(m) {
       label: tr('Titelseite', 'Front page'),
       html: `<h2>${m.derby ? 'Derby: ' : ''}${headline(m, grades)}</h2>
         <div class="result"><span class="t0">${t0.name}</span><b>${m.score[0]} : ${m.score[1]}</b><span class="t1">${t1.name}</span></div>
+        ${scenes ? `<p class="news-scenes"><button data-scenes data-testid="best-scenes">▶ ${tr(`Beste Szenen in 3D (${scenes})`, `Best scenes in 3D (${scenes})`)}</button></p>` : ''}
         ${verdict ? `<p class="verdict">${esc(verdict)}</p>` : ''}
         ${shootout}
         <p class="place">${m.pitch.name} · ${m.pitch.surface.name}${m.referee ? ` · ${tr('Schiedsrichter', 'Referee')}: ${m.referee.name}` : ''}</p>
@@ -104,6 +106,11 @@ export class EndScreen {
     this.root = root;
     this.page = 0;
     root.addEventListener('click', (e) => {
+      if (e.target.closest('[data-scenes]')) {
+        this.onScenes?.();
+        this.waiting = this.root.hidden; // läuft wirklich eine Szene?
+        return;
+      }
       const b = e.target.closest('[data-page]');
       if (b) this.turn(Number(b.dataset.page));
     });
@@ -126,6 +133,13 @@ export class EndScreen {
 
   hide() {
     this.root.hidden = true;
+    this.waiting = false;
+  }
+
+  // Nach den besten Szenen: dieselbe Zeitung wieder auf den Tisch.
+  resume() {
+    this.root.hidden = false;
+    this.waiting = false;
   }
 
   // Seite umblättern: nur die Seite wird neu geschrieben, Kopf und Leiste bleiben.
@@ -158,8 +172,10 @@ export class EndScreen {
     this.root.querySelector('.news-count').textContent = `${tr('Seite', 'Page')} ${this.page + 1} / ${this.pages.length}`;
   }
 
-  show(m, { keys = tr('<b>Enter</b> nochmal · <b>M</b> Menü', '<b>Enter</b> again · <b>M</b> menu') } = {}) {
-    this.pages = newsPages(m);
+  show(m, { keys = tr('<b>Enter</b> nochmal · <b>M</b> Menü', '<b>Enter</b> again · <b>M</b> menu'), scenes = 0, onScenes = null } = {}) {
+    this.pages = newsPages(m, { scenes });
+    this.onScenes = onScenes;
+    this.waiting = false;
     this.page = 0;
     this.root.innerHTML = `
       <div class="paper news">
