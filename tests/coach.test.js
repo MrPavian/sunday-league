@@ -315,6 +315,11 @@ describe('tactics meet conditions', async () => {
     expect(styleFit('mauern', wetAsh).score).toBe(1);
     expect(styleFit('kurzpass', wetAsh).score).toBe(-1);
     expect(styleFit('pressing', { ...PITCHES.park, heat: 1.35 }).score).toBe(-1);
+    // „Viel Platz“ hilft Konter und Flügelspiel auf Rasen- und Sportplatz, auf dem Großfeld wäre es ein Dauerbonus.
+    for (const s of ['konter', 'fluegel']) {
+      expect(styleFit(s, PITCHES.rasenplatz).score).toBe(1);
+      expect(styleFit(s, PITCHES.grossfeld).score).toBe(0);
+    }
     expect(jobFits('pressing', 'Postbote')).toBe(true);
     expect(jobFits('kurzpass', 'Postbote')).toBe(false);
     const team = { players: [{ profession: 'Postbote', attrs: { stamina: 0.5, tackling: 0.5, pace: 0.5 } }] };

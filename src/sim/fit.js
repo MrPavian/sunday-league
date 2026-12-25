@@ -13,7 +13,9 @@ export function conditions(pitch) {
     hot: (pitch.heat ?? 1) > 1.1,
     windy: !!pitch.wind,
     small: pitch.halfLength < 18,
-    big: pitch.halfLength > 22,
+    // Nicht auf dem Großfeld: 11 gegen 11 wird immer dort gespielt, „viel Platz“ wäre ein Dauerbonus für Konter und Flügelspiel
+    // (docs/TAKTIK-KERN-12-PLATZBONUS.md).
+    big: pitch.halfLength > 22 && (pitch.base ?? pitch.id) !== 'grossfeld',
   };
 }
 

@@ -932,7 +932,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ✅ **Konterrisiko beim Passen, 2026-12-25 eingeschaltet** (`src/sim/lossrisk.js` `LOSS_RISK`, `docs/TAKTIK-KERN-11-KONTERRISIKO.md`,
     `tests/konterrisiko.test.js`): In der eigenen Hälfte kostet ein unsicherer Pass umso mehr, je näher am eigenen Tor. Großfeld (1.600
     Spiele): riskante Pässe trotz sicherer Station hinten 3,4 → 1,2 je Spiel, Tore 2,77 → 2,73. Vorsicht auch im Mittelfeld kostete Tore
-    und wurde verworfen. Offen: Konter ist die stärkste Spielweise (+0,40), schnelle Schüsse nach Ballgewinnen im Mittelfeld.
+    und wurde verworfen. Offen: schnelle Schüsse nach Ballgewinnen im Mittelfeld.
+    ✅ **Platzbonus auf dem Großfeld entfernt, 2026-12-25** (`src/sim/fit.js`, `docs/TAKTIK-KERN-12-PLATZBONUS.md`): Konter und Flügelspiel
+    bekamen dort in jedem Spiel +0,025 auf alle Werte. Konter +0,33 → +0,19 Tore je Spiel (864 Duelle), Flügelspiel +0,07 → −0,15.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
@@ -1071,6 +1073,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        über den ganzen Platz, Spiel über die Bande, Viereck 2-2 halten oder rotieren, Torwart als zusätzlicher Feldspieler bei Rückstand,
        Dauerdruck mit kurzen Wechseln, Draufhalten aus der Distanz).
     d. **Werte je Platzgröße** statt überall gleich; Ausgleich je Platz geprüft (Ziel wie Großfeld: keine Spielweise über etwa ±0,2 Toren).
+    f. **Platzbonus prüfen** (`fit.js`, ±0,025 auf alle Werte): gilt auf Asche, Rasen- und Sportplatz in jedem Spiel, siehe
+       `docs/TAKTIK-KERN-12-PLATZBONUS.md` Abschnitt 5.
     e. **Aufstieg als Lernweg:** Beim Wechsel auf den nächstgrößeren Platz erklärt der Co-Trainer, was wegfällt und was neu dazukommt; alte
        Spielstände und KI-Vereine bekommen die nächstliegende Spielweise.
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
