@@ -198,6 +198,8 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 8. Physical Interaction: Balance/Stolpern nach Kontakt, Halten/Rempeln mit Wirkung (Foul getrennt).
 9. Torwart-Szenario-Test (identische Schüsse aus verschiedenen Winkeln).
 10. Kurzformat-Tempo: Ruhephasen/geordneter Aufbau (Phasenanteile Richtung Jerome et al.).
+   ✅ **2026-12-25 eingeschaltet** (`PASS_FLAT`, `TACTIC_CORE.secure`, `TAKTIK-KERN-13-AUFBAU.md`): Schüsse nach mindestens 4 Pässen 28 → 36 %
+   (echt 57), Pässe je Ballbesitz 2,1 → 2,6; 2,78 Tore. Offen: schnelle Schüsse nach Ballgewinnen im Mittelfeld (18 %, echt 4).
 
 **P2 – Tiefe**
 11. Memory/Anpassung: Muster des Gegners erkennen (wiederholte Passwege), graduell.

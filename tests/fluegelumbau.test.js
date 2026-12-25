@@ -47,13 +47,14 @@ describe('Flügelspiel-Umbau', () => {
 
   it('Flügelteam: kaum noch Flanken ins leere Zentrum, geflankt wird weiter', () => {
     const off = { all: 0, empty: 0 }, on = { all: 0, empty: 0 };
-    // 12 statt 4 Seeds (Nutzer-OK 2026-12-22, Ermüdung Kurzformat): gemessen leer 64 → 13, Flanken mit Schalter 82.
-    for (const seed of [54001, 54002, 54003, 54004, 54005, 54006, 54007, 54008, 54009, 54010, 54011, 54012]) {
+    // 20 Seeds (Nutzer-OK 2026-12-25, ruhigerer Aufbau: weniger Flanken ins leere Zentrum schon ohne Schalter): gemessen leer 31 → 10,
+    // Flanken mit Schalter 125.
+    for (const seed of [54001, 54002, 54003, 54004, 54005, 54006, 54007, 54008, 54009, 54010, 54011, 54012, 54013, 54014, 54015, 54016, 54017, 54018, 54019, 54020]) {
       const a = crosses(false, seed), b = crosses(true, seed);
       off.all += a.all; off.empty += a.empty; on.all += b.all; on.empty += b.empty;
     }
     expect(off.empty).toBeGreaterThan(18);
     expect(on.empty).toBeLessThan(off.empty * 0.5);
-    expect(on.all).toBeGreaterThan(60);
+    expect(on.all).toBeGreaterThan(100);
   }, 720000);
 });

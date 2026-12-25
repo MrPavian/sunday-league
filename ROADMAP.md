@@ -935,6 +935,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     und wurde verworfen. Offen: schnelle Schüsse nach Ballgewinnen im Mittelfeld.
     ✅ **Platzbonus auf dem Großfeld entfernt, 2026-12-25** (`src/sim/fit.js`, `docs/TAKTIK-KERN-12-PLATZBONUS.md`): Konter und Flügelspiel
     bekamen dort in jedem Spiel +0,025 auf alle Werte. Konter +0,33 → +0,19 Tore je Spiel (864 Duelle), Flügelspiel +0,07 → −0,15.
+    ✅ **Ruhigerer Aufbau, 2026-12-25 eingeschaltet** (`src/sim/actions.js` `PASS_FLAT`, `src/sim/tacticcore.js` `secure`,
+    `docs/TAKTIK-KERN-13-AUFBAU.md`, `tests/aufbau.test.js`): Pässe über 16 m bleiben am Boden (zum freien Mitspieler 73 → 91 % angekommen);
+    kommt im Aufbau ein Gegner heran, geht der Ball zum sicheren freien Mitspieler. Großfeld (1.600 Paarungen): Tore 2,70 → 2,78, Schüsse
+    nach mindestens 4 Pässen 28 → 36 % (echt 57), alle Spielweisen innerhalb ±0,2 Tore. Offen: schnelle Schüsse nach Ballgewinnen im
+    Mittelfeld (18 %, echt 4).
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
@@ -1073,10 +1078,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        über den ganzen Platz, Spiel über die Bande, Viereck 2-2 halten oder rotieren, Torwart als zusätzlicher Feldspieler bei Rückstand,
        Dauerdruck mit kurzen Wechseln, Draufhalten aus der Distanz).
     d. **Werte je Platzgröße** statt überall gleich; Ausgleich je Platz geprüft (Ziel wie Großfeld: keine Spielweise über etwa ±0,2 Toren).
-    f. **Platzbonus prüfen** (`fit.js`, ±0,025 auf alle Werte): gilt auf Asche, Rasen- und Sportplatz in jedem Spiel, siehe
-       `docs/TAKTIK-KERN-12-PLATZBONUS.md` Abschnitt 5.
     e. **Aufstieg als Lernweg:** Beim Wechsel auf den nächstgrößeren Platz erklärt der Co-Trainer, was wegfällt und was neu dazukommt; alte
        Spielstände und KI-Vereine bekommen die nächstliegende Spielweise.
+    f. **Platzbonus prüfen** (`fit.js`, ±0,025 auf alle Werte): gilt auf Asche, Rasen- und Sportplatz in jedem Spiel, siehe
+       `docs/TAKTIK-KERN-12-PLATZBONUS.md` Abschnitt 5.
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
 69. **Fertigstellung festlegen** (S, Nutzerentscheid 2026-12-22: ganz am Ende, wenn alles andere durch ist): eine Seite mit drei

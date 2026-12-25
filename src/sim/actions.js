@@ -449,6 +449,12 @@ export function passRisk(m, p, to, speed, list = m.players) {
   return worst;
 }
 
+// Flacher Pass über from Meter (docs/TAKTIK-KERN-13-AUFBAU.md). Schalter PASS_FLAT, aus = wie vorher (bitgleich). Nur Großfeld.
+// Vorher wurde jeder flache Pass über 16 m angehoben (vy 3,5) und mit 18 m/s gespielt: Er sprang auf und lief am freien Mitspieler vorbei
+// (angekommen 13–17 m 92 %, 17–21 m 73 %). Echt laufen 80–84 % der Pässe über 16–24 m flach über den Boden, 95 % kommen an (StatsBomb
+// Open Data, 80 Spitzenspiele). arrive – Tempo am Ziel (m/s), hergeleitet: Ankunftstempo des 16-m-Passes, also kein Sprung an der Grenze;
+// mittleres Tempo damit 12,9 / 13,5 / 14,1 m/s über 18 / 22 / 26 m, echt 12,8 / 13,7 / 14,4.
+export const PASS_FLAT = { on: true, from: 16, arrive: 9.8 };
 export const CROSS_VMAX = { driven: 24, high: 27 };
 // Ankunftshöhe einer Flanke am Zielpunkt (m): im Kopfballbereich von headerTouch (1,35–2,4 m). Gewählt, nicht gemessen.
 export const CROSS_ARRIVE = { driven: 1.55, high: 1.4 };
@@ -558,8 +564,9 @@ function pass(m, p, a, fatigue, fromHands) {
       vy = 0.2;
     } else {
       // Flache Pässe mit Zug – ein lahmer Pass wird in der Kreisklasse abgefangen.
-      speed = clamp(3.5 + d * 0.75, 5.5, 16);
-      vy = d > 16 && !pitch.flatPlay ? 3.5 : 0.2;
+      const flat = PASS_FLAT.on && !fromHands && d > PASS_FLAT.from && (pitch.base ?? pitch.id) === 'grossfeld';
+      speed = flat ? rollSpeedFor(d, PASS_FLAT.arrive, pitch.surface) : clamp(3.5 + d * 0.75, 5.5, 16);
+      vy = d > 16 && !pitch.flatPlay && !flat ? 3.5 : 0.2;
       // Halbhoch über die ersten Meter (vy 3,5): Was er in der Luft an Tempo verliert (Luftwiderstand, BALL_AIR), gleich mitgeben –
       // sonst kam er zu langsam auf und rollte zu kurz. Flugweite ≈ v · 2 vy / g, Tempo danach ≈ v · e^(−β c_D · Weg).
       if (BALL_AIR.on && vy > 1) speed *= Math.exp(BALL_AIR.beta * BALL_AIR.cd * speed * (2 * vy / 9.81));

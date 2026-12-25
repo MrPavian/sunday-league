@@ -46,6 +46,7 @@
 //   entscheidet der Ballführende sofort (Bedenkzeit quick s); bedrängt spielt er mit Chance k (je Grundspielweise, Spielwerte) den
 //   sicheren freien Mitspieler an (possess.js safeOption). Das letzte Drittel bleibt frei (Dribbling, Abschluss). Frühere Versuche
 //   über das ganze Feld (BLOCK.release, PRESS_RESIST) kosteten Tore nach Ballgewinn – daher nur im Aufbau.
+//   Eingeschaltet am 2026-12-25 mit actions.js PASS_FLAT (TAKTIK-KERN-13); ohne die Phase umschalten, dort kostete sie Schüsse.
 //   strict (B2): Abgefangene „sichere“ Pässe hatten den nächsten Gegner 3,6 m am Empfänger und 1,6 m am Passweg (angekommene 7,7 / 3,2 m)
 //   – possess.js safeOption verlangt nur 2,5 / 1,3 m. Mit strict zählt als sicher, wer min…reach m entfernt ist, keinen Gegner binnen
 //   free m hat und dessen Passweg das Abfangmodell (actions.js passRisk: Reaktion, Laufweg, Balltempo) mit höchstens risk bewertet;
@@ -61,7 +62,7 @@ export const TACTIC_CORE = { on: true, minFormat: 11, block: { on: true, gap: 10
   stay: { on: true, k: 8 },
   step: { on: false, min: 4, max: 18 },
   squeeze: { on: false, gap: 12 },
-  secure: { on: false, phases: ['aufbau', 'vorwaerts', 'umschalten'], quick: 0.15, strict: false, risk: 0.25, free: 4, min: 4, reach: 25, k: { kurzpass: 1, ausgewogen: 0.7, fluegel: 0.7, offensiv: 0.7, pressing: 0.7, konter: 0.4, mauern: 0.4 } } };
+  secure: { on: true, phases: ['aufbau', 'vorwaerts'], quick: 0.15, strict: false, risk: 0.25, free: 4, min: 4, reach: 25, k: { kurzpass: 1, ausgewogen: 0.7, fluegel: 0.7, offensiv: 0.7, pressing: 0.7, konter: 0.4, mauern: 0.4 } } };
 
 const BLOCK_PHASES = new Set(['hoch', 'mittel', 'tief']);
 export const coreOn = (m) => TACTIC_CORE.on && (m.pitch.format ?? 5) >= TACTIC_CORE.minFormat;

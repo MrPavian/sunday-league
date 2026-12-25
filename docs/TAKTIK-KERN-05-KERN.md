@@ -186,6 +186,7 @@ Ballführende sofort (0,15 s); bedrängt spielt er mit Chance k den sicheren fre
 k je Grundspielweise (Spielwerte): Kurzpass 1; Ausgewogen, Flügel, Offensiv, Pressing 0,7; Konter, Mauern 0,4. Letztes Drittel frei.
 „Umschalten“ gehört dazu: Ballbesitz im Spiel dauert im Mittel 5,5 s, die meisten liegen ganz in den ersten 6 s nach Ballgewinn –
 nur mit Aufbau/Vorwärtsspiel griff der Schalter kaum (10 Spiele: Pässe je Ballbesitz 1,88 → 2,14).
+**Seit 2026-12-25 eingeschaltet, ohne „Umschalten“** (`TAKTIK-KERN-13-AUFBAU.md`).
 
 Probe (10 Spiele, Ausgewogen): Pässe je Ballbesitz 1,88 → 2,42, Dauer 6,2 → 6,5 s; Verluste durch Abgrätschen 128 → 39, aber
 abgefangene Pässe 149 → 187; Verluste im Spiel ohne Schuss −8 %.
