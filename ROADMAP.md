@@ -1006,7 +1006,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     zweiten Kamera, nach dem Abpfiff die besten Szenen des Spiels, im Kreisblatt das Tor des Monats. Heute gibt es keine
     Wiederholung (nur eine Idee im Archiv, 8.2). Nur Darstellung, das Spiel bleibt bitgleich; überspringbar.
     🟡 **2026-12-22 Tor-Wiederholung gebaut** (mit 64; Zeitlupe um den Schuss, zweite Kamera, Tippen überspringt), Schalter in den
-    Einstellungen, aus. Offen: Zusammenfassung nach dem Abpfiff, Tor des Monats.
+    Einstellungen, aus.
+    🟡 **2026-12-25 beste Szenen und Tor des Monats gebaut:** Knopf „Beste Szenen in 3D“ auf der Titelseite des Kreisblatts nach dem
+    Abpfiff (`sim/bestscenes.js`: alle Tore, höchstens zehn, dazu bis zu drei große Chancen; Tippen = nächste Szene, „Zum
+    Kreisblatt“ = Schluss). Dafür läuft die Regie jetzt in jedem Spiel mit (eine Kopie alle zehn Sekunden). Tor des Monats
+    (`career/goalofmonth.js`): alle vier Spieltage im Kreisblatt mit den Ergebnissen, aus allen Ligaspielen, mit Bild der Szene;
+    eigenes Tor kommt in die Chronik. Simulation bitgleich. Tests `bestscenes`, `goalofmonth`, Browser `bestScenes`, `goalMonth`.
+    Offen: Rechenzeit und Speicher am echten Handy (je Szene gemessen 0,7–1,5 MB bis zum Verlassen des Spiels); Pokal- und
+    Turnierspiele zählen nicht fürs Tor des Monats; im Liveticker gibt es keine 3D-Szenen.
 66. **Eingespielte Spielidee** (L, Nutzerentscheid 2026-12-22; nach dem Taktik-Kern, Punkt 63): Was die Mannschaft über Wochen übt,
     sitzt; ein plötzlicher Wechsel der Spielweise bringt erst einmal Fehler. Heute verbessert das Training nur Spielerwerte
     (`career/teamtraining.js`), ein Stilwechsel kostet im Spiel nichts. Schalter aus, messen, Nutzerentscheid; Werte sind Spielwerte.
