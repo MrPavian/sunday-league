@@ -320,6 +320,12 @@ describe('tactics meet conditions', async () => {
       expect(styleFit(s, PITCHES.rasenplatz).score).toBe(1);
       expect(styleFit(s, PITCHES.grossfeld).score).toBe(0);
     }
+    // Der Platz hilft ein wenig, entscheidet aber kein Spiel (docs/TAKTIK-KERN-12-PLATZBONUS.md Abschnitt 6).
+    const plain = { players: [{ attrs: { pace: 0.5, passing: 0.5 } }] };
+    const bonus = (s) => applyFit(plain, s, PITCHES.ascheplatz).players[0].attrs.passing - 0.5;
+    expect(bonus('konter')).toBeCloseTo(0.01);
+    expect(bonus('kurzpass')).toBeCloseTo(-0.01);
+    expect(bonus('ausgewogen')).toBe(0);
     expect(jobFits('pressing', 'Postbote')).toBe(true);
     expect(jobFits('kurzpass', 'Postbote')).toBe(false);
     const team = { players: [{ profession: 'Postbote', attrs: { stamina: 0.5, tackling: 0.5, pace: 0.5 } }] };

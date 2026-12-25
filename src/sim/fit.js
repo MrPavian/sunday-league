@@ -51,12 +51,14 @@ export function jobFits(style, profession) {
 }
 
 // Aufs Spiel anwenden: Stil-Bedingungen und Berufe verschieben die Werte ein wenig.
+// Platzbonus je Wert (Spielwert, gemessen in docs/TAKTIK-KERN-12-PLATZBONUS.md Abschnitt 6): 0,025 machte 0,2–0,5 Tore je Spiel aus.
+const PITCH_BONUS = 0.01;
 export function applyFit(team, style, pitch) {
   const fit = styleFit(style, pitch);
   const attrs = STYLE_ATTRS[style] ?? [];
   let matches = 0;
   const players = team.players.map((p) => {
-    const d = fit.score * 0.025;
+    const d = fit.score * PITCH_BONUS;
     const job = jobFits(style, p.profession);
     if (job) matches++;
     if (!d && !job) return p;

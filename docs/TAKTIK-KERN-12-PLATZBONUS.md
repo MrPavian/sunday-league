@@ -33,7 +33,36 @@ zur Messung je Platz (ROADMAP 75).
 Mittellinie (2 Spiele je Spielweise: Konter 33 %, die anderen 32–71 % der Zeit bei Ball tief in ihrer Hälfte). Kein Alleinstellungsmerkmal,
 nicht weiterverfolgt.
 
-## 5. Offen
+## 5. Kleine Plätze: Bestätigung
 
-- Bonus und Malus ±0,025 auf den anderen Plätzen: Auf dem Ascheplatz (Kurzpass −, Konter +) lagen genau diese beiden am Rand (−0,58 / +0,46,
-  400 Spiele). Prüfen, ob der Wert für alle Plätze zu groß ist (ROADMAP 75).
+Dieselbe Messung auf den anderen Plätzen: Spielweise gegen die sechs anderen, neue Kader (Seeds ab 600000), jede Paarung zweimal mit
+getauschten Kadern, 480 Spiele je Zeile und Stufe. Tordifferenz je Spiel, Fehler ± 0,07–0,09; das Vorzeichen des Bonus steht in Klammern.
+
+| Platz, Spielweise | 0,025 (vorher) | **0,010** | ohne |
+|---|---|---|---|
+| Asche, Kurzpass (−) | −0,65 | **−0,28** | −0,14 |
+| Asche, Konter (+) | +0,17 | **−0,01** | −0,19 |
+| Asche, Mauern (+) | +0,35 | **+0,05** | −0,05 |
+| Rasenplatz, Konter (+) | +0,11 | **−0,07** | −0,19 |
+| Rasenplatz, Flügelspiel (+) | +0,26 | **+0,10** | −0,18 |
+| Sportplatz, Konter (+) | +0,33 | **+0,17** | +0,05 |
+| Sportplatz, Flügelspiel (+) | −0,50 | **−0,52** | −0,71 |
+| Park, Offensiv (+) | +0,38 | **+0,27** | |
+| Park, Konter (+) | +0,26 | **−0,06** | |
+| Hinterhof, Kurzpass (+) | +0,28 | **+0,14** | |
+| Hinterhof, Offensiv (+) | +0,53 | **+0,24** | |
+
+Mit 0,025 war der Bonus 0,2–0,5 Tore je Spiel wert, bei rund 3,7 Toren ein großer Teil jedes Spiels. Mit 0,010 bleibt er spürbar (im Mittel
+rund 0,15 Tore), die Spielweisen rücken bis auf Kurzpass auf Asche (die Taktiktafel warnt davor) und Flügelspiel auf dem Sportplatz auf
+etwa ±0,25 zusammen.
+
+## 6. Lösung für die kleinen Plätze
+
+`PITCH_BONUS` in `fit.js`: 0,010 statt 0,025 (Spielwert, gemessen). Gilt überall, auch bei Nässe, Hitze und Wind.
+**Übernommen am 2026-12-25 (Nutzerentscheid).** Mit Nutzer-OK eines der sechs Vergleichsspiele in `golden.json` erneuert (Ascheplatz, Flügelspiel
+gegen Mauern: 0:1 → 1:3, weil Mauern dort weniger Bonus bekommt), die anderen fünf unverändert.
+
+## 7. Offen
+
+- **Flügelspiel auf dem Sportplatz (9 gegen 9)** ist auch ohne Bonus sehr schwach (−0,71 ± 0,08). Ursache liegt in der Spielweise selbst
+  (ROADMAP 75).

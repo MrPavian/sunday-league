@@ -1080,8 +1080,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     d. **Werte je Platzgröße** statt überall gleich; Ausgleich je Platz geprüft (Ziel wie Großfeld: keine Spielweise über etwa ±0,2 Toren).
     e. **Aufstieg als Lernweg:** Beim Wechsel auf den nächstgrößeren Platz erklärt der Co-Trainer, was wegfällt und was neu dazukommt; alte
        Spielstände und KI-Vereine bekommen die nächstliegende Spielweise.
-    f. **Platzbonus prüfen** (`fit.js`, ±0,025 auf alle Werte): gilt auf Asche, Rasen- und Sportplatz in jedem Spiel, siehe
-       `docs/TAKTIK-KERN-12-PLATZBONUS.md` Abschnitt 5.
+    f. ✅ **Platzbonus verkleinert, 2026-12-25** (`fit.js` `PITCH_BONUS`, `docs/TAKTIK-KERN-12-PLATZBONUS.md` Abschnitte 5–6): 0,025 machte
+       auf Asche, Rasen-, Sportplatz, Park und im Hinterhof 0,2–0,5 Tore je Spiel aus, mit 0,010 rund 0,15.
+    g. **Flügelspiel auf dem Sportplatz (9 gegen 9)** verliert rund 0,5 Tore je Spiel (480 Duelle, auch mit Bonus): Ursache suchen, beheben.
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
 69. **Fertigstellung festlegen** (S, Nutzerentscheid 2026-12-22: ganz am Ende, wenn alles andere durch ist): eine Seite mit drei
