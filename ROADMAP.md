@@ -1067,6 +1067,17 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
        und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
     Reihenfolge: a zuerst, dann nach Wirkung je Aufwand. Gehört zusammen mit Punkt 70 (Bewegungen) und 73 (Plätze).
+76. **Tablet und große Bildschirme** (M, Nutzerwunsch 2026-12-25; zusammen mit 72): Keine eigene Version und kein Schalter
+    Tablet/Smartphone – dieselbe APK, das Spiel richtet sich nach der Bildschirmgröße (auch bei Faltgeräten, die sie im Betrieb wechseln).
+    Stand 2026-12-25 im Browser nachgestellt (1280 × 800, 800 × 1280, 960 × 600; nur Startmenü, „Heute“, Tabelle und Spiel).
+    a. **Kamera „nah / normal / weit“** als Einstellung, für Handy und Tablet; auf großen Bildschirmen weiter als Vorgabe. Heute ist auf dem
+       Großfeld quer am Tablet (16:10) rund 27 m Platz in der Breite zu sehen, am Handy (20:9) rund 37 m (hergeleitet aus `CameraRig.js`).
+       Zu klären: Figurengröße, Rechenzeit, Bodentexturen (`textures.js` rechnet mit der Bildhöhe).
+    b. **„Heute“:** Der Knopf „Anpfiff“ verdeckt auf Tablets quer die Angaben zum nächsten Spiel (960 × 600 fast ganz, 1280 × 800 teilweise).
+    c. **Kleinigkeiten:** „Handy quer halten“ passt am Tablet nicht; auf dem Turnierplakat läuft der weiße Titel in die helle Fläche.
+       ✅ 2026-12-25: Tore und Punkte waren in der Tabelle abgeschnitten (Tablet hoch, Handy quer); schwarzer Schatten auf dem Aushang.
+    d. **Übrige Seiten prüfen:** Mannschaft, Verein, Kneipe, Handy, Taktiktafel, Kreisblatt, Einstellungen in allen drei Größen; danach die
+       Tablet-Größen in die Browser-Prüfungen aufnehmen. Test auf einem echten Tablet durch den Nutzer.
 73. **Mehr Plätze für die unteren Ligen** (L, Nutzerwunsch 2026-12-23): Abwechslung statt immer desselben Hinterhofs. Heute acht Spielorte
     und das Stadion. Neu als Varianten vorhandener Maße (gleiche Spielregeln und Eichung, andere Umgebung), damit das Spiel nicht neu
     ausbalanciert werden muss: verschiedene Parks, Fußballkäfig im Sportpark (mit Bande), verschiedene Parkplätze (Supermarkt,

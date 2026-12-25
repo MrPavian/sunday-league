@@ -1752,7 +1752,7 @@ line.tb-chalk { stroke-width: 1; }
 .tbl-form li.d { background: #eee4c8; }
 .pin-hint { margin: var(--s2) 0 0; }
 .pin-side { display: grid; gap: var(--s5); }
-.pin-notice .event-card { margin: 0; color: var(--paper-ink); background: #fff4a8; border: 2px solid #000; border-left: 2px solid #000; box-shadow: 3px 3px 0 #000; transform: rotate(1deg); }
+.pin-notice .event-card { margin: 0; color: var(--paper-ink); text-shadow: none; background: #fff4a8; border: 2px solid #000; border-left: 2px solid #000; box-shadow: 3px 3px 0 #000; transform: rotate(1deg); }
 .pin-notice .event-card .label { color: rgba(42, 38, 32, 0.72); opacity: 1; }
 .club-panel button.cup-poster { display: grid; gap: 2px; justify-items: center; padding: var(--s4) var(--s3) var(--s3); text-align: center; color: #fff; background: linear-gradient(#2f6fb5 0 38%, #f2efe6 38%); border: 2px solid #000; box-shadow: 3px 3px 0 #000; text-shadow: none; transform: rotate(-1.5deg); }
 .cup-poster b { font-size: var(--fs-h3); line-height: 1.1; color: #fff; text-shadow: 1px 1px 0 #000; }
@@ -1760,7 +1760,8 @@ line.tb-chalk { stroke-width: 1; }
 .cup-poster span:not(.cp-kicker) { color: var(--paper-ink); }
 .cup-poster .cp-when { font-size: var(--fs-secondary); margin-top: var(--s2); }
 .cup-poster .cp-prize { font-size: var(--fs-h3); color: var(--marker-red) !important; }
-@media (max-width: 720px) { .pinboard.m-cork { grid-template-columns: minmax(0, 1fr); padding: var(--s4) var(--s2) var(--s3); border-width: 6px; } .pin-sheet table.league th:nth-child(3), .pin-sheet table.league td:nth-child(3), .pin-sheet table.league th:nth-child(4), .pin-sheet table.league td:nth-child(4), .pin-sheet table.league th:nth-child(5), .pin-sheet table.league td:nth-child(5), .pin-sheet table.league th:nth-child(6), .pin-sheet table.league td:nth-child(6) { display: none; } }
+@media (max-width: 920px) { .pinboard.m-cork { grid-template-columns: minmax(0, 1fr); } } /* schmaler passen Tore und Punkte nicht neben den Aushang */
+@media (max-width: 720px) { .pinboard.m-cork { padding: var(--s4) var(--s2) var(--s3); border-width: 6px; } .pin-sheet table.league th:nth-child(3), .pin-sheet table.league td:nth-child(3), .pin-sheet table.league th:nth-child(4), .pin-sheet table.league td:nth-child(4), .pin-sheet table.league th:nth-child(5), .pin-sheet table.league td:nth-child(5), .pin-sheet table.league th:nth-child(6), .pin-sheet table.league td:nth-child(6) { display: none; } }
 
 /* Wandkalender: ein Blatt pro Monat, Spieltage auf den Sonntagen */
 .wall-cal { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: var(--s4); align-items: start; }
