@@ -8,7 +8,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
-import { WING_REBUILD } from '../src/sim/wing.js';
+import { WING_REBUILD, wingRebuild } from '../src/sim/wing.js';
 
 function crosses(on, seed, seconds = 900) {
   const keep = WING_REBUILD.on;
@@ -43,6 +43,10 @@ describe('Flügelspiel-Umbau', () => {
     expect(WING_REBUILD.on).toBe(true);
     expect(WING_REBUILD.wait).toBe(true);
     expect(WING_REBUILD.run).toBe(false);
+  });
+
+  it('gilt ab 9 gegen 9: Großfeld und Sportplatz, nicht auf den kleinen Plätzen', () => {
+    expect(Object.values(PITCHES).filter((pitch) => wingRebuild({ pitch })).map((p) => p.id).sort()).toEqual(['grossfeld', 'sportplatz']);
   });
 
   it('Flügelteam: kaum noch Flanken ins leere Zentrum, geflankt wird weiter', () => {

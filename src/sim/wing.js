@@ -32,7 +32,8 @@ export const wingFor = (m, st) => wingOn(m) || (WING_TEAM.on && (m.pitch.base ??
 //   release – Wer außen vorn länger als hold s den Ball führt, spielt zum freien Mitspieler. Diagnose (40 Spiele): 34 % der Ballbesitze
 //          außen vorn gehen verloren, 46 % davon nach über 1,5 s am Ball, 30 % ins Aus; bei 59 % stand bei der Annahme einer frei.
 export const WING_REBUILD = { on: true, wait: true, run: false, av: false, avGap: 6, sprint: true, release: false, hold: 1.2 };
-export const wingRebuild = (m) => WING_REBUILD.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld';
+// Ab 9 gegen 9 (Großfeld und Sportplatz, docs/TAKTIK-KERN-14-FLUEGEL-9ER.md); auf den kleineren Plätzen ohne gesicherte Wirkung.
+export const wingRebuild = (m) => WING_REBUILD.on && (m.pitch.format ?? 5) >= 9;
 // Flügelteam nach Spielstil (nicht nach Befehl – „Über außen“ hat WIDE_ROUTE).
 export const wingStyle = (m, team) => (STYLES[m.plan?.[team]?.style]?.cross ?? 0) > 0.7;
 

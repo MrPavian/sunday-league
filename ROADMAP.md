@@ -1082,7 +1082,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Spielstände und KI-Vereine bekommen die nächstliegende Spielweise.
     f. ✅ **Platzbonus verkleinert, 2026-12-25** (`fit.js` `PITCH_BONUS`, `docs/TAKTIK-KERN-12-PLATZBONUS.md` Abschnitte 5–6): 0,025 machte
        auf Asche, Rasen-, Sportplatz, Park und im Hinterhof 0,2–0,5 Tore je Spiel aus, mit 0,010 rund 0,15.
-    g. **Flügelspiel auf dem Sportplatz (9 gegen 9)** verliert rund 0,5 Tore je Spiel (480 Duelle, auch mit Bonus): Ursache suchen, beheben.
+    g. ✅ **Flügelspiel auf dem Sportplatz (9 gegen 9), 2026-12-25** (`src/sim/wing.js`, `docs/TAKTIK-KERN-14-FLUEGEL-9ER.md`): Flanken nur mit
+       Mitspieler im Strafraum, wie auf dem Großfeld. Tordifferenz −0,52 → −0,17 je Spiel (480 Duelle).
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
 69. **Fertigstellung festlegen** (S, Nutzerentscheid 2026-12-22: ganz am Ende, wenn alles andere durch ist): eine Seite mit drei

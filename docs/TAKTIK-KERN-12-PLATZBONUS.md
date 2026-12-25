@@ -64,5 +64,5 @@ gegen Mauern: 0:1 → 1:3, weil Mauern dort weniger Bonus bekommt), die anderen 
 
 ## 7. Offen
 
-- **Flügelspiel auf dem Sportplatz (9 gegen 9)** ist auch ohne Bonus sehr schwach (−0,71 ± 0,08). Ursache liegt in der Spielweise selbst
-  (ROADMAP 75).
+- **Flügelspiel auf dem Sportplatz (9 gegen 9)** ist auch ohne Bonus sehr schwach (−0,71 ± 0,08). Ursache liegt in der Spielweise selbst;
+  behoben in `TAKTIK-KERN-14-FLUEGEL-9ER.md`.
