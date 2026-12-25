@@ -65,6 +65,8 @@ function injuredNote(c, club) {
   return tr(`Verletzt: ${names}.`, `Injured: ${names}.`);
 }
 import { hex, first, euro, shareChooser } from './shared.js';
+import { sceneSvg } from '../tickerPicture.js';
+import { goalOfMonth, goalText } from '../../career/goalofmonth.js';
 import { travelCost } from '../../career/travel.js';
 import { unrestStage } from '../../career/unrest.js';
 
@@ -82,6 +84,23 @@ const KIT_NAMES = () => ({ heim: tr('Heimtrikot', 'home kit'), auswaerts: tr('Au
 function kitLine(hc, ac, home) {
   const name = KIT_NAMES()[kitChoice(hc, ac)];
   return home ? tr(`Trikots: wir im Heimtrikot, ${ac.short} im ${name}`, `Kits: we wear our home kit, ${ac.short} their ${name}`) : tr(`Wir laufen im ${name} auf.`, `We play in our ${name}.`);
+}
+
+// Tor des Monats (career/goalofmonth.js): Bild der Szene wie im Liveticker und ein Satz dazu, alle vier Spieltage.
+function goalOfMonthHtml(c) {
+  const g = goalOfMonth(c);
+  if (!g) return '';
+  const at = (p) => ({ x: p[0] / 10, z: p[1] / 10 });
+  const players = [];
+  for (let i = 0; i < g.pos.length; i += 3) players.push({ ...at(g.pos.slice(i)), team: g.pos[i + 2] & 1, gk: !!(g.pos[i + 2] & 2), id: g.pos[i + 2] & 4 ? 'scorer' : i });
+  const scene = { dir: g.dir, from: at(g.from), assist: g.pass ? { from: at(g.pass) } : null, id: 'scorer', result: 'goal', players };
+  const match = { pitch: PITCHES[g.pitch], teams: g.shirts.map((shirt) => ({ kit: { shirt } })) };
+  return `<section class="goal-month" data-testid="goal-month">
+    <h4>${tr('Tor des Monats', 'Goal of the Month')}</h4>
+    <p class="t-body"><b>${esc(g.name)}</b> (${esc(g.clubs[g.team])})</p>
+    ${match.pitch ? sceneSvg(match, scene) : ''}
+    <p class="t-2">${esc(goalText(g))}</p>
+  </section>`;
 }
 
 export const homeScreens = {
@@ -423,6 +442,7 @@ export const homeScreens = {
             return `<li class="${mine ? 'mine' : ''}"><span>${h.short}</span><b>${f.result.home} : ${f.result.away}</b><span>${a.short}</span></li>`;
           })
           .join('')}</ul>
+        ${goalOfMonthHtml(c)}
         ${this.miniTable()}
         <div class="hub-actions">${button(tr('Weiter zur nächsten Woche', 'On to next week'), { kind: 'primary big block', action: 'onNextWeek' })}</div>
       </div>`;

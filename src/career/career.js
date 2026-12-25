@@ -21,6 +21,7 @@ import { facesNemesis, hotDuel } from './coachrival.js';
 import { clubNumbers, numberOf, numbersOn } from './numbers.js';
 import { applyReferee, recordReferee } from './referees.js';
 import { createMatch, MATCH, setVenueHome, stepMatch } from '../sim/match.js';
+import { createChanceLog, feedChances } from '../sim/chances.js';
 import { PITCHES } from '../sim/pitch.js';
 import { allPlayers, subRuleFor } from '../sim/squad.js';
 import { gradePlayers } from '../sim/stats.js';
@@ -85,6 +86,7 @@ import { bundVenueEvent } from './bundevents.js';
 import { initTiger, tigerWeek } from './tiger.js';
 import { bonusesOf } from './bonuses.js';
 import { closeSeasonAnalytics, recordSeasonAnalytics } from './seasonstats.js';
+import { noteGoals } from './goalofmonth.js';
 import { matchTactic } from './tacticpresets.js';
 import { keeperGrowthMul, weeklyTeam } from './coachteam.js';
 import { reserveMatchday, reserveSeasonEnd } from './reserve.js';
@@ -1416,9 +1418,11 @@ export function prepareMatch(career, fixture, { human = false, duration } = {}) 
 // Oberfläche nicht einfriert.
 export async function simulate(prepared, { chunk = 6000, yieldFn = () => new Promise((r) => setTimeout(r, 0)) } = {}) {
   const m = prepared.match;
+  const log = (m.chances = createChanceLog(m)); // Abschlüsse mit Bild, fürs Tor des Monats (goalofmonth.js)
   let steps = 0;
   while (m.phase !== 'ended') {
     stepMatch(m, undefined, 1 / 60);
+    if (m.events.length) feedChances(log, m);
     m.events.length = 0;
     if (++steps % chunk === 0) await yieldFn();
   }
@@ -1427,8 +1431,10 @@ export async function simulate(prepared, { chunk = 6000, yieldFn = () => new Pro
 
 export function simulateSync(prepared) {
   const m = prepared.match;
+  const log = (m.chances = createChanceLog(m));
   while (m.phase !== 'ended') {
     stepMatch(m, undefined, 1 / 60);
+    if (m.events.length) feedChances(log, m);
     m.events.length = 0;
   }
   return m;
@@ -1463,6 +1469,7 @@ export function recordResult(career, fixture, prepared) {
     // Schürfwunden ab ×2 brauchen eine Woche.
     if (p.injury && p.injury.severity >= 2) rec.injuryWeeks = Math.max(rec.injuryWeeks, 1);
   }
+  noteGoals(career, prepared); // Tor des Monats (goalofmonth.js)
   recordSeasonAnalytics(career, fixture, prepared); // Spieldaten je Spieler und Verein (seasonstats.js, AFS Phase 1)
   const humanId = humanClub(career).id;
   if (fixture.home === humanId || fixture.away === humanId) {

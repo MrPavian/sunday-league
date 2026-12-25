@@ -51,13 +51,15 @@ export function playFrom(shot, n) {
 // Zurufe, Lagekarte, Taktik-Blatt und Wechseltafel verändern das Spiel von außen; über so einen Eingriff hinweg liefe eine Kopie
 // anders weiter. Deshalb verwirft der Rekorder dann alles Ältere und beginnt neu. Eingriffe zwischen zwei Schritten erkennt er an
 // Ereignissen, die schon vor dem Schritt da sind; was kein Ereignis meldet (Blätter und Tafeln), meldet der Aufrufer mit touch().
+// every darf sich im Spiel ändern (rec.every); touchedAt – Schritt des letzten Eingriffs: Ältere Kopien stimmen nur bis davor.
 export function createRecorder(match, { every, back }) {
-  const gap = Math.round(every / STEP);
   const keep = Math.round(back / STEP);
   let touched = false;
   const snap = () => ({ n: rec.n, match: Object.assign(copyMatch(match), { events: [] }) });
   const rec = {
     n: 0,
+    every,
+    touchedAt: -1,
     shots: [],
     touch() {
       touched = true;
@@ -67,9 +69,9 @@ export function createRecorder(match, { every, back }) {
       if (match.events.length || input?.shout != null || input?.sub) touched = true;
       stepMatch(match, input, STEP);
       rec.n++;
-      if (touched) rec.shots = [];
+      if (touched) (rec.shots = []), (rec.touchedAt = rec.n);
       touched = false;
-      if (!rec.shots.length || rec.n - rec.shots.at(-1).n >= gap) rec.shots.push(snap());
+      if (!rec.shots.length || rec.n - rec.shots.at(-1).n >= Math.round(rec.every / STEP)) rec.shots.push(snap());
       while (rec.shots[1]?.n <= rec.n - keep) rec.shots.shift();
     },
     // Neuester Schnappschuss bis Schritt n; reicht die Aufnahme nicht so weit zurück: null.

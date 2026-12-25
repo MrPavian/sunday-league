@@ -3,11 +3,15 @@
 // Sekunden davor aus einer Kopie (replay.js); am Ereignis angekommen, übernimmt nahtlos das echte Spiel, das genau dort wartet.
 // Danach läuft es live weiter, bis es ruhig ist – folgt gleich die nächste Szene, geht es ohne Schnitt weiter. Eingriffe wirken immer
 // aufs echte Spiel. Verändert das Ergebnis nicht: gleicher Seed, gleiches Spiel. Kennt kein three.js und keine Oberfläche.
+// Nebenbei merkt sie sich die besten Szenen (bestscenes.js), die man nach dem Abpfiff ansehen kann (playBest).
+import { BEST, createBestScenes } from './bestscenes.js';
 import { createChanceLog, feedChances } from './chances.js';
 import { shout } from './coach.js';
 import { createCommentator } from './commentary.js';
 import { stepMatch } from './match.js';
+import { footballMinute } from './minute.js';
 import { createRecorder, playFrom, STEP } from './replay.js';
+import { findAnyPlayer } from './squad.js';
 
 export const VIEW_MODES = ['ganz', 'wichtig', 'hoehepunkte', 'tore'];
 
@@ -46,13 +50,14 @@ export function sceneOf(mode, m, big = false) {
 const steps = (s) => Math.round(s / STEP);
 
 // state: 'live' – das echte Spiel ist zu sehen; 'ahead' – es rechnet ungesehen voraus; 'scene' – eine Kopie zeigt die Sekunden bis
-// zum Ereignis; 'replay' – Tor-Wiederholung, das echte Spiel steht. shown – das Spiel, das gerade zu sehen ist.
+// zum Ereignis; 'replay' – Tor-Wiederholung oder beste Szenen, das echte Spiel steht. shown – das Spiel, das gerade zu sehen ist.
 // mode und replays darf der Aufrufer jederzeit ändern. onHidden(events): Ereignisse eines ungesehenen Schritts.
 export function createDirector(match, { mode = 'ganz', replays = false, onHidden = null, now = () => performance.now() } = {}) {
   const R = HIGHLIGHTS.replay;
   const rec = createRecorder(match, { every: HIGHLIGHTS.every, back: Math.max(HIGHLIGHTS.lead, R.before + R.wait) });
   const chances = createChanceLog(match);
   const talk = createCommentator(match, match.seed);
+  const best = createBestScenes();
   let at = 0; // Schritt der gezeigten Kopie
   let seen = 0; // bis hierhin war das echte Spiel schon zu sehen
   let until = match.time > 0 ? 0 : steps(HIGHLIGHTS.start); // so lange mindestens live
@@ -60,6 +65,7 @@ export function createDirector(match, { mode = 'ganz', replays = false, onHidden
   let shotAt = -1e9;
   let goal = null; // Tor, dessen Wiederholung noch kommt
   let replay = null;
+  let queue = []; // beste Szenen, die noch kommen
   let board = null;
   let texts = [];
 
@@ -67,21 +73,33 @@ export function createDirector(match, { mode = 'ganz', replays = false, onHidden
   function advance(input) {
     const n = chances.scenes.length;
     const lines = talk.lines.length;
+    rec.every = d.mode === 'ganz' && !d.replays ? BEST.every : HIGHLIGHTS.every;
     rec.step(input);
+    if (rec.touchedAt === rec.n) best.cut(rec.n - 1);
+    feedChances(chances, match);
+    const from = () => rec.find(rec.n - steps(R.before)) ?? rec.shots[0];
+    const minute = () => footballMinute(match, match.time);
     for (const e of match.events) {
       if (isShot(e)) shotAt = rec.n;
-      else if (e.type === 'goal' && d.replays) goal = { n: rec.n, shotAt, from: rec.find(rec.n - steps(R.before)) ?? rec.shots[0] };
+      else if (e.type === 'goal') {
+        const g = { n: rec.n, shotAt, from: from(), side: Math.sign(match.ball.pos.x || 1) };
+        if (d.replays) goal = g;
+        best.add({ ...g, goal: true, name: findAnyPlayer(match, e.scorerId)?.name ?? '', ownGoal: !!e.ownGoal, score: [...match.score], minute: minute() });
+      }
     }
+    const big = chances.scenes.length > n && chances.scenes.at(-1);
+    if (big && big.result !== 'goal') best.add({ n: rec.n, shotAt: rec.n, from: from(), side: big.dir, goal: false, name: big.name, xg: big.xg, minute: minute() });
+    if (match.phase === 'ended') match.chances = chances; // für das Tor des Monats (career/goalofmonth.js)
     if (d.mode === 'ganz') return null;
-    feedChances(chances, match);
     talk.feed(match.events);
     for (const l of talk.lines.slice(lines)) texts.push({ n: rec.n, text: l.text });
-    return sceneOf(d.mode, match, chances.scenes.length > n);
+    return sceneOf(d.mode, match, !!big);
   }
 
   function goLive() {
     d.state = 'live';
     d.shown = match;
+    d.clip = null;
     replay = null;
   }
 
@@ -96,12 +114,24 @@ export function createDirector(match, { mode = 'ganz', replays = false, onHidden
   function startReplay() {
     const g = goal;
     goal = null;
+    if (g.n - Math.max(g.from.n, g.n - steps(R.before)) >= steps(R.min)) playClip(g, g.n + steps(R.after));
+  }
+
+  function playClip(g, to) {
     at = Math.max(g.from.n, g.n - steps(R.before));
-    if (g.n - at < steps(R.min)) return;
     d.shown = playFrom(g.from, at);
     d.state = 'replay';
     d.cut = true;
-    replay = { to: g.n + steps(R.after), slowTo: g.n + steps(R.slowTail), slowFrom: Math.max(g.n - steps(R.slowMax), Math.min(g.shotAt, g.n) - steps(R.slowLead)), prev: new Map() };
+    replay = { to, side: g.side, slowTo: g.n + steps(R.slowTail), slowFrom: Math.max(g.n - steps(R.slowMax), Math.min(g.shotAt, g.n) - steps(R.slowLead)), prev: new Map() };
+  }
+
+  // Nächste der besten Szenen; false, wenn keine mehr kommt.
+  function nextClip() {
+    const s = queue.shift();
+    if (!s) return false;
+    playClip(s, Math.min(s.to, rec.n - 1)); // nie bis in den Abpfiff
+    d.clip = { ...d.clip, i: d.clip.i + 1, scene: s };
+    return true;
   }
 
   // Zuruf, während das echte Spiel am Ereignis wartet: sofort gerufen, zu sehen, sobald die Szene dort ankommt.
@@ -117,9 +147,7 @@ export function createDirector(match, { mode = 'ganz', replays = false, onHidden
     shown: match,
     found: null, // gefundene Szene, solange die Tafel noch steht
     cut: false, // Bildsprung: Kamera sofort an den Ball
-    get busy() {
-      return d.state !== 'live' || pending;
-    },
+    clip: null, // läuft gerade eine der besten Szenen: { i, n, scene }
     touch: () => rec.touch(),
 
     // Nächster gezeigter Schritt (live oder Szene). Liefert das Spiel, dessen Ereignisse jetzt zu zeigen und danach zu leeren sind.
@@ -174,7 +202,19 @@ export function createDirector(match, { mode = 'ganz', replays = false, onHidden
     board: () => Object.create(match, { time: { value: Math.max(board.time, match.time - HIGHLIGHTS.lead) }, score: { value: board.score }, phase: { value: 'play' }, shootout: { value: null }, coachCard: { value: null } }),
     line: () => texts.filter((x) => x.n <= rec.n - steps(HIGHLIGHTS.lead)).at(-1)?.text ?? '',
 
-    // Tor-Wiederholung: Tempo, nächster Schritt (null = vorbei), abbrechen.
+    // Beste Szenen nach dem Abpfiff: wie viele es gibt, und alle nacheinander ansehen (jede läuft wie eine Tor-Wiederholung).
+    bestCount: () => best.list().length,
+    playBest() {
+      if (match.phase !== 'ended' || d.state !== 'live') return false;
+      queue = best.list();
+      d.clip = { i: 0, n: queue.length };
+      if (nextClip()) return true;
+      d.clip = null;
+      return false;
+    },
+
+    // Wiederholung: Seite des Tors, Tempo, nächster Schritt (null = vorbei), abbrechen (beste Szenen: nur diese oder alle).
+    side: () => replay.side,
     speed: () => (at >= replay.slowFrom && at < replay.slowTo ? R.slow : R.speed),
     nextReplay() {
       if (at >= replay.to) {
@@ -186,8 +226,10 @@ export function createDirector(match, { mode = 'ganz', replays = false, onHidden
       at++;
       return d.shown;
     },
-    skip() {
+    skip(all = false) {
       if (d.state !== 'replay') return;
+      if (all) queue = [];
+      if (nextClip()) return;
       goLive();
       d.cut = true;
     },
