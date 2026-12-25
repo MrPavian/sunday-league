@@ -1137,6 +1137,92 @@ export async function announcer(b) {
   return ok.done();
 }
 
+// Beste Szenen nach dem Abpfiff (ROADMAP 65): Knopf im Kreisblatt, Szenen in 3D, tippen (nächste), Knopf und Tasten (zurück), dann
+// weiter. Das Spiel wird bis kurz vor Schluss vorgespult. Ohne Szenen gibt es keinen Knopf. Geometrien wachsen beim Ansehen nicht.
+export async function bestScenes(b) {
+  const ok = checker('Beste Szenen nach dem Abpfiff (Großfeld hoch, Parkplatz quer, Spiel ohne Szenen)');
+  const state = (p) => p.evaluate(() => ({ end: !document.getElementById('end').hidden, scene: !document.getElementById('replay').hidden, title: document.querySelector('#replay b').textContent, button: !!document.querySelector('#end [data-scenes]'), geo: __sl.renderer.info.memory.geometries }));
+  for (const [venue, size, seed, dauer, min] of [['grossfeld', 'port', 8, 300, 3], ['parkplatz', 'land', 9, 200, 3], ['hinterhof', 'port', 3, 12, 0]]) {
+    const at = `${venue} ${size}`;
+    const p = await page(b, size, { query: `?venue=${venue}&notitle&debug&dauer=${dauer}&seed=${seed}` });
+    await p.evaluate(() => {
+      const { match: m, regie: r } = __sl;
+      while (m.time < m.duration * 0.95 && m.phase !== 'ended') r.next().events.length = 0;
+    });
+    await leaveHalftime(p);
+    await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 120000 }).catch(() => {});
+    let s = await state(p);
+    ok(s.end, `${at}: Kreisblatt erscheint nicht`);
+    ok(s.button === min > 0, `${at}: Knopf „Beste Szenen“ ${s.button ? 'ohne Szenen da' : 'fehlt'}`);
+    if (s.button) {
+      const geo = s.geo;
+      await click(p, '#end [data-scenes]');
+      await p.waitForTimeout(1500);
+      s = await state(p);
+      ok(s.scene && !s.end && / 1\/\d/.test(s.title), `${at}: erste Szene läuft nicht (${JSON.stringify(s)})`);
+      const n = Number(s.title.split('/')[1]);
+      ok(n >= min, `${at}: nur ${n} Szenen`);
+      ok(!(await smallTargets(p, '#replay button')).length, `${at}: Knopf „Zum Kreisblatt“ kleiner als 44 px`);
+      ok(!(await hScroll(p)), `${at}: seitliches Scrollen`);
+      await p.mouse.click(120, 90);
+      await p.waitForTimeout(600);
+      s = await state(p);
+      ok(s.scene && / 2\//.test(s.title), `${at}: Tippen führt nicht zur zweiten Szene (${s.title})`);
+      await click(p, '#replay button');
+      await p.waitForTimeout(500);
+      s = await state(p);
+      ok(s.end && !s.scene, `${at}: „Zum Kreisblatt“ führt nicht zurück`);
+      await click(p, '#end [data-scenes]');
+      await p.waitForTimeout(500);
+      for (let i = 0; i < n && (await state(p)).scene; i++) {
+        await p.keyboard.press('Enter');
+        await p.waitForTimeout(300);
+      }
+      s = await state(p);
+      ok(s.end && !s.scene, `${at}: Tasten führen nicht durch alle Szenen zurück`);
+      ok(s.geo <= geo + 2, `${at}: Geometrien wachsen ${geo} → ${s.geo}`);
+    }
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(800);
+    ok(!(await state(p)).end, `${at}: nach dem Kreisblatt geht es nicht weiter`);
+    ok(!p.errors.length, `${at}: Fehler ${p.errors.slice(0, 2).join(' | ')}`);
+    await p.context().close();
+  }
+  return ok.done();
+}
+
+// Tor des Monats (ROADMAP 65): im Kreisblatt mit den Ergebnissen, alle vier Spieltage – aus dem alten Spielstand (Spieltag 6) heraus.
+export async function goalMonth(b, file) {
+  const ok = checker('Tor des Monats im Kreisblatt (alter Spielstand, hoch und quer; am sechsten Spieltag keins)');
+  const { currentFixtures, finishRound, humanFixture, loadCareer, prepareMatch, recordResult, simulateSync } = await import('../../src/career/career.js');
+  const c = loadCareer({ getItem: (k) => (k === 'sunday-league:career' ? readFileSync(file, 'utf8') : null) });
+  const play = (f) => {
+    const p = prepareMatch(c, f, { duration: 60 });
+    simulateSync(p);
+    recordResult(c, f, p);
+  };
+  for (const round of [5, 7]) {
+    while (c.round < round) {
+      currentFixtures(c).filter((f) => !f.result).forEach(play);
+      finishRound(c);
+    }
+    play(humanFixture(c)); // eigenes Spiel gewertet: Den Rest des Spieltags rechnet das Spiel beim Fortsetzen
+    for (const size of ['port', 'land']) {
+      const p = await page(b, size, { query: '?notitle&debug&dauer=60', store: { 'sunday-league:career': JSON.stringify(c) } });
+      await click(p, '.career [data-c="continue"]');
+      ok(!!(await p.waitForSelector('.results-clip', { state: 'attached', timeout: 60000 }).catch(() => null)), `${size}: Ergebnisse fehlen`);
+      const g = await p.evaluate(() => { const e = document.querySelector('.results-clip [data-testid="goal-month"]'); return e && { text: e.innerText, svg: e.querySelector('svg')?.getBoundingClientRect().height ?? 0 }; });
+      ok(!!g === (round === 7), `${size}, Spieltag ${round + 1}: Tor des Monats ${g ? 'zu früh' : 'fehlt'}`);
+      if (g) ok(g.svg > 80 && /Aus \d+ m|Per Kopf/.test(g.text), `${size}: Bild oder Satz fehlt (${g.text}, ${g.svg})`);
+      ok(!(await hScroll(p)), `${size}: seitliches Scrollen`);
+      if (process.env.E2E_SHOTS) await p.evaluate(() => (document.querySelector('.goal-month') ?? document.querySelector('.results-clip')).scrollIntoView({ block: 'center' })), await p.screenshot({ path: `${process.env.E2E_SHOTS}/kreisblatt-${round}-${size}.png` });
+      ok(!p.errors.length, `${size}: Fehler ${p.errors.slice(0, 2).join(' | ')}`);
+      await p.context().close();
+    }
+  }
+  return ok.done();
+}
+
 export async function run() {
   const b = await launch();
   let f = 0;
@@ -1165,7 +1251,10 @@ export async function run() {
   if (!ONLY || ONLY.has('announcer')) f += await announcer(b);
   if (!ONLY || ONLY.has('superCup')) f += await superCup(b);
   if (!ONLY || ONLY.has('saveBackup')) f += await saveBackup(b);
-  if (!ONLY || ONLY.has('oldSave')) f += await oldSave(b, process.env.E2E_OLD_SAVE ?? fileURLToPath(new URL('./fixtures/save-858e978.json', import.meta.url)));
+  const save = process.env.E2E_OLD_SAVE ?? fileURLToPath(new URL('./fixtures/save-858e978.json', import.meta.url));
+  if (!ONLY || ONLY.has('oldSave')) f += await oldSave(b, save);
+  if (!ONLY || ONLY.has('bestScenes')) f += await bestScenes(b);
+  if (!ONLY || ONLY.has('goalMonth')) f += await goalMonth(b, save);
   await b.close();
   return f;
 }
