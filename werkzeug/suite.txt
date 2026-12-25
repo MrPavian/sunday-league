@@ -1,0 +1,12 @@
+1 ok       Tests  170 passed (170)
+2 ok       Tests  177 passed (177)
+3 ok       Tests  242 passed (242)
+4 ok       Tests  204 passed (204)
+5 ok       Tests  211 passed (211)
+6 ok       Tests  206 passed (206)
+7 ok       Tests  283 passed (283)
+8 ok       Tests  152 passed (152)
+9 fehler       Tests  1 failed | 164 passed (165)
+10 fehler       Tests  1 failed | 180 passed (181)
+ FAIL  tests/temporein.test.js > Befehl Tempo rein > mehr Steilpässe
+ FAIL  tests/wideroute.test.js > Über außen > kaum noch Flanken ins leere Zentrum, geflankt wird weiter

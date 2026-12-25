@@ -1,0 +1,9 @@
+
+ RUN  v5.0.1 /tmp/claude-0/s/856900208832/scratchpad/take
+
+
+ Test Files  35 passed (35)
+      Tests  152 passed (152)
+   Start at  22:10:20
+   Duration  211.90s (tests 98%, import 1%, transform 1%)
+
