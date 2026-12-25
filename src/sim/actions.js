@@ -35,6 +35,7 @@ import { MIND, MIND_FX, mindWeak } from './mind.js';
 import { opponentNear, topSpeed } from './context.js';
 import { choosePassTarget } from './options.js';
 import { perceptionFor } from './perception.js';
+import { TAKE, mustTurn } from './takeball.js';
 import { walkObstacles } from './shelter.js';
 
 export const REACH = 0.75;
@@ -245,6 +246,10 @@ export function tryExecute(m, p) {
       p.pending = null;
       return;
     }
+  }
+  if (a.turning) {
+    const t = m.players.find((q) => q.id === a.targetId);
+    if (t && mustTurn(m, p, t)) return void (p.holdUp = m.time);
   }
   p.pending = null;
   p.setPieceAction = null;
@@ -475,6 +480,12 @@ function pass(m, p, a, fatigue, fromHands) {
     && m.players.some((o) => o.team !== p.team && o.state === 'normal' && dist2d(o.pos, target.pos) < BUILD_SAFE.near)) {
     target = null;
     a = { ...a, clear: true };
+  }
+  // Im Lauf nach hinten: erst abbremsen, dann spielen (takeball.js TAKE.turn). Bis dahin den Ball behaupten.
+  if (target && !a.turning && !a.clear && !zone && !fromHands && !a.combo && mustTurn(m, p, target)) {
+    p.holdUp = m.time;
+    p.pending = { ...a, targetId: target.id, ttl: TAKE.turn.wait, turning: true };
+    return false;
   }
 
   let dir;
