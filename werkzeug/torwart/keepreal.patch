@@ -1,0 +1,139 @@
+diff -ruN '--exclude=node_modules' vor/src/sim/actions.js gk/src/sim/actions.js
+--- vor/src/sim/actions.js	2026-12-25 20:16:33.000000000 +0000
++++ gk/src/sim/actions.js	2026-12-25 20:32:08.250229054 +0000
+@@ -36,6 +36,7 @@
+ import { choosePassTarget } from './options.js';
+ import { perceptionFor } from './perception.js';
+ import { TAKE, mustTurn } from './takeball.js';
++import { goalChance, keepOn, noteKeeper } from './keepreal.js';
+ import { walkObstacles } from './shelter.js';
+ 
+ export const REACH = 0.75;
+@@ -351,6 +352,7 @@
+   markShooter(m, p);
+   m.shotTime = m.time; // Der Torwart braucht einen Moment, bis er die Richtung erkennt.
+   m.shotFrom = { x: p.pos.x, z: p.pos.z }; // für die Reaktionszeit des Torwarts (keeperSaves)
++  noteKeeper(m, p.team);
+   // Über die Mauer: Der Torwart sieht den Ball erst, wenn er über die Köpfe kommt – die Flugzeit zählt ab der Mauer (hergeleitet).
+   if (lob) {
+     const d = norm(a.target.x - p.pos.x, a.target.z - p.pos.z);
+@@ -819,7 +821,14 @@
+       // Lange Flugzeit: Der Torwart sieht den Ball kommen und steht richtig (KEEPER_TIME).
+       const tFly = fromD > 0 ? fromD / Math.max(bsK, 1) : 0;
+       const early = spotKick(m) ? 0 : clamp((tFly - KEEPER_TIME.from) * KEEPER_TIME.per, 0, KEEPER_TIME.max);
+-      const beaten = clamp((bsK - 8) * 0.02 + corner * 0.85 + pointBlank + postShot + brisk + (isShaken(m, p) ? HUMAN.keeperBeaten : 0) + (ball.lastAction === 'header' ? headShot(m)?.beat ?? 0 : 0) - early - 0.3 * cap1(p.attrs.keeping) - 0.3 * kEdge - (dist2d(p.pos, ball.pos) < 0.45 ? 0.15 : 0), 0.02, 0.7);
++      let beaten = clamp((bsK - 8) * 0.02 + corner * 0.85 + pointBlank + postShot + brisk + (isShaken(m, p) ? HUMAN.keeperBeaten : 0) + (ball.lastAction === 'header' ? headShot(m)?.beat ?? 0 : 0) - early - 0.3 * cap1(p.attrs.keeping) - 0.3 * kEdge - (dist2d(p.pos, ball.pos) < 0.45 ? 0.15 : 0), 0.02, 0.7);
++      // Torwart nach echten Schüssen (keepreal.js KEEP.judge): Stellung beim Abschuss und Weg des Balls entscheiden.
++      if (keepOn(m, 'judge') && !spotKick(m) && (ball.lastAction === 'shoot' || ball.lastAction === 'header')) {
++        const lineY = ball.pos.y + ball.vel.y * tLine - 4.905 * tLine * tLine;
++        const c = goalChance(m, p, { goalX, lineZ, lineY, edge: kEdge, extra: isShaken(m, p) ? HUMAN.keeperBeaten * 5 : 0 });
++        if (c === -1) { p.catchCooldown = 0; return; }
++        if (c != null) beaten = c;
++      }
+       if (rng.chance(FAR_SHOT.on && FAR_SHOT.keep && !spotKick(m) ? beaten * Math.max(FAR_SHOT.min, 1 - FAR_SHOT.keep * farBeyond(m, fromD)) : beaten)) {
+         p.catchCooldown = 0.7; // zu spät – der Ball ist vorbei
+         if (hands && ball.pos.y > 1.5) p.jumpAnim = 0.5; // hoch: springt vergeblich hoch
+@@ -1051,6 +1060,7 @@
+     // 91 % der Kopfbälle aufs Tor (Großfeld, 80 Spiele); Kopfballtore: 4–7 % der Kopfbälle aufs Tor, real 11–13 % (siehe HEAD_VMAX).
+     m.shotTime = m.time;
+     m.shotFrom = { x: p.pos.x, z: p.pos.z };
++    noteKeeper(m, p.team);
+   }
+   m.events.push({ type: 'header', playerId: p.id, onGoal: nearGoal });
+ }
+diff -ruN '--exclude=node_modules' vor/src/sim/ai/keeper.js gk/src/sim/ai/keeper.js
+--- vor/src/sim/ai/keeper.js	2026-12-25 20:16:17.000000000 +0000
++++ gk/src/sim/ai/keeper.js	2026-12-25 20:32:08.250742252 +0000
+@@ -10,6 +10,7 @@
+ import { ROLE_PLAY } from '../roleplay.js';
+ import { BUILD_SAFE } from '../buildsafe.js';
+ import { leadHold } from '../leadplay.js';
++import { keepOn, keeperSpot } from '../keepreal.js';
+ 
+ // Mitspieler in Wurfweite, um den im Umkreis von 4 m kein Gegner steht.
+ function openMate(m, gk) {
+@@ -102,6 +103,8 @@
+ 
+   let tx = goalX + s * 0.8;
+   let tz = clamp(ball.pos.z * 0.4, -gw - 0.2, gw + 0.2);
++  const spot = keepOn(m, 'stand') ? keeperSpot(pitch, ball.pos) : null; // Linie Ball–Tormitte (keepreal.js)
++  if (spot) tz = spot.z;
+   // Reaktionszeit: Erst nach einem Moment erkennt der Keeper die Schussrichtung –
+   // bis dahin bleibt er, wo er war. Gute Keeper sind schneller.
+   const reaction = keeperReaction(m, p);
+@@ -127,7 +130,7 @@
+     if (dBall < 30) {
+       const dir0 = norm(ball.pos.x - goalX, ball.pos.z);
+       const stance = clamp(sweep.stanceK * dBall - sweep.stanceOff, 0.8, sweep.stanceMax);
+-      tx = goalX + dir0.x * stance;
++      tx = spot ? goalX + s * spot.out : goalX + dir0.x * stance;
+     }
+   }
+   if (!reacting && carrier && carrier.team !== p.team && ball.pos.y < 0.6 && dist2d(carrier.pos, ball.pos) < 1.3) {
+diff -ruN '--exclude=node_modules' vor/src/sim/keepreal.js gk/src/sim/keepreal.js
+--- vor/src/sim/keepreal.js	1970-01-01 00:00:00.000000000 +0000
++++ gk/src/sim/keepreal.js	2026-12-25 20:32:08.212713839 +0000
+@@ -0,0 +1,45 @@
++// Torwart nach echten Schüssen (Audit P1 Punkt 9, docs/TAKTIK-KERN-17-TORWART.md). Schalter KEEP, aus = wie vorher (bitgleich). Nur Großfeld.
++//   stand – Stellung: auf der Linie Ball–Tormitte, out m vor der Torlinie (nah am Tor höchstens der Anteil outK des Wegs), near m zur
++//           kurzen Ecke (ab nearAt Grad voll). Echt: 1,6–2,4 m vor der Linie, 0,0–0,5 m zur kurzen Ecke (4.160 Fußschüsse, StatsBomb Open Data).
++//   judge – Ob ein Schuss reingeht, hängt davon ab, wie weit der Torwart beim Abschuss neben der Schussbahn steht (gap, je Meter) und wie weit
++//           der Ball bis auf seine Höhe fliegt (way, je Meter); hohe Bälle über highAt m (high) und Kopfbälle (head) mit Zuschlag. Logistisches
++//           Modell, hergeleitet aus 1.604 echten Schüssen aufs Tor (466 Tore; WM 2022, EM 2024, Premier League 2015/16).
++//           skill – Torwartwert gegen Schusswert auf derselben Skala (Spielwert). Bälle klar neben das Tor lässt er durch (wide m, Spielwert).
++//   aim   – Zielbereich der Schützen, Faktor (Spielwert, eingemessen auf gleich viele Tore wie vorher).
++import { clamp } from '../core/math.js';
++import { cap1 } from './skill.js';
++
++export const KEEP = {
++  on: false,
++  stand: true, out: 2, outK: 0.5, near: 0.4, nearAt: 20,
++  judge: true, base: -0.321, gap: 2.01, way: -0.253, high: 0.997, highAt: 1.7, head: -1.442, skill: 1.5, wide: 0.4,
++  aim: 1,
++};
++const AVG = 0.61; // Torwartspiel heutiger Torhüter im Schnitt (actions.js keeperSaves)
++export const keepOn = (m, part) => KEEP.on && KEEP[part] && !!m.pitch.keeperSweep;
++
++// Stellung für einen Ball bei pos: Abstand vor der Torlinie und seitlich.
++export function keeperSpot(pitch, pos) {
++  const dx = Math.max(0.1, pitch.halfLength - Math.abs(pos.x)), z = pos.z;
++  const out = Math.min(KEEP.out, dx * KEEP.outK);
++  const near = KEEP.near * Math.min(1, ((Math.atan2(Math.abs(z), dx) * 180) / Math.PI) / KEEP.nearAt);
++  return { out, z: clamp((z * out) / dx + Math.sign(z) * near, -pitch.goalHalfWidth, pitch.goalHalfWidth) };
++}
++
++// Beim Abschuss: Wo stand der Torwart (actions.js shoot, headerTouch)?
++export function noteKeeper(m, team) {
++  if (!keepOn(m, 'judge')) return;
++  const gk = m.players.find((q) => q.team !== team && q.role === 'gk');
++  m.shotKeeper = gk ? { x: gk.pos.x, z: gk.pos.z, t: m.time } : null;
++}
++
++// Chance, dass der Schuss am Torwart vorbeigeht; null = keine Angabe (alte Rechnung), -1 = Ball geht klar vorbei, er lässt ihn durch.
++export function goalChance(m, p, { goalX, lineZ, lineY, edge, extra = 0 }) {
++  const k = m.shotKeeper, from = m.shotFrom;
++  if (!k || !from || k.t !== m.shotTime || m.time - k.t > 3) return null;
++  if (Math.abs(lineZ) > m.pitch.goalHalfWidth + KEEP.wide) return -1;
++  const dx = goalX - from.x, dz = lineZ - from.z, L = Math.hypot(dx, dz) || 1;
++  const gap = Math.abs((k.x - from.x) * dz - (k.z - from.z) * dx) / L, way = Math.max(0, ((k.x - from.x) * dx + (k.z - from.z) * dz) / L);
++  const x = KEEP.base + KEEP.gap * gap + KEEP.way * way + (lineY > KEEP.highAt ? KEEP.high : 0) + (m.ball.lastAction === 'header' ? KEEP.head : 0) - KEEP.skill * (cap1(p.attrs.keeping) - AVG + edge) + extra;
++  return 1 / (1 + Math.exp(-x));
++}
+diff -ruN '--exclude=node_modules' vor/src/sim/shotaim.js gk/src/sim/shotaim.js
+--- vor/src/sim/shotaim.js	2026-12-25 20:16:17.000000000 +0000
++++ gk/src/sim/shotaim.js	2026-12-25 20:32:08.250982281 +0000
+@@ -18,12 +18,14 @@
+ import { cap1, vs } from './skill.js';
+ import { clamp } from '../core/math.js';
+ import { roleRel } from './actpick.js';
++import { KEEP } from './keepreal.js';
+ 
+ export const SHOT_AIM = { on: true, aim: false, lo: 0.35, k: 0.5, spread: 0.15, slope: false, sig: 0.24, factor: true, mid: 0.5, fk: 2, fMin: 0.5, fMax: 1.6 };
+ 
+ // Zielpunkt seitlich (z) für einen KI-Schuss; lo/hi = bisheriger Bereich in halben Torbreiten.
+ export function aimZ(m, p, gw, lo, hi) {
+   const side = m.rng.chance(0.5) ? 1 : -1;
++  if (KEEP.on && m.pitch.keeperSweep) (lo *= KEEP.aim), (hi *= KEEP.aim); // keepreal.js
+   if (!SHOT_AIM.on || !SHOT_AIM.aim) return side * m.rng.range(gw * lo, gw * hi);
+   const c = clamp(SHOT_AIM.lo + SHOT_AIM.k * cap1(vs(m, p, 'shooting')), 0.3, 0.9);
+   return side * m.rng.range(gw * (c - SHOT_AIM.spread), gw * (c + SHOT_AIM.spread));

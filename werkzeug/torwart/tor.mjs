@@ -16,7 +16,7 @@ function run(seed, d, w, ziel, h, v, wert) {
   const zT = -Math.sign(from.z || 1) * ziel * GW, dx = s * HL - from.x, dz = zT - from.z, D = Math.hypot(dx, dz), t = D / v;
   let vy = (h - 0.11) / t + 0.5 * g * t; if (BALL_AIR.on) vy = shotFor(D, v, vy);
   Object.assign(m.ball.vel, { x: (dx / D) * v, y: vy, z: (dz / D) * v }); Object.assign(m.ball, { lastAction: 'shoot', lastTouch: sh.id, spin: null, flutter: null });
-  m.shotTime = m.time; m.shotFrom = { x: sh.pos.x, z: sh.pos.z }; m.pass = null; const sc = m.score[0], g0 = { x: gk.pos.x, z: gk.pos.z };
+  m.shotTime = m.time; m.shotFrom = { x: sh.pos.x, z: sh.pos.z }; m.pass = null; m.shotKeeper = { x: gk.pos.x, z: gk.pos.z, t: m.time }; const sc = m.score[0], g0 = { x: gk.pos.x, z: gk.pos.z };
   for (let i = 0; i < 240; i++) {
     sh.pending = null; sh.decideTimer = 9; stepMatch(m, undefined, 1 / 60);
     if (m.score[0] > sc) return ['tor', g0];

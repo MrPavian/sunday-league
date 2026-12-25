@@ -12,3 +12,13 @@ Spiel: 96 Spiele, 1.517 Schüsse, 823 aufs Tor. Laborversuch: identische Schüss
   46/56/34/44/50 % Tore. Ursache: actions.js keeperSaves prüft einmal beim Eintritt in die Reichweite; größere Reichweite (besserer Torwart) = früherer
   Eintritt = öfter noch in der Reaktionszeit (`pointBlank`). Aus demselben Grund gehen im Labor Schüsse genau auf den Mann öfter rein (52 %) als halb in die Ecke (34 %).
 - Schüsse aus spitzem Winkel (> 45°): echt 18 % aller Schüsse, Spiel rund 3 %.
+
+## Ursache und Entwurf `KEEP` (keepreal.patch, Schalter aus, Basis Zweig arbeitsstand ohne TAKE an)
+
+- Tore im Spiel sind ähnlich platziert wie echt; unecht sind die Paraden: 32 % mit mehr als 2,5 m Abstand zur Schussbahn (echt 1 %), 24 % an Bällen, die
+  ohnehin vorbeigingen. Dafür treffen Schützen zu genau: 62 % der Schüsse aufs Tor mehr als 1,5 m vom Torwart weg, echt 22 %.
+- Modell aus 1.604 echten Schüssen aufs Tor (466 Tore, mit Kopfbällen): logit = −0,321 + 2,01·Abstand Torwart–Schussbahn (m) − 0,253·Weg (m) + 0,997 (über 1,7 m)
+  − 1,442 (Kopfball). Standardfehler 0,16 / 0,12 / 0,017 / 0,21 / 0,21.
+- Mit der heutigen Zielgenauigkeit gäbe das 4,5 statt 2,5 Tore aus Fußschüssen; deshalb gehört KEEP.aim (Zielbereich) dazu, noch einzumessen.
+- Labor, 11 m zentral, Mitte / halb / Ecke: vorher 52 / 34 / 56 %, KEEP 9 / 59 / 91 %. Torwartwert 0,3 / 0,45 / 0,6 / 0,75 / 0,95: vorher 46 / 56 / 34 / 44 / 50 %, KEEP 69 / 63 / 59 / 49 / 45 %.
+- Offen: KEEP.aim einmessen (Tore gleich), Quoten nach Entfernung im Spiel, Ecken (weniger Paraden an Bällen neben das Tor), Test, 800 Spiele, Suite.
