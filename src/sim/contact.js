@@ -7,7 +7,7 @@
 import { strengthOf } from './strength.js';
 
 export const CONTACT = {
-  on: false,
+  on: true,
   room: true, gap: 0.6, tau: 0.4, turn: 0.5, duel: 2.5,
   jockey: true, gapBall: 0.4, tauBall: 0.35,
   bump: true, mass: 1, from: 1.5, stag: 0.12, stagMax: 0.6, slow: 0.4, grip: 0.5,
