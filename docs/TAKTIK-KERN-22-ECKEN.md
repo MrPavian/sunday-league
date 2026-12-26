@@ -1,6 +1,6 @@
 # Taktik-Kern 22: Ecken wie im echten Spiel (Audit P1 Punkt 7b, 2026-12-26)
 
-Schalter `CORNER_SET` (`src/sim/cornerset.js`), nur Großfeld, **aus** (Nutzerentscheid offen). Aus = bitgleich wie vorher.
+Schalter `CORNER_SET` (`src/sim/cornerset.js`), nur Großfeld, **eingeschaltet (Nutzerentscheid 2026-12-26)**. Aus = bitgleich wie vorher.
 Test: `tests/ecken_echt.test.js`.
 
 ## 1. Ausgangslage
@@ -62,3 +62,10 @@ mit vielen Toren werden seltener (Fassung A). Darum köpfen die Angreifer im Ged
 
 Die Endfassung hält die Verteilung, keine Änderung ist gesichert. Die Stärke der Spielweisen ändert sich nicht (Tordifferenz höchstens 1,2
 Standardfehler). Offen: Die Abwehr ist weiter seltener zuerst am Ball als echt (28 gegen 54 %), der Torwart öfter (29 gegen 12 %).
+
+## 5. Tests
+
+Mit der neuen Ecke scheiterten drei Tests knapp, die keine Ecken prüfen. Nachgemessen (alte → neue Ecke): Befehl „Sicher“ +13,7 → +11,6 % Pässe
+(96 Spiele, Unterschied −2,2 ± 1,6), „Tief stehen“ +13,9 → +12,2 % (48 Spiele, je ± 2,2), „Frei durch“ −66 → −65 % Abspiele (24 Spiele). Kein
+Unterschied ist gesichert. Mit Zustimmung des Nutzers spielen sie mehr Spiele (`sicher`, `tiefstehen` 24 statt 14, `freidurch` 8 statt 4), die
+Schwellen bleiben.

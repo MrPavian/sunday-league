@@ -968,8 +968,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     504 Paarungen mit nachgeeichter Ermüdung (0,67): Tore 2,74 → 2,63 (± 0,10), Spiele mit 0–1 Tor 21,6 → 29,0 %
     (echt 2,63 und 26,3 %). Nachgemessen: Konter und Mauern je Spiel 0,2 Tore schwächer als der Rest, vier Gegenmittel ohne klare Wirkung.
     Offen: Mitspieler stehen zu oft nah am eigenen Ballführenden (36 % der Zeit, echt 10; zwei Regeln verworfen, sie kosten Tore).
-    🔧 **Ecken wie im echten Spiel, 2026-12-26 gebaut, aus** (Großfeld, `src/sim/cornerset.js` `CORNER_SET`, `docs/TAKTIK-KERN-22-ECKEN.md`,
-    `tests/ecken_echt.test.js`): 6 gegen 9 statt 3 gegen 5 im Strafraum (echt 5,5 gegen 9), Abwehr zuerst am Ball 15 → 28 % (echt 54), Torverteilung gehalten. Nutzerentscheid offen.
+    ✅ **Ecken wie im echten Spiel, 2026-12-26 eingeschaltet** (Großfeld, `src/sim/cornerset.js` `CORNER_SET`, `docs/TAKTIK-KERN-22-ECKEN.md`,
+    `tests/ecken_echt.test.js`): 6 gegen 9 statt 3 gegen 5 im Strafraum (echt 5,5 gegen 9), Abwehr zuerst am Ball 15 → 28 % (echt 54), Torverteilung gehalten.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
