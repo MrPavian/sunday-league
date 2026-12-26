@@ -1,0 +1,75 @@
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/decide.js /tmp/claude-0/s/856900208832/scratchpad/ng/d/src/sim/ai/decide.js
+--- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/decide.js	2026-12-26 18:26:57.000000000 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/ng/d/src/sim/ai/decide.js	2026-12-26 18:27:57.376987425 +0000
+@@ -22,7 +22,7 @@
+ import { BLOCK, blockEngage, blockedAhead } from '../block.js';
+ import { ROLE_PLAY, roleOf } from '../roleplay.js';
+ import { POSSESS, safeOption, spaceAhead } from '../possess.js';
+-import { calm, needOn } from '../need.js';
++import { NEED, apart, calm, needOn } from '../need.js';
+ import { TACTIC_CORE, coreHold, coreSafeOption, secureK } from '../tacticcore.js';
+ import { PHIL, philKeep, safeOrder } from '../philosophy.js';
+ import { DEEP_PASS, deepOn } from '../deeppass.js';
+@@ -217,7 +217,8 @@
+   const dx = t.x - p.pos.x;
+   const dz = t.z - p.pos.z;
+   const d = len(dx, dz);
+-  if (d < 0.4) return { move: { x: 0, z: 0 }, sprint: false };
++  const gapOn = NEED.gap.on && needOn(m);
++  if (d < 0.4) return gapOn ? apart(m, p, t, { move: { x: 0, z: 0 }, sprint: false }) : { move: { x: 0, z: 0 }, sprint: false };
+   const n = norm(dx, dz);
+   // Weit weg von der eigenen Zone (nach Ballverlust): zurück in die Position, aber zügig.
+   const urgent = t.type === 'cover' || t.type === 'mark' || t.type === 'receive' || t.type === 'run' || (t.type === 'zone' && d > 4);
+@@ -262,7 +263,8 @@
+   // Nachrücken (CATCH_UP, #19): Mittelfeldspieler weit hinter seinem Platz vor dem Ball sprintet nach.
+   const out = CATCH_UP.on && offer && p.role === 'mid' && dx * attackDir(m, p.team) > CATCH_UP.lag && p.stamina > CATCH_UP.minSt ? { move: n, sprint: true }
+     : { move: { x: n.x * k, z: n.z * k }, sprint: (backOn ? d > 1 : d > (urgent ? 5 : run ? 3 : offer ? SUPPORT_FREE.sprint : 9)) && p.stamina > (backOn ? 0.25 : 0.35) };
+-  return !backOn && needOn(m) ? calm(m, p, t, d, n, out) : out; // nicht ohne Not rennen (need.js)
++  const slow = !backOn && needOn(m) ? calm(m, p, t, d, n, out) : out;
++  return gapOn && !backOn ? apart(m, p, t, slow) : slow; // nicht ohne Not rennen (need.js)
+ }
+ 
+ // Dribbeln: Richtung Tor (leicht versetzt auf die Zielseite), Gegnern vor sich
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js /tmp/claude-0/s/856900208832/scratchpad/ng/d/src/sim/ai/team.js
+--- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js	2026-12-26 18:26:57.000000000 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/ng/d/src/sim/ai/team.js	2026-12-26 18:27:57.377358033 +0000
+@@ -522,7 +522,7 @@
+         const helper = rest.filter((p) => p.id !== run?.runner && p.role !== 'def').sort((a, b) => dist2d(a.pos, carrier.pos) - dist2d(b.pos, carrier.pos))[0];
+         if (helper) {
+           const side = helper.pos.z >= carrier.pos.z ? 1 : -1;
+-          m.tactics[helper.id] = { type: 'support', ...clampToPitch(pitch, carrier.pos.x - s * 4, carrier.pos.z + side * 2.5, 0.8) };
++          m.tactics[helper.id] = { type: 'support', help: true, ...clampToPitch(pitch, carrier.pos.x - s * 4, carrier.pos.z + side * 2.5, 0.8) };
+         }
+       }
+       // Eigene Flanke in der Luft (BOX_ATTACK, nur Großfeld): Abseits zählt nur beim Abspiel – jetzt greifen bis zu n Mitspieler
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/need.js /tmp/claude-0/s/856900208832/scratchpad/ng/d/src/sim/need.js
+--- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/need.js	2026-12-26 18:26:57.000000000 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/ng/d/src/sim/need.js	2026-12-26 18:27:57.376226432 +0000
+@@ -9,10 +9,10 @@
+ // near, far, T, vMin, vTurn, t, v sind Spielwerte. Ohne Wirkung und daher nicht eingebaut: Strafe für Freilaufplätze entgegen der
+ // Laufrichtung und für Plätze nah am eigenen Ballführenden.
+ import { clamp, dist2d } from '../core/math.js';
+-import { attackDir } from './players.js';
++import { attackDir, getPlayer } from './players.js';
+ import { topSpeed } from './context.js';
+ 
+-export const NEED = { on: true, minFormat: 11, pace: { on: true, near: 10, far: 30, T: 4, vMin: 1.2 }, turn: { on: true, near: 10, vTurn: 2, t: 0.8, v: 2 } };
++export const NEED = { on: true, minFormat: 11, pace: { on: true, near: 10, far: 30, T: 4, vMin: 1.2 }, turn: { on: true, near: 10, vTurn: 2, t: 0.8, v: 2 }, gap: { on: false, r: 7, k: 1 } };
+ export const needOn = (m) => NEED.on && (m.pitch.format ?? 5) >= NEED.minFormat;
+ 
+ // Laufentscheidung out ({ move, sprint }) eines Spielers ohne Ball auf dem Weg zu Auftrag t (d m entfernt, Richtung n) beruhigen.
+@@ -36,3 +36,14 @@
+   const k = Math.min(mag, v / vTrot);
+   return { move: { x: n.x * k, z: n.z * k }, sprint: out.sprint && v > vTrot };
+ }
++
++// Abstand zum eigenen Ballführenden (gap): Näher als r m weicht ein Mitspieler auf seinem Laufweg von ihm weg aus, je näher, desto stärker (k).
++export function apart(m, p, t, out) {
++  if (t.type !== 'support' || t.box || t.burst || t.help) return out;
++  const c = getPlayer(m, m.ball.lastTouch);
++  if (!c || c === p || c.team !== p.team || c.role === 'gk' || dist2d(c.pos, m.ball.pos) > 2) return out;
++  const dx = p.pos.x - c.pos.x, dz = p.pos.z - c.pos.z, l = Math.hypot(dx, dz);
++  if (l >= NEED.gap.r || l < 0.01) return out;
++  const w = (NEED.gap.k * (1 - l / NEED.gap.r) * 2) / l, x = out.move.x + dx * w, z = out.move.z + dz * w, q = Math.max(1, Math.hypot(x, z));
++  return { move: { x: x / q, z: z / q }, sprint: out.sprint };
++}

@@ -172,9 +172,9 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
    ✅ **Konterrisiko 2026-12-25 eingeschaltet** (`LOSS_RISK`, `TAKTIK-KERN-11-KONTERRISIKO.md`): riskante Pässe trotz sicherer Station im
    eigenen Drittel 3,4 → 1,2 je Spiel, Tore 2,77 → 2,73 (±0,05). Offen: schnelle Schüsse nach Ballgewinn im Mittelfeld 16,5 % (echt 4,0 %,
    siehe Punkt 10).
-   🟡 **Negative-Decision-Regeln 2026-12-26 gebaut, ausgeschaltet** (`NEED`, `TAKTIK-KERN-21-OHNE-NOT.md`): nicht rennen, wo Laufen reicht, und nicht
+   ✅ **Negative-Decision-Regeln 2026-12-26 eingeschaltet** (`NEED`, `TAKTIK-KERN-21-OHNE-NOT.md`): nicht rennen, wo Laufen reicht, und nicht
    hin und her: rennt fern vom Ball 22–28 → 7–10 % (echt 1), Kehrtwenden 4,1 → 1,9 je Minute. Ihren Platz halten die Spieler schon. Offen: Mitspieler zu
-   nah am eigenen Ballführenden (36 % der Zeit, echt 10), zwei laufen auf denselben Fleck; Einschalten: Nutzerentscheid.
+   nah am eigenen Ballführenden (36 % der Zeit, echt 10), zwei laufen auf denselben Fleck.
 7. Pressing/Restverteidigung je Spielweise (Kern A2 mit Auslösern, Mann- vs. Zonenpressing), Restverteidigung je Stil. Spielweise
    Pressing nutzt seit 2026-12-23 das hohe Pressing des Befehls (`pressZone`); offen: Konter auf dem Sportplatz zu stark (+0,57).
    Konter auf dem Großfeld 2026-12-25 von +0,33 auf +0,19 Tore je Spiel (Dauerbonus entfernt, `TAKTIK-KERN-12-PLATZBONUS.md`).

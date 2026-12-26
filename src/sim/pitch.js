@@ -207,5 +207,6 @@ export const STAMINA_DRAIN = { parkplatz: 0.61, hinterhof: 0.67, park: 0.56, asc
 // Ermüdung −12 % nach der intensivsten 5-Minuten-Phase (Mohr, Krustrup & Bangsbo 2003). Vorher mit Großfeld 2 × 4 min gemessen −39 %.
 // Bisektion (32 Spiele je Schritt), Nachprüfung 64 Spiele je Platz: Großfeld −21,6 %, Sportplatz −21,6, Rasen −17,5, Asche −14,6,
 // Park −19,4, Parkplatz −20,2, Hinterhof −17, Halle −19,1 (Streuung etwa ± 5 Punkte). Asche und Park lagen schon im Ziel (unverändert).
-export const STAMINA_FIT = { on: true, k: { parkplatz: 0.57, hinterhof: 0.49, park: 0.78, ascheplatz: 0.84, rasenplatz: 0.47, sportplatz: 0.46, grossfeld: 0.5, halle: 0.42 } };
+// Großfeld 0,5 → 0,67 mit den ruhigeren Laufwegen (need.js NEED, docs/TAKTIK-KERN-21-OHNE-NOT.md): 32 Spiele −17 % (mit 0,5: −2 %).
+export const STAMINA_FIT = { on: true, k: { parkplatz: 0.57, hinterhof: 0.49, park: 0.78, ascheplatz: 0.84, rasenplatz: 0.47, sportplatz: 0.46, grossfeld: 0.67, halle: 0.42 } };
 export const PITCHES = { parkplatz: PARKING_LOT, hinterhof: BACKYARD, park: PARK, ascheplatz: ASH_PITCH, rasenplatz: LAWN_PITCH, sportplatz: NINE_PITCH, grossfeld: BIG_PITCH, halle: HALL };
