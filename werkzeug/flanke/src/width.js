@@ -9,6 +9,8 @@
 //   lead – der Pass nach außen geht lead m die Linie entlang in den Lauf, wenn dort kein Gegner eher hinkommt (sonst in den Fuß).
 //   first – die Entscheidung fällt vor Schuss und Strafraumpass (nur weiter als firstFrom m vom Tor).
 //   high – die Außen stehen bei Ballbesitz ab highFrom m vor dem Tor high m vor dem Ball.
+//   aim – die Flanke zielt bis aim m vor den Läufer Richtung Tor (höchstens aimX m vor die Grundlinie) statt auf den Platz, an dem er an der
+//   Abseitslinie wartet: So weit kommt er in der Flugzeit. Echt fallen Kopfbälle aufs Tor 7–10 m vor dem Tor (StatsBomb, 120 Spiele).
 //   Frei heißt: kein Gegner binnen free m, Abfangrisiko (actions.js passRisk) höchstens risk.
 // Alle Werte Spielwerte.
 import { dist2d } from '../core/math.js';
@@ -16,7 +18,7 @@ import { passRisk } from './actions.js';
 import { attackDir } from './players.js';
 import { nearestOpp } from './settle.js';
 
-export const WIDTH = { on: false, out: 0.4, from: 60, midZ: 14, wideZ: 19, reach: 34, behind: 6, back: 0.6, press: 3, backReach: 22, line: 0.6, lineMin: 3, lineReach: 24, lineZ: 16, noBox: true, lead: 0, first: false, high: 0, highFrom: 60, free: 3, risk: 0.15 };
+export const WIDTH = { on: false, out: 0.4, from: 60, midZ: 14, wideZ: 19, reach: 34, behind: 6, back: 0.6, press: 3, backReach: 22, line: 0.6, lineMin: 3, lineReach: 24, lineZ: 16, noBox: true, lead: 0, first: false, high: 0, highFrom: 60, aim: 0, aimX: 7.5, free: 3, risk: 0.15 };
 export const widthOn = (m) => WIDTH.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld';
 
 // Der beste freie Mitspieler, für den ok(t, Vorsprung in m, Abstand) gilt, oder null. value bewertet ihn.
@@ -47,6 +49,16 @@ export function widthLead(m, p, t) {
   if (!WIDTH.lead || (t.pos.x - p.pos.x) * s < -2) return null;
   const at = { x: Math.min(t.pos.x * s + WIDTH.lead, top) * s, z: t.pos.z }, run = dist2d(t.pos, at);
   return run > 2 && nearestOpp(m, p.team, at) > run + 1 && passRisk(m, p, at, 15) <= WIDTH.risk ? at : null;
+}
+
+// Zielpunkt der Flanke auf Läufer r (spot: Laufziel an der Abseitslinie).
+export function widthAim(m, r, spot) {
+  if (!WIDTH.aim || !widthOn(m)) return spot;
+  const s = attackDir(m, r.team), gx = m.pitch.halfLength - WIDTH.aimX;
+  if (spot.x * s >= gx) return spot;
+  const dx = gx - r.pos.x * s, dz = spot.z * 0.6 - r.pos.z, d = Math.hypot(dx, dz) || 1, k = Math.min(1, WIDTH.aim / d);
+  const x = r.pos.x * s + dx * k;
+  return x > spot.x * s ? { x: x * s, z: r.pos.z + dz * k } : spot;
 }
 
 // Höhe des Außen vor dem Ball (Angriffsrichtung) oder null.
