@@ -1,6 +1,6 @@
-diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/actions.js f/src/sim/actions.js
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/actions.js /tmp/claude-0/s/856900208832/scratchpad/ek/f/src/sim/actions.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/actions.js	2026-12-26 18:26:57.000000000 +0000
-+++ f/src/sim/actions.js	2026-12-26 20:01:47.933981639 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/ek/f/src/sim/actions.js	2026-12-26 20:01:47.933981639 +0000
 @@ -36,6 +36,7 @@
  import { choosePassTarget } from './options.js';
  import { perceptionFor } from './perception.js';
@@ -17,9 +17,9 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/actions.js f/s
    if (kind === 'near') return { x: gx - s * 2, z: side * pitch.goalHalfWidth * 1.1 };
    return { x: gx - s * 3.5, z: -side * pitch.goalHalfWidth * 1.3 }; // langer Pfosten
  }
-diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/decide.js f/src/sim/ai/decide.js
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/decide.js /tmp/claude-0/s/856900208832/scratchpad/ek/f/src/sim/ai/decide.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/decide.js	2026-12-26 18:26:57.000000000 +0000
-+++ f/src/sim/ai/decide.js	2026-12-26 20:01:47.934413964 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/ek/f/src/sim/ai/decide.js	2026-12-26 20:01:47.934413964 +0000
 @@ -22,6 +22,7 @@
  import { BLOCK, blockEngage, blockedAhead } from '../block.js';
  import { ROLE_PLAY, roleOf } from '../roleplay.js';
@@ -39,9 +39,9 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/decide.js f
          ? r < 0.5 ? { type: 'pass', lofted: 'cross', zone: 'far', ttl: 0.4 } : r < 0.8 ? { type: 'pass', lofted: 'cross', driven: true, zone: 'near', ttl: 0.4 } : { type: 'pass', zone: 'short', ttl: 0.4 }
          : { type: 'pass', lofted: 'cross', cone: -0.8, ttl: 0.4 };
      }
-diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/setplays.js f/src/sim/ai/setplays.js
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/setplays.js /tmp/claude-0/s/856900208832/scratchpad/ek/f/src/sim/ai/setplays.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/setplays.js	2026-12-26 18:26:57.000000000 +0000
-+++ f/src/sim/ai/setplays.js	2026-12-26 20:01:47.933161022 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/ek/f/src/sim/ai/setplays.js	2026-12-26 20:01:47.933161022 +0000
 @@ -1,5 +1,6 @@
  // KI bei Standards: Einwurf, weiter Einwurf, Ecke, Freistoß.
  // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
@@ -57,14 +57,14 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/setplays.js
    // Auf dem Großfeld (Strafraum 16,5 m tief, Elfmeterpunkt 11 m) liegen die Laufziele weiter draußen als auf dem Kleinfeld.
    const k = Math.max(1, pitch.halfLength / 35);
    const pd = pitch.penaltyDistance ?? Math.min(6, pitch.halfLength * 0.3);
-diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js f/src/sim/ai/team.js
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js /tmp/claude-0/s/856900208832/scratchpad/ek/f/src/sim/ai/team.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js	2026-12-26 18:26:57.000000000 +0000
-+++ f/src/sim/ai/team.js	2026-12-26 20:01:47.934728815 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/ek/f/src/sim/ai/team.js	2026-12-26 20:23:57.595912118 +0000
 @@ -13,6 +13,7 @@
  import { MIND, MIND_FX, mindOf, mindWeak } from '../mind.js';
  import { CAUGHT_TIME, keeperZone } from './common.js';
  import { ANTICIPATE, BOX_ATTACK, LOOSE_ACTIONS, anchor, boxGap, incomingPass, lurking, overlap, reachSpot, receiveSpot, supportSpot } from './support.js';
-+import { cornerOn } from '../cornerset.js';
++import { CORNER_SET, cornerOn } from '../cornerset.js';
  import { CORNER_RUN, cornerSpots, cornerStart, longThrowPlan, longThrowSpots, throwInOffers } from './setplays.js';
  import { CROSS_MARK_GAP } from './keeper.js';
  import { INTENT, applyIntentDefence, updateIntent } from '../intent.js';
@@ -78,18 +78,24 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js f/s
          const spot = receiveSpot(m, p);
          const d = dist2d(p.pos, spot);
          if (!best || d < best.d) best = { p, spot, d };
-@@ -570,6 +572,7 @@
+@@ -570,6 +572,13 @@
        // Adressaten der Flanke bis an den Kopfballpunkt. Vorher blieb die Deckung stehen, wo sie bei der Ausführung stand.
        const ownX = -attackDir(m, team) * pitch.halfLength;
        const used = new Set(best ? [best.p.id] : []);
-+      if (guard) for (const z of m.setPiece.zones) if (!used.has(z.id) && pool.some((q) => q.id === z.id)) used.add(z.id), (m.tactics[z.id] = { type: 'mark', x: z.x, z: z.z });
++      if (guard) for (const z of m.setPiece.zones) {
++        const q = used.has(z.id) ? null : pool.find((d) => d.id === z.id);
++        if (!q) continue;
++        used.add(z.id);
++        const at = receiveSpot(m, q); // kommt der Ball in seinem Raum herunter, greift er ihn an
++        m.tactics[z.id] = dist2d(at, z) < CORNER_SET.go ? { type: 'receive', ...at } : { type: 'mark', x: z.x, z: z.z };
++      }
        const box = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.state === 'normal' && Math.abs(o.pos.x - ownX) < 18 && Math.abs(o.pos.z) < 20).sort((a, b) => (a.id === m.pass.targetId ? -1 : b.id === m.pass.targetId ? 1 : 0));
        for (const a of box) {
          const d = pool.filter((q) => !used.has(q.id)).sort((x, y) => dist2d(x.pos, a.pos) - dist2d(y.pos, a.pos))[0];
-Only in f/src/sim: cornerset.js
-diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/setpieces.js f/src/sim/setpieces.js
+Only in /tmp/claude-0/s/856900208832/scratchpad/ek/f/src/sim: cornerset.js
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/setpieces.js /tmp/claude-0/s/856900208832/scratchpad/ek/f/src/sim/setpieces.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/setpieces.js	2026-12-26 18:26:57.000000000 +0000
-+++ f/src/sim/setpieces.js	2026-12-26 20:01:47.933383979 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/ek/f/src/sim/setpieces.js	2026-12-26 20:01:47.933383979 +0000
 @@ -6,6 +6,7 @@
  import { processSubs } from './squad.js';
  import { deficit, LATE, styleOf } from './plan.js';

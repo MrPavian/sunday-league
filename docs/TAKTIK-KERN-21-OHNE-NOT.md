@@ -97,6 +97,27 @@ Beide Fassungen kosten Tore und torreiche Spiele und sind nicht eingebaut. Ohne 
 
 ## 7. Konter und Mauern
 
-Nachmessung mit neuen Paarungen (insgesamt 264 Spiele je Spielweise, Tordifferenz je Spiel ± 0,11): Konter −0,16 → −0,44, Mauern +0,03 → −0,15;
-Chancenwert-Differenz −0,20 → −0,25 und −0,24 → −0,32. Die Änderung selbst ist nicht gesichert (Konter −0,28 ± 0,15, Mauern −0,18 ± 0,15), der Rückstand
-schon. Er begann mit dem Fallenlassen (`TAKTIK-KERN-20`: Konter +0,24 → −0,08).
+Nachmessung mit neuen Paarungen (insgesamt 264 Spiele je Spielweise, ± 0,11): Konter −0,16 → −0,44 Tore je Spiel, Mauern +0,03 → −0,15. Der Wert für
+Konter war zu schlecht getroffen: Über alle Messungen auf diesem Stand (1.000 Spiele je Spielweise, zum Teil dieselben Paarungen) sind es:
+
+| | Tordifferenz | gewinnt / unentschieden / verliert % |
+|---|---|---|
+| Pressing | +0,35 | 46 / 22 / 32 |
+| Offensiv | +0,28 | 45 / 22 / 33 |
+| Ausgewogen | +0,20 | 44 / 25 / 32 |
+| Flügelspiel | −0,04 | 36 / 25 / 38 |
+| Kurzpass | −0,13 | 34 / 26 / 41 |
+| Mauern | −0,19 | 33 / 27 / 40 |
+| Konter | −0,21 | 34 / 23 / 43 |
+
+Ursache des Rückstands: mehr Ballverluste im Mittelfeld (12–14 je Spiel, andere 9–11), danach öfter ein schneller Schuss des Gegners (24–27 %, andere
+20–25 %), und der tiefe Block macht dessen Chancen nicht schlechter. Vier Gegenmittel, je 192 gleiche Paarungen, Änderung der Chancenwert-Differenz:
+
+| | Konter (± 0,09) | Mauern (± 0,09) |
+|---|---|---|
+| überlaufene Mittelfeldspieler sprinten zurück | −0,01 | +0,01 |
+| 3 s Nachsetzen nach Ballverlust | 0,00 | +0,15 |
+| Angreifen ab der Mittellinie | −0,13 | +0,07 |
+| sofortige Läufe in die Tiefe nach Ballgewinn (`TRANSITION`) | −0,07 | +0,11 |
+
+Keines hilft klar, deshalb bleibt alles unverändert.
