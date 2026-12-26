@@ -46,6 +46,13 @@ describe('Ecken wie im echten Spiel', () => {
     for (const z of m.setPiece.zones) expect(dist2d(m.players.find((p) => p.id === z.id).pos, z)).toBeLessThan(1);
   }, 240000);
 
+  it('kein Verteidiger steht im anderen: mindestens 1 m Abstand', () => {
+    CORNER_SET.on = true;
+    const m = firstCorner('grossfeld', [900, 902, 903, 904, 905]);
+    const d = m.players.filter((p) => p.team !== m.setPiece.team && p.role !== 'gk');
+    for (const a of d) for (const b of d) if (a.id < b.id) expect(dist2d(a.pos, b.pos)).toBeGreaterThan(1);
+  }, 240000);
+
   it('zwei Verteidiger gehen mit nach vorn, die anderen bleiben hinten', () => {
     CORNER_SET.on = true;
     const m = firstCorner('grossfeld', [900, 902, 903, 904, 905]);
