@@ -20,6 +20,8 @@
 //   Länge aus Sicht des Verteidigers: 1 = überall, 0 = eigene Hälfte, −1/3 = eigenes Drittel; Spielwerte nach Zielbild: Pressing
 //   überall, Offensiv hoher Block, Mittelfeldblock, Konter/Mauern tiefer Block) – außer bei Auslösern (Seitenlinie side, Rücken zum
 //   Tor turned, verunglückte Annahme touch binnen touchT s; Recherche TAKTIK-KERN-02 Abschnitt 3).
+//   counter – nach einem Ballverlust setzt der Jäger nur so viele Sekunden nach, dann gilt dieselbe Regel (vorher: das ganze
+//   Umschalten, 6 s, in jeder Spielweise). Spielwerte, docs/TAKTIK-KERN-20-PRESSING.md.
 //
 // Teil C1 aerial – Kopfballduell beim langen Ball. Diagnose (TAKTIK-KERN-05 Abschnitt 2d): 56 % der langen Bälle aus der eigenen Hälfte
 //   nimmt der Angreifer sauber an, meist ein Stürmer 11,6 m vor der letzten Linie, nächster Verteidiger 7,2 m entfernt; das Kopfball-
@@ -57,7 +59,8 @@ import { attackDir as dirOf } from './players.js';
 import { phaseOf } from './phases.js';
 
 export const TACTIC_CORE = { on: true, minFormat: 11, block: { on: true, gap: 10, keep: {}, retreat: true, near: 8, front: { offensiv: true, pressing: true } },
-  press: { on: false, line: { pressing: 1, offensiv: 1 / 3, ausgewogen: 0, kurzpass: 0, fluegel: 0, konter: -1 / 3, mauern: -1 / 3 }, side: 0.8, turned: true, touch: true, touchT: 0.6 },
+  press: { on: true, line: { pressing: 1, offensiv: 1 / 3, ausgewogen: 0, kurzpass: 0, fluegel: 0, konter: -1 / 3, mauern: -1 / 3 }, side: 0.8, turned: true, touch: true, touchT: 0.6,
+    counter: { pressing: 6, offensiv: 4, kurzpass: 4, ausgewogen: 3, fluegel: 3, konter: 1, mauern: 0 } },
   aerial: { on: true },
   stay: { on: true, k: 8 },
   step: { on: false, min: 4, max: 18 },
@@ -97,9 +100,11 @@ export function secureK(m, p) {
 
 // Pressing (A2): Stellt der Jäger von team nur (true), statt den Ballführenden c anzugehen?
 export function coreHold(m, team, c) {
-  if (!coreOn(m) || !TACTIC_CORE.press.on || !BLOCK_PHASES.has(phaseOf(m, team))) return false;
-  const P = TACTIC_CORE.press, { pitch, ball } = m;
-  const line = P.line[m.plan?.[team]?.style] ?? 0;
+  if (!coreOn(m) || !TACTIC_CORE.press.on) return false;
+  const P = TACTIC_CORE.press, { pitch, ball } = m, style = m.plan?.[team]?.style, ph = phaseOf(m, team);
+  // Nach dem Ballverlust erst nachsetzen (counter s je Spielweise), dann zurückfallen und stellen.
+  if (!BLOCK_PHASES.has(ph) && !(ph === 'umschaltenGegen' && m.time - m.log.cur.start >= (P.counter[style] ?? 3))) return false;
+  const line = P.line[style] ?? 0;
   const adv = (ball.pos.x * dirOf(m, team)) / pitch.halfLength;
   if (adv < line) return false;
   if (P.side && Math.abs(c.pos.z) > pitch.halfWidth * P.side) return false;
