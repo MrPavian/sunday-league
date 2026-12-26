@@ -4,11 +4,11 @@
 //   place – 5 Angreifer laufen ein, jedem steht ein Verteidiger gegenüber, 4 weitere decken Räume vor dem Tor.
 //   aim   – hohe Ecken der KI: Zielorte und Häufigkeit nach den echten Landepunkten (erster Pfosten 35 %, Mitte 47 %, langer Pfosten 18 %).
 //   guard – die Raumdecker bleiben bis zum ersten Kontakt in ihrem Raum und greifen den Ball an, wenn er höchstens go m daneben herunterkommt;
-//           sonst geht der Schnellste der ganzen Mannschaft zum Ball.
+//           sonst geht der Schnellste der ganzen Mannschaft zum Ball. Der Torwart läuft Ecken nur bis claim m vor der Linie entgegen.
 // Orte: m vor der Torlinie, m zur Seite der Ecke hin. Zahlen aus den Daten oben, Raumdecker und Laufwege Spielwerte.
 import { attackDir } from './players.js';
 
-export const CORNER_SET = { on: false, minFormat: 11, place: true, aim: true, guard: true, go: 4,
+export const CORNER_SET = { on: false, minFormat: 11, place: true, aim: true, guard: true, go: 4, claim: 5.5,
   runs: [[5, 5], [6, 1], [6.5, -4], [9.5, 0], [14, -2]], zones: [[2.5, 3.5], [5, 4], [5, 0.5], [5, -3.5]],
   target: { near: [5, 5], mid: [5.5, 1.5], far: [6.5, -4] } };
 export const cornerOn = (m, part) => CORNER_SET.on && CORNER_SET[part] && (m.pitch.format ?? 5) >= CORNER_SET.minFormat;
