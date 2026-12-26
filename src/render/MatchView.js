@@ -2,7 +2,7 @@ import { GET_UP } from '../sim/tackles.js';
 import * as THREE from 'three';
 import { ACRO, TRICKS } from '../sim/tricks.js';
 import { len } from '../core/math.js';
-import { advantageGesture, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
+import { advantageGesture, bumpPlan, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
 import { allPlayers, findAnyPlayer } from '../sim/squad.js';
 import { attackDir } from '../sim/players.js';
 import { plannedSurface } from '../sim/footwork.js';
@@ -529,6 +529,11 @@ export class MatchView {
     const cards = match.events.filter((e) => e.type === 'card');
     for (const e of match.events) {
       if (e.type === 'advantage') this.refState.advHold = 0.8;
+      if (e.type === 'bump') {
+        const sh = this.shown.get(e.playerId), plan = sh && !this.fouls.some((f) => f.vId === e.playerId || f.oId === e.playerId) && bumpPlan(e, sh.yaw);
+        if (plan) this.fouls.push({ plan, vId: e.playerId, oId: null, t: 0, v0: { x: 0, z: 0, yaw: 0 }, a0: { x: 0, z: 0 }, cur: { x: 0, z: 0, yaw: 0 }, fr: {}, pl: {} });
+        continue;
+      }
       if (e.type !== 'foul' && e.type !== 'no_call' && e.type !== 'advantage') continue;
       const v = findAnyPlayer(match, e.victimId);
       const o = findAnyPlayer(match, e.playerId);
@@ -613,10 +618,11 @@ export class MatchView {
       const x = isV ? pl.vx : pl.ox;
       const z = isV ? pl.vz : pl.oz;
       const yaw = isV ? pl.vyaw : pl.oyaw;
+      const own = plan.kind === 'bump'; // Zusammenstoß: nur die Haltung, Ort und Drehung aus der Simulation
       o.on = true;
-      o.x = x + (simX - x) * w;
-      o.z = z + (simZ - z) * w;
-      o.yaw = lerpAngle(yaw, simYaw, w);
+      o.x = own ? simX : x + (simX - x) * w;
+      o.z = own ? simZ : z + (simZ - z) * w;
+      o.yaw = own ? simYaw : lerpAngle(yaw, simYaw, w);
       o.act = isV ? fr.vAct : fr.oAct;
       o.actT = isV ? fr.vT : fr.oT;
       o.actW = isV ? fr.vW : fr.oW;
