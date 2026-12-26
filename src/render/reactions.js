@@ -558,6 +558,16 @@ export function foulPlan(e, ctx = {}) {
   return { kind, stopped, air, offAct, vicAct, s, vr, penalty: !!e.penalty, hold, fall: !!fall, dur: fall ? (ctx.hurtDown ? lieEnd : FALL_TOTAL + hold) : FALL.stumble + 0.2 };
 }
 
+// Zusammenstoß ohne Foul (sim/contact.js, Ereignis bump): Er taumelt in die Richtung des Stoßes (nx, nz), je nach Blickrichtung yaw nach
+// hinten, vorn oder zur Seite. Unter from m/s Stoß sieht man nichts, ab full voll (Spielwerte). Nur die Haltung, Ort und Drehung bleiben.
+export const BUMP = { from: 0.8, full: 3 };
+export function bumpPlan(e, yaw) {
+  if (e.force < BUMP.from) return null;
+  const x = e.nx * Math.cos(yaw) - e.nz * Math.sin(yaw), z = e.nx * Math.sin(yaw) + e.nz * Math.cos(yaw);
+  const vicAct = Math.abs(x) > Math.abs(z) ? 'taumelSeite' : z > 0 ? 'taumelVorn' : 'taumelRueck';
+  return { kind: 'bump', stopped: false, offAct: null, vicAct, s: x < 0 ? -1 : 1, vr: variation(e.playerId, Math.round(e.force * 10), 'bump'), hold: 0, fall: false, dur: FALL.stumble, k: clamp01(e.force / BUMP.full) };
+}
+
 // Zeit in der Sturzpose: bei Elfmeter bleibt der Gefoulte länger liegen (hold), danach geht es weiter wie sonst.
 export function poseTime(plan, t) {
   if (!plan.hold) return t;
@@ -594,7 +604,7 @@ export function foulFrame(plan, t, out = {}) {
   out.vAct = plan.vicAct && t < T ? plan.vicAct : null;
   out.vT = pt;
   const edge = (t0, t1) => sm(0, 0.08, t0) * (1 - sm(t1 - 0.2, t1, t0)); // weich ein, weich aus
-  out.vW = out.vAct ? edge(t, T) : 0;
+  out.vW = out.vAct ? edge(t, T) * (plan.k ?? 1) : 0;
   const OT = plan.fall ? 0.85 : 0.7;
   out.oAct = plan.offAct && t < OT ? plan.offAct : null;
   out.oT = t;
