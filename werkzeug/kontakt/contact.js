@@ -8,6 +8,7 @@ import { strengthOf } from './strength.js';
 export const CONTACT = {
   on: false,
   room: 1, gap: 0.7, tau: 0.5, turn: 0.5, duel: 2.5,
+  jockey: false, gapBall: 0.4, tauBall: 0.25,
   bump: true, mass: 1, from: 1.5, stag: 0.12, stagMax: 0.6, slow: 0.4, grip: 0.5,
 };
 if (globalThis.process?.env?.CT) Object.assign(CONTACT, JSON.parse(process.env.CT)); // nur Messkopie
@@ -19,7 +20,7 @@ export function steer(m, p, vx, vz) {
   V.x = vx; V.z = vz;
   if (!CONTACT.on || !CONTACT.room || p.role === 'gk' || (m.setPiece && !m.setPiece.taken) || (!vx && !vz)) return V;
   const b = m.ball.pos, D2 = CONTACT.duel ** 2;
-  if ((p.pos.x - b.x) ** 2 + (p.pos.z - b.z) ** 2 < D2) return V; // im Kampf um den Ball
+  if ((p.pos.x - b.x) ** 2 + (p.pos.z - b.z) ** 2 < D2) return CONTACT.jockey ? jockey(m, p) : V; // im Kampf um den Ball
   for (const o of m.players) {
     const dx = o.pos.x - p.pos.x, dz = o.pos.z - p.pos.z;
     if (o === p || dx > 4 || dx < -4 || dz > 4 || dz < -4 || o.state === 'down') continue;
@@ -33,6 +34,17 @@ export function steer(m, p, vx, vz) {
   }
   const l = Math.hypot(V.x, V.z), l0 = Math.hypot(vx, vz);
   if (l > l0) { V.x *= l0 / l; V.z *= l0 / l; }
+  return V;
+}
+
+// Am Ball: Er stellt den Ballführenden, statt in ihn hineinzulaufen (freie Bälle weiter mit vollem Tempo).
+function jockey(m, p) {
+  const o = m.players.find((q) => q.id === m.ball.lastTouch);
+  if (!o || o === p || m.ball.lastAction !== 'dribble' || (o.pos.x - m.ball.pos.x) ** 2 + (o.pos.z - m.ball.pos.z) ** 2 > 2) return V;
+  const dx = o.pos.x - p.pos.x, dz = o.pos.z - p.pos.z, d = Math.hypot(dx, dz) || 0.01, nx = dx / d, nz = dz / d;
+  const own = V.x * nx + V.z * nz, over = (V.x - o.vel.x) * nx + (V.z - o.vel.z) * nz - Math.max(0, d - CONTACT.gapBall) / CONTACT.tauBall;
+  const cut = Math.max(0, Math.min(over, own));
+  V.x -= nx * cut; V.z -= nz * cut;
   return V;
 }
 

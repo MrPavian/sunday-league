@@ -1,0 +1,121 @@
+diff -ruN /tmp/claude-0/s/856900208832/scratchpad/co/src/render/MatchView.js /tmp/claude-0/s/856900208832/scratchpad/cr/src/render/MatchView.js
+--- /tmp/claude-0/s/856900208832/scratchpad/co/src/render/MatchView.js	2026-12-26 11:33:14.846027523 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/cr/src/render/MatchView.js	2026-12-26 11:51:50.686438382 +0000
+@@ -2,7 +2,7 @@
+ import * as THREE from 'three';
+ import { ACRO, TRICKS } from '../sim/tricks.js';
+ import { len } from '../core/math.js';
+-import { advantageGesture, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
++import { advantageGesture, bumpPlan, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
+ import { allPlayers, findAnyPlayer } from '../sim/squad.js';
+ import { attackDir } from '../sim/players.js';
+ import { plannedSurface } from '../sim/footwork.js';
+@@ -529,6 +529,11 @@
+     const cards = match.events.filter((e) => e.type === 'card');
+     for (const e of match.events) {
+       if (e.type === 'advantage') this.refState.advHold = 0.8;
++      if (e.type === 'bump') {
++        const sh = this.shown.get(e.playerId), plan = sh && !this.fouls.some((f) => f.vId === e.playerId || f.oId === e.playerId) && bumpPlan(e, sh.yaw);
++        if (plan) this.fouls.push({ plan, vId: e.playerId, oId: null, t: 0, v0: { x: 0, z: 0, yaw: 0 }, a0: { x: 0, z: 0 }, cur: { x: 0, z: 0, yaw: 0 }, fr: {}, pl: {} });
++        continue;
++      }
+       if (e.type !== 'foul' && e.type !== 'no_call' && e.type !== 'advantage') continue;
+       const v = findAnyPlayer(match, e.victimId);
+       const o = findAnyPlayer(match, e.playerId);
+@@ -613,10 +618,11 @@
+       const x = isV ? pl.vx : pl.ox;
+       const z = isV ? pl.vz : pl.oz;
+       const yaw = isV ? pl.vyaw : pl.oyaw;
++      const own = plan.kind === 'bump'; // Zusammenstoß: nur die Haltung, Ort und Drehung aus der Simulation
+       o.on = true;
+-      o.x = x + (simX - x) * w;
+-      o.z = z + (simZ - z) * w;
+-      o.yaw = lerpAngle(yaw, simYaw, w);
++      o.x = own ? simX : x + (simX - x) * w;
++      o.z = own ? simZ : z + (simZ - z) * w;
++      o.yaw = own ? simYaw : lerpAngle(yaw, simYaw, w);
+       o.act = isV ? fr.vAct : fr.oAct;
+       o.actT = isV ? fr.vT : fr.oT;
+       o.actW = isV ? fr.vW : fr.oW;
+diff -ruN /tmp/claude-0/s/856900208832/scratchpad/co/src/render/reactions.js /tmp/claude-0/s/856900208832/scratchpad/cr/src/render/reactions.js
+--- /tmp/claude-0/s/856900208832/scratchpad/co/src/render/reactions.js	2026-12-26 11:33:14.846458849 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/cr/src/render/reactions.js	2026-12-26 11:51:50.686034866 +0000
+@@ -558,6 +558,16 @@
+   return { kind, stopped, air, offAct, vicAct, s, vr, penalty: !!e.penalty, hold, fall: !!fall, dur: fall ? (ctx.hurtDown ? lieEnd : FALL_TOTAL + hold) : FALL.stumble + 0.2 };
+ }
+ 
++// Zusammenstoß ohne Foul (sim/contact.js, Ereignis bump): Er taumelt in die Richtung des Stoßes (nx, nz), je nach Blickrichtung yaw nach
++// hinten, vorn oder zur Seite. Unter from m/s Stoß sieht man nichts, ab full voll (Spielwerte). Nur die Haltung, Ort und Drehung bleiben.
++export const BUMP = { from: 0.8, full: 3 };
++export function bumpPlan(e, yaw) {
++  if (e.force < BUMP.from) return null;
++  const x = e.nx * Math.cos(yaw) - e.nz * Math.sin(yaw), z = e.nx * Math.sin(yaw) + e.nz * Math.cos(yaw);
++  const vicAct = Math.abs(x) > Math.abs(z) ? 'taumelSeite' : z > 0 ? 'taumelVorn' : 'taumelRueck';
++  return { kind: 'bump', stopped: false, offAct: null, vicAct, s: x < 0 ? -1 : 1, vr: variation(e.playerId, Math.round(e.force * 10), 'bump'), hold: 0, fall: false, dur: FALL.stumble, k: clamp01(e.force / BUMP.full) };
++}
++
+ // Zeit in der Sturzpose: bei Elfmeter bleibt der Gefoulte länger liegen (hold), danach geht es weiter wie sonst.
+ export function poseTime(plan, t) {
+   if (!plan.hold) return t;
+@@ -594,7 +604,7 @@
+   out.vAct = plan.vicAct && t < T ? plan.vicAct : null;
+   out.vT = pt;
+   const edge = (t0, t1) => sm(0, 0.08, t0) * (1 - sm(t1 - 0.2, t1, t0)); // weich ein, weich aus
+-  out.vW = out.vAct ? edge(t, T) : 0;
++  out.vW = out.vAct ? edge(t, T) * (plan.k ?? 1) : 0;
+   const OT = plan.fall ? 0.85 : 0.7;
+   out.oAct = plan.offAct && t < OT ? plan.offAct : null;
+   out.oT = t;
+diff -ruN /tmp/claude-0/s/856900208832/scratchpad/co/src/sim/contact.js /tmp/claude-0/s/856900208832/scratchpad/cr/src/sim/contact.js
+--- /tmp/claude-0/s/856900208832/scratchpad/co/src/sim/contact.js	2026-12-26 12:02:13.196994976 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/cr/src/sim/contact.js	2026-12-26 11:51:50.685661250 +0000
+@@ -8,7 +8,6 @@
+ export const CONTACT = {
+   on: false,
+   room: 1, gap: 0.7, tau: 0.5, turn: 0.5, duel: 2.5,
+-  jockey: false, gapBall: 0.4, tauBall: 0.25,
+   bump: true, mass: 1, from: 1.5, stag: 0.12, stagMax: 0.6, slow: 0.4, grip: 0.5,
+ };
+ if (globalThis.process?.env?.CT) Object.assign(CONTACT, JSON.parse(process.env.CT)); // nur Messkopie
+@@ -20,7 +19,7 @@
+   V.x = vx; V.z = vz;
+   if (!CONTACT.on || !CONTACT.room || p.role === 'gk' || (m.setPiece && !m.setPiece.taken) || (!vx && !vz)) return V;
+   const b = m.ball.pos, D2 = CONTACT.duel ** 2;
+-  if ((p.pos.x - b.x) ** 2 + (p.pos.z - b.z) ** 2 < D2) return CONTACT.jockey ? jockey(m, p) : V; // im Kampf um den Ball
++  if ((p.pos.x - b.x) ** 2 + (p.pos.z - b.z) ** 2 < D2) return V; // im Kampf um den Ball
+   for (const o of m.players) {
+     const dx = o.pos.x - p.pos.x, dz = o.pos.z - p.pos.z;
+     if (o === p || dx > 4 || dx < -4 || dz > 4 || dz < -4 || o.state === 'down') continue;
+@@ -37,17 +36,6 @@
+   return V;
+ }
+ 
+-// Am Ball: Er stellt den Ballführenden, statt in ihn hineinzulaufen (freie Bälle weiter mit vollem Tempo).
+-function jockey(m, p) {
+-  const o = m.players.find((q) => q.id === m.ball.lastTouch);
+-  if (!o || o === p || m.ball.lastAction !== 'dribble' || (o.pos.x - m.ball.pos.x) ** 2 + (o.pos.z - m.ball.pos.z) ** 2 > 2) return V;
+-  const dx = o.pos.x - p.pos.x, dz = o.pos.z - p.pos.z, d = Math.hypot(dx, dz) || 0.01, nx = dx / d, nz = dz / d;
+-  const own = V.x * nx + V.z * nz, over = (V.x - o.vel.x) * nx + (V.z - o.vel.z) * nz - Math.max(0, d - CONTACT.gapBall) / CONTACT.tauBall;
+-  const cut = Math.max(0, Math.min(over, own));
+-  V.x -= nx * cut; V.z -= nz * cut;
+-  return V;
+-}
+-
+ const massOf = (p) => 1 + CONTACT.mass * (strengthOf(p) - 0.5);
+ // Zwei Spieler berühren sich (separatePlayers); (nx, nz) = Richtung von a nach b, Länge 1.
+ export function bump(m, a, b, nx, nz) {
+@@ -58,10 +46,11 @@
+   a.vel.x -= nx * da; a.vel.z -= nz * da;
+   b.vel.x += nx * db; b.vel.z += nz * db;
+   if (c < CONTACT.from) return;
+-  stagger(m, a, da); stagger(m, b, db);
+-  m.events.push({ type: 'bump', playerId: a.id, otherId: b.id, force: c });
++  stagger(m, a, -nx, -nz, da); stagger(m, b, nx, nz, db);
+ }
+-function stagger(m, p, dv) {
++// dv = Tempo, das der Stoß p in Richtung (nx, nz) gegeben hat. Das Ereignis braucht nur die Darstellung (render/reactions.js bumpPlan).
++function stagger(m, p, nx, nz, dv) {
+   p.stagUntil = Math.max(p.stagUntil ?? 0, m.time + Math.min(CONTACT.stagMax, CONTACT.stag * dv));
++  m.events.push({ type: 'bump', playerId: p.id, nx, nz, force: dv });
+ }
+ export const staggers = (m, p) => p.stagUntil > m.time;

@@ -952,6 +952,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     `tests/torwartecht.test.js`): steht auf der Linie Ball–Tormitte, hält nach Abstand zur Schussbahn und Entfernung, Schützen zielen weniger genau.
     Großfeld (800 Paarungen): Tore 2,82 → 2,89, 0:0 5,8 → 5,4 %, Schüsse 17,4 → 16,3. Chancenwert in Ticker und Auswertung neu hergeleitet
     (erwartete Tore = Tore). Offen: Kopfballtore 0,20 → 0,13 je Spiel, Schüsse aus spitzem Winkel 3 % (echt 18).
+    ❌ **Mehr Flanken und Kopfbälle, 2026-12-26 gemessen und verworfen** (`docs/TAKTIK-KERN-18-FLANKEN.md`): Mehr Spiel über außen bringt
+    +0,28 Kopfbälle aufs Tor, kostet aber 0,32 Tore je Spiel (816 Paarungen). Laufwege allein und ein Torwart, der bei Ecken seltener eingreift,
+    ändern nichts. Offen: Bei Ecken ist die Abwehr zu selten zuerst am Ball (15 %, echt 54).
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
