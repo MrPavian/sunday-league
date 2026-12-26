@@ -1,0 +1,24 @@
+diff --git a/src/sim/ai/decide.js b/src/sim/ai/decide.js
+index 64ab80b..6f44d92 100644
+--- a/src/sim/ai/decide.js
++++ b/src/sim/ai/decide.js
+@@ -22,6 +22,7 @@ import { WING_PLAY, WING_REBUILD, wingOn, wingRebuild, wingStyle } from '../wing
+ import { BLOCK, blockEngage, blockedAhead } from '../block.js';
+ import { ROLE_PLAY, roleOf } from '../roleplay.js';
+ import { POSSESS, safeOption, spaceAhead } from '../possess.js';
++import { calm, needOn } from '../need.js';
+ import { TACTIC_CORE, coreHold, coreSafeOption, secureK } from '../tacticcore.js';
+ import { PHIL, philKeep, safeOrder } from '../philosophy.js';
+ import { DEEP_PASS, deepOn } from '../deeppass.js';
+@@ -259,8 +260,9 @@ export function outfieldIntent(m, p, dt) {
+   if (LINE_DROP.on && p.role === 'def' && pitch.offside && (t.type === 'zone' || t.type === 'mark') && -dx * attackDir(m, p.team) > LINE_DROP.from) return { move: n, sprint: p.stamina > 0.25 };
+   const k = urgent || run || backOn ? Math.min(1, d / 2) : offer ? Math.min(1, d / 2) : Math.min(1, d / 3) * 0.75;
+   // Nachrücken (CATCH_UP, #19): Mittelfeldspieler weit hinter seinem Platz vor dem Ball sprintet nach.
+-  if (CATCH_UP.on && offer && p.role === 'mid' && dx * attackDir(m, p.team) > CATCH_UP.lag && p.stamina > CATCH_UP.minSt) return { move: n, sprint: true };
+-  return { move: { x: n.x * k, z: n.z * k }, sprint: (backOn ? d > 1 : d > (urgent ? 5 : run ? 3 : offer ? SUPPORT_FREE.sprint : 9)) && p.stamina > (backOn ? 0.25 : 0.35) };
++  const out = CATCH_UP.on && offer && p.role === 'mid' && dx * attackDir(m, p.team) > CATCH_UP.lag && p.stamina > CATCH_UP.minSt ? { move: n, sprint: true }
++    : { move: { x: n.x * k, z: n.z * k }, sprint: (backOn ? d > 1 : d > (urgent ? 5 : run ? 3 : offer ? SUPPORT_FREE.sprint : 9)) && p.stamina > (backOn ? 0.25 : 0.35) };
++  return !backOn && needOn(m) ? calm(m, p, t, d, n, out) : out; // nicht ohne Not rennen (need.js)
+ }
+ 
+ // Dribbeln: Richtung Tor (leicht versetzt auf die Zielseite), Gegnern vor sich
