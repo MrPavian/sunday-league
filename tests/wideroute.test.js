@@ -50,12 +50,14 @@ describe('Über außen', () => {
 
   it('kaum noch Flanken ins leere Zentrum, geflankt wird weiter', () => {
     const off = { all: 0, empty: 0 }, on = { all: 0, empty: 0 };
-    for (let seed = 33000; seed < 33024; seed++) { // 24 Seeds (Nutzerentscheid 2026-12-21; mit 4 bzw. 8 zu wenige Flanken für die Schwelle)
+    // 48 Seeds und Schwelle 0,6 statt 24 und 0,5 (Nutzerentscheid 2026-12-26): je Spiel nur 0,7 Flanken ins Leere, gemessen mit 96 Seeds
+    // Verhältnis 0,41 ± 0,09; ein wirkungsloser Befehl fiele damit in 98 % der Fälle auf (vorher 97).
+    for (let seed = 33000; seed < 33048; seed++) {
       const a = crosses(false, seed), b = crosses(true, seed);
       off.all += a.all; off.empty += a.empty; on.all += b.all; on.empty += b.empty;
     }
     expect(off.empty).toBeGreaterThan(6);
-    expect(on.empty).toBeLessThan(off.empty * 0.5);
+    expect(on.empty).toBeLessThan(off.empty * 0.6);
     expect(on.all).toBeGreaterThan(20);
   }, 1440000);
 });

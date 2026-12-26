@@ -166,6 +166,8 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 
 **P1 – Spielqualität**
 5. Awareness: `PERCEPTION` mit Kern messen (Schulterblick, begrenztes Sichtfeld) – heute aus.
+   ✅ **2026-12-26:** `PERCEPTION` gemessen, ohne Wirkung, bleibt aus. Stattdessen **Ball annehmen und abbremsen** eingeschaltet (`TAKE`,
+   `TAKTIK-KERN-16-BALLANNAHME.md`): sofort weitergeleitet 61 → 39 % (echt 21), Pässe im Lauf nach hinten 13,3 → 6,8 % (echt 5,6), Tore gleich.
 6. Entscheidung: Konterrisiko in der Passwahl (`options.js`, Essenz-Papier Kap. 10.2), Negative-Decision-Regeln (nicht in besetzte
    Räume, Position nicht ohne Not verlassen).
    ✅ **Konterrisiko 2026-12-25 eingeschaltet** (`LOSS_RISK`, `TAKTIK-KERN-11-KONTERRISIKO.md`): riskante Pässe trotz sicherer Station im

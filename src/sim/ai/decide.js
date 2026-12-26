@@ -17,6 +17,7 @@ import { LEVEL_TOL } from '../offside.js';
 import { RUNS, offsideNow, seeChance } from '../runs.js';
 import { TRANSITION, transitionSecure } from '../transition.js';
 import { SETTLE, nearestOpp, settleMate, settling } from '../settle.js';
+import { TAKE, takeTime } from '../takeball.js';
 import { WING_PLAY, WING_REBUILD, wingOn, wingRebuild, wingStyle } from '../wing.js';
 import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
@@ -140,6 +141,8 @@ export function outfieldIntent(m, p, dt) {
       if (m.combo?.wall === p.id && !m.combo.returned) p.decideTimer = 0.1;
       else if (shotOn(m, p, oppGoal)) p.decideTimer = Math.min(p.decideTimer, (0.06 + 0.12 * (1 - cap1(vs(m, p, 'technique')))) * errScale(vs(m, p, 'technique')));
     }
+    // Ball annehmen statt sofort weiterleiten (takeball.js TAKE); nicht in Schusslage und nicht als Wand beim Doppelpass.
+    if (TAKE.on && dBall < 1.3 && !p.pending && !ball.holder && !(m.combo?.wall === p.id && !m.combo.returned) && !shotOn(m, p, oppGoal)) p.decideTimer = takeTime(m, p) || p.decideTimer;
     if (dBall < 1.3 && p.decideTimer <= 0 && !p.pending && !ball.holder) {
       // Amateure brauchen einen Moment, bis sie sich entscheiden.
       p.decideTimer = ((0.4 + (1 - cap1(vs(m, p, 'technique'))) * 0.4) * errScale(vs(m, p, 'technique')) + m.rng.next() * 0.25) / (aiSkill(m, p) * fst.tempo);

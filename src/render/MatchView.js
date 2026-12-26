@@ -738,11 +738,11 @@ export class MatchView {
   }
 
   // Ausholen: Die Simulation plant Schuss oder Pass (p.pending) und der Spieler ist am Ball –
-  // in ~0,14 s bis zum vollen Ausholen, sonst zurück in die Laufbewegung.
+  // in ~0,14 s bis zum vollen Ausholen, sonst zurück in die Laufbewegung. Nicht, solange er vor einem Rückpass abbremst (takeball.js).
   kickPrep(p, m, ball, dt) {
     const t = p.pending?.type;
     const near = Math.hypot(p.pos.x - ball.pos.x, p.pos.z - ball.pos.z) < 1.4 && ball.pos.y < 0.8;
-    const on = p.kickAnim <= 0 && (t === 'shoot' || t === 'pass') && near && p.state === 'normal' && ball.holder !== p.id;
+    const on = p.kickAnim <= 0 && (t === 'shoot' || t === 'pass') && !p.pending.turning && near && p.state === 'normal' && ball.holder !== p.id;
     m.kickPrep = on ? Math.min(1, (m.kickPrep ?? 0) + dt / 0.14) : Math.max(0, (m.kickPrep ?? 0) - dt / 0.1);
   }
 
