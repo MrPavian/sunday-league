@@ -1,0 +1,73 @@
+diff -ru /home/user/sunday-league/src/sim/ai/decide.js /tmp/claude-0/s/856900208832/scratchpad/wx/src/sim/ai/decide.js
+--- /home/user/sunday-league/src/sim/ai/decide.js	2026-12-25 20:16:33.600827737 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/wx/src/sim/ai/decide.js	2026-12-26 09:25:29.357582753 +0000
+@@ -17,6 +17,7 @@
+ import { RUNS, offsideNow, seeChance } from '../runs.js';
+ import { TRANSITION, transitionSecure } from '../transition.js';
+ import { SETTLE, nearestOpp, settleMate, settling } from '../settle.js';
++import { WIDTH, wideNoBox, widthLead, widthMate } from '../width.js';
+ import { TAKE, takeTime } from '../takeball.js';
+ import { WING_PLAY, WING_REBUILD, wingOn, wingRebuild, wingStyle } from '../wing.js';
+ import { BLOCK, blockEngage, blockedAhead } from '../block.js';
+@@ -502,6 +503,15 @@
+   return m.players.some((t) => t.team === p.team && t !== p && t.role !== 'gk' && t.state === 'normal' && Math.abs(t.pos.x - oppGoal.x) < pitch.halfLength * 0.28 && Math.abs(t.pos.z) < pitch.goalHalfWidth * 2.2);
+ }
+ 
++// Spiel über die Flügel (width.js WIDTH): aus der Mitte zum freien Außen, außen die Linie entlang oder zurück.
++function playWide(m, p, st) {
++  const t = widthMate(m, p, st.channel);
++  if (!t) return false;
++  const at = Math.abs(t.pos.z) > WIDTH.lineZ ? widthLead(m, p, t) : null;
++  p.pending = { type: 'pass', targetId: t.id, ...(at ? { through: at, box: true } : null), ttl: 0.3, cone: -1 };
++  return true;
++}
++
+ function aiDecide(m, p, oppGoal) {
+   const { rng, pitch } = m;
+   if (wallPush(pitch, m.ball.pos, 1.2).corner) {
+@@ -614,6 +624,7 @@
+       return;
+     }
+   }
++  if (WIDTH.first && playWide(m, p, st)) return;
+   // Schussauswahl: „hart" wartet auf die bessere Lage, „locker" schießt auch mal überhastet.
+   const skill = aiSkill(m, p);
+   const facingNeed = skill > 1 ? 0.45 : skill < 1 ? 0 : 0.2;
+@@ -638,7 +649,7 @@
+   let closer = false;
+   if (boxOn(m) && dGoal < BOX_PLAY.from && !ownHalf && p.role !== 'gk') {
+     const own = shotXg(m, p), worth = shotWorth(m, p, st, rel);
+-    const o = BOX_PLAY.pass ? boxOption(m, p, (t) => !offsideNow(m, t)) : null;
++    const o = BOX_PLAY.pass && !wideNoBox(m, p) ? boxOption(m, p, (t) => !offsideNow(m, t)) : null;
+     const inside = inArea(m, p.pos, attackDir(m, p.team));
+     if (o && o.value > (worth ? own * (inside ? BOX_PLAY.kIn : BOX_PLAY.k) : safeOrder(m, p.team, 'keep') ? BOX_PLAY.minSafe : BOX_PLAY.min)) {
+       p.pending = { type: 'pass', targetId: o.target.id, ...(o.lead && !o.lofted ? { through: { x: o.x, z: o.z }, box: true } : null), lofted: o.lofted || undefined, ttl: 0.35, cone: -1 };
+@@ -682,6 +693,7 @@
+     p.pending = back;
+     return;
+   }
++  if (!WIDTH.first && playWide(m, p, st)) return;
+   // Pass in die Tiefe: in den Raum hinter der letzten Linie, wenn einer startet. Befehl
+   // und Stil machen ihn häufiger – aber liegt der Raum offen da (ein Mitspieler ist klar
+   // vor seinem Gegenspieler), sieht ihn jeder mal, ein guter Passspieler öfter. Sonst würde
+diff -ru /home/user/sunday-league/src/sim/ai/support.js /tmp/claude-0/s/856900208832/scratchpad/wx/src/sim/ai/support.js
+--- /home/user/sunday-league/src/sim/ai/support.js	2026-12-25 20:16:17.710974702 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/wx/src/sim/ai/support.js	2026-12-26 09:25:29.358091711 +0000
+@@ -1,5 +1,6 @@
+ // KI ohne Ball: Ankerpunkt, Freilaufen, Läufe in den Strafraum, wo der Ball erreicht wird.
+ // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
++import { widthHigh } from '../width.js';
+ import { clamp, dist2d, hypot, len } from '../../core/math.js';
+ import { BALL_AIR, BALL_RADIUS, BOARD_BOUNCE, flightPath, rollDistance } from '../ball.js';
+ import { attackDir, clampToPitch, distToSegment, getPlayer } from '../players.js';
+@@ -220,6 +221,9 @@
+       const hold = clamp((-cm - 0.15) / 0.6, 0, 1);
+       const up = PUSH_UP.on ? PUSH_UP.mid * Math.max(0, cm) : 0; // Aufrücken wirksam (PUSH_UP.mid)
+       x = Math.min(Math.max(x * s, bx + (OFFBALL.on && OFFBALL.front ? OFFBALL.fMid : 2) - 5 * hold - six + up), top) * s; // front: offball.js
++      // Spiel über die Flügel (width.js WIDTH.high): die Außen vor dem Ball, bereit für den Pass die Linie entlang.
++      const wh = st.channel === 'centre' ? null : widthHigh(m, p, bx);
++      if (wh != null) x = Math.min(Math.max(x * s, wh), top) * s;
+       // Flügelspiel (WING_PLAY.high, wing.js): Ball vor at · halbe Länge – die Außen rücken vor den Ball.
+       if (WING_PLAY.high && wingFor(m, st) && bx > pitch.halfLength * WING_PLAY.at && Math.abs(p.home.z) > pitch.halfWidth * 0.3 && st.channel !== 'centre') x = Math.min(Math.max(x * s, bx + WING_PLAY.push), top) * s;
+     }
+Only in /tmp/claude-0/s/856900208832/scratchpad/wx/src/sim: width.js
