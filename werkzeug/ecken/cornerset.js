@@ -1,0 +1,19 @@
+// Ecken wie im echten Spiel (Audit, Abwehr bei Ecken). Schalter CORNER_SET, nur Großfeld, aus = wie vorher (bitgleich).
+// Diagnose: Im Strafraum standen 3 Angreifer und 4 Verteidiger, echt 5,5 und 9,0 (Metrica Sports, 15 weite Ecken in 2 Spielen); der Ball
+// zielte 2–3,5 m vor die Torlinie, echt im Median 5,5 m (StatsBomb, 895 Ecken). Die Abwehr war nur bei 15 % zuerst am Ball (echt 54 %).
+//   place – 5 Angreifer laufen ein, jedem steht ein Verteidiger gegenüber, 4 weitere decken Räume vor dem Tor.
+//   aim   – hohe Ecken der KI: Zielorte und Häufigkeit nach den echten Landepunkten (erster Pfosten 35 %, Mitte 47 %, langer Pfosten 18 %).
+//   guard – die Raumdecker bleiben bis zum ersten Kontakt in ihrem Raum; zum Ball geht der Schnellste der ganzen Mannschaft.
+// Orte: m vor der Torlinie, m zur Seite der Ecke hin. Zahlen aus den Daten oben, Raumdecker und Laufwege Spielwerte.
+import { attackDir } from './players.js';
+
+export const CORNER_SET = { on: false, minFormat: 11, place: true, aim: true, guard: true,
+  runs: [[5, 5], [6, 1], [6.5, -4], [9.5, 0], [14, -2]], zones: [[2.5, 3.5], [5, 4], [5, 0.5], [5, -3.5]],
+  target: { near: [5, 5], mid: [5.5, 1.5], far: [6.5, -4] } };
+export const cornerOn = (m, part) => CORNER_SET.on && CORNER_SET[part] && (m.pitch.format ?? 5) >= CORNER_SET.minFormat;
+
+// Orte [m vor der Torlinie, m zur Eckenseite] für die Ecke des Teams team von der Seite side.
+export const cornerPoints = (m, team, side, list) => list.map(([d, z]) => ({ x: attackDir(m, team) * (m.pitch.halfLength - d), z: side * z }));
+
+// Zielzone der KI aus einer Zufallszahl r: 80 % hoch (wie vorher), sonst kurz.
+export const cornerChoice = (r) => (r < 0.28 ? 'near' : r < 0.66 ? 'mid' : r < 0.8 ? 'far' : 'short');
