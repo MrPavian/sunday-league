@@ -175,6 +175,8 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 7. Pressing/Restverteidigung je Spielweise (Kern A2 mit Auslösern, Mann- vs. Zonenpressing), Restverteidigung je Stil. Spielweise
    Pressing nutzt seit 2026-12-23 das hohe Pressing des Befehls (`pressZone`); offen: Konter auf dem Sportplatz zu stark (+0,57).
    Konter auf dem Großfeld 2026-12-25 von +0,33 auf +0,19 Tore je Spiel (Dauerbonus entfernt, `TAKTIK-KERN-12-PLATZBONUS.md`).
+   ✅ **Pressing je Spielweise 2026-12-26 eingeschaltet** (`TACTIC_CORE.press`, `TAKTIK-KERN-20-PRESSING.md`): Nachsetzen 0–6 s, dann stellen bis zur
+   Pressinglinie; Tore 2,71 → 2,74. Die Restverteidigung ist gemessen und stimmt (8,0 Feldspieler hinter dem Ball, echt 7,6). Offen: Mann- vs. Zonenpressing.
 7b. **Schussausgang und Eckenherkunft** (Fund 2026-12-23 beim Abwehr-Paket): Ausgezählt aus 80 Spitzenspielen
    ([StatsBomb Open Data](https://github.com/statsbomb/open-data): Premier League 2015/16, WM 2022, EM 2024; 24,6 Schüsse, 9,3 Ecken je Spiel):
 

@@ -1,6 +1,7 @@
 # Taktik-Kern 20: Pressing und Fallenlassen je Spielweise (Audit P1 Punkt 7, 2026-12-26)
 
-Schalter `TACTIC_CORE.press` (`src/sim/tacticcore.js` `coreHold`, Bewegung in `src/sim/ai/decide.js`), nur Großfeld. Aus = bitgleich wie vorher.
+Schalter `TACTIC_CORE.press` (`src/sim/tacticcore.js` `coreHold`, Bewegung in `src/sim/ai/decide.js`), nur Großfeld,
+**eingeschaltet (Nutzerentscheid 2026-12-26)**. Aus = bitgleich wie vorher.
 Test: `tests/taktikkern.test.js` (A2).
 
 ## 1. Ausgangslage (336 Spiele, 48 je Spielweise)
@@ -67,7 +68,12 @@ Tordifferenz je Spielweise gegen die anderen (144 Spiele je Spielweise, ± 0,12 
 
 Die Spielweisen liegen damit ähnlich eng beieinander wie vorher; einzelne Unterschiede sind bei dieser Zahl nicht gesichert.
 
-## 5. Offen
+## 5. Tests
+
+Neu: zwei Prüfungen in `tests/taktikkern.test.js`. Mit Nutzer-OK berichtigt: `tests/keeper.test.js` prüfte die Hände des Torwarts auf dem Großfeld mit
+6 m (`keeperBox`), erlaubt ist dort der ganze Strafraum (`penaltyBox`, 16,5 m, `pitch.js` `keeperSweep.handsInBox`). Mit der Regel fing er einmal 6,75 m vor der Linie.
+
+## 6. Offen
 
 - Der Ballführende wird weiter enger angegangen als echt (Mitte 34–44 %, echt etwa 26 %).
 - Nach einem Ballgewinn ist der Gegner weiter schneller vorn als echt.
