@@ -5,10 +5,12 @@
 //   aim   – hohe Ecken der KI: Zielorte und Häufigkeit nach den echten Landepunkten (erster Pfosten 35 %, Mitte 47 %, langer Pfosten 18 %).
 //   guard – die Raumdecker bleiben bis zum ersten Kontakt in ihrem Raum und greifen den Ball an, wenn er höchstens go m daneben herunterkommt;
 //           sonst geht der Schnellste der ganzen Mannschaft zum Ball. Der Torwart läuft Ecken nur bis claim m vor der Linie entgegen.
+//           duel: Kopfball der Angreifer im Gedränge (sonst HEAD_DUEL.factor 0,6). Spielwert: Mit 0,6 fiel nach 3,6 % der hohen Ecken ein Tor (echt
+//           3,5 %), bei nur 1,9 statt 7,5 hohen Ecken je Spiel aber 0,07 statt 0,26 Tore je Spiel.
 // Orte: m vor der Torlinie, m zur Seite der Ecke hin. Zahlen aus den Daten oben, Raumdecker und Laufwege Spielwerte.
 import { attackDir } from './players.js';
 
-export const CORNER_SET = { on: false, minFormat: 11, place: true, aim: true, guard: true, go: 4, claim: 3.5, duel: 0.6,
+export const CORNER_SET = { on: false, minFormat: 11, place: true, aim: true, guard: true, go: 4, claim: 3.5, duel: 0.8,
   runs: [[5, 5], [6, 1], [6.5, -4], [9.5, 0], [14, -2]], zones: [[2.5, 3.5], [5, 4], [5, 0.5], [5, -3.5]],
   target: { near: [5, 5], mid: [5.5, 1.5], far: [6.5, -4] } };
 export const cornerOn = (m, part) => CORNER_SET.on && CORNER_SET[part] && (m.pitch.format ?? 5) >= CORNER_SET.minFormat;
