@@ -59,7 +59,7 @@ import { attackDir as dirOf } from './players.js';
 import { phaseOf } from './phases.js';
 
 export const TACTIC_CORE = { on: true, minFormat: 11, block: { on: true, gap: 10, keep: {}, retreat: true, near: 8, front: { offensiv: true, pressing: true } },
-  press: { on: false, line: { pressing: 1, offensiv: 1 / 3, ausgewogen: 0, kurzpass: 0, fluegel: 0, konter: -1 / 3, mauern: -1 / 3 }, side: 0.8, turned: true, touch: true, touchT: 0.6,
+  press: { on: true, line: { pressing: 1, offensiv: 1 / 3, ausgewogen: 0, kurzpass: 0, fluegel: 0, konter: -1 / 3, mauern: -1 / 3 }, side: 0.8, turned: true, touch: true, touchT: 0.6,
     counter: { pressing: 6, offensiv: 4, kurzpass: 4, ausgewogen: 3, fluegel: 3, konter: 1, mauern: 0 } },
   aerial: { on: true },
   stay: { on: true, k: 8 },
