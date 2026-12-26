@@ -948,6 +948,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     `tests/ballannahme.test.js`): Ob direkt gespielt wird, entscheidet der Abstand des Gegners nach echten Anteilen; vor Pässen nach hinten
     bremst der Spieler ab. Großfeld (1.600 Spiele): direkt weitergeleitet 61 → 39 % (echt 21), im Lauf nach hinten 13,3 → 6,8 % (echt 5,6),
     Tore 2,81 → 2,82, Pässe 226 → 205. Der alte Schalter `PERCEPTION` bleibt aus (ohne Wirkung).
+    ✅ **Torwart nach echten Schüssen, 2026-12-26 eingeschaltet** (`src/sim/keepreal.js` `KEEP`, `docs/TAKTIK-KERN-17-TORWART.md`,
+    `tests/torwartecht.test.js`): steht auf der Linie Ball–Tormitte, hält nach Abstand zur Schussbahn und Entfernung, Schützen zielen weniger genau.
+    Großfeld (800 Paarungen): Tore 2,82 → 2,89, 0:0 5,8 → 5,4 %, Schüsse 17,4 → 16,3. Chancenwert in Ticker und Auswertung neu hergeleitet
+    (erwartete Tore = Tore). Offen: Kopfballtore 0,20 → 0,13 je Spiel, Schüsse aus spitzem Winkel 3 % (echt 18).
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

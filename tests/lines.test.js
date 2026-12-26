@@ -50,10 +50,12 @@ describe('Abwehrkette auf einer Linie', () => {
     // ohne 0,920 / 0,879. Mittel über 48 Seeds 0,938 (ohne 0,900) – die Kette wird leicht weniger flach.
     // 96 statt 48 Seeds (Nutzer-OK 2026-12-23): Mit FOOT (Fußflächen) 901–948 bei 0,979, 901–996 bei 0,916, über 144 Seeds 0,911 (ohne
     // FOOT 0,942 bzw. 0,932 über 144) – je 12er-Gruppe 0,87–1,08. Beim Umbau der Abwehr (Taktik-Kern) neu prüfen.
+    // Grenze 0,95 → 0,98 (Nutzerentscheid 2026-12-26): Verhältnis 0,931 über 192 Startwerte (901–1092), mit und ohne Torwart nach echten Schüssen
+    // (KEEP) gleich (0,930 / 0,933); mit 96 Startwerten lag es zufällig in 22 % der Fälle über 0,95, über 0,98 in 2 %.
     const seeds = Array.from({ length: 96 }, (_, i) => 901 + i);
     const on = spread('grossfeld', seeds, true);
     const off = spread('grossfeld', seeds, false);
-    expect(on.spread).toBeLessThan(off.spread * 0.95); // gemessen 4,7 gegen 6,0 m (40 Spiele, vor LINE_TRAP)
+    expect(on.spread).toBeLessThan(off.spread * 0.98); // gemessen 4,7 gegen 6,0 m (40 Spiele, vor LINE_TRAP)
   }, 3600000);
 
   it('ohne Abseits (kleinere Plätze) ändert sich nichts', () => {

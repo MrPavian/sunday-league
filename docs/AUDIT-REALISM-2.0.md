@@ -199,6 +199,8 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
    ✅ **Kopfballtore 2026-12-24 eingeschaltet** (`HEAD_SHOT`, `TAKTIK-KERN-10-KOPFBALL.md`): 0,125 → 0,19 je Spiel, 2,78 Tore.
 8. Physical Interaction: Balance/Stolpern nach Kontakt, Halten/Rempeln mit Wirkung (Foul getrennt).
 9. Torwart-Szenario-Test (identische Schüsse aus verschiedenen Winkeln).
+   ✅ **2026-12-26 gebaut, gemessen, eingeschaltet** (`KEEP`, `TAKTIK-KERN-17-TORWART.md`, `tests/torwartecht.test.js`): Stellung, Halten und
+   Zielbereich nach 4.160 echten Fußschüssen; Schüsse auf den Mann 33 → 8 % drin (echt 10), 2,89 Tore. Offen: Kopfballtore 0,20 → 0,13 je Spiel.
 10. Kurzformat-Tempo: Ruhephasen/geordneter Aufbau (Phasenanteile Richtung Jerome et al.).
    ✅ **2026-12-25 eingeschaltet** (`PASS_FLAT`, `TACTIC_CORE.secure`, `TAKTIK-KERN-13-AUFBAU.md`): Schüsse nach mindestens 4 Pässen 28 → 36 %
    (echt 57), Pässe je Ballbesitz 2,1 → 2,6; 2,78 Tore.

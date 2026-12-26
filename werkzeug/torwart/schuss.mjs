@@ -17,7 +17,7 @@ for (let i = +a + +part; i < +a + +n; i += 4) {
       if ((e.type === 'shot' || (e.type === 'header' && e.onGoal)) && m.penaltyKick !== m.time && !(m.setPiece && m.time - (m.setPiece.takenAt ?? -9) < 0.3)) {
         fin('Other'); const p = m.players.find((q) => q.id === e.playerId), o = m.players.find((q) => q.team !== p?.team && q.role === 'gk'); if (!p || !o) continue;
         const dir = Math.sign(m.ball.vel.x), gx = dir * pitch.halfLength, x = Math.abs(gx - p.pos.x), t = (gx - m.ball.pos.x) / m.ball.vel.x;
-        S = [+x.toFixed(2), +p.pos.z.toFixed(2), +Math.abs(gx - o.pos.x).toFixed(2), +o.pos.z.toFixed(2), +(m.ball.pos.z + m.ball.vel.z * t).toFixed(2), +Math.hypot(m.ball.vel.x, m.ball.vel.z).toFixed(1), +o.attrs.keeping.toFixed(2), +p.attrs.shooting.toFixed(2), i, m.time, e.type === 'header' ? 1 : 0, p.team];
+        S = [+x.toFixed(2), +p.pos.z.toFixed(2), +Math.abs(gx - o.pos.x).toFixed(2), +o.pos.z.toFixed(2), +(m.ball.pos.z + m.ball.vel.z * t).toFixed(2), +Math.hypot(m.ball.vel.x, m.ball.vel.z).toFixed(1), +o.attrs.keeping.toFixed(2), +p.attrs.shooting.toFixed(2), i, m.time, e.type === 'header' ? 1 : 0, p.team, +shotXg(m, p, { head: e.type === 'header', show: true }).toFixed(3), globalThis.__xf ?? null];
       }
     }
     if (S && m.time - S[9] > 3) fin('Other');

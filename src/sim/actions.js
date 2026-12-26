@@ -36,6 +36,7 @@ import { opponentNear, topSpeed } from './context.js';
 import { choosePassTarget } from './options.js';
 import { perceptionFor } from './perception.js';
 import { TAKE, mustTurn } from './takeball.js';
+import { KEEP, goalChance, keepOn, noteKeeper } from './keepreal.js';
 import { walkObstacles } from './shelter.js';
 
 export const REACH = 0.75;
@@ -309,6 +310,7 @@ function shoot(m, p, a, fatigue) {
   let sigmaAll = SHOT_AIM.on ? sigma * aimFactor(m, p) : sigma; // Schusswert skaliert die ganze Streuung (shotaim.js SHOT_AIM.factor)
   if (FAR_SHOT.on && FAR_SHOT.acc && !a.placed) sigmaAll *= 1 + FAR_SHOT.acc * farBeyond(m, Math.hypot(attackDir(m, p.team) * m.pitch.halfLength - p.pos.x, p.pos.z)); // Fernschuss streut mehr
   sigmaAll *= footFx('aim', p.kickSurf, m.pitch);
+  if (keepOn(m, 'judge') && !a.placed) sigmaAll *= KEEP.miss;
   // Elfmeter: in Ruhe platziert, ohne Gegner am Fuß – deutlich weniger Streuung.
   // Ebene 3: Wer bedrängt abzieht, streut mehr – nervöse Spieler noch mehr.
   // Direktabnahme und Schuss aus der Drehung sind schwerer zu platzieren.
@@ -351,6 +353,7 @@ function shoot(m, p, a, fatigue) {
   markShooter(m, p);
   m.shotTime = m.time; // Der Torwart braucht einen Moment, bis er die Richtung erkennt.
   m.shotFrom = { x: p.pos.x, z: p.pos.z }; // für die Reaktionszeit des Torwarts (keeperSaves)
+  noteKeeper(m, p.team);
   // Über die Mauer: Der Torwart sieht den Ball erst, wenn er über die Köpfe kommt – die Flugzeit zählt ab der Mauer (hergeleitet).
   if (lob) {
     const d = norm(a.target.x - p.pos.x, a.target.z - p.pos.z);
@@ -819,8 +822,16 @@ export function keeperSaves(m) {
       // Lange Flugzeit: Der Torwart sieht den Ball kommen und steht richtig (KEEPER_TIME).
       const tFly = fromD > 0 ? fromD / Math.max(bsK, 1) : 0;
       const early = spotKick(m) ? 0 : clamp((tFly - KEEPER_TIME.from) * KEEPER_TIME.per, 0, KEEPER_TIME.max);
-      const beaten = clamp((bsK - 8) * 0.02 + corner * 0.85 + pointBlank + postShot + brisk + (isShaken(m, p) ? HUMAN.keeperBeaten : 0) + (ball.lastAction === 'header' ? headShot(m)?.beat ?? 0 : 0) - early - 0.3 * cap1(p.attrs.keeping) - 0.3 * kEdge - (dist2d(p.pos, ball.pos) < 0.45 ? 0.15 : 0), 0.02, 0.7);
-      if (rng.chance(FAR_SHOT.on && FAR_SHOT.keep && !spotKick(m) ? beaten * Math.max(FAR_SHOT.min, 1 - FAR_SHOT.keep * farBeyond(m, fromD)) : beaten)) {
+      let beaten = clamp((bsK - 8) * 0.02 + corner * 0.85 + pointBlank + postShot + brisk + (isShaken(m, p) ? HUMAN.keeperBeaten : 0) + (ball.lastAction === 'header' ? headShot(m)?.beat ?? 0 : 0) - early - 0.3 * cap1(p.attrs.keeping) - 0.3 * kEdge - (dist2d(p.pos, ball.pos) < 0.45 ? 0.15 : 0), 0.02, 0.7);
+      if (FAR_SHOT.on && FAR_SHOT.keep && !spotKick(m)) beaten *= Math.max(FAR_SHOT.min, 1 - FAR_SHOT.keep * farBeyond(m, fromD));
+      // Torwart nach echten Schüssen (keepreal.js KEEP.judge): Stellung beim Abschuss und Weg des Balls entscheiden.
+      if (keepOn(m, 'judge') && !spotKick(m) && (ball.lastAction === 'shoot' || ball.lastAction === 'header')) {
+        const lineY = ball.pos.y + ball.vel.y * tLine - 4.905 * tLine * tLine;
+        const c = goalChance(m, p, { goalX, lineZ, lineY, edge: kEdge, extra: isShaken(m, p) ? HUMAN.keeperBeaten * 5 : 0 });
+        if (c === -1) { p.catchCooldown = 0; return; }
+        if (c != null) beaten = c;
+      }
+      if (rng.chance(beaten)) {
         p.catchCooldown = 0.7; // zu spät – der Ball ist vorbei
         if (hands && ball.pos.y > 1.5) p.jumpAnim = 0.5; // hoch: springt vergeblich hoch
         else p.diveAnim = 0.5;
@@ -1051,6 +1062,7 @@ export function headerTouch(m) {
     // 91 % der Kopfbälle aufs Tor (Großfeld, 80 Spiele); Kopfballtore: 4–7 % der Kopfbälle aufs Tor, real 11–13 % (siehe HEAD_VMAX).
     m.shotTime = m.time;
     m.shotFrom = { x: p.pos.x, z: p.pos.z };
+    noteKeeper(m, p.team);
   }
   m.events.push({ type: 'header', playerId: p.id, onGoal: nearGoal });
 }

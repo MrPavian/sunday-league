@@ -10,6 +10,7 @@ import { opponentNear } from '../context.js';
 import { ROLE_PLAY } from '../roleplay.js';
 import { BUILD_SAFE } from '../buildsafe.js';
 import { leadHold } from '../leadplay.js';
+import { keepOn, keeperSpot } from '../keepreal.js';
 
 // Mitspieler in Wurfweite, um den im Umkreis von 4 m kein Gegner steht.
 function openMate(m, gk) {
@@ -102,6 +103,8 @@ export function keeperIntent(m, p, dt) {
 
   let tx = goalX + s * 0.8;
   let tz = clamp(ball.pos.z * 0.4, -gw - 0.2, gw + 0.2);
+  const spot = keepOn(m, 'stand') ? keeperSpot(pitch, ball.pos) : null; // Linie Ball–Tormitte (keepreal.js)
+  if (spot) tz = spot.z;
   // Reaktionszeit: Erst nach einem Moment erkennt der Keeper die Schussrichtung –
   // bis dahin bleibt er, wo er war. Gute Keeper sind schneller.
   const reaction = keeperReaction(m, p);
@@ -127,7 +130,7 @@ export function keeperIntent(m, p, dt) {
     if (dBall < 30) {
       const dir0 = norm(ball.pos.x - goalX, ball.pos.z);
       const stance = clamp(sweep.stanceK * dBall - sweep.stanceOff, 0.8, sweep.stanceMax);
-      tx = goalX + dir0.x * stance;
+      tx = spot ? goalX + s * spot.out : goalX + dir0.x * stance;
     }
   }
   if (!reacting && carrier && carrier.team !== p.team && ball.pos.y < 0.6 && dist2d(carrier.pos, ball.pos) < 1.3) {
