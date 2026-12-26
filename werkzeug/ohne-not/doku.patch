@@ -1,3 +1,19 @@
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 0141ae9..76449ef 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1094,6 +1094,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
+     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
+        und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
++    d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26): rund 25–30 neue Symbole im Stil der vorhandenen
++       (`ICONS` in `ui/ds.js`, 9 × 9 Pixel, Farbe = Textfarbe; heute 8): Geld, Vertrag, Verletzung, Gelbe und Rote Karte, Form, Kondition,
++       Training, Wetter (Sonne, Regen, Schnee), Pokal, Kalender, Zeitung, Schuh, Pfeife, Stadion, Transfer und Ähnliches. Alle selbst
++       gezeichnet; einsetzen, wo heute nur Text oder ein Schriftzeichen steht (★ ✓ ✕ ⚙ ⚠). [game-icons.net](https://game-icons.net/) nur als
++       Ideensammlung, nicht übernehmen: anderer Stil (glatte Schattenrisse), Fußball-Lücken, und CC BY 3.0 verlangt Namensnennung.
+     Reihenfolge: a zuerst, dann nach Wirkung je Aufwand. Gehört zusammen mit Punkt 70 (Bewegungen) und 73 (Plätze).
+ 76. **Tablet und große Bildschirme** (M, Nutzerwunsch 2026-12-25; zusammen mit 72): Keine eigene Version und kein Schalter
+     Tablet/Smartphone – dieselbe APK, das Spiel richtet sich nach der Bildschirmgröße (auch bei Faltgeräten, die sie im Betrieb wechseln).
 diff --git a/docs/TAKTIK-KERN-01-ZIELBILD.md b/docs/TAKTIK-KERN-01-ZIELBILD.md
 index d162b50..3704126 100644
 --- a/docs/TAKTIK-KERN-01-ZIELBILD.md
