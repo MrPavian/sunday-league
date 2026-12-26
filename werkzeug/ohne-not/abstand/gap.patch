@@ -44,7 +44,7 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js /tm
        // Eigene Flanke in der Luft (BOX_ATTACK, nur Großfeld): Abseits zählt nur beim Abspiel – jetzt greifen bis zu n Mitspieler
 diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/need.js /tmp/claude-0/s/856900208832/scratchpad/ng/d/src/sim/need.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/need.js	2026-12-26 18:26:57.000000000 +0000
-+++ /tmp/claude-0/s/856900208832/scratchpad/ng/d/src/sim/need.js	2026-12-26 18:48:40.824406992 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/ng/d/src/sim/need.js	2026-12-26 19:22:40.872233653 +0000
 @@ -9,10 +9,10 @@
  // near, far, T, vMin, vTurn, t, v sind Spielwerte. Ohne Wirkung und daher nicht eingebaut: Strafe für Freilaufplätze entgegen der
  // Laufrichtung und für Plätze nah am eigenen Ballführenden.
@@ -54,11 +54,11 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/need.js /tmp/c
  import { topSpeed } from './context.js';
  
 -export const NEED = { on: true, minFormat: 11, pace: { on: true, near: 10, far: 30, T: 4, vMin: 1.2 }, turn: { on: true, near: 10, vTurn: 2, t: 0.8, v: 2 } };
-+export const NEED = { on: true, minFormat: 11, pace: { on: true, near: 10, far: 30, T: 4, vMin: 1.2 }, turn: { on: true, near: 10, vTurn: 2, t: 0.8, v: 2 }, gap: { on: false, r: 7, k: 1, goal: 0 } };
++export const NEED = { on: true, minFormat: 11, pace: { on: true, near: 10, far: 30, T: 4, vMin: 1.2 }, turn: { on: true, near: 10, vTurn: 2, t: 0.8, v: 2 }, gap: { on: false, r: 7, k: 1, goal: 0, ahead: true } };
  export const needOn = (m) => NEED.on && (m.pitch.format ?? 5) >= NEED.minFormat;
  
  // Laufentscheidung out ({ move, sprint }) eines Spielers ohne Ball auf dem Weg zu Auftrag t (d m entfernt, Richtung n) beruhigen.
-@@ -36,3 +36,15 @@
+@@ -36,3 +36,16 @@
    const k = Math.min(mag, v / vTrot);
    return { move: { x: n.x * k, z: n.z * k }, sprint: out.sprint && v > vTrot };
  }
@@ -71,6 +71,7 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/need.js /tmp/c
 +  if (m.pitch.halfLength - m.ball.pos.x * attackDir(m, p.team) < NEED.gap.goal) return out;
 +  const dx = p.pos.x - c.pos.x, dz = p.pos.z - c.pos.z, l = Math.hypot(dx, dz);
 +  if (l >= NEED.gap.r || l < 0.01) return out;
++  if (!NEED.gap.ahead && dx * attackDir(m, p.team) > 0) return out; // wer sich vor dem Ball anbietet, läuft frei
 +  const w = (NEED.gap.k * (1 - l / NEED.gap.r) * 2) / l, x = out.move.x + dx * w, z = out.move.z + dz * w, q = Math.max(1, Math.hypot(x, z));
 +  return { move: { x: x / q, z: z / q }, sprint: out.sprint };
 +}
