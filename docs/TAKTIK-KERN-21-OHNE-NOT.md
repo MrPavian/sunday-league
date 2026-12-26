@@ -1,6 +1,7 @@
 # Taktik-Kern 21: Was Spieler nicht tun sollen (Audit P1 Punkt 6 Rest, 2026-12-26)
 
-Schalter `NEED` (`src/sim/need.js`, Bewegung in `src/sim/ai/decide.js`), nur Großfeld, **aus** (Nutzerentscheid offen). Aus = bitgleich.
+Schalter `NEED` (`src/sim/need.js`, Bewegung in `src/sim/ai/decide.js`), nur Großfeld,
+**eingeschaltet (Nutzerentscheid 2026-12-26)**. Aus = bitgleich.
 Test: `tests/ohnenot.test.js`. Grundlage: Realism Spec 2.0 Kap. 5 („Negative Decision System“).
 
 ## 1. Ausgangslage (24 Spiele gegen zwei echte Spiele, [Metrica Sports](https://github.com/metrica-sports/sample-data))
@@ -47,21 +48,24 @@ Wer weniger rennt, wird weniger müde. Rückgang der Läufe über 5 m/s, letzte 
 |---|---|---|---|---|---|---|
 | Rückgang | −30 % | −2 % | −16 % | **−17 %** | −27 % | −30 % |
 
-Beim Einschalten von `NEED` gehört deshalb `STAMINA_FIT.k.grossfeld = 0.67` dazu. Ohne die Regeln liegt der Rückgang heute bei −30 %, also über dem
+Mit `NEED` gilt deshalb `STAMINA_FIT.k.grossfeld = 0.67` (vorher 0,5). Ohne die Regeln lag der Rückgang zuletzt bei −30 %, also über dem
 Ziel (bei der Eichung −21,6 %).
 
 ## 5. Tore und Spielweisen (504 gleiche Paarungen, jede Spielweise 72-mal gegen die anderen)
 
-| | heute | Regeln, Kraft 0,5 | Regeln, Kraft 0,67 |
-|---|---|---|---|
-| Tore je Spiel | 2,74 | 2,79 (+0,05 ± 0,09) | 2,63 (−0,12 ± 0,10) |
-| Chancenwert je Spiel | 1,95 | 1,93 (−0,03 ± 0,04) | 1,88 (−0,07 ± 0,04) |
-| Spiele mit 0–1 Tor | 21,6 % | 21,8 % | 29,0 % |
-| Spiele mit 5 und mehr Toren | 13,5 % | 14,1 % | 13,3 % |
-| Unentschieden | 25,0 % | 25,4 % | 23,8 % |
-| Schüsse | 15,6 | 15,5 | 15,3 |
+| | vorher | Regeln, Kraft 0,5 | **Regeln, Kraft 0,67** | echt |
+|---|---|---|---|---|
+| Tore je Spiel | 2,74 | 2,79 (+0,05 ± 0,09) | 2,63 (−0,12 ± 0,10) | 2,63 |
+| Chancenwert je Spiel | 1,95 | 1,93 (−0,03 ± 0,04) | 1,88 (−0,07 ± 0,04) | |
+| Spiele mit 0–1 Tor | 21,6 % | 21,8 % | 29,0 % | 26,3 % |
+| Spiele mit 5 und mehr Toren | 13,5 % | 14,1 % | 13,3 % | 13,0 % |
+| Unentschieden | 25,0 % | 25,4 % | 23,8 % | 26,5 % |
+| Schüsse | 15,6 | 15,5 | 15,3 | |
 
-Tordifferenz je Spiel, heute → Regeln mit Kraft 0,67 (je ± 0,15) und Änderung der Chancenwert-Differenz (± 0,08):
+Echt: 1.517 Spiele der Premier League, La Liga, Serie A und Ligue 1 (Saison 2015/16),
+[StatsBomb Open Data](https://github.com/statsbomb/open-data).
+
+Tordifferenz je Spiel, vorher → Regeln mit Kraft 0,67 (je ± 0,15) und Änderung der Chancenwert-Differenz (± 0,08):
 
 | | Tore | Chancenwert |
 |---|---|---|

@@ -1,4 +1,4 @@
-// Blick zum Ball im langsamen Lauf (Rückwärtslauf und Seitschritt, Roadmap 74b, Nutzerwunsch 2026-12-26). Nur Darstellung: Die Simulation
+// Blick zum Ball im langsamen Lauf (Rückwärtslauf und Seitschritt, Roadmap 74b, Nutzerwunsch 2026-12-26, an). Nur Darstellung: Die Simulation
 // dreht den Körper fast immer in die Laufrichtung (rückwärts 0,5 %); hier zeigt die Figur zum Ball, solange sie langsam läuft, und dreht
 // sich erst zum schnellen Laufen um. Die Simulation merkt davon nichts.
 // Maßstab: Premier League, Anteil an der Zeit mit gezielter Bewegung (Bloomfield, Polman & O'Donoghue 2007, PMC3778701, Tabelle 4): rückwärts
@@ -8,7 +8,7 @@
 //   einer Ballaktion; tau – Glättung des Tempos (s); near – so nah (m) am selbst berührten Ball gilt die Drehung der Simulation. Spielwerte.
 // Gemessen (Großfeld, 3 Spiele), seitwärts + schräg rückwärts + rückwärts: Verteidiger 3,6 → 24,2 %, Mittelfeld 5,0 → 15,4 %, Stürmer
 // 5,9 → 15,1 %; echt (ohne schräg rückwärts, das mit Bögen zusammen 5,7 % ausmacht) 21,6 / 11,8 / 12,8 %.
-export const BACKSTEP = { on: false, foe: 2.6, own: 1.6, gap: 2, hold: 0.8, turn: 7, quick: 18, tau: 0.25, near: 2 };
+export const BACKSTEP = { on: true, foe: 2.6, own: 1.6, gap: 2, hold: 0.8, turn: 7, quick: 18, tau: 0.25, near: 2 };
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 

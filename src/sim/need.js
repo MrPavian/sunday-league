@@ -1,5 +1,5 @@
 // Was Spieler nicht tun sollen (Audit P1 Punkt 6, Realism Spec Kap. 5 „Negative Decision System“, docs/TAKTIK-KERN-21-OHNE-NOT.md).
-// Schalter NEED, nur Großfeld, aus = wie vorher (bitgleich). Diagnose (24 Spiele gegen zwei echte Spiele, Metrica Sports): Echte
+// Schalter NEED, nur Großfeld, an seit 2026-12-26 (Nutzerentscheid), aus = wie vorher (bitgleich). Diagnose (24 Spiele gegen zwei echte Spiele, Metrica Sports): Echte
 // Spieler laufen umso langsamer, je weiter der Ball weg ist (gegen den Ball 5–10 m: 2,8 m/s, über 40 m: 1,8 m/s); im Spiel laufen alle
 // überall etwa 4 m/s, mehr als 25 m vom Ball weg sind sie 22–27 % der Zeit über 20 km/h (echt 1 %) und kehren 4-mal je Minute um.
 //   pace – nicht rennen, wo Laufen reicht: Ab near m vom Ball zählt, bis wann der Platz gebraucht wird (bis zu T s ab far m);
@@ -12,7 +12,7 @@ import { clamp, dist2d } from '../core/math.js';
 import { attackDir } from './players.js';
 import { topSpeed } from './context.js';
 
-export const NEED = { on: false, minFormat: 11, pace: { on: true, near: 10, far: 30, T: 4, vMin: 1.2 }, turn: { on: true, near: 10, vTurn: 2, t: 0.8, v: 2 } };
+export const NEED = { on: true, minFormat: 11, pace: { on: true, near: 10, far: 30, T: 4, vMin: 1.2 }, turn: { on: true, near: 10, vTurn: 2, t: 0.8, v: 2 } };
 export const needOn = (m) => NEED.on && (m.pitch.format ?? 5) >= NEED.minFormat;
 
 // Laufentscheidung out ({ move, sprint }) eines Spielers ohne Ball auf dem Weg zu Auftrag t (d m entfernt, Richtung n) beruhigen.

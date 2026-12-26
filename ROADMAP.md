@@ -963,10 +963,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     `docs/TAKTIK-KERN-20-PRESSING.md`): Nachsetzen nach Ballverlust 0–6 s je Spielweise, danach stellen bis zur Pressinglinie. Konter und Mauern
     lassen sich fallen (Gegner ≤ 3 m am Ball, Mitte 44 → 34 %, echt etwa 26 %). 504 Paarungen: Tore 2,71 → 2,74. Offen: Der Gegner ist nach einem
     Ballgewinn weiter schneller vorn als echt; Mann- gegen Zonenpressing.
-    🟡 **Was Spieler nicht tun sollen, 2026-12-26 gebaut, ausgeschaltet** (Großfeld, `src/sim/need.js` `NEED`, `docs/TAKTIK-KERN-21-OHNE-NOT.md`,
+    ✅ **Was Spieler nicht tun sollen, 2026-12-26 eingeschaltet** (Großfeld, `src/sim/need.js` `NEED`, `docs/TAKTIK-KERN-21-OHNE-NOT.md`,
     `tests/ohnenot.test.js`): Weit weg vom Ball ruhig laufen statt rennen (22–28 → 7–10 % der Zeit, echt 1 %), nicht hin und her (Kehrtwenden halbiert).
-    504 Paarungen mit nachgeeichter Ermüdung (0,67): Tore 2,74 → 2,63 (± 0,10), Spiele mit 0–1 Tor 21,6 → 29,0 %. Einschalten: Nutzerentscheid.
-    Offen: Mitspieler stehen zu oft nah am eigenen Ballführenden (36 % der Zeit, echt 10).
+    504 Paarungen mit nachgeeichter Ermüdung (0,67): Tore 2,74 → 2,63 (± 0,10), Spiele mit 0–1 Tor 21,6 → 29,0 %
+    (echt 2,63 und 26,3 %). Offen: Konter und Mauern evtl. schwächer (nachmessen); Mitspieler stehen zu oft nah am eigenen
+    Ballführenden (36 % der Zeit, echt 10).
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
@@ -1066,10 +1067,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        schleppen, stützen die Hände in die Hüften, nach Verletzung hinken sie.
     b. **Richtungswechsel und Tempo:** Antritt mit Vorlage, Bremsschritt, Abstoppen und Drehen über den Außenfuß, Seitschritt statt
        Kreuzschritt, Rückwärtslauf, Kopf und Schultern drehen vor dem Körper zum Ball.
-       ✅ Rückwärtslauf und Seitschritt 2026-12-26 gebaut (vorgezogen, Nutzerwunsch; `render/player/heading.js`, Schalter `BACKSTEP`, nur
+       ✅ Rückwärtslauf und Seitschritt 2026-12-26 eingeschaltet (vorgezogen, Nutzerwunsch; `render/player/heading.js`, Schalter `BACKSTEP`, nur
        Darstellung, Spiel bitgleich): Wer langsam läuft, schaut zum Ball und geht rückwärts oder im Seitschritt (die Füße kreuzen nicht
        mehr), erst zum schnellen Laufen dreht er sich um. Verteidiger seitwärts/rückwärts 3,6 → 24 % der Zeit, echt ~22–25 %
-       ([Premier League](https://pmc.ncbi.nlm.nih.gov/articles/PMC3778701/)). Einschalten: Nutzerentscheid nach Vergleichsvideo.
+       ([Premier League](https://pmc.ncbi.nlm.nih.gov/articles/PMC3778701/)).
     c. **Schussstile:** Anlauf und Ausholen je Spieler (kurzes Ausholen, weiter Durchschwung, Vollspann mit Absprung, Schlenzer mit
        Körperlage), sichtbar passend zur Fußfläche; Freistoß- und Elfmeterrituale je Schütze (Schritte zurück, Verzögern).
     d. **Ballkontakte:** Annahme mit Brust, Oberschenkel, Sohle und Innenseite, Mitnahme in den Lauf, Abschirmen, Hacke, Direktpass,
