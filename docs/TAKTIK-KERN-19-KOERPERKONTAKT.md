@@ -1,6 +1,6 @@
 # Taktik-Kern 19: Körperkontakt (Audit P1 Punkt 8, 2026-12-26)
 
-Schalter `CONTACT` (`src/sim/contact.js`), alle Plätze. Aus = bitgleich wie vorher. Test: `tests/koerperkontakt.test.js`.
+Schalter `CONTACT` (`src/sim/contact.js`), alle Plätze, **eingeschaltet (Nutzerentscheid 2026-12-26)**. Aus = bitgleich wie vorher. Test: `tests/koerperkontakt.test.js`.
 Darstellung: `src/render/reactions.js` `bumpPlan`, `src/render/MatchView.js`.
 
 ## 1. Ausgangslage

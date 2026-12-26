@@ -41,11 +41,13 @@ describe('Befehl Tempo raus', () => {
   it('mehr Pässe je Ballbesitz', () => {
     const off = { passes: 0, n: 0 }, on = { passes: 0, n: 0 };
     // 6 statt 4 Spiele (Nutzerfreigabe 2026-12-24): seit 2 × 4 statt 2 × 5 min hat ein Spiel weniger Ballbesitze (4 Spiele: 145).
-    for (const seed of [34001, 34002, 34003, 34004, 34005, 34006]) {
+    // 12 statt 6 Spiele (Nutzer-OK 2026-12-26, Körperkontakt contact.js): 40 Spiele +24 % wie vorher; mit 6 Spielen schlug der Test in 9 % der Fälle
+    // grundlos an, mit 12 in 2 %.
+    for (const seed of [34001, 34002, 34003, 34004, 34005, 34006, 34007, 34008, 34009, 34010, 34011, 34012]) {
       const a = passesPerPoss(false, seed), b = passesPerPoss(true, seed);
       off.passes += a.passes; off.n += a.n; on.passes += b.passes; on.n += b.n;
     }
     expect(off.n).toBeGreaterThan(150);
     expect(on.passes / on.n).toBeGreaterThan((off.passes / off.n) * 1.1);
-  }, 240000);
+  }, 480000);
 });

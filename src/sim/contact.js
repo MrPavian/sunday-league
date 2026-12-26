@@ -1,4 +1,5 @@
-// Körperkontakt (Audit P1 Punkt 8). Schalter CONTACT, aus = wie vorher (bitgleich).
+// Körperkontakt (Audit P1 Punkt 8). Schalter CONTACT, an (Nutzerentscheid 2026-12-26), aus = wie vorher
+// (bitgleich). Messungen: docs/TAKTIK-KERN-19-KOERPERKONTAKT.md.
 //   room  – Wer ohne Ball läuft, hält Abstand: höchstens so schnell auf andere zu, dass er in tau s bis auf gap m heran ist, und weicht
 //           zur Seite aus (turn = Anteil des weggebremsten Tempos). Nicht näher als duel m am Ball und nicht vor dem ruhenden Ball.
 //   jockey – Am Ball stellt er den Ballführenden (tauBall, gapBall), statt in ihn hineinzulaufen. Freie Bälle weiter mit vollem Tempo.

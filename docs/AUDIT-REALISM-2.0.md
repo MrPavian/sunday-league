@@ -26,7 +26,7 @@ Audit liest nur; er beruht auf Code-Stellen (Pfade), eigenen Messungen und den D
 | Perception/Awareness/Memory | `src/sim/perception.js` (Sichtfeld, Schulterblick, Gedächtnis 2 s – Schalter `PERCEPTION` **aus**), `passread.js` (Übersicht, an) | 🟡 |
 | Movement & Locomotion | `src/sim/actions.js` (Bewegung, `INERTIA`, `arriveScale`), Kraft `pitch.js` `STAMINA_FIT` | ✅ |
 | Physics/Ball | `src/sim/ball.js` (Flug mit Luftwiderstand/Effet `BALL_AIR`, Rollreibung je Boden `ground.js`, Bande, Pfosten), Abpraller/Blocks `actions.js` `bodyBlock` | ✅ |
-| Contact System | Zweikampf `ai/decide.js` `DUEL`/`chooseTackle`, `tackles.js`, Fouls `fouls.js`, Stärke `strength.js` | 🟡 Kontakt als Ergebnisregel, keine Kontaktgeometrie/Balance |
+| Contact System | Zweikampf `ai/decide.js` `DUEL`/`chooseTackle`, `tackles.js`, Fouls `fouls.js`, Stärke `strength.js` | 🟡 Kontakt als Ergebnisregel; Abstand, Zusammenstoß und Straucheln seit 2026-12-26 (`contact.js`) |
 | Animation/IK | `src/render/player/animate.js` (geordnete Ebenen), `poses.js` `locomotion`, `keeper.js`, `gestures.js`, Reaktionen `render/reactions.js` | 🟡 prozedural, keine Fußfixierung/IK |
 | Broadcast/Audio/Crowd | `render/CameraRig.js` (120 Zeilen, eine Kamera), `audio/Sound.js` (Stereo-Panner), `render/crowd.js`, `spectators.js`, `coaches.js` | 🟡 |
 
@@ -51,7 +51,7 @@ Taktik-Kern nutzt die bestätigte, die übrige KI die sofortige (bewusst, aber z
 | 6 | Ballphysik (Trägheit, Gravitation, Luftwiderstand, Reibung, Rotation, Abprall) | ✅ | `ball.js`, `BALL_AIR`, `ground.js` |
 | 6 | Kontaktmodelle je Körperteil (Innenrist, Spann, Kopf, Brust …) | 🟡 | Schuss/Pass/Kopfball/Akrobatik getrennt; Annahme ohne Körperteil |
 | 6 | First Touch aus Passtempo, Flugbahn, Spin, Körperorientierung, Technik, schwachem Fuß, Druck | ⚠ | nur Technik und Balltempo (`actions.js` ~1207 `pControl`); schwacher Fuß nur in Gewohnheiten (`habits.js`) |
-| 7 | Zweikampf aus Position, Tempo, Balance, Timing, Geometrie; Foul getrennt von Kontakt | 🟡 | Zweikampf-Reichweite und Wahl in `decide.js`, Fouls nach Wucht/Winkel in `fouls.js`; Balance/Stolpern nicht modelliert; Halten/Rempeln nur Darstellung |
+| 7 | Zweikampf aus Position, Tempo, Balance, Timing, Geometrie; Foul getrennt von Kontakt | 🟡 | Zweikampf-Reichweite und Wahl in `decide.js`, Fouls nach Wucht/Winkel in `fouls.js`; Rempeln und Straucheln seit 2026-12-26 mit Wirkung (`contact.js`); Halten nur Darstellung |
 | 8 | Torwart als eigenes System (Positionierung, Antizipation, Fausten/Fangen, Profile) | ✅ | `ai/keeper.js`, Paraden `actions.js`, Darstellung `render/player/keeper.js` |
 | 9 | Personality beeinflusst Entscheidungen; Awareness begrenzt; Memory/Anpassung | 🟡 | Profile/Eigenschaften (`profiles.js`, `traits`), Fehler-Modell `mind.js`; Wahrnehmung aus; Gegner-Muster lernen ❌ |
 | 10 | Match Tempo: Ruhephasen, kontrollierter Aufbau, Beschleunigung | 🟡 | Phasen messbar (`phases.js`); heute Dauer-Umschalten (Umschalten 20 % statt 9 %, `TAKTIK-KERN-04/05`) |
@@ -86,8 +86,7 @@ Großfeld, 2 × 240 s, ohne Darstellung (Node, `scratchpad/tick.mjs`, gemessen w
 3. ~~Ermüdung auf 90 Minuten geeicht~~ – erledigt 2026-12-22 (−20 %).
 4. **First Touch zu einfach** (nur Technik und Tempo) – P0 laut Spec.
 5. **Zwei Ballbesitz-Begriffe** (sofort/bestätigt) – dokumentieren, gezielt einsetzen.
-6. **Kontakt/Balance fehlen in der Simulation**, Darstellung zeigt Halten/Rempeln ohne Wirkung (Gefahr „visuelle Verbesserung
-   als Physikfortschritt“, Spec Kap. 18).
+6. ~~Kontakt/Balance fehlen in der Simulation~~ – Zusammenstoß und Straucheln seit 2026-12-26 (`CONTACT`); Halten am Trikot weiter nur Darstellung.
 7. **Kamera ohne Modi** (P3, niedrig).
 
 ## 7. Roadmap-Entwurf P0–P3 (zur Abnahme durch den Nutzer – noch nichts davon begonnen)
@@ -200,6 +199,9 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
    ❌ **Mehr Flanken 2026-12-26 gemessen, verworfen** (`TAKTIK-KERN-18-FLANKEN.md`): mehr Spiel über außen bringt +0,28 Kopfbälle, kostet aber 0,32
    Tore je Spiel. Torwart bei Ecken seltener am Ball: keine Wirkung. Offen: Abwehr bei Ecken zu selten zuerst am Ball (15 %, echt 54).
 8. Physical Interaction: Balance/Stolpern nach Kontakt, Halten/Rempeln mit Wirkung (Foul getrennt).
+   ✅ **2026-12-26 gebaut, gemessen, eingeschaltet** (`CONTACT`, `TAKTIK-KERN-19-KOERPERKONTAKT.md`, `tests/koerperkontakt.test.js`): Abstand,
+   Stellen, Zusammenstoß mit Tempoverlust nach Kraft und Taumeln; Gegner näher als 0,6 m 137 → 41 je Spieler und Stunde (echt 47–50), 2,74 Tore.
+   Offen: Halten am Trikot bleibt nur Darstellung.
 9. Torwart-Szenario-Test (identische Schüsse aus verschiedenen Winkeln).
    ✅ **2026-12-26 gebaut, gemessen, eingeschaltet** (`KEEP`, `TAKTIK-KERN-17-TORWART.md`, `tests/torwartecht.test.js`): Stellung, Halten und
    Zielbereich nach 4.160 echten Fußschüssen; Schüsse auf den Mann 33 → 8 % drin (echt 10), 2,89 Tore. Offen: Kopfballtore 0,20 → 0,13 je Spiel.

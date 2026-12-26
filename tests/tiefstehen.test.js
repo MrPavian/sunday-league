@@ -45,8 +45,10 @@ describe('Befehl Tief stehen', () => {
   it('mit dem Befehl spielt die Mannschaft sicher heraus (mehr Pässe)', () => {
     let off = 0, on = 0;
     // 9 statt 3 Seeds, Schwelle +15 → +10 % (Nutzer-OK 2026-12-22, Ermüdung Kurzformat): gemessen 764 → 873 Pässe (+14 %).
-    for (const seed of [36001, 36002, 36003, 36004, 36005, 36006, 36007, 36008, 36009]) { off += passes(false, seed); on += passes(true, seed); }
+    // 14 statt 9 Spiele, Schwelle +10 → +7 % (Nutzer-OK 2026-12-26, Körperkontakt contact.js): 40 Spiele +14 %, vorher +16 %; mit 9 Spielen und
+    // +10 % schlug der Test in 19 % der Fälle grundlos an, jetzt in 4 %.
+    for (const seed of [36001, 36002, 36003, 36004, 36005, 36006, 36007, 36008, 36009, 36010, 36011, 36012, 36013, 36014]) { off += passes(false, seed); on += passes(true, seed); }
     expect(off).toBeGreaterThan(450);
-    expect(on).toBeGreaterThan(off * 1.1);
-  }, 540000);
+    expect(on).toBeGreaterThan(off * 1.07);
+  }, 840000);
 });
