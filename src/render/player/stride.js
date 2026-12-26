@@ -2,6 +2,7 @@
 // Nur Darstellung – liest Position und Drehung der Figur, die Simulation merkt davon nichts.
 // Diagnose (Großfeld, 60 s): Der Fuß am Boden rutschte um 100–230 % der Körperstrecke mit und steckte in 11–34 % der Zeit im Rasen –
 // die Beine schwangen nach festen Winkeln, unabhängig von der gelaufenen Strecke.
+import { BACKSTEP, backness } from './heading.js';
 import { smooth, STEP } from './poses.js';
 
 // Schrittfolge je Tempo: [m/s, Schritte je s, Anteil des Schrittpaars mit Bodenkontakt]. Quellen: Gehen 0,94/1,32/1,77 m/s (Schrittlänge ×
@@ -16,6 +17,7 @@ const FRONT = 0.36; // Anteil davon vor der Hüfte (Spielwert)
 // Fuß der Figur (model.js buildLegs): Knöchelhöhe, Ferse und Schuhspitze vor/hinter dem Knöchel (starrer Schuh, rollt über die Spitze ab).
 const ANKLE = 0.075, HEEL = 0.085, TOE = 0.21;
 const CLEAR = 0.02; // m: so hoch schwingt der Schuh mindestens über den Rasen (Spielwert)
+const GAP = 0.1, SPREAD = 0.2, SIDE = 0.4; // m: Seitschritt (GAP, SPREAD Spielwerte; SIDE hergeleitet: Beinlänge bei gesenkter Hüfte)
 const TAU = Math.PI * 2;
 
 const G = { f: 0, duty: 0 };
@@ -38,7 +40,8 @@ const pose = () => ({ t: 0, s: 0, k: 0.08, f: 0, y: 0, z: 0 });
 // on: Fuß steht auf (x, z) mit Drehung yaw; early: vor dem Ende der Standphase abgehoben; p0: Phase beim Abheben; step: Fortschritt des
 // Ausgleichsschritts (< 0 keiner); cur/from: gezeigte Haltung und die beim Abheben.
 // Kürzere, dafür schnellere Schritte mit Ball am Fuß (cr 0…1) und seitwärts (Seitschritt statt Kreuzschritt). Spielwerte.
-const short = (fp, cr) => (1 - 0.22 * cr) * (1 - 0.4 * Math.abs(fp?.vx ?? 0));
+// Rückwärts 9 % mehr Schritte je s (Rasica u. a. 2020, PMC7557486).
+const short = (fp, cr) => ((1 - 0.22 * cr) * (1 - 0.4 * Math.abs(fp?.vx ?? 0))) / (1 + 0.09 * backness(fp));
 // Schritte je s der Figur (poses.js: Takt der Laufbewegung).
 export const stepRate = (m, speed, cr) => gait(speed).f / short(m.fp, cr);
 const newLeg = () => ({ on: false, early: false, x: 0, z: 0, yaw: 0, p0: 0, pr: -1, step: -1, cur: pose(), from: pose() });
@@ -116,10 +119,11 @@ function swing(m, side, L, o, q, raise, bend, toes) {
   // Schuh über dem Rasen halten: erst die Spitze anziehen, dann das Knie weiter beugen.
   const a = -m.rest[`lowerLeg${side}`][1], b = -m.rest[`foot${side}`][1], hips = m.bones.hips;
   const hy = hips.position.y + m.rest[`upperLeg${side}`][0] * Math.sin(hips.rotation.z), lean = Math.cos(c.s + hips.rotation.z);
-  for (let i = 0; i < 8; i++) {
+  const clear = CLEAR + (m.low > 0.01 ? 0.05 * Math.abs(c.s) : 0); // Seitschritt, weit gespreiztes Bein: höher über den Rasen
+  for (let i = 0; i < (m.low > 0.01 ? 16 : 8); i++) {
     const pitch = c.t + c.k + c.f, y = hy - (a * Math.cos(c.t) + b * Math.cos(c.t + c.k)) * lean - ANKLE * Math.cos(pitch);
     const toe = y - TOE * Math.sin(pitch), heel = y + HEEL * Math.sin(pitch);
-    if (Math.min(toe, heel) >= CLEAR) break;
+    if (Math.min(toe, heel) >= clear) break;
     if (toe < heel && pitch > -0.1) c.f -= 0.12;
     else (c.k += 0.1), (c.t -= 0.05), (c.f -= 0.05);
   }
@@ -175,7 +179,14 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
   const treadmill = fp.still > 0.2;
   const vl = Math.hypot(fp.vx, fp.vz) || 1, vx = treadmill ? 0 : fp.vx / vl, vz = treadmill ? 1 : fp.vz / vl;
   const { f, duty: d0 } = gait(speed), k = short(fp, cr);
-  const way = Math.min((speed * d0 * 2) / f, REACH) * k; // Weg des Körpers über den stehenden Fuß
+  // Seitschritt statt Kreuzschritt (heading.js): Das vordere Bein setzt weiter außen auf, das hintere zieht nur nach – so weit, dass die
+  // Füße beim Aufsetzen des hinteren noch GAP m auseinander sind (hergeleitet aus Weg je Schritt und Hüftbreite). Der Körper bleibt mittig,
+  // kein Fuß steht weiter als SIDE m außerhalb der Hüfte (sonst kürzerer Bodenkontakt). Schräg nach vorn bleibt es beim normalen Lauf.
+  const hip = Math.abs(m.rest.upperLegL[0]) * 2;
+  const spread = BACKSTEP.on && !treadmill ? Math.min(SPREAD, Math.max(0, ((speed * k) / f / sc) * Math.abs(vx) - hip + GAP) / 2) * (1 - smooth(0.2, 0.7, vz)) : 0;
+  const front = spread > 0 ? FRONT + (0.5 - FRONT) * Math.abs(vx) : FRONT;
+  let way = Math.min((speed * d0 * 2) / f, REACH) * k; // Weg des Körpers über den stehenden Fuß
+  if (spread > 0) way = Math.min(way, (2 * (SIDE - spread) * sc) / Math.max(0.3, Math.abs(vx)));
   const end = Math.min(d0, (way * f) / k / (2 * speed)) * TAU, len = way / sc, across = Math.abs(vz) < 0.5;
   // Antritt aus dem Stand: Das Bein, das als nächstes dran wäre, hebt gerade ab – nicht mitten in einen laufenden Schwung hinein.
   if (stood) {
@@ -184,14 +195,14 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
     ph = Math.round(m.phase / STEP) * STEP;
   }
   for (const side of ['L', 'R']) {
-    const L = fp[side], off = side === 'L' ? 0 : Math.PI, h = m.rest[`upperLeg${side}`][0];
+    const L = fp[side], off = side === 'L' ? 0 : Math.PI, h = m.rest[`upperLeg${side}`][0], out = spread * Math.sign(vx) * (h * vx > 0 ? 1 : -1);
     const p = (((m.phase + off) % TAU) + TAU) % TAU;
     L.step = -1;
     if (p >= end) L.early = false;
     if (p < end && !L.early) {
       const u = p / end;
       if (!L.on) {
-        const a = len * (FRONT - u), lx = (h + vx * a) * sc, lz = vz * a * sc;
+        const a = len * (front - u), lx = (h + vx * a + out) * sc, lz = vz * a * sc;
         L.x = gx + lx * c + lz * n;
         L.z = gz - lx * n + lz * c;
         L.yaw = yaw;
@@ -215,8 +226,8 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
       continue;
     }
     L.pr = pr;
-    const q = Math.max(0, Math.min(1, (pr - L.p0) / (TAU - L.p0))), a = len * FRONT;
-    const o = solve(m, side, h + vx * a, vz * a, 0, vz > 0.5 ? -0.25 : 0, across);
+    const q = Math.max(0, Math.min(1, (pr - L.p0) / (TAU - L.p0))), a = len * front;
+    const o = solve(m, side, h + vx * a + out, vz * a, 0, vz > 0.5 ? -0.25 : 0, across);
     swing(m, side, L, o, q, (0.1 + 0.85 * s) * (1 - 0.3 * cr), (0.45 + 1.25 * s) * (1 - 0.3 * cr), 0.35 * cr);
   }
 }

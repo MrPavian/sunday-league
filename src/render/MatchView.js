@@ -8,6 +8,7 @@ import { attackDir } from '../sim/players.js';
 import { plannedSurface } from '../sim/footwork.js';
 import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
+import { BACKSTEP, bodyYaw } from './player/heading.js';
 import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
 import { TIGER_LOOK, TIGER_NUMBER, tigerCue, tigerKit, tigerReact, tigerSpot, tigerState, tigerStep, tigerYaw } from './tiger.js';
 import { keepAlpha, pixelTexture } from './materials.js';
@@ -998,6 +999,12 @@ export class MatchView {
     return model;
   }
 
+  // Wann die Figur nicht zum Ball schauen darf (heading.js): 2 – Aktion läuft, 1 – steht an, 0 – frei.
+  bodyBusy(m, p, match) {
+    if (p.kickAnim > 0 || p.headAnim > 0 || p.trickAnim > 0 || p.state !== 'normal' || p.mood || m.inOff > 0.001) return 2;
+    return p.pending || m.headPrep > 0 || match.ball.holder === p.id || (match.setPiece?.takerId === p.id && !match.setPiece.taken) || match.incident ? 1 : 0;
+  }
+
   sync(match, dt) {
     this.time += dt;
     const sdt = this.steps * SIM_STEP; // Spielzeit seit dem letzten Bild (0 bei Pause)
@@ -1032,7 +1039,7 @@ export class MatchView {
         const d = Math.atan2(Math.sin(angle - prev), Math.cos(angle - prev));
         angle = p.diveAnim > 0 ? prev : prev + d * Math.min(1, dt * 10);
         m.gkAngle = angle;
-      }
+      } else if (BACKSTEP.on) angle = bodyYaw(m, p, match, angle, dt, this.bodyBusy(m, p, match));
       // Einwerfer: im Anlauf läuft er längs der Linie, dreht erst am Punkt in die Wurfrichtung.
       if (m.inOff > 0.001) angle = lerpAngle(m.inDir * (Math.PI / 2), angle, m.inTurn);
       // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.

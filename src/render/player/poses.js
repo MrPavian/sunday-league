@@ -1,5 +1,6 @@
 import { FALL } from '../reactions.js';
 import { BONES, HIDDEN, REF_BONES } from './bones.js';
+import { backness } from './heading.js';
 import { plantFeet, stepRate } from './stride.js';
 
 // --- Posen --------------------------------------------------------------------------
@@ -130,8 +131,13 @@ export function locomotion(m, speed, dt, carry = 0) {
   const aa = (0.18 + 0.7 * s) * move * (1 - 0.45 * cr);
   const elbow = -(0.25 + 1.05 * s) * move - 0.12 - 0.25 * cr;
   const aOut = 0.1 + 0.04 * s + 0.2 * cr; // Arme etwas vom Körper weg: Balance beim Führen des Balls
-  arm(bn, 'L', aa * Math.cos(ph - lag), aOut, elbow);
-  arm(bn, 'R', -aa * Math.cos(ph - lag), aOut, elbow);
+  // Rückwärts und seitwärts (heading.js): tiefer Stand, Brust über den Knien, Arme angewinkelt vom Körper weg, wenig Armschwung. Spielwerte.
+  // Ändert sich nur mit der gerasterten Phase wie die Schwungbeine (sonst steckte der Fuß beim Absenken der Hüfte im Rasen).
+  if (ph !== m.lowPh) (m.low = (m.low ?? 0) + (backness(m.fp) * move - (m.low ?? 0)) * 0.4), (m.lowPh = ph);
+  const low = m.low < 0.01 ? 0 : m.low;
+  const as = aa * (1 - 0.55 * low), ao = aOut + 0.3 * low, ae = elbow + (-1.05 - elbow) * low;
+  arm(bn, 'L', as * Math.cos(ph - lag), ao, ae);
+  arm(bn, 'R', -as * Math.cos(ph - lag), ao, ae);
   // Hüfte: federt zweimal je Schrittpaar, kippt zum Standbein, dreht mit dem Bein.
   const bob = (0.012 + 0.04 * s) * move;
   bn.hips.position.y += -bob * (0.5 + 0.5 * Math.cos(2 * ph - 0.6));
@@ -140,8 +146,9 @@ export function locomotion(m, speed, dt, carry = 0) {
   bn.spine.rotation.y = -0.22 * s * move * cp;
   bn.spine.rotation.z = -0.03 * s * move * sp;
   bn.spine.rotation.x = 0.04 + 0.2 * s * move + 0.1 * cr;
+  bn.spine.rotation.x += (0.2 - bn.spine.rotation.x) * low;
   bn.head.rotation.x = -bn.spine.rotation.x * 0.7 + 0.42 * cr; // der Blick geht zum Ball
-  bn.hips.position.y -= 0.03 * cr;
+  bn.hips.position.y -= 0.03 * cr + 0.055 * low;
   bn.head.rotation.y = -bn.spine.rotation.y * 0.5 - bn.hips.rotation.y * 0.5;
   // Stand: atmen, Gewicht verlagern, Arme locker.
   const still = 1 - move;
