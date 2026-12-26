@@ -959,6 +959,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     `tests/koerperkontakt.test.js`): Abstand halten, vor dem Ballführenden abbremsen, Zusammenstöße kosten Tempo und lassen taumeln (3D). Großfeld:
     Gegner näher als 0,6 m 137 → 41 je Spieler und Stunde (echt 47–50). 816 Paarungen: Tore 2,84 → 2,74, Spiele mit 5+ Toren 17,5 → 13,6 %.
     Offen: Flügelspiel auf Asche evtl. schwächer (−0,4 ± 0,2, nicht gezielt nachgemessen).
+    ✅ **Pressing und Fallenlassen je Spielweise, 2026-12-26 eingeschaltet** (Großfeld, `src/sim/tacticcore.js` `TACTIC_CORE.press`,
+    `docs/TAKTIK-KERN-20-PRESSING.md`): Nachsetzen nach Ballverlust 0–6 s je Spielweise, danach stellen bis zur Pressinglinie. Konter und Mauern
+    lassen sich fallen (Gegner ≤ 3 m am Ball, Mitte 44 → 34 %, echt etwa 26 %). 504 Paarungen: Tore 2,71 → 2,74. Offen: Der Gegner ist nach einem
+    Ballgewinn weiter schneller vorn als echt; Mann- gegen Zonenpressing.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
