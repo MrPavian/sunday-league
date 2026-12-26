@@ -37,6 +37,10 @@ function goals(ziel, wert, { n = 200, d = 11, v = 20 } = {}) {
 }
 
 describe('Torwart nach echten Schüssen', () => {
+  it('Schalter an (Nutzerentscheid 2026-12-26)', () => {
+    expect(was).toBe(true);
+  });
+
   it('gilt nur auf dem Großfeld', () => {
     KEEP.on = true;
     expect(keepOn({ pitch: big }, 'judge')).toBe(true);

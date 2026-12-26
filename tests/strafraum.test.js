@@ -75,25 +75,28 @@ describe('Spiel in den Strafraum (BOX_PLAY)', () => {
     expect(Math.hypot(q.x - m.ball.pos.x, q.z - m.ball.pos.z)).toBeLessThanOrEqual(BOX_PLAY.laneMax + 1e-6);
   });
 
-  it('mehr Schüsse aus dem Strafraum (gemessen über 32 Spiele 50 → 61 %, echt 60 %)', () => {
-    const share = (on) => withLayer(on, () => {
-      let n = 0, inn = 0;
-      for (const seed of [4500, 4501, 4502, 4503, 4504, 4505, 4506, 4507]) {
+  // Anzahl je Spiel statt Anteil, 16 statt 8 Startwerte (Nutzerentscheid 2026-12-26): Mit dem Torwart nach echten Schüssen (keepreal.js KEEP)
+  // schießen die Spieler auch ohne BOX_PLAY seltener von außen (7,3 → 2,7 je Spiel), der Anteil sagt nichts mehr aus. 96 Startwerte: 5,7 → 9,0
+  // Schüsse aus dem Strafraum je Spiel, Anteil mit BOX_PLAY 61 % (echt 60).
+  it('mehr Schüsse aus dem Strafraum (gemessen über 96 Spiele 5,7 → 9,0 je Spiel)', () => {
+    const count = (on) => withLayer(on, () => {
+      let inn = 0;
+      for (let seed = 4500; seed < 4516; seed++) {
         const m = createMatch({ seed, pitch, human: false, aiCoach: false });
         while (m.phase !== 'ended') {
           stepMatch(m, undefined, 1 / 60);
           for (const e of m.events) {
             if (e.type !== 'shot') continue;
             const p = m.players.find((q) => q.id === e.playerId);
-            n++;
+            if (!p) continue; // Schuss aus dem Abseits, im selben Schritt ausgewechselt (Startwert 4509)
             inn += inArea(m, p.pos, attackDir(m, p.team));
           }
           m.events.length = 0;
         }
       }
-      return inn / n;
+      return inn;
     });
-    const off = share(false), on = share(true);
-    expect(on).toBeGreaterThan(off + 0.05);
-  }, 480000);
+    const off = count(false), on = count(true);
+    expect(on).toBeGreaterThan(off * 1.2);
+  }, 960000);
 });
