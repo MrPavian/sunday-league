@@ -1,0 +1,88 @@
+diff --git a/src/sim/tacticcore.js b/src/sim/tacticcore.js
+index f599f53..203df2b 100644
+--- a/src/sim/tacticcore.js
++++ b/src/sim/tacticcore.js
+@@ -20,6 +20,8 @@
+ //   Länge aus Sicht des Verteidigers: 1 = überall, 0 = eigene Hälfte, −1/3 = eigenes Drittel; Spielwerte nach Zielbild: Pressing
+ //   überall, Offensiv hoher Block, Mittelfeldblock, Konter/Mauern tiefer Block) – außer bei Auslösern (Seitenlinie side, Rücken zum
+ //   Tor turned, verunglückte Annahme touch binnen touchT s; Recherche TAKTIK-KERN-02 Abschnitt 3).
++//   counter – nach einem Ballverlust setzt der Jäger nur so viele Sekunden nach, dann gilt dieselbe Regel (vorher: das ganze
++//   Umschalten, 6 s, in jeder Spielweise). Spielwerte, docs/TAKTIK-KERN-20-PRESSING.md.
+ //
+ // Teil C1 aerial – Kopfballduell beim langen Ball. Diagnose (TAKTIK-KERN-05 Abschnitt 2d): 56 % der langen Bälle aus der eigenen Hälfte
+ //   nimmt der Angreifer sauber an, meist ein Stürmer 11,6 m vor der letzten Linie, nächster Verteidiger 7,2 m entfernt; das Kopfball-
+@@ -57,7 +59,8 @@ import { attackDir as dirOf } from './players.js';
+ import { phaseOf } from './phases.js';
+ 
+ export const TACTIC_CORE = { on: true, minFormat: 11, block: { on: true, gap: 10, keep: {}, retreat: true, near: 8, front: { offensiv: true, pressing: true } },
+-  press: { on: false, line: { pressing: 1, offensiv: 1 / 3, ausgewogen: 0, kurzpass: 0, fluegel: 0, konter: -1 / 3, mauern: -1 / 3 }, side: 0.8, turned: true, touch: true, touchT: 0.6 },
++  press: { on: false, line: { pressing: 1, offensiv: 1 / 3, ausgewogen: 0, kurzpass: 0, fluegel: 0, konter: -1 / 3, mauern: -1 / 3 }, side: 0.8, turned: true, touch: true, touchT: 0.6,
++    counter: { pressing: 6, offensiv: 4, kurzpass: 4, ausgewogen: 3, fluegel: 3, konter: 1, mauern: 0 } },
+   aerial: { on: true },
+   stay: { on: true, k: 8 },
+   step: { on: false, min: 4, max: 18 },
+@@ -97,9 +100,11 @@ export function secureK(m, p) {
+ 
+ // Pressing (A2): Stellt der Jäger von team nur (true), statt den Ballführenden c anzugehen?
+ export function coreHold(m, team, c) {
+-  if (!coreOn(m) || !TACTIC_CORE.press.on || !BLOCK_PHASES.has(phaseOf(m, team))) return false;
+-  const P = TACTIC_CORE.press, { pitch, ball } = m;
+-  const line = P.line[m.plan?.[team]?.style] ?? 0;
++  if (!coreOn(m) || !TACTIC_CORE.press.on) return false;
++  const P = TACTIC_CORE.press, { pitch, ball } = m, style = m.plan?.[team]?.style, ph = phaseOf(m, team);
++  // Nach dem Ballverlust erst nachsetzen (counter s je Spielweise), dann zurückfallen und stellen.
++  if (!BLOCK_PHASES.has(ph) && !(ph === 'umschaltenGegen' && m.time - m.log.cur.start >= (P.counter[style] ?? 3))) return false;
++  const line = P.line[style] ?? 0;
+   const adv = (ball.pos.x * dirOf(m, team)) / pitch.halfLength;
+   if (adv < line) return false;
+   if (P.side && Math.abs(c.pos.z) > pitch.halfWidth * P.side) return false;
+diff --git a/tests/taktikkern.test.js b/tests/taktikkern.test.js
+index 1fdea17..4a30d7c 100644
+--- a/tests/taktikkern.test.js
++++ b/tests/taktikkern.test.js
+@@ -10,7 +10,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
+ import { PITCHES } from '../src/sim/pitch.js';
+ import { phaseOf } from '../src/sim/phases.js';
+ import { attackDir } from '../src/sim/players.js';
+-import { TACTIC_CORE } from '../src/sim/tacticcore.js';
++import { TACTIC_CORE, coreHold } from '../src/sim/tacticcore.js';
+ import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
+ 
+ function blockLength(on, seed = 4300, seconds = 400) {
+@@ -90,3 +90,36 @@ describe('Taktik-Kern A1: kompakter Block', () => {
+     expect(on).toBeLessThan(off - 6);
+   }, 120000);
+ });
++
++describe('Taktik-Kern A2: Nachsetzen und Fallenlassen je Spielweise', () => {
++  // Gegner (Mannschaft 1) hat den Ball seit t Sekunden nach einem Ballgewinn; Ball bei x · halbe Länge aus Sicht von Mannschaft 0.
++  const holds = (style, t, x, { on = true, z = 0 } = {}) => {
++    const keep = TACTIC_CORE.press.on;
++    TACTIC_CORE.press.on = on;
++    try {
++      const pitch = PITCHES.grossfeld, m = { phase: 'play', time: 100, half: 1, pitch, players: [], plan: [{ style }, { style: 'ausgewogen' }],
++        log: { cur: { team: 1, start: 100 - t, how: 'win' }, passes: [] }, ball: { pos: { x: 0, y: 0, z: 0 }, lastTouch: null } };
++      const s = attackDir(m, 0);
++      m.ball.pos.x = x * pitch.halfLength * s;
++      return coreHold(m, 0, { team: 1, pos: { x: m.ball.pos.x, z: z * pitch.halfWidth }, facing: { x: -s, z: 0 } });
++    } finally {
++      TACTIC_CORE.press.on = keep;
++    }
++  };
++
++  it('Mauern stellt sofort, Ausgewogen nach 3 s, Pressing gar nicht', () => {
++    expect(holds('mauern', 0.5, 0.2)).toBe(true);
++    expect(holds('ausgewogen', 2, 0.2)).toBe(false);
++    expect(holds('ausgewogen', 3.5, 0.2)).toBe(true);
++    expect(holds('pressing', 5, 0.2)).toBe(false);
++    expect(holds('pressing', 9, 0.2)).toBe(false);
++  });
++
++  it('hinter der eigenen Linie, an der Seitenlinie und ohne Schalter wird angegriffen', () => {
++    expect(holds('mauern', 9, -0.5)).toBe(false);
++    expect(holds('konter', 9, -0.2)).toBe(true);
++    expect(holds('ausgewogen', 9, -0.2)).toBe(false);
++    expect(holds('mauern', 9, 0.2, { z: 0.9 })).toBe(false);
++    expect(holds('mauern', 9, 0.2, { on: false })).toBe(false);
++  });
++});

@@ -10,7 +10,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { phaseOf } from '../src/sim/phases.js';
 import { attackDir } from '../src/sim/players.js';
-import { TACTIC_CORE } from '../src/sim/tacticcore.js';
+import { TACTIC_CORE, coreHold } from '../src/sim/tacticcore.js';
 import { normalizeTactic, systemFormation } from '../src/sim/tactics.js';
 
 function blockLength(on, seed = 4300, seconds = 400) {
@@ -89,4 +89,37 @@ describe('Taktik-Kern A1: kompakter Block', () => {
     const off = blockLength(false), on = blockLength(true);
     expect(on).toBeLessThan(off - 6);
   }, 120000);
+});
+
+describe('Taktik-Kern A2: Nachsetzen und Fallenlassen je Spielweise', () => {
+  // Gegner (Mannschaft 1) hat den Ball seit t Sekunden nach einem Ballgewinn; Ball bei x · halbe Länge aus Sicht von Mannschaft 0.
+  const holds = (style, t, x, { on = true, z = 0 } = {}) => {
+    const keep = TACTIC_CORE.press.on;
+    TACTIC_CORE.press.on = on;
+    try {
+      const pitch = PITCHES.grossfeld, m = { phase: 'play', time: 100, half: 1, pitch, players: [], plan: [{ style }, { style: 'ausgewogen' }],
+        log: { cur: { team: 1, start: 100 - t, how: 'win' }, passes: [] }, ball: { pos: { x: 0, y: 0, z: 0 }, lastTouch: null } };
+      const s = attackDir(m, 0);
+      m.ball.pos.x = x * pitch.halfLength * s;
+      return coreHold(m, 0, { team: 1, pos: { x: m.ball.pos.x, z: z * pitch.halfWidth }, facing: { x: -s, z: 0 } });
+    } finally {
+      TACTIC_CORE.press.on = keep;
+    }
+  };
+
+  it('Mauern stellt sofort, Ausgewogen nach 3 s, Pressing gar nicht', () => {
+    expect(holds('mauern', 0.5, 0.2)).toBe(true);
+    expect(holds('ausgewogen', 2, 0.2)).toBe(false);
+    expect(holds('ausgewogen', 3.5, 0.2)).toBe(true);
+    expect(holds('pressing', 5, 0.2)).toBe(false);
+    expect(holds('pressing', 9, 0.2)).toBe(false);
+  });
+
+  it('hinter der eigenen Linie, an der Seitenlinie und ohne Schalter wird angegriffen', () => {
+    expect(holds('mauern', 9, -0.5)).toBe(false);
+    expect(holds('konter', 9, -0.2)).toBe(true);
+    expect(holds('ausgewogen', 9, -0.2)).toBe(false);
+    expect(holds('mauern', 9, 0.2, { z: 0.9 })).toBe(false);
+    expect(holds('mauern', 9, 0.2, { on: false })).toBe(false);
+  });
 });
