@@ -963,6 +963,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     `docs/TAKTIK-KERN-20-PRESSING.md`): Nachsetzen nach Ballverlust 0–6 s je Spielweise, danach stellen bis zur Pressinglinie. Konter und Mauern
     lassen sich fallen (Gegner ≤ 3 m am Ball, Mitte 44 → 34 %, echt etwa 26 %). 504 Paarungen: Tore 2,71 → 2,74. Offen: Der Gegner ist nach einem
     Ballgewinn weiter schneller vorn als echt; Mann- gegen Zonenpressing.
+    🟡 **Was Spieler nicht tun sollen, 2026-12-26 gebaut, ausgeschaltet** (Großfeld, `src/sim/need.js` `NEED`, `docs/TAKTIK-KERN-21-OHNE-NOT.md`,
+    `tests/ohnenot.test.js`): Weit weg vom Ball ruhig laufen statt rennen (22–28 → 7–10 % der Zeit, echt 1 %), nicht hin und her (Kehrtwenden halbiert).
+    504 Paarungen mit nachgeeichter Ermüdung (0,67): Tore 2,74 → 2,63 (± 0,10), Spiele mit 0–1 Tor 21,6 → 29,0 %. Einschalten: Nutzerentscheid.
+    Offen: Mitspieler stehen zu oft nah am eigenen Ballführenden (36 % der Zeit, echt 10).
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

@@ -38,17 +38,40 @@ Ballführenden.
 
 („beide“ einschließlich der zwei verworfenen Regeln gemessen.)
 
-## 4. Tore und Spielweisen (504 gleiche Paarungen, jede Spielweise 72-mal gegen die anderen)
-
-Tore je Spiel 2,74 → 2,79 (+0,05 ± 0,09), 0–1 Tore 21,6 → 21,8 %, 5 und mehr Tore 13,5 → 14,1 %, Schüsse 15,6 → 15,5, Chancenwert −0,03 ± 0,04.
-
-## 5. Ermüdung
+## 4. Ermüdung
 
 Wer weniger rennt, wird weniger müde. Rückgang der Läufe über 5 m/s, letzte gegen erste 15 % der Spielzeit (32 Spiele je Stufe, Streuung
 ± 5 Punkte; Ziel −20 %, Nutzerentscheid 2026-12-22):
 
-| `STAMINA_FIT.k.grossfeld` | ohne Regeln 0,5 | mit Regeln 0,5 | 0,65 | 0,7 | 0,8 |
-|---|---|---|---|---|---|
-| Rückgang | −30 % | −2 % | −16 % | −27 % | −30 % |
+| `STAMINA_FIT.k.grossfeld` | ohne Regeln 0,5 | mit Regeln 0,5 | 0,65 | **0,67** | 0,7 | 0,8 |
+|---|---|---|---|---|---|---|
+| Rückgang | −30 % | −2 % | −16 % | **−17 %** | −27 % | −30 % |
 
-Beim Einschalten von `NEED` gehört deshalb `STAMINA_FIT.k.grossfeld = 0.67` dazu.
+Beim Einschalten von `NEED` gehört deshalb `STAMINA_FIT.k.grossfeld = 0.67` dazu. Ohne die Regeln liegt der Rückgang heute bei −30 %, also über dem
+Ziel (bei der Eichung −21,6 %).
+
+## 5. Tore und Spielweisen (504 gleiche Paarungen, jede Spielweise 72-mal gegen die anderen)
+
+| | heute | Regeln, Kraft 0,5 | Regeln, Kraft 0,67 |
+|---|---|---|---|
+| Tore je Spiel | 2,74 | 2,79 (+0,05 ± 0,09) | 2,63 (−0,12 ± 0,10) |
+| Chancenwert je Spiel | 1,95 | 1,93 (−0,03 ± 0,04) | 1,88 (−0,07 ± 0,04) |
+| Spiele mit 0–1 Tor | 21,6 % | 21,8 % | 29,0 % |
+| Spiele mit 5 und mehr Toren | 13,5 % | 14,1 % | 13,3 % |
+| Unentschieden | 25,0 % | 25,4 % | 23,8 % |
+| Schüsse | 15,6 | 15,5 | 15,3 |
+
+Tordifferenz je Spiel, heute → Regeln mit Kraft 0,67 (je ± 0,15) und Änderung der Chancenwert-Differenz (± 0,08):
+
+| | Tore | Chancenwert |
+|---|---|---|
+| Ausgewogen | +0,21 → +0,27 | +0,07 |
+| Offensiv | +0,13 → +0,28 | −0,07 |
+| Konter | −0,08 → −0,41 | −0,06 |
+| Flügelspiel | −0,24 → −0,12 | +0,05 |
+| Kurzpass | −0,18 → −0,08 | +0,06 |
+| Pressing | +0,21 → +0,28 | +0,09 |
+| Mauern | −0,05 → −0,22 | −0,15 |
+
+- Konter und Mauern werden eher schwächer. Beim Chancenwert ist das für Konter nicht belegt, für Mauern knapp (in beiden Fassungen −0,15).
+- Offensiv lag mit Kraft 0,5 um 0,60 Tore je Spiel besser, ohne bessere Chancen. In 48 neuen Spielen (Kraft 0,67) war davon nichts übrig (−0,12 ± 0,40).
