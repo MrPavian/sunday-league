@@ -18,12 +18,14 @@
 import { cap1, vs } from './skill.js';
 import { clamp } from '../core/math.js';
 import { roleRel } from './actpick.js';
+import { KEEP, keepOn } from './keepreal.js';
 
 export const SHOT_AIM = { on: true, aim: false, lo: 0.35, k: 0.5, spread: 0.15, slope: false, sig: 0.24, factor: true, mid: 0.5, fk: 2, fMin: 0.5, fMax: 1.6 };
 
 // Zielpunkt seitlich (z) für einen KI-Schuss; lo/hi = bisheriger Bereich in halben Torbreiten.
 export function aimZ(m, p, gw, lo, hi) {
   const side = m.rng.chance(0.5) ? 1 : -1;
+  if (keepOn(m, 'judge')) (lo *= KEEP.aim), (hi *= KEEP.aim);
   if (!SHOT_AIM.on || !SHOT_AIM.aim) return side * m.rng.range(gw * lo, gw * hi);
   const c = clamp(SHOT_AIM.lo + SHOT_AIM.k * cap1(vs(m, p, 'shooting')), 0.3, 0.9);
   return side * m.rng.range(gw * (c - SHOT_AIM.spread), gw * (c + SHOT_AIM.spread));
