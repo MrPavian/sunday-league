@@ -50,11 +50,37 @@ Torhüter sind ausgenommen.
 Tordifferenz je Spielweise, gepaart: ausgewogen +0,04 ± 0,16, offensiv +0,12 ± 0,19, Konter −0,03 ± 0,17, Flügelspiel +0,17 ± 0,17, Kurzpass
 −0,26 ± 0,17, Pressing −0,12 ± 0,18, Mauern +0,09 ± 0,18.
 
-## 4. Kleinere Plätze (je 192 Paarungen, 9000–9191)
+## 4. Kleinere Plätze (gleiche Paarungen ab 9000)
 
-| | Tore ohne → mit | Chancenwert | Gegner näher als 0,6 m (je Spieler und Stunde) |
+| | Tore ohne → mit | Chancenwert | Außenseiter gewinnt | Gegner näher als 0,6 m (je Spieler und Stunde) |
+|---|---|---|---|---|
+| Sportplatz (9 gegen 9), 576 | 3,86 → 3,87 (+0,01 ± 0,11) | −0,02 ± 0,04 | 26,7 → 32,3 % | 239 → 72 |
+| Rasenplatz (7 gegen 7), 576 | 3,81 → 3,62 (−0,19 ± 0,11) | −0,14 ± 0,04 | 28,1 → 29,3 % | 310 → 129 |
+| Asche (5 gegen 5), 576 | 3,30 → 3,21 (−0,09 ± 0,10) | −0,12 ± 0,04 | 29,5 → 26,4 % | 441 → 211 |
+| Parkplatz (5 gegen 5), 192 | 2,44 → 2,34 (−0,09 ± 0,15) | −0,25 ± 0,05 | 24,5 → 25,5 % | 511 → 257 |
+
+Tordifferenz je Spielweise ohne → mit (je 133–157 Spiele, ± 0,17):
+
+| | Sportplatz | Rasenplatz | Asche |
 |---|---|---|---|
-| Sportplatz (9 gegen 9) | 3,82 → 3,86 (+0,05 ± 0,18) | −0,03 ± 0,07 | 239 → 72 |
-| Rasenplatz (7 gegen 7) | 3,73 → 3,73 (0,00 ± 0,20) | −0,04 ± 0,08 | 310 → 129 |
-| Asche (5 gegen 5) | 3,21 → 3,07 (−0,14 ± 0,16) | −0,18 ± 0,07 | 441 → 211 |
-| Parkplatz (5 gegen 5) | 2,44 → 2,34 (−0,09 ± 0,15) | −0,25 ± 0,05 | 511 → 257 |
+| ausgewogen | −0,01 → −0,24 | −0,31 → +0,14 | +0,47 → −0,10 |
+| offensiv | −0,13 → +0,18 | +0,04 → +0,24 | +0,23 → +0,45 |
+| Konter | −0,02 → +0,44 | −0,24 → −0,23 | −0,35 → +0,12 |
+| Flügelspiel | +0,03 → −0,05 | +0,14 → +0,19 | −0,18 → −0,54 |
+| Kurzpass | +0,38 → −0,04 | +0,34 → +0,26 | −0,42 → −0,19 |
+| Pressing | −0,18 → −0,28 | +0,12 → +0,01 | +0,10 → +0,24 |
+| Mauern | −0,10 → +0,06 | −0,13 → −0,68 | +0,14 → +0,03 |
+
+Der größte Ausschlag (Mauern auf dem Rasenplatz) hat sich nicht bestätigt: 288 neue Spiele nur mit Mauern gegen alle anderen brachten −0,28 ohne und
+−0,20 mit Regel (gepaart +0,08 ± 0,15, Chancenwert −0,11 ± 0,06). Flügelspiel auf Asche (−0,37 ± 0,19) ist nicht gezielt nachgemessen.
+
+## 5. Nebenwirkungen (Großfeld, neue Startwerte)
+
+| | ohne | mit |
+|---|---|---|
+| „Tempo raus“: Pässe je Ballbesitz (40 Spiele) | +24 ± 5 % | +24 ± 4 % |
+| „Tief stehen“: Pässe (40 Spiele) | +16 ± 2 % | +14 ± 2 % |
+| „Sicher“: Pässe (48 Spiele) | +12 ± 3 % | +16 ± 2 % |
+| `BOX_PLAY`: Schüsse aus dem Strafraum (48 Spiele) | +28 ± 10 % | +30 ± 9 % |
+| Flügelspiel: Flanken je Spiel (48 Spiele zu 600 s) | 5,3 | 4,9 (−0,4 ± 0,5) |
+| Fänge des Torwarts je Spiel (Parkplatz, Park, Halle, 36 Spiele) | 1,3 | 1,6 |
