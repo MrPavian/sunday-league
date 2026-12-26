@@ -79,3 +79,45 @@ Tordifferenz je Spiel, vorher → Regeln mit Kraft 0,67 (je ± 0,15) und Änderu
 
 - Konter und Mauern werden eher schwächer. Beim Chancenwert ist das für Konter nicht belegt, für Mauern knapp (in beiden Fassungen −0,15).
 - Offensiv lag mit Kraft 0,5 um 0,60 Tore je Spiel besser, ohne bessere Chancen. In 48 neuen Spielen (Kraft 0,67) war davon nichts übrig (−0,12 ± 0,40).
+
+## 6. Verworfen: Abstand zum eigenen Ballführenden
+
+Mitspieler stehen 36 % der Zeit höchstens 5 m am eigenen Ballführenden (echt 10 %). Ihr Zielplatz liegt meist weit genug weg, auf dem Weg dorthin
+laufen sie aber an ihm vorbei oder neben ihm her. Versuch: Wer sich anbietet, weicht unterwegs aus (bis 9 m Abstand, nicht auf den letzten 35 m).
+
+| 504 gleiche Paarungen | vorher | alle weichen aus | nur Spieler neben und hinter dem Ball |
+|---|---|---|---|
+| höchstens 5 m am Ballführenden (24 Spiele) | 36 % | 26 % | 28 % |
+| Tore je Spiel | 2,63 | 2,50 (−0,13 ± 0,09) | 2,43 (−0,20 ± 0,09) |
+| Chancenwert je Spiel | 1,88 | 1,75 (−0,12 ± 0,03) | 1,82 (−0,05 ± 0,04) |
+| Spiele mit 5 und mehr Toren | 13,3 % | 10,7 % | 9,3 % |
+
+Beide Fassungen kosten Tore und torreiche Spiele und sind nicht eingebaut. Ohne die Ausnahme vor dem Tor war der Verlust noch größer (24 Spiele: Chancenwert
+−0,51 ± 0,14).
+
+## 7. Konter und Mauern
+
+Nachmessung mit neuen Paarungen (insgesamt 264 Spiele je Spielweise, ± 0,11): Konter −0,16 → −0,44 Tore je Spiel, Mauern +0,03 → −0,15. Der Wert für
+Konter war zu schlecht getroffen: Über alle Messungen auf diesem Stand (1.000 Spiele je Spielweise, zum Teil dieselben Paarungen) sind es:
+
+| | Tordifferenz | gewinnt / unentschieden / verliert % |
+|---|---|---|
+| Pressing | +0,35 | 46 / 22 / 32 |
+| Offensiv | +0,28 | 45 / 22 / 33 |
+| Ausgewogen | +0,20 | 44 / 25 / 32 |
+| Flügelspiel | −0,04 | 36 / 25 / 38 |
+| Kurzpass | −0,13 | 34 / 26 / 41 |
+| Mauern | −0,19 | 33 / 27 / 40 |
+| Konter | −0,21 | 34 / 23 / 43 |
+
+Ursache des Rückstands: mehr Ballverluste im Mittelfeld (12–14 je Spiel, andere 9–11), danach öfter ein schneller Schuss des Gegners (24–27 %, andere
+20–25 %), und der tiefe Block macht dessen Chancen nicht schlechter. Vier Gegenmittel, je 192 gleiche Paarungen, Änderung der Chancenwert-Differenz:
+
+| | Konter (± 0,09) | Mauern (± 0,09) |
+|---|---|---|
+| überlaufene Mittelfeldspieler sprinten zurück | −0,01 | +0,01 |
+| 3 s Nachsetzen nach Ballverlust | 0,00 | +0,15 |
+| Angreifen ab der Mittellinie | −0,13 | +0,07 |
+| sofortige Läufe in die Tiefe nach Ballgewinn (`TRANSITION`) | −0,07 | +0,11 |
+
+Keines hilft klar, deshalb bleibt alles unverändert.

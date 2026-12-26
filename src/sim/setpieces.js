@@ -6,6 +6,7 @@ import { attackDir, clampToPitch, clampWallX, getPlayer, setControlled, teamAtta
 import { processSubs } from './squad.js';
 import { deficit, LATE, styleOf } from './plan.js';
 import { cornerSpots, keeperZone, cornerStart } from './ai.js';
+import { CORNER_SET, cornerOn, cornerPoints } from './cornerset.js';
 import { penaltyBox } from './actions.js';
 
 // Elfmeterpunkt: im Kleinfeld näher dran als auf dem großen Platz.
@@ -294,7 +295,8 @@ function keeperUp(m, team) {
 function lineUpCorner(m, team, taker) {
   keeperUp(m, team);
   const { pitch } = m;
-  const n = CORNER_ATTACKERS[pitch.format] ?? 0;
+  const real = cornerOn(m, 'place');
+  const n = real ? CORNER_SET.runs.length : CORNER_ATTACKERS[pitch.format] ?? 0;
   if (!n) return;
   const s = attackDir(m, team);
   const spots = cornerSpots(m, team);
@@ -318,7 +320,7 @@ function lineUpCorner(m, team, taker) {
   // Die Verteidiger: der nächste Gegenspieler stellt sich einen Meter torseitig in die Zone, in die der Angreifer einläuft.
   const taken = new Set();
   // Ein Verteidiger mehr als Angreifer: er sichert den ersten Pfosten (Raumdeckung), wie es die Abwehr bei Ecken tut.
-  const spots2 = placed.concat([{ pos: { x: spots[0].x, z: spots[0].z } }]);
+  const spots2 = real ? placed : placed.concat([{ pos: { x: spots[0].x, z: spots[0].z } }]);
   for (const a of spots2) {
     const d = m.players
       .filter((p) => p.team !== team && free(p) && !taken.has(p.id))
@@ -329,5 +331,14 @@ function lineUpCorner(m, team, taker) {
     d.pos.z = clamp(a.pos.z + Math.sign(-a.pos.z || 1) * 0.3, -zMax, zMax);
     d.pos.x = clampWallX(pitch, d.pos.x, d.pos.z);
     d.facing = { x: -s, z: 0 };
+  }
+  // Raumdecker vor dem Tor (cornerset.js): die nächsten freien Verteidiger, sie merken sich ihren Platz bis zum ersten Kontakt.
+  if (real) for (const z of cornerPoints(m, team, Math.sign(m.ball.pos.z) || 1, CORNER_SET.zones)) {
+    const d = m.players.filter((p) => p.team !== team && free(p) && !taken.has(p.id)).sort((x, y) => dist2d(x.pos, z) - dist2d(y.pos, z))[0];
+    if (!d) break;
+    taken.add(d.id);
+    Object.assign(d.pos, z);
+    d.facing = { x: -s, z: 0 };
+    (m.setPiece.zones ??= []).push({ id: d.id, ...z });
   }
 }

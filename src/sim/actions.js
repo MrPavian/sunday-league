@@ -36,6 +36,7 @@ import { opponentNear, topSpeed } from './context.js';
 import { choosePassTarget } from './options.js';
 import { perceptionFor } from './perception.js';
 import { TAKE, mustTurn } from './takeball.js';
+import { CORNER_SET, cornerOn, cornerPoints } from './cornerset.js';
 import { CONTACT, bump, staggers, steer } from './contact.js';
 import { KEEP, goalChance, keepOn, noteKeeper } from './keepreal.js';
 import { walkObstacles } from './shelter.js';
@@ -410,6 +411,7 @@ function cornerZone(m, p, kind) {
   const gx = s * pitch.halfLength;
   const side = Math.sign(p.pos.z) || 1;
   if (kind === 'short') return { x: p.pos.x - s * 3, z: p.pos.z - side * 3 };
+  if (cornerOn(m, 'aim')) return cornerPoints(m, p.team, side, [CORNER_SET.target[kind]])[0]; // echte Landepunkte (cornerset.js)
   if (kind === 'near') return { x: gx - s * 2, z: side * pitch.goalHalfWidth * 1.1 };
   return { x: gx - s * 3.5, z: -side * pitch.goalHalfWidth * 1.3 }; // langer Pfosten
 }
@@ -983,7 +985,8 @@ export function headerTouch(m) {
   // Faktor 0,6 gewählt, nicht gemessen; Maßstab war der Anteil der Ecken, aus denen ein Tor fällt (real rund 3–5 %).
   // Körper: Gegen den kräftigsten Decker im Nacken zählt der Unterschied (Mitte 0,5 = wie bisher, STRENGTH_FX.head).
   let duel = 1;
-  const duelFactor = crossDuel(m, p) ?? HEAD_DUEL.factor;
+  const cs = m.setPiece?.zones && cornerOn(m, 'guard') && p.team === m.setPiece.team && m.time - (m.setPiece.takenAt ?? -99) < 4; // Ecke wie echt (cornerset.js)
+  const duelFactor = crossDuel(m, p) ?? (cs ? CORNER_SET.duel : HEAD_DUEL.factor);
   for (const o of m.players) {
     if (o.team === p.team || o.role === 'gk' || o.state !== 'normal' || dist2d(o.pos, p.pos) >= HEAD_DUEL.dist) continue;
     const f = clamp(duelFactor + STRENGTH_FX.head * (strengthOf(p) - strengthOf(o)), 0.2, 1);

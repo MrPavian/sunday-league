@@ -83,6 +83,14 @@ Nutzervorgabe 2026-12-22: Ziel ist nicht der Durchschnitt, sondern die **Verteil
 wie hohe Siege und torreiche knappe Spiele; der Schwächere gewinnt auch mal; defensiv starke Teams (Catenaccio, aggressiv-defensiv
 wie Atlético Madrid) bestehen gegen offensiv starke; Teams mit einem „Lauf“ spielen über ihre Verhältnisse; Glück und Pech gehören dazu.
 Spieldauer Großfeld: 2 × 4 min (Nutzerentscheid 2026-12-22, vorher 2 × 5 min).
+Bekräftigt 2026-12-26: volle Bandbreite – torarme, knappe und torreiche Spiele –, aber auf realistischem Niveau. Jede Änderung wird deshalb an der
+ganzen Verteilung gemessen, nicht nur am Durchschnitt. Stand 2026-12-26 (744 Spiele Großfeld, alle Spielweisen) gegen 1.517 echte Ligaspiele
+(Premier League, La Liga, Serie A, Ligue 1, Saison 2015/16, [StatsBomb Open Data](https://github.com/statsbomb/open-data)):
+
+| Tore im Spiel | 0 | 1 | 2 | 3 | 4 | 5 | 6+ | Unentschieden | 1 Tor Abstand | 4+ Tore Abstand | Tore je Spiel |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| echt % | 8,0 | 18,3 | 24,7 | 21,0 | 15,0 | 7,3 | 5,7 | 26,5 | 36,8 | 6,3 | 2,63 |
+| Spiel % | 6,6 | 21,0 | 23,4 | 20,0 | 14,8 | 7,1 | 7,1 | 22,2 | 39,1 | 5,2 | 2,69 |
 
 6. **Ergebnisverteilung:** Unentschieden-Anteil, häufigste Ergebnisse und Ausreißer in der Größenordnung echter Ligen (Bezug unten),
    gemessen je Spielweisen-Paarung und über eine ganze Saison. Durchschnitt der Tore ist Spielwert (Nutzerentscheid), die Form der

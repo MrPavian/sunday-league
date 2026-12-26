@@ -1,5 +1,6 @@
 // KI des Torwarts: Stellung, Herauslaufen, Flanken, Abwurf.
 // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
+import { CORNER_SET, cornerOn } from '../cornerset.js';
 import { soft } from '../skill.js';
 import { clamp, dist2d, hypot, len, norm } from '../../core/math.js';
 import { BALL_AIR, ballSpeed, flightPath } from '../ball.js';
@@ -160,6 +161,7 @@ export function keeperIntent(m, p, dt) {
   if (crossing && sweep?.handsInBox) {
     const g = 9.81;
     const path = BALL_AIR.on ? flightPath(m) : null; // Bahn mit Luftwiderstand und Effet (Punkt 23)
+    const depth = m.setPiece?.zones && cornerOn(m, 'guard') && ball.lastTouch === m.setPiece.takerId ? CORNER_SET.claim : KEEPER_CLAIM.depth; // Ecke wie echt
     for (let i = 0, t = 0.05; path ? i < path.n : t <= 2.5; i++, t += 0.05) {
       const q = path?.at(i);
       if (q) t = q.t;
@@ -167,7 +169,7 @@ export function keeperIntent(m, p, dt) {
       if ((q ? q.vy : ball.vel.y - g * t) > 0 || y > KEEPER_CLAIM.height) continue;
       const sx = q ? q.x : ball.pos.x + ball.vel.x * t;
       const sz = q ? q.z : ball.pos.z + ball.vel.z * t;
-      if (Math.abs(sx - goalX) < KEEPER_CLAIM.depth && Math.abs(sz) < gw + 2 && dist2d(p.pos, { x: sx, z: sz }) <= KEEPER_CLAIM.speed * t + 0.6) {
+      if (Math.abs(sx - goalX) < depth && Math.abs(sz) < gw + 2 && dist2d(p.pos, { x: sx, z: sz }) <= KEEPER_CLAIM.speed * t + 0.6) {
         tx = sx;
         tz = sz;
       }
