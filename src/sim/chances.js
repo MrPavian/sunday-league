@@ -16,7 +16,12 @@
 // Spiele (Seeds 8200–8259) so verschoben, dass die Summe der xG den Toren aus Abschlüssen entspricht; nur übernommen, wo die
 // Abweichung größer als ihr 95-%-Intervall war (Hinterhof −0,37 ± 0,15, Park −0,36 ± 0,18, Großfeld +0,30 ± 0,21; die übrigen
 // fünf Plätze lagen innerhalb). Gilt auch für Stadion und Tribüne (Grundplatz `base`). Elfmeter bleiben fest.
+// big – eigenes Modell für Ticker und Auswertung (show) auf dem Großfeld mit Torwart nach echten Schüssen (keepreal.js KEEP), hergeleitet aus
+// 384 Spielen (Startwerte 9000–9391, 5.982 Abschlüsse, 999 Tore; Standardfehler 0,12 / 0,08 / 0,17 / 0,13). Winkel und Torwart brachten in der
+// Gegenprobe nichts dazu. Die Schusswahl der Spieler (ai/decide.js, boxplay.js) rechnet weiter mit dem Modell oben: darauf sind ihre Schwellen
+// eingemessen.
 import { attackDir } from './players.js';
+import { keepOn } from './keepreal.js';
 
 export const XG = {
   on: true,
@@ -25,6 +30,7 @@ export const XG = {
   // Korrektur je Platz (Logit). I8 (docs/BALANCING-QA-24-I8-XG.md, 2026-12-02): nach V1–V10 neu geeicht auf Tore ≈ xG je Platz
   // (je 200 Spiele KI gegen KI): Parkplatz 0,88 → 0,99, Rasenplatz 0,90 → 0,99, Sportplatz 0,77 → 0,96, Großfeld 0,86 → 0,98 Tore je xG.
   pitch: { hinterhof: -0.37, park: -0.36, parkplatz: -0.14, rasenplatz: -0.12, sportplatz: -0.29, grossfeld: 0.14 },
+  big: { base: 0.76, dist: -1.45, head: -1.28, block: -1.14 },
 };
 
 const sig = (x) => 1 / (1 + Math.exp(-x));
@@ -39,7 +45,7 @@ function toSegment(a, b, q) {
 }
 
 // Chancenqualität eines Abschlusses von p in dieser Lage (0 … 1).
-export function shotXg(m, p, { head = false, penalty = false } = {}) {
+export function shotXg(m, p, { head = false, penalty = false, show = false } = {}) {
   if (penalty) return XG.penalty;
   const goal = { x: attackDir(m, p.team) * m.pitch.halfLength, z: 0 };
   const dx = Math.abs(goal.x - p.pos.x), z = p.pos.z, w = m.pitch.goalHalfWidth;
@@ -53,6 +59,7 @@ export function shotXg(m, p, { head = false, penalty = false } = {}) {
     if (q.role === 'gk') keeper = Math.min(XG.keeperOffMax, s.d);
     else if (s.t >= 0 && s.t <= 1 && s.d < XG.blockLane) block++;
   }
+  if (show && keepOn(m, 'judge')) return sig(XG.big.base + XG.big.dist * (dist / 10) + (head ? XG.big.head : 0) + XG.big.block * Math.min(block, XG.blockMax));
   const x = (XG.pitch[m.pitch.base ?? m.pitch.id] ?? 0) + XG.base + XG.angle * angle + XG.dist * (dist / 10) + (head ? XG.head : 0) + XG.block * Math.min(block, XG.blockMax) + XG.keeperOff * keeper;
   return sig(x);
 }
@@ -81,7 +88,7 @@ export function feedChances(log, m, events = m.events, minute = null) {
       const p = m.players.find((q) => q.id === e.playerId);
       if (!p) continue;
       const penalty = e.type === 'shot' && m.penaltyKick === m.time;
-      const xg = shotXg(m, p, { head: e.type === 'header', penalty });
+      const xg = shotXg(m, p, { head: e.type === 'header', penalty, show: true });
       const lp = log.lastPass;
       const assist = lp && lp.team === p.team && lp.id !== p.id && m.time - lp.t <= XG.assist && lp.from ? { id: lp.id, from: { ...lp.from } } : null;
       const shot = {

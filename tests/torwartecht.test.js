@@ -4,6 +4,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 import { shotFor } from '../src/sim/ball.js';
+import { XG, shotXg } from '../src/sim/chances.js';
 import { KEEP, goalChance, keepOn, keeperSpot } from '../src/sim/keepreal.js';
 
 const was = KEEP.on;
@@ -73,4 +74,22 @@ describe('Torwart nach echten Schüssen', () => {
     expect(ecke).toBeGreaterThan(130);
     expect(goals(0.5, 0.95)).toBeLessThan(goals(0.5, 0.3) - 14);
   }, 240_000);
+});
+
+describe('Chancenwert mit diesem Torwart (chances.js XG.big)', () => {
+  it('nur für Anzeige und Auswertung: nah klar mehr als weit, die Schusswahl der Spieler rechnet unverändert', () => {
+    const m = createMatch({ seed: 5, pitch: big, human: false, aiCoach: false });
+    const s = attackDir(m, 0), p = m.players.find((q) => q.team === 0 && q.role === 'fwd');
+    m.players = [p, m.players.find((q) => q.team === 1 && q.role === 'gk')];
+    m.players[1].pos = { x: s * (HL - 2), y: 0, z: 0 };
+    const at = (d, o) => ((p.pos = { x: s * (HL - d), y: 0, z: 0 }), shotXg(m, p, o));
+    KEEP.on = true;
+    const ai = at(14), near = at(14, { show: true }), far = at(26, { show: true });
+    expect(near).toBeGreaterThan(0.18); // gemessen 11–16,5 m: 24 % Tore je Schuss (mit Gegnern in der Bahn)
+    expect(far).toBeLessThan(0.06); // gemessen ab 22 m: 1,5 %
+    expect(at(14, { show: true, penalty: true })).toBe(XG.penalty);
+    KEEP.on = false;
+    expect(at(14)).toBe(ai);
+    expect(at(14, { show: true })).toBe(ai);
+  });
 });

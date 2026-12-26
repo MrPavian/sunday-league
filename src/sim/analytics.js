@@ -108,7 +108,7 @@ export function stepAnalytics(m, dt) {
           if (!e.onGoal) openLoose(an, m, 'header', p.id);
           if (!e.onGoal) break;
         }
-        const xg = shotXg(m, p, { head: e.type === 'header', penalty: e.type === 'shot' && m.penaltyKick === m.time });
+        const xg = shotXg(m, p, { head: e.type === 'header', penalty: e.type === 'shot' && m.penaltyKick === m.time, show: true });
         add(an, p, 'shots');
         add(an, p, 'xg', xg);
         const lo = an.lastOk;
