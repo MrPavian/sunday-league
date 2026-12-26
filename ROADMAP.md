@@ -1062,6 +1062,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        schleppen, stützen die Hände in die Hüften, nach Verletzung hinken sie.
     b. **Richtungswechsel und Tempo:** Antritt mit Vorlage, Bremsschritt, Abstoppen und Drehen über den Außenfuß, Seitschritt statt
        Kreuzschritt, Rückwärtslauf, Kopf und Schultern drehen vor dem Körper zum Ball.
+       ✅ Rückwärtslauf und Seitschritt 2026-12-26 gebaut (vorgezogen, Nutzerwunsch; `render/player/heading.js`, Schalter `BACKSTEP`, nur
+       Darstellung, Spiel bitgleich): Wer langsam läuft, schaut zum Ball und geht rückwärts oder im Seitschritt (die Füße kreuzen nicht
+       mehr), erst zum schnellen Laufen dreht er sich um. Verteidiger seitwärts/rückwärts 3,6 → 24 % der Zeit, echt ~22–25 %
+       ([Premier League](https://pmc.ncbi.nlm.nih.gov/articles/PMC3778701/)). Einschalten: Nutzerentscheid nach Vergleichsvideo.
     c. **Schussstile:** Anlauf und Ausholen je Spieler (kurzes Ausholen, weiter Durchschwung, Vollspann mit Absprung, Schlenzer mit
        Körperlage), sichtbar passend zur Fußfläche; Freistoß- und Elfmeterrituale je Schütze (Schritte zurück, Verzögern).
     d. **Ballkontakte:** Annahme mit Brust, Oberschenkel, Sohle und Innenseite, Mitnahme in den Lauf, Abschirmen, Hacke, Direktpass,

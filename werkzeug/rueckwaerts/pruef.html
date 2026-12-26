@@ -1,0 +1,12 @@
+<!doctype html><body style="margin:0;background:#4c8a45"><canvas id="c"></canvas><script type="module">
+import * as THREE from 'three';
+import { createPlayerModel, animatePlayer } from '/src/render/PlayerModel.js';
+import { BACKSTEP } from '/src/render/player/heading.js';
+const W=1500,H=1180,r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setClearColor(0x4c8a45);r.autoClear=false;
+const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xffffff,0x667755,2.4));const d=new THREE.DirectionalLight(0xffffff,1.6);d.position.set(3,6,5);S.add(d);
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,-50,100);
+const look={skin:0xe0b090,hair:0x3a2a1a,height:1.02},kit={shirt:0xc0392b,shorts:0xffffff,socks:0xc0392b,pattern:'uni'};
+// Reihe: Tempo, Laufrichtung relativ zum Körper (rad), Blickwinkel der Figur
+window.reihen=(on,rows,view)=>{BACKSTEP.on=on;r.setScissorTest(false);r.setViewport(0,0,W,H);r.clear();const n=12,h=H/rows.length,w=W/n;rows.forEach(([v,dir],j)=>{const m=createPlayerModel(look,kit);S.add(m.group);m.group.rotation.y=view;const dt=1/60;let px=0,pz=0;const st=()=>{px+=Math.sin(view+dir)*v*dt;pz+=Math.cos(view+dir)*v*dt;m.group.position.set(px,0,pz);animatePlayer(m,{speed:v,dt,kickAnim:0,headAnim:0,holding:null,state:'normal'});};for(let i=0;i<150;i++)st();
+ for(let i=0;i<n;i++){for(let k=0;k<4;k++)st();const a=w/h;cam.left=-1.12*a;cam.right=1.12*a;cam.top=1.12;cam.bottom=-1.12;cam.position.set(px,3.2,pz+8);cam.lookAt(px,0.92,pz);cam.updateProjectionMatrix();r.setViewport(i*w,H-(j+1)*h,w,h);r.setScissor(i*w,H-(j+1)*h,w,h);r.setScissorTest(true);r.render(S,cam);}S.remove(m.group);});};window.bereit=1;
+</script>
