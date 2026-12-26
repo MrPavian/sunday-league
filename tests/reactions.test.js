@@ -85,7 +85,8 @@ describe('Reaktionen nach Schüssen und Toren', () => {
     expect(punchStyle(-0.5)).toBe('links');
     const seen = {};
     const add = (k) => (seen[k] = (seen[k] ?? 0) + 1);
-    for (const seed of [5, 6, 7]) {
+    // 6 statt 3 Spiele (Nutzer-OK 2026-12-26, Körperkontakt contact.js): In den Spielen 5–7 fängt der Torwart keinen Ball, in 30 Spielen 2,0 je Spiel.
+    for (const seed of [5, 6, 7, 8, 9, 10]) {
       const m = createMatch({ seed, pitch: PITCHES.rasenplatz, human: false, duration: 240, aiCoach: false });
       const held = {};
       while (m.phase !== 'ended') {

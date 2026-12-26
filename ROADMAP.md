@@ -955,6 +955,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ❌ **Mehr Flanken und Kopfbälle, 2026-12-26 gemessen und verworfen** (`docs/TAKTIK-KERN-18-FLANKEN.md`): Mehr Spiel über außen bringt
     +0,28 Kopfbälle aufs Tor, kostet aber 0,32 Tore je Spiel (816 Paarungen). Laufwege allein und ein Torwart, der bei Ecken seltener eingreift,
     ändern nichts. Offen: Bei Ecken ist die Abwehr zu selten zuerst am Ball (15 %, echt 54).
+    ✅ **Körperkontakt, 2026-12-26 auf allen Plätzen eingeschaltet** (`src/sim/contact.js` `CONTACT`, `docs/TAKTIK-KERN-19-KOERPERKONTAKT.md`,
+    `tests/koerperkontakt.test.js`): Abstand halten, vor dem Ballführenden abbremsen, Zusammenstöße kosten Tempo und lassen taumeln (3D). Großfeld:
+    Gegner näher als 0,6 m 137 → 41 je Spieler und Stunde (echt 47–50). 816 Paarungen: Tore 2,84 → 2,74, Spiele mit 5+ Toren 17,5 → 13,6 %.
+    Offen: Flügelspiel auf Asche evtl. schwächer (−0,4 ± 0,2, nicht gezielt nachgemessen).
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

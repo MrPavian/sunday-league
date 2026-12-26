@@ -78,10 +78,11 @@ describe('Spiel in den Strafraum (BOX_PLAY)', () => {
   // Anzahl je Spiel statt Anteil, 16 statt 8 Startwerte (Nutzerentscheid 2026-12-26): Mit dem Torwart nach echten Schüssen (keepreal.js KEEP)
   // schießen die Spieler auch ohne BOX_PLAY seltener von außen (7,3 → 2,7 je Spiel), der Anteil sagt nichts mehr aus. 96 Startwerte: 5,7 → 9,0
   // Schüsse aus dem Strafraum je Spiel, Anteil mit BOX_PLAY 61 % (echt 60).
+  // 24 statt 16 Startwerte, Schwelle +20 → +15 % (Nutzer-OK 2026-12-26, Körperkontakt contact.js): 48 Spiele +30 %, ohne Körperkontakt +28 %.
   it('mehr Schüsse aus dem Strafraum (gemessen über 96 Spiele 5,7 → 9,0 je Spiel)', () => {
     const count = (on) => withLayer(on, () => {
       let inn = 0;
-      for (let seed = 4500; seed < 4516; seed++) {
+      for (let seed = 4500; seed < 4524; seed++) {
         const m = createMatch({ seed, pitch, human: false, aiCoach: false });
         while (m.phase !== 'ended') {
           stepMatch(m, undefined, 1 / 60);
@@ -97,6 +98,6 @@ describe('Spiel in den Strafraum (BOX_PLAY)', () => {
       return inn;
     });
     const off = count(false), on = count(true);
-    expect(on).toBeGreaterThan(off * 1.2);
-  }, 960000);
+    expect(on).toBeGreaterThan(off * 1.15);
+  }, 1440000);
 });
