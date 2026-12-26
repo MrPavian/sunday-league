@@ -202,7 +202,8 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
    46 → 63 % (echt 60), geblockt 1 → 18 %, Ecken 1,3 → 2,5, Schüsse 13,4 → 15,8 je Spiel; 2,66 Tore, 25,8 % Spiele mit 0/1 Tor, 14,9 % mit 5+.
    ✅ **Kopfballtore 2026-12-24 eingeschaltet** (`HEAD_SHOT`, `TAKTIK-KERN-10-KOPFBALL.md`): 0,125 → 0,19 je Spiel, 2,78 Tore.
    ❌ **Mehr Flanken 2026-12-26 gemessen, verworfen** (`TAKTIK-KERN-18-FLANKEN.md`): mehr Spiel über außen bringt +0,28 Kopfbälle, kostet aber 0,32
-   Tore je Spiel. Torwart bei Ecken seltener am Ball: keine Wirkung. Offen: Abwehr bei Ecken zu selten zuerst am Ball (15 %, echt 54).
+   Tore je Spiel. Torwart bei Ecken seltener am Ball: keine Wirkung.
+   🔧 **Ecken wie echt 2026-12-26 gebaut, aus** (`CORNER_SET`, `TAKTIK-KERN-22-ECKEN.md`): Abwehr zuerst am Ball 15 → 30 % (echt 54).
 8. Physical Interaction: Balance/Stolpern nach Kontakt, Halten/Rempeln mit Wirkung (Foul getrennt).
    ✅ **2026-12-26 gebaut, gemessen, eingeschaltet** (`CONTACT`, `TAKTIK-KERN-19-KOERPERKONTAKT.md`, `tests/koerperkontakt.test.js`): Abstand,
    Stellen, Zusammenstoß mit Tempoverlust nach Kraft und Taumeln; Gegner näher als 0,6 m 137 → 41 je Spieler und Stunde (echt 47–50), 2,74 Tore.

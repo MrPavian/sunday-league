@@ -1,5 +1,6 @@
 // KI bei Standards: Einwurf, weiter Einwurf, Ecke, Freistoß.
 // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
+import { CORNER_SET, cornerOn, cornerPoints } from '../cornerset.js';
 import { clamp, dist2d, hypot } from '../../core/math.js';
 import { attackDir, clampToPitch, getPlayer } from '../players.js';
 
@@ -127,6 +128,7 @@ export function cornerSpots(m, team) {
   const gx = s * pitch.halfLength;
   const side = Math.sign(ball.pos.z) || 1;
   const gw = pitch.goalHalfWidth;
+  if (cornerOn(m, 'place')) return cornerPoints(m, team, side, CORNER_SET.runs); // Ecken wie echt (cornerset.js)
   // Auf dem Großfeld (Strafraum 16,5 m tief, Elfmeterpunkt 11 m) liegen die Laufziele weiter draußen als auf dem Kleinfeld.
   const k = Math.max(1, pitch.halfLength / 35);
   const pd = pitch.penaltyDistance ?? Math.min(6, pitch.halfLength * 0.3);

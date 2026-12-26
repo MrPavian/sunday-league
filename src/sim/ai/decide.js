@@ -22,6 +22,7 @@ import { WING_PLAY, WING_REBUILD, wingOn, wingRebuild, wingStyle } from '../wing
 import { BLOCK, blockEngage, blockedAhead } from '../block.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
 import { POSSESS, safeOption, spaceAhead } from '../possess.js';
+import { cornerChoice, cornerOn } from '../cornerset.js';
 import { calm, needOn } from '../need.js';
 import { TACTIC_CORE, coreHold, coreSafeOption, secureK } from '../tacticcore.js';
 import { PHIL, philKeep, safeOrder } from '../philosophy.js';
@@ -114,8 +115,8 @@ export function outfieldIntent(m, p, dt) {
     if (p.setPieceAction === 'cross' && dBall < 1.3) {
       p.setPieceAction = null;
       // Ecke der KI: meist hoch an den langen Pfosten, mal scharf an den ersten, mal kurz.
-      const r = m.rng.next();
-      p.pending = m.setPiece?.type === 'corner' && m.setPiece.takerId === p.id
+      const r = m.rng.next(), zone = cornerOn(m, 'aim') ? cornerChoice(r) : null; // cornerset.js
+      p.pending = zone && m.setPiece?.type === 'corner' && m.setPiece.takerId === p.id ? { type: 'pass', ...(zone === 'short' ? null : { lofted: 'cross', driven: zone === 'near' }), zone, ttl: 0.4 } : m.setPiece?.type === 'corner' && m.setPiece.takerId === p.id
         ? r < 0.5 ? { type: 'pass', lofted: 'cross', zone: 'far', ttl: 0.4 } : r < 0.8 ? { type: 'pass', lofted: 'cross', driven: true, zone: 'near', ttl: 0.4 } : { type: 'pass', zone: 'short', ttl: 0.4 }
         : { type: 'pass', lofted: 'cross', cone: -0.8, ttl: 0.4 };
     }

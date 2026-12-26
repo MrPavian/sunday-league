@@ -13,6 +13,7 @@ import { ROLE_PLAY } from '../roleplay.js';
 import { MIND, MIND_FX, mindOf, mindWeak } from '../mind.js';
 import { CAUGHT_TIME, keeperZone } from './common.js';
 import { ANTICIPATE, BOX_ATTACK, LOOSE_ACTIONS, anchor, boxGap, incomingPass, lurking, overlap, reachSpot, receiveSpot, supportSpot } from './support.js';
+import { CORNER_SET, cornerOn } from '../cornerset.js';
 import { CORNER_RUN, cornerSpots, cornerStart, longThrowPlan, longThrowSpots, throwInOffers } from './setplays.js';
 import { CROSS_MARK_GAP } from './keeper.js';
 import { INTENT, applyIntentDefence, updateIntent } from '../intent.js';
@@ -560,7 +561,8 @@ export function updateTactics(m, dt) {
     }
     if (m.pass?.cross && m.pass.team !== team && !ball.holder && (ball.pos.y > 0.5 || ball.vel.y > 1)) {
       let best = null;
-      for (const p of pool.slice(0, 4)) {
+      const guard = m.setPiece?.zones && cornerOn(m, 'guard') && ball.lastTouch === m.setPiece.takerId; // Ecke wie echt (cornerset.js)
+      for (const p of guard ? pool : pool.slice(0, 4)) {
         const spot = receiveSpot(m, p);
         const d = dist2d(p.pos, spot);
         if (!best || d < best.d) best = { p, spot, d };
@@ -570,6 +572,13 @@ export function updateTactics(m, dt) {
       // Adressaten der Flanke bis an den Kopfballpunkt. Vorher blieb die Deckung stehen, wo sie bei der Ausführung stand.
       const ownX = -attackDir(m, team) * pitch.halfLength;
       const used = new Set(best ? [best.p.id] : []);
+      if (guard) for (const z of m.setPiece.zones) {
+        const q = used.has(z.id) ? null : pool.find((d) => d.id === z.id);
+        if (!q) continue;
+        used.add(z.id);
+        const at = receiveSpot(m, q); // kommt der Ball in seinem Raum herunter, greift er ihn an
+        m.tactics[z.id] = dist2d(at, z) < CORNER_SET.go ? { type: 'receive', ...at } : { type: 'mark', x: z.x, z: z.z };
+      }
       const box = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.state === 'normal' && Math.abs(o.pos.x - ownX) < 18 && Math.abs(o.pos.z) < 20).sort((a, b) => (a.id === m.pass.targetId ? -1 : b.id === m.pass.targetId ? 1 : 0));
       for (const a of box) {
         const d = pool.filter((q) => !used.has(q.id)).sort((x, y) => dist2d(x.pos, a.pos) - dist2d(y.pos, a.pos))[0];

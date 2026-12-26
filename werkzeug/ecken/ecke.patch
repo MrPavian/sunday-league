@@ -1,6 +1,6 @@
-diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/actions.js src/sim/actions.js
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/actions.js f/src/sim/actions.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/actions.js	2026-12-26 18:26:57.000000000 +0000
-+++ src/sim/actions.js	2026-12-26 20:56:17.862193321 +0000
++++ f/src/sim/actions.js	2026-12-26 20:56:17.862193321 +0000
 @@ -36,6 +36,7 @@
  import { choosePassTarget } from './options.js';
  import { perceptionFor } from './perception.js';
@@ -27,9 +27,9 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/actions.js src
    for (const o of m.players) {
      if (o.team === p.team || o.role === 'gk' || o.state !== 'normal' || dist2d(o.pos, p.pos) >= HEAD_DUEL.dist) continue;
      const f = clamp(duelFactor + STRENGTH_FX.head * (strengthOf(p) - strengthOf(o)), 0.2, 1);
-diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/decide.js src/sim/ai/decide.js
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/decide.js f/src/sim/ai/decide.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/decide.js	2026-12-26 18:26:57.000000000 +0000
-+++ src/sim/ai/decide.js	2026-12-26 20:01:47.934413964 +0000
++++ f/src/sim/ai/decide.js	2026-12-26 20:01:47.934413964 +0000
 @@ -22,6 +22,7 @@
  import { BLOCK, blockEngage, blockedAhead } from '../block.js';
  import { ROLE_PLAY, roleOf } from '../roleplay.js';
@@ -49,9 +49,9 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/decide.js s
          ? r < 0.5 ? { type: 'pass', lofted: 'cross', zone: 'far', ttl: 0.4 } : r < 0.8 ? { type: 'pass', lofted: 'cross', driven: true, zone: 'near', ttl: 0.4 } : { type: 'pass', zone: 'short', ttl: 0.4 }
          : { type: 'pass', lofted: 'cross', cone: -0.8, ttl: 0.4 };
      }
-diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/keeper.js src/sim/ai/keeper.js
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/keeper.js f/src/sim/ai/keeper.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/keeper.js	2026-12-26 18:26:57.000000000 +0000
-+++ src/sim/ai/keeper.js	2026-12-26 20:30:39.404167166 +0000
++++ f/src/sim/ai/keeper.js	2026-12-26 20:30:39.404167166 +0000
 @@ -1,5 +1,6 @@
  // KI des Torwarts: Stellung, Herauslaufen, Flanken, Abwurf.
  // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
@@ -76,9 +76,9 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/keeper.js s
          tx = sx;
          tz = sz;
        }
-diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/setplays.js src/sim/ai/setplays.js
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/setplays.js f/src/sim/ai/setplays.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/setplays.js	2026-12-26 18:26:57.000000000 +0000
-+++ src/sim/ai/setplays.js	2026-12-26 20:01:47.933161022 +0000
++++ f/src/sim/ai/setplays.js	2026-12-26 20:01:47.933161022 +0000
 @@ -1,5 +1,6 @@
  // KI bei Standards: Einwurf, weiter Einwurf, Ecke, Freistoß.
  // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
@@ -94,9 +94,9 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/setplays.js
    // Auf dem Großfeld (Strafraum 16,5 m tief, Elfmeterpunkt 11 m) liegen die Laufziele weiter draußen als auf dem Kleinfeld.
    const k = Math.max(1, pitch.halfLength / 35);
    const pd = pitch.penaltyDistance ?? Math.min(6, pitch.halfLength * 0.3);
-diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js src/sim/ai/team.js
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js f/src/sim/ai/team.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js	2026-12-26 18:26:57.000000000 +0000
-+++ src/sim/ai/team.js	2026-12-26 20:23:57.595912118 +0000
++++ f/src/sim/ai/team.js	2026-12-26 21:32:31.054852195 +0000
 @@ -13,6 +13,7 @@
  import { MIND, MIND_FX, mindOf, mindWeak } from '../mind.js';
  import { CAUGHT_TIME, keeperZone } from './common.js';
@@ -105,7 +105,19 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js src
  import { CORNER_RUN, cornerSpots, cornerStart, longThrowPlan, longThrowSpots, throwInOffers } from './setplays.js';
  import { CROSS_MARK_GAP } from './keeper.js';
  import { INTENT, applyIntentDefence, updateIntent } from '../intent.js';
-@@ -560,7 +561,8 @@
+@@ -490,8 +491,9 @@
+           continue;
+         }
+         // Der Schütze selbst steht an der Fahne – er bekommt keinen Platz im Strafraum.
+-        if (boxSpots?.length && p.role !== 'def' && p.id !== sp.takerId) {
+-          const spot = boxSpots.shift();
++        const own = boxSpots && sp.runs ? sp.runs.indexOf(p.id) : -1; // Ecke wie echt (cornerset.js): jeder läuft auf den Platz, für den er steht
++        if (own >= 0 || (!sp?.runs && boxSpots?.length && p.role !== 'def' && p.id !== sp.takerId)) {
++          const spot = own >= 0 ? boxSpots[own] : boxSpots.shift();
+           m.tactics[p.id] = { type: cornerGo ? 'run' : 'support', ...clampToPitch(pitch, spot.x, spot.z, 0.5) };
+           continue;
+         }
+@@ -560,7 +562,8 @@
      }
      if (m.pass?.cross && m.pass.team !== team && !ball.holder && (ball.pos.y > 0.5 || ball.vel.y > 1)) {
        let best = null;
@@ -115,7 +127,7 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js src
          const spot = receiveSpot(m, p);
          const d = dist2d(p.pos, spot);
          if (!best || d < best.d) best = { p, spot, d };
-@@ -570,6 +572,13 @@
+@@ -570,6 +573,13 @@
        // Adressaten der Flanke bis an den Kopfballpunkt. Vorher blieb die Deckung stehen, wo sie bei der Ausführung stand.
        const ownX = -attackDir(m, team) * pitch.halfLength;
        const used = new Set(best ? [best.p.id] : []);
@@ -129,10 +141,10 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/ai/team.js src
        const box = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.state === 'normal' && Math.abs(o.pos.x - ownX) < 18 && Math.abs(o.pos.z) < 20).sort((a, b) => (a.id === m.pass.targetId ? -1 : b.id === m.pass.targetId ? 1 : 0));
        for (const a of box) {
          const d = pool.filter((q) => !used.has(q.id)).sort((x, y) => dist2d(x.pos, a.pos) - dist2d(y.pos, a.pos))[0];
-Only in src/sim: cornerset.js
-diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/setpieces.js src/sim/setpieces.js
+Only in f/src/sim: cornerset.js
+diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/setpieces.js f/src/sim/setpieces.js
 --- /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/setpieces.js	2026-12-26 18:26:57.000000000 +0000
-+++ src/sim/setpieces.js	2026-12-26 20:01:47.933383979 +0000
++++ f/src/sim/setpieces.js	2026-12-26 21:32:31.054035928 +0000
 @@ -6,6 +6,7 @@
  import { processSubs } from './squad.js';
  import { deficit, LATE, styleOf } from './plan.js';
@@ -141,7 +153,7 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/setpieces.js s
  import { penaltyBox } from './actions.js';
  
  // Elfmeterpunkt: im Kleinfeld näher dran als auf dem großen Platz.
-@@ -294,7 +295,8 @@
+@@ -294,17 +295,21 @@
  function lineUpCorner(m, team, taker) {
    keeperUp(m, team);
    const { pitch } = m;
@@ -151,7 +163,22 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/setpieces.js s
    if (!n) return;
    const s = attackDir(m, team);
    const spots = cornerSpots(m, team);
-@@ -318,7 +320,7 @@
+   const dropping = styleOf(m, team).fwdDrop >= 0.4; // „Stürmer lässt sich fallen“: Der Befehl gilt auch bei Ecken
+   const free = (p) => p.state === 'normal' && p.role !== 'gk' && p.id !== taker.id;
+   // Die Angreifer: wer schon am weitesten vorn steht, aber keine Abwehrspieler.
+-  const attackers = m.players
++  // Ecke wie echt (cornerset.js): die kopfballstärksten Verteidiger gehen mit nach vorn.
++  const backs = real ? m.players.filter((p) => p.team === team && free(p) && p.role === 'def').sort((a, b) => b.attrs.heading - a.attrs.heading).slice(0, CORNER_SET.backs) : [];
++  const attackers = backs.concat(m.players
+     .filter((p) => p.team === team && free(p) && p.role !== 'def' && !(dropping && p.role === 'fwd'))
+     .sort((a, b) => b.pos.x * s - a.pos.x * s)
+-    .slice(0, n);
++    .slice(0, n - backs.length));
++  if (real) m.setPiece.runs = attackers.map((p) => p.id);
+   const zMax = pitch.boundary === 'lines' ? pitch.halfWidth - 0.5 : pitch.halfWidth - 0.3;
+   const placed = [];
+   attackers.forEach((p, i) => {
+@@ -318,7 +323,7 @@
    // Die Verteidiger: der nächste Gegenspieler stellt sich einen Meter torseitig in die Zone, in die der Angreifer einläuft.
    const taken = new Set();
    // Ein Verteidiger mehr als Angreifer: er sichert den ersten Pfosten (Raumdeckung), wie es die Abwehr bei Ecken tut.
@@ -160,7 +187,7 @@ diff -ru /tmp/claude-0/s/856900208832/scratchpad/ng/basis/src/sim/setpieces.js s
    for (const a of spots2) {
      const d = m.players
        .filter((p) => p.team !== team && free(p) && !taken.has(p.id))
-@@ -330,4 +332,13 @@
+@@ -330,4 +335,13 @@
      d.pos.x = clampWallX(pitch, d.pos.x, d.pos.z);
      d.facing = { x: -s, z: 0 };
    }
