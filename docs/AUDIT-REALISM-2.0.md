@@ -197,6 +197,8 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
    ✅ **2026-12-24 gebaut, gemessen, eingeschaltet** (`BOX_PLAY`, `SHOT_BLOCK`, `TAKTIK-KERN-09-STRAFRAUM.md`): Schüsse aus dem Strafraum
    46 → 63 % (echt 60), geblockt 1 → 18 %, Ecken 1,3 → 2,5, Schüsse 13,4 → 15,8 je Spiel; 2,66 Tore, 25,8 % Spiele mit 0/1 Tor, 14,9 % mit 5+.
    ✅ **Kopfballtore 2026-12-24 eingeschaltet** (`HEAD_SHOT`, `TAKTIK-KERN-10-KOPFBALL.md`): 0,125 → 0,19 je Spiel, 2,78 Tore.
+   ❌ **Mehr Flanken 2026-12-26 gemessen, verworfen** (`TAKTIK-KERN-18-FLANKEN.md`): mehr Spiel über außen bringt +0,28 Kopfbälle, kostet aber 0,32
+   Tore je Spiel. Torwart bei Ecken seltener am Ball: keine Wirkung. Offen: Abwehr bei Ecken zu selten zuerst am Ball (15 %, echt 54).
 8. Physical Interaction: Balance/Stolpern nach Kontakt, Halten/Rempeln mit Wirkung (Foul getrennt).
 9. Torwart-Szenario-Test (identische Schüsse aus verschiedenen Winkeln).
    ✅ **2026-12-26 gebaut, gemessen, eingeschaltet** (`KEEP`, `TAKTIK-KERN-17-TORWART.md`, `tests/torwartecht.test.js`): Stellung, Halten und
