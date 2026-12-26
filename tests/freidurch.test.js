@@ -53,9 +53,11 @@ describe('Frei durch', () => {
   it('wer frei durch ist, spielt kaum noch ab', () => {
     // 4 Spiele statt 1 (Nutzer-OK 2026-12-23): Mit dem Abwehr-Paket (TACTIC_CORE) war Spiel 0 das schwächste von 24 (10 → 7 Pässe);
     // über 24 Spiele 295 → 60 (vorher 277 → 42). Die Grenze (höchstens halb so viele) bleibt, die Mindestzahl wächst mit (5 → 20).
-    const sum = (on) => [0, 1, 2, 3].reduce((a, k0) => a + passesWhenFree(on, k0), 0);
+    // 8 statt 4 Spiele, Grenze bleibt, Mindestzahl wächst mit (20 → 40) (Nutzer-OK 2026-12-26, Ecken cornerset.js): 24 Spiele 193 → 68, mit alter Ecke
+    // 207 → 70; grundlos an schlug der Test in 18 %, jetzt in 8 %.
+    const sum = (on) => [0, 1, 2, 3, 4, 5, 6, 7].reduce((a, k0) => a + passesWhenFree(on, k0), 0);
     const off = sum(false), on = sum(true);
-    expect(off).toBeGreaterThan(20);
+    expect(off).toBeGreaterThan(40);
     expect(on).toBeLessThan(off * 0.5);
-  }, 480000);
+  }, 960000);
 });
