@@ -8,7 +8,7 @@
 // Orte: m vor der Torlinie, m zur Seite der Ecke hin. Zahlen aus den Daten oben, Raumdecker und Laufwege Spielwerte.
 import { attackDir } from './players.js';
 
-export const CORNER_SET = { on: false, minFormat: 11, place: true, aim: true, guard: true, go: 4, claim: 5.5,
+export const CORNER_SET = { on: false, minFormat: 11, place: true, aim: true, guard: true, go: 4, claim: 3.5,
   runs: [[5, 5], [6, 1], [6.5, -4], [9.5, 0], [14, -2]], zones: [[2.5, 3.5], [5, 4], [5, 0.5], [5, -3.5]],
   target: { near: [5, 5], mid: [5.5, 1.5], far: [6.5, -4] } };
 export const cornerOn = (m, part) => CORNER_SET.on && CORNER_SET[part] && (m.pitch.format ?? 5) >= CORNER_SET.minFormat;
