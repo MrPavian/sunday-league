@@ -969,7 +969,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     (echt 2,63 und 26,3 %). Nachgemessen: Konter und Mauern je Spiel 0,2 Tore schwächer als der Rest, vier Gegenmittel ohne klare Wirkung.
     Offen: Mitspieler stehen zu oft nah am eigenen Ballführenden (36 % der Zeit, echt 10; zwei Regeln verworfen, sie kosten Tore).
     🔧 **Ecken wie im echten Spiel, 2026-12-26 gebaut, aus** (Großfeld, `src/sim/cornerset.js` `CORNER_SET`, `docs/TAKTIK-KERN-22-ECKEN.md`,
-    `tests/ecken_echt.test.js`): 9 statt 5 Verteidiger im Strafraum (echt 9), Abwehr zuerst am Ball 15 → 30 % (echt 54). Nutzerentscheid offen.
+    `tests/ecken_echt.test.js`): 6 gegen 9 statt 3 gegen 5 im Strafraum (echt 5,5 gegen 9), Abwehr zuerst am Ball 15 → 32 % (echt 54), Tore gleich. Nutzerentscheid offen.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

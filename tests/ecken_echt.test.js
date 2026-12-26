@@ -35,15 +35,26 @@ describe('Ecken wie im echten Spiel', () => {
     expect(cornerOn({ pitch: PITCHES.grossfeld }, 'place')).toBe(false);
   });
 
-  it('eingeschaltet stehen mindestens 8 Verteidiger und 4 Angreifer im Strafraum, vier davon als Raumdecker auf ihrem Platz', () => {
+  it('eingeschaltet stehen mindestens 8 Verteidiger und 5 Angreifer im Strafraum, die Raumdecker auf ihrem Platz', () => {
     CORNER_SET.on = true;
     const m = firstCorner('grossfeld', [900, 902, 903, 904, 905]);
     expect(m).not.toBeNull();
     const att = m.setPiece.team;
     expect(inBox(m, 1 - att)).toBeGreaterThanOrEqual(8);
-    expect(inBox(m, att)).toBeGreaterThanOrEqual(4);
+    expect(inBox(m, att)).toBeGreaterThanOrEqual(5);
     expect(m.setPiece.zones).toHaveLength(CORNER_SET.zones.length);
     for (const z of m.setPiece.zones) expect(dist2d(m.players.find((p) => p.id === z.id).pos, z)).toBeLessThan(1);
+  }, 240000);
+
+  it('zwei Verteidiger gehen mit nach vorn, die anderen bleiben hinten', () => {
+    CORNER_SET.on = true;
+    const m = firstCorner('grossfeld', [900, 902, 903, 904, 905]);
+    const runners = m.setPiece.runs.map((id) => m.players.find((p) => p.id === id));
+    expect(runners).toHaveLength(CORNER_SET.runs.length);
+    const backs = m.players.filter((p) => p.team === m.setPiece.team && p.role === 'def');
+    const up = backs.filter((p) => runners.includes(p));
+    expect(up).toHaveLength(CORNER_SET.backs);
+    expect(Math.min(...up.map((p) => p.attrs.heading))).toBeGreaterThanOrEqual(Math.max(...backs.filter((p) => !up.includes(p) && p.id !== m.setPiece.takerId).map((p) => p.attrs.heading)));
   }, 240000);
 
   it('Orte liegen gespiegelt vor dem richtigen Tor, die Zielzonen im Strafraum', () => {
