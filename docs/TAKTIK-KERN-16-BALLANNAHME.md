@@ -1,6 +1,6 @@
 # Taktik-Kern 16 – Wahrnehmung: Ball annehmen und abbremsen vor dem Rückpass (2026-12-25)
 
-Audit P1 Punkt 5 („Awareness: `PERCEPTION` mit Kern messen“), Nutzerentscheid 2026-12-25. Nur Großfeld. Code: `src/sim/takeball.js`
+Audit P1 Punkt 5 („Awareness: `PERCEPTION` mit Kern messen“). **Eingeschaltet 2026-12-26 (Nutzerentscheid).** Nur Großfeld. Code: `src/sim/takeball.js`
 (`TAKE`), `src/sim/ai/decide.js`, `src/sim/actions.js`. Test: `tests/ballannahme.test.js`.
 
 Quellen für „echt“: [Metrica Sports Sample Data](https://github.com/metrica-sports/sample-data) (2 Spiele, 25 Bilder je Sekunde, alle
@@ -76,3 +76,19 @@ sieben zwischen −0,11 und +0,23 Toren je Spiel (vorher −0,19 bis +0,24).
 
 Trainerbefehle (24 Spiele): „Sicher“ bringt 17 % mehr eigene Pässe (93 → 109, in 23 von 24 Spielen mehr), der Hinweis zum Pressing kommt
 in jedem Spiel (1–4 Mal).
+
+Alle Tests mit der Regel: zwei von rund 1.990 knapp rot, beide auf wenigen Spielen. Mit je 96 Startwerten nachgespielt:
+
+| Befehl | ohne Regel | mit Regel |
+|---|---|---|
+| „Tempo rein“: Steilpässe je Spiel ohne → mit Befehlswirkung | 3,49 → 5,54 (× 1,59 ± 0,10) | 2,72 → 4,83 (× 1,78 ± 0,12) |
+| „Über außen“: Flanken ins Leere je Spiel | 0,76 → 0,21 (× 0,27 ± 0,08) | 0,73 → 0,30 (× 0,41 ± 0,09) |
+
+Beide Befehle wirken weiter; der Unterschied zwischen den Ständen ist nicht gesichert (95 %: −0,10 … +0,50 bzw. −0,08 … +0,37). Tests angepasst
+(Nutzerentscheid 2026-12-26): `temporein` 24 statt 8 Startwerte, `wideroute` 48 statt 24 Startwerte und höchstens 60 statt 50 % ins Leere.
+
+## 6. Offen
+
+- Direktspiel liegt mit 39 % noch über echt (21 %), die Zeit am Ball mit 0,5 s unter echt (1,2 s): Mehr kostet Pässe oder Tore (Abschnitt 4).
+- Rund 21 Pässe weniger je Spiel, Schüsse nach vier und mehr Pässen 34,5 → 31,3 % (echt 57 %).
+- Der Wert Übersicht hat weiterhin keine messbare Wirkung auf das Ergebnis.

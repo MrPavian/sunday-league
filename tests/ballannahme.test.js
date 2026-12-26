@@ -25,6 +25,11 @@ function scene({ gap = 12, pitch = PITCHES.grossfeld, seed = 4 } = {}) {
 }
 
 describe('Ball annehmen', () => {
+  it('Schalter an, mit Abbremsen (Nutzerentscheid 2026-12-26)', () => {
+    expect(keep).toBe(true);
+    expect(TAKE.turn.on).toBe(true);
+  });
+
   // 400 Annahmen je Abstand; Standardfehler höchstens 2,5 Punkte, geprüft auf ±8.
   const direct = (gap) => {
     const { m, p } = scene({ gap });

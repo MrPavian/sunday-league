@@ -1,5 +1,5 @@
-// Ball annehmen statt sofort weiterleiten, abbremsen vor dem Rückpass (docs/TAKTIK-KERN-16-BALLANNAHME.md). Schalter TAKE, aus = wie
-// vorher (bitgleich). Nur Großfeld. Vergleich: Metrica Sample Data, 2 echte Spiele mit allen Laufwegen, 1.250 Pässe nach einer Annahme.
+// Ball annehmen statt sofort weiterleiten, abbremsen vor dem Rückpass (docs/TAKTIK-KERN-16-BALLANNAHME.md). Schalter TAKE, an seit
+// 2026-12-26 (Nutzerentscheid). Nur Großfeld. Vergleich: Metrica Sample Data, 2 echte Spiele mit allen Laufwegen, 1.250 Pässe nach einer Annahme.
 //   Annehmen: Der Empfänger spielt nur so oft direkt weiter (binnen 0,3 s) wie echte Spieler beim gleichen Abstand des nächsten Gegners;
 //             sonst nimmt er den Ball mit und entscheidet nach think s. Echt 21 % direkt, vorher im Spiel 60 %.
 //     at     – Abstand des nächsten Gegners (m), Mitte der ausgezählten Klassen unter 3 / 3–5 / 5–8 / über 8 m
@@ -9,7 +9,7 @@
 //   Abbremsen (turn): Liegt das Ziel mehr als angle Grad neben der Laufrichtung, wird erst auf v m/s abgebremst, dann gespielt; der Auftrag
 //             gilt wait s. Pässe im Lauf nach hinten (über 100°) echt 5,6 % aller Pässe, vorher 13,3 %. Spielwerte.
 
-export const TAKE = { on: false, at: [2.5, 4, 6.5, 10], direct: [0.59, 0.36, 0.19, 0.05], think: [0.45, 0.45, 0.55, 0.8], spread: 0.5, turn: { on: true, angle: 110, v: 1, wait: 1 } };
+export const TAKE = { on: true, at: [2.5, 4, 6.5, 10], direct: [0.59, 0.36, 0.19, 0.05], think: [0.45, 0.45, 0.55, 0.8], spread: 0.5, turn: { on: true, angle: 110, v: 1, wait: 1 } };
 
 const big = (m) => (m.pitch.base ?? m.pitch.id) === 'grossfeld';
 

@@ -37,7 +37,7 @@ describe('Befehl Tempo rein', () => {
 
   it('mehr Steilpässe', () => {
     let off = 0, on = 0;
-    for (const seed of [35001, 35002, 35003, 35004, 35005, 35006, 35007, 35008]) {
+    for (let seed = 35001; seed < 35025; seed++) { // 24 statt 8 Startwerte (Nutzerentscheid 2026-12-26; mit 8 zu wenige Steilpässe für die Schwelle)
       off += throughPasses(false, seed);
       on += throughPasses(true, seed);
     }

@@ -944,6 +944,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     kontern sie. Direkte Duelle −0,13 → +0,02 Tore, Pässe 137 → 152; alle Spiele zusammen 2,77 → 2,72 Tore, 0:0 5,6 → 7,5 %. Für alle
     Spielweisen kostete es 0,2–0,8 Tore und wurde verworfen: die vielen schnellen Schüsse nach Ballgewinnen (18 %, echt 4) sind
     größtenteils der Preis von 2 × 4 min.
+    ✅ **Ball annehmen und abbremsen, 2026-12-26 eingeschaltet** (`src/sim/takeball.js` `TAKE`, `docs/TAKTIK-KERN-16-BALLANNAHME.md`,
+    `tests/ballannahme.test.js`): Ob direkt gespielt wird, entscheidet der Abstand des Gegners nach echten Anteilen; vor Pässen nach hinten
+    bremst der Spieler ab. Großfeld (1.600 Spiele): direkt weitergeleitet 61 → 39 % (echt 21), im Lauf nach hinten 13,3 → 6,8 % (echt 5,6),
+    Tore 2,81 → 2,82, Pässe 226 → 205. Der alte Schalter `PERCEPTION` bleibt aus (ohne Wirkung).
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

@@ -11,7 +11,7 @@ for f in glob.glob('echt/*.json'):
 S=[]
 for f in glob.glob('s_[0-3].json'):
     for r in json.load(open(f)):
-        if r[4] is None: continue
+        if r[4] is None or r[10]: continue
         s=1 if r[1]>=0 else -1;S.append((r[0],r[1]*s,r[2],r[3]*s,r[4]*s,r[-1],r[6]))
 def show(n,Q):
     print(n,len(Q),'Schüsse, aufs Tor',sum(q[5]!='Other' for q in Q),'Quote aufs Tor %.0f %%'%(100*sum(q[5]=='Goal' for q in Q)/max(1,sum(q[5]!='Other' for q in Q))))
