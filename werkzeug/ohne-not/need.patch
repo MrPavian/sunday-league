@@ -1,0 +1,95 @@
+diff -ruN code/src/sim/ai/decide.js a/src/sim/ai/decide.js
+--- code/src/sim/ai/decide.js	2026-12-26 17:14:05.658726647 +0000
++++ a/src/sim/ai/decide.js	2026-12-26 17:19:01.612781956 +0000
+@@ -22,6 +22,7 @@
+ import { BLOCK, blockEngage, blockedAhead } from '../block.js';
+ import { ROLE_PLAY, roleOf } from '../roleplay.js';
+ import { POSSESS, safeOption, spaceAhead } from '../possess.js';
++import { NEED, calm, needOn } from '../need.js';
+ import { TACTIC_CORE, coreHold, coreSafeOption, secureK } from '../tacticcore.js';
+ import { PHIL, philKeep, safeOrder } from '../philosophy.js';
+ import { DEEP_PASS, deepOn } from '../deeppass.js';
+@@ -259,8 +260,9 @@
+   if (LINE_DROP.on && p.role === 'def' && pitch.offside && (t.type === 'zone' || t.type === 'mark') && -dx * attackDir(m, p.team) > LINE_DROP.from) return { move: n, sprint: p.stamina > 0.25 };
+   const k = urgent || run || backOn ? Math.min(1, d / 2) : offer ? Math.min(1, d / 2) : Math.min(1, d / 3) * 0.75;
+   // Nachrücken (CATCH_UP, #19): Mittelfeldspieler weit hinter seinem Platz vor dem Ball sprintet nach.
+-  if (CATCH_UP.on && offer && p.role === 'mid' && dx * attackDir(m, p.team) > CATCH_UP.lag && p.stamina > CATCH_UP.minSt) return { move: n, sprint: true };
+-  return { move: { x: n.x * k, z: n.z * k }, sprint: (backOn ? d > 1 : d > (urgent ? 5 : run ? 3 : offer ? SUPPORT_FREE.sprint : 9)) && p.stamina > (backOn ? 0.25 : 0.35) };
++  const out = CATCH_UP.on && offer && p.role === 'mid' && dx * attackDir(m, p.team) > CATCH_UP.lag && p.stamina > CATCH_UP.minSt ? { move: n, sprint: true }
++    : { move: { x: n.x * k, z: n.z * k }, sprint: (backOn ? d > 1 : d > (urgent ? 5 : run ? 3 : offer ? SUPPORT_FREE.sprint : 9)) && p.stamina > (backOn ? 0.25 : 0.35) };
++  return NEED.on && !backOn && (needOn(m, 'pace') || needOn(m, 'turn')) ? calm(m, p, t, d, n, out) : out; // nicht ohne Not rennen (need.js)
+ }
+ 
+ // Dribbeln: Richtung Tor (leicht versetzt auf die Zielseite), Gegnern vor sich
+diff -ruN code/src/sim/ai/support.js a/src/sim/ai/support.js
+--- code/src/sim/ai/support.js	2026-12-26 17:14:05.658785424 +0000
++++ a/src/sim/ai/support.js	2026-12-26 17:19:01.613087421 +0000
+@@ -1,5 +1,6 @@
+ // KI ohne Ball: Ankerpunkt, Freilaufen, Läufe in den Strafraum, wo der Ball erreicht wird.
+ // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
++import { NEED, needCost } from '../need.js';
+ import { clamp, dist2d, hypot, len } from '../../core/math.js';
+ import { BALL_AIR, BALL_RADIUS, BOARD_BOUNCE, flightPath, rollDistance } from '../ball.js';
+ import { attackDir, clampToPitch, distToSegment, getPlayer } from '../players.js';
+@@ -410,6 +411,7 @@
+     if (!back && (st.focus || st.channel)) score += laneScore(m, p, st, c, WIDE_ROUTE.on && WIDE_ROUTE.fwdBox && p.role === 'fwd') * 0.9;
+     // Nicht auf den Ballführenden drauflaufen: Anspielstation heißt Abstand (Spielwert), sonst Gewühle am Ball.
+     if (SUPPORT_FREE.on && !back) score -= Math.max(0, SUPPORT_FREE.near - dist2d(c, ball.pos)) * 0.5;
++    if (NEED.on && !a.box) score -= needCost(m, p, c); // nicht umkehren, nicht zum Ballführenden (need.js)
+     if (demands) for (const o of m.players) if (o.team !== p.team && dist2d(o.pos, c) < 3) score -= 0.4; // Spielmacher sucht sich freie Räume
+     const nearK = ATTACK_SET.on && ATTACK_SET.ahead && p.role === 'fwd' && ball.pos.x * s > 0 ? ATTACK_SET.nearK : 1;
+     for (const o of m.players) {
+diff -ruN code/src/sim/need.js a/src/sim/need.js
+--- code/src/sim/need.js	1970-01-01 00:00:00.000000000 +0000
++++ a/src/sim/need.js	2026-12-26 17:19:01.613087421 +0000
+@@ -0,0 +1,50 @@
++// Was Spieler nicht tun sollen (Audit P1 Punkt 6, Realism Spec Kap. 5 „Negative Decision System“, docs/TAKTIK-KERN-21-OHNE-NOT.md).
++// Schalter NEED, nur Großfeld, aus = wie vorher (bitgleich). Diagnose (24 Spiele gegen zwei echte Spiele, Metrica Sports): Echte
++// Spieler laufen umso langsamer, je weiter der Ball weg ist (ohne Ball 5–10 m: 2,4 m/s, über 40 m: 1,9 m/s); im Spiel laufen alle
++// überall etwa 4 m/s, mehr als 25 m vom Ball weg sind sie 22–27 % der Zeit über 20 km/h (echt 1 %) und kehren 4-mal je Minute um.
++//   pace – nicht rennen, wo Laufen reicht: Ab near m vom Ball zählt, bis wann der Platz gebraucht wird (bis zu T s ab far m);
++//          Tempo = Weg / Zeit, mindestens vMin. Ausnahmen (Not): geschlagener Verteidiger, Läufe in Strafraum und Tiefe, Fallen.
++//   turn – nicht hin und her: Wer weg vom Ball umkehren müsste (mehr als 100°, schneller als vTurn), läuft erst aus und t s höchstens
++//          im Tempo v.
++//   back – nicht umkehren für einen kaum besseren Platz: Freilaufplätze entgegen der Laufrichtung kosten k (ai/support.js).
++//   room – nicht zum eigenen Ballführenden: Freilaufplätze näher als near m an ihm kosten k je m (ai/support.js).
++// near, far, T, t, k, v sind Spielwerte.
++import { clamp, dist2d } from '../core/math.js';
++import { attackDir } from './players.js';
++import { topSpeed } from './context.js';
++
++export const NEED = { on: false, minFormat: 11, pace: { on: true, near: 10, far: 30, T: 4, vMin: 1.2 }, turn: { on: false, near: 10, vTurn: 2, t: 0.8, v: 2 }, back: { on: false, k: 2 }, room: { on: false, near: 8, k: 0.5 } };
++export const needOn = (m, part) => NEED.on && NEED[part].on && (m.pitch.format ?? 5) >= NEED.minFormat;
++
++// Laufentscheidung out ({ move, sprint }) eines Spielers ohne Ball auf dem Weg zu Auftrag t (d m entfernt, Richtung n) beruhigen.
++export function calm(m, p, t, d, n, out) {
++  if ((t.type !== 'zone' && t.type !== 'support') || t.box || t.burst) return out;
++  const db = dist2d(p.pos, m.ball.pos), s = attackDir(m, p.team);
++  // Geschlagener Verteidiger: Der Ball ist näher am eigenen Tor als er.
++  if (t.type === 'zone' && p.role === 'def' && (m.ball.pos.x - p.pos.x) * s < 0) return out;
++  const vTrot = topSpeed(p) * (0.72 + 0.28 * p.stamina), mag = Math.hypot(out.move.x, out.move.z);
++  let v = Infinity;
++  if (NEED.pace.on) {
++    const w = clamp((db - NEED.pace.near) / (NEED.pace.far - NEED.pace.near), 0, 1);
++    if (w > 0) v = Math.max(NEED.pace.vMin, d / (NEED.pace.T * w));
++  }
++  if (NEED.turn.on && db > NEED.turn.near) {
++    const sp = Math.hypot(p.vel.x, p.vel.z);
++    if (sp > NEED.turn.vTurn && (p.vel.x * n.x + p.vel.z * n.z) / sp < -0.17) p.turnAt = m.time;
++    if (m.time - (p.turnAt ?? -9) < NEED.turn.t) v = Math.min(v, NEED.turn.v);
++  }
++  if (v >= vTrot * 1.28) return out;
++  const k = Math.min(mag, v / vTrot);
++  return { move: { x: n.x * k, z: n.z * k }, sprint: out.sprint && v > vTrot };
++}
++
++// Abzug für einen Freilaufplatz c (ai/support.js): entgegen der Laufrichtung, zu nah am eigenen Ballführenden.
++export function needCost(m, p, c) {
++  let v = 0;
++  if (needOn(m, 'room')) v += Math.max(0, NEED.room.near - dist2d(c, m.ball.pos)) * NEED.room.k;
++  if (needOn(m, 'back')) {
++    const sp = Math.hypot(p.vel.x, p.vel.z), dx = c.x - p.pos.x, dz = c.z - p.pos.z, l = Math.hypot(dx, dz);
++    if (sp > 2 && l > 0.5) v += Math.max(0, -(p.vel.x * dx + p.vel.z * dz) / (sp * l)) * NEED.back.k;
++  }
++  return v;
++}
