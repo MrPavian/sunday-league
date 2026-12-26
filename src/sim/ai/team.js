@@ -491,8 +491,9 @@ export function updateTactics(m, dt) {
           continue;
         }
         // Der Schütze selbst steht an der Fahne – er bekommt keinen Platz im Strafraum.
-        if (boxSpots?.length && p.role !== 'def' && p.id !== sp.takerId) {
-          const spot = boxSpots.shift();
+        const own = boxSpots && sp.runs ? sp.runs.indexOf(p.id) : -1; // Ecke wie echt (cornerset.js): jeder läuft auf den Platz, für den er steht
+        if (own >= 0 || (!sp?.runs && boxSpots?.length && p.role !== 'def' && p.id !== sp.takerId)) {
+          const spot = own >= 0 ? boxSpots[own] : boxSpots.shift();
           m.tactics[p.id] = { type: cornerGo ? 'run' : 'support', ...clampToPitch(pitch, spot.x, spot.z, 0.5) };
           continue;
         }

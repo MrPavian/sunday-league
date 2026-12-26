@@ -18,7 +18,8 @@ Metrica: 15 weite Ecken in nur zwei Spielen ([Sample Data](https://github.com/me
 
 ## 2. Lösung
 
-- **Besetzung (`place`):** 5 Angreifer laufen ein, jedem steht ein Verteidiger gegenüber, 4 weitere decken Räume vor dem Tor.
+- **Besetzung (`place`, `backs`):** 6 Angreifer laufen ein, darunter die zwei kopfballstärksten Verteidiger; jedem steht ein Verteidiger gegenüber,
+  3 weitere decken Räume vor dem Tor. Auch in den echten Ecken bleibt meist nur ein Feldspieler weiter als 30 m vom Tor weg (Metrica).
 - **Zielorte (`aim`):** erster Pfosten 35 %, Mitte 47 %, langer Pfosten 18 % der hohen Ecken, wie die echten Landepunkte. 20 % bleiben kurz.
 - **Raumdecker (`guard`, `go`):** bleiben in ihrem Raum und greifen den Ball an, wenn er höchstens 4 m daneben herunterkommt (Spielwert).
 - **Torwart (`claim`):** läuft Ecken nur noch bis 3,5 m vor der Linie entgegen, sonst 5,5 m (Spielwert).
@@ -26,30 +27,36 @@ Metrica: 15 weite Ecken in nur zwei Spielen ([Sample Data](https://github.com/me
 
 ## 3. Hohe Ecken (je 144 gleiche Spiele)
 
-| | bisher | neu, `duel` 0,6 | neu, `duel` 0,8 | neu, `duel` 1 | echt |
-|---|---|---|---|---|---|
-| Verteidiger im Strafraum | 4,8 | 8,9 | 8,9 | 8,9 | 9,0 |
-| Abwehr zuerst am Ball | 15 % | 32 % | 30 % | 30 % | 54 % |
-| Torwart zuerst am Ball | 36 % | 23 % | 23 % | 23 % | 12 % |
-| Angreifer köpft zuerst aufs Tor | 19 % | 17 % | 21 % | 23 % | 17 % |
-| keiner, aus | 17 % | 12 % | 12 % | 11 % | 1 % |
-| Tor binnen 8 s | 9,5 % | 3,6 % | 6,9 % | 7,2 % | 3,5 % |
-| Tore nach hohen Ecken je Spiel | 0,17 | 0,07 | 0,13 | 0,14 | 0,26 |
+Fassung A: 5 Angreifer ohne Verteidiger, 4 Raumdecker. Fassung B (jetzt im Code): 6 Angreifer mit zwei Verteidigern, 3 Raumdecker.
 
-Stufen auf dem Weg dorthin (Abwehr / Torwart zuerst am Ball): nur Besetzung 10 / 47 %, nur Zielorte 21 / 25 %, beides 26 / 31 %, mit angreifenden
+| | bisher | A, `duel` 0,6 | A, `duel` 0,8 | B, `duel` 0,6 | **B, `duel` 0,8** | echt |
+|---|---|---|---|---|---|---|
+| Angreifer im Strafraum | 3,4 | 4,0 | 4,0 | 6,1 | **6,1** | 5,5 |
+| Verteidiger im Strafraum | 4,8 | 8,9 | 8,9 | 9,0 | **9,0** | 9,0 |
+| Abwehr zuerst am Ball | 15 % | 32 % | 30 % | 33 % | **32 %** | 54 % |
+| Torwart zuerst am Ball | 36 % | 23 % | 23 % | 23 % | **23 %** | 12 % |
+| Angreifer köpft zuerst aufs Tor | 19 % | 17 % | 21 % | 19 % | **23 %** | 17 % |
+| keiner, aus | 17 % | 12 % | 12 % | 11 % | **10 %** | 1 % |
+| Tor binnen 8 s | 9,5 % | 3,6 % | 6,9 % | 7,5 % | **9,0 %** | 3,5 % |
+| Tore nach hohen Ecken je Spiel | 0,17 | 0,07 | 0,13 | 0,15 | **0,17** | 0,26 |
+
+Stufen auf dem Weg zu A (Abwehr / Torwart zuerst am Ball): nur Besetzung 10 / 47 %, nur Zielorte 21 / 25 %, beides 26 / 31 %, mit angreifenden
 Raumdeckern 27 / 30 % (Umkreis 7 m: 31 / 29 %), mit Torwart bis 3,5 m 32 / 23 % (bis 2,5 m: 32 / 24 %).
 
-## 4. Torverteilung (504 gleiche Paarungen, sieben Spielweisen)
+## 4. Torverteilung (744 gleiche Paarungen, sieben Spielweisen)
 
 Ein kurzes Spiel hat nur 1,9 hohe Ecken, ein echtes 7,5. Mit der echten Torquote je Ecke fallen deshalb zu wenige Tore nach Ecken je Spiel, und Spiele
-mit vielen Toren werden seltener. Darum köpfen die Angreifer im Gedränge besser (`duel` 0,8).
+mit vielen Toren werden seltener (Fassung A). Darum köpfen die Angreifer im Gedränge besser (`duel` 0,8), und zwei Verteidiger gehen mit (Fassung B).
 
-| | bisher | neu, `duel` 0,6 | neu, `duel` 0,8 | echt (1.517 Spiele) |
+| | bisher | A, `duel` 0,8 | **B, `duel` 0,8** | echt (1.517 Spiele) |
 |---|---|---|---|---|
-| Tore je Spiel | 2,63 | 2,55 (−0,08 ± 0,07) | 2,59 (−0,04 ± 0,08) | 2,63 |
-| 0–1 Tore | 29,0 % | 30,0 % | 30,0 % (+1,0 ± 2,3) | 26,3 % |
-| 5 und mehr Tore | 13,3 % | 10,5 % | 11,1 % (−2,2 ± 1,6) | 13,0 % |
-| Unentschieden | 23,8 % | 22,2 % | 21,0 % (−2,8 ± 2,2) | 26,5 % |
-| ein Tor Abstand | 39,7 % | 43,7 % | 44,4 % (+4,8 ± 2,8) | 36,8 % |
+| Tore je Spiel | 2,69 | 2,60 (−0,10 ± 0,06) | **2,67** (−0,02 ± 0,06) | 2,63 |
+| 0–1 Tore | 27,6 % | 28,5 % | **25,9 %** (−1,6 ± 1,9) | 26,3 % |
+| 5 und mehr Tore | 14,2 % | 11,6 % (−2,7 ± 1,4) | **14,2 %** (0,0 ± 1,5) | 13,0 % |
+| Unentschieden | 22,2 % | 23,0 % | **24,6 %** (+2,4 ± 1,9) | 26,5 % |
+| ein Tor Abstand | 39,1 % | 41,4 % | **37,1 %** (−2,0 ± 2,2) | 36,8 % |
+| 4 und mehr Tore Abstand | 5,2 % | 5,1 % | **5,5 %** (+0,3 ± 1,0) | 6,3 % |
+| Chancenwert je Spiel | 1,89 | 1,82 (−0,08 ± 0,02) | **1,88** (−0,01 ± 0,02) | |
 
-Die Stärke der Spielweisen ändert sich nicht (Tordifferenz je Spielweise höchstens 1,1 Standardfehler). Keine der Änderungen mit `duel` 0,8 ist gesichert.
+Fassung B hält die Verteilung, keine Änderung ist gesichert. Die Stärke der Spielweisen ändert sich nicht (Tordifferenz höchstens 1,2 Standardfehler).
+Offen: Die Abwehr ist weiter seltener zuerst am Ball als echt (32 gegen 54 %), der Torwart öfter (23 gegen 12 %).

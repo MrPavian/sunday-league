@@ -303,10 +303,13 @@ function lineUpCorner(m, team, taker) {
   const dropping = styleOf(m, team).fwdDrop >= 0.4; // „Stürmer lässt sich fallen“: Der Befehl gilt auch bei Ecken
   const free = (p) => p.state === 'normal' && p.role !== 'gk' && p.id !== taker.id;
   // Die Angreifer: wer schon am weitesten vorn steht, aber keine Abwehrspieler.
-  const attackers = m.players
+  // Ecke wie echt (cornerset.js): die kopfballstärksten Verteidiger gehen mit nach vorn.
+  const backs = real ? m.players.filter((p) => p.team === team && free(p) && p.role === 'def').sort((a, b) => b.attrs.heading - a.attrs.heading).slice(0, CORNER_SET.backs) : [];
+  const attackers = backs.concat(m.players
     .filter((p) => p.team === team && free(p) && p.role !== 'def' && !(dropping && p.role === 'fwd'))
     .sort((a, b) => b.pos.x * s - a.pos.x * s)
-    .slice(0, n);
+    .slice(0, n - backs.length));
+  if (real) m.setPiece.runs = attackers.map((p) => p.id);
   const zMax = pitch.boundary === 'lines' ? pitch.halfWidth - 0.5 : pitch.halfWidth - 0.3;
   const placed = [];
   attackers.forEach((p, i) => {
