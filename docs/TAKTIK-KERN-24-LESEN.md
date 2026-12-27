@@ -43,6 +43,8 @@ Mittelfeld bieten sich 12 m vor dem Ball an. Alle Werte sind Spielwerte.
 (Anteil durch die Mitte aus je 14 Spielen, etwa ± 2,5 Prozentpunkte.) Mehr Breite kostet Tore und gerade die torreichen Spiele. Die echte Breite
 ist im kurzen Format deshalb nicht erreichbar, ohne die Torverteilung zu ändern, die bleiben soll (Nutzervorgabe).
 
+Eingeschaltete Fassung über dieselben 28 Spiele wie in Abschnitt 1: durch die Mitte 74 → 66 %, neben dem Strafraum 9 → 13 %.
+
 Bestätigt mit allen 744 Paarungen: Tore 2,61 → 2,60 (−0,02 ± 0,08), Chancenwert −0,06 ± 0,03, 0–1 Tore 26,3 → 27,4 % (echt 26,3), 5+ Tore
 12,0 → 13,0 % (echt 13,0), Unentschieden 25,3 → 23,7 % (echt 26,5).
 

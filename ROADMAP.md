@@ -975,7 +975,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     stellt Pressing eng am Mann zu, Offensiv und Kurzpass locker, der Rest deckt Räume. 744 Paarungen: Tore 2,62 → 2,61, Torverteilung näher an echt,
     Konter und Mauern nicht mehr zu schwach.
     ✅ **Aufbau über außen, 2026-12-27 eingeschaltet** (Großfeld, `src/sim/wideout.js` `WIDE_OUT`, `docs/TAKTIK-KERN-24-LESEN.md`,
-    Audit P2-11): Angriffe durch die Mitte 74 → 68 % (echt 20), Tore und Verteilung gleich. Gegner lesen (`READ_OPP`, der wichtigste Mann wird
+    Audit P2-11): Angriffe durch die Mitte 74 → 66 % (echt 20), Tore und Verteilung gleich. Gegner lesen (`READ_OPP`, der wichtigste Mann wird
     nach und nach zugestellt) gebaut und gemessen, bleibt aus: beides zusammen kostet 0,12 Tore und torreiche Spiele. Offen: Der
     Trainerbefehl Angriffsseite (links/rechts) kostet etwa ein halbes Tor je Spiel.
 
