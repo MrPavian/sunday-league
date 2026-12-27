@@ -36,3 +36,11 @@ Laden ändert nichts (ohne Liste gilt die alte Rechnung). Der Austausch beginnt 
 ## Gerüchte (K1)
 `makeRumors` und `addRumor`: `playerOf(career, p.poolIndex).rating` statt `p.rating`. Zufallsfolge unverändert. Alte Gerüchte laufen nach 2–4 Wochen aus.
 Test: Spanne enthält in jeder Liga die echte Stärke. Dazu K2 (Rohdiamant-Grenze relativ zur Liga) als Vorschlag, nicht ohne OK.
+
+## Ansatzpunkt im Code (gelesen, noch nichts geändert)
+- Alles läuft über `rawPlayer(career, idx)` (career.js:165); `playerOf` baut darauf auf. Dort wird die Generation eingesetzt: gleiche Klasse,
+  Position, Werte, Eigenschaften; neuer Name, neues Aussehen, neuer Beruf, neues Grundalter (so, dass Grundalter + Saison − 1 wieder im Fenster liegt).
+- Unkritisch (brauchen nur Klasse/Position/Niveau): career.js 270–281, 833, 901–931; pyramid.js; transfers.js 520; nationalteams.js 120.
+- Umstellen auf `rawPlayer(career, …)`, weil Name oder Alter gelesen werden: career.js 523, 986, 1001, 1023, 1056, 1286; training.js 74–98 (junger Gast nach
+  Grundalter!); personal.js 185; stories.js 262; oldboys.js 150 (Alter Ü32); nationalteams.js 138; natcoach.js 95.
+- Liste der festgehaltenen Personen beim Saisonwechsel bestimmen, vor `career.season++` in `nextSeason`.

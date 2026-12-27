@@ -1,0 +1,112 @@
+# Master-Test, Teil 2: Ergebnis und Mängelliste (ROADMAP 71, Audit Punkt 15)
+
+Geprüft: Version 174 (`5dffd99`). Vergleich: Version 173 (`06c54f0`). Der Test hat nichts am Spiel geändert. Zahlen in Klammern „±“ sind ein
+Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
+
+## Kurz
+
+- Kein Absturz, kein verlorener Spielstand, keine kaputte Zahl in der Karriere. Alle automatischen Prüfungen grün (29 von 29).
+- Ein schwerer Mangel (Karriere): Die Spielerwelt altert, ohne dass Nachwuchs kommt.
+- Ein mittlerer bis schwerer Mangel (Karriere): Die Gerüchteküche zeigt ab der Kreisliga A eine viel zu niedrige Stärke.
+- Vier mittlere, gut sichtbare Anzeigefehler, der Rest ist gering.
+- Die Verteilung der Ergebnisse (knapp, torreich, Außenseiter) ist auf allen Plätzen breit und bleibt die Vorgabe.
+
+## Was geprüft wurde
+
+| Teil | Umfang | Ergebnis |
+|---|---|---|
+| 1 Automatische Prüfungen | 369 Testdateien, 4 Browser-Prüfungen, Wiederholbarkeit, 9 Karrieren über je 10 Saisons | grün, 0 Abbrüche |
+| 2 Kennzahlen gegen 173 | 8 Plätze und Stadion, 6.000 Spiele | siehe unten |
+| 3 Kreuz und quer | 8.064 Spiele Spielweisen, 1.296 Spiele Systeme, 5 Plätze Trainerbefehle, 3 Plätze × 8 Wetter, 4 Plätze Unterzahl | siehe unten |
+| 4 Schalter einzeln aus | 21 Schalter, je 48 Spiele, Großfeld | 6 deutlich wirksam, kein Schalter verschiebt die Tore gesichert |
+| 5 Karriere | 58 alte Stände aus 10 Versionen, Speichern nach jedem Schritt (6 Saisons), Stufe 1–12 über 14 Saisons | alle geladen, bitgleich, 0 Fehler |
+| 6 Durchspielen | 596 Bildschirme (Deutsch, Englisch, vier Größen), 38 3D-Bilder | 0 Seitenfehler, Anzeigefehler S1–S17 |
+| 7 Rechenzeit und Speicher | 10 Orte, 10 Spiele am Stück | @@TEIL7@@ |
+| 8 Tests, die Ereignisse nie leeren | 19 Dateien | 18 unauffällig, 1 Test hängt am Startwert |
+
+## Ergebnisse je Platz (Spielweisen kreuz und quer, je 1.008 Spiele)
+
+| Platz | Tore je Spiel | 0:0 | Unentschieden | ein Tor Abstand | 7 und mehr Tore | Sieg des schwächeren Kaders |
+|---|---|---|---|---|---|---|
+| Parkplatz | 2,69 ± 0,10 | 7 % | 26 % | 40 % | 3 % | 16 % |
+| Hinterhof | 4,00 ± 0,13 | 2 % | 19 % | 32 % | 11 % | 20 % |
+| Park | 2,48 ± 0,09 | 10 % | 25 % | 35 % | 1 % | 19 % |
+| Halle | 2,90 ± 0,07 | 6 % | 23 % | 37 % | 4 % | 19 % |
+| Ascheplatz | 3,75 ± 0,11 | 3 % | 23 % | 34 % | 9 % | 16 % |
+| Rasenplatz | 3,90 ± 0,14 | 2 % | 19 % | 37 % | 10 % | 20 % |
+| Sportplatz | 4,05 ± 0,10 | 2 % | 20 % | 34 % | 12 % | 22 % |
+| Großfeld | 2,72 ± 0,07 | 5 % | 24 % | 41 % | 2 % | 16 % |
+
+## Gegen Version 173
+
+- Großfeld (360 Spiele): Tore 2,81 → 2,35, Schüsse 17,3 → 12,9, Paraden 6,8 → 3,3, Pässe 172 → 207, Schüsse aufs Tor 60 → 45 %, Freistöße
+  9,6 → 4,7, Abseits 4,87 → 0,68. Das sind die gewollten Folgen des Audits. Gemessen ist hier ohne KI-Trainer und nur mit den Grundtaktiken; mit
+  gemischten Spielweisen und KI-Trainer sind es 2,72 Tore und 1,46 Abseits.
+- Kleine Plätze: @@KLEIN@@
+- Elfmeter: @@ELFMETER@@
+
+## Spielweisen, Systeme, Befehle, Wetter, Unterzahl
+
+- Spielweisen: keine nutzlos, keine unschlagbar. Alle liegen zwischen −0,37 und +0,47 Toren je Spiel. Gesichert stark: Offensiv auf Park, Asche und
+  Großfeld, Kurzpass auf Rasen- und Sportplatz, Pressing auf dem Großfeld. Gesichert schwach: Konter auf dem Großfeld, Mauern auf dem Rasenplatz.
+  Flügelspiel liegt auf 7 von 8 Plätzen etwas im Minus (−0,13 bis −0,32).
+- Systeme: @@SYSTEME@@
+- Trainerbefehle: @@BEFEHLE@@
+- Wetter: @@WETTER@@
+- Unterzahl: @@UNTERZAHL@@
+
+## Mängelliste
+
+### Schwer
+
+| Nr. | Mangel | Beleg | Vorschlag |
+|---|---|---|---|
+| K3 | Spielerwelt altert ohne Nachwuchs. Niemand außerhalb des eigenen Kaders hört auf, keine jungen Spieler kommen nach. | Freie Talente bis 18: Saison 1: 366, Saison 2: 150, ab Saison 3: 0. KI-Kader im Mittel 32 Jahre (Saison 1) → 43 (Saison 14), ältester Erstligaspieler 57. A-Jugend später leer. | Karriereende und junge Nachfolger für alle Spieler außerhalb des eigenen Vereins. **Vom Nutzer beauftragt.** |
+
+### Mittel
+
+| Nr. | Mangel | Beleg | Vorschlag |
+|---|---|---|---|
+| K1 | Gerüchteküche zeigt die Grundstärke statt der echten Stärke | echte Stärke in der angezeigten Spanne: 73 % (Freizeitliga), 65 % (Stufe 2), 25 % (Stufe 3), ab Stufe 4 höchstens 1 %; ab Stufe 8 rund 65 Punkte zu niedrig | echte Stärke anzeigen. **Vom Nutzer beauftragt.** |
+| S1 | Spielernamen auf den Kaderkarten unten abgeschnitten | alle Größen | Kartenhöhe anpassen |
+| S11 | Liveticker zeigt „Ausrichtung: undefined“ | bis zur ersten Änderung der Ausrichtung, Deutsch und Englisch | Anzeige trennen vom Schalter |
+| S12 | Zeitung im Hochformat: Noten laufen über die Blätterleiste und aus dem Blatt | 360 und 320 px | Seite wachsen lassen |
+| S17 | Gründungsseite quer und Desktop: Hinweis liegt über der Auswahl „Landesverband“ | 800 × 360, 1366 × 768 | einspaltig setzen |
+
+### Gering
+
+| Nr. | Mangel |
+|---|---|
+| K2 | „Rohdiamant“ ist eine feste Grenze aus der Freizeitliga; ab Stufe 5 ist jeder junge Gast einer |
+| N1 | Meldungen vom letzten Spiel vor der Winterpause kommen erst in der Woche danach (schon in 173) |
+| S2, S3 | doppelter Trennpunkt in der Kaderzeile, Punkt am Zeilenanfang in der Gerüchteküche |
+| S4, S5, S15 | Bedienhilfen: 29 Farbknöpfe ohne Namen, zwei Listen nicht per Tastatur zu bewegen, Kontrast knapp zu schwach (Tabellenkopf 2,94), einige Knöpfe im Spiel unter 44 px |
+| S6 | Wasserspritzer und Schneebrocken so groß wie der Ball |
+| S7 | „2-1-1“ bricht im Hochformat mitten im System um |
+| S8 | „~69 %“ sieht in der Pixelschrift aus wie „-69 %“ |
+| S9 | große Beträge ohne Tausenderpunkte in Pokal- und Sponsorentexten |
+| S10 | Wort „Abwehrlinie“ auf der Taktiktafel von einem Spielerpunkt verdeckt, Kraft-Schildchen verdecken Namen |
+| S13 | Tutorial-Knöpfe „Nein, danke“ und „Tutorial beenden“ kaum lesbar |
+| S14 | Einstellungen erwähnen noch „wer selbst spielt“ |
+| S16 | Englisch: „8. place“, deutsche Anführungszeichen |
+| T1 | Prüfskript `longrun.mjs` meldet eine Nachricht doppelt (Fehler des Skripts) |
+| T2 | Test `switches.test.js` hängt am Startwert; Vorschlag `aiCoach: false` in diesem einen Test |
+
+## Fragen an den Nutzer
+
+1. In den Profiligen sagen je Woche 16–22 % des Kaders aus privaten Gründen ab wie in der Freizeitliga („Bin auf Montage in Dortmund“). Sollen Profis
+   seltener und aus anderen Gründen fehlen? Dortmund ist außerdem ein echter Ort.
+2. T2: Darf der eine Test so geändert werden?
+
+## Berichtigungen früherer Aussagen
+
+- Abseits: Das alte Ziel „4 bis 5 je Spiel“ war ein Lesefehler. Echt sind 3,6 je Spiel (Bundesliga 2024/25, eigene Summe aus
+  [statarea.com](https://www.statarea.com/competition/details/Germany+-+Bundesliga+2024%2F2025/statistics)). Auf die kurze Spielzeit gerechnet sind
+  1,46 stimmig, also kein Mangel.
+- „Mannschaft 0 ist im Vorteil“: widerlegt mit getauschten Seiten (−0,05 bis +0,11 Tore, höchstens 1,1 Standardfehler).
+- „Erstligist verliert im Pokal gegen Oberligisten“: kein Mangel, der Testverein war künstlich aufgestiegen und schwächer (118 gegen 131).
+
+## Nicht geprüft
+
+- Echtes Android-Gerät (macht der Nutzer).
+- Ton nur über die automatischen Tests, nicht mit dem Ohr.
