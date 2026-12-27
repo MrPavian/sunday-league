@@ -9,8 +9,9 @@ import { plannedSurface } from '../sim/footwork.js';
 import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { BACKSTEP, bodyYaw } from './player/heading.js';
-import { assistantsOn } from '../sim/officials.js';
-import { ASSIST_KIT, assistantLook, stepAssistant } from './assistants.js';
+import { assistantsOn, fourthOn } from '../sim/officials.js';
+import { boardTexture, drawBoard } from './textures.js';
+import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
 import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
 import { TIGER_LOOK, TIGER_NUMBER, tigerCue, tigerKit, tigerReact, tigerSpot, tigerState, tigerStep, tigerYaw } from './tiger.js';
 import { keepAlpha, pixelTexture } from './materials.js';
@@ -201,6 +202,7 @@ export class MatchView {
     this.buildTiger(match);
     this.buildCoaches(match);
     this.buildAssistants(match);
+    this.buildFourth(match);
     // Ausgefallener Flutlichtmast (match.mastOut, ?mast=0 zum Ansehen): Die Hälfte auf der Seite des toten Masts liegt im Halbdunkel –
     // eine dunkle, halbdurchsichtige Fläche knapp über dem Rasen (ein Draw Call, nur in diesem Spiel). Deckkraft Spielwert.
     if (match.mastOut || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mast') === '0')) this.mastShade(match.pitch);
@@ -294,6 +296,38 @@ export class MatchView {
       this.root.add(model.group);
       this.assistants.push({ model, st: {} });
     }
+  }
+
+  // Vierter Offizieller an der Mittellinie mit Tafel (Wechsel, Nachspielzeit). Die Tafel ist nur beim Zeigen sichtbar.
+  buildFourth(match) {
+    this.fourth = null;
+    if (!match.referee || !fourthOn(match)) return;
+    const model = createPlayerModel({ ...assistantLook(match, 2), flag: false }, FOURTH_KIT, { edge: 'neutral' });
+    model.mesh.castShadow = false;
+    model.group.position.set(0, 0, -match.pitch.halfWidth - FOURTH_FIG.out);
+    const map = boardTexture(), geo = new THREE.BoxGeometry(1.15, 0.58, 0.05), board = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map }));
+    for (let i = 0; i < 16; i++) geo.attributes.uv.setXY(i, 0.01, 0.02); // die vier schmalen Seiten schwarz
+    board.position.set(0, 2.2, 0.28);
+    board.visible = false;
+    model.group.add(board);
+    this.root.add(model.group);
+    this.fourth = { model, board, map, shown: null, st: { queue: [], t: 0 } };
+  }
+
+  fourthFrame(match, dt) {
+    const f = this.fourth;
+    if (!f) return;
+    const show = stepBoardQueue(f.st, dt);
+    if (show && show !== f.shown) drawBoard(f.map.image, show), (f.map.needsUpdate = true);
+    f.shown = show;
+    f.board.visible = !!show;
+    const p = f.model.group.position;
+    f.model.group.rotation.y = show ? 0 : Math.atan2(match.ball.pos.x - p.x, match.ball.pos.z - p.z);
+    ASSIST_ANIM.dt = dt;
+    ASSIST_ANIM.speed = 0;
+    ASSIST_ANIM.gesture = show ? 'tafel' : null;
+    animatePlayer(f.model, ASSIST_ANIM);
+    this.blob(f.model, p.x, p.z);
   }
 
   assistantsFrame(match, dt) {
@@ -429,7 +463,9 @@ export class MatchView {
     }
     // Dreck: Grätschen, Fouls und Stürze hinterlassen Spuren.
     for (const e of match.events) {
+      if (e.type === 'added_time') this.fourth?.st.queue.push(boardTime(e.minutes));
       if (e.type === 'sub') {
+        this.fourth?.st.queue.push(boardSub(this.models.get(e.outId)?.number ?? '', this.models.get(e.inId)?.number ?? ''));
         // Abklatschen an der Mittellinie, dann trottet der Ausgewechselte raus.
         const inc = match.players.find((q) => q.id === e.inId);
         this.warmOut.add(e.outId);
@@ -820,7 +856,9 @@ export class MatchView {
     for (const m of this.models.values()) disposeKit(m);
     if (this.referee) disposeKit(this.referee);
     if (this.tiger) disposeKit(this.tiger);
-    for (const c of [...(this.coaches ?? []), ...this.assistants]) disposeKit(c.model);
+    for (const c of [...(this.coaches ?? []), ...this.assistants, ...(this.fourth ? [this.fourth] : [])]) disposeKit(c.model);
+    this.fourth?.map.dispose();
+    this.fourth?.board.material.dispose();
     this.mastShadeMesh?.material.alphaMap?.dispose();
     this.mastShadeMesh?.material.dispose();
     this.blobs.geometry.dispose();
@@ -876,7 +914,7 @@ export class MatchView {
     };
     mat.customProgramCacheKey = () => 'blob';
     const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    this.blobs = new THREE.InstancedMesh(geo, mat, this.models.size + 5); // + Ball, Schiri, Tim, zwei Trainer
+    this.blobs = new THREE.InstancedMesh(geo, mat, this.models.size + 8); // + Ball, Schiri, Tim, zwei Trainer, zwei Assistenten, vierter Offizieller
     this.blobs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array((this.models.size + 5) * 3).fill(1), 3);
     this.blobs.frustumCulled = false;
     this.blobs.renderOrder = -1;
@@ -1314,6 +1352,7 @@ export class MatchView {
     this.tigerFrame(match, dt);
     this.coachesFrame(match, dt);
     this.assistantsFrame(match, dt);
+    this.fourthFrame(match, dt);
     this.staffFrame(match, dt);
     // Ausgeschlossene: Kopf schütteln, dann langsam zur Seitenlinie (reactions.js walkOffStep).
     for (const w of this.walkers) {

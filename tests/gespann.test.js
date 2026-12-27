@@ -1,17 +1,18 @@
 // Gespann: Assistenten an der Linie (sim/officials.js OFFICIALS, render/assistants.js, Audit P2-12b).
 import { afterEach, describe, expect, it } from 'vitest';
 import { officialsFor } from '../src/career/referees.js';
-import { ASSIST, stepAssistant } from '../src/render/assistants.js';
+import { ASSIST, boardSub, boardTime, FOURTH_FIG, stepAssistant, stepBoardQueue } from '../src/render/assistants.js';
 import { warmupSpot } from '../src/render/reactions.js';
-import { createMatch } from '../src/sim/match.js';
-import { OFFICIALS, assistantSpot, assistantsOn, offsideMiss, raiseFlag } from '../src/sim/officials.js';
+import { createMatch, stepMatch } from '../src/sim/match.js';
+import { minute90 } from '../src/sim/minute.js';
+import { FOURTH, OFFICIALS, addedMinute, assistantSpot, assistantsOn, offsideMiss, raiseFlag } from '../src/sim/officials.js';
 import { LEVEL_TOL, MISS, checkOffside, judgeKick } from '../src/sim/offside.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 import { startSetPiece } from '../src/sim/setpieces.js';
 
-const before = OFFICIALS.on;
-afterEach(() => { OFFICIALS.on = before; });
+const before = [OFFICIALS.on, FOURTH.on];
+afterEach(() => { [OFFICIALS.on, FOURTH.on] = before; });
 
 // Letzte Linie von Team 1 bei 20 m, der Stürmer von Team 0 by m dahinter; er bekommt den Pass. chance: Antwort des Zufalls.
 function pass(by, chance) {
@@ -35,6 +36,9 @@ function pass(by, chance) {
 describe('Assistenten: wer hat welche', () => {
   it('Karriere: vom Verband ab Kreisliga A, darunter keine', () => {
     expect([1, 3, 4, 5, 12].map((l) => officialsFor(l).assistants)).toEqual([false, false, true, true, true]);
+  });
+  it('vierter Offizieller ab der 3. Liga', () => {
+    expect([5, 9, 10, 12].map((l) => officialsFor(l).fourth)).toEqual([false, false, true, true]);
   });
   it('Testspiel: nur auf dem Platz mit Abseits; aus = niemand', () => {
     const m = (id) => createMatch({ seed: 1, pitch: PITCHES[id], human: false });
@@ -104,5 +108,37 @@ describe('Assistenten: Laufweg', () => {
     OFFICIALS.on = true;
     const m = createMatch({ seed: 1, pitch: PITCHES.grossfeld, human: false });
     expect(warmupSpot(m, 1).z).toBeLessThan(assistantSpot(m, 0).z - 0.8);
+  });
+});
+
+describe('Vierter Offizieller', () => {
+  const play = (fourth) => {
+    const m = createMatch({ seed: 5, pitch: PITCHES.grossfeld, human: false }), boards = [], plus = [];
+    m.officials.fourth = fourth;
+    while (m.phase !== 'ended') {
+      stepMatch(m, undefined, 1 / 60);
+      for (const e of m.events) if (e.type === 'added_time') boards.push({ ...e, minute: minute90(m) });
+      m.events.length = 0;
+      const n = addedMinute(m);
+      if (n && plus.at(-1) !== n) plus.push(n);
+    }
+    return { m, boards, plus };
+  };
+  it('zeigt je Hälfte einmal die Nachspielzeit, die Uhr zählt sie hoch – am Spiel ändert sich nichts', () => {
+    FOURTH.on = true;
+    const a = play(true), b = play(false);
+    expect(a.boards.map((e) => [e.half, e.minute])).toEqual([[1, 45], [2, 90]]);
+    const up = (n) => Array.from({ length: n }, (_, i) => i + 1);
+    expect(a.plus).toEqual([...up(a.boards[0].minutes), ...up(a.boards[1].minutes)]);
+    expect([b.boards, b.plus]).toEqual([[], []]);
+    expect([a.m.score, a.m.time, a.m.ball.pos]).toEqual([b.m.score, b.m.time, b.m.ball.pos]);
+  }, 60_000);
+  it('mehrere Wechsel kommen nacheinander auf die Tafel, dann verschwindet sie', () => {
+    const st = { queue: [boardSub(10, 17), boardTime(4)], t: 0 }, seen = [];
+    for (let k = 0; k < 60 * (2 * FOURTH_FIG.show + 1); k++) {
+      const s = stepBoardQueue(st, 1 / 60)?.map((x) => x[0]).join(' ') ?? '';
+      if (seen.at(-1) !== s) seen.push(s);
+    }
+    expect(seen).toEqual(['10 17', '+4', '']);
   });
 });

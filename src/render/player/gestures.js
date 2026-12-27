@@ -260,6 +260,13 @@ const GESTEN = table({
     armTo(bn, 'R', KARTE[0], KARTE[1], KARTE[2], k);
     armTo(bn, 'L', 0.05, 0.12, -0.1, k);
   },
+  tafel(st, g) {
+    const { bn } = st;
+    // Vierter Offizieller: die Tafel mit beiden Händen über dem Kopf.
+    const k = smooth(0, 0.25, g);
+    armTo(bn, 'L', -2.75, 0.3, -0.2, k);
+    armTo(bn, 'R', -2.75, 0.3, -0.2, k);
+  },
   notizbuch(st, g) {
     const { bn } = st;
     // Schiri nach der Karte: das Notizbuch vor der Brust in der Linken, die Rechte schreibt (Namen und Nummer).

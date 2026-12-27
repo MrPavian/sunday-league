@@ -343,6 +343,9 @@ export function createCommentator(m, seed = 1) {
         case 'complain':
           if (e.line && rng.chance(0.3)) add(`${surname(who(e.playerId))}: „${e.line}“`);
           break;
+        case 'added_time':
+          add(tr(`Der vierte Offizielle hebt die Tafel: ${e.minutes} ${e.minutes === 1 ? 'Minute' : 'Minuten'} Nachspielzeit.`, `The fourth official raises the board: ${e.minutes} ${e.minutes === 1 ? 'minute' : 'minutes'} of added time.`), 'info');
+          break;
         case 'halftime':
           resolveShot('wide');
           add(tr(`Halbzeit. Es steht ${scoreText(m)}. Kurz durchschnaufen, Wasser aus dem Kanister.`, `Half-time. It's ${scoreText(m)}. A breather and some water from the jerry can.`), 'whistle');

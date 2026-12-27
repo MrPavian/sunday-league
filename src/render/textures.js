@@ -438,6 +438,23 @@ export function makeSignTextureWide(text, { bg = '#1f5e3a', fg = '#f4e9c8', widt
   return pixelTexture(canvas);
 }
 
+// Tafel des vierten Offiziellen: texts [[Text, Farbe], …] nebeneinander, Leuchtziffern auf Schwarz.
+export function drawBoard(canvas, texts) {
+  canvas.width = 64;
+  canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#101214';
+  ctx.fillRect(0, 0, 64, 32);
+  ctx.font = 'bold 21px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  texts.forEach(([text, color], i) => {
+    ctx.fillStyle = color;
+    ctx.fillText(text, (64 / texts.length) * (i + 0.5), 17);
+  });
+}
+export const boardTexture = () => pixelTexture(document.createElement('canvas'));
+
 // Hallenboden: helles Parkett in Bahnen, bunte Linien für Handball, Basketball, Volleyball.
 export function makeHallTexture(rng, { width, depth, pitch }) {
   const p = painter(rng, { width, depth, base: [206, 164, 108], noise: 10 });

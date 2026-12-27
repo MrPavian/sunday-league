@@ -5,6 +5,7 @@ import { REF_TRAITS } from '../sim/referee.js';
 import { attackDir } from '../sim/match.js';
 import { shootoutScore } from '../sim/shootout.js';
 import { footballMinute } from '../sim/minute.js';
+import { addedMinute } from '../sim/officials.js';
 import { crestOf, crestSVG } from './crest.js';
 import { SHOUTS } from '../sim/coach.js';
 import { orderLabel } from '../sim/commands.js';
@@ -230,6 +231,7 @@ export class Hud {
       else if (e.type === 'save') this.toast(tr(`${first} pariert!`, `Saved by ${first}!`), 1.2);
       else if (e.type === 'miscontrol') this.toast(tr(`Verspringt ${first}…`, `Bad touch, ${first}…`), 1);
       else if (e.type === 'halftime') this.toast(tr(`HALBZEIT ${match.score[0]}:${match.score[1]} – Seitenwechsel, jetzt Angriff nach ${match.humanTeam !== null && attackDir(match, match.humanTeam) > 0 ? 'links' : 'rechts'}`, `HALF-TIME ${match.score[0]}-${match.score[1]} – switching ends, now attacking to the ${match.humanTeam !== null && attackDir(match, match.humanTeam) > 0 ? 'left' : 'right'}`), 3.5, 4);
+      else if (e.type === 'added_time') this.toast(tr(`Nachspielzeit: ${e.minutes} ${e.minutes === 1 ? 'Minute' : 'Minuten'}`, `Added time: ${e.minutes} ${e.minutes === 1 ? 'minute' : 'minutes'}`), 2);
       else if (e.type === 'sub_requested') this.toast(tr('Wechsel angemeldet – beim nächsten Stopp', 'Substitution requested – at the next stoppage'), 1.4, 2);
       else if (e.type === 'sub') {
         const out = findAnyPlayer(match, e.outId);
@@ -282,7 +284,10 @@ export class Hud {
       const dots = (t) => so.kicks[t].map((k) => (k ? '●' : '○')).join('') || '–';
       const [pa, pb] = shootoutScore(so);
       this.$('.clock').textContent = `${tr('i. E.', 'pens')} ${pa}:${pb} · ${dots(0)} | ${dots(1)}`;
-    } else this.$('.clock').textContent = `${halfLabel(match)} · ${matchMinute(match, match.time)}'`;
+    } else {
+      const plus = addedMinute(match); // Nachspielzeit läuft (officials.js)
+      this.$('.clock').textContent = `${halfLabel(match)} · ${matchMinute(match, match.time)}${plus ? `+${plus}` : ''}'`;
+    }
 
     if (this.toastTimer > 0 && (this.toastTimer -= dt) <= 0) this.hideToast();
     if (this.helpTimer > 0 && (this.helpTimer -= dt) <= 0) this.$('.help').classList.add('hidden');

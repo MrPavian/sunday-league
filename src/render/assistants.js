@@ -1,4 +1,5 @@
-// Schiedsrichter-Assistenten an der Linie (sim/officials.js, Audit P2-12b) – nur Darstellung, ohne three.js (tests/gespann.test.js).
+// Schiedsrichter-Assistenten an der Linie und vierter Offizieller (sim/officials.js, Audit P2-12b/c) – nur Darstellung, ohne three.js
+// (tests/gespann.test.js).
 // Sie halten die Höhe des vorletzten Verteidigers: langsam im Seitschritt mit Blick aufs Feld, ab side m/s im Sprint nach vorn. Bei Abseits
 // oder gemeldetem Foul bleiben sie stehen und heben die Fahne (flag s). top m/s, acc m/s². Spielwerte.
 import { assistantSpot } from '../sim/officials.js';
@@ -28,3 +29,17 @@ export function stepAssistant(st, match, i, dt) {
   st.yaw += Math.max(-7 * dt, Math.min(7 * dt, turn));
   return up;
 }
+
+// Vierter Offizieller: steht an der Mittellinie vor der Gegengerade. Er zeigt nacheinander jeden Wechsel (Rückennummern, rot raus, grün rein)
+// und die Nachspielzeit; show s je Anzeige. Trainingsjacke und lange Hose. Spielwerte.
+export const FOURTH_FIG = { out: 1.4, show: 3 };
+export const FOURTH_KIT = { shirt: 0x1c1c1c, shorts: 0x23272d, socks: 0x1c1c1c, trousers: true };
+// Ein Bild weiter: st { queue: [[Text, Farbe], …][], t }. Rückgabe: was gerade auf der Tafel steht, oder null.
+export function stepBoardQueue(st, dt) {
+  if (!st.queue.length) return null;
+  st.t += dt;
+  if (st.t >= FOURTH_FIG.show) (st.t = 0), st.queue.shift();
+  return st.queue[0] ?? null;
+}
+export const boardSub = (out, inn) => [[String(out), '#ff4a3d'], [String(inn), '#4be06a']];
+export const boardTime = (minutes) => [[`+${minutes}`, '#ffd23f']];
