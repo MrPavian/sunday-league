@@ -1,6 +1,6 @@
 # Ton nach Ort und Zurufe der Spieler (Audit P3-14, zweiter Teil)
 
-Zwei Schalter, beide **aus**, bis der Nutzer entscheidet: `SPACE` in `src/audio/space.js` (Ton nach Ort) und `CALLS` in `src/render/calls.js`
+Zwei Schalter, beide eingeschaltet mit Nutzer-OK (2026-12-27): `SPACE` in `src/audio/space.js` (Ton nach Ort) und `CALLS` in `src/render/calls.js`
 (Zurufe). Nur Ton und Bild: Beide lesen den Spielstand und ändern ihn nicht, gleicher Startwert ergibt das gleiche Spiel. Alle Töne entstehen
 weiter im Gerät selbst, es gibt keine Tondateien.
 

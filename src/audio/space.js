@@ -5,7 +5,7 @@
 // fade – wie schnell es außerhalb des Bilds leiser wird; dull – ebenso dumpfer (Hz: höchste Frequenz in der Bildmitte).
 // hall – je Spielort Anteil des Halls und Vorlauf (s): Im Stadion kommt der Schall von den Rängen später zurück als in der Halle.
 export const SPACE = {
-  on: false, ref: 14, loud: 1.25, wide: 0.85, fade: 0.5, dull: 1.2, hz: 16000,
+  on: true, ref: 14, loud: 1.25, wide: 0.85, fade: 0.5, dull: 1.2, hz: 16000,
   hall: { halle: [0.32, 0], hinterhof: [0.1, 0], stadion: [0.15, 0.09], grossfeld_tribuene: [0.06, 0.06] },
 };
 

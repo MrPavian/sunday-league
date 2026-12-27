@@ -6,7 +6,7 @@
 // so weit reicht ein Zuruf.
 import { tr } from '../core/i18n.js';
 
-export const CALLS = { on: false, gap: 9, same: 24, show: 1.4, press: 2.8, free: 9, open: 5, ear: 22 };
+export const CALLS = { on: true, gap: 9, same: 24, show: 1.4, press: 2.8, free: 9, open: 5, ear: 22 };
 export const WORDS = {
   man: tr(['Hintermann!', 'Mann kommt!', 'Achtung, hinten!'], ['Man on!', 'Behind you!', 'Watch your back!']),
   time: tr(['Zeit!', 'Dreh auf!', 'Du hast Platz!'], ['Time!', 'Turn!', 'You’ve got space!']),

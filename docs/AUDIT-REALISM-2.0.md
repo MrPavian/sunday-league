@@ -58,7 +58,7 @@ Taktik-Kern nutzt die bestätigte, die übrige KI die sofortige (bewusst, aber z
 | 10 | Ermüdung auf 8 Minuten abgestimmt | ✅ | seit 2026-12-22 `STAMINA_FIT` auf −20 % schneller Läufe geeicht (Nutzerentscheid, `TAKTIK-KERN-08`) |
 | 11 | Schiri: Positionierung, Sichtlinien, Vorteil, Konsistenz | 🟡 | Vorteil/Karten ✅; Sicht als Typ-Wahrscheinlichkeit, Schiri-Position ohne Sichtlinienprüfung |
 | 12 | Animation: Motion Matching/Blending, Foot Planting/IK, Kontaktpunkte | 🟡 | Ebenen-System mit Überblendung; fester Standfuß seit 2026-12-23 (`stride.js`); übrige Bewegungen ROADMAP 70 |
-| 13 | Broadcast Director (Schnitte, Modi), räumliches Audio, Crowd | 🟡 | Kameraregie zeigt Jubel, Ecken, Freistöße, Karten und Wechsel (`TAKTIK-KERN-31`); Ton nach Ort und Zurufe gebaut, noch aus (`TAKTIK-KERN-32`); Publikum/Bank/Trainer reagieren |
+| 13 | Broadcast Director (Schnitte, Modi), räumliches Audio, Crowd | 🟡 | Kameraregie zeigt Jubel, Ecken, Freistöße, Karten und Wechsel (`TAKTIK-KERN-31`); Ton nach Ort, Hall im Stadion und Zurufe der Spieler (`TAKTIK-KERN-32`); Publikum/Bank/Trainer reagieren |
 | 14 | Emergenz, glaubwürdiges Chaos, keine geskripteten Tore/Comebacks | 🟡 | keine Ergebnis-Skripte; Aufholjagd `comeback.js` wirkt über Verhalten (Laufbereitschaft), nicht über Torbonus – zu prüfen; Zufallstore 37 % (echt 47, `TAKTIK-KERN-30`) |
 | 15 | Football Turing Test, Telemetrie, Replays | 🟡 | Telemetrie/Analysen und Seeds ✅; kein Bewertungsverfahren mit Videosequenzen |
 | 16 | Kurzformat-Tempo | ⚠ | siehe Kap. 10 |
@@ -238,7 +238,7 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 14. Broadcast Director (Modi, Schnitte bei Konter/Flanke/Tor), räumliches Audio, Spieler-Zurufe.
    ✅ **2026-12-27 Kameraregie** (`TAKTIK-KERN-31-REGIE.md`): Torjubel, Ecken, nahe Freistöße, Karten, Wechsel, Schuss knapp vorbei, näher bei
    Chancen. In den Einstellungen abschaltbar.
-   Ton nach Ort und Zurufe der Spieler (`TAKTIK-KERN-32-TON.md`): gebaut und gemessen, aus bis zum Nutzerentscheid.
+   ✅ **2026-12-27 Ton nach Ort und Zurufe der Spieler** (`TAKTIK-KERN-32-TON.md`): leiser und dumpfer mit der Entfernung, Hall im Stadion.
 
 **Abschluss – Master-Test** (Nutzerwunsch 2026-12-23: „alle Auswirkungen, alle Tests … alles kreuz und quer, so genau und differenziert wie
 möglich“)
