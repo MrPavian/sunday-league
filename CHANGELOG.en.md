@@ -6,6 +6,25 @@ What has changed in Sunday League – newest delivery first, in plain player lan
 The most recent weeks are covered in detail, the early days of the game (25 September to 6 October) briefly.
 In the game, the same highlights are under **Settings → What's new**.
 
+## 2026-12-27-1 – Camera direction, sound with depth, refereeing teams and truer football on the full-size pitch
+
+### New
+- **Camera direction** (render/cameraplan.js `CAMERA_PLAN`, docs/TAKTIK-KERN-31-REGIE.md): goal celebrations, corners, close free kicks, cards, substitutions and near misses in the picture; switch in the settings, off by default with reduced motion.
+- **Best scenes** after the final whistle and **Goal of the Month** in the District Gazette (sim/bestscenes.js, career/goalofmonth.js, ROADMAP 65).
+- **Positional sound** and **player shouts** (audio/place.js `PLACE`, render/calls.js `CALLS`, docs/TAKTIK-KERN-32-TON.md): distance, stadium echo, voice and speech bubble.
+- **Refereeing team** (sim/officials.js, sim/var.js, docs/TAKTIK-KERN-26 to 28): assistants from Kreisliga A, fourth official from the Third Division, video review from the Second Division; the referee has a field of view.
+- **Running backwards and side-stepping** in 3D (render/player/heading.js `BACKSTEP`).
+
+### Changed
+- **Full-size pitch** (docs/TAKTIK-KERN-05 to 30): compact block, calmer build-up, more action in the box, more headed goals, corners like in the real game, man and zonal marking, pressing by playing style, deflected shots, keepers modelled on real shots, later AI substitutions.
+- **9-a-side pitch**: wing play only crosses with a team-mate in the box. Smaller **pitch bonus** for matching playing styles.
+- **Body contact** (sim/contact.js `CONTACT`) on every pitch; planted standing foot when running; warming up only from around the 25th minute.
+
+### Fixed
+- The order **“Down the left/right”** hurt your own team on the full-size pitch (sim/sidefocus.js `SIDE_FOCUS`).
+- Figures were stuck in the ground, in steps or in each other; spectators sank into the stand (every pitch measured).
+- The **league table** was cut off on some screens; “Narrowly beaten” now only appears for a one-goal margin.
+
 ## 2026-12-23-1 – Highlights and slow motion, truer on the ball, shorter full-size matches
 
 ### New
