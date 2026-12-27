@@ -1,6 +1,6 @@
 # Ton nach Ort und Zurufe der Spieler (Audit P3-14, zweiter Teil)
 
-Zwei Schalter, beide eingeschaltet mit Nutzer-OK (2026-12-27): `SPACE` in `src/audio/space.js` (Ton nach Ort) und `CALLS` in `src/render/calls.js`
+Zwei Schalter, beide eingeschaltet mit Nutzer-OK (2026-12-27): `PLACE` in `src/audio/place.js` (Ton nach Ort) und `CALLS` in `src/render/calls.js`
 (Zurufe). Nur Ton und Bild: Beide lesen den Spielstand und ändern ihn nicht, gleicher Startwert ergibt das gleiche Spiel. Alle Töne entstehen
 weiter im Gerät selbst, es gibt keine Tondateien.
 
@@ -10,7 +10,7 @@ Jeder Ton lag nur links oder rechts, je nach Lage des Balls. Ein Schuss am ander
 Die Pfeife kam immer aus der Mitte. Die Zuschauer rauschten links und rechts völlig gleich, also wie aus einem Punkt. Hall gab es nur in der Halle und im
 Hinterhof, im Stadion nicht. Spieler riefen nie etwas, nur der Trainer an der Linie.
 
-## 2. Ton nach Ort (`SPACE`)
+## 2. Ton nach Ort (`PLACE`)
 
 Das Ohr sitzt in der Bildmitte.
 

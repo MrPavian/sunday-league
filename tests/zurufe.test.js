@@ -1,6 +1,6 @@
-// Ton nach Ort (audio/space.js) und Zurufe der Spieler (render/calls.js): nur Bild und Ton, das Spiel bleibt gleich.
+// Ton nach Ort (audio/place.js) und Zurufe der Spieler (render/calls.js): nur Bild und Ton, das Spiel bleibt gleich.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { placeSound, SPACE, syllables } from '../src/audio/space.js';
+import { placeSound, PLACE, syllables } from '../src/audio/place.js';
 import { CALLS, createCalls, WORDS } from '../src/render/calls.js';
 import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
@@ -9,13 +9,13 @@ describe('Ton nach Ort', () => {
   const ear = { x: 10, z: 0, half: 14 };
   it('rechts ist rechts, weiter weg ist leiser und dumpfer, nah heran ist lauter', () => {
     const mid = placeSound({ x: 10, z: 0 }, ear), right = placeSound({ x: 20, z: 0 }, ear), far = placeSound({ x: 60, z: 10 }, ear);
-    expect([mid.pan, mid.gain, mid.hz]).toEqual([0, 1, SPACE.hz]);
+    expect([mid.pan, mid.gain, mid.hz]).toEqual([0, 1, PLACE.hz]);
     expect(right.pan).toBeGreaterThan(0.4);
     expect(placeSound({ x: 0, z: 0 }, ear).pan).toBeCloseTo(-right.pan);
     expect(far.pan).toBe(1);
     expect(far.gain).toBeLessThan(0.6);
-    expect(far.hz).toBeLessThan(SPACE.hz / 2);
-    expect(placeSound({ x: 10, z: 0 }, { ...ear, half: 7 }).gain).toBe(SPACE.loud);
+    expect(far.hz).toBeLessThan(PLACE.hz / 2);
+    expect(placeSound({ x: 10, z: 0 }, { ...ear, half: 7 }).gain).toBe(PLACE.loud);
   });
 });
 
