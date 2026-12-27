@@ -34,22 +34,34 @@ jobs:
         run: |
           echo "SL_VERSION_CODE=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
           echo "SL_VERSION_NAME=0.1.${{ github.run_number }}" >> "$GITHUB_ENV"
-      - run: cd android && ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk sunday-league.apk
+      # Fester Schlüssel aus den Secrets (docs/ANDROID-SCHLUESSEL.md): Ohne ihn erzeugt jeder Lauf einen neuen, und Android
+      # lässt die APK nicht über die installierte App.
+      - name: APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SL_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SL_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'sundayleague' }}
+          SL_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            tr -d '[:space:]' <<< "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            export SL_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          fi
+          (cd android && ./gradlew assembleDebug --no-daemon)
+          cp android/app/build/outputs/apk/debug/app-debug.apk sunday-league.apk
       - uses: actions/upload-artifact@v4
         with:
           name: sunday-league-apk
           path: sunday-league.apk
       # Google Play: signiertes App Bundle (.aab). Nur wenn der Upload-Schlüssel als Secret hinterlegt ist
-      # (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD).
+      # (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD; ANDROID_KEY_ALIAS und ANDROID_KEY_PASSWORD nur, wenn sie abweichen).
       - name: Release-Bundle für Google Play
         if: env.HAS_KEY == 'true'
         env:
           SL_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          SL_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          SL_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SL_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'sundayleague' }}
+          SL_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
           export SL_KEYSTORE="$RUNNER_TEMP/upload.jks"
           cd android && ./gradlew bundleRelease --no-daemon
           cp app/build/outputs/bundle/release/app-release.aab ../sunday-league.aab

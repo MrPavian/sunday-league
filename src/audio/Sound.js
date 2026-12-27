@@ -10,7 +10,7 @@ const LEVELS_KEY = 'sunday-league:levels'; // getrennte Regler (Barrierefreiheit
 export const LEVEL_KINDS = ['fx', 'music', 'speech'];
 
 import { crowdMood, nearMiss } from '../render/mood.js';
-import { placeSound, SPACE, syllables, VOICE } from './space.js';
+import { placeSound, PLACE, syllables, VOICE } from './place.js';
 
 export class Sound {
   constructor() {
@@ -135,7 +135,7 @@ export class Sound {
 
   // --- Bausteine -----------------------------------------------------------
 
-  // at: Stereolage −1…1 oder Ort mit Entfernung (space.js).
+  // at: Stereolage −1…1 oder Ort mit Entfernung (place.js).
   out(at = 0) {
     const p = this.ctx.createStereoPanner(), here = typeof at === 'object';
     p.pan.value = Math.max(-1, Math.min(1, here ? at.pan : at));
@@ -395,11 +395,11 @@ export class Sound {
 
   // --- Stimmen und Zuschauer ------------------------------------------------------
 
-  // Zuruf eines Spielers (render/calls.js): Männerstimme aus Sägezahn und drei Formanten, je Silbe die Selbstlaute des Worts (space.js VOICE).
+  // Zuruf eines Spielers (render/calls.js): Männerstimme aus Sägezahn und drei Formanten, je Silbe die Selbstlaute des Worts (place.js VOICE).
   // voice 0…1: Stimmlage.
   call(text, pos, voice = 0.5) {
     if (!this.ctx || this.silent()) return;
-    const d = this.out(placeSound(pos, this.ear ?? { x: 0, z: 0, half: SPACE.ref })), all = syllables(text);
+    const d = this.out(placeSound(pos, this.ear ?? { x: 0, z: 0, half: PLACE.ref })), all = syllables(text);
     let t = this.ctx.currentTime;
     all.forEach(([from, to], i) => {
       const last = i === all.length - 1, dur = last ? VOICE.last : VOICE.syllable, f0 = VOICE.f0 + (voice - 0.5) * VOICE.spread;
@@ -511,7 +511,7 @@ export class Sound {
     f.Q.value = 0.7;
     const g = this.ctx.createGain();
     g.gain.value = 0;
-    if (SPACE.on) {
+    if (PLACE.on) {
       // Die Leute sitzen rundherum: links und rechts verschiedenes Rauschen statt alles aus der Mitte.
       const right = this.ctx.createBufferSource(), both = this.ctx.createChannelMerger(2);
       right.buffer = this.noiseBuffer;
@@ -550,7 +550,7 @@ export class Sound {
     src.connect(f).connect(g).connect(this.fx);
     src.start();
     this.bed = src;
-    const [wet, pre] = (SPACE.on || id === 'halle' || id === 'hinterhof') && SPACE.hall[id] ? SPACE.hall[id] : [0, 0];
+    const [wet, pre] = (PLACE.on || id === 'halle' || id === 'hinterhof') && PLACE.hall[id] ? PLACE.hall[id] : [0, 0];
     this.venueWet = wet;
     this.pre.delayTime.value = pre;
     this.wet.gain.value = this.venueWet;
@@ -599,10 +599,10 @@ export class Sound {
       this.setCrowd(match.crowd);
     }
     if (this.silent()) return;
-    const ear = typeof camera === 'object' ? camera : { x: camera, z: 0, half: SPACE.ref };
+    const ear = typeof camera === 'object' ? camera : { x: camera, z: 0, half: PLACE.ref };
     this.ear = ear;
-    const pan = SPACE.on ? placeSound(match.ball.pos, ear) : (match.ball.pos.x - ear.x) / 14;
-    this.refAt = SPACE.on && match.referee ? placeSound(match.referee.pos, ear) : 0; // die Pfeife klingt, wo der Schiedsrichter steht
+    const pan = PLACE.on ? placeSound(match.ball.pos, ear) : (match.ball.pos.x - ear.x) / 14;
+    this.refAt = PLACE.on && match.referee ? placeSound(match.referee.pos, ear) : 0; // die Pfeife klingt, wo der Schiedsrichter steht
 
     const hard = match.pitch.surface.hard;
     // Knapp vorbei: Die Menge raunt (Punkt 33).

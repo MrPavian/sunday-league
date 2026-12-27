@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
-// Release für Google Play: Versionsnummer und Upload-Schlüssel kommen aus der Umgebung
-// (im Workflow aus den GitHub-Secrets). Ohne Schlüssel bleibt alles wie bisher (Debug-APK).
+// Versionsnummer und Schlüssel kommen aus der Umgebung (im Workflow aus den GitHub-Secrets, docs/ANDROID-SCHLUESSEL.md).
+// Ohne Schlüssel signiert der Rechner, der baut, mit seinem eigenen Debug-Schlüssel.
 def env = System.getenv()
 def slVersionCode = (env.SL_VERSION_CODE ?: '1') as Integer
 def slVersionName = env.SL_VERSION_NAME ?: '0.1.0'
@@ -34,6 +34,10 @@ android {
         }
     }
     buildTypes {
+        // Auch die APK zum Selbstinstallieren trägt den festen Schlüssel: Nur dann lässt Android ein Update über die installierte App zu.
+        debug {
+            if (slKeystore) signingConfig signingConfigs.release
+        }
         release {
             if (slKeystore) signingConfig signingConfigs.release
             minifyEnabled false

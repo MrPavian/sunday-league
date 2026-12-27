@@ -6,6 +6,25 @@ Was sich in Sunday League geändert hat – neueste Lieferung oben, in normaler 
 Die jüngsten Wochen stehen ausführlich da, die frühen Tage des Spiels (25. September bis 6. Oktober) kompakt.
 Im Spiel findest du dieselben Highlights unter **Einstellungen → Was ist neu**.
 
+## 2026-12-27-1 – Kameraregie, Ton im Raum, Schiedsrichter im Team und echterer Fußball auf dem Großfeld
+
+### Neu
+- **Kameraregie** (render/cameraplan.js `CAMERA_PLAN`, docs/TAKTIK-KERN-31-REGIE.md): Torjubel, Ecken, nahe Freistöße, Karten, Wechsel und knappe Fehlschüsse im Bild; Schalter in den Einstellungen, bei reduzierter Bewegung von selbst aus.
+- **Beste Szenen** nach dem Abpfiff und **Tor des Monats** im Kreisblatt (sim/bestscenes.js, career/goalofmonth.js, ROADMAP 65).
+- **Ton nach Ort** und **Zurufe der Spieler** (audio/place.js `PLACE`, render/calls.js `CALLS`, docs/TAKTIK-KERN-32-TON.md): Entfernung, Hall im Stadion, Stimme und Sprechblase.
+- **Schiedsrichtergespann** (sim/officials.js, sim/var.js, docs/TAKTIK-KERN-26 bis 28): Assistenten ab der Kreisliga A, vierter Offizieller ab der 3. Liga, Videobeweis ab der 2. Liga; der Schiedsrichter hat ein Sichtfeld.
+- **Rückwärtslauf und Seitschritt** in 3D (render/player/heading.js `BACKSTEP`).
+
+### Geändert
+- **Großfeld** (docs/TAKTIK-KERN-05 bis 30): kompakter Block, ruhigerer Aufbau, mehr Aktionen im Strafraum, mehr Kopfballtore, Ecken wie im echten Spiel, Mann- und Raumdeckung, Pressing je Spielweise, abgefälschte Schüsse, Torwart nach echten Schüssen, spätere Wechsel der KI.
+- **Sportplatz**: Das Flügelspiel flankt nur noch mit Mitspieler im Strafraum. **Platzbonus** für passende Spielweisen kleiner.
+- **Körperkontakt** (sim/contact.js `CONTACT`) auf allen Plätzen; fester Standfuß beim Laufen; Aufwärmen erst ab etwa Minute 25.
+
+### Behoben
+- Der Befehl **„Über links/rechts“** schadete der eigenen Mannschaft auf dem Großfeld (sim/sidefocus.js `SIDE_FOCUS`).
+- Figuren steckten im Boden, in Stufen oder ineinander; Zuschauer versanken in der Tribüne (alle Plätze vermessen).
+- Die **Tabelle** wurde auf manchen Bildschirmen abgeschnitten; „Knapp verloren“ kommt nur noch bei einem Tor Unterschied.
+
 ## 2026-12-23-1 – Höhepunkte und Zeitlupe, echter am Ball, kürzere Spiele auf dem Großfeld
 
 ### Neu
