@@ -1,5 +1,6 @@
 import { tr } from '../core/i18n.js';
 import { VIEW_MODES } from '../sim/highlights.js';
+import { motionReduced } from './ds.js';
 // Kleine Vorlieben der Oberfläche, die mehrere Bildschirme brauchen.
 const KEY = 'sunday-league:coachlevel';
 
@@ -112,10 +113,10 @@ const stored = (key) => {
 };
 let view = VIEW_MODES.includes(stored(VIEW_KEY)) ? stored(VIEW_KEY) : 'ganz';
 let replays = stored(REPLAY_KEY) === '1';
-let camera = stored(CAMERA_KEY) !== '0';
+let camera = stored(CAMERA_KEY); // null: nie gewählt – an, außer bei „Bewegung: Reduziert“
 export const viewMode = () => view;
 export const goalReplay = () => replays;
-export const cameraWork = () => camera;
+export const cameraWork = () => (camera === null ? !motionReduced() : camera === '1');
 export function setViewMode(v) {
   view = VIEW_MODES.includes(v) ? v : 'ganz';
   try {
@@ -125,9 +126,9 @@ export function setViewMode(v) {
   }
 }
 export function setCameraWork(on) {
-  camera = !!on;
+  camera = on ? '1' : '0';
   try {
-    localStorage.setItem(CAMERA_KEY, camera ? '1' : '0');
+    localStorage.setItem(CAMERA_KEY, camera);
   } catch {
     // egal
   }

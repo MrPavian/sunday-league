@@ -1,7 +1,7 @@
 # Kameraregie (Audit P3-14, erster Teil)
 
 Schalter `CAMERA_PLAN` in `src/render/cameraplan.js`, eingeschaltet mit Nutzer-OK (2026-12-27). In den Einstellungen unter „Spiel“ lässt sie sich
-abschalten. Nur Bild: Die Regie liest den Spielstand und ändert ihn nicht, gleicher Startwert ergibt das gleiche Spiel.
+abschalten; bei „Bewegung: Reduziert“ ist sie von selbst aus. Nur Bild: Die Regie liest den Spielstand und ändert ihn nicht, gleicher Startwert ergibt das gleiche Spiel.
 
 ## 1. Ausgangslage
 
