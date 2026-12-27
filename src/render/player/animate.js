@@ -1,6 +1,7 @@
 import { paintTile } from './atlas.js';
 import { HIDDEN } from './bones.js';
 import { gestureLayer, celebrateLayer } from './gestures.js';
+import { groundLayer } from './ground.js';
 import { catchPose, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDuckLayer, keeperFumbleLayer, keeperJumpLayer, keeperPunchLayer, keeperReadyLayer, keeperThrowLayer } from './keeper.js';
 import { setFace } from './model.js';
 import { ACTS, acroPose, arm, armTo, clamp01, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
@@ -459,6 +460,7 @@ const LAYERS = [
   gestureLayer, // Gesten bei Vorfällen, Aufwärmen, Schiri, Fan
   celebrateLayer, // Torjubel, Gegentor
   foulLayer, // Foul: Sturz, Taumeln, Griffe
+  groundLayer, // nichts steckt im Boden
   finishLayer, // Schatten-Hub, Bodenkontakt, Gesicht setzen
 ];
 

@@ -1382,7 +1382,7 @@ export function prepareMatch(career, fixture, { human = false, duration } = {}) 
   const humanIsAway = human && away.human;
   const teams = humanIsAway ? [teamAway, teamHome] : [teamHome, teamAway];
   const match = createMatch({ seed: rng.int(1, 1e9), pitch, teams, human, duration, incidents: true });
-  if (match.referee) match.officials = officialsFor(career.level); // Gespann nach der Liga (referees.js)
+  if (match.referee && pitch.offside) match.officials = officialsFor(career.level); // Gespann nach der Liga (referees.js), nicht in der Halle
   // Freizeitliga: fliegend wechseln; ab der Kreisklasse zählt der Schiri mit.
   match.subRule = subRuleFor(MATCH.subs, career.level);
   // Jeder Verein hat seinen Trainer – der stellt während des Spiels auf seine Art um.

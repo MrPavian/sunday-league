@@ -34,10 +34,10 @@ export function buildStands(root, pitch, stage, { seat = 0x2c4f8a, name = '' } =
   for (const s of [-1, 1]) {
     const x0 = s * (hl + 7);
     for (let r = 0; r < endRows; r++) root.add(box(1.2, 0.5, 2 * hw + 2, seated ? seats(r) : GREY[r % 2], x0 + s * r * 1.2, 0.25 + r * 0.5, 0));
-    for (let r = 0; r < endRows - 1; r++) for (const o of crowdRow(601 + r + (s > 0 ? 20 : 0), { x0: -hw + 1, x1: hw - 1, z: 0, y: 0.5 + r * 0.5, n: 26, sitting: seated, jitter: 0.3 })) {
+    for (let r = 0; r < endRows - 1; r++) for (const o of crowdRow(601 + r + (s > 0 ? 20 : 0), { x0: -hw + 1, x1: hw - 1, z: 0, y: 0.5 + r * 0.5, n: 26, sitting: seated, jitter: 0.3, ...(seated ? { depth: 1.2, rise: 0.5, skew: Math.SQRT2 } : null) })) {
       // crowdRow verteilt längs x: hier quer (z).
       const slot = o.userData.crowdSlot;
-      if (slot) Object.assign(slot, { z: slot.x, x: x0 + s * r * 1.2, facing: 0 }); // zur Kamera wie im Pokalstadion: die schlanken Figuren sind flach, von der Seite unsichtbar
+      if (slot) Object.assign(slot, { z: slot.x, x: x0 + s * r * 1.2, facing: seated ? (-s * Math.PI) / 4 : 0 }); // schräg zum Feld (skew): Die schlanken Figuren sind flach, von der Seite unsichtbar
       root.add(o);
     }
     root.add(box(1.4, 2.6, 2 * hw + 2, WALL, x0 + s * (endRows * 1.2 + 0.2), 1.3 + endRows * 0.25, 0)); // Rückwand
@@ -65,9 +65,9 @@ export function buildStands(root, pitch, stage, { seat = 0x2c4f8a, name = '' } =
     const rise = 0.65;
     const len = 2 * hl;
     const y0 = 2.6;
-    root.add(box(len, y0, 1.4, WALL, 0, y0 / 2, z0 + 0.6)); // Sockel mit Eingängen
+    root.add(box(len, y0 - 0.15, 1.4, WALL, 0, (y0 - 0.15) / 2, z0 + 0.6)); // Sockel mit Eingängen, oben Platz für die Füße der ersten Reihe
     for (let r = 0; r < rows; r++) root.add(box(len, 0.5, 1.3, seats(r), 0, y0 + r * rise, z0 - r * 1.3));
-    for (let r = 0; r < rows - 1; r++) for (const o of crowdRow(631 + r, { x0: -hl + 2, x1: hl - 2, z: z0 - r * 1.3, y: y0 + 0.25 + r * rise, n: 70, sitting: true })) root.add(o);
+    for (let r = 0; r < rows - 1; r++) for (const o of crowdRow(631 + r, { x0: -hl + 2, x1: hl - 2, z: z0 - r * 1.3, y: y0 + 0.25 + r * rise, n: 70, sitting: true, depth: 1.3, rise: r ? rise : 0 })) root.add(o);
     let top = y0 + rows * rise + 3.2;
     if (rank >= 5) {
       // Zweiter Rang darüber.
@@ -75,7 +75,7 @@ export function buildStands(root, pitch, stage, { seat = 0x2c4f8a, name = '' } =
       const y1 = y0 + rows * rise + 1.6;
       root.add(box(len, 1.2, 0.6, WALL, 0, y1 - 0.8, z1 + 0.8)); // Brüstung zwischen den Rängen
       for (let r = 0; r < 7; r++) root.add(box(len, 0.5, 1.3, seats(r + 1), 0, y1 + r * 0.8, z1 - r * 1.3));
-      for (let r = 0; r < 6; r++) for (const o of crowdRow(651 + r, { x0: -hl + 2, x1: hl - 2, z: z1 - r * 1.3, y: y1 + 0.25 + r * 0.8, n: 60, sitting: true })) root.add(o);
+      for (let r = 0; r < 6; r++) for (const o of crowdRow(651 + r, { x0: -hl + 2, x1: hl - 2, z: z1 - r * 1.3, y: y1 + 0.25 + r * 0.8, n: 60, sitting: true, depth: 1.3, rise: r ? 0.8 : 0 })) root.add(o);
       top = y1 + 7 * 0.8 + 3;
     }
     const back = rank >= 5 ? z0 - 15 * 1.3 - 1 : z0 - rows * 1.3;
@@ -93,6 +93,6 @@ export function buildStands(root, pitch, stage, { seat = 0x2c4f8a, name = '' } =
   if (rank >= 3) {
     const z0 = hw + 5;
     for (let r = 0; r < 4; r++) root.add(box(2 * hl + 6, 0.5, 1.2, seated ? seats(r) : GREY[r % 2], 0, 0.25 + r * 0.3, z0 + r * 1.2));
-    for (let r = 0; r < 3; r++) for (const o of crowdRow(671 + r, { x0: -hl - 1, x1: hl + 1, z: z0 + r * 1.2, y: 0.5 + r * 0.3, n: 70, sitting: true, facing: Math.PI })) root.add(o);
+    for (let r = 0; r < 3; r++) for (const o of crowdRow(671 + r, { x0: -hl - 1, x1: hl + 1, z: z0 + r * 1.2, y: 0.5 + r * 0.3, n: 70, sitting: true, facing: Math.PI, depth: 1.2, rise: r ? 0.3 : 0.5 })) root.add(o);
   }
 }

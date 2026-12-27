@@ -52,8 +52,8 @@ export function buildPark(root, pitch, rng, scene) {
 
   // Weg mit Bänken, Laternen, Mülleimer – und Zuschauern.
   root.add(makeBench(-6, -14.2), makeBench(8, -14.2));
-  root.add(makeSpectator(rng, { x: -6.4, z: -14.1, sitting: true, y: 0.49 }));
-  root.add(makeSpectator(rng, { x: -5.5, z: -14.1, sitting: true, y: 0.49 }));
+  root.add(makeSpectator(rng, { x: -6.4, z: -14.1, sitting: true, y: 0.49, rise: 0.49 }));
+  root.add(makeSpectator(rng, { x: -5.5, z: -14.1, sitting: true, y: 0.49, rise: 0.49 }));
   root.add(makeSpectator(rng, { x: 2, z: -13.3, facing: 0.2 }));
   root.add(makeDog(2.8, -13, 0xd8c8a0, -1.2));
   root.add(makeDog(-12, -12.6, 0x2a2a2a, 0.4));

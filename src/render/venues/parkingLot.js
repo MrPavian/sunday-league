@@ -91,7 +91,7 @@ export function buildParkingLot(root, pitch, rng, scene) {
   // Zwei Kunden mit Einkaufstüten schauen zu, einer mit Hund.
   root.add(makeSpectator(rng, { x: 6, z: -16.2, facing: 0 }));
   root.add(makeSpectator(rng, { x: 7.1, z: -16.4, facing: -0.3 }));
-  root.add(makeDog(7.8, -15.8, 0x3a2a1a, -Math.PI / 2));
+  root.add(makeDog(6.55, -15.8, 0x3a2a1a, -Math.PI / 2));
 
   // Laternen: Lichthof am Kopf, Lichtpool darunter (reicht bis an die Autos).
   const lights = { heads: lamps.map((x) => lampHead(x, -18.6)), pools: lamps.map((x) => [x, -15.5, 7.5]), field: [pitch.halfLength, pitch.halfWidth] };

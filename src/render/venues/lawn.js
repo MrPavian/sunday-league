@@ -78,7 +78,7 @@ export function buildLawn(root, pitch, rng, scene) {
   for (const s of [-1, 1]) root.add(cylinder(0.08, 3.6, 0x4a5058, s * GEO.lawn.postX, 1.8, roofFront - 0.1, 6));
   for (let i = 0; i < 12; i++) {
     const step = i % 3;
-    root.add(makeSpectator(rng, { x: -8 + rng.range(0, 16), z: tz - step * 1.2, sitting: true, y: 0.4 + step * 0.4 }));
+    root.add(makeSpectator(rng, { x: -8 + rng.range(0, 16), z: tz - step * 1.2, sitting: true, y: 0.4 + step * 0.4, depth: 1.2, rise: 0.4 }));
   }
   // Zusatztribüne (Pokalspiel gegen einen Profi): Stahlrohrtribüne mit Sitzreihen auf der Gegengerade neben der kleinen
   // Tribüne (auf der Kameraseite würde sie das Spielfeld verdecken).
@@ -95,7 +95,7 @@ export function buildLawn(root, pitch, rng, scene) {
     }
     for (const x of [-13, 13]) root.add(cylinder(0.06, 5, 0x9aa0a6, sx + x, 2.5, sz0 - 2.8, 5)); // Treppenholme
     root.add(box(26.4, 0.06, 7.2, 0x5a6068, sx, 5.7, sz0 - 3.3)); // Dachplane
-    for (let step = 0; step < 6; step++) for (const o of crowdRow(430 + step, { x0: sx - 11.5, x1: sx + 11.5, z: sz0 - step * 1.1, y: 0.7 + step * 0.7, n: 40, jitter: 0.02, sitting: true })) root.add(o);
+    for (let step = 0; step < 6; step++) for (const o of crowdRow(430 + step, { x0: sx - 11.5, x1: sx + 11.5, z: sz0 - step * 1.1, y: 0.76 + step * 0.7, n: 40, jitter: 0.02, sitting: true, depth: 1.1, rise: 0.7 })) root.add(o);
   }
   // Ein paar stehen am Zaun, einer mit Hund.
   root.add(makeSpectator(rng, { x: 14 * k, z: bandZ - 0.8 }));
@@ -153,13 +153,13 @@ export function buildLawn(root, pitch, rng, scene) {
   // Flutlicht: Lampenköpfe (Lichthof) und wohin sie zielen (Lichtpool auf dem Rasen).
   const lights = { heads: masts.map((x) => [x, 15.4, -hw - 12.7]), pools: masts.map((x) => [x * 0.8, -hw * 0.4, 12]), field: [hl, hw] };
   // Mehr Publikum (sichtbar je nach Besucherzahl): volle Tribünenreihen, Leute am Zaun.
-  for (let step = 0; step < 3; step++) for (const o of crowdRow(401 + step, { x0: -8.6, x1: 8.6, z: tz - step * 1.2, y: 0.4 + step * 0.4, n: 12, sitting: true })) root.add(o);
+  for (let step = 0; step < 3; step++) for (const o of crowdRow(401 + step, { x0: -8.6, x1: 8.6, z: tz - step * 1.2, y: 0.4 + step * 0.4, n: 12, sitting: true, depth: 1.2, rise: 0.4 })) root.add(o);
   for (const [x0, x1, s] of [[-31 * k, -11 * k, 411], [11 * k, 31 * k, 412]]) for (const o of crowdRow(s, { x0, x1, z: bandZ - 0.9, n: 6, dz: 0.35, jitter: 0.8 })) root.add(o);
   // Der Budenwirt steht hinter der Theke (als Letzter, damit sich der Rest der Szene nicht verschiebt).
   if (stage) buildStands(root, pitch, stage, { seat: pitch.sponsorAds?.seat, name: pitch.sponsorAds?.arena ?? '' });
   // Vereinsgelände (grounds.js): gebaute Ausbauten als Gebäude und Flächen; ohne Ausbau bleibt die Szene wie vorher.
   if (pitch.grounds?.length) clearTrees(root, buildGrounds(root, pitch, pitch.grounds, { kit: pitch.sponsorAds?.seat ?? null }));
-  const vendor = makeSpectator(rng, { x: bx + 0.2, z: bz - 0.2, facing: 0 });
+  const vendor = makeSpectator(rng, { x: bx + 0.2, z: bz - 0.36, facing: 0 });
   vendor.userData.crowdSlot.vendor = true; // geht nicht selbst zur Bude
   root.add(vendor);
   // Großfeld (105 m): weiter heraus und mit Vorausschau in Spielrichtung – gemessen zeigte die Kamera dort nur 24 % der Platzlänge

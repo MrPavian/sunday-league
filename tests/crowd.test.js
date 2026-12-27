@@ -148,6 +148,44 @@ describe('Zuschauer 2.0', () => {
     expect(Math.abs(c.yaw[i])).toBeLessThan(0.01);
   });
 
+  it('Tribüne: Unterschenkel hängen vor der Stufe, auch beim Drehen zum Ball; aufgesprungen stehen sie auf der Stufe davor', () => {
+    for (const [id, depth, rise, facing] of [['rasenplatz', 1.2, 0.4, 0], ['halle', 0.8, 0.45, 0], ['stadion', 1.2, 0.3, Math.PI]]) {
+      const root = new THREE.Group();
+      root.add(spectatorSlot(createRng(3), { x: 0, z: -20, y: 1, sitting: true, facing, depth, rise }));
+      const c = buildCrowd(root, id);
+      const at = (o) => { c.body.getMatrixAt(0, o); return new THREE.Vector3().setFromMatrixPosition(o); };
+      const out = Math.cos(facing); // Richtung zum Feld
+      // Ecken der sitzenden Beine unterhalb der Sitzfläche (Teil 2), Drehung der Beine wie im Shader zurückgenommen.
+      const { position: pos, aPart } = c.body.geometry.attributes;
+      const legs = () => {
+        const m = new THREE.Matrix4(), v = new THREE.Vector3(), res = [], back = c.sit[0] - 4;
+        c.body.getMatrixAt(0, m);
+        for (let k = 0; k < pos.count; k++) {
+          if (aPart.getX(k) !== 2 || pos.getY(k) > 0.37) continue;
+          const [x, z] = [pos.getX(k), pos.getZ(k)];
+          v.set(Math.cos(back) * x - Math.sin(back) * z, pos.getY(k), Math.sin(back) * x + Math.cos(back) * z).applyMatrix4(m);
+          res.push((v.z + 20) * out);
+        }
+        return Math.min(...res);
+      };
+      const m = match(1);
+      m.ball = { pos: { x: 40, z: -20 + 10 * out } };
+      c.setMatch(m);
+      expect(legs(), `${id} ruhig`).toBeGreaterThanOrEqual(depth / 2);
+      Object.assign(c, { time: 1 });
+      [c.until[0], c.delay[0], c.type[0]] = [99, 0, TYPES.follow];
+      for (let k = 0; k < 30; k++) c.pose(0);
+      expect(Math.abs(c.yaw[0])).toBeGreaterThan(0.7);
+      expect(legs(), `${id} gedreht`).toBeGreaterThanOrEqual(depth / 2);
+      c.type[0] = TYPES.rise;
+      c.pose(0);
+      const p = at(new THREE.Matrix4());
+      expect(c.sit[0]).toBe(0);
+      expect(p.y, `${id} steht auf der Stufe davor`).toBeCloseTo(1 - rise, 1);
+      expect((p.z + 20) * out).toBeGreaterThan(depth / 2 + 0.07);
+    }
+  });
+
   it('Umgebung: einige wippen von Bein zu Bein, andere folgen dem Ball – nur im Budget', () => {
     const c = buildCrowd(venue(40), 'rasenplatz');
     const m = match(100);

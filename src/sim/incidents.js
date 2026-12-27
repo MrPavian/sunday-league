@@ -926,7 +926,11 @@ function stepEscort(m, inc, p, dt) {
   if (crossesObstacle(obs, { x: x0, z: z0 }, p.pos)) {
     p.pos.x = x0;
     p.pos.z = z0;
-    vx = vz = 0;
+    // Am Hindernis stehen bleiben, das Tempo aber auch hier nur mit der Bremse abbauen (vorher in einem Schritt auf 0: Halle Seed 3).
+    const v = hypot(p.vel.x, p.vel.z);
+    const k = v > 0 ? Math.max(0, 1 - (ESCORT.brake * dt) / v) : 0;
+    vx = p.vel.x * k;
+    vz = p.vel.z * k;
   }
   p.vel.x = vx;
   p.vel.z = vz;
