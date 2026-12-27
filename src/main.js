@@ -1,5 +1,6 @@
 import { KEY_SCENE, keySceneApplies, keySceneHot } from './sim/keyscene.js';
 import { createDirector, HIGHLIGHTS } from './sim/highlights.js';
+import { createCalls } from './render/calls.js';
 import { createCameraPlan } from './render/cameraplan.js';
 import { crowdMood, MOOD } from './render/mood.js';
 import { tr } from './core/i18n.js';
@@ -228,7 +229,7 @@ function loadVenue(id, ads = null) {
   pixel.applyShadowSize(scene);
   pixel.classifyShadowCasters(scene, venueRoot);
   pixel.markShadowsDirty();
-  sound.setVenue(venue.id);
+  sound.setVenue(venueInfo.crowdCap ? 'stadion' : venue.id); // ausgebaute Plätze klingen wie ein Stadion
   rig.viewHeight = cameraViewHeight(venueInfo.viewHeight);
   rig.viewHeightPortrait = venueInfo.viewHeightPortrait ? cameraViewHeight(venueInfo.viewHeightPortrait) : null; // Hochformat: Figuren lesbar halten
   rig.depth = pitch.halfWidth; // Hochformat: Platz an die Bedienleiste rücken (CameraRig.resize)
@@ -521,6 +522,7 @@ function playBest() {
 const REPLAY_CAM = { turn: 0.7, lift: 1.5, zoom: 0.72, ahead: 0.5, aheadMax: 8 };
 let goalSide = 0; // Seite des Tors, solange die Kamera gedreht ist
 const cameraPlan = createCameraPlan();
+const calls = createCalls(); // Zurufe der Spieler
 function replayCamera(side) {
   goalSide = side;
   if (side) {
@@ -626,8 +628,10 @@ function frame(now) {
     hud.handleEvents(m);
     view.handleEvents(m);
     crowd?.handleEvents(m);
-    if (mode === 'play') sound.handle(m, rig.target.x);
+    if (mode === 'play') sound.handle(m, { x: rig.target.x, z: rig.target.z, half: rig.camera.right });
     if (mode === 'play') cameraPlan.feed(m);
+    const call = mode === 'play' ? calls.feed(m) : null;
+    if (call) sound.call(call.text, call.player.pos, call.voice);
     if (m !== match) {
       m.events.length = 0;
       acc -= STEP;
@@ -690,6 +694,8 @@ function frame(now) {
     else if (replaying) followReplay(shown.ball.pos, dt);
     else rig.follow(shown.ball.pos.x, shown.ball.pos.z, dt, venueInfo.bounds, touchTeam != null ? attackDir(shown, touchTeam) : 0, venueInfo.lead ?? 0, shown.ball.vel.x);
   }
+  const call = mode === 'play' && !replaying ? calls.current() : null;
+  hud.showCall(call, call && rig.screenOf(call.player.pos.x, call.player.pos.z, 2.1));
   // Ball 2.0: bei Tor oder hartem Pfostentreffer zuckt das Bild um genau ein internes Pixel
   // (nur Darstellung; die Kameraführung selbst bleibt, wie sie ist).
   const shake = view.ballView?.shakeOffset(dt) ?? 0;
