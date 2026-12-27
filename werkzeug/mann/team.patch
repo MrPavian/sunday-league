@@ -1,5 +1,5 @@
 diff --git a/src/sim/ai/team.js b/src/sim/ai/team.js
-index 68c2f36..7f49033 100644
+index 68c2f36..dcf924f 100644
 --- a/src/sim/ai/team.js
 +++ b/src/sim/ai/team.js
 @@ -24,6 +24,7 @@ import { HIPRESS, highPress } from '../hipress.js';
@@ -14,7 +14,7 @@ index 68c2f36..7f49033 100644
          const t = m.tactics[p.id], cap = (t?.type === 'zone' || t?.type === 'mark') && p !== chaser && p !== cover && !pressers.has(p.id) ? dropX(m, p, s) : null;
          if (cap != null && t.x * s > cap) (t.x = cap * s), (t.trap = p.pos.x * s - cap > (p.role === 'def' ? BOX_PLAY.sprint : BOX_PLAY.midSprint));
        }
-+      if (MAN_MARK.on) manMark(m, team, ownGoal, order, reactPos); // Gegenspieler aufnehmen (manmark.js): im eigenen Strafraum, vorn je Spielweise
++      if (MAN_MARK.on) manMark(m, team, ownGoal, cover ? [...order, cover] : order, reactPos); // Gegenspieler aufnehmen (manmark.js): im eigenen Strafraum, vorn je Spielweise
        // Schussbahn zustellen (BOX_PLAY.lane): der Nächste neben dem Absicherer geht auch in die Bahn.
        if (lane && BOX_PLAY.laneTwo) {
          let q = null, qd = BOX_PLAY.laneTwo;
