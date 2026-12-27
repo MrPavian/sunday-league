@@ -47,3 +47,16 @@
 - Kein Mangel: Erstligist verliert im Pokal dreimal gegen Oberligisten – der Bot-Verein hat nur Stärke 118 gegen 131 (künstlich aufgestiegen).
 - Frage an den Nutzer: Absagen in Profiligen. 16–22 % des Kaders sagen je Woche ab, in der 1. Liga genauso wie in der Freizeitliga („Bin auf Montage in Dortmund“, „Schwiegereltern kommen“). Werkzeug absagen.mjs. Dortmund ist außerdem ein echter Ort.
 - Teil 3 Systeme (Ausgewogen gegen Ausgewogen, 288 Spiele je Platz): kein System unbrauchbar; schwach 2-2-2 Rasenplatz −0,42 (3,4 SE), 4-3-1 Sportplatz −0,64 (3,7 SE), noch mit neuen Startwerten zu bestätigen.
+- MANGEL K3 (SCHWER, Karriere, Langzeit): Die Spielerwelt altert ohne Nachwuchs. `playerOf` rechnet Alter = Grundalter + (Saison − 1) für alle 25.000 Pool-Spieler; niemand hört auf (nur im eigenen Kader), keine neuen jungen Spieler kommen dazu.
+  - Freie Talente bis 18: Saison 1: 366, Saison 2: 150, ab Saison 3: 0 (Stufe 1; in Stufe 5/9/12 genauso 0) → A-Jugend bekommt ab der 3. Saison keinen Jahrgang mehr (nur noch einzelne Söhne/Ereignisse), in Saison 10–14 leer.
+  - KI-Vereine: mittleres Alter 32 (Saison 1) → 34 (6) → 39 (9/10) → 43 (14), ältester 57 in der 1. Liga; Gerüchte im Mittel 45; frei bis 23 Jahre ab Saison 8: 0.
+  - Folge auch: Probetraining ab Saison 6 ohne junge Gäste, obwohl der Text „manchmal ein Rohdiamant“ verspricht. Werkzeuge alter.mjs, jugend.mjs.
+  - Vorschlag: Pool-Spieler außerhalb des eigenen Vereins erneuern sich (Alter läuft in einem Fenster um, neuer Name/Aussehen je Generation), KI-Kader jährlich verjüngen; alte Spielstände müssen heil bleiben. Umbau, vorher Nutzerentscheid.
+- MANGEL K2 (gering): Rohdiamant-Anteil unter jungen Gästen 18 % / 30 % / 56 % / 83 % / 100 % (Stufe 1–5, 40 Wochen je Stufe).
+- Rundgang übrige Bildschirme (gang.mjs, Deutsch Hochformat, 20 Bildschirme): 0 Seitenfehler, alles erreichbar.
+  - MANGEL S11 (mittel, sichtbar): Liveticker zeigt „Ausrichtung: undefined“ vom Anpfiff bis zur ersten geänderten Ausrichtung. Ursache: `m.mentality` hat zwei Bedeutungen – Schalter true/false aus createMatch (mentality.js) und 'normal'/'offensive'/'defensive' (coach.js); `??= 'normal'` greift bei true nicht. Nur Anzeige, Spielverhalten unberührt.
+  - MANGEL S12 (mittel, sichtbar): Zeitung nach dem Spiel, Seite „Statistik & Noten“, Hochformat (360 und 320 px): Die Noten laufen über die Blätterleiste und unten aus dem Blatt heraus (Inhalt 889 px in 400 px Kasten; `.news-page { flex: 1 }` schrumpft). Quer und Desktop in Ordnung.
+  - MANGEL S13 (gering, sichtbar): Tutorial-Knöpfe „Nein, danke“ und „Tutorial beenden“ kaum lesbar (dunkle Schrift mit dunklem Schatten auf hellem Grund).
+  - MANGEL S14 (gering, Text): Einstellungen → Spieltempo: „wer selbst spielt, hat normales Tempo“ / „when you control a player“ – es gibt keinen Spielermodus mehr.
+  - S15 (gering, Barrierefreiheit): Kleine Knöpfe im Spiel-Hochformat: Taktik-Befehle 39,7–43 px breit, Kabinenansprache 40 px hoch (Regel 44 px); Wappenbilder in der Gründung ohne Text; Hinweisleiste mit unzulässigem aria-Attribut; Ticker-Liste nicht per Tastatur scrollbar.
+- Teil 7: Grafikaufwand 174 gegen 173 je Ort: 0 bis +5 Zeichenaufrufe, −4,8 bis +1,9 Tsd. Dreiecke, alle 10 Orte in den Grenzen (budget grün).
