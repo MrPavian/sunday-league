@@ -90,6 +90,12 @@ export const isChance = (match, p) => {
 export function crowdCues(state, match, e) {
   const last = state.lastShot && match.time - state.lastShot.time <= 3 ? state.lastShot : null;
   switch (e.type) {
+    // Videobeweis: erst Jubel wie bei jedem Tor; zählt es nicht, jubeln die anderen.
+    case 'var_over':
+      return e.what === 'goal' && !e.ok ? [{ who: e.team, kind: 'head', share: 0.7, dur: 2.5 }, { who: 1 - e.team, kind: 'cheer', share: 0.6, dur: 2 }] : [];
+    case 'var_check':
+      if (e.what !== 'goal') return [{ who: 'all', kind: 'point', share: 0.18, dur: 1.5 }];
+    // falls through
     case 'goal': {
       const sc = e.ownGoal ? 1 - e.team : e.team;
       state.lastShot = null;
@@ -400,7 +406,9 @@ export function incidentPose(match, p, i, out = POSE) {
 }
 
 // Der verletzte Schiri hält sich den Oberschenkel, bis ein Zuschauer die Pfeife nimmt.
-export const refereePose = (match) => (match.incident?.type === 'ersatzschiri' ? 'wade' : null);
+// Beim Videobeweis (sim/var.js) Finger am Ohr, vor dem Weg zum Bildschirm und vor der Entscheidung das Bildschirmzeichen.
+const VAR_POSE = { ohr: 'ohr', zeichen: 'bildschirm', ergebnis: 'bildschirm' };
+export const refereePose = (match) => (match.incident?.type === 'ersatzschiri' ? 'wade' : VAR_POSE[match.var?.stage] ?? null);
 
 // --- Spielfluss (nur Darstellung) -------------------------------------------------------
 

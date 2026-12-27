@@ -10,8 +10,11 @@ import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { BACKSTEP, bodyYaw } from './player/heading.js';
 import { assistantsOn, fourthOn } from '../sim/officials.js';
+import { screenSpot, varOn } from '../sim/var.js';
 import { boardTexture, drawBoard } from './textures.js';
 import { Spacing } from './spacing.js';
+import { box, group } from './props.js';
+import { mergeStatic } from './merge.js';
 import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
 import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
 import { TIGER_LOOK, TIGER_NUMBER, tigerCue, tigerKit, tigerReact, tigerSpot, tigerState, tigerStep, tigerYaw } from './tiger.js';
@@ -214,6 +217,7 @@ export class MatchView {
     this.buildCoaches(match);
     this.buildAssistants(match);
     this.buildFourth(match);
+    this.buildScreen(match);
     // Ausgefallener Flutlichtmast (match.mastOut, ?mast=0 zum Ansehen): Die Hälfte auf der Seite des toten Masts liegt im Halbdunkel –
     // eine dunkle, halbdurchsichtige Fläche knapp über dem Rasen (ein Draw Call, nur in diesem Spiel). Deckkraft Spielwert.
     if (match.mastOut || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mast') === '0')) this.mastShade(match.pitch);
@@ -324,6 +328,20 @@ export class MatchView {
     model.group.add(board);
     this.root.add(model.group);
     this.fourth = { model, board, map, shown: null, st: { queue: [], t: 0 } };
+  }
+
+  // Videobeweis: Koffer mit Bildschirm neben der Mittellinie, dem Platz zugewandt (sim/var.js). Ohne Schattenwurf (Grafik-Budget).
+  buildScreen(match) {
+    if (!varOn(match)) return;
+    const at = screenSpot(match.pitch), dark = 0x23262b;
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.36), new THREE.MeshBasicMaterial({ color: 0x4f9a4a }));
+    screen.position.set(0, 1.23, 0.05);
+    const g = group(box(0.72, 0.9, 0.5, dark, 0, 0.45, -0.1), box(0.72, 0.46, 0.08, dark, 0, 1.23, 0), box(0.72, 0.04, 0.22, dark, 0, 1.48, 0.1));
+    for (const o of g.children) o.castShadow = false;
+    mergeStatic(g);
+    g.add(screen);
+    g.position.set(at.x, 0, at.z);
+    this.root.add(g);
   }
 
   fourthFrame(match, dt) {

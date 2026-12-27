@@ -679,7 +679,7 @@ function frame(now) {
   // Elfmeter: Die Kamera geht nah an den Schützen (render/mood.js, Punkt 33).
   const focus = mode === 'play' && !replaying ? crowdMood(shown).focus : null;
   rig.setZoom(replaying ? REPLAY_CAM.zoom : focus?.zoom ?? 1, MOOD.zoomRate);
-  if (focus) rig.follow(focus.x, focus.z, dt, venueInfo.bounds, 0, 0, 0);
+  if (focus) rig.follow(focus.x, focus.z, dt, focus.wide ? { x: venueInfo.bounds.x, z: focus.wide } : venueInfo.bounds, 0, 0, 0);
   else if (replaying) followReplay(shown.ball.pos, dt);
   else rig.follow(shown.ball.pos.x, shown.ball.pos.z, dt, venueInfo.bounds, touchTeam != null ? attackDir(shown, touchTeam) : 0, venueInfo.lead ?? 0, shown.ball.vel.x);
   // Ball 2.0: bei Tor oder hartem Pfostentreffer zuckt das Bild um genau ein internes Pixel

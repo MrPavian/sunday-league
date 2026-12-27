@@ -11,9 +11,9 @@ import { placeReferee } from './refview.js';
 export const VAR = { on: true, tight: 0.5, hold: 10, secs: 4, clear: ['tackle', 'trip'], wait: [1.5, 5], ear: 1.5, sign: 1.2, run: 10, look: 2.5, back: 4 };
 export const varOn = (m) => VAR.on && !!m.officials?.var && !!m.referee;
 
-// Bildschirm am Spielfeldrand neben der Mittellinie; der Schiri steht einen Schritt davor.
-export const screenSpot = (m) => ({ x: 3, z: -m.pitch.halfWidth - 1.9 });
-const viewSpot = (m) => ({ x: 3, z: -m.pitch.halfWidth - 0.9 });
+// Bildschirm am Spielfeldrand neben der Mittellinie, auf der Seite ohne Assistenten (officials.js); der Schiri steht einen Schritt davor.
+export const screenSpot = (pitch) => ({ x: -3, z: -pitch.halfWidth - 1.9 });
+const viewSpot = (m) => ({ x: -3, z: -m.pitch.halfWidth - 0.9 });
 
 // Steht das Tor von team auf der Kippe? Dann beginnt die Prüfung, und das Tor zählt erst danach.
 export function goalCheck(m, team) {
@@ -28,6 +28,7 @@ export function goalCheck(m, team) {
 
 // Je Schritt im Spiel und in der Pause vor einem Standard: Ist ein ungesehenes Foul fällig? true = Das Spiel ist unterbrochen.
 export function foulCheck(m) {
+  if (m.phase === 'setpiece') m.varOff = m.varTight = null; // neuer Standard: der Angriff davor ist vorbei
   const o = m.varOff, f = m.varFoul;
   if (o && (m.time - o.at > VAR.hold || m.players.some((p) => p.id === m.ball.holder && p.team !== o.team))) m.varOff = null;
   if (!f) return false;

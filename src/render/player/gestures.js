@@ -1,4 +1,4 @@
-import { arm, armTo, legTo, BUCH_L, BUCH_R, CLIMB_HIGH, CLIMB_MID, DEHNEN, DOSE, FIST_HIGH, FIST_LOW, KARTE, leg, mix3, PUNKT, REKLAMIEREN, SHRUG, smooth, TROESTEN, TRINKEN, UNSCHULD, VORTEIL } from './poses.js';
+import { arm, armTo, legTo, BILD, BUCH_L, BUCH_R, CLIMB_HIGH, CLIMB_MID, DEHNEN, DOSE, FIST_HIGH, FIST_LOW, KARTE, leg, mix3, OHR, OHR_Y, PUNKT, REKLAMIEREN, SHRUG, smooth, TROESTEN, TRINKEN, UNSCHULD, VORTEIL } from './poses.js';
 import { HIDDEN } from './bones.js';
 
 // --- Gesten und Torjubel --------------------------------------------------------------
@@ -64,6 +64,21 @@ const GESTEN = table({
     // Schiri: gestreckter Arm nach vorn, Blick mit.
     arm(bn, 'R', -1.55, 0.05, -0.05);
     arm(bn, 'L', 0.05, 0.12, -0.1);
+  },
+  // Videoassistent: ein Finger am Ohr, der andere Arm ausgestreckt (IFAB-Protokoll: Das Spiel geht noch nicht weiter).
+  ohr(st, g) {
+    const { bn } = st;
+    arm(bn, 'R', ...OHR);
+    bn.upperArmR.rotation.y = OHR_Y;
+    arm(bn, 'L', -1.45, 0.35, -0.1);
+    bn.head.rotation.x += 0.12;
+  },
+  // Videoassistent: beide Hände zeichnen einen Bildschirm in die Luft, oben von der Mitte nach außen, dann hinunter und wieder zusammen.
+  bildschirm(st, g) {
+    const { bn } = st;
+    const u = Math.min(3, ((g * 1.1) % 1) * 3.6), i = Math.min(2, Math.floor(u));
+    const a = mix3(BILD[i], BILD[i + 1], u - i);
+    for (const s of ['L', 'R']) arm(bn, s, a[0], a[1], a[2]);
   },
   geballt(st, g) {
     const { bn } = st;
@@ -323,7 +338,8 @@ GESTEN.karteRot = GESTEN.karteGelb;
 
 // Gesten bei Vorfällen, Aufwärmen, Schiri und Fan (gesture); jede beginnt bei null (model.gestT zählt hoch).
 export function gestureLayer(st) {
-  const { model, dt, gesture, state, dive } = st;
+  const { bn, model, dt, gesture, state, dive } = st;
+  bn.upperArmR.rotation.y = 0; // dreht nur die Geste „ohr“
   if (gesture && (state === 'normal' || (state === 'recover' && gesture === 'reklamieren')) && !dive) {
     if (model.gestName !== gesture) (model.gestName = gesture), (model.gestT = 0); // jede Geste beginnt bei null
     model.gestT = (model.gestT ?? 0) + (dt ?? 0);

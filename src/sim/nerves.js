@@ -33,7 +33,8 @@ export function trackNerves(m, events = m.events) {
       if (!p) continue;
       const goalX = attackDir(m, p.team) * m.pitch.halfLength;
       st.shot = { id: p.id, t: m.time, d: Math.hypot(goalX - p.pos.x, p.pos.z), from: { x: p.pos.x, z: p.pos.z } };
-    } else if (e.type === 'goal') {
+    } else if (e.type === 'offside' && e.var) st.shot = null; // Tor aberkannt: keine vergebene Großchance
+    else if (e.type === 'goal') {
       // Fernschuss rein: Der Torwart hat gepatzt.
       if (st.shot && !e.ownGoal && st.shot.id === e.scorerId && st.shot.d >= HUMAN.blunderFrom) {
         const gk = m.players.find((q) => q.team !== e.team && q.role === 'gk');
