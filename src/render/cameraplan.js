@@ -13,7 +13,7 @@ import { attackDir } from '../sim/players.js';
 import { nearMiss } from './mood.js';
 
 export const CAMERA_PLAN = {
-  on: false, cut: 18, head: 5,
+  on: true, cut: 18, head: 5,
   goal: { at: 0.5 }, corner: { hold: 1.5 }, freekick: { near: 0.6, hold: 1.2 }, chance: { from: 0.32, to: 0.55, hold: 2.5, zoom: 0.82, rate: 1.2 },
   card: { hold: 1.5 }, sub: { hold: 1.5 }, miss: { hold: 1.4 },
 };
@@ -33,9 +33,10 @@ export function createCameraPlan() {
   const since = (at) => (n - at) * STEP;
 
   const plan = {
+    on: true, // Einstellung des Spielers (ui/prefs.js)
     cuts: 0, // Zähler für die Messung
-    // Zoom, solange die Kamera dem Ball folgt.
-    near: (m) => (CAMERA_PLAN.on && chance && m.phase === 'play' ? CAMERA_PLAN.chance.zoom : 1),
+    // Zoom und Tempo des Zooms, solange die Kamera dem Ball folgt; null = Regie aus.
+    near: (m) => (CAMERA_PLAN.on && plan.on ? { zoom: chance && m.phase === 'play' ? CAMERA_PLAN.chance.zoom : 1, rate: CAMERA_PLAN.chance.rate } : null),
     // Nach jedem gezeigten Schritt mit seinen Ereignissen.
     feed(m) {
       if (match !== m && match?.seed !== m.seed) (cue = sp = shooter = null), (chance = 0), (memo = {});
@@ -60,7 +61,7 @@ export function createCameraPlan() {
     },
     // Ausschnitt für dieses Bild oder null (dem Ball folgen).
     shot(m) {
-      if (!CAMERA_PLAN.on || !match) return null;
+      if (!CAMERA_PLAN.on || !plan.on || !match) return null;
       const P = CAMERA_PLAN, { halfLength: hl, halfWidth: hw, goalHalfWidth: gw } = m.pitch, ball = { x: m.ball.pos.x, z: m.ball.pos.z - UP * m.ball.pos.y };
       if (m.phase === 'goal') {
         const p = since(goalAt) > P.goal.at && m.players.find((q) => q.mood === 'scorer');

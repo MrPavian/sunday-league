@@ -38,6 +38,7 @@ export class Hud {
       <div class="storyline" hidden><span></span></div>
       <div class="toast" hidden></div>
       <div class="coach-bubble" hidden></div>
+      <div class="call-bubble" aria-hidden="true" hidden></div>
       <div class="flash"></div>
       <div class="edge left"></div>
       <div class="edge right"></div>
@@ -168,6 +169,17 @@ export class Hud {
     clearTimeout(this.toastOut);
     const reduced = typeof document !== 'undefined' && document.documentElement.dataset.motion === 'reduced';
     this.toastOut = setTimeout(() => ((el.hidden = true), el.classList.toggle('out', false)), reduced ? 0 : TOAST_OUT_MS);
+  }
+
+  // Zuruf eines Spielers (render/calls.js): kleine Blase über seinem Kopf. at: Lage im Bild {x, y} (0…1) oder null.
+  showCall(call, at) {
+    const b = this.$('.call-bubble');
+    const seen = !!call && !!at && at.x > 0.04 && at.x < 0.96 && at.y > 0.16 && at.y < 0.86;
+    if (b.hidden === seen) b.hidden = !seen;
+    if (!seen) return;
+    if (b.textContent !== call.text) b.textContent = call.text;
+    b.style.left = `${(at.x * 100).toFixed(2)}%`;
+    b.style.top = `${(at.y * 100).toFixed(2)}%`;
   }
 
   handleEvents(match) {

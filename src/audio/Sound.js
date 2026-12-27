@@ -10,6 +10,7 @@ const LEVELS_KEY = 'sunday-league:levels'; // getrennte Regler (Barrierefreiheit
 export const LEVEL_KINDS = ['fx', 'music', 'speech'];
 
 import { crowdMood, nearMiss } from '../render/mood.js';
+import { placeSound, SPACE, syllables, VOICE } from './space.js';
 
 export class Sound {
   constructor() {
@@ -53,7 +54,9 @@ export class Sound {
     this.reverb.buffer = this.makeImpulse(2.2);
     this.wet = this.ctx.createGain();
     this.wet.gain.value = 0;
-    this.master.connect(this.reverb).connect(this.wet).connect(this.ctx.destination);
+    this.pre = this.ctx.createDelay(0.2); // Vorlauf des Halls: große Räume antworten später
+    this.pre.delayTime.value = 0;
+    this.master.connect(this.pre).connect(this.reverb).connect(this.wet).connect(this.ctx.destination);
     if (this.venue) this.setVenue(this.venue, true);
     this.applyGain();
     this.onStart?.(); // z. B. Musik, die schon vor der Freigabe laufen sollte
@@ -132,10 +135,16 @@ export class Sound {
 
   // --- Bausteine -----------------------------------------------------------
 
-  out(pan = 0) {
-    const p = this.ctx.createStereoPanner();
-    p.pan.value = Math.max(-1, Math.min(1, pan));
-    p.connect(this.fx);
+  // at: Stereolage −1…1 oder Ort mit Entfernung (space.js).
+  out(at = 0) {
+    const p = this.ctx.createStereoPanner(), here = typeof at === 'object';
+    p.pan.value = Math.max(-1, Math.min(1, here ? at.pan : at));
+    if (!here) return p.connect(this.fx), p;
+    const f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    f.type = 'lowpass';
+    f.frequency.value = at.hz;
+    g.gain.value = at.gain;
+    p.connect(f).connect(g).connect(this.fx);
     return p;
   }
 
@@ -192,8 +201,8 @@ export class Sound {
     this.noise('bandpass', 1400, 2, 0.04, 0.12, d);
   }
 
-  whistle(kind = 'short') {
-    const d = this.out(0);
+  whistle(kind = 'short', at = this.refAt ?? 0) {
+    const d = this.out(at);
     const blow = (t0, dur) => {
       const o = this.ctx.createOscillator();
       o.type = 'sine';
@@ -386,6 +395,38 @@ export class Sound {
 
   // --- Stimmen und Zuschauer ------------------------------------------------------
 
+  // Zuruf eines Spielers (render/calls.js): Männerstimme aus Sägezahn und drei Formanten, je Silbe die Selbstlaute des Worts (space.js VOICE).
+  // voice 0…1: Stimmlage.
+  call(text, pos, voice = 0.5) {
+    if (!this.ctx || this.silent()) return;
+    const d = this.out(placeSound(pos, this.ear ?? { x: 0, z: 0, half: SPACE.ref })), all = syllables(text);
+    let t = this.ctx.currentTime;
+    all.forEach(([from, to], i) => {
+      const last = i === all.length - 1, dur = last ? VOICE.last : VOICE.syllable, f0 = VOICE.f0 + (voice - 0.5) * VOICE.spread;
+      const o = this.ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f0 * 0.92, t);
+      o.frequency.linearRampToValueAtTime(f0, t + dur * 0.25);
+      if (last) o.frequency.linearRampToValueAtTime(f0 * 0.85, t + dur);
+      from.forEach((f, k) => {
+        const b = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+        b.type = 'bandpass';
+        b.Q.value = VOICE.q[k];
+        b.frequency.setValueAtTime(f, t);
+        b.frequency.linearRampToValueAtTime(to[k], t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(VOICE.level[k], t + 0.03);
+        g.gain.setValueAtTime(VOICE.level[k], t + dur * 0.55); // Rufen hält den Ton, statt gleich abzuklingen
+        g.gain.linearRampToValueAtTime(0.0001, t + dur);
+        o.connect(b).connect(g).connect(d);
+      });
+      this.noise('highpass', 3000, 0.7, 0.05, VOICE.breath, d, t);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+      t += dur * 0.9;
+    });
+  }
+
   // Raunen: knapp vorbei, an den Pfosten, glänzende Parade – ein kurzes Anschwellen
   // der Menge, ohne Stimmen.
   oooh() {
@@ -470,7 +511,17 @@ export class Sound {
     f.Q.value = 0.7;
     const g = this.ctx.createGain();
     g.gain.value = 0;
-    src.connect(f).connect(g).connect(this.fx);
+    if (SPACE.on) {
+      // Die Leute sitzen rundherum: links und rechts verschiedenes Rauschen statt alles aus der Mitte.
+      const right = this.ctx.createBufferSource(), both = this.ctx.createChannelMerger(2);
+      right.buffer = this.noiseBuffer;
+      right.loop = true;
+      src.connect(both, 0, 0);
+      right.connect(both, 0, 1);
+      both.connect(f);
+      right.start(0, 0.9);
+    } else src.connect(f);
+    f.connect(g).connect(this.fx);
     src.start();
     this.crowdBed = { src, gain: g, filter: f };
   }
@@ -499,7 +550,9 @@ export class Sound {
     src.connect(f).connect(g).connect(this.fx);
     src.start();
     this.bed = src;
-    this.venueWet = id === 'halle' ? 0.32 : id === 'hinterhof' ? 0.1 : 0;
+    const [wet, pre] = (SPACE.on || id === 'halle' || id === 'hinterhof') && SPACE.hall[id] ? SPACE.hall[id] : [0, 0];
+    this.venueWet = wet;
+    this.pre.delayTime.value = pre;
     this.wet.gain.value = this.venueWet;
   }
 
@@ -538,14 +591,18 @@ export class Sound {
 
   // --- Spielereignisse ----------------------------------------------------------
 
-  handle(match, cameraX) {
+  // camera: Bildmitte und halbe Bildbreite { x, z, half } in Metern.
+  handle(match, camera) {
     if (!this.ctx) return;
     if (this.crowdMatch !== match) {
       this.crowdMatch = match;
       this.setCrowd(match.crowd);
     }
     if (this.silent()) return;
-    const pan = (match.ball.pos.x - cameraX) / 14;
+    const ear = typeof camera === 'object' ? camera : { x: camera, z: 0, half: SPACE.ref };
+    this.ear = ear;
+    const pan = SPACE.on ? placeSound(match.ball.pos, ear) : (match.ball.pos.x - ear.x) / 14;
+    this.refAt = SPACE.on && match.referee ? placeSound(match.referee.pos, ear) : 0; // die Pfeife klingt, wo der Schiedsrichter steht
 
     const hard = match.pitch.surface.hard;
     // Knapp vorbei: Die Menge raunt (Punkt 33).

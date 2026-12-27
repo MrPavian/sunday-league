@@ -1,5 +1,6 @@
 import { tr } from '../core/i18n.js';
 import { VIEW_MODES } from '../sim/highlights.js';
+import { motionReduced } from './ds.js';
 // Kleine Vorlieben der Oberfläche, die mehrere Bildschirme brauchen.
 const KEY = 'sunday-league:coachlevel';
 
@@ -97,10 +98,11 @@ export function setAdviceMode(v) {
   }
 }
 
-// Was vom Spiel in 3D zu sehen ist (sim/highlights.js, ROADMAP 64) und ob Tore in Zeitlupe wiederholt werden (ROADMAP 65). Die
-// Spielschleife fragt in jedem Bild nach, deshalb im Speicher gehalten.
+// Was vom Spiel in 3D zu sehen ist (sim/highlights.js, ROADMAP 64) und ob Tore in Zeitlupe wiederholt werden (ROADMAP 65), dazu
+// die Kameraregie (render/cameraplan.js). Die Spielschleife fragt in jedem Bild nach, deshalb im Speicher gehalten.
 const VIEW_KEY = 'sunday-league:viewmode';
 const REPLAY_KEY = 'sunday-league:goalreplay';
+const CAMERA_KEY = 'sunday-league:camerawork';
 export const VIEW_LABEL = () => ({ ganz: tr('Ganzes Spiel', 'Full match'), wichtig: tr('Alles Wichtige', 'Key events'), hoehepunkte: tr('Höhepunkte', 'Highlights'), tore: tr('Nur Tore', 'Goals only') });
 const stored = (key) => {
   try {
@@ -111,12 +113,22 @@ const stored = (key) => {
 };
 let view = VIEW_MODES.includes(stored(VIEW_KEY)) ? stored(VIEW_KEY) : 'ganz';
 let replays = stored(REPLAY_KEY) === '1';
+let camera = stored(CAMERA_KEY); // null: nie gewählt – an, außer bei „Bewegung: Reduziert“
 export const viewMode = () => view;
 export const goalReplay = () => replays;
+export const cameraWork = () => (camera === null ? !motionReduced() : camera === '1');
 export function setViewMode(v) {
   view = VIEW_MODES.includes(v) ? v : 'ganz';
   try {
     localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    // egal
+  }
+}
+export function setCameraWork(on) {
+  camera = on ? '1' : '0';
+  try {
+    localStorage.setItem(CAMERA_KEY, camera);
   } catch {
     // egal
   }

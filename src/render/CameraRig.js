@@ -141,10 +141,16 @@ export class CameraRig {
     this.place(x, z + mid / tilt, cut || this.snap ? 1 : 1 - Math.exp(-dt * 4));
   }
 
-  // Liegt der Punkt am Boden im Bild?
+  // Lage eines Punkts im Bild (0…1, von links oben), nur für den Blick von der Seite; y: Höhe über dem Boden.
+  screenOf(x, z, y = 0) {
+    const { right, top, bottom } = this.camera, len = this.offset.length();
+    const up = (this.target.z - z) * (this.offset.y / len) + y * (this.offset.z / len);
+    return { x: (x - this.target.x) / (2 * right) + 0.5, y: (top - up) / (top - bottom) };
+  }
+
   sees(x, z) {
-    const { right, top, bottom } = this.camera, y = (this.target.z - z) * (this.offset.y / this.offset.length());
-    return Math.abs(x - this.target.x) < right && y < top && y > bottom;
+    const at = this.screenOf(x, z);
+    return at.x > 0 && at.x < 1 && at.y > 0 && at.y < 1;
   }
 
   place(tx, tz, k) {

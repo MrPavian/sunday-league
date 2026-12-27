@@ -1,17 +1,13 @@
 // Kameraregie (src/render/cameraplan.js): zeigt Ecke, Jubel, Karte und Wechsel, verliert den Ball nicht und ändert das Spiel nicht.
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { CameraRig } from '../src/render/CameraRig.js';
-import { CAMERA_PLAN, createCameraPlan } from '../src/render/cameraplan.js';
+import { createCameraPlan } from '../src/render/cameraplan.js';
 import { crowdMood } from '../src/render/mood.js';
 import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 
 const SCREENS = { quer: [640, 360], hoch: [360, 780] };
-const was = CAMERA_PLAN.on;
-beforeAll(() => (CAMERA_PLAN.on = true));
-afterAll(() => (CAMERA_PLAN.on = was));
-
 // Spiel mit Kamera, die ersten steps Schritte (30 Bilder/s): seen(kind, m, rig, screen) nach jedem Bild.
 function film(pitch, seed, view, steps, seen) {
   const m = createMatch({ seed, pitch: PITCHES[pitch], human: false });
@@ -31,7 +27,8 @@ function film(pitch, seed, view, steps, seen) {
     for (const { screen, rig, plan } of cams) {
       const led = plan.guide(rig, focus ? null : m, 1 / 30);
       if (!led) {
-        rig.setZoom(focus?.zoom ?? plan.near(m), CAMERA_PLAN.chance.rate);
+        const { zoom, rate } = plan.near(m);
+        rig.setZoom(focus?.zoom ?? zoom, rate);
         rig.follow((focus ?? ball.pos).x, (focus ?? ball.pos).z, 1 / 30, bounds, last ? attackDir(m, last.team) : 0, view > 16 ? 0.4 : 0, ball.vel.x);
       }
       seen(led ? plan.shot(m).kind : null, m, rig, screen);
@@ -74,9 +71,9 @@ describe('Kameraregie', () => {
       plan.feed(m);
       plan.guide(rig, m, 1 / 60);
       if (before) expect(JSON.stringify(m)).toBe(before);
-      CAMERA_PLAN.on = false;
-      expect([plan.shot(m), plan.near(m)]).toEqual([null, 1]);
-      CAMERA_PLAN.on = true;
+      plan.on = false;
+      expect([plan.shot(m), plan.near(m)]).toEqual([null, null]);
+      plan.on = true;
       m.events.length = 0;
     }
   });
