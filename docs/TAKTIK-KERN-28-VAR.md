@@ -33,13 +33,14 @@ Die Spieluhr steht dabei. Abstände und Zeiten (Tor 4 s, Foul rund 20 s mit Weg 
 | | ohne | mit |
 |---|---|---|
 | Tore je Spiel | 2,15 | 2,13 |
-| Spiele mit 0 oder 1 Tor | 45 | 46 |
+| Spiele mit 0 oder 1 Tor | 45 | 45 |
 | Spiele mit 5 und mehr Toren | 7 | 7 |
-| knappe Spiele (höchstens ein Tor Abstand) | 96 | 93 |
+| knappe Spiele (höchstens ein Tor Abstand) | 96 | 92 |
 | Elfmeter je Spiel | 0,26 | 0,31 |
 | Rote Karten je Spiel | 0,056 | 0,062 |
 
-32 Prüfungen (0,22 je Spiel): 18 Tore bestätigt, 6 aberkannt, 8-mal ein Foul nachträglich gepfiffen. Eingriffe also 0,10 je Spiel.
+32 Prüfungen (0,22 je Spiel): 18 Tore bestätigt, 6 aberkannt, 8-mal ein Foul nachträglich gepfiffen. Eingriffe also 0,10 je Spiel;
+14 von 144 Spielen enden anders als ohne.
 
 Weniger Eingriffe als echt, weil der Schiri im Spiel nur etwas übersehen, aber nichts Falsches pfeifen kann. Unbemerkte Prüfungen gibt es nicht zu
 sehen.
@@ -51,6 +52,8 @@ sehen.
 - Beim Tor jubeln erst alle, das Netz zappelt beim Einschlag. Zählt es nicht, stöhnen die einen und jubeln die anderen.
 - Einblendung, Kommentar, Trainer und Zuschauer reagieren. Tor-Wiederholung und beste Szenen zeigen den Schuss, nicht die Prüfung.
 - Wessen Tor aberkannt wurde, der gilt nicht als verunsichert (`src/sim/nerves.js`).
+- Grafik mit viertem Offiziellen und Bildschirm: Stadion 95 von 98 Zeichenaufrufen, Großfeld mit Tribüne 113 von 121, Großarena 112 von 121. Die
+  E2E-Budgetprüfung läuft ohne Karriere und baut beide nicht auf.
 
 ## 5. Offen
 
