@@ -1,0 +1,12 @@
+// echt.mjs <ziel>: Aufstehen nach Grätsche und Sturz, vorher (ohne Bodenkorrektur) und jetzt, gezeichnet wie im Spiel (pixel.render)
+import { createRequire } from 'node:module'; import { writeFileSync } from 'node:fs'; const { chromium } = createRequire(import.meta.url)('playwright');
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const lauf = async (alt) => { const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage(); p.on('pageerror', (e) => console.log(e.message));
+  if (alt) await p.route('**/render/player/animate.js*', async (r) => { const q = await r.fetch(), t = await q.text(); if (!/\n\s*groundLayer,/.test(t)) console.log('fehlt'); await r.fulfill({ response: q, body: t.replace(/\n\s*groundLayer,/, '\n') }); });
+  await p.goto('http://localhost:4207/?venue=rasenplatz&notitle&debug&dauer=60&seed=5&quality=PC_HIGH&tod=DAY'); await p.waitForFunction(() => globalThis.__sl?.match?.time > 0.5, null, { timeout: 60000 });
+  return p.evaluate(async () => { window.requestAnimationFrame = () => 0; const { scene, THREE, pixel, view } = __sl, { animatePlayer } = await import('/src/render/PlayerModel.js'), src = pixel.renderer.domElement, a = src.width / src.height, out = [];
+    const x = [...view.models.values()][1]; for (const o of view.models.values()) o.group.visible = o === x; if (view.referee) view.referee.group.visible = false; x.group.position.set(0, 0, 4); x.group.rotation.y = Math.PI / 2 - 0.25;
+    const h = 1.15, cam = new THREE.OrthographicCamera(-h * a, h * a, h, -h, 0.1, 200); cam.position.set(0, 9, 24); cam.lookAt(0, 0.75, 4); cam.updateMatrixWorld();
+    for (const from of ['tackle', 'down']) for (let i = 0; i <= 40; i++) { animatePlayer(x, { speed: 0, dt: 1 / 60, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', getUp: { from, k: 1 - i / 40 } }); if ([4, 12, 20, 28].includes(i)) { pixel.markShadowsDirty?.(); pixel.render(scene, cam, { moving: true }); const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); out.push(c.toDataURL('image/png')); } }
+    return out; }); };
+const [alt, neu] = await Promise.all([lauf(true), lauf(false)]); alt.forEach((u, i) => writeFileSync(`e_a${i}.png`, Buffer.from(u.split(',')[1], 'base64'))); neu.forEach((u, i) => writeFileSync(`e_n${i}.png`, Buffer.from(u.split(',')[1], 'base64'))); console.log(alt.length, neu.length); await b.close();

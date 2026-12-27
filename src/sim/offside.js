@@ -18,6 +18,7 @@
 import { attackDir, getPlayer } from './players.js';
 import { clampToPitch } from './players.js';
 import { assistantsOn, offsideMiss, raiseFlag } from './officials.js';
+import { VAR, varOn } from './var.js';
 
 export const LEVEL_TOL = 0.3; // „gleiche Höhe ist kein Abseits" – plus Augenmaß
 export const MISS = 0.15; // so oft übersieht der Schiri ohne Assistenten ein Abseits
@@ -31,17 +32,29 @@ export function markOffside(m, kicker, restart) {
   m.offside = stance(m, kicker);
 }
 
-// Abseitsstellungen der Mitspieler von kicker in diesem Moment (oder null).
-function stance(m, kicker) {
+// Abseitslinie für kicker in diesem Moment, in Angriffsrichtung s.
+function lineOf(m, kicker) {
   const s = attackDir(m, kicker.team);
   const bx = m.ball.pos.x * s;
   const opp = m.players.filter((o) => o.team !== kicker.team).map((o) => o.pos.x * s).sort((a, b) => b - a);
   const second = opp[1] ?? m.pitch.halfLength;
-  const line = Math.max(second, bx, 0);
+  return { s, line: Math.max(second, bx, 0) };
+}
+
+// Abseitsstellungen der Mitspieler von kicker in diesem Moment (oder null).
+function stance(m, kicker) {
+  const { s, line } = lineOf(m, kicker);
   const ids = m.players
     .filter((p) => p.team === kicker.team && p.id !== kicker.id && p.pos.x * s > line + LEVEL_TOL)
     .map((p) => ({ id: p.id, x: p.pos.x, z: p.pos.z, by: p.pos.x * s - line }));
   return ids.length ? { team: kicker.team, kicker: kicker.id, at: m.time, ids } : null;
+}
+
+// Für den Videoassistenten (var.js): Wer stand beim Pass auf gleicher Höhe?
+function noteLevel(m, kicker) {
+  const { s, line } = lineOf(m, kicker);
+  const level = (p) => p.team === kicker.team && p !== kicker && p.pos.x * s > line - VAR.tight && p.pos.x * s <= line + LEVEL_TOL;
+  m.varTight = { kicker: kicker.id, at: m.time, ids: m.players.filter(level).map((p) => p.id) };
 }
 
 // Mit OFFSIDE_LAW.on: Ballabgabe (Pass, Schuss, Kopfball) eines Spielers – die neue Stellung wird vorgemerkt und erst nach der
@@ -52,6 +65,7 @@ export function judgeKick(m, kicker, restart, kind) {
   let next = null;
   if (counts && m.pitch.offside && !NO_OFFSIDE.has(restart)) {
     next = stance(m, kicker);
+    if (kind === 'pass' && varOn(m)) noteLevel(m, kicker);
     if (next) next.from = kind;
     if (next && kind !== 'pass') {
       const gk = m.players.find((q) => q.team !== kicker.team && q.role === 'gk');
@@ -66,7 +80,10 @@ export function judgeKick(m, kicker, restart, kind) {
 // Übersieht das Gespann das Abseits von t? Sonst geht die Fahne hoch.
 function missed(m, o, t) {
   const line = assistantsOn(m), e = o.ids.find((q) => q.id === t);
-  if (m.rng.chance(line ? offsideMiss(e.by, LEVEL_TOL) : MISS)) return true;
+  if (m.rng.chance(line ? offsideMiss(e.by, LEVEL_TOL) : MISS)) {
+    if (varOn(m)) m.varOff = { team: o.team, id: t, x: e.x, z: e.z, at: m.time };
+    return true;
+  }
   if (line) raiseFlag(m, e.x);
   return false;
 }

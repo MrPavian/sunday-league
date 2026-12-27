@@ -27,8 +27,9 @@ import { createReferee, stepReferee } from './referee.js';
 import { carRule, keepOffThrower, restartFromOut, startSetPiece } from './setpieces.js';
 import { checkOffside, offsideVision } from './offside.js';
 import { stepBoard } from './officials.js';
+import { foulCheck, goalCheck, stepVar } from './var.js';
 import { applyHold } from './holding.js';
-import { settleAdvantage, stepAdvantage, stepContactFouls } from './fouls.js';
+import { callFoul, settleAdvantage, stepAdvantage, stepContactFouls } from './fouls.js';
 import { checkIncident, incidentOnBall, planIncident, stepIncident, stepLeftovers } from './incidents.js';
 import { resolveTackles, startPoke, startTackle, stateMove } from './tackles.js';
 import { startShootout, stepShootout } from './shootout.js';
@@ -224,6 +225,7 @@ function step(m, input, dt) {
     return;
   }
   if (m.phase === 'setpiece') {
+    if (foulCheck(m)) return; // Videoassistent: das Spiel steht ohnehin
     // Drückt der Mensch als Schütze schon während der kurzen Pause, wird der Druck
     // gemerkt und die Pause verkürzt – sonst verpufft die Taste einfach.
     const taker = m.setPiece && getPlayer(m, m.setPiece.takerId);
@@ -240,6 +242,17 @@ function step(m, input, dt) {
   }
   if (m.phase === 'incident') {
     stepIncident(m, dt);
+    return;
+  }
+  if (m.phase === 'var') {
+    m.phaseTimer -= dt;
+    ball.vel.x *= 0.95;
+    ball.vel.z *= 0.95;
+    if (!ball.holder) stepBall(ball, pitch, dt);
+    for (const p of m.players) if (p.state !== 'normal') stateMove(m, p, dt);
+    celebrate(m, dt, m.var);
+    stepLeftovers(m, dt);
+    if (stepVar(m, dt)) decideVar(m);
     return;
   }
   if (m.phase === 'halftime') {
@@ -305,7 +318,7 @@ function step(m, input, dt) {
     m.players.push(p);
     m.events.push({ type: 'late_arrival', playerId: p.id, team: p.team });
   }
-  if (checkIncident(m, dt)) return;
+  if (checkIncident(m, dt) || foulCheck(m)) return;
   // Einer liegt ohne Foul am Boden: Der Schiri (oder die Mannschaft) unterbricht.
   stepKnocks(m, dt);
   if (m.knockStop != null && m.time >= m.knockStop && m.phase === 'play' && !m.ball.holder) {
@@ -433,7 +446,8 @@ function handleBallEvent(m, ev) {
   // Flog der Ball hoch oder scharf ins Aus? (Für „Ball über den Zaun".)
   if (ev.type === 'out') ev.flying = m.ball.pos.y > 0.6 || hypot(m.ball.vel.x, m.ball.vel.z) > 9;
   if (ev.type === 'goal') {
-    if (!offsideVision(m, teamAttacking(m, ev.side), startSetPiece)) onGoal(m, teamAttacking(m, ev.side));
+    const team = teamAttacking(m, ev.side);
+    if (!offsideVision(m, team, startSetPiece) && !goalCheck(m, team)) onGoal(m, team);
   }
   else if (ev.type === 'out') restartFromOut(m, ev);
   else if (ev.type === 'car') carRule(m, ev);
@@ -498,6 +512,19 @@ function humanIntent(m, p, input, dt) {
   if (input.pass || input.loft) p.pending = { type: 'pass', ttl: 0.45, lofted: !!input.loft };
   p.dribbleDir = null;
   return { move: input.move, sprint: input.sprint };
+}
+
+// Der Videoassistent hat geprüft (var.js): Tor oder Abseits, Strafstoß oder Freistoß.
+function decideVar(m) {
+  const v = m.var;
+  m.var = null;
+  m.phase = 'play';
+  m.events.push({ type: 'var_over', what: v.what, ok: v.what === 'goal' && !v.off, team: v.team, playerId: v.id });
+  if (v.what === 'foul') return callFoul(m, getPlayer(m, v.foul.offId), getPlayer(m, v.foul.vicId), v.foul.o);
+  if (!v.off) return onGoal(m, v.team);
+  for (const p of m.players) p.mood = null;
+  m.events.push({ type: 'offside', playerId: v.id, team: v.team, var: true });
+  startSetPiece(m, { type: 'freekick', team: 1 - v.team, spot: clampToPitch(m.pitch, v.off.x, v.off.z, 1) });
 }
 
 function onGoal(m, team) {
@@ -565,11 +592,12 @@ function updatePendingSwitch(m) {
 // Torjubel: Der Torschütze läuft zur Eckfahne, die Mitspieler hinterher,
 // die anderen trotten mit hängenden Köpfen zurück.
 const SCORER_STOP = 1.4; // Restzeit des Jubels (s), ab der der Torschütze stehen bleibt
-function celebrate(m, dt) {
+function celebrate(m, dt, goal = m.lastGoal) {
   const { pitch } = m;
-  const scorer = getPlayer(m, m.lastGoal?.scorerId);
-  const s = attackDir(m, m.lastGoal?.team ?? 0);
+  const scorer = getPlayer(m, goal?.scorerId);
+  const s = attackDir(m, goal?.team ?? 0);
   for (const p of m.players) {
+    if (m.phase === 'var' && p.state !== 'normal') continue; // steht erst noch auf
     let target = null;
     let speed = 0;
     if (p.mood === 'scorer') {
@@ -580,7 +608,7 @@ function celebrate(m, dt) {
     } else if (p.mood === 'celebrate' && p.role !== 'gk' && scorer) {
       target = scorer.pos;
       speed = dist2d(p.pos, scorer.pos) > 1.2 ? 6.5 : 0; // sprinten zum Torschützen
-    } else if (p.mood === 'sad') {
+    } else if (p.mood === 'sad' || m.phase === 'var') {
       target = p.home;
       speed = 1.2;
     }
