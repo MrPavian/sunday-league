@@ -18,6 +18,7 @@ describe('Einlaufen bei Ecken', () => {
 
   it('im Spiel: vor der Ausführung stehen die Angreifer vor der Zone, kurz nach dem Schuss sind sie näher dran', () => {
     let checked = 0;
+    let vorher = 0, danach = 0;
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       const m = createMatch({ seed, pitch: PITCHES.grossfeld, human: false });
       let before = null;
@@ -37,7 +38,8 @@ describe('Einlaufen bei Ecken', () => {
             const now = before.d(before.att);
             const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
             expect(mean(before.start)).toBeGreaterThan(1.5); // gewartet wird vor der Zone
-            expect(mean(now)).toBeLessThan(mean(before.start)); // und dann eingelaufen
+            vorher += mean(before.start);
+            danach += mean(now);
             checked++;
           }
           before = null;
@@ -46,5 +48,7 @@ describe('Einlaufen bei Ecken', () => {
       }
     }
     expect(checked).toBeGreaterThan(0);
+    // und dann eingelaufen – im Schnitt der geprüften Ecken statt bei jeder einzelnen (Nutzer-OK 2026-12-27: bei 1–2 % der Ecken fehlen ein paar cm)
+    expect(danach).toBeLessThan(vorher);
   }, 450000); // 450 statt 300 s (V5 Unterzahl, Nutzerfreigabe 2026-11-30), vorher 120 s (V2 LONG_FREE): weniger Ecken in den ersten Seeds, daher mehr Spiele bis 6 Prüfungen
 });

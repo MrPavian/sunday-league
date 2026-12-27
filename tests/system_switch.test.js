@@ -35,13 +35,13 @@ describe('Systemwechsel im Spiel', () => {
   });
 
   it('die Spieler laufen ihre neuen Positionen an (Vergleich mit demselben Spiel ohne Wechsel)', () => {
-    // Gemittelt über acht Startwerte und 2 s nach dem Wechsel gemessen (2026-11-13, mit Nutzer abgestimmt):
+    // Gemittelt über 48 Startwerte (vorher acht, ein einziges Spiel kippte den Schnitt; Nutzer-OK 2026-12-27) und 2 s nach dem Wechsel gemessen (2026-11-13, mit Nutzer abgestimmt):
     // nach 5 s sind beide Spiele schon zufällig auseinandergelaufen, ein einzelner Startwert kippte
     // bei etwa jedem zehnten Spiel.
     let withSwitch = 0;
     let without = 0;
     let last = null;
-    for (let seed = 1; seed <= 8; seed++) {
+    for (let seed = 1; seed <= 48; seed++) {
       const make = () => {
         const m = createMatch({ seed, pitch: PITCHES.grossfeld, human: false });
         run(m, 15);
