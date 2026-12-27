@@ -21,7 +21,7 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
 | 4 Schalter einzeln aus | 21 Schalter, je 48 Spiele, Großfeld | 6 deutlich wirksam, kein Schalter verschiebt die Tore gesichert |
 | 5 Karriere | 58 alte Stände aus 10 Versionen, Speichern nach jedem Schritt (6 Saisons), Stufe 1–12 über 14 Saisons | alle geladen, bitgleich, 0 Fehler |
 | 6 Durchspielen | 596 Bildschirme (Deutsch, Englisch, vier Größen), 38 3D-Bilder | 0 Seitenfehler, Anzeigefehler S1–S17 |
-| 7 Rechenzeit und Speicher | 10 Orte, 10 Spiele am Stück | @@TEIL7@@ |
+| 7 Rechenzeit und Speicher | Grafikaufwand an 10 Orten, 13 Karrierespiele am Stück | Grafik in den Grenzen; Speicher +6,1 MB (173: +7,0); @@ZEIT@@ |
 | 8 Tests, die Ereignisse nie leeren | 19 Dateien | 18 unauffällig, 1 Test hängt am Startwert |
 
 ## Ergebnisse je Platz (Spielweisen kreuz und quer, je 1.008 Spiele)
@@ -51,8 +51,10 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
   Großfeld, Kurzpass auf Rasen- und Sportplatz, Pressing auf dem Großfeld. Gesichert schwach: Konter auf dem Großfeld, Mauern auf dem Rasenplatz.
   Flügelspiel liegt auf 7 von 8 Plätzen etwas im Minus (−0,13 bis −0,32).
 - Systeme: @@SYSTEME@@
-- Trainerbefehle: @@BEFEHLE@@
-- Wetter: @@WETTER@@
+- Trainerbefehle: 33 Befehle auf fünf Plätzen, je 40 Spiele. Fast alle wirken in die angekündigte Richtung, auf den großen Plätzen deutlicher als auf
+  Hinterhof und in der Halle. @@LENKEN@@
+- Wetter: Hitze kostet am meisten Kraft (am Ende rund 10 Punkte weniger), tiefer Boden 3 bis 5 Punkte. Nebel ist reine Optik. Schnee kostet
+  keine zusätzliche Kraft (Mangel W1). @@WETTER2@@
 - Unterzahl: @@UNTERZAHL@@
 
 ## Mängelliste
@@ -88,8 +90,12 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
 | S10 | Wort „Abwehrlinie“ auf der Taktiktafel von einem Spielerpunkt verdeckt, Kraft-Schildchen verdecken Namen |
 | S13 | Tutorial-Knöpfe „Nein, danke“ und „Tutorial beenden“ kaum lesbar |
 | S14 | Einstellungen erwähnen noch „wer selbst spielt“ |
+| B1 | „Tempo raus: Länger überlegen“ stimmt nicht mehr, die Mannschaft spielt mehr und sicherere Pässe |
+| W1 | Schnee kostet keine zusätzliche Kraft, die Spieler sind danach sogar etwas frischer |
 | S16 | Englisch: „8. place“, deutsche Anführungszeichen |
 | T1 | Prüfskript `longrun.mjs` meldet eine Nachricht doppelt (Fehler des Skripts) |
+| T3 | Speicherprüfung `memory.mjs` bleibt bei mehr als vier Spielen im Pokal stehen (Prüfskript) |
+| T4 | `orders-check-expect.mjs` erwartet bei drei Befehlen noch das alte Verhalten (Prüfskript) |
 | T2 | Test `switches.test.js` hängt am Startwert; Vorschlag `aiCoach: false` in diesem einen Test |
 
 ## Fragen an den Nutzer
