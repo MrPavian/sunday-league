@@ -222,7 +222,7 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 **P2 – Tiefe**
 11. Memory/Anpassung: Muster des Gegners erkennen (wiederholte Passwege), graduell.
    ✅ **2026-12-27 gemessen und gebaut** (`TAKTIK-KERN-24-LESEN.md`): Es gab kaum Seiten zu lesen, Angriffe kamen zu 74 % durch die Mitte (echt 20).
-   `WIDE_OUT` (Aufbau über außen) an: 68 %, Torverteilung gleich. `READ_OPP` (wichtigsten Mann zustellen) bleibt aus (Nutzerentscheid).
+   `WIDE_OUT` (Aufbau über außen) an: 66 %, Torverteilung gleich. `READ_OPP` (wichtigsten Mann zustellen) bleibt aus (Nutzerentscheid).
 12. Schiri-Sichtlinien und Position.
 13. Emergente Chaos-Ketten messen (Anteil Zufallstore 40–50 %, `TAKTIK-KERN-06`).
 
