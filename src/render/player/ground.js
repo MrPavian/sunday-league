@@ -1,6 +1,6 @@
 // Kein Körperteil im Boden: letzte Ebene, nachdem alle Posen gemischt sind (nur Darstellung; tests/ground_contact.test.js).
 // Gemessen 2026-12-27 vorher: Grätsche 9 von 10 Bildern mit dem Unterschenkel bis 45 cm im Rasen, Hechtsprung Hand bis 36 cm.
-// Aufrecht hebt sie die Hüfte an, bis die tiefere Sohle aufsetzt; am Boden legt sie Knöchel, Ellbogen und Hand auf den Rasen, das Knie
+// Aufrecht stellt sie den Fuß flach auf und hebt die Hüfte etwas an; am Boden legt sie Knöchel, Ellbogen und Hand auf den Rasen, das Knie
 // beugt sich passend. Wer nirgends im Boden steckt, bleibt unverändert.
 import { Quaternion, Vector3 } from 'three';
 import { smooth } from './poses.js';
@@ -68,6 +68,24 @@ function reach(bn, s) {
   pEnd.copy(foot.position).applyQuaternion(qLow).add(pKnee);
 }
 
+// Aufrecht (weight 1): Steckt die Spitze oder die Ferse im Rasen, stellt sich der Fuß flach auf, höchstens bis waagerecht. Kippt der Körper zur
+// Seite (Hechtsprung), bleibt er, wie er ist.
+function flat(bn, s, weight) {
+  if (weight <= 0) return;
+  reach(bn, s);
+  const low = toeLow(), need = MIN.toe - pEnd.y - low;
+  if (need <= 0) return;
+  weight *= 1 - smooth(0.1, 0.4, Math.abs(w.set(1, 0, 0).applyQuaternion(qEnd).y));
+  qUp.copy(qEnd);
+  w.set(0, 0, 1).applyQuaternion(qEnd);
+  if (Math.hypot(w.x, w.z) < 0.05) w.set(0, 1, 0).applyQuaternion(qEnd).multiplyScalar(-Math.sign(w.y)); // Fuß senkrecht: Richtung vom Spann
+  qEnd.setFromAxisAngle(a.set(0, 1, 0), Math.atan2(w.x, w.z));
+  const gain = toeLow() - low;
+  if (gain <= 0) return;
+  qUp.slerp(qEnd, Math.min(1, need / gain) * weight);
+  bn[`foot${s}`].quaternion.copy(inv.copy(qLow).invert()).multiply(qUp);
+}
+
 // Bein: Knöchel senkrecht heben, bis der Schuh aufsetzt; das Knie beugt sich in seiner Richtung weiter, der Schuh behält seine Lage.
 function leg(bn, s) {
   const up = bn[`upperLeg${s}`], low = bn[`lowerLeg${s}`], foot = bn[`foot${s}`], l1 = low.position.length(), l2 = foot.position.length();
@@ -106,13 +124,16 @@ function deepest(bn) {
   }
 }
 
-export function groundLayer({ bn }) {
+export function groundLayer({ bn, model }) {
   trunk(bn);
-  // Kopf und Knie heben den ganzen Körper (auf allen vieren muss die Hüfte über die Knie), aufrecht auch die Schuhe.
+  const upright = smooth(0.45, 0.7, pHip.y), dip = model.rest.hips[1] - bn.hips.position.y; // so weit geht die Pose selbst in die Knie
+  for (const s of ['L', 'R']) flat(bn, s, upright);
+  // Kopf und Knie heben den ganzen Körper (auf allen vieren muss die Hüfte über die Knie), die Schuhe höchstens gut die Hälfte von dem, was
+  // die Pose in die Knie geht: So federt eine Landung weiter ab, und beim Hineingrätschen knickt das Knie nicht schlagartig.
   deepest(bn);
   qUp.copy(qSpine).multiply(bn.head.quaternion);
   const head = pSpine.y + u.copy(bn.head.position).applyQuaternion(qSpine).y + w.set(0, HEAD, 0).applyQuaternion(qUp).y;
-  const up = Math.max(0, MIN.head - head, OUT.knee, OUT.sole * smooth(0.45, 0.7, pHip.y));
+  const up = Math.max(0, MIN.head - head, OUT.knee, Math.min(OUT.sole, Math.max(0, dip * 0.6)) * smooth(0.1, 0.5, pHip.y));
   if (up > 0) {
     bn.hips.position.y += up;
     trunk(bn);
