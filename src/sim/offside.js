@@ -3,8 +3,7 @@
 // vorletzter Gegner und den Ball als Nächster spielt, ist abseits – indirekter Freistoß
 // dort, wo er stand. Kein Abseits nach Einwurf, Abstoß und Ecke.
 //
-// In der Bezirksliga gibt es keine Schiedsrichter-Assistenten: Der Schiri allein sieht
-// nicht alles (MISS) – mal läuft einer durch, der klar drüber war.
+// Übersehen wird mal eins: mit Assistenten (officials.js) fast nur knappe, sonst pauschal MISS.
 //
 // IFAB-Regel 11, Lücken (FIS 2.0 Schritt 8a, docs/FIS-2.0-09-ABSEITS.md). Schalter OFFSIDE_LAW (an; aus = wie vor Schritt 8a).
 // Mit on wird die neue Stellung erst nach der Prüfung der alten übernommen (m.offsideNext): Wer direkt aus der Abseitsstellung
@@ -18,6 +17,7 @@
 //               höchstens vision Meter neben der Linie Schütze–Torwart stand (Sicht versperrt). near und vision sind Spielwerte.
 import { attackDir, getPlayer } from './players.js';
 import { clampToPitch } from './players.js';
+import { assistantsOn, offsideMiss, raiseFlag } from './officials.js';
 
 export const LEVEL_TOL = 0.3; // „gleiche Höhe ist kein Abseits" – plus Augenmaß
 export const MISS = 0.15; // so oft übersieht der Schiri ohne Assistenten ein Abseits
@@ -40,7 +40,7 @@ function stance(m, kicker) {
   const line = Math.max(second, bx, 0);
   const ids = m.players
     .filter((p) => p.team === kicker.team && p.id !== kicker.id && p.pos.x * s > line + LEVEL_TOL)
-    .map((p) => ({ id: p.id, x: p.pos.x, z: p.pos.z }));
+    .map((p) => ({ id: p.id, x: p.pos.x, z: p.pos.z, by: p.pos.x * s - line }));
   return ids.length ? { team: kicker.team, kicker: kicker.id, at: m.time, ids } : null;
 }
 
@@ -63,12 +63,20 @@ export function judgeKick(m, kicker, restart, kind) {
   m.offsideNext = { stance: next };
 }
 
+// Übersieht das Gespann das Abseits von t? Sonst geht die Fahne hoch.
+function missed(m, o, t) {
+  const line = assistantsOn(m), e = o.ids.find((q) => q.id === t);
+  if (m.rng.chance(line ? offsideMiss(e.by, LEVEL_TOL) : MISS)) return true;
+  if (line) raiseFlag(m, e.x);
+  return false;
+}
+
 // why: Grund für Auswertung und Tests – 'ball' (spielt den Ball), 'challenge', 'vision'; from: Art der Ballabgabe, kept: über
 // Abfälschen/Parade erhalten.
 function whistle(m, o, t, x, z, startSetPiece, why) {
   m.offside = null;
   const info = { why, from: o.from ?? 'pass', kept: !!o.kept };
-  if (m.rng.chance(MISS)) {
+  if (missed(m, o, t)) {
     m.events.push({ type: 'offside_missed', playerId: t, team: o.team, ...info });
     return false;
   }
@@ -139,7 +147,7 @@ export function checkOffside(m, startSetPiece) {
   const hit = o.ids.find((e) => e.id === t);
   m.offside = null;
   if (!hit) return false; // ein anderer war zuerst am Ball – Abseits erledigt
-  if (m.rng.chance(MISS)) {
+  if (missed(m, o, t)) {
     m.events.push({ type: 'offside_missed', playerId: t, team: o.team });
     return false;
   }

@@ -261,6 +261,13 @@ function buildProps(b, d) {
     b.box('lowerArmL', 0.07, 0.07, 0.014, 0xd5d9de, [-0.01, -0.245, 0.16]);
   }
 
+  if (look.flag) {
+    // Fahne des Assistenten in der rechten Faust: hängt mit dem Arm nach unten und steht oben, wenn er ihn hebt.
+    b.box('lowerArmR', 0.026, 0.5, 0.026, 0xe8dcc0, [0, -0.47, 0.02]);
+    b.box('lowerArmR', 0.016, 0.15, 0.32, 0xffd21f, [0, -0.64, 0.19]);
+    b.box('lowerArmR', 0.018, 0.15, 0.32, 0xd61f1f, [0, -0.49, 0.19]);
+  }
+
   if (referee) {
     // Karten in der rechten Faust (über der Hand, Breitseite nach vorn), Notizbuch in der linken Hand: Quader im Netz,
     // bis zur Geste auf ~0 skaliert. Gelb und Rot sind zwei Quader auf eigenen Knochen.

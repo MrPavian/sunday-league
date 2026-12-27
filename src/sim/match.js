@@ -26,6 +26,7 @@ import { createStats, trackStep } from './stats.js';
 import { createReferee, stepReferee } from './referee.js';
 import { carRule, keepOffThrower, restartFromOut, startSetPiece } from './setpieces.js';
 import { checkOffside, offsideVision } from './offside.js';
+import { stepBoard } from './officials.js';
 import { applyHold } from './holding.js';
 import { settleAdvantage, stepAdvantage, stepContactFouls } from './fouls.js';
 import { checkIncident, incidentOnBall, planIncident, stepIncident, stepLeftovers } from './incidents.js';
@@ -150,6 +151,7 @@ export function createMatch({ seed = 1, pitch = PARKING_LOT, teams, kickoff = tr
     events: [],
     stats: createStats(),
     referee: pitch.referee ? createReferee(rng) : null,
+    officials: { assistants: !!(pitch.referee && pitch.offside) }, // Gespann (officials.js); die Karriere setzt es nach der Liga
     sentOff: [],
     plan,
     fits,
@@ -203,6 +205,7 @@ export function stepMatch(m, input = NO_INPUT, dt) {
   stepSwitches(m, 1);
   stepAiCoach(m, 0);
   stepAiCoach(m, 1);
+  stepBoard(m); // Nachspielzeit auf der Tafel (officials.js), nur Anzeige
 }
 
 function step(m, input, dt) {

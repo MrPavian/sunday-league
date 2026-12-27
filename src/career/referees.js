@@ -130,3 +130,6 @@ export function refereeLine(c) {
 
 // Gespann: Assistenten vom Verband ab Kreisliga A (Stufe 4), darunter Linienrichter vom Heimverein (Quelle oben).
 export const officialAssistants = (level = 1) => level >= 4;
+// Gespann im Spiel (sim/officials.js m.officials).
+// Vierter Offizieller ab der 3. Liga (Stufe 10).
+export const officialsFor = (level = 1) => ({ assistants: officialAssistants(level), fourth: level >= 10 });

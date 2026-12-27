@@ -19,7 +19,7 @@ import { afterMatchPositions, deliverGrumbles, famAt, migratePositions, posFamOf
 import { isRival } from './rivals.js';
 import { facesNemesis, hotDuel } from './coachrival.js';
 import { clubNumbers, numberOf, numbersOn } from './numbers.js';
-import { applyReferee, recordReferee } from './referees.js';
+import { applyReferee, officialsFor, recordReferee } from './referees.js';
 import { createMatch, MATCH, setVenueHome, stepMatch } from '../sim/match.js';
 import { createChanceLog, feedChances } from '../sim/chances.js';
 import { PITCHES } from '../sim/pitch.js';
@@ -1382,6 +1382,7 @@ export function prepareMatch(career, fixture, { human = false, duration } = {}) 
   const humanIsAway = human && away.human;
   const teams = humanIsAway ? [teamAway, teamHome] : [teamHome, teamAway];
   const match = createMatch({ seed: rng.int(1, 1e9), pitch, teams, human, duration, incidents: true });
+  if (match.referee) match.officials = officialsFor(career.level); // Gespann nach der Liga (referees.js)
   // Freizeitliga: fliegend wechseln; ab der Kreisklasse zählt der Schiri mit.
   match.subRule = subRuleFor(MATCH.subs, career.level);
   // Jeder Verein hat seinen Trainer – der stellt während des Spiels auf seine Art um.
