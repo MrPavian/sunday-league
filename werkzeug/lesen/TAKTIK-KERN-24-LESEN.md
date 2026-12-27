@@ -1,6 +1,7 @@
 # Taktik-Kern 24: Aufbau über außen und Gegner lesen (Audit P2-11, 2026-12-27)
 
-Schalter `WIDE_OUT` (`src/sim/wideout.js`) und `READ_OPP` (`src/sim/readopp.js`), beide nur Großfeld, @@STATUS@@. Aus = bitgleich wie vorher.
+Schalter `WIDE_OUT` (`src/sim/wideout.js`) und `READ_OPP` (`src/sim/readopp.js`), beide nur Großfeld. Aus = bitgleich wie vorher.
+**Nutzerentscheid 2026-12-27: `WIDE_OUT` an, `READ_OPP` aus.**
 Test: `tests/lesen_aussen.test.js`.
 
 ## 1. Frage und Befund
@@ -60,6 +61,38 @@ Abwehr oder Mittelfeld: erst 4 m, später 1 m Abstand, torseitig und halb im Pas
 Die Fassungen unterscheiden sich nicht gesichert; genommen ist die langsame, weil sich der Gegner nach und nach einstellen soll.
 
 **Verworfen: den Block zur bevorzugten Seite schieben.** Greift eine Mannschaft auf Befehl „links“ an (Anteil links 37–39 %), änderte das
-Verschieben daran nichts (danach 43 %). Der Befehl selbst kostet schon ohne Lerneffekt: Tordifferenz −0,67 ± 0,20 (48 Spiele, ohne Befehl −0,04).
+Verschieben daran nichts (danach 43 %). Nebenbei gefunden: Der Befehl selbst kostet etwa ein halbes Tor je Spiel, auch ohne Lerneffekt
+(Tordifferenz −0,56 ± 0,13 mit, −0,04 ± 0,17 ohne Befehl, je 96 Spiele). Das ist ein eigener offener Punkt.
 
-@@ENDE@@
+## 4. Beide zusammen (je 744 gleiche Paarungen, 7 Spielweisen)
+
+| | echt | vorher | über außen | Gegner lesen | beide |
+|---|---|---|---|---|---|
+| Tore je Spiel | 2,63 | 2,61 | 2,60 | 2,56 | 2,49 |
+| Änderung | – | – | −0,02 ± 0,08 | −0,05 ± 0,07 | −0,12 ± 0,08 |
+| Chancenwert | – | 1,88 | 1,82 | 1,82 | 1,80 |
+| 0–1 Tore | 26,3 % | 26,3 % | 27,4 % | 25,5 % | 28,8 % |
+| 5+ Tore | 13,0 % | 12,0 % | 13,0 % | 11,2 % | 10,9 % |
+| 6+ Tore | 5,7 % | 5,2 % | 4,7 % | 4,0 % | 3,4 % |
+| Unentschieden | 26,5 % | 25,3 % | 23,7 % | 27,8 % | 25,3 % |
+
+Einzeln halten beide die Verteilung, zusammen nicht. Deshalb ist nur der Aufbau über außen an.
+
+Stärke je Spielweise (Tordifferenz gegen die anderen, ± 0,10–0,14), vorher → über außen: Pressing +0,29 → +0,41, Offensiv +0,46 → +0,35,
+Ausgewogen −0,03 → +0,21, Kurzpass −0,32 → −0,11, Flügelspiel −0,26 → −0,27, Konter −0,20 → −0,18, Mauern +0,03 → −0,28 (nach Chancenwert
+nur −0,20 → −0,24).
+
+Nebenwirkungen (72 Spiele je Fassung): Kraft am Ende 77,9 → 75,1 %, Fouls 4,2 → 3,8, Elfmeter 0,33 → 0,40, zwei Mitspieler näher als 0,6 m
+9,2 → 8,6 s je Spiel.
+
+## 5. Geänderter Test
+
+`tests/wingplay.test.js` prüft den ausgeschalteten Vorläufer `WING_PLAY.high` (Außen 8 m vor dem Ball). Weil `WIDE_OUT` sie schon 12 m vorstellt,
+läuft der Test jetzt mit `WIDE_OUT` aus; Bedingungen und Zahlen unverändert (mit Zustimmung des Nutzers).
+
+## 6. Offen
+
+- Durch die Mitte gehen weiter gut zwei Drittel der Angriffe (echt ein Fünftel). Mehr Breite ohne Verlust an Toren bräuchte langsamere Angriffe
+  mit nachrückender Mannschaft (Taktik-Kern 4D).
+- Mauern im Auge behalten, spätestens im Master-Test.
+- Trainerbefehl Angriffsseite (oben).

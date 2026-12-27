@@ -85,7 +85,12 @@ nur −0,20 → −0,24).
 Nebenwirkungen (72 Spiele je Fassung): Kraft am Ende 77,9 → 75,1 %, Fouls 4,2 → 3,8, Elfmeter 0,33 → 0,40, zwei Mitspieler näher als 0,6 m
 9,2 → 8,6 s je Spiel.
 
-## 5. Offen
+## 5. Geänderter Test
+
+`tests/wingplay.test.js` prüft den ausgeschalteten Vorläufer `WING_PLAY.high` (Außen 8 m vor dem Ball). Weil `WIDE_OUT` sie schon 12 m vorstellt,
+läuft der Test jetzt mit `WIDE_OUT` aus; Bedingungen und Zahlen unverändert (mit Zustimmung des Nutzers).
+
+## 6. Offen
 
 - Durch die Mitte gehen weiter gut zwei Drittel der Angriffe (echt ein Fünftel). Mehr Breite ohne Verlust an Toren bräuchte langsamere Angriffe
   mit nachrückender Mannschaft (Taktik-Kern 4D).

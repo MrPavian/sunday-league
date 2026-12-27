@@ -5,13 +5,15 @@ import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 import { anchor } from '../src/sim/ai/support.js';
 import { WING_PLAY, wingOn } from '../src/sim/wing.js';
+import { WIDE_OUT } from '../src/sim/wideout.js';
 
-const keep = { ...WING_PLAY };
-afterEach(() => Object.assign(WING_PLAY, keep));
+const keep = { ...WING_PLAY }, wideOut = WIDE_OUT.on;
+afterEach(() => { Object.assign(WING_PLAY, keep); WIDE_OUT.on = wideOut; });
 
 // Team 0 hat den Ball auf Höhe der Mittellinie. Ankerpunkt eines Außen im Mittelfeld (Systemplatz außen), mit und ohne high.
 function wideAnchor(pitchId, high) {
   Object.assign(WING_PLAY, { on: high, pass: false, carry: false, high });
+  WIDE_OUT.on = false; // stellt die Außen selbst schon 12 m vor den Ball (wideout.js); hier nur WING_PLAY (Nutzerentscheid 2026-12-27)
   const m = createMatch({ seed: 5, pitch: PITCHES[pitchId], human: false });
   m.phase = 'play';
   m.controlledId = null;
