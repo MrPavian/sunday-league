@@ -1,0 +1,40 @@
+┌─────────┬────────┬─────┬───────┬──────┬───────────┬─────────┬────────┬─────────┬──────────────────┬─────┬────────────┬────────┬──────┬─────────┬────────┬─────┬─────┬────┬───────┬────────┬──────────────────┬─────┬───────┬───────┐
+│ (index) │ season │ pos │ squad │ gpg  │ chronicle │ formers │ nemMax │ feud    │ otherSquads      │ kb  │ goal       │ alumni │ cash │ minCash │ energy │ fee │ sup │ nb │ mood  │ avgRat │ oppRat           │ lvl │ heirs │ melee │
+├─────────┼────────┼─────┼───────┼──────┼───────────┼─────────┼────────┼─────────┼──────────────────┼─────┼────────────┼────────┼──────┼─────────┼────────┼─────┼─────┼────┼───────┼────────┼──────────────────┼─────┼───────┼───────┤
+│ 0       │ 1      │ 6   │ 11    │ 4.18 │ 12        │ 0       │ 8      │ '-2..2' │ '9,9,9,9,9'      │ 98  │ 'erhalt'   │ 1      │ 381  │ 75      │ 67     │ -1  │ 0   │ 0  │ -0.13 │ 46     │ '50/44/47/46/50' │ 1   │ 0     │ 2     │
+│ 1       │ 2      │ 6   │ 12    │ 3.85 │ 20        │ 0       │ 10     │ '-3..3' │ '9,9,9,9,9'      │ 105 │ 'erhalt'   │ 1      │ 573  │ 140     │ 64     │ -1  │ 0   │ 0  │ -0.13 │ 46     │ '48/47/48/50/53' │ 1   │ 0     │ 4     │
+│ 2       │ 3      │ 6   │ 10    │ 3.7  │ 33        │ 0       │ 15     │ '-3..3' │ '9,9,9,9,9'      │ 146 │ 'erhalt'   │ 3      │ 694  │ 255     │ 64     │ -1  │ 2   │ -1 │ 0.48  │ 46     │ '45/48/48/53/48' │ 1   │ 0     │ 4     │
+│ 3       │ 4      │ 1   │ 10    │ 3.7  │ 44        │ 0       │ 15     │ '-3..3' │ '13,13,13,13,13' │ 148 │ 'erhalt'   │ 5      │ 1168 │ 379     │ 71     │ -1  │ 2   │ -1 │ 1     │ 45     │ '56/53/55/56/59' │ 2   │ 0     │ 5     │
+│ 4       │ 5      │ 6   │ 12    │ 2.88 │ 61        │ 0       │ 15     │ '-3..3' │ '9,9,9,9,9'      │ 144 │ 'aufstieg' │ 9      │ 1107 │ 605     │ 78     │ -1  │ 2   │ -1 │ 0.41  │ 47     │ '48/52/50/46/50' │ 1   │ 0     │ 13    │
+│ 5       │ 6      │ 3   │ 11    │ 3.09 │ 67        │ 0       │ 15     │ '-3..3' │ '9,9,9,9,9'      │ 157 │ 'aufstieg' │ 10     │ 1113 │ 398     │ 98     │ -1  │ 2   │ -1 │ 0.43  │ 48     │ '48/53/46/50/48' │ 1   │ 0     │ 15    │
+│ 6       │ 7      │ 5   │ 10    │ 3.21 │ 77        │ 0       │ 15     │ '-3..3' │ '9,9,9,9,9'      │ 200 │ 'erhalt'   │ 12     │ 729  │ 546     │ 100    │ -1  │ 2   │ -1 │ 0.48  │ 47     │ '49/48/55/51/47' │ 1   │ 1     │ 16    │
+│ 7       │ 8      │ 6   │ 11    │ 3.58 │ 91        │ 0       │ 15     │ '-3..3' │ '9,9,9,9,9'      │ 183 │ 'erhalt'   │ 13     │ 1944 │ 766     │ 100    │ -1  │ 4   │ -1 │ 0.34  │ 46     │ '50/51/58/45/52' │ 1   │ 2     │ 18    │
+│ 8       │ 9      │ 5   │ 10    │ 3.58 │ 97        │ 0       │ 15     │ '-3..3' │ '9,9,9,9,9'      │ 188 │ 'erhalt'   │ 15     │ 2762 │ 2055    │ 100    │ -1  │ 4   │ 0  │ 0.55  │ 47     │ '52/58/50/55/49' │ 1   │ 2     │ 19    │
+│ 9       │ 10     │ 4   │ 9     │ 3.55 │ 109       │ 0       │ 15     │ '-3..3' │ '9,9,9,9,9'      │ 194 │ 'erhalt'   │ 17     │ 3674 │ 2806    │ 100    │ -1  │ 5   │ 0  │ 0.51  │ 46     │ '52/60/51/50/44' │ 1   │ 3     │ 20    │
+└─────────┴────────┴─────┴───────┴──────┴───────────┴─────────┴────────┴─────────┴──────────────────┴─────┴────────────┴────────┴──────┴─────────┴────────┴─────┴─────┴────┴───────┴────────┴──────────────────┴─────┴───────┴───────┘
+bot: {"recruited":17,"promoted":2,"built":["bratwurststand@S1","ballmaschine@S1","duschen@S1","grill@S2","stehstufen@S2","kabine@S3","flutlicht@S3","tribuene@S4","biergarten@S5","athletik@S5","behandlungsraum@S5","vereinsbus@S6","jugendhaus@S7"],"sponsors":31}
+L1 {"strafen":683,"getraenke":2576,"beitraege":2375,"sonstiges":534,"sponsoren":1629,"nebenkosten":-900}
+L2 {"strafen":101,"getraenke":777,"schiri+platz":-170,"beitraege":340,"sonstiges":37,"sponsoren":561,"spielbetrieb":-440,"nebenkosten":-92,"auswaerts":-60}
+chatMax/week 51 errors 0
+duplicate within week: 3
+  2/5: Das Grüppchen um Taras S., Paul G., Dariusz K. wurde getrennt – in der
+  5/5: Das Grüppchen um Robert J., Julian F., Yannick H. wurde getrennt – in 
+  10/5: Das Grüppchen um Eckhard H., Piotr N., Justin B. wurde getrennt – in d
+most repeated texts:
+  24 Das Grüppchen um Robert J., Julian F., Yannick H. wurde getrennt – in der Kabine ist es ruhiger als 
+  20 Winterpause, Wechselperiode II läuft (Januar): Wechsel sind jetzt möglich – Reiter Transfers.
+  17 Robert hat Sonntag gespielt wie ein junger Gott. Wer hätte das gedacht.
+  15 Bin am Start, Auto steht schon vollgetankt vor der Tür.
+  15 Das Grüppchen um Taras S., Paul G., Dariusz K. wurde getrennt – in der Kabine ist es ruhiger als son
+  13 Der Kapitän auf der Bank, zum 2. Mal in Folge – in der Kabine wird getuschelt, Piotr N. zieht sich w
+  13 Komme direkt vom Bäcker, bringe Brötchen mit.
+  13 Passt. Ich fahr mit dem Nachbarn, falls der nicht verschläft.
+  12 Bin am Platz, bring die Eckfahnen gleich mit.
+  12 Komme direkt von der Nachtschicht, schlaf ich halt im Tor.
+  11 Dabei! Diesmal nehme ich den Elfer. Spaß. Oder?
+  11 Bin am Start. Wer hat Tape für die Stutzen?
+  11 Muss das hier sein?
+  11 Klappt. Hab die Gartenarbeit auf nächste Woche verschoben.
+  11 Dabei! Letzte Woche war ja nix.
+distinct texts 1096 total 2710 time 214.414s
+ENDE 0
