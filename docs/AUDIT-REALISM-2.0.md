@@ -53,7 +53,7 @@ Taktik-Kern nutzt die bestätigte, die übrige KI die sofortige (bewusst, aber z
 | 6 | First Touch aus Passtempo, Flugbahn, Spin, Körperorientierung, Technik, schwachem Fuß, Druck | ⚠ | nur Technik und Balltempo (`actions.js` ~1207 `pControl`); schwacher Fuß nur in Gewohnheiten (`habits.js`) |
 | 7 | Zweikampf aus Position, Tempo, Balance, Timing, Geometrie; Foul getrennt von Kontakt | 🟡 | Zweikampf-Reichweite und Wahl in `decide.js`, Fouls nach Wucht/Winkel in `fouls.js`; Rempeln und Straucheln seit 2026-12-26 mit Wirkung (`contact.js`); Halten nur Darstellung |
 | 8 | Torwart als eigenes System (Positionierung, Antizipation, Fausten/Fangen, Profile) | ✅ | `ai/keeper.js`, Paraden `actions.js`, Darstellung `render/player/keeper.js` |
-| 9 | Personality beeinflusst Entscheidungen; Awareness begrenzt; Memory/Anpassung | 🟡 | Profile/Eigenschaften (`profiles.js`, `traits`), Fehler-Modell `mind.js`; Wahrnehmung aus; Gegner-Muster lernen ❌ |
+| 9 | Personality beeinflusst Entscheidungen; Awareness begrenzt; Memory/Anpassung | 🟡 | Profile/Eigenschaften (`profiles.js`, `traits`), Fehler-Modell `mind.js`; Wahrnehmung aus; Gegner-Muster lernen gebaut (`READ_OPP`), aus |
 | 10 | Match Tempo: Ruhephasen, kontrollierter Aufbau, Beschleunigung | 🟡 | Phasen messbar (`phases.js`); heute Dauer-Umschalten (Umschalten 20 % statt 9 %, `TAKTIK-KERN-04/05`) |
 | 10 | Ermüdung auf 8 Minuten abgestimmt | ✅ | seit 2026-12-22 `STAMINA_FIT` auf −20 % schneller Läufe geeicht (Nutzerentscheid, `TAKTIK-KERN-08`) |
 | 11 | Schiri: Positionierung, Sichtlinien, Vorteil, Konsistenz | 🟡 | Vorteil/Karten ✅; Sicht als Typ-Wahrscheinlichkeit, Schiri-Position ohne Sichtlinienprüfung |
@@ -221,6 +221,8 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 
 **P2 – Tiefe**
 11. Memory/Anpassung: Muster des Gegners erkennen (wiederholte Passwege), graduell.
+   ✅ **2026-12-27 gemessen und gebaut** (`TAKTIK-KERN-24-LESEN.md`): Es gab kaum Seiten zu lesen, Angriffe kamen zu 74 % durch die Mitte (echt 20).
+   `WIDE_OUT` (Aufbau über außen) an: 68 %, Torverteilung gleich. `READ_OPP` (wichtigsten Mann zustellen) bleibt aus (Nutzerentscheid).
 12. Schiri-Sichtlinien und Position.
 13. Emergente Chaos-Ketten messen (Anteil Zufallstore 40–50 %, `TAKTIK-KERN-06`).
 
