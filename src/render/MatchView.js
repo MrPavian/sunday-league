@@ -4,13 +4,14 @@ import { ACRO, TRICKS } from '../sim/tricks.js';
 import { len } from '../core/math.js';
 import { advantageGesture, bumpPlan, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
 import { allPlayers, findAnyPlayer } from '../sim/squad.js';
-import { attackDir } from '../sim/players.js';
+import { attackDir, clampWallX } from '../sim/players.js';
 import { plannedSurface } from '../sim/footwork.js';
 import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { BACKSTEP, bodyYaw } from './player/heading.js';
 import { assistantsOn, fourthOn } from '../sim/officials.js';
 import { boardTexture, drawBoard } from './textures.js';
+import { Spacing } from './spacing.js';
 import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
 import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
 import { TIGER_LOOK, TIGER_NUMBER, tigerCue, tigerKit, tigerReact, tigerSpot, tigerState, tigerStep, tigerYaw } from './tiger.js';
@@ -97,6 +98,16 @@ const COACH_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, s
 const LEAVE_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: null };
 
 const CUE = { g: null, w: 0, x: 0, z: 0, yaw: 0, s: 1, kind: null, speed: -1 };
+// Sturz an der Mauer oder Bande: Wer liegt (Anteil w), braucht bis zur Wand LIE_ROOM m mehr als ein Stehender (halbe Körperlänge),
+// sonst fiele er durch sie hindurch. Gemessen im Hinterhof (2026-12-27): 16 cm in der Mauer.
+const LIE_ROOM = 0.55;
+function keepInWalls(pitch, { pl, fr, plan }) {
+  for (const [kx, kz, w] of [['vx', 'vz', plan.fall ? fr.vW : 0], ['ox', 'oz', 0]]) {
+    const r = LIE_ROOM * w, sx = Math.sign(pl[kx]) * r, zMax = pitch.halfWidth - 0.3 - r;
+    pl[kz] = Math.max(-zMax, Math.min(zMax, pl[kz]));
+    pl[kx] = clampWallX(pitch, pl[kx] + sx, pl[kz]) - sx;
+  }
+}
 const FOUL_OUT = { x: 0, z: 0, yaw: 0, act: null, actT: 0, actW: 0, on: false };
 const WALK_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: null, actS: 1 };
 const WALK_OUT = {};
@@ -218,6 +229,7 @@ export class MatchView {
     // Ball 2.0: Modell, Drehung, Schatten, Akzente (BallView.js).
     this.ballView = new BallView(this.root, scene, this.effects);
     this.ball = this.ballView.mesh;
+    this.spacing = new Spacing();
     this.ballBlob = (x, z, size, density) => this.blob(null, x, z, size, density);
 
     this.marker = new THREE.Mesh(
@@ -661,6 +673,7 @@ export class MatchView {
       f.cur.yaw = f.v0.yaw;
       foulFrame(f.plan, f.t, f.fr);
       foulPlace(f.cur, f.fr, f.pl);
+      if (match.pitch.boundary !== 'lines') keepInWalls(match.pitch, f);
     }
     this.fouls = this.fouls.filter((f) => f.t < f.plan.dur + 0.15);
     for (const w of this.walkers) {
@@ -1083,14 +1096,17 @@ export class MatchView {
     const tin = throwInRun(match);
     const spGest = setPieceGestures(match); // Ecke: Arm hoch, Einwurf: Mitspieler winken
     const duels = duelPairs(match);
+    this.spacing.update(match, dt, sdt);
     for (const p of match.players) {
       idx++;
       let m = this.models.get(p.id);
       if (m.keeperKit !== (p.role === 'gk') || m.armband !== !!p.captain) m = this.rekit(match, p);
       m.group.visible = true;
       this.throwInState(m, p, match, tin, dt);
-      const px = p.pos.x - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Einwerfers: hinter dem Punkt
-      m.group.position.set(px, 0, p.pos.z);
+      const gap = this.spacing.of(p.id); // nicht in einem anderen stehen (spacing.js)
+      const px = p.pos.x + gap.x - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Einwerfers: hinter dem Punkt
+      const pz = p.pos.z + gap.z;
+      m.group.position.set(px, 0, pz);
       // Torwart: Oberkörper zum Ball, auch wenn er seitlich an der Linie entlang schiebt – nur wenn
       // er den Ball selbst am Fuß hat, sich wirft oder weit läuft, zeigt er in Laufrichtung.
       let angle = Math.atan2(p.facing.x, p.facing.z);
@@ -1120,8 +1136,8 @@ export class MatchView {
       }
       m.group.rotation.y = angle;
       // Foul-Szene (Sturz, Griff) oder Geste am Schiri/Gehenden verschiebt und dreht die Figur gegenüber der Simulation.
-      const fo = this.foulOf(p, px, p.pos.z, angle);
-      const cu = fo.on ? null : this.cueOf(p, px, p.pos.z, angle);
+      const fo = this.foulOf(p, px, pz, angle);
+      const cu = fo.on ? null : this.cueOf(p, px, pz, angle);
       let ovSpeed = -1;
       if (fo.on || cu.w) {
         const src = fo.on ? fo : cu;
@@ -1385,7 +1401,8 @@ export class MatchView {
     const r = match.referee;
     if (r && this.referee && r.name !== this.refereeName) this.buildReferee(r);
     if (r && this.referee) {
-      this.referee.group.position.set(r.pos.x, 0, r.pos.z);
+      const gap = this.spacing.of('schiri');
+      this.referee.group.position.set(r.pos.x + gap.x, 0, r.pos.z + gap.z);
       this.referee.group.rotation.y = Math.atan2(r.facing.x, r.facing.z);
       REF_ANIM.speed = len(r.vel.x, r.vel.z);
       REF_ANIM.dt = dt;
@@ -1414,7 +1431,7 @@ export class MatchView {
         this.referee.group.rotation.y = Math.atan2(rc.x - r.pos.x, rc.z - r.pos.z);
       }
       animatePlayer(this.referee, REF_ANIM);
-      this.blob(this.referee, r.pos.x, r.pos.z);
+      this.blob(this.referee, r.pos.x + gap.x, r.pos.z + gap.z);
     }
     this.prevTouch = match.ball.lastTouch;
     this.prevBall.x = match.ball.pos.x;

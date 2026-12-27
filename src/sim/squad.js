@@ -262,6 +262,7 @@ export function substitute(m, out, incoming, { forced = false } = {}) {
   }
   if (m.controlledId === out.id) m.controlledId = incoming.id;
   if (m.ball.holder === out.id) m.ball.holder = null;
+  if (m.read?.[out.team].who === out.id) m.read[out.team].who = null; // Sonderbewacher (readopp.js)
   m.events.push({ type: 'sub', team: out.team, outId: out.id, inId: incoming.id, forced });
 }
 

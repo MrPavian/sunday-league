@@ -152,7 +152,7 @@ export function warmupPicks(match, team, count, exclude = null) {
 
 // Streifen hinter der Seitenlinie der Gegenseite (z < 0, Kamera steht auf der anderen Seite): von x0 bis x1,
 // neben der Bank der Mannschaft (Mannschaft 0 links, 1 rechts – unabhängig vom Seitenwechsel), lane = Bahn.
-// Auf der Seite des Assistenten (rechts, sim/officials.js) 1 m weiter hinten: Er braucht den Streifen an der Linie.
+// Auf der Seite des Assistenten (rechts, sim/officials.js) 0,48 m weiter hinten, noch vor der Bank (ab 1,5 m): Er braucht den Streifen an der Linie.
 // null, wo es keinen Platz gibt. Maße im Verhältnis zur Platzlänge: Bank steht bei ±5,5·hl/26, Eckfahne bei hl.
 export function warmupSpot(match, team, lane = 0) {
   const { pitch } = match;
@@ -160,7 +160,7 @@ export function warmupSpot(match, team, lane = 0) {
   const s = team === 0 ? -1 : 1;
   const a = s * pitch.halfLength * 0.31;
   const b = s * pitch.halfLength * 0.65;
-  return { x0: Math.min(a, b), x1: Math.max(a, b), z: -pitch.halfWidth - 0.5 - lane * WARMUP_LANE - (team === 1 && assistantsOn(match) ? 1 : 0) };
+  return { x0: Math.min(a, b), x1: Math.max(a, b), z: -pitch.halfWidth - 0.5 - lane * WARMUP_LANE - (team === 1 && assistantsOn(match) ? 0.48 : 0) };
 }
 
 // Ablauf eines Aufwärmers, Dauern in s (gewählt, nicht gemessen: lockeres Traben ist der Hauptteil, dazwischen

@@ -514,6 +514,8 @@ Android-Gerät steht nach Nutzerentscheid ganz am Ende.
     im Spiel sichtbar auf oder an der Trainerbank (Trainerteam aus 11.17 Punkt 5 und Ehrenämter aus staff.js einbeziehen).
 18. **Profibereich am Spielfeldrand.** Vierter Offizieller mit Auswechseltafel (Rückennummern raus/rein) und Anzeige der
     Nachspielzeit. Dafür die Nachspielzeit in die Simulation einbauen (Unterbrechungen, Wechsel, Tore zählen; Regel 7).
+    Gebaut 2026-12-27 (docs/TAKTIK-KERN-27-GESPANN.md): vierter Offizieller mit Tafel ab der 3. Liga, Assistenten ab Kreisliga A.
+    Die Tafel zeigt die Nachspielzeit nur an, die Spieldauer bleibt.
 
 **F – Gameplay 2.0** (vom Nutzer festgelegt, 2026-11-16). Kein Neubau, sondern Schicht für Schicht: jede Schicht neu, per Schalter
 umschaltbar, mit 240 Spielen je Spielform gegen die alte gemessen (scripts/match-audit.mjs und eigene Messskripte); was nicht besser
@@ -1112,6 +1114,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        gezeichnet; einsetzen, wo heute nur Text oder ein Schriftzeichen steht (★ ✓ ✕ ⚙ ⚠). [game-icons.net](https://game-icons.net/) nur als
        Ideensammlung, nicht übernehmen: anderer Stil (glatte Schattenrisse), Fußball-Lücken, und CC BY 3.0 verlangt Namensnennung.
     Reihenfolge: a zuerst, dann nach Wirkung je Aufwand. Gehört zusammen mit Punkt 70 (Bewegungen) und 73 (Plätze).
+77. **Kollisionen und Clipping** (M, Nutzerwunsch 2026-12-27) ✅ **2026-12-27**: alle Plätze, Ausbaustufen und Vorfälle vermessen
+    (34 Läufe), Knochenpunkte jeder Figur gegen Boden, Bauten, Ball und andere Figuren. Behoben: Füße, Knie und Hände steckten bei
+    Grätsche, Sturz, Aufstehen und Hechtsprung bis 45 cm im Rasen (`player/ground.js`); bei Standards, Torjubel und Vorfällen standen
+    Figuren ineinander (`render/spacing.js`, nur Darstellung); Zuschauerbeine in den Stufen, vor allem in den Kurven; Gefoulte fielen
+    durch die Hinterhofmauer; Autos in der Geschäftsstelle, Hund im Auto, Budenwirt in der Theke; Gespann nicht in der Halle.
+    Bleibt: kurze Berührungen von wenigen Zentimetern an Wand, Bande und Pfosten im Lauf, Baumkronen ineinander. Tests:
+    `ground_contact`, `spacing`, `crowd`.
 76. **Tablet und große Bildschirme** (M, Nutzerwunsch 2026-12-25; zusammen mit 72): Keine eigene Version und kein Schalter
     Tablet/Smartphone – dieselbe APK, das Spiel richtet sich nach der Bildschirmgröße (auch bei Faltgeräten, die sie im Betrieb wechseln).
     Stand 2026-12-25 im Browser nachgestellt (1280 × 800, 800 × 1280, 960 × 600; nur Startmenü, „Heute“, Tabelle und Spiel).

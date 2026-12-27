@@ -127,5 +127,6 @@ export function sendOff(m, p) {
   m.sentOff.push(p);
   p.pending = null;
   if (m.ball.holder === p.id) m.ball.holder = null;
+  if (m.read?.[p.team].who === p.id) m.read[p.team].who = null; // Sonderbewacher (readopp.js)
   if (m.controlledId === p.id) switchToNearestOnTeam(m, p.team);
 }

@@ -39,26 +39,27 @@ const HATS = [0x2a2a2a, 0x8c3b3b, 0x2c4f7a, 0x5a5a5a, 0xc9b27a];
 // Zuschauer-Platz: ein unsichtbarer Platzhalter, den buildCrowd einsammelt.
 // Verbraucht die Zufallszahlen wie früher – der Rest des Spielorts bleibt unverändert.
 // depth/rise (nur sitzend): Tiefe der Stufe – gesessen wird an ihrer Vorderkante – und wie tief der Boden davor liegt, auf dem man
-// beim Aufspringen steht. Ohne beides sitzt man mitten auf der Fläche und steht dort auf.
-export function spectatorSlot(rng, { x, z, y = 0, facing = 0, sitting = false, depth = 0, rise = 0 } = {}) {
+// beim Aufspringen steht. Ohne beides sitzt man mitten auf der Fläche und steht dort auf. skew (≥ 1): Blick schräg zur Stufe, 1/cos des
+// Winkels – bis zur Kante ist es entsprechend weiter (Kurven).
+export function spectatorSlot(rng, { x, z, y = 0, facing = 0, sitting = false, depth = 0, rise = 0, skew = 1 } = {}) {
   const person = generatePlayer(rng, { role: 'fan' });
   const top = rng.pick(TOPS);
   const bottom = rng.pick(BOTTOMS);
   rng.pick(BOTTOMS); // früher: Stutzenfarbe
   const g = new THREE.Group();
   // Sitzend: y ist die Sitzfläche, die Oberschenkel liegen darauf.
-  g.userData.crowdSlot = { x, y: sitting ? y - SEAT : y, z, facing, sitting, fwd: depth ? depth / 2 - EDGE : 0, rise, look: person.look, top, bottom };
+  g.userData.crowdSlot = { x, y: sitting ? y - SEAT : y, z, facing, sitting, fwd: depth ? (depth / 2) * skew - EDGE : 0, out: STEP_OUT * skew, rise, look: person.look, top, bottom };
   return g;
 }
 
 // Weitere Plätze auf einer Tribüne oder am Zaun – mit eigenem Zufall, damit der
 // Spielort sonst genauso aussieht wie vorher.
-export function crowdRow(seed, { x0, x1, z, y = 0, n, sitting = false, facing = 0, jitter = 0.25, dz = 0, depth = 0, rise = 0 }) {
+export function crowdRow(seed, { x0, x1, z, y = 0, n, sitting = false, facing = 0, jitter = 0.25, dz = 0, depth = 0, rise = 0, skew = 1 }) {
   const rng = createRng(seed);
   const out = [];
   for (let i = 0; i < n; i++) {
     const x = x0 + ((x1 - x0) * (i + 0.5)) / n + rng.range(-jitter, jitter);
-    out.push(spectatorSlot(rng, { x, z: z + rng.range(-dz, dz), y, facing: facing + rng.range(-0.25, 0.25), sitting, depth, rise }));
+    out.push(spectatorSlot(rng, { x, z: z + rng.range(-dz, dz), y, facing: facing + rng.range(-0.25, 0.25), sitting, depth, rise, skew }));
   }
   return out;
 }
@@ -221,6 +222,7 @@ export const boothTrip = (dist) => 2 * (dist / BOOTH_WALK) + BOOTH_WAIT;
 const TYPE = { idle: 0, clap: 1, cheer: 2, wave: 3, lean: 4, point: 5, head: 6, look: 7, booth: 8, rise: 9, shift: 10, follow: 11 };
 const KIND = { clap: TYPE.clap, cheer: TYPE.cheer, lean: TYPE.lean, head: TYPE.head, point: TYPE.point, rise: TYPE.rise };
 const YAW_MAX = 0.8; // so weit dreht sich ein Zuschauer zum Ball (Bogenmaß)
+const EDGE_ON = 1; // weiter dreht sich eine schlanke (flache) Figur nicht von der Kamera weg (rad), sonst sähe man nur ihre Kante
 const YAW_EASE = 0.3; // Anteil der Restdrehung je Takt
 
 export class Crowd {
@@ -612,6 +614,7 @@ export class Crowd {
     if (watch && ball) {
       const d = Math.atan2(ball.pos.x - s.x, ball.pos.z - s.z) - s.facing;
       want = Math.max(-YAW_MAX, Math.min(YAW_MAX, Math.atan2(Math.sin(d), Math.cos(d))));
+      if (this.lite && Math.abs(s.facing) < 1.2) want = Math.max(-EDGE_ON - s.facing, Math.min(EDGE_ON - s.facing, want));
     }
     this.yaw[i] += (want - this.yaw[i]) * YAW_EASE;
     turn += this.yaw[i];
@@ -619,7 +622,7 @@ export class Crowd {
     const sc = this.scale[i];
     this.sit[i] = sit ? SIT_CODE + turn : 0;
     // Sitzende an der Stufenkante; aufgesprungen stehen sie auf dem Boden davor (ohne rise: auf ihrer eigenen Fläche).
-    const fwd = trip || !s.sitting ? 0 : (s.fwd ?? 0) + (!sit && s.rise ? STEP_OUT : 0);
+    const fwd = trip || !s.sitting ? 0 : (s.fwd ?? 0) + (!sit && s.rise ? s.out : 0);
     const up = s.sitting && !sit ? SEAT - (s.rise ?? 0) : 0;
     // Körper
     this.e.set(lean, (trip ? trip.facing : s.facing) + turn, roll, 'YXZ');

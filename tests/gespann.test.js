@@ -107,7 +107,7 @@ describe('Assistenten: Laufweg', () => {
   it('Aufwärmer auf seiner Seite stehen hinter ihm', () => {
     OFFICIALS.on = true;
     const m = createMatch({ seed: 1, pitch: PITCHES.grossfeld, human: false });
-    expect(warmupSpot(m, 1).z).toBeLessThan(assistantSpot(m, 0).z - 0.8);
+    expect(warmupSpot(m, 1).z).toBeLessThan(assistantSpot(m, 0).z - 0.55); // Körperbreite
   });
 });
 

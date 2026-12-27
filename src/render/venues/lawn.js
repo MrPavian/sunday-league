@@ -159,7 +159,7 @@ export function buildLawn(root, pitch, rng, scene) {
   if (stage) buildStands(root, pitch, stage, { seat: pitch.sponsorAds?.seat, name: pitch.sponsorAds?.arena ?? '' });
   // Vereinsgelände (grounds.js): gebaute Ausbauten als Gebäude und Flächen; ohne Ausbau bleibt die Szene wie vorher.
   if (pitch.grounds?.length) clearTrees(root, buildGrounds(root, pitch, pitch.grounds, { kit: pitch.sponsorAds?.seat ?? null }));
-  const vendor = makeSpectator(rng, { x: bx + 0.2, z: bz - 0.2, facing: 0 });
+  const vendor = makeSpectator(rng, { x: bx + 0.2, z: bz - 0.36, facing: 0 });
   vendor.userData.crowdSlot.vendor = true; // geht nicht selbst zur Bude
   root.add(vendor);
   // Großfeld (105 m): weiter heraus und mit Vorausschau in Spielrichtung – gemessen zeigte die Kamera dort nur 24 % der Platzlänge

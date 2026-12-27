@@ -108,10 +108,10 @@ export function buildGrounds(root, pitch, ids = [], { kit = null } = {}) {
   const px = hx + 22;
   if (ids.includes('parkplatz')) {
     root.add(box(16, 0.05, 11, ASPHALT, px, 0.025, -hw - 10));
-    for (let i = 0; i < 5; i++) root.add(box(0.12, 0.06, 4, LINE, px - 6 + i * 3, 0.06, -hw - 12.5));
+    for (let i = 0; i < 5; i++) root.add(box(0.12, 0.06, 4, LINE, px - 6 + i * 3, 0.06, -hw - 11.5));
     for (const i of [0, 1, 3]) {
       const car = makeCar(rng);
-      car.position.set(px - 4.5 + i * 3, 0, -hw - 12.5);
+      car.position.set(px - 4.5 + i * 3, 0, -hw - 11.5); // vor der Geschäftsstelle
       root.add(car);
     }
     out.push({ x0: px - 9, x1: px + 9, z0: -hw - 17, z1: -hw - 4 });

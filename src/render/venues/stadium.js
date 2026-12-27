@@ -53,7 +53,7 @@ export function buildStadium(root, pitch, rng, scene) {
   for (const s of [-1, 1]) {
     const x0 = s * (hl + 8);
     for (let r = 0; r < 6; r++) root.add(box(1.2, 0.5, 2 * hw + 4, r % 2 ? 0x8d9399 : 0x9aa0a6, x0 + s * r * 1.2, 0.25 + r * 0.55, 0));
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 14; i++) root.add(makeSpectator(rng, { x: x0 + s * r * 1.2, z: -hw + 1 + (i * (2 * hw - 2)) / 13, y: 0.5 + r * 0.55, sitting: true }));
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 14; i++) root.add(makeSpectator(rng, { x: x0 + s * r * 1.2, z: -hw + 1 + (i * (2 * hw - 2)) / 13, y: 0.5 + r * 0.55, sitting: true, facing: (-s * Math.PI) / 4, depth: 1.2, rise: r ? 0.55 : 0.5, skew: Math.SQRT2 })); // schräg zum Feld
   }
 
   // Flutlichtmasten in den Ecken.
