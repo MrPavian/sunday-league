@@ -8,6 +8,12 @@ const LEAD_RATE = 1.2;
 // Flugrichtung des Balls: Sekunden Vorlauf und größte Verschiebung (m).
 const VEL_LEAD = 0.2;
 const VEL_LEAD_MAX = 6;
+// Kameraregie: kleinster und größter Ausschnitt (Anteil der Spielkamera), wie schnell sie heranfährt (1/s) und welcher Anteil der Bildhöhe
+// oben von der Anzeigetafel und unten von den Knöpfen verdeckt ist (an der Seite nachgemessen, Handy quer). Spielwerte.
+const FRAME_MIN = 0.4;
+const FRAME_MAX = 1.12;
+const FRAME_RATE = 3.5;
+const FRAME_HUD = { top: 0.15, bottom: 0.13 };
 
 // Orthografische Seitenansicht (~20° Neigung, TV-Perspektive). Die Kameraposition wird im Kameraraum auf das
 // Texelraster gerastet, damit die Pixel beim Scrollen nicht flimmern.
@@ -116,6 +122,32 @@ export class CameraRig {
     const tx = this.turned ? x : Math.max(-maxX, Math.min(maxX, x + this.leadX + flight));
     const tz = this.turned ? z : Math.max(-bounds.z, Math.min(bounds.z, z * 0.35)) + look;
     const k = this.intro || this.snap ? 1 : 1 - Math.exp(-dt * 4); // snap: Bildschnitt, sofort am Ball
+    this.place(tx, tz, k);
+  }
+
+  // Einstellung der Kameraregie (cameraplan.js): Mitte (x, z) und Größe (w breit, d tief) eines Ausschnitts in Metern. Der Zoom ergibt sich daraus auf
+  // jedem Bildschirm (mindestens min), genutzt wird nur die Fläche zwischen Anzeigetafel und Knopfleiste. Passt der Ausschnitt in der Breite nicht
+  // (Hochformat), bleibt der Punkt key im Bild. cut: Schnitt.
+  frame({ x, z, w, d, key, min = FRAME_MIN }, dt, cut = false) {
+    const b = this.base, tilt = this.offset.y / this.offset.length(), free = 1 - FRAME_HUD.top - FRAME_HUD.bottom;
+    const fit = Math.max(w / (b.right - b.left), (d * tilt) / ((b.top - b.bottom) * free));
+    this.setZoom(Math.max(min, Math.min(FRAME_MAX, fit)), FRAME_RATE);
+    if (cut) this.zoomNow = this.zoomWant;
+    this.stepZoom(dt);
+    const room = b.right * this.zoomWant - 2;
+    if (key && w / 2 > room) x = Math.max(key.x - room, Math.min(key.x + room, x));
+    // Hochformat: Die Bildmitte liegt über der Kameramitte (resize).
+    const { top, bottom } = this.camera, mid = bottom + (top - bottom) * (FRAME_HUD.bottom + free / 2);
+    this.place(x, z + mid / tilt, cut || this.snap ? 1 : 1 - Math.exp(-dt * 4));
+  }
+
+  // Liegt der Punkt am Boden im Bild?
+  sees(x, z) {
+    const { right, top, bottom } = this.camera, y = (this.target.z - z) * (this.offset.y / this.offset.length());
+    return Math.abs(x - this.target.x) < right && y < top && y > bottom;
+  }
+
+  place(tx, tz, k) {
     this.snap = false;
     this.target.x += (tx - this.target.x) * k;
     this.target.z += (tz - this.target.z) * k;

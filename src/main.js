@@ -1,5 +1,6 @@
 import { KEY_SCENE, keySceneApplies, keySceneHot } from './sim/keyscene.js';
 import { createDirector, HIGHLIGHTS } from './sim/highlights.js';
+import { createCameraPlan } from './render/cameraplan.js';
 import { crowdMood, MOOD } from './render/mood.js';
 import { tr } from './core/i18n.js';
 import * as THREE from 'three';
@@ -9,7 +10,7 @@ import { Sound } from './audio/Sound.js';
 import { Music } from './audio/Music.js';
 import { createAnnouncer, hasAnnouncer } from './sim/announcer.js';
 import { createOrderFeedback, feedOrderFeedback } from './sim/orderfeedback.js';
-import { announcerMode, goalReplay, viewMode } from './ui/prefs.js';
+import { announcerMode, cameraWork, goalReplay, viewMode } from './ui/prefs.js';
 import { applyAccess } from './ui/ds.js';
 import { loadCareer, saveCareer } from './career/career.js';
 import { createRng } from './core/rng.js';
@@ -519,6 +520,7 @@ function playBest() {
 // Tor vor dem Ball, höchstens aheadMax Meter: Schütze und Tor gemeinsam im Bild. Spielwerte.
 const REPLAY_CAM = { turn: 0.7, lift: 1.5, zoom: 0.72, ahead: 0.5, aheadMax: 8 };
 let goalSide = 0; // Seite des Tors, solange die Kamera gedreht ist
+const cameraPlan = createCameraPlan();
 function replayCamera(side) {
   goalSide = side;
   if (side) {
@@ -625,6 +627,7 @@ function frame(now) {
     view.handleEvents(m);
     crowd?.handleEvents(m);
     if (mode === 'play') sound.handle(m, rig.target.x);
+    if (mode === 'play') cameraPlan.feed(m);
     if (m !== match) {
       m.events.length = 0;
       acc -= STEP;
@@ -678,10 +681,15 @@ function frame(now) {
   }
   // Elfmeter: Die Kamera geht nah an den Schützen (render/mood.js, Punkt 33).
   const focus = mode === 'play' && !replaying ? crowdMood(shown).focus : null;
-  rig.setZoom(replaying ? REPLAY_CAM.zoom : focus?.zoom ?? 1, MOOD.zoomRate);
-  if (focus) rig.follow(focus.x, focus.z, dt, focus.wide ? { x: venueInfo.bounds.x, z: focus.wide } : venueInfo.bounds, 0, 0, 0);
-  else if (replaying) followReplay(shown.ball.pos, dt);
-  else rig.follow(shown.ball.pos.x, shown.ball.pos.z, dt, venueInfo.bounds, touchTeam != null ? attackDir(shown, touchTeam) : 0, venueInfo.lead ?? 0, shown.ball.vel.x);
+  // Kameraregie (render/cameraplan.js): Ecke, Freistoß, Chance, Jubel, Karte, Wechsel.
+  cameraPlan.on = cameraWork();
+  if (!cameraPlan.guide(rig, mode === 'play' && !replaying && !focus ? shown : null, dt)) {
+    const near = focus || replaying ? null : cameraPlan.near(shown);
+    rig.setZoom(near?.zoom ?? (replaying ? REPLAY_CAM.zoom : focus?.zoom ?? 1), near?.rate ?? MOOD.zoomRate);
+    if (focus) rig.follow(focus.x, focus.z, dt, focus.wide ? { x: venueInfo.bounds.x, z: focus.wide } : venueInfo.bounds, 0, 0, 0);
+    else if (replaying) followReplay(shown.ball.pos, dt);
+    else rig.follow(shown.ball.pos.x, shown.ball.pos.z, dt, venueInfo.bounds, touchTeam != null ? attackDir(shown, touchTeam) : 0, venueInfo.lead ?? 0, shown.ball.vel.x);
+  }
   // Ball 2.0: bei Tor oder hartem Pfostentreffer zuckt das Bild um genau ein internes Pixel
   // (nur Darstellung; die Kameraführung selbst bleibt, wie sie ist).
   const shake = view.ballView?.shakeOffset(dt) ?? 0;

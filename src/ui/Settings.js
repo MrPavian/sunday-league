@@ -92,6 +92,9 @@ export class Settings {
         <h4>${tr('Tor-Wiederholung', 'Goal replays')}</h4>
         <div class="choice">${toggle('goalreplay', s.goalReplay, tr('An', 'On'), tr('Aus', 'Off'))}</div>
         <p class="hint">${tr('Nach jedem Tor die letzten Sekunden noch einmal in Zeitlupe aus einer zweiten Perspektive. Tippen oder eine Taste überspringt sie.', 'After every goal the last few seconds again in slow motion from a second angle. Tap or press a key to skip.')}</p>
+        <h4>${tr('Kameraregie', 'Camera direction')}</h4>
+        <div class="choice">${toggle('camerawork', s.cameraWork, tr('An', 'On'), tr('Aus', 'Off'))}</div>
+        <p class="hint">${tr('Die Kamera zeigt den Torjubel, Ecken und Freistöße, Karten und Wechsel und geht bei Chancen näher heran. Aus: Sie folgt nur dem Ball.', 'The camera shows goal celebrations, corners and free kicks, cards and substitutions, and moves closer when there is a chance. Off: it just follows the ball.')}</p>
         <h4>${tr('Spieldauer', 'Match length')}</h4>
         <div class="choice">${[['kurz', tr('Kurz', 'Short')], ['mittel', tr('Mittel', 'Medium')], ['lang', tr('Lang', 'Long')]].map(([id, label]) => `<button class="${s.length === id ? 'active' : ''}" data-action="length" data-value="${id}">${label}</button>`).join('')}${s.length === 'custom' ? `<button class="active" disabled>${tr('Eigene', 'Custom')}</button>` : ''}</div>
         <p class="hint">${tr('Halbzeit je Platz – mit − und + in Viertelminuten anpassen (0:45 bis 10:00). Eine Voreinstellung oben setzt alle Plätze zurück.', 'Half length per pitch – adjust in quarter minutes with − and + (0:45 to 10:00). Picking a preset above resets every pitch.')}</p>
