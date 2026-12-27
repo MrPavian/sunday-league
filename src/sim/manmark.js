@@ -1,5 +1,5 @@
-// Gegenspieler aufnehmen (Audit P1-7, ROADMAP 63, docs/TAKTIK-KERN-23-DECKUNG.md). Schalter MAN_MARK, aus = wie vorher (bitgleich). Nur
-// Großfeld. Bisher deckte jeder nur den Gegner, der gerade bei seinem Raumpunkt stand (ai/team.js), danach zogen gemeinsame Linie und
+// Gegenspieler aufnehmen (Audit P1-7, ROADMAP 63, docs/TAKTIK-KERN-23-DECKUNG.md). Schalter MAN_MARK, aus = wie vorher (bitgleich). An
+// seit 2026-12-27 (Nutzerentscheid). Nur Großfeld. Vorher deckte jeder nur den Gegner, der gerade bei seinem Raumpunkt stand (ai/team.js), danach zogen gemeinsame Linie und
 // Zurückfallen alle auf dieselbe Höhe. Diagnose (SkillCorner Open Data, 20 Spiele, gegen das Spiel): Angreifer im Strafraum haben echt zu
 // 38 % keinen Gegner binnen 3 m, im Spiel zu 56 %; der nächste steht echt zu 69 % torseitig, im Spiel zu 41 %. Baut der Gegner im eigenen
 // Drittel auf, ist der nächste Gegner echt 6,5 m von der Anspielstation weg, im Spiel 10,2 m.
