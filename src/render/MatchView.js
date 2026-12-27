@@ -576,7 +576,7 @@ export class MatchView {
         hitFrom(find(e.victimId), find(e.playerId), e.type === 'foul' ? 1 : 0.7);
         this.burst(e.playerId, e.victimId);
         this.burst(e.victimId, e.playerId);
-      } else if (e.type === 'block') {
+      } else if (e.type === 'block' || e.type === 'deflected') {
         const p = find(e.playerId), m = this.models.get(e.playerId), b = match.ball.pos;
         if (m && p && p.role !== 'gk' && b.y < LEG_BLOCK.low) {
           // Flacher Schuss: Bein raus (seitlich/vorn aus Sicht der Figur)

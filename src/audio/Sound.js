@@ -582,6 +582,7 @@ export class Sound {
           this.whistle('offside');
           break;
         case 'block':
+        case 'deflected':
           this.block(pan);
           break;
         case 'injury':
