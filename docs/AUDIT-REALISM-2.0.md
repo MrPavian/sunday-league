@@ -228,7 +228,8 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
     Linie ab Kreisliga A, darunter Linienrichter aus dem Verein; (c) vierter Offizieller mit Wechseltafel und Nachspielzeit ab der 3. Liga
     (Roadmap 11.18 Punkt 18); (d) VAR ab der 2. Liga: Tore, Elfmeter, Rot (echt 5,6 Prüfungen und 0,3 Korrekturen je Spiel, DFB 2018/19).
    ✅ **2026-12-27** (a) bis (c) an (`TAKTIK-KERN-26-SCHIRI.md`, `TAKTIK-KERN-27-GESPANN.md`, Nutzerentscheid); (d) gebaut und gemessen
-   (`TAKTIK-KERN-28-VAR.md`): Torverteilung gleich, 0,10 Eingriffe je Spiel.
+   (`TAKTIK-KERN-28-VAR.md`): Torverteilung gleich, 0,10 Eingriffe je Spiel; an (Nutzerentscheid).
+   Dabei aufgefallen: Die KI wechselte zu früh, nie in der Pause und höchstens dreimal (`TAKTIK-KERN-29-WECHSEL.md`).
 13. Emergente Chaos-Ketten messen (Anteil Zufallstore 40–50 %, `TAKTIK-KERN-06`).
 
 **P3 – Präsentation**

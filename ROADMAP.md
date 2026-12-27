@@ -200,7 +200,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
    weniger kompakt (spread), je 400 Spielpaare je Format – Anteil der Tore nach der Pause unverändert (46–49 %, echt 53–56 %);
    spread nur Großfeld +0,5 Tore in beiden Hälften. Code bleibt.
    **Kraftverlauf/Wechsel** (Diagnose, 200 KI-Spiele je Format): Großfeld Kraft zur Pause 0,45, die KI wechselt zur Hälfte vor 32 %
-   der Spielzeit. Zwei Schalter gebaut, beide aus: `SUB_LATE` (`sim/squad.js`, KI wechselt erst nach der Pause – Median dann 59–65 %)
+   der Spielzeit. Zwei Schalter gebaut, beide aus: `SUB_LATE` (`sim/squad.js`, KI wechselt erst nach der Pause – Median dann 59–65 %) [2026-12-27 fürs Großfeld neu gebaut, `docs/TAKTIK-KERN-29-WECHSEL.md`]
    und `STAMINA_CURVE` (`sim/actions.js`, Verbrauch wächst mit der Müdigkeit – Kraft zur Pause Großfeld 0,60, 7er/9er +0,3 Tore,
    9er Halbzeitführung 72 → 84 %). Anteil der Tore nach der Pause bei beiden unverändert (400 Spielpaare je Format).
    **Torzeiten** (Diagnose, 200 KI-Spiele je Format): Tore, Schüsse und Trefferquote fast gleich über alle Sechstel – es fehlt der
