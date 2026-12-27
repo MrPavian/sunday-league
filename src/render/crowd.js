@@ -106,15 +106,16 @@ function assemble(parts) {
   return geo;
 }
 
-// Schlanke Variante für die vollen Ränge (Stadion, Tribünenplatz): flache Teile statt Quader – 14 statt rund 260 Dreiecke
+// Schlanke Variante für die vollen Ränge (Stadion, Tribünenplatz): flache Teile statt Quader – 16 statt rund 260 Dreiecke
 // je Person, sonst würde eine volle Hütte das Dreiecksbudget sprengen. Gleiche Maße, Palette und Haltungen wie oben.
 function assemblePlanes(parts) {
   const pos = [];
   const nor = [];
   const uv = [];
   const part = [];
-  for (const [w, h, x, y, tex, p = 0, z = 0] of parts) {
+  for (const [w, h, x, y, tex, p = 0, z = 0, lying = false] of parts) {
     const g = new THREE.PlaneGeometry(w, h).toNonIndexed();
+    if (lying) g.rotateX(-Math.PI / 2);
     g.translate(x, y, z);
     pos.push(...g.attributes.position.array);
     nor.push(...g.attributes.normal.array);
@@ -132,8 +133,9 @@ function assemblePlanes(parts) {
   geo.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 1));
   return geo;
 }
-// Rumpf, Kopf, Haare (immer), Beine stehend und sitzend – 5 Flächen; Arm: eine Fläche.
-const bodyGeometryLite = () => assemblePlanes([[0.4, 0.52, 0, 1.18, 'top'], [0.24, 0.26, 0, 1.62, 'skin'], [0.26, 0.1, 0, 1.78, 'hair'], [0.26, 0.78, 0, 0.45, 'bottom', 1], [0.26, 0.56, 0, 0.28, 'bottom', 2, 0.3]]);
+// Rumpf, Kopf, Haare (immer), Beine stehend, Oberschenkel (liegend) und Unterschenkel sitzend – 6 Flächen; Arm: eine Fläche.
+// Ohne Oberschenkel hingen die Unterschenkel von schräg vorn gesehen seitlich verschoben unter dem Rumpf.
+const bodyGeometryLite = () => assemblePlanes([[0.4, 0.52, 0, 1.18, 'top'], [0.24, 0.26, 0, 1.62, 'skin'], [0.26, 0.1, 0, 1.78, 'hair'], [0.26, 0.78, 0, 0.45, 'bottom', 1], [0.3, 0.36, 0, 0.52, 'bottom', 2, 0.16, true], [0.3, 0.5, 0, 0.27, 'bottom', 2, 0.34]]);
 const armGeometryLite = () => assemblePlanes([[0.11, 0.46, 0, -0.22, 'top']]);
 
 // Körper: Füße bei y = 0, Blick nach +z. Maße wie ein Spieler von der Stange – bewusst schlicht.
