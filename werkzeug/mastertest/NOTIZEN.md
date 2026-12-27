@@ -25,3 +25,25 @@
 - SEITENVORTEIL widerlegt: seite.mjs, getauschte Seiten, 100–200 Kaderpaare je Platz (7 Plätze): −0,05 bis +0,11 Tore, höchstens 1,1 SE. Der Vorsprung in Teil 3 kam von den Kaderpaaren.
 - Teil 4 fertig (Großfeld, 48 Spiele je Schalter, gepaart): klar wirksam in den groben Kennzahlen (> 3 SE): TACTIC_CORE (Abseits, Pässe, Freistöße, Paraden), BOX_PLAY (Schüsse, Ecken), KEEP (Schüsse), TAKE (Pässe), NEED (Pässe, Abseits), WIDE_OUT (Schüsse). Die anderen 15 ändern Tore, Schüsse, Pässe … nicht messbar; ihre eigentliche Wirkung (z. B. freie Angreifer, Zeitpunkt der Wechsel) wurde beim Bau belegt. Kein Schalter verschiebt die Tore über 3 SE (größte: TACTIC_CORE +0,88 ohne, 2,5 SE).
 - Teil 8 (Audit 15 h): Kopie von 5dffd99, in der stepMatch die Ereignisse zu Beginn jedes Schritts leert, alle 19 Dateien: 18 grün wie vorher. MANGEL (gering, nur Test): switches.test.js „greift ab der Minute …“ wird rot, weil der KI-Trainer eine eigene Anweisung (route: konter) ergänzt. Der Test hängt am Startwert (schon dreimal gewechselt: 9 → 10 → 11 → 12). Vorschlag: aiCoach: false in diesem einen Test statt noch eines Startwerts. Nutzer-OK nötig.
+- Teil 5 Ligen: spielstaende.mjs, Karriere Liga 1–12 über 14 Saisons (Ergebnisse gesetzt, Rest echt) und 21 Saisons (davon 14 in Liga 8): 0 Fehler. Nicht-Aufstieg aus Liga 8 ohne Stadion ist gewollt (Zulassung, Hinweis im Vereinsheim).
+- Teil 6 Seiten (Sichtprüfung 360 px hoch, Liga 1):
+  - MANGEL S1 (mittel, sichtbar): Spielernamen auf den Karten (Mannschaft → Kader) unten abgeschnitten (.m-card-name: 26 px Schrift in 19 px Kasten), zusätzlich lange Namen gekürzt.
+  - MANGEL S2 (gering): Kaderzeile „0 später · · 3 Absagen“, doppelter Trennpunkt (team.js:139; der Punkt vor „Strafbank“ steht auch ohne Strafbank).
+  - MANGEL S3 (gering): Gerüchteküche „· nur noch diese Woche“, Punkt am Zeilenanfang ohne Text davor.
+  - MANGEL S4 (gering, Barrierefreiheit): Trikot & Wappen: 29 Farbknöpfe ohne Namen für Vorleseprogramme (axe: button-name, critical).
+- Teil 6 Durchlauf: 378 Seiten (Liga 1/3/6/9/12 u. a., DE/EN, 360×780, 800×360, 320×568, 1366×768) und 98 Seiten mit englisch erzeugten Ständen: 0 Seitenfehler, keine kaputten Zahlen, kein seitliches Scrollen, keine Knöpfe unter 44 px, keine deutschen Texte im englischen Spiel.
+  - S1 gilt in allen Größen (27 von 27 Durchläufen, quer sogar 26 px Schrift in 8 px Kasten).
+  - MANGEL S5 (gering, Barrierefreiheit): Kontrast knapp unter 4,5:1: Reiter im Bereich Verein 4,39, Kalender „So“ 4,38, Gerüchte-Frist 4,44; Tabellenkopf nur 2,94.
+  - S4: Tastatur/Vorlesen: Handy-Chat und Alte-Herren-Tabelle nicht per Tastatur scrollbar (axe scrollable-region-focusable).
+- Teil 6 Szenen: 10 Orte × Abend/Regen/Schnee/Nebel (38 Bilder): 0 Fehler, 0 kaputte Positionen, Spiel läuft überall an.
+  - MANGEL S6 (gering): Wasserspritzer und Schneebrocken hinter Läufern sind so groß wie der Ball und sehen wie Papierblätter aus (Rasen, Sportplatz, Großfeld).
+  - MANGEL S7 (gering): Hochformat, Zeile beim Anpfiff: „2-1-1“ wird mitten im System umgebrochen („PPU: 2- / 1-1“).
+  - Hinweis: Schnee mit weißem Ball; echt wird bei Schnee oft ein farbiger Ball genommen (Idee, kein Mangel).
+- MANGEL K1 (mittel bis schwer, sichtbar, Karriere): Gerüchteküche zeigt die Grundstärke aus dem Spielerpool statt der echten Stärke (`makeRumors` und `addRumor` in src/career/career.js nehmen `p.rating` aus dem Pool ohne Niveau-Aufschlag). 120 Gerüchte je Liga: echte Stärke in der angezeigten Spanne 73 % (Freizeitliga), 65 %, 25 % (Stufe 3), ab Stufe 4 höchstens 1 %; Abweichung im Mittel +8 (Stufe 3), +17, +25, +37, +50, ab Stufe 8 +64/65 Punkte. Auch „Niveau etwa …“ ist dadurch falsch. Nach dem Zuschauen stimmt die Zahl. `approachFree` (Spielersuche) rechnet richtig. Vorschlag: `playerOf(career, idx).rating`. Werkzeug geruecht_anzeige.mjs.
+- MANGEL K2 (gering, Karriere): „Rohdiamant“ (isRawDiamond, Stärke ab 52, bis 21 Jahre) ist eine feste Grenze aus der Freizeitliga; siehe diamant.mjs.
+- S8 (gering): „~69 %“ sieht in der Pixelschrift wie „-69 %“ aus (Grundchance beim Ansprechen, Kontakt).
+- S9 (gering): große Beträge ohne Tausenderpunkte in Pokal- und Sponsorentexten („211886 €“, „304560 €“, „Besucher ca. 24822“), sonst überall mit Punkt.
+- S10 (gering): Taktik-Tafel: „Abwehrlinie“ wird von einem Spielerpunkt überdeckt; Kraft-Schildchen (90 %) verdecken Namen auf der Aufstellungstafel.
+- Kein Mangel: Erstligist verliert im Pokal dreimal gegen Oberligisten – der Bot-Verein hat nur Stärke 118 gegen 131 (künstlich aufgestiegen).
+- Frage an den Nutzer: Absagen in Profiligen. 16–22 % des Kaders sagen je Woche ab, in der 1. Liga genauso wie in der Freizeitliga („Bin auf Montage in Dortmund“, „Schwiegereltern kommen“). Werkzeug absagen.mjs. Dortmund ist außerdem ein echter Ort.
+- Teil 3 Systeme (Ausgewogen gegen Ausgewogen, 288 Spiele je Platz): kein System unbrauchbar; schwach 2-2-2 Rasenplatz −0,42 (3,4 SE), 4-3-1 Sportplatz −0,64 (3,7 SE), noch mit neuen Startwerten zu bestätigen.
