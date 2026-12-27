@@ -1,0 +1,4 @@
+// mitte.mjs <dir>: Messgröße des Tests über je 6 Startwerte, 4 Blöcke – wie sicher unterscheidet er an/aus?
+const dir = process.argv[2], b = +process.argv[3], I = (p) => import(`file://${dir}/src/${p}`); const { createMatch, stepMatch } = await I('sim/match.js'), { PITCHES } = await I('sim/pitch.js'), { WIDE_OUT } = await I('sim/wideout.js'), r = [];
+for (const on of [false, true]) { WIDE_OUT.on = on; let n = 0, mid = 0; for (let q = 0; q < 6; q++) { const m = createMatch({ seed: 61 + b * 10 + q, pitch: PITCHES.grossfeld, human: false, aiCoach: false }); let i = 0; while (m.phase !== 'ended') { stepMatch(m, undefined, 1 / 60); m.events.length = 0; if (++i % 60 === 0 && m.phase === 'play' && m.lastTouchTeam != null && Math.abs(m.ball.pos.x) <= 17.5) { n++; if (Math.abs(m.ball.pos.z) < 34 / 3) mid++; } } } r.push((mid / n).toFixed(3)); }
+console.log('Block', b, 'ohne', r[0], 'mit', r[1]);
