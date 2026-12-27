@@ -26,6 +26,10 @@ export const MAX_TILES = PER_ROW * PER_ROW;
 // Farbfeld eines Zuschauers (x, y im 4 × 4-Feld).
 const TEX = { skin: [0, 0], hair: [1, 0], top: [2, 0], trim: [3, 0], bottom: [0, 1], shoes: [1, 1], scarf: [2, 1], hat: [3, 1], eye: [0, 2] };
 const SIT_DROP = 0.42; // so viel tiefer sitzt der Oberkörper
+const SEAT = 0.38; // Sitzfläche über den Fußsohlen (Unterkante der Oberschenkel)
+const EDGE = 0.24; // Hüfte so weit hinter der Stufenkante: Die Unterschenkel hängen davor
+const STEP_OUT = 0.37; // beim Aufstehen so weit nach vorn, auf die Stufe davor
+const SIT_CODE = 4; // iSit: 0 = steht, sonst SIT_CODE + Drehung des Oberkörpers (die Beine bleiben vorn)
 
 const TOPS = [0x5a6b7d, 0x8c3b3b, 0x3f5e45, 0xc9b27a, 0x2f2f3a, 0x9a6b4f, 0x6b4f8c, 0xd8d0c0, 0x2c4f7a, 0x7a7f86, 0xb5562e, 0x4a4a4a];
 const WARM_TOPS = [0xe8e4d8, 0xd9c35a, 0x7fb0d8, 0xe07a5a, 0x9ac27a, 0xf2f2f2];
@@ -34,25 +38,27 @@ const HATS = [0x2a2a2a, 0x8c3b3b, 0x2c4f7a, 0x5a5a5a, 0xc9b27a];
 
 // Zuschauer-Platz: ein unsichtbarer Platzhalter, den buildCrowd einsammelt.
 // Verbraucht die Zufallszahlen wie früher – der Rest des Spielorts bleibt unverändert.
-export function spectatorSlot(rng, { x, z, y = 0, facing = 0, sitting = false } = {}) {
+// depth/rise (nur sitzend): Tiefe der Stufe – gesessen wird an ihrer Vorderkante – und wie tief der Boden davor liegt, auf dem man
+// beim Aufspringen steht. Ohne beides sitzt man mitten auf der Fläche und steht dort auf.
+export function spectatorSlot(rng, { x, z, y = 0, facing = 0, sitting = false, depth = 0, rise = 0 } = {}) {
   const person = generatePlayer(rng, { role: 'fan' });
   const top = rng.pick(TOPS);
   const bottom = rng.pick(BOTTOMS);
   rng.pick(BOTTOMS); // früher: Stutzenfarbe
   const g = new THREE.Group();
   // Sitzend: y ist die Sitzfläche, die Oberschenkel liegen darauf.
-  g.userData.crowdSlot = { x, y: sitting ? y - 0.38 : y, z, facing, sitting, look: person.look, top, bottom };
+  g.userData.crowdSlot = { x, y: sitting ? y - SEAT : y, z, facing, sitting, fwd: depth ? depth / 2 - EDGE : 0, rise, look: person.look, top, bottom };
   return g;
 }
 
 // Weitere Plätze auf einer Tribüne oder am Zaun – mit eigenem Zufall, damit der
 // Spielort sonst genauso aussieht wie vorher.
-export function crowdRow(seed, { x0, x1, z, y = 0, n, sitting = false, facing = 0, jitter = 0.25, dz = 0 }) {
+export function crowdRow(seed, { x0, x1, z, y = 0, n, sitting = false, facing = 0, jitter = 0.25, dz = 0, depth = 0, rise = 0 }) {
   const rng = createRng(seed);
   const out = [];
   for (let i = 0; i < n; i++) {
     const x = x0 + ((x1 - x0) * (i + 0.5)) / n + rng.range(-jitter, jitter);
-    out.push(spectatorSlot(rng, { x, z: z + rng.range(-dz, dz), y, facing: facing + rng.range(-0.25, 0.25), sitting }));
+    out.push(spectatorSlot(rng, { x, z: z + rng.range(-dz, dz), y, facing: facing + rng.range(-0.25, 0.25), sitting, depth, rise }));
   }
   return out;
 }
@@ -100,16 +106,16 @@ function assemble(parts) {
   return geo;
 }
 
-// Schlanke Variante für die vollen Ränge (Stadion, Tribünenplatz): flache Teile statt Quader – 12 statt rund 260 Dreiecke
+// Schlanke Variante für die vollen Ränge (Stadion, Tribünenplatz): flache Teile statt Quader – 14 statt rund 260 Dreiecke
 // je Person, sonst würde eine volle Hütte das Dreiecksbudget sprengen. Gleiche Maße, Palette und Haltungen wie oben.
 function assemblePlanes(parts) {
   const pos = [];
   const nor = [];
   const uv = [];
   const part = [];
-  for (const [w, h, x, y, tex, p = 0] of parts) {
+  for (const [w, h, x, y, tex, p = 0, z = 0] of parts) {
     const g = new THREE.PlaneGeometry(w, h).toNonIndexed();
-    g.translate(x, y, 0);
+    g.translate(x, y, z);
     pos.push(...g.attributes.position.array);
     nor.push(...g.attributes.normal.array);
     const t = texUV(tex);
@@ -126,8 +132,8 @@ function assemblePlanes(parts) {
   geo.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 1));
   return geo;
 }
-// Rumpf, Kopf, Haare (immer) und Beine (nur stehend) – 4 Flächen; Arm: eine Fläche.
-const bodyGeometryLite = () => assemblePlanes([[0.4, 0.52, 0, 1.18, 'top'], [0.24, 0.26, 0, 1.62, 'skin'], [0.26, 0.1, 0, 1.78, 'hair'], [0.26, 0.78, 0, 0.45, 'bottom', 1]]);
+// Rumpf, Kopf, Haare (immer), Beine stehend und sitzend – 5 Flächen; Arm: eine Fläche.
+const bodyGeometryLite = () => assemblePlanes([[0.4, 0.52, 0, 1.18, 'top'], [0.24, 0.26, 0, 1.62, 'skin'], [0.26, 0.1, 0, 1.78, 'hair'], [0.26, 0.78, 0, 0.45, 'bottom', 1], [0.26, 0.56, 0, 0.28, 'bottom', 2, 0.3]]);
 const armGeometryLite = () => assemblePlanes([[0.11, 0.46, 0, -0.22, 'top']]);
 
 // Körper: Füße bei y = 0, Blick nach +z. Maße wie ein Spieler von der Stange – bewusst schlicht.
@@ -162,9 +168,14 @@ function patch(shader) {
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nattribute float aPart;\nattribute vec2 iTile;\nattribute float iSit;')
     .replace('#include <begin_vertex>', `#include <begin_vertex>
-      float keep = aPart < 0.5 ? 1.0 : (aPart < 1.5 ? 1.0 - iSit : iSit);
+      float sits = step(1.0, iSit);
+      float keep = aPart < 0.5 ? 1.0 : (aPart < 1.5 ? 1.0 - sits : sits);
       transformed *= keep;
-      if (aPart < 0.5) transformed.y -= ${SIT_DROP.toFixed(2)} * iSit;`)
+      if (aPart < 0.5) transformed.y -= ${SIT_DROP.toFixed(2)} * sits;
+      if (aPart > 1.5) {
+        float back = iSit - ${SIT_CODE.toFixed(1)};
+        transformed.xz = vec2(cos(back) * transformed.x - sin(back) * transformed.z, sin(back) * transformed.x + cos(back) * transformed.z);
+      }`)
     .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv += iTile;\n#endif');
 }
 
@@ -282,7 +293,6 @@ export class Crowd {
       this.phase[i] = hash(s.seed, s.i + 7) * 6.28;
       this.speed[i] = 0.8 + hash(s.seed, s.i + 13) * 0.5;
       this.scale[i] = s.look?.height ?? 1;
-      this.sit[i] = s.sitting ? 1 : 0;
       const t = i % MAX_TILES;
       const tx = ((t % PER_ROW) * CELL) / ATLAS;
       const ty = -(Math.floor(t / PER_ROW) * CELL) / ATLAS;
@@ -605,11 +615,14 @@ export class Crowd {
     turn += this.yaw[i];
     const drop = sit ? SIT_DROP : 0;
     const sc = this.scale[i];
-    this.sit[i] = sit;
+    this.sit[i] = sit ? SIT_CODE + turn : 0;
+    // Sitzende an der Stufenkante; aufgesprungen stehen sie auf dem Boden davor (ohne rise: auf ihrer eigenen Fläche).
+    const fwd = trip || !s.sitting ? 0 : (s.fwd ?? 0) + (!sit && s.rise ? STEP_OUT : 0);
+    const up = s.sitting && !sit ? SEAT - (s.rise ?? 0) : 0;
     // Körper
     this.e.set(lean, (trip ? trip.facing : s.facing) + turn, roll, 'YXZ');
     this.q.setFromEuler(this.e);
-    this.v.set((trip ? trip.x : s.x) + sway, (trip ? 0 : s.y) + bob, trip ? trip.z : s.z);
+    this.v.set((trip ? trip.x : s.x) + sway + Math.sin(s.facing) * fwd, (trip ? 0 : s.y + up) + bob, (trip ? trip.z : s.z) + Math.cos(s.facing) * fwd);
     this.s.set(sc, sc, sc);
     this.m.compose(this.v, this.q, this.s);
     this.body.setMatrixAt(i, this.m);
