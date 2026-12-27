@@ -51,4 +51,31 @@ describe('Einlaufen bei Ecken', () => {
     // und dann eingelaufen – im Schnitt der geprüften Ecken statt bei jeder einzelnen (Nutzer-OK 2026-12-27: bei 1–2 % der Ecken fehlen ein paar cm)
     expect(danach).toBeLessThan(vorher);
   }, 450000); // 450 statt 300 s (V5 Unterzahl, Nutzerfreigabe 2026-11-30), vorher 120 s (V2 LONG_FREE): weniger Ecken in den ersten Seeds, daher mehr Spiele bis 6 Prüfungen
+
+  // Der Test oben misst den Abstand zur nächstbesten Zone; der sinkt auch, wenn das Einlaufen fehlt (Gegenprobe mit CORNER_RUN.window 0). Hier
+  // zählt der eigene Platz (57 Ecken: 1 s nach der Ausführung im Schnitt 4,5 → 2,4 m, ohne Einlaufen 4,4 m).
+  it('im Spiel: jeder läuft auf seinen eigenen Platz ein', () => {
+    let checked = 0;
+    for (let seed = 1; seed <= 6 && checked < 3; seed++) {
+      const m = createMatch({ seed, pitch: PITCHES.grossfeld, human: false });
+      let c = null;
+      while (m.phase !== 'ended' && checked < 3) {
+        stepMatch(m, undefined, 1 / 60);
+        m.events.length = 0;
+        const sp = m.setPiece;
+        if (sp?.type !== 'corner' || !sp.runs) continue;
+        const gap = (spots) => sp.runs.reduce((sum, id, i) => sum + dist2d(m.players.find((p) => p.id === id).pos, spots[i]), 0) / sp.runs.length;
+        if (!sp.taken) c = { sp, spots: cornerSpots(m, sp.team) };
+        else if (c?.sp === sp) {
+          c.start ??= gap(c.spots);
+          if (m.time - sp.takenAt > 1) {
+            expect(gap(c.spots)).toBeLessThan(c.start * 0.75);
+            checked++;
+            c = null;
+          }
+        }
+      }
+    }
+    expect(checked).toBe(3);
+  }, 300000);
 });
