@@ -32,7 +32,8 @@ Handy per Touch. Gespielt wird immer als Trainer an der Seitenlinie. Der Spielst
 **Auf Android (APK):** **[sunday-league.apk herunterladen](https://github.com/MrPavian/sunday-league/releases/latest/download/sunday-league.apk)**
 (immer die neueste Version, siehe [Releases](https://github.com/MrPavian/sunday-league/releases)). Installieren: APK aufs Handy,
 öffnen und „Unbekannte Quellen“ für Browser oder Dateimanager erlauben. Es ist eine Debug-Build ohne Play-Store-Signatur;
-das Spiel braucht keine Berechtigungen und kein Internet. Jeder Push auf `main` baut außerdem eine APK im Workflow
+das Spiel braucht keine Berechtigungen und kein Internet. Updates über die installierte App brauchen den festen Schlüssel
+([Anleitung](docs/ANDROID-SCHLUESSEL.md)). Jeder Push auf `main` baut außerdem eine APK im Workflow
 „Android“ (Actions → Android → Artifacts).
 Alternativ die Browser-Version in Chrome öffnen und „Zum Startbildschirm hinzufügen“ – dann läuft sie wie eine App, auch offline.
 Ist im Repository ein Upload-Schlüssel hinterlegt, baut der Workflow zusätzlich ein signiertes App-Bundle für Google Play
