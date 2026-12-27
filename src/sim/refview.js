@@ -12,7 +12,7 @@ import { clamp, dist2d, len } from '../core/math.js';
 import { attackDir, distToSegment } from './players.js';
 
 export const REF_VIEW = {
-  on: false, place: true, sight: true,
+  on: true, place: true, sight: true,
   dist: 0.32, min: 7.5, max: 12, think: 0.3, lead: 1, run: 0.12, diag: 0.04, ahead: 0.12, path: 3, hidden: 1.5, side: 1, close: 0.5,
   tiers: [[0.6, 0], [2.5, 1.6], [5, 3], [9, 4.7]], top: 6.5, acc: 4, dodge: 3.5, room: 1.6,
   body: 0.45, block: 0.35, along: 0.7, lift: 1.28,

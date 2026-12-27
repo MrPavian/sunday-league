@@ -1,0 +1,284 @@
+diff --git a/src/career/career.js b/src/career/career.js
+index ed92aea..996d989 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -19,7 +19,7 @@ import { afterMatchPositions, deliverGrumbles, famAt, migratePositions, posFamOf
+ import { isRival } from './rivals.js';
+ import { facesNemesis, hotDuel } from './coachrival.js';
+ import { clubNumbers, numberOf, numbersOn } from './numbers.js';
+-import { applyReferee, recordReferee } from './referees.js';
++import { applyReferee, officialsFor, recordReferee } from './referees.js';
+ import { createMatch, MATCH, setVenueHome, stepMatch } from '../sim/match.js';
+ import { createChanceLog, feedChances } from '../sim/chances.js';
+ import { PITCHES } from '../sim/pitch.js';
+@@ -1382,6 +1382,7 @@ export function prepareMatch(career, fixture, { human = false, duration } = {})
+   const humanIsAway = human && away.human;
+   const teams = humanIsAway ? [teamAway, teamHome] : [teamHome, teamAway];
+   const match = createMatch({ seed: rng.int(1, 1e9), pitch, teams, human, duration, incidents: true });
++  if (match.referee) match.officials = officialsFor(career.level); // Gespann nach der Liga (referees.js)
+   // Freizeitliga: fliegend wechseln; ab der Kreisklasse zählt der Schiri mit.
+   match.subRule = subRuleFor(MATCH.subs, career.level);
+   // Jeder Verein hat seinen Trainer – der stellt während des Spiels auf seine Art um.
+diff --git a/src/career/referees.js b/src/career/referees.js
+index 38d05db..97bbb0e 100644
+--- a/src/career/referees.js
++++ b/src/career/referees.js
+@@ -130,3 +130,5 @@ export function refereeLine(c) {
+ 
+ // Gespann: Assistenten vom Verband ab Kreisliga A (Stufe 4), darunter Linienrichter vom Heimverein (Quelle oben).
+ export const officialAssistants = (level = 1) => level >= 4;
++// Gespann im Spiel (sim/officials.js m.officials).
++export const officialsFor = (level = 1) => ({ assistants: officialAssistants(level) });
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index bb69114..05cc947 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -9,6 +9,8 @@ import { plannedSurface } from '../sim/footwork.js';
+ import { BallView } from './BallView.js';
+ import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
+ import { BACKSTEP, bodyYaw } from './player/heading.js';
++import { assistantsOn } from '../sim/officials.js';
++import { ASSIST_KIT, assistantLook, stepAssistant } from './assistants.js';
+ import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
+ import { TIGER_LOOK, TIGER_NUMBER, tigerCue, tigerKit, tigerReact, tigerSpot, tigerState, tigerStep, tigerYaw } from './tiger.js';
+ import { keepAlpha, pixelTexture } from './materials.js';
+@@ -84,6 +86,7 @@ const MISC_T = 0.45;
+ const FOOT_T = 0.3;
+ const GRAV = 9.81;
+ const REF_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal' };
++const ASSIST_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: null };
+ const WARM_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: null };
+ const WARM_OUT = {};
+ const WARM_RECHECK = 1; // so oft (s) wird neu gewählt, wer sich aufwärmt
+@@ -197,12 +200,14 @@ export class MatchView {
+     if (match.referee) this.buildReferee(match.referee);
+     this.buildTiger(match);
+     this.buildCoaches(match);
++    this.buildAssistants(match);
+     // Ausgefallener Flutlichtmast (match.mastOut, ?mast=0 zum Ansehen): Die Hälfte auf der Seite des toten Masts liegt im Halbdunkel –
+     // eine dunkle, halbdurchsichtige Fläche knapp über dem Rasen (ein Draw Call, nur in diesem Spiel). Deckkraft Spielwert.
+     if (match.mastOut || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mast') === '0')) this.mastShade(match.pitch);
+     // Platzwart und Linienrichter aus dem Verein (props.js makeMatchdayStaff): bewegen sich, siehe staffFrame.
+     this.staff = [];
+     scene.traverse?.((o) => o.userData?.staff && this.staff.push(o));
++    for (const o of this.staff) o.visible = !this.assistants.length; // Assistenten vom Verband: der Linienrichter aus dem Verein hat frei
+     this.incidents = new IncidentView(this.root, match);
+     // Wetter 2.0: Umgebungszustand, Pfützen, Spuren – Spritzer laufen über den Effekt-Pool.
+     this.weather = new WeatherFx(this.root, match);
+@@ -279,6 +284,31 @@ export class MatchView {
+     }
+   }
+ 
++  // Zwei Assistenten an der Linie (sim/officials.js, assistants.js): Figuren wie der Schiri, mit Fahne in der Rechten.
++  buildAssistants(match) {
++    this.assistants = [];
++    if (!match.referee || !assistantsOn(match)) return;
++    for (const i of [0, 1]) {
++      const model = createPlayerModel(assistantLook(match, i), ASSIST_KIT, { edge: 'neutral' });
++      model.mesh.castShadow = false;
++      this.root.add(model.group);
++      this.assistants.push({ model, st: {} });
++    }
++  }
++
++  assistantsFrame(match, dt) {
++    this.assistants.forEach(({ model, st }, i) => {
++      const up = stepAssistant(st, match, i, dt);
++      model.group.position.set(st.x, 0, st.z);
++      model.group.rotation.y = st.yaw;
++      ASSIST_ANIM.dt = dt;
++      ASSIST_ANIM.speed = Math.abs(st.v);
++      ASSIST_ANIM.gesture = up ? 'fahne' : null;
++      animatePlayer(model, ASSIST_ANIM);
++      this.blob(model, st.x, st.z);
++    });
++  }
++
+   coachesFrame(match, dt) {
+     const heat = match.coachHeat ?? 0;
+     for (const c of this.coaches ?? []) {
+@@ -790,7 +820,7 @@ export class MatchView {
+     for (const m of this.models.values()) disposeKit(m);
+     if (this.referee) disposeKit(this.referee);
+     if (this.tiger) disposeKit(this.tiger);
+-    for (const c of this.coaches ?? []) disposeKit(c.model);
++    for (const c of [...(this.coaches ?? []), ...this.assistants]) disposeKit(c.model);
+     this.mastShadeMesh?.material.alphaMap?.dispose();
+     this.mastShadeMesh?.material.dispose();
+     this.blobs.geometry.dispose();
+@@ -1283,6 +1313,7 @@ export class MatchView {
+     this.warmup(match, dt);
+     this.tigerFrame(match, dt);
+     this.coachesFrame(match, dt);
++    this.assistantsFrame(match, dt);
+     this.staffFrame(match, dt);
+     // Ausgeschlossene: Kopf schütteln, dann langsam zur Seitenlinie (reactions.js walkOffStep).
+     for (const w of this.walkers) {
+diff --git a/src/render/player/gestures.js b/src/render/player/gestures.js
+index 9d598c4..8a0a15c 100644
+--- a/src/render/player/gestures.js
++++ b/src/render/player/gestures.js
+@@ -253,6 +253,13 @@ const GESTEN = table({
+     const card = bn[gesture === 'karteGelb' ? 'cardY' : 'cardR'];
+     if (card) card.scale.setScalar(k > 0.05 ? 1 : HIDDEN);
+   },
++  fahne(st, g) {
++    const { bn } = st;
++    // Assistent: Fahne senkrecht hoch, die Linke bleibt unten.
++    const k = smooth(0, 0.2, g);
++    armTo(bn, 'R', KARTE[0], KARTE[1], KARTE[2], k);
++    armTo(bn, 'L', 0.05, 0.12, -0.1, k);
++  },
+   notizbuch(st, g) {
+     const { bn } = st;
+     // Schiri nach der Karte: das Notizbuch vor der Brust in der Linken, die Rechte schreibt (Namen und Nummer).
+diff --git a/src/render/player/model.js b/src/render/player/model.js
+index 902f0b6..284cf18 100644
+--- a/src/render/player/model.js
++++ b/src/render/player/model.js
+@@ -261,6 +261,13 @@ function buildProps(b, d) {
+     b.box('lowerArmL', 0.07, 0.07, 0.014, 0xd5d9de, [-0.01, -0.245, 0.16]);
+   }
+ 
++  if (look.flag) {
++    // Fahne des Assistenten in der rechten Faust: hängt mit dem Arm nach unten und steht oben, wenn er ihn hebt.
++    b.box('lowerArmR', 0.026, 0.5, 0.026, 0xe8dcc0, [0, -0.47, 0.02]);
++    b.box('lowerArmR', 0.016, 0.15, 0.32, 0xffd21f, [0, -0.64, 0.19]);
++    b.box('lowerArmR', 0.018, 0.15, 0.32, 0xd61f1f, [0, -0.49, 0.19]);
++  }
++
+   if (referee) {
+     // Karten in der rechten Faust (über der Hand, Breitseite nach vorn), Notizbuch in der linken Hand: Quader im Netz,
+     // bis zur Geste auf ~0 skaliert. Gelb und Rot sind zwei Quader auf eigenen Knochen.
+diff --git a/src/render/reactions.js b/src/render/reactions.js
+index f844833..33d0b18 100644
+--- a/src/render/reactions.js
++++ b/src/render/reactions.js
+@@ -3,6 +3,7 @@
+ 
+ import { bondOf, isBad, isGood } from '../sim/bonds.js';
+ import { footOf } from '../sim/habits.js';
++import { assistantsOn } from '../sim/officials.js';
+ import { attackDir } from '../sim/players.js';
+ import { CLIMB, FAN_CLIMB } from '../sim/incidents.js';
+ import { GEO } from '../sim/shelter.js';
+@@ -151,6 +152,7 @@ export function warmupPicks(match, team, count, exclude = null) {
+ 
+ // Streifen hinter der Seitenlinie der Gegenseite (z < 0, Kamera steht auf der anderen Seite): von x0 bis x1,
+ // neben der Bank der Mannschaft (Mannschaft 0 links, 1 rechts – unabhängig vom Seitenwechsel), lane = Bahn.
++// Auf der Seite des Assistenten (rechts, sim/officials.js) 1 m weiter hinten: Er braucht den Streifen an der Linie.
+ // null, wo es keinen Platz gibt. Maße im Verhältnis zur Platzlänge: Bank steht bei ±5,5·hl/26, Eckfahne bei hl.
+ export function warmupSpot(match, team, lane = 0) {
+   const { pitch } = match;
+@@ -158,7 +160,7 @@ export function warmupSpot(match, team, lane = 0) {
+   const s = team === 0 ? -1 : 1;
+   const a = s * pitch.halfLength * 0.31;
+   const b = s * pitch.halfLength * 0.65;
+-  return { x0: Math.min(a, b), x1: Math.max(a, b), z: -pitch.halfWidth - 0.5 - lane * WARMUP_LANE };
++  return { x0: Math.min(a, b), x1: Math.max(a, b), z: -pitch.halfWidth - 0.5 - lane * WARMUP_LANE - (team === 1 && assistantsOn(match) ? 1 : 0) };
+ }
+ 
+ // Ablauf eines Aufwärmers, Dauern in s (gewählt, nicht gemessen: lockeres Traben ist der Hauptteil, dazwischen
+diff --git a/src/sim/commentary.js b/src/sim/commentary.js
+index 547fe87..38c232e 100644
+--- a/src/sim/commentary.js
++++ b/src/sim/commentary.js
+@@ -9,6 +9,7 @@ import { bondOf, isBad, isGood } from './bonds.js';
+ import { tr } from '../core/i18n.js';
+ import { extraMinutes, footballMinute, matchMinutes, minute90 } from './minute.js';
+ import { createRng } from '../core/rng.js';
++import { assistantsOn } from './officials.js';
+ import { attackDir } from './players.js';
+ import { findAnyPlayer } from './squad.js';
+ 
+@@ -209,12 +210,14 @@ export function createCommentator(m, seed = 1) {
+         }
+         case 'offside': {
+           const p = who(e.playerId);
+-          add(pick(tr(['Pfiff – {p} stand im Abseits.', 'Abseits! {p} war zu früh gestartet.', '{p} läuft durch, aber der Schiri pfeift: Abseits.'], ['Whistle – {p} was offside.', 'Offside! {p} went too early.', '{p} runs through, but the referee blows: offside.']), { p: surname(p) }), 'foul');
++          const line = assistantsOn(m) ? tr('{p} läuft durch, aber die Fahne ist oben: Abseits.', '{p} runs through, but the flag is up: offside.') : tr('{p} läuft durch, aber der Schiri pfeift: Abseits.', '{p} runs through, but the referee blows: offside.');
++          add(pick([...tr(['Pfiff – {p} stand im Abseits.', 'Abseits! {p} war zu früh gestartet.'], ['Whistle – {p} was offside.', 'Offside! {p} went too early.']), line], { p: surname(p) }), 'foul');
+           break;
+         }
+         case 'offside_missed': {
+           const p = who(e.playerId);
+-          add(pick(tr(['Das war Abseits – aber ohne Linienrichter sieht der Schiri es nicht. {p} läuft weiter.', 'Die Abwehr hebt die Arme: Abseits! Der Schiri lässt laufen.'], ['That was offside – but with no linesman the referee misses it. {p} carries on.', 'The defence raise their arms: offside! The referee waves play on.']), { p: surname(p) }), 'foul');
++          const line = assistantsOn(m) ? tr('Das war Abseits, ganz knapp – aber die Fahne bleibt unten. {p} läuft weiter.', 'That was offside, only just – but the flag stays down. {p} carries on.') : tr('Das war Abseits – aber ohne Linienrichter sieht der Schiri es nicht. {p} läuft weiter.', 'That was offside – but with no linesman the referee misses it. {p} carries on.');
++          add(pick([line, tr('Die Abwehr hebt die Arme: Abseits! Der Schiri lässt laufen.', 'The defence raise their arms: offside! The referee waves play on.')], { p: surname(p) }), 'foul');
+           break;
+         }
+         case 'foul': {
+diff --git a/src/sim/match.js b/src/sim/match.js
+index 8dd080f..3a0f85a 100644
+--- a/src/sim/match.js
++++ b/src/sim/match.js
+@@ -150,6 +150,7 @@ export function createMatch({ seed = 1, pitch = PARKING_LOT, teams, kickoff = tr
+     events: [],
+     stats: createStats(),
+     referee: pitch.referee ? createReferee(rng) : null,
++    officials: { assistants: !!(pitch.referee && pitch.offside) }, // Gespann (officials.js); die Karriere setzt es nach der Liga
+     sentOff: [],
+     plan,
+     fits,
+diff --git a/src/sim/offside.js b/src/sim/offside.js
+index 67725ff..9af6808 100644
+--- a/src/sim/offside.js
++++ b/src/sim/offside.js
+@@ -3,8 +3,7 @@
+ // vorletzter Gegner und den Ball als Nächster spielt, ist abseits – indirekter Freistoß
+ // dort, wo er stand. Kein Abseits nach Einwurf, Abstoß und Ecke.
+ //
+-// In der Bezirksliga gibt es keine Schiedsrichter-Assistenten: Der Schiri allein sieht
+-// nicht alles (MISS) – mal läuft einer durch, der klar drüber war.
++// Übersehen wird mal eins: mit Assistenten (officials.js) fast nur knappe, sonst pauschal MISS.
+ //
+ // IFAB-Regel 11, Lücken (FIS 2.0 Schritt 8a, docs/FIS-2.0-09-ABSEITS.md). Schalter OFFSIDE_LAW (an; aus = wie vor Schritt 8a).
+ // Mit on wird die neue Stellung erst nach der Prüfung der alten übernommen (m.offsideNext): Wer direkt aus der Abseitsstellung
+@@ -18,6 +17,7 @@
+ //               höchstens vision Meter neben der Linie Schütze–Torwart stand (Sicht versperrt). near und vision sind Spielwerte.
+ import { attackDir, getPlayer } from './players.js';
+ import { clampToPitch } from './players.js';
++import { assistantsOn, offsideMiss, raiseFlag } from './officials.js';
+ 
+ export const LEVEL_TOL = 0.3; // „gleiche Höhe ist kein Abseits" – plus Augenmaß
+ export const MISS = 0.15; // so oft übersieht der Schiri ohne Assistenten ein Abseits
+@@ -40,7 +40,7 @@ function stance(m, kicker) {
+   const line = Math.max(second, bx, 0);
+   const ids = m.players
+     .filter((p) => p.team === kicker.team && p.id !== kicker.id && p.pos.x * s > line + LEVEL_TOL)
+-    .map((p) => ({ id: p.id, x: p.pos.x, z: p.pos.z }));
++    .map((p) => ({ id: p.id, x: p.pos.x, z: p.pos.z, by: p.pos.x * s - line }));
+   return ids.length ? { team: kicker.team, kicker: kicker.id, at: m.time, ids } : null;
+ }
+ 
+@@ -63,12 +63,20 @@ export function judgeKick(m, kicker, restart, kind) {
+   m.offsideNext = { stance: next };
+ }
+ 
++// Übersieht das Gespann das Abseits von t? Sonst geht die Fahne hoch.
++function missed(m, o, t) {
++  const line = assistantsOn(m), e = o.ids.find((q) => q.id === t);
++  if (m.rng.chance(line ? offsideMiss(e.by, LEVEL_TOL) : MISS)) return true;
++  if (line) raiseFlag(m, e.x);
++  return false;
++}
++
+ // why: Grund für Auswertung und Tests – 'ball' (spielt den Ball), 'challenge', 'vision'; from: Art der Ballabgabe, kept: über
+ // Abfälschen/Parade erhalten.
+ function whistle(m, o, t, x, z, startSetPiece, why) {
+   m.offside = null;
+   const info = { why, from: o.from ?? 'pass', kept: !!o.kept };
+-  if (m.rng.chance(MISS)) {
++  if (missed(m, o, t)) {
+     m.events.push({ type: 'offside_missed', playerId: t, team: o.team, ...info });
+     return false;
+   }
+@@ -139,7 +147,7 @@ export function checkOffside(m, startSetPiece) {
+   const hit = o.ids.find((e) => e.id === t);
+   m.offside = null;
+   if (!hit) return false; // ein anderer war zuerst am Ball – Abseits erledigt
+-  if (m.rng.chance(MISS)) {
++  if (missed(m, o, t)) {
+     m.events.push({ type: 'offside_missed', playerId: t, team: o.team });
+     return false;
+   }

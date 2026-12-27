@@ -1,6 +1,7 @@
 # Taktik-Kern 25: Trainerbefehl „Über links/rechts“ (2026-12-27)
 
-Schalter `SIDE_FOCUS` (`src/sim/sidefocus.js`), nur Großfeld. Aus = bitgleich wie vorher. Test: `tests/angriffsseite.test.js`.
+Schalter `SIDE_FOCUS` (`src/sim/sidefocus.js`), nur Großfeld. Aus = bitgleich wie vorher.
+**Nutzerentscheid 2026-12-27: an.** Test: `tests/angriffsseite.test.js`.
 
 ## 1. Frage und Befund
 

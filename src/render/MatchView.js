@@ -9,6 +9,8 @@ import { plannedSurface } from '../sim/footwork.js';
 import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { BACKSTEP, bodyYaw } from './player/heading.js';
+import { assistantsOn } from '../sim/officials.js';
+import { ASSIST_KIT, assistantLook, stepAssistant } from './assistants.js';
 import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
 import { TIGER_LOOK, TIGER_NUMBER, tigerCue, tigerKit, tigerReact, tigerSpot, tigerState, tigerStep, tigerYaw } from './tiger.js';
 import { keepAlpha, pixelTexture } from './materials.js';
@@ -84,6 +86,7 @@ const MISC_T = 0.45;
 const FOOT_T = 0.3;
 const GRAV = 9.81;
 const REF_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal' };
+const ASSIST_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: null };
 const WARM_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: null };
 const WARM_OUT = {};
 const WARM_RECHECK = 1; // so oft (s) wird neu gewählt, wer sich aufwärmt
@@ -197,12 +200,14 @@ export class MatchView {
     if (match.referee) this.buildReferee(match.referee);
     this.buildTiger(match);
     this.buildCoaches(match);
+    this.buildAssistants(match);
     // Ausgefallener Flutlichtmast (match.mastOut, ?mast=0 zum Ansehen): Die Hälfte auf der Seite des toten Masts liegt im Halbdunkel –
     // eine dunkle, halbdurchsichtige Fläche knapp über dem Rasen (ein Draw Call, nur in diesem Spiel). Deckkraft Spielwert.
     if (match.mastOut || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('mast') === '0')) this.mastShade(match.pitch);
     // Platzwart und Linienrichter aus dem Verein (props.js makeMatchdayStaff): bewegen sich, siehe staffFrame.
     this.staff = [];
     scene.traverse?.((o) => o.userData?.staff && this.staff.push(o));
+    for (const o of this.staff) o.visible = !this.assistants.length; // Assistenten vom Verband: der Linienrichter aus dem Verein hat frei
     this.incidents = new IncidentView(this.root, match);
     // Wetter 2.0: Umgebungszustand, Pfützen, Spuren – Spritzer laufen über den Effekt-Pool.
     this.weather = new WeatherFx(this.root, match);
@@ -277,6 +282,31 @@ export class MatchView {
       this.root.add(model.group);
       this.coaches.push({ model, spot, team: spot.team, st: { t: ((match.seed ?? 1) % 17) * 1.3 + spot.team * 5, cue: null, clashT: 0, gone: false } });
     }
+  }
+
+  // Zwei Assistenten an der Linie (sim/officials.js, assistants.js): Figuren wie der Schiri, mit Fahne in der Rechten.
+  buildAssistants(match) {
+    this.assistants = [];
+    if (!match.referee || !assistantsOn(match)) return;
+    for (const i of [0, 1]) {
+      const model = createPlayerModel(assistantLook(match, i), ASSIST_KIT, { edge: 'neutral' });
+      model.mesh.castShadow = false;
+      this.root.add(model.group);
+      this.assistants.push({ model, st: {} });
+    }
+  }
+
+  assistantsFrame(match, dt) {
+    this.assistants.forEach(({ model, st }, i) => {
+      const up = stepAssistant(st, match, i, dt);
+      model.group.position.set(st.x, 0, st.z);
+      model.group.rotation.y = st.yaw;
+      ASSIST_ANIM.dt = dt;
+      ASSIST_ANIM.speed = Math.abs(st.v);
+      ASSIST_ANIM.gesture = up ? 'fahne' : null;
+      animatePlayer(model, ASSIST_ANIM);
+      this.blob(model, st.x, st.z);
+    });
   }
 
   coachesFrame(match, dt) {
@@ -790,7 +820,7 @@ export class MatchView {
     for (const m of this.models.values()) disposeKit(m);
     if (this.referee) disposeKit(this.referee);
     if (this.tiger) disposeKit(this.tiger);
-    for (const c of this.coaches ?? []) disposeKit(c.model);
+    for (const c of [...(this.coaches ?? []), ...this.assistants]) disposeKit(c.model);
     this.mastShadeMesh?.material.alphaMap?.dispose();
     this.mastShadeMesh?.material.dispose();
     this.blobs.geometry.dispose();
@@ -1283,6 +1313,7 @@ export class MatchView {
     this.warmup(match, dt);
     this.tigerFrame(match, dt);
     this.coachesFrame(match, dt);
+    this.assistantsFrame(match, dt);
     this.staffFrame(match, dt);
     // Ausgeschlossene: Kopf schütteln, dann langsam zur Seitenlinie (reactions.js walkOffStep).
     for (const w of this.walkers) {

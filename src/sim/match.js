@@ -150,6 +150,7 @@ export function createMatch({ seed = 1, pitch = PARKING_LOT, teams, kickoff = tr
     events: [],
     stats: createStats(),
     referee: pitch.referee ? createReferee(rng) : null,
+    officials: { assistants: !!(pitch.referee && pitch.offside) }, // Gespann (officials.js); die Karriere setzt es nach der Liga
     sentOff: [],
     plan,
     fits,

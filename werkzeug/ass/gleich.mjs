@@ -1,0 +1,4 @@
+// gleich.mjs <dirA> <dirB> <Platz> <n>: bitgleich bei Schalter aus? (Punktestand, Endlage aller Spieler, Zufall)
+const [A, B, platz, n] = process.argv.slice(2); const run = async (d) => { const { createMatch, stepMatch } = await import(`file://${d}/src/sim/match.js`), { PITCHES } = await import(`file://${d}/src/sim/pitch.js`); const o = [];
+  for (let i = 0; i < +n; i++) { const m = createMatch({ seed: 4400 + i, pitch: PITCHES[platz], human: false, incidents: true }); while (m.phase !== 'ended') { stepMatch(m, undefined, 1 / 60); m.events.length = 0; } o.push(JSON.stringify([m.score, m.players.map((p) => p.pos), m.referee?.pos, m.rng.next?.() ?? m.rng.range(0, 1)])); } return o; };
+const a = await run(A), b = await run(B); console.log(platz, a.filter((x, i) => x === b[i]).length, 'von', n, 'gleich');

@@ -9,6 +9,7 @@ import { bondOf, isBad, isGood } from './bonds.js';
 import { tr } from '../core/i18n.js';
 import { extraMinutes, footballMinute, matchMinutes, minute90 } from './minute.js';
 import { createRng } from '../core/rng.js';
+import { assistantsOn } from './officials.js';
 import { attackDir } from './players.js';
 import { findAnyPlayer } from './squad.js';
 
@@ -209,12 +210,14 @@ export function createCommentator(m, seed = 1) {
         }
         case 'offside': {
           const p = who(e.playerId);
-          add(pick(tr(['Pfiff – {p} stand im Abseits.', 'Abseits! {p} war zu früh gestartet.', '{p} läuft durch, aber der Schiri pfeift: Abseits.'], ['Whistle – {p} was offside.', 'Offside! {p} went too early.', '{p} runs through, but the referee blows: offside.']), { p: surname(p) }), 'foul');
+          const line = assistantsOn(m) ? tr('{p} läuft durch, aber die Fahne ist oben: Abseits.', '{p} runs through, but the flag is up: offside.') : tr('{p} läuft durch, aber der Schiri pfeift: Abseits.', '{p} runs through, but the referee blows: offside.');
+          add(pick([...tr(['Pfiff – {p} stand im Abseits.', 'Abseits! {p} war zu früh gestartet.'], ['Whistle – {p} was offside.', 'Offside! {p} went too early.']), line], { p: surname(p) }), 'foul');
           break;
         }
         case 'offside_missed': {
           const p = who(e.playerId);
-          add(pick(tr(['Das war Abseits – aber ohne Linienrichter sieht der Schiri es nicht. {p} läuft weiter.', 'Die Abwehr hebt die Arme: Abseits! Der Schiri lässt laufen.'], ['That was offside – but with no linesman the referee misses it. {p} carries on.', 'The defence raise their arms: offside! The referee waves play on.']), { p: surname(p) }), 'foul');
+          const line = assistantsOn(m) ? tr('Das war Abseits, ganz knapp – aber die Fahne bleibt unten. {p} läuft weiter.', 'That was offside, only just – but the flag stays down. {p} carries on.') : tr('Das war Abseits – aber ohne Linienrichter sieht der Schiri es nicht. {p} läuft weiter.', 'That was offside – but with no linesman the referee misses it. {p} carries on.');
+          add(pick([line, tr('Die Abwehr hebt die Arme: Abseits! Der Schiri lässt laufen.', 'The defence raise their arms: offside! The referee waves play on.')], { p: surname(p) }), 'foul');
           break;
         }
         case 'foul': {

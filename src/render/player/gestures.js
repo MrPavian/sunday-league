@@ -253,6 +253,13 @@ const GESTEN = table({
     const card = bn[gesture === 'karteGelb' ? 'cardY' : 'cardR'];
     if (card) card.scale.setScalar(k > 0.05 ? 1 : HIDDEN);
   },
+  fahne(st, g) {
+    const { bn } = st;
+    // Assistent: Fahne senkrecht hoch, die Linke bleibt unten.
+    const k = smooth(0, 0.2, g);
+    armTo(bn, 'R', KARTE[0], KARTE[1], KARTE[2], k);
+    armTo(bn, 'L', 0.05, 0.12, -0.1, k);
+  },
   notizbuch(st, g) {
     const { bn } = st;
     // Schiri nach der Karte: das Notizbuch vor der Brust in der Linken, die Rechte schreibt (Namen und Nummer).
