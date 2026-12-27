@@ -92,6 +92,7 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
 | S14 | Einstellungen erwähnen noch „wer selbst spielt“ |
 | B1 | „Tempo raus: Länger überlegen“ stimmt nicht mehr, die Mannschaft spielt mehr und sicherere Pässe |
 | W1 | Schnee kostet keine zusätzliche Kraft, die Spieler sind danach sogar etwas frischer |
+| W2 | Rasenheizung schützt nur vor der Platzsperre; im Spiel ist der Platz auch in der 1. Liga weiß oder gefroren. Echt ist sie ab der 3. Liga Pflicht, Alternative volles Dach ([DFB-Saisonreport 2023/24](https://www.dfb.de/ePaper/DFB-Saisonreport-3-Liga-202324/51/)) |
 | S16 | Englisch: „8. place“, deutsche Anführungszeichen |
 | T1 | Prüfskript `longrun.mjs` meldet eine Nachricht doppelt (Fehler des Skripts) |
 | T3 | Speicherprüfung `memory.mjs` bleibt bei mehr als vier Spielen im Pokal stehen (Prüfskript) |

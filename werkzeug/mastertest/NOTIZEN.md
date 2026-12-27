@@ -84,3 +84,7 @@
 - Wetter (3 Plätze × 9 Lagen, je 60 Spiele): Hitze kostet 10 Punkte Kraft (Asche 46 → 37 %, Rasen 56 → 46 %, Großfeld 71 → 61 %), tiefer Boden 3 bis 5 Punkte, beides gesichert (Asche knapp). Tore überall im Rahmen. Nebel und Sonne spielgleich mit „ohne“ (nur Optik, Zuschauer).
   - MANGEL W1 (gering): Schnee kostet keine zusätzliche Kraft (`applyWeather`: heavy nur bei tiefem Boden). Gemessen sind die Spieler nach einem Spiel im Schnee sogar etwas frischer (Asche 46 → 50 %, Rasen 56 → 58 %, Großfeld 71 → 72 %), weil der Ball früher liegen bleibt. Vorschlag: Schnee wie tiefer Boden (HEAVY_DRAIN).
   - PRÜFEN: Großfeld Schnee 3,12 statt 2,42 Tore (2,6 SE), Schüsse 12,6 → 15,1 (gesichert); Frost 1,82 Tore (2,4 SE), Schüsse 10,8 (gesichert). Gegenprobe wetter2.sh, 180 Spiele.
+  - MANGEL W2 (gering bis mittel, Hinweis des Nutzers 2026-12-28): Rasenheizung wirkt nur gegen die Platzsperre (platz.js sperreReason), nicht im Spiel. applyWeather macht den Platz auch in der 1. Liga weiß bzw. gefroren, selbst mit gebauter Heizung und bei KI-Gegnern.
+    Quelle: DFB-Saisonreport 3. Liga 2023/24, S. 51: Rasenheizung oder voll überdachtes Stadion ist in der 3. Liga Pflicht (Ausnahmen für Aufsteiger). Im Spiel verlangt license.js sie ab der 2. Liga.
+    Häufigkeit heute (300 Saisons, 10 Spieltage, alle Stufen gleich): Schnee 0,24, Frost 0,61 Spiele je Saison.
+    Vorschlag: Heimplatz mit Heizung (eigener Verein: wenn gebaut; KI-Vereine: ab 3. Liga) → bei Schnee grüner, nasser Platz mit Flocken und Schnee am Rand; bei Frost normaler Boden. Unten bleibt es weiß.
