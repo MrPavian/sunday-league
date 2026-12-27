@@ -970,10 +970,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Offen: Mitspieler stehen zu oft nah am eigenen Ballführenden (36 % der Zeit, echt 10; zwei Regeln verworfen, sie kosten Tore).
     ✅ **Ecken wie im echten Spiel, 2026-12-26 eingeschaltet** (Großfeld, `src/sim/cornerset.js` `CORNER_SET`, `docs/TAKTIK-KERN-22-ECKEN.md`,
     `tests/ecken_echt.test.js`): 6 gegen 9 statt 3 gegen 5 im Strafraum (echt 5,5 gegen 9), Abwehr zuerst am Ball 15 → 28 % (echt 54), Torverteilung gehalten.
-    🔧 **Mann- und Raumdeckung, 2026-12-27 gebaut, aus** (Großfeld, `src/sim/manmark.js` `MAN_MARK`, `docs/TAKTIK-KERN-23-DECKUNG.md`,
+    ✅ **Mann- und Raumdeckung, 2026-12-27 eingeschaltet** (Großfeld, `src/sim/manmark.js` `MAN_MARK`, `docs/TAKTIK-KERN-23-DECKUNG.md`,
     `tests/deckung_mann.test.js`): Im eigenen Strafraum hat jeder Angreifer seinen Mann (frei stehende 56 → 38 %, echt 38), beim Aufbau des Gegners
     stellt Pressing eng am Mann zu, Offensiv und Kurzpass locker, der Rest deckt Räume. 744 Paarungen: Tore 2,62 → 2,61, Torverteilung näher an echt,
-    Konter und Mauern nicht mehr zu schwach. Nutzerentscheid offen.
+    Konter und Mauern nicht mehr zu schwach.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,

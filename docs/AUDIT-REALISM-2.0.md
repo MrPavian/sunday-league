@@ -180,8 +180,8 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
    Konter auf dem Großfeld 2026-12-25 von +0,33 auf +0,19 Tore je Spiel (Dauerbonus entfernt, `TAKTIK-KERN-12-PLATZBONUS.md`).
    ✅ **Pressing je Spielweise 2026-12-26 eingeschaltet** (`TACTIC_CORE.press`, `TAKTIK-KERN-20-PRESSING.md`): Nachsetzen 0–6 s, dann stellen bis zur
    Pressinglinie; Tore 2,71 → 2,74. Die Restverteidigung ist gemessen und stimmt (8,0 Feldspieler hinter dem Ball, echt 7,6).
-   🔧 **Mann- und Raumdeckung 2026-12-27 gebaut, aus** (`MAN_MARK`, `TAKTIK-KERN-23-DECKUNG.md`): freie Angreifer im Strafraum 56 → 38 % (echt 38),
-   Zustellen je Spielweise; 744 Spiele: Tore 2,62 → 2,61, Konter und Mauern nicht mehr zu schwach. Nutzerentscheid offen.
+   ✅ **Mann- und Raumdeckung 2026-12-27 eingeschaltet** (`MAN_MARK`, `TAKTIK-KERN-23-DECKUNG.md`): freie Angreifer im Strafraum 56 → 38 % (echt 38),
+   Zustellen je Spielweise; 744 Spiele: Tore 2,62 → 2,61, Konter und Mauern nicht mehr zu schwach.
 7b. **Schussausgang und Eckenherkunft** (Fund 2026-12-23 beim Abwehr-Paket): Ausgezählt aus 80 Spitzenspielen
    ([StatsBomb Open Data](https://github.com/statsbomb/open-data): Premier League 2015/16, WM 2022, EM 2024; 24,6 Schüsse, 9,3 Ecken je Spiel):
 

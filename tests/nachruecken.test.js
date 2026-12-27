@@ -49,10 +49,12 @@ describe('Nachrücken im Ballbesitz', () => {
   it('vorausschauend: Mittelfeld steht beim Führen in der gegnerischen Hälfte näher am Ball', () => {
     // 6 Seeds statt 1 (Nutzer-OK 2026-12-22, Ermüdung Kurzformat): Seed 21002 allein kippte (7,76 / 8,38 m); über 6 Seeds
     // gemessen Mittel 9,3 → 7,0 m, näher in 5 von 6 Spielen.
+    // 12 Seeds statt 6, Bedingung bleibt (Nutzer-OK 2026-12-27, Deckung manmark.js): 48 Spiele −1,3 ± 0,2 m, mit alter Deckung −1,7 ± 0,2,
+    // Unterschied nicht gesichert (0,35 ± 0,27); die ersten 6 Seeds kippten um 0,14 m in der Summe.
     let off = 0, on = 0;
-    for (let k = 0; k < 6; k++) { off += midLag(false, 900, 21002 + k, 3002 + k); on += midLag(true, 900, 21002 + k, 3002 + k); }
+    for (let k = 0; k < 12; k++) { off += midLag(false, 900, 21002 + k, 3002 + k); on += midLag(true, 900, 21002 + k, 3002 + k); }
     expect(on).toBeLessThan(off);
     // Zeitgrenze 60 s statt 20 s (Nutzerentscheid 2026-12-19): lokal ~9 s, auf einer langsamen GitHub-Maschine 26 s;
-    // mit 6 Seeds × 6 (Nutzer-OK 2026-12-22).
-  }, 360000);
+    // mit 6 Seeds × 6 (Nutzer-OK 2026-12-22), mit 12 Seeds × 12 (Nutzer-OK 2026-12-27).
+  }, 720000);
 });

@@ -1,6 +1,6 @@
 # Taktik-Kern 23: Gegenspieler aufnehmen – Mann- und Raumdeckung (Audit P1-7, 2026-12-27)
 
-Schalter `MAN_MARK` (`src/sim/manmark.js`), nur Großfeld, **aus** (Nutzerentscheid offen). Aus = bitgleich wie vorher.
+Schalter `MAN_MARK` (`src/sim/manmark.js`), nur Großfeld, **eingeschaltet (Nutzerentscheid 2026-12-27)**. Aus = bitgleich wie vorher.
 Test: `tests/deckung_mann.test.js`.
 
 ## 1. Ausgangslage
@@ -74,4 +74,12 @@ Nebenwirkungen (je 24 Spiele): Kraft am Ende 79 → 77 %, Fouls 3,8 → 3,6, Lau
 ## 5. Nebenbefund: Angriffe enden zu früh
 
 Ab 38 m vor dem Tor behält eine echte Mannschaft den Ball noch 9,9 s, im Spiel 4,5 s; nach 10 s sind echt 21 % der Angriffe noch im Gang, im Spiel 1 %.
-Die Angreifer laufen dagegen rechtzeitig ein (nach 4 s 0,91 im Strafraum, echt 0,79). Nächster Punkt: Angriff gegen den geordneten Block (Teil 4D).
+Die Angreifer laufen dagegen rechtzeitig ein (nach 4 s 0,91 im Strafraum, echt 0,79). Zum Teil ist das gewollt: Ein Spiel dauert 2 × 4 min und hat
+trotzdem 2,6 Tore, die Chancen kommen also gut zehnmal so dicht wie echt (`TAKTIK-KERN-05-KERN.md` Abschnitt 8). Länger gehaltene Angriffe kosteten
+dort Chancen (B2 `secure.strict`: xG 0,77 → 0,49). Ein neuer Versuch gehört zu Teil 4D und müsste die Torverteilung halten.
+
+## 6. Tests
+
+Mit der neuen Deckung scheiterte ein Test knapp: `nachruecken` (Mittelfeld steht beim Führen näher am Ball, `PUSH_AHEAD`), Summe über 6 Spiele 48,25
+gegen 48,11 m. Nachgemessen (48 Spiele): Das Nachrücken bringt −1,3 ± 0,2 m, mit alter Deckung −1,7 ± 0,2, Unterschied 0,35 ± 0,27 nicht gesichert.
+Mit Zustimmung des Nutzers spielt der Test 12 statt 6 Spiele, die Bedingung bleibt.
