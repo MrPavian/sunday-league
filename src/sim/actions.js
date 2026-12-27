@@ -1081,6 +1081,20 @@ export function headerTouch(m) {
 // reach 1 m = so weit reicht das gestreckte Bein im Bild (render/player/animate.js legBlockLayer).
 // out: mit dieser Chance fälscht der Block den Ball ab, statt ihn zu stoppen (echt gehen 26 % der geblockten Schüsse zur Ecke, 8 % zum Einwurf ins Aus).
 export const SHOT_BLOCK = { on: true, reach: 1, p: 1, out: 0.35 };
+// Gestreift (Audit P2-13, docs/TAKTIK-KERN-30-ZUFALLSTORE.md): Der Block oben stoppt den Schuss oder lenkt ihn am Tor vorbei, deshalb fiel
+// kein abgefälschtes Tor (0,2 %, echt 4,8 % der Tore, Lames 2018). Mit Schalter GRAZE berührt der Fuß ihn mit Chance p nur: Er fliegt mit
+// anderer Richtung (bis turn Grad), etwas langsamer (keep) und höher oder flacher (up m/s) weiter, der Torwart ist auf dem falschen Fuß.
+// Sonst bleibt es ein Schuss des Schützen; m.grazed merkt sich nur, wer dran war (geht er daneben, gibt es Ecke). Spielwerte.
+export const GRAZE = { on: true, p: 0.35, turn: 15, keep: [0.7, 0.95], up: [-1, 1] };
+function graze(m, c) {
+  const { ball, rng } = m, a = (rng.range(-GRAZE.turn, GRAZE.turn) * Math.PI) / 180, k = rng.range(...GRAZE.keep), { x, z } = ball.vel;
+  ball.vel.x = (x * Math.cos(a) - z * Math.sin(a)) * k;
+  ball.vel.z = (x * Math.sin(a) + z * Math.cos(a)) * k;
+  ball.vel.y += rng.range(...GRAZE.up);
+  c.kickCooldown = Math.max(c.kickCooldown, 0.4); // er kam nur mit der Fußspitze dran
+  m.grazed = { team: c.team, shot: m.shotTime };
+  m.events.push({ type: 'deflected', playerId: c.id });
+}
 export function bodyBlock(m) {
   const { ball, rng } = m;
   const low = SHOT_BLOCK.on && ball.lastAction === 'shoot' && ball.pos.y < 0.7 && (m.pitch.base ?? m.pitch.id) === 'grossfeld';
@@ -1091,6 +1105,7 @@ export function bodyBlock(m) {
       if (dist2d(c.pos, ball.pos) > SHOT_BLOCK.reach || c.blockTry === m.shotTime) continue;
       c.blockTry = m.shotTime;
       if (!rng.chance(SHOT_BLOCK.p)) continue;
+      if (GRAZE.on && ball.vel.x * attackDir(m, c.team) < 0 && rng.chance(GRAZE.p)) return graze(m, c);
     } else if (dist2d(c.pos, ball.pos) > 0.4) continue;
     if (low && SHOT_BLOCK.out > 0 && rng.chance(SHOT_BLOCK.out) && deflect(m, c, m.lastTouchTeam)) {
       ball.lastTouch = c.id;

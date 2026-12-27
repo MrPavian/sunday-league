@@ -191,7 +191,8 @@ function pickTaker(m, type, team, spot) {
 // Ball im Aus: Seitenaus → Einwurf, Toraus → Ecke oder Abstoß.
 export function restartFromOut(m, ev) {
   const { pitch } = m;
-  const lastTeam = m.lastTouchTeam ?? 0;
+  // Gestreifter Schuss (actions.js GRAZE): Zuletzt war der Verteidiger dran.
+  const lastTeam = m.grazed && m.ball.lastAction === 'shoot' && m.grazed.shot === m.shotTime ? m.grazed.team : m.lastTouchTeam ?? 0;
   const other = 1 - lastTeam;
   if (ev.line === 'side') {
     const spot = { x: clamp(ev.x, -pitch.halfLength + 0.5, pitch.halfLength - 0.5), z: Math.sign(ev.z) * pitch.halfWidth };

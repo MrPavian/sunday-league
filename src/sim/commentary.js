@@ -169,7 +169,11 @@ export function createCommentator(m, seed = 1) {
           if (pendingShot) resolveShot(e.type);
           else add(e.type === 'post' ? tr('Pfosten! Da hat nicht viel gefehlt.', 'Off the post! That was close.') : tr('Latte! Das Gebälk wackelt noch.', 'Off the bar! The woodwork is still shaking.'), 'chance');
           break;
+        case 'deflected':
+          if (pendingShot) pendingShot.touched = true;
+          break;
         case 'goal': {
+          const touched = pendingShot?.touched && e.via === 'shoot';
           pendingShot = null;
           const p = who(e.scorerId);
           const a = e.assistId && who(e.assistId);
@@ -188,7 +192,9 @@ export function createCommentator(m, seed = 1) {
                   ? tr(' – eiskalt eingeschoben', ' – slotted home coolly')
                   : ['save', 'block', 'tackle'].includes(e.via)
                     ? tr(' im Nachschuss', ' on the rebound')
-                    : '';
+                    : touched
+                      ? tr(' – unhaltbar abgefälscht', ' with a wicked deflection')
+                      : '';
             text = tr(`TOOOR für ${team(e.team)}! ${name} trifft${how}. ${scoreText(m)}.`, `GOAL for ${team(e.team)}! ${name} scores${how}. ${scoreText(m)}.`);
             if (a) text += tr(` Vorlage: ${surname(a)}.`, ` Assist: ${surname(a)}.`);
             const bond = bondOf(m, p, a);

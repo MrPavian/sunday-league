@@ -576,7 +576,7 @@ export class MatchView {
         hitFrom(find(e.victimId), find(e.playerId), e.type === 'foul' ? 1 : 0.7);
         this.burst(e.playerId, e.victimId);
         this.burst(e.victimId, e.playerId);
-      } else if (e.type === 'block') {
+      } else if (e.type === 'block' || e.type === 'deflected') {
         const p = find(e.playerId), m = this.models.get(e.playerId), b = match.ball.pos;
         if (m && p && p.role !== 'gk' && b.y < LEG_BLOCK.low) {
           // Flacher Schuss: Bein raus (seitlich/vorn aus Sicht der Figur)
@@ -585,7 +585,7 @@ export class MatchView {
           m.blockX = dx * Math.cos(a) - dz * Math.sin(a);
           m.blockZ = dx * Math.sin(a) + dz * Math.cos(a);
         } else hitFrom(p, null, 0.8);
-        this.burst(e.playerId, match.ball.lastTouch);
+        if (e.type === 'block') this.burst(e.playerId, match.ball.lastTouch); // gestreift: nur das Bein, kein Stoß
       }
       else if (e.type === 'tackle' || e.type === 'poke_won') {
         // Wer den Ball verloren hat: der nächste Gegner am Zweikampf.
