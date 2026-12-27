@@ -67,3 +67,10 @@
   - S15: auf 320 px ist ein Taktik-Befehl im Seitenblatt nur 17 px breit.
   - MANGEL S17 (mittel, sichtbar, erster Eindruck): Gründungsversammlung quer und Desktop: Hinweis „Bestimmt die Namen der Ligen …“ liegt über der Auswahl „Landesverband“, die Ligenkette läuft in einer schmalen Spalte. Ursache: `.club-form` ist zweispaltig, `.verband-form` (club.js:294) braucht eine Spalte. Hochformat in Ordnung.
   - S13 bestätigt in allen Größen („Nein, danke“ kaum lesbar).
+- Teil 7 lange Speicherreihe: scripts/e2e/memory.mjs mit mehr als 4 Spielen bleibt in der Pokalwoche stehen (Knopf heißt dort onPokalCoach). Kein Fehler des Spiels, gleich in 173. Eigenes Werkzeug regie/speicher10.mjs kennt die Pokalwoche. Vorschlag T3: lib.mjs playCareerMatch um den Pokal ergänzen.
+- Trainerbefehle (Zwischenstand Hinterhof, Halle, Rasenplatz je 40 Spiele je Befehl): „Nach außen lenken“, „Zentrum zumachen“, Mitte, Steil, Kombinationen, Seiten, Pressing, Absichern, Konter wirken wie angekündigt.
+  - „Ball halten“, „Tempo raus“: Prüfskript meldet FALSCH (Pässe je Minute steigen). Gegenprobe Park und Rasenplatz, 173 und 174 je 40 Spiele: gleich in 173 (Park 30,4 → 35,7 / 30,1 → 36,5). Gewollt (philosophy.js TEMPO_ORDER keepRate/calm, SAFE_ORDER, Nutzerentscheide). Eigene Schüsse sinken wie angekündigt (Hinterhof 20,4 → 17,1, Halle 12,1 → 8,6), Kraft +4 bis +6 Punkte.
+  - MANGEL B1 (gering, Text): „Tempo raus: Länger überlegen, Kraft sparen“ passt nicht mehr: die Mannschaft spielt mehr und sicherere Pässe, sie überlegt nicht länger. Vorschlag: „Sicher hinten rum, Kraft sparen.“
+  - T4 (Prüfskript): orders-check-expect.mjs erwartet für build:halten, tempo:ruhig, simple:halten noch weniger Pässe je Minute; anpassen auf „weniger eigene Schüsse“ bzw. nur Kraft.
+  - Auf kleinen Plätzen ohne messbare Wirkung: „Kurz/Direkt“ im Aufbau (Hinterhof, Halle), „Mittelfeld rückt nach“ (Hinterhof, Halle), „Tempo rein“ (alle drei). Mit Sport-/Großfeld zusammen bewerten.
+- Speicherreihe 174 (7 Karrierespiele, danach fragt das Spiel nach dem Hallenturnier): 33,4 → 34,5 → 35,5 → 36,7 → 37,0 → 37,7 → 38,1 MB, flacht ab; Texturen, Geometrien, Listener gleich. 173 folgt.

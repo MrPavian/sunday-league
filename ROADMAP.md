@@ -1142,6 +1142,33 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     c. **Zu klären:** Reicht die Startkasse für den ersten Trainer (alle Schwierigkeitsgrade)? Alter und Angaben zur Person des Präsidenten,
        Einführung und Tipps für die Rolle, Abwahl schon in der ersten Saison, Rückweg auf die Trainerbank (`clubchange.js`).
     d. **Prüfen:** je Rolle eine ganze Saison durchspielen, Spielstand laden, Deutsch und Englisch, alte Spielstände unverändert.
+79. **Lebenswege: Abschied, Krankheit, Sportinvalidität, Psyche** (L, Nutzerwunsch 2026-12-27; nach der Alterung aus dem Master-Test):
+    Menschen im Verein werden alt, krank und sterben auch einmal. Selten, ruhig erzählt, und der Verein hält zusammen.
+    **Gibt es schon:** sieben Verletzungsarten bis zum Kreuzbandriss, danach Sportinvalidität mit neuem Amt im Verein (`injuries.js`,
+    6 bis 19 % der schweren Verletzungen je nach Entscheidung), Burnout beim Trainer und Stress bei Spielern (`personal.js`, `life.js`), Tod des
+    Vaters (`privat.js`) und der Schalter „Schwere Ereignisse“ im Privatleben.
+    a. **Abschied:** Ehrenamtler, Ehemalige, Legenden und Alte Herren können sterben, meist im hohen Alter, sehr selten plötzlich.
+       Wahrscheinlichkeit je Alter aus der amtlichen Sterbetafel (Männer 2022/24, [Destatis über lifetable.de](https://www.lifetable.de/File/GetDocument/data%5CDEU%5CDEU000020222024CU1.pdf)):
+       mit 40 Jahren 0,13 %, 50: 0,33 %, 60: 0,93 %, 70: 2,3 %, 80: 5,8 % im Jahr. Nachgerechnet an zwei Test-Spielständen: Saison 5 im Mittel
+       ein Fall in rund 28 Saisons, Saison 14 (52 Ehemalige bis 57 Jahre) in rund 6. Fünf Ehrenamtler zwischen 55 und 76 kämen mit einem Fall in
+       rund 10 Saisons dazu.
+    b. **Was der Verein daraus macht:** Nachruf im Kreisblatt, Schweigeminute und Trauerflor in 3D beim nächsten Heimspiel, eigene Ecke im
+       Museum, Gedenkspiel oder Benennung von Platz oder Turnier, Nachfolge im Amt. Keine Belohnung in Punkten oder Geld.
+    c. **Krankheit:** Grippewelle im Kader, längere Krankheit eines Ehrenamtlers mit Vertretung und Rückkehr, Herzprobleme als Warnzeichen
+       („kürzertreten“). Vorsorge als Entscheidung: Gesundheitscheck, Erste-Hilfe-Kurs, Defibrillator im Vereinsheim.
+    d. **Sportinvalidität:** die vorhandene Regel prüfen und ausbauen: Angst vor der Rückkehr (20 bis 30 % wählen nach einem Kreuzbandriss aus Angst
+       einen anderen oder ruhigeren Sport, [gesund.bund.de](https://gesund.bund.de/kreuzbandriss)), zweiter Riss, Umschulung zum Trainer oder Schiri.
+    e. **Psyche:** Formtief, Druck, Heimweh, Burnout, Depression als Geschichte mit Hilfe: zuhören, Pause geben, Fachleute einschalten. In einer
+       FIFPRO-Umfrage nannten rund 38 % der aktiven Profis Anzeichen von Angst oder Depression
+       ([Sky Sports](https://www.skysports.com/football/news/19024/10019698/fifpro-survey-reveals-mental-health-concerns-for-footballers)). Hilfe wirkt langsam, Druck macht es schlimmer.
+    f. **Grenzen (Vorschlag, Nutzer entscheidet):** keine Suizide, keine Kinder und Jugendlichen, kein Tod aktiver Spieler auf dem Platz (dort höchstens
+       ein Zusammenbruch, der gut ausgeht), die eigene Figur stirbt nicht, sondern gibt das Amt ab (`legacy.js`). Keine Witze, keine Einzelheiten zur Ursache.
+       Schalter „Schwere Ereignisse“ gilt dann für den ganzen Verein.
+    g. **Vorher prüfen:** erst nur rechnen und mitschreiben, nichts anzeigen: 1.000 Karrieren über 20 Saisons, Häufigkeit gegen die Sterbetafel. Sperren:
+       nichts in den ersten zwei Saisons, mindestens zwei Saisons Abstand, nie während Hochzeit, Aufstieg oder Fest. Test, dass Verstorbene
+       nirgends mehr auftauchen (Chat, Alte Herren, Angebote, Ämter, Sprüche). Alte Spielstände unverändert, Deutsch und Englisch, dann dem Nutzer
+       alle Texte zum Lesen geben, bevor es eingeschaltet wird.
+    **Reihenfolge:** g (Rechenlauf) → a und b → c → d → e. Erst nach der Alterung, weil erst dann auch die übrige Spielerwelt ein Karriereende hat.
 73. **Mehr Plätze für die unteren Ligen** (L, Nutzerwunsch 2026-12-23): Abwechslung statt immer desselben Hinterhofs. Heute acht Spielorte
     und das Stadion. Neu als Varianten vorhandener Maße (gleiche Spielregeln und Eichung, andere Umgebung), damit das Spiel nicht neu
     ausbalanciert werden muss: verschiedene Parks, Fußballkäfig im Sportpark (mit Bande), verschiedene Parkplätze (Supermarkt,
