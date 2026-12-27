@@ -60,3 +60,10 @@
   - MANGEL S14 (gering, Text): Einstellungen → Spieltempo: „wer selbst spielt, hat normales Tempo“ / „when you control a player“ – es gibt keinen Spielermodus mehr.
   - S15 (gering, Barrierefreiheit): Kleine Knöpfe im Spiel-Hochformat: Taktik-Befehle 39,7–43 px breit, Kabinenansprache 40 px hoch (Regel 44 px); Wappenbilder in der Gründung ohne Text; Hinweisleiste mit unzulässigem aria-Attribut; Ticker-Liste nicht per Tastatur scrollbar.
 - Teil 7: Grafikaufwand 174 gegen 173 je Ort: 0 bis +5 Zeichenaufrufe, −4,8 bis +1,9 Tsd. Dreiecke, alle 10 Orte in den Grenzen (budget grün).
+- Teil 7 Speicher (memory-Suite 174): grün, Texturen/Geometrien/Listener bleiben gleich; JS-Speicher 32,1 → 37,2 MB über 4 Spiele (Grenze +8). Lange Reihe über 10 Spiele, 174 gegen 173, folgt (regie/teil7/speicher10-*.txt).
+- Rundgang Englisch Hochformat (20 Bildschirme): keine deutschen Texte. MANGEL S16 (gering, Englisch): „8. place“ statt „8th place“ (Pinnwand) und deutsche Anführungszeichen „…" in englischen Handy-Zeilen. S11 auch auf Englisch („Approach: undefined“).
+- Rundgang vollständig: 120 Bildschirme (20 × Deutsch hoch/quer/320 px/Desktop, Englisch hoch/quer): 0 Seitenfehler, kein seitliches Scrollen, alles erreichbar.
+  - S12 trifft auf 320 px auch die Titelseite der Zeitung (Zeile „Spieler des Spiels“ unter der Blätterleiste).
+  - S15: auf 320 px ist ein Taktik-Befehl im Seitenblatt nur 17 px breit.
+  - MANGEL S17 (mittel, sichtbar, erster Eindruck): Gründungsversammlung quer und Desktop: Hinweis „Bestimmt die Namen der Ligen …“ liegt über der Auswahl „Landesverband“, die Ligenkette läuft in einer schmalen Spalte. Ursache: `.club-form` ist zweispaltig, `.verband-form` (club.js:294) braucht eine Spalte. Hochformat in Ordnung.
+  - S13 bestätigt in allen Größen („Nein, danke“ kaum lesbar).
