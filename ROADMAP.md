@@ -1132,6 +1132,16 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        ✅ 2026-12-25: Tore und Punkte waren in der Tabelle abgeschnitten (Tablet hoch, Handy quer); schwarzer Schatten auf dem Aushang.
     d. **Übrige Seiten prüfen:** Mannschaft, Verein, Kneipe, Handy, Taktiktafel, Kreisblatt, Einstellungen in allen drei Größen; danach die
        Tablet-Größen in die Browser-Prüfungen aufnehmen. Test auf einem echten Tablet durch den Nutzer.
+78. **Rolle zum Start wählen: Spielertrainer, Trainer oder Präsident** (M, Nutzerwunsch 2026-12-27): Alle drei Rollen stehen beim Anlegen
+    einer neuen Karriere gleichberechtigt zur Wahl. Stand heute (`CoachCreator.js`, `president.js`): „Spielertrainer“ und „Nur Trainer“ sind
+    schon wählbar; Präsident wird man erst später, wenn die Trainerzeit endet und man den Nachfolger selbst einstellt.
+    a. **Präsident als dritte Karte** in der Startauswahl, mit kurzer Beschreibung, was man entscheidet und was nicht: Geld, Ausbau, Sponsoren,
+       Saisonziele und Trainerwahl – Aufstellung und Taktik macht der eingestellte Trainer. Gespielt wird in keiner Rolle selbst.
+    b. **Erster Schritt als Präsident:** gleich einen Trainer aus drei Bewerbern einstellen (`CoachHire.js` ist da). `appointCoach` verlangt heute
+       eine beendete Trainerzeit und schreibt „Ende einer Ära“ in Chronik und Kreisblatt; der Start braucht eigene Texte und keine alte Ära.
+    c. **Zu klären:** Reicht die Startkasse für den ersten Trainer (alle Schwierigkeitsgrade)? Alter und Angaben zur Person des Präsidenten,
+       Einführung und Tipps für die Rolle, Abwahl schon in der ersten Saison, Rückweg auf die Trainerbank (`clubchange.js`).
+    d. **Prüfen:** je Rolle eine ganze Saison durchspielen, Spielstand laden, Deutsch und Englisch, alte Spielstände unverändert.
 73. **Mehr Plätze für die unteren Ligen** (L, Nutzerwunsch 2026-12-23): Abwechslung statt immer desselben Hinterhofs. Heute acht Spielorte
     und das Stadion. Neu als Varianten vorhandener Maße (gleiche Spielregeln und Eichung, andere Umgebung), damit das Spiel nicht neu
     ausbalanciert werden muss: verschiedene Parks, Fußballkäfig im Sportpark (mit Bande), verschiedene Parkplätze (Supermarkt,

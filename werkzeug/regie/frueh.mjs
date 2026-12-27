@@ -1,0 +1,3 @@
+// frueh.mjs <von> <n>: ab welchem Schritt gab es auf dem Großfeld (deutsche Namen nicht geladen, wie im Test) Tor und Ecke?
+const I = (f) => import(`/home/user/sunday-league/src/${f}`); const { createMatch, stepMatch } = await I('sim/match.js'), { PITCHES } = await I('sim/pitch.js'); const [von, n] = process.argv.slice(2).map(Number);
+for (let s = von; s < von + n; s++) { const m = createMatch({ seed: s, pitch: PITCHES.grossfeld, human: false }); let g = 0, c = 0, k = 0; for (; k < 9000 && !(g && c); k++) { stepMatch(m, undefined, 1 / 60); if (m.phase === 'goal') g ||= k; if (m.setPiece?.type === 'corner') c ||= k; m.events.length = 0; } if (g && c) console.log(s, 'Tor', g, 'Ecke', c); }
