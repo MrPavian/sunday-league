@@ -133,7 +133,7 @@ function clearAdvantage(m, off, vic) {
 export function callFoul(m, off, vic, o = {}) {
   const { pitch, rng } = m;
   const kind = o.kind ?? 'tackle';
-  if (!refereeSees(m, vic.pos)) {
+  if (!refereeSees(m, off, vic)) {
     // Schiri hat's nicht gesehen – weiterspielen, der Gefoulte beschwert sich.
     m.events.push({ type: 'no_call', playerId: off.id, victimId: vic.id, kind });
     if (hasTrait(vic, 'meckerer') || m.rng.chance(0.4)) vic.complainNext = 'lost';

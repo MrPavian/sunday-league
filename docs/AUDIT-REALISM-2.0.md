@@ -223,7 +223,10 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
 11. Memory/Anpassung: Muster des Gegners erkennen (wiederholte Passwege), graduell.
    ✅ **2026-12-27 gemessen und gebaut** (`TAKTIK-KERN-24-LESEN.md`): Es gab kaum Seiten zu lesen, Angriffe kamen zu 74 % durch die Mitte (echt 20).
    `WIDE_OUT` (Aufbau über außen) an: 66 %, Torverteilung gleich. `READ_OPP` (wichtigsten Mann zustellen) bleibt aus (Nutzerentscheid).
-12. Schiri-Sichtlinien und Position.
+12. Schiri-Sichtlinien und Position. Erweitert um den Nutzerwunsch vom 2026-12-27 („In höheren Ligen helfen Seitenlinienschiri und 4. Offizieller, ab
+    2. Liga dann auch der VAR aus“), Teil für Teil mit Schalter und Messung: (a) Stellung und Sicht des Schiris; (b) zwei Assistenten an der
+    Linie ab Kreisliga A, darunter Linienrichter aus dem Verein; (c) vierter Offizieller mit Wechseltafel und Nachspielzeit ab der 3. Liga
+    (Roadmap 11.18 Punkt 18); (d) VAR ab der 2. Liga: Tore, Elfmeter, Rot (echt 5,6 Prüfungen und 0,3 Korrekturen je Spiel, DFB 2018/19).
 13. Emergente Chaos-Ketten messen (Anteil Zufallstore 40–50 %, `TAKTIK-KERN-06`).
 
 **P3 – Präsentation**
