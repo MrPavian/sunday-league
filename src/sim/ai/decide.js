@@ -39,6 +39,7 @@ import { THROWIN, freeKickChoice, longThrowReady, throwInTarget } from './setpla
 import { opponentNear, topSpeed } from '../context.js';
 import { PERCEPTION, perceiveAll } from '../perception.js';
 import { SPRINT, VOLL, WALL, pressureOn } from '../profiles.js';
+import { sideOn } from '../sidefocus.js';
 import { WIDE_OUT, wideMan, wideOn } from '../wideout.js';
 
 const BIG_PITCH_HL = 30; // halbe Länge (m), ab der die Schussreichweite gedeckelt wird (Sportplatz, Großfeld, Stadion)
@@ -298,7 +299,7 @@ function carryIntent(m, p, oppGoal, wall) {
   }
   // Angriffsseite: Wer den Ball führt, trägt ihn auf die gewählte Seite – erst kurz
   // vor dem Strafraum zieht er nach innen.
-  if (st.focus && Math.abs(p.pos.x - oppGoal.x) > pitch.halfLength * 0.35) aimZ = aimZ * 0.3 + st.focus * attackDir(m, p.team) * pitch.halfWidth * 0.7;
+  if (st.focus && !sideOn(m) && Math.abs(p.pos.x - oppGoal.x) > pitch.halfLength * 0.35) aimZ = aimZ * 0.3 + st.focus * attackDir(m, p.team) * pitch.halfWidth * 0.7;
   let dir = norm(oppGoal.x - p.pos.x, aimZ - p.pos.z);
   let dx = dir.x;
   let dz = dir.z;

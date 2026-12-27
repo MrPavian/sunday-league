@@ -8,6 +8,7 @@ import { commitment, styleOf } from '../plan.js';
 import { LUNG, hasProfile } from '../profiles.js';
 import { BOX_RUN_FROM, LURK_GAP, OFFSIDE_MARGIN, STRETCH, WIDE_LANE, dropK } from './common.js';
 import { COVER_SHIFT } from './team.js';
+import { sideShift } from '../sidefocus.js';
 import { WIDE_OUT, wideOn } from '../wideout.js';
 import { timedRun } from './decide.js';
 import { baseSpeed } from '../context.js';
@@ -283,7 +284,7 @@ export function anchor(m, p, possession) {
   // vorher rückten sie zur Mitte (gemessen: im Schnitt 0,44 der halben Breite statt 0,55 laut System).
   if (possession && p.role !== 'def' && Math.abs(p.home.z) > pitch.halfWidth * 0.3 && st.channel !== 'centre') z = Math.sign(p.home.z) * Math.max(Math.abs(z), Math.min(pitch.halfWidth * STRETCH * Math.min(1.15, width), pitch.boundary === 'walls' ? pitch.halfWidth - 2.5 : Infinity)); // an der Mauer prallt sonst jeder Pass ab
   // Angriffsseite: Mittelfeld und Sturm schieben rüber und bieten sich dort an.
-  if (possession && st.focus) z += st.focus * s * pitch.halfWidth * (p.role === 'def' ? 0.12 : 0.4);
+  if (possession && st.focus) z += st.focus * s * pitch.halfWidth * (p.role === 'def' ? 0.12 : sideShift(m, ball.pos.x * s) ? 0.4 : 0);
   // Seite absichern: Der Block verschiebt gegen den Ball dorthin.
   if (!possession && st.cover) z += st.cover * s * pitch.halfWidth * COVER_SHIFT;
   if (boxRun != null) z = boxRun;

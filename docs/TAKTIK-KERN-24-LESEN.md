@@ -64,7 +64,8 @@ Die Fassungen unterscheiden sich nicht gesichert; genommen ist die langsame, wei
 
 **Verworfen: den Block zur bevorzugten Seite schieben.** Greift eine Mannschaft auf Befehl „links“ an (Anteil links 37–39 %), änderte das
 Verschieben daran nichts (danach 43 %). Nebenbei gefunden: Der Befehl selbst kostet etwa ein halbes Tor je Spiel, auch ohne Lerneffekt
-(Tordifferenz −0,56 ± 0,13 mit, −0,04 ± 0,17 ohne Befehl, je 96 Spiele). Das ist ein eigener offener Punkt.
+(Tordifferenz −0,56 ± 0,13 mit, −0,04 ± 0,17 ohne Befehl, je 96 Spiele). Nachgemessen mit 768 Paaren sind es 0,19 ± 0,07 Tore;
+Ursache und Lösung in `docs/TAKTIK-KERN-25-ANGRIFFSSEITE.md`.
 
 ## 4. Beide zusammen (je 744 gleiche Paarungen, 7 Spielweisen)
 
@@ -97,4 +98,4 @@ läuft der Test jetzt mit `WIDE_OUT` aus; Bedingungen und Zahlen unverändert (m
 - Durch die Mitte gehen weiter gut zwei Drittel der Angriffe (echt ein Fünftel). Mehr Breite ohne Verlust an Toren bräuchte langsamere Angriffe
   mit nachrückender Mannschaft (Taktik-Kern 4D).
 - Mauern im Auge behalten, spätestens im Master-Test.
-- Trainerbefehl Angriffsseite (oben).
+- Trainerbefehl Angriffsseite (oben): erledigt, siehe Taktik-Kern 25.
