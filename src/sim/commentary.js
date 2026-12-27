@@ -208,7 +208,18 @@ export function createCommentator(m, seed = 1) {
           }
           break;
         }
+        case 'var_check': {
+          const p = surname(who(e.playerId));
+          if (e.what === 'goal') add(pick(tr(['Der Ball ist drin, aber der Schiri hat den Finger am Ohr. Stand {p} im Abseits?', 'Jubel bei {t}, doch der Videoassistent prüft noch: War {p} zu früh gestartet?'], ['The ball is in, but the referee has a finger to his ear. Was {p} offside?', '{t} are celebrating, but the VAR is still checking: did {p} go too early?']), { p, t: team(e.team) }), 'foul');
+          else add(pick(tr(['Der Schiri zeichnet einen Bildschirm in die Luft. Er sieht sich den Einsatz von {p} noch einmal an.', 'Der Videoassistent meldet sich: Da war doch was von {p}! Der Schiri läuft zum Bildschirm.'], ['The referee draws a screen in the air. He will have another look at the challenge by {p}.', 'The VAR steps in: there was something from {p}! The referee runs to the monitor.']), { p }), 'foul');
+          break;
+        }
+        case 'var_over':
+          if (e.what !== 'goal') add(tr('Der Schiri kommt vom Bildschirm zurück und entscheidet neu.', 'The referee is back from the monitor and changes the call.'), 'foul');
+          else add(e.ok ? tr('Gleiche Höhe, alles in Ordnung: Das Tor zählt!', 'Level, nothing wrong with it: the goal stands!') : tr(`Kein Tor! ${surname(who(e.playerId))} stand beim Pass im Abseits.`, `No goal! ${surname(who(e.playerId))} was offside when the pass was played.`), 'foul');
+          break;
         case 'offside': {
+          if (e.var) break; // steht schon bei var_over
           const p = who(e.playerId);
           const line = assistantsOn(m) ? tr('{p} läuft durch, aber die Fahne ist oben: Abseits.', '{p} runs through, but the flag is up: offside.') : tr('{p} läuft durch, aber der Schiri pfeift: Abseits.', '{p} runs through, but the referee blows: offside.');
           add(pick([...tr(['Pfiff – {p} stand im Abseits.', 'Abseits! {p} war zu früh gestartet.'], ['Whistle – {p} was offside.', 'Offside! {p} went too early.']), line], { p: surname(p) }), 'foul');

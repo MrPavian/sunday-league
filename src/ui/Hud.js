@@ -222,6 +222,8 @@ export class Hud {
       } else if (e.type === 'no_call') this.toast(tr('Schiri lässt laufen!', 'Ref waves play on!'), 1.2, 2);
       else if (e.type === 'advantage') this.toast(tr('Vorteil!', 'Advantage!'), 1.4, 2);
       else if (e.type === 'advantage_over' && !e.ok) this.toast(tr('Kein Vorteil – Rückpfiff, Freistoß', 'No advantage – back for the free kick'), 1.6, 2);
+      else if (e.type === 'var_check') this.toast(e.what === 'goal' ? tr('VAR prüft das Tor …', 'VAR is checking the goal …') : tr('VAR: Der Schiri sieht sich die Szene an', 'VAR: the ref will review the incident'), 3, 3);
+      else if (e.type === 'var_over' && e.what === 'goal' && !e.ok) this.toast(tr('KEIN TOR – Abseits', 'NO GOAL – offside'), 2.4, 3);
       else if (e.type === 'no_goal') this.toast(tr('Kein Tor – aus der eigenen Hälfte geschossen! Abstoß', 'No goal – shot from inside their own half! Goal kick'), 2, 3);
       else if (e.type === 'post') this.toast(tr('Pfosten!', 'Off the post!'), 1.2);
       else if (e.type === 'bar') this.toast(tr('Latte!', 'Off the bar!'), 1.2);

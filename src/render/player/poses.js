@@ -65,6 +65,11 @@ export const KARTE = [-3.05, 0.12, -0.05];
 export const BUCH_L = [-0.5, -0.5, -1.2];
 export const BUCH_R = [-0.93, -0.96, -0.52]; // Hand auf der Seite des Buchs (Gitter-Suche, 0,1 cm)
 export const DEHNEN = { thigh: 0.7, knee: 2.5, foot: 0.2, arm: [0.7, -0.36, -0.51] }; // Hand am Fußgelenk (Gitter-Suche, 0,1 cm)
+// Videoassistent (sim/var.js): Finger am Ohr (dazu der Oberarm um OHR_Y gedreht, damit der Ellbogen seitlich steht), und die Ecken des Rechtecks (oben innen, oben außen, unten außen, unten innen), das beide Hände
+// in die Luft zeichnen (Gitter-Suche, 0,2 cm).
+export const OHR = [-1.8, 1.2, -2.2];
+export const OHR_Y = -0.7;
+export const BILD = [[-1.932, -0.44, -0.32], [-1.572, 0.248, -1.232], [-0.684, 0.22, -1.036], [-0.828, -0.48, -0.672]];
 export const PUNKT = [-0.95, 0.1, -0.05];
 export const DOSE = [-0.9, 0, -0.85]; // Dose in der Linken vor dem Bauch, aufrecht (Gitter-Suche, Hand vor dem Bauch)
 export const TRINKEN = [-1.3, -1.4, -0.9]; // Dose am Mund bei zurückgelegtem Kopf (Gitter-Suche, Abstand 2 cm)

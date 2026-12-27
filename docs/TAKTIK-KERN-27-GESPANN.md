@@ -47,4 +47,4 @@ echten Mittelwerten (`src/sim/stoppage.js`: 2,9 und 5,1), je Tor oder Wechsel me
 ## 4. Offen
 
 - Die KI wechselt je Spiel etwa zweimal schon in Minute 31–45; danach die üblichen Werte nachmessen.
-- VAR ab der 2. Liga: Audit P2-12d.
+- VAR ab der 2. Liga: `TAKTIK-KERN-28-VAR.md`.

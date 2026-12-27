@@ -83,6 +83,12 @@ export function tigerCue(st, match, e, teamOf) {
     return s.team === team ? cue('abwinken', 1.4, 1, 'angry') : cue('geballt', 1.0, 1);
   };
   switch (e.type) {
+    case 'var_over':
+      if (e.what !== 'goal' || e.ok) return null;
+      return e.team === team ? cue('schimpfen', 2.5, 3, 'angry') : cue('geballt', 1.6, 3, 'happy');
+    case 'var_check':
+      if (e.what !== 'goal') return null;
+    // falls through
     case 'goal': {
       const sc = e.ownGoal ? 1 - e.team : e.team;
       st.lastShot = null;

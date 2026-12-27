@@ -98,9 +98,11 @@ export class BallView {
         this.accent = 0.12;
         if (speed > 14) this.shake(0.1);
         this.stats.impacts++;
-      } else if (e.type === 'goal') {
-        this.goal(b);
-      }
+      } else if (e.type === 'goal' || (e.type === 'var_check' && e.what === 'goal')) {
+        // Nach einem Videobeweis zappelte das Netz schon, als der Ball einschlug.
+        if (!this.varGoal) this.goal(b);
+        this.varGoal = e.type === 'var_check';
+      } else if (e.type === 'offside') this.varGoal = false;
     }
   }
 

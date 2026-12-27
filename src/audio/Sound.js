@@ -679,6 +679,17 @@ export class Sound {
         case 'card':
           this.whistle('sharp');
           break;
+        // Videobeweis: erst der Aufschrei wie bei jedem Tor. Zählt es, folgt das Tor selbst, sonst pfeift er Abseits.
+        case 'var_check':
+          if (e.what !== 'goal') this.whistle('short');
+          else if (e.team === match.humanTeam || match.humanTeam === null) this.cheer(1);
+          else this.groan();
+          break;
+        case 'var_over':
+          if (e.what !== 'goal' || e.ok) break;
+          if (e.team === match.humanTeam || match.humanTeam === null) this.groan();
+          else this.cheer(1);
+          break;
         case 'no_goal':
           this.whistle('sharp');
           this.groan();

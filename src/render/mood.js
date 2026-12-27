@@ -9,6 +9,8 @@
 // missWide – so weit neben dem Pfosten, missHigh – so weit über der Latte (m) ist es „knapp vorbei“. Alles Spielwerte.
 export const MOOD = { on: true, late: 0.85, close: 1, lateTension: 0.45, hush: 0.15, zoom: 0.72, focusAhead: 3, zoomRate: 2.5, missWindow: 2.5, missWide: 1.5, missHigh: 1 };
 
+const VAR_SHOW = 1.4; // Spielwert
+
 // Elfmeter (im Spiel oder im Elfmeterschießen), der noch nicht geschossen ist: Schütze oder null.
 export function penaltyTaker(m) {
   if (!m) return null;
@@ -31,6 +33,9 @@ export function lateDrama(m) {
 // focus – Bildmitte und Ausschnitt für die Kamera oder null.
 export function crowdMood(m) {
   if (!MOOD.on || !m) return { tension: 0, hush: 1, focus: null };
+  // Videobeweis (sim/var.js): Die Kamera zeigt den Schiri, beim Tor erst nach dem Jubel (VAR_SHOW s). Bis zum Bildschirm am Rand kommt sie
+  // nur mit eigener Grenze (wide) und stärkerem Mitgehen quer zum Platz (CameraRig folgt sonst nur zu 35 %).
+  if (m.var && m.referee) return { tension: MOOD.lateTension, hush: 1, focus: m.var.what === 'foul' || m.var.t > VAR_SHOW ? { x: m.referee.pos.x, z: m.referee.pos.z * 2.7, zoom: MOOD.zoom, wide: 34 } : null };
   const taker = penaltyTaker(m);
   if (taker) {
     // Bildmitte ein Stück vor dem Ball zum Tor hin (focusAhead): Schütze, Ball und Torwart gemeinsam im Bild.

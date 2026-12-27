@@ -36,6 +36,7 @@ import { foulInjury } from './knocks.js';
 import { attackDir, getPlayer } from './players.js';
 import { decideCard, REF_TRAITS, refereeSees, showCard } from './referee.js';
 import { penaltySpot, startSetPiece } from './setpieces.js';
+import { VAR, varOn } from './var.js';
 
 // Alle Werte „gewählt, nicht gemessen" und dann gegen die Bezugsgrößen aus dem Bericht eingestellt (Messung: scripts/foul-audit.mjs).
 export const FOUL = {
@@ -130,21 +131,27 @@ function clearAdvantage(m, off, vic) {
 
 // Zentrale Foulentscheidung. Rückgabe: 'none' (weiterspielen), 'advantage' (Vorteil, Spiel läuft), 'stopped' (Pfiff, Standard gestartet).
 // o: { kind, slide, hard, sev (Gelb-Schwere), serious (Chance grob), attempt (Ballversuch), offensive (Angriffsfoul), noAdvantage }
+// o.review: Entscheidung nach dem Blick auf den Bildschirm (var.js) – Ort, Strafraum und Notbremse stehen vom Foul her fest.
 export function callFoul(m, off, vic, o = {}) {
   const { pitch, rng } = m;
   const kind = o.kind ?? 'tackle';
-  if (!refereeSees(m, off, vic)) {
+  const R = o.review;
+  if (!R && !refereeSees(m, off, vic)) {
     // Schiri hat's nicht gesehen – weiterspielen, der Gefoulte beschwert sich.
     m.events.push({ type: 'no_call', playerId: off.id, victimId: vic.id, kind });
     if (hasTrait(vic, 'meckerer') || m.rng.chance(0.4)) vic.complainNext = 'lost';
+    if (varOn(m) && !o.offensive && m.phase === 'play' && VAR.clear.includes(kind)) {
+      const spot = { x: vic.pos.x, z: vic.pos.z }, penalty = inAttackBox(m, vic), dogso = isLastMan(m, off, vic);
+      if (penalty || dogso) m.varFoul = { offId: off.id, vicId: vic.id, team: vic.team, at: m.time, spot, o: { ...o, noAdvantage: true, review: { spot, penalty, dogso } } };
+    }
     return 'none';
   }
   const goalX = attackDir(m, vic.team) * pitch.halfLength;
   // Im Strafraum gibt es Elfmeter – mit Schiri immer, ohne erst ab dem Kleinfeld.
-  const penalty = !o.offensive && (!!m.referee || pitch.format >= 5) && m.phase === 'play' && inPenaltyBox(pitch, vic.pos, goalX, 0.3);
+  const penalty = R ? R.penalty : !o.offensive && (!!m.referee || pitch.format >= 5) && m.phase === 'play' && inPenaltyBox(pitch, vic.pos, goalX, 0.3);
   // Ohne Schiri wird ein Rempler im Strafraum selten gleich als Elfmeter angezeigt (gewählt); Grätschen und Festhalten wie bisher.
   if (!m.referee && penalty && kind !== 'tackle' && kind !== 'hold' && !rng.chance(FOUL.noRefBox)) return 'none';
-  const dogso = !!m.referee && !o.offensive && isLastMan(m, off, vic);
+  const dogso = R ? R.dogso : !!m.referee && !o.offensive && isLastMan(m, off, vic);
   let card = m.referee ? decideCard(m, off, o.sev ?? 0.1, { dogso, penalty, attempt: o.attempt, serious: o.serious }) : null;
 
   // Vorteil: nur mit Schiri, nie im Strafraum (dort ist der Elfmeter besser), nie bei roter Karte, nie wenn der Gefoulte am Boden liegt.
@@ -169,7 +176,7 @@ export function callFoul(m, off, vic, o = {}) {
     startSetPiece(m, { type: 'penalty', team: vic.team, spot: penaltySpot(m, vic.team) });
     return 'stopped';
   }
-  startSetPiece(m, { type: 'freekick', team: vic.team, spot: { x: vic.pos.x, z: vic.pos.z }, takerId: hurtNow ? null : vic.id });
+  startSetPiece(m, { type: 'freekick', team: vic.team, spot: R?.spot ?? { x: vic.pos.x, z: vic.pos.z }, takerId: hurtNow ? null : vic.id });
   return 'stopped';
 }
 

@@ -52,6 +52,12 @@ export const COACH_CHANCES = { on: true };
 export function coachCue(team, e, teamOf, heat = 0, shotTeam = null) {
   const cue = (gesture, time, prio, face) => ({ gesture, time, prio, ...(face ? { face } : {}) });
   switch (e.type) {
+    case 'var_over':
+      if (e.what !== 'goal' || e.ok) return null;
+      return e.team === team ? cue('haende', 2, 3, 'sad') : cue('geballt', 1.6, 3, 'happy');
+    case 'var_check':
+      if (e.what !== 'goal') return null;
+    // falls through
     case 'goal': {
       const sc = e.ownGoal ? 1 - e.team : e.team;
       return sc === team ? cue('faust', 3, 3, 'happy') : heat >= 2 ? cue('abwinken', 2.5, 3, 'angry') : cue('kopfschuetteln', 2.5, 3, 'sad');

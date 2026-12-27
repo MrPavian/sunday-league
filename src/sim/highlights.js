@@ -40,7 +40,7 @@ export function sceneOf(mode, m, big = false) {
   const own = m.manager ? m.coachTeam : m.humanTeam;
   const has = (test) => m.events.some(test);
   const hit =
-    has((e) => e.type === 'goal' || (e.type === 'injury' && e.team === own)) ||
+    has((e) => e.type === 'goal' || (e.type === 'var_check' && (e.what === 'goal' || mode !== 'tore')) || (e.type === 'injury' && e.team === own)) ||
     (mode !== 'tore' && (big || (m.phase === 'setpiece' && m.setPiece?.type === 'penalty'))) ||
     (mode === 'wichtig' && has((e) => isShot(e) || e.type === 'foul' || e.type === 'card'));
   if (hit) return { lead: HIGHLIGHTS.lead, tail: HIGHLIGHTS.tail };
@@ -63,6 +63,7 @@ export function createDirector(match, { mode = 'ganz', replays = false, onHidden
   let until = match.time > 0 ? 0 : steps(HIGHLIGHTS.start); // so lange mindestens live
   let pending = false; // Ereignisse des letzten ungesehenen Schritts warten noch aufs Zeigen
   let shotAt = -1e9;
+  let check = null; // Tor, das der Videoassistent noch prüft
   let goal = null; // Tor, dessen Wiederholung noch kommt
   let replay = null;
   let queue = []; // beste Szenen, die noch kommen
@@ -81,9 +82,12 @@ export function createDirector(match, { mode = 'ganz', replays = false, onHidden
     const minute = () => footballMinute(match, match.time);
     for (const e of match.events) {
       if (isShot(e)) shotAt = rec.n;
+      else if (e.type === 'var_check' && e.what === 'goal') check = { n: rec.n, shotAt, from: from(), side: Math.sign(match.ball.pos.x || 1) };
+      else if (e.type === 'offside') check = null;
       else if (e.type === 'goal') {
-        const g = { n: rec.n, shotAt, from: from(), side: Math.sign(match.ball.pos.x || 1) };
-        if (d.replays) goal = g;
+        const g = check ?? { n: rec.n, shotAt, from: from(), side: Math.sign(match.ball.pos.x || 1) };
+        check = null;
+        if (d.replays) goal = { ...g, due: rec.n + steps(R.wait) };
         best.add({ ...g, goal: true, name: findAnyPlayer(match, e.scorerId)?.name ?? '', ownGoal: !!e.ownGoal, score: [...match.score], minute: minute() });
       }
     }
@@ -167,7 +171,7 @@ export function createDirector(match, { mode = 'ganz', replays = false, onHidden
         const s = advance(input);
         if (s) until = Math.max(until, rec.n + steps(s.tail));
       }
-      if (goal && rec.n >= goal.n + steps(R.wait)) startReplay();
+      if (goal && rec.n >= goal.due) startReplay();
       else if (d.mode !== 'ganz' && !goal && rec.n >= until && !mustShow(match)) goAhead();
       return match;
     },
