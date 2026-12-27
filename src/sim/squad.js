@@ -244,11 +244,12 @@ export function substitute(m, out, incoming, { forced = false } = {}) {
   (m.subsUsed ??= [0, 0])[out.team]++;
   // Ausgewechselt (kein Rückwechsel) oder verletzt: Für ihn ist das Spiel vorbei.
   if (out.mustLeave || !rule(m).reentry) out.usedUp = true;
+  const z = m.pitch.halfWidth - 0.6, beside = m.players.filter((p) => p.pos.z === z).length; // wer in dieser Unterbrechung schon dort steht
   Object.assign(incoming, {
     role: out.role,
     home: out.home,
     formationEntry: out.formationEntry,
-    pos: { x: 0, z: m.pitch.halfWidth - 0.6 }, // kommt an der Mittellinie rein
+    pos: { x: beside * 1.3, z }, // kommt an der Mittellinie rein, der nächste daneben (dazwischen steht der Ausgewechselte)
     vel: { x: 0, z: 0 },
     facing: { ...out.facing },
     state: 'normal',
