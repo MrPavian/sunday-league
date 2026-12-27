@@ -59,7 +59,7 @@ Taktik-Kern nutzt die bestätigte, die übrige KI die sofortige (bewusst, aber z
 | 11 | Schiri: Positionierung, Sichtlinien, Vorteil, Konsistenz | 🟡 | Vorteil/Karten ✅; Sicht als Typ-Wahrscheinlichkeit, Schiri-Position ohne Sichtlinienprüfung |
 | 12 | Animation: Motion Matching/Blending, Foot Planting/IK, Kontaktpunkte | 🟡 | Ebenen-System mit Überblendung; fester Standfuß seit 2026-12-23 (`stride.js`); übrige Bewegungen ROADMAP 70 |
 | 13 | Broadcast Director (Schnitte, Modi), räumliches Audio, Crowd | 🟡 | eine Kamera ohne Modi/Schnitte (`CameraRig.js`); Stereo-Panner; Publikum/Bank/Trainer reagieren |
-| 14 | Emergenz, glaubwürdiges Chaos, keine geskripteten Tore/Comebacks | 🟡 | keine Ergebnis-Skripte; Aufholjagd `comeback.js` wirkt über Verhalten (Laufbereitschaft), nicht über Torbonus – zu prüfen; Anteil Zufallstore ungemessen |
+| 14 | Emergenz, glaubwürdiges Chaos, keine geskripteten Tore/Comebacks | 🟡 | keine Ergebnis-Skripte; Aufholjagd `comeback.js` wirkt über Verhalten (Laufbereitschaft), nicht über Torbonus – zu prüfen; Zufallstore 37 % (echt 47, `TAKTIK-KERN-30`) |
 | 15 | Football Turing Test, Telemetrie, Replays | 🟡 | Telemetrie/Analysen und Seeds ✅; kein Bewertungsverfahren mit Videosequenzen |
 | 16 | Kurzformat-Tempo | ⚠ | siehe Kap. 10 |
 
@@ -231,6 +231,8 @@ Kleine, einzeln messbare Schritte; je Schritt Schalter (aus), Messung, Test, Nut
    (`TAKTIK-KERN-28-VAR.md`): Torverteilung gleich, 0,10 Eingriffe je Spiel; an (Nutzerentscheid).
    Dabei aufgefallen: Die KI wechselte zu früh, nie in der Pause und höchstens dreimal (`TAKTIK-KERN-29-WECHSEL.md`).
 13. Emergente Chaos-Ketten messen (Anteil Zufallstore 40–50 %, `TAKTIK-KERN-06`).
+   ✅ **2026-12-27 gemessen** (`TAKTIK-KERN-30-ZUFALLSTORE.md`): 34 % statt 47 %, abgefälschte Tore gab es nicht. `GRAZE` (gestreifte Schüsse) an,
+   jetzt 5,2 % der Tore (echt 4,8), knappe Spiele 73 → 68 % (echt 61; Nutzerentscheid).
 
 **P3 – Präsentation**
 14. Broadcast Director (Modi, Schnitte bei Konter/Flanke/Tor), räumliches Audio, Spieler-Zurufe.

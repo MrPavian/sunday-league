@@ -1085,7 +1085,7 @@ export const SHOT_BLOCK = { on: true, reach: 1, p: 1, out: 0.35 };
 // kein abgefälschtes Tor (0,2 %, echt 4,8 % der Tore, Lames 2018). Mit Schalter GRAZE berührt der Fuß ihn mit Chance p nur: Er fliegt mit
 // anderer Richtung (bis turn Grad), etwas langsamer (keep) und höher oder flacher (up m/s) weiter, der Torwart ist auf dem falschen Fuß.
 // Sonst bleibt es ein Schuss des Schützen; m.grazed merkt sich nur, wer dran war (geht er daneben, gibt es Ecke). Spielwerte.
-export const GRAZE = { on: false, p: 0.35, turn: 15, keep: [0.7, 0.95], up: [-1, 1] };
+export const GRAZE = { on: true, p: 0.35, turn: 15, keep: [0.7, 0.95], up: [-1, 1] };
 function graze(m, c) {
   const { ball, rng } = m, a = (rng.range(-GRAZE.turn, GRAZE.turn) * Math.PI) / 180, k = rng.range(...GRAZE.keep), { x, z } = ball.vel;
   ball.vel.x = (x * Math.cos(a) - z * Math.sin(a)) * k;

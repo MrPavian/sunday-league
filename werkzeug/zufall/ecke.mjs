@@ -1,0 +1,7 @@
+// ecke.mjs <src> <0|1> <von> <n>: Prüfgröße aus tests/corner_runin.test.js für jede Ecke (Abstand zur Zone vor der Ausführung und 0,5 s danach)
+const [dir, on, von, n] = process.argv.slice(2); const I = (f) => import(`file://${dir}/${f}`); const { createMatch, stepMatch } = await I('sim/match.js'), { PITCHES } = await I('sim/pitch.js'), { GRAZE } = await I('sim/actions.js'), { cornerSpots } = await I('sim/ai.js'); GRAZE.on = on === '1'; const D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+for (let seed = +von; seed < +von + +n; seed++) { const m = createMatch({ seed, pitch: PITCHES.grossfeld, human: false }); let b = null;
+  while (m.phase !== 'ended') { stepMatch(m, undefined, 1 / 60); m.events.length = 0; const sp = m.setPiece; if (!sp || sp.type !== 'corner') continue;
+    if (!sp.taken && m.phase === 'setpiece' && !b) { const Z = cornerSpots(m, sp.team), d = (ps) => ps.map((p) => Math.min(...Z.map((z) => D(p.pos, z)))); const att = m.players.filter((p) => p.team === sp.team && p.role !== 'gk' && p.id !== sp.takerId && Math.min(...Z.map((z) => D(p.pos, z))) < 6); b = { sp, d, att, start: d(att) }; }
+    if (b && b.sp === sp && sp.taken && m.time - sp.takenAt > 0.5) { if (b.att.length) console.log(on, seed, mean(b.start).toFixed(3), mean(b.d(b.att)).toFixed(3), b.att.length); b = null; }
+    if (b && b.sp !== sp) b = null; } }
