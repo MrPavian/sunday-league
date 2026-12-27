@@ -21,12 +21,15 @@ export const LIMITED_SUBS = { limit: 4, reentry: false, windows: Infinity }; // 
 export const AMATEUR_SUBS = { limit: 5, reentry: false, windows: Infinity };
 export const PRO_SUBS = { limit: 5, reentry: false, windows: 3 };
 export const BEZIRK_SUBS = AMATEUR_SUBS; // alter Name
-// Späte Wechsel der KI (I5 Torverteilung, Nutzerauftrag 2026-12-10). Schalter SUB_LATE, aus = wie vorher (bitgleich).
-// Diagnose (200 KI-Spiele je Format): Die KI wechselt, sobald einer unter 0,45 Kraft fällt – die Hälfte der Wechsel vor 32 % der
-// Spielzeit, die Bank ist zur Pause meist leer, am Ende fehlen frische Beine. Echt wird fast nur nach der Pause gewechselt.
-// Mit Schalter wechselt die KI vor from · Spielzeit nur in der Halbzeitpause oder wenn einer unter hard Kraft fällt (Verletzte
-// immer). Spielwerte (from 0,5 = nach der Pause, hergeleitet; hard Spielwert).
-export const SUB_LATE = { on: false, from: 0.5, hard: 0.2 };
+// Wechselzeiten der KI (Nutzerauftrag 2026-12-10, neu gemessen 2026-12-27, docs/TAKTIK-KERN-29-WECHSEL.md). Schalter SUB_LATE, aus =
+// bitgleich wie vorher; nur Großfeld. Ohne ihn wechselt die KI, sobald einer unter 0,45 Kraft fällt: zum ersten Mal in Minute 45, nie in
+// der Pause, höchstens dreimal. Vorbild WM 2022 (PMC11308656): Minute 56, 71 und 81, 98 % nach der Pause, 38 % Mehrfachwechsel.
+//  - from: Anteil der Spielzeit, vor dem die KI nur wechselt, wenn einer unter hard Kraft fällt (Verletzte immer).
+//  - pause: Die Erholung der Pause (0,25, match.js) ist beim Wechseln schon gutgeschrieben; so viel höher liegt die Schwelle dann.
+//  - pair: so viele tauscht die KI höchstens in einer Unterbrechung (Profiligen haben nur drei Gelegenheiten).
+// Spielwerte außer from (nach der Pause) und pause (hergeleitet).
+export const SUB_LATE = { on: true, from: 0.5, hard: 0.2, pause: 0.25, pair: 2 };
+const lateOn = (m) => SUB_LATE.on && m.pitch.format >= 11;
 
 // Welche Regel gilt? mode aus den Einstellungen: 'liga' (Freizeitliga frei, ab der Kreisklasse fünf Wechsel, Profiligen
 // zusätzlich drei Gelegenheiten; Freundschaftsspiele frei), 'frei' oder 'begrenzt'.
@@ -176,6 +179,11 @@ export function processSubs(m) {
   for (let team = 0; team < 2; team++) {
     const before = m.subsUsed?.[team] ?? 0;
     processTeam(m, team);
+    // Doppelwechsel: gleich noch einer, wenn eben gewechselt wurde.
+    for (let k = 1, last = before; lateOn(m) && k < SUB_LATE.pair && (m.subsUsed?.[team] ?? 0) > last; k++) {
+      last = m.subsUsed[team];
+      processTeam(m, team);
+    }
     // Eine Gelegenheit verbraucht, wenn in dieser Unterbrechung gewechselt wurde (nicht in der Halbzeit).
     if ((m.subsUsed?.[team] ?? 0) > before && !atHalftime(m) && Number.isFinite(rule(m).windows ?? Infinity)) (m.subWindows ??= [0, 0])[team]++;
   }
@@ -216,9 +224,9 @@ function processTeam(m, team) {
     const onPitch = m.players.filter((p) => p.team === team && p.role !== 'gk');
     const tired = onPitch.reduce((a, b) => (b.stamina < a.stamina ? b : a), onPitch[0]);
     if (!tired) return;
-    if (!human && SUB_LATE.on && m.time < m.duration * SUB_LATE.from && !atHalftime(m) && tired.stamina > SUB_LATE.hard) return;
+    if (!human && lateOn(m) && m.time < m.duration * SUB_LATE.from && !atHalftime(m) && tired.stamina > SUB_LATE.hard) return;
     // Die KI wechselt erst, wenn jemand wirklich platt ist.
-    if (!human && (tired.stamina > 0.45 || m.rng.next() < 0.3)) return;
+    if (!human && (tired.stamina > 0.45 + (lateOn(m) && atHalftime(m) ? SUB_LATE.pause : 0) || m.rng.next() < 0.3)) return;
     // Die KI wechselt nur auf die eigene Position. Gibt es keinen frischen Ersatz dafür, bleibt der Müde draußen
     // (ein Nachbar oder gar ein Feldspieler auf weiter Position wäre mit Abzug oft schlechter als der Müde).
     const fresh = human ? ready : ready.filter((b) => b.stamina > tired.stamina + 0.2 && posGrade(b.position, tired.role) === 'own');

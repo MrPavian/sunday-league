@@ -32,7 +32,7 @@ export const raiseFlag = (m, x) => (m.flag = { i: x > 0 ? 0 : 1, at: m.time });
 // FOURTH, nur Anzeige: Zu Beginn der letzten Spielminute einer Hälfte zeigt er die Nachspielzeit (m.board); Spieldauer und Ablauf bleiben.
 // Minuten: echter Mittelwert je Hälfte (stoppage.js, 2,9 und 5,1), je Tor und Wechsel mehr oder weniger als üblich (typ, gemessen)
 // ½ Minute dazu oder weg (per, Spielwert; Regel 7 nennt beides als Grund).
-export const FOURTH = { on: true, typ: [3, 4], per: 0.5 };
+export const FOURTH = { on: true, typ: [1, 7], per: 0.5 }; // typ: 576 Spiele mit SUB_LATE, 1,06 und 6,81
 export const fourthOn = (m) => FOURTH.on && !!m.officials?.fourth;
 
 const stops = (m) => m.score[0] + m.score[1] + m.subsUsed[0] + m.subsUsed[1];
