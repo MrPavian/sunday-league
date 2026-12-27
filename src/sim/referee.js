@@ -6,6 +6,7 @@ import { SKIN_TONES } from '../data/names.js';
 import { personIdentity, skinIndex } from '../data/origins.js';
 import { hasTrait } from '../data/traits.js';
 import { switchToNearestOnTeam } from './players.js';
+import { REF_VIEW, placeReferee, viewFactor } from './refview.js';
 
 // sees: Sichtchance, cards: Gelbe-Karten-Strenge, dissent: Meckern-Karten, red: Strenge bei groben Fouls (direkte Rote),
 // advantage: Neigung zum Vorteil (Faktor auf FOUL.advantage in fouls.js). Alle Faktoren gewählt, nicht gemessen:
@@ -37,6 +38,7 @@ export function stepReferee(m, dt) {
   const r = m.referee;
   if (!r) return;
   r.cardAnim = Math.max(0, r.cardAnim - dt);
+  if (REF_VIEW.on && REF_VIEW.place) return placeReferee(m, r, dt);
   const { ball, pitch } = m;
   const tx = clamp(ball.pos.x - Math.sign(ball.vel.x || 1) * 5, -pitch.halfLength + 2, pitch.halfLength - 2);
   const tz = clamp(ball.pos.z - 5, -pitch.halfWidth + 1, pitch.halfWidth - 1);
@@ -52,13 +54,14 @@ export function stepReferee(m, dt) {
   r.facing = norm(ball.pos.x - r.pos.x, ball.pos.z - r.pos.z);
 }
 
-// Hat er das Foul gesehen? Je weiter weg, desto unsicherer.
-export function refereeSees(m, spot) {
+// Hat er das Foul von off an vic gesehen? Je weiter weg, desto unsicherer; mit refview.js auch nach Sichtlinie und Blickwinkel.
+export function refereeSees(m, off, vic) {
   const r = m.referee;
   if (!r) return true;
   const t = REF_TRAITS[r.trait];
-  const d = dist2d(r.pos, spot);
-  return m.rng.chance(clamp(t.sees - Math.max(0, d - 12) * 0.02, 0.2, 0.99));
+  const far = t.sees - Math.max(0, dist2d(r.pos, vic.pos) - 12) * 0.02;
+  if (REF_VIEW.on && REF_VIEW.sight) return m.rng.chance(clamp(far * viewFactor(m, off, vic), 0.05, 0.99));
+  return m.rng.chance(clamp(far, 0.2, 0.99));
 }
 
 // Karte nach einem gepfiffenen Foul. severity: 0..1
