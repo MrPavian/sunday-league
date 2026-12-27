@@ -976,8 +976,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Konter und Mauern nicht mehr zu schwach.
     ✅ **Aufbau über außen, 2026-12-27 eingeschaltet** (Großfeld, `src/sim/wideout.js` `WIDE_OUT`, `docs/TAKTIK-KERN-24-LESEN.md`,
     Audit P2-11): Angriffe durch die Mitte 74 → 66 % (echt 20), Tore und Verteilung gleich. Gegner lesen (`READ_OPP`, der wichtigste Mann wird
-    nach und nach zugestellt) gebaut und gemessen, bleibt aus: beides zusammen kostet 0,12 Tore und torreiche Spiele. Offen: Der
-    Trainerbefehl Angriffsseite (links/rechts) kostet etwa ein halbes Tor je Spiel.
+    nach und nach zugestellt) gebaut und gemessen, bleibt aus: beides zusammen kostet 0,12 Tore und torreiche Spiele.
+    ✅ **Trainerbefehl „Über links/rechts“ repariert, 2026-12-27** (Großfeld, `src/sim/sidefocus.js` `SIDE_FOCUS`,
+    `docs/TAKTIK-KERN-25-ANGRIFFSSEITE.md`, `tests/angriffsseite.test.js`): Der Befehl kostete 0,19 Tore je Spiel, jetzt schadet er nicht mehr
+    und lenkt weiter 42 statt 19 % der Angriffe auf die Seite. Offen: Gegen eine schwache Gegnerseite ist noch kein Vorteil gesichert.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
