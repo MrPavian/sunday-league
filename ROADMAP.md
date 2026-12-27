@@ -1161,7 +1161,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     e. **Psyche:** Formtief, Druck, Heimweh, Burnout, Depression als Geschichte mit Hilfe: zuhören, Pause geben, Fachleute einschalten. In einer
        FIFPRO-Umfrage nannten rund 38 % der aktiven Profis Anzeichen von Angst oder Depression
        ([Sky Sports](https://www.skysports.com/football/news/19024/10019698/fifpro-survey-reveals-mental-health-concerns-for-footballers)). Hilfe wirkt langsam, Druck macht es schlimmer.
-    f. **Grenzen (Vorschlag, Nutzer entscheidet):** keine Suizide, keine Kinder und Jugendlichen, kein Tod aktiver Spieler auf dem Platz (dort höchstens
+    f. **Grenzen (Nutzerentscheid 2026-12-27):** keine Suizide, keine Kinder und Jugendlichen, kein Tod aktiver Spieler auf dem Platz (dort höchstens
        ein Zusammenbruch, der gut ausgeht), die eigene Figur stirbt nicht, sondern gibt das Amt ab (`legacy.js`). Keine Witze, keine Einzelheiten zur Ursache.
        Schalter „Schwere Ereignisse“ gilt dann für den ganzen Verein.
     g. **Vorher prüfen:** erst nur rechnen und mitschreiben, nichts anzeigen: 1.000 Karrieren über 20 Saisons, Häufigkeit gegen die Sterbetafel. Sperren:

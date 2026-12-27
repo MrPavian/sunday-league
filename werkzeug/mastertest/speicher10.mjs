@@ -10,7 +10,7 @@ while (spiele < +n && wochen < 40) {
   if (!(await p.$('[data-action="onCoach"]'))) {
     const s = await p.evaluate(() => ({ knoepfe: [...document.querySelectorAll('#club [data-action]')].filter((x) => x.offsetParent && x.tagName === 'BUTTON').map((x) => `${x.dataset.action}:${x.textContent.trim().slice(0, 30)}`).slice(0, 14), kopf: document.querySelector('#club header')?.innerText.slice(0, 120), dialog: [...document.querySelectorAll('dialog[open], [role=dialog]:not([hidden])')].map((x) => x.innerText.slice(0, 160)) }));
     console.log('kein Anpfiff-Knopf', JSON.stringify(s)); await p.screenshot({ path: `${process.env.BILD}-${wochen}.png` });
-    const weiter = await p.evaluate(() => { const k = document.querySelector('[data-action="onNextWeek"], [data-action="breakWeek"], [data-action="onBreakWeek"], [data-action="onSeason"], [data-action="onNextSeason"]'); k?.click(); return k?.dataset.action ?? null; });
+    const weiter = await p.evaluate(() => { const k = document.querySelector('[data-action="onCupSkip"], [data-action="onBreakDone"], [data-action="onNextWeek"], [data-action="breakWeek"], [data-action="onBreakWeek"], [data-action="onSeason"], [data-action="onNextSeason"]'); k?.click(); return k?.dataset.action ?? null; });
     console.log('Weiter mit', weiter); await p.waitForTimeout(1500); if (!weiter) break; continue;
   }
   await L.playCareerMatch(p); spiele++;
