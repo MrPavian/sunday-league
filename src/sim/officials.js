@@ -10,7 +10,7 @@ import { attackDir } from './players.js';
 import { minute90 } from './minute.js';
 import { STOPPAGE, halfSplit } from './stoppage.js';
 
-export const OFFICIALS = { on: true, tight: 0.5, fade: 0.8, out: 0.5 };
+export const OFFICIALS = { on: true, tight: 0.5, fade: 0.8, out: 0.4 };
 
 export const assistantsOn = (m) => OFFICIALS.on && !!m.officials?.assistants;
 

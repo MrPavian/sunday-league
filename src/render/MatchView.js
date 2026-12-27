@@ -2,7 +2,7 @@ import { GET_UP } from '../sim/tackles.js';
 import * as THREE from 'three';
 import { ACRO, TRICKS } from '../sim/tricks.js';
 import { len } from '../core/math.js';
-import { advantageGesture, bumpPlan, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
+import { advantageGesture, bumpPlan, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, warmupTime, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
 import { allPlayers, findAnyPlayer } from '../sim/squad.js';
 import { attackDir, clampWallX } from '../sim/players.js';
 import { plannedSurface } from '../sim/footwork.js';
@@ -1014,8 +1014,9 @@ export class MatchView {
     const next = [];
     const home = match.homeTeam ?? 0;
     for (const team of [home, 1 - home]) {
+      if (!warmupTime(match, team)) continue;
       // Auf dem Ascheplatz (knappstes Budget) wärmt sich mit Tim am Rand nur die Heimmannschaft auf.
-      const picks = warmupPicks(match, team, team === home ? WARMUP_HOME : this.tiger && match.pitch.id === 'ascheplatz' ? 0 : WARMUP_AWAY, this.warmOut);
+      const picks = warmupPicks(match, team, team === home ? WARMUP_HOME : this.tiger && match.pitch.id === 'ascheplatz' ? 0 : WARMUP_AWAY, this.warmOut, this.warm.map((w) => w.id));
       picks.forEach((b, lane) => {
         if (!this.models.has(b.id)) return;
         const old = this.warm.find((w) => w.id === b.id);

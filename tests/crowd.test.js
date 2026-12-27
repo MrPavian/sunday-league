@@ -186,6 +186,25 @@ describe('Zuschauer 2.0', () => {
     }
   });
 
+  it('Kurve: schräg zum Feld sitzen sie an der feldseitigen Kante, schlanke Figuren drehen sich nie bis auf die Kante', () => {
+    const root = new THREE.Group(), facing = -Math.PI / 4; // rechte Kurve: Feld links (−x)
+    root.add(spectatorSlot(createRng(3), { x: 60, z: 0, y: 1, sitting: true, facing, depth: 1.2, rise: 0.5, skew: Math.SQRT2 }));
+    const c = buildCrowd(root, 'stadion'), M = new THREE.Matrix4(), v = new THREE.Vector3();
+    const { position: pos, aPart } = c.body.geometry.attributes;
+    c.body.getMatrixAt(0, M);
+    for (let k = 0; k < pos.count; k++) {
+      if (aPart.getX(k) !== 2 || pos.getY(k) > 0.37 || pos.getX(k) !== 0) continue;
+      expect(v.fromBufferAttribute(pos, k).applyMatrix4(M).x).toBeLessThan(60 - 0.6); // vor der Stufe
+    }
+    const m = match(1);
+    m.ball = { pos: { x: -40, z: -5 } };
+    c.setMatch(m);
+    Object.assign(c, { time: 1 });
+    [c.until[0], c.delay[0], c.type[0]] = [99, 0, TYPES.follow];
+    for (let k = 0; k < 30; k++) c.pose(0);
+    expect(Math.abs(facing + c.yaw[0])).toBeLessThan(1.01); // rad von der Kamera weg
+  });
+
   it('Umgebung: einige wippen von Bein zu Bein, andere folgen dem Ball – nur im Budget', () => {
     const c = buildCrowd(venue(40), 'rasenplatz');
     const m = match(100);

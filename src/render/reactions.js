@@ -4,6 +4,7 @@
 import { bondOf, isBad, isGood } from '../sim/bonds.js';
 import { footOf } from '../sim/habits.js';
 import { assistantsOn } from '../sim/officials.js';
+import { minute90 } from '../sim/minute.js';
 import { attackDir } from '../sim/players.js';
 import { CLIMB, FAN_CLIMB } from '../sim/incidents.js';
 import { GEO } from '../sim/shelter.js';
@@ -132,17 +133,25 @@ export const WARMUP_HOME = 1; // so viele der Heimmannschaft (je Figur ≈ 2 Dra
 export const WARMUP_AWAY = 1; // und so viele des Gasts
 export const WARMUP_LANE = 0.6; // Abstand der Bahnen hinter der Linie (m): zwei Figuren berühren sich im Vorbeilaufen nicht
 
+// Ab wann (Spielminute)? Vorher sitzen alle auf der Bank, außer jemand ist angeschlagen oder ein Wechsel ist angesagt. Spielwert
+// (Nutzerentscheid 2026-12-27); die Regeln nennen keine Zeit (DFB-Fußballregeln 2023/24).
+export const WARMUP_FROM = 25;
+export const warmupTime = (match, team) =>
+  minute90(match) >= WARMUP_FROM || plannedSubs(match, team).length > 0 || match.players.some((p) => p.team === team && (p.mustLeave || p.knock));
+
 // Wer wärmt sich auf? Höchstens count Bankspieler der Mannschaft, die noch eingewechselt werden dürfen:
 // zuerst der geplante Einwechselspieler (Wechsel ist angesagt), dann der, den die KI für den müdesten
 // Feldspieler nehmen würde (gleiche Position), dann der Rest der Bank in Bankreihenfolge.
 // exclude: Ausgewechselte (sie sitzen jetzt, sie wärmen sich nicht gleich wieder auf).
-export function warmupPicks(match, team, count, exclude = null) {
+// keep: wer schon dabei ist – er macht weiter (sonst wechselte die Figur auf der Stelle, sobald ein anderer der Müdeste war).
+export function warmupPicks(match, team, count, exclude = null, keep = []) {
   if (count <= 0 || !match.bench || subsLeft(match, team) <= 0) return [];
   const pool = usableBench(match, team).filter((b) => !exclude?.has(b.id));
   if (!pool.length) return [];
   const out = [];
   const take = (b) => b && !out.includes(b) && out.length < count && out.push(b);
   for (const plan of plannedSubs(match, team)) take(pool.find((b) => b.id === plan.inId));
+  for (const id of keep) take(pool.find((b) => b.id === id));
   let tired = null;
   for (const p of match.players) if (p.team === team && p.role !== 'gk' && (!tired || p.stamina < tired.stamina)) tired = p;
   if (tired) take(pool.find((b) => b.position === tired.role));
@@ -152,7 +161,7 @@ export function warmupPicks(match, team, count, exclude = null) {
 
 // Streifen hinter der Seitenlinie der Gegenseite (z < 0, Kamera steht auf der anderen Seite): von x0 bis x1,
 // neben der Bank der Mannschaft (Mannschaft 0 links, 1 rechts – unabhängig vom Seitenwechsel), lane = Bahn.
-// Auf der Seite des Assistenten (rechts, sim/officials.js) 1 m weiter hinten: Er braucht den Streifen an der Linie.
+// Auf der Seite des Assistenten (rechts, sim/officials.js) 0,48 m weiter hinten, noch vor der Bank (ab 1,5 m): Er braucht den Streifen an der Linie.
 // null, wo es keinen Platz gibt. Maße im Verhältnis zur Platzlänge: Bank steht bei ±5,5·hl/26, Eckfahne bei hl.
 export function warmupSpot(match, team, lane = 0) {
   const { pitch } = match;
@@ -160,7 +169,7 @@ export function warmupSpot(match, team, lane = 0) {
   const s = team === 0 ? -1 : 1;
   const a = s * pitch.halfLength * 0.31;
   const b = s * pitch.halfLength * 0.65;
-  return { x0: Math.min(a, b), x1: Math.max(a, b), z: -pitch.halfWidth - 0.5 - lane * WARMUP_LANE - (team === 1 && assistantsOn(match) ? 1 : 0) };
+  return { x0: Math.min(a, b), x1: Math.max(a, b), z: -pitch.halfWidth - 0.5 - lane * WARMUP_LANE - (team === 1 && assistantsOn(match) ? 0.48 : 0) };
 }
 
 // Ablauf eines Aufwärmers, Dauern in s (gewählt, nicht gemessen: lockeres Traben ist der Hauptteil, dazwischen
