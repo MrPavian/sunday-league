@@ -44,6 +44,8 @@ Echt: [WM 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC11308656/), Minuten aus
 In der Kreisliga (Stufe 6, 144 Spiele) wechselt die KI genauso (53 / 70 / 77). Über alle 720 Spielpaare fallen 0,12 ± 0,11 Tore weniger, die
 Verteilung bleibt.
 
+Abseits (gepfiffen oder übersehen, 216 Spiele): 0,92 je Spiel, vorher 1,14.
+
 ## 4. Offen
 
 - Die KI nutzt drei statt echt viereinhalb Wechsel: Sie wechselt nur Müde aus, und nur auf die eigene Position. Taktische Wechsel gibt es nicht.

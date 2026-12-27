@@ -85,8 +85,9 @@ describe('Abseits', () => {
   });
 
   it('in echten Großfeld-Spielen wird Abseits gepfiffen', () => {
+    // Gut ein Drittel der Spiele bleibt ohne Abseits (216 Spiele, 2026-12-27): bis zu acht ansehen, beim ersten Abseits fertig (Nutzer-OK).
     let offsides = 0;
-    for (const seed of [1, 2]) {
+    for (let seed = 1; seed <= 8 && !offsides; seed++) {
       const m = createMatch({ seed, pitch: PITCHES.grossfeld, human: false, incidents: false });
       while (m.phase !== 'ended') {
         stepMatch(m, undefined, 1 / 60);
