@@ -2412,7 +2412,7 @@
   },
   "schuss-shot-1": {
    "frames": 76,
-   "hash": "69a575086a62512b",
+   "hash": "2fac554ddc2f5212",
    "faces": "neutral,effort,neutral",
    "first": [
     0.8385,
@@ -2437,7 +2437,7 @@
   },
   "schuss-pass-1": {
    "frames": 76,
-   "hash": "938319458cee93ed",
+   "hash": "6829ad05972a9081",
    "faces": "neutral,effort,neutral",
    "first": [
     0.8385,
@@ -2462,7 +2462,7 @@
   },
   "schuss-shot--1": {
    "frames": 76,
-   "hash": "2b03493ec8b21eae",
+   "hash": "aef172c9406f94d8",
    "faces": "neutral,effort,neutral",
    "first": [
     0.8385,
@@ -2487,7 +2487,7 @@
   },
   "schuss-pass--1": {
    "frames": 76,
-   "hash": "ea4de49bb88af959",
+   "hash": "44adec924a17b725",
    "faces": "neutral,effort,neutral",
    "first": [
     0.8385,
@@ -2512,10 +2512,10 @@
   },
   "schuss-sofort": {
    "frames": 24,
-   "hash": "27c27c7439154c79",
+   "hash": "64b03d3e574f1e15",
    "faces": "effort,neutral",
    "first": [
-    0.8446,
+    0.8563,
     0,
     0.0362,
     0.0413,
@@ -2537,7 +2537,7 @@
   },
   "schuss-im-fall": {
    "frames": 12,
-   "hash": "5179b23f559baa38",
+   "hash": "7c373df6849d73fe",
    "faces": "effort",
    "first": [
     0.3,
@@ -2546,7 +2546,7 @@
     0.35,
     -0.4,
     0.35,
-    0.15,
+    -1.0385,
     0.02
    ],
    "last": [
@@ -2556,13 +2556,13 @@
     0.35,
     -0.4,
     0.35,
-    0.15,
+    -1.0381,
     0.02
    ]
   },
   "tw-bereit": {
    "frames": 50,
-   "hash": "a9ae0ab8acd725f1",
+   "hash": "8b5af1878210a512",
    "faces": "neutral,effort",
    "first": [
     0.8446,
@@ -2575,39 +2575,39 @@
     0.1304
    ],
    "last": [
-    0.6759,
+    0.7434,
     0,
     0.4313,
     -0.306,
     -0.366,
     0.9353,
-    -0.488,
-    0.854
+    -0.4935,
+    0.8614
    ]
   },
   "tw-breit": {
    "frames": 30,
-   "hash": "8e4987daab908cf5",
+   "hash": "671c26ebb48686c0",
    "faces": "effort",
    "first": [
-    0.6797,
+    0.7149,
     0,
     0.3973,
     -0.2805,
     -0.429,
     1.0963,
-    -0.572,
-    1.001
+    -0.5741,
+    1.0066
    ],
    "last": [
-    0.6147,
+    0.6278,
     0,
     0.3928,
     -0.2805,
     -0.02,
     1.5765,
-    -0.715,
-    1.1917
+    -0.7186,
+    1.2279
    ]
   },
   "tw-bereit-haelt": {
@@ -2637,7 +2637,7 @@
   },
   "tw-abwurf": {
    "frames": 45,
-   "hash": "112f0cb88b851bee",
+   "hash": "285c8277fb8b38ce",
    "faces": "neutral,effort",
    "first": [
     0.8446,
@@ -2650,7 +2650,7 @@
     0.1304
    ],
    "last": [
-    0.8446,
+    0.8649,
     0,
     0.3065,
     -0.028,
@@ -2662,7 +2662,7 @@
   },
   "tw-abschlag": {
    "frames": 36,
-   "hash": "4f51aa0fab1d8898",
+   "hash": "d567de682a56054d",
    "faces": "effort",
    "first": [
     0.8446,
@@ -2837,7 +2837,7 @@
   },
   "tw-hecht-0-false-1": {
    "frames": 84,
-   "hash": "baa1ad7c82464859",
+   "hash": "9a156a56a4c41865",
    "faces": "effort,neutral",
    "first": [
     0.8446,
@@ -2862,7 +2862,7 @@
   },
   "tw-hecht-1-true--1": {
    "frames": 84,
-   "hash": "bdab0e6bc6056eee",
+   "hash": "14e0cc5b0f7e8ef7",
    "faces": "effort,neutral",
    "first": [
     0.8446,
@@ -2887,7 +2887,7 @@
   },
   "tw-hecht-0.5-false--1": {
    "frames": 84,
-   "hash": "e544047776f18a60",
+   "hash": "03c96820f83b14a7",
    "faces": "effort,neutral",
    "first": [
     0.8446,
@@ -2912,7 +2912,7 @@
   },
   "tw-hecht-0-true-1": {
    "frames": 84,
-   "hash": "ea333188afebf075",
+   "hash": "0e2fd3313a375008",
    "faces": "effort,neutral",
    "first": [
     0.8446,
@@ -2937,7 +2937,7 @@
   },
   "tw-hecht-ohne-high": {
    "frames": 30,
-   "hash": "f3a6c75913fe5aed",
+   "hash": "59bfba7e6181ae6c",
    "faces": "effort",
    "first": [
     0.8446,
@@ -2950,11 +2950,11 @@
     0
    ],
    "last": [
-    0.3209,
+    0.3342,
     0,
     0.2,
     -0.028,
-    -2.2,
+    -2.1028,
     0.2,
     -0.3,
     1.2
@@ -2962,7 +2962,7 @@
   },
   "tw-hecht-abpraller": {
    "frames": 60,
-   "hash": "3ac90289384458ad",
+   "hash": "8b29c282da78977c",
    "faces": "effort,surprised",
    "first": [
     0.8446,
@@ -3012,7 +3012,7 @@
   },
   "tw-ducken": {
    "frames": 30,
-   "hash": "83441fef305935e4",
+   "hash": "c0eb81273387d132",
    "faces": "surprised",
    "first": [
     0.8441,
@@ -3112,7 +3112,7 @@
   },
   "tw-fangen-tief": {
    "frames": 36,
-   "hash": "069a4e306286ddd4",
+   "hash": "8f44d06c3f5c77a1",
    "faces": "neutral",
    "first": [
     0.8446,
@@ -3187,7 +3187,7 @@
   },
   "einwurf": {
    "frames": 80,
-   "hash": "70d1f11f8d8ff495",
+   "hash": "dc166b63040b679c",
    "faces": "effort",
    "first": [
     0.8397,
@@ -3212,7 +3212,7 @@
   },
   "einwurf-sofort": {
    "frames": 30,
-   "hash": "f36a5d0d8b46df7a",
+   "hash": "1a70bd3ecd266229",
    "faces": "effort",
    "first": [
     0.8446,
@@ -3262,10 +3262,10 @@
   },
   "kopfball-anlauf": {
    "frames": 50,
-   "hash": "8eee4d98599d938b",
+   "hash": "766075bd9c16ad33",
    "faces": "effort",
    "first": [
-    0.839,
+    0.8879,
     0,
     -0.0005,
     -0.0005,
@@ -3275,7 +3275,7 @@
     0.8005
    ],
    "last": [
-    0.8445,
+    0.8917,
     0,
     0.0712,
     0.0812,
@@ -3287,7 +3287,7 @@
   },
   "kopfball-hoch": {
    "frames": 24,
-   "hash": "7699dcd82ff15bf6",
+   "hash": "41db1f5c370b331f",
    "faces": "effort",
    "first": [
     1.1646,
@@ -3300,7 +3300,7 @@
     1.1
    ],
    "last": [
-    0.8444,
+    0.8915,
     0,
     0.0712,
     0.0812,
@@ -3312,10 +3312,10 @@
   },
   "kopfball-anlauf-nur": {
    "frames": 26,
-   "hash": "cbf3797ca533e59e",
+   "hash": "fb015e03a1b944bb",
    "faces": "effort",
    "first": [
-    0.8451,
+    0.8912,
     0,
     -0.0005,
     -0.0005,
@@ -3337,45 +3337,45 @@
   },
   "trick-uebersteiger-1": {
    "frames": 30,
-   "hash": "ab99e5b50d3392b8",
+   "hash": "248e57523c58f9da",
    "faces": "effort",
    "first": [
-    0.8417,
+    0.8697,
     0,
     0.0637,
     0.25,
     -0.2,
     0.7,
-    0,
+    -0.002,
     0.45
    ],
    "last": [
-    0.8435,
+    0.8707,
     0,
     0.0592,
     0.25,
     -0.2,
     0.7,
     0,
-    0
+    0.1803
    ]
   },
   "trick-uebersteiger--1": {
    "frames": 30,
-   "hash": "0d57e9c537ce639e",
+   "hash": "8cc2f2ecc429e27e",
    "faces": "effort",
    "first": [
-    0.8417,
+    0.8697,
     0,
     0.0637,
     0.25,
     -0.2,
     0.7,
     0.05,
-    0
+    0.1802
    ],
    "last": [
-    0.8435,
+    0.8719,
     0,
     0.0592,
     0.25,
@@ -3387,10 +3387,10 @@
   },
   "trick-hacke-1": {
    "frames": 30,
-   "hash": "b39e927e64c03252",
+   "hash": "279ea0c1a853e427",
    "faces": "effort",
    "first": [
-    0.8417,
+    0.8534,
     0,
     0,
     0.3,
@@ -3400,7 +3400,7 @@
     0.3
    ],
    "last": [
-    0.8435,
+    0.8525,
     0,
     0,
     0.3,
@@ -3412,35 +3412,35 @@
   },
   "trick-hacke--1": {
    "frames": 30,
-   "hash": "27f937852ab67354",
+   "hash": "763b8fb1c08b0ece",
    "faces": "effort",
    "first": [
-    0.8417,
+    0.8535,
     0,
     0,
     0.3,
     0.2,
     0.5,
     -0.1,
-    0
+    0.0282
    ],
    "last": [
-    0.8435,
+    0.8544,
     0,
     0,
     0.3,
     0.2,
     0.5,
     -0.1,
-    0
+    0.0404
    ]
   },
   "trick-jayjay-1": {
    "frames": 30,
-   "hash": "25af296677f26415",
+   "hash": "fe4ee1227cc514ea",
    "faces": "effort",
    "first": [
-    0.8417,
+    0.8698,
     0,
     0,
     0.1,
@@ -3450,22 +3450,22 @@
     0
    ],
    "last": [
-    0.8435,
+    0.8707,
     0,
     0,
     0.1,
     -0.3,
     0,
     0.45,
-    0
+    0.1804
    ]
   },
   "trick-jayjay--1": {
    "frames": 30,
-   "hash": "fd7f114ee326f232",
+   "hash": "f23f3139e51a93b0",
    "faces": "effort",
    "first": [
-    0.8417,
+    0.8697,
     0,
     0,
     0.1,
@@ -3475,7 +3475,7 @@
     0.7
    ],
    "last": [
-    0.8435,
+    0.8688,
     0,
     0,
     0.1,
@@ -3487,45 +3487,45 @@
   },
   "trick-zidane-1": {
    "frames": 30,
-   "hash": "08299af77c17dfa4",
+   "hash": "1414e80ac3b8e9b4",
    "faces": "effort",
    "first": [
-    0.8417,
+    0.888,
     0,
     0.0637,
     0.3,
     -0.1,
     0,
-    0,
+    -0.002,
     0
    ],
    "last": [
-    0.8435,
+    0.8871,
     0,
     0.0592,
     0.3,
     -0.1,
     0,
-    0,
+    -0.0161,
     0
    ]
   },
   "trick-zidane--1": {
    "frames": 30,
-   "hash": "b9a78f471b9d6d5a",
+   "hash": "5514958823fa0fa8",
    "faces": "effort",
    "first": [
-    0.8417,
+    0.8881,
     0,
     0.0637,
     0.3,
     -0.1,
     0,
     0,
-    0
+    0.0322
    ],
    "last": [
-    0.8435,
+    0.8891,
     0,
     0.0592,
     0.3,
@@ -3537,7 +3537,7 @@
   },
   "trick-im-schuss": {
    "frames": 10,
-   "hash": "df997fffad25898e",
+   "hash": "abed2cbee276b71f",
    "faces": "effort",
    "first": [
     0.8248,
@@ -3562,10 +3562,10 @@
   },
   "ausgetrickst": {
    "frames": 30,
-   "hash": "1eced8547d13f01b",
+   "hash": "98da8309d6101aec",
    "faces": "surprised",
    "first": [
-    0.8446,
+    0.8518,
     0,
     0.0537,
     -0.028,
@@ -3575,7 +3575,7 @@
     0.0016
    ],
    "last": [
-    0.8446,
+    0.852,
     0,
     0.0357,
     -0.028,
@@ -3587,7 +3587,7 @@
   },
   "zweikampf-0.5-0-0": {
    "frames": 30,
-   "hash": "5d8c525199b26217",
+   "hash": "5370df4fce990107",
    "faces": "neutral,effort",
    "first": [
     0.8397,
@@ -3600,7 +3600,7 @@
     0.2901
    ],
    "last": [
-    0.7797,
+    0.7934,
     0,
     0.2933,
     -0.1853,
@@ -3612,7 +3612,7 @@
   },
   "zweikampf--1.2-0-1": {
    "frames": 30,
-   "hash": "c3bb4578d5b6da49",
+   "hash": "6fdf370781f503fe",
    "faces": "neutral,effort",
    "first": [
     0.8397,
@@ -3625,7 +3625,7 @@
     0.2901
    ],
    "last": [
-    0.7497,
+    0.7934,
     0,
     0.4433,
     -0.1853,
@@ -3637,7 +3637,7 @@
   },
   "zweikampf-2.8-1-0": {
    "frames": 30,
-   "hash": "9ccad4ab36a51829",
+   "hash": "2aba235f23db2549",
    "faces": "neutral,effort",
    "first": [
     0.8397,
@@ -3650,7 +3650,7 @@
     0.2901
    ],
    "last": [
-    0.7797,
+    0.7934,
     0,
     0.3933,
     -0.1853,
@@ -3662,7 +3662,7 @@
   },
   "zweikampf--0.1-0.5-0.5": {
    "frames": 30,
-   "hash": "f09cabec6094f23f",
+   "hash": "6f2814ea6e89863b",
    "faces": "neutral,effort",
    "first": [
     0.8397,
@@ -3675,7 +3675,7 @@
     0.2901
    ],
    "last": [
-    0.7647,
+    0.7934,
     0,
     0.3808,
     -0.1853,
@@ -3687,7 +3687,7 @@
   },
   "kontakt-1": {
    "frames": 24,
-   "hash": "b7e5a102f95e8940",
+   "hash": "c254c7a674d4de7c",
    "faces": "pain",
    "first": [
     0.8385,
@@ -3712,7 +3712,7 @@
   },
   "kontakt--1": {
    "frames": 24,
-   "hash": "ff3342f3da6a0f38",
+   "hash": "f63242a3f77d5bb7",
    "faces": "pain",
    "first": [
     0.8385,
@@ -3737,7 +3737,7 @@
   },
   "graetsche": {
    "frames": 32,
-   "hash": "ff3f260ad5b6e090",
+   "hash": "427ddc04e14ff58e",
    "faces": "effort",
    "first": [
     0.8362,
@@ -3756,13 +3756,13 @@
     0.35,
     -0.4,
     0.35,
-    0.15,
+    -1.0353,
     0.02
    ]
   },
   "graetsche-ohne-slide": {
    "frames": 6,
-   "hash": "5699aa421a6a283c",
+   "hash": "ea5010faf40b5c94",
    "faces": "effort",
    "first": [
     0.3,
@@ -3771,7 +3771,7 @@
     0.35,
     -0.4,
     0.35,
-    0.15,
+    -1.0455,
     0.02
    ],
    "last": [
@@ -3781,7 +3781,7 @@
     0.35,
     -0.4,
     0.35,
-    0.15,
+    -1.0411,
     0.02
    ]
   },
@@ -3812,7 +3812,7 @@
   },
   "gefoult": {
    "frames": 8,
-   "hash": "f22188b09490075d",
+   "hash": "f88713786830bc5f",
    "faces": "pain",
    "first": [
     0.2,
@@ -3837,7 +3837,7 @@
   },
   "sim-poke": {
    "frames": 10,
-   "hash": "d4a712d5282fb15b",
+   "hash": "421bea1c7523acc3",
    "faces": "neutral,effort",
    "first": [
     0.8446,
@@ -3862,7 +3862,7 @@
   },
   "aufstehen-tackle-1": {
    "frames": 30,
-   "hash": "07d70fe61006b796",
+   "hash": "2edb307041dfe287",
    "faces": "effort",
    "first": [
     0.3,
@@ -3871,11 +3871,11 @@
     0.35,
     -0.4,
     0.35,
-    0.15,
+    -1.0416,
     0.02
    ],
    "last": [
-    0.8446,
+    0.8879,
     0,
     0,
     0,
@@ -3887,7 +3887,7 @@
   },
   "aufstehen-tackle--1": {
    "frames": 30,
-   "hash": "07d70fe61006b796",
+   "hash": "2edb307041dfe287",
    "faces": "effort",
    "first": [
     0.3,
@@ -3896,11 +3896,11 @@
     0.35,
     -0.4,
     0.35,
-    0.15,
+    -1.0416,
     0.02
    ],
    "last": [
-    0.8446,
+    0.8879,
     0,
     0,
     0,
@@ -3912,7 +3912,7 @@
   },
   "aufstehen-down-1": {
    "frames": 30,
-   "hash": "6f07a9d5dbe6d5e3",
+   "hash": "a3fe7c2810019204",
    "faces": "pain",
    "first": [
     0.2,
@@ -3925,7 +3925,7 @@
     0.35
    ],
    "last": [
-    0.8446,
+    0.8879,
     0,
     0,
     0,
@@ -3937,7 +3937,7 @@
   },
   "aufstehen-down--1": {
    "frames": 30,
-   "hash": "6f07a9d5dbe6d5e3",
+   "hash": "a3fe7c2810019204",
    "faces": "pain",
    "first": [
     0.2,
@@ -3950,7 +3950,7 @@
     0.35
    ],
    "last": [
-    0.8446,
+    0.8879,
     0,
     0,
     0,
@@ -3962,7 +3962,7 @@
   },
   "aufstehen-back-1": {
    "frames": 30,
-   "hash": "affe017e75b4e29d",
+   "hash": "c882db61a77bfbc0",
    "faces": "effort",
    "first": [
     0.22,
@@ -3971,11 +3971,11 @@
     0.4,
     0.55,
     1.1,
-    -0.45,
-    1.2
+    -0.6069,
+    1.2419
    ],
    "last": [
-    0.8446,
+    0.8879,
     0,
     0,
     0,
@@ -3987,7 +3987,7 @@
   },
   "aufstehen-back--1": {
    "frames": 30,
-   "hash": "affe017e75b4e29d",
+   "hash": "c882db61a77bfbc0",
    "faces": "effort",
    "first": [
     0.22,
@@ -3996,11 +3996,11 @@
     0.4,
     0.55,
     1.1,
-    -0.45,
-    1.2
+    -0.6069,
+    1.2419
    ],
    "last": [
-    0.8446,
+    0.8879,
     0,
     0,
     0,
@@ -4012,7 +4012,7 @@
   },
   "aufstehen-side-1": {
    "frames": 30,
-   "hash": "3ab5a36c81b1faa2",
+   "hash": "335defb7a84b8e0a",
    "faces": "effort",
    "first": [
     0.25,
@@ -4020,12 +4020,12 @@
     0.15,
     0.1,
     -0.6,
-    0.4,
+    -0.1612,
     -0.5,
     0.75
    ],
    "last": [
-    0.8446,
+    0.8879,
     0,
     0,
     0,
@@ -4037,7 +4037,7 @@
   },
   "aufstehen-side--1": {
    "frames": 30,
-   "hash": "3ab5a36c81b1faa2",
+   "hash": "335defb7a84b8e0a",
    "faces": "effort",
    "first": [
     0.25,
@@ -4045,12 +4045,12 @@
     0.15,
     0.1,
     -0.6,
-    0.4,
+    -0.1612,
     -0.5,
     0.75
    ],
    "last": [
-    0.8446,
+    0.8879,
     0,
     0,
     0,
@@ -4062,20 +4062,20 @@
   },
   "aufstehen-crouch-1": {
    "frames": 30,
-   "hash": "382f007e796261e3",
+   "hash": "5ae82cb2cb96f0cb",
    "faces": "effort",
    "first": [
-    0.3,
+    0.3675,
     0,
     0.5,
     0.2,
     -0.4,
     0.35,
-    -0.6,
-    1.7
+    -1.3434,
+    2.5777
    ],
    "last": [
-    0.8446,
+    0.8879,
     0,
     0,
     0,
@@ -4087,20 +4087,20 @@
   },
   "aufstehen-crouch--1": {
    "frames": 30,
-   "hash": "382f007e796261e3",
+   "hash": "5ae82cb2cb96f0cb",
    "faces": "effort",
    "first": [
-    0.3,
+    0.3675,
     0,
     0.5,
     0.2,
     -0.4,
     0.35,
-    -0.6,
-    1.7
+    -1.3434,
+    2.5777
    ],
    "last": [
-    0.8446,
+    0.8879,
     0,
     0,
     0,
@@ -4112,7 +4112,7 @@
   },
   "akrobatik-fallrueck": {
    "frames": 40,
-   "hash": "6b741867fc7009dd",
+   "hash": "8b94178ed25da3af",
    "faces": "effort,neutral",
    "first": [
     0.8446,
@@ -4137,7 +4137,7 @@
   },
   "akrobatik-seitfall": {
    "frames": 40,
-   "hash": "fd91e1510542c6c4",
+   "hash": "c742649aa3857037",
    "faces": "effort,neutral",
    "first": [
     0.8446,
@@ -4162,7 +4162,7 @@
   },
   "akrobatik-state": {
    "frames": 20,
-   "hash": "43d6cd5c0999c5d5",
+   "hash": "178bd9b804cde453",
    "faces": "effort",
    "first": [
     0.8446,
@@ -4175,7 +4175,7 @@
     0.6
    ],
    "last": [
-    0.24,
+    0.2816,
     -1.65,
     -0.15,
     0,
@@ -4212,7 +4212,7 @@
   },
   "foul-sturzRueck-1-0.2-1": {
    "frames": 100,
-   "hash": "24e6f903ef98b7eb",
+   "hash": "deccd0c356f9bb2e",
    "faces": "pain",
    "first": [
     0.8446,
@@ -4225,19 +4225,19 @@
     0
    ],
    "last": [
-    0.8446,
+    0.8881,
     0,
     0,
     0,
     0,
     0.35,
-    0,
+    -0.0161,
     0
    ]
   },
   "foul-sturzRueck--1-0.8-1": {
    "frames": 100,
-   "hash": "085dd8866e57afea",
+   "hash": "c4402313655f3683",
    "faces": "pain",
    "first": [
     0.8446,
@@ -4250,19 +4250,19 @@
     0
    ],
    "last": [
-    0.8446,
+    0.8881,
     0,
     0,
     0,
     0,
     0.35,
-    0,
+    -0.0161,
     0
    ]
   },
   "foul-sturzRueck-1-0.9-0.6": {
    "frames": 100,
-   "hash": "7abca3e394f7349f",
+   "hash": "48b028af743ecbf5",
    "faces": "pain",
    "first": [
     0.8435,
@@ -4275,7 +4275,7 @@
     0.1774
    ],
    "last": [
-    0.8441,
+    0.8921,
     0,
     0.0232,
     -0.0169,
@@ -4287,10 +4287,10 @@
   },
   "foul-taumelRueck-1-0.2-1": {
    "frames": 100,
-   "hash": "775d690392d6a20c",
+   "hash": "ce995dc3ba78720e",
    "faces": "surprised,pain",
    "first": [
-    0.8417,
+    0.8698,
     0,
     0.0637,
     -0.0422,
@@ -4300,22 +4300,22 @@
     0
    ],
    "last": [
-    0.8435,
+    0.8706,
     0,
     0.058,
     -0.0422,
     0,
     0,
     0,
-    0
+    0.1615
    ]
   },
   "foul-taumelRueck--1-0.8-1": {
    "frames": 100,
-   "hash": "d785ba60f0115e76",
+   "hash": "e40f36271b9612be",
    "faces": "surprised,pain",
    "first": [
-    0.8417,
+    0.8698,
     0,
     0.0637,
     -0.0422,
@@ -4325,19 +4325,19 @@
     0
    ],
    "last": [
-    0.8435,
+    0.8706,
     0,
     0.058,
     -0.0422,
     0,
     0,
     0,
-    0
+    0.1615
    ]
   },
   "foul-taumelRueck-1-0.9-0.6": {
    "frames": 100,
-   "hash": "450b199209325d70",
+   "hash": "434f6ff5ba3dd951",
    "faces": "surprised,pain",
    "first": [
     0.8417,
@@ -4350,7 +4350,7 @@
     0.1774
    ],
    "last": [
-    0.8435,
+    0.8622,
     0,
     0.058,
     -0.0422,
@@ -4362,7 +4362,7 @@
   },
   "foul-sturzSeite-1-0.2-1": {
    "frames": 100,
-   "hash": "e1231a21c9d4b7e1",
+   "hash": "1638d4249de1b4ad",
    "faces": "pain",
    "first": [
     0.8446,
@@ -4375,19 +4375,19 @@
     0
    ],
    "last": [
-    0.8446,
+    0.8881,
     0,
     0,
     0,
     0,
     0.35,
-    0,
+    -0.0161,
     0
    ]
   },
   "foul-sturzSeite--1-0.8-1": {
    "frames": 100,
-   "hash": "034ce90611ba3c01",
+   "hash": "0c0c717247d14eb2",
    "faces": "pain",
    "first": [
     0.8446,
@@ -4400,19 +4400,19 @@
     0
    ],
    "last": [
-    0.8446,
+    0.8881,
     0,
     0,
     0,
     0,
     0.35,
-    0,
+    -0.0161,
     0
    ]
   },
   "foul-sturzSeite-1-0.9-0.6": {
    "frames": 100,
-   "hash": "a092e8357772426d",
+   "hash": "b832c18209cdc3dd",
    "faces": "pain",
    "first": [
     0.8435,
@@ -4425,7 +4425,7 @@
     0.1774
    ],
    "last": [
-    0.8441,
+    0.8921,
     0,
     0.0232,
     -0.0169,
@@ -4437,45 +4437,45 @@
   },
   "foul-taumelSeite-1-0.2-1": {
    "frames": 100,
-   "hash": "d78db29502fdd63b",
+   "hash": "dc3c59331a21a2a0",
    "faces": "surprised,pain",
    "first": [
-    0.8417,
+    0.8502,
     0,
     0.0637,
     -0.0422,
     -0.2,
     0,
     -0.0496,
-    0
+    0.0322
    ],
    "last": [
-    0.8435,
+    0.851,
     0,
     0.058,
     -0.0422,
     -0.2,
     0,
     -0.049,
-    0
+    0.1764
    ]
   },
   "foul-taumelSeite--1-0.8-1": {
    "frames": 100,
-   "hash": "edf5430303e99e0b",
+   "hash": "5b3c197b04ebb330",
    "faces": "surprised,pain",
    "first": [
-    0.8417,
+    0.8501,
     0,
     0.0637,
     -0.0422,
     -0.2,
     0,
-    0,
+    -0.0056,
     0.4434
    ],
    "last": [
-    0.8435,
+    0.8493,
     0,
     0.058,
     -0.0422,
@@ -4487,7 +4487,7 @@
   },
   "foul-taumelSeite-1-0.9-0.6": {
    "frames": 100,
-   "hash": "a857a1606243b945",
+   "hash": "603931bd1ceda3dd",
    "faces": "surprised,pain",
    "first": [
     0.8417,
@@ -4512,32 +4512,32 @@
   },
   "foul-sturzVorn-1-0.2-1": {
    "frames": 100,
-   "hash": "299f6636c0d964a3",
+   "hash": "ecc6bd3570362e21",
    "faces": "pain",
    "first": [
-    0.8446,
+    0.888,
     0,
     0,
     0,
     -1.7136,
     0.45,
-    0,
+    -0.0056,
     0
    ],
    "last": [
-    0.8446,
+    0.8881,
     0,
     0,
     0,
     0,
     0.35,
-    0,
+    -0.0161,
     0
    ]
   },
   "foul-sturzVorn--1-0.8-1": {
    "frames": 100,
-   "hash": "e8327d154a746442",
+   "hash": "2ccc2dd0382928d7",
    "faces": "pain",
    "first": [
     0.8446,
@@ -4550,19 +4550,19 @@
     0
    ],
    "last": [
-    0.8446,
+    0.8881,
     0,
     0,
     0,
     0,
     0.35,
-    0,
+    -0.0161,
     0
    ]
   },
   "foul-sturzVorn-1-0.9-0.6": {
    "frames": 100,
-   "hash": "4c55c6f16465a824",
+   "hash": "03226bb99fb98528",
    "faces": "pain",
    "first": [
     0.8435,
@@ -4575,7 +4575,7 @@
     0.1774
    ],
    "last": [
-    0.8441,
+    0.8921,
     0,
     0.0232,
     -0.0169,
@@ -4587,60 +4587,60 @@
   },
   "foul-taumelVorn-1-0.2-1": {
    "frames": 100,
-   "hash": "1d44f632d130d63b",
+   "hash": "d9dc8031d53dcc30",
    "faces": "surprised,pain",
    "first": [
-    0.8417,
+    0.888,
     0,
     0.0637,
     -0.0422,
     0,
     0,
-    0,
+    -0.0056,
     0
    ],
    "last": [
-    0.8435,
+    0.8872,
     0,
     0.058,
     -0.0422,
     0,
     0,
-    0,
+    -0.0139,
     0
    ]
   },
   "foul-taumelVorn--1-0.8-1": {
    "frames": 100,
-   "hash": "cde934802ffe86b4",
+   "hash": "19496d33edc19c96",
    "faces": "surprised,pain",
    "first": [
-    0.8417,
+    0.8881,
     0,
     0.0637,
     -0.0422,
     0,
     0,
     0,
-    0
+    0.0322
    ],
    "last": [
-    0.8435,
+    0.889,
     0,
     0.058,
     -0.0422,
     0,
     0,
     0,
-    0
+    0.1536
    ]
   },
   "foul-taumelVorn-1-0.9-0.6": {
    "frames": 100,
-   "hash": "54db7b2e07e67e3a",
+   "hash": "028a31c400beebab",
    "faces": "surprised,pain",
    "first": [
-    0.8417,
+    0.8697,
     0,
     0.0637,
     -0.0422,
@@ -4650,7 +4650,7 @@
     0.1774
    ],
    "last": [
-    0.8435,
+    0.8915,
     0,
     0.058,
     -0.0422,
@@ -4662,7 +4662,7 @@
   },
   "foul-sturzLuft-1-0.2-1": {
    "frames": 100,
-   "hash": "c2b4ee4138eb07f5",
+   "hash": "7d72728072ea3b85",
    "faces": "pain",
    "first": [
     0.8446,
@@ -4675,19 +4675,19 @@
     0
    ],
    "last": [
-    0.8446,
+    0.8881,
     0,
     0,
     0,
     0,
     0.35,
-    0,
+    -0.0161,
     0
    ]
   },
   "foul-sturzLuft--1-0.8-1": {
    "frames": 100,
-   "hash": "1b0b3c430d4ba35f",
+   "hash": "e20fac00d7988615",
    "faces": "pain",
    "first": [
     0.8446,
@@ -4700,19 +4700,19 @@
     0
    ],
    "last": [
-    0.8446,
+    0.8881,
     0,
     0,
     0,
     0,
     0.35,
-    0,
+    -0.0161,
     0
    ]
   },
   "foul-sturzLuft-1-0.9-0.6": {
    "frames": 100,
-   "hash": "2e63c73e26963aa2",
+   "hash": "87eaee7cdd713d4d",
    "faces": "pain",
    "first": [
     0.8435,
@@ -4725,7 +4725,7 @@
     0.1774
    ],
    "last": [
-    0.8441,
+    0.8921,
     0,
     0.0232,
     -0.0169,
@@ -4737,10 +4737,10 @@
   },
   "foul-taumelLuft-1-0.2-1": {
    "frames": 100,
-   "hash": "63d31deff36c4de8",
+   "hash": "588f01151af8df2a",
    "faces": "surprised,pain",
    "first": [
-    0.8417,
+    0.8698,
     0,
     0.0637,
     -0.0422,
@@ -4750,7 +4750,7 @@
     0
    ],
    "last": [
-    0.8435,
+    0.8706,
     0,
     0.058,
     -0.0422,
@@ -4762,10 +4762,10 @@
   },
   "foul-taumelLuft--1-0.8-1": {
    "frames": 100,
-   "hash": "b1998f153a786b56",
+   "hash": "85c605769e6a01b1",
    "faces": "surprised,pain",
    "first": [
-    0.8417,
+    0.8698,
     0,
     0.0637,
     -0.0422,
@@ -4775,7 +4775,7 @@
     0
    ],
    "last": [
-    0.8435,
+    0.8706,
     0,
     0.058,
     -0.0422,
@@ -4787,7 +4787,7 @@
   },
   "foul-taumelLuft-1-0.9-0.6": {
    "frames": 100,
-   "hash": "2cea54430dc3bebe",
+   "hash": "10a4b80063425c5e",
    "faces": "surprised,pain",
    "first": [
     0.8417,
@@ -4800,7 +4800,7 @@
     0.1774
    ],
    "last": [
-    0.8435,
+    0.8622,
     0,
     0.058,
     -0.0422,
@@ -4812,7 +4812,7 @@
   },
   "foul-ziehen-1-0.2-1": {
    "frames": 100,
-   "hash": "b2e59bf6fc5e21bb",
+   "hash": "b40fb5f2ebf527b1",
    "faces": "effort",
    "first": [
     0.8417,
@@ -4837,7 +4837,7 @@
   },
   "foul-ziehen--1-0.8-1": {
    "frames": 100,
-   "hash": "9ec3be1da846a82e",
+   "hash": "ca1c9572ac160f93",
    "faces": "effort",
    "first": [
     0.8417,
@@ -4862,7 +4862,7 @@
   },
   "foul-ziehen-1-0.9-0.6": {
    "frames": 100,
-   "hash": "e0ed954973d557f3",
+   "hash": "ad8f668a24e2149d",
    "faces": "effort",
    "first": [
     0.8417,
@@ -4887,7 +4887,7 @@
   },
   "foul-festhalten-1-0.2-1": {
    "frames": 100,
-   "hash": "7ee0cd1b7b168789",
+   "hash": "8fd0b28449428b76",
    "faces": "effort",
    "first": [
     0.8417,
@@ -4912,7 +4912,7 @@
   },
   "foul-festhalten--1-0.8-1": {
    "frames": 100,
-   "hash": "7ee0cd1b7b168789",
+   "hash": "8fd0b28449428b76",
    "faces": "effort",
    "first": [
     0.8417,
@@ -4937,7 +4937,7 @@
   },
   "foul-festhalten-1-0.9-0.6": {
    "frames": 100,
-   "hash": "ede48a160ee65747",
+   "hash": "ae5808bfb8214a72",
    "faces": "effort",
    "first": [
     0.8417,
@@ -4962,7 +4962,7 @@
   },
   "foul-schubsen-1-0.2-1": {
    "frames": 100,
-   "hash": "1d9e97274ade93be",
+   "hash": "02e5b9672ce592f6",
    "faces": "effort",
    "first": [
     0.8417,
@@ -4987,7 +4987,7 @@
   },
   "foul-schubsen--1-0.8-1": {
    "frames": 100,
-   "hash": "55f9ebc7da5f420a",
+   "hash": "633271b555aa3a54",
    "faces": "effort",
    "first": [
     0.8417,
@@ -5012,7 +5012,7 @@
   },
   "foul-schubsen-1-0.9-0.6": {
    "frames": 100,
-   "hash": "49c14671266c1b30",
+   "hash": "054ebdd097f0d111",
    "faces": "effort",
    "first": [
     0.8417,
@@ -5037,60 +5037,60 @@
   },
   "foul-schubsenLuft-1-0.2-1": {
    "frames": 100,
-   "hash": "30eeb39f920e7357",
+   "hash": "450365ee63266d52",
    "faces": "effort",
    "first": [
-    0.8417,
+    0.8881,
     0,
     0.0637,
     -0.0422,
     0.0874,
     0.1198,
     0,
-    0
+    0.0322
    ],
    "last": [
-    0.8435,
+    0.889,
     0,
     0.058,
     -0.0422,
     0.0711,
     0.1198,
     0,
-    0
+    0.1405
    ]
   },
   "foul-schubsenLuft--1-0.8-1": {
    "frames": 100,
-   "hash": "f43d988f26778d08",
+   "hash": "f85aa6d24d0753dc",
    "faces": "effort",
    "first": [
-    0.8417,
+    0.8881,
     0,
     0.0637,
     -0.0422,
     0.0874,
     0.1198,
     0,
-    0
+    0.0322
    ],
    "last": [
-    0.8435,
+    0.889,
     0,
     0.058,
     -0.0422,
     0.0711,
     0.1198,
     0,
-    0
+    0.1405
    ]
   },
   "foul-schubsenLuft-1-0.9-0.6": {
    "frames": 100,
-   "hash": "e2b3b7f0bf73fb2c",
+   "hash": "726735226db25e41",
    "faces": "effort",
    "first": [
-    0.8417,
+    0.8697,
     0,
     0.0637,
     -0.0422,
@@ -5100,7 +5100,7 @@
     0.1774
    ],
    "last": [
-    0.8435,
+    0.8915,
     0,
     0.058,
     -0.0422,
@@ -5112,7 +5112,7 @@
   },
   "foul-beinstellen-1-0.2-1": {
    "frames": 100,
-   "hash": "b9ee2b6a1c133fa1",
+   "hash": "febf1b79341c3f7d",
    "faces": "effort",
    "first": [
     0.8417,
@@ -5137,7 +5137,7 @@
   },
   "foul-beinstellen--1-0.8-1": {
    "frames": 100,
-   "hash": "a95f7940ce60b1b6",
+   "hash": "e8abf404ebf6d019",
    "faces": "effort",
    "first": [
     0.8417,
@@ -5162,7 +5162,7 @@
   },
   "foul-beinstellen-1-0.9-0.6": {
    "frames": 100,
-   "hash": "a89b3bb3a1abfaaa",
+   "hash": "02956307bf21fc69",
    "faces": "effort",
    "first": [
     0.8417,
@@ -5187,7 +5187,7 @@
   },
   "foul-wirkungslos": {
    "frames": 46,
-   "hash": "c9b4c753d0ccec7f",
+   "hash": "439a65a00266801f",
    "faces": "neutral,effort,neutral",
    "first": [
     0.8446,
@@ -5487,10 +5487,10 @@
   },
   "geste-wade": {
    "frames": 170,
-   "hash": "a5446eb843cd25f4",
+   "hash": "2612a31edde6ee3d",
    "faces": "pain",
    "first": [
-    0.8056,
+    0.8296,
     0,
     0.7543,
     -0.378,
@@ -5500,7 +5500,7 @@
     1.2
    ],
    "last": [
-    0.7904,
+    0.8295,
     0,
     0.7584,
     -0.378,
@@ -5537,10 +5537,10 @@
   },
   "geste-dehnenL": {
    "frames": 170,
-   "hash": "7c145beb3b415461",
+   "hash": "44d0e997304d691f",
    "faces": "neutral",
    "first": [
-    0.8246,
+    0.8296,
     0,
     0.1043,
     -0.028,
@@ -5550,7 +5550,7 @@
     2.5
    ],
    "last": [
-    0.8246,
+    0.8295,
     0,
     0.1084,
     -0.028,
@@ -5562,10 +5562,10 @@
   },
   "geste-dehnenR": {
    "frames": 170,
-   "hash": "1d473653d15bdd4a",
+   "hash": "35f1b89a10a8e167",
    "faces": "neutral",
    "first": [
-    0.8246,
+    0.8296,
     0,
     0.1043,
     -0.028,
@@ -5575,7 +5575,7 @@
     0.1304
    ],
    "last": [
-    0.8246,
+    0.8294,
     0,
     0.1084,
     -0.028,
@@ -5637,7 +5637,7 @@
   },
   "geste-hopser": {
    "frames": 170,
-   "hash": "fa7cabfe6ea90fba",
+   "hash": "36c15ba1c2a96de5",
    "faces": "neutral",
    "first": [
     0.9009,
@@ -6112,24 +6112,24 @@
   },
   "geste-im-hecht": {
    "frames": 10,
-   "hash": "c58240838f4f78d3",
+   "hash": "1415d4824317d4c6",
    "faces": "effort",
    "first": [
-    0.3333,
+    0.3858,
     0,
     0.0857,
     -0.028,
-    -2.2857,
+    -2.1936,
     0.2,
     -0.0714,
     0.9143
    ],
    "last": [
-    0.3333,
+    0.3858,
     0,
     0.0857,
     -0.028,
-    -2.2857,
+    -2.1936,
     0.2,
     -0.0714,
     0.9143
@@ -6312,27 +6312,27 @@
   },
   "jubel-rutscher-3": {
    "frames": 70,
-   "hash": "6ea8a268709aca07",
+   "hash": "30a8d7cccc2e7ed2",
    "faces": "happy",
    "first": [
-    0.46,
+    0.4605,
     0,
     -0.35,
     -0.35,
     -2.8,
     0.3,
-    -0.05,
-    1.5
+    -0.0477,
+    1.7571
    ],
    "last": [
-    0.46,
+    0.4605,
     0,
     -0.35,
     -0.35,
     -2.8,
     0.3,
-    -0.05,
-    1.5
+    -0.0477,
+    1.757
    ]
   },
   "jubel-trikot-0": {
@@ -6837,7 +6837,7 @@
   },
   "mix-feld": {
    "frames": 400,
-   "hash": "be15d3bcdc3c3c87",
+   "hash": "5028378d82220ecd",
    "faces": "sad,pain,effort,pain,surprised,effort,pain,surprised,neutral,sad,effort,happy,effort,pain,neutral,pain,effort,happy,effort,neutral,pain,effort,surprised,neutral,effort,pain,effort,neutral,happy,pain,effort,happy,angry,neutral,pain,effort,angry,sad,surprised,sad,neutral,effort,neutral,surprised,effort,surprised,effort,angry,pain,sad,effort,angry,effort,angry,neutral,happy,sad,effort,angry,sad,effort,pain,effort,neutral,effort,happy,neutral,effort,sad,happy,effort,sad,effort,sad,pain,effort,happy,effort,sad,neutral,effort,pain,effort,neutral,effort,angry,pain,effort,neutral,angry,effort,pain,effort,pain,neutral,angry,effort,happy,effort,sad,effort,surprised,pain,happy,effort,happy,effort,pain,effort,happy,surprised,effort,happy,effort,pain,angry,neutral,pain,effort,pain,effort,sad,effort,sad,angry,effort,pain,effort,pain,neutral,happy,effort,sad,effort,neutral,effort,sad,effort,neutral,effort,happy,effort,neutral,surprised,effort,sad,neutral,happy,effort,happy,surprised,happy,effort,surprised,effort,sad,neutral,pain,effort,sad,effort,surprised,effort,happy,angry,effort,angry,effort,happy,effort,sad,neutral,effort,pain,angry,effort,neutral,pain,effort,happy,effort,pain,surprised,effort,happy,sad,pain,sad,effort,neutral,pain,effort,pain,surprised,effort,sad,effort,pain,sad,effort,pain,sad,effort,sad,effort,angry,effort,surprised,effort,surprised,neutral,effort,pain,effort,angry,effort,surprised,effort,angry,effort,sad,pain,effort,pain,surprised,pain,effort,happy,neutral,effort,happy,effort,happy,effort,neutral,effort,happy,effort,surprised,effort,pain,surprised,effort,neutral,angry,surprised,effort,pain,effort,surprised,sad,effort,surprised,effort,pain,neutral,sad,neutral,effort,neutral,angry,effort,angry,effort,happy,effort,neutral,pain,effort,angry,surprised,effort,pain,happy,effort,happy,sad,effort,neutral,sad,exhausted,effort,angry,sad,effort,happy,effort",
    "first": [
     0.8446,
@@ -6850,22 +6850,22 @@
     0.1304
    ],
    "last": [
-    0.7813,
+    0.8107,
     0,
     0.2574,
     -0.0507,
     -0.8789,
     0.1582,
-    -0.2233,
+    -0.2253,
     0.3908
    ]
   },
   "mix-keeper": {
    "frames": 400,
-   "hash": "9c71d17c00095460",
+   "hash": "17208d89e324b572",
    "faces": "effort,angry,effort,sad,effort,sad,effort,pain,happy,surprised,effort,happy,neutral,sad,pain,effort,angry,pain,effort,angry,effort,neutral,effort,sad,pain,effort,pain,effort,surprised,pain,effort,neutral,sad,pain,happy,effort,pain,surprised,effort,sad,effort,surprised,pain,sad,pain,happy,surprised,sad,neutral,effort,pain,angry,surprised,effort,sad,pain,effort,pain,sad,surprised,effort,neutral,happy,sad,effort,sad,effort,sad,effort,surprised,angry,pain,effort,sad,effort,angry,pain,effort,happy,pain,effort,surprised,angry,effort,pain,sad,pain,effort,happy,surprised,sad,effort,surprised,effort,neutral,effort,happy,angry,happy,sad,pain,effort,pain,angry,pain,sad,effort,sad,effort,pain,happy,effort,pain,effort,happy,sad,pain,neutral,effort,neutral,sad,angry,effort,sad,pain,effort,pain,neutral,happy,effort,surprised,sad,effort,neutral,effort,pain,effort,sad,exhausted,effort,sad,surprised,angry,pain,neutral,effort,sad,effort,surprised,pain,effort,surprised,effort,surprised,effort,surprised,pain,effort,neutral,surprised,sad,happy,surprised,effort,angry,effort,pain,effort,happy,effort,sad,pain,neutral,effort,neutral,pain,happy,sad,angry,effort,happy,pain,sad,surprised,sad,pain,effort,sad,effort,pain,happy,effort,happy,sad,effort,surprised,effort,pain,sad,pain,neutral,effort,pain,sad,angry,effort,neutral,effort,pain,effort,surprised,effort,angry,pain,effort,sad,effort,neutral,effort,pain,effort,sad,neutral,happy,effort,happy,effort,sad,pain,neutral,angry,effort,sad,effort,angry,pain,happy,effort,pain,surprised,pain,sad,effort,angry,neutral,sad,effort,happy,surprised,sad,effort,pain,neutral,effort,pain,happy,effort,neutral,pain,sad,effort,happy,angry,pain,neutral,effort,pain,effort,pain,angry,surprised,effort,pain,neutral,pain,effort,happy,effort,angry,sad,effort,surprised,neutral,effort,pain,neutral,pain,effort,pain,sad,effort,surprised,effort",
    "first": [
-    0.24,
+    0.2816,
     -1.65,
     -0.15,
     0,
@@ -6875,7 +6875,7 @@
     0.6
    ],
    "last": [
-    0.7951,
+    0.8601,
     0,
     0.3167,
     0,
@@ -6887,7 +6887,7 @@
   },
   "mix-schiri": {
    "frames": 400,
-   "hash": "ec26d318321d00a4",
+   "hash": "443887b9a0cbb5f4",
    "faces": "pain,effort,angry,happy,pain,happy,effort,pain,effort,neutral,effort,happy,pain,effort,angry,pain,effort,pain,effort,exhausted,effort,happy,angry,effort,happy,effort,angry,happy,angry,effort,angry,surprised,happy,neutral,angry,effort,pain,effort,sad,effort,neutral,exhausted,effort,sad,pain,effort,happy,effort,pain,effort,pain,effort,sad,neutral,effort,happy,neutral,sad,effort,surprised,pain,effort,angry,effort,neutral,surprised,effort,happy,effort,happy,neutral,effort,neutral,pain,effort,happy,effort,surprised,effort,pain,surprised,effort,pain,effort,neutral,surprised,effort,neutral,happy,pain,neutral,effort,surprised,angry,pain,surprised,pain,surprised,pain,effort,pain,effort,happy,effort,angry,pain,effort,neutral,effort,pain,surprised,effort,pain,effort,sad,happy,effort,pain,effort,sad,effort,pain,effort,pain,happy,effort,happy,surprised,happy,effort,surprised,neutral,effort,pain,effort,pain,sad,pain,angry,sad,effort,sad,effort,happy,neutral,effort,neutral,effort,surprised,effort,neutral,effort,sad,effort,pain,effort,sad,happy,effort,pain,happy,neutral,exhausted,effort,sad,pain,effort,sad,effort,happy,angry,sad,effort,pain,effort,neutral,effort,happy,surprised,happy,effort,happy,effort,happy,effort,happy,angry,pain,effort,angry,pain,effort,happy,pain,neutral,surprised,pain,effort,happy,neutral,effort,happy,angry,effort,neutral,effort,angry,effort,pain,effort,pain,neutral,effort,angry,exhausted,effort,happy,surprised,effort,angry,pain,neutral,happy,effort,happy,pain,effort,pain,effort,happy,effort,surprised,effort,surprised,happy,sad,effort,angry,effort,angry,pain,effort,pain,effort,surprised,happy,effort,angry,neutral,happy,surprised,effort,pain,neutral,effort,neutral,surprised,effort,sad,effort,neutral,pain,happy,effort,pain,effort,angry,effort,sad,pain,happy,effort,surprised,pain,effort,neutral,angry,effort,pain,effort,pain,effort,pain,surprised,sad,angry,sad,angry,effort,happy,effort,pain,sad",
    "first": [
     0.2446,
@@ -6897,7 +6897,7 @@
     0.55,
     1.1,
     -0.55,
-    1.2
+    1.2108
    ],
    "last": [
     0.8663,

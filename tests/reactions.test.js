@@ -1,7 +1,8 @@
 // Reaktionen der Figuren (nur Darstellung): Nach einem vergebenen Schuss greift sich der Schütze an den Kopf
 // oder winkt ab, der Torwart ballt nach der Parade die Faust; beim Tor bilden die Mitspieler eine Traube.
 import { describe, expect, it } from 'vitest';
-import { advantageGesture, BOOK_FOR, CARD_AT, CARD_HOLD, cardGesture, consolers, dribbleCarry, FALL, FALL_TOTAL, foulFrame, foulLayout, foulPlace, foulPlan, isAerial, penaltyGoal, poseTime, refCrowd, variation, walkOffStart, walkOffStep, WALK_MAX, whistleTimes, catchKind, DUEL_FAR, duelPairs, foeBearing, isFumble, kickFoot, THROW_RUN, throwInRun, mateCelebration, punchStyle, refereeSignal, shotReactions, SUB_FIVE, SUB_WALK, subScene, tiredFace, TIRED_SPEED, TIRED_STAMINA, wideStance, crowdCues, isChance, warmupPicks, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_CYCLE, WARMUP_HOME, WARMUP_LANE, WARMUP_PLAN } from '../src/render/reactions.js';
+import { advantageGesture, BOOK_FOR, CARD_AT, CARD_HOLD, cardGesture, consolers, dribbleCarry, FALL, FALL_TOTAL, foulFrame, foulLayout, foulPlace, foulPlan, isAerial, penaltyGoal, poseTime, refCrowd, variation, walkOffStart, walkOffStep, WALK_MAX, whistleTimes, catchKind, DUEL_FAR, duelPairs, foeBearing, isFumble, kickFoot, THROW_RUN, throwInRun, mateCelebration, punchStyle, refereeSignal, shotReactions, SUB_FIVE, SUB_WALK, subScene, tiredFace, TIRED_SPEED, TIRED_STAMINA, wideStance, crowdCues, isChance, warmupPicks, warmupTime, WARMUP_FROM, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_CYCLE, WARMUP_HOME, WARMUP_LANE, WARMUP_PLAN } from '../src/render/reactions.js';
+import { minute90 } from '../src/sim/minute.js';
 import { LIMITED_SUBS } from '../src/sim/squad.js';
 import { attackDir } from '../src/sim/players.js';
 import { createMatch, matchDuration, stepMatch } from '../src/sim/match.js';
@@ -260,6 +261,20 @@ describe('Aufwärmen am Rand', () => {
     expect(warmupPicks(m, 0, 2)).toEqual([]);
     expect(warmupPicks(m, 1, 2).length).toBe(2);
     expect(WARMUP_HOME + WARMUP_AWAY).toBeLessThanOrEqual(4);
+  });
+
+  it('beginnt erst ab Minute 25, vorher nur, wenn jemand angeschlagen ist', () => {
+    const m = mk(5);
+    m.time = 1;
+    expect([0, 1].map((t) => warmupTime(m, t))).toEqual([false, false]);
+    m.players.find((p) => p.team === 1).knock = { kind: 'wade', out: true, time: 1 };
+    expect([0, 1].map((t) => warmupTime(m, t))).toEqual([false, true]);
+    while (minute90(m) < WARMUP_FROM) (expect(warmupTime(m, 0)).toBe(false), (m.time += 1));
+    expect(minute90(m)).toBe(25);
+    expect(warmupTime(m, 0)).toBe(true);
+    const [first, second] = warmupPicks(m, 0, 2);
+    expect(warmupPicks(m, 0, 1, null, [second.id])[0]).toBe(second); // wer dabei ist, macht weiter
+    expect(first).not.toBe(second);
   });
 
   it('verändert die Simulation nicht und liefert im ganzen Spiel nur Bankspieler (kein Feldspieler doppelt)', () => {

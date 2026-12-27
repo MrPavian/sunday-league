@@ -4,6 +4,7 @@
 import { bondOf, isBad, isGood } from '../sim/bonds.js';
 import { footOf } from '../sim/habits.js';
 import { assistantsOn } from '../sim/officials.js';
+import { minute90 } from '../sim/minute.js';
 import { attackDir } from '../sim/players.js';
 import { CLIMB, FAN_CLIMB } from '../sim/incidents.js';
 import { GEO } from '../sim/shelter.js';
@@ -132,17 +133,25 @@ export const WARMUP_HOME = 1; // so viele der Heimmannschaft (je Figur ≈ 2 Dra
 export const WARMUP_AWAY = 1; // und so viele des Gasts
 export const WARMUP_LANE = 0.6; // Abstand der Bahnen hinter der Linie (m): zwei Figuren berühren sich im Vorbeilaufen nicht
 
+// Ab wann (Spielminute)? Vorher sitzen alle auf der Bank, außer jemand ist angeschlagen oder ein Wechsel ist angesagt. Spielwert
+// (Nutzerentscheid 2026-12-27); die Regeln nennen keine Zeit (DFB-Fußballregeln 2023/24).
+export const WARMUP_FROM = 25;
+export const warmupTime = (match, team) =>
+  minute90(match) >= WARMUP_FROM || plannedSubs(match, team).length > 0 || match.players.some((p) => p.team === team && (p.mustLeave || p.knock));
+
 // Wer wärmt sich auf? Höchstens count Bankspieler der Mannschaft, die noch eingewechselt werden dürfen:
 // zuerst der geplante Einwechselspieler (Wechsel ist angesagt), dann der, den die KI für den müdesten
 // Feldspieler nehmen würde (gleiche Position), dann der Rest der Bank in Bankreihenfolge.
 // exclude: Ausgewechselte (sie sitzen jetzt, sie wärmen sich nicht gleich wieder auf).
-export function warmupPicks(match, team, count, exclude = null) {
+// keep: wer schon dabei ist – er macht weiter (sonst wechselte die Figur auf der Stelle, sobald ein anderer der Müdeste war).
+export function warmupPicks(match, team, count, exclude = null, keep = []) {
   if (count <= 0 || !match.bench || subsLeft(match, team) <= 0) return [];
   const pool = usableBench(match, team).filter((b) => !exclude?.has(b.id));
   if (!pool.length) return [];
   const out = [];
   const take = (b) => b && !out.includes(b) && out.length < count && out.push(b);
   for (const plan of plannedSubs(match, team)) take(pool.find((b) => b.id === plan.inId));
+  for (const id of keep) take(pool.find((b) => b.id === id));
   let tired = null;
   for (const p of match.players) if (p.team === team && p.role !== 'gk' && (!tired || p.stamina < tired.stamina)) tired = p;
   if (tired) take(pool.find((b) => b.position === tired.role));

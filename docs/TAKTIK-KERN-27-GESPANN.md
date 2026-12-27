@@ -15,8 +15,8 @@ Nutzerwunsch 2026-12-27: „In höheren Ligen helfen Seitenlinienschiri und 4. O
 ## 2. Assistenten
 
 Zwei Figuren mit Fahne, je einer pro Hälfte auf gegenüberliegenden Seiten, auf Höhe des vorletzten Verteidigers oder des Balls: langsam im
-Seitschritt mit Blick aufs Feld, sonst im Sprint. Bei Abseits bleiben sie stehen und heben die Fahne. Aufwärmer auf dieser Seite stehen 1 m
-weiter hinten.
+Seitschritt mit Blick aufs Feld, sonst im Sprint. Bei Abseits bleiben sie stehen und heben die Fahne. Aufwärmer auf dieser Seite stehen 0,5 m
+weiter hinten, noch vor der Bank, und laufen sich erst ab Minute 25 warm (Nutzerentscheid 2026-12-27, Spielwert).
 
 **Befund:** Bisher übersah der Schiri jedes Abseits mit 15 % Chance, ob eine Fußspitze oder vier Meter („ohne Linienrichter“, obwohl es
 Abseits nur in Ligen mit Assistenten gibt). Echt lagen Assistenten in der Premier League in
