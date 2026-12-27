@@ -1,7 +1,10 @@
 // Wechselzeiten der KI auf dem Großfeld (SUB_LATE, docs/TAKTIK-KERN-29-WECHSEL.md)
 import { afterEach, describe, expect, it } from 'vitest';
+import { subAtLine, subScene } from '../src/render/reactions.js';
+import { GAP } from '../src/render/spacing.js';
 import { createMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
+import { startSetPiece } from '../src/sim/setpieces.js';
 import { PRO_SUBS, processSubs, SUB_LATE } from '../src/sim/squad.js';
 
 const now = { ...SUB_LATE };
@@ -46,6 +49,23 @@ describe('KI wechselt nach der Pause', () => {
     processSubs(m);
     expect(m.subsUsed).toEqual([2, 2]);
     expect(m.subWindows).toEqual([1, 1]);
+  });
+
+  it('gleichzeitig Eingewechselte stehen nebeneinander, der Ausgewechselte dazwischen', () => {
+    const m = game({ share: 0.6, tired: 0.4 });
+    processSubs(m);
+    const xs = m.players.filter((p) => p.pos.z === m.pitch.halfWidth - 0.6).map((p) => p.pos.x).sort((a, b) => a - b);
+    expect(xs).toHaveLength(4);
+    const all = [...xs, ...xs.map((x) => subScene({ x, z: 1, t: 0 }, 0.01).x)].sort((a, b) => a - b);
+    for (let i = 1; i < all.length; i++) expect(all[i] - all[i - 1]).toBeGreaterThan(GAP);
+  });
+
+  it('beim Anstoß klatscht niemand mitten auf dem Feld ab', () => {
+    const m = game({ share: 0.6, tired: 0.4 });
+    startSetPiece(m, { type: 'kickoff', team: 0 });
+    const inn = m.events.filter((e) => e.type === 'sub').map((e) => m.players.find((p) => p.id === e.inId));
+    expect(inn.length).toBeGreaterThan(0);
+    for (const p of inn) expect(subAtLine(m, p)).toBe(false);
   });
 
   it('ohne Schalter und auf kleineren Plätzen bleibt es bei einem Tausch, auch vor der Pause', () => {

@@ -18,6 +18,12 @@ bitgleich wie vorher, nur Großfeld. Test `tests/wechselzeiten.test.js`.
 
 Die eigene Mannschaft wechselt weiter nur auf Wunsch des Trainers.
 
+Dabei behoben, auf allen Plätzen:
+
+- Wer gleichzeitig eingewechselt wurde, stand rund eine Sekunde im anderen. Jetzt stehen sie nebeneinander (1,3 m), auch die Ausgewechselten.
+- Bei Wechseln zum Anstoß (Pause, nach einem Tor) lief das Abklatschen mitten auf dem Feld. Das entfällt, weil dort schon alle auf ihren Plätzen
+  stehen.
+
 ## 3. Messung
 
 Großfeld, KI gegen KI, je 576 gleiche Spiele mit der Regel der 3. Liga:

@@ -2,7 +2,7 @@ import { GET_UP } from '../sim/tackles.js';
 import * as THREE from 'three';
 import { ACRO, TRICKS } from '../sim/tricks.js';
 import { len } from '../core/math.js';
-import { advantageGesture, bumpPlan, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, warmupTime, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
+import { advantageGesture, bumpPlan, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subAtLine, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, warmupTime, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
 import { allPlayers, findAnyPlayer } from '../sim/squad.js';
 import { attackDir, clampWallX } from '../sim/players.js';
 import { plannedSurface } from '../sim/footwork.js';
@@ -496,12 +496,12 @@ export class MatchView {
       if (e.type === 'added_time') this.fourth?.st.queue.push(boardTime(e.minutes));
       if (e.type === 'sub') {
         this.fourth?.st.queue.push(boardSub(this.models.get(e.outId)?.number ?? '', this.models.get(e.inId)?.number ?? ''));
-        // Abklatschen an der Mittellinie, dann trottet der Ausgewechselte raus.
+        // Abklatschen an der Mittellinie, dann trottet der Ausgewechselte raus (beim Anstoß stehen alle schon auf ihren Plätzen).
         const inc = match.players.find((q) => q.id === e.inId);
         this.warmOut.add(e.outId);
-        if (inc && this.models.has(e.outId)) this.leaving.push({ id: e.outId, x: inc.pos.x, z: inc.pos.z, t: 0 });
+        if (inc && subAtLine(match, inc) && this.models.has(e.outId)) this.leaving.push({ id: e.outId, x: inc.pos.x, z: inc.pos.z, t: 0 });
         const mi = this.models.get(e.inId);
-        if (mi) Object.assign(mi, { reactGesture: 'abklatschen', reactTime: 0.6, gestT: 0 });
+        if (mi && subAtLine(match, inc)) Object.assign(mi, { reactGesture: 'abklatschen', reactTime: 0.6, gestT: 0 });
       }
       // Ballannahme mit Brust oder Oberschenkel (Punkt 27): Ballhöhe im Moment der Berührung.
       if (e.type === 'touch') {

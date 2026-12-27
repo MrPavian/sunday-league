@@ -66,6 +66,7 @@ export function refereeSignal(match, attackDir) {
 
 // Wechsel an der Mittellinie: Der Ausgewechselte steht neben dem Neuen, beide klatschen ab (0,6 s), dann
 // trottet er über die Seitenlinie raus (1,8 s). sub = { x, z, t }; liefert Pose und Ort oder done.
+export const subAtLine = (match, p) => Math.abs(p.pos.z) > match.pitch.halfWidth - 1.5;
 export const SUB_FIVE = 0.6;
 export const SUB_WALK = 1.8;
 export function subScene(sub, dt) {
