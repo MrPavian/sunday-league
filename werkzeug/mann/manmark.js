@@ -16,7 +16,7 @@ import { attackDir, clampToPitch } from './players.js';
 
 export const MAN_MARK = { on: false, minFormat: 11, keep: 3,
   box: { on: true, from: 35, area: 20, side: 22, reach: 9, gap: 1.2, lead: 0, sprint: 2 },
-  press: { on: true, line: 1 / 6, near: 30, reach: 16, lead: 0, sprint: 4, spare: { pressing: 1, sonst: 2 }, n: { pressing: 8 }, gap: { pressing: 1.5, sonst: 4 } } };
+  press: { on: true, line: { pressing: 1 / 6, sonst: 1 / 3 }, near: 30, reach: 16, lead: 0, sprint: 4, spare: { pressing: 2, sonst: 5 }, n: { pressing: 8 }, gap: { pressing: 1.5, sonst: 4 } } };
 
 export const markOn = (m, part) => MAN_MARK.on && MAN_MARK[part].on && (m.pitch.format ?? 5) >= MAN_MARK.minFormat;
 
@@ -26,7 +26,7 @@ export const markOn = (m, part) => MAN_MARK.on && MAN_MARK[part].on && (m.pitch.
 export function manMark(m, team, ownGoal, free, seen) {
   if (!MAN_MARK.on || (m.pitch.format ?? 5) < MAN_MARK.minFormat) return;
   const s = attackDir(m, team), hl = m.pitch.halfLength, { ball } = m, style = m.plan?.[team]?.style;
-  const n = MAN_MARK.press.n[style] ?? 0, high = MAN_MARK.press.on && n > 0 && ball.pos.x * s > hl * MAN_MARK.press.line;
+  const n = MAN_MARK.press.n[style] ?? 0, high = MAN_MARK.press.on && n > 0 && ball.pos.x * s > hl * (MAN_MARK.press.line[style] ?? MAN_MARK.press.line.sonst);
   const deep = !high && MAN_MARK.box.on && dist2d(ball.pos, ownGoal) < MAN_MARK.box.from;
   const old = (m.manOf ??= [{}, {}])[team];
   m.manOf[team] = {};
