@@ -8,6 +8,7 @@ import { commitment, styleOf } from '../plan.js';
 import { LUNG, hasProfile } from '../profiles.js';
 import { BOX_RUN_FROM, LURK_GAP, OFFSIDE_MARGIN, STRETCH, WIDE_LANE, dropK } from './common.js';
 import { COVER_SHIFT } from './team.js';
+import { WIDE_OUT, wideOn } from '../wideout.js';
 import { timedRun } from './decide.js';
 import { baseSpeed } from '../context.js';
 import { SPACE, arrival, control } from '../space.js';
@@ -220,6 +221,8 @@ export function anchor(m, p, possession) {
       const hold = clamp((-cm - 0.15) / 0.6, 0, 1);
       const up = PUSH_UP.on ? PUSH_UP.mid * Math.max(0, cm) : 0; // Aufrücken wirksam (PUSH_UP.mid)
       x = Math.min(Math.max(x * s, bx + (OFFBALL.on && OFFBALL.front ? OFFBALL.fMid : 2) - 5 * hold - six + up), top) * s; // front: offball.js
+      // Aufbau über außen (wideout.js WIDE_OUT.high): Die Außen bieten sich push m vor dem Ball an.
+      if (WIDE_OUT.high && wideOn(m) && Math.abs(p.home.z) > pitch.halfWidth * 0.3 && st.channel !== 'centre') x = Math.min(Math.max(x * s, bx + WIDE_OUT.push), top) * s;
       // Flügelspiel (WING_PLAY.high, wing.js): Ball vor at · halbe Länge – die Außen rücken vor den Ball.
       if (WING_PLAY.high && wingFor(m, st) && bx > pitch.halfLength * WING_PLAY.at && Math.abs(p.home.z) > pitch.halfWidth * 0.3 && st.channel !== 'centre') x = Math.min(Math.max(x * s, bx + WING_PLAY.push), top) * s;
     }

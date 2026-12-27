@@ -39,6 +39,7 @@ import { THROWIN, freeKickChoice, longThrowReady, throwInTarget } from './setpla
 import { opponentNear, topSpeed } from '../context.js';
 import { PERCEPTION, perceiveAll } from '../perception.js';
 import { SPRINT, VOLL, WALL, pressureOn } from '../profiles.js';
+import { WIDE_OUT, wideMan, wideOn } from '../wideout.js';
 
 const BIG_PITCH_HL = 30; // halbe Länge (m), ab der die Schussreichweite gedeckelt wird (Sportplatz, Großfeld, Stadion)
 const BIG_RANGE_CAP = 30; // m: größte Schussreichweite auf großen Plätzen (gemessen, 40 Spiele Großfeld: Median ~24 m, p90 ~28 m)
@@ -751,6 +752,14 @@ function aiDecide(m, p, oppGoal) {
   if (rng.chance(0.05 * st.passRate)) {
     p.pending = { type: 'pass', ttl: 0.3, cone: -0.2, optional: true };
     return;
+  }
+  // Aufbau über außen (wideout.js WIDE_OUT.pass): der freie Mann außen, auch weiter als 16 m weg.
+  if (WIDE_OUT.pass && wideOn(m) && st.channel !== 'centre') {
+    const t = wideMan(m, p);
+    if (t && rng.chance(WIDE_OUT.k)) {
+      p.pending = { type: 'pass', targetId: t.id, ttl: 0.3, cone: -1 };
+      return;
+    }
   }
   // Ballbesitzspiel (possess.js POSSESS.keep): vorn kein Raum – sicherer Pass statt Dribbling in den Gegner.
   // Spielphilosophie (philosophy.js PHIL.keep): auch nur für den Stil, dessen Absicht Ballbesitz ist.

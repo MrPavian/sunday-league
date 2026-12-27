@@ -974,6 +974,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     `tests/deckung_mann.test.js`): Im eigenen Strafraum hat jeder Angreifer seinen Mann (frei stehende 56 → 38 %, echt 38), beim Aufbau des Gegners
     stellt Pressing eng am Mann zu, Offensiv und Kurzpass locker, der Rest deckt Räume. 744 Paarungen: Tore 2,62 → 2,61, Torverteilung näher an echt,
     Konter und Mauern nicht mehr zu schwach.
+    ✅ **Aufbau über außen, 2026-12-27 eingeschaltet** (Großfeld, `src/sim/wideout.js` `WIDE_OUT`, `docs/TAKTIK-KERN-24-LESEN.md`,
+    Audit P2-11): Angriffe durch die Mitte 74 → 68 % (echt 20), Tore und Verteilung gleich. Gegner lesen (`READ_OPP`, der wichtigste Mann wird
+    nach und nach zugestellt) gebaut und gemessen, bleibt aus: beides zusammen kostet 0,12 Tore und torreiche Spiele. Offen: Der
+    Trainerbefehl Angriffsseite (links/rechts) kostet etwa ein halbes Tor je Spiel.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
