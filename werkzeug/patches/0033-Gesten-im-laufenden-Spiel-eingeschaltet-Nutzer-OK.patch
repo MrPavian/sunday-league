@@ -1,0 +1,76 @@
+From 80d366ada85a3a0c28a5cc849abc4fde2aa558d2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 20:36:30 +0000
+Subject: [PATCH 33/33] Gesten im laufenden Spiel eingeschaltet (Nutzer-OK)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+MOTION.talk an; Vergleichshaltung „abwinken“ erneuert (nur diese eine von 192 Bewegungsabläufen ändert sich). ROADMAP 74 g.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                      | 8 ++++----
+ src/render/player/motion.js     | 2 +-
+ tests/fixtures/playermodel.json | 4 ++--
+ 3 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 07f3e10..f087540 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1164,14 +1164,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
+     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
+        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
+-       2026-12-28 gebaut, **aus** (Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder
++       2026-12-28 **eingeschaltet** (Nutzer-OK; Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder
+        Lücke zeigen, Daumen hoch, beruhigen, aufrücken lassen, Arm hoch bei Einwurf und Abseits, klatschen, „Ich war doch frei!“, abwinken,
+        entschuldigen; Zurufe (`calls.js`) bekommen die Geste dazu. So oft wie bei der WM 2022 ([143 Spieler, 33 Spiele](https://pmc.ncbi.nlm.nih.gov/articles/PMC12865708/)):
+        je Spieler und Minute taktisch 2,03, negativ 0,45, positiv 0,23; Innenverteidiger 3,05, Flügel 1,69, Stürmer 1,79, Kapitäne +20 % (dort nicht gesichert).
+        Meckerer, Anführer, Teamchemie, Ruhe am Ball, Torwart, Außenverteidiger, Anlässe, Dauern: Spielwerte. Gemessen (Großfeld, vier
+-       Spiele): alle Gesten 0,33 → 2,5–3,0 je Minute (echt rund 2,8), Abwehr 0,12 → 2,7; Sportplatz 0,54 → 3,5, Halle 0,39 → 3,2.
+-       Beim Einschalten ändert sich die Vergleichshaltung „abwinken“ (`playermodel.json`): Der weiche Übergang verschluckte den Schlag, man
+-       sah ihn kaum. Offen: am Trikot zupfen (kommt mit h).
++       Spiele): alle Gesten 0,33 → 2,5–3,0 je Minute (echt 2,7), Abwehr 0,12 → 2,7; Sportplatz 0,54 → 3,5, Halle 0,39 → 3,2.
++       Vergleichshaltung „abwinken“ (`playermodel.json`) erneuert (Nutzer-OK): Der weiche Übergang verschluckte den Schlag, man sah ihn
++       kaum. Offen: am Trikot zupfen (kommt mit h).
+     h. **Zwischen den Szenen:** Stutzen hochziehen, Schuh binden, trinken, dehnen, Trikot in die Hose, bei Kälte reiben, bei Hitze Wasser
+        über den Kopf; Mauer springt und schützt sich; Einlaufen, Seitenwahl, Mannschaftskreis, Handschlag nach dem Spiel.
+     i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Balljungen, Zuschauer mit Wellen, Schals und Enttäuschung.
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 161d7fc..2d47750 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -18,7 +18,7 @@
+ //   runup – Anlauf bei Freistoß, Ecke und Elfmeter (runup.js).
+ //   shot – eigener Schussstil je Spieler (style.js kickStyle).
+ //   talk – Gesten im laufenden Spiel, je nach Typ (render/talk.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: false };
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/tests/fixtures/playermodel.json b/tests/fixtures/playermodel.json
+index 0332a77..8ca47fa 100644
+--- a/tests/fixtures/playermodel.json
++++ b/tests/fixtures/playermodel.json
+@@ -5337,12 +5337,12 @@
+   },
+   "geste-abwinken": {
+    "frames": 170,
+-   "hash": "d98f1327ded4f115",
++   "hash": "5f3f2aa33ff2b6b4",
+    "faces": "neutral",
+    "first": [
+     0.8417,
+     0,
+-    0.0591,
++    0.0543,
+     -0.028,
+     0,
+     0.35,
+-- 
+2.43.0
+
