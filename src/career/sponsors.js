@@ -3,7 +3,7 @@
 // verärgern – und manchmal will der Chef, dass sein Sohn mitspielt. Verträge laufen 1–3 Saisons,
 // jeder Sponsor hat je Saison einen Wunsch (sponsorwish.js), der Verein kann ablehnen und kündigen.
 import { diff } from './difficulty.js';
-import { tr } from '../core/i18n.js';
+import { num, tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { humanClub, playerOf, table } from './career.js';
 import { adjustMood } from './events.js';
@@ -330,7 +330,7 @@ export function cancelSponsor(career, i) {
     if (pick.length) career.offers.push(makeOffer(rng, rng.pick(pick), s.slot, level));
   }
   career.sponsorNote = cost
-    ? tr(`${bossOf(s)} nimmt die ${cost} € Vertragsstrafe und geht. „Das merkt man sich im Ort."`, `${bossOf(s)} takes the €${cost} penalty and goes. "People in town will remember that."`)
+    ? tr(`${bossOf(s)} nimmt die ${num(cost)} € Vertragsstrafe und geht. „Das merkt man sich im Ort."`, `${bossOf(s)} takes the €${num(cost)} penalty and goes. "People in town will remember that."`)
     : tr(`${bossOf(s)} geht grußlos. „Das merkt man sich im Ort."`, `${bossOf(s)} leaves without a word. "People in town will remember that."`);
   return true;
 }
@@ -362,9 +362,9 @@ export function negotiate(career, i) {
   const boss = bossOf(o);
   o.negotiated = true;
   const run = outcome([
-    { w: p * 3, run: () => ((o.weekly = Math.round(o.weekly * 1.3)), tr(`${boss} lacht: „Ihr habt Mumm." ${o.weekly} € pro Spieltag – 30 % mehr.`, `${boss} laughs: "You've got guts." €${o.weekly} per matchday – 30 % more.`)) },
-    { w: 2, run: () => ((o.weekly = Math.round(o.weekly * 1.1 + 0.5)), tr(`Zäh, aber es geht was: ${o.weekly} € pro Spieltag.`, `Hard going, but there's some movement: €${o.weekly} per matchday.`)) },
-    { w: 1.5, run: () => ((o.bonus = Math.round(o.bonus * 1.5)), (o.weekly = Math.max(1, o.weekly - 1)), tr(`${boss} bietet was anderes an: weniger pro Woche, aber ${o.bonus} € Bonus bei ${goalText(o.goal)}.`, `${boss} offers something different: less per week, but a €${o.bonus} bonus for ${goalText(o.goal)}.`)) },
+    { w: p * 3, run: () => ((o.weekly = Math.round(o.weekly * 1.3)), tr(`${boss} lacht: „Ihr habt Mumm." ${num(o.weekly)} € pro Spieltag – 30 % mehr.`, `${boss} laughs: "You've got guts." €${num(o.weekly)} per matchday – 30 % more.`)) },
+    { w: 2, run: () => ((o.weekly = Math.round(o.weekly * 1.1 + 0.5)), tr(`Zäh, aber es geht was: ${num(o.weekly)} € pro Spieltag.`, `Hard going, but there's some movement: €${num(o.weekly)} per matchday.`)) },
+    { w: 1.5, run: () => ((o.bonus = Math.round(o.bonus * 1.5)), (o.weekly = Math.max(1, o.weekly - 1)), tr(`${boss} bietet was anderes an: weniger pro Woche, aber ${num(o.bonus)} € Bonus bei ${goalText(o.goal)}.`, `${boss} offers something different: less per week, but a €${num(o.bonus)} bonus for ${goalText(o.goal)}.`)) },
     { w: (1 - p) * 3, run: () => tr(`${boss} schüttelt den Kopf: „Mehr ist nicht drin." Das Angebot steht trotzdem.`, `${boss} shakes his head: "That's as far as I go." The offer still stands.`) },
     {
       w: (1 - p) * (o.trait === 'knauserig' ? 2.5 : 1.2),
@@ -373,7 +373,7 @@ export function negotiate(career, i) {
         return tr(`${boss} steht auf: „Dann eben nicht." Das Angebot ist weg.`, `${boss} stands up: "Suit yourselves." The offer is gone.`);
       },
     },
-    { w: o.trait === 'grosszuegig' ? 1 : 0.3, run: () => ((o.weekly += 2), (o.bonus += 20), (o.rel = 65), tr(`${boss} spendiert eine Runde und legt drauf: ${o.weekly} € pro Spieltag, ${o.bonus} € Bonus. „Für den Verein!"`, `${boss} buys a round and adds more: €${o.weekly} per matchday, €${o.bonus} bonus. "For the club!"`)) },
+    { w: o.trait === 'grosszuegig' ? 1 : 0.3, run: () => ((o.weekly += 2), (o.bonus += 20), (o.rel = 65), tr(`${boss} spendiert eine Runde und legt drauf: ${num(o.weekly)} € pro Spieltag, ${num(o.bonus)} € Bonus. „Für den Verein!"`, `${boss} buys a round and adds more: €${num(o.weekly)} per matchday, €${num(o.bonus)} bonus. "For the club!"`)) },
   ]);
   const text = run(career, {}, rng);
   career.sponsorNote = text;
@@ -635,7 +635,7 @@ export const SPONSOR_EVENTS = {
       const rival = rng.pick(pool);
       return { id: s.id, name: s.name, rival: rival.id, rivalName: rival.name, offer: Math.round(s.weekly * 1.4 + 2) };
     },
-    text: (c, ctx) => tr(`${ctx.rivalName} will auf euer Trikot – und bietet ${ctx.offer} € pro Spieltag. Aktuell steht dort ${ctx.name}.`, `${ctx.rivalName} wants to be on your shirt – and offers €${ctx.offer} per matchday. Right now it says ${ctx.name}.`),
+    text: (c, ctx) => tr(`${ctx.rivalName} will auf euer Trikot – und bietet ${num(ctx.offer)} € pro Spieltag. Aktuell steht dort ${ctx.name}.`, `${ctx.rivalName} wants to be on your shirt – and offers €${num(ctx.offer)} per matchday. Right now it says ${ctx.name}.`),
     options: [
       {
         label: tr('Wechseln – Geld ist Geld', 'Switch – money is money'),
@@ -668,8 +668,8 @@ export const SPONSOR_EVENTS = {
       {
         label: tr('Als Druckmittel nutzen', 'Use it as leverage'),
         effect: outcome([
-          { w: 2.5, run: withSponsor((c, ctx, rng, s, boss) => ((s.weekly = Math.round((s.weekly + ctx.offer) / 2)), adjustRel(s, -5), tr(`${boss} zieht zähneknirschend nach: ${s.weekly} € pro Spieltag.`, `${boss} grudgingly matches it halfway: €${s.weekly} per matchday.`))) },
-          { w: 1.5, run: withSponsor((c, ctx, rng, s, boss) => ((s.weekly = ctx.offer), adjustRel(s, 5), tr(`${boss}: „Was die können, kann ich schon lange." ${s.weekly} € pro Spieltag.`, `${boss}: "Anything they can do, I can do better." €${s.weekly} per matchday.`))) },
+          { w: 2.5, run: withSponsor((c, ctx, rng, s, boss) => ((s.weekly = Math.round((s.weekly + ctx.offer) / 2)), adjustRel(s, -5), tr(`${boss} zieht zähneknirschend nach: ${num(s.weekly)} € pro Spieltag.`, `${boss} grudgingly matches it halfway: €${num(s.weekly)} per matchday.`))) },
+          { w: 1.5, run: withSponsor((c, ctx, rng, s, boss) => ((s.weekly = ctx.offer), adjustRel(s, 5), tr(`${boss}: „Was die können, kann ich schon lange." ${num(s.weekly)} € pro Spieltag.`, `${boss}: "Anything they can do, I can do better." €${num(s.weekly)} per matchday.`))) },
           {
             w: 1,
             run: withSponsor((c, ctx, rng, s, boss) => {
@@ -732,10 +732,10 @@ export const SPONSOR_EVENTS = {
       const s = pickSponsor(c, rng, (x) => x.trait === 'ehrgeizig' || x.trait === 'grosszuegig');
       return s && !c.flags?.sponsorPremium ? { id: s.id, name: s.name, boss: bossOf(s), amount: (c.level ?? 1) > 1 ? 60 : 40 } : null;
     },
-    text: (c, ctx) => tr(`${ctx.boss} ist heiß auf Sonntag: „Wenn ihr gewinnt, gibt es ${ctx.amount} € Siegprämie!"`, `${ctx.boss} is fired up for Sunday: "Win and there's a €${ctx.amount} bonus!"`),
+    text: (c, ctx) => tr(`${ctx.boss} ist heiß auf Sonntag: „Wenn ihr gewinnt, gibt es ${num(ctx.amount)} € Siegprämie!"`, `${ctx.boss} is fired up for Sunday: "Win and there's a €${num(ctx.amount)} bonus!"`),
     options: [
       { label: tr('Angenommen!', 'Deal!'), effect: outcome([{ w: 3, run: (c, ctx) => ((c.flags.sponsorPremium = { id: ctx.id, name: ctx.name, amount: ctx.amount, round: c.round }), tr('Prämie angenommen. Die Jungs trainieren plötzlich freiwillig.', 'Bonus accepted. Suddenly the lads are training voluntarily.')) }, { w: 1, run: (c, ctx) => ((c.flags.sponsorPremium = { id: ctx.id, name: ctx.name, amount: ctx.amount, round: c.round }), adjustMood(c, 0.04), tr('Die Gruppe rechnet schon aus, wie viele Kästen das sind.', 'The group is already working out how many crates that is.')) }]) },
-      { label: tr('Doppelt oder nichts', 'Double or nothing'), effect: outcome([{ w: 2, run: (c, ctx) => ((c.flags.sponsorPremium = { id: ctx.id, name: ctx.name, amount: ctx.amount * 2, round: c.round, double: true }), tr(`„Doppelt oder nichts – und bei Niederlage zahlt ihr die Hälfte." Es geht um ${ctx.amount * 2} €.`, `"Double or nothing – and if you lose, you pay half." €${ctx.amount * 2} at stake.`)) }, { w: 1, run: (c, ctx) => (adjustRel(sp(c, ctx), -3), (c.flags.sponsorPremium = { id: ctx.id, name: ctx.name, amount: ctx.amount, round: c.round }), tr(`${ctx.boss} winkt ab: „Übertreibt es nicht." Es bleibt bei ${ctx.amount} €.`, `${ctx.boss} waves it off: "Don't push it." It stays at €${ctx.amount}.`)) }]) },
+      { label: tr('Doppelt oder nichts', 'Double or nothing'), effect: outcome([{ w: 2, run: (c, ctx) => ((c.flags.sponsorPremium = { id: ctx.id, name: ctx.name, amount: ctx.amount * 2, round: c.round, double: true }), tr(`„Doppelt oder nichts – und bei Niederlage zahlt ihr die Hälfte." Es geht um ${num(ctx.amount * 2)} €.`, `"Double or nothing – and if you lose, you pay half." €${num(ctx.amount * 2)} at stake.`)) }, { w: 1, run: (c, ctx) => (adjustRel(sp(c, ctx), -3), (c.flags.sponsorPremium = { id: ctx.id, name: ctx.name, amount: ctx.amount, round: c.round }), tr(`${ctx.boss} winkt ab: „Übertreibt es nicht." Es bleibt bei ${num(ctx.amount)} €.`, `${ctx.boss} waves it off: "Don't push it." It stays at €${num(ctx.amount)}.`)) }]) },
       { label: tr('Danke, wir spielen auch so', 'Thanks, we\'ll play anyway'), effect: outcome([{ w: 2, run: withSponsor((c, ctx, rng, s) => (adjustRel(s, -2), tr('Der Sponsor ist irritiert, aber einverstanden.', 'The sponsor is puzzled, but fine with it.'))) }, { w: 1, run: withSponsor((c, ctx, rng, s, boss) => (adjustRel(s, 4), adjustMood(c, 0.02), tr(`${boss}: „Ehrenamt pur. Respekt."`, `${boss}: "Pure amateur spirit. Respect."`))) }]) },
     ],
   },
@@ -864,7 +864,7 @@ export const SPONSOR_EVENTS = {
       if (!s || c.round < 4 || arenaOf(c)) return null;
       return { id: s.id, name: s.name, boss: bossOf(s), arena: arenaName(s.id), amount: Math.max(30, s.weekly * 5) };
     },
-    text: (c, ctx) => tr(`${ctx.boss} will dem Sportplatz seinen Namen geben: „${ctx.arena}". Dafür gibt es ${ctx.amount} € – und das Schild am Vereinsheim malt er selbst.`, `${ctx.boss} wants to put his name on the ground: "${ctx.arena}". That is worth €${ctx.amount} – and he paints the sign on the clubhouse himself.`),
+    text: (c, ctx) => tr(`${ctx.boss} will dem Sportplatz seinen Namen geben: „${ctx.arena}". Dafür gibt es ${num(ctx.amount)} € – und das Schild am Vereinsheim malt er selbst.`, `${ctx.boss} wants to put his name on the ground: "${ctx.arena}". That is worth €${num(ctx.amount)} – and he paints the sign on the clubhouse himself.`),
     options: [
       {
         label: tr('Verkaufen', 'Sell it'),
@@ -877,7 +877,7 @@ export const SPONSOR_EVENTS = {
       {
         label: tr('Mehr verlangen', 'Ask for more'),
         effect: outcome([
-          { w: 2, run: withSponsor((c, ctx, rng, s) => (nameArena(c, s, Math.round(ctx.amount * 1.5), ctx.arena), adjustRel(s, -4), adjustMood(c, -0.03), tr(`${Math.round(ctx.amount * 1.5)} € – ${bossOf(s)} schluckt, unterschreibt aber. Der Platz heißt jetzt ${ctx.arena}.`, `€${Math.round(ctx.amount * 1.5)} – ${bossOf(s)} gulps but signs. The ground is now called ${ctx.arena}.`))) },
+          { w: 2, run: withSponsor((c, ctx, rng, s) => (nameArena(c, s, Math.round(ctx.amount * 1.5), ctx.arena), adjustRel(s, -4), adjustMood(c, -0.03), tr(`${num(Math.round(ctx.amount * 1.5))} € – ${bossOf(s)} schluckt, unterschreibt aber. Der Platz heißt jetzt ${ctx.arena}.`, `€${num(Math.round(ctx.amount * 1.5))} – ${bossOf(s)} gulps but signs. The ground is now called ${ctx.arena}.`))) },
           { w: 1.5, run: withSponsor((c, ctx, rng, s, boss) => (adjustRel(s, -8), tr(`${boss} zieht das Angebot zurück: „Dann nicht." Der Platz behält seinen Namen.`, `${boss} withdraws the offer: "Then not." The ground keeps its name.`))) },
           { w: 1, run: withSponsor((c, ctx, rng, s) => (nameArena(c, s, ctx.amount * 2, ctx.arena), adjustRel(s, 5), tr(`Das Doppelte! ${bossOf(s)} will unbedingt auf das Schild. Der Platz heißt ${ctx.arena}.`, `Double! ${bossOf(s)} badly wants that sign. The ground is called ${ctx.arena} now.`))) },
         ]),
@@ -898,7 +898,7 @@ export const SPONSOR_EVENTS = {
       const s = pickSponsor(c, rng, (x) => x.slot === 'trikot' || x.slot === 'aermel');
       return s && c.round >= 2 ? { id: s.id, name: s.name, boss: bossOf(s), cost: KIT_COST } : null;
     },
-    text: (c, ctx) => tr(`${ctx.boss} bietet an, einen kompletten neuen Trikotsatz zu stiften (Wert ${ctx.cost} €). „Mit meinem Logo, versteht sich – ein bisschen größer."`, `${ctx.boss} offers to donate a complete new set of shirts (worth €${ctx.cost}). "With my logo, of course – slightly bigger."`),
+    text: (c, ctx) => tr(`${ctx.boss} bietet an, einen kompletten neuen Trikotsatz zu stiften (Wert ${num(ctx.cost)} €). „Mit meinem Logo, versteht sich – ein bisschen größer."`, `${ctx.boss} offers to donate a complete new set of shirts (worth €${num(ctx.cost)}). "With my logo, of course – slightly bigger."`),
     options: [
       {
         label: tr('Dankend annehmen', 'Gladly accept'),
@@ -938,7 +938,7 @@ export const SPONSOR_EVENTS = {
       {
         label: tr('Klausel unterschreiben', 'Sign the clause'),
         effect: outcome([
-          { w: 3, run: withSponsor((c, ctx, rng, s) => ((s.exclusive = true), (s.weekly = Math.ceil(s.weekly * 1.15)), adjustRel(s, 10), tr(`Unterschrieben. Dafür zahlt er 15 % mehr: ${s.weekly} € pro Spieltag. Aus dieser Branche kommt keiner mehr dazu.`, `Signed. He pays 15 % more for it: €${s.weekly} per matchday. Nobody else from that line of business will join.`))) },
+          { w: 3, run: withSponsor((c, ctx, rng, s) => ((s.exclusive = true), (s.weekly = Math.ceil(s.weekly * 1.15)), adjustRel(s, 10), tr(`Unterschrieben. Dafür zahlt er 15 % mehr: ${num(s.weekly)} € pro Spieltag. Aus dieser Branche kommt keiner mehr dazu.`, `Signed. He pays 15 % more for it: €${num(s.weekly)} per matchday. Nobody else from that line of business will join.`))) },
           { w: 1.5, run: withSponsor((c, ctx, rng, s) => ((s.exclusive = true), (s.bonus += 20), adjustRel(s, 10), tr('Unterschrieben, dazu 20 € mehr Bonus. Das Kleingedruckte liest niemand.', 'Signed, plus €20 more bonus. Nobody reads the small print.'))) },
           { w: 1, run: withSponsor((c, ctx, rng, s) => ((s.exclusive = true), book(c, tr('Pflichtgetränke vom Sponsor im Vereinsheim', 'Compulsory sponsor drinks in the clubhouse'), -20), adjustRel(s, 5), tr('Im Kleingedruckten steht, dass das Vereinsheim nur noch seine Ware ausschenkt. Das kostet 20 € Umstellung.', 'The small print says the clubhouse may only serve his goods. Switching costs €20.'))) },
         ]),

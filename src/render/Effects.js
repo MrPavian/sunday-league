@@ -16,9 +16,9 @@ const SURFACE_FX = {
   artificial: { colors: [0x1c1c1c, 0x2c2c2c, 0x48a040], size: 3, life: 0.5, lift: 2, drag: 3, gravity: 7 },
 };
 const WATER = { colors: [0xcfe4f2, 0xe8f2fa, 0xa8c4d8, 0xffffff], // weiß dazu: auf nassem, dunklem Boden besser zu sehen
-  size: 3, life: 0.4, lift: 2.2, drag: 2.5, gravity: 9 };
+  size: 2, life: 0.4, lift: 2.2, drag: 2.5, gravity: 9 };
 // Pulverschnee, den Schritte und Schüsse aufwirbeln.
-const SNOW = { colors: [0xf4f7fb, 0xe2e8f0, 0xffffff], size: 3, life: 0.55, lift: 1.5, drag: 3.2, gravity: 4 };
+const SNOW = { colors: [0xf4f7fb, 0xe2e8f0, 0xffffff], size: 2, life: 0.55, lift: 1.5, drag: 3.2, gravity: 4 };
 // Ball 2.0: kurze helle Aufprall-Pixel (Kopfball, Parade, Pfosten) und Netz-Pixel beim Tor;
 // harter Aufsetzer auf Asphalt/Beton: ein paar graue Körner.
 const IMPACT = { colors: [0xffffff, 0xf2f2e8, 0xe0e4ea], size: 3, life: 0.2, lift: 0.6, drag: 7, gravity: 1 };
@@ -41,10 +41,13 @@ export class Effects {
     const geo = new THREE.BufferGeometry();
     this.pos = new Float32Array(MAX * 3).fill(-10);
     this.col = new Float32Array(MAX * 3);
+    this.size = new Float32Array(MAX).fill(this.fx.size);
     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
-    // Punkte in Pixelgröße – die Kamera ist orthografisch.
-    this.points = new THREE.Points(geo, keepAlpha(new THREE.PointsMaterial({ size: this.fx.size, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 1, depthWrite: false })));
+    geo.setAttribute('size', new THREE.BufferAttribute(this.size, 1));
+    // Punkte in Pixelgröße – die Kamera ist orthografisch. Jede Partikelart hat ihre eigene Größe (Wassertropfen kleiner als Staub).
+    this.points = new THREE.Points(geo, keepAlpha(new THREE.PointsMaterial({ sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 1, depthWrite: false })));
+    this.points.material.onBeforeCompile = (sh) => (sh.vertexShader = sh.vertexShader.replace('uniform float size;', 'attribute float size;'));
     this.points.frustumCulled = false;
     this.points.renderOrder = 2;
     root.add(this.points);
@@ -111,6 +114,7 @@ export class Effects {
       this.col[idx * 3] = this.tmp.r;
       this.col[idx * 3 + 1] = this.tmp.g;
       this.col[idx * 3 + 2] = this.tmp.b;
+      this.size[idx] = kind.size;
     }
   }
 
@@ -120,7 +124,7 @@ export class Effects {
     const w = this.weather;
     if (!w) return false;
     const s = w.state;
-    const snow = s.snow > 0.4;
+    const snow = s.snow > 0.4 && !s.heated;
     if (!snow && s.wet <= 0.35) return false;
     const puddle = !snow && w.inPuddle(x, z);
     const k = (snow ? s.snow : Math.min(1, s.wet)) * s.splash * (puddle ? 1.7 : 1);
@@ -170,7 +174,7 @@ export class Effects {
     // spritzt es beim Sprint und beim scharfen Richtungswechsel, der Ball beim Aufsetzen.
     this.sprintTimer -= dt;
     const wet = this.wet;
-    const snow = (this.weather?.state.snow ?? 0) > 0.4;
+    const snow = (this.weather?.state.snow ?? 0) > 0.4 && !this.weather.state.heated;
     const dusty = this.fx === SURFACE_FX.ash && !wet && !snow;
     for (const p of match.players) {
       const speed = Math.hypot(p.vel.x, p.vel.z);
@@ -215,6 +219,7 @@ export class Effects {
     }
     this.points.geometry.attributes.position.needsUpdate = true;
     this.points.geometry.attributes.color.needsUpdate = true;
+    this.points.geometry.attributes.size.needsUpdate = true;
   }
 
   dispose() {

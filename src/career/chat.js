@@ -271,13 +271,13 @@ export const YES = tr(
 const NO_BY_JOB = tr(
   {
     shift: ['Hab Spätschicht, sorry.', 'Muss Sonntag Dienst schieben.', 'Frühschicht bis 14 Uhr, klappt nicht.'],
-    travel: ['Bin auf Montage in Dortmund.', 'Muss zum Kunden, sorry Leute.', 'Bin erst Montag wieder da.'],
+    travel: ['Bin auf Montage, drei Autobahnen weiter.', 'Muss zum Kunden, sorry Leute.', 'Bin erst Montag wieder da.'],
     Student: ['Klausurphase. Leider.', 'Muss Hausarbeit schreiben (angeblich).'],
     Frührentner: ['Kegeln mit dem Verein, das geht vor.', 'Bin mit meiner Frau im Harz.'],
   },
   {
     shift: ['Late shift, sorry.', 'Working Sunday.', 'Early shift until 2pm, can’t make it.'],
-    travel: ['I’m on a job in Dortmund.', 'Got to see a customer, sorry lads.', 'Not back until Monday.'],
+    travel: ['I’m away on a job, three motorways from here.', 'Got to see a customer, sorry lads.', 'Not back until Monday.'],
     Student: ['Exam season. Sadly.', 'Got an essay to write (apparently).'],
     Frührentner: ['Bowling club, that comes first.', 'Away in the Harz with the wife.'],
   },
@@ -418,6 +418,36 @@ export const NUDGE_NO = tr(
   ['Geht echt nicht, sorry.', 'Nee, wirklich nicht. Nächste Woche!', 'Lass gut sein, ich kann nicht.', 'Hab meiner Mutter versprochen, beim Umzug zu helfen. Geht nicht.', 'Selbst wenn ich wollte – das Auto ist in der Werkstatt.', 'Du kannst fragen, so oft du willst. Nein.', 'Diesmal echt nicht. Ich mach es wieder gut.'],
   ['Really can’t, sorry.', 'No, honestly not. Next week!', 'Leave it, I can’t.', 'Promised my mum I’d help her move. Can’t.', 'Even if I wanted to – the car is in the garage.', 'You can ask as often as you like. No.', 'Really not this time. I’ll make it up to you.'],
 );
+
+// Ab der 3. Liga ist Fußball der Beruf: Es fehlt nur, wer krank ist oder wirklich dringend wegmuss.
+export const PRO_NO = tr(
+  [
+    'Fieber. Der Mannschaftsarzt hat mich nach Hause geschickt.',
+    'Magen-Darm. Der Arzt sagt, ich soll der Kabine fernbleiben.',
+    'Starke Erkältung, der Arzt gibt kein grünes Licht.',
+    'Unser Kind kommt! Bin in der Klinik.',
+    'Virusinfekt. Nächste Woche bin ich wieder da.',
+    'Der Weisheitszahn musste raus. Ein paar Tage Pause, sagt der Arzt.',
+    'Familiäre Sache, ist mit dem Verein abgesprochen.',
+    'Mandelentzündung. Ich darf nicht mal laufen.',
+  ],
+  [
+    'Fever. The team doctor sent me home.',
+    'Stomach bug. The doctor wants me nowhere near the dressing room.',
+    'Heavy cold, the doctor won’t clear me.',
+    'Our baby is on the way! I’m at the hospital.',
+    'A virus. I’ll be back next week.',
+    'Had a wisdom tooth out. A few days off, says the doctor.',
+    'Family matter, agreed with the club.',
+    'Tonsillitis. I’m not even allowed to jog.',
+  ],
+);
+
+// Anteil der Profis, die an einem Spieltag aus anderen Gründen als Verletzung oder Sperre fehlen. HERGELEITET: 1914 Krankheitsfälle
+// auf 1 261 367 Spielertage bei 73 Profivereinen (Bjørneboe u. a. 2016, Br J Sports Med 50:699–702) = 1,5 je 1000 Tage; mit vier
+// Ausfalltagen je Fall (Spielwert) 0,6 %, dazu 0,4 % dringende private Gründe (Spielwert).
+export const PRO_ABSENCE = 0.01;
+export const fulltime = (career) => (career.level ?? 1) >= 10;
 
 export function noReasons(profession) {
   if (SHIFT_JOBS.includes(profession)) return NO_BY_JOB.shift;

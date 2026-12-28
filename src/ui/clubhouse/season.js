@@ -1,6 +1,6 @@
 // SAISON: Tabelle (Pinnwand), Spielplan (Wandkalender), Turniere.
 // Methoden des Vereinsheims (this = Clubhouse), aus Clubhouse.js herausgelöst – Verhalten unverändert.
-import { tr } from '../../core/i18n.js';
+import { num, tr } from '../../core/i18n.js';
 import { button, esc, icon } from '../ds.js';
 import { crestOf, crestSVG } from '../crest.js';
 import { clubById, humanClub, playerOf, seasonOver, table } from '../../career/career.js';
@@ -66,7 +66,7 @@ export const seasonScreens = {
       ? tr(`sechs Runden, jede gegen einen Profiverein · 11 gegen 11 · Runde 1 mit Heimrecht für den Amateur · Samstag`, `six rounds, each against a professional club · 11 v 11 · round 1 at home for the amateurs · Saturday`)
       : tr('K.-o., Heimrecht für den Klassentieferen', 'knockout, home advantage for the lower-league side');
     const prize = sponsorPraemie(c, kind);
-    const prizeLine = `<p class="t-2">${tr('Prämie des Hauptsponsors', 'Main sponsor bonus')}: ${prize ? tr(`${prize.amount} € bei ${kind === 'bund' ? 'Sieg in Runde 1 (danach je Runde weiter)' : 'Pokalsieg'} (${prize.sponsor.name})`, `€${prize.amount} for ${kind === 'bund' ? 'winning round 1 (more for every round after)' : 'winning the cup'} (${prize.sponsor.name})`) : tr('ohne Hauptsponsor keine', 'none without a main sponsor')}</p>`;
+    const prizeLine = `<p class="t-2">${tr('Prämie des Hauptsponsors', 'Main sponsor bonus')}: ${prize ? tr(`${num(prize.amount)} € bei ${kind === 'bund' ? 'Sieg in Runde 1 (danach je Runde weiter)' : 'Pokalsieg'} (${prize.sponsor.name})`, `€${num(prize.amount)} for ${kind === 'bund' ? 'winning round 1 (more for every round after)' : 'winning the cup'} (${prize.sponsor.name})`) : tr('ohne Hauptsponsor keine', 'none without a main sponsor')}</p>`;
     const extra = `<p class="t-2">${tr('Bei Unentschieden', 'If level')}: ${MATCH.pokalExtra ? tr('Verlängerung, dann Elfmeterschießen', 'extra time, then penalties') : tr('direkt Elfmeterschießen', 'straight to penalties')} <small>(${tr('Einstellungen', 'Settings')})</small></p>`;
     const vs = guest ? `<p class="t-2">${tr('Gegner', 'Opponents')}: <b>${guest.name}</b> <small>(${levelName(cup.levels[guest.id], leagueTitle(c, Math.min(MAX_LEVEL, cup.levels[guest.id])))})</small></p>` : '';
     return `<p class="chat-head">${POKALE[kind].name} ${cup.year} · ${POKALE[kind].size === 2 ? '' : `${POKALE[kind].size} ${tr('Vereine', 'clubs')} · `}${rules}</p>${vs}${kind === 'bund' ? bundVenueLine(cup) : ''}${state}${prizeLine}${extra}${rounds.reverse().join('')}`;

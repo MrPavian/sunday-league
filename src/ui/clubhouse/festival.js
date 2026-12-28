@@ -1,6 +1,6 @@
 // Vereinsfest (Planung, Bericht) und Sommerturnier (Einladung) im Vereinsheim.
 // Methoden des Vereinsheims (this = Clubhouse); die Regeln stehen in career/festival.js und career/tournament.js.
-import { tr } from '../../core/i18n.js';
+import { num, tr } from '../../core/i18n.js';
 import { button, esc } from '../ds.js';
 import { crewNeeded, FEST_ORDER, FEST_PARTS, festivalDue, festivalOf, festivalPlan, festivalPreview, festivalSkip, festivalToggle, holdFestival, partCost, volunteers } from '../../career/festival.js';
 import { CUPS, cupOf, summerCupDue, summerCupRunning, summerOffer } from '../../career/tournament.js';
@@ -35,7 +35,7 @@ export const festivalScreens = {
       <div class="ui-chips fest-sum">
         <span class="ui-chip plain">${tr('Kosten', 'Costs')}: <b>${euro(pv.cost)}</b></span>
         <span class="ui-chip plain">${tr('Helfer', 'Helpers')}: <b>${pv.need}/${pv.have}</b></span>
-        <span class="ui-chip plain">${tr('Besucher ca.', 'Visitors approx.')} <b>${pv.visitors}</b></span>
+        <span class="ui-chip plain">${tr('Besucher ca.', 'Visitors approx.')} <b>${num(pv.visitors)}</b></span>
         <span class="ui-chip plain">${tr('Einnahmen ca.', 'Takings approx.')} <b>${euro(pv.expectedIncome)}</b></span>
       </div>
       ${warn}${!afford && f.plan.length && seasonEnd ? `<p class="warn">${tr('Die Kasse reicht für diese Auswahl nicht.', 'The kitty does not cover this selection.')}</p>` : ''}

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { setMentality } from '../src/sim/coach.js';
 import { createMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
-import { checkDecision, createTouchline } from '../src/sim/touchline.js';
+import { checkDecision, createTouchline, mentalityLabel } from '../src/sim/touchline.js';
 
 // Schlussphase-Frage im Liveticker (Fehlerbericht: „Deckel drauf" bei 3:1): Die Bedingung wertet die eigene Seite
 // richtig aus – Führung, Rückstand, Unentschieden, als Heim- wie als Gastmannschaft.
@@ -37,4 +38,12 @@ describe('Liveticker: Schlussphase-Frage nach Spielstand', () => {
     expect(d.question).toContain('Alles oder nichts');
     expect(labels(d)).not.toMatch(/Deckel/);
   });
+});
+
+it('Ausrichtung im Liveticker steht schon vor der ersten Ansage da', () => {
+  const m = createMatch({ seed: 5, pitch: PITCHES.rasenplatz, human: false, duration: 120 });
+  createTouchline(m, 0);
+  expect(mentalityLabel(m)).toBe('normal');
+  setMentality(m, 'offensive');
+  expect(mentalityLabel(m)).toBe('offensiv');
 });

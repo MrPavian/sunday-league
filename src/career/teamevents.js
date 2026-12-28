@@ -2,7 +2,7 @@
 // Frauenteam (nur die Gründung), Nationalteam (keines) und Fans (7 von 216, fast alle erst ab der Oberliga). Gezählt wurden die
 // ziehbaren Ereignisse nach Bedingung und Text. Gezogen werden sie nur, wenn es den Bereich gibt. Beträge und Wirkungen sind Spielwerte.
 // Eingetragen in events.js (eventPacks), hinten, damit der Zufall der bestehenden Pakete gleich bleibt.
-import { tr } from '../core/i18n.js';
+import { num, tr } from '../core/i18n.js';
 import { humanClub, playerOf } from './career.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
@@ -80,7 +80,7 @@ export const TEAM_EVENTS = {
   frauen_sponsor: {
     weight: 1,
     needs: (c) => (womenRunning(c) ? { amount: 150 + 50 * (women(c).level ?? 0) } : null),
-    text: (c, ctx) => tr(`Eine Physiotherapie-Praxis aus dem Ort will das Frauenteam unterstützen: ${ctx.amount} € für die Saison, dafür ihr Logo auf den Trainingsanzügen.`, `A local physio practice wants to back the women's team: €${ctx.amount} for the season, with its logo on the tracksuits.`),
+    text: (c, ctx) => tr(`Eine Physiotherapie-Praxis aus dem Ort will das Frauenteam unterstützen: ${num(ctx.amount)} € für die Saison, dafür ihr Logo auf den Trainingsanzügen.`, `A local physio practice wants to back the women's team: €${num(ctx.amount)} for the season, with its logo on the tracksuits.`),
     options: [
       { label: tr('Gern', 'Gladly'), effect: (c, ctx) => (book(c, tr('Sponsor Frauenteam', "Women's team sponsor"), ctx.amount), tr('Die Trainingsanzüge kommen nach zwei Wochen. Die Praxis hat sogar einen Termin-Rabatt für alle draufgelegt.', 'The tracksuits arrive after two weeks. The practice has even added an appointment discount for everyone.')) },
       { label: tr('Nur, wenn es für den ganzen Verein gilt', 'Only if it covers the whole club'), effect: outcome([
@@ -217,7 +217,7 @@ export const TEAM_EVENTS = {
   fan_pyro: {
     weight: 0.7,
     needs: (c) => (lv(c) >= 5 && lv(c) <= AMATEUR_MAX ? { fine: 50 * lv(c) } : null),
-    text: (c, ctx) => tr(`Beim letzten Heimspiel hat einer auf der Tribüne ein Bengalo gezündet. Das Sportgericht verhängt ${ctx.fine} € Strafe gegen den Verein.`, `At the last home game someone lit a flare in the stand. The disciplinary court fines the club €${ctx.fine}.`),
+    text: (c, ctx) => tr(`Beim letzten Heimspiel hat einer auf der Tribüne ein Bengalo gezündet. Das Sportgericht verhängt ${num(ctx.fine)} € Strafe gegen den Verein.`, `At the last home game someone lit a flare in the stand. The disciplinary court fines the club €${num(ctx.fine)}.`),
     options: [
       { label: tr('Zahlen und den Täter mit Hausverbot belegen', 'Pay and ban the culprit'), effect: (c, ctx) => (book(c, tr('Strafe Pyrotechnik', 'Pyrotechnics fine'), -ctx.fine), tr('Der Täter ist schnell gefunden. Die anderen Fans finden das Hausverbot hart, aber gerecht.', 'The culprit is soon found. The other fans think the ban harsh but fair.')) },
       { label: tr('Zahlen und mit den Fans reden', 'Pay and talk to the fans'), effect: outcome([

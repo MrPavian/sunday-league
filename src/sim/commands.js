@@ -38,7 +38,7 @@ export const ORDERS = {
   'shape:aufruecken': { label: tr('Mittelfeld rückt nach', 'Midfield push up'), hint: tr('Näher an die Spitze, mehr Leute vorne.', 'Closer to the striker, more bodies forward.') },
   'shape:kompakt': { label: tr('Kompakter', 'Stay compact'), hint: tr('Reihen eng zusammen, zweite Bälle gewinnen.', 'Lines tight together, win the second balls.') },
   'shape:stuermer_fallen': { label: tr('Stürmer lässt sich fallen', 'Striker drops deep'), hint: tr('Die Spitze kommt entgegen und verbindet.', 'The striker comes short and links play.') },
-  'tempo:ruhig': { label: tr('Tempo raus', 'Slow it down'), hint: tr('Länger überlegen, Kraft sparen.', 'Take your time, save energy.') },
+  'tempo:ruhig': { label: tr('Tempo raus', 'Slow it down'), hint: tr('Sicher hintenrum, Kraft sparen.', 'Keep it safe at the back, save energy.') },
   'tempo:schnell': { label: tr('Tempo rein', 'Speed it up'), hint: tr('Schneller entscheiden.', 'Decide faster.') },
   'risk:sicher': { label: tr('Sicher', 'Safe'), hint: tr('Nur freie Mitspieler anspielen, weniger schießen.', 'Only find free team-mates, shoot less.') },
   'risk:aggressiv': { label: tr('Mehr Risiko', 'More risk'), hint: tr('Pässe in die Lücke, öfter abziehen.', 'Passes into gaps, shoot more often.') },

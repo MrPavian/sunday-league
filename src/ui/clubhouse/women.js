@@ -33,7 +33,7 @@ export const womenScreens = {
       .join('');
     const l = w.league;
     const state = l.archived ? tr('Die Runde ist gespielt.', 'The season is over.') : tr(`Spieltag ${l.played} von ${l.days.length}.`, `Matchday ${l.played} of ${l.days.length}.`);
-    return `<table class="oh-table" data-testid="women-table"><thead><tr><th></th><th>${tr('Mannschaft', 'Team')}</th><th>${tr('Sp.', 'P')}</th><th>${tr('Tore', 'Goals')}</th><th>${tr('Pkt.', 'Pts')}</th></tr></thead><tbody>${rows}</tbody></table>
+    return `<table class="oh-table" data-testid="women-table" tabindex="0"><thead><tr><th></th><th>${tr('Mannschaft', 'Team')}</th><th>${tr('Sp.', 'P')}</th><th>${tr('Tore', 'Goals')}</th><th>${tr('Pkt.', 'Pts')}</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="t-2">${state} ${tr('Sonntags, parallel zur Ersten. Meister steigen auf, Letzte ab.', 'Sundays, alongside the first team. Champions go up, bottom goes down.')}</p>`;
   },
 

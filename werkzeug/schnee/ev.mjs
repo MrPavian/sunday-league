@@ -1,0 +1,6 @@
+const I = (p) => import(`file://${process.argv[2]}/src/${p}`); await I('career/career.js');
+const { createMatch, stepMatch } = await I('sim/match.js'), { PITCHES } = await I('sim/pitch.js'), { TEAM_PRESETS } = await I('data/teams.js'), { generateTeam } = await I('sim/generator.js'), { createRng } = await I('core/rng.js'), { systemFormation } = await I('sim/tactics.js');
+const rng = createRng(77), teams = [0, 1].map((i) => generateTeam(rng, TEAM_PRESETS[i], [...systemFormation(11).map((f) => f.role), 'def', 'mid', 'fwd']));
+const t0 = performance.now(), m = createMatch({ seed: 5, pitch: PITCHES.grossfeld, teams, human: false, aiCoach: false }), n = {}, bsp = {};
+while (m.phase !== 'ended') { stepMatch(m, undefined, 1 / 60); for (const e of m.events) { n[e.type] = (n[e.type] ?? 0) + 1; bsp[e.type] ??= Object.fromEntries(Object.entries(e).map(([k, v]) => [k, typeof v === 'object' && v ? '{' + Object.keys(v).slice(0, 4) + '}' : v])); } m.events.length = 0; }
+console.log(Math.round(performance.now() - t0), 'ms', JSON.stringify(n)); for (const k of ['pass', 'shot', 'goal', 'tackle', 'interception', 'control', 'offside', 'save']) if (bsp[k]) console.log(k, JSON.stringify(bsp[k])); console.log('stats', Object.keys(m.stats.teams[0]).join(), '|', Object.keys(Object.values(m.stats.players)[0]).join());

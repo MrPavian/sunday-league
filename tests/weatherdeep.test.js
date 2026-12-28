@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyWeather, deepGround, HEAVY_DRAIN } from '../src/career/weather.js';
+import { createCareer, humanClub, prepareMatch } from '../src/career/career.js';
+import { facilities } from '../src/career/facilities.js';
+import { applyWeather, deepGround, HEAVY_DRAIN, SNOW_DRAIN } from '../src/career/weather.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { SURFACES } from '../src/sim/surfaces.js';
 
@@ -23,5 +25,39 @@ describe('Tiefer Platz (ROADMAP 11.17 Punkt 9)', () => {
     expect(deepGround(rain(11), SURFACES.asphalt.id)).toBe(false);
     expect(deepGround(rain(11), SURFACES.ash.id)).toBe(true);
     expect(deepGround({ ...rain(11), id: 'sonne' }, SURFACES.grass.id)).toBe(false);
+  });
+});
+
+describe('Schnee und Rasenheizung (Master-Test W1, W2)', () => {
+  const winter = (id) => ({ id, month: 3, temp: -2, leaves: false, windDir: 1 });
+
+  it('Schnee kostet beim Laufen mehr Kraft, Frost nicht', () => {
+    expect(applyWeather(PITCHES.rasenplatz, winter('schnee')).heavy).toBe(SNOW_DRAIN);
+    expect(applyWeather(PITCHES.rasenplatz, winter('frost')).heavy).toBe(1);
+  });
+  it('mit Rasenheizung bleibt der Boden bei Schnee und Frost wie bei Sonne, es schneit trotzdem', () => {
+    for (const id of ['schnee', 'frost']) {
+      const p = applyWeather(PITCHES.grossfeld, winter(id), true);
+      expect(p.surface).toEqual(PITCHES.grossfeld.surface);
+      expect(p.heavy).toBe(1);
+      expect(p.heated).toBe(true);
+      expect(p.visual).toBe(id === 'schnee' ? 'snow' : 'frost');
+    }
+    expect(applyWeather(PITCHES.rasenplatz, rain(11), true).surface.deep).toBe(true); // gegen Regen hilft sie nicht
+    expect(applyWeather(PITCHES.rasenplatz, rain(11), true).heated).toBe(false);
+  });
+  it('beheizt spielt, wer die Heizung gebaut hat, und jeder Gegner ab der 2. Liga', () => {
+    const c = createCareer({ seed: 7 });
+    const me = humanClub(c).id;
+    const foe = c.clubs.find((x) => !x.human).id;
+    c.week.weather = winter('schnee');
+    const heated = (home, away) => prepareMatch(c, { home, away, result: null }).pitch.heated;
+    expect(heated(me, foe)).toBe(false);
+    expect(heated(foe, me)).toBe(false);
+    c.level = 11;
+    expect(heated(foe, me)).toBe(true);
+    expect(heated(me, foe)).toBe(false);
+    facilities(c).built.rasenheizung = c.season;
+    expect(heated(me, foe)).toBe(true);
   });
 });

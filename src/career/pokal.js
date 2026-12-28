@@ -9,7 +9,7 @@
 // Spielzeit unentschieden, folgt standardmäßig direkt Elfmeterschießen (manche Kreise spielen erst
 // Verlängerung) – MATCH.pokalExtra schaltet auf Verlängerung (ein Drittel der Spielzeit), dann Elfmeterschießen.
 // Gespielt wird im Format des Gastgebers: Wer als Bezirksligist zum Kreisklassen-Verein muss, spielt 7 gegen 7.
-import { tr } from '../core/i18n.js';
+import { num, tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { PRO_TARGET, slopeAt, techShare } from '../sim/niveau.js';
 import { createMatch, EXTRA_SHARE, MATCH, matchDuration, setVenueHome } from '../sim/match.js';
@@ -563,7 +563,7 @@ function bundMemory(c, cup, tie, won) {
     if (p) {
       book(c, tr(`Prämie ${p.sponsor.name}: ${rname} ${BUND_NAME}`, `Bonus ${p.sponsor.name}: ${BUND_NAME} ${rname}`), p.amount);
       adjustRel(p.sponsor, 12);
-      cup.log.push(tr(`${p.sponsor.name} legt ${p.amount} € Prämie drauf.`, `${p.sponsor.name} add a €${p.amount} bonus.`));
+      cup.log.push(tr(`${p.sponsor.name} legt ${num(p.amount)} € Prämie drauf.`, `${p.sponsor.name} add a €${num(p.amount)} bonus.`));
     } else if (r === 0) cup.log.push(tr('Ohne Hauptsponsor gibt es keine Prämie – nur den Ruhm.', 'No main sponsor, no bonus – just the glory.'));
   } else if (close) {
     adjustMood(c, 0.06);
@@ -579,7 +579,7 @@ function bundMemory(c, cup, tie, won) {
   const mult = last ? (won ? BUND_PRIZE_WINNER : BUND_PRIZE[5]) : BUND_PRIZE[r];
   const prize = Math.round(Math.min(homeUnit(c.level ?? 1), BUND_PRIZE_UNIT_MAX) * mult);
   book(c, tr(`Rundenprämie ${BUND_NAME} (${rname})`, `${BUND_NAME} round bonus (${rname})`), prize);
-  cup.log.push(tr(`Rundenprämie des Verbands: ${prize} €.`, `Round bonus from the association: €${prize}.`));
+  cup.log.push(tr(`Rundenprämie des Verbands: ${num(prize)} €.`, `Round bonus from the association: €${num(prize)}.`));
   // Foto mit dem Star des Profivereins: kommt in die Vitrine (einmal je Verein), wenn das Spiel wirklich stattfand.
   if (!tie.quick && !(c.trophies ?? []).some((t) => t.kind === 'foto' && t.club === opp.id)) {
     const star = [...opp.squad].map((i) => playerOf(c, i)).sort((a, b) => b.rating - a.rating)[0];
@@ -622,7 +622,7 @@ function praemie(c, cup, kind) {
   const cfg = POKALE[kind];
   book(c, tr(`Pokalprämie ${p.sponsor.name}: ${cfg.name}`, `Cup bonus ${p.sponsor.name}: ${cfg.name}`), p.amount);
   adjustRel(p.sponsor, 8);
-  cup.log.push(tr(`${p.sponsor.name} legt ${p.amount} € Prämie drauf.`, `${p.sponsor.name} add a €${p.amount} bonus.`));
+  cup.log.push(tr(`${p.sponsor.name} legt ${num(p.amount)} € Prämie drauf.`, `${p.sponsor.name} add a €${num(p.amount)} bonus.`));
 }
 
 // Zu Wochenbeginn (startWeek): anmelden, und Runden, deren Woche vorbei ist, ohne uns ausspielen.

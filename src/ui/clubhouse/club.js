@@ -43,6 +43,27 @@ import { maxLevel } from '../../career/clubs.js';
 import { licenseNeeds } from '../../career/license.js';
 import { trustLabel, trustOf, weight } from '../../career/pressure.js';
 
+// Farbnamen für Vorleseprogramme (die Farbknöpfe haben sonst keine Beschriftung).
+const COLOR_NAMES = tr(
+  {
+    0xf2efe6: 'Weiß', 0x1c1c1c: 'Schwarz', 0xc8352f: 'Rot', 0x8c2f2f: 'Dunkelrot', 0xe8742a: 'Orange', 0xe0b020: 'Gelb',
+    0xd4af37: 'Gold', 0x2e6b3a: 'Dunkelgrün', 0x5cc46a: 'Hellgrün', 0x2f6fb5: 'Blau', 0x1d2b44: 'Dunkelblau', 0x4fa3e0: 'Hellblau',
+    0x6b4f8c: 'Lila', 0x9a6b4f: 'Braun', 0x8a9096: 'Grau', 0xe8dcbc: 'Creme', 0xe07a9a: 'Rosa', 0x1a9090: 'Petrol',
+    0x2ec0d0: 'Türkis', 0xb2d22e: 'Limette', 0x6e1f3a: 'Weinrot', 0xc9a43a: 'Altgold', 0xc4c9cf: 'Silber', 0x4a4f55: 'Anthrazit',
+    0xd8ff2a: 'Neongelb', 0x39ff6a: 'Neongrün', 0xff7a1a: 'Neonorange', 0xff3fa4: 'Neonpink', 0x2ee6ff: 'Neontürkis',
+    0xb44dff: 'Neonviolett',
+  },
+  {
+    0xf2efe6: 'White', 0x1c1c1c: 'Black', 0xc8352f: 'Red', 0x8c2f2f: 'Dark red', 0xe8742a: 'Orange', 0xe0b020: 'Yellow',
+    0xd4af37: 'Gold', 0x2e6b3a: 'Dark green', 0x5cc46a: 'Light green', 0x2f6fb5: 'Blue', 0x1d2b44: 'Navy', 0x4fa3e0: 'Light blue',
+    0x6b4f8c: 'Purple', 0x9a6b4f: 'Brown', 0x8a9096: 'Grey', 0xe8dcbc: 'Cream', 0xe07a9a: 'Pink', 0x1a9090: 'Teal',
+    0x2ec0d0: 'Turquoise', 0xb2d22e: 'Lime', 0x6e1f3a: 'Burgundy', 0xc9a43a: 'Old gold', 0xc4c9cf: 'Silver', 0x4a4f55: 'Charcoal',
+    0xd8ff2a: 'Neon yellow', 0x39ff6a: 'Neon green', 0xff7a1a: 'Neon orange', 0xff3fa4: 'Neon pink', 0x2ee6ff: 'Neon cyan',
+    0xb44dff: 'Neon violet',
+  },
+);
+const swatchName = (label, col) => `aria-label="${label}: ${COLOR_NAMES[col] ?? hex(col)}"`;
+
 // Unterseiten des Reiters Verein.
 
 // Fotowand (ROADMAP Punkt 40): je Saison das Mannschaftsfoto; ein Tipp zeigt die Abschlusstabelle von damals.
@@ -229,7 +250,7 @@ export const clubScreens = {
     const shirtCss = (k) => `url(${kitPreviewURL(k, sponsorShown)}) center / 100% 100%`;
     const swatches = (part, label) => `
       <div class="swatch-row"><span>${label}</span>${KIT_COLORS.map(
-        (col) => `<button class="swatch ${d.kit[part] === col ? 'on' : ''}" style="background:${hex(col)}" data-action="kitColor" data-value="${part}:${col}" ${editable ? '' : 'disabled'}></button>`,
+        (col) => `<button class="swatch ${d.kit[part] === col ? 'on' : ''}" style="background:${hex(col)}" data-action="kitColor" data-value="${part}:${col}" ${swatchName(label, col)} aria-pressed="${d.kit[part] === col}" ${editable ? '' : 'disabled'}></button>`,
       ).join('')}</div>`;
     return `
       <div class="club-form">
@@ -360,7 +381,7 @@ export const clubScreens = {
     const [yMin, yMax] = foundedRange(this.career);
     const tab = this.crestTab ?? 'form';
     const slot = this.crestSlot ?? 'field';
-    const mini = (patch) => crestSVG({ ...d, ...patch, colors: d.colors }, { size: 30, short: club.short, year });
+    const mini = (patch) => `<span aria-hidden="true" style="display:contents">${crestSVG({ ...d, ...patch, colors: d.colors }, { size: 30, short: club.short, year })}</span>`; // der Knopf daneben nennt den Namen
     const choice = (action, entries, current, patch) =>
       entries.map(([id, label]) => `<button class="crest-choice ${current === id ? 'active' : ''}" data-action="${action}" data-value="${id}" title="${label}" aria-pressed="${current === id}">${mini(patch(id))}<small>${label}</small></button>`).join('');
     const group = (title, body) => `<h4>${title}</h4><div class="crest-grid">${body}</div>`;
@@ -373,7 +394,7 @@ export const clubScreens = {
         group(tr('Rand, Ring und Haupt (dritte Farbe)', 'Border, ring and chief (third colour)'), choice('crestOverlay', Object.entries(CREST_OVERLAYS), d.overlay ?? 'keine', (id) => ({ overlay: id }))),
       farben: `<h4>${tr('Farbfach wählen', 'Pick a colour slot')}</h4>
           <div class="swatch-row crest-slots">${Object.entries(slots).map(([id, label]) => `<button class="${slot === id ? 'active' : ''}" data-action="crestSlot" data-value="${id}"><i class="dot" style="background:${hex(d.colors[id])}"></i>${label}</button>`).join('')}</div>
-          <div class="swatch-row">${CREST_COLORS.map((col) => `<button class="swatch ${d.colors[slot] === col ? 'on' : ''}" style="background:${hex(col)}" data-action="crestColor" data-value="${slot}:${col}" aria-label="${hex(col)}"></button>`).join('')}</div>
+          <div class="swatch-row">${CREST_COLORS.map((col) => `<button class="swatch ${d.colors[slot] === col ? 'on' : ''}" style="background:${hex(col)}" data-action="crestColor" data-value="${slot}:${col}" ${swatchName(slots[slot], col)} aria-pressed="${d.colors[slot] === col}"></button>`).join('')}</div>
           <p class="empty">${THIRD_COLOR_DIVISIONS.has(d.division) || (d.overlay ?? 'keine') !== 'keine' ? '' : tr('Die dritte Farbe braucht ein dreifarbiges Muster oder einen Rand/Ring (Reiter Muster).', 'The third colour needs a three-colour pattern or a border/ring (Pattern tab).')}</p>`,
       symbol: CREST_SYMBOL_GROUPS.map((g) => group(g.label, choice('crestSymbol', g.ids.map((id) => [id, CREST_SYMBOLS[id]]), d.symbol, (id) => ({ symbol: id })))).join('') + group(tr('Ohne Motiv', 'No emblem'), choice('crestSymbol', [['keins', CREST_SYMBOLS.keins]], d.symbol, (id) => ({ symbol: id }))),
       band: `<h4>${tr('Schriftband', 'Name band')}</h4>

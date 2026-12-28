@@ -1,7 +1,7 @@
 // Folgen sichtbar machen: Vor einer Entscheidung wird der Vereinszustand gemerkt,
 // danach verglichen. Heraus kommen kurze Chips wie „Stimmung ↑", „Kasse −15 €",
 // „Kalle & Jens: jetzt Kumpels" – damit man sieht, dass die Wahl etwas bewirkt.
-import { tr } from '../core/i18n.js';
+import { num, tr } from '../core/i18n.js';
 import { humanClub, playerOf } from './career.js';
 import { REL } from './relations.js';
 
@@ -38,7 +38,7 @@ export function consequences(c, before) {
   const dm = after.mood - before.mood;
   if (Math.abs(dm) >= 0.02) add(dm > 0 ? tr('Stimmung ↑', 'Morale ↑') : tr('Stimmung ↓', 'Morale ↓'), dm > 0);
   const dc = Math.round(after.cash - before.cash);
-  if (dc) add(tr(`Kasse ${dc > 0 ? '+' : '−'}${Math.abs(dc)} €`, `Kitty ${dc > 0 ? '+' : '−'}€${Math.abs(dc)}`), dc > 0);
+  if (dc) add(tr(`Kasse ${dc > 0 ? '+' : '−'}${num(Math.abs(dc))} €`, `Kitty ${dc > 0 ? '+' : '−'}€${num(Math.abs(dc))}`), dc > 0);
   for (const idx of before.squad.filter((i) => !after.squad.includes(i))) add(tr(`${first(c, idx)} ist weg`, `${first(c, idx)} has gone`), false);
   for (const idx of after.squad.filter((i) => !before.squad.includes(i))) add(tr(`${first(c, idx)} ist neu dabei`, `${first(c, idx)} has joined`), true);
   for (const [k, p] of Object.entries(after.players)) {

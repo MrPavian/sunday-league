@@ -11,7 +11,7 @@
   --surface-3: #262b31;          /* gehoben, gedrückt */
   --line: #000;                  /* harte Pixelkante */
   --line-soft: rgba(255, 255, 255, 0.1);
-  --ink-2: rgba(246, 241, 228, 0.72); /* Nebentext */
+  --ink-2: rgba(246, 241, 228, 0.76); /* Nebentext */
   --ink-3: rgba(246, 241, 228, 0.5);  /* deaktiviert */
   --on-accent: #111;
   --ok: #2f7d3a;

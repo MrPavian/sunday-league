@@ -204,7 +204,7 @@ export const transferScreens = {
           ${segmented('handgeld', HANDGELD_STEPS.map((v) => [v, v ? `${v} €` : tr('keins', 'none')]), d.handgeld, { action: 'tfFilter' })}
           <div class="actions">
             ${button(tr('Rumfragen', 'Ask around'), { action: 'tfAskAround', value: idx, disabled: (d.known?.length ?? 0) >= 2 || offA })}
-            ${button(`${tr('Mit ihm reden', 'Talk to him')} <small>(${tr('Grundchance', 'base')} ~${Math.round(playerChance(c, d) * 100)} %)</small>`, { kind: 'primary', action: 'tfTalk', value: idx, disabled: offA || full, 'data-testid': 'tf-talk' })}
+            ${button(`${tr('Mit ihm reden', 'Talk to him')} <small>(${tr('Grundchance', 'base')} ${tr('etwa', 'about')} ${Math.round(playerChance(c, d) * 100)} %)</small>`, { kind: 'primary', action: 'tfTalk', value: idx, disabled: offA || full, 'data-testid': 'tf-talk' })}
           </div>`;
     }
     const loan = !d && info.open && !row.loan ? `<div class="tf-loan"><p class="t-2">${tr(`Oder für eine Saison ausleihen: ohne Ausbildungsentschädigung, 50 € Aufwandsersatz, danach geht er zurück (${loansIn(c).length}/2 Leihen).`, `Or borrow him for one season: no training compensation, €50 expenses, then he goes back (${loansIn(c).length}/2 loans).`)}</p>${button(tr('Ausleihen', 'Borrow'), { action: 'tfLoanIn', value: idx, disabled: full || loansIn(c).length >= 2, 'data-testid': 'tf-loan' })}</div>` : '';

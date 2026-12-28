@@ -146,7 +146,7 @@ for (let s = 0; s < SEASONS; s++) {
     const e = c.week?.event;
     if (e && e.choice === null && rng.chance(0.7)) try { resolveEvent(c, rng.int ? rng.int(0, e.options.length - 1) : Math.floor(rng.next() * e.options.length)); } catch (err) { errors.push('event ' + e.id + ': ' + err.message); }
     const lastEntry = c.ledger.length ? c.ledger[c.ledger.length - 1] : null;
-    for (const f of currentFixtures(c)) {
+    if (!c.week?.breakWeek) for (const f of currentFixtures(c)) { // Winterpause: kein Ligaspiel
       try { const p = prepareMatch(c, f, { duration: 240 }); simulateSync(p); recordResult(c, f, p); goals += f.result.home + f.result.away; games++; } catch (err) { errors.push(`match ${c.season}/${c.round}: ${err.stack.split('\n').slice(0, 3).join(' | ')}`); }
     }
     minCash = Math.min(minCash, c.cash);

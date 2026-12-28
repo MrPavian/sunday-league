@@ -2,7 +2,7 @@
 // (a) eigener Platz: Heimgefühl, wenig Plätze; (b) Stahlrohrtribüne mieten: Kosten, mehr Zuschauer;
 // (c) Umzug ins große Stadion: viel mehr Zuschauer, aber kein Heimgefühl. Zahlen: BUND_VENUES in bundespokal.js.
 // Unbeantwortet gilt die letzte Option (eigener Platz) – siehe autoResolve in events.js.
-import { tr } from '../core/i18n.js';
+import { num, tr } from '../core/i18n.js';
 import { humanClub } from './career.js';
 import { BUND_NAME, BUND_VENUES } from './bundespokal.js';
 import { adjustMood, resolveEvent } from './events.js';
@@ -32,14 +32,14 @@ export const BUND_EVENTS = {
       {
         label: tr('Umzug ins große Stadion', 'Move to the big stadium'),
         effect: outcome([
-          { w: 3, run: (c, ctx) => (set(c, ctx, 'stadium', rent(c, 'stadium'), tr('Stadionmiete (Pokalspiel)', 'Stadium hire (cup tie)')), mood(c, ctx, BUND_VENUES.stadium.mood), tr(`Ihr zieht ins Stadion um: ${BUND_VENUES.stadium.cap} Plätze, Rasenheizung, Flutlicht. Miete ${rent(c, 'stadium')} €. Die Kabine ist fremd, die Ränge sind riesig – Heimspiel fühlt sich anders an.`, `You move to the stadium: ${BUND_VENUES.stadium.cap} seats, undersoil heating, floodlights. Hire ${rent(c, 'stadium')} €. The dressing room is strange, the stands are huge – it does not feel like a home game.`)) },
+          { w: 3, run: (c, ctx) => (set(c, ctx, 'stadium', rent(c, 'stadium'), tr('Stadionmiete (Pokalspiel)', 'Stadium hire (cup tie)')), mood(c, ctx, BUND_VENUES.stadium.mood), tr(`Ihr zieht ins Stadion um: ${BUND_VENUES.stadium.cap} Plätze, Rasenheizung, Flutlicht. Miete ${num(rent(c, 'stadium'))} €. Die Kabine ist fremd, die Ränge sind riesig – Heimspiel fühlt sich anders an.`, `You move to the stadium: ${BUND_VENUES.stadium.cap} seats, undersoil heating, floodlights. Hire €${num(rent(c, 'stadium'))}. The dressing room is strange, the stands are huge – it does not feel like a home game.`)) },
           { w: 1, run: (c, ctx) => (set(c, ctx, 'stadium', rent(c, 'stadium') + 40, tr('Stadionmiete (Pokalspiel) mit Zuschlag', 'Stadium hire (cup tie) with surcharge')), mood(c, ctx, BUND_VENUES.stadium.mood), tr(`Der Stadionbetreiber schlägt 40 € Reinigungspauschale drauf. Gespielt wird trotzdem im Stadion.`, `The stadium operator adds a €40 cleaning fee. You play in the stadium all the same.`)) },
         ]),
       },
       {
         label: tr('Stahlrohrtribüne mieten', 'Hire a scaffold stand'),
         effect: outcome([
-          { w: 3, run: (c, ctx) => (set(c, ctx, 'stands', rent(c, 'stands'), tr('Miete Stahlrohrtribüne', 'Scaffold stand hire')), mood(c, ctx, BUND_VENUES.stands.mood), tr(`Die Tribüne kommt per Tieflader und steht am Donnerstag. ${BUND_VENUES.stands.cap} Plätze, Miete ${rent(c, 'stands')} €. Der Platzwart bewacht sie wie sein eigenes Kind.`, `The stand arrives on a low-loader and is up by Thursday. ${BUND_VENUES.stands.cap} places, hire ${rent(c, 'stands')} €. The groundsman guards it like his own child.`)) },
+          { w: 3, run: (c, ctx) => (set(c, ctx, 'stands', rent(c, 'stands'), tr('Miete Stahlrohrtribüne', 'Scaffold stand hire')), mood(c, ctx, BUND_VENUES.stands.mood), tr(`Die Tribüne kommt per Tieflader und steht am Donnerstag. ${BUND_VENUES.stands.cap} Plätze, Miete ${num(rent(c, 'stands'))} €. Der Platzwart bewacht sie wie sein eigenes Kind.`, `The stand arrives on a low-loader and is up by Thursday. ${BUND_VENUES.stands.cap} places, hire €${num(rent(c, 'stands'))}. The groundsman guards it like his own child.`)) },
           { w: 1, run: (c, ctx) => (set(c, ctx, 'stands', rent(c, 'stands') + 30, tr('Miete Stahlrohrtribüne mit Abnahmegebühr', 'Scaffold stand hire with inspection fee')), mood(c, ctx, 0.01), tr('Das Bauamt nimmt die Tribüne ab – gegen 30 € Gebühr und eine Auflage: drei zusätzliche Ordner.', 'The building inspector signs off the stand – for a €30 fee and one condition: three extra stewards.')) },
         ]),
       },

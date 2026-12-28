@@ -6,7 +6,7 @@
 //          (Das Fenster zum eigenen Platz ist weg – Nutzerwunsch 2026-11-08: Der Blick aufs Stadion wirkte nicht mehr wie der Bolzplatz.)
 //   Tisch: Kartenstapel → Kader · Sporttasche → Aufstellung · Handy → Chatgruppe · Kreisblatt → Museum
 //          (Archiv) · Vereinsmappe → Kasse · Bierdeckel → Kneipe · Notizbuch → Einstellungen
-import { tr } from '../core/i18n.js';
+import { quote, tr } from '../core/i18n.js';
 import { clubById, currentLineup, humanClub, humanFixture, playerOf, seasonOver, table } from '../career/career.js';
 import { dateLabel, matchDate, weekdayDate, weekdayLabel } from '../career/calendar.js';
 import { POKAL_KINDS, POKALE, pokalClub, pokalOf, roundTies } from '../career/pokal.js';
@@ -133,7 +133,7 @@ export function clubScene(c, { results = null, classic = false, wall: wallKind =
   // Handy: letzte Nachricht eines Mitspielers + offene Entscheidung.
   const pending = w?.event && w.event.choice === null && !results ? 1 : 0;
   const lastMsg = [...(w?.chat ?? [])].reverse().find((m) => m.from != null && !m.tip && !m.press);
-  const phoneInfo = lastMsg ? `${playerOf(c, lastMsg.from).name.split(' ')[0]}: „${String(lastMsg.text).replace(/<[^>]+>/g, '').slice(0, 28)}${String(lastMsg.text).length > 28 ? '…' : ''}"` : tr('Chatgruppe', 'Group chat');
+  const phoneInfo = lastMsg ? `${playerOf(c, lastMsg.from).name.split(' ')[0]}: ${quote(String(lastMsg.text).replace(/<[^>]+>/g, '').slice(0, 28) + (String(lastMsg.text).length > 28 ? '…' : ''))}` : tr('Chatgruppe', 'Group chat');
   const yes = w ? Object.values(w.availability).filter((a) => a === 'yes').length : 0;
   const notice = w?.notice && w.notice.choice === null && !results;
   // Pinnwand: Tabellenausschnitt um den eigenen Platz (drei Zeilen).

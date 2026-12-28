@@ -109,10 +109,10 @@ export function installTestHooks(ctx) {
   return DIAG;
 }
 
-// Testschalter ?wetter=regen|schnee|nebel|frost|wind|hitze|laub: Platz mit dem gewählten Wetter.
+// Testschalter ?wetter=regen|schnee|nebel|frost|wind|hitze|laub: Platz mit dem gewählten Wetter, &heizung mit Rasenheizung.
 export function testPitch(pitch, params) {
   const w = params.get('wetter');
-  return w ? applyWeather(pitch, { id: WEATHER[w] ? w : 'sonne', leaves: w === 'laub', windDir: 1 }) : pitch;
+  return w ? applyWeather(pitch, { id: WEATHER[w] ? w : 'sonne', leaves: w === 'laub', windDir: 1 }, params.has('heizung')) : pitch;
 }
 
 // Testschalter für ein Testspiel mit eigener Mannschaft (?incident, ?elfmeter, ?stau).

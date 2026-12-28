@@ -62,7 +62,7 @@ export const oldBoysScreens = {
     const rows = ohTable(c)
       .map((r, i) => `<tr class="${r.own ? 'mine' : ''}"><td>${i + 1}.</td><td class="oh-club"><i style="background:${hexC(r.kit.shirt)}"></i><span>${esc(r.name)}</span></td><td class="num">${r.played}</td><td class="num">${r.gf}:${r.ga}</td><td class="num"><b>${r.pts}</b></td></tr>`)
       .join('');
-    return `${card}<table class="oh-table" data-testid="oh-table"><thead><tr><th></th><th>${tr('Mannschaft', 'Team')}</th><th>${tr('Sp.', 'P')}</th><th>${tr('Tore', 'Goals')}</th><th>${tr('Pkt.', 'Pts')}</th></tr></thead><tbody>${rows}</tbody></table>
+    return `${card}<table class="oh-table" data-testid="oh-table" tabindex="0"><thead><tr><th></th><th>${tr('Mannschaft', 'Team')}</th><th>${tr('Sp.', 'P')}</th><th>${tr('Tore', 'Goals')}</th><th>${tr('Pkt.', 'Pts')}</th></tr></thead><tbody>${rows}</tbody></table>
       <p class="t-2">${tr('Ü32-Runde, einfach (5 Spiele), alle zwei Wochen. Bierkasse bei Heimspielen, kein Training.', 'Over-32 league, single round (5 games), every two weeks. Beer kitty at home games, no training.')}</p>`;
   },
 

@@ -296,6 +296,9 @@ export const NACHHOL_REF = 10;
 export const nachholAbsence = (c) => (hasFacility(c, 'flutlicht') ? 1.1 : 1.25);
 export const FORCE_DAMAGE = 0.12;
 
+// Rasenheizung beim Heimverein? Eigener Verein: gebaut (facilities.js); CPU-Vereine: ab der 2. Liga verlangt sie die Zulassung (license.js).
+export const heatedHome = (c, club) => (club.human ? hasFacility(c, 'rasenheizung') : (c.level ?? 1) >= 11);
+
 export function sperreReason(c, weather, fixture) {
   const p = platz(c);
   const kind = groundKind(c);

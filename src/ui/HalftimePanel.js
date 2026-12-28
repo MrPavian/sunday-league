@@ -1,4 +1,4 @@
-import { tr } from '../core/i18n.js';
+import { quote, tr } from '../core/i18n.js';
 import { orderLabel } from '../sim/commands.js';
 import { matchupHint, report } from '../sim/report.js';
 import { matchMinute } from './Hud.js';
@@ -84,7 +84,7 @@ export class HalftimePanel {
     const [a, b] = [m.score[team], m.score[1 - team]];
     const list = (items, cls, empty) => (items.length ? items.map((t) => `<li class="${cls}">${esc(t)}</li>`).join('') : `<li class="none">${empty}</li>`);
     const hint = matchupHint(m, team);
-    const decisions = (m.feed?.followUps ?? []).filter((f) => f.label).map((f) => `<li class="${f.result === 'better' ? 'good' : f.result === 'worse' ? 'bad' : 'none'}">${matchMinute(m, f.decidedAt)}' „${esc(f.label)}“ – ${f.result === 'better' ? tr('hat gewirkt', 'worked') : f.result === 'worse' ? tr('hat nicht gereicht', 'wasn\'t enough') : tr('noch offen', 'too early to tell')}</li>`).join('');
+    const decisions = (m.feed?.followUps ?? []).filter((f) => f.label).map((f) => `<li class="${f.result === 'better' ? 'good' : f.result === 'worse' ? 'bad' : 'none'}">${matchMinute(m, f.decidedAt)}' ${quote(esc(f.label))} – ${f.result === 'better' ? tr('hat gewirkt', 'worked') : f.result === 'worse' ? tr('hat nicht gereicht', 'wasn\'t enough') : tr('noch offen', 'too early to tell')}</li>`).join('');
     const orders = Object.entries(m.orders?.[team] ?? {}).map(([g, v]) => orderLabel(g, v));
     this.root.innerHTML = `
       <div class="half-panel" role="dialog" aria-label="${tr('Halbzeit', 'Half-time')}">

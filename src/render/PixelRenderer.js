@@ -82,6 +82,7 @@ const postFragment = /* glsl */ `
   uniform vec4 groundMisc;   // feuchte Flecken, Himmelsanteil, Schnee-Anteil, Regen (0…1)
   uniform vec3 snowShade;    // Schnee im Schatten
   uniform float frost;
+  uniform float heated;      // Rasenheizung: Spielfeld ohne Schnee und Reif (0/1)
   uniform float mist;        // Bodennebel (0…1)
   uniform float heatHaze;    // Hitzeflimmern (0…1)
   uniform float rimLight;    // Lichtkante an Figuren (Stärke)
@@ -273,8 +274,9 @@ const postFragment = /* glsl */ `
     // (Asphalt nur stellenweise), mit unregelmäßiger, gerasterter Kante. Im Schatten bleibt
     // der Schnee grau-bläulich – Schatten verschwinden nicht.
     float up = smoothstep(0.72, 0.9, n.y) * step(d, cameraFar * 0.9);
+    float bare = heated * onGround * step(length(max(abs(wp.xz) - field.xy, 0.0)), field.z);
     if (snowCover > 0.0 && !noCover && up > 0.0) {
-      float amt = snowCover * mix(1.0, groundMisc.z, onGround);
+      float amt = snowCover * mix(1.0, groundMisc.z, onGround) * (1.0 - bare);
       float cover = amt;
       #if WETFX == 1
       float nz = vnoise(wp.xz * 0.45) * 0.65 + vnoise(wp.xz * 1.9) * 0.35;
@@ -286,7 +288,7 @@ const postFragment = /* glsl */ `
     }
     // Frost: dünner, bläulicher Reif (nie ganz weiß), auf Oberseiten von Pfosten, Bänken und
     // Zäunen eine helle Kante; auf dem Boden vereinzelt glitzernde Kristalle.
-    if (frost > 0.0 && !sky && !noCover) {
+    if (frost > 0.0 && bare < 0.5 && !sky && !noCover) {
       float upF = smoothstep(0.55, 0.9, n.y);
       vec3 frostCol = vec3(0.84, 0.9, 1.0) * clamp(luma(color) * 2.2, 0.55, 1.05);
       float rime = upF * mix(0.55, 0.22, onGround);
@@ -561,6 +563,7 @@ export class PixelRenderer {
         groundMisc: { value: new THREE.Vector4(0, 0, 1, 0) },
         snowShade: { value: new THREE.Vector3(0.62, 0.68, 0.8) },
         frost: { value: 0 },
+        heated: { value: 0 },
         mist: { value: 0 },
         heatHaze: { value: 0 },
         rimLight: { value: 0 },
@@ -687,6 +690,7 @@ export class PixelRenderer {
     u.wetness.value = w.wet;
     u.snowCover.value = w.snow * 0.95;
     u.frost.value = w.frost;
+    u.heated.value = w.heated ?? 0;
     u.mist.value = w.fog;
     u.heatHaze.value = w.heat * (this.quality.heatHaze ?? 0);
     // Wolkenschatten: bei Sonne locker, bei Hitze wenige, bei Regen, Nebel, Schnee keine (bedeckt,

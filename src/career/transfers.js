@@ -12,7 +12,7 @@
 //    passen, der abgebende Verein holt Ersatz seiner Stufen aus dem Pool, der aufnehmende lässt seinen Schwächsten ziehen).
 // Alle Zufälle laufen über eigene, aus Saison/Fenster abgeleitete Ströme – nichts verschiebt die bestehenden Würfe.
 import { natBoostMul } from './natboost.js';
-import { tr } from '../core/i18n.js';
+import { num, tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { LEAGUES, maxLevel } from './clubs.js';
 import { CONTRACT, isPro, sign, transferFee } from './contracts.js';
@@ -281,8 +281,8 @@ function completeSigning(c, d) {
   t.stats.in++;
   const rng = createRng(hashSeed(c.seed, c.season, c.round, idx, 6104));
   if (free) {
-    pushLog(c, 'in', tr(`${name} wechselt von ${src.name} zu uns${owed ? ` (${proDeal ? 'Ablöse' : 'Ausbildungsentschädigung'} ${owed} €)` : ''}.`, `${name} moves from ${src.name} to us${owed ? ` (${proDeal ? 'transfer fee' : 'training compensation'} €${owed})` : ''}.`));
-    press(c, tr(`Kreisblatt: ${name} wechselt von ${src.name} zu ${me.name}.${owed ? ` Der Verein bekommt ${owed} € ${proDeal ? 'Ablöse' : 'Ausbildungsentschädigung'}.` : ''}`, `District Gazette: ${name} moves from ${src.name} to ${me.name}.${owed ? ` The club receives €${owed} in ${proDeal ? 'transfer fees' : 'training compensation'}.` : ''}`));
+    pushLog(c, 'in', tr(`${name} wechselt von ${src.name} zu uns${owed ? ` (${proDeal ? 'Ablöse' : 'Ausbildungsentschädigung'} ${num(owed)} €)` : ''}.`, `${name} moves from ${src.name} to us${owed ? ` (${proDeal ? 'transfer fee' : 'training compensation'} €${num(owed)})` : ''}.`));
+    press(c, tr(`Kreisblatt: ${name} wechselt von ${src.name} zu ${me.name}.${owed ? ` Der Verein bekommt ${num(owed)} € ${proDeal ? 'Ablöse' : 'Ausbildungsentschädigung'}.` : ''}`, `District Gazette: ${name} moves from ${src.name} to ${me.name}.${owed ? ` The club receives €${num(owed)} in ${proDeal ? 'transfer fees' : 'training compensation'}.` : ''}`));
     addRel(c, src.id, 0);
     talk(c, rng, [tr(`Ey, ${first(c, idx)} von ${src.short}? Der kann was.`, `Hey, ${first(c, idx)} from ${src.short}? He can play.`), tr(`Bei ${src.short} haben sie ihn ungern gehen lassen, hab ich gehört.`, `I heard ${src.short} did not want to let him go.`), tr('Wer hat ihn überredet – der Wirt oder das Handgeld?', 'Who talked him round – the landlord or the signing-on money?')], [idx]);
   } else {
@@ -437,8 +437,8 @@ export function noteDeparture(c, idx, club, { name = playerOf(c, idx).name, fee 
   tstate(c);
   const rng = createRng(hashSeed(c.seed, c.season, c.round, idx, 6106));
   const word = proFee(c, c.level ?? 1) ? tr('Ablöse', 'transfer fee') : tr('Ausbildungsentschädigung', 'training compensation');
-  pushLog(c, 'out', tr(`${name} wechselt zu ${club.name}${fee ? ` (${fee} € ${word})` : ''}.`, `${name} moves to ${club.name}${fee ? ` (€${fee} ${word})` : ''}.`));
-  press(c, tr(`Kreisblatt: ${name} verlässt ${humanClub(c).name} und spielt künftig für ${club.name}.${fee ? ` Entschädigung: ${fee} €.` : ''}`, `District Gazette: ${name} leaves ${humanClub(c).name} and will play for ${club.name}.${fee ? ` Compensation: €${fee}.` : ''}`));
+  pushLog(c, 'out', tr(`${name} wechselt zu ${club.name}${fee ? ` (${num(fee)} € ${word})` : ''}.`, `${name} moves to ${club.name}${fee ? ` (€${num(fee)} ${word})` : ''}.`));
+  press(c, tr(`Kreisblatt: ${name} verlässt ${humanClub(c).name} und spielt künftig für ${club.name}.${fee ? ` Entschädigung: ${num(fee)} €.` : ''}`, `District Gazette: ${name} leaves ${humanClub(c).name} and will play for ${club.name}.${fee ? ` Compensation: €${num(fee)}.` : ''}`));
   talk(c, rng, [tr(`${first(c, idx)} bei ${club.short}? Dem schenken die nichts.`, `${first(c, idx)} at ${club.short}? They will not give him an inch.`), tr('Wer holt jetzt die Kiste Bier für die dritte Halbzeit?', 'Who fetches the crate of beer for the third half now?'), tr('Hoffentlich spielt er nicht ausgerechnet gegen uns gut.', 'Let us hope he does not play well against us of all teams.')], [idx]);
 }
 

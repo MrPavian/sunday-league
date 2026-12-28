@@ -136,7 +136,7 @@ export const teamScreens = {
     for (const idx of club.squad) if (c.week?.availability[idx]) count[statusFor(c, c.week.availability[idx])]++;
     return `
       <div class="squad-head">
-        <p class="t-2">${club.squad.length} ${tr('Spieler', 'players')}${c.week ? ` · ${count.yes} ${tr('Zusagen', 'in')} ${spielberichtStreng(c) ? '' : ` · ${count.late} ${tr('später', 'late')}`} · ${count.bench ? ` · ${count.bench} ${tr('Strafbank', 'penalty bench')}` : ''} · ${count.no} ${tr('Absagen', 'out')}` : ''}</p>
+        <p class="t-2">${club.squad.length} ${tr('Spieler', 'players')}${c.week ? ` · ${count.yes} ${tr('Zusagen', 'in')}${spielberichtStreng(c) ? '' : ` · ${count.late} ${tr('später', 'late')}`}${count.bench ? ` · ${count.bench} ${tr('Strafbank', 'penalty bench')}` : ''} · ${count.no} ${tr('Absagen', 'out')}` : ''}</p>
         ${this.squadLimitLine()}
         <div class="squad-sort">${segmented('sort', [['rating', tr('Stärke', 'Rating')], ['pos', tr('Position', 'Position')]], this.squadSort === 'pos' ? 'pos' : 'rating', { action: 'squadSort' })}</div>
       </div>
@@ -509,10 +509,10 @@ export const teamScreens = {
           footer = `<div class="actions">
             <button data-action="scout" data-value="${i}" ${known || off ? 'disabled' : ''}>${tr('Beim Kick zuschauen', 'Watch him play')}</button>
             <button data-action="askAround" data-value="${i}" ${(r.known?.length ?? 0) >= 2 || off ? 'disabled' : ''}>${tr('Rumfragen', 'Ask around')}</button>
-            <button class="primary" data-action="talk" data-value="${i}" ${off || full ? 'disabled' : ''}>${tr('Ansprechen', 'Approach')} <small>(${tr('Grundchance', 'base')} ~${chance} %)</small></button>
+            <button class="primary" data-action="talk" data-value="${i}" ${off || full ? 'disabled' : ''}>${tr('Ansprechen', 'Approach')} <small>(${tr('Grundchance', 'base')} ${tr('etwa', 'about')} ${chance} %)</small></button>
           </div>`;
         return `<article class="rumor ${p.tier === 'legende' ? 'legend' : ''}" style="--c:${known ? tier.color : '#666'}">
-          <p class="source">${r.source}${r.status === 'open' && r.until != null ? ` <span class="weeks">${r.until - c.round <= 1 ? tr('· nur noch diese Woche', '· this week only') : tr(`· noch ${r.until - c.round} Wochen`, `· ${r.until - c.round} weeks left`)}</span>` : ''}</p>
+          <p class="source">${r.source}${r.status === 'open' && r.until != null ? ` <span class="weeks">${r.until - c.round <= 1 ? tr('Nur noch diese Woche', 'This week only') : tr(`Noch ${r.until - c.round} Wochen`, `${r.until - c.round} weeks left`)}</span>` : ''}</p>
           <div class="who">${badge} <b>${p.name}</b>${known && p.title ? ` <em>${p.title}</em>` : ''}
             <small>${p.age}${tr(' J.', ' yrs')} · ${jobName(p.profession)} · ${POSITIONS[p.position]} · ${rating}</small>${jobPerk(p.profession) ? `<small class="perk">${jobPerk(p.profession).label}</small>` : ''}</div>
           ${traits}${story}${r.status === 'open' || r.talk ? motiveLine : ''}${footer}
@@ -601,12 +601,12 @@ export const teamScreens = {
     const rows = tt.trialists
       .map((t, i) => {
         const p = this.p(t.idx);
-        const diamond = done && isRawDiamond(p);
+        const diamond = done && isRawDiamond(p, c.level);
         const cells = tt.stations.map((id) => `<td class="num ${Number(t.results[id]) === best[id] ? 'best' : ''}">${t.results[id]}</td>`).join('');
         let action = '';
         if (t.status === 'joined') action = tr(`<span class="reply ok">„${t.reply}"</span>`, `<span class="reply ok">"${t.reply}"</span>`);
         else if (t.status === 'declined') action = tr(`<span class="reply no">„${t.reply}"</span>`, `<span class="reply no">"${t.reply}"</span>`);
-        else if (done) action = `<button class="primary tiny" data-action="invite" data-value="${i}" ${tt.invites <= 0 ? 'disabled' : ''}>${tr('Einladen', 'Invite')} (~${Math.round(inviteChance(c, t) * 100)} %)</button>`;
+        else if (done) action = `<button class="primary tiny" data-action="invite" data-value="${i}" ${tt.invites <= 0 ? 'disabled' : ''}>${tr('Einladen', 'Invite')} (${tr('etwa', 'about')} ${Math.round(inviteChance(c, t) * 100)} %)</button>`;
         return `<tr>
           <td><b>${p.name}</b>${diamond ? ` <span class="diamond">${tr('Rohdiamant', 'Rough diamond')}</span>` : ''}<small>${p.age}${tr(' J.', ' yrs')} · ${jobName(p.profession)} · ${POSITIONS[p.position]}</small>
             ${t.notes.length ? `<small class="note">${[...new Set(t.notes)].join(' · ')}</small>` : ''}</td>
@@ -795,7 +795,7 @@ export const teamScreens = {
       <p class="empty">${tr('Einmal pro Woche kannst du die Eltern eines Talents ansprechen. Kostet Kraft – und die anderen Vereine mögen das gar nicht.', 'Once a week you can approach a talent\'s parents. It costs energy – and the other clubs really don\'t like it.')}</p>
       <ul class="plain scout-kids">${scoutList(c)
         .map((k) => `<li><b>${k.name}</b> <small>${k.age}${tr(' J.', ' yrs')} · ${POSITIONS[k.position]} · ${k.club}</small> <span class="stars">${stars(talentGuess(c, k))}</span>
-          ${k.status === 'open' ? `<button class="tiny" data-action="poachKid" data-value="${k.id}" ${!c.week || c.week.poached || this.results ? 'disabled' : ''}>${tr('Ansprechen', 'Approach')} (~${Math.round(poachChance(c, k) * 100)} %)</button>` : `<small class="reply ${k.status === 'joined' ? 'ok' : 'no'}">${k.reply}</small>`}</li>`)
+          ${k.status === 'open' ? `<button class="tiny" data-action="poachKid" data-value="${k.id}" ${!c.week || c.week.poached || this.results ? 'disabled' : ''}>${tr('Ansprechen', 'Approach')} (${tr('etwa', 'about')} ${Math.round(poachChance(c, k) * 100)} %)</button>` : `<small class="reply ${k.status === 'joined' ? 'ok' : 'no'}">${k.reply}</small>`}</li>`)
         .join('')}</ul>`;
   },
 };

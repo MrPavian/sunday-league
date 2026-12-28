@@ -25,7 +25,7 @@ export class ShoutBar {
       <p class="rotate-hint">${tr('Tipp: Handy quer halten – dann siehst du mehr vom Platz.', 'Tip: turn your phone sideways to see more of the pitch.')}</p>
       <section class="coach-card" hidden aria-live="polite"></section>
       <div class="hud-dock">
-        <div class="hud-chips" aria-label="${tr('Aktive Befehle', 'Active orders')}"></div>
+        <div class="hud-chips" role="group" aria-label="${tr('Aktive Befehle', 'Active orders')}"></div>
         <div class="hud-actions">
           <button class="hud-btn" data-tap="plan">${icon('team', 20)}<span>${tr('Taktik', 'Tactics')}</span></button>
           <button class="hud-btn" data-tap="sub">${icon('exit', 20)}<span>${tr('Wechsel', 'Subs')}</span></button>
