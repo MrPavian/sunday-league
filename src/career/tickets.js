@@ -109,17 +109,26 @@ export function setSeasonTickets(c, on) {
 //  - Protest: Spruchband und Auszug, 10 % weniger zahlende Zuschauer (zusätzlich zur Preis-Nachfrage), Stimmung im Verein −0,03,
 //  - Dauerkarten-Inhaber kommen trotzdem (wie bei Regen).
 export const PROTEST = { from: 1.5, chance: [0.2, 0.5], mul: 0.9, mood: -0.03, gap: 3 };
-export function fanProtest(c, level = c.level ?? 1) {
+// Protestieren die Fans beim nächsten Heimspiel? Liest nur: So hängt das Spruchband schon beim Anpfiff (matchflow.js),
+// abgerechnet wird nach dem Spiel in fanProtest mit demselben Ergebnis.
+export function protestDue(c, level = c.level ?? 1) {
   const t = c.tickets;
-  if (!t || !ticketsOn(c, level)) return null;
+  if (!t || !ticketsOn(c, level)) return false;
   const r = priceRatio(c);
-  const p = (t.protest ??= { games: PROTEST.gap });
-  p.games++;
-  if (r < PROTEST.from - 1e-9 || p.games <= PROTEST.gap) return null;
+  if (r < PROTEST.from - 1e-9 || (t.protest?.games ?? PROTEST.gap) + 1 <= PROTEST.gap) return false;
   const [lo, hi] = PROTEST.chance;
   const chance = lo + ((hi - lo) * (Math.min(TICKETS.max, r) - PROTEST.from)) / (TICKETS.max - PROTEST.from);
   const rng = createRng(((c.seed ?? 0) * 31 + (c.season ?? 1) * 977 + (c.round ?? 0) * 59 + 7) >>> 0);
-  if (!rng.chance(chance)) return null;
+  return rng.chance(chance);
+}
+export function fanProtest(c, level = c.level ?? 1) {
+  const t = c.tickets;
+  if (!t || !ticketsOn(c, level)) return null;
+  const due = protestDue(c, level);
+  const r = priceRatio(c);
+  const p = (t.protest ??= { games: PROTEST.gap });
+  p.games++;
+  if (!due) return null;
   p.games = 0;
   p.last = { season: c.season, round: c.round };
   p.count = (p.count ?? 0) + 1;

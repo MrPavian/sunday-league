@@ -156,8 +156,9 @@ export class Hud {
     const line = this.$('.storyline');
     line.hidden = !stories.length;
     line.querySelector('span').textContent = stories.map((x) => x.text).join('   ·   ');
-    line.style.setProperty('--story-dur', `${Math.max(10, stories.reduce((n, x) => n + x.text.length, 0) * 0.16).toFixed(1)}s`);
-    this.storyTimer = stories.length ? STORY_SECONDS : 0;
+    const lap = Math.max(10, stories.reduce((n, x) => n + x.text.length, 0) * 0.16);
+    line.style.setProperty('--story-dur', `${lap.toFixed(1)}s`);
+    this.storyTimer = stories.length ? Math.max(STORY_SECONDS, lap) : 0; // mindestens einmal ganz durch
   }
 
   hideToast() {
@@ -313,7 +314,7 @@ export class Hud {
   }
 }
 
-export const STORY_SECONDS = 24; // so lange läuft die Laufschrift nach dem Anpfiff (Spielzeit am Bildschirm, Spielwert)
+export const STORY_SECONDS = 24; // mindestens so lange läuft die Laufschrift nach dem Anpfiff (Spielzeit am Bildschirm, Spielwert)
 
 export const HELP_SECONDS = 8; // so lange steht die Tastenhilfe nach dem Anpfiff (Spielwert)
 

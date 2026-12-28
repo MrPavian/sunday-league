@@ -3,6 +3,7 @@ import { toon } from '../materials.js';
 import { box, cylinder } from '../props.js';
 import { crowdRow } from '../spectators.js';
 import { makeSignTextureWide } from '../textures.js';
+import { tr } from '../../core/i18n.js';
 
 // Stadionausbau sichtbar (ROADMAP 11.17 Punkt 6): Auf dem eigenen Großfeld wachsen die Ränge mit den Ausbaustufen der
 // Tribünen-Gruppe (facilities.js). Die Kulisse des Rasenplatzes (Vereinsheim, kleine Tribüne, Bude) bleibt stehen – auch der
@@ -21,6 +22,14 @@ export const STAGE_CROWD = { stadion: 520, drittliga: 760, arena: 1000, sitzplat
 const GREY = [0x8d9399, 0x9aa0a6];
 const STEEL = 0x4a5058;
 const WALL = 0x3a4048;
+
+// Preisprotest der Fans (career/tickets.js): bemaltes Bettlaken an zwei Stangen, der Spielort hängt es auf (pitch.sponsorAds.protest).
+export function protestBanner(x, y, z, width = 9) {
+  const map = makeSignTextureWide(tr('FUSSBALL MUSS BEZAHLBAR SEIN', 'FOOTBALL MUST BE AFFORDABLE'), { bg: '#ece8dc', fg: '#1c1c1c', width: 240 });
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(width, width / 12), toon(0xffffff, { map }));
+  cloth.position.set(x, y, z);
+  return [cloth, ...[-1, 1].map((s) => cylinder(0.04, y + width / 24 + 0.1, GREY[0], x + (s * width) / 2, (y + width / 24 + 0.1) / 2, z - 0.05, 5))]; // zwei Stangen halten es
+}
 
 export function buildStands(root, pitch, stage, { seat = 0x2c4f8a, name = '' } = {}) {
   const rank = stageRank(stage);

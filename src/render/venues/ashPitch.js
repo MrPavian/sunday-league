@@ -5,6 +5,7 @@ import { addLights, box, cylinder, ground, makeBench, makeFence, makeFloodlight,
 import { crowdRow, makeSpectator } from '../spectators.js';
 import { GEO } from '../../sim/shelter.js';
 import { groundTexels, makeAshTexture, makeSignTextureWide } from '../textures.js';
+import { protestBanner } from './stands.js';
 
 // Ascheplatz vom SV Grün-Weiß: Jugendtore, Ballfangzaun, Flutlicht,
 // Vereinsheim im Container und die üblichen drei Zuschauer.
@@ -38,6 +39,8 @@ export function buildAshPitch(root, pitch, rng, scene) {
   root.add(makeFence(-hl - 3.5, -17, hl + 3.5, -17, 1.8, 0x3d6b4a));
   root.add(box(W - 6, 0.06, 0.06, 0x8a9096, 0, 0.9, 16.5));
   for (let x = -25; x <= 25; x += 5) root.add(box(0.06, 0.9, 0.06, 0x8a9096, x, 0.45, 16.5));
+
+  if (pitch.sponsorAds?.protest) root.add(...protestBanner(16, 1.2, -16.9)); // hängt am Zaun
 
   // Flutlichtmasten hinten.
   const masts = [-18, 0, 18];
