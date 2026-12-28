@@ -1,0 +1,448 @@
+From 571d4e0cfc40dc1f23caec2a231f514937bec0cd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 23:40:29 +0000
+Subject: [PATCH 53/53] =?UTF-8?q?Pr=C3=A4sident:=20=E2=80=9EWeiter?=
+ =?UTF-8?q?=E2=80=9C=20nach=20dem=20Abpfiff;=20Ausgewechselte=20gehen=20du?=
+ =?UTF-8?q?rch=20die=20T=C3=BCr=20statt=20durch=20die=20Wand?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Als Präsident gab es auf dem Handy nach dem Abpfiff keinen Knopf zurück ins Vereinsheim: Er sitzt in der Trainerleiste, die auf der
+Tribüne ausgeblendet ist. Sie erscheint jetzt beim Abpfiff nur mit „Weiter“. Im Hinterhof bekommt die niedrige Mauer eine Pforte, in der
+Halle öffnet sich die Bandentür auch für Ausgewechselte und vom Platz Gestellte, auf dem Parkplatz gehen sie zwischen zwei Autos durch.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ scripts/e2e/modes.mjs         | 47 +++++++++++++++++++++++++++++++
+ src/main.js                   |  1 +
+ src/render/IncidentView.js    | 15 ++++++----
+ src/render/MatchView.js       |  6 ++--
+ src/render/reactions.js       | 34 +++++++++++++++++-----
+ src/render/venues/backyard.js | 16 +++++++----
+ src/render/venues/hall.js     | 12 ++++----
+ src/sim/shelter.js            |  9 ++++++
+ tests/ausgang.test.js         | 53 +++++++++++++++++++++++++++++++++++
+ 9 files changed, 167 insertions(+), 26 deletions(-)
+ create mode 100644 tests/ausgang.test.js
+
+diff --git a/scripts/e2e/modes.mjs b/scripts/e2e/modes.mjs
+index bb77e14..7d0cb4e 100644
+--- a/scripts/e2e/modes.mjs
++++ b/scripts/e2e/modes.mjs
+@@ -567,6 +567,52 @@ export async function presidentStart(b, shots = process.env.E2E_SHOTS) {
+   }
+   return ok.done();
+ }
++
++// Als Präsident auf dem Handy: Nach dem Abpfiff (auch nach den besten Szenen in 3D) führt ein Knopf zurück ins Vereinsheim (Nutzerhinweis
++// 2026-12-28: Er saß in der Trainerleiste, die es auf der Tribüne nicht gibt). Während des Spiels bleibt die Leiste weg.
++export async function presidentEnd(b, shots = process.env.E2E_SHOTS) {
++  const ok = checker('Präsident auf dem Handy: „Weiter“ nach dem Abpfiff, auch nach den besten Szenen (hoch und quer)');
++  for (const [size, dauer] of [['port', 60], ['land', 60]]) {
++    const p = await page(b, size, { query: `?notitle&debug&dauer=${dauer}` });
++    await p.click('.career button');
++    await p.waitForTimeout(500);
++    await p.click('#creator [data-action="startMode"][data-value="president"]');
++    await p.fill('#cc-first', 'Erika');
++    await p.fill('#cc-last', 'Test');
++    await p.click('#creator [data-action="done"]');
++    await p.waitForTimeout(1500);
++    await click(p, '[data-action="foundClub"]');
++    await p.waitForTimeout(800);
++    await click(p, '.hire [data-action="talk"]');
++    await click(p, '.hire [data-action="sign"]');
++    await p.waitForTimeout(800);
++    if (await p.$('[data-tut="no"]')) await click(p, '[data-tut="no"]');
++    await click(p, '[data-action="onCoach"]');
++    await p.waitForTimeout(2500);
++    ok(await p.evaluate(() => __sl.match.humanTeam === null && document.getElementById('shoutbar').hidden), `${size}: Trainerleiste auf der Tribüne`);
++    await p.evaluate(() => {
++      const { match: m, regie: r } = __sl;
++      while (m.time < m.duration * 0.95 && m.phase !== 'ended') r.next().events.length = 0;
++    });
++    await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 120000 }).catch(() => {});
++    if (await p.$('#end [data-scenes]')) {
++      await click(p, '#end [data-scenes]');
++      await p.waitForTimeout(1000);
++      await click(p, '#replay button');
++      await p.waitForTimeout(500);
++    }
++    if (shots) await p.screenshot({ path: `${shots}/president-end-${size}.png` });
++    const go = p.locator('#shoutbar [data-tap="restart"]');
++    ok(await go.isVisible(), `${size}: kein „Weiter“ auf dem Kreisblatt`);
++    ok(!(await p.locator('#shoutbar [data-tap="menu"], #shoutbar [data-tap="plan"], #shoutbar [data-tap="sub"]').filter({ visible: true }).count()), `${size}: Trainerknöpfe auf dem Kreisblatt`);
++    ok(!(await smallTargets(p, '#shoutbar button')).length, `${size}: „Weiter“ kleiner als 44 px`);
++    await go.tap({ timeout: 5000 }).catch((e) => ok(false, `${size}: „Weiter“ lässt sich nicht antippen (${e.message.split('\n')[0]})`));
++    await p.waitForFunction(() => !document.getElementById('club').hidden, null, { timeout: 30000 }).catch(() => ok(false, `${size}: „Weiter“ führt nicht ins Vereinsheim`));
++    ok(!p.errors.length, `${size}: Fehler ${p.errors.slice(0, 2).join(' | ')}`);
++    await p.context().close();
++  }
++  return ok.done();
++}
+ const SIZES_TOUCH = ['port', 'land', 'tiny'];
+ 
+ // Nach dem Traineramt (ROADMAP 11.9): Spielstand im Sommer nach dem Rücktritt laden, „Trainer verpflichten – du wirst
+@@ -1272,6 +1318,7 @@ export async function run() {
+   if (!ONLY || ONLY.has('managerOnly')) f += await managerOnly(b);
+   if (!ONLY || ONLY.has('presidentStart')) f += await presidentStart(b);
+   if (!ONLY || ONLY.has('presidentFlow')) f += await presidentFlow(b);
++  if (!ONLY || ONLY.has('presidentEnd')) f += await presidentEnd(b);
+   if (!ONLY || ONLY.has('eventFold')) f += await eventFold(b);
+   if (!ONLY || ONLY.has('saveAtWhistle')) f += await saveAtWhistle(b);
+   if (!ONLY || ONLY.has('pokal')) f += await pokal(b);
+diff --git a/src/main.js b/src/main.js
+index 7607853..d550001 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -698,6 +698,7 @@ function frame(now) {
+       commitCareerMatch();
+       // Karrierespiel: Das Menü führt hier nirgends hin (das Ergebnis zählt) – Knopf weg.
+       shoutBar.root.classList.toggle('no-menu', !!careerMatch);
++      shoutBar.show(); // auch als Präsident auf der Tribüne: Der Knopf „Weiter“ sitzt in dieser Leiste (ohne ihn käme man auf dem Handy nicht zurück)
+       const keys = careerMatch ? tr('<b>Enter</b> weiter ins Vereinsheim', '<b>Enter</b> back to the clubhouse') : undefined;
+       const show = () => (clearTimeout(wait), (paper = null), ended === match && mode === 'play' && endScreen.show(ended, { keys, scenes: regie?.bestCount() ?? 0, onScenes: playBest }));
+       const hands = MOTION.quiet ? view.hands.until() * 1000 : 0; // Zeit für den Handschlag
+diff --git a/src/render/IncidentView.js b/src/render/IncidentView.js
+index 71be4d0..ada4b01 100644
+--- a/src/render/IncidentView.js
++++ b/src/render/IncidentView.js
+@@ -5,6 +5,7 @@ import { keepAlpha, toon } from './materials.js';
+ import { currentQuality } from './quality.js';
+ import { boardDoorPeople, boardDoorTarget, visitorLift } from './reactions.js';
+ import { buildBoardDoor } from './venues/hall.js';
++import { WAY_OUT } from '../sim/shelter.js';
+ import { animatePlayer, createPlayerModel, disposeKit } from './PlayerModel.js';
+ 
+ // Volle Wetterdichte; die Qualitätsstufe (quality.js: weather) nimmt davon einen Anteil.
+@@ -204,10 +205,10 @@ export class IncidentView {
+     }
+     root.add(this.sprinklers);
+ 
+-    // Bandentür der Halle: geschlossen die meiste Zeit, schwingt auf, solange jemand durchgeht (boardDoorTarget).
++    // Bandentür der Halle, Pforte im Hinterhof (sim/shelter.js WAY_OUT): meist geschlossen, schwingt auf, solange jemand durchgeht (boardDoorTarget).
+     this.door = null;
+     this.doorOpen = 0;
+-    if (pitch.id === 'halle') {
++    if (WAY_OUT[pitch.id]?.leaf) {
+       this.door = buildBoardDoor(pitch);
+       this.door.setOpen(0);
+       root.add(this.door.group);
+@@ -215,7 +216,8 @@ export class IncidentView {
+   }
+ 
+   // env: Umgebungszustand aus weather.js (Wind, Regenstärke); ohne: windstill.
+-  sync(match, dt, env = null) {
++  // leaving: Orte der Ausgewechselten und Ausgeschlossenen auf dem Weg nach draußen (MatchView).
++  sync(match, dt, env = null, leaving = []) {
+     this.time += dt;
+     this.wind.x = env?.windX ?? 0;
+     this.wind.z = env?.windZ ?? 0;
+@@ -228,13 +230,14 @@ export class IncidentView {
+     this.syncFlakes(this.snow, match.weather === 'snow', dt, 1.1, 0.4);
+     this.syncFlakes(this.leaves, match.weather === 'leaves', dt, 0.8, 1.2);
+     this.syncSprinklers(!!match.sprinklers);
+-    this.syncDoor(match, dt);
++    this.syncDoor(match, dt, leaving);
+   }
+ 
+   // Tür weich auf- und zuschwingen (Glättung hier, Ziel aus der reinen Funktion in reactions.js).
+-  syncDoor(match, dt) {
++  syncDoor(match, dt, leaving) {
+     if (!this.door) return;
+-    const target = boardDoorTarget(boardDoorPeople(match), match.pitch.halfWidth);
++    const people = match.pitch.id === 'halle' ? boardDoorPeople(match) : []; // im Hof kommen Besucher nicht durch die Pforte
++    const target = boardDoorTarget(people.concat(leaving), match.pitch.halfWidth, WAY_OUT[match.pitch.id]);
+     const k = 1 - Math.exp(-dt * 7);
+     this.doorOpen += (target - this.doorOpen) * k;
+     if (Math.abs(target - this.doorOpen) < 0.002) this.doorOpen = target;
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index dde028e..2bd6ea8 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -67,6 +67,7 @@ const DIRT = {
+ };
+ import { Effects } from './Effects.js';
+ import { IncidentView } from './IncidentView.js';
++import { WAY_OUT } from '../sim/shelter.js';
+ import { WeatherFx } from './weather.js';
+ 
+ // Wiederverwendete Animations-Optionen (keine Objekte pro Figur und Bild).
+@@ -537,7 +538,7 @@ export class MatchView {
+         // Abklatschen an der Mittellinie, dann trottet der Ausgewechselte raus (beim Anstoß stehen alle schon auf ihren Plätzen).
+         const inc = match.players.find((q) => q.id === e.inId);
+         this.warmOut.add(e.outId);
+-        if (inc && subAtLine(match, inc) && this.models.has(e.outId)) this.leaving.push({ id: e.outId, x: inc.pos.x, z: inc.pos.z, t: 0 });
++        if (inc && subAtLine(match, inc) && this.models.has(e.outId)) this.leaving.push({ id: e.outId, x: inc.pos.x, z: inc.pos.z, t: 0, way: WAY_OUT[match.pitch.id] });
+         const mi = this.models.get(e.inId);
+         if (mi && subAtLine(match, inc)) Object.assign(mi, { reactGesture: 'abklatschen', reactTime: 0.6, gestT: 0 });
+       }
+@@ -1600,6 +1601,7 @@ export class MatchView {
+       const m = this.models.get(l.id);
+       const sc = subScene(l, dt);
+       if (sc.done || !m || match.players.some((q) => q.id === l.id)) return false;
++      l.at = sc;
+       m.group.visible = true;
+       m.group.position.set(sc.x, 0, sc.z);
+       m.group.rotation.y = sc.angle;
+@@ -1655,7 +1657,7 @@ export class MatchView {
+     this.endBlobs();
+     this.weather.update(match, dt);
+     this.syncWetLook();
+-    this.incidents.sync(match, dt, this.weather.state);
++    this.incidents.sync(match, dt, this.weather.state, [...this.leaving.map((l) => l.at), ...this.walkers.map((w) => w.out)]);
+     this.effects.update(match, dt);
+ 
+     const c = match.players.find((p) => p.id === match.controlledId);
+diff --git a/src/render/reactions.js b/src/render/reactions.js
+index 938da3a..c25d93f 100644
+--- a/src/render/reactions.js
++++ b/src/render/reactions.js
+@@ -7,7 +7,7 @@ import { assistantsOn } from '../sim/officials.js';
+ import { minute90 } from '../sim/minute.js';
+ import { attackDir } from '../sim/players.js';
+ import { CLIMB, FAN_CLIMB } from '../sim/incidents.js';
+-import { GEO } from '../sim/shelter.js';
++import { GEO, WAY_OUT } from '../sim/shelter.js';
+ import { plannedSubs, subsLeft, usableBench } from '../sim/squad.js';
+ 
+ // Vergebene Chance: Der Schütze greift sich an den Kopf (Pfosten, Latte, vorbei) oder winkt ab
+@@ -69,13 +69,26 @@ export function refereeSignal(match, attackDir) {
+ export const subAtLine = (match, p) => Math.abs(p.pos.z) > match.pitch.halfWidth - 1.5;
+ export const SUB_FIVE = 0.6;
+ export const SUB_WALK = 1.8;
++const SUB_SPEED = 1.5; // m/s
++// Punkt nach d Metern auf dem Weg pts [[x, z], …] und die Richtung dort; end – schon am Ziel.
++function onPath(pts, d) {
++  for (let i = 1; ; i++) {
++    const [ax, az] = pts[i - 1], dx = pts[i][0] - ax, dz = pts[i][1] - az, len = Math.hypot(dx, dz), last = i === pts.length - 1;
++    if (d > len && !last) d -= len;
++    else return { x: ax + (dx / len) * Math.min(d, len), z: az + (dz / len) * Math.min(d, len), angle: Math.atan2(dx, dz), end: d > len };
++  }
++}
++// sub.way (sim/shelter.js WAY_OUT): Wo Wände stehen, geht er erst am Platzrand entlang zur Lücke, innen an den Eingewechselten vorbei.
+ export function subScene(sub, dt) {
+   sub.t += dt;
+   const out = Math.sign(sub.z) || 1; // Richtung über die Seitenlinie
+   if (sub.t < SUB_FIVE) return { x: sub.x + 0.55, z: sub.z, angle: -Math.PI / 2, speed: 0, gesture: 'abklatschen' };
+-  const w = sub.t - SUB_FIVE;
+-  if (w > SUB_WALK) return { done: true };
+-  return { x: sub.x + 0.55, z: sub.z + out * w * 1.5, angle: out > 0 ? 0 : Math.PI, speed: 1.5, gesture: null };
++  if (!sub.path) {
++    const x = sub.x + 0.55, far = sub.z + out * SUB_WALK * SUB_SPEED, w = sub.way;
++    sub.path = !w || Math.abs(x - w.x) < 0.35 ? [[x, sub.z], [x, far]] : [[x, sub.z], [x, sub.z - 0.7 * out], [w.x, sub.z - 0.7 * out], [w.x, far]];
++  }
++  const { end, ...at } = onPath(sub.path, (sub.t - SUB_FIVE) * SUB_SPEED);
++  return end ? { done: true } : { ...at, speed: SUB_SPEED, gesture: null };
+ }
+ 
+ // --- Zuschauer (nur Darstellung) ---------------------------------------------------------
+@@ -309,7 +322,7 @@ export const visitorLift = (v) => (v.climbCt > 0 ? fanLift(v.climbCt) : 0);
+ // macht die Ansicht. Der Ball spielt keine Rolle: Die Bande prallt ihn auch bei offener Tür ab (ball.js, siehe hall.js).
+ export const BOARD_DOOR = { openFrom: 1.6, openFull: 0.8, side: 0.4 };
+ export function boardDoorTarget(points, halfWidth, door = GEO.hall) {
+-  const lineZ = halfWidth + 0.1;
++  const lineZ = halfWidth + (door.line ?? 0.1);
+   const reach = door.doorW / 2 + BOARD_DOOR.side;
+   let open = 0;
+   for (const p of points) {
+@@ -757,12 +770,18 @@ export function advantageGesture(state, match) {
+ }
+ 
+ // Ausgeschlossen: steht kurz mit dem Kopf in der Hand und schüttelt ihn, geht dann langsam zur nächsten Seitenlinie
+-// (Kamera-Seite, wenn er in deren Hälfte steht), bis er hinter ihr verschwindet. Der Weg ist gerade, quer zur Linie.
++// (Kamera-Seite, wenn er in deren Hälfte steht), bis er hinter ihr verschwindet. Der Weg ist gerade, quer zur Linie; wo Wände stehen,
++// führt er durch die Lücke vorn (sim/shelter.js WAY_OUT).
+ // Liefert { x, z, angle, speed, gesture, done } aus w = { x, z, t, dirZ, len } (Anfang x, z); schreibt ins Ergebnis out.
+ export const WALK_STAND = 1.4;
+ export const WALK_SPEED = 1.7;
+ export const WALK_MAX = 18;
+ export function walkOffStart(pitch, pos) {
++  const way = WAY_OUT[pitch.id];
++  if (way) {
++    const path = [[pos.x, pos.z], [way.x, pitch.halfWidth - 1], [way.x, pitch.halfWidth + 2.4]];
++    return { x: pos.x, z: pos.z, t: 0, dirZ: 1, path, len: Math.hypot(way.x - pos.x, pitch.halfWidth - 1 - pos.z) + 3.4 };
++  }
+   const dirZ = pos.z >= 0 ? 1 : -1;
+   return { x: pos.x, z: pos.z, t: 0, dirZ, len: Math.max(1, pitch.halfWidth + 2.4 - pos.z * dirZ) };
+ }
+@@ -776,9 +795,10 @@ export function walkOffStep(w, dt, out = {}) {
+   out.x = w.x;
+   out.z = w.z + w.dirZ * d;
+   out.angle = w.dirZ > 0 ? 0 : Math.PI;
++  if (w.path) ({ x: out.x, z: out.z, angle: out.angle } = onPath(w.path, d));
+   out.speed = moving ? WALK_SPEED * Math.max(0.15, k) : 0;
+   out.gesture = moving ? 'abgang' : 'kopfschuetteln';
+-  out.done = d >= w.len || w.t > WALK_MAX;
++  out.done = d >= w.len || (!w.path && w.t > WALK_MAX);
+   return out;
+ }
+ 
+diff --git a/src/render/venues/backyard.js b/src/render/venues/backyard.js
+index 09eb7bc..feef5e2 100644
+--- a/src/render/venues/backyard.js
++++ b/src/render/venues/backyard.js
+@@ -2,7 +2,7 @@ import * as THREE from 'three';
+ import { emissiveToon, toon } from '../materials.js';
+ import { addLights, box, ground, makeBike, makeBin, makeBush } from '../props.js';
+ import { makeConcreteTexture, makeShutterTexture } from '../textures.js';
+-import { GEO } from '../../sim/shelter.js';
++import { GEO, WAY_OUT } from '../../sim/shelter.js';
+ import { TIGER_WINDOW } from '../tiger.js';
+ 
+ // Hinterhof zwischen Mietshäusern: Garagentor auf der einen Seite, ein mit
+@@ -118,13 +118,19 @@ export function buildBackyard(root, pitch, rng, scene) {
+   root.add(box(0.02, 0.9, 0.6, 0xa0a0a0, -wx + 0.01, 1.6, -4.5)); // Schild "Ballspielen verboten"
+   root.add(box(0.03, 0.5, 0.5, 0xc0392b, -wx + 0.02, 1.7, -4.5));
+ 
+-  // Vorne nur eine niedrige Mauer, damit man drüber gucken kann.
+-  root.add(box(W, 0.9, 0.35, 0x9a5a45, 0, 0.45, hw + 0.35));
+-  root.add(box(W, 0.1, 0.45, 0x8a8a84, 0, 0.95, hw + 0.35));
++  // Vorne nur eine niedrige Mauer, damit man drüber gucken kann. In der Lücke sitzt die Pforte (WAY_OUT, Türblatt: IncidentView).
++  const gate = WAY_OUT.hinterhof;
++  for (const [x0, x1] of [[-W / 2, gate.doorX - gate.doorW / 2], [gate.doorX + gate.doorW / 2, W / 2]]) {
++    root.add(box(x1 - x0, 0.9, 0.35, 0x9a5a45, (x0 + x1) / 2, 0.45, hw + gate.line));
++    root.add(box(x1 - x0, 0.1, 0.45, 0x8a8a84, (x0 + x1) / 2, 0.95, hw + gate.line));
++  }
+   for (const [x, c] of [[-9, 0x2f5f9f], [-8.2, 0xe0c030], [-7.4, 0x6b4a2a], [-6.6, 0x4a4a4a]]) root.add(makeBin(x, hw + 1.2, c));
+   root.add(makeBike(4, hw + 1.1, 0xc0392b, 0.1));
+   root.add(makeBike(5.2, hw + 1.2, 0x2f6fb5, -0.1));
+-  for (let i = 0; i < 4; i++) root.add(makeBush(rng, rng.range(-14, 14), hw + 2.2));
++  for (let i = 0; i < 4; i++) {
++    const x = rng.range(-14, 14), off = x - gate.x;
++    root.add(makeBush(rng, Math.abs(off) < 1.6 ? gate.x + (off < 0 ? -1.6 : 1.6) : x, hw + 2.2)); // nicht vor der Pforte
++  }
+ 
+   // Kein Flutlicht: abends leuchten nur die Fenster, der Hof bleibt gedämpft.
+   return { viewHeight: 11, bounds: { x: wx + 3.5, z: 1.5 }, lights: { heads: [], pools: [], field: [wx, hw] } };
+diff --git a/src/render/venues/hall.js b/src/render/venues/hall.js
+index 4b8f20c..d8303bb 100644
+--- a/src/render/venues/hall.js
++++ b/src/render/venues/hall.js
+@@ -2,7 +2,7 @@ import * as THREE from 'three';
+ import { tr } from '../../core/i18n.js';
+ import { emissiveToon, toon } from '../materials.js';
+ import { addLights, box, ground, makeBench, makeGoalFrame } from '../props.js';
+-import { GEO } from '../../sim/shelter.js';
++import { GEO, WAY_OUT } from '../../sim/shelter.js';
+ import { endWallX } from '../../sim/players.js';
+ import { crowdRow, makeSpectator } from '../spectators.js';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+@@ -146,12 +146,12 @@ export function buildHall(root, pitch, rng, scene) {
+   return { viewHeight: 12, bounds: { x: hl + 4, z: 2.5 } };
+ }
+ 
+-// Bandentür: ein Mesh (Eckenfarben, ein Draw Call) aus Türblatt in Bandenfarbe, drei Scharnieren und einem Griff.
++// Bandentür (und Pforte im Hinterhof, WAY_OUT): ein Mesh (Eckenfarben, ein Draw Call) aus Türblatt in Bandenfarbe, drei Scharnieren und einem Griff.
+ // Der Drehpunkt (Gruppe) sitzt am Scharnier links (x = doorX - doorW / 2) in der Bandenlinie; sie schwingt nach außen (+z, weg vom Feld),
+ // damit sie nie ins Spielfeld ragt. setOpen(0…1) dreht bis rund 100°.
+ const DOOR_ANGLE = 1.75;
+ export function buildBoardDoor(pitch) {
+-  const g = GEO.hall;
++  const g = WAY_OUT[pitch.id];
+   const w = g.doorW - 0.03; // kleine Fuge zur Bande
+   const hinge = 0x6b6b6b;
+   const parts = [];
+@@ -166,8 +166,8 @@ export function buildBoardDoor(pitch) {
+     geo.deleteAttribute('uv');
+     parts.push(geo);
+   };
+-  add(w, 0.9, 0.12, 0xf2efe6, 0.015 + w / 2, 0.45, 0); // Türblatt
+-  add(w - 0.16, 0.05, 0.125, 0xd9d4c4, 0.015 + w / 2, 0.45, 0); // abgesetzter Querstreifen als Fuge/Füllung
++  add(w, 0.9, 0.12, g.leaf, 0.015 + w / 2, 0.45, 0); // Türblatt
++  add(w - 0.16, 0.05, 0.125, g.trim, 0.015 + w / 2, 0.45, 0); // abgesetzter Querstreifen als Fuge/Füllung
+   for (const y of [0.12, 0.45, 0.78]) add(0.07, 0.1, 0.16, hinge, 0.04, y, 0); // Scharniere
+   add(0.18, 0.06, 0.18, hinge, 0.015 + w - 0.16, 0.5, 0); // Griff
+   const mesh = new THREE.Mesh(mergeGeometries(parts, false), vertexToon());
+@@ -176,7 +176,7 @@ export function buildBoardDoor(pitch) {
+   mesh.receiveShadow = true;
+   mesh.userData.keep = true;
+   const pivot = new THREE.Group();
+-  pivot.position.set(g.doorX - g.doorW / 2, 0, pitch.halfWidth + 0.1);
++  pivot.position.set(g.doorX - g.doorW / 2, 0, pitch.halfWidth + g.line);
+   pivot.add(mesh);
+   return {
+     group: pivot,
+diff --git a/src/sim/shelter.js b/src/sim/shelter.js
+index 13014dc..ed77740 100644
+--- a/src/sim/shelter.js
++++ b/src/sim/shelter.js
+@@ -27,6 +27,15 @@ export const GEO = {
+   hall: { doorX: 0, doorW: 1.8, w: 48, d: 30 },
+ };
+ 
++// Plätze mit Wänden: Wer den Platz verlässt (Auswechslung, Platzverweis; render/reactions.js), geht vorn durch diese Lücke, x – auf dieser
++// Linie. Bandentür der Halle, Pforte in der niedrigen Hofmauer, Lücke zwischen zwei parkenden Autos (keine Tür: ohne leaf, die Farbe des
++// Türblatts). line: so weit liegt die Wand hinter der Spielfeldgrenze (m). x liegt neben dem Eingewechselten (squad.js: x = 0, 1,3 …).
++export const WAY_OUT = {
++  halle: { ...GEO.hall, x: 0.55, line: 0.1, leaf: 0xf2efe6, trim: 0xd9d4c4 },
++  hinterhof: { doorX: 0.55, doorW: 1.4, x: 0.55, line: 0.35, leaf: 0x6b4a2a, trim: 0x8a6238 },
++  parkplatz: { x: 3.2 },
++};
++
+ const rc = (x0, x1, z0, z1) => ({ x0, x1, z0, z1 });
+ const around = (x, z, hx, hz = hx) => rc(x - hx, x + hx, z - hz, z + hz);
+ const range = (a, b, step) => {
+diff --git a/tests/ausgang.test.js b/tests/ausgang.test.js
+new file mode 100644
+index 0000000..ac1db1c
+--- /dev/null
++++ b/tests/ausgang.test.js
+@@ -0,0 +1,53 @@
++// Plätze mit Wänden (sim/shelter.js WAY_OUT): Ausgewechselte und Ausgeschlossene gehen durch Tür, Pforte oder Lücke, nicht durch die Wand
++// (Nutzerhinweis 2026-12-28: im Hinterhof liefen sie durch die Mauer). Nur Darstellung.
++import { describe, expect, it } from 'vitest';
++import { boardDoorTarget, subScene, walkOffStart, walkOffStep } from '../src/render/reactions.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { WAY_OUT } from '../src/sim/shelter.js';
++
++const DT = 1 / 60, BODY = 0.25; // halbe Schulterbreite (m)
++// Freier Durchgang vorn: Tür bzw. Pforte; Parkplatz: Autos 1,8 m breit alle 3,2 m ab x = −17,6 (render/venues/parkingLot.js, dort ±0,15 m).
++const gap = (id) => (WAY_OUT[id].doorW ? [WAY_OUT[id].doorX - WAY_OUT[id].doorW / 2, WAY_OUT[id].doorX + WAY_OUT[id].doorW / 2] : [1.6 + 0.9 + 0.15, 4.8 - 0.9 - 0.15]);
++
++describe('Raus geht es nur durch die Lücke', () => {
++  for (const id of ['hinterhof', 'halle', 'parkplatz']) {
++    const pitch = PITCHES[id], hw = pitch.halfWidth, [g0, g1] = gap(id), z = hw - 0.6;
++    const through = (p) => {
++      if (p.z > hw - 0.2) (expect(p.x - BODY).toBeGreaterThan(g0), expect(p.x + BODY).toBeLessThan(g1));
++    };
++
++    it(`${pitch.id}: drei Wechsel gleichzeitig, keiner geht durch die Wand oder durch einen Neuen`, () => {
++      for (const i of [0, 1, 2]) {
++        const sub = { x: i * 1.3, z, t: 0, way: WAY_OUT[id] };
++        let last = null, open = 0;
++        for (let k = 0; k < 900; k++) {
++          const p = subScene(sub, DT);
++          if (p.done) break;
++          if (last) expect(Math.hypot(p.x - last.x, p.z - last.z)).toBeLessThan(0.04); // Gehtempo, kein Sprung
++          through(p);
++          for (const x of [0, 1.3, 2.6]) expect(Math.hypot(p.x - x, p.z - z)).toBeGreaterThan(0.5);
++          if (WAY_OUT[id].leaf) open = Math.max(open, boardDoorTarget([p], hw, WAY_OUT[id]));
++          last = p;
++        }
++        expect(last.z).toBeGreaterThan(hw + 1.9); // ist wirklich draußen
++        if (WAY_OUT[id].leaf) expect(open).toBe(1);
++      }
++    });
++
++    it(`${pitch.id}: auch nach einem Platzverweis, von überall`, () => {
++      for (const [x, z0] of [[-pitch.halfLength + 1, -hw + 1], [pitch.halfLength - 1, 0], [0, hw - 0.8], [WAY_OUT[id].x, 2]]) {
++        const w = walkOffStart(pitch, { x, z: z0 }), out = {};
++        for (let k = 0; k < 60 * 25 && !out.done; k++) (walkOffStep(w, DT, out), through(out));
++        expect(out.done).toBe(true);
++        expect(out.z).toBeGreaterThan(hw + 2);
++      }
++    });
++  }
++
++  it('offene Plätze: gerade über die Seitenlinie wie bisher', () => {
++    expect(WAY_OUT.park).toBeUndefined();
++    const sub = { x: 2, z: 10, t: 0, way: WAY_OUT.park };
++    subScene(sub, 0.6);
++    expect(subScene(sub, 1)).toMatchObject({ x: 2.55, z: 11.5, angle: 0 });
++  });
++});
+-- 
+2.43.0
+

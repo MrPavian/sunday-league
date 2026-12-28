@@ -101,16 +101,48 @@ export function planSave(K, p, ball, { pos, yaw, scale, hipY, hip, reach, can, d
 const Q = new Quaternion(), D = new Vector3(), E = new Vector3();
 // Beide Hände an den Ball (x, y, z in Figur-Koordinaten): Winkel nach K.arms [vor, seitlich, Ellbogen je Arm].
 function reachArms(bn, K) {
-  D.set(K.x, K.y, K.z).sub(bn.hips.position).applyQuaternion(Q.copy(bn.hips.quaternion).invert()).sub(bn.spine.position).applyQuaternion(Q.copy(bn.spine.quaternion).invert());
+  toSpine(bn, K.x, K.y, K.z);
   for (const [i, s] of [[0, 'L'], [3, 'R']]) {
-    const a = -bn[`lowerArm${s}`].position.y;
     E.copy(D).sub(bn[`upperArm${s}`].position);
     (E.x += s === 'R' ? WIDE : -WIDE), (E.z -= 0.03);
-    const d = Math.min((a + HAND) * 0.999, E.length());
-    E.setLength(d);
-    const f = fold(E.x, E.y, -E.z, d, a, HAND); // wie das Bein, nach vorn gespiegelt: Der Ellbogen beugt andersherum als das Knie
+    const f = handAt(bn, s);
     (K.arms[i] = -f.t), (K.arms[i + 1] = f.s), (K.arms[i + 2] = -f.k);
   }
+}
+// Punkt aus der Figur in die Achsen des Oberkörpers (nach D).
+const toSpine = (bn, x, y, z) => D.set(x, y, z).sub(bn.hips.position).applyQuaternion(Q.copy(bn.hips.quaternion).invert()).sub(bn.spine.position).applyQuaternion(Q.copy(bn.spine.quaternion).invert());
+// Arm lösen: Schulter → Hand bei E (höchstens gestreckt).
+function handAt(bn, s) {
+  const a = -bn[`lowerArm${s}`].position.y, d = Math.min((a + HAND) * 0.999, E.length());
+  E.setLength(d);
+  return fold(E.x, E.y, -E.z, d, a, HAND); // wie das Bein, nach vorn gespiegelt: Der Ellbogen beugt andersherum als das Knie
+}
+
+// Gegendruck im Zweikampf (MOTION.press): Die Hand liegt auf der zugewandten Seite des Gegners. at: Mitte seines Oberkörpers (Welt, null = kein
+// Zweikampf), body sein halber Umfang; reicht der Arm um mehr als far m nicht hin, bleibt er am Körper. Der Arm geht in time s hin und zurück,
+// folgt dem Gegner weich (follow je s) und lässt erst los, bevor der andere übernimmt. Spielwerte.
+const PRESS = { body: 0.2, far: 0.2, time: 0.16, follow: 14 };
+export function pressArm(model, s, at, want, dt) {
+  const P = (model.press ??= { s, w: 0, t: 0, o: 0, k: 0 }), bn = model.bones;
+  if (P.w === 0) P.s = s;
+  let f = null;
+  if (at && want > 0 && P.s === s) {
+    const g = model.group, c = Math.cos(g.rotation.y), n = Math.sin(g.rotation.y), k = g.scale.x || 1, x = at.x - g.position.x, z = at.z - g.position.z;
+    toSpine(bn, (x * c - z * n) / k, (at.y - g.position.y) / k, (x * n + z * c) / k);
+    E.copy(D).sub(bn[`upperArm${s}`].position);
+    const d = Math.max(0.12, E.length() - PRESS.body / k);
+    want *= 1 - smooth(0, PRESS.far, d + bn[`lowerArm${s}`].position.y - HAND);
+    E.setLength(d);
+    if (want > 0) f = handAt(bn, s);
+  }
+  if (f) {
+    const q = P.w === 0 ? 1 : Math.min(1, dt * PRESS.follow);
+    (P.t += (-f.t - P.t) * q), (P.o += (f.s - P.o) * q), (P.k += (-f.k - P.k) * q);
+  }
+  const step = dt / PRESS.time;
+  P.w += Math.max(-step, Math.min(step, (f ? want : 0) - P.w));
+  if (P.w < 1e-3) return void (P.w = 0);
+  armTo(bn, P.s, P.t, (P.s === 'L' ? -1 : 1) * P.o, P.k, P.w);
 }
 
 export function savePose(model, K, hipY) {

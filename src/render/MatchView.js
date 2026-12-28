@@ -15,6 +15,7 @@ import { nextKick, planRun, RUNUP, stepRun } from './player/runup.js';
 import { startStrike, stepStrike } from './player/strike.js';
 import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
+import { newLead, stepLead } from './player/lead.js';
 import { newSave, planSave } from './player/save.js';
 import { DRIVE } from './player/drive.js';
 import { kickStyle, runStyle, worn } from './player/style.js';
@@ -74,7 +75,7 @@ const CATCH_T = 0.5; // Fangen: so lange dauert es, bis der Ball an der Brust li
 // Linienrichter aus dem Verein (staffFrame): Tempo in m/s, Spielwert.
 const STAFF_MOVE = { lines: 4.5 };
 const MAST_SHADE = 0.45; // Halbdunkel auf der Hälfte mit dem ausgefallenen Flutlichtmast (Deckkraft, Spielwert)
-const HAND = new THREE.Vector3(), BALL_AT = new THREE.Vector3();
+const HAND = new THREE.Vector3(), ARM_AT = new THREE.Vector3(), BALL_AT = new THREE.Vector3();
 const HAND2 = new THREE.Vector3();
 const DIVE_REC = 0.8; // Abrollen und Aufstehen nach dem Hechtsprung (s, nur Darstellung)
 const riseT = (r) => DIVE_REC + 0.3 * Math.max(0, (r.far ?? 0) - 0.55); // nach weitem Flug (Parade mit Ziel) entsprechend länger (Spielwert)
@@ -830,6 +831,7 @@ export class MatchView {
     m.duelHeld = (m.duelHeld ?? 0) + (held - (m.duelHeld ?? 0)) * Math.min(1, dt * 6);
     o.duel = 0;
     o.duelPush = 0;
+    o.duelAt = null;
     if (foe != null) m.duelFoe = foe;
     const f = m.duelK > 0.01 && m.duelFoe != null ? match.players.find((q) => q.id === m.duelFoe) : null;
     if (!f) return void (m.duelX = m.duelZ = null);
@@ -847,6 +849,9 @@ export class MatchView {
     o.duelPush = m.duelPush;
     o.duelHold = m.duelHold;
     o.duelHeld = m.duelHeld;
+    const b2 = MOTION.press ? this.models.get(f.id)?.bones : null;
+    o.duelAt = b2 ? b2.upperArmL.getWorldPosition((m.duelAt ??= new THREE.Vector3())).add(b2.upperArmR.getWorldPosition(ARM_AT)).multiplyScalar(0.5) : null; // Mitte zwischen seinen Schultern
+    if (o.duelAt) o.duelAt.y -= p.id < f.id ? 0.12 : 0.24; // beide Hände nicht auf derselben Höhe
   }
 
   // Kontakt im Zweikampf: kurzer Stoß (Schulter rein), auch wenn der Ball danach schon weg ist.
@@ -897,6 +902,14 @@ export class MatchView {
     r.w += Math.max(-dt / 0.12, Math.min(dt / 0.06, want - r.w));
     if (r.w < 0.001) r.w = 0;
     return r;
+  }
+
+  // Ballführen (player/lead.js): sein Ball, flach am Fuß – Lage und Tempo relativ zu ihm, in der Figur.
+  leading(p, m, match, angle, dt) {
+    const b = match.ball, c = Math.cos(angle), n = Math.sin(angle), x = b.pos.x - p.pos.x, z = b.pos.z - p.pos.z, vx = b.vel.x - p.vel.x, vz = b.vel.z - p.vel.z;
+    const own = b.lastTouch === p.id && b.lastAction === 'dribble' && !b.holder && b.pos.y < 0.35 && p.role !== 'gk' && p.state === 'normal' && !(m.reach?.w > 0) && !(m.kickPrep > 0) && !(p.kickAnim > 0) && !m.strike && !m.misc && x * x + z * z < 1.5;
+    if (!own && !m.lead) return null;
+    return stepLead((m.lead ??= newLead()), { own, cool: p.kickCooldown, x: x * c - z * n, z: x * n + z * c, vx: vx * c - vz * n, vz: vx * n + vz * c, speed: Math.hypot(p.vel.x, p.vel.z), phase: m.phase ?? 0 }, dt);
   }
 
   // Ausholen: Die Simulation plant Schuss oder Pass (p.pending) und der Spieler ist am Ball –
@@ -1379,6 +1392,7 @@ export class MatchView {
       const own = !!o.save?.own || !!o.save?.up; // die geplante Parade ersetzt Hechtsprung und Sprung der Simulation
       if (own) o.jump = 0;
       o.reach = MOTION.touch ? this.receive(p, m, match, angle, dt) : null;
+      o.lead = MOTION.lead ? this.leading(p, m, match, angle, sdt) : null;
       if (m.misc && (m.misc.t += dt / MISC_T) >= 1) m.misc = null;
       o.misc = p.state === 'normal' ? m.misc : null;
       o.lean = o.roll = o.ax = o.az = 0;

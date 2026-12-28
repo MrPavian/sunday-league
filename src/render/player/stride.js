@@ -4,10 +4,12 @@
 // die Beine schwangen nach festen Winkeln, unabhängig von der gelaufenen Strecke.
 import { DRIVE } from './drive.js';
 import { BACKSTEP, backness } from './heading.js';
+import { leadFoot } from './lead.js';
 import { habit, MOTION } from './motion.js';
 import { clearGround, smooth, STEP } from './poses.js';
 import { RUNUP } from './runup.js';
 import { toHit } from './strike.js';
+import { BALL_VISUAL_RADIUS } from '../BallModel.js';
 import { LIMP, riseOf, styled, WORN } from './style.js';
 
 // Schrittfolge je Tempo: [m/s, Schritte je s, Anteil des Schrittpaars mit Bodenkontakt]. Quellen: Gehen 0,94/1,32/1,77 m/s (Schrittlänge ×
@@ -367,15 +369,22 @@ export function reachFoot(m, side, x, z, w) {
   const tx = out * Math.max(SIDE_IN, Math.min(SIDE_OUT, (out * x) / sc - 0.07 * sn + 0.16 * cs)), tz = Math.max(-0.1, Math.min(FAR, z / sc - 0.07 * cs - 0.16 * sn));
   footAt(m, side, tx, tz, out * OPEN, LIFT, w);
 }
-// Fuß flach mit dem Knöchel über (tx, tz), Drehung yaw, up m über dem Rasen (Figur-Koordinaten), w 0…1.
-export function footAt(m, side, tx, tz, yaw, up, w) {
+// Ballführen (lead.js): Fuß im Schwung an den Ball bzw. Sohle auf den ruhenden Ball (Ballen vorn oben auf dem Ball, Ferse etwas tiefer).
+export function leadBall(m, R) {
+  const side = R.side > 0 ? 'R' : 'L', sc = m.group.scale.x || 1, hip = m.rest[`upperLeg${side}`][0];
+  if (R.sole) return footAt(m, side, R.x / sc, R.z / sc - 0.12, 0, (2 * BALL_VISUAL_RADIUS) / sc - 0.02, R.w, 0);
+  const A = leadFoot(R, hip, sc);
+  footAt(m, side, A.x, A.z, A.yaw, LIFT, R.w, 0);
+}
+// Fuß flach mit dem Knöchel über (tx, tz), Drehung yaw, up m über dem Rasen (Figur-Koordinaten), w 0…1, over: Knie unterwegs so viel höher (rad).
+export function footAt(m, side, tx, tz, yaw, up, w, over = 0.5) {
   const { hips } = m.bones;
   hips.position.y -= up;
   const o = solve(m, side, tx, tz, yaw, 0, false);
   hips.position.y += up;
   const L = (r, v) => r + (v - r) * w, u = m.bones[`upperLeg${side}`].rotation, k = m.bones[`lowerLeg${side}`].rotation, f = m.bones[`foot${side}`].rotation;
   u.set(L(u.x, o.t), u.y * (1 - w), L(u.z, o.s));
-  k.x = L(k.x, o.k) + 0.5 * Math.sin(Math.PI * w); // auf dem Weg hin und zurück über dem Rasen
+  k.x = L(k.x, o.k) + over * Math.sin(Math.PI * w); // auf dem Weg hin und zurück über dem Rasen
   f.set(L(f.x, o.f), L(f.y, o.y), L(f.z, o.z));
   clearGround(m.bones, side, 0.025);
 }
