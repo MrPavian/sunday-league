@@ -31,12 +31,12 @@ for (const v of [1.4, 2.5, 3.5, 4.5, 6, 7.5, 9]) {
   }
   const all = (g) => a.flatMap((f) => [g(f.L), g(f.R)]);
   const mx = (x) => Math.max(...x), mn = (x) => Math.min(...x), av = (x) => x.reduce((p, q) => p + q, 0) / x.length;
-  const td = [], to = [], st = [], stmin = [], swmax = [], thTd = [], thTo = [];
+  const ot = [], td = [], to = [], st = [], stmin = [], swmax = [], thTd = [], thTo = [];
   for (const s of ['L', 'R']) {
     let cur = null;
     for (let i = 1; i < a.length; i++) {
       const p0 = a[i - 1][s], q = a[i][s];
-      if (q.down && !p0.down) td.push(q.knee), thTd.push(q.th), (cur = []);
+      if (q.down && !p0.down) ot.push(a[i][s === 'L' ? 'R' : 'L'].knee), td.push(q.knee), thTd.push(q.th), (cur = []);
       if (cur && q.down) cur.push(q.knee);
       if (!q.down && p0.down) { to.push(p0.knee); thTo.push(p0.th); if (cur) stmin.push(mx(cur)); cur = null; }
     }
@@ -47,7 +47,7 @@ for (const v of [1.4, 2.5, 3.5, 4.5, 6, 7.5, 9]) {
     const d = Math.max(...['L', 'R'].flatMap((s) => [Math.abs(a[i][s].up - a[i - 1][s].up), Math.abs(a[i][s].el - a[i - 1][s].el)]));
     jump.push(d); if (d < 0.01) hold++;
   }
-  rows.push({ 'm/s': v, 'Oberschenkel vor': mx(all((q) => q.th)), 'zurück': mn(all((q) => q.th)), 'Knie Schwung': mx(all((q) => q.knee)), 'Knie Aufsetzen': av(td), 'Knie Stand max': av(stmin), 'Knie Abdruck': av(to), 'Sch.Aufs.': av(thTd), 'Sch.Abdr.': av(thTo),
+  rows.push({ 'm/s': v, 'Oberschenkel vor': mx(all((q) => q.th)), 'zurück': mn(all((q) => q.th)), 'Knie Schwung': mx(all((q) => q.knee)), 'Knie andere': av(ot), 'Knie Aufsetzen': av(td), 'Knie Stand max': av(stmin), 'Knie Abdruck': av(to), 'Sch.Aufs.': av(thTd), 'Sch.Abdr.': av(thTo),
     'Hüfte cm': mx(a.map((f) => f.hy)) - mn(a.map((f) => f.hy)), 'Rumpf vor': av(a.map((f) => f.lean)), 'Arm vor': mx(all((q) => q.up)), 'Arm zurück': mn(all((q) => q.up)), 'Ellbogen min': mn(all((q) => q.el)), 'Ellb max': mx(all((q) => q.el)), 'Arm-Sprung': mx(jump), 'steht %': (100 * hold) / jump.length, 'Boden %': (100 * all((q) => (q.down ? 1 : 0)).reduce((x, y) => x + y, 0)) / (2 * a.length), 'Fuß max cm': mx(all((q) => q.sole)) * 100 });
 }
 for (const r of rows) for (const k in r) r[k] = +r[k].toFixed(1);

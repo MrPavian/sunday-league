@@ -2,7 +2,7 @@
 
 **Grassroots football with proper amateurs – from the backyard to the regional league.**
 
-🇩🇪 **[Deutsche Version → README.md](README.md)**
+🇬🇧 English · 🇩🇪 **[Deutsche Version](README.md)**
 
 A football and club-management game about the beautiful game as it is really played:
 Sunday, 10:30, drizzle, seven spectators, two of them dogs.
@@ -11,6 +11,16 @@ Sunday, 10:30, drizzle, seven spectators, two of them dogs.
 ![three.js](https://img.shields.io/badge/three.js-0.186-black)
 ![Language](https://img.shields.io/badge/Language-English%20%7C%20Deutsch-yellow)
 ![Status](https://img.shields.io/badge/Status-playable%20prototype-orange)
+
+[![Sunday League: poster](docs/marketing/sunday-league-hero-16x9.png)](docs/marketing/sunday-league-hero-16x9.png)
+
+## Video
+
+[![Watch the gameplay video](docs/marketing/sunday-league-gameplay-en.png)](docs/marketing/sunday-league-gameplay-en.mp4)
+
+**[▶ Watch the gameplay video](docs/marketing/sunday-league-gameplay-en.mp4)** (54 seconds, English, with sound) · [download](docs/marketing/sunday-league-gameplay-en.mp4?raw=true) (27 MB)
+
+**Posters:** [landscape](docs/marketing/sunday-league-hero-16x9.png) · [without text](docs/marketing/sunday-league-hero-clean.png) · [square](docs/marketing/sunday-league-social-square.png)
 
 ![Title screen](docs/startbild.png)
 

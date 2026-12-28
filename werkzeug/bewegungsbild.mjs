@@ -31,6 +31,8 @@ const url = await p.evaluate(async ([list, n, view, teile]) => {
     zweikampf: { v: 3, sec: 0.8, at: (u) => ({ duel: Math.sin(Math.PI * u), duelDir: 1.57, duelPush: Math.max(0, Math.sin(Math.PI * u * 2)) }) }, abschirmen: { v: 1, sec: 0.8, at: () => ({ duel: 1, duelDir: 3.1, duelShield: 1 }) },
     fuehren: { v: 4, sec: 0.7, at: () => ({ carry: 1 }) }, antritt: { v: 0, sec: 0.95, acc: 6.3, at: () => zug(0, 0.44) }, bremsen: { v: 6, sec: 0.75, acc: -8.5, at: () => zug(0, -0.66) }, kurve: { v: 5.5, sec: 0.9, dreh: 1.27, at: () => zug(0.51, 0) }, wende: { v: 5.5, sec: 0.6, dreh: -1.27, at: () => zug(-0.51, 0) }, stand: { v: 0, sec: 4, at: () => ({}) }, muede: { v: 0, sec: 3, at: () => ({ tired: true }) },
   };
+  // Jubel: jubel_<Name> (im Stand), jubellauf_<Name> (aus dem Lauf, bremst ab)
+  for (const k of ['faust', 'tanz', 'umarmen', 'schrei', 'rutscher', 'trikot', 'ohr', 'ruecken', 'brust', 'flugzeug', 'hinterher']) (SZ[`jubel_${k}`] = { v: 0, sec: 1.2, at: () => ({ celebrate: k }) }), (SZ[`jubellauf_${k}`] = { v: 5.5, acc: -4, sec: 1.9, at: () => ({ celebrate: k }) });
   const scene = new THREE.Scene();
   scene.add(new THREE.AmbientLight(0xffffff, 1.5));
   const sun = new THREE.DirectionalLight(0xffffff, 1.7);

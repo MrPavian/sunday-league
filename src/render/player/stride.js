@@ -34,6 +34,7 @@ function gait(speed) {
 // Stand: Die Füße bleiben stehen, auch wenn sich der Körper dreht oder verlagert. Weicht ein Fuß mehr als slack m oder turn rad vom Platz
 // unter der Hüfte ab, setzt er mit einem kleinen Schritt (time s) nach, immer nur einer. Spielwerte.
 const IDLE = { from: 0.4, to: 0.2, slack: 0.14, turn: 0.5, time: 0.22 };
+const SINK = 0.06, RISE = 0.15;
 
 // Haltung eines Beins: Oberschenkel t (vor −) und s (seitlich), Knie k, Fuß f/y/z.
 const PARTS = ['t', 's', 'k', 'f', 'y', 'z'];
@@ -70,6 +71,17 @@ function footAxis(i, yaw, pitch, hips) {
   return V;
 }
 
+// Beugung für das Ziel (x, y, z) des Knöchels ab Hüftgelenk (d = Abstand, höchstens a + b), in den Achsen der Hüfte; a, b = Länge
+// Oberschenkel, Unterschenkel. → OUT t, s, k.
+export function fold(x, y, z, d, a, b) {
+  OUT.k = Math.acos(Math.max(-1, Math.min(1, (d * d - a * a - b * b) / (2 * a * b))));
+  const p = a + b * Math.cos(OUT.k), q = b * Math.sin(OUT.k);
+  OUT.s = Math.asin(Math.max(-1, Math.min(1, x / p)));
+  const t = Math.atan2(z, y) - Math.atan2(-q, -p * Math.cos(OUT.s));
+  OUT.t = Math.atan2(Math.sin(t), Math.cos(t));
+  return OUT;
+}
+
 // Bein lösen: Hüftgelenk → Knöchel eines Fußes, der flach auf (tx, tz) stünde (Figur-Koordinaten, Drehung yaw). roll > 0 Ferse hoch
 // (dreht um die Spitze), < 0 Spitze hoch (dreht um die Ferse); reicht das Bein nicht, rollt der Fuß weiter. side1: immer über die Spitze.
 function solve(m, side, tx, tz, yaw, roll, side1) {
@@ -93,16 +105,19 @@ function solve(m, side, tx, tz, yaw, roll, side1) {
   OUT.ok = d <= max + 0.01;
   if (d > max) (dx *= max / d), (dy *= max / d), (dz *= max / d), (d = max);
   const x1 = dx * cy - dz * sy, z1 = dx * sy + dz * cy, x2 = x1 * cz + dy * sz, y2 = dy * cz - x1 * sz; // in die Achsen der Hüfte
-  OUT.k = Math.acos(Math.max(-1, Math.min(1, (d * d - a * a - b * b) / (2 * a * b))));
-  const p = a + b * Math.cos(OUT.k), q = b * Math.sin(OUT.k);
-  OUT.s = Math.asin(Math.max(-1, Math.min(1, x2 / p)));
-  const t = Math.atan2(z1, y2) - Math.atan2(-q, -p * Math.cos(OUT.s));
-  OUT.t = Math.atan2(Math.sin(t), Math.cos(t));
+  fold(x2, y2, z1, d, a, b);
   const xx = footAxis(0, yaw, r, hips)[0], xy = footAxis(1, yaw, r, hips)[0], [xz, yz, zz] = footAxis(2, yaw, r, hips);
   OUT.f = Math.atan2(-yz, zz);
   OUT.y = Math.asin(Math.max(-1, Math.min(1, xz)));
   OUT.z = Math.atan2(-xy, xx);
   return OUT;
+}
+
+// So viel m steht die Hüfte zu hoch, damit der Fuß flach auf (tx, tz) stehen kann (wie solve ohne Abrollen).
+function tooHigh(m, side, tx, tz) {
+  const { hips } = m.bones, { rotation: r, position: p } = hips, h = m.rest[`upperLeg${side}`][0], leg = -(m.rest[`lowerLeg${side}`][1] + m.rest[`foot${side}`][1]) * 0.9998;
+  const dx = tx - p.x - h * Math.cos(r.z) * Math.cos(r.y), dz = tz - p.z + h * Math.cos(r.z) * Math.sin(r.y);
+  return Math.max(0, p.y + h * Math.sin(r.z) - ANKLE - Math.sqrt(Math.max(0, leg * leg - dx * dx - dz * dz)));
 }
 
 function bend(bn, side, o) {
@@ -140,7 +155,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // Beine der Laufbewegung (letzter Schritt von poses.js locomotion, Hüfte und Oberkörper stehen schon). s = Tempo 0…1, cr = Ball am Fuß 0…1, ph = gerasterte Phase.
 export function plantFeet(m, speed, dt, s, cr, ph) {
-  const fp = (m.fp ??= { L: newLeg(), R: newLeg(), x: NaN, z: NaN, vx: 0, vz: 1, still: 0, idle: true });
+  const fp = (m.fp ??= { L: newLeg(), R: newLeg(), x: NaN, z: NaN, vx: 0, vz: 1, still: 0, sink: 0, idle: true });
   const g = m.group, gx = g.position.x, gz = g.position.z, yaw = g.rotation.y, sc = g.scale.x || 1;
   const c = Math.cos(yaw), n = Math.sin(yaw);
   // Laufrichtung in Figur-Koordinaten aus der gezeigten Bewegung (auch seitwärts und rückwärts); steht die Figur trotz Tempo: Laufband.
@@ -159,13 +174,17 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
   fp.idle = speed < (fp.idle ? IDLE.from : IDLE.to);
   if (fp.idle) {
     const H = MOTION.stand && m.calm ? (m.habit ??= habit(m.hash ?? 0)) : null, bw = H ? H.wide + 0.07 * m.low : 0; // eigene Fußstellung, sprungbereit breiter
-    // Hüfte so weit tiefer, dass auch das versetzte Bein flach steht (Bogenhöhe Abstand² / 2 · Beinlänge).
-    let away = fresh && H ? Math.hypot(bw, H.ahead) : 0;
+    // Hüfte so weit tiefer, dass auch das versetzte Bein flach steht (Bogenhöhe Abstand² / 2 · Beinlänge; mit eigenem Stand genau aus der
+    // Beinlänge, sonst stünde die Spitze des vorderen Fußes bis 3 cm hoch). Tiefer sofort, hoch mit RISE m/s.
+    let away = 0, need = 0;
     for (const side of ['L', 'R']) {
-      const L = fp[side], h = m.rest[`upperLeg${side}`][0];
-      if (L.on && !fresh) away = Math.max(away, Math.hypot(((L.x - gx) * c - (L.z - gz) * n) / sc - h, ((L.x - gx) * n + (L.z - gz) * c) / sc));
+      const L = fp[side], h = m.rest[`upperLeg${side}`][0], on = L.on && !fresh;
+      const lx = on ? ((L.x - gx) * c - (L.z - gz) * n) / sc : h + Math.sign(h) * bw, lz = on ? ((L.x - gx) * n + (L.z - gz) * c) / sc : H && H.foot === side ? H.ahead : 0;
+      if (on) away = Math.max(away, Math.hypot(lx - h, lz));
+      if (MOTION.stand) need = Math.max(need, tooHigh(m, side, lx, lz) * (on || fresh ? 1 : Math.max(0, L.step)));
     }
-    m.bones.hips.position.y -= Math.min(0.03, away * away * 0.7);
+    if (MOTION.stand) fp.sink = Math.min(SINK, Math.max(need, stood ? fp.sink - RISE * dt : 0));
+    m.bones.hips.position.y -= MOTION.stand ? fp.sink : Math.min(0.03, away * away * 0.7);
     for (const side of ['L', 'R']) {
       const L = fp[side], O = fp[side === 'L' ? 'R' : 'L'], out = Math.sign(m.rest[`upperLeg${side}`][0]), h = m.rest[`upperLeg${side}`][0] + out * bw;
       const fz = H && H.foot === side ? H.ahead : 0, fy = H ? out * H.toe : 0, sx = (h * c + fz * n) * sc, sz = (fz * c - h * n) * sc; // Platz des Fußes
@@ -184,6 +203,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
     }
     return;
   }
+  fp.sink = 0;
   const treadmill = fp.still > 0.2;
   const vl = Math.hypot(fp.vx, fp.vz) || 1, vx = treadmill ? 0 : fp.vx / vl, vz = treadmill ? 1 : fp.vz / vl;
   const { f, duty: d0 } = gait(speed), k = short(fp, cr);
@@ -306,11 +326,16 @@ function runOn(m, K, speed, on) {
 // neben dem Körper. Spielwerte.
 const OPEN = 0.7, LIFT = 0.06, FAR = 0.5, SIDE_IN = -0.05, SIDE_OUT = 0.4;
 export function reachFoot(m, side, x, z, w) {
-  const out = Math.sign(m.rest[`upperLeg${side}`][0]), yaw = out * OPEN, sn = Math.sin(OPEN), cs = Math.cos(OPEN), sc = m.group.scale.x || 1, { hips } = m.bones;
+  const out = Math.sign(m.rest[`upperLeg${side}`][0]), sn = Math.sin(OPEN), cs = Math.cos(OPEN), sc = m.group.scale.x || 1;
   const tx = out * Math.max(SIDE_IN, Math.min(SIDE_OUT, (out * x) / sc - 0.07 * sn + 0.16 * cs)), tz = Math.max(-0.1, Math.min(FAR, z / sc - 0.07 * cs - 0.16 * sn));
-  hips.position.y -= LIFT;
+  footAt(m, side, tx, tz, out * OPEN, LIFT, w);
+}
+// Fuß flach mit dem Knöchel über (tx, tz), Drehung yaw, up m über dem Rasen (Figur-Koordinaten), w 0…1.
+export function footAt(m, side, tx, tz, yaw, up, w) {
+  const { hips } = m.bones;
+  hips.position.y -= up;
   const o = solve(m, side, tx, tz, yaw, 0, false);
-  hips.position.y += LIFT;
+  hips.position.y += up;
   const L = (r, v) => r + (v - r) * w, u = m.bones[`upperLeg${side}`].rotation, k = m.bones[`lowerLeg${side}`].rotation, f = m.bones[`foot${side}`].rotation;
   u.set(L(u.x, o.t), u.y * (1 - w), L(u.z, o.s));
   k.x = L(k.x, o.k) + 0.5 * Math.sin(Math.PI * w); // auf dem Weg hin und zurück über dem Rasen

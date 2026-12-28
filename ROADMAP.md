@@ -1079,20 +1079,24 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     bleibt bitgleich. Zu klären: ob der gerasterte Laufzyklus (acht Posen je Schrittpaar, gewollter Pixel-Look) bleibt.
     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
-    **Zweiter Baustein 2026-12-28 – gebaut, aus (`MOTION` in `render/player/motion.js`), Nutzerentscheid offen.** Mängelliste, gemessen:
+    ✅ **Zweiter Baustein 2026-12-28 – eingeschaltet (`MOTION` in `render/player/motion.js`, Nutzer-OK „Ja weiter“)**: `run`, `kick`, `stand`, `smooth`,
+    `touch`, `head`. `tackle` ist gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
 
     | Mangel | vorher | neu | Teil |
     |---|---|---|---|
     | Körper federt im Lauf verkehrt herum (tiefster Punkt beim Aufsetzen statt in der Mitte der Standphase) | 2,6 cm Hub bei 3,5 m/s | 4,9–7,1 cm Hub, Mitte am tiefsten | `run` |
     | Ellbogen im Trab zu gestreckt, im Gehen zu gebeugt, in jedem Schritt gleich | 49° / 32° | 63–97° / 11–24° | `run` |
     | Standfuß rutscht bei Schuss und Pass mit (Stand / 2,5 / 5 m/s) | 0,5 / 1,8 / 2,5 m | 0 / 0,3–0,45 / 0,35–0,5 m (Landen und Abrollen) | `kick` |
-    | Alle stehen gleich, Füße zusammen, linker Fuß 2 cm über dem Boden | – | eigener Stand je Figur, höchstens 0,9 cm | `stand` |
+    | Alle stehen gleich, Füße zusammen, linker Fuß 2 cm über dem Boden | – | eigener Stand je Figur, beide Sohlen flach (200 Figuren, 0 cm) | `stand` |
     | Laufbewegung ruckt in acht Posen, Arme springen bis 39° | 67–86 % der Bilder unbewegt | fließend | `smooth` |
     | Knie im Sprint zu wenig gebeugt, Abdruck zu kurz | 114° / −21° (echt 148° / −29°) | offen | – |
     | Füße rutschen im Zweikampf mit (2,5 / 5 m/s), auch bei Rempler und Kurvenlage | 39 / 97 cm | 0 | `touch` |
     | Flache Annahme: Fuß geht erst nach der Berührung zum Ball und schleift (2,5 / 5 m/s) | 60 / 68 cm | Fuß ist bei der Berührung am Ball, 20 / 0 cm | `touch` |
     | Kopfball: feste Bewegung, Stirn trifft den Ball nicht (52 Kopfbälle, drei Plätze) | Lücke im Median 52 cm, 20 von 52 ganz ohne Absprung | 1 cm, alle mit Vorlauf; Sprunghöhe nach dem Ball, freier Fall | `head` |
     | Kopfball: Figur dreht sich im Bild der Berührung schlagartig, Hüfte ruckt (Median) | 7,6 m/s je Bild | dreht 0,35 s später weich; 1,6 m/s je Bild | `head` |
+    | Grätsche: immer mit links, Fuß neben dem Ball (24 Ballgewinne, sechs Spiele) | Lücke im Median 24–30 cm | Fuß auf der Ballseite, 4–9 cm | `tackle` |
+    | Grätsche: Körper schwebt beim Rutschen über dem Rasen (Hüfte 46 cm hoch) und fällt zu schnell | 7–8 m/s | liegt auf (20 cm), 3 m/s wie im freien Fall | `tackle` |
+    | Sturz: Gefoulter liegt im nächsten Bild (Hüfte) | 32–38 m/s | strauchelt und fällt sichtbar, 4–6 m/s | `tackle` |
     | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
 
     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
@@ -1100,7 +1104,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     (PMC7739839), Clark u. a. 2025 (Front Sports Act Living 7:1535798); Armhaltung Yegian u. a. 2019 (J Exp Biol 222:jeb197228, nur
     Richtung). Ausschlag der Ellbogen, eigener Stand und Vorlauf der Annahme (0,14 s) sind Spielwerte; Abstand des Balls bei der
     Berührung 0,55 m gemessen (446 Annahmen, drei Plätze). Kopfball: Reichweite und Mindesthöhe des Balls
-    aus der Simulation, Steigen und Fallen mit 9,81 m/s², Neigung und Knietiefe Spielwerte. Danach: Grätsche und Sturz,
+    aus der Simulation, Steigen und Fallen mit 9,81 m/s², Neigung und Knietiefe Spielwerte. Grätsche:
+    Rutschlage und Zeiten sind Spielwerte, die Fallzeit ist hergeleitet (freier Fall). Danach:
     Torwart, Antritt/Bremsen/Drehen, Sprint, Jubel, Schiri, Trainer.
 
 **D – Zum Schluss**
