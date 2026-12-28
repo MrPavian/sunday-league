@@ -2,7 +2,8 @@
 
 **Amateurfußball mit Vollamateuren – vom Hinterhof bis zur Bezirksliga.**
 
-🇬🇧 **[English version → README.en.md](README.en.md)**
+🇩🇪 Deutsch · 🇬🇧 **[English version](README.en.md)**
+
 Ein Fußball- und Vereinsspiel über die schönste Nebensache der Welt, wie sie wirklich gespielt wird:
 Sonntag, 10:30 Uhr, Nieselregen, sieben Zuschauer, zwei davon Hunde.
 
@@ -17,6 +18,16 @@ Sonntag, 10:30 Uhr, Nieselregen, sieben Zuschauer, zwei davon Hunde.
 > pick the language on first start or any time in the settings (key **O**).
 > **[Full English README](README.en.md)** · **[Play in the browser](https://mrpavian.github.io/sunday-league/)** ·
 > **[Android APK](https://github.com/MrPavian/sunday-league/releases/latest/download/sunday-league.apk)**
+
+[![Sunday League: Plakat](docs/marketing/sunday-league-hero-16x9.png)](docs/marketing/sunday-league-hero-16x9.png)
+
+## Video
+
+[![Gameplayvideo ansehen](docs/marketing/sunday-league-gameplay-en.png)](docs/marketing/sunday-league-gameplay-en.mp4)
+
+**[▶ Gameplayvideo ansehen](docs/marketing/sunday-league-gameplay-en.mp4)** (54 Sekunden, Englisch, mit Ton) · [herunterladen](docs/marketing/sunday-league-gameplay-en.mp4?raw=true) (27 MB)
+
+**Plakate:** [Querformat](docs/marketing/sunday-league-hero-16x9.png) · [ohne Text](docs/marketing/sunday-league-hero-clean.png) · [quadratisch](docs/marketing/sunday-league-social-square.png)
 
 ![Startbild](docs/startbild.png)
 
