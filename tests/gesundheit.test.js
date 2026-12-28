@@ -192,6 +192,31 @@ describe('Krankheit im Ehrenamt', () => {
   });
 });
 
+describe('Zusammenbruch am Spielfeldrand', () => {
+  it('kommt höchstens einmal je Karriere, geht immer gut aus und erzählt, ob jemand helfen konnte', () => {
+    let hits = 0;
+    const base = ready(5, 4);
+    for (let seed = 1; seed <= 20000; seed++) {
+      const c = { ...base, seed: seed * 37, week: { ...base.week, event: null }, health: { ...base.health }, eventLog: [] };
+      healthWeek(c);
+      if (c.week.event?.id !== 'zusammenbruch') continue;
+      hits++;
+      expect(c.week.event.text).toContain('Er kommt durch');
+      c.week.event = null;
+      c.season += 9;
+      c.health.drawn = c.season;
+      for (let n = 0; n < 5; n++) healthWeek(c);
+      expect(c.week.event?.id).not.toBe('zusammenbruch');
+    }
+    expect(Math.abs((hits / 20000) * base.fixtures.length - HEALTH.collapse)).toBeLessThan(0.025);
+    expect(hits).toBeGreaterThan(0);
+    const text = (h) => HEALTH_EVENTS.zusammenbruch.text({ ...base, health: h });
+    expect(text({})).toContain('Notruf');
+    expect(text({ aid: 1 })).toContain('prüfen, rufen, drücken');
+    expect(text({ aid: 1, aed: 3 })).toContain('Defibrillator');
+  });
+});
+
 describe('Nach der Verletzung', () => {
   it('ein Viertel traut sich nach dem Kreuzbandriss nicht zurück', () => {
     let fear = 0;

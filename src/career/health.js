@@ -41,6 +41,7 @@ export const HEALTH = {
   // Spielwerte: schwere Fälle ab Saison 2, höchstens jede zweite Saison, dieselbe Art frühestens nach fünf, nicht in den letzten drei
   // Spieltagen. Damit seltener als in Wirklichkeit (eine Depression träfe fast jeden Kader jedes Jahr).
   from: 2, gap: 2, sameGap: 5, calm: 3, fluGap: 3,
+  collapse: 0.06, // Zusammenbruch am Spielfeldrand je Saison, höchstens einmal je Karriere, geht immer gut aus (Spielwert)
 };
 
 const hashSeed = (...parts) => parts.reduce((h, p) => (Math.imul(h ^ p, 0x9e3779b1) + 0x7f4a7c15) >>> 0, 0x51ed270b);
@@ -98,7 +99,7 @@ export function healthWeek(c) {
   flu(c, h);
   // Derby, frische Diagnose und Feier gehen vor.
   if (c.week.event || derbyThisWeek(c) || c.flags?.injuryNews || c.flags?.invalid) return;
-  [lowVisit, heavyCase, kneeFear, retrain, care, slump].some((f) => f(c, h));
+  [lowVisit, heavyCase, collapse, kneeFear, retrain, care, slump].some((f) => f(c, h));
 }
 
 function setEvent(c, id, ctx, members = []) {
@@ -140,6 +141,14 @@ function heavyCase(c, h) {
   }
   const p = people(c).find((x) => x.key === d.key);
   return !!p && told({ name: p.name, role: p.role ?? null, old: p.idx });
+}
+
+// Kurs und Defibrillator ändern nur, wie es erzählt wird und was die Mannschaft daraus mitnimmt – überleben wird der Mann immer.
+function collapse(c, h) {
+  if (h.collapse || !heavyOn(c) || !fitsEvent(c, 'zusammenbruch') || c.season <= HEALTH.from || c.season - (h.last ?? -99) < HEALTH.gap || recentJoy(c)) return false;
+  if (!own(c, 131).chance(HEALTH.collapse / c.fixtures.length)) return false;
+  h.collapse = h.last = c.season;
+  return setEvent(c, 'zusammenbruch', {});
 }
 
 // Langzeitkranker Ehrenamtler: Sein Eintrag wartet in h.sick, bis er zurück ist.
@@ -455,6 +464,41 @@ export const HEALTH_EVENTS = {
         },
       },
       { label: tr('Im Moment nicht', 'Not at the moment'), effect: () => tr('Die Ersthelfer nicken. In zwei Jahren fragen sie noch einmal.', 'The first-aiders nod. They will ask again in two years.') },
+    ],
+  },
+
+  zusammenbruch: {
+    weight: 0,
+    heavy: true,
+    needs: () => null,
+    text: (c) => {
+      const { aid, aed } = c.health ?? {};
+      const help = !aid
+        ? tr('Alle laufen durcheinander, bis jemand den Notruf wählt. Die Stimme am Telefon sagt an, was zu tun ist.', 'Everyone runs around until somebody calls the emergency number. The voice on the phone tells them what to do.')
+        : aed
+          ? tr('Unsere Ersthelfer wissen, was zu tun ist, und der Defibrillator hängt gleich neben der Tür.', 'Our first-aiders know what to do, and the defibrillator is right next to the door.')
+          : tr('Unsere Ersthelfer wissen, was zu tun ist: prüfen, rufen, drücken.', 'Our first-aiders know what to do: check, call, press.');
+      return `${tr('Beim Training bricht am Spielfeldrand ein Zuschauer zusammen.', 'During training a spectator collapses at the side of the pitch.')} ${help} ${tr('Als der Rettungswagen losfährt, sagt die Notärztin: „Er kommt durch.“', 'As the ambulance pulls away, the emergency doctor says: "He\'ll pull through."')}`;
+    },
+    options: [
+      {
+        label: (c) => (c.health?.aid ? tr('Den Ersthelfern vor allen danken', 'Thank the first-aiders in front of everyone') : tr(`Zwei von uns machen jetzt den Erste-Hilfe-Kurs (${euroFmt(Math.round(HEALTH.aid))})`, `Two of us now take the first aid course (${euroFmt(Math.round(HEALTH.aid))})`)),
+        effect: (c) => {
+          adjustMood(c, 0.05);
+          if (c.health.aid) return tr('Die beiden werden rot. „Das hätte jeder gemacht“, sagen sie. Eben nicht jeder, sagt die Mannschaft und klatscht.', 'The two of them blush. "Anyone would have done it," they say. Not anyone, says the team, and applauds.');
+          book(c, tr('Erste-Hilfe-Kurs für zwei', 'First aid course for two'), -Math.round(HEALTH.aid));
+          c.health.aid = c.season;
+          return tr('Es melden sich elf Leute für zwei Plätze. Beim nächsten Mal weiß hier jemand, was zu tun ist.', 'Eleven people sign up for two places. Next time, someone here will know what to do.');
+        },
+      },
+      {
+        label: tr('Ihn im Krankenhaus besuchen', 'Visit him in hospital'),
+        effect: (c) => (adjustMood(c, 0.03), tr('Ihr bringt ihm einen Schal mit. Er will wissen, wie das Training ausgegangen ist.', 'You bring him a scarf. He wants to know who won the training match.')),
+      },
+      {
+        label: tr('Das Training für heute beenden', 'End training for today'),
+        effect: () => tr('Keiner hat noch Lust auf Fußball. Ihr sitzt zusammen im Vereinsheim, bis seine Frau anruft: Es geht ihm besser.', 'Nobody feels like football any more. You sit together in the clubhouse until his wife calls: he is feeling better.'),
+      },
     ],
   },
 

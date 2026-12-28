@@ -101,6 +101,7 @@ export const FIT = {
   amt_krank: amateur,
   vorsorge: amateur,
   defi: amateur,
+  zusammenbruch: amateur,
 };
 
 export const fitsEvent = (c, id) => !FIT[id] || FIT[id](c);
