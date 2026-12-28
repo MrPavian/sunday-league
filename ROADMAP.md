@@ -1159,6 +1159,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        der Halle) kein Anlauf. Offen: Die Pause vor dem Elfmeter ist 1,8 s kurz, längere Rituale bräuchten mehr (ändert die Spielzeit, Nutzerentscheid).
     d. **Ballkontakte:** Annahme mit Brust, Oberschenkel, Sohle und Innenseite, Mitnahme in den Lauf, Abschirmen, Hacke, Direktpass,
        Flugkopfball, Seitfallzieher; der Fuß trifft den Ball wirklich (Kontaktpunkt wie beim Standfuß berechnet).
+       **Abspiel** 2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.strike`, `render/player/strike.js`; nur Darstellung, Spiel bitgleich): Die Simulation
+       spielt den Ball meist sofort und dreht den Spieler im selben Bild zum Ziel; man sah den Fuß neben dem Ball und die Figur sprang herum.
+       Jetzt dreht sie sich, holt mit gebeugtem Knie aus und schwingt durch (0,07 bis 0,12 s), der gezeigte Ball wartet so lange am Fuß und
+       holt seine Bahn in 0,25 s ein. Der Schuss klingt 0,09 s später: Mehr als 45 ms zu früher Ton fällt auf ([ITU-R BT.1359-1](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf)).
+       Zeiten, Weiten und Winkel: Spielwerte. Gemessen am gezeichneten Ball (Radius 20 cm; 52 flache Direktpässe, Rasenplatz / Großfeld): Fuß höchstens 5 cm am Ball 73 → 100 % / 53 → 97 %; der Schuh steckt dabei meist 6 bis 10 cm im Ball, weil die Beine mit dem echten Radius (11 cm) rechnen;
+       größter Gelenksprung je Bild (Mitte) 59 → 40° / 67 → 41°. Beim nächsten Ballkontakt sitzt der Ball in 9 von 10 Fällen wie bisher, außer ein
+       Gegner geht sofort dazwischen. Offen: hohe Bälle über 0,7 m, Annahme mit Sohle und Innenseite, Mitnahme, Hacke, Flugkopfball.
     e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,
        verschiedene Stürze und Arten aufzustehen.
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
@@ -1187,7 +1194,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Hand. Gemessen (je 5 Spiele): 47 % der Spieler auf dem Großfeld, 56 bis 64 % auf den kleineren Plätzen. Alles Spielwerte. Dazu ohne
        Schalter: Der Ball rollt nach dem Abpfiff aus, statt mitten im Rollen stehen zu bleiben (vorher in 23 von 24 Spielen).
        Offen: Trinken und Wasser über den Kopf, Einlaufen, Seitenwahl, Mannschaftskreis.
-    i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Balljungen, Zuschauer mit Wellen, Schals und Enttäuschung.
+    i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Zuschauer mit Wellen, Schals und Enttäuschung (Balljungen: Punkt 80).
+       2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.edge`, render/edge.js, crowd.js). **Trainer:** vier Typen, fest je Verein (ruhig 30 %, dirigent 30 %,
+       antreiber 25 %, tobend 15 %); meist sehen sie zu, dazwischen Anweisungen (Smith & Cushion 2006, PubMed 16492600), sie gehen bis 1 m auf und
+       ab und reagieren je Typ. **Bank:** eigenes Tor – alle springen auf, Gegentor – ein Teil sinkt zusammen, dazu Chancen und Pfiffe.
+       **Zuschauer:** Schals hoch zum Anpfiff und nach dem Sieg (nur wer einen trägt), nach Gegentor und Niederlage Hände an den Kopf, dann
+       hängende Schultern. **Welle** nur in Stadion und Großfeld mit Tribüne: 12 m/s, 9 m breit (Farkas, Helbing & Vicsek 2002, Nature 419, 131),
+       höchstens eine je Spiel, ab Minute 55 bei zwei Toren Abstand und gut besetzten Rängen. Anteile, Zeiten und Auslöser sind Spielwerte.
+       Gemessen: höchstens 0,05 ms je Takt bei 1.116 Leuten, in der vollen Hütte kein Dreieck mehr (sonst vier je Figur), Trainer nie näher als 0,96 m an anderen.
     Vorher klären: Rechenzeit am Handy je Baustein messen (Punkt 72c); ein Bewegungs-Prüfstand (alle Figuren und Bewegungen auf einer Seite, mit
     Zeitlupe) erleichtert Beurteilung durch den Nutzer.
 72. **Grafik ausreizen** (XL, Nutzerwunsch 2026-12-23): Die Spielgrafik polieren, ohne den Pixel-Charme zu verlieren – alles prüfen, vom

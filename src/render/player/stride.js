@@ -7,6 +7,7 @@ import { BACKSTEP, backness } from './heading.js';
 import { habit, MOTION } from './motion.js';
 import { clearGround, smooth, STEP } from './poses.js';
 import { RUNUP } from './runup.js';
+import { toHit } from './strike.js';
 import { LIMP, riseOf, styled, WORN } from './style.js';
 
 // Schrittfolge je Tempo: [m/s, Schritte je s, Anteil des Schrittpaars mit Bodenkontakt]. Quellen: Gehen 0,94/1,32/1,77 m/s (Schrittlänge ×
@@ -295,7 +296,18 @@ export function plantKick(m, side, dt, on, speed) {
     K.done = false;
     copy(K.from, L.cur);
     K.land = LAND;
-    if (R) {
+    const T = toHit(m.strike);
+    if (T > 0) {
+      // Abspiel (strike.js): Der Fuß steht, wenn der andere am Ball ist – dort, wo er dann ist, in Schussrichtung. Liegt er schon passend, bleibt er liegen.
+      const { end: a, vx, vz } = m.strike, x = g.position.x + vx * T, z = g.position.z + vz * T, late = ((L.x - x) * Math.sin(a) + (L.z - z) * Math.cos(a)) / sc;
+      if (L.on && late > UNDER[0] && late < UNDER[1]) (K.t = 1), (K.x = L.x), (K.z = L.z), (K.yaw = L.yaw);
+      else {
+        const h = m.rest[`upperLeg${side}`][0] * 1.25 * sc;
+        (K.t = 0), (K.up = Math.max(0, 1 - L.cur.k / 1.2)), (K.yaw = a), (K.land = T);
+        K.x = x + h * Math.cos(a) + AHEAD * sc * Math.sin(a);
+        K.z = z - h * Math.sin(a) + AHEAD * sc * Math.cos(a);
+      }
+    } else if (R) {
       // Anlauf (runup.js): Der Platz beim Schuss steht fest, der Fuß setzt kurz vorher daneben auf.
       const a = R.face, h = m.rest[`upperLeg${side}`][0], x = (h * 1.25 + Math.sign(h) * RUNUP.beside) * sc, z = RUNUP.ahead * sc;
       (K.t = 0), (K.up = 1), (K.yaw = a), (K.land = Math.max(LAND, R.left - RUNUP.stand));

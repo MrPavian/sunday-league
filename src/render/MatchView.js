@@ -12,6 +12,7 @@ import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
 import { KEEP, keepOn } from '../sim/keepreal.js';
 import { BACKSTEP, bodyYaw, shownSpeed, turnTo } from './player/heading.js';
 import { nextKick, planRun, RUNUP, stepRun } from './player/runup.js';
+import { startStrike, stepStrike } from './player/strike.js';
 import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
 import { newSave, planSave } from './player/save.js';
@@ -29,6 +30,7 @@ import { createHands } from './handshake.js';
 import { createQuiet } from './quiet.js';
 import { createTalk } from './talk.js';
 import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
+import { coachHabit, coachTemper, temperCue } from './edge.js';
 import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
 import { TIGER_LOOK, TIGER_NUMBER, tigerCue, tigerKit, tigerReact, tigerSpot, tigerState, tigerStep, tigerYaw } from './tiger.js';
 import { keepAlpha, pixelTexture } from './materials.js';
@@ -72,7 +74,7 @@ const CATCH_T = 0.5; // Fangen: so lange dauert es, bis der Ball an der Brust li
 // Linienrichter aus dem Verein (staffFrame): Tempo in m/s, Spielwert.
 const STAFF_MOVE = { lines: 4.5 };
 const MAST_SHADE = 0.45; // Halbdunkel auf der Hälfte mit dem ausgefallenen Flutlichtmast (Deckkraft, Spielwert)
-const HAND = new THREE.Vector3();
+const HAND = new THREE.Vector3(), BALL_AT = new THREE.Vector3();
 const HAND2 = new THREE.Vector3();
 const DIVE_REC = 0.8; // Abrollen und Aufstehen nach dem Hechtsprung (s, nur Darstellung)
 const riseT = (r) => DIVE_REC + 0.3 * Math.max(0, (r.far ?? 0) - 0.55); // nach weitem Flug (Parade mit Ziel) entsprechend länger (Spielwert)
@@ -326,7 +328,7 @@ export class MatchView {
       model.mesh.castShadow = false;
       model.group.position.set(spot.x, 0, spot.z);
       this.root.add(model.group);
-      this.coaches.push({ model, spot, team: spot.team, st: { t: ((match.seed ?? 1) % 17) * 1.3 + spot.team * 5, cue: null, clashT: 0, gone: false } });
+      this.coaches.push({ model, spot, team: spot.team, temper: coachTemper(match.teams[spot.team]?.name), st: { t: ((match.seed ?? 1) % 17) * 1.3 + spot.team * 5, cue: null, clashT: 0, gone: false } });
     }
   }
 
@@ -412,12 +414,15 @@ export class MatchView {
       st.t += dt;
       if (st.cue && (st.cue.time -= dt) <= 0) st.cue = null;
       if (st.clashT > 0) st.clashT -= dt;
+      const calm = MOTION.edge && !st.gone && !(st.clashT > 0) ? coachHabit(c.temper, match.teams[c.team]?.name, st.t, heat) : null;
       const tgt = st.gone ? { x: spot.x, z: spot.z + Math.sign(spot.z) * 9 } : coachTarget(spot, c.team, st.clashT > 0); // Rot: vom Platz weg
+      if (calm) tgt.x += calm.at;
       const p = model.group.position;
       const dx = tgt.x - p.x;
       const dz = tgt.z - p.z;
       const d = Math.hypot(dx, dz);
-      const step = Math.min(d, COACH.walk * dt);
+      const pace = calm ? COACH.pace : COACH.walk;
+      const step = Math.min(d, pace * dt);
       if (d > 1e-3) (p.x += (dx / d) * step), (p.z += (dz / d) * step);
       const moving = d > 0.05;
       if (st.gone && !moving) model.group.visible = false; // Rot: auf die Tribüne
@@ -425,8 +430,8 @@ export class MatchView {
       const look = st.clashT > 0 && other ? other.model.group.position : match.ball.pos;
       model.group.rotation.y = turnTo(model, moving ? Math.atan2(dx, dz) : Math.atan2(look.x - p.x, look.z - p.z), dt);
       COACH_ANIM.dt = dt;
-      COACH_ANIM.speed = moving ? COACH.walk : 0;
-      COACH_ANIM.gesture = moving && !st.cue ? null : st.cue ? st.cue.gesture : coachIdle(st.t, heat);
+      COACH_ANIM.speed = moving ? pace : 0;
+      COACH_ANIM.gesture = moving && !st.cue ? null : st.cue ? st.cue.gesture : calm ? calm.gesture : coachIdle(st.t, heat);
       COACH_ANIM.face = st.cue?.face ?? null;
       animatePlayer(model, COACH_ANIM);
       this.blob(model, p.x, p.z);
@@ -500,6 +505,7 @@ export class MatchView {
   // Einmalige Effekte zu den Ereignissen dieses Schritts (vor dem Leeren der Liste).
   handleEvents(match) {
     this.steps++;
+    if (MOTION.strike) for (const e of match.events) if (e.type === 'shot' || e.type === 'pass') this.played = e.playerId;
     this.effects.handle(match);
     this.ballView.handle(match);
     this.foulFx(match);
@@ -508,7 +514,7 @@ export class MatchView {
       for (const e of match.events) {
         if (e.type === 'shot' || (e.type === 'header' && e.onGoal)) this.coachShotTeam = teamOf(e.playerId);
         for (const c of this.coaches) {
-          const cue = coachCue(c.team, e, teamOf, match.coachHeat ?? 0, this.coachShotTeam ?? null);
+          const plain = coachCue(c.team, e, teamOf, match.coachHeat ?? 0, this.coachShotTeam ?? null), cue = MOTION.edge ? temperCue(c.temper, plain) : plain;
           if (cue && (!c.st.cue || c.st.cue.prio <= cue.prio)) c.st.cue = cue;
           if (e.type === 'coachclash') c.st.clashT = COACH.clash;
           if (e.type === 'coachcard' && e.team === c.team && e.color === 'red') c.st.gone = true;
@@ -903,6 +909,22 @@ export class MatchView {
     m.kickPrep = on ? Math.min(1, (m.kickPrep ?? 0) + dt / 0.14) : Math.max(0, Math.min(1, m.kickPrep ?? 0) - dt / 0.1);
   }
 
+  // Abspiel (player/strike.js): Gerade gespielt – er holt noch aus, der gezeigte Ball wartet am Fuß. Nicht bei Einwurf, Abwurf, Hacke und nach dem Anlauf.
+  strike(p, m, match, x, z, dt) {
+    if (this.played === p.id) {
+      this.played = null;
+      const at = this.ball.getWorldPosition(BALL_AT), foot = m.kickOn ? m.kickSide : p.kickSide ? -p.kickSide : kickFoot(p, { pos: at }, m.footPref), rel = match.keeperRelease;
+      const ok = m.clock.kickAnim > 0 && p.kickSurf && p.kickSurf !== 'hacke' && p.state === 'normal' && !(rel?.id === p.id && match.time - rel.time < 0.5) && m.inSince == null && m.runup?.surf === undefined && !p.acro;
+      m.strike = ok ? startStrike(p, at, m.kickPrep ?? 0, foot, x, z, m.group.rotation.y) : null;
+      if (m.strike) (m.strike.kick = match.ball.lastAction === 'shoot' ? 'shot' : 'pass'), (m.kickSide = foot), (m.kickOn = true), (m.strike.thigh = m.bones[foot > 0 ? 'upperLegR' : 'upperLegL'].rotation.x);
+    }
+    const S = m.strike;
+    if (!S) return;
+    stepStrike(S, x, z, dt, match.ball.lastTouch !== p.id || match.phase !== 'play');
+    if (p.state !== 'normal' || S.after >= 0.3) m.strike = null;
+    else if (!S.out) this.ballView.waitAt(S.bx, S.by, S.bz, S.bvx, S.bvz);
+  }
+
   // Torwart duckt sich weg: harter Ball in Kopfhöhe knapp an ihm vorbei (vorausberechnet).
   keeperDuck(p, m, ball, dt) {
     m.duck = Math.max(0, (m.duck ?? 0) - dt / 0.45);
@@ -1225,7 +1247,9 @@ export class MatchView {
       } else if (BACKSTEP.on) angle = bodyYaw(m, p, match, angle, dt, this.bodyBusy(m, p, match));
       // Einwerfer: im Anlauf läuft er längs der Linie, dreht erst am Punkt in die Wurfrichtung.
       if (m.inOff > 0.001) angle = lerpAngle(m.inDir * (Math.PI / 2), angle, m.inTurn);
-      if (m.runup && !m.runup.out) angle = lerpAngle(m.runup.a, angle, m.runup.turn);
+      if (MOTION.strike) this.strike(p, m, match, px, pz, sdt);
+      if (m.strike) m.bodyYaw = angle = m.strike.out ? stepAngle(m.group.rotation.y, angle, BACKSTEP.turn * sdt) : m.strike.yaw;
+      else if (m.runup && !m.runup.out) angle = lerpAngle(m.runup.a, angle, m.runup.turn);
       else if (m.runup) m.bodyYaw = angle = stepAngle(m.group.rotation.y, angle, (m.runup.use === 'pass' ? BACKSTEP.quick : BACKSTEP.turn) * sdt); // Die Simulation dreht ihn beim Schuss sofort zum Ziel
       // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.
       if (clk.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
@@ -1475,6 +1499,7 @@ export class MatchView {
         else o.gesture = g;
       }
       if (o.fumble > 0) o.gesture = null; // erst die Hände zurück, dann erst die Faust
+      if (m.strike) (o.kick = m.strike.kick), (o.kickPrep = m.strike.prep), (o.kickAnim = m.strike.out ? (0.3 - m.strike.after) * 0.53 : 0);
       // Schuss und Pass: Schussbein nach der Ballseite (beim Ausholen festgelegt), danach klingt die
       // Bewegung aus, statt in die Laufbewegung zu springen.
       if (o.kickAnim > 0 || o.kickPrep > 0) {
@@ -1482,7 +1507,7 @@ export class MatchView {
         if (!m.kickOn) m.kickSide = o.kickAnim > 0 && p.kickSide ? -p.kickSide : kickFoot(p, match.ball, m.footPref);
         m.kickOn = true;
         // Fläche des Fußes (sim/footwork.js): beim Ausholen die geplante, ab dem Kontakt die gespielte.
-        m.kickSurf = o.kickAnim > 0 ? p.kickSurf ?? null : p.pending || m.runup?.prep ? plannedSurface(p.pending ?? m.runup.plan, Math.hypot(attackDir(match, p.team) * match.pitch.halfLength - p.pos.x, p.pos.z)) : m.kickSurf;
+        m.kickSurf = o.kickAnim > 0 || m.strike ? p.kickSurf ?? null : p.pending || m.runup?.prep ? plannedSurface(p.pending ?? m.runup.plan, Math.hypot(attackDir(match, p.team) * match.pitch.halfLength - p.pos.x, p.pos.z)) : m.kickSurf;
       } else m.kickOn = false;
       if (o.kickAnim > 0) (m.kickTail = 0), (m.kickWas = true), (m.kickKind = o.kick);
       else if (m.kickWas) (m.kickWas = false), (m.kickTail = 1);
