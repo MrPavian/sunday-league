@@ -16,7 +16,7 @@ In the game, the same highlights are under **Settings → What's new**.
 
 ### Changed
 - **Snow** (career/weather.js `SNOW_DRAIN`, `SNOW_PASS`): running takes 15% more energy, passes fall short more often.
-- **Wet ground** (sim/incidents.js `wetSurface`): the pitch no longer gets bumpier, and passes arrive faster than expected. On the full-size pitch rain now brings as many goals as dry weather again (measured 2.5 instead of 1.8 per match, dry 2.4).
+- **Wet ground** (sim/incidents.js `wetSurface`): the pitch no longer gets bumpier, and passes arrive faster than expected. On the full-size pitch rain now brings as many goals as dry weather again (measured 2.3 instead of 1.8 per match, dry 2.4).
 - **Puddles** only on the car park, backyard, park, cinder and small grass pitches.
 - **Professionals** from the Third Division miss around 1% of weeks instead of 14–22%, and for other reasons than in the Kreisliga.
 - **Coaching orders** on small pitches: “Close the middle” is gentler, “Show them wide” only comes in at 11-a-side.

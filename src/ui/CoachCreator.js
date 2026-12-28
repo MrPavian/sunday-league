@@ -81,7 +81,7 @@ export class CoachCreator {
     const job = jobKey(this.data.profession);
     const club = clubPerk(job);
     const perk = this.data.mode === 'player' ? jobPerk(job) : null;
-    const own = perk?.medic ? null : perk; // steht schon als Hilfe für den Verein da
+    const own = perk?.medic || perk?.mood ? null : perk; // steht schon als Hilfe für den Verein da
     const lines = [club && `<b>${tr('Im Verein', 'At the club')}:</b> ${CLUB_PERKS[club].label}`, own && `<b>${tr('Auf dem Platz', 'On the pitch')}:</b> ${own.label}`].filter(Boolean);
     if (lines.length) return lines.join('<br>');
     if (job?.trim()) return tr('Dieser Beruf bringt keinen Vorteil – und keinen Nachteil.', 'This job brings no advantage – and no disadvantage.');

@@ -16,7 +16,7 @@ Im Spiel findest du dieselben Highlights unter **Einstellungen → Was ist neu**
 
 ### Geändert
 - **Schnee** (career/weather.js `SNOW_DRAIN`, `SNOW_PASS`): Laufen kostet 15 % mehr Kraft, Pässe geraten öfter zu kurz.
-- **Nasser Boden** (sim/incidents.js `wetSurface`): Der Platz wird nicht mehr holpriger, und Pässe kommen schneller an als gedacht. Auf dem Großfeld fallen bei Regen wieder so viele Tore wie im Trockenen (gemessen 2,5 statt 1,8 je Spiel, trocken 2,4).
+- **Nasser Boden** (sim/incidents.js `wetSurface`): Der Platz wird nicht mehr holpriger, und Pässe kommen schneller an als gedacht. Auf dem Großfeld fallen bei Regen wieder so viele Tore wie im Trockenen (gemessen 2,3 statt 1,8 je Spiel, trocken 2,4).
 - **Pfützen** nur noch auf Parkplatz, Hinterhof, Park, Asche und Rasenplatz.
 - **Profis** ab der 3. Liga sagen rund 1 % der Wochen ab statt 14–22 % und aus anderen Gründen als in der Kreisliga.
 - **Trainerbefehle** auf kleinen Plätzen: „Zentrum zumachen“ sanfter, „Nach außen lenken“ erst im 11 gegen 11.

@@ -10,7 +10,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 ## 1. Als Nächstes
 
 **Reihenfolge (Nutzerentscheid 2026-12-28), nach dem Regen auf dem Großfeld und Version 175:**
-1. **Karriere:** 78 Rolle zum Start, 17 Betreuerstab an der Bank, 79 Lebenswege.
+1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank, 79 Lebenswege.
 2. **Kleine Reste:** Abschnitte 2 und 3 dieser Datei (Geld-Punkte nur mit Quelle).
 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 76 Tablet.
 4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen.

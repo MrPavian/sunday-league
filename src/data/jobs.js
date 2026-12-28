@@ -3,6 +3,7 @@
 //   attrs: gilt für den Spieler selbst
 //   team:  gilt für alle Mitspieler im Spiel (gleiche Sorte zählt nur einmal)
 //   medic: Verletzte im Kader sind schneller wieder da
+//   mood:  zählt für die Stimmung wie ein Teamchemie-Typ (events.js weeklyMood)
 import { tr } from '../core/i18n.js';
 import { bonusAttr } from '../sim/skill.js';
 
@@ -64,7 +65,8 @@ export const JOB_PERKS = {
   Hausarzt: P(tr('Sprechstunde in der Kabine: Verletzte sind schneller zurück', 'Holds surgery in the dressing room: the injured come back sooner'), { medic: true }),
   Apotheker: P(tr('Hat Salben und Bandagen immer dabei: Verletzte sind schneller zurück', 'Always carries ointment and bandages: the injured come back sooner'), { medic: true }),
   Chirurg: P(tr('Die ruhigste Hand der Liga: mehr Technik', 'The steadiest hands in the league: more technique'), { attrs: { technique: 0.04 } }),
-  Sozialarbeiter: P(tr('Redet mit jedem und schlichtet jeden Streit: das Team spielt besser zusammen', 'Talks to everyone and settles every row: the team plays better together'), { team: { schule: { passing: 0.01 } } }),
+  // Steht schon in der alten Liste (JOBS_V3): Eine Wirkung auf dem Platz würde auch die festen Mannschaften ohne Karriere verändern.
+  Sozialarbeiter: P(tr('Redet mit jedem und schlichtet jeden Streit: Die Stimmung in der Mannschaft bleibt besser', 'Talks to everyone and settles every row: the mood in the team stays better'), { mood: true }),
   Heilerziehungspfleger: P(tr('Geduld ohne Ende: das Team spielt besser zusammen', 'Endless patience: the team plays better together'), { team: { schule: { passing: 0.01 } } }),
   Erzieher: P(tr('Wer eine Kita-Gruppe bändigt, schafft auch eine Kabine: das Team spielt besser zusammen', 'If he can handle a nursery group, he can handle a dressing room: the team plays better together'), { team: { schule: { passing: 0.01 } } }),
   Psychologe: P(tr('Nimmt allen das Nervenflattern: alle bleiben ruhiger am Ball', 'Takes away everyone’s nerves: everyone stays calmer on the ball'), { team: { segen: { technique: 0.01 } } }),

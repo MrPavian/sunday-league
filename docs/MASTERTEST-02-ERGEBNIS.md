@@ -170,5 +170,6 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
 - **Nasser Boden** (`sim/incidents.js` `wetSurface`, Nutzer-OK): Auf nassem Großfeld fielen rund ein Viertel weniger Tore als auf trockenem, schon in
   Version 174; echte Zahlen zeigen kaum einen Effekt. Ursachen waren der um 30 % holprigere Boden und Pässe, die auf nassem Rasen genauso schnell
   ankamen wie auf trockenem. Jetzt bleibt der Boden so eben wie vorher, und die Spieler schlagen ihre Pässe wie auf trockenem Boden, sie kommen also
-  schneller an. Tore je Spiel (trocken · nass vorher · nass jetzt): Großfeld 2,35 · 1,80 · 2,48 (je 240 Spiele), Rasenplatz 3,38 · 3,17 · 3,55,
-  Sportplatz 3,91 · 3,38 · 3,55 (je 120 Spiele). Trockene Spiele und tiefer Boden im Winter rechnen wie bisher.
+  schneller an. Tore je Spiel (trocken · nass vorher · nass jetzt): Großfeld 2,35 · 1,80 · 2,33 (240 · 240 · 480 Spiele; jetzt auch gleich viele
+  torlose, knappe und torreiche Spiele wie im Trockenen), Rasenplatz 3,38 · 3,17 · 3,55, Sportplatz 3,91 · 3,38 · 3,55, Ascheplatz 3,43 · 3,27 · 3,56
+  (je 120 Spiele, ± 0,17), Hinterhof 3,92 · 3,89 · 3,67 (240 · 120 · 360 Spiele, ± 0,12; Unterschied nicht gesichert). Trockene Spiele und tiefer Boden im Winter rechnen wie bisher.

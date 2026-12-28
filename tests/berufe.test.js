@@ -43,6 +43,19 @@ describe('Berufe', () => {
     weeklyMood(none), weeklyMood(social);
     expect(social.mood - none.mood).toBeCloseTo(0.02, 6);
   });
+  it('ein Sozialarbeiter im Kader hebt die Stimmung wie ein Teamchemie-Typ, auf dem Platz ändert sein Beruf nichts', () => {
+    const c = start('Angestellter');
+    const squad = humanClub(c).squad.filter((i) => i !== c.coach.idx);
+    for (const i of squad) Object.assign(playerOf(c, i), { profession: 'Angestellter', traits: [] });
+    c.mood = 0;
+    weeklyMood(c);
+    expect(c.mood).toBe(0);
+    playerOf(c, squad[0]).profession = 'Sozialarbeiter';
+    weeklyMood(c);
+    expect(c.mood).toBeCloseTo(0.02, 6);
+    expect(jobPerk('Sozialarbeiter')).not.toHaveProperty('team');
+    expect(jobPerk('Sozialarbeiter')).not.toHaveProperty('attrs');
+  });
   it('ohne selbst angelegte Figur (alte Spielstände) ändert sich nichts', () => {
     expect(coachPerk(createCareer({ seed: 11 }))).toBe(null);
   });

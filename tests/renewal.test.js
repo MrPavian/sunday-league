@@ -70,7 +70,7 @@ describe('Spielerwelt erneuert sich', () => {
     seasons(c, 3);
     const [a, b] = humanClub(c).squad;
     c.alumni.push({ idx: b, name: playerOf(c, b).name, age: playerOf(c, b).age, apps: 40, goals: 9, season: c.season, role: 'Ehrenmitglied' });
-    releasePlayer(c, a); // Ehemaliger
+    expect(releasePlayer(c, a, { force: true })).toBe(true); // Ehemaliger, auch wenn der Kader gerade am Minimum ist
     for (let i = 0; i < 8; i++) {
       const known = [...heldPeople(c)].filter((i) => !c.custom?.[i]);
       const before = known.map((idx) => [idx, person(c, idx), playerOf(c, idx).age]);

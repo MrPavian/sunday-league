@@ -16,7 +16,7 @@ import { chronicle } from './sagas.js';
 export const BEAUTY = { dist: 0.02, distMax: 30, assist: 0.15, head: 0.1 };
 export const beauty = (s, dist) => 1 - s.xg + BEAUTY.dist * Math.min(BEAUTY.distMax, dist) + (s.assist ? BEAUTY.assist : 0) + (s.head ? BEAUTY.head : 0);
 
-const dm = (v) => Math.round(v * 10); // Dezimeter: ganze Zahlen, kleiner Spielstand
+const dm = (v) => Math.round(v * 10) + 0; // Dezimeter: ganze Zahlen, kleiner Spielstand; + 0 macht aus −0 eine 0 (JSON kennt kein −0)
 
 // Nach jedem Ligaspiel (career.js recordResult): Ist ein Tor schöner als das bisher schönste des Monats?
 export function noteGoals(career, prepared) {
