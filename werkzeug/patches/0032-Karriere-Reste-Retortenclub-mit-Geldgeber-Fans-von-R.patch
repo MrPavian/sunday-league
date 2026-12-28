@@ -1,0 +1,295 @@
+From fdbfce9efcaca40c5c4ee0357cc7cabaaa02f51c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 11:18:12 +0000
+Subject: [PATCH 32/33] Karriere-Reste: Retortenclub mit Geldgeber, Fans von
+ Rivalen klauen das Vereinsschild
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md             |   3 +-
+ src/career/events.js   |   2 +
+ src/career/hooks.js    |   3 +-
+ src/career/investor.js | 107 +++++++++++++++++++++++++++++++++++++++++
+ tests/investor.test.js | 107 +++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 220 insertions(+), 2 deletions(-)
+ create mode 100644 src/career/investor.js
+ create mode 100644 tests/investor.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index a8d5f0a..119c6ea 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1283,7 +1283,8 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
+   kleineren Plätzen als dem Rasenplatz; Wirkungen nach Rückmeldung nachjustieren.
+ - ~~Scouting (11.10): Scout als Ehrenamt~~ ✅ 2026-12-28 („Spielerbeobachter“, eine Beobachtung je Woche von selbst).
+ - Training (11.10): einzelne Einheiten im Wochenverlauf, Trainingsbeteiligung.
+-- Rivalitäten (11.10): Retortenclub mit reichem Sponsor, Rivalitäten der Fans. ~~Relegationsgegner~~ ✅ 2026-12-28.
++- ~~Rivalitäten (11.10): Retortenclub mit reichem Sponsor, Rivalitäten der Fans, Relegationsgegner~~ ✅ 2026-12-28 (`investor.js`: jeder achte Sommer,
++  Kreisklasse bis Verbandsliga; 5 bis 10 Punkte stärker, nach zwei bis vier Jahren ist das Geld weg; Fans klauen das Vereinsschild).
+ - ~~Schiedsrichter (11.10)~~ ✅ 2026-12-28: Er merkt sich, wie mit seiner Beschwerde umgegangen wurde; der feste Stamm pfeift auch Kreis- und
+   Bezirkspokal und die Relegation; Assistenten als Figuren gibt es seit Audit P2-12.
+ 
+diff --git a/src/career/events.js b/src/career/events.js
+index 3cbc723..3b3af9a 100644
+--- a/src/career/events.js
++++ b/src/career/events.js
+@@ -3,6 +3,7 @@
+ import { tr } from '../core/i18n.js';
+ import { createRng } from '../core/rng.js';
+ import { bonusAttr } from '../sim/skill.js';
++import { RIVAL_EVENTS } from './investor.js';
+ import { AFTER_EVENTS } from './afterwards.js';
+ import { FAREWELL_EVENTS } from './farewell.js';
+ import { HEALTH_EVENTS } from './health.js';
+@@ -676,6 +677,7 @@ const eventPacks = () => (packs ??= [
+   { pack: FAREWELL_EVENTS, roll: false }, // Abschied (farewell.js, ROADMAP Punkt 79)
+   { pack: HEALTH_EVENTS, roll: false }, // Krankheit, Knie, Psyche (health.js, ROADMAP Punkt 79)
+   { pack: AFTER_EVENTS, roll: false }, // wie es weitergeht (afterwards.js, ROADMAP Punkt 79)
++  { pack: RIVAL_EVENTS, roll: true }, // Fans der Rivalen (investor.js)
+ ]);
+ const rolledEntries = () => eventPacks().filter((x) => x.roll).flatMap((x) => Object.entries(x.pack));
+ // Für Messungen (scripts/events-count.mjs): alle Ereignisse, die wöchentlich gezogen werden können.
+diff --git a/src/career/hooks.js b/src/career/hooks.js
+index 9a4c412..48a4026 100644
+--- a/src/career/hooks.js
++++ b/src/career/hooks.js
+@@ -21,7 +21,8 @@ import * as tickets from './tickets.js'; // Dauerkarten zur neuen Saison (nach d
+ import * as coachrival from './coachrival.js'; // Trainer-Rivale (nach dem Vereinswechsel: Die neue Liga steht)
+ import * as numbers from './numbers.js'; // feste Rückennummern
+ import * as goalofmonth from './goalofmonth.js'; // Tor des Monats im Kreisblatt
+-export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth];
++import * as investor from './investor.js'; // Retortenclub (nach dem Vereinswechsel: Die neue Liga steht)
++export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor];
+ 
+ export function runHooks(name, career, ...args) {
+   for (const f of FEATURES) f[name]?.(career, ...args);
+diff --git a/src/career/investor.js b/src/career/investor.js
+new file mode 100644
+index 0000000..f4f8391
+--- /dev/null
++++ b/src/career/investor.js
+@@ -0,0 +1,107 @@
++// Retortenclub (ROADMAP Abschnitt 3, Rivalitäten): Bei einem Verein eurer Liga steigt ein Geldgeber ein. Der Verein kauft im Sommer
++// neue Spieler, die Liga murrt, und die Rivalität mit euch wächst. Nach ein paar Jahren verliert der Geldgeber die Lust, dann gehen die
++// teuren Leute wieder. Nur in der eigenen Liga; steigt der Verein auf oder wechselt man selbst die Liga, ist die Geschichte zu Ende.
++// Dazu die Fans: Sind zwei Vereine Rivalen (rivals.js), verschwindet in der Woche vor dem Spiel schon einmal ein Vereinsschild.
++// Alle Zahlen sind Spielwerte. Eigener Zufall, die bestehenden Zufallsströme bleiben.
++import { tr } from '../core/i18n.js';
++import { createRng } from '../core/rng.js';
++import { clubById, humanClub, humanFixture, playerOf, proMap, squadPicker, takenIndices } from './career.js';
++import { derbyRivalId } from './derby.js';
++import { adjustMood } from './events.js';
++import { book } from './finances.js';
++import { outcome } from './outcomes.js';
++import { addRivalry, isRival } from './rivals.js';
++
++export const INVESTOR = {
++  chance: 0.12, // je Sommer, wenn gerade keiner da ist
++  levels: [2, 7], // Kreisklasse bis Verbandsliga; die Neuen kommen aus der Liga darüber
++  years: [2, 4], signings: 4, more: 2, // Neue im ersten Sommer und in jedem weiteren
++  tiers: { stark: 0.6, dorfstar: 0.4 }, left: { ok: 0.8, gut: 0.2 }, // Klasse der Neuen und derer, die nach dem Ausstieg kommen
++  dislike: 2, grow: 1, // Rivalitätspunkte beim Einstieg und je weiterem Sommer
++};
++const FIRMS = [
++  () => tr('ein Dönergroßhändler', 'a kebab wholesaler'),
++  () => tr('ein Fertighausbauer', 'a prefab house builder'),
++  () => tr('der Betreiber von drei Waschstraßen', 'the owner of three car washes'),
++  () => tr('ein Händler für gebrauchte Baumaschinen', 'a dealer in used diggers'),
++  () => tr('ein Hersteller von Energydrinks', 'an energy drink maker'),
++];
++const hashSeed = (...parts) => parts.reduce((h, p) => (Math.imul(h ^ p, 0x9e3779b1) + 0x7f4a7c15) >>> 0, 0x2f6e2b1);
++const news = (c, text) => (c.pendingNews ??= []).push(`${tr('Kreisblatt', 'District Gazette')}: ${text}`);
++
++// Spieler des Vereins werden Position für Position ersetzt, up = 1: durch Leute aus der Liga darüber. Gibt die Neuen zurück.
++function swap(c, club, out, tiers, rng, up = 0) {
++  const used = new Set([...Object.keys(c.players).map(Number), ...takenIndices(c)]);
++  const pick = squadPicker(rng, used, (c.strength ?? 1) >= 3 ? (c.level ?? 1) + up : null, proMap(c));
++  const fresh = pick(tiers, out.map((idx) => playerOf(c, idx).position));
++  club.squad = club.squad.map((idx) => (out.includes(idx) ? fresh[out.indexOf(idx)] : idx));
++  for (const idx of fresh) c.players[idx] ??= { apps: 0, goals: 0, assists: 0, gradeSum: 0, graded: 0, injuryWeeks: 0, posXp: {} };
++  return fresh;
++}
++const weakest = (c, club, n) => [...club.squad].sort((a, b) => playerOf(c, a).rating - playerOf(c, b).rating || a - b).slice(0, n);
++
++// Hook (hooks.js): Sommer. Die Vereine der neuen Saison stehen schon.
++export function nextSeason(c) {
++  const rng = createRng(hashSeed(c.seed ?? 0, c.season ?? 1, 43));
++  const x = c.investor;
++  if (x) {
++    const club = clubById(c, x.id);
++    if (!club || club.human) {
++      delete c.investor;
++      if (!club && c.level === x.level) news(c, tr(`${x.name} spielt jetzt in einer anderen Liga. Das Geld ist mitgezogen.`, `${x.name} now play in another league. The money has moved with them.`));
++    } else if (c.season >= x.until) {
++      swap(c, club, club.squad.filter((idx) => x.bought.includes(idx)), INVESTOR.left, rng);
++      delete c.investor;
++      news(c, tr(`Der Geldgeber von ${x.name} ist ausgestiegen. Die teuren Spieler sind schon weg, und im Vereinsheim brennt kein Licht mehr.`, `The backer of ${x.name} has pulled out. The expensive players have already left, and there is no light on in the clubhouse.`));
++    } else {
++      x.bought.push(...swap(c, club, weakest(c, club, INVESTOR.more), INVESTOR.tiers, rng, 1));
++      addRivalry(c, x.id, INVESTOR.grow, tr(`Haben im Sommer ${c.season} wieder eingekauft.`, `Went shopping again in the summer of ${c.season}.`));
++      news(c, tr(`${x.name} hat wieder eingekauft. Zwei Neue, beide kamen im Leihwagen des Geldgebers.`, `${x.name} have been shopping again. Two new players, both arrived in the backer's hire car.`));
++    }
++    return;
++  }
++  const level = c.level ?? 1;
++  if (level < INVESTOR.levels[0] || level > INVESTOR.levels[1] || !rng.chance(INVESTOR.chance)) return;
++  const club = rng.pick(c.clubs.filter((k) => !k.human && k.id !== derbyRivalId(c)));
++  const until = c.season + rng.int(...INVESTOR.years);
++  c.investor = { id: club.id, name: club.name, level, until, bought: swap(c, club, weakest(c, club, INVESTOR.signings), INVESTOR.tiers, rng, 1) };
++  const firm = rng.pick(FIRMS)();
++  addRivalry(c, club.id, INVESTOR.dislike, tr(`Kaufen sich seit Saison ${c.season} ihre Mannschaft zusammen.`, `Have been buying themselves a team since season ${c.season}.`));
++  news(c, tr(`Bei ${club.name} steigt ${firm} ein. Vier neue Spieler, neue Trikots, und auf dem Parkplatz stehen auf einmal andere Autos.`, `${firm[0].toUpperCase()}${firm.slice(1)} is backing ${club.name}. Four new players, new shirts, and suddenly there are different cars in the car park.`));
++}
++
++const rivalNext = (c) => {
++  const f = humanFixture(c);
++  const id = f && (f.home === humanClub(c).id ? f.away : f.home);
++  return isRival(c, id) ? id : null;
++};
++const rivalName = (c, x) => clubById(c, x.id)?.name ?? '';
++const cool = (c, id, d) => { const r = c.rivals?.[id]; if (r) r.pts = Math.max(0, Math.round((r.pts - d) * 10) / 10); };
++
++export const RIVAL_EVENTS = {
++  rivalen_schild: {
++    weight: 4,
++    needs: (c) => {
++      const id = rivalNext(c);
++      return id && (c.level ?? 1) <= INVESTOR.levels[1] && c.flags?.schild !== c.season ? { id } : null;
++    },
++    text: (c, x) => tr(`Euer Vereinsschild ist weg. Kurz darauf taucht ein Foto auf: Es hängt über dem Tresen von ${rivalName(c, x)}. Darunter steht: „Bis Sonntag!“`, `Your club sign is gone. Soon after, a photo turns up: it is hanging above the bar at ${rivalName(c, x)}. The caption reads: "See you on Sunday!"`),
++    options: [
++      {
++        label: tr('Mit einem Kasten Bier hinfahren und es auslösen', 'Drive over with a crate of beer and buy it back'),
++        effect: (c, x) => ((c.flags.schild = c.season), book(c, tr('Kasten Bier für das Vereinsschild', 'Crate of beer for the club sign'), -20), cool(c, x.id, 1), adjustMood(c, 0.03), tr('Aus dem Kasten werden drei. Nach Hause fahren euch zwei von denen, das Schild auf dem Schoß.', 'One crate turns into three. Two of their lot drive you home, the sign on your lap.')),
++      },
++      {
++        label: tr('Nachts zurückholen und ihres gleich mitnehmen', 'Fetch it back at night and take theirs as well'),
++        effect: outcome([
++          { w: 2, run: (c, x) => ((c.flags.schild = c.season), addRivalry(c, x.id, 1, tr('Der Schilderklau.', 'The great sign theft.')), adjustMood(c, 0.06), tr('Zwei Schilder, eine Leiter, kein Wort. Am Sonntag hängt ihres an eurem Zaun, verkehrt herum.', 'Two signs, one ladder, not a word. On Sunday theirs is hanging on your fence, upside down.')) },
++          { w: 1, run: (c, x) => ((c.flags.schild = c.season), addRivalry(c, x.id, 1, tr('Der missglückte Schilderklau.', 'The botched sign theft.')), adjustMood(c, -0.02), tr('Der Bewegungsmelder ist neu. Ihr steht im Flutlicht, mit der Leiter in der Hand, und alle filmen.', 'The motion sensor is new. You are standing in the floodlight, ladder in hand, and everyone is filming.')) },
++        ]),
++      },
++      {
++        label: tr('Die Jugend ein neues, größeres malen lassen', 'Have the youth teams paint a new, bigger one'),
++        effect: (c) => ((c.flags.schild = c.season), book(c, tr('Farbe und Holz für das neue Schild', 'Paint and wood for the new sign'), -35), adjustMood(c, 0.04), tr('Es ist doppelt so groß, das Wappen hat Augen bekommen, und niemand will das alte zurück.', 'It is twice the size, the crest has been given eyes, and nobody wants the old one back.')),
++      },
++    ],
++  },
++};
+diff --git a/tests/investor.test.js b/tests/investor.test.js
+new file mode 100644
+index 0000000..bd7b6db
+--- /dev/null
++++ b/tests/investor.test.js
+@@ -0,0 +1,107 @@
++// Retortenclub und Fans der Rivalen (src/career/investor.js, ROADMAP Abschnitt 3).
++import { afterEach, describe, expect, it } from 'vitest';
++import { clubById, createCareer, humanClub, humanFixture, playerOf } from '../src/career/career.js';
++import { eventView, resolveEvent } from '../src/career/events.js';
++import { INVESTOR, nextSeason, RIVAL_EVENTS } from '../src/career/investor.js';
++import { addRivalry, RIVAL, rivalPoints } from '../src/career/rivals.js';
++import { setLang } from '../src/core/i18n.js';
++
++afterEach(() => setLang('de'));
++const strength = (c, club) => [...club.squad].map((i) => playerOf(c, i).rating).sort((a, b) => b - a).slice(0, 7).reduce((s, x) => s + x, 0) / 7;
++// Spielstand in der Kreisklasse, bei dem in diesem Sommer ein Geldgeber einsteigt.
++const rich = () => {
++  for (let seed = 1; seed < 200; seed++) {
++    const c = createCareer({ seed });
++    c.level = 2;
++    c.season = 2;
++    c.pendingNews = [];
++    const before = Object.fromEntries(c.clubs.map((k) => [k.id, strength(c, k)]));
++    nextSeason(c);
++    if (c.investor) return { c, before };
++  }
++  throw new Error('kein Geldgeber gefunden');
++};
++
++describe('Retortenclub', () => {
++  it('kommt etwa in jeder achten Saison, nie in der Freizeitliga und nie in den Profiligen', () => {
++    let n = 0;
++    const c = createCareer({ seed: 3 });
++    for (let seed = 1; seed <= 600; seed++) {
++      for (const level of [1, 2, 9]) {
++        const d = structuredClone(c);
++        Object.assign(d, { seed, level, season: 2 });
++        nextSeason(d);
++        if (level === 2) n += !!d.investor;
++        else expect(d.investor).toBeUndefined();
++      }
++    }
++    expect(n / 600).toBeGreaterThan(INVESTOR.chance - 0.04);
++    expect(n / 600).toBeLessThan(INVESTOR.chance + 0.04);
++  });
++
++  it('kauft ein, wird stärker und unbeliebt; nach dem Ausstieg sind die Teuren weg', () => {
++    const { c, before } = rich();
++    const club = clubById(c, c.investor.id);
++    expect(club.human).toBeFalsy();
++    const strong = strength(c, club);
++    expect(strong).toBeGreaterThan(before[club.id]);
++    for (const k of c.clubs) if (k !== club) expect(strength(c, k)).toBe(before[k.id]); // sonst ändert sich nichts
++    expect(rivalPoints(c, club.id)).toBe(INVESTOR.dislike);
++    expect(c.pendingNews.some((t) => t.includes(club.name))).toBe(true);
++    const size = club.squad.length;
++    while (c.investor) {
++      c.season++;
++      nextSeason(c);
++      expect(c.season).toBeLessThan(12);
++    }
++    expect(strength(c, club)).toBeLessThan(strong);
++    expect(club.squad).toHaveLength(size);
++    const all = c.clubs.flatMap((k) => k.squad);
++    expect(new Set(all).size).toBe(all.length); // niemand spielt bei zwei Vereinen
++    for (const idx of all) expect(c.players[idx]).toBeTruthy();
++    expect(club.squad.filter((i) => playerOf(c, i).position === 'gk').length).toBeGreaterThan(0);
++  });
++
++  it('endet, wenn der Verein aufsteigt oder man ihn selbst übernimmt', () => {
++    const { c } = rich();
++    const away = structuredClone(c);
++    away.clubs = away.clubs.filter((k) => k.id !== away.investor.id);
++    away.season++;
++    nextSeason(away);
++    expect(away.investor).toBeUndefined();
++    expect(away.pendingNews.at(-1)).toContain('anderen Liga');
++    c.clubs.find((k) => k.human).human = false;
++    clubById(c, c.investor.id).human = true;
++    c.season++;
++    nextSeason(c);
++    expect(c.investor).toBeUndefined();
++  });
++});
++
++describe('Das Vereinsschild', () => {
++  it('nur vor dem Spiel gegen einen Rivalen, einmal je Saison, nicht in den Profiligen; beide Sprachen', () => {
++    const def = RIVAL_EVENTS.rivalen_schild;
++    const base = createCareer({ seed: 31 });
++    const f = humanFixture(base);
++    const opp = f.home === humanClub(base).id ? f.away : f.home;
++    expect(def.needs(base)).toBe(null);
++    addRivalry(base, opp, RIVAL + 1, 'Test.');
++    expect(def.needs(base)).toEqual({ id: opp });
++    expect(def.needs({ ...base, level: 10 })).toBe(null);
++    for (const lang of ['de', 'en']) {
++      setLang(lang);
++      for (const choice of [0, 1, 2]) {
++        for (let seed = 1; seed <= 8; seed++) {
++          const c = structuredClone(base);
++          c.seed = seed;
++          const pts = rivalPoints(c, opp);
++          c.week.event = { id: 'rivalen_schild', ctx: { id: opp }, members: [], text: '', options: [], choice: null, result: null };
++          expect(eventView(c, c.week.event).text).toContain(clubById(c, opp).name);
++          expect(resolveEvent(c, choice)).not.toMatch(/undefined|NaN|\$\{/);
++          expect(def.needs(c)).toBe(null);
++          expect(Math.sign(rivalPoints(c, opp) - pts)).toBe([-1, 1, 0][choice]);
++        }
++      }
++    }
++  });
++});
+-- 
+2.43.0
+
