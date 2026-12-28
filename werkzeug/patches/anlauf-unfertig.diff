@@ -1,0 +1,621 @@
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index fd6e624..a0631fb 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -11,11 +11,12 @@ import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setK
+ import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
+ import { KEEP, keepOn } from '../sim/keepreal.js';
+ import { BACKSTEP, bodyYaw, shownSpeed, turnTo } from './player/heading.js';
++import { nextKick, planRun, stepRun } from './player/runup.js';
+ import { browHeight, newHeader, planHeader } from './player/header.js';
+ import { MOTION } from './player/motion.js';
+ import { newSave, planSave } from './player/save.js';
+ import { DRIVE } from './player/drive.js';
+-import { runStyle, worn } from './player/style.js';
++import { kickStyle, runStyle, worn } from './player/style.js';
+ import { newTackle, planTackle } from './player/tackle.js';
+ import { assistantsOn, fourthOn } from '../sim/officials.js';
+ import { screenSpot, varOn } from '../sim/var.js';
+@@ -142,6 +143,7 @@ function celebrationFor(id) {
+ 
+ // Winkel a nach b auf kürzestem Weg überblenden (t 0 → 1).
+ const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
++const stepAngle = (a, b, s) => a + Math.max(-s, Math.min(s, Math.atan2(Math.sin(b - a), Math.cos(b - a)))); // höchstens s weiter
+ 
+ // Überträgt den Simulationszustand auf die 3D-Modelle. Auch Ersatzspieler
+ // bekommen ein Modell – sichtbar ist nur, wer auf dem Platz steht.
+@@ -150,11 +152,12 @@ const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))
+ const ACC_JUMP = 30;
+ const deadZone = (a) => Math.sign(a) * Math.max(0, Math.abs(a) - BODY_SIM.leanDz);
+ export function bodyLean(m, p, yaw, dt, o) {
+-  const pv = m.pvel ?? (m.pvel = { x: p.vel.x, z: p.vel.z });
+-  let ax = dt > 0 ? (p.vel.x - pv.x) / dt : 0;
+-  let az = dt > 0 ? (p.vel.z - pv.z) / dt : 0;
+-  pv.x = p.vel.x;
+-  pv.z = p.vel.z;
++  const run = m.runup?.v ?? 0, vx = p.vel.x + run * (m.runup?.dx ?? 0), vz = p.vel.z + run * (m.runup?.dz ?? 0); // gezeigtes Tempo, auch im Anlauf (runup.js)
++  const pv = m.pvel ?? (m.pvel = { x: vx, z: vz });
++  let ax = dt > 0 ? (vx - pv.x) / dt : 0;
++  let az = dt > 0 ? (vz - pv.z) / dt : 0;
++  pv.x = vx;
++  pv.z = vz;
+   if (Math.hypot(ax, az) > ACC_JUMP || p.state !== 'normal') ax = az = 0;
+   const sy = Math.sin(yaw);
+   const cy = Math.cos(yaw);
+@@ -885,8 +888,9 @@ export class MatchView {
+   kickPrep(p, m, ball, dt) {
+     const t = p.pending?.type;
+     const near = Math.hypot(p.pos.x - ball.pos.x, p.pos.z - ball.pos.z) < 1.4 && ball.pos.y < 0.8;
++    if (m.runup?.prep > 0) return void (m.kickPrep = m.runup.prep);
+     const on = p.kickAnim <= 0 && (t === 'shoot' || t === 'pass') && !p.pending.turning && near && p.state === 'normal' && ball.holder !== p.id;
+-    m.kickPrep = on ? Math.min(1, (m.kickPrep ?? 0) + dt / 0.14) : Math.max(0, (m.kickPrep ?? 0) - dt / 0.1);
++    m.kickPrep = on ? Math.min(1, (m.kickPrep ?? 0) + dt / 0.14) : Math.max(0, Math.min(1, m.kickPrep ?? 0) - dt / 0.1);
+   }
+ 
+   // Torwart duckt sich weg: harter Ball in Kopfhöhe knapp an ihm vorbei (vorausberechnet).
+@@ -1135,7 +1139,8 @@ export class MatchView {
+     model.armband = !!p.captain; // Binde wandert bei der Auswechslung (sim/squad.js) – dann neu einkleiden
+     model.celebration = celebrationFor(p.id);
+     model.footPref = legPref(p); // Bein des starken Fußes, fest je Spieler (sim/habits.js)
+-    model.style = runStyle(model.hash, p.attrs, p.look?.belly); // eigener Laufstil (player/style.js)
++    model.style = runStyle(model.hash, p.attrs, p.look?.belly); // eigener Laufstil und Schussstil (player/style.js)
++    model.shot = kickStyle(model.hash, p.attrs);
+     if (p.hot) {
+       // In Form: eine kleine Pixelflamme über dem Kopf.
+       model.flame = new THREE.Sprite(keepAlpha(new THREE.SpriteMaterial({ map: flameTexture(), transparent: true, depthWrite: false })));
+@@ -1161,7 +1166,7 @@ export class MatchView {
+   // Wann die Figur nicht zum Ball schauen darf (heading.js): 2 – Aktion läuft, 1 – steht an, 0 – frei.
+   bodyBusy(m, p, match) {
+     const clk = m.clock;
+-    if (clk.kickAnim > 0 || clk.headAnim > 0 || clk.trickAnim > 0 || p.state !== 'normal' || p.mood || m.inOff > 0.001) return 2;
++    if (clk.kickAnim > 0 || clk.headAnim > 0 || clk.trickAnim > 0 || p.state !== 'normal' || p.mood || m.inOff > 0.001 || m.runup) return 2;
+     return p.pending || m.headPrep > 0 || match.ball.holder === p.id || (match.setPiece?.takerId === p.id && !match.setPiece.taken) || match.incident ? 1 : 0;
+   }
+ 
+@@ -1172,7 +1177,7 @@ export class MatchView {
+     this.stepFx(match, sdt);
+     for (const model of this.models.values()) model.group.visible = false;
+     let idx = -1;
+-    const tin = throwInRun(match);
++    const tin = throwInRun(match), kick = MOTION.runup ? nextKick(match) : null;
+     const spGest = setPieceGestures(match); // Ecke: Arm hoch, Einwurf: Mitspieler winken
+     const duels = duelPairs(match);
+     this.spacing.update(match, dt, sdt);
+@@ -1184,8 +1189,11 @@ export class MatchView {
+       const clk = moveClocks(m, p, sdt);
+       this.throwInState(m, p, match, tin, dt);
+       const gap = this.spacing.of(p.id); // nicht in einem anderen stehen (spacing.js)
+-      const px = p.pos.x + gap.x - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Einwerfers: hinter dem Punkt
+-      const pz = p.pos.z + gap.z;
++      const mine = kick?.id === p.id ? kick : null;
++      if (mine && m.runKey !== mine.key) (m.runKey = mine.key), (m.runup = planRun(match, p, mine, m.hash ?? 0, m.footPref ?? 1, m.group.scale.x || 1));
++      if (m.runup) m.runup = stepRun(m.runup, p, mine, sdt);
++      const px = p.pos.x + gap.x + (m.runup?.x ?? 0) - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Schützen und des Einwerfers: hinter dem Punkt
++      const pz = p.pos.z + gap.z + (m.runup?.z ?? 0);
+       m.group.position.set(px, 0, pz);
+       // Torwart: Oberkörper zum Ball, auch wenn er seitlich an der Linie entlang schiebt – nur wenn
+       // er den Ball selbst am Fuß hat, sich wirft oder weit läuft, zeigt er in Laufrichtung.
+@@ -1206,6 +1214,8 @@ export class MatchView {
+       } else if (BACKSTEP.on) angle = bodyYaw(m, p, match, angle, dt, this.bodyBusy(m, p, match));
+       // Einwerfer: im Anlauf läuft er längs der Linie, dreht erst am Punkt in die Wurfrichtung.
+       if (m.inOff > 0.001) angle = lerpAngle(m.inDir * (Math.PI / 2), angle, m.inTurn);
++      if (m.runup && !m.runup.out) angle = lerpAngle(m.runup.a, angle, m.runup.turn);
++      else if (m.runup) m.bodyYaw = angle = stepAngle(m.group.rotation.y, angle, (m.runup.use === 'pass' ? BACKSTEP.quick : BACKSTEP.turn) * sdt); // Die Simulation dreht ihn beim Schuss sofort zum Ziel
+       // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.
+       if (clk.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
+       m.kickSeen = clk.kickAnim;
+@@ -1269,7 +1279,7 @@ export class MatchView {
+       if (m.faceTime > 0) m.faceTime -= dt;
+       // Ein wiederverwendetes Optionsobjekt statt 22 neuer pro Bild (animatePlayer liest nur).
+       const o = ANIM;
+-      o.speed = m.inOff > 0.001 ? m.inSpeed : shownSpeed(m, p, dt);
++      o.speed = m.inOff > 0.001 ? m.inSpeed : m.runup ? Math.max(m.runup.v, shownSpeed(m, p, dt)) : shownSpeed(m, p, dt);
+       if (ovSpeed >= 0 && (fo.on ? fo.act !== 'sturzRueck' : true)) o.speed = Math.max(o.speed, ovSpeed);
+       o.act = fo.on ? fo.act : null;
+       o.actT = fo.on ? fo.actT : 0;
+@@ -1433,7 +1443,8 @@ export class MatchView {
+       o.cover = ip ? ip.cover : 0;
+       o.gesture = ip ? ip.gesture : null;
+       if (!o.gesture && cu && cu.g && cu.g !== 'jubel') o.gesture = cu.g;
+-      if (!o.gesture) o.gesture = spGest.get(p.id) ?? null;
++      if (!o.gesture && !(m.runup?.v > 0)) o.gesture = spGest.get(p.id) ?? null; // im Anlauf ist der Arm wieder unten
++      if (m.runup?.hop) o.hop = m.runup.hop;
+       m.group.position.y = ip ? ip.lift : 0;
+       if (still) o.gesture = 'stille';
+       // Nach dem Schuss: Hände an den Kopf, abwinken, Faust des Torwarts (nur Darstellung, aus Ereignissen).
+@@ -1449,7 +1460,7 @@ export class MatchView {
+         if (!m.kickOn) m.kickSide = o.kickAnim > 0 && p.kickSide ? -p.kickSide : kickFoot(p, match.ball, m.footPref);
+         m.kickOn = true;
+         // Fläche des Fußes (sim/footwork.js): beim Ausholen die geplante, ab dem Kontakt die gespielte.
+-        m.kickSurf = o.kickAnim > 0 ? p.kickSurf ?? null : p.pending ? plannedSurface(p.pending, Math.hypot(attackDir(match, p.team) * match.pitch.halfLength - p.pos.x, p.pos.z)) : m.kickSurf;
++        m.kickSurf = o.kickAnim > 0 ? p.kickSurf ?? null : p.pending || m.runup?.prep ? plannedSurface(p.pending ?? m.runup.plan, Math.hypot(attackDir(match, p.team) * match.pitch.halfLength - p.pos.x, p.pos.z)) : m.kickSurf;
+       } else m.kickOn = false;
+       if (o.kickAnim > 0) (m.kickTail = 0), (m.kickWas = true), (m.kickKind = o.kick);
+       else if (m.kickWas) (m.kickWas = false), (m.kickTail = 1);
+diff --git a/src/render/player/animate.js b/src/render/player/animate.js
+index 5d3b794..471b22e 100644
+--- a/src/render/player/animate.js
++++ b/src/render/player/animate.js
+@@ -1,3 +1,4 @@
++import { Vector3 } from 'three';
+ import { paintTile } from './atlas.js';
+ import { HIDDEN } from './bones.js';
+ import { DRIVE, planDrive } from './drive.js';
+@@ -8,8 +9,10 @@ import { catchPose, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDuckLayer,
+ import { joyNow } from './joy.js';
+ import { setFace } from './model.js';
+ import { MOTION } from './motion.js';
++import { RUNUP } from './runup.js';
+ import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
+ import { plantKick, reachFoot } from './stride.js';
++import { shotStyle } from './style.js';
+ import { savePose } from './save.js';
+ import { downPose, lie, pokePose, slidePose } from './tackle.js';
+ import { FALL } from '../reactions.js';
+@@ -68,6 +71,65 @@ function miscLayer(st) {
+   st.face = 'surprised';
+ }
+ 
++const KICK_BONES = ['hips', 'spine', 'head', 'upperArmL', 'upperArmR', 'lowerArmL', 'lowerArmR', 'upperLegL', 'upperLegR', 'lowerLegL', 'lowerLegR', 'footL', 'footR'];
++const HIP = new Vector3(), KNEE = new Vector3(), FOOT = new Vector3(), AIM = new Vector3(), JX = new Vector3(), JZ = new Vector3();
++// Schussfuß an den Ball (R.bx, R.bz), w 0…1: Die Fußmitte steht REACH_BALL m davor (Ballradius + halbe Fußbreite) und BALL_UP m hoch. Das Knie
++// gibt den Abstand zur Hüfte (Kosinussatz), der Oberschenkel dreht vor und zur Seite (kleinste Quadrate); gilt so für jede Fußfläche.
++const REACH_BALL = 0.16, BALL_UP = 0.08, STEP = 0.02;
++function toBall(m, foot, R, w) {
++  if (!(w > 0)) return;
++  const side = foot > 0 ? 'R' : 'L', leg = m.bones[`upperLeg${side}`], shin = m.bones[`lowerLeg${side}`], up = leg.rotation, knee = shin.rotation, yaw = m.group.rotation.y;
++  const x0 = up.x, z0 = up.z, k0 = knee.x, mid = (out) => (leg.updateWorldMatrix(false, true), m.bones[`foot${side}`].localToWorld(out.set(0, -0.04, 0.09)));
++  m.group.updateMatrixWorld(true);
++  AIM.set(R.bx - Math.sin(yaw) * REACH_BALL, BALL_UP, R.bz - Math.cos(yaw) * REACH_BALL);
++  leg.getWorldPosition(HIP);
++  knee.x = Math.max(0.5, k0); // eindeutig gebeugt
++  for (let i = 0; i < 3; i++) {
++    mid(FOOT), shin.getWorldPosition(KNEE);
++    const a = HIP.distanceTo(KNEE), b = KNEE.distanceTo(FOOT), at = (d) => Math.acos(cap((d * d - a * a - b * b) / (2 * a * b), 1));
++    if (i === 0) knee.x += at(HIP.distanceTo(AIM)) - at(HIP.distanceTo(FOOT)), mid(FOOT);
++    (up.x += STEP), mid(JX).sub(FOOT), (up.x -= STEP);
++    (up.z += STEP), mid(JZ).sub(FOOT), (up.z -= STEP);
++    FOOT.subVectors(AIM, FOOT);
++    const xx = JX.dot(JX), xz = JX.dot(JZ), zz = JZ.dot(JZ), ex = JX.dot(FOOT), ez = JZ.dot(FOOT), det = xx * zz - xz * xz;
++    up.x += cap(((ex * zz - ez * xz) / det) * STEP, 0.5);
++    up.z += cap(((ez * xx - ex * xz) / det) * STEP, 0.5);
++  }
++  up.x = lerp(x0, up.x, w);
++  up.z = lerp(z0, up.z, w);
++  knee.x = lerp(k0, knee.x, w);
++}
++const cap = (x, a) => Math.max(-a, Math.min(a, x));
++const KICK_A = new Float32Array(KICK_BONES.length * 3 + 1);
++// Zwischen zwei Schusshaltungen a und b (je Zeit, Kraft, Fläche), w 0…1, Oberschenkel des Schussbeins thigh.
++function kickBetween(bn, foot, a, b, w, Z, thigh = w) {
++  let i = 0;
++  kickPose(bn, a[0], a[1], foot, a[2], Z);
++  for (const k of KICK_BONES) for (const x of ['x', 'y', 'z']) KICK_A[i++] = bn[k].rotation[x];
++  KICK_A[i] = bn.hips.position.y;
++  kickPose(bn, b[0], b[1], foot, b[2], Z);
++  i = 0;
++  for (const k of KICK_BONES) for (const x of ['x', 'y', 'z']) bn[k].rotation[x] = lerp(KICK_A[i++], bn[k].rotation[x], k === (foot > 0 ? 'upperLegR' : 'upperLegL') ? thigh : w);
++  bn.hips.position.y = lerp(KICK_A[i], bn.hips.position.y, w);
++  clearGround(bn, foot > 0 ? 'R' : 'L');
++}
++// Schuss nach dem Anlauf (runup.js): Der Zeitpunkt ist bekannt, das Bein schwingt vor dem Kontakt durch (kickPrep 1…2). Mit welcher Fläche er
++// trifft, steht erst beim Schuss fest: aus der erwarteten weich hinüber.
++function runupKick({ bn, dt, kickAnim, kickPrep, kickFoot, kickSurf }, R, kt, P, Z) {
++  if (kickAnim <= 0 && R.prep > 0) {
++    (R.surf = kickSurf), (R.power = P);
++    if (kickPrep > 1) kickBetween(bn, kickFoot, [0.35, P, kickSurf], [0.5, P, kickSurf], (kickPrep - 1) ** 2, Z, Math.sin(((kickPrep - 1) * Math.PI) / 2)); // erst der Oberschenkel, dann schnellt der Unterschenkel nach vorn (Kellis & Katis 2007)
++    else kickPose(bn, kt, P, kickFoot, kickSurf, Z);
++    return void (R.reach = kickPrep - 1);
++  }
++  R.blend = R.surf === undefined ? 1 : Math.min(1, (R.blend ?? 0) + dt / RUNUP.blend);
++  const t = Math.max(0.5, kt);
++  if (R.blend < 1) kickBetween(bn, kickFoot, [t, R.power, R.surf], [t, P, kickSurf], R.blend, Z);
++  else kickPose(bn, kt, P, kickFoot, kickSurf, Z);
++  if (R.surf === undefined) return;
++  R.reach = 1 - R.since / RUNUP.free; // nach dem Kontakt wieder frei
++  R.since += dt;
++}
+ function kickLayer(st) {
+   const { bn, model, dt, state, kick, kickAnim, kickTail, kickPrep, kickFoot, kickSurf } = st;
+   // Schuss/Pass als Schicht über dem Laufen: Ausholen (kickPrep) blendet ein, Kontakt und Durchschwung
+@@ -82,7 +144,9 @@ function kickLayer(st) {
+     // Nach dem Kontakt (0,47) läuft der Durchschwung etwas langsamer, das Ausklingen hängt sich bei 0,8 an.
+     const kt = kickAnim > 0 ? (t0 < 0.47 ? t0 : 0.47 + (t0 - 0.47) * 0.62) : kickTail > 0 ? 0.8 + 0.2 * (1 - kickTail) : 0.35 * Math.min(1, kickPrep);
+     const base = snapPose(model);
+-    kickPose(bn, kt, kick === 'pass' ? 0.55 : 1, kickFoot, kickSurf);
++    const P = kick === 'pass' ? 0.55 : 1, R = model.runup, Z = shotStyle(model);
++    if (R) runupKick(st, R, kt, P, Z);
++    else kickPose(bn, kt, P, kickFoot, kickSurf, Z);
+     if (MOTION.stand) bn[kickFoot > 0 ? 'footR' : 'footL'].rotation.y = 0; // Fußspitze nicht mehr wie im Stand nach außen: Die Fläche zeigt zum Ball
+     mixPose(model, base, model.kickW);
+     st.face = 'effort';
+@@ -91,6 +155,7 @@ function kickLayer(st) {
+   if (poke) return void (plantKick(model, poke.side === 'L' ? 'R' : 'L', dt, state === 'poke', st.speed), pokePose(model, poke), (st.face = 'effort'));
+   const on = MOTION.kick && model.kickW > 0 && state === 'normal' && kickSurf !== 'hacke', side = on ? kickFoot : takeSide(st);
+   plantKick(model, side > 0 ? 'L' : 'R', dt, side !== 0, st.speed);
++  if (on && model.runup?.reach > 0) toBall(model, kickFoot, model.runup, model.runup.reach);
+ }
+ 
+ function holdLayer(st) {
+@@ -238,9 +303,9 @@ function wallLayer(st) {
+ 
+ // Über die Grätsche springen (reactions.js slideDodger): hop 0…1 – kurzer Hüpfer, Knie angezogen, Arme zur Balance raus.
+ function hopLayer(st) {
+-  const { bn, hop } = st;
++  const { bn, hop, model } = st;
+   if (!(hop > 0) || hop >= 1) return;
+-  const k = Math.sin(Math.PI * hop);
++  const k = Math.sin(Math.PI * hop) * (model.runup?.hop ? RUNUP.hop : 1);
+   bn.hips.position.y += 0.38 * k;
+   legTo(bn, 'L', -0.9, 1.5, 0.2, k);
+   legTo(bn, 'R', -0.4, 1.1, 0.2, k);
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 53fabb7..6962a3c 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -15,7 +15,9 @@
+ //   taumelt, läuft weiter, statt mit starren Beinen zu gleiten.
+ //   joy – Torjubel, Gegentor und Gesten mit weichen Übergängen, Hüpfen aus den Knien, Knierutscher mit Hinfallen und Aufstehen (joy.js).
+ //   style – eigener Laufstil je Spieler, schwere Beine, Humpeln (style.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true };
++//   runup – Anlauf bei Freistoß, Ecke und Elfmeter (runup.js).
++//   shot – eigener Schussstil je Spieler (style.js kickStyle).
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: false, shot: false };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/src/render/player/poses.js b/src/render/player/poses.js
+index 4cb4dbc..77c623c 100644
+--- a/src/render/player/poses.js
++++ b/src/render/player/poses.js
+@@ -3,7 +3,7 @@ import { BONES, HIDDEN, REF_BONES } from './bones.js';
+ import { backness } from './heading.js';
+ import { ELBOW, habit, MOTION, rise, WAIT } from './motion.js';
+ import { hub, plantFeet, stanceEnd, stepRate } from './stride.js';
+-import { styled, WORN } from './style.js';
++import { shotStyle, styled, WORN } from './style.js';
+ 
+ // --- Posen --------------------------------------------------------------------------
+ // Prozedural, ohne Zuteilungen pro Bild. Der Laufzyklus wird bewusst auf acht Posen
+@@ -136,7 +136,7 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
+   const bn = m.bones;
+   const s = clamp01(speed / 7.5); // 0 Stand … 1 Sprint
+   const move = smooth(0.15, 1.4, speed); // Übergang aus dem Stand
+-  m.phase += dt * Math.PI * stepRate(m, speed, carry * move);
++  m.phase = m.runup?.phase ?? m.phase + dt * Math.PI * stepRate(m, speed, carry * move);
+   m.idle += dt;
+   const ph = MOTION.smooth ? m.phase : Math.round(m.phase / STEP) * STEP;
+   const cp = Math.cos(ph);
+@@ -230,7 +230,7 @@ export const KICK_SURF = {
+   aussen: { turn: -0.6, foot: 0.4, tilt: 0, wide: 0.3, swing: 0.8 },
+   picke: { turn: 0, foot: -0.15, tilt: 0, wide: 0, swing: 0.6 },
+ };
+-export function kickPose(bn, t, power, foot = 1, surf = null) {
++export function kickPose(bn, t, power, foot = 1, surf = null, Z = shotStyle({})) {
+   if (surf === 'hacke') return heelPose(bn, t, foot);
+   const F = KICK_SURF[surf];
+   const P = F ? power * F.swing : power;
+@@ -240,27 +240,27 @@ export function kickPose(bn, t, power, foot = 1, surf = null) {
+   let lean;
+   if (t < 0.35) {
+     const u = t / 0.35;
+-    thigh = 0.95 * P * u;
+-    knee = 1.35 * P * u;
+-    twist = 0.32 * P * u;
++    thigh = 0.95 * P * Z.thigh * u;
++    knee = 1.35 * P * Z.knee * u;
++    twist = 0.32 * P * Z.twist * u;
+     lean = -0.06 * u;
+   } else if (t < 0.5) {
+     const u = (t - 0.35) / 0.15;
+-    thigh = lerp(0.95 * P, -0.55 * P, u);
+-    knee = lerp(1.35 * P, 0.12, u);
+-    twist = lerp(0.32 * P, 0, u);
++    thigh = lerp(0.95 * P * Z.thigh, -0.55 * P, u);
++    knee = lerp(1.35 * P * Z.knee, 0.12, u);
++    twist = lerp(0.32 * P * Z.twist, 0, u);
+     lean = lerp(-0.06, 0.12 * P, u);
+   } else if (t < 0.8) {
+     const u = (t - 0.5) / 0.3;
+-    thigh = lerp(-0.55 * P, -1.25 * P, u);
++    thigh = lerp(-0.55 * P, -1.25 * P * Z.follow, u);
+     knee = lerp(0.12, 0.06, u);
+-    twist = lerp(0, -0.22 * P, u);
++    twist = lerp(0, -0.22 * P * Z.twist, u);
+     lean = lerp(0.12 * P, 0.2 * P, u);
+   } else {
+     const u = (t - 0.8) / 0.2;
+-    thigh = lerp(-1.25 * P, -0.2, u);
++    thigh = lerp(-1.25 * P * Z.follow, -0.2, u);
+     knee = lerp(0.06, 0.3, u);
+-    twist = lerp(-0.22 * P, 0, u);
++    twist = lerp(-0.22 * P * Z.twist, 0, u);
+     lean = lerp(0.2 * P, 0.08, u);
+   }
+   const kick = foot > 0 ? 'R' : 'L';
+@@ -276,8 +276,8 @@ export function kickPose(bn, t, power, foot = 1, surf = null) {
+   bn.spine.rotation.x = lean;
+   bn.hips.rotation.y = -twist * 0.5 * foot;
+   // Arme gleichen aus: der gegenüberliegende nach vorn-außen, der andere zurück.
+-  arm(bn, plant, -0.45 * P, 0.55 * P, -0.5);
+-  arm(bn, kick, 0.35 * P, 0.35 * P, -0.4);
++  arm(bn, plant, -0.45 * P, 0.55 * P * Z.arm, -0.5);
++  arm(bn, kick, 0.35 * P, 0.35 * P * Z.arm, -0.4);
+   bn.head.rotation.x = 0.18; // Blick auf den Ball
+   if (!F) return;
+   // Fläche: beim Ausholen eindrehen, durch den Kontakt halten, am Ende lösen.
+@@ -286,7 +286,7 @@ export function kickPose(bn, t, power, foot = 1, surf = null) {
+   up.rotation.y = F.turn * foot * h;
+   up.rotation.z = foot * ((F.open ?? 0) * h + F.wide * smooth(0.45, 0.75, t) * (1 - smooth(0.8, 1, t)));
+   bn[`foot${kick}`].rotation.x = lerp(bn[`foot${kick}`].rotation.x, F.foot, h);
+-  bn.spine.rotation.z = F.tilt * foot * h;
++  bn.spine.rotation.z = (F.tilt + Z.tilt * q) * foot * h;
+   // Standbein steiler (Sohle flach, Fußmitte 23 cm vor der Hüfte): Die Hüfte sinkt nur 4,5 cm, das Schussbein hat Platz.
+   leg(bn, plant, -0.45 * w, 0.35 * w, 0.1 * w);
+   bn.hips.position.y += (lerp(0.12, 0.08, q) - 0.045) * w;
+diff --git a/src/render/player/runup.js b/src/render/player/runup.js
+new file mode 100644
+index 0000000..14cee54
+--- /dev/null
++++ b/src/render/player/runup.js
+@@ -0,0 +1,147 @@
++// Anlauf bei Freistoß, Ecke und Elfmeter (Roadmap 74 c; Schalter MOTION.runup). Nur Darstellung: Die Simulation stellt den Schützen sofort an
++// den Ball und lässt ihn nach einer festen Pause schießen. Gezeigt wird er in dieser Zeit weiter hinten, läuft an und ist genau beim Schuss am
++// Ball. Jeder Schütze hat seine Variante; Schrittlänge, Tempo und Winkel streuen von Spieler zu Spieler und etwas von Schuss zu Schuss.
++// Elfmeter – Häufigkeit so, dass die Summen der Bundesliga stimmen (220 Elfmeter: Pinheiro & Feber 2024, Turk J Kinesiol 10:79, Tabelle 2):
++//   1–3 Schritte 50 %, 4–5 42 %, mehr 8 %; schnell 26 %; mit Unterbrechung 35 %. Verteilung innerhalb der Summen: Spielwert.
++// Freistoß: meist 2–3 Schritte (Kellis & Katis 2007, J Sports Sci Med 6:154), beim direkten Freistoß zwei Schritte bei allen vier Schützen (Brown
++//   u. a., ISBS), zwei kurze und ein langer (Messi) oder vier (Ronaldo). Häufigkeiten: Spielwerte.
++// Winkel 30,3° ± 15,2° (Scurr & Hall 2009, J Sports Sci Med 8:230), Tempo am Ball 3–4 m/s (Kellis & Katis). Schrittmaße: Spielwerte.
++import { normal, uniform } from './style.js';
++
++const run = (n, d, v) => Array.from({ length: n }, (_, i) => [v * d * Math.min(1, 0.55 + (0.45 * i) / Math.max(1, Math.min(3, n - 1))), d]); // n Schritte zu d s, bis v m/s
++const tap = (n, l, d) => Array.from({ length: n }, () => [l, d]);
++// Je Variante die Schritte [Länge m, Dauer s, 1 = Hopser]; k 0…1 wählt innerhalb der Variante. Passt sie nicht in die Pause, fallen die ersten weg.
++export const KINDS = {
++  kurz: (k) => (k < 0.4 ? [[0.8, 0.36]] : [[0.55, 0.42], [0.85, 0.34]]), // ein, zwei kurze Schritte
++  gehen: () => [[0.6, 0.52], [0.65, 0.48], [1, 0.33]], // schlendert hin, erst der letzte Schritt ist schnell
++  normal: () => [[0.65, 0.42], [0.8, 0.37], [1.15, 0.33]], // zwei kurze, ein langer
++  stopp: () => [[0.75, 0.4], ...tap(3, 0.08, 0.16), [1.05, 0.33]], // bremst ab, trippelt auf der Stelle, schießt
++  lang: (k) => run(k < 0.5 ? 4 : 5, 0.35, 3.8), // lange Schritte
++  stotter: () => [[0.75, 0.37], [0.95, 0.35], ...tap(2, 0.08, 0.16), [0.9, 0.33], [1.15, 0.32]],
++  hopser: () => [[0.75, 0.36], [0.95, 0.34], [0.65, 0.34, 1], [1.05, 0.32]], // Hüpfer vor dem letzten Schritt
++  weit: () => run(6, 0.3, 4.3), // langer, schneller Anlauf
++  trippel: () => [...tap(8, 0.27, 0.18), [0.8, 0.31]], // viele winzige Schritte
++};
++const SHARE = {
++  penalty: { kurz: 12, gehen: 14, normal: 13, stopp: 11, lang: 23, stotter: 12, hopser: 7, weit: 3, trippel: 5 },
++  shot: { kurz: 14, gehen: 8, normal: 40, stopp: 4, lang: 26, trippel: 8 }, // Freistoß mit Mauer
++  corner: { kurz: 20, gehen: 15, normal: 45, lang: 20 },
++  pass: { kurz: 50, gehen: 30, normal: 20 }, // ohne Mauer: meist ein Zuspiel
++};
++export const RUNUP = {
++  angle: 0.529, angleSd: 0.265, // rad, zwischen den Spielern
++  len: 0.09, time: 0.05, // Streuung zwischen den Spielern (Anteil)
++  each: { angle: 0.07, len: 0.05, time: 0.03, step: 0.05, other: 0.15 }, // von Schuss zu Schuss; other: so oft nimmt er eine andere Variante
++  squeeze: 0.93, // so viel schneller dürfen die Schritte werden, damit sie in die Pause passen
++  prep: 0.16, swing: 0.08, blend: 0.07, free: 0.06, turn: 0.3, // s vor dem Schuss: ausholen, Bein nach vorn schwingen; Übergang zur echten Fußfläche; Fuß löst sich vom Ball; in Schussrichtung drehen
++  carry: 0.16, back: 0.35, // s Auslauf nach dem Schuss; Anteil des eigenen Wegs, mit dem die Figur danach auf ihren Platz zurückkommt
++  stand: 0.05, beside: 0.08, ahead: 0.28, // Standbein: s vor dem Schuss aufgesetzt, m weiter außen als im Stand und vor der Hüfte
++  hop: 0.35, // Höhe des Hopsers gegenüber dem Sprung über die Grätsche (0,38 m)
++};
++
++const PLAN = { penalty: { type: 'shoot', placed: true }, shot: { type: 'shoot', overWall: true }, corner: { type: 'pass', lofted: true }, pass: null }; // womit er wohl schießt (footwork.js plannedSurface)
++
++export function pickKind(use, h, kick) {
++  const S = SHARE[use], u = uniform(kick, 3) < RUNUP.each.other ? uniform(kick, 4) : uniform(h, use === 'penalty' ? 31 : 32);
++  let sum = 0;
++  for (const k in S) if ((sum += S[k]) > u * 100) return k;
++  return 'normal';
++}
++
++const LAG = 1 / 60; // die Simulation schießt ein Bild nach der Pause, beim Elfmeter zwei
++// Schütze und Zeit bis zum Schuss (s) oder nichts.
++export function nextKick(match) {
++  const so = match.shootout, sp = match.setPiece;
++  if (match.phase === 'shootout') return so?.state === 'aim' ? { id: so.shooterId, key: so.kicks[0].length * 100 + so.kicks[1].length, left: LAG + 1.4 - so.timer, use: 'penalty' } : null;
++  if (!sp || sp.taken || (sp.type !== 'freekick' && sp.type !== 'corner' && sp.type !== 'penalty')) return null;
++  if (match.phase !== 'setpiece' && !(match.phase === 'play' && match.time - sp.time < 0.05)) return null;
++  return { id: sp.takerId, key: sp, left: (sp.type === 'penalty' ? 2 : 1) * LAG + (match.phase === 'play' ? Math.min(0, match.phaseTimer) + sp.time - match.time : match.phaseTimer), use: sp.type !== 'freekick' ? sp.type : match.wallIds ? 'shot' : 'pass' };
++}
++
++// Frei hinter dem Schützen: im Feld oder bis an Bande, Zaun, 1 m neben die Linie (setpieces.js), kein Tor und niemand im Weg.
++function room(match, p, x, z) {
++  const P = match.pitch, side = P.boundary === 'lines' ? P.halfWidth + 1 : P.halfWidth - 0.35;
++  if (Math.abs(x) > P.wallX - 0.35 || Math.abs(z) > side || (Math.abs(z) < P.goalHalfWidth + 0.6 && Math.abs(x) > P.halfLength - 0.3)) return false;
++  const near = (q) => q && q !== p && Math.hypot(q.pos.x - x, q.pos.z - z) < 0.65;
++  return !near(match.referee) && !match.players.some(near);
++}
++
++const N = 60;
++export function planRun(match, p, next, hash, foot, scale = 1) {
++  const kick = Math.imul(hash ^ Math.round((match.time + (typeof next.key === 'number' ? next.key : 0)) * 60), 0x9e3779b1) | 1, E = RUNUP.each, T = next.left;
++  const kind = pickKind(next.use, hash, kick), z = (s, k) => normal(kick, k) * s;
++  const long = scale * (1 + RUNUP.len * normal(hash, 13) + z(E.len, 13)), slow = 1 + RUNUP.time * normal(hash, 14) + z(E.time, 14);
++  let steps = KINDS[kind](uniform(hash, 33)).map(([l, d, hop], i) => ({ l: l * long * (1 + z(E.step, 40 + i)), d: d * slow, hop: !!hop }));
++  const sum = (k) => steps.reduce((a, s) => a + s[k], 0), free = T - 0.02;
++  while (steps.length > 1 && sum('d') * RUNUP.squeeze > free) steps.shift();
++  const fit = Math.min(1, free / sum('d'));
++  if (fit < 0.8) return null; // Pause schon fast vorbei
++  for (const s of steps) s.d *= fit;
++  // Winkel des Schützen, von der Seite des Standbeins; ist dort kein Platz (Ecke, Bande, Mitspieler), der nächste freie.
++  const f = Math.atan2(p.facing.x, p.facing.z), own = Math.max(0.05, Math.min(1.1, RUNUP.angle + RUNUP.angleSd * normal(hash, 12) + z(E.angle, 12))), want = sum('l');
++  let best = null;
++  for (const d of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, -1.3, -1.7]) {
++    const a = f + foot * (own + d), dx = Math.sin(a), dz = Math.cos(a);
++    if (Math.abs(own + d) > 1.4) continue;
++    let len = 0;
++    while (len < want && room(match, p, p.pos.x - dx * (len + 0.1), p.pos.z - dz * (len + 0.1))) len += 0.1;
++    if (!best || len > best.len + 0.2) best = { a, dx, dz, len: Math.min(len, want) };
++  }
++  // Zu wenig Platz: erst weniger Schritte, dann etwas kürzere.
++  while (steps.length > 1 && sum('l') * 0.8 > best.len) steps.shift();
++  const len = Math.min(best.len, sum('l')), run = sum('d');
++  if (len < 0.4) return null;
++  // Weg über die Zeit: Tempo zwischen den Schrittmitten gleichmäßig, aus dem Stand.
++  const mid = [[0, 0]], way = [0];
++  let t0 = 0;
++  for (const s of steps) mid.push([t0 + s.d / 2, s.l / s.d]), (s.t = t0), (t0 += s.d);
++  mid.push([run, steps.at(-1).l / steps.at(-1).d]);
++  for (let i = 0, j = 0; i < N; i++) {
++    const t = ((i + 0.5) / N) * run;
++    while (j < mid.length - 2 && t > mid[j + 1][0]) j++;
++    const [ta, va] = mid[j], [tb, vb] = mid[j + 1];
++    way.push(way[i] + va + ((vb - va) * (t - ta)) / Math.max(1e-6, tb - ta));
++  }
++  const w = way.at(-1);
++  return { key: next.key, kind, use: next.use, plan: PLAN[next.use], steps, run, len, a: best.a, face: f, dx: best.dx, dz: best.dz, plant: foot > 0 ? 0 : Math.PI, way: way.map((x) => x / w), x: -best.dx * len, z: -best.dz * len, v: 0, px: p.pos.x, pz: p.pos.z, bx: match.ball.pos.x, bz: match.ball.pos.z, since: 0, out: false, left: T, f: 0, hop: 0, phase: null, turn: 0, prep: 0 };
++}
++
++// Ein Bild weiter: R.x/R.z Versatz zum Platz in der Simulation, R.turn 0 → 1 von der Lauf- in die Schussrichtung, R.prep 0…1 holt aus, 1…2 schwingt
++// zum Ball, R.f Schritte je s
++// und R.phase Schrittphase (stride.js; der letzte Schritt endet auf dem Standbein), R.hop 0…1 im Hopser. null: wieder auf seinem Platz.
++export function stepRun(R, p, next, dt) {
++  if (Math.hypot(p.pos.x - R.px, p.pos.z - R.pz) > 1.5) return null; // umgestellt
++  (R.px = p.pos.x), (R.pz = p.pos.z);
++  if (!(dt > 0)) return R;
++  if (next && next.key === R.key && !R.out) {
++    R.left = next.left;
++    const t = R.run - R.left, u = Math.max(0, Math.min(1, t / R.run)) * N, i = Math.min(N - 1, Math.floor(u));
++    const last = R.steps[R.steps.length - 1], s = R.left < 0 ? (-R.left * last.l) / last.d : -R.len * (1 - (R.way[i] + (R.way[i + 1] - R.way[i]) * (u - i)));
++    R.v = Math.max(0, (R.dx * s - R.x) * R.dx + (R.dz * s - R.z) * R.dz) / dt;
++    (R.x = R.dx * s), (R.z = R.dz * s), (R.f = R.hop = 0), (R.phase = null);
++    if (t > 0) {
++      const n = R.steps.length;
++      let j = 0;
++      while (j < n - 1 && t >= R.steps[j + 1].t) j++;
++      const S = R.steps[j], q = Math.min(1, (t - S.t) / S.d);
++      R.f = 1 / S.d;
++      R.phase = R.plant + (j + q - n + 2 * Math.ceil(n / 2) + 2) * Math.PI;
++      if (S.hop) R.hop = q;
++    }
++  } else {
++    if (!R.out) {
++      // Geschossen: Der Schwung trägt weiter, mehr in Schuss- als in Laufrichtung.
++      const x = R.dx + 2 * Math.sin(R.face), z = R.dz + 2 * Math.cos(R.face), l = Math.hypot(x, z) || 1;
++      (R.out = true), (R.v = p.kickAnim > 0 || R.use === 'pass' ? R.v : 0), (R.dx = x / l), (R.dz = z / l), (R.left = R.f = R.hop = 0), (R.phase = null);
++    }
++    R.v *= Math.exp(-dt / RUNUP.carry);
++    (R.x += R.dx * R.v * dt), (R.z += R.dz * R.v * dt);
++    const off = Math.hypot(R.x, R.z), less = RUNUP.back * Math.hypot(p.vel.x, p.vel.z) * dt;
++    if (R.v < 0.3 && off <= Math.max(less, 0.02)) return null;
++    if (!off) return R;
++    (R.x *= 1 - less / off), (R.z *= 1 - less / off);
++  }
++  R.turn = Math.max(0, Math.min(1, 1 - R.left / RUNUP.turn));
++  R.prep = R.out || R.use === 'pass' ? 0 : R.left > RUNUP.swing ? Math.max(0, 1 - (R.left - RUNUP.swing) / RUNUP.prep) : 2 - Math.max(0, R.left) / RUNUP.swing;
++  return R;
++}
+diff --git a/src/render/player/stride.js b/src/render/player/stride.js
+index 5c5e89b..a9b6a3e 100644
+--- a/src/render/player/stride.js
++++ b/src/render/player/stride.js
+@@ -6,6 +6,7 @@ import { DRIVE } from './drive.js';
+ import { BACKSTEP, backness } from './heading.js';
+ import { habit, MOTION } from './motion.js';
+ import { clearGround, smooth, STEP } from './poses.js';
++import { RUNUP } from './runup.js';
+ import { LIMP, riseOf, styled, WORN } from './style.js';
+ 
+ // Schrittfolge je Tempo: [m/s, Schritte je s, Anteil des Schrittpaars mit Bodenkontakt]. Quellen: Gehen 0,94/1,32/1,77 m/s (Schrittlänge ×
+@@ -54,7 +55,7 @@ const pose = () => ({ t: 0, s: 0, k: 0.08, f: 0, y: 0, z: 0 });
+ const short = (fp, cr) => ((1 - 0.22 * cr) * (1 - 0.4 * Math.abs(fp?.vx ?? 0))) / (1 + 0.09 * backness(fp));
+ const driven = (m) => (MOTION.drive ? m.drive : null);
+ // Schritte je s der Figur (poses.js: Takt der Laufbewegung).
+-const own = (m, speed) => gait(speed, driven(m), styled(m), m.worn ?? 0);
++const own = (m, speed) => { const g = gait(speed, driven(m), styled(m), m.worn ?? 0); if (m.runup?.f) g.f = m.runup.f; return g; }; // im Anlauf eigene Schrittzahl (runup.js)
+ export const stepRate = (m, speed, cr) => own(m, speed).f / short(m.fp, cr);
+ export const hub = (m, speed) => { const { f, duty } = own(m, speed); return riseOf(f / LEG_FIT, duty); }; // Hub des Körpers je Schritt (m), wie motion.js RISE für einen Menschen
+ // Ende der Standphase (rad im Schrittpaar), ohne Ball und vorwärts.
+@@ -233,7 +234,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+   if (shove) front = Math.min(Math.max(0, DRIVE.reach - shove) / (way / sc), Math.max(front, 1 - (DRIVE.trail + shove) / (way / sc)));
+   const end = Math.min(d0, (way * f) / k / (2 * speed)) * TAU, len = way / sc, across = Math.abs(vz) < 0.5;
+   // Antritt aus dem Stand: Das Bein, das als nächstes dran wäre, hebt gerade ab – nicht mitten in einen laufenden Schwung hinein.
+-  if (stood) {
++  if (stood && m.runup?.phase == null) {
+     const k = Math.floor((m.phase - end) / Math.PI) + 1;
+     m.phase = end + k * Math.PI + 0.01;
+     ph = Math.round(m.phase / STEP) * STEP;
+@@ -282,18 +283,25 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+ // das Schussbein setzt als nächstes auf. Letzter Schritt des Schusses: Hüfte und Oberkörper stehen schon. on = Schuss läuft. Spielwerte.
+ const LAND = 0.1, UNDER = [-0.3, 0.35], AHEAD = 0.16;
+ export function plantKick(m, side, dt, on, speed) {
+-  const K = (m.kickFix ??= { side: null, done: false, x: 0, z: 0, yaw: 0, t: 1, up: 1, from: pose(), cur: pose() });
++  const K = (m.kickFix ??= { side: null, done: false, x: 0, z: 0, yaw: 0, t: 1, up: 1, land: LAND, from: pose(), cur: pose() });
+   if (!on) {
+     if (K.side && !K.done && runOn(m, K, speed, true)) bend(m.bones, K.side, K.cur); // dieses Bild noch wie eben, der Lauf übernimmt ab dem nächsten
+     return void (K.side = null);
+   }
+   const g = m.group, sc = g.scale.x || 1, yaw = g.rotation.y, c = Math.cos(yaw), n = Math.sin(yaw), L = m.fp[side];
+   if (K.side !== side) {
+-    const lz = ((L.x - g.position.x) * n + (L.z - g.position.z) * c) / sc;
++    const lz = ((L.x - g.position.x) * n + (L.z - g.position.z) * c) / sc, R = m.runup?.prep > 0 ? m.runup : null;
+     K.side = side;
+     K.done = false;
+     copy(K.from, L.cur);
+-    if (L.on && lz > UNDER[0] && lz < UNDER[1]) (K.t = 1), (K.x = L.x), (K.z = L.z), (K.yaw = L.yaw);
++    K.land = LAND;
++    if (R) {
++      // Anlauf (runup.js): Der Platz beim Schuss steht fest, der Fuß setzt kurz vorher daneben auf.
++      const a = R.face, h = m.rest[`upperLeg${side}`][0], x = (h * 1.25 + Math.sign(h) * RUNUP.beside) * sc, z = RUNUP.ahead * sc;
++      (K.t = 0), (K.up = 1), (K.yaw = a), (K.land = Math.max(LAND, R.left - RUNUP.stand));
++      K.x = R.px + x * Math.cos(a) + z * Math.sin(a);
++      K.z = R.pz - x * Math.sin(a) + z * Math.cos(a);
++    } else if (L.on && lz > UNDER[0] && lz < UNDER[1]) (K.t = 1), (K.x = L.x), (K.z = L.z), (K.yaw = L.yaw);
+     else {
+       const h = m.rest[`upperLeg${side}`][0] * 1.25 * sc, z = AHEAD * sc + speed * LAND;
+       const { t, k } = L.cur, now = m.rest[`lowerLeg${side}`][1] * Math.sin(t) + m.rest[`foot${side}`][1] * Math.sin(t + k); // Fuß jetzt, m vor der Hüfte
+@@ -309,7 +317,7 @@ export function plantKick(m, side, dt, on, speed) {
+   const o = solve(m, side, wx * c - wz * n, wx * n + wz * c, wrap(S.yaw - yaw), 0, false);
+   if (K.done) return void bend(m.bones, side, o); // wieder im Lauf, nächster Schritt: Hüfte steht wegen des Schusses noch tiefer
+   if (K.t < 1) {
+-    K.t = Math.min(1, K.t + dt / LAND);
++    K.t = Math.min(1, K.t + dt / K.land);
+     const e = smooth(0, 1, K.t);
+     for (const k of PARTS) K.cur[k] = K.from[k] + (o[k] - K.from[k]) * e;
+     K.cur.k += 0.8 * K.up * Math.sin(Math.PI * K.t); // Fuß hebt sich über den Rasen
+diff --git a/src/render/player/style.js b/src/render/player/style.js
+index 3987bf9..1f62e83 100644
+--- a/src/render/player/style.js
++++ b/src/render/player/style.js
+@@ -9,10 +9,10 @@ const SD = { f: 0.05, duty: 0.075, lean: 0.063, elbow: 0.2, swing: 0.22, out: 0.
+ export const WORN = { from: 0.55, to: 0.3, duty: 0.08, elbow: 0.45, lean: 0.09, chin: 0.16, lift: 0.3, swing: 0.25 };
+ export const LIMP = 0.72; // Bodenkontakt des wunden Beins gegenüber dem gesunden
+ 
+-// Normalverteilte feste Zahl je Merkmal, höchstens zwei Streuungen.
+-function normal(h, k) {
+-  const r = (n) => ((Math.imul((h ^ (n * 0x9e3779b1)) | 1, 0x85ebca6b) >>> 8) + 1) / 0x1000001;
+-  return Math.max(-2, Math.min(2, Math.sqrt(-2 * Math.log(r(k + 20))) * Math.cos(2 * Math.PI * r(k + 40))));
++// Feste Zahl je Merkmal: gleichverteilt 0…1 oder normalverteilt, höchstens zwei Streuungen.
++export const uniform = (h, n) => ((Math.imul((h ^ (n * 0x9e3779b1)) | 1, 0x85ebca6b) >>> 8) + 1) / 0x1000001;
++export function normal(h, k) {
++  return Math.max(-2, Math.min(2, Math.sqrt(-2 * Math.log(uniform(h, k + 20))) * Math.cos(2 * Math.PI * uniform(h, k + 40))));
+ }
+ const clamp = (x) => Math.max(-1, Math.min(1, x)), clamp2 = (x) => Math.max(-2, Math.min(2, x));
+ 
+@@ -36,6 +36,25 @@ export function runStyle(h, a = null, belly = 0.2) {
+   };
+ }
+ 
++// Eigener Schussstil (Roadmap 74 c; Schalter MOTION.shot): Ausholen, Drehung und Durchschwung je Schütze; der Kontakt bleibt für alle gleich, damit der
++// Fuß am Ball ist. Streuung zwischen Schützen: Kniebeugung beim Ausholen ±27 %, Beckendrehung ±44 %, Bein zur Seite ±8,4° (7 Hobbyspieler,
++// Scurr & Hall 2009, J Sports Sci Med 8:230, Tabellen 2 und 3). Oberschenkel, Durchschwung, Arme und Einfluss der Eigenschaften: Spielwerte.
++const SHOT = { knee: 0.27, twist: 0.44, tilt: 0.147, thigh: 0.2, follow: 0.2, arm: 0.3 };
++export function kickStyle(h, a = null) {
++  const z = (k) => normal(h, k), hard = a ? clamp(((a.shooting + (a.strength ?? 0.5)) / 2 - 0.5) * 3) : 0;
++  const back = clamp2(z(16) + 0.5 * hard);
++  return {
++    knee: 1 + SHOT.knee * back,
++    thigh: 1 + SHOT.thigh * clamp2(0.6 * back + 0.8 * z(17)),
++    twist: Math.max(0.15, 1 + SHOT.twist * z(18)),
++    tilt: SHOT.tilt * z(19),
++    follow: 1 + SHOT.follow * clamp2(z(20) + 0.5 * hard),
++    arm: 1 + SHOT.arm * z(21),
++  };
++}
++const PLAIN = { knee: 1, thigh: 1, twist: 1, tilt: 0, follow: 1, arm: 1 };
++export const shotStyle = (m) => (MOTION.shot && m.shot) || PLAIN;
++
+ // Schwere Beine 0…1 aus der Ausdauer (sim: 1 frisch, die Müdesten am Ende etwa 0,3).
+ export const worn = (stamina) => Math.max(0, Math.min(1, (WORN.from - stamina) / (WORN.from - WORN.to)));
+ // Laufstil dieser Figur (MatchView vergibt ihn) oder nichts: Standardfigur.
