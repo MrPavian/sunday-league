@@ -11,7 +11,7 @@ import { setFace } from './model.js';
 import { MOTION } from './motion.js';
 import { RUNUP } from './runup.js';
 import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
-import { plantKick, reachFoot } from './stride.js';
+import { leadBall, plantKick, reachFoot } from './stride.js';
 import { shotStyle } from './style.js';
 import { savePose } from './save.js';
 import { STRIKE } from './strike.js';
@@ -276,6 +276,7 @@ function controlLayer(st) {
     bn.head.rotation.x += 0.35 * w;
     return;
   }
+  if (st.lead?.w > 0 && st.state === 'normal') return leadBall(model, st.lead);
   if (!ctrl || ctrl.t >= 1) return;
   const k = Math.sin(Math.PI * Math.min(1, ctrl.t * 1.25));
   if (ctrl.kind === 'brust') {
@@ -643,7 +644,7 @@ const st = {};
 // nach rechts), duelShield 0…1 (Ball abschirmen: Rücken zum Gegner) und duelPush 0…1 (Kontakt: kurzer Stoß).
 // Fouls: act (Name der Pose, ACTS), actT (Sekunden seit dem Foul), actS (Seite ±1), actVr (Variation 0…1, nie Zufall), actW (Überblendung 0…1);
 // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
-export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, tackle = null, save = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, ax = 0, az = 0, misc = null }) {
+export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, lead = null, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, tackle = null, save = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, ax = 0, az = 0, misc = null }) {
   const bn = model.bones;
   if (MOTION.joy) celebrate = joyNow(model, { celebrate, sad, gesture: dive || state !== 'normal' ? null : gesture, busy: dive || save || state !== 'normal', speed, dt });
   resetPose(model);
@@ -690,6 +691,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
   st.throwT = throwT;
   st.jump = jump;
   st.ctrl = ctrl;
+  st.lead = lead;
   st.lean = lean;
   st.roll = roll;
   st.misc = misc;

@@ -15,6 +15,7 @@ import { nextKick, planRun, RUNUP, stepRun } from './player/runup.js';
 import { startStrike, stepStrike } from './player/strike.js';
 import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
+import { newLead, stepLead } from './player/lead.js';
 import { newSave, planSave } from './player/save.js';
 import { DRIVE } from './player/drive.js';
 import { kickStyle, runStyle, worn } from './player/style.js';
@@ -899,6 +900,14 @@ export class MatchView {
     return r;
   }
 
+  // Ballführen (player/lead.js): sein Ball, flach am Fuß – Lage und Tempo relativ zu ihm, in der Figur.
+  leading(p, m, match, angle, dt) {
+    const b = match.ball, c = Math.cos(angle), n = Math.sin(angle), x = b.pos.x - p.pos.x, z = b.pos.z - p.pos.z, vx = b.vel.x - p.vel.x, vz = b.vel.z - p.vel.z;
+    const own = b.lastTouch === p.id && b.lastAction === 'dribble' && !b.holder && b.pos.y < 0.35 && p.role !== 'gk' && p.state === 'normal' && !(m.reach?.w > 0) && !(m.kickPrep > 0) && !(p.kickAnim > 0) && !m.strike && !m.misc && x * x + z * z < 1.5;
+    if (!own && !m.lead) return null;
+    return stepLead((m.lead ??= newLead()), { own, cool: p.kickCooldown, x: x * c - z * n, z: x * n + z * c, vx: vx * c - vz * n, vz: vx * n + vz * c, speed: Math.hypot(p.vel.x, p.vel.z), phase: m.phase ?? 0 }, dt);
+  }
+
   // Ausholen: Die Simulation plant Schuss oder Pass (p.pending) und der Spieler ist am Ball –
   // in ~0,14 s bis zum vollen Ausholen, sonst zurück in die Laufbewegung. Nicht, solange er vor einem Rückpass abbremst (takeball.js).
   kickPrep(p, m, ball, dt) {
@@ -1379,6 +1388,7 @@ export class MatchView {
       const own = !!o.save?.own || !!o.save?.up; // die geplante Parade ersetzt Hechtsprung und Sprung der Simulation
       if (own) o.jump = 0;
       o.reach = MOTION.touch ? this.receive(p, m, match, angle, dt) : null;
+      o.lead = MOTION.lead ? this.leading(p, m, match, angle, sdt) : null;
       if (m.misc && (m.misc.t += dt / MISC_T) >= 1) m.misc = null;
       o.misc = p.state === 'normal' ? m.misc : null;
       o.lean = o.roll = o.ax = o.az = 0;

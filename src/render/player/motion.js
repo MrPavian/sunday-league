@@ -20,8 +20,9 @@
 //   talk – Gesten im laufenden Spiel, je nach Typ (render/talk.js).
 //   quiet – zwischen den Szenen: Stutzen, Trikot, Schweiß, Hände auf den Knien (render/quiet.js); Handschlag nach dem Abpfiff (render/handshake.js).
 //   edge – Rand: Trainer je Typ, Bank springt auf, Welle, Schals, Enttäuschung (render/edge.js, crowd.js).
+//   lead – Ballführen: Das schwingende Bein geht an den Ball, bei ruhendem Ball steht die Sohle darauf (lead.js).
 //   strike – Pass und Schuss aus dem Spiel: sichtbar ausholen, der Fuß trifft den Ball, der Ball springt nicht mehr (strike.js).
-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true };
+export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: false };
 
 // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
 // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
