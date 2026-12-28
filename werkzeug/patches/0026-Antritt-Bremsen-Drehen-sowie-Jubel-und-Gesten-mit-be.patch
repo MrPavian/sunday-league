@@ -1,0 +1,865 @@
+From c1a6bace5522886e09d9af8d66067b7cf991fd9c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 18:55:00 +0000
+Subject: [PATCH 26/26] =?UTF-8?q?Antritt,=20Bremsen,=20Drehen=20sowie=20Ju?=
+ =?UTF-8?q?bel=20und=20Gesten=20mit=20=C3=9Cberg=C3=A4ngen=20eingeschaltet?=
+ =?UTF-8?q?=20(Nutzer-OK)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+MOTION.drive und MOTION.joy an, nur Darstellung. Mit OK des Nutzers: Haltungsvergleich der Figur erneuert (33 von 192 Abläufen),
+Test „Zeichen des Schiris“ wartet den Übergang von 0,3 s ab.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                      |   2 +-
+ src/render/player/motion.js     |   2 +-
+ tests/fixtures/playermodel.json | 282 ++++++++++++++++----------------
+ tests/var.test.js               |   3 +-
+ 4 files changed, 145 insertions(+), 144 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 876e4f8..8208422 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1080,7 +1080,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
+     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
+     ✅ **Zweiter Baustein 2026-12-28 – eingeschaltet (`MOTION` in `render/player/motion.js`, Nutzer-OK „Ja weiter“)**: `run`, `kick`, `stand`, `smooth`,
+-    `touch`, `head`, dann `tackle` und `save` (Nutzer-OK „Ja“). `drive` und `joy` sind gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
++    `touch`, `head`, dann `tackle` und `save` (Nutzer-OK „Ja“). Danach `drive` und `joy` (Nutzer-OK „Ja“). Mängelliste, gemessen:
+ 
+     | Mangel | vorher | neu | Teil |
+     |---|---|---|---|
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 17cb585..37af0b9 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -14,7 +14,7 @@
+ //   drive – Antritt, Bremsen und Kurve (drive.js): Die Füße stützen sich gegen die Richtung ab, kurze schnelle Schritte; wer im Lauf
+ //   taumelt, läuft weiter, statt mit starren Beinen zu gleiten.
+ //   joy – Torjubel, Gegentor und Gesten mit weichen Übergängen, Hüpfen aus den Knien, Knierutscher mit Hinfallen und Aufstehen (joy.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: false, joy: false };
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/tests/fixtures/playermodel.json b/tests/fixtures/playermodel.json
+index 9bf8303..0332a77 100644
+--- a/tests/fixtures/playermodel.json
++++ b/tests/fixtures/playermodel.json
+@@ -3187,7 +3187,7 @@
+   },
+   "einwurf": {
+    "frames": 80,
+-   "hash": "83341634e5f8327e",
++   "hash": "f4069eedbe303fb1",
+    "faces": "effort",
+    "first": [
+     0.8346,
+@@ -3262,7 +3262,7 @@
+   },
+   "kopfball-anlauf": {
+    "frames": 50,
+-   "hash": "e7a1958f2cc56392",
++   "hash": "ca03c49b8fc468fb",
+    "faces": "effort",
+    "first": [
+     0.8275,
+@@ -3737,7 +3737,7 @@
+   },
+   "graetsche": {
+    "frames": 32,
+-   "hash": "7a60b12c65dfd604",
++   "hash": "98c06a9255aa3caa",
+    "faces": "effort",
+    "first": [
+     0.8363,
+@@ -3756,7 +3756,7 @@
+     0.35,
+     -0.4,
+     0.35,
+-    -0.468,
++    -0.4684,
+     0.02
+    ]
+   },
+@@ -4287,57 +4287,57 @@
+   },
+   "foul-taumelRueck-1-0.2-1": {
+    "frames": 100,
+-   "hash": "61608112e41c4773",
++   "hash": "aa2bcbd7b9fd65c7",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8444,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+     0,
+     0,
+-    0,
+-    0.0475
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8444,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+     0,
+     0,
+-    0,
+-    0.0448
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-taumelRueck--1-0.8-1": {
+    "frames": 100,
+-   "hash": "27740c1a5063217c",
++   "hash": "b76a92411155c050",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8444,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+     0,
+     0,
+-    0,
+-    0.0475
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8444,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+     0,
+     0,
+-    0,
+-    0.0448
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-taumelRueck-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "b0b10245cfac3d9e",
++   "hash": "74e2e02005cce207",
+    "faces": "surprised,pain",
+    "first": [
+     0.8442,
+@@ -4346,18 +4346,18 @@
+     -0.0422,
+     0.0099,
+     0.0479,
+-    -0.0132,
+-    0.1658
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8444,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+     0.016,
+     0.0479,
+-    -0.0654,
+-    0.1832
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-sturzSeite-1-0.2-1": {
+@@ -4437,57 +4437,57 @@
+   },
+   "foul-taumelSeite-1-0.2-1": {
+    "frames": 100,
+-   "hash": "1d591033326a18c5",
++   "hash": "005c4857cd6584b7",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8443,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+     -0.2,
+     0,
+     -0.0331,
+-    0
++    0.4146
+    ],
+    "last": [
+-    0.8443,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+     -0.2,
+     0,
+     -0.1569,
+-    0
++    0.4538
+    ]
+   },
+   "foul-taumelSeite--1-0.8-1": {
+    "frames": 100,
+-   "hash": "75b5a028f4b5fec2",
++   "hash": "9835947e9fa25d95",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8443,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+     -0.2,
+     0,
+-    0,
++    -0.0331,
+     0.4146
+    ],
+    "last": [
+-    0.8443,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+     -0.2,
+     0,
+-    0,
++    -0.1569,
+     0.4538
+    ]
+   },
+   "foul-taumelSeite-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "baaf17b4d1d5723d",
++   "hash": "deb7354a0dcf968f",
+    "faces": "surprised,pain",
+    "first": [
+     0.8442,
+@@ -4497,7 +4497,7 @@
+     -0.1101,
+     0.0479,
+     -0.0331,
+-    0.1658
++    0.4146
+    ],
+    "last": [
+     0.8442,
+@@ -4507,7 +4507,7 @@
+     -0.104,
+     0.0479,
+     -0.1569,
+-    0.1815
++    0.4538
+    ]
+   },
+   "foul-sturzVorn-1-0.2-1": {
+@@ -4587,77 +4587,77 @@
+   },
+   "foul-taumelVorn-1-0.2-1": {
+    "frames": 100,
+-   "hash": "dd5c5e849dd7971f",
++   "hash": "f82b8bb099d52cf6",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8444,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+     0,
+     0,
+-    -0.041,
+-    0
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8444,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+     0,
+     0,
+-    -0.0419,
+-    0
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-taumelVorn--1-0.8-1": {
+    "frames": 100,
+-   "hash": "0e85a234448f7f49",
++   "hash": "617fa9f5df0ae4be",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8444,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+     0,
+     0,
+-    0,
+-    0.0822
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8444,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+     0,
+     0,
+-    0,
+-    0.0789
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-taumelVorn-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "abee1ee0c1209549",
++   "hash": "860aada01193193f",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8444,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+     0.0099,
+     0.0479,
+-    -0.0192,
+-    0.1658
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8444,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+     0.016,
+     0.0479,
+-    -0.0789,
+-    0.1815
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-sturzLuft-1-0.2-1": {
+@@ -6087,7 +6087,7 @@
+   },
+   "geste-wechsel": {
+    "frames": 80,
+-   "hash": "50e2a0390e47cbf2",
++   "hash": "5f0252f9e260cd10",
+    "faces": "neutral",
+    "first": [
+     0.8417,
+@@ -6137,7 +6137,7 @@
+   },
+   "jubel-flugzeug-0": {
+    "frames": 70,
+-   "hash": "d1107a786084ab10",
++   "hash": "c062ae011b57096e",
+    "faces": "happy",
+    "first": [
+     0.8412,
+@@ -6162,7 +6162,7 @@
+   },
+   "jubel-flugzeug-3": {
+    "frames": 70,
+-   "hash": "0cc8e29cd8e76212",
++   "hash": "213f17ed9e9813ed",
+    "faces": "happy",
+    "first": [
+     0.817,
+@@ -6187,10 +6187,10 @@
+   },
+   "jubel-faust-0": {
+    "frames": 70,
+-   "hash": "2a02bf390a2c82b2",
++   "hash": "e33d44eb0aacabc6",
+    "faces": "happy",
+    "first": [
+-    0.86,
++    0.8412,
+     0,
+     0.0543,
+     -0.25,
+@@ -6200,22 +6200,22 @@
+     0.04
+    ],
+    "last": [
+-    0.9008,
++    0.8172,
+     0,
+     0.02,
+     -0.25,
+     -0.2,
+     0.15,
+-    -0.105,
+-    0.04
++    -0.2767,
++    0.5019
+    ]
+   },
+   "jubel-faust-3": {
+    "frames": 70,
+-   "hash": "cde528a277db8ecb",
++   "hash": "0279f468984590f2",
+    "faces": "happy",
+    "first": [
+-    0.8177,
++    0.817,
+     0,
+     0.12,
+     -0.25,
+@@ -6225,7 +6225,7 @@
+     0.5619
+    ],
+    "last": [
+-    0.893,
++    0.8378,
+     0,
+     0.12,
+     -0.25,
+@@ -6237,49 +6237,49 @@
+   },
+   "jubel-tanz-0": {
+    "frames": 70,
+-   "hash": "38805b8cf8dc332b",
++   "hash": "59846b976f121971",
+    "faces": "happy",
+    "first": [
+-    0.9606,
++    0.8412,
+     0,
+     -0.12,
+     -0.25,
+-    -1.7035,
++    -2.335,
+     0.35,
+     -0.1066,
+     0.04
+    ],
+    "last": [
+-    0.8585,
++    0.7845,
+     0,
+     -0.12,
+     -0.25,
+-    -2.2989,
++    -2.2411,
+     0.35,
+-    -0.105,
+-    0.04
++    -0.4078,
++    0.7734
+    ]
+   },
+   "jubel-tanz-3": {
+    "frames": 70,
+-   "hash": "4d4f27408a8f5d1b",
++   "hash": "f1b475445f4a48a3",
+    "faces": "happy",
+    "first": [
+-    0.9218,
++    0.817,
+     0,
+     -0.12,
+     -0.25,
+-    -1.7887,
++    -2.335,
+     0.35,
+     0.2857,
+     0.5619
+    ],
+    "last": [
+-    0.8966,
++    0.8378,
+     0,
+     -0.12,
+     -0.25,
+-    -2.743,
++    -2.2411,
+     0.35,
+     -0.6208,
+     0.2797
+@@ -6312,17 +6312,17 @@
+   },
+   "jubel-rutscher-3": {
+    "frames": 70,
+-   "hash": "e59e80d2d8b26dac",
++   "hash": "5330b38a327d6032",
+    "faces": "happy",
+    "first": [
+-    0.5573,
++    0.8139,
+     0,
+-    -0.35,
+-    -0.35,
++    0.1158,
++    -0.2509,
+     -2.8,
+     0.3,
+-    -0.0508,
+-    1.5081
++    0.2827,
++    0.5703
+    ],
+    "last": [
+     0.5572,
+@@ -6387,7 +6387,7 @@
+   },
+   "jubel-ohr-0": {
+    "frames": 70,
+-   "hash": "497fb69ab87ad31b",
++   "hash": "923f8a20e43c8fb6",
+    "faces": "happy",
+    "first": [
+     0.8412,
+@@ -6412,7 +6412,7 @@
+   },
+   "jubel-ohr-3": {
+    "frames": 70,
+-   "hash": "ba9460a2627c9113",
++   "hash": "03deebc6d6e9da88",
+    "faces": "happy",
+    "first": [
+     0.817,
+@@ -6487,14 +6487,14 @@
+   },
+   "jubel-brust-0": {
+    "frames": 70,
+-   "hash": "fd3d125266c92670",
++   "hash": "f08e3f19056f91a3",
+    "faces": "happy",
+    "first": [
+     0.8412,
+     0,
+     -0.1,
+     -0.3,
+-    -1.2984,
++    -1.2138,
+     0.55,
+     -0.1066,
+     0.04
+@@ -6504,7 +6504,7 @@
+     0,
+     -0.1,
+     -0.3,
+-    -1.4451,
++    -1.347,
+     0.55,
+     -0.105,
+     0.04
+@@ -6512,14 +6512,14 @@
+   },
+   "jubel-brust-3": {
+    "frames": 70,
+-   "hash": "ef1c5468ce4fa564",
++   "hash": "259a738b410df60c",
+    "faces": "happy",
+    "first": [
+     0.817,
+     0,
+     -0.1,
+     -0.3,
+-    -1.407,
++    -1.2138,
+     0.55,
+     0.2857,
+     0.5619
+@@ -6529,7 +6529,7 @@
+     0,
+     -0.1,
+     -0.3,
+-    -1.15,
++    -1.347,
+     0.55,
+     -0.6208,
+     0.2797
+@@ -6537,10 +6537,10 @@
+   },
+   "jubel-umarmen-0": {
+    "frames": 70,
+-   "hash": "ed16a9b7ab695638",
++   "hash": "08e971775e30bb27",
+    "faces": "happy",
+    "first": [
+-    0.8947,
++    0.8412,
+     0,
+     0.12,
+     -0.25,
+@@ -6550,22 +6550,22 @@
+     0.04
+    ],
+    "last": [
+-    0.8605,
++    0.7389,
+     0,
+     0.12,
+     -0.25,
+     -1.7,
+     0.75,
+-    -0.105,
+-    0.04
++    -0.5418,
++    1.0432
+    ]
+   },
+   "jubel-umarmen-3": {
+    "frames": 70,
+-   "hash": "31227eaed6769d7c",
++   "hash": "c314b5c59adbc6d7",
+    "faces": "happy",
+    "first": [
+-    0.819,
++    0.817,
+     0,
+     0.12,
+     -0.25,
+@@ -6575,7 +6575,7 @@
+     0.5619
+    ],
+    "last": [
+-    0.9025,
++    0.8378,
+     0,
+     0.12,
+     -0.25,
+@@ -6637,49 +6637,49 @@
+   },
+   "jubel-schrei-0": {
+    "frames": 70,
+-   "hash": "bbbc6653f0afbb9c",
++   "hash": "0e55a7492cd5887f",
+    "faces": "happy",
+    "first": [
+-    0.8759,
++    0.8412,
+     0,
+     -0.2,
+     -0.5,
+-    -0.5975,
++    -0.5414,
+     0.45,
+     -0.1066,
+     0.04
+    ],
+    "last": [
+-    0.91,
++    0.7798,
+     0,
+     -0.2,
+     -0.5,
+-    -0.5673,
++    -0.4751,
+     0.45,
+-    -0.105,
+-    0.04
++    -0.4233,
++    0.8048
+    ]
+   },
+   "jubel-schrei-3": {
+    "frames": 70,
+-   "hash": "b41a7950070fca0c",
++   "hash": "2c5e699e4910405e",
+    "faces": "happy",
+    "first": [
+-    0.877,
++    0.817,
+     0,
+     -0.2,
+     -0.5,
+-    -0.5518,
++    -0.5414,
+     0.45,
+     0.2857,
+     0.5619
+    ],
+    "last": [
+-    0.8479,
++    0.8378,
+     0,
+     -0.2,
+     -0.5,
+-    -0.4925,
++    -0.4751,
+     0.45,
+     -0.6208,
+     0.2797
+@@ -6762,10 +6762,10 @@
+   },
+   "gegentor-jubel": {
+    "frames": 10,
+-   "hash": "dffc8e42d6389f9a",
++   "hash": "d4b001aff067efa2",
+    "faces": "happy",
+    "first": [
+-    0.86,
++    0.8412,
+     0,
+     0.0543,
+     -0.25,
+@@ -6775,14 +6775,14 @@
+     0.04
+    ],
+    "last": [
+-    0.8823,
++    0.7988,
+     0,
+     0.0493,
+     -0.25,
+     -0.2,
+     0.15,
+-    -0.1116,
+-    0.04
++    -0.3573,
++    0.6656
+    ]
+   },
+   "gewitter": {
+@@ -6812,33 +6812,33 @@
+   },
+   "jubel-gesichtswunsch": {
+    "frames": 6,
+-   "hash": "28b7b62ba3d20072",
++   "hash": "dbcaa6e3a58bbed2",
+    "faces": "happy",
+    "first": [
+-    0.9606,
++    0.8412,
+     0,
+     -0.12,
+     -0.25,
+-    -1.7035,
++    -2.335,
+     0.35,
+     -0.1066,
+     0.04
+    ],
+    "last": [
+-    0.9156,
++    0.797,
+     0,
+     -0.12,
+     -0.25,
+-    -1.9647,
++    -2.0292,
+     0.35,
+-    -0.1099,
+-    0.04
++    -0.3643,
++    0.6805
+    ]
+   },
+   "mix-feld": {
+    "frames": 400,
+-   "hash": "dc81039bd1c50bc2",
+-   "faces": "sad,pain,effort,pain,surprised,effort,pain,surprised,neutral,sad,effort,happy,effort,pain,neutral,pain,effort,happy,effort,neutral,pain,effort,surprised,neutral,effort,pain,effort,neutral,happy,pain,effort,happy,angry,neutral,pain,effort,angry,sad,surprised,sad,neutral,effort,neutral,surprised,effort,surprised,effort,angry,pain,sad,effort,angry,effort,angry,neutral,happy,sad,effort,angry,sad,effort,pain,effort,neutral,effort,happy,neutral,effort,sad,happy,effort,sad,effort,sad,pain,effort,happy,effort,sad,neutral,effort,pain,effort,neutral,effort,angry,pain,effort,neutral,angry,effort,pain,effort,pain,neutral,angry,effort,happy,effort,sad,effort,surprised,pain,happy,effort,happy,effort,pain,effort,happy,surprised,effort,happy,effort,pain,angry,neutral,pain,effort,pain,effort,sad,effort,sad,angry,effort,pain,effort,pain,neutral,happy,effort,sad,effort,neutral,effort,sad,effort,neutral,effort,happy,effort,neutral,surprised,effort,sad,neutral,happy,effort,happy,surprised,happy,effort,surprised,effort,sad,neutral,pain,effort,sad,effort,surprised,effort,happy,angry,effort,angry,effort,happy,effort,sad,neutral,effort,pain,angry,effort,neutral,pain,effort,happy,effort,pain,surprised,effort,happy,sad,pain,sad,effort,neutral,pain,effort,pain,surprised,effort,sad,effort,pain,sad,effort,pain,sad,effort,sad,effort,angry,effort,surprised,effort,surprised,neutral,effort,pain,effort,angry,effort,surprised,effort,angry,effort,sad,pain,effort,pain,surprised,pain,effort,happy,neutral,effort,happy,effort,happy,effort,neutral,effort,happy,effort,surprised,effort,pain,surprised,effort,neutral,angry,surprised,effort,pain,effort,surprised,sad,effort,surprised,effort,pain,neutral,sad,neutral,effort,neutral,angry,effort,angry,effort,happy,effort,neutral,pain,effort,angry,surprised,effort,pain,happy,effort,happy,sad,effort,neutral,sad,exhausted,effort,angry,sad,effort,happy,effort",
++   "hash": "8bbe627767f51a83",
++   "faces": "sad,pain,effort,pain,surprised,effort,pain,surprised,neutral,sad,effort,happy,angry,effort,pain,neutral,pain,effort,neutral,pain,effort,surprised,neutral,effort,pain,effort,neutral,happy,pain,effort,angry,neutral,pain,effort,angry,sad,surprised,sad,neutral,effort,neutral,surprised,effort,surprised,effort,angry,pain,sad,effort,angry,effort,angry,neutral,pain,sad,effort,angry,sad,effort,pain,effort,neutral,effort,happy,neutral,effort,sad,happy,effort,sad,effort,sad,pain,effort,sad,neutral,effort,pain,effort,neutral,effort,angry,pain,effort,neutral,angry,effort,pain,effort,pain,neutral,angry,effort,sad,effort,surprised,pain,effort,pain,effort,surprised,effort,happy,effort,pain,angry,neutral,pain,effort,pain,effort,sad,effort,sad,angry,effort,pain,effort,pain,neutral,surprised,effort,sad,effort,neutral,effort,sad,effort,neutral,effort,neutral,surprised,effort,sad,neutral,effort,surprised,effort,surprised,effort,sad,neutral,pain,effort,sad,effort,surprised,effort,sad,angry,effort,angry,effort,sad,neutral,effort,pain,angry,effort,neutral,pain,effort,happy,effort,pain,surprised,effort,happy,sad,pain,sad,effort,neutral,pain,effort,pain,surprised,effort,sad,effort,pain,sad,effort,pain,sad,effort,sad,effort,angry,effort,surprised,effort,surprised,neutral,effort,pain,effort,angry,effort,surprised,effort,angry,effort,sad,pain,effort,pain,surprised,pain,effort,neutral,effort,pain,happy,effort,neutral,effort,neutral,effort,surprised,effort,pain,surprised,effort,neutral,angry,surprised,effort,pain,effort,surprised,sad,effort,surprised,effort,pain,neutral,sad,neutral,effort,neutral,angry,effort,angry,effort,pain,effort,neutral,pain,effort,angry,surprised,effort,pain,effort,neutral,effort,sad,effort,neutral,sad,exhausted,effort,angry,sad,effort,pain,effort",
+    "first": [
+     0.8428,
+     0,
+@@ -6852,18 +6852,18 @@
+    "last": [
+     0.8111,
+     0,
+-    0.2574,
+-    -0.0507,
+-    -0.8789,
+-    0.1582,
++    0.0574,
++    0.4568,
++    -0.4017,
++    0.0901,
+     -0.225,
+     0.3908
+    ]
+   },
+   "mix-keeper": {
+    "frames": 400,
+-   "hash": "0dbb041a44c91285",
+-   "faces": "effort,angry,effort,sad,effort,sad,effort,pain,happy,surprised,effort,happy,neutral,sad,pain,effort,angry,pain,effort,angry,effort,neutral,effort,sad,pain,effort,pain,effort,surprised,pain,effort,neutral,sad,pain,happy,effort,pain,surprised,effort,sad,effort,surprised,pain,sad,pain,happy,surprised,sad,neutral,effort,pain,angry,surprised,effort,sad,pain,effort,pain,sad,surprised,effort,neutral,happy,sad,effort,sad,effort,sad,effort,surprised,angry,pain,effort,sad,effort,angry,pain,effort,happy,pain,effort,surprised,angry,effort,pain,sad,pain,effort,happy,surprised,sad,effort,surprised,effort,neutral,effort,happy,angry,happy,sad,pain,effort,pain,angry,pain,sad,effort,sad,effort,pain,happy,effort,pain,effort,happy,sad,pain,neutral,effort,neutral,sad,angry,effort,sad,pain,effort,pain,neutral,happy,effort,surprised,sad,effort,neutral,effort,pain,effort,sad,exhausted,effort,sad,surprised,angry,pain,neutral,effort,sad,effort,surprised,pain,effort,surprised,effort,surprised,effort,surprised,pain,effort,neutral,surprised,sad,happy,surprised,effort,angry,effort,pain,effort,happy,effort,sad,pain,neutral,effort,neutral,pain,happy,sad,angry,effort,happy,pain,sad,surprised,sad,pain,effort,sad,effort,pain,happy,effort,happy,sad,effort,surprised,effort,pain,sad,pain,neutral,effort,pain,sad,angry,effort,neutral,effort,pain,effort,surprised,effort,angry,pain,effort,sad,effort,neutral,effort,pain,effort,sad,neutral,happy,effort,happy,effort,sad,pain,neutral,angry,effort,sad,effort,angry,pain,happy,effort,pain,surprised,pain,sad,effort,angry,neutral,sad,effort,happy,surprised,sad,effort,pain,neutral,effort,pain,happy,effort,neutral,pain,sad,effort,happy,angry,pain,neutral,effort,pain,effort,pain,angry,surprised,effort,pain,neutral,pain,effort,happy,effort,angry,sad,effort,surprised,neutral,effort,pain,neutral,pain,effort,pain,sad,effort,surprised,effort",
++   "hash": "35ba5c753f72d326",
++   "faces": "effort,angry,effort,sad,effort,sad,effort,pain,surprised,effort,neutral,sad,pain,effort,angry,pain,effort,angry,effort,neutral,effort,sad,pain,effort,pain,effort,surprised,pain,effort,neutral,sad,pain,happy,effort,pain,surprised,effort,sad,effort,surprised,pain,sad,pain,sad,effort,surprised,sad,neutral,effort,pain,angry,surprised,effort,sad,pain,effort,pain,sad,surprised,effort,neutral,effort,sad,effort,sad,effort,sad,effort,surprised,angry,pain,effort,sad,effort,angry,pain,effort,happy,pain,effort,surprised,angry,effort,pain,sad,pain,effort,happy,surprised,sad,effort,surprised,effort,neutral,effort,neutral,angry,exhausted,sad,pain,effort,pain,angry,pain,sad,effort,sad,effort,pain,effort,pain,effort,happy,sad,pain,neutral,effort,neutral,sad,angry,effort,sad,pain,effort,pain,neutral,angry,effort,surprised,sad,effort,neutral,effort,pain,effort,sad,exhausted,effort,sad,surprised,angry,pain,neutral,effort,sad,effort,surprised,pain,effort,surprised,effort,surprised,effort,surprised,pain,effort,neutral,surprised,sad,pain,surprised,effort,angry,effort,pain,effort,pain,effort,sad,pain,neutral,effort,neutral,pain,happy,sad,angry,effort,pain,sad,surprised,sad,pain,effort,sad,effort,pain,effort,happy,sad,effort,surprised,effort,pain,sad,pain,neutral,effort,pain,sad,angry,effort,neutral,effort,pain,effort,surprised,effort,angry,pain,effort,sad,effort,neutral,effort,pain,effort,sad,neutral,effort,sad,pain,neutral,angry,effort,sad,effort,angry,pain,happy,effort,pain,surprised,pain,sad,effort,angry,neutral,sad,effort,surprised,sad,effort,pain,neutral,effort,pain,effort,neutral,pain,sad,effort,angry,pain,neutral,effort,pain,effort,pain,angry,surprised,effort,pain,neutral,pain,effort,sad,effort,angry,sad,effort,surprised,neutral,effort,pain,neutral,pain,effort,pain,sad,effort,surprised,effort",
+    "first": [
+     0.2816,
+     -1.65,
+@@ -6887,8 +6887,8 @@
+   },
+   "mix-schiri": {
+    "frames": 400,
+-   "hash": "1e6f2a246eb52f9a",
+-   "faces": "pain,effort,angry,happy,pain,happy,effort,pain,effort,neutral,effort,happy,pain,effort,angry,pain,effort,pain,effort,exhausted,effort,happy,angry,effort,happy,effort,angry,happy,angry,effort,angry,surprised,happy,neutral,angry,effort,pain,effort,sad,effort,neutral,exhausted,effort,sad,pain,effort,happy,effort,pain,effort,pain,effort,sad,neutral,effort,happy,neutral,sad,effort,surprised,pain,effort,angry,effort,neutral,surprised,effort,happy,effort,happy,neutral,effort,neutral,pain,effort,happy,effort,surprised,effort,pain,surprised,effort,pain,effort,neutral,surprised,effort,neutral,happy,pain,neutral,effort,surprised,angry,pain,surprised,pain,surprised,pain,effort,pain,effort,happy,effort,angry,pain,effort,neutral,effort,pain,surprised,effort,pain,effort,sad,happy,effort,pain,effort,sad,effort,pain,effort,pain,happy,effort,happy,surprised,happy,effort,surprised,neutral,effort,pain,effort,pain,sad,pain,angry,sad,effort,sad,effort,happy,neutral,effort,neutral,effort,surprised,effort,neutral,effort,sad,effort,pain,effort,sad,happy,effort,pain,happy,neutral,exhausted,effort,sad,pain,effort,sad,effort,happy,angry,sad,effort,pain,effort,neutral,effort,happy,surprised,happy,effort,happy,effort,happy,effort,happy,angry,pain,effort,angry,pain,effort,happy,pain,neutral,surprised,pain,effort,happy,neutral,effort,happy,angry,effort,neutral,effort,angry,effort,pain,effort,pain,neutral,effort,angry,exhausted,effort,happy,surprised,effort,angry,pain,neutral,happy,effort,happy,pain,effort,pain,effort,happy,effort,surprised,effort,surprised,happy,sad,effort,angry,effort,angry,pain,effort,pain,effort,surprised,happy,effort,angry,neutral,happy,surprised,effort,pain,neutral,effort,neutral,surprised,effort,sad,effort,neutral,pain,happy,effort,pain,effort,angry,effort,sad,pain,happy,effort,surprised,pain,effort,neutral,angry,effort,pain,effort,pain,effort,pain,surprised,sad,angry,sad,angry,effort,happy,effort,pain,sad",
++   "hash": "44d1b15e06e06e09",
++   "faces": "pain,effort,angry,happy,pain,effort,pain,effort,neutral,effort,neutral,pain,effort,angry,pain,effort,pain,effort,exhausted,effort,surprised,angry,effort,pain,effort,angry,effort,angry,effort,angry,surprised,happy,neutral,angry,effort,pain,effort,sad,effort,neutral,exhausted,effort,sad,pain,effort,pain,effort,pain,effort,sad,neutral,effort,pain,neutral,sad,effort,surprised,pain,effort,angry,effort,neutral,surprised,effort,neutral,effort,sad,neutral,effort,neutral,pain,effort,surprised,effort,pain,surprised,effort,pain,effort,neutral,surprised,effort,neutral,effort,pain,neutral,effort,surprised,angry,pain,surprised,pain,surprised,pain,effort,pain,effort,happy,effort,angry,pain,effort,neutral,effort,pain,surprised,effort,pain,effort,sad,effort,pain,effort,sad,effort,pain,effort,pain,surprised,effort,surprised,effort,surprised,neutral,effort,pain,effort,pain,sad,pain,angry,sad,effort,sad,effort,happy,neutral,effort,neutral,effort,surprised,effort,neutral,effort,sad,effort,pain,effort,sad,effort,pain,angry,neutral,exhausted,effort,sad,pain,effort,sad,effort,sad,angry,sad,effort,pain,effort,neutral,effort,surprised,effort,happy,effort,pain,effort,angry,pain,effort,angry,pain,effort,pain,neutral,surprised,pain,effort,neutral,effort,sad,angry,effort,neutral,effort,angry,effort,pain,effort,pain,neutral,effort,angry,exhausted,effort,surprised,effort,angry,pain,neutral,effort,happy,neutral,pain,effort,pain,effort,surprised,effort,surprised,effort,surprised,pain,sad,effort,angry,effort,angry,pain,effort,pain,effort,surprised,sad,effort,angry,neutral,pain,happy,surprised,effort,pain,neutral,effort,neutral,surprised,effort,sad,effort,neutral,pain,surprised,effort,pain,effort,angry,effort,sad,pain,happy,exhausted,effort,surprised,pain,effort,neutral,angry,effort,pain,effort,pain,effort,pain,surprised,sad,angry,sad,angry,effort,surprised,effort,pain,sad",
+    "first": [
+     0.2477,
+     -1.45,
+@@ -6902,10 +6902,10 @@
+    "last": [
+     0.8663,
+     -0.0091,
+-    0.16,
+-    0.4,
+-    0.1,
+-    0.55,
++    0.4644,
++    -0.2775,
++    -1.4079,
++    0.4653,
+     -0.9,
+     0.6
+    ]
+diff --git a/tests/var.test.js b/tests/var.test.js
+index b63a9d8..ebd6a1c 100644
+--- a/tests/var.test.js
++++ b/tests/var.test.js
+@@ -162,6 +162,7 @@ describe('Videoassistent: Bild, Ton und Text', () => {
+     expect(hand.distanceTo(new THREE.Vector3(head.x + 0.23, head.y + 0.1, head.z + 0.02))).toBeLessThan(0.05);
+     expect(arm.z).toBeGreaterThan(0.35); // der andere Arm ist ausgestreckt
+     let min = [9, 9], max = [-9, -9];
++    pose('bildschirm', 20); // die Arme gehen in 0,3 s vom Ohr nach vorn (joy.js JOY.blend)
+     for (let i = 0; i < 60; i++) {
+       const [l, r] = pose('bildschirm', 1);
+       expect(Math.abs(l.x + r.x)).toBeLessThan(0.02); // beide Hände spiegelbildlich
+@@ -169,7 +170,7 @@ describe('Videoassistent: Bild, Ton und Text', () => {
+     }
+     expect(max[0] - min[0]).toBeGreaterThan(0.25);
+     expect(max[1] - min[1]).toBeGreaterThan(0.35);
+-    pose(null, 2);
++    pose(null, 20); // und in 0,3 s wieder herunter
+     expect(ref.bones.upperArmR.rotation.y).toBe(0);
+   });
+   it('der Bildschirm steht frei: nicht beim Assistenten, bei den Aufwärmenden oder am vierten Offiziellen', () => {
+-- 
+2.43.0
+
