@@ -1,3 +1,4 @@
+import { Vector3 } from 'three';
 import { paintTile } from './atlas.js';
 import { HIDDEN } from './bones.js';
 import { DRIVE, planDrive } from './drive.js';
@@ -8,8 +9,10 @@ import { catchPose, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDuckLayer,
 import { joyNow } from './joy.js';
 import { setFace } from './model.js';
 import { MOTION } from './motion.js';
+import { RUNUP } from './runup.js';
 import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
 import { plantKick, reachFoot } from './stride.js';
+import { shotStyle } from './style.js';
 import { savePose } from './save.js';
 import { downPose, lie, pokePose, slidePose } from './tackle.js';
 import { FALL } from '../reactions.js';
@@ -68,6 +71,65 @@ function miscLayer(st) {
   st.face = 'surprised';
 }
 
+const KICK_BONES = ['hips', 'spine', 'head', 'upperArmL', 'upperArmR', 'lowerArmL', 'lowerArmR', 'upperLegL', 'upperLegR', 'lowerLegL', 'lowerLegR', 'footL', 'footR'];
+const HIP = new Vector3(), KNEE = new Vector3(), FOOT = new Vector3(), AIM = new Vector3(), JX = new Vector3(), JZ = new Vector3();
+// Schussfuß an den Ball (R.bx, R.bz), w 0…1: Die Fußmitte steht REACH_BALL m davor (Ballradius + halbe Fußbreite) und BALL_UP m hoch. Das Knie
+// gibt den Abstand zur Hüfte (Kosinussatz), der Oberschenkel dreht vor und zur Seite (kleinste Quadrate); gilt so für jede Fußfläche.
+const REACH_BALL = 0.16, BALL_UP = 0.08, STEP = 0.02;
+function toBall(m, foot, R, w) {
+  if (!(w > 0)) return;
+  const side = foot > 0 ? 'R' : 'L', leg = m.bones[`upperLeg${side}`], shin = m.bones[`lowerLeg${side}`], up = leg.rotation, knee = shin.rotation, yaw = m.group.rotation.y;
+  const x0 = up.x, z0 = up.z, k0 = knee.x, mid = (out) => (leg.updateWorldMatrix(false, true), m.bones[`foot${side}`].localToWorld(out.set(0, -0.04, 0.09)));
+  m.group.updateMatrixWorld(true);
+  AIM.set(R.bx - Math.sin(yaw) * REACH_BALL, BALL_UP, R.bz - Math.cos(yaw) * REACH_BALL);
+  leg.getWorldPosition(HIP);
+  knee.x = Math.max(0.5, k0); // eindeutig gebeugt
+  for (let i = 0; i < 3; i++) {
+    mid(FOOT), shin.getWorldPosition(KNEE);
+    const a = HIP.distanceTo(KNEE), b = KNEE.distanceTo(FOOT), at = (d) => Math.acos(cap((d * d - a * a - b * b) / (2 * a * b), 1));
+    if (i === 0) knee.x += at(HIP.distanceTo(AIM)) - at(HIP.distanceTo(FOOT)), mid(FOOT);
+    (up.x += STEP), mid(JX).sub(FOOT), (up.x -= STEP);
+    (up.z += STEP), mid(JZ).sub(FOOT), (up.z -= STEP);
+    FOOT.subVectors(AIM, FOOT);
+    const xx = JX.dot(JX), xz = JX.dot(JZ), zz = JZ.dot(JZ), ex = JX.dot(FOOT), ez = JZ.dot(FOOT), det = xx * zz - xz * xz;
+    up.x += cap(((ex * zz - ez * xz) / det) * STEP, 0.5);
+    up.z += cap(((ez * xx - ex * xz) / det) * STEP, 0.5);
+  }
+  up.x = lerp(x0, up.x, w);
+  up.z = lerp(z0, up.z, w);
+  knee.x = lerp(k0, knee.x, w);
+}
+const cap = (x, a) => Math.max(-a, Math.min(a, x));
+const KICK_A = new Float32Array(KICK_BONES.length * 3 + 1);
+// Zwischen zwei Schusshaltungen a und b (je Zeit, Kraft, Fläche), w 0…1, Oberschenkel des Schussbeins thigh.
+function kickBetween(bn, foot, a, b, w, Z, thigh = w) {
+  let i = 0;
+  kickPose(bn, a[0], a[1], foot, a[2], Z);
+  for (const k of KICK_BONES) for (const x of ['x', 'y', 'z']) KICK_A[i++] = bn[k].rotation[x];
+  KICK_A[i] = bn.hips.position.y;
+  kickPose(bn, b[0], b[1], foot, b[2], Z);
+  i = 0;
+  for (const k of KICK_BONES) for (const x of ['x', 'y', 'z']) bn[k].rotation[x] = lerp(KICK_A[i++], bn[k].rotation[x], k === (foot > 0 ? 'upperLegR' : 'upperLegL') ? thigh : w);
+  bn.hips.position.y = lerp(KICK_A[i], bn.hips.position.y, w);
+  clearGround(bn, foot > 0 ? 'R' : 'L');
+}
+// Schuss nach dem Anlauf (runup.js): Der Zeitpunkt ist bekannt, das Bein schwingt vor dem Kontakt durch (kickPrep 1…2). Mit welcher Fläche er
+// trifft, steht erst beim Schuss fest: aus der erwarteten weich hinüber.
+function runupKick({ bn, dt, kickAnim, kickPrep, kickFoot, kickSurf }, R, kt, P, Z) {
+  if (kickAnim <= 0 && R.prep > 0) {
+    (R.surf = kickSurf), (R.power = P);
+    if (kickPrep > 1) kickBetween(bn, kickFoot, [0.35, P, kickSurf], [0.5, P, kickSurf], (kickPrep - 1) ** 2, Z, Math.sin(((kickPrep - 1) * Math.PI) / 2)); // erst der Oberschenkel, dann schnellt der Unterschenkel nach vorn (Kellis & Katis 2007)
+    else kickPose(bn, kt, P, kickFoot, kickSurf, Z);
+    return void (R.reach = kickPrep - 1);
+  }
+  R.blend = R.surf === undefined ? 1 : Math.min(1, (R.blend ?? 0) + dt / RUNUP.blend);
+  const t = Math.max(0.5, kt);
+  if (R.blend < 1) kickBetween(bn, kickFoot, [t, R.power, R.surf], [t, P, kickSurf], R.blend, Z);
+  else kickPose(bn, kt, P, kickFoot, kickSurf, Z);
+  if (R.surf === undefined) return;
+  R.reach = 1 - R.since / RUNUP.free; // nach dem Kontakt wieder frei
+  R.since += dt;
+}
 function kickLayer(st) {
   const { bn, model, dt, state, kick, kickAnim, kickTail, kickPrep, kickFoot, kickSurf } = st;
   // Schuss/Pass als Schicht über dem Laufen: Ausholen (kickPrep) blendet ein, Kontakt und Durchschwung
@@ -82,7 +144,9 @@ function kickLayer(st) {
     // Nach dem Kontakt (0,47) läuft der Durchschwung etwas langsamer, das Ausklingen hängt sich bei 0,8 an.
     const kt = kickAnim > 0 ? (t0 < 0.47 ? t0 : 0.47 + (t0 - 0.47) * 0.62) : kickTail > 0 ? 0.8 + 0.2 * (1 - kickTail) : 0.35 * Math.min(1, kickPrep);
     const base = snapPose(model);
-    kickPose(bn, kt, kick === 'pass' ? 0.55 : 1, kickFoot, kickSurf);
+    const P = kick === 'pass' ? 0.55 : 1, R = model.runup, Z = shotStyle(model);
+    if (R) runupKick(st, R, kt, P, Z);
+    else kickPose(bn, kt, P, kickFoot, kickSurf, Z);
     if (MOTION.stand) bn[kickFoot > 0 ? 'footR' : 'footL'].rotation.y = 0; // Fußspitze nicht mehr wie im Stand nach außen: Die Fläche zeigt zum Ball
     mixPose(model, base, model.kickW);
     st.face = 'effort';
@@ -91,6 +155,7 @@ function kickLayer(st) {
   if (poke) return void (plantKick(model, poke.side === 'L' ? 'R' : 'L', dt, state === 'poke', st.speed), pokePose(model, poke), (st.face = 'effort'));
   const on = MOTION.kick && model.kickW > 0 && state === 'normal' && kickSurf !== 'hacke', side = on ? kickFoot : takeSide(st);
   plantKick(model, side > 0 ? 'L' : 'R', dt, side !== 0, st.speed);
+  if (on && model.runup?.reach > 0) toBall(model, kickFoot, model.runup, model.runup.reach);
 }
 
 function holdLayer(st) {
@@ -238,9 +303,9 @@ function wallLayer(st) {
 
 // Über die Grätsche springen (reactions.js slideDodger): hop 0…1 – kurzer Hüpfer, Knie angezogen, Arme zur Balance raus.
 function hopLayer(st) {
-  const { bn, hop } = st;
+  const { bn, hop, model } = st;
   if (!(hop > 0) || hop >= 1) return;
-  const k = Math.sin(Math.PI * hop);
+  const k = Math.sin(Math.PI * hop) * (model.runup?.hop ? RUNUP.hop : 1);
   bn.hips.position.y += 0.38 * k;
   legTo(bn, 'L', -0.9, 1.5, 0.2, k);
   legTo(bn, 'R', -0.4, 1.1, 0.2, k);

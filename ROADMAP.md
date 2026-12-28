@@ -1148,6 +1148,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        ([Premier League](https://pmc.ncbi.nlm.nih.gov/articles/PMC3778701/)).
     c. **Schussstile:** Anlauf und Ausholen je Spieler (kurzes Ausholen, weiter Durchschwung, Vollspann mit Absprung, Schlenzer mit
        Körperlage), sichtbar passend zur Fußfläche; Freistoß- und Elfmeterrituale je Schütze (Schritte zurück, Verzögern).
+       2026-12-28 gebaut, **aus** (Nutzerwunsch „verschiedene Anläufe … mit Streuung“; Schalter `MOTION.runup` und `MOTION.shot`,
+       `render/player/runup.js`, `style.js` `kickStyle`; nur Darstellung, Schussergebnis unverändert): neun Anläufe vor Elfmeter, Freistoß
+       und Ecke – kurz (1–2 Schritte), gehen, normal (zwei kurze, ein langer), Stopp, lang (4–5 große), Stottern, Hopser, weit (6 schnelle),
+       Trippeln (8 winzige). Jeder Schütze hat seine Variante, Schrittlänge, Tempo und Winkel streuen von Spieler zu Spieler und etwas von
+       Schuss zu Schuss; in höchstens 15 % nimmt er eine andere. Elfmeter wie in der Bundesliga ([Pinheiro & Feber 2024](https://dergipark.org.tr/en/download/article-file/3824311),
+       220 Elfmeter): 1–3 Schritte 50 %, 4–5 42 %, mehr 8 %, mit Unterbrechung 35 %, schnell 26 %. Winkel 30° ± 15°, Ausholen je Schütze:
+       Knie ±27 %, Becken ±44 % ([Scurr & Hall 2009](https://www.jssm.org/volume08/iss2/cap/jssm-08-230.pdf)). Häufigkeiten bei Freistoß und Ecke, Schrittmaße, Schwungzeiten: Spielwerte.
+       Gemessen (Großfeld): Schussfuß beim Kontakt 0,40 → 0,15 m vor der Ballmitte, Standfuß rutscht nicht. Ohne Platz (Ecke in
+       der Halle) kein Anlauf. Offen: Die Pause vor dem Elfmeter ist 1,8 s kurz, längere Rituale bräuchten mehr (ändert die Spielzeit, Nutzerentscheid).
     d. **Ballkontakte:** Annahme mit Brust, Oberschenkel, Sohle und Innenseite, Mitnahme in den Lauf, Abschirmen, Hacke, Direktpass,
        Flugkopfball, Seitfallzieher; der Fuß trifft den Ball wirklich (Kontaktpunkt wie beim Standfuß berechnet).
     e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,
