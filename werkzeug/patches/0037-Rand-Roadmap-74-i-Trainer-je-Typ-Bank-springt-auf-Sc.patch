@@ -1,0 +1,590 @@
+From ff5d5ba0d79d1f38c3268de1a6d3b995d4f0d432 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 21:11:58 +0000
+Subject: [PATCH 37/37] =?UTF-8?q?Rand=20(Roadmap=2074=20i):=20Trainer=20je?=
+ =?UTF-8?q?=20Typ,=20Bank=20springt=20auf,=20Schals,=20Entt=C3=A4uschung,?=
+ =?UTF-8?q?=20Welle=20=E2=80=93=20Schalter=20MOTION.edge,=20aus?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                  |   9 ++-
+ src/render/MatchView.js     |  14 ++--
+ src/render/coaches.js       |   2 +-
+ src/render/crowd.js         | 123 ++++++++++++++++++++++++++++++++----
+ src/render/edge.js          |  64 +++++++++++++++++++
+ src/render/player/motion.js |   3 +-
+ tests/rand.test.js          | 115 +++++++++++++++++++++++++++++++++
+ 7 files changed, 311 insertions(+), 19 deletions(-)
+ create mode 100644 src/render/edge.js
+ create mode 100644 tests/rand.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index d495046..2e47a6e 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1187,7 +1187,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Hand. Gemessen (je 5 Spiele): 47 % der Spieler auf dem Großfeld, 56 bis 64 % auf den kleineren Plätzen. Alles Spielwerte. Dazu ohne
+        Schalter: Der Ball rollt nach dem Abpfiff aus, statt mitten im Rollen stehen zu bleiben (vorher in 23 von 24 Spielen).
+        Offen: Trinken und Wasser über den Kopf, Einlaufen, Seitenwahl, Mannschaftskreis.
+-    i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Balljungen, Zuschauer mit Wellen, Schals und Enttäuschung.
++    i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Zuschauer mit Wellen, Schals und Enttäuschung (Balljungen: Punkt 80).
++       Gebaut 2026-12-28, Schalter `MOTION.edge` aus (render/edge.js, crowd.js). **Trainer:** vier Typen, fest je Verein (ruhig 30 %, dirigent 30 %,
++       antreiber 25 %, tobend 15 %); meist sehen sie zu, dazwischen Anweisungen (Smith & Cushion 2006, PubMed 16492600), sie gehen bis 1 m auf und
++       ab und reagieren je Typ. **Bank:** eigenes Tor – alle springen auf, Gegentor – ein Teil sinkt zusammen, dazu Chancen und Pfiffe.
++       **Zuschauer:** Schals hoch zum Anpfiff und nach dem Sieg (nur wer einen trägt), nach Gegentor und Niederlage Hände an den Kopf, dann
++       hängende Schultern. **Welle** nur in Stadion und Großfeld mit Tribüne: 12 m/s, 9 m breit (Farkas, Helbing & Vicsek 2002, Nature 419, 131),
++       höchstens eine je Spiel, ab Minute 55 bei zwei Toren Abstand und gut besetzten Rängen. Anteile, Zeiten und Auslöser sind Spielwerte.
++       Gemessen: höchstens 0,05 ms je Takt bei 1.116 Leuten, zwei Dreiecke je Figur mehr, Trainer nie näher als 0,96 m an anderen.
+     Vorher klären: Rechenzeit am Handy je Baustein messen (Punkt 72c); ein Bewegungs-Prüfstand (alle Figuren und Bewegungen auf einer Seite, mit
+     Zeitlupe) erleichtert Beurteilung durch den Nutzer.
+ 72. **Grafik ausreizen** (XL, Nutzerwunsch 2026-12-23): Die Spielgrafik polieren, ohne den Pixel-Charme zu verlieren – alles prüfen, vom
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 2ff333b..2ae19f8 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -29,6 +29,7 @@ import { createHands } from './handshake.js';
+ import { createQuiet } from './quiet.js';
+ import { createTalk } from './talk.js';
+ import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
++import { coachHabit, coachTemper, temperCue } from './edge.js';
+ import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
+ import { TIGER_LOOK, TIGER_NUMBER, tigerCue, tigerKit, tigerReact, tigerSpot, tigerState, tigerStep, tigerYaw } from './tiger.js';
+ import { keepAlpha, pixelTexture } from './materials.js';
+@@ -326,7 +327,7 @@ export class MatchView {
+       model.mesh.castShadow = false;
+       model.group.position.set(spot.x, 0, spot.z);
+       this.root.add(model.group);
+-      this.coaches.push({ model, spot, team: spot.team, st: { t: ((match.seed ?? 1) % 17) * 1.3 + spot.team * 5, cue: null, clashT: 0, gone: false } });
++      this.coaches.push({ model, spot, team: spot.team, temper: coachTemper(match.teams[spot.team]?.name), st: { t: ((match.seed ?? 1) % 17) * 1.3 + spot.team * 5, cue: null, clashT: 0, gone: false } });
+     }
+   }
+ 
+@@ -412,12 +413,15 @@ export class MatchView {
+       st.t += dt;
+       if (st.cue && (st.cue.time -= dt) <= 0) st.cue = null;
+       if (st.clashT > 0) st.clashT -= dt;
++      const calm = MOTION.edge && !st.gone && !(st.clashT > 0) ? coachHabit(c.temper, match.teams[c.team]?.name, st.t, heat) : null;
+       const tgt = st.gone ? { x: spot.x, z: spot.z + Math.sign(spot.z) * 9 } : coachTarget(spot, c.team, st.clashT > 0); // Rot: vom Platz weg
++      if (calm) tgt.x += calm.at;
+       const p = model.group.position;
+       const dx = tgt.x - p.x;
+       const dz = tgt.z - p.z;
+       const d = Math.hypot(dx, dz);
+-      const step = Math.min(d, COACH.walk * dt);
++      const pace = calm ? COACH.pace : COACH.walk;
++      const step = Math.min(d, pace * dt);
+       if (d > 1e-3) (p.x += (dx / d) * step), (p.z += (dz / d) * step);
+       const moving = d > 0.05;
+       if (st.gone && !moving) model.group.visible = false; // Rot: auf die Tribüne
+@@ -425,8 +429,8 @@ export class MatchView {
+       const look = st.clashT > 0 && other ? other.model.group.position : match.ball.pos;
+       model.group.rotation.y = turnTo(model, moving ? Math.atan2(dx, dz) : Math.atan2(look.x - p.x, look.z - p.z), dt);
+       COACH_ANIM.dt = dt;
+-      COACH_ANIM.speed = moving ? COACH.walk : 0;
+-      COACH_ANIM.gesture = moving && !st.cue ? null : st.cue ? st.cue.gesture : coachIdle(st.t, heat);
++      COACH_ANIM.speed = moving ? pace : 0;
++      COACH_ANIM.gesture = moving && !st.cue ? null : st.cue ? st.cue.gesture : calm ? calm.gesture : coachIdle(st.t, heat);
+       COACH_ANIM.face = st.cue?.face ?? null;
+       animatePlayer(model, COACH_ANIM);
+       this.blob(model, p.x, p.z);
+@@ -508,7 +512,7 @@ export class MatchView {
+       for (const e of match.events) {
+         if (e.type === 'shot' || (e.type === 'header' && e.onGoal)) this.coachShotTeam = teamOf(e.playerId);
+         for (const c of this.coaches) {
+-          const cue = coachCue(c.team, e, teamOf, match.coachHeat ?? 0, this.coachShotTeam ?? null);
++          const plain = coachCue(c.team, e, teamOf, match.coachHeat ?? 0, this.coachShotTeam ?? null), cue = MOTION.edge ? temperCue(c.temper, plain) : plain;
+           if (cue && (!c.st.cue || c.st.cue.prio <= cue.prio)) c.st.cue = cue;
+           if (e.type === 'coachclash') c.st.clashT = COACH.clash;
+           if (e.type === 'coachcard' && e.team === c.team && e.color === 'red') c.st.gone = true;
+diff --git a/src/render/coaches.js b/src/render/coaches.js
+index ed11229..b1b362a 100644
+--- a/src/render/coaches.js
++++ b/src/render/coaches.js
+@@ -12,7 +12,7 @@ const ZONE = { rasenplatz: 0.9, ascheplatz: 0.9 };
+ // Die Mannschaftsbank steht 1 m hinter dem Trainer (vom Nutzer: Trainer stehen vor ihren Bänken, 2026-11-15).
+ export const BENCH_BEHIND = 1.0;
+ export const coachVenues = () => Object.keys(ZONE);
+-export const COACH = { x: 0.2, walk: 2.6, gap: 0.7, clash: 5.5 };
++export const COACH = { x: 0.2, walk: 2.6, pace: 1.1, gap: 0.7, clash: 5.5 };
+ 
+ // Ort je Mannschaft: Mannschaft 0 links (x < 0), 1 rechts – auf Höhe der eigenen Hälfte, nah an der Mittellinie.
+ export function coachSpots(match) {
+diff --git a/src/render/crowd.js b/src/render/crowd.js
+index f8eb467..98ed28e 100644
+--- a/src/render/crowd.js
++++ b/src/render/crowd.js
+@@ -17,10 +17,14 @@ import { createRng } from '../core/rng.js';
+ import { pixelTexture, toon } from './materials.js';
+ import { currentQuality } from './quality.js';
+ import { DECAL_CODE } from './weather.js';
+-import { crowdCues } from './reactions.js';
++import { crowdCues, variation } from './reactions.js';
+ import { BENCH_TOP } from './bench.js';
+ import { crewsOf } from '../sim/benchcrew.js';
+ import { coachKit, coachLook, coachOnTouchline } from './coaches.js';
++import { AS_CROWD, around, benchCue, coachHabit, coachTemper, WAVE, waveTime } from './edge.js';
++import { MOTION } from './player/motion.js';
++import { findAnyPlayer } from '../sim/squad.js';
++import { minute90 } from '../sim/minute.js';
+ 
+ const ATLAS = 64;
+ const CELL = 4;
+@@ -33,6 +37,7 @@ const SEAT = 0.38; // Sitzfläche über den Fußsohlen (Unterkante der Oberschen
+ const EDGE = 0.24; // Hüfte so weit hinter der Stufenkante: Die Unterschenkel hängen davor
+ const STEP_OUT = 0.37; // beim Aufstehen so weit nach vorn, auf die Stufe davor
+ const SIT_CODE = 4; // iSit: 0 = steht, sonst SIT_CODE + Drehung des Oberkörpers (die Beine bleiben vorn)
++const SCARF_CODE = 10; // iSit: steht und hält den Schal hoch (Teil 3 der Geometrie)
+ 
+ const TOPS = [0x5a6b7d, 0x8c3b3b, 0x3f5e45, 0xc9b27a, 0x2f2f3a, 0x9a6b4f, 0x6b4f8c, 0xd8d0c0, 0x2c4f7a, 0x7a7f86, 0xb5562e, 0x4a4a4a];
+ const WARM_TOPS = [0xe8e4d8, 0xd9c35a, 0x7fb0d8, 0xe07a5a, 0x9ac27a, 0xf2f2f2];
+@@ -76,7 +81,7 @@ const hash = (a, b = 0) => {
+ };
+ 
+ // --- Geometrie ------------------------------------------------------------------------
+-// Teile: part 0 = immer, 1 = nur stehend, 2 = nur sitzend. UV zeigt auf ein Texel des
++// Teile: part 0 = immer, 1 = nur stehend, 2 = nur sitzend, 3 = Schal über dem Kopf. UV zeigt auf ein Texel des
+ // ersten Farbfelds; der Shader verschiebt je Instanz auf ihr eigenes Feld.
+ function texUV(name) {
+   const [cx, cy] = TEX[name];
+@@ -145,7 +150,7 @@ function assemblePlanes(parts) {
+ }
+ // Rumpf, Kopf, Haare (immer), Beine stehend, Oberschenkel (liegend) und Unterschenkel sitzend – 6 Flächen; Arm: eine Fläche.
+ // Ohne Oberschenkel hingen die Unterschenkel von schräg vorn gesehen seitlich verschoben unter dem Rumpf.
+-const bodyGeometryLite = () => assemblePlanes([[0.4, 0.52, 0, 1.18, 'top'], [0.24, 0.26, 0, 1.62, 'skin'], [0.26, 0.1, 0, 1.78, 'hair'], [0.26, 0.78, 0, 0.45, 'bottom', 1], [0.3, 0.36, 0, 0.52, 'bottom', 2, 0.16, true], [0.3, 0.5, 0, 0.27, 'bottom', 2, 0.34]]);
++const bodyGeometryLite = () => assemblePlanes([[0.4, 0.52, 0, 1.18, 'top'], [0.24, 0.26, 0, 1.62, 'skin'], [0.26, 0.1, 0, 1.78, 'hair'], [0.26, 0.78, 0, 0.45, 'bottom', 1], [0.3, 0.36, 0, 0.52, 'bottom', 2, 0.16, true], [0.3, 0.5, 0, 0.27, 'bottom', 2, 0.34], ...(MOTION.edge ? [[0.8, 0.13, 0, 1.92, 'scarf', 3, 0.06]] : [])]);
+ const armGeometryLite = () => assemblePlanes([[0.11, 0.46, 0, -0.22, 'top']]);
+ 
+ // Körper: Füße bei y = 0, Blick nach +z. Maße wie ein Spieler von der Stange – bewusst schlicht.
+@@ -167,6 +172,7 @@ function bodyGeometry() {
+     [0.26, 0.07, 0.26, 0, 1.765, 0, 'hair', 0, 'o'], [0.26, 0.14, 0.05, 0, 1.68, -0.115, 'hair', 0, 'ov'],
+     [0.27, 0.07, 0.27, 0, 1.815, -0.005, 'hat', 0, 'u'],
+     [0.04, 0.04, 0.01, -0.055, 1.64, 0.121, 'eye', 0, 'rlouh'], [0.04, 0.04, 0.01, 0.055, 1.64, 0.121, 'eye', 0, 'rlouh'],
++    ...(MOTION.edge ? [[0.8, 0.13, 0.03, 0, 1.92, 0.06, 'scarf', 3]] : []),
+   ]);
+ }
+ // Arm: Drehpunkt an der Schulter, hängt nach unten.
+@@ -180,11 +186,12 @@ function patch(shader) {
+   shader.vertexShader = shader.vertexShader
+     .replace('#include <common>', '#include <common>\nattribute float aPart;\nattribute vec2 iTile;\nattribute float iSit;')
+     .replace('#include <begin_vertex>', `#include <begin_vertex>
+-      float sits = step(1.0, iSit);
+-      float keep = aPart < 0.5 ? 1.0 : (aPart < 1.5 ? 1.0 - sits : sits);
++      float scarfUp = step(9.0, iSit);
++      float sits = step(1.0, iSit) * (1.0 - scarfUp);
++      float keep = aPart < 0.5 ? 1.0 : (aPart < 1.5 ? 1.0 - sits : (aPart < 2.5 ? sits : scarfUp));
+       transformed *= keep;
+       if (aPart < 0.5) transformed.y -= ${SIT_DROP.toFixed(2)} * sits;
+-      if (aPart > 1.5) {
++      if (aPart > 1.5 && aPart < 2.5) {
+         float back = iSit - ${SIT_CODE.toFixed(1)};
+         transformed.xz = vec2(cos(back) * transformed.x - sin(back) * transformed.z, sin(back) * transformed.x + cos(back) * transformed.z);
+       }`)
+@@ -234,9 +241,13 @@ export const boothTrip = (dist) => 2 * (dist / BOOTH_WALK) + BOOTH_WAIT;
+ 
+ // rise: bei einer Chance aufstehen und die Arme recken; shift: Gewicht von einem Bein aufs andere;
+ // follow: dem Ball mit dem Kopf folgen.
+-const TYPE = { idle: 0, clap: 1, cheer: 2, wave: 3, lean: 4, point: 5, head: 6, look: 7, booth: 8, rise: 9, shift: 10, follow: 11 };
++const TYPE = { idle: 0, clap: 1, cheer: 2, wave: 3, lean: 4, point: 5, head: 6, look: 7, booth: 8, rise: 9, shift: 10, follow: 11, sad: 12, scarf: 13, ola: 14, folded: 15, protest: 16 };
+ const KIND = { clap: TYPE.clap, cheer: TYPE.cheer, lean: TYPE.lean, head: TYPE.head, point: TYPE.point, rise: TYPE.rise };
+ const YAW_MAX = 0.8; // so weit dreht sich ein Zuschauer zum Ball (Bogenmaß)
++const SCARF = { start: 0.6, win: 0.5, time: 7 }; // Schals hoch: Anteil der Schalträger zum Anpfiff und nach dem Sieg, Dauer (s); Spielwerte
++const SAD = { goal: 0.6, end: 0.6 }; // so viele Anhänger lassen nach dem Gegentor und der Niederlage den Kopf hängen; Spielwerte
++const OLA = WAVE.width / WAVE.speed; // so lange steht jeder in der Welle (s)
++const PACE = 1.1; // Trainer geht auf und ab (m/s)
+ const EDGE_ON = 1; // weiter dreht sich eine schlanke (flache) Figur nicht von der Kamera weg (rad), sonst sähe man nur ihre Kante
+ const YAW_EASE = 0.3; // Anteil der Restdrehung je Takt
+ 
+@@ -306,6 +317,9 @@ export class Crowd {
+     this.scale = new Float32Array(n);
+     this.yaw = new Float32Array(n); // Kopf-/Körperdrehung zum Ball, weich nachgeführt
+     this.dirty = new Uint8Array(n);
++    this.scarf = new Uint8Array(n); // trägt einen Vereinsschal
++    this.pace = new Float32Array(this.crew); // Trainer am Rand: so weit steht er gerade seitlich (m)
++    this.calm = new Float32Array(this.crew); // … und so lange gilt seine letzte Bewegung aus der Ruhe
+     this.active = new Uint8Array(n);
+     this.slots.forEach((s, i) => {
+       const r = hash(s.seed, s.i + 101);
+@@ -358,6 +372,7 @@ export class Crowd {
+       const club = fan === 0 ? home : fan === 1 ? away : null;
+       // Schal nur bei Fans (und nicht bei Hitze), sonst verschwindet er im Oberteil.
+       const scarf = kit ? kit.shirt : club != null && !hot && r(2) < 0.7 ? club : top;
++      if (!kit) this.scarf[i] = scarf !== top ? 1 : 0;
+       const hatOn = cold ? r(3) < 0.55 : !this.indoor && r(3) < 0.12;
+       const hat = hatOn ? (club != null && r(4) < 0.4 ? club : HATS[Math.floor(r(5) * HATS.length)]) : hair;
+       const trim = kit ? (medic ? kit.shirt : kit.shorts) : cold && r(6) < 0.5 ? 0x1c1c1c : top; // Jacke mit Reißverschluss
+@@ -375,6 +390,7 @@ export class Crowd {
+       put(TEX.hat, hat ?? 0x3a2a1a);
+       put(TEX.eye, 0x1a1716);
+     });
++    for (let i = this.crew + MAX_TILES; i < this.n; i++) this.scarf[i] = this.scarf[this.crew + ((i - this.crew) % MAX_TILES)];
+     this.texture.needsUpdate = true;
+   }
+ 
+@@ -394,6 +410,9 @@ export class Crowd {
+     this.until.fill(0);
+     this.delay.fill(0);
+     this.dirty.fill(1);
++    this.wave = null;
++    this.waved = false;
++    if (MOTION.edge) this.react((i) => i >= this.crew && this.scarf[i], TYPE.scarf, this.lite ? SCARF.start : SCARF.start / 4, SCARF.time); // auf dem Dorfplatz nur einzelne
+   }
+ 
+   // Betreuerstab: Jeder bekommt der Reihe nach einen Platz (sim/benchcrew.js), leere Plätze bleiben unsichtbar.
+@@ -501,23 +520,40 @@ export class Crowd {
+     }
+   }
+ 
++  // Die Bank springt auf, reklamiert, sinkt zusammen (edge.js benchCue).
++  benchReact(match, e) {
++    const teamOf = (id) => findAnyPlayer(match, id)?.team;
++    if (e.type === 'shot' || (e.type === 'header' && e.onGoal)) this.shotTeam = teamOf(e.playerId);
++    for (const team of [0, 1]) {
++      const c = benchCue(team, e, teamOf, match.coachHeat ?? 0, this.shotTeam ?? null);
++      if (c) this.react((i) => i < this.crew && this.slots[i].team === team && this.slots[i].person, TYPE[c.kind], c.share, c.dur);
++    }
++  }
++
+   handleEvents(match) {
+     if (!this.n) return;
++    const edge = MOTION.edge, fans = (i) => !edge || i >= this.crew;
+     for (const e of match.events) {
++      if (edge) this.benchReact(match, e);
++      if (e.type === 'goal' || e.type === 'end') this.wave = null;
+       if (e.type === 'end') {
+         const [a, b] = match.score;
+         const win = a === b ? -1 : (a > b ? 0 : 1) === this.home ? 0 : 1;
+         if (win < 0) this.react(() => true, TYPE.clap, 0.5, 4);
+         else {
+-          this.react((i) => this.fan[i] === win, TYPE.cheer, 0.85, 5);
++          this.react((i) => this.fan[i] === win, TYPE.cheer, edge ? 1 : 0.85, 5);
+           this.react((i) => this.fan[i] !== win, TYPE.clap, 0.25, 3);
++          if (edge) this.react((i) => fans(i) && this.fan[i] === 1 - win, TYPE.sad, SAD.end, 8);
++          if (edge) this.react((i) => fans(i) && this.fan[i] === win && this.scarf[i], TYPE.scarf, SCARF.win, 8);
+         }
+         continue;
+       }
+       for (const c of crowdCues(this.cueState, match, e)) {
+         // Anhänger einer Mannschaft: fan 0 = Heim, 1 = Gast (je nach homeTeam), -1 neutral.
+         const side = typeof c.who === 'number' ? (c.who === this.home ? 0 : 1) : c.who === 'neutral' ? -1 : null;
+-        this.react(side === null ? () => true : (i) => this.fan[i] === side, KIND[c.kind], c.share, c.dur);
++        const sad = edge && e.type === 'goal' && c.kind === 'head'; // Gegentor: Hände an den Kopf, dann sinken die Schultern
++        const rise = c.kind === 'rise'; // Chance: die Bank springt mit auf
++        this.react((i) => (fans(i) || rise) && (side === null || this.fan[i] === side), sad ? TYPE.sad : KIND[c.kind], sad ? SAD.goal : c.share, sad ? 7 : c.dur);
+       }
+     }
+   }
+@@ -534,6 +570,7 @@ export class Crowd {
+     const t = this.time;
+     this.startTrips(t);
+     this.coachesOut();
++    if (MOTION.edge) this.coachesMove(t), this.waveStep(t);
+     const smoke = this.booth?.smoke;
+     if (smoke) smoke.children.forEach((c, k) => {
+       const f = (t * 0.35 + k / smoke.children.length) % 1;
+@@ -569,6 +606,39 @@ export class Crowd {
+     this.commit();
+   }
+ 
++  // Trainer auf den großen Plätzen (dort Teil der Menge): tut, was sein Typ tut, und geht in seiner Zone auf und ab.
++  coachesMove(t) {
++    for (let i = 0; i < this.crew; i++) {
++      const s = this.slots[i];
++      if (!s.coach || !this.match || !this.scale[i]) continue;
++      const name = this.match.teams[s.team]?.name, h = coachHabit(coachTemper(name), name, t, this.match.coachHeat ?? 0);
++      const to = (Math.sign(-s.x) * (h.at + 1)) / 2, d = to - this.pace[i], step = Math.min(Math.abs(d), PACE / (this.hz ?? 12)); // nur von der Bank weg, höchstens 1 m
++      this.pace[i] += Math.sign(d) * step;
++      if (this.until[i] > t && this.until[i] !== this.calm[i]) continue; // reagiert gerade auf das Spiel
++      (this.type[i] = h.gesture ? TYPE[AS_CROWD[h.gesture]] ?? TYPE.follow : TYPE.follow), (this.delay[i] = 0), (this.until[i] = this.calm[i] = t + 0.4);
++    }
++  }
++
++  // Welle (edge.js WAVE): läuft um den Platz; wen sie erreicht, der springt auf und reißt die Arme hoch.
++  waveStep(t) {
++    const m = this.match;
++    if (!this.lite || !m) return;
++    if (!this.wave) {
++      if (this.waved || !m.score || !waveTime(m, minute90(m), (m.crowd ?? this.n) / Math.max(1, this.n - this.crew))) return;
++      this.waved = true;
++      const hx = Math.max(...this.slots.map((s) => Math.abs(s.x))), hz = Math.max(...this.slots.map((s) => Math.abs(s.z))), way = 4 * (hx + hz), back = variation('wellenlauf', m.seed ?? 1) < 0.5;
++      const list = this.slots.map((s, i) => ({ i, at: around(s.x, s.z, hx, hz) })).filter((o) => o.i >= this.crew && o.i < this.shown && hash(this.slots[o.i].seed, o.i + 311) < WAVE.share).map((o) => ({ i: o.i, at: back ? way - o.at : o.at })).sort((a, b) => a.at - b.at);
++      this.wave = { list, k: 0, from: t, end: way * WAVE.laps };
++    }
++    const w = this.wave, front = (t - w.from) * WAVE.speed;
++    for (; w.k < w.list.length && w.list[w.k].at <= front; w.k++) {
++      const i = w.list[w.k].i;
++      if (this.type[i] === TYPE.booth && this.until[i] > t) continue;
++      (this.type[i] = TYPE.ola), (this.delay[i] = 0), (this.phase[i] = t), (this.until[i] = t + OLA);
++    }
++    if (w.k >= w.list.length) this.wave = null;
++  }
++
+   commit() {
+     this.body.instanceMatrix.needsUpdate = true;
+     this.arms.instanceMatrix.needsUpdate = true;
+@@ -637,6 +707,37 @@ export class Crowd {
+       watch = true;
+     }
+     if (type === TYPE.lean) watch = true;
++    let high = false; // Schal über dem Kopf
++    if (type === TYPE.sad) {
++      // Enttäuschung: erst die Hände an den Kopf, dann sinken Schultern und Arme, der Blick geht nach unten.
++      const k = Math.max(0, Math.min(1, (t - 1.8) / 0.8));
++      lx = rx = -2.4 + (sit ? 1.75 : 2.2) * k;
++      lz = rz = 0.75 - 0.72 * k;
++      lean = 0.05 + (sit ? 0.33 : 0.2) * k;
++    } else if (type === TYPE.scarf) {
++      sit = 0;
++      high = true;
++      lx = rx = -2.95;
++      lz = rz = 0.22;
++      roll = 0.07 * Math.sin(this.time * 2.4); // alle im selben Takt
++      watch = true;
++    } else if (type === TYPE.ola) {
++      const k = Math.sin(Math.PI * Math.max(0, Math.min(1, (this.time - this.phase[i]) / OLA)));
++      if (k > 0.3) sit = 0;
++      lx = rx = -2.85 * k;
++      lz = rz = 0.2 * k;
++    } else if (type === TYPE.folded) {
++      lx = rx = -0.85;
++      lz = rz = -0.6;
++      watch = true;
++    } else if (type === TYPE.protest) {
++      // Reklamieren: Arme seitlich ausgebreitet, schlagen auf und ab.
++      sit = 0;
++      lx = rx = -1.0 + 0.35 * Math.sin(w * 7);
++      lz = rz = 0.7;
++      lean = 0.08;
++      watch = true;
++    }
+     const trip = type === TYPE.booth ? this.boothPose(i, this.time) : null;
+     if (trip) {
+       if (trip.phase !== 'warten') {
+@@ -670,14 +771,14 @@ export class Crowd {
+     turn += this.yaw[i];
+     const drop = sit ? SIT_DROP : 0;
+     const sc = this.scale[i];
+-    this.sit[i] = sit ? SIT_CODE + turn : 0;
++    this.sit[i] = sit ? SIT_CODE + turn : high ? SCARF_CODE : 0;
+     // Sitzende an der Stufenkante; aufgesprungen stehen sie auf dem Boden davor (ohne rise: auf ihrer eigenen Fläche).
+     const fwd = trip || !s.sitting ? 0 : (s.fwd ?? 0) + (!sit && s.rise ? s.out : 0);
+     const up = s.sitting && !sit ? SEAT - (s.rise ?? 0) : 0;
+     // Körper
+     this.e.set(lean, (trip ? trip.facing : s.facing) + turn, roll, 'YXZ');
+     this.q.setFromEuler(this.e);
+-    this.v.set((trip ? trip.x : s.x) + sway + Math.sin(s.facing) * fwd, (trip ? 0 : s.y + up) + bob, (trip ? trip.z : s.z) + Math.cos(s.facing) * fwd);
++    this.v.set((trip ? trip.x : s.x + (s.coach ? this.pace[i] : 0)) + sway + Math.sin(s.facing) * fwd, (trip ? 0 : s.y + up) + bob, (trip ? trip.z : s.z) + Math.cos(s.facing) * fwd);
+     this.s.set(sc, sc, sc);
+     this.m.compose(this.v, this.q, this.s);
+     this.body.setMatrixAt(i, this.m);
+diff --git a/src/render/edge.js b/src/render/edge.js
+new file mode 100644
+index 0000000..347ab78
+--- /dev/null
++++ b/src/render/edge.js
+@@ -0,0 +1,64 @@
++// Leben am Rand (Roadmap 74 i; Schalter MOTION.edge): Trainer je Typ, die Bank springt auf, Welle, Schals und Enttäuschung auf den Rängen. Nur
++// Darstellung, ohne three.js und DOM; nichts wird gewürfelt.
++import { coachCue } from './coaches.js';
++import { variation } from './reactions.js';
++
++// Trainertypen, fest je Verein. quiet – Anteil der Abschnitte, in denen er nur zusieht: Trainer beobachten im Spiel vor allem schweigend und
++// wechseln das mit Anweisungen und Lob ab (Smith & Cushion 2006, PubMed 16492600, sechs Profi-Jugendtrainer; ohne Prozentwerte). pace – so weit läuft
++// er seitlich auf und ab (m), moves – was er tut, stand – Haltung beim Zusehen. Anteile und Strecken sind Spielwerte.
++export const TEMPERS = {
++  ruhig: { share: 0.3, quiet: 0.8, pace: 0, stand: 'arme', moves: ['zeigen', 'ruhig', 'klatschen'] },
++  dirigent: { share: 0.3, quiet: 0.45, pace: 0.7, stand: null, moves: ['deuten', 'zeigen', 'raus', 'ruhig', 'scheuchen'] },
++  antreiber: { share: 0.25, quiet: 0.45, pace: 0.8, stand: null, moves: ['klatschen', 'call', 'raus', 'geballt'] },
++  tobend: { share: 0.15, quiet: 0.3, pace: 1, stand: null, moves: ['schimpfen', 'abwinken', 'call', 'reklamieren', 'frust'] },
++};
++export function coachTemper(name) {
++  let r = variation('trainertyp', name);
++  return Object.keys(TEMPERS).find((t) => (r -= TEMPERS[t].share) < 0) ?? 'ruhig';
++}
++
++// Was er in Ruhe gerade tut: Geste und wie weit er seitlich steht (−1…1 mal pace). Alle SPAN s etwas Neues, die Geste dauert ACT s.
++const SPAN = 4.5, ACT = 2.2;
++export function coachHabit(temper, name, t, heat = 0) {
++  const o = TEMPERS[temper], k = Math.floor(t / SPAN), u = variation('gerade', name, k), quiet = o.quiet * (heat >= 2 ? 0.6 : 1); // hitziges Duell: weniger Ruhe
++  const at = o.pace * (2 * variation('schritt', name, Math.floor(k / 2)) - 1);
++  if (u < quiet) return { gesture: k % 3 ? o.stand : null, at };
++  return { gesture: t - k * SPAN < ACT ? o.moves[Math.floor(((u - quiet) / (1 - quiet)) * o.moves.length)] : null, at };
++}
++
++// Reaktion je Typ: Der Ruhige ballt nur kurz die Faust, der Antreiber klatscht nach dem Gegentor, der Tobende macht aus allem eine große Szene.
++const SWAP = {
++  ruhig: { faust: 'geballt', abwinken: 'kopfschuetteln', reklamieren: 'arme', schimpfen: 'reklamieren', haende: 'kopfschuetteln' },
++  dirigent: { kopfschuetteln: 'ruhig' },
++  antreiber: { kopfschuetteln: 'klatschen' },
++  tobend: { kopfschuetteln: 'schimpfen', reklamieren: 'schimpfen', geballt: 'faust' },
++};
++const LONG = { ruhig: 0.7, tobend: 1.4 };
++export const temperCue = (temper, cue) => (!cue || cue.prio >= 4 ? cue : { ...cue, gesture: SWAP[temper][cue.gesture] ?? cue.gesture, time: cue.time * (LONG[temper] ?? 1) });
++
++// Gesten der Trainerfigur → Bewegung einer Zuschauer-Figur (crowd.js TYPE): Betreuer auf der Bank und Trainer auf den großen Plätzen.
++export const AS_CROWD = {
++  faust: 'cheer', geballt: 'clap', klatschen: 'clap', haende: 'head', kopfschuetteln: 'sad', frust: 'head', zeigen: 'point', deuten: 'point', call: 'wave', scheuchen: 'wave', raus: 'wave',
++  ruhig: 'protest', arme: 'folded', abwinken: 'protest', reklamieren: 'protest', schimpfen: 'protest', unschuld: 'protest', abgang: 'protest',
++};
++// Bank: Alle reagieren wie ein Trainer ohne eigenen Typ, nach dem Gegentor sinken sie zusammen. share – so viele machen mit (Spielwert).
++export function benchCue(team, e, teamOf, heat, shotTeam) {
++  const cue = coachCue(team, e, teamOf, heat, shotTeam);
++  if (!cue || e.type === 'coachclash' || e.type === 'coachcard') return null;
++  const lost = e.type === 'goal' && cue.gesture !== 'faust';
++  return { kind: lost ? 'sad' : AS_CROWD[cue.gesture], share: cue.gesture === 'faust' ? 1 : cue.prio >= 2 ? 0.6 : 0.4, dur: cue.gesture === 'faust' ? 4.5 : lost ? 6 : cue.time };
++}
++
++// Welle: läuft mit 12 m/s um den Platz, 6 bis 12 m breit (Farkas, Helbing & Vicsek 2002, Nature 419, 131–132); Richtung mal so, mal so (Farkas & Vicsek 2006:
++// 7 von 15 im Uhrzeigersinn). Häufigkeit, Zeitpunkt und Anteil sind Spielwerte: höchstens eine je Spiel, zweite Hälfte ab Minute from, wenn es deutlich steht
++// (lead Tore) und Leute für fill der gezeigten Plätze da sind (Besucherzahl, nicht die von der Grafikstufe gezeigten).
++export const WAVE = { speed: 12, width: 9, from: 55, lead: 2, fill: 0.6, share: 0.85, laps: 1 };
++export const waveTime = (m, minute, filled) => m.half === 2 && m.phase === 'play' && !m.extra && minute >= WAVE.from + 20 * variation('welle', m.seed ?? 1) && Math.abs(m.score[0] - m.score[1]) >= WAVE.lead && filled >= WAVE.fill;
++// Weg am Rechteck der Ränge entlang (halbe Maße hx, hz) bis zu einem Platz (m), 0 … 4 (hx + hz).
++export function around(x, z, hx, hz) {
++  const k = Math.max(Math.abs(x) / hx, Math.abs(z) / hz) || 1, u = x / k, v = z / k;
++  if (u >= hx - 1e-6) return v + hz;
++  if (v >= hz - 1e-6) return 2 * hz + (hx - u);
++  if (u <= -hx + 1e-6) return 2 * hz + 2 * hx + (hz - v);
++  return 4 * hz + 2 * hx + (u + hx);
++}
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 0aed288..5224dba 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -19,7 +19,8 @@
+ //   shot – eigener Schussstil je Spieler (style.js kickStyle).
+ //   talk – Gesten im laufenden Spiel, je nach Typ (render/talk.js).
+ //   quiet – zwischen den Szenen: Stutzen, Trikot, Schweiß, Hände auf den Knien (render/quiet.js); Handschlag nach dem Abpfiff (render/handshake.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true };
++//   edge – Rand: Trainer je Typ, Bank springt auf, Welle, Schals, Enttäuschung (render/edge.js, crowd.js).
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: false };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/tests/rand.test.js b/tests/rand.test.js
+new file mode 100644
+index 0000000..54e6814
+--- /dev/null
++++ b/tests/rand.test.js
+@@ -0,0 +1,115 @@
++import * as THREE from 'three';
++import { afterEach, beforeAll, describe, expect, it } from 'vitest';
++import { createRng } from '../src/core/rng.js';
++import { around, benchCue, coachHabit, coachTemper, temperCue, TEMPERS, WAVE, waveTime } from '../src/render/edge.js';
++import { buildCrowd, spectatorSlot } from '../src/render/crowd.js';
++import { setCurrentQuality } from '../src/render/quality.js';
++import { benchSeats } from '../src/render/bench.js';
++import { coachCue } from '../src/render/coaches.js';
++import { MOTION } from '../src/render/player/motion.js';
++import { PITCHES } from '../src/sim/pitch.js';
++
++// Leben am Rand (Roadmap 74 i): Trainertypen, Bank, Welle, Schals, Enttäuschung.
++beforeAll(() => {
++  globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => ({ fillRect() {}, set fillStyle(v) {} }) }) };
++});
++const was = MOTION.edge;
++afterEach(() => (MOTION.edge = was));
++const TYPE = { idle: 0, clap: 1, cheer: 2, head: 6, sad: 12, scarf: 13, ola: 14 };
++const names = Array.from({ length: 400 }, (_, i) => `Verein ${i}`);
++
++// Ränge auf allen vier Seiten, 560 Leute, dazu beide Bänke.
++function ring(on, cap = 560) {
++  MOTION.edge = on;
++  const root = new THREE.Group(), rng = createRng(5);
++  for (let i = 0; i < 160; i++) for (const s of [-1, 1]) root.add(spectatorSlot(rng, { x: -56 + i * 0.7, z: s * 40, sitting: true, y: 0.5, rise: 0.4 }));
++  for (let i = 0; i < 120; i++) for (const s of [-1, 1]) root.add(spectatorSlot(rng, { x: s * 60, z: -35 + i * 0.58, sitting: true, y: 0.5, rise: 0.4 }));
++  return buildCrowd(root, 'stadion', cap, benchSeats(PITCHES.grossfeld));
++}
++const match = () => ({ seed: 3, crowd: 5000, homeTeam: 0, half: 1, phase: 'play', time: 0, duration: 480, score: [0, 0], teams: [{ name: 'A', kit: { shirt: 0xc0392b } }, { name: 'B', kit: { shirt: 0x2c4f8a } }], weather: null, pitch: PITCHES.grossfeld, ball: { pos: { x: 0, y: 0, z: 0 } }, players: [], bench: [[], []], events: [] });
++const of = (c, type) => Array.from({ length: c.shown }, (_, i) => i).filter((i) => c.type[i] === type && c.until[i] > c.time);
++
++describe('Rand', () => {
++  it('Trainertypen: fest je Verein, alle kommen vor; ruhige sehen meist zu, tobende selten', () => {
++    const n = {};
++    for (const name of names) (n[coachTemper(name)] = (n[coachTemper(name)] ?? 0) + 1), expect(coachTemper(name)).toBe(coachTemper(name));
++    for (const t of Object.keys(TEMPERS)) expect(n[t] / names.length).toBeCloseTo(TEMPERS[t].share, 1);
++    const busy = (t) => names.reduce((a, name, i) => a + (coachHabit(t, name, i * 4.5 + 1).gesture && coachHabit(t, name, i * 4.5 + 1).gesture !== TEMPERS[t].stand ? 1 : 0), 0) / names.length;
++    expect(busy('ruhig')).toBeLessThan(busy('dirigent'));
++    expect(busy('dirigent')).toBeLessThan(busy('tobend'));
++    for (const name of names) expect(Math.abs(coachHabit('tobend', name, 33).at)).toBeLessThanOrEqual(TEMPERS.tobend.pace);
++  });
++
++  it('nach dem Gegentor reagiert jeder Typ anders; der Zusammenstoß bleibt, wie er ist', () => {
++    const goal = coachCue(0, { type: 'goal', team: 1 }, () => 1);
++    expect(new Set(Object.keys(TEMPERS).map((t) => temperCue(t, goal).gesture)).size).toBe(4);
++    const clash = coachCue(0, { type: 'coachclash' }, () => 0);
++    for (const t of Object.keys(TEMPERS)) expect(temperCue(t, clash)).toBe(clash);
++    expect(benchCue(0, { type: 'goal', team: 0 }, () => 0, 0, null)).toMatchObject({ kind: 'cheer', share: 1 });
++    expect(benchCue(1, { type: 'goal', team: 0 }, () => 0, 0, null).kind).toBe('sad');
++  });
++
++  it('eigenes Tor: die ganze Bank springt auf, die andere sinkt zusammen', () => {
++    const c = ring(true), m = match();
++    c.setMatch(m);
++    m.events = [{ type: 'goal', team: 0 }];
++    c.handleEvents(m);
++    const seats = c.slots.slice(0, c.crew).map((s, i) => ({ s, i })).filter(({ s }) => s.person);
++    expect(seats.length).toBeGreaterThan(4);
++    for (const { s, i } of seats) if (s.team === 0) expect(c.type[i]).toBe(TYPE.cheer);
++    expect(seats.filter(({ s, i }) => s.team === 1 && c.type[i] === TYPE.sad).length).toBeGreaterThan(0);
++    expect(of(c, TYPE.sad).length).toBeGreaterThan(c.shown * 0.1); // Anhänger des Gegners
++  });
++
++  it('Schals: zum Anpfiff nur, wer einen trägt', () => {
++    const c = ring(true);
++    c.setMatch(match());
++    const up = of(c, TYPE.scarf);
++    expect(up.length).toBeGreaterThan(20);
++    for (const i of up) expect(c.scarf[i]).toBe(1);
++    for (let k = 0; k < 30; k++) c.update(0.1);
++    expect(up.some((i) => c.sit[i] > 9)).toBe(true);
++  });
++
++  it('Welle: läuft einmal mit 12 m/s um den Platz, nur ein schmaler Streifen steht, höchstens eine je Spiel', () => {
++    const c = ring(true), m = match();
++    c.setMatch(m);
++    Object.assign(m, { half: 2, time: 460, score: [3, 0] });
++    const at = [], seen = new Set();
++    let most = 0;
++    for (let t = 0; t < 45; t += 0.1) {
++      c.update(0.1);
++      const now = of(c, TYPE.ola);
++      now.forEach((i) => seen.add(i));
++      most = Math.max(most, now.length);
++      if (c.wave) at.push([c.time, c.wave.k]);
++    }
++    const way = 4 * (60 + 40);
++    expect(at.at(-1)[0] - at[0][0]).toBeGreaterThan((way / WAVE.speed) * 0.85);
++    expect(at.at(-1)[0] - at[0][0]).toBeLessThan((way / WAVE.speed) * 1.15);
++    expect(seen.size / (c.shown - c.crew)).toBeGreaterThan(0.75);
++    expect(most / c.shown).toBeLessThan(0.08);
++    expect(c.wave).toBe(null); // keine zweite
++    expect(waveTime({ ...m, score: [1, 0] }, 80, 1)).toBe(false);
++    expect(waveTime(m, 80, 0.3)).toBe(false);
++    setCurrentQuality('ANDROID_LOW'); // zeigt weniger Leute – die Welle läuft trotzdem, bei fast leeren Rängen nicht
++    for (const [crowd, runs] of [[5000, true], [100, false]]) {
++      const d = ring(true), q = { ...match(), crowd };
++      d.setMatch(q);
++      Object.assign(q, { half: 2, time: 460, score: [3, 0] });
++      for (let t = 0; t < 1; t += 0.1) d.update(0.1);
++      expect(d.waved).toBe(runs);
++    }
++    setCurrentQuality('PC_HIGH');
++    expect([around(10, 0, 10, 5), around(0, 5, 10, 5), around(-10, 0, 10, 5), around(0, -5, 10, 5)]).toEqual([5, 20, 35, 50]);
++  });
++
++  it('Schalter aus: nichts davon, dieselbe Geometrie wie vorher', () => {
++    const c = ring(false), m = match(), n = c.body.geometry.attributes.position.count;
++    c.setMatch(m);
++    Object.assign(m, { half: 2, time: 460, score: [3, 0], events: [{ type: 'goal', team: 0 }] });
++    c.handleEvents(m);
++    for (let k = 0; k < 60; k++) c.update(0.1), Array.from(c.type).forEach((x) => expect(x).toBeLessThan(12));
++    expect(ring(true).body.geometry.attributes.position.count - n).toBe(6); // der Schal: zwei Dreiecke
++  });
++});
+-- 
+2.43.0
+
