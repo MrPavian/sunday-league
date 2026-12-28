@@ -45,7 +45,7 @@ import { resolveEvent } from '../career/events.js';
 import { legacy, resolveLegacy, stepDown, succeed, successionCandidates } from '../career/legacy.js';
 import { releaseNumber, setNumber } from '../career/numbers.js';
 import { acceptNatCoach, declineNatCoach, quitNatCoach, togglePick } from '../career/natcoach.js';
-import { fireCoach, setPresidentGoal } from '../career/president.js';
+import { fireCoach, firstHire, setPresidentGoal } from '../career/president.js';
 import { isPresident } from '../career/personal.js';
 import { askWirt, buyRound, playDart, setTactic, talk } from '../career/pub.js';
 import { poachKid, setYouthFocus } from '../career/academy.js';
@@ -239,6 +239,7 @@ export class Clubhouse {
         this.crestYear = null;
         this.tab = 'home';
         this.h.onChange();
+        if (firstHire(this.career)) return this.h.onHireCoach(false); // als Präsident begonnen: gleich den ersten Trainer einstellen
       } else if (action === 'saveClub') {
         const res = updateClub(this.career, this.draft);
         this.clubNote = res === 'nocash' ? tr(`Zu wenig in der Kasse – ein neuer Trikotsatz kostet ${kitPrice(this.career)} €.`, `Not enough in the kitty – a new kit costs €${kitPrice(this.career)}.`) : tr('Bestellt!', 'Ordered!');
@@ -839,14 +840,14 @@ export class Clubhouse {
       const answer = (yes) => {
         if (yes) startTutorial(c);
         else stopTutorial(c);
-        this.tab = CLUB_STEPS()[0].tab;
+        this.tab = CLUB_STEPS(c)[0].tab;
         this.h.onChange();
         this.render();
       };
-      return this.tut.show(OFFER_STEP(), { onNext: () => answer(true), onStop: () => answer(false), nextLabel: tr('Ja, gern', 'Yes, please'), stopLabel: tr('Nein, danke', 'No, thanks') });
+      return this.tut.show(OFFER_STEP(c), { onNext: () => answer(true), onStop: () => answer(false), nextLabel: tr('Ja, gern', 'Yes, please'), stopLabel: tr('Nein, danke', 'No, thanks') });
     }
     if (!tutorialActive(c, 'club')) return this.tut.hide();
-    const steps = CLUB_STEPS();
+    const steps = CLUB_STEPS(c);
     const i = Math.min(c.tutorial.club, steps.length - 1);
     this.tut.show(steps[i], {
       index: i,

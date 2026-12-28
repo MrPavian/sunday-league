@@ -37,9 +37,11 @@ export const coachAway = (c) => (c.coach?.awayWeeks ?? 0) > 0;
 export const trainingLocked = (c) => coachAway(c) || (c.coach?.noTraining ?? 0) > 0;
 export const isCoach = (c, idx) => idx != null && c.coach?.idx === idx;
 // Startmodus (ROADMAP 11.9): 'player' = Spielertrainer (alte Spielstände), 'coachOnly' = Nur Trainer ohne eigene Spielerfigur im Kader.
+// Wer als Präsident beginnt (ROADMAP 78), ist ebenfalls 'coachOnly' und sitzt von Anfang an im Präsidium (startedAsPresident).
 export const coachMode = (c) => c.coach?.mode ?? 'player';
 // Nach dem Traineramt: Der eigene Mensch sitzt im Präsidium, ein eingestellter Trainer steht an der Linie (president.js).
 export const isPresident = (c) => c.coach?.office === 'president';
+export const startedAsPresident = (c) => !!c.coach?.bornPresident;
 
 export function adjustPatience(c, d) {
   if (c.coach) c.coach.patience = clamp100(c.coach.patience + d);
@@ -159,7 +161,7 @@ export function initCoach(career, input = null) {
     const children = (input.children ?? []).slice(0, 3).map((k) => ({ name: k.name || 'Kind', age: Math.max(0, Math.min(25, Math.round(k.age ?? 5))), sex: k.sex === 'w' ? 'w' : 'm', idx: null }));
     career.coach = {
       idx,
-      mode: input.mode === 'coachOnly' ? 'coachOnly' : 'player',
+      mode: input.mode === 'coachOnly' || input.mode === 'president' ? 'coachOnly' : 'player',
       custom: true,
       first: input.first,
       last: input.last,
@@ -174,6 +176,7 @@ export function initCoach(career, input = null) {
       awayWeeks: 0,
       noTraining: 0,
       flags: {},
+      ...(input.mode === 'president' && { office: 'president', bornPresident: true, presidentSince: 1 }), // den ersten Trainer stellt er selbst ein (president.js)
     };
     // Nur Trainer: Die Figur existiert (Name, Aussehen, Alter), steht aber nie im Kader – wie nach den Schuhen an den Nagel.
     if (career.coach.mode !== 'coachOnly') club.squad.push(idx);

@@ -1150,6 +1150,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     c. **Zu klären:** Reicht die Startkasse für den ersten Trainer (alle Schwierigkeitsgrade)? Alter und Angaben zur Person des Präsidenten,
        Einführung und Tipps für die Rolle, Abwahl schon in der ersten Saison, Rückweg auf die Trainerbank (`clubchange.js`).
     d. **Prüfen:** je Rolle eine ganze Saison durchspielen, Spielstand laden, Deutsch und Englisch, alte Spielstände unverändert.
+    ✅ **Gebaut 2026-12-28** (`personal.js` `startedAsPresident`, `president.js` `firstHire`, `CoachCreator.js`, `CoachHire.js`, `Tutorial.js`,
+    Test `startpraesident`): dritte Karte „Präsident“; nach der Gründung kommen gleich drei Bewerber, die Startkasse reicht in allen
+    Schwierigkeitsgraden (60 Karrieren gerechnet). Keine alte Ära, eigene Texte und Einführung. Wer als Präsident begonnen hat und abgewählt
+    wird, führt auch den neuen Verein als Präsident. Alter wie beim Trainer 25 bis 70 (Spielwert).
 79. **Lebenswege: Abschied, Krankheit, Sportinvalidität, Psyche** (L, Nutzerwunsch 2026-12-27; nach der Alterung aus dem Master-Test):
     Menschen im Verein werden alt, krank und sterben auch einmal. Selten, ruhig erzählt, und der Verein hält zusammen.
     **Gibt es schon:** sieben Verletzungsarten bis zum Kreuzbandriss, danach Sportinvalidität mit neuem Amt im Verein (`injuries.js`,

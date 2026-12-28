@@ -23,7 +23,7 @@ import { adjustMood } from './events.js';
 import { book } from './finances.js';
 import { coachPlaying, hangUpBoots, legacy } from './legacy.js';
 import { COACH5 } from './opponents.js';
-import { isPresident } from './personal.js';
+import { coachName, isPresident, startedAsPresident } from './personal.js';
 import { chronicle } from './sagas.js';
 import { promoteProspect } from './youth.js';
 
@@ -41,6 +41,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 export const hasCoach = (c) => !!c.hired;
 export const vacant = (c) => isPresident(c) && !c.hired;
+// Als Präsident begonnen (ROADMAP 78) und noch nie einen Trainer eingestellt: Es gibt keine Trainerzeit, die zu Ende geht.
+export const firstHire = (c) => vacant(c) && startedAsPresident(c) && !c.hiredCount;
 export const hiredAge = (c) => (c.hired ? c.hired.age + Math.max(0, (c.season ?? 1) - c.hired.since) : null);
 export const weeklySalary = (c) => c.hired?.salary ?? 0;
 export const severance = (c) => (c.hired ? Math.round(c.hired.salary * SEVERANCE_WEEKS) : 0);
@@ -207,6 +209,7 @@ export function appointCoach(c, cand) {
   const L = legacy(c);
   const first = !isPresident(c);
   if (first && !L.choosing) return { ok: false, reason: 'notchoosing' }; // erst Rücktritt bzw. Schuhe-Entscheidung (legacy.js)
+  const opening = firstHire(c);
   const oldName = first ? becomePresident(c, cand) : null;
   const fee = hireFee(c, cand);
   if (fee) book(c, tr(`Handgeld Trainer ${cand.name}`, `Signing-on fee, manager ${cand.name}`), -fee);
@@ -240,7 +243,9 @@ export function appointCoach(c, cand) {
     ? tr(`Neue Ära: ${cand.name} (${cand.age}) ist der neue Trainer. ${oldName} sitzt ab jetzt im Präsidium und sieht sich die Spiele von der Tribüne an.`, `New era: ${cand.name} (${cand.age}) is the new manager. ${oldName} now sits in the president's office and watches the games from the stand.`)
     : tr(`${cand.name} (${cand.age}) ist der neue Trainer.`, `${cand.name} (${cand.age}) is the new manager.`);
   L.notes.push(text);
-  (c.pendingNews ??= []).push(first
+  (c.pendingNews ??= []).push(opening
+    ? tr(`Kreisblatt: ${humanClub(c).name} hat einen Trainer. Präsident ${coachName(c)} holt ${cand.name} (${cand.age}), Spielstil „${STYLES[cand.style].label}“. Sein Motto: „${cand.pitch}“`, `District Gazette: ${humanClub(c).name} have a manager. President ${coachName(c)} brings in ${cand.name} (${cand.age}), style "${STYLES[cand.style].label}". His motto: "${cand.pitch}"`)
+    : first
     ? tr(`Kreisblatt: ${oldName} gibt die Linie ab und führt den Verein als Präsident. Neuer Trainer: ${cand.name} (${cand.age}), Spielstil „${STYLES[cand.style].label}“. Sein Motto: „${cand.pitch}“`, `District Gazette: ${oldName} hands over the touchline and runs the club as president. New manager: ${cand.name} (${cand.age}), style "${STYLES[cand.style].label}". His motto: "${cand.pitch}"`)
     : tr(`Kreisblatt: ${cand.name} (${cand.age}) ist der neue Trainer.`, `District Gazette: ${cand.name} (${cand.age}) is the new manager.`));
   chronicle(c, tr(`${cand.name} wird Trainer (Spielstil: ${STYLES[cand.style].label}).`, `${cand.name} becomes manager (style: ${STYLES[cand.style].label}).`));
