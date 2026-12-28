@@ -1,0 +1,367 @@
+From 2ccf29771b050c77cc1eaced3622d86217c40f92 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 15:32:40 +0000
+Subject: [PATCH 43/43] =?UTF-8?q?Bewegungen:=20Kopfball=20mit=20Ziel=20(Te?=
+ =?UTF-8?q?il=20=E2=80=9Ehead=E2=80=9C,=20aus)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Aus der Flugbahn wird bis 0,45 s vorher berechnet, wann und wo der Ball in
+Reichweite kommt. Der Spieler springt so hoch wie nötig (freier Fall), tiefe
+Bälle nimmt er ohne Sprung, die Stirn trifft den Ball (Lücke im Median 52 cm
+→ 1 cm, 52 aufgezeichnete Kopfbälle). Er dreht sich erst nach dem Kopfball in
+die neue Richtung statt im selben Bild. Nur Darstellung, Teil aus.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |   5 +-
+ src/render/MatchView.js      |   7 +-
+ src/render/player/animate.js |  18 ++++--
+ src/render/player/header.js  | 122 +++++++++++++++++++++++++++++++++++
+ src/render/player/motion.js  |   3 +-
+ src/render/player/poses.js   |   1 +
+ tests/bewegung.test.js       |  35 ++++++++++
+ 7 files changed, 184 insertions(+), 7 deletions(-)
+ create mode 100644 src/render/player/header.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index b606dae..621a700 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1091,13 +1091,16 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     | Knie im Sprint zu wenig gebeugt, Abdruck zu kurz | 114° / −21° (echt 148° / −29°) | offen | – |
+     | Füße rutschen im Zweikampf mit (2,5 / 5 m/s), auch bei Rempler und Kurvenlage | 39 / 97 cm | 0 | `touch` |
+     | Flache Annahme: Fuß geht erst nach der Berührung zum Ball und schleift (2,5 / 5 m/s) | 60 / 68 cm | Fuß ist bei der Berührung am Ball, 20 / 0 cm | `touch` |
++    | Kopfball: feste Bewegung, Stirn trifft den Ball nicht (52 Kopfbälle, drei Plätze) | Lücke im Median 52 cm, 20 von 52 ganz ohne Absprung | 1 cm, alle mit Vorlauf; Sprunghöhe nach dem Ball, freier Fall | `head` |
++    | Kopfball: Figur dreht sich im Bild der Berührung schlagartig, Hüfte ruckt (Median) | 7,6 m/s je Bild | dreht 0,35 s später weich; 1,6 m/s je Bild | `head` |
+     | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
+ 
+     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
+     21:167); tiefster Punkt in der Mitte des Bodenkontakts Hobara 2013 (PMC3786338); Gelenkwinkel im Sprint Miyashiro u. a. 2019
+     (PMC7739839), Clark u. a. 2025 (Front Sports Act Living 7:1535798); Armhaltung Yegian u. a. 2019 (J Exp Biol 222:jeb197228, nur
+     Richtung). Ausschlag der Ellbogen, eigener Stand und Vorlauf der Annahme (0,14 s) sind Spielwerte; Abstand des Balls bei der
+-    Berührung 0,55 m gemessen (446 Annahmen, drei Plätze). Danach: Kopfball, Grätsche und Sturz,
++    Berührung 0,55 m gemessen (446 Annahmen, drei Plätze). Kopfball: Reichweite und Mindesthöhe des Balls
++    aus der Simulation, Steigen und Fallen mit 9,81 m/s², Neigung und Knietiefe Spielwerte. Danach: Grätsche und Sturz,
+     Torwart, Antritt/Bremsen/Drehen, Sprint, Jubel, Schiri, Trainer.
+ 
+ **D – Zum Schluss**
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 3775d31..1cc8c0c 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -9,6 +9,7 @@ import { plannedSurface } from '../sim/footwork.js';
+ import { BallView } from './BallView.js';
+ import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
+ import { BACKSTEP, bodyYaw } from './player/heading.js';
++import { browHeight, newHeader, planHeader } from './player/header.js';
+ import { MOTION } from './player/motion.js';
+ import { assistantsOn, fourthOn } from '../sim/officials.js';
+ import { screenSpot, varOn } from '../sim/var.js';
+@@ -1171,6 +1172,8 @@ export class MatchView {
+       // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.
+       if (p.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
+       m.kickSeen = p.kickAnim;
++      const headHit = p.headAnim > 0 && !(m.lastHeadAnim > 0);
++      if (MOTION.head && headHit) (m.heelYaw = m.group.rotation.y), (m.heelT = 0); // Kopfball: ebenso, erst köpfen, dann drehen
+       if (m.heelYaw != null) {
+         m.heelT += dt;
+         if (m.heelT >= HEEL_HOLD + HEEL_TURN) m.heelYaw = null;
+@@ -1220,7 +1223,8 @@ export class MatchView {
+       this.kickPrep(p, m, match.ball, dt);
+       this.keeperDuck(p, m, match.ball, dt);
+       // Kopfball beginnt: wie weit er vorher abgesprungen war, bestimmt die Sprunghöhe danach.
+-      if (p.headAnim > 0 && !(m.lastHeadAnim > 0)) m.headJump = Math.min(1, (m.headPrepPeak ?? 0) * 1.4);
++      if (MOTION.head && p.role !== 'gk') planHeader((m.header ??= newHeader()), p, match.ball, { angle, hit: headHit, busy: p.kickAnim > 0 || !!m.ctrl, stand: browHeight(m), dt: sdt });
++      if (headHit) m.headJump = Math.min(1, (m.headPrepPeak ?? 0) * 1.4);
+       m.lastHeadAnim = p.headAnim;
+       m.headPrepPeak = Math.max(m.headPrep, (m.headPrepPeak ?? 0) - dt * 3);
+       if (m.hitInfo && m.hitInfo.t < 1) m.hitInfo.t = Math.min(1, m.hitInfo.t + dt / 0.35);
+@@ -1284,6 +1288,7 @@ export class MatchView {
+       // Ballannahme läuft (CTRL_T Sekunden), Mauer springt mit dem Freistoß (WALL_T Sekunden).
+       if (m.ctrl && (m.ctrl.t += dt / (m.ctrl.kind === 'fuss' ? FOOT_T : CTRL_T)) >= 1) m.ctrl = null;
+       o.ctrl = p.state === 'normal' ? m.ctrl : null;
++      o.head = MOTION.head ? m.header ?? null : null;
+       o.reach = MOTION.touch ? this.receive(p, m, match, angle, dt) : null;
+       if (m.misc && (m.misc.t += dt / MISC_T) >= 1) m.misc = null;
+       o.misc = p.state === 'normal' ? m.misc : null;
+diff --git a/src/render/player/animate.js b/src/render/player/animate.js
+index 1fb574b..5e6ab03 100644
+--- a/src/render/player/animate.js
++++ b/src/render/player/animate.js
+@@ -2,6 +2,7 @@ import { paintTile } from './atlas.js';
+ import { HIDDEN } from './bones.js';
+ import { gestureLayer, celebrateLayer } from './gestures.js';
+ import { groundLayer } from './ground.js';
++import { headerAim, headerDip, headerTurn } from './header.js';
+ import { catchPose, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDuckLayer, keeperFumbleLayer, keeperJumpLayer, keeperPunchLayer, keeperReadyLayer, keeperThrowLayer } from './keeper.js';
+ import { setFace } from './model.js';
+ import { MOTION } from './motion.js';
+@@ -130,7 +131,12 @@ function holdLayer(st) {
+ }
+ 
+ function headerLayer(st) {
+-  const { bn, headAnim, headPrep, headJump } = st;
++  const { bn, model, headAnim, headPrep, headJump, head } = st;
++  if (head) {
++    if (head.on || head.w > 0) headerAim(model, head);
++    if (head.on) st.face = 'effort';
++    return;
++  }
+   if (headAnim > 0 || headPrep > 0) {
+     // Kopfball: Anlauf und Absprung (Knie federn kurz ein, dann strecken sich die Beine, ein Knie zieht hoch, die Arme
+     // schwingen mit) → Oberkörper und Kopf zurück → nach vorn schnappen → KONTAKT bei t = 0,5 (höchster Punkt, Kopf schnellt
+@@ -294,11 +300,14 @@ function fooledLayer(st) {
+ const duelTurn = (dir) => Math.max(-0.7, Math.min(0.7, dir - (dir >= 0 ? 1.5708 : -1.5708)));
+ 
+ // Hüfte verstellen, bevor die Füße aufsetzen (MOTION.touch, poses.js locomotion): Zweikampf, Rempler und Kurvenlage wie in den Schichten.
+-function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll) {
++function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head) {
+   const d = duel > 0 && !dive ? duel : 0, h = hit && !dive ? Math.sin(Math.min(1, hit.t) * Math.PI) : 0, on = MOTION.touch && state === 'normal';
+   model.hipY = on ? (0.06 + 0.03 * duelPush) * d + 0.03 * h : 0;
+   model.hipTurn = on ? -0.3 * duelTurn(duelDir) * d - (h ? 0.12 * h * hit.side : 0) : 0;
+   model.hipRoll = on ? 0.4 * roll : 0;
++  model.hipX = head?.sx ?? 0;
++  model.hipZ = head?.sz ?? 0;
++  if (head) (model.hipY += headerDip(head)), (model.hipTurn += headerTurn(head));
+ }
+ 
+ function duelLayer(st) {
+@@ -523,7 +532,7 @@ const st = {};
+ // nach rechts), duelShield 0…1 (Ball abschirmen: Rücken zum Gegner) und duelPush 0…1 (Kontakt: kurzer Stoß).
+ // Fouls: act (Name der Pose, ACTS), actT (Sekunden seit dem Foul), actS (Seite ±1), actVr (Variation 0…1, nie Zufall), actW (Überblendung 0…1);
+ // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
+-export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, alert = 0, slideT = -1, ctrl = null, reach = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, misc = null }) {
++export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, misc = null }) {
+   const bn = model.bones;
+   resetPose(model);
+   model.bones.hood.scale.setScalar(HIDDEN);
+@@ -531,7 +540,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
+   model.calm = state === 'normal' && !act && !dive && !(slideT >= 0) ? Math.min(1, (model.calm ?? 1) + dt / 0.3) : 0;
+   const busy = gesture || kickPrep > 0 || kickAnim > 0; // Geste oder Schuss: Gewicht wieder in die Mitte, nur die Füße bleiben stehen
+   model.own = Math.max(0, Math.min(1, (model.own ?? (busy ? 0 : 1)) + (busy ? -dt / 0.12 : dt / 0.3)));
+-  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll);
++  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head);
+   const s = locomotion(model, speed, dt, carry, alert);
+   st.model = model;
+   st.bn = bn;
+@@ -554,6 +563,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
+   st.headJump = headJump;
+   st.hit = hit;
+   st.reach = reach;
++  st.head = head;
+   st.duck = duck;
+   st.faceHint = faceHint;
+   st.tired = tired;
+diff --git a/src/render/player/header.js b/src/render/player/header.js
+new file mode 100644
+index 0000000..d1734a8
+--- /dev/null
++++ b/src/render/player/header.js
+@@ -0,0 +1,122 @@
++// Kopfball mit Ziel (motion.js head): Die Ansicht berechnet aus der Flugbahn, wann und wo der Ball in Reichweite kommt; der Spieler geht in
++// die Knie, springt so hoch wie nötig (Steigen und Fallen mit der Erdbeschleunigung, Berührung am höchsten Punkt), holt mit dem Oberkörper
++// aus und bringt die Stirn an den Ball. Bälle unter Stirnhöhe nimmt er ohne Sprung. Nur Darstellung.
++// Vorher spielte eine feste Bewegung ab: Die Stirn war bei der Berührung im Median 52 cm vom Ball entfernt (25 Kopfbälle, Rasenplatz).
++import { Vector3 } from 'three';
++import { armTo, clamp01, legTo, lerp, smooth } from './poses.js';
++
++const G = 9.81, BALL = 0.11, REACH = 0.7, NEAR = 0.95, LOW = 1.35; // Ballradius; Reichweite und Mindesthöhe der Simulation (actions.js headerTouch); NEAR:
++// so knapp vorbei gilt noch als kommend, der Spieler läuft ja noch zum Ball (Spielwert)
++const BROW = [0, 0.17, 0.12], TRUNK = 0.75; // Stirn vom Kopfgelenk aus, Gelenk des Oberkörpers → Stirn (m, model.js)
++// Spielwerte: so früh sieht er den Ball kommen (s), Knie beugen vor dem Absprung und nach der Landung (s, m), höchster Sprung (m, passt zur
++// Reichweite der Simulation), Neigung des Oberkörpers vor/zurück/seitlich (rad), Verlagern der Hüfte (m).
++const HEAD = { see: 0.45, dip: 0.16, land: 0.28, deep: 0.1, max: 0.5, fwd: 0.75, back: 0.45, side: 0.5, shift: 0.2 };
++const cap = (x, a, b) => Math.max(a, Math.min(b, x));
++
++export const newHeader = () => ({ on: false, done: false, t: 0, h: 0, up: 0, low: 0, far: 0, fix: 0, w: 0, x: 0, y: 0, z: 0, sx: 0, sz: 0, foot: null });
++// Höhe über dem Boden t s nach der Berührung (davor negativ).
++const rise = (H, t) => (Math.abs(t) < H.up ? H.h - (G * t * t) / 2 : 0);
++
++// Zeit (s), bis der Ball in Kopfballreichweite von p ist; -1 = kommt nicht.
++function meet(p, b, top) {
++  if (b.holder || b.pos.y < 1 || p.kickCooldown > 0) return -1;
++  const x = b.pos.x - p.pos.x, z = b.pos.z - p.pos.z, vx = b.vel.x - p.vel.x, vz = b.vel.z - p.vel.z, a = vx * vx + vz * vz, h = x * vx + z * vz, d2 = x * x + z * z;
++  if (d2 > REACH * REACH && a < 1) return -1;
++  const miss = a < 1 ? 0 : Math.sqrt(Math.max(0, d2 - (h * h) / a)), R = Math.max(REACH, miss + 0.02);
++  if (R > NEAR) return -1;
++  const near = d2 - R * R, root = Math.max(0, h * h - a * near);
++  const from = near <= 0 ? 0 : (-h - Math.sqrt(root)) / a, to = a < 1 ? HEAD.see : (-h + Math.sqrt(root)) / a;
++  // Noch zu hoch: warten, bis er auf Sprunghöhe gefallen ist.
++  const over = b.pos.y - top, fall = over > 0 || b.vel.y > 0 ? (b.vel.y + Math.sqrt(Math.max(0, b.vel.y * b.vel.y + 2 * G * over))) / G : 0;
++  const high = b.pos.y + b.vel.y * from - (G * from * from) / 2 > top, t = high ? fall : from;
++  return t < 0 || t > HEAD.see || t > to || b.pos.y + b.vel.y * t - (G * t * t) / 2 < LOW ? -1 : t;
++}
++
++// Je Bild: H fortschreiben. hit = die Simulation meldet gerade den Kopfball; busy = andere Aktion mit dem Ball; stand = Stirnhöhe im Stand (m).
++export function planHeader(H, p, ball, { angle, hit, busy, stand, dt }) {
++  if (H.on) H.t += dt;
++  const air = H.on && H.up > 0 && H.t > -H.up, late = H.on && !H.done && H.t >= 0 && H.t < 0.15, T = hit ? 0 : busy || (H.on && H.t >= 0 && !late) ? -1 : meet(p, ball, 1.75 * (p.look?.height ?? 1) + 0.35);
++  if (p.state !== 'normal') H.on = false;
++  else if (H.on) {
++    if (hit) (H.fix += rise(H, H.t) - rise(H, 0)), (H.t = 0), (H.done = true);
++    else if (H.t < 0 && !air) T < 0 ? (H.on = false) : (H.t = -T);
++    if (H.t > H.up + HEAD.land) H.on = false;
++  } else if (T >= 0) (H.on = true), (H.t = -T), (H.h = H.up = 0), (H.foot = null), (H.done = hit);
++  if (H.on && T >= 0) {
++    const x = ball.pos.x - p.pos.x + (ball.vel.x - p.vel.x) * T, z = ball.pos.z - p.pos.z + (ball.vel.z - p.vel.z) * T, c = Math.cos(angle), s = Math.sin(angle);
++    if (!hit || H.w < 0.5) (H.x = x * c - z * s), (H.z = x * s + z * c), (H.y = ball.pos.y + ball.vel.y * T - (G * T * T) / 2);
++    const far = Math.max(0, Math.hypot(H.x, H.z) - BALL - BROW[2]);
++    H.far += (cap(far - TRUNK * 0.4, 0, HEAD.shift) - H.far) * (H.w < 0.05 ? 1 : 0.3);
++    if (H.t < 0 && !air) {
++      // Weit weg: Der Körper verlagert und neigt sich, dabei sinkt die Stirn – entsprechend höher springen.
++      const lean = Math.asin(cap((far - HEAD.shift) / TRUNK, 0, 0.7));
++      const need = H.y - stand + TRUNK * (1 - Math.cos(lean)) + BROW[2] * Math.sin(lean);
++      H.h = need > 0.04 ? Math.min(HEAD.max, need) : 0;
++      H.up = Math.min(-H.t, Math.sqrt((2 * H.h) / G)); // spät gesehen: so hoch, wie die Zeit reicht
++      H.h = (G * H.up * H.up) / 2;
++      H.low = cap(-need * 0.6, 0, 0.22);
++    }
++  }
++  const want = !H.on ? 0 : H.t < 0 ? smooth(-0.3, -0.03, H.t) : 1 - smooth(0.1, 0.36, H.t);
++  H.w += cap(want - H.w, -dt / 0.2, dt / 0.06);
++  H.fix *= Math.exp(-dt * 15);
++  const l = Math.hypot(H.x, H.z) || 1;
++  (H.sx = (H.x / l) * H.far * H.w), (H.sz = (H.z / l) * H.far * H.w); // Hüfte zum Ball
++  if (!H.on && H.w < 0.001) H.w = H.fix = H.sx = H.sz = 0;
++  return H;
++}
++
++// Hüfte vor dem Aufsetzen der Füße (poses.js locomotion): in die Knie vor dem Absprung, nach der Landung und bei tiefen Bällen.
++export function headerDip(H) {
++  const a = H.on ? cap(H.h / 0.3, 0, 1) : 0, before = clamp01((H.t + H.up + HEAD.dip) / HEAD.dip), after = clamp01((H.t - H.up) / HEAD.land);
++  return a * HEAD.deep * (Math.sin(Math.PI * before) + Math.sin(Math.PI * after ** 0.7)) + H.low * H.w;
++}
++// Drehung zum Ball (rad): Hüfte, Oberkörper, Kopf.
++const turnTo = (H) => cap(Math.atan2(H.x, H.z), -1.5, 1.5) * smooth(0.08, 0.3, Math.hypot(H.x, H.z));
++export const headerTurn = (H) => cap(turnTo(H), -1, 1) * 0.5 * H.w;
++
++// Stirnhöhe im Stand (m).
++export const browHeight = (m) => (m.rest.hips[1] + m.bones.spine.position.y + m.bones.head.position.y + BROW[1]) * (m.group.scale.x || 1);
++
++const F = new Vector3(), C = new Vector3();
++// Stirn (F) und Kopfmitte (C) in Figur-Koordinaten.
++function brow(bn) {
++  F.set(...BROW).applyQuaternion(bn.head.quaternion).add(bn.head.position).applyQuaternion(bn.spine.quaternion).add(bn.spine.position).applyQuaternion(bn.hips.quaternion).add(bn.hips.position);
++  C.set(0, BROW[1], 0).applyQuaternion(bn.head.quaternion).add(bn.head.position).applyQuaternion(bn.spine.quaternion).add(bn.spine.position).applyQuaternion(bn.hips.quaternion).add(bn.hips.position);
++}
++
++export function headerAim(model, H) {
++  const bn = model.bones, { w, t } = H, sc = model.group.scale.x || 1, up = H.on ? rise(H, t) : 0, fly = up > 0 ? clamp01(Math.min(H.up + t, H.up - t) / 0.07) : 0;
++  bn.hips.position.y += (up + H.fix) / sc;
++  // Beine in der Luft: aus dem Lauf Absprung mit einem Bein, das andere Knie zieht hoch; aus dem Stand mit beiden. Mit dem Ausholen gehen sie
++  // zurück, mit dem Kopfstoß nach vorn. Kurz vor der Landung übernimmt wieder die Laufbewegung.
++  if (up > 0 && !H.foot) H.foot = model.fp.idle ? 'LR' : model.fp.L.on ? 'L' : 'R';
++  const arch = Math.sin(Math.PI * clamp01((t + 0.26) / 0.24)), snap = smooth(-0.08, 0.06, t), a = fly * cap(H.h / 0.25, 0.3, 1);
++  for (const s of ['L', 'R']) {
++    if (!a) break;
++    if (H.foot === 'LR') legTo(bn, s, lerp(0.3 * arch, s === 'L' ? -0.4 : -0.2, snap), lerp(0.35 + 0.6 * arch, 0.45, snap), 0.35, a);
++    else if (H.foot === s) legTo(bn, s, lerp(0.35, -0.05, snap), lerp(0.55, 0.6, snap), 0.4, a);
++    else legTo(bn, s, lerp(-1.0, -0.55, snap), lerp(1.35, 0.95, snap), 0.25, a);
++  }
++  if (!w) return;
++  const turn = turnTo(H), sp = bn.spine.rotation, hd = bn.head.rotation, x0 = sp.x, z0 = sp.z, k = 1 - w;
++  sp.y = sp.y * k + (cap(turn, -1.5, 1.5) - headerTurn(H) / w) * 0.7 * w;
++  hd.y = hd.y * k + cap(turn - sp.y - headerTurn(H), -0.5, 0.5) * w;
++  hd.x = hd.x * k + (-0.12 * arch) * w;
++  hd.z *= k;
++  // Neigung, mit der die Stirn an den Ball kommt: schrittweise annähern (Stirn liegt rund 0,75 m über dem Gelenk des Oberkörpers).
++  const high = (up + H.fix - (H.on ? H.h : 0)) / sc; // Stand der Hüfte gegenüber der Berührung
++  for (let i = 0; i < 4; i++) {
++    brow(bn);
++    const bx = H.x / sc - C.x, by = H.y / sc + high - C.y, bz = H.z / sc - C.z, l = Math.hypot(bx, by, bz) || 1, r = BALL / sc / l;
++    const ex = H.x / sc - bx * r - F.x, ez = H.z / sc - bz * r - F.z, c = Math.cos(bn.hips.rotation.y), s = Math.sin(bn.hips.rotation.y);
++    sp.x = cap(sp.x + (ex * s + ez * c) / 0.75, -HEAD.back, HEAD.fwd);
++    sp.z = cap(sp.z - (ex * c - ez * s) / 0.75, -HEAD.side, HEAD.side);
++  }
++  const follow = Math.sin(Math.PI * clamp01(t / 0.3));
++  sp.x = lerp(x0, sp.x - 0.4 * arch * (t < 0 ? 1 : 0) + 0.15 * follow, w);
++  sp.z = lerp(z0, sp.z, w);
++  // Arme: Schwung nach oben beim Absprung, beim Ausholen auseinander, danach zurück.
++  const lift = clamp01((t + H.up + 0.1) / 0.15) * (1 - smooth(0, 0.25, t));
++  for (const s of ['L', 'R']) armTo(bn, s, lerp(-0.5, -1.35, lift), lerp(0.55, 0.95, arch), -0.7 + 0.3 * lift, w);
++}
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index afaf5ca..69c29a2 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -8,7 +8,8 @@
+ //   smooth – fließende statt gerasterter Laufbewegung (acht Posen je Schrittpaar).
+ //   touch – Ballannahme: Der Fuß geht dem Ball schon vorher entgegen, das andere Bein trägt; Zweikampf, Rempler und Kurvenlage verstellen
+ //   die Hüfte vor dem Aufsetzen der Füße, sie rutschen nicht mehr mit.
+-export const MOTION = { run: false, kick: false, stand: false, smooth: false, touch: false };
++//   head – Kopfball mit Ziel (header.js): Sprung passend zur Höhe des Balls, die Stirn trifft ihn.
++export const MOTION = { run: false, kick: false, stand: false, smooth: false, touch: false, head: false };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/src/render/player/poses.js b/src/render/player/poses.js
+index 0a60005..6c81b04 100644
+--- a/src/render/player/poses.js
++++ b/src/render/player/poses.js
+@@ -174,6 +174,7 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
+     bn.upperArmR.rotation.z += still * 0.06;
+     if (MOTION.stand && m.calm) stand(m, still * (1 - low) * m.calm * m.own, dt);
+   } else m.stood = 0;
++  if (m.hipX || m.hipZ) (bn.hips.position.x += m.hipX), (bn.hips.position.z += m.hipZ); // Kopfball: Körper zum Ball (header.js)
+   if (m.hipY || m.hipTurn || m.hipRoll) (bn.hips.position.y -= m.hipY), (bn.hips.rotation.y += m.hipTurn), (bn.hips.rotation.z += m.hipRoll); // Zweikampf, Rempler, Kurve (animate.js)
+   plantFeet(m, speed, dt, s, cr, ph);
+   return s;
+diff --git a/tests/bewegung.test.js b/tests/bewegung.test.js
+index 4bb4d6c..533e659 100644
+--- a/tests/bewegung.test.js
++++ b/tests/bewegung.test.js
+@@ -2,6 +2,7 @@
+ import * as THREE from 'three';
+ import { afterEach, describe, expect, it } from 'vitest';
+ import { animatePlayer, createPlayerModel } from '../src/render/PlayerModel.js';
++import { browHeight, newHeader, planHeader } from '../src/render/player/header.js';
+ import { MOTION } from '../src/render/player/motion.js';
+ 
+ const look = { skin: 0xe0b090, hair: 0x3a2a1a, height: 1.02 };
+@@ -153,6 +154,40 @@ describe('Natürlichere Bewegungen', () => {
+     }
+   });
+ 
++  it('head: Beim Kopfball trifft die Stirn den Ball, gesprungen wird nur so hoch wie nötig', () => {
++    MOTION.touch = MOTION.head = true;
++    // Ball fliegt auf den Spieler zu und ist bei der Berührung y m hoch und x m neben der Laufrichtung (0,7 m Reichweite der Simulation).
++    const play = (y, speed, x) => {
++      const m = createPlayerModel(look, kit), H = newHeader(), p = { pos: { x: 0, z: 0 }, vel: { x: 0, z: speed }, state: 'normal', kickCooldown: 0, look }, top = { hip: 0, jerk: 0 };
++      const dt = 1 / 60, vel = { x: 0, y: 0, z: -8 }, touch = { x, y, z: Math.sqrt(0.49 - x * x) };
++      let hip = null, v = 0, gap = 9;
++      for (let i = -60; i <= 40; i++) {
++        const t = i * dt;
++        p.pos.z = speed * t;
++        const ball = { pos: { x: touch.x, y: touch.y + vel.y * t - 4.905 * t * t, z: touch.z + vel.z * t }, vel: { ...vel, y: vel.y - 9.81 * t }, holder: null };
++        if (i > 0) ball.pos.z = 50; // weggeköpft
++        planHeader(H, p, ball, { angle: 0, hit: i === 0, busy: false, stand: browHeight(m), dt });
++        m.group.position.set(0, 0, p.pos.z);
++        animatePlayer(m, { ...base, speed, head: H });
++        m.group.updateMatrixWorld(true);
++        const h = m.bones.hips.position.y, now = hip == null ? 0 : (h - hip) / dt;
++        if (i > -58) top.jerk = Math.max(top.jerk, Math.abs(now - v));
++        [hip, v] = [h, now];
++        top.hip = Math.max(top.hip, h - m.rest.hips[1]);
++        if (i === 0) gap = m.bones.head.localToWorld(new THREE.Vector3(0, 0.17, 0.12)).distanceTo(new THREE.Vector3(ball.pos.x, ball.pos.y, ball.pos.z)) - 0.11;
++      }
++      expect(Math.abs(hip - m.rest.hips[1]), 'am Ende wieder im Lauf').toBeLessThan(0.1);
++      return { gap, ...top };
++    };
++    for (const speed of [0, 2.5, 5]) for (const x of [0, 0.35, -0.5]) for (const y of [1.45, 1.7, 2]) {
++      const r = play(y, speed, x), name = `Ball ${y} m hoch, ${x} m seitlich, ${speed} m/s`;
++      expect(r.gap, name).toBeLessThan(0.1);
++      expect(r.jerk, name).toBeLessThan(4); // Absprung höchstens mit der Geschwindigkeit, die der Sprung braucht
++      if (y < 1.5) expect(r.hip, name).toBeLessThan(0.05);
++      if (y === 2) expect(r.hip, name).toBeGreaterThan(0.2);
++    }
++  });
++
+   it('smooth: Die Laufbewegung hält keine Pose mehr fest', () => {
+     const held = (on) => {
+       MOTION.smooth = on;
+-- 
+2.43.0
+
