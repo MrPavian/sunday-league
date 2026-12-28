@@ -1,0 +1,4 @@
+// Spielstand: 1. Liga, Qualifikation zum dritten Wettbewerb – <Repo> <Ausgabe> <gespielt 0|1|2> <verloren 0|1>
+import { writeFileSync } from 'node:fs'; const [,,R,out,n,lost]=process.argv; const C=await import(R+'/src/career/career.js'); const E=await import(R+'/src/career/europa.js'); const {moveTo}=await import(R+'/src/career/clubchange.js'); const P=await import(R+'/src/career/pyramid.js');
+const c=C.createCareer({seed:7,leagueSize:20,trainerName:'Test'}); moveTo(c,P.ensureLeagues(c)[12][2].id,12); c.euroQual={season:c.season,kind:'eu3',domestic:{eu1:[],eu2:[],eu3:[]}}; const cup=E.startEuro(c); if(+lost) cup.quali.str=400;
+const {finishRound}=C; for(let i=0;i<1+ +n;i++){ for(const f of c.fixtures[c.round]) f.result??={home:1,away:0}; finishRound(c); } writeFileSync(out,JSON.stringify(c)); console.log(c.round,cup.cursor,cup.out,cup.log.slice(-2));
