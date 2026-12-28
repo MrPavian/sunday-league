@@ -7,6 +7,7 @@
 // Bezirksname: weiter der erfundene „Kanal“-Bezirk – keine echten Kreise oder Orte, Verbandsnamen nur als Region, ohne Kürzel.
 import { tr } from '../core/i18n.js';
 import { LEAGUES, maxLevel } from './clubs.js';
+import { isReal } from './realleagues.js';
 import { NIVEAU_TARGET, PRO_TARGET } from '../sim/niveau.js';
 
 // tiers: [Stufe 2, Stufe 3, Stufe 4, Stufe 5]; upper: [Stufe 6, Stufe 7, Stufe 8] = 7., 6. und 5. Liga (Oberliga), aus derselben
@@ -72,6 +73,8 @@ export const verbandLeagues = (career) => Array.from({ length: maxLevel(career) 
 // (Wunschliste des Nutzers: -ing/-hofen in Bayern, -büttel/-stedt im Norden, -rode/-hagen in Niedersachsen und Hessen, -itz/-ow
 // im Osten, -scheid/-rath im Rheinland). So bleiben die Orte erfunden. Vereinsformen je Region: Spielwerte nach dem Wunsch.
 const STEMS = ['Schleusen', 'Pegel', 'Wehr', 'Düker', 'Kahn', 'Bojen', 'Poller', 'Anker', 'Kran', 'Treidel', 'Molen', 'Werft', 'Fähr', 'Lotsen', 'Pump', 'Kanal', 'Hafen', 'Ufer'];
+// Echte Ligagrößen brauchen rund 130 Orte statt 50: weitere Stämme derselben Art (erfunden).
+const MORE_STEMS = ['Schilf', 'Reiher', 'Ried', 'Damm', 'Brücken', 'Deich', 'Tau', 'Netz', 'Segel', 'Ruder', 'Kiel', 'Mast', 'Boots', 'Fischer', 'Mühlen', 'Sand', 'Kies', 'Weiden', 'Erlen', 'Otter', 'Hecht', 'Schleien', 'Torf', 'Moor', 'Sumpf', 'Flut', 'Strom', 'Graben', 'Brunnen', 'Quell'];
 const REGION_STYLE = {
   sued: { endings: ['hofen', 'ing', 'ach', 'kirchen'], forms: ['TSV', 'SpVgg', 'FC', 'SV', 'DJK'], extra: ['', '', 'Eintracht'] },
   bw: { endings: ['ingen', 'weiler', 'hausen', 'bach'], forms: ['TSV', 'SV', 'FV', 'VfR', 'SpVgg'], extra: ['', '', 'Germania'] },
@@ -88,9 +91,10 @@ const hashStr = (str) => [...str].reduce((h, ch) => (Math.imul(h ^ ch.charCodeAt
 export function regionalName(career, def, used = new Set()) {
   const style = REGION_STYLE[REGION_OF[career?.verband]];
   if (!style) return null;
+  const stems = isReal(career) ? [...STEMS, ...MORE_STEMS] : STEMS;
   for (let k = 0; k < 50; k++) {
     const h = hashStr(`${def.id}:${career.verband}:${k}`);
-    const place = STEMS[h % STEMS.length] + style.endings[(h >>> 5) % style.endings.length];
+    const place = stems[h % stems.length] + style.endings[(h >>> 5) % style.endings.length];
     const form = style.forms[(h >>> 9) % style.forms.length];
     const extra = style.extra[(h >>> 13) % style.extra.length];
     const year = (h >>> 17) % 3 === 0 ? ` ${1890 + ((h >>> 19) % 40)}` : '';
@@ -107,11 +111,15 @@ export function regionalName(career, def, used = new Set()) {
   return null;
 }
 
+// Stufen mit regionalen Namen: ab der untersten Kreisklasse; bei echten Ligagrößen nur bis zur Regionalliga – 3., 2. und 1. Liga gibt
+// es einmal im ganzen Land, dort (und im überregionalen Pokal) behalten die Vereine ihre Namen.
+const regional = (career, level) => level >= 2 && (!isReal(career) || level <= 9);
+
 // Alle CPU-Vereine ab Stufe 2 regional benennen (Freizeitliga: Hobbynamen bleiben). Läuft bei der Wahl des Verbands.
 export function localizeClubs(career, leagues) {
   const used = new Set();
   const rename = (d, level) => {
-    if (level < 2 || d.human) return;
+    if (!regional(career, level) || d.human) return;
     const r = regionalName(career, d, used);
     if (r) Object.assign(d, r);
   };
@@ -135,7 +143,7 @@ export function usedNames(career, leagues) {
   return used;
 }
 // Regionaler Name für einen später dazukommenden CPU-Verein (Stufe ≥ 2, nur mit gewähltem Verband).
-export const localized = (career, def, level, leagues) => (career.verband && level >= 2 ? { ...def, ...(regionalName(career, def, usedNames(career, leagues)) ?? {}) } : def);
+export const localized = (career, def, level, leagues) => (career.verband && regional(career, level) ? { ...def, ...(regionalName(career, def, usedNames(career, leagues)) ?? {}) } : def);
 
 // Anzeige „Stärke · Niveau“ (Konzept Spielerstärke 10, Entscheid „Zahl und Liganiveau“): Zu welcher Liga passt eine Stärke? Gemessen an
 // den Zielwerten des Stärkemodells 3 (sim/niveau.js NIVEAU_TARGET, darüber pokal.js PRO_TARGET); Grenze ist jeweils die Mitte zwischen

@@ -29,7 +29,8 @@ import { absenceChance, DECLINE_TEXT, FAREWELL, fulltime, INJURED, JOIN_TEXT, LA
 import { runHooks } from './hooks.js';
 import { EXTRA_CLUBS, HUMAN_CLUB_DEFAULT, LEAGUES, leagueClubs, maxLevel } from './clubs.js';
 import { blockText, championWaives, promotionBlock } from './license.js';
-import { cpuMoves, ensureLeagues, membersOf, movesNotes, syncOwnLeague } from './pyramid.js';
+import { cpuMoves, ensureLeagues, growLeagues, membersOf, movesNotes, shrinkLeagues, syncOwnLeague } from './pyramid.js';
+import { isReal, REAL_LEAGUE, REAL_RULES, realClubs, zones } from './realleagues.js';
 import { leagueTitle, localizeClubs, localized, VERBAENDE } from './verband.js';
 import { autoRelegation, nextRelegationPitch, relegationNeeded, relegationOf, relegationOutcome, relegationWeek } from './relegation.js';
 import { applyPubToTeam } from './pub.js';
@@ -346,7 +347,7 @@ export function createCareer({ seed = Date.now() % 1e9, club = {}, coach = null,
   const league = LEAGUES[1];
   const pick = squadPicker(rng, new Set(), STRENGTH_MODEL >= 3 ? 1 : null);
   const human = { ...HUMAN_CLUB_DEFAULT, ...club, human: true, venue: league.humanVenue };
-  const clubs = [human, ...leagueClubs(league, leagueSize).map((c) => ({ ...c, human: false }))].map((c) => ({
+  const clubs = [human, ...(leagueSize >= REAL_LEAGUE ? realClubs(1) : leagueClubs(league, leagueSize)).map((c) => ({ ...c, human: false }))].map((c) => ({
     ...c,
     squad: pick(c.tiers, SQUAD_SHAPES[league.squadShape]),
   }));
@@ -400,14 +401,16 @@ export function nextSeason(career) {
   const rows = table(career);
   const pos = rows.findIndex((r) => r.club.human) + 1;
   const level = career.level ?? 1;
-  // Direkt rauf als Meister, direkt runter als Letzter – dazwischen entscheidet die Relegation.
+  // Direkt rauf als Meister, direkt runter als Letzter – dazwischen entscheidet die Relegation. Echte Ligagrößen: so viele Plätze wie
+  // in der jeweiligen Liga (realleagues.js zones).
+  const zone = zones(career);
   autoRelegation(career);
   const rel = relegationOutcome(career);
   // Profiligen (license.js): Verzichtet der Meister, ist der Zweite direkt durch; Zulassung, eigener Verzicht, 1. Liga ganz oben.
-  const sporting = (pos === 1 && level < maxLevel(career)) || (pos === 2 && championWaives(career, rows)) || !!rel?.promoted;
+  const sporting = pos <= zone.up || (level < maxLevel(career) && pos === zone.up + 1 && championWaives(career, rows)) || !!rel?.promoted;
   const upBlock = pos === 1 || sporting ? promotionBlock(career, level) : null;
   const promoted = sporting && !upBlock;
-  const relegated = (level > 1 && pos === rows.length) || !!rel?.relegated;
+  const relegated = pos > rows.length - zone.down || !!rel?.relegated;
   const scorer = humanClub(career).squad.map((idx) => ({ idx, goals: career.players[idx]?.goals ?? 0 })).sort((a, b) => b.goals - a.goals)[0];
   const topScorer = scorer?.goals ? { name: playerOf(career, scorer.idx).name, goals: scorer.goals } : null;
   const me = humanClub(career);
@@ -455,15 +458,18 @@ export function nextSeason(career) {
   const newLevel = promoted ? level + 1 : relegated ? level - 1 : level;
   const league = LEAGUES[newLevel];
   // Auf- und Abstieg der CPU-Vereine in allen Ligen (pyramid.js); die eigene Liga mit ihrer echten Tabelle.
-  const cpuMoved = cpuMoves(career, rows.filter((r) => !r.club.human).map((r) => r.club.id), getPool());
+  const cpuMoved = cpuMoves(career, rows.filter((r) => !r.club.human).map((r) => r.club.id), getPool(), rows, newLevel - level);
   const rng = createRng(hashSeed(career.seed, career.season, 99));
   const human = humanClub(career);
   const sagaNotes = sagaSeasonEnd(career, { level });
   human.venue = career.saga.homeLost[newLevel] ?? league.humanVenue;
   let clubs = career.clubs;
   const size = career.nextLeagueSize ?? career.leagueSize ?? 6; // neue Ligagröße gilt ab jetzt
+  const wasReal = isReal(career);
   career.leagueSize = size;
   career.nextLeagueSize = null;
+  if (isReal(career) && !wasReal) growLeagues(career, newLevel);
+  if (!isReal(career) && wasReal) shrinkLeagues(career);
   sagaNotes.push(...movesNotes(career, cpuMoved, newLevel));
   if (upBlock) sagaNotes.push(blockText(career, upBlock, level)); // Profiligen: kein Aufstieg trotz Platz (license.js)
   const reserveNote = reserveSeasonEnd(career, newLevel); // Zweite Mannschaft: Platz, Auf-/Abstieg, nie höher als eine Liga unter der Ersten
@@ -493,7 +499,7 @@ export function nextSeason(career) {
     if ((career.strength ?? 1) >= 3) for (const idx of career.relegation?.opponent?.squad ?? []) used.add(idx);
     const pick = squadPicker(rng, used, (career.strength ?? 1) >= 3 ? newLevel : null, proMap(career));
     for (const c of career.clubs) if (!c.human) for (const idx of c.squad) delete career.players[idx];
-    clubs = [human, ...[...membersOf(career, newLevel), ...(size >= 8 ? (EXTRA_CLUBS[newLevel] ?? []).map((e) => localized(career, e, newLevel, ensureLeagues(career))) : [])].map((c) => ({ ...c, human: false, squad: pick(c.tiers, SQUAD_SHAPES[league.squadShape]) }))];
+    clubs = [human, ...[...membersOf(career, newLevel), ...(size === 8 ? (EXTRA_CLUBS[newLevel] ?? []).map((e) => localized(career, e, newLevel, ensureLeagues(career))) : [])].map((c) => ({ ...c, human: false, squad: pick(c.tiers, SQUAD_SHAPES[league.squadShape]) }))];
     for (const c of clubs) for (const idx of c.squad) career.players[idx] ??= freshRecord();
   }
   // Der Relegationsgegner verlässt den Spielstand wieder.
@@ -560,7 +566,7 @@ export function nextSeason(career) {
 function swapMembers(career, clubs, level, pickSquad) {
   const members = membersOf(career, level);
   const ids = new Set(members.map((d) => d.id));
-  const extras = new Set((EXTRA_CLUBS[level] ?? []).map((e) => e.id));
+  const extras = new Set(isReal(career) ? [] : (EXTRA_CLUBS[level] ?? []).map((e) => e.id));
   const out = [];
   for (const c of clubs) {
     if (c.human || extras.has(c.id) || ids.has(c.id)) out.push(c);
@@ -577,6 +583,7 @@ function swapMembers(career, clubs, level, pickSquad) {
 
 // Ligagröße geändert: Die zwei Zusatzvereine kommen dazu oder melden sich ab.
 function resizeLeague(career, clubs, league, size, pick, notes) {
+  if (isReal(career)) return clubs; // alle Vereine stehen schon in der Vereinsliste (pyramid.js growLeagues)
   const extras = EXTRA_CLUBS[league.level] ?? [];
   const wanted = new Set(leagueClubs(league, size).map((c) => c.id));
   const out = [];

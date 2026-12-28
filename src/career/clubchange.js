@@ -20,7 +20,7 @@ import { facilities } from './facilities.js';
 import { setSeasonGoal } from './board.js';
 import { board, TRUST } from './pressure.js';
 import { chronicle } from './sagas.js';
-import { ensureLeagues, syncOwnLeague } from './pyramid.js';
+import { closeGap, ensureLeagues, syncOwnLeague } from './pyramid.js';
 import { clubChanged } from './privat.js';
 import { quickScore, strength } from './pokal.js';
 
@@ -165,6 +165,7 @@ export function moveTo(c, clubId, wanted, reason = 'summer') {
   const { squad, human, ...oldDef } = old;
   leagues[oldLevel] = leagues[oldLevel].filter((d) => d.id !== clubId).concat({ ...oldDef, tiers: old.tiers ?? { ok: 0.5, gut: 0.35, stark: 0.15 } });
   leagues[level] = leagues[level].filter((d) => d.id !== clubId);
+  closeGap(c, oldLevel, level, old.id);
   const { squad: s0, human: h0, ...neuDef } = def;
   // Neue Liga: frische Kader für alle (wie beim Auf- und Abstieg in career.js nextSeason).
   const league = LEAGUES[level];
@@ -172,7 +173,7 @@ export function moveTo(c, clubId, wanted, reason = 'summer') {
   const pick = squadPicker(createRng(hash(c.seed ?? 0, c.season ?? 1, 97, idHash(clubId))), used, (c.strength ?? 1) >= 3 ? level : null, proMap(c));
   const shape = SQUAD_SHAPES[league.squadShape];
   const size = c.leagueSize ?? 6;
-  const extras = size >= 8 ? (EXTRA_CLUBS[level] ?? []).map((e) => localized(c, e, level, leagues)) : [];
+  const extras = size === 8 ? (EXTRA_CLUBS[level] ?? []).map((e) => localized(c, e, level, leagues)) : [];
   const neu = { ...neuDef, human: true, squad: [...pick(neuDef.tiers, shape), ...family] };
   const others = [...leagues[level], ...extras].map((d) => ({ ...d, human: false, squad: pick(d.tiers, shape) }));
   const clubs = [neu, ...others];

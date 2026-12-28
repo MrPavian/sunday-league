@@ -458,7 +458,7 @@ export const EXTRA_CLUBS = {
   ],
 };
 
-export const leagueClubs = (league, size = 6) => [...league.clubs, ...(size >= 8 ? EXTRA_CLUBS[league.level] ?? [] : [])];
+export const leagueClubs = (league, size = 6) => [...league.clubs, ...(size === 8 ? EXTRA_CLUBS[league.level] ?? [] : [])];
 
 export const MAX_LEVEL = 8; // oberste Stufe alter Spielstände
 // Profiligen: Karrieren mit career.pro reichen bis zur 1. Liga (Stufe 12; 2. und 1. Liga seit 2026-11-05).
