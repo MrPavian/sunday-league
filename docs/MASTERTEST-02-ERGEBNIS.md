@@ -167,5 +167,8 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
   +8,4 MB Programmspeicher (Grenze 8, unverändert). Das ist kein Leck: Von Spiel 4 bis 12 kommen 2,6 MB dazu, davon 2,0 MB vom Browser übersetzter
   Programmcode und rund 0,3 MB Spieldaten; der Rest entsteht beim Anlaufen in den ersten drei Spielen.
 - **T2**: `switches.test.js` rechnet in diesem einen Test ohne KI-Trainer.
-- Offen: Auf nassem Großfeld fallen rund ein Viertel weniger Tore als auf trockenem (1,7 statt 2,3), schon in Version 174. Echte Zahlen zeigen kaum
-  einen Effekt. Entscheidung des Nutzers.
+- **Nasser Boden** (`sim/incidents.js` `wetSurface`, Nutzer-OK): Auf nassem Großfeld fielen rund ein Viertel weniger Tore als auf trockenem, schon in
+  Version 174; echte Zahlen zeigen kaum einen Effekt. Ursachen waren der um 30 % holprigere Boden und Pässe, die auf nassem Rasen genauso schnell
+  ankamen wie auf trockenem. Jetzt bleibt der Boden so eben wie vorher, und die Spieler schlagen ihre Pässe wie auf trockenem Boden, sie kommen also
+  schneller an. Tore je Spiel (trocken · nass vorher · nass jetzt): Großfeld 2,35 · 1,80 · 2,48 (je 240 Spiele), Rasenplatz 3,38 · 3,17 · 3,55,
+  Sportplatz 3,91 · 3,38 · 3,55 (je 120 Spiele). Trockene Spiele und tiefer Boden im Winter rechnen wie bisher.
