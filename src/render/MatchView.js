@@ -1215,6 +1215,9 @@ export class MatchView {
       o.actVr = fo.on ? fo.actVr : 0;
       m.carryK = (m.carryK ?? 0) + (dribbleCarry(match, p) - (m.carryK ?? 0)) * Math.min(1, dt * 7);
       o.carry = m.carryK;
+      // Sprungbereit (player/motion.js stand): Ball im Spiel und nah, weich ein- und ausgeblendet.
+      const bd = match.phase === 'play' && p.role !== 'gk' ? Math.hypot(match.ball.pos.x - p.pos.x, match.ball.pos.z - p.pos.z) : 99;
+      o.alert = 0.7 * Math.max(0, Math.min(1, (18 - bd) / 8));
       o.slideT = p.state === 'tackle' ? Math.max(0, Math.min(1, 1 - p.stateTimer / 0.45)) : -1;
       o.dt = dt;
       o.headPrep = m.headPrep;

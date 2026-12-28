@@ -57,6 +57,7 @@ export function createPlayerModel(look, kit, { number = null, keeper = false, sp
     faceStart,
     faceCorners,
     phase: (hash % 628) / 100,
+    hash: hash ^ Math.imul((number ?? 0) + 1, 0x9e3779b1), // für die eigene Haltung (motion.js habit)
     idle: (hash % 97) / 10,
     lift: 0,
   };

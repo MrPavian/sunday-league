@@ -1,0 +1,113 @@
+// Natürlichere Bewegungen (render/player/motion.js, Roadmap 70): jeder Teil einzeln eingeschaltet, nur Darstellung.
+import * as THREE from 'three';
+import { afterEach, describe, expect, it } from 'vitest';
+import { animatePlayer, createPlayerModel } from '../src/render/PlayerModel.js';
+import { MOTION } from '../src/render/player/motion.js';
+
+const look = { skin: 0xe0b090, hair: 0x3a2a1a, height: 1.02 };
+const kit = { shirt: 0xc0392b, shorts: 0xffffff, socks: 0xc0392b, pattern: 'uni' };
+const base = { dt: 1 / 60, kickAnim: 0, headAnim: 0, holding: null, state: 'normal' };
+const point = (m, side, z) => m.bones[`foot${side}`].localToWorld(new THREE.Vector3(0, -0.075, z));
+const step = (m, o) => {
+  m.group.position.z += o.speed * base.dt;
+  animatePlayer(m, { ...base, ...o });
+  m.group.updateMatrixWorld(true);
+};
+const was = { ...MOTION };
+afterEach(() => Object.assign(MOTION, was));
+
+// Mittlere Hüfthöhe je Fünftel der Standphase des linken Fußes.
+function bounce(speed) {
+  const m = createPlayerModel(look, kit), bins = Array.from({ length: 5 }, () => []);
+  let run = [];
+  for (let i = 0; i < 900; i++) {
+    step(m, { speed });
+    if (Math.min(point(m, 'L', -0.085).y, point(m, 'L', 0.21).y) < 0.006) run.push(m.bones.hips.position.y);
+    else {
+      if (i > 120) run.forEach((y, k) => bins[Math.floor((k / run.length) * 5)].push(y));
+      run = [];
+    }
+  }
+  return bins.map((b) => b.reduce((s, y) => s + y, 0) / b.length);
+}
+
+describe('Natürlichere Bewegungen', () => {
+  it('run: im Lauf ist der Körper in der Mitte der Standphase am tiefsten, im Gehen am höchsten', () => {
+    MOTION.run = true;
+    for (const speed of [3.5, 5, 7]) {
+      const b = bounce(speed);
+      expect(b[2], `${speed} m/s`).toBeLessThan(b[0] - 0.01);
+      expect(b[2], `${speed} m/s`).toBeLessThan(b[4] - 0.01);
+    }
+    const w = bounce(1.4);
+    expect(w[2]).toBeGreaterThan(w[0] + 0.01);
+    expect(w[2]).toBeGreaterThan(w[4] + 0.01);
+  });
+
+  it('run: Der Ellbogen ist im Lauf gebeugt und bewegt sich, im Gehen hängt der Arm fast gestreckt', () => {
+    MOTION.run = true;
+    const elbow = (speed) => {
+      const m = createPlayerModel(look, kit), a = [];
+      for (let i = 0; i < 200; i++) (step(m, { speed }), i > 60 && a.push(-m.bones.lowerArmL.rotation.x));
+      return [Math.min(...a), Math.max(...a)];
+    };
+    const [lo, hi] = elbow(4);
+    expect(lo).toBeGreaterThan(1);
+    expect(hi - lo).toBeGreaterThan(0.4);
+    expect(elbow(1.3)[1]).toBeLessThan(0.5);
+  });
+
+  it('kick: Der Standfuß bleibt beim Schuss liegen, während der Körper darüber hinwegläuft', () => {
+    const slide = (on) => {
+      MOTION.kick = on;
+      let sum = 0;
+      for (const kick of ['shot', 'pass']) for (const foot of [1, -1]) for (let ph = 0; ph < 6; ph++) {
+        const m = createPlayerModel(look, kit), side = foot > 0 ? 'L' : 'R';
+        for (let i = 0; i < 60 + ph * 4; i++) step(m, { speed: 3.5 });
+        for (let i = 1; i <= 8; i++) step(m, { speed: 3.5, kick, kickFoot: foot, kickPrep: i / 8 });
+        let last = point(m, side, 0.21);
+        for (let i = 0; i < 8; i++) {
+          step(m, { speed: 3.5, kick, kickFoot: foot, kickAnim: 0.159 * (1 - i / 18) + 0.001 });
+          const now = point(m, side, 0.21);
+          sum += Math.hypot(now.x - last.x, now.z - last.z);
+          last = now;
+        }
+      }
+      return sum / 24;
+    };
+    expect(slide(false)).toBeGreaterThan(0.4); // so weit rutschte er bisher mit
+    expect(slide(true)).toBeLessThan(0.05);
+  });
+
+  it('stand: jede Figur steht etwas anders, aber immer gleich; bei Fouls und Paraden gilt die Grundstellung', () => {
+    MOTION.stand = true;
+    const pose = (number, o = {}) => {
+      const m = createPlayerModel(look, kit, { number });
+      for (let i = 0; i < 240; i++) step(m, { speed: 0, ...o });
+      const f = ['L', 'R'].map((s) => point(m, s, 0));
+      if (!o.act) for (const p of f) expect(Math.abs(p.y)).toBeLessThan(0.01); // Grundstellung: linker Fuß 2 cm zu hoch
+      return [f[0].x, f[0].z, f[1].x, f[1].z, m.bones.upperArmL.rotation.x, m.bones.upperArmR.rotation.x].map((x) => +x.toFixed(4));
+    };
+    const all = [1, 2, 3, 4, 5, 6].map((n) => pose(n));
+    expect(new Set(all.map(String)).size).toBe(6);
+    expect(pose(3)).toEqual(all[2]);
+    const calm = [1, 2].map((n) => pose(n, { act: 'festhalten' }).slice(0, 4));
+    expect(calm[0]).toEqual(calm[1]);
+  });
+
+  it('smooth: Die Laufbewegung hält keine Pose mehr fest', () => {
+    const held = (on) => {
+      MOTION.smooth = on;
+      const m = createPlayerModel(look, kit);
+      let last = 9, n = 0;
+      for (let i = 0; i < 120; i++) {
+        step(m, { speed: 3 });
+        if (Math.abs(m.bones.upperArmL.rotation.x - last) < 1e-4) n++;
+        last = m.bones.upperArmL.rotation.x;
+      }
+      return n / 120;
+    };
+    expect(held(false)).toBeGreaterThan(0.6);
+    expect(held(true)).toBeLessThan(0.1);
+  });
+});
