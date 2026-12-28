@@ -1,5 +1,5 @@
 import { MATCH_INJURIES } from '../sim/knocks.js';
-import { tr } from '../core/i18n.js';
+import { quote, tr } from '../core/i18n.js';
 import { findAnyPlayer } from '../sim/squad.js';
 import { REF_TRAITS } from '../sim/referee.js';
 import { attackDir } from '../sim/match.js';
@@ -67,7 +67,7 @@ export class Hud {
       el.innerHTML = `${crestSVG(crest, { size: 20, label: t.name })}<span class="full">${t.name}</span><span class="short">${t.short ?? t.name}</span>`;
       el.style.setProperty('--kit', hex(t.kit.shirt));
     });
-    this.$('.venue').innerHTML = `${match.pitch.name} · ${match.pitch.surface.name}${r ? ` · ${tr('Schiri', 'Referee')}: ${r.name}` : ''}<br><small>${match.teams.map((t, i) => `${t.short ?? t.name}: ${tacticLabel(match.plan?.[i], match.pitch.format)}`).join(' – ')}</small>`;
+    this.$('.venue').innerHTML = `${match.pitch.name} · ${match.pitch.surface.name}${r ? ` · ${tr('Schiri', 'Referee')}: ${r.name}` : ''}<br><small>${match.teams.map((t, i) => `<span class="nb">${t.short ?? t.name}: ${tacticLabel(match.plan?.[i], match.pitch.format)}</span>`).join(' – ')}</small>`;
     // Laufschrift mit den Anlässen dieser Partie (career/storylines.js, Punkt 34): läuft zum Anpfiff einige Male durch, dann weg.
     const stories = match.stories ?? [];
     const line = this.$('.storyline');
@@ -227,7 +227,7 @@ export class Hud {
       else if (e.type === 'out') {
         const text = tr({ throwin: 'Einwurf', corner: 'Ecke', goalkick: 'Abstoß' }, { throwin: 'Throw-in', corner: 'Corner', goalkick: 'Goal kick' })[e.restart];
         this.toast(`${text} ${short(e.team)}`, 1.2);
-      } else if (e.type === 'complain') this.toast(`${first}: „${e.line}“`, 1.6, 2);
+      } else if (e.type === 'complain') this.toast(`${first}: ${quote(e.line)}`, 1.6, 2);
       else if (e.type === 'card') {
         const text = e.color === 'yellow' ? tr(`Gelb für ${p.name}${e.reason === 'meckern' ? ' – wegen Meckern' : ''}`, `Yellow for ${p.name}${e.reason === 'meckern' ? ' – for dissent' : ''}`) : e.color === 'red' ? tr(`ROT! ${p.name} – ${e.reason === 'dogso' ? 'Notbremse' : 'grobes Foul'}`, `RED! ${p.name} – ${e.reason === 'dogso' ? 'professional foul' : 'serious foul play'}`) : tr(`GELB-ROT! ${p.name} muss runter`, `SECOND YELLOW! ${p.name} is off`);
         this.toast(text, 2, 3);

@@ -16,7 +16,7 @@
 // Termine: 8 Spieltage, Play-offs, Achtel-, Viertel-, Halbfinale (je 2) und das Endspiel am Donnerstag der letzten Woche.
 // Die Spiele ohne den eigenen Verein rechnet das Schnellmodell (pokal.js quickTie); scheidet man aus, wird der Rest gleich ausgespielt.
 import { techShare } from '../sim/niveau.js';
-import { tr } from '../core/i18n.js';
+import { nth, tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { rankTable } from '../core/standings.js';
 import { createMatch, EXTRA_SHARE, MATCH, matchDuration, setVenueHome } from '../sim/match.js';
@@ -349,7 +349,7 @@ function euroNote(c, cup, tie) {
   if (cup.out) return tr('Ausgeschieden.', 'Knocked out.');
   if (tie.stage === 'lp') {
     const pos = euroTable(c, cup).findIndex((r) => r.id === humanClub(c).id) + 1;
-    return tr(`Ligaphase: jetzt Platz ${pos} von 36.`, `League phase: now ${pos}th of 36.`);
+    return tr(`Ligaphase: jetzt Platz ${pos} von 36.`, `League phase: now ${nth(pos)} of 36.`);
   }
   if (tie.leg === 0) return tr('Das Rückspiel entscheidet.', 'The second leg decides.');
   return tr('Eine Runde weiter.', 'Through to the next round.');
@@ -506,20 +506,20 @@ function leaguePhaseEnd(c, cup, rng) {
   cup.final = table.map((r) => r.id);
   const me = humanClub(c).id;
   const pos = cup.final.indexOf(me) + 1;
-  prize(c, cup, 'share', tr(`Platzierungsprämie Ligaphase (Platz ${pos})`, `League phase ranking bonus (${pos}th)`), 37 - pos);
+  prize(c, cup, 'share', tr(`Platzierungsprämie Ligaphase (Platz ${pos})`, `League phase ranking bonus (${nth(pos)})`), 37 - pos);
   if (pos <= 8) prize(c, cup, 'top8', tr('Zuschlag Platz 1–8', 'Bonus for places 1–8'));
   else if (pos <= 16) prize(c, cup, 'top16', tr('Zuschlag Platz 9–16', 'Bonus for places 9–16'));
   if (pos <= 8) {
     prize(c, cup, 'r16', tr('Einzug ins Achtelfinale', 'Reaching the round of 16'));
-    cup.log.push(tr(`Ligaphase beendet: Platz ${pos} – direkt im Achtelfinale!`, `League phase over: ${pos}th – straight into the round of 16!`));
+    cup.log.push(tr(`Ligaphase beendet: Platz ${pos} – direkt im Achtelfinale!`, `League phase over: ${nth(pos)} – straight into the round of 16!`));
   } else if (pos <= 24) {
     prize(c, cup, 'po', tr('Einzug in die K.-o.-Play-offs', 'Reaching the knockout play-offs'));
-    cup.log.push(tr(`Ligaphase beendet: Platz ${pos} – weiter in die K.-o.-Play-offs.`, `League phase over: ${pos}th – on to the knockout play-offs.`));
+    cup.log.push(tr(`Ligaphase beendet: Platz ${pos} – weiter in die K.-o.-Play-offs.`, `League phase over: ${nth(pos)} – on to the knockout play-offs.`));
   } else {
     cup.out = true;
     cup.reached = 'lp';
     adjustMood(c, -0.04);
-    cup.log.push(tr(`Ligaphase beendet: Platz ${pos} – ausgeschieden.`, `League phase over: ${pos}th – eliminated.`));
+    cup.log.push(tr(`Ligaphase beendet: Platz ${pos} – ausgeschieden.`, `League phase over: ${nth(pos)} – eliminated.`));
   }
   // Play-offs: 9/10 gegen 23/24, 11/12 gegen 21/22, 13/14 gegen 19/20, 15/16 gegen 17/18 (Los innerhalb der Paare).
   const at = (p) => cup.final[p - 1];
@@ -662,7 +662,7 @@ export function euroSeasonEnd(c, { pos, level, rows }) {
       if (k && !r.club.human) domestic[k].push(r.club.id);
     });
     c.euroQual = { season: c.season + 1, kind, domestic };
-    const q = tr(`Platz ${pos}: nächste Saison im ${EURO_NAMES[kind]}.`, `${pos}th place: next season in the ${EURO_NAMES[kind]}.`);
+    const q = tr(`Platz ${pos}: nächste Saison im ${EURO_NAMES[kind]}.`, `${nth(pos)} place: next season in the ${EURO_NAMES[kind]}.`);
     note = note ? `${note} ${q}` : q;
   }
   return note;

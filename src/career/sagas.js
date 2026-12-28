@@ -2,7 +2,7 @@
 // Jubiläum mit Festschrift, Fusion mit dem Nachbarn, die erste Frauenmannschaft
 // und das Jugendtalent, das Profi wird – und irgendwann zurückkommt.
 import { createRng } from '../core/rng.js';
-import { tr } from '../core/i18n.js';
+import { num, tr } from '../core/i18n.js';
 import { lastName } from '../data/origins.js';
 import { PITCHES } from '../sim/pitch.js';
 import { book } from './finances.js';
@@ -243,7 +243,7 @@ function goPro(c, ctx, rng, money) {
   s.scoutTarget = null;
   adjustMood(c, 0.1);
   chronicle(c, tr(`${p.name} aus der eigenen Jugend unterschreibt beim ${ctx.club}.`, `${p.name}, from the club's own youth ranks, signs for ${ctx.club}.`));
-  return tr(`${p.name} unterschreibt beim ${ctx.club}! ${money} € Ausbildungsentschädigung für die Kasse.`, `${p.name} signs for ${ctx.club}! €${money} development fee for the kitty.`);
+  return tr(`${p.name} unterschreibt beim ${ctx.club}! ${num(money)} € Ausbildungsentschädigung für die Kasse.`, `${p.name} signs for ${ctx.club}! €${num(money)} development fee for the kitty.`);
 }
 
 // Jede Woche: Unterschriften sammeln, Zwischenstände in die Gruppe.

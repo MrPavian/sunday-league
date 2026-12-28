@@ -31,7 +31,7 @@ export class TacticBoard {
       <circle class="tb-chalk" cx="${W / 2}" cy="${H / 2}" r="14" fill="none"/>
       <rect class="tb-chalk" x="0" y="${H * 0.28}" width="22" height="${H * 0.44}" fill="none"/>
       <rect class="tb-chalk" x="${W - 22}" y="${H * 0.28}" width="22" height="${H * 0.44}" fill="none"/>
-      <g class="tb-line"><line x1="0" y1="4" x2="0" y2="${H - 4}"/><text x="3" y="13">${tr('Abwehrlinie', 'Back line')}</text></g>
+      <g class="tb-line"><line x1="0" y1="4" x2="0" y2="${H - 4}"/></g>
       <g class="tb-arrows"></g>
       <g class="tb-players"></g>
       <text class="tb-presslabel" x="${W - 4}" y="${H - 5}" text-anchor="end">${tr('Pressing', 'Press')}</text>
@@ -112,6 +112,6 @@ export class TacticBoard {
     if ((t.tempo ?? 1) !== 1) items.push(t.tempo > 1 ? tr('Schnelles Spiel', 'Quick play') : tr('Tempo raus', 'Slow it down'));
     if (t.risk) items.push(t.risk > 0 ? tr('Mehr Risiko', 'More risk') : tr('Sichere Pässe', 'Safe passes'));
     if (exec != null) items.push(`${tr('Umsetzung', 'Execution')} ${Math.round(exec * 100)} %`);
-    this.el.querySelector('.tb-legend').innerHTML = items.length ? items.map((x) => `<li>${x}</li>`).join('') : `<li class="none">${tr('Grundordnung – keine Befehle', 'Base shape – no orders')}</li>`;
+    this.el.querySelector('.tb-legend').innerHTML = `<li class="line">${tr('Abwehrlinie', 'Back line')}</li>` + (items.length ? items.map((x) => `<li>${x}</li>`).join('') : `<li class="none">${tr('Grundordnung – keine Befehle', 'Base shape – no orders')}</li>`);
   }
 }

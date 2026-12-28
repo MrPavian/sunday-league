@@ -1565,6 +1565,7 @@ export function finishRound(career) {
   if (!seasonOver(career) && career.round === winterRound(career) && career.flags?.winterBreak !== career.season) {
     career.week = winterBreakWeek(career);
     runHooks('breakWeek', career); // Transfermarkt: Wechselperiode II öffnet schon in der Winterpause
+    deliverNews(career, career.week.chat); // Meldungen vom letzten Spiel vor der Pause
   } else startWeek(career);
   if (career.week) deliverGrumbles(career, career.week.chat); // Murren wegen fremder Position
   for (const text of coachWeek(career)) career.week?.chat.push({ from: null, text, time: 'Mo 08:05' }); // Präsidium: der Trainer erledigt seine Wochenarbeit

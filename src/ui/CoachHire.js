@@ -1,6 +1,6 @@
 // Den neuen Trainer selbst engagieren (ROADMAP 11.9): drei Bewerber, ein kurzes Gespräch, dann Unterschrift.
 // Danach sitzt man im Präsidium (president.js). Dieselbe Maske dient auch dem Ersatz nach einer Entlassung.
-import { tr } from '../core/i18n.js';
+import { quote, tr } from '../core/i18n.js';
 import { STYLES } from '../sim/tactics.js';
 import { canHire, coachApplicants, haggle, hireFee, interviewAnswer, QUESTIONS, questionLabel } from '../career/president.js';
 import { esc } from './ds.js';
@@ -89,7 +89,7 @@ export class CoachHire {
           <div class="cand-info">
             <h3>${esc(cand.name)}</h3>
             ${this.facts(cand)}
-            <blockquote>„${esc(cand.pitch)}"</blockquote>
+            <blockquote>${quote(esc(cand.pitch))}</blockquote>
             <button type="button" class="primary" data-action="talk" data-value="${i}">${tr('Gespräch führen', 'Hold an interview')}</button>
           </div>
         </article>`,
@@ -114,7 +114,7 @@ export class CoachHire {
     const ok = canHire(this.c, cand);
     return `<div class="cand big">
         ${portraitSVG(cand.look, { size: 96, shirt, label: cand.name })}
-        <div class="cand-info"><h3>${esc(cand.name)}</h3>${this.facts(cand)}<blockquote>„${esc(cand.pitch)}"</blockquote></div>
+        <div class="cand-info"><h3>${esc(cand.name)}</h3>${this.facts(cand)}<blockquote>${quote(esc(cand.pitch))}</blockquote></div>
       </div>
       <div class="dialog" aria-live="polite">${dialog || `<p class="empty">${tr('Stell ein paar Fragen, bevor du unterschreibst.', 'Ask a few questions before you sign.')}</p>`}</div>
       <div class="asks">${buttons}${canHaggle ? `<button type="button" data-action="haggle">${tr('Beim Gehalt feilschen', 'Haggle over the pay')}</button>` : ''}</div>

@@ -1,7 +1,7 @@
 // HEUTE: Vereinsheim-Raum, nächstes Spiel, Ergebnisse, Saisonende und Aushang.
 // Methoden des Vereinsheims (this = Clubhouse), aus Clubhouse.js herausgelöst – Verhalten unverändert.
 import { transferNews } from '../../career/transfers.js';
-import { tr } from '../../core/i18n.js';
+import { nth, quote, tr } from '../../core/i18n.js';
 import { spielberichtStreng } from '../../career/spielbericht.js';
 import { effectChips } from '../../career/consequences.js';
 import { seasonReview } from '../../career/review.js';
@@ -238,7 +238,7 @@ export const homeScreens = {
       `${tr('Tabelle', 'Table')}: ${r.place ? `${r.place}.` : '–'} · ${tr('Stärke', 'Strength')}: <b>${r.level ? (r.strength.exact ? r.strength.lo : `${r.strength.lo}–${r.strength.hi}`) : '?'}</b>`,
       r.style ? `${tr('Spielweise', 'Style')}: <b>${esc(r.style)}</b>${r.system ? ` · ${tr('System', 'System')} <b>${esc(r.system)}</b>` : ''}` : '',
       r.strengths.length ? `${tr('Stark in', 'Strong at')}: <b>${r.strengths.map((k) => ATTR_LABELS[k]).join(', ')}</b>${r.weakness ? ` · ${tr('schwach in', 'weak at')}: <b>${ATTR_LABELS[r.weakness]}</b>` : ''}` : '',
-      r.pattern ? `${tr('Handschrift des Trainers', 'Manager\'s trademark')}: <b>${esc(r.pattern.label)}</b> – ${tr('Co-Trainer', 'Assistant')}: „${esc(r.pattern.hint)}“` : '',
+      r.pattern ? `${tr('Handschrift des Trainers', 'Manager\'s trademark')}: <b>${esc(r.pattern.label)}</b> – ${tr('Co-Trainer', 'Assistant')}: ${quote(esc(r.pattern.hint))}` : '',
       oppHint ? `${tr('Auffällig', 'Stands out')}: <b>${esc(findingText(oppHint, 'they'))}</b> <small>(${esc(evidenceText(oppHint))})</small>` : '',
       r.danger ? `${tr('Aufpassen auf', 'Watch out for')}: <b>${esc(r.danger.name)}</b> (${r.danger.goals} ${tr('Tore', 'goals')}, ${tr('Stärke', 'rating')} ${r.danger.rating})` : '',
     ].filter(Boolean);
@@ -476,7 +476,7 @@ export const homeScreens = {
     else if (last) msg = tr('Rote Laterne. Aber die Stimmung stimmt.', 'Wooden spoon. But the spirit is right.');
     else msg = tr('Solides Mittelfeld. Die Mannschaftsfahrt ist trotzdem gebucht.', 'Solid mid-table. The team trip is still booked.');
     const chronicle = (c.history ?? []).length
-      ? `<p class="label">${tr('Vereinschronik', 'Club chronicle')}</p><ul class="chronicle">${c.history.slice(-5).map((h) => tr(`<li>Saison ${h.season}: ${h.pos}. Platz · ${h.league}</li>`, `<li>Season ${h.season}: ${h.pos}. place · ${h.league}</li>`)).join('')}</ul>`
+      ? `<p class="label">${tr('Vereinschronik', 'Club chronicle')}</p><ul class="chronicle">${c.history.slice(-5).map((h) => tr(`<li>Saison ${h.season}: ${h.pos}. Platz · ${h.league}</li>`, `<li>Season ${h.season}: ${nth(h.pos)} place · ${h.league}</li>`)).join('')}</ul>`
       : '';
     return `
       <div class="fixture-card">

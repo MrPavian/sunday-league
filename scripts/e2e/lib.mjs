@@ -77,10 +77,11 @@ export async function declineTutorial(p) {
   await p.waitForTimeout(200);
 }
 
-// Karrierespiel als Trainer bis zum Abpfiff, zurück ins Vereinsheim.
+// Karrierespiel als Trainer bis zum Abpfiff, zurück ins Vereinsheim. In einer Pokalwoche heißt der Anpfiff onPokalCoach.
 export async function playCareerMatch(p) {
-  await p.waitForSelector('[data-action="onCoach"]', { state: 'attached', timeout: 60000 });
-  await click(p, '[data-action="onCoach"]');
+  const anpfiff = '[data-action="onPokalCoach"], [data-action="onCoach"]';
+  await p.waitForSelector(anpfiff, { state: 'attached', timeout: 60000 });
+  await click(p, anpfiff);
   await p.waitForTimeout(2500);
   await p.waitForFunction(() => !document.getElementById('halfpanel').hidden || !document.getElementById('end').hidden, null, { timeout: 300000 });
   await leaveHalftime(p);

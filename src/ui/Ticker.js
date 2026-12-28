@@ -204,7 +204,7 @@ export class Ticker {
           <div class="pressbox" title="${tr('Druck: Anteil der Zeit mit Ball im letzten Drittel; Kreise: Abschlüsse, Größe nach xG, gefüllt = Tor', 'Pressure: share of time on the ball in the final third; circles: shots, size by xG, filled = goal')}"><div class="press"></div><small>${tr('Druck und Chancen', 'Pressure and chances')}</small></div>
           <div class="scene"><p class="empty">${tr('Noch keine gefährliche Szene.', 'No dangerous moment yet.')}</p></div>
         </section>` : ''}
-        <ol class="lines" aria-live="polite"></ol>
+        <ol class="lines" aria-live="polite" tabindex="0"></ol>
         <footer></footer>
       </div>`;
     this.updateControls();

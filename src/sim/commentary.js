@@ -6,7 +6,7 @@ import { hypot } from '../core/math.js';
 import { TRICKS } from './tricks.js';
 import { MATCH_INJURIES } from './knocks.js';
 import { bondOf, isBad, isGood } from './bonds.js';
-import { tr } from '../core/i18n.js';
+import { quote, tr } from '../core/i18n.js';
 import { extraMinutes, footballMinute, matchMinutes, minute90 } from './minute.js';
 import { createRng } from '../core/rng.js';
 import { assistantsOn } from './officials.js';
@@ -358,7 +358,7 @@ export function createCommentator(m, seed = 1) {
           if (rng.chance(0.15)) add(tr(`Saubere Grätsche von ${surname(who(e.playerId))}.`, `Clean sliding tackle from ${surname(who(e.playerId))}.`));
           break;
         case 'complain':
-          if (e.line && rng.chance(0.3)) add(`${surname(who(e.playerId))}: „${e.line}“`);
+          if (e.line && rng.chance(0.3)) add(`${surname(who(e.playerId))}: ${quote(e.line)}`);
           break;
         case 'added_time':
           add(tr(`Der vierte Offizielle hebt die Tafel: ${e.minutes} ${e.minutes === 1 ? 'Minute' : 'Minuten'} Nachspielzeit.`, `The fourth official raises the board: ${e.minutes} ${e.minutes === 1 ? 'minute' : 'minutes'} of added time.`), 'info');
