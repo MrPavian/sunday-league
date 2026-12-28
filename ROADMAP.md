@@ -1080,7 +1080,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
     ✅ **Zweiter Baustein 2026-12-28 – eingeschaltet (`MOTION` in `render/player/motion.js`, Nutzer-OK „Ja weiter“)**: `run`, `kick`, `stand`, `smooth`,
-    `touch`, `head`. `tackle` ist gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
+    `touch`, `head`. `tackle` und `save` sind gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
 
     | Mangel | vorher | neu | Teil |
     |---|---|---|---|
@@ -1097,6 +1097,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Grätsche: immer mit links, Fuß neben dem Ball (24 Ballgewinne, sechs Spiele) | Lücke im Median 24–30 cm | Fuß auf der Ballseite, 4–9 cm | `tackle` |
     | Grätsche: Körper schwebt beim Rutschen über dem Rasen (Hüfte 46 cm hoch) und fällt zu schnell | 7–8 m/s | liegt auf (20 cm), 3 m/s wie im freien Fall | `tackle` |
     | Sturz: Gefoulter liegt im nächsten Bild (Hüfte) | 32–38 m/s | strauchelt und fällt sichtbar, 4–6 m/s | `tackle` |
+    | Parade: Ball stoppt oder lenkt ab, bevor eine Hand da ist (38 Paraden, sieben Spiele) | Lücke im Median Rasenplatz 0,55–0,87 m, Großfeld 1,9–2,3 m | gefangen 1–7 cm, abgewehrt 11–22 cm (ein halbes Bild Ballflug) | `save` |
+    | Parade: Hechtsprung beginnt erst bei der Berührung (Hüfte) | bis 8–10 m/s, einmal 19 | Absprung 0,13–0,4 s vorher, Wurfparabel, meist 3–6 m/s | `save` |
+    | Parade: Langsamer Ball (unter 5 m/s) oder zweiter Ball direkt danach | – | zwei von 20 auf dem Großfeld noch wie vorher, offen | – |
     | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
 
     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
@@ -1105,8 +1108,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Richtung). Ausschlag der Ellbogen, eigener Stand und Vorlauf der Annahme (0,14 s) sind Spielwerte; Abstand des Balls bei der
     Berührung 0,55 m gemessen (446 Annahmen, drei Plätze). Kopfball: Reichweite und Mindesthöhe des Balls
     aus der Simulation, Steigen und Fallen mit 9,81 m/s², Neigung und Knietiefe Spielwerte. Grätsche:
-    Rutschlage und Zeiten sind Spielwerte, die Fallzeit ist hergeleitet (freier Fall). Danach:
-    Torwart, Antritt/Bremsen/Drehen, Sprint, Jubel, Schiri, Trainer.
+    Rutschlage und Zeiten sind Spielwerte, die Fallzeit ist hergeleitet (freier Fall). Parade:
+    Reichweite und Regeln aus der Simulation (`handReach`), der sichtbare Ball fliegt bis zu den Händen weiter; Vorlauf und Haltung sind
+    Spielwerte, die Flugbahn ist hergeleitet (Wurfparabel). Elfmeterschießen und Fußabwehr bleiben wie vorher. Danach:
+    Antritt/Bremsen/Drehen, Sprint, Jubel, Schiri, Trainer.
 
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { animatePlayer, createPlayerModel } from '../src/render/PlayerModel.js';
 import { browHeight, newHeader, planHeader } from '../src/render/player/header.js';
 import { MOTION } from '../src/render/player/motion.js';
+import { newSave, planSave } from '../src/render/player/save.js';
 import { newTackle, planTackle } from '../src/render/player/tackle.js';
 
 const look = { skin: 0xe0b090, hair: 0x3a2a1a, height: 1.02 };
@@ -245,6 +246,76 @@ describe('Natürlichere Bewegungen', () => {
       expect(r.fall, `${speed} m/s`).toBeLessThan(7); // vorher 28–38 m/s
       expect(r.end, `${speed} m/s`).toBeLessThan(0.25);
     }
+  });
+
+  // Schuss auf den Torwart (x, y = Stelle auf Höhe des Körpers); die Simulation hält den Ball schon 2,5 m vor ihm (Großfeld).
+  function parade(x, y, art) {
+    const m = createPlayerModel(look, kit), K = newSave(), dt = base.dt, v = 19, T = 0.8, p = { id: 'a', state: 'normal', diveAnim: 0, jumpAnim: 0 };
+    const ball = { pos: new THREE.Vector3(x * 0.4, 0.3, v * T + 0.3), vel: { x: (x * 0.6) / T, y: (y - 0.3 + 4.905 * T * T) / T, z: -v }, holder: null, lastAction: 'shoot', lastTouch: 'b' };
+    const scale = look.height, hip = new THREE.Vector3(), last = new THREE.Vector3(), shown = new THREE.Vector3(), before = ball.pos.clone(), r = { gap: 9, speed: 0, jump: 0, low: 9, inHead: 0 };
+    let rec = null, rise = 1;
+    for (let i = -60; i < 190; i++) {
+      if (i >= 0 && !ball.holder) (ball.vel.y -= 9.81 * dt), ball.pos.addScaledVector(ball.vel, dt), (ball.pos.y = Math.max(0.11, ball.pos.y));
+      if (i >= 0 && !r.held && Math.hypot(ball.pos.x, ball.pos.z) < 2.5) {
+        (r.held = i), (p.diveAnim = 0.5);
+        if (art === 'gefangen') ball.holder = 'a';
+        if (art === 'abgewehrt') (ball.lastAction = 'save'), (ball.lastTouch = 'a'), (ball.vel = { x: Math.sign(x) * 8, y: 2, z: 3 });
+      }
+      planSave(K, p, ball, { pos: m.group.position, yaw: 0, scale, hipY: m.rest.hips[1], hip: m.bones.hips.position.y, reach: 2.5, can: () => i >= 0, dt });
+      if (K.done) (rec = { t: 0, side: K.side, far: K.far, fz: K.hz }), (rise = 0.8 + 0.3 * Math.max(0, K.far - 0.55));
+      if (rec && (rec.t += dt) > rise) rec = null;
+      step(m, { speed: 0, holding: ball.holder ? 'chest' : null, save: K, dive: rec && { t: 0, side: rec.side, high: K.high, caught: !!ball.holder, rec: rec.t / rise, far: rec.far, fz: rec.fz } });
+      p.diveAnim = Math.max(0, p.diveAnim - dt);
+      const hands = ['L', 'R'].map((s) => m.bones[`lowerArm${s}`].localToWorld(new THREE.Vector3(0, -0.27, 0)));
+      if (K.ball.on) shown.copy(K.ball);
+      else if (ball.holder) shown.addVectors(hands[0], hands[1]).multiplyScalar(0.5);
+      else shown.copy(ball.pos);
+      if (K.up && Math.abs(K.t) < 0.02) r.gap = Math.min(r.gap, ...hands.map((h) => h.distanceTo(new THREE.Vector3(K.X, K.Y, K.Z)) - 0.11)); // bis zur Stelle der Berührung (sie liegt zwischen zwei Bildern)
+      if (i > 0) r.jump = Math.max(r.jump, shown.distanceTo(before) / dt);
+      before.copy(shown);
+      m.bones.hips.getWorldPosition(hip);
+      if (i > -30) (r.speed = Math.max(r.speed, hip.distanceTo(last) / dt)), (r.low = Math.min(r.low, hip.y));
+      last.copy(hip);
+      for (const s of ['L', 'R']) for (let h = 0.05; h <= 0.3; h += 0.05) {
+        const c = m.bones.head.worldToLocal(m.bones[`lowerArm${s}`].localToWorld(new THREE.Vector3(0, -h, 0)));
+        r.inHead = Math.max(r.inHead, Math.min(0.135 - Math.abs(c.x), c.y, 0.27 - c.y, 0.135 - Math.abs(c.z)));
+      }
+    }
+    return { ...r, end: Math.hypot(hip.x, hip.z), up: hip.y, stand: m.rest.hips[1] * scale };
+  }
+  const SHOTS = [[-1.5, 0.25, 'gefangen'], [1.7, 1.75, 'abgewehrt'], [0.1, 1.15, 'gefangen'], [0.15, 2.05, 'abgewehrt'], [0.1, 0.2, 'gefangen'], [0.8, 0.9, 'gefangen'], [2.1, 1.2, 'abgewehrt']];
+
+  it('save: Der Torwart ist mit den Händen am Ball, wenn er ihn hält; der sichtbare Ball springt nicht', () => {
+    for (const [x, y, art] of SHOTS) {
+      const r = parade(x, y, art), name = `${art} bei ${x}/${y} m`;
+      expect(r.held, name).toBeGreaterThan(0);
+      expect(r.gap, name).toBeLessThan(0.1); // vorher im Spiel 0,6–2,4 m
+      expect(r.jump, name).toBeLessThan(30); // m/s, geschossen mit 19–20
+      expect(r.inHead, name).toBeLessThan(0.04); // Unterarm nicht durch den Kopf
+    }
+    expect(parade(-1.6, 0.9, 'vorbei').gap).toBeGreaterThan(0.1); // geschlagen: Er greift daneben
+  });
+
+  it('save: Er springt, landet und steht ohne Ruck wieder auf', () => {
+    for (const [x, y, art] of SHOTS) {
+      const r = parade(x, y, art), name = `${art} bei ${x}/${y} m`;
+      expect(r.speed, name).toBeLessThan(9); // Hüfte (m/s); vorher bis 10
+      expect(r.low, name).toBeGreaterThan(0.2);
+      expect(r.end, name).toBeLessThan(0.05);
+      expect(Math.abs(r.up - r.stand), name).toBeLessThan(0.06);
+    }
+  });
+
+  it('save: Kommt der Ball nicht zu ihm, bleibt die Haltung unverändert', () => {
+    const a = createPlayerModel(look, kit), b = createPlayerModel(look, kit), K = newSave(), p = { id: 'a', state: 'normal', diveAnim: 0, jumpAnim: 0 };
+    const ball = { pos: { x: 4, y: 0.5, z: 12 }, vel: { x: 0, y: 0, z: -20 }, holder: null, lastAction: 'shoot', lastTouch: 'b' };
+    for (let i = 0; i < 60; i++) {
+      ball.pos.z -= 20 / 60;
+      planSave(K, p, ball, { pos: b.group.position, yaw: 0, scale: look.height, hipY: b.rest.hips[1], hip: b.bones.hips.position.y, reach: 2.5, can: () => true, dt: base.dt });
+      step(a, { speed: 0 }), step(b, { speed: 0, save: K });
+    }
+    const pose = (m) => Object.values(m.bones).flatMap((o) => [...o.position.toArray(), ...o.quaternion.toArray()]);
+    expect(pose(b)).toEqual(pose(a));
   });
 
   it('smooth: Die Laufbewegung hält keine Pose mehr fest', () => {

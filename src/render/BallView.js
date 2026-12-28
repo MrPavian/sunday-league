@@ -46,6 +46,7 @@ export class BallView {
     // Ball folgt ihr und löst sich weich, wenn keine Meldung mehr kommt (carryW 0…1).
     this.carry = { x: 0, y: 0, z: 0, on: false };
     this.carryW = 0;
+    this.at = null;
 
     // Schweif: wenige Punkte hinter dem Ball, vorne 3 Pixel, hinten 1 – in Ballfarbe, halbtransparent.
     this.trailN = q.ballTrail ?? 0;
@@ -161,13 +162,18 @@ export class BallView {
     c.on = true;
   }
 
+  // Ball für dieses Bild genau hierhin (Parade, player/save.js); held: bleibt danach in der Hand.
+  place(x, y, z, held) {
+    this.at = { x, y, z, held };
+  }
+
   // Jedes Bild: Ball an die Simulationsposition, Drehung, Stauchen, Schweif, Netze.
   // blob(x, z, scale, density) setzt den Kontaktschatten (MatchView, gleicher Draw Call wie die Spieler).
   sync(match, dt, blob) {
     const b = match.ball;
     const g = this.group;
     g.visible = !match.ballHidden;
-    const h = Math.max(0, b.pos.y - BALL_RADIUS); // Höhe über dem Boden
+    const h = Math.max(0, (this.at ?? b.pos).y - BALL_RADIUS); // Höhe über dem Boden
     const air = h > 0.08;
     // Aufsetzer: fällt schnell, steigt wieder – kurz 1–2 Pixel stauchen, keine Cartoon-Verformung.
     if (this.lastVy < -3 && b.vel.y >= 0 && h < 0.1) this.squash = SQUASH_TIME * Math.min(1, -this.lastVy / 8);
@@ -197,6 +203,8 @@ export class BallView {
       bz += (c.z - bz) * this.carryW;
     }
     c.on = false;
+    const at = this.at;
+    if (at) (bx = at.x), (by = at.y), (bz = at.z), (this.carryW = at.held ? 1 : 0), (this.at = null);
     g.position.set(bx, by - BALL_RADIUS + BALL_VISUAL_RADIUS * sy, bz);
     rollBall(this.mesh, b.vel, dt, air);
 
@@ -207,11 +215,11 @@ export class BallView {
     this.stats.shadow = density;
     this.stats.height = h;
 
-    this.syncTrail(b, dt);
+    this.syncTrail(b, dt, at ?? b.pos);
     this.syncNets(dt);
   }
 
-  syncTrail(b, dt) {
+  syncTrail(b, dt, pos) {
     if (!this.trail) return;
     this.accent = Math.max(0, this.accent - dt);
     const speed = Math.hypot(b.vel.x, b.vel.y, b.vel.z);
@@ -223,12 +231,12 @@ export class BallView {
     const ix = -b.vel.x / speed;
     const iy = -b.vel.y / speed;
     const iz = -b.vel.z / speed;
-    const y = b.pos.y - BALL_RADIUS + BALL_VISUAL_RADIUS;
+    const y = pos.y - BALL_RADIUS + BALL_VISUAL_RADIUS;
     for (let i = 0; i < this.trailN; i++) {
       const d = 0.22 + i * 0.17;
-      this.trailPos[i * 3] = b.pos.x + ix * d;
+      this.trailPos[i * 3] = pos.x + ix * d;
       this.trailPos[i * 3 + 1] = y + iy * d;
-      this.trailPos[i * 3 + 2] = b.pos.z + iz * d;
+      this.trailPos[i * 3 + 2] = pos.z + iz * d;
     }
     this.trail.geometry.attributes.position.needsUpdate = true;
   }

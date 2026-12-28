@@ -8,9 +8,12 @@ import { attackDir, clampWallX } from '../sim/players.js';
 import { plannedSurface } from '../sim/footwork.js';
 import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
+import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
+import { KEEP, keepOn } from '../sim/keepreal.js';
 import { BACKSTEP, bodyYaw } from './player/heading.js';
 import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
+import { newSave, planSave } from './player/save.js';
 import { newTackle, planTackle } from './player/tackle.js';
 import { assistantsOn, fourthOn } from '../sim/officials.js';
 import { screenSpot, varOn } from '../sim/var.js';
@@ -66,6 +69,7 @@ const MAST_SHADE = 0.45; // Halbdunkel auf der Hälfte mit dem ausgefallenen Flu
 const HAND = new THREE.Vector3();
 const HAND2 = new THREE.Vector3();
 const DIVE_REC = 0.8; // Abrollen und Aufstehen nach dem Hechtsprung (s, nur Darstellung)
+const riseT = (r) => DIVE_REC + 0.3 * Math.max(0, (r.far ?? 0) - 0.55); // nach weitem Flug (Parade mit Ziel) entsprechend länger (Spielwert)
 const IN_T = 0.42; // Einwurf: Wurf vom Loslassen der Haltung bis zum Durchschwung (s)
 const KICK_TAIL = 0.22; // Schuss/Pass: Ausklingen nach dem Durchschwung (s)
 // Hackenpass: so lange (s) hält die Figur ihre Richtung, danach dreht sie sich in HEEL_TURN s mit (Spielwerte fürs Aussehen).
@@ -1028,11 +1032,30 @@ export class MatchView {
     this.ballView.holdAt((HAND.x + HAND2.x) / 2, (HAND.y + HAND2.y) / 2, (HAND.z + HAND2.z) / 2);
   }
 
+  // Parade mit Ziel (player/save.js): Flugbahn vorausrechnen, sichtbaren Ball bis zu den Händen weiterfliegen lassen, danach aufstehen.
+  keeperSave(m, p, match, dt) {
+    const K = (m.save ??= newSave()), { pitch } = match, goalX = -attackDir(match, p.team) * pitch.halfLength, g = m.group;
+    if (match.phase === 'shootout' || (match.phase !== 'play' && !K.on && !K.own)) return null;
+    const cross = !!match.pass?.cross && match.pass.team !== p.team, reach = match.phase === 'play' && inHandZone(pitch, p.pos, goalX, 0.2) && !(p.catchCooldown > 0) ? handReach(match, p) : 0;
+    const { pos, vel } = match.ball, t = (goalX - pos.x) / vel.x, wide = keepOn(match, 'judge') && Math.abs(pos.z + vel.z * t) > pitch.goalHalfWidth + KEEP.wide; // klar vorbei: Er lässt ihn durch
+    const can = (at) => inHandZone(pitch, at, goalX, 0.2) && at.y < (cross ? KEEPER_CLAIM_Y : 2.3) && (cross || (t > 0 && !wide));
+    planSave(K, p, match.ball, { pos: g.position, yaw: g.rotation.y, scale: g.scale.x || 1, hipY: m.rest.hips[1], hip: m.bones.hips.position.y, reach, can, dt });
+    if (K.ball.on) this.ballView.place(K.ball.x, K.ball.y, K.ball.z, K.ball.hold);
+    if (K.done) (m.diveRec = { t: 0, side: K.side, far: K.far, fz: K.hz }), (m.diveHigh = K.high);
+    return K;
+  }
+
   // Der Ball folgt den Händen des Torwarts, solange er fängt, wirft oder den Ball fallen lässt
   // (die Simulation hat ihn da schon an der Brust bzw. losgeschickt).
   keeperCarry(m, o) {
     const bn = m.bones;
-    const dived = !!(o.dive && o.dive.caught);
+    const dived = !!(o.dive && o.dive.caught), S = o.save;
+    if (S?.up ? S.hit === 'gefangen' && S.t >= 0 && !S.ball.on : dived && m.diveRec?.far != null) {
+      m.group.updateMatrixWorld(true);
+      bn.lowerArmL.localToWorld(HAND.set(0, -0.27, 0));
+      bn.lowerArmR.localToWorld(HAND2.set(0, -0.27, 0));
+      return this.ballView.holdAt((HAND.x + HAND2.x) / 2, (HAND.y + HAND2.y) / 2, (HAND.z + HAND2.z) / 2);
+    }
     if (!(o.catchKind || dived || (o.throwT > 0 && o.throwT < 0.44) || (o.drop > 0 && o.drop < 0.5))) return;
     m.group.updateMatrixWorld(true);
     if (o.catchKind || dived) {
@@ -1165,7 +1188,7 @@ export class MatchView {
         // weich nachdrehen (kürzester Weg), damit er nicht ruckartig umspringt
         const prev = m.gkAngle ?? angle;
         const d = Math.atan2(Math.sin(angle - prev), Math.cos(angle - prev));
-        angle = p.diveAnim > 0 ? prev : prev + d * Math.min(1, dt * 10);
+        angle = p.diveAnim > 0 || m.save?.up || m.diveRec?.far != null ? prev : prev + d * Math.min(1, dt * 10);
         m.gkAngle = angle;
       } else if (BACKSTEP.on) angle = bodyYaw(m, p, match, angle, dt, this.bodyBusy(m, p, match));
       // Einwerfer: im Anlauf läuft er längs der Linie, dreht erst am Punkt in die Wurfrichtung.
@@ -1210,7 +1233,7 @@ export class MatchView {
         this.effects.splash(p.pos.x + p.facing.x * 0.6, p.pos.z + p.facing.z * 0.6, 6, 1.3, 1.2);
       } else if (p.diveAnim <= 0 && this.diving.has(p.id)) {
         this.diving.delete(p.id);
-        m.diveRec = m.diveBlock ? null : { t: 0, side: m.diveSideView ?? 1 }; // gleich aufstehen statt hochzuschnellen (nach dem Breitmachen steht er schon)
+        if (!m.save?.own) m.diveRec = m.diveBlock ? null : { t: 0, side: m.diveSideView ?? 1 }; // gleich aufstehen statt hochzuschnellen (nach dem Breitmachen steht er schon)
       }
       if (p.state === 'tackle') this.soil(p.id, dt * 0.15);
       else if (len(p.vel.x, p.vel.z) > 5.5) this.soil(p.id, dt * 0.002);
@@ -1291,6 +1314,9 @@ export class MatchView {
       o.ctrl = p.state === 'normal' ? m.ctrl : null;
       o.head = MOTION.head ? m.header ?? null : null;
       o.tackle = MOTION.tackle ? planTackle((m.tackle ??= newTackle()), p, match.ball, { at: m.group.position, yaw: m.group.rotation.y, scale: m.group.scale.x, dt: sdt, hip: m.bones.hips.position.y / m.rest.hips[1] }) : null;
+      o.save = MOTION.save && p.role === 'gk' ? this.keeperSave(m, p, match, sdt) : null;
+      const own = !!o.save?.own || !!o.save?.up; // die geplante Parade ersetzt Hechtsprung und Sprung der Simulation
+      if (own) o.jump = 0;
       o.reach = MOTION.touch ? this.receive(p, m, match, angle, dt) : null;
       if (m.misc && (m.misc.t += dt / MISC_T) >= 1) m.misc = null;
       o.misc = p.state === 'normal' ? m.misc : null;
@@ -1306,7 +1332,7 @@ export class MatchView {
       o.hop = hopAt != null && p.state === 'normal' ? (match.time - hopAt) / HOP_T : 0;
       if (o.hop >= 1 || (hopAt != null && p.state !== 'normal')) (this.hops.delete(p.id), (o.hop = 0));
       o.wallJump = wsp?.type === 'freekick' && wsp.taken && match.wallIds?.includes(p.id) && wsp.takenAt != null ? Math.max(0, (match.time - wsp.takenAt) / WALL_T) : 0;
-      o.punch = p.punchAnim > 0 ? 1 - p.punchAnim / 0.35 : 0;
+      o.punch = p.punchAnim > 0 && !own ? 1 - p.punchAnim / 0.35 : 0;
       o.punchStyle = m.punchStyle ?? 'beide';
       if (p.role === 'gk') {
         const goalX = -attackDir(match, p.team) * match.pitch.halfLength;
@@ -1314,17 +1340,18 @@ export class MatchView {
         m.readyK = (m.readyK ?? 0) + (threat - (m.readyK ?? 0)) * Math.min(1, dt * 8);
         // Breitmachen, wenn ein Gegner mit dem Ball allein auf ihn zukommt (weich ein- und ausgeblendet).
         m.wideK = (m.wideK ?? 0) + (wideStance(match, p) - (m.wideK ?? 0)) * Math.min(1, dt * 6);
-        const busy = o.jump > 0 || o.punch > 0;
+        const busy = o.jump > 0 || o.punch > 0 || (own && !o.save.up);
         o.ready = busy ? 0 : m.readyK;
         o.wide = busy ? 0 : m.wideK;
         // Fangen: je nach Ballhöhe Hände vor der Brust, über dem Kopf oder tief; dann Ball an die Brust.
+        if (own) m.catchKind = null;
         if (m.catchKind && match.ball.holder === p.id && (m.catchSince += dt) < CATCH_T) {
           o.catchKind = m.catchKind;
           o.catchT = m.catchSince / CATCH_T;
         } else m.catchKind = null;
         // Abpraller zählt erst, wenn der Hechtsprung vorbei ist.
         if (m.fumbleLeft > 0) {
-          if (p.diveAnim <= 0 && p.jumpAnim <= 0) m.fumbleLeft -= dt;
+          if (p.diveAnim <= 0 && p.jumpAnim <= 0 && !own) m.fumbleLeft -= dt;
           o.fumble = Math.max(0, 1 - m.fumbleLeft / FUMBLE_T);
         }
         // Abwurf (Arm holt aus, wirft) und Abschlag aus der Hand (Ball fallen lassen, Volley): ab dem
@@ -1348,7 +1375,8 @@ export class MatchView {
       o.state = p.state;
       o.getUp = p.state === 'recover' && p.recoverFrom ? { from: p.recoverFrom, k: Math.max(0, Math.min(1, p.stateTimer / GET_UP[p.recoverFrom])) } : null;
       o.injured = !!p.injury;
-      if (p.diveAnim > 0) {
+      if (o.save?.up) o.dive = null;
+      else if (p.diveAnim > 0 && !own) {
         DIVE.t = p.diveAnim;
         DIVE.side = p.diveSide * (Math.sin(m.group.rotation.y) > 0 ? 1 : -1); // zur Blickrichtung passend
         DIVE.high = m.diveHigh ?? 0;
@@ -1356,16 +1384,19 @@ export class MatchView {
         DIVE.rec = null;
         DIVE.oneHand = oneHandDive(DIVE.high, DIVE.caught, p.id, m.diveStart ?? 0);
         DIVE.block = !!m.diveBlock;
+        DIVE.far = DIVE.fz = undefined;
         m.diveSideView = DIVE.side;
         o.dive = DIVE;
-      } else if (m.diveRec && p.state === 'normal' && m.diveRec.t < DIVE_REC) {
+      } else if (m.diveRec && p.state === 'normal' && m.diveRec.t < riseT(m.diveRec)) {
         m.diveRec.t += dt;
         DIVE.side = m.diveRec.side;
         DIVE.high = m.diveHigh ?? 0;
         DIVE.caught = match.ball.holder === p.id;
-        DIVE.rec = Math.min(1, m.diveRec.t / DIVE_REC);
+        DIVE.rec = Math.min(1, m.diveRec.t / riseT(m.diveRec));
         DIVE.oneHand = false;
         DIVE.block = false;
+        DIVE.far = m.diveRec.far;
+        DIVE.fz = m.diveRec.fz;
         o.dive = DIVE;
       } else {
         m.diveRec = null;
