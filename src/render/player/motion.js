@@ -23,8 +23,9 @@
 //   lead – Ballführen: Das schwingende Bein geht an den Ball, bei ruhendem Ball steht die Sohle darauf (lead.js).
 //   press – Zweikampf Schulter an Schulter: Arm ausgefahren, die Hand liegt am Gegner (save.js pressArm).
 //   keeper – Torwart in Bereitschaft: tief und breit, aber mit kleinen schnellen Schritten statt über den Rasen zu gleiten (stride.js GUARD).
+//   hands – Torwart: Abschlag und Abwurf beginnen so früh, dass Fuß oder Hand den Ball im richtigen Moment freigibt, jeder auf seine Art (release.js).
 //   strike – Pass und Schuss aus dem Spiel: sichtbar ausholen, der Fuß trifft den Ball, der Ball springt nicht mehr (strike.js).
-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, press: true, keeper: false };
+export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, press: true, keeper: false, hands: false };
 
 // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
 // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.

@@ -9,12 +9,14 @@ import { plannedSurface } from '../sim/footwork.js';
 import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
+import { releasePlan } from '../sim/ai/keeper.js';
 import { KEEP, keepOn } from '../sim/keepreal.js';
 import { BACKSTEP, bodyYaw, shownSpeed, turnTo } from './player/heading.js';
 import { nextKick, planRun, RUNUP, stepRun } from './player/runup.js';
 import { startStrike, stepStrike } from './player/strike.js';
 import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
+import { dropBall, kickAnimAt, kickPrepAt, KICKS, planRelease } from './player/release.js';
 import { newLead, stepLead } from './player/lead.js';
 import { newSave, planSave } from './player/save.js';
 import { DRIVE } from './player/drive.js';
@@ -1104,6 +1106,33 @@ export class MatchView {
     return K;
   }
 
+  // Abschlag und Abwurf mit Vorlauf (player/release.js), nicht, solange er noch von einer Parade aufsteht. true: Die Haltung kommt von dort.
+  releasing(m, p, o, match, since, lofted, yaw) {
+    const holds = match.phase === 'play' && match.ball.holder === p.id && !o.catchKind && !o.save?.own && !o.save?.up && !(m.clock.diveAnim > 0), plan = holds ? releasePlan(match, p) : null, at = m.group.position;
+    const gap = plan?.mate ? Math.hypot(plan.mate.pos.x - p.pos.x, plan.mate.pos.z - p.pos.z) : 0;
+    const R = (m.release = p.state === 'normal' ? planRelease(m.release, { plan, since, lofted, gap, hash: m.hash, foot: m.footPref > 0 ? 1 : -1 }) : null);
+    if (!R) return false;
+    o.holding = null;
+    o.kick = 'shot';
+    o.kickPrep = R.throws || R.t > 0 ? 0 : kickPrepAt(R);
+    o.kickAnim = R.throws ? 0 : kickAnimAt(R);
+    if (R.throws) o.throwT = 0.44 + R.t / 0.5 < 1 ? Math.max(0.001, 0.44 + R.t / 0.5) : 0;
+    else if (R.hand) dropBall(R, R.hand, at.x, at.z, yaw);
+    return true;
+  }
+
+  // Der gezeigte Ball dazu: erst in der Hand, beim Abschlag dann im freien Fall zum Fuß; ab der Freigabe fliegt er selbst.
+  releaseBall(m, match) {
+    const R = m.release, b = match.ball.pos;
+    if (R.t > 0) return;
+    m.group.updateMatrixWorld(true);
+    m.bones[`lowerArm${(R.throws ? 1 : KICKS[R.kind].same ? R.foot : -R.foot) > 0 ? 'R' : 'L'}`].localToWorld(HAND.set(0, -0.36, 0));
+    if (R.ball) return this.ballView.waitAt(R.bx, R.by, R.bz, 0, 0);
+    const w = Math.min(1, (R.t + R.lead) / 0.1); // aus der Haltung vor der Brust in die Hand
+    R.hand = { x: HAND.x, y: HAND.y, z: HAND.z };
+    this.ballView.waitAt(b.x + (HAND.x - b.x) * w, b.y + (HAND.y - b.y) * w, b.z + (HAND.z - b.z) * w, 0, 0);
+  }
+
   // Der Ball folgt den Händen des Torwarts, solange er fängt, wirft oder den Ball fallen lässt
   // (die Simulation hat ihn da schon an der Brust bzw. losgeschickt).
   keeperCarry(m, o) {
@@ -1435,7 +1464,9 @@ export class MatchView {
         // Loslassen in der Simulation; der Ball bleibt in der Hand, bis sie ihn freigibt.
         const rel = match.keeperRelease;
         const since = rel && rel.id === p.id ? match.time - rel.time : 9;
-        if (since < 0.5 && !rel.lofted) {
+        if (MOTION.hands && this.releasing(m, p, o, match, since, !!rel?.lofted, angle)) {
+          // player/release.js führt
+        } else if (since < 0.5 && !rel.lofted) {
           o.throwT = Math.max(0.001, since / 0.5);
           o.kickAnim = 0;
           o.kickPrep = 0;
@@ -1534,9 +1565,11 @@ export class MatchView {
       o.kickFoot = m.kickSide ?? 1;
       o.kickSurf = m.kickSurf ?? null;
       if (o.kickAnim <= 0 && o.kickTail > 0) o.kick = m.kickKind;
+      if (m.release && !m.release.throws) (o.kickFoot = m.kickSide = m.release.foot), (o.kickSurf = m.kickSurf = null);
       this.duelState(m, p, o, match, duels, angle, dt);
       animatePlayer(m, o);
-      if (p.role === 'gk') this.keeperCarry(m, o);
+      if (m.release) this.releaseBall(m, match);
+      else if (p.role === 'gk') this.keeperCarry(m, o);
       else this.throwInCarry(m, o);
       const sh = this.shown.get(p.id);
       if (sh) (sh.x = m.group.position.x), (sh.z = m.group.position.z), (sh.yaw = m.group.rotation.y);

@@ -34,6 +34,12 @@ function openMate(m, gk) {
   return best;
 }
 
+// Nur für die Darstellung (render/player/release.js): in wie viel Sekunden er den Ball aus der Hand gibt und an wen, wenn alles so bleibt.
+export function releasePlan(m, p) {
+  const crowded = opponentNear(m, p, keeperZone(m.pitch) * 0.6);
+  return { left: (crowded ? 3 : 1) + leadHold(m, p.team) - p.holdTimer, mate: openMate(m, p) };
+}
+
 // Seitlicher Spielraum des Torwarts bei einer Flanke (Anteil der halben Torbreite), Spielwert.
 export const KEEPER_CROSS_Z = 0.35;
 // Torwart fängt Flanken ab: bis depth Meter vor der Linie, wenn der Ball unter height Meter herunterkommt und er mit speed (m/s)

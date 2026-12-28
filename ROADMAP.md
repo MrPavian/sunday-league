@@ -1185,6 +1185,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        zu kreuzen. Beide Füße gleiten beim Verschieben (bis 2 m/s) noch in 6 % der Bilder auf dem Rasenplatz (vorher 99 %), im Park 18 % (vorher 97 %).
        **Anzeigefehler behoben (2026-12-28):** Nach dem ersten Angriff blieb ein winziger Rest der Bereitschaft stehen und hielt die Beine steif. Er glitt auch
        beim normalen Gehen (Rasenplatz 61 → 18 % der Bilder), und beim Abschlag schwang kein Bein.
+       **Abschlag und Abwurf je nach Typ (2026-12-28), gebaut, Schalter `MOTION.hands` noch aus** (`release.js`, Werkzeug: Arbeitsstand `abschlagmass.mjs`): Wann er
+       den Ball freigibt, steht fast immer vorher fest (77 von 83 Fällen auf das Bild genau). Er beginnt deshalb 0,5 bis 0,7 s früher: Ball vorstrecken, fallen lassen, ausholen, treffen.
+       Drei Arten: aus der Luft, seitlich, Dropkick; dazu ein seitlicher Wurf zu nahen Mitspielern. Der Fuß ist genau dann am Ball, wenn er losfliegt (vorher
+       0,15 s zu spät), der gezeigte Ball fliegt höchstens so schnell wie der echte (vorher bis 4-mal so schnell, um aufzuholen). Nach einer Parade noch wie bisher.
+       Offen: Rollen (die Simulation wirft jeden kurzen Ball hüfthoch), Abrollen, kurzer Sprung vor dem Schuss.
     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
        2026-12-28 **eingeschaltet** (Nutzer-OK; Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder

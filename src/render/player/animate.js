@@ -9,6 +9,7 @@ import { catchPose, crouch, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDu
 import { joyNow } from './joy.js';
 import { setFace } from './model.js';
 import { MOTION } from './motion.js';
+import { releaseLayer, releaseLean } from './release.js';
 import { RUNUP } from './runup.js';
 import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
 import { GUARD, leadBall, plantKick, reachFoot } from './stride.js';
@@ -173,6 +174,7 @@ function kickLayer(st) {
   const R = model.strike ?? model.runup;
   if (on && R && R === model.strike && !R.out) swingLeg(model, kickFoot, R, Math.max(0, R.reach));
   else if (on && R?.reach > 0) toBall(model, kickFoot, R, R.reach);
+  else if (on && model.release && !model.release.throws) releaseLean(bn, model.release), toBall(model, kickFoot, model.release, model.release.reach); // Abschlag aus der Hand (release.js)
 }
 
 function holdLayer(st) {
@@ -604,6 +606,7 @@ const LAYERS = [
   keeperReadyLayer, // Torwart: Bereitschaft, Breitmachen
   keeperThrowLayer, // Torwart: Abwurf
   keeperDropLayer, // Torwart: Abschlag aus der Hand
+  releaseLayer, // Torwart: Abschlag und Abwurf mit Vorlauf, je nach Typ
   holdLayer, // Einwurf mit Anlauf, Ball an der Brust bzw. über dem Kopf
   keeperJumpLayer, // Torwart: Absprung zum hohen Ball
   keeperPunchLayer, // Torwart: Fausten
