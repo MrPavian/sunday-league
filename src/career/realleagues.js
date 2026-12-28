@@ -115,6 +115,10 @@ const parse = (level, line, i) => {
   return build(level, i, `e${level}-${id}`, tr(de, en));
 };
 
+// Vereine aus dem ganzen Land (Teilnehmer des überregionalen Pokals): keine regionalen Namen (verband.js), und als Absteiger gehen sie
+// eher in die Nachbarstaffel (pyramid.js).
+export const isNational = (id) => /^(profi|ama)-/.test(id);
+
 // Die 36 Profis des überregionalen Pokals (bundespokal.js) füllen die Ligen, die es nur einmal im Land gibt: elf Erst-, elf
 // Zweitligisten, dreizehn Drittligisten und einer in unserer Regionalliga.
 function pros(level) {

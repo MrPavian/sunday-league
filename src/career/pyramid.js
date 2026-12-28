@@ -13,7 +13,7 @@ import { EXTRA_CLUBS, LEAGUES, maxLevel } from './clubs.js';
 import { poisson, QUICK, quickSlope } from './pokal.js';
 import { leagueTitle, localized } from './verband.js';
 import { cpuWaives } from './license.js';
-import { isReal, outsideClubs, realClubs, zones } from './realleagues.js';
+import { isNational, isReal, outsideClubs, realClubs, zones } from './realleagues.js';
 
 const hashSeed = (...parts) => parts.reduce((h, p) => (Math.imul(h ^ p, 0x9e3779b1) + 0x7f4a7c15) >>> 0, 0x2545f491); // wie career.js
 const stripSquad = ({ squad, human, ...def }) => def;
@@ -144,7 +144,13 @@ export function cpuMoves(career, ownOrder, pool, ownRows = null, ownMove = 0) {
   const own = career.level ?? 1;
   const order = {};
   for (let l = 1; l <= maxLevel(career); l++) order[l] = l === own ? ownOrder.filter((id) => leagues[l].some((d) => d.id === id)) : simTable(career, l, pool);
-  if (isReal(career)) return realMoves(career, order, ownRows, ownMove);
+  const cup = new Set([...(order[11] ?? []), ...(order[10] ?? []).slice(0, 4)]);
+  const moves = isReal(career) ? realMoves(career, order, ownRows, ownMove) : smallMoves(career, order, pool);
+  if (order[10]) career.cupThird = leagues[10].map((d) => d.id).filter((id) => cup.has(id)); // 3. Liga im überregionalen Pokal (pokal.js cupEntrants)
+  return moves;
+}
+function smallMoves(career, order, pool) {
+  const leagues = career.leagues;
   const moves = [];
   for (let l = 1; l < maxLevel(career); l++) {
     // Profiligen (license.js): Der Beste verzichtet manchmal auf den Aufstieg – dann geht der Nächste (nur ein Verzicht je Grenze).
@@ -202,7 +208,6 @@ export function shrinkLeagues(career) {
   const extra = new Set(Object.values(EXTRA_CLUBS).flat().map((d) => d.id));
   for (const l of Object.keys(leagues)) leagues[l] = [...leagues[l]].filter((d) => !extra.has(d.id)).sort((a, b) => base.has(b.id) - base.has(a.id)).slice(0, 5);
   delete career.outside;
-  delete career.cupSeeds;
 }
 // Vereinswechsel in eine andere Liga (clubchange.js), kurze Saison: Der neue Verein ist jetzt der eigene und fehlt seiner Liga als
 // Gegner, der alte ist in seiner Liga einer zu viel. Je Stufe dazwischen zieht deshalb ein Verein um eine Liga nach (nach oben der
@@ -226,7 +231,6 @@ function realMoves(career, order, ownRows, ownMove) {
   const top = maxLevel(career);
   const rng = createRng(hashSeed(career.seed, career.season, 7333));
   const rows = { ...order, [own]: ownRows ? ownRows.map((r) => (r.club.human ? OWN : r.club.id)) : [...order[own], OWN] };
-  career.cupSeeds = { season: career.season + 1, pros: [...(rows[12] ?? []), ...(rows[11] ?? [])].filter((id) => id !== OWN), third: (rows[10] ?? []).slice(0, 4).filter((id) => id !== OWN) }; // Feld des überregionalen Pokals (pokal.js)
   const moves = [];
   const goUp = {}; // Stufe → Kennungen, die von dort aufsteigen
   const goDown = {}; // Stufe → Kennungen, die von dort absteigen
@@ -272,7 +276,7 @@ function realMoves(career, order, ownRows, ownMove) {
     const downs = goDown[l + 1];
     // Unsere Staffel nimmt so viele Absteiger auf, wie Aufsteiger sie abgibt; vor den Fremden kommen die aus unserer Gegend zurück.
     const ours = Math.min(ups.length, downs.length);
-    const back = [...downs].sort((a, b) => (b === OWN) - (a === OWN) || homeLevel(b) - homeLevel(a));
+    const back = [...downs].sort((a, b) => (b === OWN) - (a === OWN) || isNational(a) - isNational(b));
     const stay = back.slice(0, ours);
     const away = back.slice(ours);
     for (const id of ups) if (id !== OWN) next[l + 1].push({ ...defOf(l, id), venue: venueFor(defOf(l, id).venue, l + 1) });
@@ -292,9 +296,6 @@ function realMoves(career, order, ownRows, ownMove) {
   for (const l of Object.keys(next)) leagues[l] = next[l];
   return moves;
 }
-// Vereine aus unserer Gegend steigen eher in unsere Staffel ab, die Vereine aus dem übrigen Land (bundespokal.js) in die Nachbarstaffel.
-const homeLevel = (id) => (/^(profi|ama)-/.test(id) ? 0 : 1);
-
 function manyNote(career, m) {
   const league = leagueTitle(career, m.level + 1);
   return (m.waived ? tr(`Kreisblatt: ${m.waived} verzichtet auf den Aufstieg – zu teuer. `, `District Gazette: ${m.waived} turn down promotion – too expensive. `) : tr('Kreisblatt: ', 'District Gazette: '))

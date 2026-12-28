@@ -7,7 +7,7 @@
 // Bezirksname: weiter der erfundene „Kanal“-Bezirk – keine echten Kreise oder Orte, Verbandsnamen nur als Region, ohne Kürzel.
 import { tr } from '../core/i18n.js';
 import { LEAGUES, maxLevel } from './clubs.js';
-import { isReal } from './realleagues.js';
+import { isNational, isReal } from './realleagues.js';
 import { NIVEAU_TARGET, PRO_TARGET } from '../sim/niveau.js';
 
 // tiers: [Stufe 2, Stufe 3, Stufe 4, Stufe 5]; upper: [Stufe 6, Stufe 7, Stufe 8] = 7., 6. und 5. Liga (Oberliga), aus derselben
@@ -112,14 +112,14 @@ export function regionalName(career, def, used = new Set()) {
 }
 
 // Stufen mit regionalen Namen: ab der untersten Kreisklasse; bei echten Ligagrößen nur bis zur Regionalliga – 3., 2. und 1. Liga gibt
-// es einmal im ganzen Land, dort (und im überregionalen Pokal) behalten die Vereine ihre Namen.
-const regional = (career, level) => level >= 2 && (!isReal(career) || level <= 9);
+// es einmal im ganzen Land. Diese Vereine und die übrigen Teilnehmer des überregionalen Pokals behalten ihre Namen.
+const regional = (career, level, id) => level >= 2 && (!isReal(career) || (level <= 9 && !isNational(id)));
 
 // Alle CPU-Vereine ab Stufe 2 regional benennen (Freizeitliga: Hobbynamen bleiben). Läuft bei der Wahl des Verbands.
 export function localizeClubs(career, leagues) {
   const used = new Set();
   const rename = (d, level) => {
-    if (!regional(career, level) || d.human) return;
+    if (!regional(career, level, d.id) || d.human) return;
     const r = regionalName(career, d, used);
     if (r) Object.assign(d, r);
   };
@@ -143,7 +143,7 @@ export function usedNames(career, leagues) {
   return used;
 }
 // Regionaler Name für einen später dazukommenden CPU-Verein (Stufe ≥ 2, nur mit gewähltem Verband).
-export const localized = (career, def, level, leagues) => (career.verband && regional(career, level) ? { ...def, ...(regionalName(career, def, usedNames(career, leagues)) ?? {}) } : def);
+export const localized = (career, def, level, leagues) => (career.verband && regional(career, level, def.id) ? { ...def, ...(regionalName(career, def, usedNames(career, leagues)) ?? {}) } : def);
 
 // Anzeige „Stärke · Niveau“ (Konzept Spielerstärke 10, Entscheid „Zahl und Liganiveau“): Zu welcher Liga passt eine Stärke? Gemessen an
 // den Zielwerten des Stärkemodells 3 (sim/niveau.js NIVEAU_TARGET, darüber pokal.js PRO_TARGET); Grenze ist jeweils die Mitte zwischen

@@ -52,7 +52,13 @@ const PLAN = [
   ...['po', 'r16', 'qf', 'sf'].flatMap((stage) => [{ stage, leg: 0 }, { stage, leg: 1 }]),
   { stage: 'f', leg: 0 },
 ];
+// Echte Ligagröße (1. Liga mit 34 Spieltagen): die Woche des Ligaspieltags nach dem jeweiligen Dienstag 2026/27 – Ligaphase 8.9., 13.10.,
+// 20.10., 3.11., 24.11., 8.12., 19.1., 27.1., Play-offs 16. und 23.2., Achtelfinale 9. und 16.3., Viertelfinale 6. und 13.4., Halbfinale
+// 27.4. und 4.5., Endspiel 5.6. (https://www.uefa.com/uefachampionsleague/news/02a6-20d57cfcd03e-407c22a7f465-1000/). Dezember und Januar
+// rücken um eine Woche (in der Winterpause gibt es keine Termine), das Endspiel liegt vor dem letzten Spieltag.
+const REAL_WEEKS = [4, 9, 10, 12, 15, 16, 18, 19, 21, 22, 24, 25, 28, 29, 31, 32, 33];
 export function euroSlots(n) {
+  if (n === 34) return PLAN.map((p, i) => ({ ...p, week: REAL_WEEKS[i], day: 'tue' }));
   const winter = Math.floor(n / 2);
   const days = [];
   for (let w = 0; w < n; w++) {

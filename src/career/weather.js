@@ -4,6 +4,7 @@
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { wetSurface } from '../sim/incidents.js';
+import { isLong, matchDate } from './calendar.js';
 
 export const MONTHS = tr(['', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
 const TEMP = [0, 1, 2, 6, 10, 15, 19, 21, 21, 16, 11, 6, 3];
@@ -26,8 +27,9 @@ function table(month) {
   return { sonne: 0.1, regen: 0.35, wind: 0.15, nebel: 0.15, frost: 0.15, schnee: 0.1 };
 }
 
-// Spieltag → Monat: erste Hälfte August bis November, zweite Hälfte März bis Mai.
+// Spieltag → Monat: erste Hälfte August bis November, zweite Hälfte März bis Mai; lange Saisons nach dem Kalender (calendar.js).
 export function monthOf(c, round = c.round) {
+  if (isLong(c)) return matchDate(c, round).month;
   const n = c.fixtures?.length ?? 10;
   const half = Math.floor(n / 2);
   const f = (r, len) => (len > 1 ? r / (len - 1) : 0);

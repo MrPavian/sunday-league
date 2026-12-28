@@ -1,8 +1,11 @@
 // Bundespokal mit vollem Teilnehmerfeld (64, ROADMAP 11.9): alle Paarungen jeder Runde, der echte Sieger steht fest.
 import { describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, simulateSync } from '../src/career/career.js';
-import { fieldRound, humanTie, pokalClub, preparePokalMatch, recordPokalResult, startPokal } from '../src/career/pokal.js';
+import { bundDraw, fieldRound, humanTie, pokalClub, preparePokalMatch, recordPokalResult, startPokal } from '../src/career/pokal.js';
 import { FIELD_AMATEURS, FIELD_PROS } from '../src/career/bundespokal.js';
+import { moveTo } from '../src/career/clubchange.js';
+import { ensureLeagues } from '../src/career/pyramid.js';
+import { REAL_LEAGUE } from '../src/career/realleagues.js';
 
 const play = (seed, forceWin = false) => {
   const c = createCareer({ seed });
@@ -46,9 +49,34 @@ describe('Bundespokal: volles Feld', () => {
     expect(cup.winner).toBe(cup.alive[0]);
     if (cup.out) expect(cup.winner).not.toBe(humanClub(c).id);
     expect(pokalClub(c, cup, cup.winner)?.name).toBeTruthy();
-    // Gegner im eigenen Spiel ist immer ein Profi aus dem Feld, der noch dabei war.
-    for (const g of cup.guests) expect([...FIELD_PROS(), ...FIELD_AMATEURS()].some((p) => p.id === g.fieldId)).toBe(true);
+    // Gegner im eigenen Spiel ist immer ein Verein aus dem Feld.
+    for (const g of cup.guests) expect(cup.field.some((p) => p.id === g.fieldId)).toBe(true);
   }, 120000);
+
+  it('die Vereine der Ligen sind dabei: alle aus der 1. und 2. Liga, vier aus der 3. Liga; Ligagegner treten selbst an', () => {
+    for (const [leagueSize, level] of [[REAL_LEAGUE, 5], [REAL_LEAGUE, 11], [8, 4], [8, 12]]) {
+      const c = createCareer({ seed: 9, leagueSize });
+      moveTo(c, ensureLeagues(c)[level][1].id, level);
+      c.bundQual = c.season;
+      const cup = startPokal(c, 'bund');
+      const ids = cup.field.map((f) => f.id);
+      expect(new Set(ids).size).toBe(64);
+      expect(new Set(cup.field.map((f) => f.name)).size).toBe(64);
+      for (const l of [11, 12]) for (const d of ensureLeagues(c)[l]) expect(ids, d.name).toContain(d.id);
+      expect(cup.field.filter((f) => f.level === 12)).toHaveLength(18);
+      expect(cup.field.filter((f) => f.level === 11)).toHaveLength(18);
+      expect(cup.field.filter((f) => f.level === 10)).toHaveLength(4);
+      if (level < 11) continue;
+      // Zweimal gegen Amateure gewonnen, dann warten Profis: Aus der eigenen Liga kommt der Verein selbst, kein Doppelgänger.
+      cup.round = 2;
+      cup.alive = [humanClub(c).id, c.clubs.find((x) => !x.human).id];
+      bundDraw(c, cup);
+      const tie = cup.ties.at(-1);
+      const opp = pokalClub(c, cup, tie.home === humanClub(c).id ? tie.away : tie.home);
+      expect(c.clubs).toContain(opp);
+      expect(preparePokalMatch(c, 'bund', tie, { duration: 4 }).match.teams.map((t) => t.name)).toContain(opp.name);
+    }
+  });
 
   it('wer alles gewinnt, ist Sieger; in jeder Runde stehen alle Paarungen fest', () => {
     const { c, cup } = play(23, true);
