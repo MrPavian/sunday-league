@@ -9,7 +9,7 @@ import { isPresident } from '../career/personal.js';
 import { kbdNote } from './ds.js';
 
 // Im Präsidium (ROADMAP 78) macht der eingestellte Trainer Aufstellung und Taktik: andere Worte, dieselben Ziele.
-export const CLUB_STEPS = (c) => [
+export const CLUB_STEPS = (c = {}) => [
   { id: 'hub', tab: 'home', target: '.hub-match', title: tr('Willkommen im Vereinsheim', 'Welcome to the clubhouse'), text: tr('Hier unter „Heute“ siehst du die Woche: den nächsten Gegner, was ansteht – und unten den Anpfiff. Jede Woche endet mit dem Spiel.', 'Under "Today" you see the week: the next opponent, what needs doing – and the kick-off at the bottom. Every week ends with the match.') },
   { id: 'chat', tab: 'chat', target: '.club-rail [data-value="phone"]', title: tr('Handy: die Chatgruppe', 'Phone: the group chat'), text: tr('Hier sagen die Spieler für Sonntag zu oder ab. Manchmal wartet eine Entscheidung – die rote Zahl zeigt sie an.', 'This is where players say yes or no for Sunday. Sometimes a decision is waiting – the red number shows it.') },
   { id: 'lineup', tab: 'lineup', target: '.club-rail [data-value="team"]', title: tr('Mannschaft: Aufstellung', 'Squad: line-up'), text: isPresident(c) ? tr('Wer spielt, entscheidet dein Trainer. Hier siehst du, wen er aufstellt.', 'Your manager decides who plays. Here you see who he picks.') : tr('Wer spielt, wer sitzt draußen? Tippe einen Spieler an und dann den Platz, auf den er soll.', 'Who plays, who sits out? Tap a player and then the spot he should go to.') },
@@ -24,7 +24,7 @@ export const CLUB_STEPS = (c) => [
 ];
 
 // Angebot nach der Gründung (ohne Ziel: Blase in der Mitte).
-export const OFFER_STEP = (c) => ({ id: 'offer', target: null, title: tr('Kurze Führung gefällig?', 'Fancy a quick tour?'), text: isPresident(c) ? tr('Ein Rundgang durchs Vereinsheim. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'A walk through the clubhouse. You can stop any time and restart it later in the settings.') : tr('Erst ein Rundgang durchs Vereinsheim, dann Hinweise beim ersten Spiel an der Seitenlinie. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'First a walk through the clubhouse, then tips during your first match on the touchline. You can stop any time and restart it later in the settings.') });
+export const OFFER_STEP = (c = {}) => ({ id: 'offer', target: null, title: tr('Kurze Führung gefällig?', 'Fancy a quick tour?'), text: isPresident(c) ? tr('Ein Rundgang durchs Vereinsheim. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'A walk through the clubhouse. You can stop any time and restart it later in the settings.') : tr('Erst ein Rundgang durchs Vereinsheim, dann Hinweise beim ersten Spiel an der Seitenlinie. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'First a walk through the clubhouse, then tips during your first match on the touchline. You can stop any time and restart it later in the settings.') });
 
 // m = laufendes Spiel. when: Ab wann der Hinweis kommt (der Reihe nach).
 export const MATCH_STEPS = () => [
