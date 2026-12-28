@@ -29,7 +29,7 @@ import { chronicle, yearOf } from './sagas.js';
 import { adjustRel, shirtSponsor } from './sponsors.js';
 import { applyWeather } from './weather.js';
 import { membersOf } from './pyramid.js';
-import { EURO_KINDS, EURO_NAMES } from './europadata.js';
+import { CUP_QUAL, EURO_KINDS, EURO_NAMES } from './europadata.js';
 import { advanceEuro, euroHumanTie, euroWhen, prepareEuroMatch, recordEuroResult, slotName } from './europa.js';
 
 // Zufallssalze je Pokal (kreis/bezirk wie vor Einführung der übrigen Pokale, damit alte Auslosungen gleich bleiben):
@@ -661,8 +661,11 @@ function finishPokal(c, kind, winner) {
     if (winner === me) {
       c.trophies = [...(c.trophies ?? []), { name: `${cfg.name} ${cup.year}`, season: c.season }];
       adjustMood(c, 0.3);
-      chronicle(c, tr(`${cfg.name}sieger ${cup.year}! Ein Amateurverein hat den ${cfg.name} gewonnen. ${humanClub(c).name} im Märchenland.`, `${cfg.name} winners ${cup.year}! An amateur club has won the ${cfg.name}. ${humanClub(c).name} in fairy-tale land.`));
+      const pro = (c.level ?? 1) >= LEVEL_PROFI;
+      if (pro) chronicle(c, tr(`${cfg.name}sieger ${cup.year}! ${humanClub(c).name} holt den Pokal in die eigene Stadt.`, `${cfg.name} winners ${cup.year}! ${humanClub(c).name} bring the cup home.`));
+      else chronicle(c, tr(`${cfg.name}sieger ${cup.year}! Ein Amateurverein hat den ${cfg.name} gewonnen. ${humanClub(c).name} im Märchenland.`, `${cfg.name} winners ${cup.year}! An amateur club has won the ${cfg.name}. ${humanClub(c).name} in fairy-tale land.`));
       cup.log.push(tr(`POKALSIEGER! Der ${cfg.name} steht in der Vitrine.`, `CUP WINNERS! The ${cfg.name} is in the cabinet.`));
+      if (pro) cup.log.push(tr(`Als Pokalsieger seid ihr nächste Saison mindestens im ${EURO_NAMES[CUP_QUAL]} dabei – wenn ihr dann in der 1. Liga spielt.`, `As cup winners you enter at least the ${EURO_NAMES[CUP_QUAL]} next season – if you are in the top division then.`));
     } else if (cup.field) cup.log.push(tr(`${cfg.name}sieger ${cup.year}: ${name}.`, `${cfg.name} winners ${cup.year}: ${name}.`));
   } else if (winner === me) {
     const opp = pokalClub(c, cup, final.home === me ? final.away : final.home).name;

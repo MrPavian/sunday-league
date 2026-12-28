@@ -1289,7 +1289,8 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
   Bezirkspokal und die Relegation; Assistenten als Figuren gibt es seit Audit P2-12.
 
 **Wettbewerbe und Regeln**
-- Europapokal (11.17 Punkt 13): Qualifikationsrunden, Startplatz für den Pokalsieger, Klubkoeffizient für die Töpfe, Stadien und
+- Europapokal (11.17 Punkt 13): ~~Startplatz für den Pokalsieger~~ ✅ 2026-12-28 (dazu Titelverteidiger; `europadata.js` `CUP_QUAL`, `TITLE_QUAL`).
+  Offen: Qualifikationsrunden, Klubkoeffizient für die Töpfe, Stadien und
   Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren, Feinheiten der Prämienverteilung.
 - Nationalteams (11.17 Punkt 14): Stimmung, ausländische Schiedsrichter; Qualifikation anderer Verbände über zwei Saisons;
   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).

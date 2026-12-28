@@ -188,6 +188,39 @@ describe('Europapokal', () => {
     expect(c.euroQual).toBeUndefined(); // nur aus der 1. Liga
   });
 
+  it('Pokalsieger in den zweiten Wettbewerb, Titelverteidiger eine Stufe höher; es zählt der beste Platz, und nur in der 1. Liga', () => {
+    const run = ({ pos, bund = false, title = null, level = 12, ...rest }) => {
+      const c = createCareer({ seed: 41 });
+      c.level = level;
+      const me = c.clubs.find((k) => k.human);
+      const others = c.clubs.filter((k) => !k.human);
+      const rows = [...others.slice(0, pos - 1), me, ...others.slice(pos - 1)].map((club) => ({ club }));
+      c.pokale = {};
+      if (bund) c.pokale.bund = { kind: 'bund', season: c.season, done: true, winner: me.id };
+      if (title) c.pokale[title] = { kind: title, euro: true, season: c.season, done: true, winner: me.id, reached: 'win', field: [], earned: 0, cursor: 0, slots: [] };
+      const note = euroSeasonEnd(c, { pos, level, rows, ...rest });
+      const n = Object.fromEntries(EURO_KINDS.map((k) => [k, c.euroQual?.domestic[k].length ?? 0]));
+      return { kind: c.euroQual?.kind ?? null, n: [n.eu1, n.eu2, n.eu3], note };
+    };
+    // Pokalsieg: ohne Ligaplatz oder aus dem dritten in den zweiten Wettbewerb; sonst rückt die Tabelle nach.
+    expect(run({ pos: 5, bund: true })).toMatchObject({ kind: 'eu2', n: [2, 1, 1] });
+    expect(run({ pos: 4, bund: true })).toMatchObject({ kind: 'eu2', n: [2, 1, 1] });
+    expect(run({ pos: 3, bund: true })).toMatchObject({ kind: 'eu2', n: [2, 1, 1] });
+    expect(run({ pos: 1, bund: true })).toMatchObject({ kind: 'eu1', n: [1, 2, 1] });
+    // Titelgewinn: Der Platz aus der Liga wird nicht neu vergeben.
+    expect(run({ pos: 5, title: 'eu2' })).toMatchObject({ kind: 'eu1', n: [2, 1, 1] });
+    expect(run({ pos: 5, title: 'eu3' })).toMatchObject({ kind: 'eu2' });
+    expect(run({ pos: 3, title: 'eu2' })).toMatchObject({ kind: 'eu1', n: [2, 0, 1] });
+    expect(run({ pos: 1, title: 'eu3' })).toMatchObject({ kind: 'eu1' });
+    expect(run({ pos: 5 }).kind).toBe(null);
+    // Nur wer dann in der 1. Liga spielt.
+    expect(run({ pos: 1, bund: true, level: 11, promoted: true })).toMatchObject({ kind: 'eu2', n: [0, 0, 0] });
+    for (const out of [run({ pos: 3, bund: true, level: 11 }), run({ pos: 6, bund: true, relegated: true })]) {
+      expect(out.kind).toBe(null);
+      expect(out.note).toContain('verfällt');
+    }
+  });
+
   it('im Karriereablauf: Meister der 1. Liga spielt in der nächsten Saison mit, das erste Spiel am Donnerstag der ersten Woche; kein Landespokal für Profis', () => {
     const c = createCareer({ seed: 11 });
     c.level = 12;
