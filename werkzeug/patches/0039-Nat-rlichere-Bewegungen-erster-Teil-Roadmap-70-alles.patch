@@ -1,0 +1,528 @@
+From 4a422b7fac2edaac11e956ba6bb5a050121471f7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 14:46:55 +0000
+Subject: [PATCH 39/39] =?UTF-8?q?Nat=C3=BCrlichere=20Bewegungen,=20erster?=
+ =?UTF-8?q?=20Teil=20(Roadmap=2070,=20alles=20aus)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Vier Teile, einzeln schaltbar (render/player/motion.js): Federn und Arme im Lauf,
+Standfuß bleibt bei Schuss und Pass liegen, eigener Stand je Figur, fließende
+statt gerasterter Laufbewegung. Nur Darstellung; ausgeschaltet bleibt das Bild
+unverändert. Mängelliste mit Messwerten und Quellen in der ROADMAP.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                    |  17 +++++
+ src/render/MatchView.js       |   3 +
+ src/render/player/animate.js  |   9 ++-
+ src/render/player/gestures.js |   1 -
+ src/render/player/model.js    |   1 +
+ src/render/player/motion.js   |  32 ++++++++++
+ src/render/player/poses.js    |  51 +++++++++++----
+ src/render/player/stride.js   |  70 ++++++++++++++++++---
+ tests/bewegung.test.js        | 113 ++++++++++++++++++++++++++++++++++
+ 9 files changed, 275 insertions(+), 22 deletions(-)
+ create mode 100644 src/render/player/motion.js
+ create mode 100644 tests/bewegung.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 053e159..e899982 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1079,6 +1079,23 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     bleibt bitgleich. Zu klären: ob der gerasterte Laufzyklus (acht Posen je Schrittpaar, gewollter Pixel-Look) bleibt.
+     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
+     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
++    **Zweiter Baustein 2026-12-28 – gebaut, aus (`MOTION` in `render/player/motion.js`), Nutzerentscheid offen.** Mängelliste, gemessen:
++
++    | Mangel | vorher | neu | Teil |
++    |---|---|---|---|
++    | Körper federt im Lauf verkehrt herum (tiefster Punkt beim Aufsetzen statt in der Mitte der Standphase) | 2,6 cm Hub bei 3,5 m/s | 4,9–7,1 cm Hub, Mitte am tiefsten | `run` |
++    | Ellbogen im Trab zu gestreckt, im Gehen zu gebeugt, in jedem Schritt gleich | 49° / 32° | 63–97° / 11–24° | `run` |
++    | Standfuß rutscht bei Schuss und Pass mit (Stand / 2,5 / 5 m/s) | 0,5 / 1,8 / 2,5 m | 0 / 0,55 / 0,7–0,9 m (Landen und Abrollen) | `kick` |
++    | Alle stehen gleich, Füße zusammen, linker Fuß 2 cm über dem Boden | – | eigener Stand je Figur, höchstens 0,9 cm | `stand` |
++    | Laufbewegung ruckt in acht Posen, Arme springen bis 39° | 67–86 % der Bilder unbewegt | fließend | `smooth` |
++    | Knie im Sprint zu wenig gebeugt, Abdruck zu kurz | 114° / −21° (echt 148° / −29°) | offen | – |
++    | Annahme und Zweikampf: gehobenes Bein schleift am Boden | 54–80 / 36–79 cm | offen | – |
++
++    Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
++    21:167); tiefster Punkt in der Mitte des Bodenkontakts Hobara 2013 (PMC3786338); Gelenkwinkel im Sprint Miyashiro u. a. 2019
++    (PMC7739839), Clark u. a. 2025 (Front Sports Act Living 7:1535798); Armhaltung Yegian u. a. 2019 (J Exp Biol 222:jeb197228, nur
++    Richtung). Ausschlag der Ellbogen und eigener Stand sind Spielwerte. Danach: Annahme, Zweikampf, Kopfball, Grätsche und Sturz,
++    Torwart, Antritt/Bremsen/Drehen, Sprint, Jubel, Schiri, Trainer.
+ 
+ **D – Zum Schluss**
+ 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 19e88de..679e057 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -1215,6 +1215,9 @@ export class MatchView {
+       o.actVr = fo.on ? fo.actVr : 0;
+       m.carryK = (m.carryK ?? 0) + (dribbleCarry(match, p) - (m.carryK ?? 0)) * Math.min(1, dt * 7);
+       o.carry = m.carryK;
++      // Sprungbereit (player/motion.js stand): Ball im Spiel und nah, weich ein- und ausgeblendet.
++      const bd = match.phase === 'play' && p.role !== 'gk' ? Math.hypot(match.ball.pos.x - p.pos.x, match.ball.pos.z - p.pos.z) : 99;
++      o.alert = 0.7 * Math.max(0, Math.min(1, (18 - bd) / 8));
+       o.slideT = p.state === 'tackle' ? Math.max(0, Math.min(1, 1 - p.stateTimer / 0.45)) : -1;
+       o.dt = dt;
+       o.headPrep = m.headPrep;
+diff --git a/src/render/player/animate.js b/src/render/player/animate.js
+index 6116fbf..10f08a7 100644
+--- a/src/render/player/animate.js
++++ b/src/render/player/animate.js
+@@ -4,7 +4,9 @@ import { gestureLayer, celebrateLayer } from './gestures.js';
+ import { groundLayer } from './ground.js';
+ import { catchPose, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDuckLayer, keeperFumbleLayer, keeperJumpLayer, keeperPunchLayer, keeperReadyLayer, keeperThrowLayer } from './keeper.js';
+ import { setFace } from './model.js';
++import { MOTION } from './motion.js';
+ import { ACTS, acroPose, arm, armTo, clamp01, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
++import { plantKick } from './stride.js';
+ import { FALL } from '../reactions.js';
+ 
+ // --- Animation ----------------------------------------------------------------------
+@@ -77,6 +79,7 @@ function kickLayer(st) {
+     mixPose(model, base, model.kickW);
+     st.face = 'effort';
+   }
++  if (MOTION.kick) plantKick(model, kickFoot > 0 ? 'L' : 'R', dt, model.kickW > 0 && state === 'normal' && kickSurf !== 'hacke', st.speed);
+ }
+ 
+ function holdLayer(st) {
+@@ -483,11 +486,13 @@ const st = {};
+ // nach rechts), duelShield 0…1 (Ball abschirmen: Rücken zum Gegner) und duelPush 0…1 (Kontakt: kurzer Stoß).
+ // Fouls: act (Name der Pose, ACTS), actT (Sekunden seit dem Foul), actS (Seite ±1), actVr (Variation 0…1, nie Zufall), actW (Überblendung 0…1);
+ // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
+-export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, slideT = -1, ctrl = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, misc = null }) {
++export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, alert = 0, slideT = -1, ctrl = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, misc = null }) {
+   const bn = model.bones;
+   resetPose(model);
+   model.bones.hood.scale.setScalar(HIDDEN);
+-  const s = locomotion(model, speed, dt, carry);
++  // Eigener Stand (motion.js) nur in Ruhe: Griffe, Stürze und Paraden rechnen mit der Grundstellung.
++  model.calm = state === 'normal' && !act && !dive && !(slideT >= 0) ? Math.min(1, (model.calm ?? 1) + dt / 0.3) : 0;
++  const s = locomotion(model, speed, dt, carry, alert);
+   st.model = model;
+   st.bn = bn;
+   st.s = s;
+diff --git a/src/render/player/gestures.js b/src/render/player/gestures.js
+index 86cf177..c187446 100644
+--- a/src/render/player/gestures.js
++++ b/src/render/player/gestures.js
+@@ -348,7 +348,6 @@ GESTEN.karteRot = GESTEN.karteGelb;
+ // Gesten bei Vorfällen, Aufwärmen, Schiri und Fan (gesture); jede beginnt bei null (model.gestT zählt hoch).
+ export function gestureLayer(st) {
+   const { bn, model, dt, gesture, state, dive } = st;
+-  bn.upperArmR.rotation.y = 0; // dreht nur die Geste „ohr“
+   if (gesture && (state === 'normal' || (state === 'recover' && gesture === 'reklamieren')) && !dive) {
+     if (model.gestName !== gesture) (model.gestName = gesture), (model.gestT = 0); // jede Geste beginnt bei null
+     model.gestT = (model.gestT ?? 0) + (dt ?? 0);
+diff --git a/src/render/player/model.js b/src/render/player/model.js
+index 92dfa01..9ed3922 100644
+--- a/src/render/player/model.js
++++ b/src/render/player/model.js
+@@ -57,6 +57,7 @@ export function createPlayerModel(look, kit, { number = null, keeper = false, sp
+     faceStart,
+     faceCorners,
+     phase: (hash % 628) / 100,
++    hash: hash ^ Math.imul((number ?? 0) + 1, 0x9e3779b1), // für die eigene Haltung (motion.js habit)
+     idle: (hash % 97) / 10,
+     lift: 0,
+   };
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+new file mode 100644
+index 0000000..fb54125
+--- /dev/null
++++ b/src/render/player/motion.js
+@@ -0,0 +1,32 @@
++// Natürlichere Bewegungen (Roadmap 70, Schritt c). Nur Darstellung, die Simulation merkt nichts davon. Jeder Teil einzeln schaltbar;
++// aus = Bild wie bisher.
++//   run – Federn der Hüfte im richtigen Moment (Lauf: in der Mitte der Standphase am tiefsten, Gehen: am höchsten), Ellbogen beugt sich im
++//   Lauf und öffnet sich beim Rückschwung, im Gehen hängt der Arm fast gestreckt.
++//   kick – bei Schuss und Pass landet der Standfuß und bleibt liegen; vorher rutschte er mit (gemessen je Schuss 0,5 m aus dem
++//   Stand, 1,8 m bei 2,5 m/s, 2,5 m bei 5 m/s).
++//   stand – jeder steht etwas anders (Fußstellung, Gewicht, Arme), fest aus Aussehen und Nummer abgeleitet.
++//   smooth – fließende statt gerasterter Laufbewegung (acht Posen je Schrittpaar).
++export const MOTION = { run: false, kick: false, stand: false, smooth: false };
++
++// Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
++// (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
++const RISE = [[0, 0.012], [1.4, 0.026], [1.9, 0.02], [2.6, 0.055], [3.5, 0.07], [5.7, 0.075], [7, 0.051], [8.3, 0.038], [9.3, 0.035]];
++export function rise(v) {
++  let i = 1;
++  while (i < RISE.length - 1 && v > RISE[i][0]) i++;
++  const [a, b] = [RISE[i - 1], RISE[i]];
++  return a[1] + (b[1] - a[1]) * Math.min(1, (v - a[0]) / (b[0] - a[0]));
++}
++
++// Ellbogen (rad, Beugung) im Mittel und Ausschlag je Schritt, Gehen → Laufen. Richtung belegt (Gehen mit fast gestrecktem, Laufen mit
++// gebeugtem Arm: Yegian u. a. 2019, J Exp Biol 222:jeb197228), Größe Spielwerte.
++export const ELBOW = { walk: 0.3, run: 1.4, swingWalk: 0.12, swingRun: 0.32 };
++
++// Eigener Stand je Figur (h = feste Zahl aus Aussehen und Nummer, nie gewürfelt): Füße wide m weiter auseinander, um toe rad nach außen
++// gedreht, einer um ahead m vor; Gewicht auf der Seite load (±1); arms 0 locker, 2 eine Hand, 3 beide Hände in der Hüfte (erst nach
++// WAIT s im Stand). Alles Spielwerte.
++export const WAIT = 2.5;
++export function habit(h) {
++  const r = (k) => (Math.imul((h ^ (k * 0x9e3779b1)) | 1, 0x85ebca6b) >>> 8) / 0x1000000;
++  return { wide: 0.015 + 0.06 * r(1), toe: 0.1 + 0.25 * r(2), ahead: 0.12 * r(3), foot: r(4) < 0.5 ? 'L' : 'R', load: r(5) < 0.5 ? 1 : -1, bend: 0.15 + 0.35 * r(6), out: 0.1 + 0.12 * r(7), arms: r(8) < 0.6 ? 0 : r(8) < 0.8 ? 2 : 3, slow: 0.7 + 0.6 * r(9) };
++}
+diff --git a/src/render/player/poses.js b/src/render/player/poses.js
+index 13c33b4..657e78c 100644
+--- a/src/render/player/poses.js
++++ b/src/render/player/poses.js
+@@ -1,7 +1,8 @@
+ import { FALL } from '../reactions.js';
+ import { BONES, HIDDEN, REF_BONES } from './bones.js';
+ import { backness } from './heading.js';
+-import { plantFeet, stepRate } from './stride.js';
++import { ELBOW, habit, MOTION, rise, WAIT } from './motion.js';
++import { plantFeet, stanceEnd, stepRate } from './stride.js';
+ 
+ // --- Posen --------------------------------------------------------------------------
+ // Prozedural, ohne Zuteilungen pro Bild. Der Laufzyklus wird bewusst auf acht Posen
+@@ -34,8 +35,7 @@ export function leg(bn, s, thigh, knee, foot) {
+ // Arm: Schulter vor/zurück (vorne = negativ), seitlich (außen: L negativ, R positiv), Ellbogen (beugen = negativ).
+ export function arm(bn, s, fwd, out, elbow) {
+   const up = bn[`upperArm${s}`];
+-  up.rotation.x = fwd;
+-  up.rotation.z = s === 'L' ? -out : out;
++  up.rotation.set(fwd, 0, s === 'L' ? -out : out);
+   bn[`lowerArm${s}`].rotation.x = elbow;
+ }
+ 
+@@ -43,6 +43,7 @@ export function arm(bn, s, fwd, out, elbow) {
+ export function armTo(bn, s, fwd, out, elbow, w) {
+   const up = bn[`upperArm${s}`];
+   up.rotation.x = lerp(up.rotation.x, fwd, w);
++  up.rotation.y *= 1 - w;
+   up.rotation.z = lerp(up.rotation.z, s === 'L' ? -out : out, w);
+   const lo = bn[`lowerArm${s}`];
+   lo.rotation.x = lerp(lo.rotation.x, elbow, w);
+@@ -120,32 +121,38 @@ export const inRunLean = (u) => lerp(0.1, -0.15, smooth(0.35, 0.75, u));
+ 
+ // Laufen: Kontakt → Abfedern → Durchschwingen → Abdruck, Arme gegengleich und leicht
+ // verzögert, Hüfte kippt und dreht mit, Schultern drehen dagegen, Kopf bleibt ruhig. Beine mit festem Standfuß: stride.js.
+-export function locomotion(m, speed, dt, carry = 0) {
++export function locomotion(m, speed, dt, carry = 0, alert = 0) {
+   const bn = m.bones;
+   const s = clamp01(speed / 7.5); // 0 Stand … 1 Sprint
+   const move = smooth(0.15, 1.4, speed); // Übergang aus dem Stand
+   m.phase += dt * Math.PI * stepRate(m, speed, carry * move);
+   m.idle += dt;
+-  const ph = Math.round(m.phase / STEP) * STEP;
++  const ph = MOTION.smooth ? m.phase : Math.round(m.phase / STEP) * STEP;
+   const cp = Math.cos(ph);
+   const sp = Math.sin(ph);
+   // Mit Ball am Fuß: kürzere, flachere Schritte, der Ball wird bei jedem Schritt angetippt (Fuß streckt sich nach vorn, stride.js).
+   const cr = carry * move;
++  const jog = smooth(1.6, 3, speed); // 0 Gehen … 1 Laufen
+   // Arme: Gegenbewegung zum Bein, beim Sprint weiter und stärker angewinkelt.
+   const lag = 0.35;
+   const aa = (0.18 + 0.7 * s) * move * (1 - 0.45 * cr);
+-  const elbow = -(0.25 + 1.05 * s) * move - 0.12 - 0.25 * cr;
++  const elbow = MOTION.run ? -lerp(0.12, lerp(ELBOW.walk, ELBOW.run, jog), move) - 0.1 * cr : -(0.25 + 1.05 * s) * move - 0.12 - 0.25 * cr;
+   const aOut = 0.1 + 0.04 * s + 0.2 * cr; // Arme etwas vom Körper weg: Balance beim Führen des Balls
+   // Rückwärts und seitwärts (heading.js): tiefer Stand, Brust über den Knien, Arme angewinkelt vom Körper weg, wenig Armschwung. Spielwerte.
+   // Ändert sich nur mit der gerasterten Phase wie die Schwungbeine (sonst steckte der Fuß beim Absenken der Hüfte im Rasen).
+-  if (ph !== m.lowPh) (m.low = (m.low ?? 0) + (backness(m.fp) * move - (m.low ?? 0)) * 0.4), (m.lowPh = ph);
++  if (MOTION.stand && m.fp?.idle) (m.low = (m.low ?? 0) + (alert - (m.low ?? 0)) * Math.min(1, dt * 4)), (m.lowPh = ph); // im Stand sprungbereit, wenn der Ball nah ist
++  else if (ph !== m.lowPh) (m.low = (m.low ?? 0) + (Math.max(backness(m.fp) * move, MOTION.stand ? alert * (1 - jog) : 0) - (m.low ?? 0)) * 0.4), (m.lowPh = ph);
+   const low = m.low < 0.01 ? 0 : m.low;
+   const as = aa * (1 - 0.55 * low), ao = aOut + 0.3 * low, ae = elbow + (-1.05 - elbow) * low;
+-  arm(bn, 'L', as * Math.cos(ph - lag), ao, ae);
+-  arm(bn, 'R', -as * Math.cos(ph - lag), ao, ae);
++  const flex = MOTION.run ? lerp(ELBOW.swingWalk, ELBOW.swingRun, jog) * move * (1 - low) * Math.cos(ph - lag) : 0; // vorn mehr gebeugt, hinten offen
++  arm(bn, 'L', as * Math.cos(ph - lag), ao, ae + flex);
++  arm(bn, 'R', -as * Math.cos(ph - lag), ao, ae - flex);
+   // Hüfte: federt zweimal je Schrittpaar, kippt zum Standbein, dreht mit dem Bein.
+-  const bob = (0.012 + 0.04 * s) * move;
+-  bn.hips.position.y += -bob * (0.5 + 0.5 * Math.cos(2 * ph - 0.6));
++  if (MOTION.run) {
++    // Mitte der Standphase: im Lauf am tiefsten, im Gehen am höchsten (umgekehrtes Pendel); dazwischen flacht der Hub ab (motion.js RISE).
++    const up = Math.cos(2 * ph - stanceEnd(speed)) * (1 - 2 * smooth(1.8, 2.3, speed));
++    bn.hips.position.y += rise(speed) * move * 0.5 * (up - 1) - 0.025 * smooth(5, 8, speed); // im Sprint setzt das Knie gebeugt auf
++  } else bn.hips.position.y += -(0.012 + 0.04 * s) * move * (0.5 + 0.5 * Math.cos(2 * ph - 0.6));
+   bn.hips.rotation.z = 0.045 * s * move * sp;
+   bn.hips.rotation.y = 0.14 * s * move * cp;
+   bn.spine.rotation.y = -0.22 * s * move * cp;
+@@ -165,11 +172,31 @@ export function locomotion(m, speed, dt, carry = 0) {
+     for (const side of ['L', 'R']) bn[`lowerLeg${side}`].rotation.x += still * 0.06;
+     bn.upperArmL.rotation.z -= still * 0.06;
+     bn.upperArmR.rotation.z += still * 0.06;
+-  }
++    if (MOTION.stand && m.calm) stand(m, still * (1 - low) * m.calm, dt);
++  } else m.stood = 0;
+   plantFeet(m, speed, dt, s, cr, ph);
+   return s;
+ }
+ 
++// Stehen: Gewicht auf einem Bein (wechselt alle paar Sekunden), Arme locker angewinkelt oder nach einer Weile in der Hüfte (motion.js habit).
++const HIP_ARM = [1.15, 1.15, -1.2]; // Hand seitlich an der Hüfte, Ellbogen nach außen (Gitter-Suche, 0,2 cm; dazu der Oberarm um HIP_Y gedreht)
++const HIP_Y = 1.1;
++function stand(m, w, dt) {
++  const bn = m.bones, H = (m.habit ??= habit(m.hash ?? 0));
++  m.stood = w > 0.95 ? (m.stood ?? 0) + dt : 0;
++  const t = m.idle * 0.45 * H.slow, side = H.load * Math.max(-1, Math.min(1, 2.5 * Math.sin(t))) * w;
++  bn.hips.position.x += 0.028 * side;
++  bn.hips.rotation.z += 0.05 * side;
++  bn.spine.rotation.z -= 0.065 * side;
++  bn.hips.rotation.y += 0.06 * side;
++  bn.head.rotation.y += 0.22 * Math.sin(t * 0.7 + H.toe * 20) * w; // schaut sich um
++  const hip = H.arms ? smooth(WAIT, WAIT + 0.5, m.stood) : 0;
++  for (const s of ['L', 'R']) {
++    armTo(bn, s, -0.12 - 0.2 * H.bend, H.out, -H.bend - 0.1, w);
++    if (hip && (H.arms > 2 || (s === 'L') === H.load > 0)) armTo(bn, s, ...HIP_ARM, hip * w), (bn[`upperArm${s}`].rotation.y = (s === 'L' ? HIP_Y : -HIP_Y) * hip * w);
++  }
++}
++
+ // Schuss und Pass: Ausholen → Kontakt → Durchziehen → zurück. power 1 Schuss, ~0,55 Pass.
+ // foot +1 rechtes, -1 linkes Schussbein. Das Standbein steht beim Kontakt neben dem Ball (Gitter-Suche:
+ // Sohle flach auf dem Boden, Fußmitte 28 cm (Pass) bzw. 34 cm (Schuss) vor der Hüfte, 24–26 cm zur Seite).
+diff --git a/src/render/player/stride.js b/src/render/player/stride.js
+index a6e9f37..e831a84 100644
+--- a/src/render/player/stride.js
++++ b/src/render/player/stride.js
+@@ -3,6 +3,7 @@
+ // Diagnose (Großfeld, 60 s): Der Fuß am Boden rutschte um 100–230 % der Körperstrecke mit und steckte in 11–34 % der Zeit im Rasen –
+ // die Beine schwangen nach festen Winkeln, unabhängig von der gelaufenen Strecke.
+ import { BACKSTEP, backness } from './heading.js';
++import { habit, MOTION } from './motion.js';
+ import { smooth, STEP } from './poses.js';
+ 
+ // Schrittfolge je Tempo: [m/s, Schritte je s, Anteil des Schrittpaars mit Bodenkontakt]. Quellen: Gehen 0,94/1,32/1,77 m/s (Schrittlänge ×
+@@ -44,6 +45,8 @@ const pose = () => ({ t: 0, s: 0, k: 0.08, f: 0, y: 0, z: 0 });
+ const short = (fp, cr) => ((1 - 0.22 * cr) * (1 - 0.4 * Math.abs(fp?.vx ?? 0))) / (1 + 0.09 * backness(fp));
+ // Schritte je s der Figur (poses.js: Takt der Laufbewegung).
+ export const stepRate = (m, speed, cr) => gait(speed).f / short(m.fp, cr);
++// Ende der Standphase (rad im Schrittpaar), ohne Ball und vorwärts.
++export const stanceEnd = (speed) => { const { f, duty } = gait(speed); return Math.min(duty, (Math.min((speed * duty * 2) / f, REACH) * f) / (2 * Math.max(0.1, speed))) * TAU; };
+ const newLeg = () => ({ on: false, early: false, x: 0, z: 0, yaw: 0, p0: 0, pr: -1, step: -1, cur: pose(), from: pose() });
+ const OUT = { ...pose(), ok: true };
+ const copy = (a, b) => { for (const n of PARTS) a[n] = b[n]; };
+@@ -102,12 +105,15 @@ function solve(m, side, tx, tz, yaw, roll, side1) {
+   return OUT;
+ }
+ 
+-function show(bn, side, L, o) {
+-  if (o !== L.cur) copy(L.cur, o);
++function bend(bn, side, o) {
+   bn[`upperLeg${side}`].rotation.set(o.t, 0, o.s);
+   bn[`lowerLeg${side}`].rotation.x = o.k;
+   bn[`foot${side}`].rotation.set(o.f, o.y, o.z);
+ }
++function show(bn, side, L, o) {
++  if (o !== L.cur) copy(L.cur, o);
++  bend(bn, side, o);
++}
+ 
+ // Schwungbein: von der Haltung beim Abheben zur Landehaltung o (q 0…1), dazwischen Oberschenkel um raise vor und Knie um bend gebeugt.
+ function swing(m, side, L, o, q, raise, bend, toes) {
+@@ -152,6 +158,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+   const stood = fp.idle && !fresh;
+   fp.idle = speed < (fp.idle ? IDLE.from : IDLE.to);
+   if (fp.idle) {
++    const H = MOTION.stand && m.calm ? (m.habit ??= habit(m.hash ?? 0)) : null, bw = H ? H.wide + 0.07 * m.low : 0; // eigene Fußstellung, sprungbereit breiter
+     // Hüfte so weit tiefer, dass auch das versetzte Bein flach steht (Bogenhöhe Abstand² / 2 · Beinlänge).
+     let away = 0;
+     for (const side of ['L', 'R']) {
+@@ -160,16 +167,17 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+     }
+     m.bones.hips.position.y -= Math.min(0.03, away * away * 0.7);
+     for (const side of ['L', 'R']) {
+-      const L = fp[side], O = fp[side === 'L' ? 'R' : 'L'], h = m.rest[`upperLeg${side}`][0];
+-      if (fresh) (L.on = true), (L.x = gx + h * sc * c), (L.z = gz - h * sc * n), (L.yaw = yaw);
++      const L = fp[side], O = fp[side === 'L' ? 'R' : 'L'], out = Math.sign(m.rest[`upperLeg${side}`][0]), h = m.rest[`upperLeg${side}`][0] + out * bw;
++      const fz = H && H.foot === side ? H.ahead : 0, fy = H ? out * H.toe : 0, sx = (h * c + fz * n) * sc, sz = (fz * c - h * n) * sc; // Platz des Fußes
++      if (fresh) (L.on = true), (L.x = gx + sx), (L.z = gz + sz), (L.yaw = yaw + fy);
+       if (!L.on && L.step < 0) lift(L, 0), (L.step = 0); // kommt aus dem Lauf: Schritt zu Ende führen
+       const lx = ((L.x - gx) * c - (L.z - gz) * n) / sc, lz = ((L.x - gx) * n + (L.z - gz) * c) / sc, ty = wrap(L.yaw - yaw);
+-      if (L.on && O.step < 0 && (Math.hypot(lx - h, lz) > IDLE.slack || Math.abs(ty) > IDLE.turn)) lift(L, 0), (L.step = 0);
++      if (L.on && O.step < 0 && (Math.hypot(lx - h, lz - fz) > IDLE.slack || Math.abs(wrap(ty - fy)) > IDLE.turn)) lift(L, 0), (L.step = 0);
+       if (L.on) show(m.bones, side, L, solve(m, side, lx, lz, ty, 0, false));
+       else {
+         L.step += dt / IDLE.time;
+-        if (L.step >= 1) (L.on = true), (L.step = -1), (L.x = gx + h * sc * c), (L.z = gz - h * sc * n), (L.yaw = yaw);
+-        const o = solve(m, side, h, 0, 0, 0, false);
++        if (L.step >= 1) (L.on = true), (L.step = -1), (L.x = gx + sx), (L.z = gz + sz), (L.yaw = yaw + fy);
++        const o = solve(m, side, h, fz, fy, 0, false);
+         if (L.on) show(m.bones, side, L, o);
+         else swing(m, side, L, o, Math.round(L.step * 4) / 4, 0.1, 0.35, 0);
+       }
+@@ -231,3 +239,51 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+     swing(m, side, L, o, q, (0.1 + 0.85 * s) * (1 - 0.3 * cr), (0.45 + 1.25 * s) * (1 - 0.3 * cr), 0.35 * cr);
+   }
+ }
++
++// Standbein bei Schuss und Pass (MOTION.kick): Steht der Fuß schon unter dem Körper, bleibt er liegen; sonst setzt er in LAND s neben dem Ball
++// auf. Dort bleibt er, bis das Bein nicht mehr reicht oder die Bewegung ausklingt. Dann übernimmt wieder der Lauf: Dieses Bein hebt gerade ab,
++// das Schussbein setzt als nächstes auf. Letzter Schritt des Schusses: Hüfte und Oberkörper stehen schon. on = Schuss läuft. Spielwerte.
++const LAND = 0.1, UNDER = [-0.3, 0.35], AHEAD = 0.16;
++export function plantKick(m, side, dt, on, speed) {
++  const K = (m.kickFix ??= { side: null, done: false, x: 0, z: 0, yaw: 0, t: 1, from: pose(), cur: pose() });
++  if (!on) return void (K.side && !K.done && runOn(m, K, speed), (K.side = null));
++  const g = m.group, sc = g.scale.x || 1, yaw = g.rotation.y, c = Math.cos(yaw), n = Math.sin(yaw), L = m.fp[side];
++  if (K.side !== side) {
++    const lz = ((L.x - g.position.x) * n + (L.z - g.position.z) * c) / sc;
++    K.side = side;
++    K.done = false;
++    copy(K.from, L.cur);
++    if (L.on && lz > UNDER[0] && lz < UNDER[1]) (K.t = 1), (K.x = L.x), (K.z = L.z), (K.yaw = L.yaw);
++    else {
++      const h = m.rest[`upperLeg${side}`][0] * 1.25 * sc, z = AHEAD * sc + speed * LAND;
++      K.t = 0;
++      K.yaw = yaw;
++      K.x = g.position.x + h * c + z * n;
++      K.z = g.position.z - h * n + z * c;
++    }
++  }
++  if (K.done && !L.on) return show(m.bones, side, L, L.cur); // wieder im Lauf, Schwung
++  const S = K.done ? L : K, wx = (S.x - g.position.x) / sc, wz = (S.z - g.position.z) / sc;
++  const o = solve(m, side, wx * c - wz * n, wx * n + wz * c, wrap(S.yaw - yaw), 0, false);
++  if (K.done) return void bend(m.bones, side, o); // wieder im Lauf, nächster Schritt: Hüfte steht wegen des Schusses noch tiefer
++  if (K.t < 1) {
++    K.t = Math.min(1, K.t + dt / LAND);
++    const e = smooth(0, 1, K.t);
++    for (const k of PARTS) K.cur[k] = K.from[k] + (o[k] - K.from[k]) * e;
++    K.cur.k += 0.8 * Math.sin(Math.PI * K.t); // Fuß hebt sich über den Rasen
++  } else if (o.ok) copy(K.cur, o);
++  else runOn(m, K, speed);
++  bend(m.bones, side, K.cur);
++}
++
++// Nach dem Schuss weiterlaufen: Das Standbein hebt ab, das andere ist im Schwung kurz vor dem Aufsetzen.
++function runOn(m, K, speed) {
++  const L = m.fp[K.side], O = m.fp[K.side === 'L' ? 'R' : 'L'];
++  K.done = true;
++  if (m.fp.idle || K.t < 1) return;
++  copy(L.cur, K.cur);
++  m.phase = stanceEnd(speed) + 0.01 - (K.side === 'L' ? 0 : Math.PI) + Math.ceil(m.phase / TAU) * TAU;
++  lift(L, stanceEnd(speed));
++  O.early = false;
++  lift(O, stanceEnd(speed) + Math.PI);
++}
+diff --git a/tests/bewegung.test.js b/tests/bewegung.test.js
+new file mode 100644
+index 0000000..600dabd
+--- /dev/null
++++ b/tests/bewegung.test.js
+@@ -0,0 +1,113 @@
++// Natürlichere Bewegungen (render/player/motion.js, Roadmap 70): jeder Teil einzeln eingeschaltet, nur Darstellung.
++import * as THREE from 'three';
++import { afterEach, describe, expect, it } from 'vitest';
++import { animatePlayer, createPlayerModel } from '../src/render/PlayerModel.js';
++import { MOTION } from '../src/render/player/motion.js';
++
++const look = { skin: 0xe0b090, hair: 0x3a2a1a, height: 1.02 };
++const kit = { shirt: 0xc0392b, shorts: 0xffffff, socks: 0xc0392b, pattern: 'uni' };
++const base = { dt: 1 / 60, kickAnim: 0, headAnim: 0, holding: null, state: 'normal' };
++const point = (m, side, z) => m.bones[`foot${side}`].localToWorld(new THREE.Vector3(0, -0.075, z));
++const step = (m, o) => {
++  m.group.position.z += o.speed * base.dt;
++  animatePlayer(m, { ...base, ...o });
++  m.group.updateMatrixWorld(true);
++};
++const was = { ...MOTION };
++afterEach(() => Object.assign(MOTION, was));
++
++// Mittlere Hüfthöhe je Fünftel der Standphase des linken Fußes.
++function bounce(speed) {
++  const m = createPlayerModel(look, kit), bins = Array.from({ length: 5 }, () => []);
++  let run = [];
++  for (let i = 0; i < 900; i++) {
++    step(m, { speed });
++    if (Math.min(point(m, 'L', -0.085).y, point(m, 'L', 0.21).y) < 0.006) run.push(m.bones.hips.position.y);
++    else {
++      if (i > 120) run.forEach((y, k) => bins[Math.floor((k / run.length) * 5)].push(y));
++      run = [];
++    }
++  }
++  return bins.map((b) => b.reduce((s, y) => s + y, 0) / b.length);
++}
++
++describe('Natürlichere Bewegungen', () => {
++  it('run: im Lauf ist der Körper in der Mitte der Standphase am tiefsten, im Gehen am höchsten', () => {
++    MOTION.run = true;
++    for (const speed of [3.5, 5, 7]) {
++      const b = bounce(speed);
++      expect(b[2], `${speed} m/s`).toBeLessThan(b[0] - 0.01);
++      expect(b[2], `${speed} m/s`).toBeLessThan(b[4] - 0.01);
++    }
++    const w = bounce(1.4);
++    expect(w[2]).toBeGreaterThan(w[0] + 0.01);
++    expect(w[2]).toBeGreaterThan(w[4] + 0.01);
++  });
++
++  it('run: Der Ellbogen ist im Lauf gebeugt und bewegt sich, im Gehen hängt der Arm fast gestreckt', () => {
++    MOTION.run = true;
++    const elbow = (speed) => {
++      const m = createPlayerModel(look, kit), a = [];
++      for (let i = 0; i < 200; i++) (step(m, { speed }), i > 60 && a.push(-m.bones.lowerArmL.rotation.x));
++      return [Math.min(...a), Math.max(...a)];
++    };
++    const [lo, hi] = elbow(4);
++    expect(lo).toBeGreaterThan(1);
++    expect(hi - lo).toBeGreaterThan(0.4);
++    expect(elbow(1.3)[1]).toBeLessThan(0.5);
++  });
++
++  it('kick: Der Standfuß bleibt beim Schuss liegen, während der Körper darüber hinwegläuft', () => {
++    const slide = (on) => {
++      MOTION.kick = on;
++      let sum = 0;
++      for (const kick of ['shot', 'pass']) for (const foot of [1, -1]) for (let ph = 0; ph < 6; ph++) {
++        const m = createPlayerModel(look, kit), side = foot > 0 ? 'L' : 'R';
++        for (let i = 0; i < 60 + ph * 4; i++) step(m, { speed: 3.5 });
++        for (let i = 1; i <= 8; i++) step(m, { speed: 3.5, kick, kickFoot: foot, kickPrep: i / 8 });
++        let last = point(m, side, 0.21);
++        for (let i = 0; i < 8; i++) {
++          step(m, { speed: 3.5, kick, kickFoot: foot, kickAnim: 0.159 * (1 - i / 18) + 0.001 });
++          const now = point(m, side, 0.21);
++          sum += Math.hypot(now.x - last.x, now.z - last.z);
++          last = now;
++        }
++      }
++      return sum / 24;
++    };
++    expect(slide(false)).toBeGreaterThan(0.4); // so weit rutschte er bisher mit
++    expect(slide(true)).toBeLessThan(0.05);
++  });
++
++  it('stand: jede Figur steht etwas anders, aber immer gleich; bei Fouls und Paraden gilt die Grundstellung', () => {
++    MOTION.stand = true;
++    const pose = (number, o = {}) => {
++      const m = createPlayerModel(look, kit, { number });
++      for (let i = 0; i < 240; i++) step(m, { speed: 0, ...o });
++      const f = ['L', 'R'].map((s) => point(m, s, 0));
++      if (!o.act) for (const p of f) expect(Math.abs(p.y)).toBeLessThan(0.01); // Grundstellung: linker Fuß 2 cm zu hoch
++      return [f[0].x, f[0].z, f[1].x, f[1].z, m.bones.upperArmL.rotation.x, m.bones.upperArmR.rotation.x].map((x) => +x.toFixed(4));
++    };
++    const all = [1, 2, 3, 4, 5, 6].map((n) => pose(n));
++    expect(new Set(all.map(String)).size).toBe(6);
++    expect(pose(3)).toEqual(all[2]);
++    const calm = [1, 2].map((n) => pose(n, { act: 'festhalten' }).slice(0, 4));
++    expect(calm[0]).toEqual(calm[1]);
++  });
++
++  it('smooth: Die Laufbewegung hält keine Pose mehr fest', () => {
++    const held = (on) => {
++      MOTION.smooth = on;
++      const m = createPlayerModel(look, kit);
++      let last = 9, n = 0;
++      for (let i = 0; i < 120; i++) {
++        step(m, { speed: 3 });
++        if (Math.abs(m.bones.upperArmL.rotation.x - last) < 1e-4) n++;
++        last = m.bones.upperArmL.rotation.x;
++      }
++      return n / 120;
++    };
++    expect(held(false)).toBeGreaterThan(0.6);
++    expect(held(true)).toBeLessThan(0.1);
++  });
++});
+-- 
+2.43.0
+
