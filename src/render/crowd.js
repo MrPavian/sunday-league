@@ -2,7 +2,7 @@
 //
 // Jeder Zuschauer ist eine Instanz: Körper (Beine, Rumpf, Schal, Kopf, Haare, Mütze)
 // in einem InstancedMesh, beide Arme in einem zweiten. Ein gemeinsames Toon-Material,
-// ein Atlas von 32 × 32 Pixeln: Je Zuschauer ein 4 × 4-Feld mit seinen Farben (Haut,
+// ein Atlas von 64 × 64 Pixeln: Je Zuschauer ein 4 × 4-Feld mit seinen Farben (Haut,
 // Haare, Oberteil, Hose, Schal, Mütze …). Sitzen und Stehen stecken in derselben
 // Geometrie – der Vertex-Shader blendet die passenden Beine ein. Damit kostet die ganze
 // Crowd 2 Draw Calls plus 1 für den Schatten, egal wie viele Leute da stehen.
@@ -18,11 +18,14 @@ import { pixelTexture, toon } from './materials.js';
 import { currentQuality } from './quality.js';
 import { DECAL_CODE } from './weather.js';
 import { crowdCues } from './reactions.js';
+import { BENCH_TOP } from './bench.js';
+import { crewsOf } from '../sim/benchcrew.js';
+import { coachKit, coachLook, coachOnTouchline } from './coaches.js';
 
-const ATLAS = 32;
+const ATLAS = 64;
 const CELL = 4;
-const PER_ROW = ATLAS / CELL; // 8 × 8 = 64 Zuschauer-Paletten
-export const MAX_TILES = PER_ROW * PER_ROW;
+const PER_ROW = ATLAS / CELL;
+export const MAX_TILES = 64; // Zuschauer-Paletten; die Felder dahinter gehören dem Betreuerstab auf der Bank (bench.js)
 // Farbfeld eines Zuschauers (x, y im 4 × 4-Feld).
 const TEX = { skin: [0, 0], hair: [1, 0], top: [2, 0], trim: [3, 0], bottom: [0, 1], shoes: [1, 1], scarf: [2, 1], hat: [3, 1], eye: [0, 2] };
 const SIT_DROP = 0.42; // so viel tiefer sitzt der Oberkörper
@@ -34,6 +37,8 @@ const SIT_CODE = 4; // iSit: 0 = steht, sonst SIT_CODE + Drehung des Oberkörper
 const TOPS = [0x5a6b7d, 0x8c3b3b, 0x3f5e45, 0xc9b27a, 0x2f2f3a, 0x9a6b4f, 0x6b4f8c, 0xd8d0c0, 0x2c4f7a, 0x7a7f86, 0xb5562e, 0x4a4a4a];
 const WARM_TOPS = [0xe8e4d8, 0xd9c35a, 0x7fb0d8, 0xe07a5a, 0x9ac27a, 0xf2f2f2];
 const BOTTOMS = [0x3b4d6b, 0x2a2a2a, 0x5a5048, 0x6b6b6b, 0x3a4a3a];
+const MEDICS = ['arzt', 'physio', 'masseur'];
+const MEDIC_TOP = 0x5f6f82;
 const HATS = [0x2a2a2a, 0x8c3b3b, 0x2c4f7a, 0x5a5a5a, 0xc9b27a];
 
 // Zuschauer-Platz: ein unsichtbarer Platzhalter, den buildCrowd einsammelt.
@@ -77,12 +82,15 @@ function texUV(name) {
   const [cx, cy] = TEX[name];
   return [(cx + 0.5) / ATLAS, 1 - (cy + 0.5) / ATLAS];
 }
+// hide: Seiten, die in einem anderen Teil stecken oder am Boden liegen (r l o u v h = rechts, links, oben, unten, vorn, hinten) – sie
+// kosten nur Dreiecke, rund ein Viertel je Person.
+const SIDES = 'rlouvh'; // Reihenfolge der Seiten in BoxGeometry
 function assemble(parts) {
   const pos = [];
   const nor = [];
   const uv = [];
   const part = [];
-  for (const [w, h, d, x, y, z, tex, p = 0, taper = 1] of parts) {
+  for (const [w, h, d, x, y, z, tex, p = 0, hide = '', taper = 1] of parts) {
     const g = new THREE.BoxGeometry(w, h, d).toNonIndexed();
     if (taper !== 1) {
       const a = g.attributes.position;
@@ -90,10 +98,11 @@ function assemble(parts) {
       g.computeVertexNormals();
     }
     g.translate(x, y, z);
-    pos.push(...g.attributes.position.array);
-    nor.push(...g.attributes.normal.array);
     const t = texUV(tex);
     for (let i = 0; i < g.attributes.position.count; i++) {
+      if (hide.includes(SIDES[Math.floor(i / 6)])) continue;
+      pos.push(...g.attributes.position.array.subarray(i * 3, i * 3 + 3));
+      nor.push(...g.attributes.normal.array.subarray(i * 3, i * 3 + 3));
       uv.push(...t);
       part.push(p);
     }
@@ -107,7 +116,7 @@ function assemble(parts) {
   return geo;
 }
 
-// Schlanke Variante für die vollen Ränge (Stadion, Tribünenplatz): flache Teile statt Quader – 16 statt rund 260 Dreiecke
+// Schlanke Variante für die vollen Ränge (Stadion, Tribünenplatz): flache Teile statt Quader – 16 statt rund 220 Dreiecke
 // je Person, sonst würde eine volle Hütte das Dreiecksbudget sprengen. Gleiche Maße, Palette und Haltungen wie oben.
 function assemblePlanes(parts) {
   const pos = [];
@@ -143,26 +152,26 @@ const armGeometryLite = () => assemblePlanes([[0.11, 0.46, 0, -0.22, 'top']]);
 function bodyGeometry() {
   return assemble([
     // stehend: Beine und Schuhe
-    [0.13, 0.78, 0.14, -0.08, 0.45, 0, 'bottom', 1], [0.13, 0.78, 0.14, 0.08, 0.45, 0, 'bottom', 1],
-    [0.14, 0.07, 0.2, -0.08, 0.035, 0.03, 'shoes', 1], [0.14, 0.07, 0.2, 0.08, 0.035, 0.03, 'shoes', 1],
+    [0.13, 0.78, 0.14, -0.08, 0.45, 0, 'bottom', 1, 'ou'], [0.13, 0.78, 0.14, 0.08, 0.45, 0, 'bottom', 1, 'ou'],
+    [0.14, 0.07, 0.2, -0.08, 0.035, 0.03, 'shoes', 1, 'u'], [0.14, 0.07, 0.2, 0.08, 0.035, 0.03, 'shoes', 1, 'u'],
     // sitzend: Oberschenkel nach vorn, Unterschenkel runter
-    [0.13, 0.14, 0.44, -0.08, 0.45, 0.17, 'bottom', 2], [0.13, 0.14, 0.44, 0.08, 0.45, 0.17, 'bottom', 2],
-    [0.12, 0.42, 0.13, -0.08, 0.23, 0.36, 'bottom', 2], [0.12, 0.42, 0.13, 0.08, 0.23, 0.36, 'bottom', 2],
-    [0.13, 0.07, 0.19, -0.08, 0.035, 0.4, 'shoes', 2], [0.13, 0.07, 0.19, 0.08, 0.035, 0.4, 'shoes', 2],
+    [0.13, 0.14, 0.44, -0.08, 0.45, 0.17, 'bottom', 2, 'h'], [0.13, 0.14, 0.44, 0.08, 0.45, 0.17, 'bottom', 2, 'h'],
+    [0.12, 0.42, 0.13, -0.08, 0.23, 0.36, 'bottom', 2, 'u'], [0.12, 0.42, 0.13, 0.08, 0.23, 0.36, 'bottom', 2, 'u'],
+    [0.13, 0.07, 0.19, -0.08, 0.035, 0.4, 'shoes', 2, 'u'], [0.13, 0.07, 0.19, 0.08, 0.035, 0.4, 'shoes', 2, 'u'],
     // immer: Hüfte, Rumpf (oben breiter), Reißverschluss/Kapuzenkante, Schal, Kopf, Haare, Mütze, Augen
-    [0.32, 0.14, 0.2, 0, 0.86, 0, 'bottom'],
-    [0.44, 0.52, 0.25, 0, 1.18, 0, 'top', 0, 0.84],
-    [0.05, 0.4, 0.02, 0, 1.16, 0.13, 'trim'],
-    [0.28, 0.08, 0.27, 0, 1.45, 0, 'scarf'],
-    [0.24, 0.26, 0.24, 0, 1.62, 0, 'skin'],
-    [0.26, 0.07, 0.26, 0, 1.765, 0, 'hair'], [0.26, 0.14, 0.05, 0, 1.68, -0.115, 'hair'],
-    [0.27, 0.07, 0.27, 0, 1.815, -0.005, 'hat'],
-    [0.04, 0.04, 0.01, -0.055, 1.64, 0.121, 'eye'], [0.04, 0.04, 0.01, 0.055, 1.64, 0.121, 'eye'],
+    [0.32, 0.14, 0.2, 0, 0.86, 0, 'bottom', 0, 'o'],
+    [0.44, 0.52, 0.25, 0, 1.18, 0, 'top', 0, '', 0.84],
+    [0.05, 0.4, 0.02, 0, 1.16, 0.13, 'trim', 0, 'h'],
+    [0.28, 0.08, 0.27, 0, 1.45, 0, 'scarf', 0, 'u'],
+    [0.24, 0.26, 0.24, 0, 1.62, 0, 'skin', 0, 'ou'],
+    [0.26, 0.07, 0.26, 0, 1.765, 0, 'hair', 0, 'o'], [0.26, 0.14, 0.05, 0, 1.68, -0.115, 'hair', 0, 'ov'],
+    [0.27, 0.07, 0.27, 0, 1.815, -0.005, 'hat', 0, 'u'],
+    [0.04, 0.04, 0.01, -0.055, 1.64, 0.121, 'eye', 0, 'rlouh'], [0.04, 0.04, 0.01, 0.055, 1.64, 0.121, 'eye', 0, 'rlouh'],
   ]);
 }
 // Arm: Drehpunkt an der Schulter, hängt nach unten.
 function armGeometry() {
-  return assemble([[0.11, 0.46, 0.12, 0, -0.22, 0, 'top'], [0.09, 0.09, 0.1, 0, -0.49, 0, 'skin']]);
+  return assemble([[0.11, 0.46, 0.12, 0, -0.22, 0, 'top', 0, 'u'], [0.09, 0.09, 0.1, 0, -0.49, 0, 'skin', 0, 'o']]);
 }
 
 // Ein Material für alles: Toon mit Atlas; der Shader verschiebt die UV je Instanz und
@@ -187,7 +196,8 @@ function patch(shader) {
 // Volle Hütte: Stadion und Tribünenplatz des überregionalen Pokals zeigen mehr als MAX_TILES Leute (schlanke Figuren,
 // siehe oben). Die Menge bleibt eine instanzierte Gruppe (2 Draw Calls); Leute ab MAX_TILES teilen sich die Farbpaletten der ersten.
 export const CROWD_CAP = { stadion: 1100, grossfeld_tribuene: 520 };
-export function buildCrowd(root, venueId = '', cap = undefined) {
+// seats: Plätze des Betreuerstabs (bench.js). Er zählt nicht als Zuschauer und ist immer da.
+export function buildCrowd(root, venueId = '', cap = undefined, seats = []) {
   const slots = [];
   root.traverse((o) => o.userData.crowdSlot && slots.push(o));
   for (const o of slots) o.parent.remove(o);
@@ -206,10 +216,15 @@ export function buildCrowd(root, venueId = '', cap = undefined) {
     kept.push(s);
   }
   const lite = cap != null || venueId in CROWD_CAP; // volle Hütte: schlanke Figuren
-  const crowd = new Crowd(root, kept.slice(0, cap ?? CROWD_CAP[venueId] ?? MAX_TILES).map((s, i) => ({ ...s, i, seed })), venueId, lite);
+  const crowd = new Crowd(root, kept.slice(0, cap ?? CROWD_CAP[venueId] ?? MAX_TILES).map((s, i) => ({ ...s, i, seed })), venueId, lite, seats.map((s, i) => ({ ...crewSlot(s), i: 5000 + i, seed })));
   if (booth?.x != null) crowd.setBooth(booth);
   return crowd;
 }
+
+// Platz am Rand: Sitzende mit den Sohlen fast am Boden, beim Aufspringen stehen sie vor der Bank auf dem Rasen.
+const crewSlot = (s) => ({ ...s, y: s.sitting ? BENCH_TOP - 0.03 - SEAT : 0, fwd: 0, out: STEP_OUT, rise: s.sitting ? BENCH_TOP - 0.03 : 0 });
+// Aussehen ohne eigene Vorgabe: fest aus Name oder Aufgabe.
+const crewLook = (match, team, p) => coachLook({ seed: [...(p.name ?? `${match.seed ?? 1}${p.role}`)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) }, team);
 
 // Gang zur Bude: hin (Schritttempo), anstehen, mit Bier oder Wurst zurück.
 export const BOOTH_WALK = 1.3; // m/s
@@ -226,15 +241,17 @@ const EDGE_ON = 1; // weiter dreht sich eine schlanke (flache) Figur nicht von d
 const YAW_EASE = 0.3; // Anteil der Restdrehung je Takt
 
 export class Crowd {
-  constructor(root, slots, venueId, lite = venueId in CROWD_CAP) {
+  constructor(root, slots, venueId, lite = venueId in CROWD_CAP, crew = []) {
     this.venueId = venueId;
     this.indoor = venueId === 'halle';
     // Reihenfolge nach festem Zufallsrang: Bei wenig Publikum bleiben die ersten stehen.
-    this.slots = slots.map((s) => ({ ...s, rank: hash(s.seed, s.i) })).sort((a, b) => a.rank - b.rank);
+    // Davor der Betreuerstab (crew): Er bleibt immer stehen.
+    this.slots = [...crew, ...slots.map((s) => ({ ...s, rank: hash(s.seed, s.i) })).sort((a, b) => a.rank - b.rank)];
     const n = this.slots.length;
     this.n = n;
+    this.crew = crew.length;
     this.cueState = {}; // letzter Schuss für die Reaktionen (reactions.js crowdCues)
-    this.stats = { people: n, shown: 0, active: 0, calls: n ? 2 : 0 };
+    this.stats = { people: n - this.crew, shown: 0, active: 0, calls: n ? 2 : 0 };
     if (!n) return;
 
     this.canvas = document.createElement('canvas');
@@ -293,11 +310,12 @@ export class Crowd {
       const r = hash(s.seed, s.i + 101);
       // Anhänger: links eher Heim, rechts gemischt – eine grobe Fankurve, kein Stadion.
       const home = s.x < 0 ? 0.7 : 0.45;
-      this.fan[i] = i >= MAX_TILES ? this.fan[i % MAX_TILES] : r < home ? 0 : r < home + 0.3 ? 1 : -1; // wer eine Palette teilt, trägt dieselben Vereinsfarben
+      const j = i - this.crew;
+      this.fan[i] = j >= MAX_TILES ? this.fan[this.crew + (j % MAX_TILES)] : r < home ? 0 : r < home + 0.3 ? 1 : -1; // wer eine Palette teilt, trägt dieselben Vereinsfarben
       this.phase[i] = hash(s.seed, s.i + 7) * 6.28;
       this.speed[i] = 0.8 + hash(s.seed, s.i + 13) * 0.5;
       this.scale[i] = s.look?.height ?? 1;
-      const t = i % MAX_TILES;
+      const t = j < 0 ? MAX_TILES + i : j % MAX_TILES;
       const tx = ((t % PER_ROW) * CELL) / ATLAS;
       const ty = -(Math.floor(t / PER_ROW) * CELL) / ATLAS;
       this.tile.set([tx, ty], i * 2);
@@ -313,7 +331,7 @@ export class Crowd {
     this.v = new THREE.Vector3();
     this.s = new THREE.Vector3();
     this.paint({ home: 0xc0392b, away: 0x2c4f8a, weather: null });
-    this.setShown(n);
+    this.setShown(n - this.crew);
     for (let i = 0; i < n; i++) this.pose(i);
     this.commit();
   }
@@ -324,20 +342,24 @@ export class Crowd {
     const cold = !this.indoor && (weather === 'snow' || weather === 'frost' || weather === 'rain' || weather === 'fog');
     const hot = !this.indoor && weather === 'hitze';
     this.slots.forEach((s, i) => {
-      if (i >= MAX_TILES) return;
+      const j = i - this.crew;
+      if (j >= MAX_TILES) return;
       const r = (k) => hash(s.seed, s.i * 17 + k);
-      const ox = (i % PER_ROW) * CELL;
-      const oy = Math.floor(i / PER_ROW) * CELL;
+      const t = j < 0 ? MAX_TILES + i : j;
+      const ox = (t % PER_ROW) * CELL;
+      const oy = Math.floor(t / PER_ROW) * CELL;
       const look = s.look ?? {};
       const hair = look.bald ? look.skin : look.hair;
-      const top = hot ? WARM_TOPS[Math.floor(r(1) * WARM_TOPS.length)] : s.top;
+      const kit = j < 0 ? coachKit((this.fan[i] === 0 ? home : away) ?? undefined) : null; // Betreuer: Trainingsanzug in der Trikotfarbe
+      const medic = MEDICS.includes(s.person?.role); // dunkle Jacke, Kragen und Reißverschluss in der Vereinsfarbe
+      const top = kit ? (medic ? MEDIC_TOP : kit.shirt) : hot ? WARM_TOPS[Math.floor(r(1) * WARM_TOPS.length)] : s.top;
       const fan = this.fan[i];
       const club = fan === 0 ? home : fan === 1 ? away : null;
       // Schal nur bei Fans (und nicht bei Hitze), sonst verschwindet er im Oberteil.
-      const scarf = club != null && !hot && r(2) < 0.7 ? club : top;
+      const scarf = kit ? kit.shirt : club != null && !hot && r(2) < 0.7 ? club : top;
       const hatOn = cold ? r(3) < 0.55 : !this.indoor && r(3) < 0.12;
       const hat = hatOn ? (club != null && r(4) < 0.4 ? club : HATS[Math.floor(r(5) * HATS.length)]) : hair;
-      const trim = cold && r(6) < 0.5 ? 0x1c1c1c : top; // Jacke mit Reißverschluss
+      const trim = kit ? (medic ? kit.shirt : kit.shorts) : cold && r(6) < 0.5 ? 0x1c1c1c : top; // Jacke mit Reißverschluss
       const put = ([x, y], hex) => {
         ctx.fillStyle = `#${hex.toString(16).padStart(6, '0')}`;
         ctx.fillRect(ox + x, oy + y, 1, 1);
@@ -346,7 +368,7 @@ export class Crowd {
       put(TEX.hair, hair ?? 0x3a2a1a);
       put(TEX.top, top);
       put(TEX.trim, trim);
-      put(TEX.bottom, s.bottom);
+      put(TEX.bottom, kit ? kit.shorts : s.bottom);
       put(TEX.shoes, 0x2a2a2a);
       put(TEX.scarf, scarf);
       put(TEX.hat, hat ?? 0x3a2a1a);
@@ -360,15 +382,39 @@ export class Crowd {
     if (!this.n) return;
     this.match = match;
     this.home = match.homeTeam ?? 0;
+    this.seatCrew(match);
     this.paint({ home: match.teams[this.home].kit.shirt, away: match.teams[1 - this.home].kit.shirt, weather: match.weather ?? ((match.pitch?.heat ?? 1) > 1 ? 'hitze' : null) });
     const q = currentQuality();
     this.budget = q.crowdActive ?? 0.3;
     this.hz = q.crowdHz ?? 12;
-    this.setShown(Math.round(Math.min(this.n, Math.max(2, match.crowd ?? this.n)) * (q.spectators ?? 1)));
+    this.setShown(Math.round(Math.min(this.n - this.crew, Math.max(2, match.crowd ?? this.n)) * (q.spectators ?? 1)));
     this.type.fill(TYPE.idle);
     this.until.fill(0);
     this.delay.fill(0);
     this.dirty.fill(1);
+  }
+
+  // Betreuerstab: Jeder bekommt der Reihe nach einen Platz (sim/benchcrew.js), leere Plätze bleiben unsichtbar.
+  seatCrew(match) {
+    const crews = crewsOf(match).map((l) => [...l]);
+    for (let i = 0; i < this.crew; i++) {
+      const s = this.slots[i];
+      const p = s.coach ? { role: 'trainer', look: coachLook(match, s.team) } : crews[s.team]?.shift();
+      s.person = p ?? null;
+      s.look = p ? p.look ?? crewLook(match, s.team, p) : null;
+      this.scale[i] = p ? s.look.height ?? 1 : 0;
+      this.fan[i] = s.team === this.home ? 0 : 1;
+    }
+  }
+
+  // Der Spielertrainer steht nur draußen, solange er nicht mitspielt (coaches.js).
+  coachesOut() {
+    for (let i = 0; i < this.crew; i++) {
+      const s = this.slots[i];
+      if (!s.coach || !this.match?.playerCoach) continue;
+      const sc = coachOnTouchline(this.match, s.team) ? s.look.height ?? 1 : 0;
+      if (sc !== this.scale[i]) (this.scale[i] = sc), (this.dirty[i] = 1);
+    }
   }
 
   setBooth(booth) {
@@ -422,7 +468,7 @@ export class Crowd {
     for (let i = 0; i < this.shown; i++) if (this.type[i] === TYPE.booth && this.until[i] > t) going++;
     if (going >= BOOTH_MAX) return;
     const stand = [];
-    for (let i = 0; i < this.shown; i++) if (!this.slots[i].sitting && !this.slots[i].vendor && this.until[i] <= t) stand.push(i);
+    for (let i = this.crew; i < this.shown; i++) if (!this.slots[i].sitting && !this.slots[i].vendor && this.until[i] <= t) stand.push(i);
     if (!stand.length) return;
     const i = stand[Math.floor(hash(this.trips, 91) * stand.length)];
     this.trips++;
@@ -435,10 +481,10 @@ export class Crowd {
   }
 
   setShown(k) {
-    this.shown = Math.max(0, Math.min(this.n, k));
+    this.shown = this.crew + Math.max(0, Math.min(this.n - this.crew, k)); // k: Zuschauer, der Betreuerstab kommt dazu
     this.body.count = this.shown;
     this.arms.count = this.shown * 2;
-    this.stats.shown = this.shown;
+    this.stats.shown = this.shown - this.crew;
   }
 
   // Reaktion für einen Anteil der Zuschauer, zeitversetzt von der Mitte nach außen.
@@ -484,6 +530,7 @@ export class Crowd {
     this.acc = 0;
     const t = this.time;
     this.startTrips(t);
+    this.coachesOut();
     const smoke = this.booth?.smoke;
     if (smoke) smoke.children.forEach((c, k) => {
       const f = (t * 0.35 + k / smoke.children.length) % 1;

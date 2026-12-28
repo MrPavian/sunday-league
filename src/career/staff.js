@@ -1,4 +1,4 @@
-// Ehrenamt selbst besetzen: Co-Trainer, Wirt, Platzwart und Jugendleiter muss man nicht
+// Ehrenamt selbst besetzen: Co-Trainer, Wirt, Platzwart, Jugendleiter, Masseur und Zeugwart muss man nicht
 // erst von einem Ehemaligen erben. Zwei Wege:
 //
 // - Aus dem Kader: Ein Spieler (ab 25) übernimmt das Amt nebenher, ohne Geld. Verlässt er
@@ -8,18 +8,19 @@
 //   (Steueränderungsgesetz 2025):
 //     Übungsleiterpauschale (§ 3 Nr. 26 EStG) 3.300 € im Jahr = 275 € im Monat, für Trainer,
 //     Ehrenamtspauschale (§ 3 Nr. 26a EStG) 960 € im Jahr = 80 € im Monat, für Wirt,
-//     Platzwart und Jugendleiter.
+//     Platzwart, Jugendleiter, Masseur und Zeugwart.
 //   Wir zahlen die volle Pauschale.
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { personName } from '../data/origins.js';
+import { CREW_ORDER } from '../sim/benchcrew.js';
 import { book } from './finances.js';
 import { coachQuality, STAFF_ROLES } from './youth.js';
 
 export const UEBUNGSLEITER_MONTH = 275; // 3.300 € / 12
 export const EHRENAMT_MONTH = 80; // 960 € / 12
 export const STAFF_MIN_AGE = 25;
-export const ROLES = ['cotrainer', 'wirt', 'platzwart', 'jugendleiter'];
+export const ROLES = ['cotrainer', 'wirt', 'platzwart', 'jugendleiter', 'masseur', 'zeugwart'];
 export const feeOf = (role) => (role === 'cotrainer' ? UEBUNGSLEITER_MONTH : EHRENAMT_MONTH);
 export const weeklyFee = (role) => Math.round((feeOf(role) * 12) / 52);
 
@@ -28,7 +29,7 @@ const hashSeed = (...parts) => parts.reduce((h, p) => (Math.imul(h ^ p, 0x9e3779
 // Wer hat schon ein Amt? (Spieler aus dem Kader, Ehemalige)
 export function holders(c) {
   const out = new Set();
-  for (const r of ['cotrainer', 'wirt', 'platzwart']) if (c.staff?.[r]?.idx != null) out.add(c.staff[r].idx);
+  for (const r of Object.keys(STAFF_ROLES)) if (c.staff?.[r]?.idx != null) out.add(c.staff[r].idx);
   if (c.youth?.coach?.from != null) out.add(c.youth.coach.from);
   return out;
 }
@@ -107,3 +108,11 @@ export function weeklyStaff(c, { squad }) {
 }
 
 export const roleLabel = (role) => (role === 'jugendleiter' ? tr('Jugendleiter', 'youth director') : STAFF_ROLES[role].name);
+
+// Wer im Spiel auf der Trainerbank sitzt: alle Angestellten aus Ehrenamt und Trainerteam (coachteam.js). Wer aus dem Kader kommt und
+// gerade selbst spielt, fehlt dort. look: das eigene Aussehen, sonst eines nach dem Namen (render/crowd.js).
+export function benchCrew(c, { playerOf, playing = new Set() }) {
+  return CREW_ORDER.map((role) => [role, c.staff?.[role] ?? c.coachTeam?.[role]])
+    .filter(([, h]) => h && !playing.has(h.idx))
+    .map(([role, h]) => ({ role, name: h.name, look: h.idx != null ? playerOf(c, h.idx)?.look : undefined }));
+}

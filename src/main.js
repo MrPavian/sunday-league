@@ -22,6 +22,7 @@ import { PixelRenderer } from './render/PixelRenderer.js';
 import { DebugOverlay } from './render/DebugOverlay.js';
 import { cameraViewHeight, createGovernor, detectPlatform, gpuName, LADDER, pickInitialQuality, QUALITY, setCurrentQuality } from './render/quality.js';
 import { applyLighting } from './render/props.js';
+import { benchSeats } from './render/bench.js';
 import { buildCrowd } from './render/crowd.js';
 import { moodOf, pickTimeOfDay, PUB_LOOK, resolveLighting } from './render/lighting.js';
 import { setEmissiveLevel } from './render/materials.js';
@@ -223,7 +224,7 @@ function loadVenue(id, ads = null) {
   venueInfo = venue.build(venueRoot, pitch, createRng(venue.id.length * 7919), scene);
   // Statische Kulisse zu wenigen Meshes verschmelzen (?nomerge zum Vergleichen).
   // Zuschauer-Plätze zur gemeinsamen Crowd (zwei Draw Calls), dann statische Kulisse verschmelzen.
-  crowd = buildCrowd(venueRoot, venue.id, venueInfo.crowdCap);
+  crowd = buildCrowd(venueRoot, venue.id, venueInfo.crowdCap, benchSeats(pitch));
   if (!params.has('nomerge')) mergeStatic(venueRoot);
   scene.add(venueRoot);
   pixel.applyShadowSize(scene);

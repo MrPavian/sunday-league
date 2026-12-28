@@ -10,9 +10,9 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 ## 1. Als Nächstes
 
 **Reihenfolge (Nutzerentscheid 2026-12-28), nach dem Regen auf dem Großfeld und Version 175:**
-1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank, 79 Lebenswege.
+1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank ✅ 2026-12-28, 79 Lebenswege.
 2. **Kleine Reste:** Abschnitte 2 und 3 dieser Datei (Geld-Punkte nur mit Quelle).
-3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 76 Tablet.
+3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 80 Leute am Spielfeldrand, 76 Tablet.
 4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen.
 5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
 6. **Zum Schluss:** 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
@@ -518,8 +518,11 @@ Android-Gerät steht nach Nutzerentscheid ganz am Ende.
     Laufwege zeigen, Jubel und Ärger. Je heißer die Rivalität (coachrival.js), desto wilder; ab einer gewissen Hitze Nase an Nase,
     der Schiri trennt und kann Gelb zeigen (IFAB Regel 12: Karten auch für Teamoffizielle), im schlimmsten Fall Tribüne.
     Grafik-Budget Ascheplatz dafür auf 80 Draw Calls angehoben (Nutzerentscheid 2026-11-15).
-17. **Betreuerstab an der Bank.** Co-Trainer, Masseur, Teamarzt, Zeugwart usw. als eigene Anstellungen; wer angestellt ist, sitzt
+17. **Betreuerstab an der Bank.** ✅ **2026-12-28** (sim/benchcrew.js, render/bench.js, crowd.js, tests/benchcrew.test.js). Co-Trainer, Masseur, Teamarzt, Zeugwart usw. als eigene Anstellungen; wer angestellt ist, sitzt
     im Spiel sichtbar auf oder an der Trainerbank (Trainerteam aus 11.17 Punkt 5 und Ehrenämter aus staff.js einbeziehen).
+    Gebaut: neue Ehrenämter Masseur und Zeugwart, Mannschaftsarzt im Trainerteam ab der Regionalliga; die Gegner haben je nach Liga
+    null bis sieben Leute. Sie jubeln und ärgern sich mit. Rasen-, Asche- und Sportplatz, Großfeld und Stadien (Halle, Park,
+    Parkplatz und Hinterhof haben keine Trainerbank).
 18. **Profibereich am Spielfeldrand.** Vierter Offizieller mit Auswechseltafel (Rückennummern raus/rein) und Anzeige der
     Nachspielzeit. Dafür die Nachspielzeit in die Simulation einbauen (Unterbrechungen, Wechsel, Tore zählen; Regel 7).
     Gebaut 2026-12-27 (docs/TAKTIK-KERN-27-GESPANN.md): vierter Offizieller mit Tafel ab der 3. Liga, Assistenten ab Kreisliga A.
@@ -1187,6 +1190,22 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Werksgelände, Parkdeck), verschiedene Sportplätze (Dorf, Stadtrand, Schule, Industriegebiet, am Deich, am Waldrand), Asche- und
     Kunstrasenplätze. Jeder Verein bekommt fest seinen Platz, passend zu Ort und Liga; Auswärtsspiele sehen dadurch verschieden aus.
     Zu klären: Anzahl der Varianten, ob der Käfig eigene Maße bekommt (dann neu eichen).
+80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
+    Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.
+    **Gibt es schon:** Ordner nur beim Fan in der Halle, Polizei nur nach der Lärmbeschwerde (`incidents.js`); Betreuerstab auf der Bank
+    (Punkt 17), vierter Offizieller, Assistenten und Bildschirm des Videobeweises (Punkt 18).
+    a. **Wer ab welcher Liga:** vorher recherchieren (Vorgaben der Verbände zu Ordnungsdienst, Sanitätsdienst und Medien), mit Quelle
+       festhalten; wo es keine gibt, als Spielwert kennzeichnen.
+    b. **Ordner und Polizei:** Ordner mit Warnweste vor den Zuschauern, Blick zum Publikum; mehr davon bei Derbys und vollem Haus, Polizei nur bei
+       brisanten Spielen in höheren Ligen. Greifen bei Vorfällen ein (Platzsturm, Pyrotechnik), wo es solche Vorfälle gibt.
+    c. **Balljungen und Ballmädchen:** hinter den Toren und an den Linien, holen den Ball und reichen ihn beim Einwurf und Abstoß an. Erst nur
+       Darstellung; ein schnelleres Weiterspielen würde die Ergebnisse ändern und müsste gemessen werden.
+    d. **Sanitäter:** sitzen am Rand, laufen bei Verletzungen aufs Feld, Trage bei schweren (die Verletzungen selbst bleiben, wie sie sind).
+    e. **Medien ab den Profiligen:** Kameras an der Mittellinie und hinter den Toren, Fotografen mit Leibchen hinter der Werbebande, Moderator mit
+       Mikrofon vor dem Spiel, in der Pause und beim Interview danach, Kommentatoren am Tisch. Nur Figuren, keine neue Kameraperspektive.
+    f. **Technik:** wie der Betreuerstab als Teil der Zuschauer-Figuren (`crowd.js`, kein zusätzlicher Zeichenaufruf), Grafik-Budget je Platz bleibt,
+       auf schwachen Handys weniger Leute. Niemand steht im Weg: Abstand zu Assistenten, Aufwärmbahnen, Bänken und Werbebanden prüfen.
+    Nimmt die offenen Balljungen aus 57 (Teil 4) und 74 i auf.
 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
     Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten

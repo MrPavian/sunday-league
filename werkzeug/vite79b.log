@@ -816,3 +816,718 @@ The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/
 The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
 The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-ext-600-normal.woff2" is outside of Vite serving allow list.
 The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-ext-600-normal.woff" is outside of Vite serving allow list.
+10:02:58 AM [vite] (client) page reload src/data/backstories.js
+10:02:58 AM [vite] (client) page reload src/data/origins_en10.js
+10:02:58 AM [vite] (client) page reload src/data/girlnames.js
+10:02:58 AM [vite] (client) page reload src/data/pronames.js
+10:02:58 AM [vite] (client) page reload src/data/clubs.js
+10:02:58 AM [vite] (client) page reload src/data/nations.js
+10:02:58 AM [vite] (client) page reload src/data/origins_en.js
+10:02:58 AM [vite] (client) page reload src/data/origins.js
+10:02:58 AM [vite] (client) page reload src/data/tiers.js
+10:02:58 AM [vite] (client) page reload src/data/traits.js
+10:02:58 AM [vite] (client) page reload src/data/regionalnames.js
+10:02:58 AM [vite] (client) hmr update /src/style.css
+10:02:58 AM [vite] (client) page reload src/main.js
+10:02:58 AM [vite] (client) page reload src/core/files.js
+10:02:58 AM [vite] (client) page reload src/core/i18n.js
+10:02:58 AM [vite] (client) page reload src/core/rng.js
+10:02:58 AM [vite] (client) page reload src/core/sidemap.js
+10:02:58 AM [vite] (client) page reload src/core/standings.js
+10:02:58 AM [vite] (client) page reload src/core/math.js
+10:02:58 AM [vite] (client) hmr update /src/world.css
+10:02:58 AM [vite] (client) hmr update /src/ds.css
+10:02:58 AM [vite] (client) hmr update /src/style.css
+10:02:58 AM [vite] (client) page reload src/ui/logo.js
+10:02:58 AM [vite] (client) page reload src/ui/Hud.js
+10:02:58 AM [vite] (client) page reload src/ui/crestSymbols.js
+10:02:58 AM [vite] (client) page reload src/ui/ClubScene.js
+10:02:58 AM [vite] (client) page reload src/ui/ShoutBar.js
+10:02:58 AM [vite] (client) page reload src/ui/TitleScreen.js
+10:02:58 AM [vite] (client) page reload src/ui/analyticsView.js
+10:02:58 AM [vite] (client) page reload src/ui/attrLabels.js
+10:02:58 AM [vite] (client) page reload src/ui/benchChat.js
+10:02:58 AM [vite] (client) page reload src/ui/crest.js
+10:02:58 AM [vite] (client) page reload src/ui/ds.js
+10:02:58 AM [vite] (client) page reload src/ui/review.js
+10:02:58 AM [vite] (client) page reload src/ui/tickerPicture.js
+10:02:58 AM [vite] (client) page reload src/ui/whatsnew.js
+10:02:58 AM [vite] (client) page reload src/ui/world.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/club.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/festival.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/home.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/office.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/oldboys.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/phone.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/pub.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/season.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/shared.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/team.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/transfers.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/women.js
+10:02:58 AM [vite] (client) page reload src/ui/Clubhouse.js
+10:02:58 AM [vite] (client) page reload src/ui/CoachCreator.js
+10:02:58 AM [vite] (client) page reload src/ui/CoachHire.js
+10:02:58 AM [vite] (client) page reload src/ui/EndScreen.js
+10:02:58 AM [vite] (client) page reload src/ui/HalftimePanel.js
+10:02:58 AM [vite] (client) page reload src/ui/Menu.js
+10:02:58 AM [vite] (client) page reload src/ui/PlanPanel.js
+10:02:58 AM [vite] (client) page reload src/ui/SaveSlots.js
+10:02:58 AM [vite] (client) page reload src/ui/SceneOverlay.js
+10:02:58 AM [vite] (client) page reload src/ui/Settings.js
+10:02:58 AM [vite] (client) page reload src/ui/SubPanel.js
+10:02:58 AM [vite] (client) page reload src/ui/TacticBoard.js
+10:02:58 AM [vite] (client) page reload src/ui/Ticker.js
+10:02:58 AM [vite] (client) page reload src/ui/Tutorial.js
+10:02:58 AM [vite] (client) page reload src/ui/coachReview.js
+10:02:58 AM [vite] (client) page reload src/ui/portrait.js
+10:02:58 AM [vite] (client) page reload src/ui/prefs.js
+10:02:58 AM [vite] (client) page reload src/ui/reviewpage.js
+10:02:58 AM [vite] (client) page reload src/app/menus.js
+10:02:58 AM [vite] (client) page reload src/app/android.js
+10:02:58 AM [vite] (client) page reload src/app/debug.js
+10:02:58 AM [vite] (client) page reload src/app/matchflow.js
+10:02:58 AM [vite] (client) page reload src/audio/Music.js
+10:02:58 AM [vite] (client) page reload src/audio/Sound.js
+10:02:58 AM [vite] (client) page reload src/audio/place.js
+10:02:58 AM [vite] (client) page reload src/intel/advice.js
+10:02:58 AM [vite] (client) page reload src/intel/core.js
+10:02:58 AM [vite] (client) page reload src/intel/levels.js
+10:02:58 AM [vite] (client) page reload src/intel/matchplan.js
+10:02:58 AM [vite] (client) page reload src/intel/philosophy.js
+10:02:58 AM [vite] (client) page reload src/intel/profiles.js
+10:02:58 AM [vite] (client) page reload src/intel/sample.js
+10:02:58 AM [vite] (client) page reload src/sim/trace.js
+10:02:58 AM [vite] (client) page reload src/sim/midrun.js
+10:02:58 AM [vite] (client) page reload src/sim/shootout.js
+10:02:58 AM [vite] (client) page reload src/sim/tiredshape.js
+10:02:58 AM [vite] (client) page reload src/sim/shelter.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/decide.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/common.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/keeper.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/setplays.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/support.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/team.js
+10:02:58 AM [vite] (client) page reload src/sim/switches.js
+10:02:58 AM [vite] (client) page reload src/sim/subtalk.js
+10:02:58 AM [vite] (client) page reload src/sim/fit.js
+10:02:58 AM [vite] (client) page reload src/sim/var.js
+10:02:58 AM [vite] (client) page reload src/sim/commentary.js
+10:02:58 AM [vite] (client) page reload src/sim/possess.js
+10:02:58 AM [vite] (client) page reload src/sim/announcer.js
+10:02:58 AM [vite] (client) page reload src/sim/buildsafe.js
+10:02:58 AM [vite] (client) page reload src/sim/lossrisk.js
+10:02:58 AM [vite] (client) page reload src/sim/benchcrew.js
+10:02:58 AM [vite] (client) page reload src/sim/verdict.js
+10:02:58 AM [vite] (client) page reload src/sim/footwork.js
+10:02:58 AM [vite] (client) page reload src/sim/matchlog.js
+10:02:58 AM [vite] (client) page reload src/sim/ball.js
+10:02:58 AM [vite] (client) page reload src/sim/position.js
+10:02:58 AM [vite] (client) page reload src/sim/comeback.js
+10:02:58 AM [vite] (client) page reload src/sim/firsttouch.js
+10:02:58 AM [vite] (client) page reload src/sim/highlights.js
+10:02:58 AM [vite] (client) page reload src/sim/deepblock.js
+10:02:58 AM [vite] (client) page reload src/sim/coord.js
+10:02:58 AM [vite] (client) page reload src/sim/keyscene.js
+10:02:58 AM [vite] (client) page reload src/sim/mentality.js
+10:02:58 AM [vite] (client) page reload src/sim/incidents.js
+10:02:58 AM [vite] (client) page reload src/sim/actions.js
+10:02:58 AM [vite] (client) page reload src/sim/aicoach.js
+10:02:58 AM [vite] (client) page reload src/sim/analytics.js
+10:02:58 AM [vite] (client) page reload src/sim/attack.js
+10:02:58 AM [vite] (client) page reload src/sim/bestscenes.js
+10:02:58 AM [vite] (client) page reload src/sim/block.js
+10:02:58 AM [vite] (client) page reload src/sim/boxplay.js
+10:02:58 AM [vite] (client) page reload src/sim/coach.js
+10:02:58 AM [vite] (client) page reload src/sim/coachclash.js
+10:02:58 AM [vite] (client) page reload src/sim/coachfeed.js
+10:02:58 AM [vite] (client) page reload src/sim/combos.js
+10:02:58 AM [vite] (client) page reload src/sim/commands.js
+10:02:58 AM [vite] (client) page reload src/sim/contact.js
+10:02:58 AM [vite] (client) page reload src/sim/context.js
+10:02:58 AM [vite] (client) page reload src/sim/cornerset.js
+10:02:58 AM [vite] (client) page reload src/sim/crosswait.js
+10:02:58 AM [vite] (client) page reload src/sim/deeppass.js
+10:02:58 AM [vite] (client) page reload src/sim/fouls.js
+10:02:58 AM [vite] (client) page reload src/sim/headshot.js
+10:02:58 AM [vite] (client) page reload src/sim/hipress.js
+10:02:58 AM [vite] (client) page reload src/sim/keepreal.js
+10:02:58 AM [vite] (client) page reload src/sim/knocks.js
+10:02:58 AM [vite] (client) page reload src/sim/leadplay.js
+10:02:58 AM [vite] (client) page reload src/sim/linedrop.js
+10:02:58 AM [vite] (client) page reload src/sim/linelevel.js
+10:02:58 AM [vite] (client) page reload src/sim/manmark.js
+10:02:58 AM [vite] (client) page reload src/sim/match.js
+10:02:58 AM [vite] (client) page reload src/sim/minute.js
+10:02:58 AM [vite] (client) page reload src/sim/need.js
+10:02:58 AM [vite] (client) page reload src/sim/offball.js
+10:02:58 AM [vite] (client) page reload src/sim/officials.js
+10:02:58 AM [vite] (client) page reload src/sim/offside.js
+10:02:58 AM [vite] (client) page reload src/sim/options.js
+10:02:58 AM [vite] (client) page reload src/sim/passread.js
+10:02:58 AM [vite] (client) page reload src/sim/perception.js
+10:02:58 AM [vite] (client) page reload src/sim/phases.js
+10:02:58 AM [vite] (client) page reload src/sim/philosophy.js
+10:02:58 AM [vite] (client) page reload src/sim/pitch.js
+10:02:58 AM [vite] (client) page reload src/sim/plan.js
+10:02:58 AM [vite] (client) page reload src/sim/players.js
+10:02:58 AM [vite] (client) page reload src/sim/profiles.js
+10:02:58 AM [vite] (client) page reload src/sim/readopp.js
+10:02:58 AM [vite] (client) page reload src/sim/referee.js
+10:02:58 AM [vite] (client) page reload src/sim/refview.js
+10:02:58 AM [vite] (client) page reload src/sim/replay.js
+10:02:58 AM [vite] (client) page reload src/sim/report.js
+10:02:58 AM [vite] (client) page reload src/sim/restdef.js
+10:02:58 AM [vite] (client) page reload src/sim/roles.js
+10:02:58 AM [vite] (client) page reload src/sim/runs.js
+10:02:58 AM [vite] (client) page reload src/sim/setpieces.js
+10:02:58 AM [vite] (client) page reload src/sim/settle.js
+10:02:58 AM [vite] (client) page reload src/sim/shotaim.js
+10:02:58 AM [vite] (client) page reload src/sim/situations.js
+10:02:58 AM [vite] (client) page reload src/sim/space.js
+10:02:58 AM [vite] (client) page reload src/sim/stats.js
+10:02:58 AM [vite] (client) page reload src/sim/strength.js
+10:02:58 AM [vite] (client) page reload src/sim/surfaces.js
+10:02:58 AM [vite] (client) page reload src/sim/tackles.js
+10:02:58 AM [vite] (client) page reload src/sim/tacticcore.js
+10:02:58 AM [vite] (client) page reload src/sim/tactics.js
+10:02:58 AM [vite] (client) page reload src/sim/takeball.js
+10:02:58 AM [vite] (client) page reload src/sim/tricks.js
+10:02:58 AM [vite] (client) page reload src/sim/wideout.js
+10:02:58 AM [vite] (client) page reload src/sim/wing.js
+10:02:58 AM [vite] (client) page reload src/sim/bonds.js
+10:02:58 AM [vite] (client) page reload src/sim/ground.js
+10:02:58 AM [vite] (client) page reload src/sim/actpick.js
+10:02:58 AM [vite] (client) page reload src/sim/habits.js
+10:02:58 AM [vite] (client) page reload src/sim/orderfeedback.js
+10:02:58 AM [vite] (client) page reload src/sim/generator.js
+10:02:58 AM [vite] (client) page reload src/sim/halftalk.js
+10:02:58 AM [vite] (client) page reload src/sim/skill.js
+10:02:58 AM [vite] (client) page reload src/sim/bonus.js
+10:02:58 AM [vite] (client) page reload src/sim/stoppage.js
+10:02:58 AM [vite] (client) page reload src/sim/subadvice.js
+10:02:58 AM [vite] (client) page reload src/sim/squad.js
+10:02:58 AM [vite] (client) page reload src/sim/intent.js
+10:02:58 AM [vite] (client) page reload src/sim/niveau.js
+10:02:58 AM [vite] (client) page reload src/sim/nerves.js
+10:02:58 AM [vite] (client) page reload src/sim/transition.js
+10:02:58 AM [vite] (client) page reload src/sim/roleplay.js
+10:02:58 AM [vite] (client) page reload src/sim/sidefocus.js
+10:02:58 AM [vite] (client) page reload src/sim/touchline.js
+10:02:58 AM [vite] (client) page reload src/sim/holding.js
+10:02:58 AM [vite] (client) page reload src/sim/ai.js
+10:02:58 AM [vite] (client) page reload src/sim/mentalfatigue.js
+10:02:58 AM [vite] (client) page reload src/sim/formation.js
+10:02:58 AM [vite] (client) page reload src/sim/chances.js
+10:02:58 AM [vite] (client) page reload src/sim/mind.js
+10:02:58 AM [vite] (client) page reload src/render/quality.js
+10:02:58 AM [vite] (client) page reload src/render/textures.js
+10:02:58 AM [vite] (client) page reload src/render/silence.js
+10:02:58 AM [vite] (client) page reload src/render/props.js
+10:02:58 AM [vite] (client) page reload src/render/figurePreview.js
+10:02:58 AM [vite] (client) page reload src/render/calls.js
+10:02:58 AM [vite] (client) page reload src/render/BallModel.js
+10:02:58 AM [vite] (client) page reload src/render/lighting.js
+10:02:58 AM [vite] (client) page reload src/render/kitPaint.js
+10:02:58 AM [vite] (client) page reload src/render/weather.js
+10:02:58 AM [vite] (client) page reload src/render/merge.js
+10:02:58 AM [vite] (client) page reload src/render/reactions.js
+10:02:58 AM [vite] (client) page reload src/render/bench.js
+10:02:58 AM [vite] (client) page reload src/render/PixelRenderer.js
+10:02:58 AM [vite] (client) page reload src/render/assistants.js
+10:02:58 AM [vite] (client) page reload src/render/CameraRig.js
+10:02:58 AM [vite] (client) page reload src/render/MatchView.js
+10:02:58 AM [vite] (client) page reload src/render/mood.js
+10:02:58 AM [vite] (client) page reload src/render/sponsorLogos.js
+10:02:58 AM [vite] (client) page reload src/render/colorSafe.js
+10:02:58 AM [vite] (client) page reload src/render/PlayerModel.js
+10:02:58 AM [vite] (client) page reload src/render/materials.js
+10:02:58 AM [vite] (client) page reload src/render/crowd.js
+10:02:58 AM [vite] (client) page reload src/render/tiger.js
+10:02:58 AM [vite] (client) page reload src/render/spectators.js
+10:02:58 AM [vite] (client) page reload src/render/BallView.js
+10:02:58 AM [vite] (client) page reload src/render/IncidentView.js
+10:02:58 AM [vite] (client) page reload src/render/coaches.js
+10:02:58 AM [vite] (client) page reload src/render/venues/ashPitch.js
+10:02:58 AM [vite] (client) page reload src/render/venues/backyard.js
+10:02:58 AM [vite] (client) page reload src/render/venues/hall.js
+10:02:58 AM [vite] (client) page reload src/render/venues/grounds.js
+10:02:58 AM [vite] (client) page reload src/render/venues/index.js
+10:02:58 AM [vite] (client) page reload src/render/venues/lawn.js
+10:02:58 AM [vite] (client) page reload src/render/venues/park.js
+10:02:58 AM [vite] (client) page reload src/render/venues/parkingLot.js
+10:02:58 AM [vite] (client) page reload src/render/venues/stadium.js
+10:02:58 AM [vite] (client) page reload src/render/venues/stands.js
+10:02:58 AM [vite] (client) page reload src/render/Effects.js
+10:02:58 AM [vite] (client) page reload src/render/DebugOverlay.js
+10:02:58 AM [vite] (client) page reload src/render/pub/PubView.js
+10:02:58 AM [vite] (client) page reload src/render/cameraplan.js
+10:02:58 AM [vite] (client) page reload src/render/player/model.js
+10:02:58 AM [vite] (client) page reload src/render/player/atlas.js
+10:02:58 AM [vite] (client) page reload src/render/player/gestures.js
+10:02:58 AM [vite] (client) page reload src/render/player/poses.js
+10:02:58 AM [vite] (client) page reload src/render/player/heading.js
+10:02:58 AM [vite] (client) page reload src/render/player/keeper.js
+10:02:58 AM [vite] (client) page reload src/render/player/geometry.js
+10:02:58 AM [vite] (client) page reload src/render/player/bones.js
+10:02:58 AM [vite] (client) page reload src/render/player/stride.js
+10:02:58 AM [vite] (client) page reload src/render/player/ground.js
+10:02:58 AM [vite] (client) page reload src/render/player/animate.js
+10:02:58 AM [vite] (client) page reload src/render/spacing.js
+10:02:58 AM [vite] (client) page reload src/input/Input.js
+10:02:58 AM [vite] (client) page reload src/career/consequences.js
+10:02:58 AM [vite] (client) page reload src/career/memory.js
+10:02:58 AM [vite] (client) page reload src/career/localevents.js
+10:02:58 AM [vite] (client) page reload src/career/sponsorwish.js
+10:02:58 AM [vite] (client) page reload src/career/europadata.js
+10:02:58 AM [vite] (client) page reload src/career/nlz.js
+10:02:58 AM [vite] (client) page reload src/career/calendar.js
+10:02:58 AM [vite] (client) page reload src/career/banter.js
+10:02:58 AM [vite] (client) page reload src/career/derby.js
+10:02:58 AM [vite] (client) page reload src/career/phaseevents.js
+10:02:58 AM [vite] (client) page reload src/career/suspensions.js
+10:02:58 AM [vite] (client) page reload src/career/natleague.js
+10:02:58 AM [vite] (client) page reload src/career/coachawards.js
+10:02:58 AM [vite] (client) page reload src/career/reserve.js
+10:02:58 AM [vite] (client) page reload src/career/chatlife.js
+10:02:58 AM [vite] (client) page reload src/career/unrest.js
+10:02:58 AM [vite] (client) page reload src/career/bundevents.js
+10:02:58 AM [vite] (client) page reload src/career/relations.js
+10:02:58 AM [vite] (client) page reload src/career/awards.js
+10:02:58 AM [vite] (client) page reload src/career/positions.js
+10:02:58 AM [vite] (client) page reload src/career/development.js
+10:02:58 AM [vite] (client) page reload src/career/tickets.js
+10:02:58 AM [vite] (client) page reload src/career/weather.js
+10:02:58 AM [vite] (client) page reload src/career/training.js
+10:02:58 AM [vite] (client) page reload src/career/health.js
+10:02:58 AM [vite] (client) page reload src/career/u19.js
+10:02:58 AM [vite] (client) page reload src/career/sponsors.js
+10:02:58 AM [vite] (client) page reload src/career/captain.js
+10:02:58 AM [vite] (client) page reload src/career/europa.js
+10:02:58 AM [vite] (client) page reload src/career/proevents.js
+10:02:58 AM [vite] (client) page reload src/career/friends.js
+10:02:58 AM [vite] (client) page reload src/career/legends.js
+10:02:58 AM [vite] (client) page reload src/career/natplayoffs.js
+10:02:58 AM [vite] (client) page reload src/career/oldboysevents.js
+10:02:58 AM [vite] (client) page reload src/career/twists.js
+10:02:58 AM [vite] (client) page reload src/career/poaching.js
+10:02:58 AM [vite] (client) page reload src/career/academy.js
+10:02:58 AM [vite] (client) page reload src/career/career.js
+10:02:58 AM [vite] (client) page reload src/career/legacy.js
+10:02:58 AM [vite] (client) page reload src/career/fitness.js
+10:02:58 AM [vite] (client) page reload src/career/youth.js
+10:02:58 AM [vite] (client) page reload src/career/youthleague.js
+10:02:58 AM [vite] (client) page reload src/career/outcomes.js
+10:02:58 AM [vite] (client) page reload src/career/clubchange.js
+10:02:58 AM [vite] (client) page reload src/career/contracts.js
+10:02:58 AM [vite] (client) page reload src/career/attendance.js
+10:02:58 AM [vite] (client) page reload src/career/nationalteams.js
+10:02:58 AM [vite] (client) page reload src/career/teamtraining.js
+10:02:58 AM [vite] (client) page reload src/career/platz.js
+10:02:58 AM [vite] (client) page reload src/career/spielbericht.js
+10:02:58 AM [vite] (client) page reload src/career/clublife.js
+10:02:58 AM [vite] (client) page reload src/career/injuries.js
+10:02:58 AM [vite] (client) page reload src/career/pressure.js
+10:02:58 AM [vite] (client) page reload src/career/sagas.js
+10:02:58 AM [vite] (client) page reload src/career/social.js
+10:02:58 AM [vite] (client) page reload src/career/review.js
+10:02:58 AM [vite] (client) page reload src/career/events.js
+10:02:58 AM [vite] (client) page reload src/career/verband.js
+10:02:58 AM [vite] (client) page reload src/career/kidpersona.js
+10:02:58 AM [vite] (client) page reload src/career/natquali.js
+10:02:58 AM [vite] (client) page reload src/career/trip.js
+10:02:58 AM [vite] (client) page reload src/career/museum.js
+10:02:58 AM [vite] (client) page reload src/career/patterns.js
+10:02:58 AM [vite] (client) page reload src/career/presse.js
+10:02:58 AM [vite] (client) page reload src/career/life.js
+10:02:58 AM [vite] (client) page reload src/career/goalofmonth.js
+10:02:58 AM [vite] (client) page reload src/career/generations.js
+10:02:58 AM [vite] (client) page reload src/career/transferrules.js
+10:02:58 AM [vite] (client) page reload src/career/personal.js
+10:02:58 AM [vite] (client) page reload src/career/facilities.js
+10:02:58 AM [vite] (client) page reload src/career/seasonevents.js
+10:02:58 AM [vite] (client) page reload src/career/referees.js
+10:02:58 AM [vite] (client) page reload src/career/tiger.js
+10:02:58 AM [vite] (client) page reload src/career/seasonstats.js
+10:02:58 AM [vite] (client) page reload src/career/clubarcs.js
+10:02:58 AM [vite] (client) page reload src/career/festival.js
+10:02:58 AM [vite] (client) page reload src/career/staff.js
+10:02:58 AM [vite] (client) page reload src/career/president.js
+10:02:58 AM [vite] (client) page reload src/career/bridge.js
+10:02:58 AM [vite] (client) page reload src/career/finances.js
+10:02:58 AM [vite] (client) page reload src/career/tips.js
+10:02:58 AM [vite] (client) page reload src/career/eventfit.js
+10:02:58 AM [vite] (client) page reload src/career/stories.js
+10:02:58 AM [vite] (client) page reload src/career/achievements.js
+10:02:58 AM [vite] (client) page reload src/career/matchday.js
+10:02:58 AM [vite] (client) page reload src/career/difficulty.js
+10:02:58 AM [vite] (client) page reload src/career/transfers.js
+10:02:58 AM [vite] (client) page reload src/career/relegation.js
+10:02:58 AM [vite] (client) page reload src/career/opponents.js
+10:02:58 AM [vite] (client) page reload src/career/debt.js
+10:02:58 AM [vite] (client) page reload src/career/travel.js
+10:02:58 AM [vite] (client) page reload src/career/storylines.js
+10:02:58 AM [vite] (client) page reload src/career/pub.js
+10:02:58 AM [vite] (client) page reload src/career/rivals.js
+10:02:58 AM [vite] (client) page reload src/career/pyramid.js
+10:02:58 AM [vite] (client) page reload src/career/clubs.js
+10:02:58 AM [vite] (client) page reload src/career/natelim.js
+10:02:58 AM [vite] (client) page reload src/career/recruiting.js
+10:02:58 AM [vite] (client) page reload src/career/bonuses.js
+10:02:58 AM [vite] (client) page reload src/career/teenlife.js
+10:02:58 AM [vite] (client) page reload src/career/scouting.js
+10:02:58 AM [vite] (client) page reload src/career/council.js
+10:02:58 AM [vite] (client) page reload src/career/oldboys.js
+10:02:58 AM [vite] (client) page reload src/career/outfitter.js
+10:02:58 AM [vite] (client) page reload src/career/natcoach.js
+10:02:58 AM [vite] (client) page reload src/career/bgsim.js
+10:02:58 AM [vite] (client) page reload src/career/leagueevents.js
+10:02:58 AM [vite] (client) page reload src/career/coachload.js
+10:02:58 AM [vite] (client) page reload src/career/opponentscout.js
+10:02:58 AM [vite] (client) page reload src/career/youthteams.js
+10:02:58 AM [vite] (client) page reload src/career/chat.js
+10:02:58 AM [vite] (client) page reload src/career/coachrival.js
+10:02:58 AM [vite] (client) page reload src/career/license.js
+10:02:58 AM [vite] (client) page reload src/career/numbers.js
+10:02:58 AM [vite] (client) page reload src/career/women.js
+10:02:58 AM [vite] (client) page reload src/career/teamevents.js
+10:02:58 AM [vite] (client) page reload src/career/privat.js
+10:02:58 AM [vite] (client) page reload src/career/natboost.js
+10:02:58 AM [vite] (client) page reload src/career/coachteam.js
+10:02:58 AM [vite] (client) page reload src/career/farewell.js
+10:02:58 AM [vite] (client) page reload src/career/hooks.js
+10:02:58 AM [vite] (client) page reload src/career/tacticpresets.js
+10:02:58 AM [vite] (client) page reload src/career/board.js
+10:02:58 AM [vite] (client) page reload src/career/pokal.js
+10:02:58 AM [vite] (client) page reload src/career/bundespokal.js
+10:02:58 AM [vite] (client) page reload src/career/records.js
+10:02:58 AM [vite] (client) page reload src/career/renewal.js
+10:02:58 AM [vite] (client) page reload src/career/tournament.js
+10:02:58 AM [vite] (client) page reload src/data/names.js
+10:02:58 AM [vite] (client) page reload src/data/mortality.js
+10:02:58 AM [vite] (client) page reload src/data/changelog.js
+10:02:58 AM [vite] (client) page reload src/data/legends.js
+10:02:58 AM [vite] (client) page reload src/data/jobs.js
+10:02:58 AM [vite] (client) page reload src/data/teams.js
+10:02:58 AM [vite] (client) page reload src/app/android.js
+10:02:58 AM [vite] (client) page reload src/app/debug.js
+10:02:58 AM [vite] (client) page reload src/app/matchflow.js
+10:02:58 AM [vite] (client) page reload src/app/menus.js
+10:02:58 AM [vite] (client) page reload src/audio/Music.js
+10:02:58 AM [vite] (client) page reload src/audio/Sound.js
+10:02:58 AM [vite] (client) page reload src/audio/place.js
+10:02:58 AM [vite] (client) page reload src/intel/advice.js
+10:02:58 AM [vite] (client) page reload src/intel/core.js
+10:02:58 AM [vite] (client) page reload src/intel/levels.js
+10:02:58 AM [vite] (client) page reload src/intel/matchplan.js
+10:02:58 AM [vite] (client) page reload src/intel/philosophy.js
+10:02:58 AM [vite] (client) page reload src/intel/profiles.js
+10:02:58 AM [vite] (client) page reload src/intel/sample.js
+10:02:58 AM [vite] (client) page reload src/input/Input.js
+10:02:58 AM [vite] (client) page reload src/render/BallModel.js
+10:02:58 AM [vite] (client) page reload src/render/BallView.js
+10:02:58 AM [vite] (client) page reload src/render/CameraRig.js
+10:02:58 AM [vite] (client) page reload src/render/DebugOverlay.js
+10:02:58 AM [vite] (client) page reload src/render/Effects.js
+10:02:58 AM [vite] (client) page reload src/render/IncidentView.js
+10:02:58 AM [vite] (client) page reload src/render/MatchView.js
+10:02:58 AM [vite] (client) page reload src/render/PixelRenderer.js
+10:02:58 AM [vite] (client) page reload src/render/PlayerModel.js
+10:02:58 AM [vite] (client) page reload src/render/assistants.js
+10:02:58 AM [vite] (client) page reload src/render/bench.js
+10:02:58 AM [vite] (client) page reload src/render/calls.js
+10:02:58 AM [vite] (client) page reload src/render/cameraplan.js
+10:02:58 AM [vite] (client) page reload src/render/coaches.js
+10:02:58 AM [vite] (client) page reload src/render/colorSafe.js
+10:02:58 AM [vite] (client) page reload src/render/crowd.js
+10:02:58 AM [vite] (client) page reload src/render/figurePreview.js
+10:02:58 AM [vite] (client) page reload src/render/kitPaint.js
+10:02:58 AM [vite] (client) page reload src/render/lighting.js
+10:02:58 AM [vite] (client) page reload src/render/materials.js
+10:02:58 AM [vite] (client) page reload src/render/merge.js
+10:02:58 AM [vite] (client) page reload src/render/mood.js
+10:02:58 AM [vite] (client) page reload src/render/props.js
+10:02:58 AM [vite] (client) page reload src/render/quality.js
+10:02:58 AM [vite] (client) page reload src/render/reactions.js
+10:02:58 AM [vite] (client) page reload src/render/silence.js
+10:02:58 AM [vite] (client) page reload src/render/spacing.js
+10:02:58 AM [vite] (client) page reload src/render/spectators.js
+10:02:58 AM [vite] (client) page reload src/render/sponsorLogos.js
+10:02:58 AM [vite] (client) page reload src/render/textures.js
+10:02:58 AM [vite] (client) page reload src/render/tiger.js
+10:02:58 AM [vite] (client) page reload src/render/weather.js
+10:02:58 AM [vite] (client) page reload src/sim/actions.js
+10:02:58 AM [vite] (client) page reload src/sim/actpick.js
+10:02:58 AM [vite] (client) page reload src/sim/ai.js
+10:02:58 AM [vite] (client) page reload src/sim/aicoach.js
+10:02:58 AM [vite] (client) page reload src/sim/analytics.js
+10:02:58 AM [vite] (client) page reload src/sim/announcer.js
+10:02:58 AM [vite] (client) page reload src/sim/attack.js
+10:02:58 AM [vite] (client) page reload src/sim/ball.js
+10:02:58 AM [vite] (client) page reload src/sim/benchcrew.js
+10:02:58 AM [vite] (client) page reload src/sim/bestscenes.js
+10:02:58 AM [vite] (client) page reload src/sim/block.js
+10:02:58 AM [vite] (client) page reload src/sim/bonds.js
+10:02:58 AM [vite] (client) page reload src/sim/bonus.js
+10:02:58 AM [vite] (client) page reload src/sim/boxplay.js
+10:02:58 AM [vite] (client) page reload src/sim/buildsafe.js
+10:02:58 AM [vite] (client) page reload src/sim/chances.js
+10:02:58 AM [vite] (client) page reload src/sim/coach.js
+10:02:58 AM [vite] (client) page reload src/sim/coachclash.js
+10:02:58 AM [vite] (client) page reload src/sim/coachfeed.js
+10:02:58 AM [vite] (client) page reload src/sim/combos.js
+10:02:58 AM [vite] (client) page reload src/sim/comeback.js
+10:02:58 AM [vite] (client) page reload src/sim/commands.js
+10:02:58 AM [vite] (client) page reload src/sim/commentary.js
+10:02:58 AM [vite] (client) page reload src/sim/contact.js
+10:02:58 AM [vite] (client) page reload src/sim/context.js
+10:02:58 AM [vite] (client) page reload src/sim/coord.js
+10:02:58 AM [vite] (client) page reload src/sim/cornerset.js
+10:02:58 AM [vite] (client) page reload src/sim/crosswait.js
+10:02:58 AM [vite] (client) page reload src/sim/deepblock.js
+10:02:58 AM [vite] (client) page reload src/sim/deeppass.js
+10:02:58 AM [vite] (client) page reload src/sim/firsttouch.js
+10:02:58 AM [vite] (client) page reload src/sim/fit.js
+10:02:58 AM [vite] (client) page reload src/sim/footwork.js
+10:02:58 AM [vite] (client) page reload src/sim/formation.js
+10:02:58 AM [vite] (client) page reload src/sim/fouls.js
+10:02:58 AM [vite] (client) page reload src/sim/generator.js
+10:02:58 AM [vite] (client) page reload src/sim/ground.js
+10:02:58 AM [vite] (client) page reload src/sim/habits.js
+10:02:58 AM [vite] (client) page reload src/sim/halftalk.js
+10:02:58 AM [vite] (client) page reload src/sim/headshot.js
+10:02:58 AM [vite] (client) page reload src/sim/highlights.js
+10:02:58 AM [vite] (client) page reload src/sim/hipress.js
+10:02:58 AM [vite] (client) page reload src/sim/holding.js
+10:02:58 AM [vite] (client) page reload src/sim/incidents.js
+10:02:58 AM [vite] (client) page reload src/sim/intent.js
+10:02:58 AM [vite] (client) page reload src/sim/keepreal.js
+10:02:58 AM [vite] (client) page reload src/sim/keyscene.js
+10:02:58 AM [vite] (client) page reload src/sim/knocks.js
+10:02:58 AM [vite] (client) page reload src/sim/leadplay.js
+10:02:58 AM [vite] (client) page reload src/sim/linedrop.js
+10:02:58 AM [vite] (client) page reload src/sim/linelevel.js
+10:02:58 AM [vite] (client) page reload src/sim/lossrisk.js
+10:02:58 AM [vite] (client) page reload src/sim/manmark.js
+10:02:58 AM [vite] (client) page reload src/sim/match.js
+10:02:58 AM [vite] (client) page reload src/sim/matchlog.js
+10:02:58 AM [vite] (client) page reload src/sim/mentalfatigue.js
+10:02:58 AM [vite] (client) page reload src/sim/mentality.js
+10:02:58 AM [vite] (client) page reload src/sim/midrun.js
+10:02:58 AM [vite] (client) page reload src/sim/mind.js
+10:02:58 AM [vite] (client) page reload src/sim/minute.js
+10:02:58 AM [vite] (client) page reload src/sim/need.js
+10:02:58 AM [vite] (client) page reload src/sim/nerves.js
+10:02:58 AM [vite] (client) page reload src/sim/niveau.js
+10:02:58 AM [vite] (client) page reload src/sim/offball.js
+10:02:58 AM [vite] (client) page reload src/sim/officials.js
+10:02:58 AM [vite] (client) page reload src/sim/offside.js
+10:02:58 AM [vite] (client) page reload src/sim/options.js
+10:02:58 AM [vite] (client) page reload src/sim/orderfeedback.js
+10:02:58 AM [vite] (client) page reload src/sim/passread.js
+10:02:58 AM [vite] (client) page reload src/sim/perception.js
+10:02:58 AM [vite] (client) page reload src/sim/phases.js
+10:02:58 AM [vite] (client) page reload src/sim/philosophy.js
+10:02:58 AM [vite] (client) page reload src/sim/pitch.js
+10:02:58 AM [vite] (client) page reload src/sim/plan.js
+10:02:58 AM [vite] (client) page reload src/sim/players.js
+10:02:58 AM [vite] (client) page reload src/sim/position.js
+10:02:58 AM [vite] (client) page reload src/sim/possess.js
+10:02:58 AM [vite] (client) page reload src/sim/profiles.js
+10:02:58 AM [vite] (client) page reload src/sim/readopp.js
+10:02:58 AM [vite] (client) page reload src/sim/referee.js
+10:02:58 AM [vite] (client) page reload src/sim/refview.js
+10:02:58 AM [vite] (client) page reload src/sim/replay.js
+10:02:58 AM [vite] (client) page reload src/sim/report.js
+10:02:58 AM [vite] (client) page reload src/sim/restdef.js
+10:02:58 AM [vite] (client) page reload src/sim/roleplay.js
+10:02:58 AM [vite] (client) page reload src/sim/roles.js
+10:02:58 AM [vite] (client) page reload src/sim/runs.js
+10:02:58 AM [vite] (client) page reload src/sim/setpieces.js
+10:02:58 AM [vite] (client) page reload src/sim/settle.js
+10:02:58 AM [vite] (client) page reload src/sim/shelter.js
+10:02:58 AM [vite] (client) page reload src/sim/shootout.js
+10:02:58 AM [vite] (client) page reload src/sim/shotaim.js
+10:02:58 AM [vite] (client) page reload src/sim/sidefocus.js
+10:02:58 AM [vite] (client) page reload src/sim/situations.js
+10:02:58 AM [vite] (client) page reload src/sim/skill.js
+10:02:58 AM [vite] (client) page reload src/sim/space.js
+10:02:58 AM [vite] (client) page reload src/sim/squad.js
+10:02:58 AM [vite] (client) page reload src/sim/stats.js
+10:02:58 AM [vite] (client) page reload src/sim/stoppage.js
+10:02:58 AM [vite] (client) page reload src/sim/strength.js
+10:02:58 AM [vite] (client) page reload src/sim/subadvice.js
+10:02:58 AM [vite] (client) page reload src/sim/subtalk.js
+10:02:58 AM [vite] (client) page reload src/sim/surfaces.js
+10:02:58 AM [vite] (client) page reload src/sim/switches.js
+10:02:58 AM [vite] (client) page reload src/sim/tackles.js
+10:02:58 AM [vite] (client) page reload src/sim/tacticcore.js
+10:02:58 AM [vite] (client) page reload src/sim/tactics.js
+10:02:58 AM [vite] (client) page reload src/sim/takeball.js
+10:02:58 AM [vite] (client) page reload src/sim/tiredshape.js
+10:02:58 AM [vite] (client) page reload src/sim/touchline.js
+10:02:58 AM [vite] (client) page reload src/sim/trace.js
+10:02:58 AM [vite] (client) page reload src/sim/transition.js
+10:02:58 AM [vite] (client) page reload src/sim/tricks.js
+10:02:58 AM [vite] (client) page reload src/sim/var.js
+10:02:58 AM [vite] (client) page reload src/sim/verdict.js
+10:02:58 AM [vite] (client) page reload src/sim/wideout.js
+10:02:58 AM [vite] (client) page reload src/sim/wing.js
+10:02:58 AM [vite] (client) page reload src/ui/ClubScene.js
+10:02:58 AM [vite] (client) page reload src/ui/Clubhouse.js
+10:02:58 AM [vite] (client) page reload src/ui/CoachCreator.js
+10:02:58 AM [vite] (client) page reload src/ui/CoachHire.js
+10:02:58 AM [vite] (client) page reload src/ui/EndScreen.js
+10:02:58 AM [vite] (client) page reload src/ui/HalftimePanel.js
+10:02:58 AM [vite] (client) page reload src/ui/Hud.js
+10:02:58 AM [vite] (client) page reload src/ui/Menu.js
+10:02:58 AM [vite] (client) page reload src/ui/PlanPanel.js
+10:02:58 AM [vite] (client) page reload src/ui/SaveSlots.js
+10:02:58 AM [vite] (client) page reload src/ui/SceneOverlay.js
+10:02:58 AM [vite] (client) page reload src/ui/Settings.js
+10:02:58 AM [vite] (client) page reload src/ui/ShoutBar.js
+10:02:58 AM [vite] (client) page reload src/ui/SubPanel.js
+10:02:58 AM [vite] (client) page reload src/ui/TacticBoard.js
+10:02:58 AM [vite] (client) page reload src/ui/Ticker.js
+10:02:58 AM [vite] (client) page reload src/ui/TitleScreen.js
+10:02:58 AM [vite] (client) page reload src/ui/Tutorial.js
+10:02:58 AM [vite] (client) page reload src/ui/analyticsView.js
+10:02:58 AM [vite] (client) page reload src/ui/attrLabels.js
+10:02:58 AM [vite] (client) page reload src/ui/benchChat.js
+10:02:58 AM [vite] (client) page reload src/ui/coachReview.js
+10:02:58 AM [vite] (client) page reload src/ui/crest.js
+10:02:58 AM [vite] (client) page reload src/ui/crestSymbols.js
+10:02:58 AM [vite] (client) page reload src/ui/ds.js
+10:02:58 AM [vite] (client) page reload src/ui/logo.js
+10:02:58 AM [vite] (client) page reload src/ui/portrait.js
+10:02:58 AM [vite] (client) page reload src/ui/prefs.js
+10:02:58 AM [vite] (client) page reload src/ui/review.js
+10:02:58 AM [vite] (client) page reload src/ui/reviewpage.js
+10:02:58 AM [vite] (client) page reload src/ui/tickerPicture.js
+10:02:58 AM [vite] (client) page reload src/ui/whatsnew.js
+10:02:58 AM [vite] (client) page reload src/ui/world.js
+10:02:58 AM [vite] (client) page reload src/render/player/geometry.js
+10:02:58 AM [vite] (client) page reload src/render/player/gestures.js
+10:02:58 AM [vite] (client) page reload src/render/player/ground.js
+10:02:58 AM [vite] (client) page reload src/render/player/heading.js
+10:02:58 AM [vite] (client) page reload src/render/player/keeper.js
+10:02:58 AM [vite] (client) page reload src/render/player/model.js
+10:02:58 AM [vite] (client) page reload src/render/player/poses.js
+10:02:58 AM [vite] (client) page reload src/render/player/stride.js
+10:02:58 AM [vite] (client) page reload src/render/pub/PubView.js
+10:02:58 AM [vite] (client) page reload src/render/venues/ashPitch.js
+10:02:58 AM [vite] (client) page reload src/render/venues/backyard.js
+10:02:58 AM [vite] (client) page reload src/render/venues/grounds.js
+10:02:58 AM [vite] (client) page reload src/render/venues/hall.js
+10:02:58 AM [vite] (client) page reload src/render/venues/index.js
+10:02:58 AM [vite] (client) page reload src/render/venues/lawn.js
+10:02:58 AM [vite] (client) page reload src/render/venues/park.js
+10:02:58 AM [vite] (client) page reload src/render/venues/parkingLot.js
+10:02:58 AM [vite] (client) page reload src/render/venues/stadium.js
+10:02:58 AM [vite] (client) page reload src/render/venues/stands.js
+10:02:58 AM [vite] (client) page reload src/render/player/animate.js
+10:02:58 AM [vite] (client) page reload src/render/player/atlas.js
+10:02:58 AM [vite] (client) page reload src/render/player/bones.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/common.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/decide.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/keeper.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/setplays.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/support.js
+10:02:58 AM [vite] (client) page reload src/sim/ai/team.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/club.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/festival.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/home.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/office.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/oldboys.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/phone.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/pub.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/season.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/shared.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/team.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/transfers.js
+10:02:58 AM [vite] (client) page reload src/ui/clubhouse/women.js
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-ext-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-ext-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-ext-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-ext-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-ext-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
