@@ -95,6 +95,25 @@ describe('Natürlichere Bewegungen', () => {
     expect(calm[0]).toEqual(calm[1]);
   });
 
+  it('stand: Die Hand mit Fahne oder Dose bleibt unten, die freie darf an die Hüfte', () => {
+    MOTION.stand = true;
+    const hands = (prop) => {
+      const hip = { L: 0, R: 0 };
+      for (let number = 1; number <= 40; number++) {
+        const m = createPlayerModel({ ...look, ...prop }, kit, { number });
+        for (let i = 0; i < 240; i++) step(m, { speed: 0 });
+        for (const s of ['L', 'R']) if (Math.abs(m.bones[`upperArm${s}`].rotation.y) > 0.5) hip[s]++;
+      }
+      return hip;
+    };
+    const free = hands({}), flag = hands({ flag: true }), can = hands({ can: true });
+    expect(Math.min(free.L, free.R)).toBeGreaterThan(0);
+    expect(flag.R).toBe(0);
+    expect(flag.L).toBeGreaterThan(0);
+    expect(can.L).toBe(0);
+    expect(can.R).toBeGreaterThan(0);
+  });
+
   it('smooth: Die Laufbewegung hält keine Pose mehr fest', () => {
     const held = (on) => {
       MOTION.smooth = on;

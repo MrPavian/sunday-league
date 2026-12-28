@@ -193,7 +193,7 @@ function stand(m, w, dt) {
   const hip = H.arms ? smooth(WAIT, WAIT + 0.5, m.stood) : 0;
   for (const s of ['L', 'R']) {
     armTo(bn, s, -0.12 - 0.2 * H.bend, H.out, -H.bend - 0.1, w);
-    if (hip && (H.arms > 2 || (s === 'L') === H.load > 0)) armTo(bn, s, ...HIP_ARM, hip * w), (bn[`upperArm${s}`].rotation.y = (s === 'L' ? HIP_Y : -HIP_Y) * hip * w);
+    if (hip && s !== m.full && (H.arms > 2 || (s === 'L') === H.load > 0)) armTo(bn, s, ...HIP_ARM, hip * w), (bn[`upperArm${s}`].rotation.y = (s === 'L' ? HIP_Y : -HIP_Y) * hip * w);
   }
 }
 
