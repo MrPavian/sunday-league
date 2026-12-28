@@ -78,8 +78,8 @@ const GESTEN = table({
   // Videoassistent: beide Hände zeichnen einen Bildschirm in die Luft, oben von der Mitte nach außen, dann hinunter und wieder zusammen.
   bildschirm(st, g) {
     const { bn } = st;
-    const u = Math.min(3, ((g * 1.1) % 1) * 3.6), i = Math.min(2, Math.floor(u));
-    const a = mix3(BILD[i], BILD[i + 1], u - i);
+    const k = ((g * 1.1) % 1) * 3.6, u = Math.min(3, k), i = Math.min(2, Math.floor(u));
+    const a = MOTION.joy && k > 3 ? mix3(BILD[3], BILD[0], (k - 3) / 0.6) : mix3(BILD[i], BILD[i + 1], u - i); // und wieder nach oben
     for (const s of ['L', 'R']) arm(bn, s, a[0], a[1], a[2]);
   },
   geballt(st, g) {

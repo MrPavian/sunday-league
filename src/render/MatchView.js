@@ -10,7 +10,7 @@ import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
 import { KEEP, keepOn } from '../sim/keepreal.js';
-import { BACKSTEP, bodyYaw } from './player/heading.js';
+import { BACKSTEP, bodyYaw, shownSpeed, turnTo } from './player/heading.js';
 import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
 import { newSave, planSave } from './player/save.js';
@@ -410,7 +410,7 @@ export class MatchView {
       if (st.gone && !moving) model.group.visible = false; // Rot: auf die Tribüne
       const other = this.coaches.find((o) => o !== c);
       const look = st.clashT > 0 && other ? other.model.group.position : match.ball.pos;
-      model.group.rotation.y = moving ? Math.atan2(dx, dz) : Math.atan2(look.x - p.x, look.z - p.z);
+      model.group.rotation.y = turnTo(model, moving ? Math.atan2(dx, dz) : Math.atan2(look.x - p.x, look.z - p.z), dt);
       COACH_ANIM.dt = dt;
       COACH_ANIM.speed = moving ? COACH.walk : 0;
       COACH_ANIM.gesture = moving && !st.cue ? null : st.cue ? st.cue.gesture : coachIdle(st.t, heat);
@@ -1265,7 +1265,7 @@ export class MatchView {
       if (m.faceTime > 0) m.faceTime -= dt;
       // Ein wiederverwendetes Optionsobjekt statt 22 neuer pro Bild (animatePlayer liest nur).
       const o = ANIM;
-      o.speed = m.inOff > 0.001 ? m.inSpeed : len(p.vel.x, p.vel.z);
+      o.speed = m.inOff > 0.001 ? m.inSpeed : shownSpeed(m, p, dt);
       if (ovSpeed >= 0 && (fo.on ? fo.act !== 'sturzRueck' : true)) o.speed = Math.max(o.speed, ovSpeed);
       o.act = fo.on ? fo.act : null;
       o.actT = fo.on ? fo.actT : 0;
@@ -1502,7 +1502,7 @@ export class MatchView {
       const gap = this.spacing.of('schiri');
       this.referee.group.position.set(r.pos.x + gap.x, 0, r.pos.z + gap.z);
       this.referee.group.rotation.y = Math.atan2(r.facing.x, r.facing.z);
-      REF_ANIM.speed = len(r.vel.x, r.vel.z);
+      REF_ANIM.speed = shownSpeed(this.referee, r, dt);
       REF_ANIM.dt = dt;
       // Zeigt an, wohin es geht (Ecke, Abstoß, Elfmeter, Freistoß, Einwurf, nach dem Tor zur Mitte).
       const sg = this.refSignal;
@@ -1529,6 +1529,7 @@ export class MatchView {
         this.referee.group.rotation.y = Math.atan2(rc.x - r.pos.x, rc.z - r.pos.z);
       }
       if (this.silence) REF_ANIM.gesture = 'stille';
+      this.referee.group.rotation.y = turnTo(this.referee, this.referee.group.rotation.y, dt);
       animatePlayer(this.referee, REF_ANIM);
       this.blob(this.referee, r.pos.x + gap.x, r.pos.z + gap.z);
     }

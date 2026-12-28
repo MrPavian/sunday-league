@@ -1106,6 +1106,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Torwart hängt nach dem Gegentor im Hecht, Schütze jubelt mit hängendem Schussbein (32 Tore auf Bolz- und Rasenplatz) | 10 Hechte, 11 Sprünge und 3 Schüsse standen bis zum Anstoß still, dazu 1–5 je Spiel bei Standards und in der Halbzeit | laufen zu Ende (eigene Uhr der Anzeige) | ohne Schalter, Fehler behoben |
     | Torjubel und Gegentor: Haltung springt in einem Bild um | 149–155° (Median) beim Beginn | 8–13°, Arme gehen in 0,3 s hoch, jeder reagiert bis 0,35 s später | `joy` |
     | Hüpfen mit steifen Beinen, auch im Lauf (fünf Faustschläge je s) | Hüfte wippt, Knie gestreckt | Absprung aus den Knien, nur im Stand; Knierutscher geht zu Boden und steht auf | `joy` |
+    | 39 Gesten (Zeigen, Karte, Fahne, Tafel, Dehnen …): Haltung springt am Anfang und am Ende | Median 53° und 88°, Karte und Fahne fallen in einem Bild um 174° | 1° und 1°, höchstens 4° | `joy` |
+    | Nachstellschritt beim Drehen im Stand: gestrecktes Knie knickt in einem Bild ein (Trainer 222-mal über 30° in 150 s) | 34° | 20°, Trainer noch 1-mal | `drive` |
+    | Laufen auf der Stelle, weil die Simulation das letzte Tempo stehen lässt: Halbzeit, Schiri beim Torjubel, offene Taktiktafel | 90–95 % der Spieler drei Sekunden lang, Schiri 82–100 % der Jubelzeit | laufen in 0,25 s aus und stehen | ohne Schalter, Fehler behoben |
+    | Schiri und Trainer drehen sich in einem Bild, wenn ein Zeichen beginnt oder endet (150 s Rasenplatz) | Schiri 25-mal über 720 °/s, höchstens 6800 °/s, gleitet in 1 % der Bilder mit 4,9 m/s | nie über 401 °/s, 0,06 m/s | ohne Schalter, Fehler behoben |
     | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
 
     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
@@ -1118,8 +1122,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Reichweite und Regeln aus der Simulation (`handReach`), der sichtbare Ball fliegt bis zu den Händen weiter; Vorlauf und Haltung sind
     Spielwerte, die Flugbahn ist hergeleitet (Wurfparabel). Elfmeterschießen und Fußabwehr bleiben wie vorher. Antritt und Bremsen:
     Abstand der Füße hergeleitet (h · a / g), höchstens 0,34 m; 1,82 Schrittpaare je s und Kontaktzeit nach Murphy u. a. 2003 (PMC3963247),
-    Fuß vor dem Körper beim Bremsen nach Harper u. a. 2022 (PMC9474351), Neigung Spielwert. Danach:
-    Schiri, Trainer.
+    Fuß vor dem Körper beim Bremsen nach Harper u. a. 2022 (PMC9474351), Neigung Spielwert. Danach: fertig (Schiri und Trainer sind mitgemessen).
 
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste

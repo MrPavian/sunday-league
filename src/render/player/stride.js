@@ -134,7 +134,7 @@ function show(bn, side, L, o) {
 }
 
 // Schwungbein: von der Haltung beim Abheben zur Landehaltung o (q 0…1), dazwischen Oberschenkel um raise vor und Knie um bend gebeugt.
-function swing(m, side, L, o, q, raise, bend, toes) {
+function swing(m, side, L, o, q, raise, bend, toes, soft = false) {
   const e = q * q * (3 - 2 * q), arc = Math.sin(Math.PI * q), A = L.from, c = L.cur;
   for (const n of PARTS) c[n] = A[n] + (o[n] - A[n]) * (n === 'k' ? q : e);
   c.t -= raise * Math.sin(Math.PI * q ** 1.6); // Knie am höchsten, wenn sich der andere Fuß abstößt
@@ -144,12 +144,14 @@ function swing(m, side, L, o, q, raise, bend, toes) {
   const a = -m.rest[`lowerLeg${side}`][1], b = -m.rest[`foot${side}`][1], hips = m.bones.hips;
   const hy = hips.position.y + m.rest[`upperLeg${side}`][0] * Math.sin(hips.rotation.z), lean = Math.cos(c.s + hips.rotation.z);
   const deep = m.low > 0.01 || driven(m)?.dip > 0.01, clear = CLEAR + (deep ? 0.05 * Math.abs(c.s) : 0); // Seitschritt, Kurve, weit gespreiztes Bein: höher über den Rasen
-  for (let i = 0; i < (deep ? 16 : 8); i++) {
+  // Nachstellen im Stand (soft): Der Schuh hebt allmählich ab und in feinen Stufen, sonst knickt das gestreckte Knie in einem Bild um 35° ein.
+  const over = soft ? clear * smooth(0, 0.4, q) * smooth(0, 0.4, 1 - q) : clear, d = soft ? 0.3 : 1;
+  for (let i = 0; i < (soft ? 28 : deep ? 16 : 8); i++) {
     const pitch = c.t + c.k + c.f, y = hy - (a * Math.cos(c.t) + b * Math.cos(c.t + c.k)) * lean - ANKLE * Math.cos(pitch);
     const toe = y - TOE * Math.sin(pitch), heel = y + HEEL * Math.sin(pitch);
-    if (Math.min(toe, heel) >= clear) break;
-    if (toe < heel && pitch > -0.1) c.f -= 0.12;
-    else (c.k += 0.1), (c.t -= 0.05), (c.f -= 0.05);
+    if (Math.min(toe, heel) >= over) break;
+    if (toe < heel && pitch > -0.1) c.f -= 0.12 * d;
+    else (c.k += 0.1 * d), (c.t -= 0.05 * d), (c.f -= 0.05 * d);
   }
   show(m.bones, side, L, c);
 }
@@ -201,7 +203,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
         if (L.step >= 1) (L.on = true), (L.step = -1), (L.x = gx + sx), (L.z = gz + sz), (L.yaw = yaw + fy);
         const o = solve(m, side, h, fz, fy, 0, false);
         if (L.on) show(m.bones, side, L, o);
-        else swing(m, side, L, o, Math.round(L.step * 4) / 4, 0.1, 0.35, 0);
+        else swing(m, side, L, o, MOTION.drive ? L.step : Math.round(L.step * 4) / 4, 0.1, 0.35, 0, MOTION.drive);
       }
     }
     return;
