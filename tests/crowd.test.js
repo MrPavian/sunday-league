@@ -54,6 +54,24 @@ describe('Zuschauer 2.0', () => {
     setCurrentQuality('PC_HIGH');
   });
 
+  it('Preisprotest: nach der Pause fehlt ein Teil der Zuschauer, beim nächsten Spiel sind wieder alle da', () => {
+    const c = buildCrowd(venue(), 'rasenplatz');
+    c.stay = 0.9;
+    const m = { ...match(500), half: 1, phase: 'play' };
+    c.setMatch(m);
+    c.update(0.1);
+    expect(c.shown).toBe(30);
+    m.half = 2;
+    m.phase = 'halftime';
+    c.update(0.1);
+    expect(c.shown).toBe(30);
+    m.phase = 'play';
+    for (let i = 0; i < 5; i++) c.update(0.1);
+    expect(c.shown).toBe(27);
+    c.setMatch({ ...match(500), half: 1, phase: 'play' });
+    expect(c.shown).toBe(30);
+  });
+
   it('dieselben Plätze sehen immer gleich aus (deterministisch)', () => {
     const a = buildCrowd(venue(), 'park');
     const b = buildCrowd(venue(), 'park');

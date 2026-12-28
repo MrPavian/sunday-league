@@ -33,12 +33,13 @@ import { chronicle, yearOf } from './sagas.js';
 import { applyCards } from './suspensions.js';
 import { heatedHome } from './platz.js';
 import { applyWeather } from './weather.js';
-import { EURO_COUNTRY, EURO_KINDS, EURO_NAMES, EURO_POOL, EURO_PRIZES, EURO_QUAL, EURO_STRENGTH, EURO_STRENGTH_OLD, EURO_TIERS } from './europadata.js';
+import { CUP_QUAL, EURO_COUNTRY, EURO_KINDS, EURO_NAMES, EURO_POOL, EURO_PRIZES, EURO_QUAL, EURO_STRENGTH, EURO_STRENGTH_OLD, EURO_TIERS, TITLE_QUAL } from './europadata.js';
 
 export { EURO_KINDS, EURO_NAMES, EURO_PRIZES, EURO_QUAL };
 export const EURO_LEVEL = 12; // nur aus der 1. Liga
 const N = 36;
 const POT = 9;
+const MAX_LAND = 4; // Vereine eines Landes je Topf, mehr lassen sich nicht auslosen (hergeleitet, evenPots)
 const MATCHDAYS = 8;
 const KICKOFF = tr('21:00 Uhr', '9pm');
 const DAY_NAME = { tue: tr('Dienstag', 'Tuesday'), wed: tr('Mittwoch', 'Wednesday'), thu: tr('Donnerstag', 'Thursday') };
@@ -140,8 +141,9 @@ function buildField(c, kind, rng, domestic) {
 // --- Auslosung der Ligaphase ------------------------------------------------------------------------------------
 // Jeder Spieltag ist eine vollständige Paarung aller 36 (Suche mit Zurücksetzen). Bedingungen: kein Gegner doppelt, nie dasselbe Land,
 // je Topf genau ein Heim- und ein Auswärtsspiel. Klappt ein Durchgang nicht, wird neu begonnen (deterministisch über rng).
+// Voraussetzung: höchstens vier Vereine eines Landes je Topf (evenPots). Dann reichten in 1.050 Probe-Auslosungen immer unter 300 Durchgänge.
 export function drawLeaguePhase(field, potOf, rng) {
-  for (let attempt = 0; attempt < 400; attempt++) {
+  for (let attempt = 0; attempt < 5000; attempt++) {
     const days = tryDraw(field, potOf, rng);
     if (days) return days;
   }
@@ -204,6 +206,27 @@ function tryDraw(field, potOf, rng) {
   return days;
 }
 
+// Töpfe nach Stärke. Fünf der neun Vereine eines Topfs aus demselben Land lassen sich nicht auslosen (jeder braucht aus dem eigenen Topf
+// zwei fremde Gegner): Dann tauscht der schwächste von ihnen mit dem stärksten passenden Verein des nächsten Topfs, im letzten Topf umgekehrt.
+export function evenPots(order, countryOf) {
+  const ids = [...order];
+  const inPot = (p, land) => ids.slice(p * POT, (p + 1) * POT).filter((id) => countryOf[id] === land).length;
+  const pots = ids.length / POT;
+  for (let p = 0; p < pots; p++) {
+    for (const land of new Set(ids.slice(p * POT, (p + 1) * POT).map((id) => countryOf[id]))) {
+      while (inPot(p, land) > MAX_LAND) {
+        const down = p < pots - 1;
+        const q = down ? p + 1 : p - 1;
+        const from = Array.from({ length: POT }, (_, i) => p * POT + (down ? POT - 1 - i : i)).find((i) => countryOf[ids[i]] === land);
+        const to = Array.from({ length: POT }, (_, i) => q * POT + (down ? i : POT - 1 - i)).find((i) => countryOf[ids[i]] !== land && inPot(p, countryOf[ids[i]]) < MAX_LAND);
+        if (to == null) break;
+        [ids[from], ids[to]] = [ids[to], ids[from]];
+      }
+    }
+  }
+  return ids;
+}
+
 // --- Start -----------------------------------------------------------------------------------------------------
 export const euroEligible = (c) => (c.level ?? 1) === EURO_LEVEL && !!c.euroQual && c.euroQual.season === c.season && EURO_KINDS.includes(c.euroQual.kind);
 
@@ -218,7 +241,8 @@ export function startEuro(c) {
   cup.levels[me] = EURO_LEVEL;
   // Lostöpfe nach Stärke (in echt nach dem Klubkoeffizienten; den gibt es im Spiel nicht).
   const order = [...field].sort((a, b) => strOf(c, cup, b.id) - strOf(c, cup, a.id)).map((f) => f.id);
-  for (const f of field) f.pot = Math.floor(order.indexOf(f.id) / POT);
+  const seeded = evenPots(order, Object.fromEntries(field.map((f) => [f.id, f.country])));
+  for (const f of field) f.pot = Math.floor(seeded.indexOf(f.id) / POT);
   const days = drawLeaguePhase(field, field.map((f) => f.pot), rng);
   cup.lp = { days };
   c.pokale ??= {};
@@ -636,7 +660,7 @@ export function advanceEuro(c) {
 }
 
 // Saisonende: Rest ausspielen (falls etwas offen ist), Startplatz für die nächste Saison vergeben. Gibt eine Zeile für den Rückblick zurück.
-export function euroSeasonEnd(c, { pos, level, rows }) {
+export function euroSeasonEnd(c, { pos, level, rows, promoted = false, relegated = false }) {
   const cup = euroOf(c);
   let note = null;
   if (cup && !cup.done) {
@@ -655,15 +679,33 @@ export function euroSeasonEnd(c, { pos, level, rows }) {
     const q = tr(`Zum Saisonstart: ${EURO_NAMES.esc} gegen den Sieger des ${EURO_NAMES[cup.kind === 'eu1' ? 'eu2' : 'eu1']}.`, `At the start of next season: ${EURO_NAMES.esc} against the ${EURO_NAMES[cup.kind === 'eu1' ? 'eu2' : 'eu1']} winners.`);
     note = note ? `${note} ${q}` : q;
   }
-  if (level === EURO_LEVEL && EURO_QUAL[pos]) {
-    const kind = EURO_QUAL[pos];
-    const domestic = Object.fromEntries(EURO_KINDS.map((k) => [k, []]));
-    rows.forEach((r, i) => {
-      const k = EURO_QUAL[i + 1];
-      if (k && !r.club.human) domestic[k].push(r.club.id);
-    });
-    c.euroQual = { season: c.season + 1, kind, domestic };
-    const q = tr(`Platz ${pos}: nächste Saison im ${EURO_NAMES[kind]}.`, `${nth(pos)} place: next season in the ${EURO_NAMES[kind]}.`);
+  // Startplatz: aus der Tabelle, als Pokalsieger im zweiten Wettbewerb, als Titelverteidiger eine Stufe höher (europadata.js). Es zählt der beste.
+  const me = humanClub(c).id;
+  const cupWin = c.pokale?.bund?.season === c.season && c.pokale.bund.winner === me;
+  const spots = level === EURO_LEVEL ? Object.values(EURO_QUAL) : [];
+  let kind = spots[pos - 1] ?? null;
+  let why = tr(`Platz ${pos}`, `${nth(pos)} place`);
+  if (cupWin && kind !== 'eu1' && kind !== CUP_QUAL) {
+    kind = CUP_QUAL; // der Platz aus der Liga geht an den Nächsten
+    why = tr('Pokalsieger', 'Cup winners');
+  } else {
+    if (cupWin) spots.splice(spots.indexOf(CUP_QUAL), 0, CUP_QUAL); // schon über die Liga dabei: Die Tabelle rückt nach
+    if (kind) spots.splice(pos - 1, 1);
+  }
+  const up = cup?.winner === me ? TITLE_QUAL[cup.kind] : null;
+  if (up && !(EURO_KINDS.indexOf(kind) >= 0 && EURO_KINDS.indexOf(kind) <= EURO_KINDS.indexOf(up))) {
+    kind = up;
+    why = tr('Titelgewinn', 'Trophy won');
+  }
+  if (kind) {
+    const top = level + !!promoted - !!relegated === EURO_LEVEL;
+    if (top) {
+      const domestic = Object.fromEntries(EURO_KINDS.map((k) => [k, []]));
+      rows.filter((r) => !r.club.human).forEach((r, i) => spots[i] && domestic[spots[i]].push(r.club.id));
+      c.euroQual = { season: c.season + 1, kind, domestic };
+    }
+    const q = top ? tr(`${why}: nächste Saison im ${EURO_NAMES[kind]}.`, `${why}: next season in the ${EURO_NAMES[kind]}.`)
+      : tr(`${why}: Der Platz im ${EURO_NAMES[kind]} verfällt, denn ihr spielt nächste Saison nicht in der 1. Liga.`, `${why}: the place in the ${EURO_NAMES[kind]} lapses, as you will not be in the top division next season.`);
     note = note ? `${note} ${q}` : q;
   }
   return note;

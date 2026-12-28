@@ -21,12 +21,14 @@ import { fitsEvent } from './eventfit.js';
 import { adjustForm, adjustMood } from './events.js';
 import { heavyOn, LIFEPATHS, people, recentJoy } from './farewell.js';
 import { book } from './finances.js';
+import { AFTER, AFTER_EVENTS, later, laterWeek, saved } from './afterwards.js';
 import { adjustFitness, backFromInjury } from './fitness.js';
 import { endCareer } from './injuries.js';
 import { away } from './life.js';
 import { leaveOldBoys } from './oldboys.js';
 import { canLose, first, outcome, sitOut } from './outcomes.js';
 import { isCoach } from './personal.js';
+import { relationsOfPlayer } from './relations.js';
 import { chronicle } from './sagas.js';
 import { roleLabel, squadCandidates } from './staff.js';
 import { monthOf } from './weather.js';
@@ -99,11 +101,11 @@ export function healthWeek(c) {
   flu(c, h);
   // Derby, frische Diagnose und Feier gehen vor.
   if (c.week.event || derbyThisWeek(c) || c.flags?.injuryNews || c.flags?.invalid) return;
-  [lowVisit, heavyCase, collapse, kneeFear, retrain, care, slump].some((f) => f(c, h));
+  [lowVisit, laterWeek, heavyCase, collapse, kneeFear, retrain, care, slump].some((f) => f(c, h));
 }
 
-function setEvent(c, id, ctx, members = []) {
-  const def = HEALTH_EVENTS[id];
+export function setEvent(c, id, ctx, members = []) {
+  const def = HEALTH_EVENTS[id] ?? AFTER_EVENTS[id];
   c.week.event = { id, ctx, members, text: def.text(c, ctx), options: def.options.map((o) => (typeof o.label === 'function' ? o.label(c, ctx) : o.label)), choice: null, result: null, story: 'Vereinsleben' };
   (c.eventLog ??= []).push({ id, season: c.season, round: c.round });
   if (c.eventLog.length > 40) c.eventLog.shift();
@@ -148,6 +150,7 @@ function collapse(c, h) {
   if (h.collapse || !heavyOn(c) || !fitsEvent(c, 'zusammenbruch') || c.season <= HEALTH.from || c.season - (h.last ?? -99) < HEALTH.gap || recentJoy(c)) return false;
   if (!own(c, 131).chance(HEALTH.collapse / c.fixtures.length)) return false;
   h.collapse = h.last = c.season;
+  saved(c); // Wochen später steht er wieder am Zaun
   return setEvent(c, 'zusammenbruch', {});
 }
 
@@ -212,6 +215,11 @@ function slump(c, h) {
   const s = squad(c).filter((i) => (c.players[i]?.form ?? 0) <= -0.6 && fit(c, i))[0];
   if (s == null || !own(c, 113).chance(0.25)) return false; // Spielwert
   h.slump = c.season;
+  // Ansprechpartner der Mannschaft (afterwards.js offenes_ohr): Er hat schon mit ihm geredet.
+  if (h.talk != null && h.talk !== s && squad(c).includes(h.talk)) {
+    adjustForm(c, s, 0.2);
+    c.week.chat.push({ from: h.talk, text: tr(`Hab lange mit ${first(c, s)} geredet. Frag ihn ruhig auch mal.`, `Had a long talk with ${first(c, s)}. Do ask him too.`), time: 'Di 21:15' });
+  }
   return setEvent(c, 'formtief', { s }, [s]);
 }
 
@@ -540,7 +548,14 @@ const LOW_WEEKS = { arzt: 12, zeit: 15, druck: 18 };
 function low(c, idx, way) {
   c.health.low = { idx, left: LOW_WEEKS[way], season: c.season };
   away(c, idx, 2, OUT());
+  // Die Mannschaft nimmt Anteil, am meisten sein bester Freund (Spielwerte, bei der Rückkehr kommt alles zurück).
+  adjustMood(c, -0.03);
+  const f = friendOf(c, idx);
+  if (f == null) return;
+  adjustForm(c, f, -0.2);
+  c.week.chat.push({ from: f, text: tr(`Ich fahre am Mittwoch bei ${first(c, idx)} vorbei. Einfach nur so.`, `I'm dropping by ${first(c, idx)}'s place on Wednesday. Just because.`), time: 'Mo 21:05' });
 }
+const friendOf = (c, idx) => relationsOfPlayer(c, idx).find((r) => !['rivalen', 'feinde'].includes(r.type) && !isCoach(c, r.other))?.other ?? null;
 const OUT = () => tr('Ich setze noch aus. Danke für eure Nachrichten.', "I'm still sitting out. Thanks for your messages.");
 function lowWeek(c, h) {
   const l = h.low;
@@ -555,6 +570,10 @@ function lowWeek(c, h) {
   rec.awayWeeks = 0;
   rec.loyal = true;
   backFromInjury(c, l.idx, LOW_WEEKS.arzt);
+  adjustMood(c, 0.03);
+  const f = friendOf(c, l.idx);
+  if (f != null) adjustForm(c, f, 0.2);
+  later(c, 'offenes_ohr', AFTER.ear, { s: l.idx });
   c.week.chat = c.week.chat.filter((x) => x.from !== l.idx);
   if (rec.injuryWeeks > 0 || rec.ban?.games > 0) return;
   sitOut(c, l.idx, 'yes');

@@ -8,7 +8,8 @@
 // Die Grenzen legt jeder Verband selbst fest; hier: Kreis Stufe 2–4, Bezirk 5–6, Verband 7–8 (hergeleitet aus den Liganamen).
 // Spielwerte: Größe des Stamms, Verteilung der Eigenarten je Ebene (oben seltener kurzsichtig), Eigenheiten.
 //
-// Nur das eigene Ligaspiel bekommt einen Schiri aus dem Stamm; die Spiele der anderen und das Golden bleiben, wie sie waren.
+// Eigene Spiele in Liga, Kreis- und Bezirkspokal und Relegation bekommen einen Schiri aus dem Stamm; die Spiele der anderen und das
+// Golden bleiben, wie sie waren. Er merkt sich, wie ihr mit seiner Beschwerde umgegangen seid (complained).
 // Eigener Zufall (hash), damit kein bestehender Zufallsstrom verschoben wird.
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
@@ -77,11 +78,11 @@ export function refereeFor(c, round = c.round) {
 export const history = (c, id) => c.referees?.hist?.[id] ?? null;
 
 // In prepareMatch: Name, Art und Aussehen des Stamm-Schiris auf den Schiri der Partie legen.
-export function applyReferee(c, match) {
+export function applyReferee(c, match, round = c.round) {
   if (!match.referee) return null;
-  const r = refereeFor(c);
+  const r = refereeFor(c, round);
   if (!r) return null;
-  Object.assign(match.referee, { name: r.name, trait: r.trait, look: { ...match.referee.look, ...r.look }, refId: r.id });
+  Object.assign(match.referee, { name: r.name, trait: history(c, r.id)?.sour ? 'pingelig' : r.trait, look: { ...match.referee.look, ...r.look }, refId: r.id });
   return r;
 }
 
@@ -100,6 +101,17 @@ export function recordReferee(c, prepared, ownGoals, oppGoals) {
   h.y += t.yellow;
   h.r += t.red;
   h.last = `${c.season}:${c.round}`;
+  delete h.sour; // ein Spiel lang nachtragend, dann ist es gut
+}
+
+// Beschwerde beim Kreis (events.js schiri_beschwerde): Wer zahlt statt sich zu entschuldigen, trifft beim nächsten Mal auf einen
+// pingeligen Schiri (Spielwert). Es ist der vom letzten Ligaspiel.
+export const lastReferee = (c) => ((c.round ?? 0) > 0 ? refereeFor(c, c.round - 1) : null);
+export function complained(c, sorry) {
+  const h = history(c, lastReferee(c)?.id);
+  if (!h) return;
+  if (sorry) delete h.sour;
+  else h.sour = true;
 }
 
 // Zu Wochenbeginn: Wenn man ihn schon kennt, sagt einer im Chat etwas über ihn.
@@ -112,8 +124,11 @@ export function startWeek(c) {
   const squad = humanClub(c).squad.filter((i) => i !== c.coach?.idx);
   if (!squad.length) return;
   const from = squad[hash(c.seed ?? 0, c.season ?? 1, c.round, 5503) % squad.length];
+  const sour = h.sour;
   const strict = h.g >= 2 && (h.y + 3 * h.r) / h.g >= 3;
-  const text = strict
+  const text = sour
+    ? tr(`Sonntag pfeift ${r.name}. Der, der sich beim Kreis über uns beschwert hat. Vergessen hat der das nicht.`, `${r.name} is reffing on Sunday. The one who complained about us to the district FA. He hasn't forgotten.`)
+    : strict
     ? tr(`Sonntag pfeift wieder ${r.name}. Bei dem hatten wir ${h.y} Gelbe in ${h.g} Spielen – Klappe halten, Jungs.`, `${r.name} is reffing again on Sunday. ${h.y} yellows in ${h.g} games with him – keep your mouths shut, lads.`)
     : QUIRKS[r.quirk].chat.replace('{name}', r.name);
   w.chat.push({ from, text, time: 'Mi 19:12', referee: r.id });
@@ -125,7 +140,7 @@ export function refereeLine(c) {
   if (!r) return '';
   const h = history(c, r.id);
   const rec = h ? tr(` · mit euch ${h.g} Sp. (${h.w}-${h.d}-${h.l}), ${h.y} Gelb${h.r ? `, ${h.r} Rot` : ''}`, ` · with you ${h.g} gp (${h.w}-${h.d}-${h.l}), ${h.y} yellow${h.r ? `, ${h.r} red` : ''}`) : tr(' · pfeift zum ersten Mal bei euch', ' · first time reffing you');
-  return `${tr('Es pfeift', 'Referee')}: <b>${r.name}</b> (${REF_TRAITS[r.trait].name})${rec}`;
+  return `${tr('Es pfeift', 'Referee')}: <b>${r.name}</b> (${REF_TRAITS[h?.sour ? 'pingelig' : r.trait].name})${rec}${h?.sour ? tr(' · trägt euch das Meckern nach', ' · still holds the dissent against you') : ''}`;
 }
 
 // Gespann: Assistenten vom Verband ab Kreisliga A (Stufe 4), darunter Linienrichter vom Heimverein (Quelle oben).

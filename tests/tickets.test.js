@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, prepareMatch, recordResult, seasonOver } from '../src/career/career.js';
 import { entryFee } from '../src/career/finances.js';
 import { facilities } from '../src/career/facilities.js';
-import { demandMul, fanProtest, gateOf, PROTEST, prices, priceRatio, seatShare, sellSeasonTickets, setPrice, setSeasonTickets, TICKETS, ticketsOn } from '../src/career/tickets.js';
+import { demandMul, fanProtest, gateOf, PROTEST, protestDue, prices, priceRatio, seatShare, sellSeasonTickets, setPrice, setSeasonTickets, TICKETS, ticketsOn } from '../src/career/tickets.js';
 
 const at = (level, seed = 8) => {
   const c = createCareer({ seed });
@@ -126,6 +126,22 @@ describe('Preisprotest der Fans', () => {
       c.round = round + i;
       expect(fanProtest(c)).toBe(null); // frühestens nach drei Heimspielen wieder
     }
+  });
+  it('schon vor dem Anpfiff zu lesen (Spruchband in 3D): gleiches Ergebnis wie die Abrechnung, ohne etwas zu ändern', () => {
+    let hits = 0;
+    for (let seed = 1; seed <= 8; seed++) {
+      const c = at(6, seed);
+      setPrice(c, 'stand', 1);
+      for (let r = 0; r < 17; r++) {
+        c.round = r;
+        const before = JSON.stringify(c);
+        const due = protestDue(c);
+        expect(JSON.stringify(c)).toBe(before);
+        expect(!!fanProtest(c)).toBe(due);
+        hits += due;
+      }
+    }
+    expect(hits).toBeGreaterThan(0);
   });
   it('häufiger, je teurer (feste Seeds)', () => {
     const count = (f) => {

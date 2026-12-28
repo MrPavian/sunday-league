@@ -68,10 +68,10 @@ export function initAcademy(c) {
   return c.youth;
 }
 
-// Die eigenen Kinder des Spielertrainers spielen ab 6 mit (sie stehen in coach.children).
+// Die eigenen Kinder des Spielertrainers spielen ab 6 mit (sie stehen in coach.children), bis sie aufhören (privat.js priv_kind_schluss).
 export function ownKids(c) {
   return (c.coach?.children ?? [])
-    .filter((ch) => childAge(c, ch) >= 6 && childAge(c, ch) < 16)
+    .filter((ch) => !ch.stopped && childAge(c, ch) >= 6 && childAge(c, ch) < 16)
     .map((ch) => {
       ch.talent ??= clamp01(0.35 + ((ch.name.length * 37) % 40) / 100);
       ch.joy ??= 0.85;

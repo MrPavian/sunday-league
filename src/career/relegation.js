@@ -17,6 +17,8 @@ import { coachAway, isCoach } from './personal.js';
 import { isBanned } from './suspensions.js';
 import { chronicle } from './sagas.js';
 import { membersOf } from './pyramid.js';
+import { applyReferee, recordReferee } from './referees.js';
+import { addRivalry, PLAYOFF } from './rivals.js';
 import { leagueTitle } from './verband.js';
 
 const RELEGATION_ID = 'relegation';
@@ -55,6 +57,7 @@ export function startRelegation(career) {
     fromLevel: need.level,
     otherLevel: need.other,
     opponent,
+    clubId: def.id, // echte Kennung für die Rivalität (rivals.js)
     legs: [
       { home: humanHigher ? RELEGATION_ID : humanClub(career).id, result: null },
       { home: humanHigher ? humanClub(career).id : RELEGATION_ID, result: null },
@@ -130,6 +133,7 @@ export function prepareRelegationMatch(career, { human = false, duration } = {})
   const teams = humanIsAway ? [teamAway, teamHome] : [teamHome, teamAway];
   const match = createMatch({ seed: rng.int(1, 1e9), pitch, teams, human, duration, incidents: true });
   match.subRule = subRuleFor(MATCH.subs, higher.level);
+  applyReferee(career, match, career.round + r.leg);
   // Gastgeber für Sprecher und Kurve (vorher fehlend: auswärts galt der eigene Verein als Gastgeber) und Heimvorteil (sim/skill.js).
   match.homeTeam = humanIsAway ? 1 : 0;
   setVenueHome(match, match.homeTeam);
@@ -153,6 +157,7 @@ export function recordRelegationLeg(career, prepared) {
   const ours = t0IsMe ? m.score[0] : m.score[1];
   const theirs = t0IsMe ? m.score[1] : m.score[0];
   r.legs[r.leg].result = { ours, theirs };
+  recordReferee(career, prepared, ours, theirs);
   r.agg[0] += ours;
   r.agg[1] += theirs;
   if (r.leg === 0) {
@@ -180,6 +185,14 @@ export function recordRelegationLeg(career, prepared) {
   } else r.won = r.agg[0] > r.agg[1];
   r.done = true;
   adjustMood(career, r.won ? 0.15 : -0.1);
+  const agg = `${r.agg[0]}:${r.agg[1]}`;
+  addRivalry(
+    career,
+    r.clubId,
+    r.won ? PLAYOFF.won : PLAYOFF.lost,
+    r.won ? tr(`Wir haben sie ${career.season} in der Relegation geschlagen (${agg}).`, `We beat them in the ${career.season} play-off (${agg}).`) : tr(`Sie haben uns ${career.season} in der Relegation geschlagen (${agg}).`, `They beat us in the ${career.season} play-off (${agg}).`),
+    r.opponent.name,
+  );
   const league = leagueTitle(career, r.kind === 'up' ? r.otherLevel : r.fromLevel);
   chronicle(
     career,

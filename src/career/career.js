@@ -416,7 +416,7 @@ export function nextSeason(career) {
   const finalTable = rows.map((r) => ({ name: r.club.short ?? r.club.name, pts: r.pts, gd: r.gf - r.ga, ...(r.club.human ? { me: true } : {}) }));
   career.history = [...(career.history ?? []), { season: career.season, league: career.league, pos, champion: rows[0].club.name, topScorer, promoted, relegated, photo, table: finalTable, ...(career.pro ? { level, upBlock } : {}) }];
   seasonAchievements(career, { pos, size: rows.length, own: rows[pos - 1], promoted });
-  const euroNote = euroSeasonEnd(career, { pos, level, rows }); // Europapokal: Rest ausspielen, Startplatz für die nächste Saison (europa.js)
+  const euroNote = euroSeasonEnd(career, { pos, level, rows, promoted, relegated }); // Europapokal: Rest ausspielen, Startplatz für die nächste Saison (europa.js)
   if (career.pro && ((level === 10 && pos <= 4) || level >= 11)) career.bundQual = career.season + 1; // 3. Liga: die besten vier im überregionalen Pokal (DFB-Regel); 2. und 1. Liga: alle
   const goalVerdict = seasonGoalVerdict(career, pos); // hat der Vorstand bekommen, was er wollte?
   const presidentNotes = presidentSeasonEnd(career, pos); // Präsidium: Zufriedenheit des Trainers, Angebote von außen

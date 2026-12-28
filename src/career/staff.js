@@ -20,7 +20,7 @@ import { coachQuality, STAFF_ROLES, standIn } from './youth.js';
 export const UEBUNGSLEITER_MONTH = 275; // 3.300 € / 12
 export const EHRENAMT_MONTH = 80; // 960 € / 12
 export const STAFF_MIN_AGE = 25;
-export const ROLES = ['cotrainer', 'wirt', 'platzwart', 'jugendleiter', 'masseur', 'zeugwart'];
+export const ROLES = ['cotrainer', 'wirt', 'platzwart', 'jugendleiter', 'masseur', 'zeugwart', 'scout'];
 export const feeOf = (role) => (role === 'cotrainer' ? UEBUNGSLEITER_MONTH : EHRENAMT_MONTH);
 export const weeklyFee = (role) => Math.round((feeOf(role) * 12) / 52);
 

@@ -217,6 +217,7 @@ export function childrenGrowUp(c) {
   const parent = k.idx != null ? playerOf(c, k.idx) : null;
   for (const child of k.children) {
     const age = childAge(c, child);
+    if (child.stopped) continue; // hat mit dem Fußball aufgehört (privat.js)
     if (child.sex === 'w') {
       if (age >= 16 && !child.inFrauen && c.saga?.frauen) {
         child.inFrauen = true;

@@ -6,7 +6,7 @@ import { addLights, box, cylinder, ground, makeBench, makeDog, makeFence, makeFl
 import { crowdRow, makeSpectator } from '../spectators.js';
 import { GEO, bandeX, BANDE_W } from '../../sim/shelter.js';
 import { groundTexels, makeLawnTexture, makeSignTextureWide } from '../textures.js';
-import { buildStands, STAGE_CROWD, stageRank } from './stands.js';
+import { buildStands, protestBanner, STAGE_CROWD, stageRank } from './stands.js';
 import { buildGrounds, clearTrees } from './grounds.js';
 
 // Lokale Sponsoren – selbst gemalte Banden, wie sie auf jedem Dorfplatz hängen.
@@ -67,6 +67,8 @@ export function buildLawn(root, pitch, rng, scene) {
     board.position.set(x, 0.45, bandZ);
     root.add(board, box(BANDE_W, 0.85, 0.08, 0x3a3a3a, x, 0.43, bandZ - 0.05));
   });
+
+  if (pitch.sponsorAds?.protest) root.add(...protestBanner(bandeX(hl, 1), 1.32, bandZ)); // über der Bande, dahinter stehen die Leute am Zaun
 
   // Kleine Tribüne mit drei Stufen und Dach.
   const tz = -hw - 5;

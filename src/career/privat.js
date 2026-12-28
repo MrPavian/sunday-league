@@ -39,9 +39,10 @@
 // Familie etwas ab (Partnerin oder Partner, jedes Schulkind). Wechsel in den Ligen darunter bleiben in der Gegend.
 import { tr } from '../core/i18n.js';
 import { book } from './finances.js';
-import { playerOf } from './career.js';
-import { adjustEnergy, adjustPatience, isPresident, RED, sendAway, setRelation } from './personal.js';
-import { board, trustOf } from './pressure.js';
+import { humanClub, playerOf } from './career.js';
+import { adjustEnergy, adjustPatience, childAge, isPresident, RED, sendAway, setRelation } from './personal.js';
+import { board, lastPoints, trustOf } from './pressure.js';
+import { ownKids, TEAMS, teamOfAge } from './academy.js';
 import { diff } from './difficulty.js';
 
 export const PAY = {
@@ -193,6 +194,23 @@ const trust = (c, d) => {
 const mood = (c, d) => (c.mood = Math.max(-1, Math.min(1, (c.mood ?? 0) + d)));
 const news = (c, text) => (c.pendingNews ??= []).push(text);
 
+// Große Anschaffungen stehen im Kreisblatt, höchstens einmal je Saison (Spielwerte): Limousine, Sportwagen, Villa, Boot, Ferienhaus.
+// Nach einer Niederlage kommt das nicht gut an.
+const PRESS = { car: 3, home: 4, lux: 100000 };
+function press(c, what) {
+  const p = privat(c);
+  if (p.pressSeason === c.season) return;
+  p.pressSeason = c.season;
+  const pts = lastPoints(c);
+  if (pts === 0) trust(c, -1);
+  const who = isPresident(c) ? tr('Der Präsident', 'The president') : tr('Der Trainer', 'The manager');
+  const tone =
+    pts === 0 ? tr('Nach der Niederlage vom Sonntag hätten sich manche eine andere Schlagzeile gewünscht.', 'After Sunday\'s defeat some would have preferred a different headline.')
+    : pts === 3 ? tr('Nach dem Sieg vom Sonntag gönnt das jeder.', 'After Sunday\'s win nobody begrudges it.')
+    : tr('In der Kneipe ist es das Thema der Woche.', 'It is the talk of the pub this week.');
+  news(c, tr(`Kreisblatt: ${who} von ${humanClub(c).name} hat sich etwas gegönnt: ${what}. ${tone}`, `District Gazette: ${who} of ${humanClub(c).name} has splashed out: ${what}. ${tone}`));
+}
+
 // --- Kaufen ---------------------------------------------------------------------------------------------------------
 export function priceOf(c, kind, tier) {
   const p = privat(c);
@@ -206,6 +224,7 @@ export function buy(c, kind, tier) {
   const cost = priceOf(c, kind, tier);
   if (!cost || (cost.net > 0 && p.wallet < cost.net)) return false;
   p.wallet -= cost.net;
+  if (tier > p.own[kind] && tier >= (PRESS[kind] ?? 99)) press(c, goodName(kind, tier));
   p.own[kind] = tier;
   return true;
 }
@@ -215,6 +234,7 @@ export function buyLux(c, id) {
   if (!p || !x || p.lux.includes(id) || p.wallet < x.price) return false;
   p.wallet -= x.price;
   p.lux.push(id);
+  if (x.price >= PRESS.lux) press(c, luxName(id));
   return true;
 }
 export function sellLux(c, id) {
@@ -403,6 +423,19 @@ const split = (c) => {
   return { cost, married };
 };
 
+// Eigenes Kind, das im Verein spielt: das jüngste passende (fest, ohne Zufall).
+const kid = (c, ctx) => K(c).children[ctx.child];
+const pickKid = (c, fits, from = 8) => {
+  if (!ok(c)) return null;
+  const k = ownKids(c).filter((x) => x.age >= from && fits(x.ref, x)).sort((a, b) => a.age - b.age)[0];
+  return k ? { child: K(c).children.indexOf(k.ref) } : null;
+};
+const kidTeam = (c, ctx) => TEAMS.find((t) => t.id === teamOfAge(childAge(c, kid(c, ctx)))?.id)?.name ?? '';
+const joy = (c, ctx, d) => (kid(c, ctx).joy = Math.max(0, Math.min(1, (kid(c, ctx).joy ?? 0.85) + d)));
+const talent = (c, ctx, d) => (kid(c, ctx).talent = Math.max(0, Math.min(1, (kid(c, ctx).talent ?? 0.5) + d)));
+const seen = (c) => (K(c).flags.kidGame = c.season);
+const skipTraining = (c) => (K(c).noTraining = Math.max(K(c).noTraining ?? 0, 1));
+
 export const PRIVAT_EVENTS = {
   priv_kennenlernen: {
     weight: 2,
@@ -480,6 +513,37 @@ export const PRIVAT_EVENTS = {
     options: [
       { label: tr('Klopfen, hinsetzen, zuhören', 'Knock, sit down, listen'), effect: (c, ctx) => ((K(c).children[ctx.child].teen = true), adjustEnergy(c, -5), adjustPatience(c, 8), tr('Es dauert bis Mitternacht. Am Ende verabredet ihr einen festen Abend in der Woche.', 'It takes until midnight. In the end you agree on a fixed evening every week.')) },
       { label: tr('„So redest du nicht mit mir!“', '"You do not talk to me like that!"'), effect: (c, ctx, rng) => ((K(c).children[ctx.child].teen = true), rng.chance(0.3) ? (adjustPatience(c, 2), tr('Erst Funkstille, dann eine gemurmelte Entschuldigung. Diesmal ging es gut.', 'First silence, then a mumbled apology. This time it went well.')) : (adjustPatience(c, -8), tr('Drei Tage Schweigen am Küchentisch.', 'Three days of silence at the kitchen table.'))) },
+    ],
+  },
+  // Das eigene Kind in der Vereinsjugend (academy.js ownKids).
+  priv_kind_bank: {
+    weight: 1,
+    needs: (c) => pickKid(c, (ch) => !ch.bench, 9),
+    text: (c, ctx) => tr(`Der Trainer der ${kidTeam(c, ctx)} ruft an: „${kid(c, ctx).name} sitzt am Samstag auf der Bank. Die anderen waren öfter beim Training. Ist das ein Problem für dich?“`, `The coach of the ${kidTeam(c, ctx)} calls: "${kid(c, ctx).name} is on the bench on Saturday. The others came to training more often. Is that a problem for you?"`),
+    options: [
+      { label: tr('„Du bist der Trainer, du entscheidest“', '"You are the coach, it is your call"'), effect: (c, ctx) => ((kid(c, ctx).bench = true), joy(c, ctx, -0.05), adjustPatience(c, -4), trust(c, 1), tr('Am Abendbrottisch ist es still. Im Verein spricht sich herum: Hier gibt es keine Extrawurst.', 'It is quiet at the dinner table. Word gets round the club: no special treatment here.')) },
+      { label: tr('Um einen Platz in der Startelf bitten', 'Ask for a place in the starting line-up'), effect: (c, ctx) => ((kid(c, ctx).bench = true), joy(c, ctx, 0.05), adjustPatience(c, 4), trust(c, -1), mood(c, -0.02), tr(`${kid(c, ctx).name} spielt durch. Zwei Elternpaare grüßen dich danach nicht mehr.`, `${kid(c, ctx).name} plays the whole game. Two sets of parents stop saying hello to you.`)) },
+      { label: tr('Diese Woche jeden Abend zusammen üben', 'Practise together every evening this week'), effect: (c, ctx) => ((kid(c, ctx).bench = true), joy(c, ctx, 0.05), talent(c, ctx, 0.02), adjustEnergy(c, -5), adjustPatience(c, 4), tr('Zwanzig Minuten am Tag, immer gegen die Garagenwand. Am Samstag kommt die Einwechslung zur Halbzeit.', 'Twenty minutes a day, always against the garage wall. On Saturday the substitution comes at half-time.')) },
+    ],
+  },
+  priv_kind_spiel: {
+    weight: 1,
+    needs: (c) => ((c.season ?? 1) >= (K(c)?.flags?.kidGame ?? -9) + 2 && (c.round ?? 0) >= 4 ? pickKid(c, () => true) : null),
+    text: (c, ctx) => tr(`${kid(c, ctx).name} spielt mit der ${kidTeam(c, ctx)} am Donnerstag um die Kreismeisterschaft. Anstoß ist um 18 Uhr, genau zu eurer Trainingszeit.`, `${kid(c, ctx).name} plays for the district title with the ${kidTeam(c, ctx)} on Thursday. Kick-off is at 6 p.m., exactly when you train.`),
+    options: [
+      { label: tr('Das Training absagen und hingehen', 'Cancel training and go'), effect: (c, ctx) => (seen(c), joy(c, ctx, 0.1), skipTraining(c), adjustPatience(c, 10), tr('Du stehst hinter dem Tor und sagst kein Wort. Auf der Heimfahrt redet nur einer, und das bist nicht du.', 'You stand behind the goal and do not say a word. On the drive home only one of you is talking, and it is not you.')) },
+      { label: tr('Die ganze Mannschaft mitnehmen', 'Take the whole team along'), effect: (c, ctx) => (seen(c), joy(c, ctx, 0.15), skipTraining(c), adjustPatience(c, 4), adjustEnergy(c, -4), mood(c, 0.03), tr(`Zwanzig Erwachsene feuern die ${kidTeam(c, ctx)} an. Danach wollen alle Kinder ein Autogramm.`, `Twenty adults cheer on the ${kidTeam(c, ctx)}. Afterwards every child wants an autograph.`)) },
+      { label: tr('Beim eigenen Training bleiben', 'Stay at your own training'), effect: (c, ctx) => (seen(c), joy(c, ctx, -0.1), adjustPatience(c, -8), tr('Du bekommst ein Foto aufs Handy: alle mit Medaille. Du warst der einzige Elternteil, der fehlte.', 'A photo arrives on your phone: everyone with a medal. You were the only parent missing.')) },
+    ],
+  },
+  priv_kind_schluss: {
+    weight: 1,
+    needs: (c) => pickKid(c, (ch, k) => !ch.askedStop && (k.joy < 0.5 || k.age >= 13), 9),
+    text: (c, ctx) => tr(`${kid(c, ctx).name} stellt die Fußballschuhe auf den Küchentisch. „Ich will nicht mehr. Ich möchte lieber in die Theatergruppe.“`, `${kid(c, ctx).name} puts the football boots on the kitchen table. "I do not want to any more. I would rather join the drama club."`),
+    options: [
+      { label: tr('Das ist völlig in Ordnung', 'That is perfectly all right'), effect: (c, ctx) => ((kid(c, ctx).stopped = true), adjustPatience(c, 10), tr('Im Frühjahr sitzt du in der ersten Reihe der Aula. Drei Sätze Text, und du bist aufgeregter als vor jedem Spiel.', 'In spring you are sitting in the front row of the school hall. Three lines to say, and you are more nervous than before any match.')) },
+      { label: tr('Bis zum Sommer durchhalten, dann neu überlegen', 'Hold out until summer, then think again'), effect: (c, ctx) => ((kid(c, ctx).askedStop = c.season), joy(c, ctx, 0.05), adjustPatience(c, -2), tr('Ein Schulterzucken. Zwei Wochen später fällt das erste Saisontor, und vom Aufhören redet erst einmal niemand mehr.', 'A shrug. Two weeks later comes the first goal of the season, and nobody mentions stopping for a while.')) },
+      { label: tr('„In dieser Familie wird Fußball gespielt!“', '"In this family we play football!"'), effect: (c, ctx) => ((kid(c, ctx).askedStop = c.season), joy(c, ctx, -0.2), adjustPatience(c, -14), tr('Die Schuhe verschwinden wieder im Flur. Geredet wird an diesem Abend nicht mehr.', 'The boots go back into the hallway. Nobody talks for the rest of the evening.')) },
     ],
   },
   priv_krise: {

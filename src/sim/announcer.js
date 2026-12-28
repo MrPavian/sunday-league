@@ -1,6 +1,7 @@
 // Stadionsprecher (ROADMAP Phase 7 „Musik, Stadionsprecher", 2026-11-09). Durchsagen über die Lautsprecheranlage, wie man sie
 // von Sportplätzen und Stadien kennt: Begrüßung, Tore (beim Heimtor ruft der Sprecher den Vornamen, die Kurve antwortet mit dem
-// Nachnamen – so verbreitet in deutschen Stadien), Spielerwechsel, Zuschauerzahl, Halbzeit- und Endstand.
+// Nachnamen – so verbreitet in deutschen Stadien), Aufstellungen, Karten, Spielerwechsel, Nachspielzeit, Zuschauerzahl, Halbzeit- und
+// Endstand.
 // Nur reine Texte aus den Spielereignissen – ändert nichts am Spiel (eigener Zufall wie der Liveticker).
 // Spielwerte: Eine Anlage gibt es ab 60 Zuschauern und nicht auf Parkplatz, Park und Hinterhof; die Zuschauerzahl wird nach
 // gut zwei Dritteln der Spielzeit durchgesagt.
@@ -25,11 +26,20 @@ export function createAnnouncer(m, seed = 1) {
   let attendance = false;
   const pick = (arr) => arr[rng.int(0, arr.length - 1)];
 
+  // Aufstellung einer Elf für die Laufschrift: Nummer (falls vergeben) und Nachname, der Torwart zuerst.
+  const lineup = (t) => {
+    const team = m.players.filter((p) => p.team === t).sort((a, b) => (b.role === 'gk') - (a.role === 'gk') || (a.shirtNo ?? 99) - (b.shirtNo ?? 99));
+    return tr(`Aufstellung ${name(t)}: `, `Line-up ${name(t)}: `) + team.map((p) => [p.shirtNo, last(p)].filter(Boolean).join(' ')).join(', ');
+  };
+  const lineups = () => [lineup(home), lineup(away)];
+
+  // voice: nur für die Stimme, denn die Einblendung des Spiels sagt schon dasselbe (Karten, Nachspielzeit, Aufstellung).
   function feed(events) {
     const out = [];
     if (!started) {
       started = true;
       out.push({ kind: 'welcome', text: pick(tr([`Herzlich willkommen zum Spiel ${name(home)} gegen ${name(away)}! Wir wünschen ein faires Spiel.`, `Liebe Zuschauer, willkommen zu ${name(home)} gegen ${name(away)}. Einen besonderen Gruß an die Gäste!`], [`A warm welcome to ${name(home)} against ${name(away)}! We wish everyone a fair game.`, `Ladies and gentlemen, welcome to ${name(home)} versus ${name(away)}. A special welcome to our visitors!`])) });
+      out.push({ kind: 'lineup', voice: true, text: `${lineup(home)}.` });
     }
     for (const e of events) {
       if (e.type === 'goal') {
@@ -41,7 +51,12 @@ export function createAnnouncer(m, seed = 1) {
         const o = findAnyPlayer(m, e.outId);
         const i = findAnyPlayer(m, e.inId);
         if (o && i) out.push({ kind: 'sub', text: pick(tr([`Spielerwechsel bei ${name(e.team)}: Für ${o.name} kommt ${i.name}.`, `${name(e.team)} wechselt: ${o.name} geht, neu im Spiel ist ${i.name}.`, `Wechsel bei ${name(e.team)}. Es kommt ${i.name}, es geht ${o.name}.`], [`Substitution for ${name(e.team)}: ${i.name} replaces ${o.name}.`, `${name(e.team)} make a change: ${o.name} off, ${i.name} on.`, `Change for ${name(e.team)}. Coming on, ${i.name}; going off, ${o.name}.`])) });
-      } else if (e.type === 'halftime') out.push({ kind: 'half', text: pick(tr([`Halbzeit. Es steht ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}.`, `Halbzeitstand: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}. Würstchen gibt es an der Bude!`, `Das war die erste Halbzeit. ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}.`], [`Half-time: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}.`, `Half-time score: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}. Sausages at the stand!`, `That's the first half. ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}.`])) });
+      } else if (e.type === 'card') {
+        const p = findAnyPlayer(m, e.playerId);
+        const card = { yellow: tr('Gelbe Karte', 'Yellow card'), yellowred: tr('Gelb-Rote Karte', 'Second yellow card'), red: tr('Rote Karte', 'Red card') }[e.color];
+        if (p) out.push({ kind: 'card', voice: true, text: tr(`${card} für ${p.name}, ${name(p.team)}.`, `${card} for ${p.name}, ${name(p.team)}.`) });
+      } else if (e.type === 'added_time') out.push({ kind: 'added', voice: true, text: e.minutes === 1 ? tr('Die Nachspielzeit beträgt eine Minute.', 'There will be one minute of added time.') : tr(`Die Nachspielzeit beträgt ${e.minutes} Minuten.`, `There will be ${e.minutes} minutes of added time.`) });
+      else if (e.type === 'halftime') out.push({ kind: 'half', text: pick(tr([`Halbzeit. Es steht ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}.`, `Halbzeitstand: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}. Würstchen gibt es an der Bude!`, `Das war die erste Halbzeit. ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}.`], [`Half-time: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}.`, `Half-time score: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}. Sausages at the stand!`, `That's the first half. ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}.`])) });
       else if (e.type === 'end') out.push({ kind: 'end', text: pick(tr([`Endstand: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}. Kommen Sie gut nach Hause!`, `Endstand: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}. Danke fürs Kommen – bis zum nächsten Heimspiel!`, `Der Schiedsrichter hat abgepfiffen. Endstand: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}.`], [`Full time: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}. Get home safely!`, `Full time: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}. Thanks for coming – see you at the next home game!`, `The referee has blown for full time: ${name(home)} ${m.score[home]}, ${name(away)} ${m.score[away]}.`])) });
     }
     if (!attendance && m.duration && m.time >= m.duration * ANNOUNCER.attendanceAt && m.phase === 'play') {
@@ -50,5 +65,5 @@ export function createAnnouncer(m, seed = 1) {
     }
     return out;
   }
-  return { feed };
+  return { feed, lineups };
 }

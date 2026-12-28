@@ -16,6 +16,11 @@ export const EURO_NAMES = {
 // Platz 3 im zweiten, Platz 4 im dritten. In echt hat Deutschland vier Plätze im obersten Wettbewerb bei 18 Vereinen; hier anteilig.
 // Echte Qualifikationsrunden gibt es nicht: alle starten direkt in der Ligaphase (vereinfacht).
 export const EURO_QUAL = { 1: 'eu1', 2: 'eu1', 3: 'eu2', 4: 'eu3' };
+// Pokalsieger: Platz im zweiten Wettbewerb; ist er schon über die Liga im ersten oder zweiten, rückt die Tabelle nach (echte Regel in
+// Deutschland, laut 90min.de und goal.com, 2026). Sieger des zweiten Wettbewerbs spielen danach im ersten, Sieger des dritten im zweiten
+// (laut uefa.com, Teilnehmer 2026/27). Im Spiel gelten beide nur für Vereine, die dann in der 1. Liga spielen (Spielwert).
+export const CUP_QUAL = 'eu2';
+export const TITLE_QUAL = { eu1: 'eu1', eu2: 'eu1', eu3: 'eu2' };
 
 // Prämien in Euro, wie im UEFA-Rundschreiben Nr. 32/2025 („Distribution to clubs from the 2025/26 UEFA Champions League,
 // UEFA Europa League, UEFA Conference League and 2025 UEFA Super Cup“, 16.06.2025), Abschnitte 1.1.2, 1.2 und 1.3:

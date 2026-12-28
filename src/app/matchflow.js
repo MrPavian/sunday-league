@@ -16,6 +16,7 @@ import {
   simulate,
 } from '../career/career.js';
 import { venueExtras } from '../career/sponsors.js';
+import { PROTEST, protestDue } from '../career/tickets.js';
 import { advanceCup, CUPS, cupOf, currentCupMatches, humanCupMatch, prepareCupMatch, recordCupResult, skipTournament, startSummerCup, startTournament } from '../career/tournament.js';
 import { succeed } from '../career/legacy.js';
 import { appointCoach } from '../career/president.js';
@@ -84,11 +85,17 @@ export function createMatchflow(ctx) {
     if (!handsOn() && ctx.career.hired) hud.toast(tr(`Von der Tribüne: ${ctx.career.hired.name} coacht`, `From the stand: ${ctx.career.hired.name} is in charge`), 2.5, 2);
   }
 
+  // Eigener Platz am Spieltag; beim Preisprotest hängt das Spruchband schon beim Anpfiff (abgerechnet wird in finances.js).
+  const homeExtras = (paid = true) => {
+    const extras = venueExtras(ctx.career);
+    return paid && protestDue(ctx.career) ? { ...extras, protest: PROTEST.mul } : extras;
+  };
+
   function playCareerMatch() {
     const fixture = humanFixture(ctx.career);
     const prepared = prepareMatch(ctx.career, fixture, { human: handsOn(), duration: testDuration });
     ctx.careerMatch = { prepared, fixture };
-    loadVenue(clubById(ctx.career, fixture.home).venue, clubById(ctx.career, fixture.home).human ? venueExtras(ctx.career) : null);
+    loadVenue(clubById(ctx.career, fixture.home).venue, clubById(ctx.career, fixture.home).human ? homeExtras() : null);
     ctx.clubhouse.hide();
     setMode('play');
     showMatch(prepared.match);
@@ -212,7 +219,7 @@ export function createMatchflow(ctx) {
     const prepared = preparePokalMatch(ctx.career, kind, tie, { human: handsOn(), duration: testDuration });
     ctx.careerMatch = { prepared, pokal: true };
     const ownGround = prepared.home.human && (kind !== 'bund' || prepared.bund?.venue === 'own'); // Heimspiel auf dem eigenen Platz: Vereinsbande wie in der Liga (nicht im fremden Stadion)
-    loadVenue(prepared.pitch.id, ownGround ? venueExtras(ctx.career) : null);
+    loadVenue(prepared.pitch.id, ownGround ? homeExtras(!prepared.bund) : null);
     ctx.clubhouse.hide();
     setMode('play');
     showMatch(prepared.match);

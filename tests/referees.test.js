@@ -2,7 +2,7 @@
 // hintereinander derselbe, Bilanz mit dem eigenen Verein, Freizeitliga ohne Schiri.
 import { describe, expect, it } from 'vitest';
 import { createCareer, humanFixture, prepareMatch, recordResult, simulateSync } from '../src/career/career.js';
-import { BANDS, bandOf, history, pool, refereeFor, refereeLine } from '../src/career/referees.js';
+import { applyReferee, BANDS, bandOf, complained, history, lastReferee, pool, recordReferee, refereeFor, refereeLine } from '../src/career/referees.js';
 import { REF_TRAITS } from '../src/sim/referee.js';
 
 describe('Schiedsrichter mit Gesicht', () => {
@@ -54,4 +54,26 @@ describe('Schiedsrichter mit Gesicht', () => {
       expect(refereeLine({ ...c, round: c.round })).toContain(r.name);
     }
   }, 60000);
+
+  it('Beschwerde: Wer zahlt statt sich zu entschuldigen, trifft den Schiri beim nächsten Mal pingelig – ein Spiel lang', () => {
+    const c = createCareer({ seed: 24 });
+    c.level = 3;
+    expect(lastReferee(c)).toBeNull(); // vor dem ersten Spiel gibt es keinen
+    complained(c, false);
+    const r = pool(c).find((x) => x.trait !== 'pingelig');
+    c.round = Array.from({ length: 40 }, (_, k) => k + 1).find((k) => refereeFor(c, k - 1).id === r.id);
+    c.referees.hist[r.id] = { g: 1, w: 0, d: 0, l: 1, y: 1, r: 0 };
+    const play = () => {
+      const match = { referee: { look: {} }, humanTeam: 0, stats: { teams: [{ yellow: 0, red: 0 }] } };
+      applyReferee(c, match, c.round - 1);
+      return match;
+    };
+    complained(c, true);
+    expect(play().referee.trait).toBe(r.trait);
+    complained(c, false);
+    const match = play();
+    expect(match.referee).toMatchObject({ refId: r.id, trait: 'pingelig' });
+    recordReferee(c, { match }, 1, 0);
+    expect(play().referee.trait).toBe(r.trait);
+  });
 });

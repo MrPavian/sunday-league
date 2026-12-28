@@ -250,6 +250,7 @@ export class Crowd {
     const n = this.slots.length;
     this.n = n;
     this.crew = crew.length;
+    this.stay = 1; // Anteil, der nach der Pause noch da ist (Preisprotest)
     this.cueState = {}; // letzter Schuss für die Reaktionen (reactions.js crowdCues)
     this.stats = { people: n - this.crew, shown: 0, active: 0, calls: n ? 2 : 0 };
     if (!n) return;
@@ -381,6 +382,7 @@ export class Crowd {
   setMatch(match) {
     if (!this.n) return;
     this.match = match;
+    this.left = false;
     this.home = match.homeTeam ?? 0;
     this.seatCrew(match);
     this.paint({ home: match.teams[this.home].kit.shirt, away: match.teams[1 - this.home].kit.shirt, weather: match.weather ?? ((match.pitch?.heat ?? 1) > 1 ? 'hitze' : null) });
@@ -525,6 +527,7 @@ export class Crowd {
     if (!this.n) return;
     this.time += dt;
     this.acc += dt;
+    if (this.stay < 1 && !this.left && this.match?.half === 2 && this.match.phase !== 'halftime') this.setShown(Math.round((this.shown - this.crew) * this.stay)), (this.left = true); // Preisprotest: Sie gehen in der Pause
     const step = 1 / (this.hz ?? 12);
     if (this.acc < step) return;
     this.acc = 0;

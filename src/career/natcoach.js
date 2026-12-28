@@ -20,12 +20,17 @@ import { liftedTo } from '../sim/niveau.js';
 import { getPool, humanClub, playerOf, takenIndices } from './career.js';
 import { isCoach } from './personal.js';
 import { statusBonus } from './privat.js';
-import { yearOf } from './sagas.js';
+import { chronicle, yearOf } from './sagas.js';
 import { hash, idHash, NAT, nationName, nationOf, targetOf } from './nationalteams.js';
 
 export const NC = {
   need: { 1: 85, 2: 72, 3: 58, 4: 44, 5: 30 }, // Ruf, ab dem ein Land der Stärkestufe anfragt (Spielwert)
   offerChance: 0.5, // je Saison, wenn mindestens ein Land infrage kommt (Spielwert)
+  // Entlassung: Punkte je Spiel, die der Verband je Saison mindestens erwartet, nach Stärkestufe (gemessen im Schnellmodell, 421 Saisons:
+  // vier von fünf Saisons liegen darüber). Einmal darunter gibt es eine Verwarnung, zweimal nacheinander die Entlassung (Spielwert).
+  // Kleine Länder (Stufe 5) erwarten nichts und haben Geduld.
+  bar: { 1: 1.6, 2: 1.3, 3: 1, 4: 0.8, 5: 0 },
+  minGames: 4, // weniger Spiele sagen nichts aus (Spielwert)
   pool: { gk: 5, def: 16, mid: 14, fwd: 11 }, // erfundene Kandidaten je Land und Jahr (Spielwert)
 };
 
@@ -168,9 +173,51 @@ export function natCoachResult(c, m) {
   if (!nc || !m.result || (m.home !== nc.nid && m.away !== nc.nid)) return;
   const [a, b] = m.home === nc.nid ? [m.result.home, m.result.away] : [m.result.away, m.result.home];
   const pens = m.pens ? (m.home === nc.nid ? m.pens.home - m.pens.away : m.pens.away - m.pens.home) : 0;
-  if (a > b || (a === b && pens > 0)) nc.w++;
-  else if (a < b || pens < 0) nc.l++;
-  else nc.d++;
+  const key = a > b || (a === b && pens > 0) ? 'w' : a < b || pens < 0 ? 'l' : 'd';
+  nc[key]++;
+  const y = (nc.year ??= { w: 0, d: 0, l: 0 });
+  y[key]++;
+}
+
+// Saisonstart, wenn alle Spiele der alten Saison gerechnet sind: Der Verband zieht Bilanz.
+export function natCoachReview(c) {
+  const nc = c.natCoach;
+  if (!nc || nc.reviewed === c.season) return null;
+  nc.reviewed = c.season;
+  const y = nc.year;
+  nc.year = { w: 0, d: 0, l: 0 };
+  const games = y ? y.w + y.d + y.l : 0;
+  if (games < NC.minGames) return null;
+  const bar = NC.bar[NATIONS[nc.nid].tier];
+  const points = (3 * y.w + y.d) / games;
+  if (points >= bar) {
+    nc.warned = false;
+    return null;
+  }
+  const name = nationName(nc.nid);
+  const sum = tr(`${y.w} Siege, ${y.d} Unentschieden, ${y.l} Niederlagen`, `${y.w} won, ${y.d} drawn, ${y.l} lost`);
+  if (!nc.warned) {
+    nc.warned = true;
+    return { kind: 'warned', text: tr(`Der Verband von ${name} ist unzufrieden: ${sum}. „Noch so ein Jahr können wir uns nicht leisten.“`, `The ${name} federation is unhappy: ${sum}. "We can't afford another year like that."`) };
+  }
+  quitNatCoach(c);
+  c.natHistoryCoach.at(-1).fired = true;
+  (c.natDeclined ??= []).push(nc.nid); // dieses Land fragt nicht noch einmal
+  chronicle(c, tr(`Entlassen als Nationaltrainer von ${name} (Bilanz ${nc.w}–${nc.d}–${nc.l}).`, `Dismissed as ${name} manager (record ${nc.w}–${nc.d}–${nc.l}).`));
+  return { kind: 'fired', text: tr(`Der Verband von ${name} trennt sich von dir: ${sum}, zum zweiten Mal nacheinander zu wenig. Dein Verein bleibt dir.`, `The ${name} federation parts company with you: ${sum}, not enough for the second year running. You keep your club.`) };
+}
+
+// Was der Verband erwartet und wie es in dieser Saison steht (Karte im Vereinsheim).
+export function natCoachGoal(c) {
+  const nc = c.natCoach;
+  const bar = nc && NC.bar[NATIONS[nc.nid].tier];
+  if (!bar) return '';
+  const y = nc.year ?? { w: 0, d: 0, l: 0 };
+  const games = y.w + y.d + y.l;
+  const num = (x) => tr(x.toFixed(1).replace('.', ','), x.toFixed(1));
+  const now = games ? tr(` Diese Saison: ${num((3 * y.w + y.d) / games)} aus ${games} ${games === 1 ? 'Spiel' : 'Spielen'}.`, ` This season: ${num((3 * y.w + y.d) / games)} from ${games} ${games === 1 ? 'match' : 'matches'}.`) : '';
+  const warned = nc.warned ? tr(' Du bist verwarnt.', ' You have been warned.') : '';
+  return tr(`Der Verband erwartet mindestens ${num(bar)} Punkte je Spiel.${now}${warned}`, `The federation expects at least ${num(bar)} points per match.${now}${warned}`);
 }
 
 export const natCoachLine = (c) => {

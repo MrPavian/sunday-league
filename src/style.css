@@ -953,6 +953,22 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
 .sub-ghost { position: fixed; z-index: 60; pointer-events: none; margin: 0; opacity: 0.92; transform: rotate(-3deg) scale(1.03); box-shadow: 4px 6px 0 rgba(0, 0, 0, 0.5); }
 .sub-dragging .sub-card:not(.dragging) { transition: transform 80ms; }
 .sub-card.drop-target { border-color: #9fe39f; background: #1f3322; transform: scale(1.03); box-shadow: 0 0 0 2px #9fe39f; }
+/* Raus: die Mannschaft auf dem Platz statt als Liste, Angriff nach oben */
+.sub-pitch { position: relative; aspect-ratio: 10 / 9; max-height: max(220px, calc(100vh - 100px)); margin-bottom: var(--s3); background: repeating-linear-gradient(0deg, #3f8a3c 0 10%, #4a9645 10% 20%); border: 3px solid #f2efe6; box-shadow: 0 0 0 2px #000; overflow: hidden; }
+.sub-pitch .lp-mid { left: 0; right: 0; top: 0; bottom: auto; border-left: 0; }
+.sub-pitch .lp-mid::after { top: 0; width: 26%; }
+.sub-panel button.sub-token, .sub-ghost.sub-token { display: flex; flex-direction: column; align-items: center; gap: 1px; width: 19%; min-width: 0; min-height: var(--touch-min); padding: 0; font: inherit; color: var(--ink); background: transparent; border: 0; box-shadow: none; cursor: pointer; }
+.sub-panel button.sub-token { position: absolute; left: clamp(9.5%, var(--x), 90.5%); top: clamp(9%, var(--y), 91%); transform: translate(-50%, -50%); }
+.sub-token .lp-shirt { width: 34px; height: 30px; font-size: var(--fs-body); }
+.sub-token .lp-name { max-width: 100%; box-sizing: border-box; font-size: var(--fs-caption); }
+.sub-token .sub-stamina { width: 70%; }
+.sub-token.tip .lp-name { color: #ffb0a6; }
+.sub-token.active .lp-shirt { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sub-token.active .lp-name { color: #1a1408; background: var(--accent); }
+.sub-panel button.sub-token.gone { opacity: 0.75; cursor: default; }
+.sub-token.gone .lp-shirt { background: #777; }
+.sub-panel button.sub-token.drop-target { background: transparent; box-shadow: none; transform: translate(-50%, -50%) scale(1.12); }
+.sub-token.drop-target .lp-shirt { outline: 3px solid #9fe39f; outline-offset: 2px; }
 .sub-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sub-knock { color: #ff8a7a; font-style: normal; font-size: 0.85em; }
 .sub-stamina { grid-column: 1 / -1; height: 5px; background: linear-gradient(90deg, #6fd36f var(--v), #333 var(--v)); border: 1px solid #000; }

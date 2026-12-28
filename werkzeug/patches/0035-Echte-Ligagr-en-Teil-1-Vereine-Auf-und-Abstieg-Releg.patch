@@ -1,0 +1,780 @@
+From bc4bba054ee8d1c1e0319b61c955c3da7e840729 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 11:53:28 +0000
+Subject: [PATCH 35/36] =?UTF-8?q?Echte=20Ligagr=C3=B6=C3=9Fen,=20Teil=201:?=
+ =?UTF-8?q?=20Vereine,=20Auf-=20und=20Abstieg,=20Relegation,=20Ligagr?=
+ =?UTF-8?q?=C3=B6=C3=9Fe=20beim=20Vereinswechsel?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Jede Liga kann ihre echte Vereinszahl haben (leagueSize REAL_LEAGUE, noch nicht auswählbar). Mehrere Auf- und Absteiger je Grenze,
+Nachbarstaffeln für die übrigen Absteiger, Relegationsgegner nach Tabellenplatz. Kurze Saison mit 6 oder 8 bleibt wie bisher.
+Behoben: Nach einem Vereinswechsel hatte die neue Liga einen Verein zu wenig und die alte einen zu viel.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/career.js      |  23 ++++--
+ src/career/clubchange.js  |   5 +-
+ src/career/clubs.js       |   2 +-
+ src/career/pyramid.js     | 155 ++++++++++++++++++++++++++++++++++++--
+ src/career/realleagues.js | 142 ++++++++++++++++++++++++++++++++++
+ src/career/relegation.js  |  30 ++++++--
+ src/career/verband.js     |  14 +++-
+ tests/realleagues.test.js | 131 ++++++++++++++++++++++++++++++++
+ 8 files changed, 474 insertions(+), 28 deletions(-)
+ create mode 100644 src/career/realleagues.js
+ create mode 100644 tests/realleagues.test.js
+
+diff --git a/src/career/career.js b/src/career/career.js
+index 0663ff5..34260bf 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -29,7 +29,8 @@ import { absenceChance, DECLINE_TEXT, FAREWELL, fulltime, INJURED, JOIN_TEXT, LA
+ import { runHooks } from './hooks.js';
+ import { EXTRA_CLUBS, HUMAN_CLUB_DEFAULT, LEAGUES, leagueClubs, maxLevel } from './clubs.js';
+ import { blockText, championWaives, promotionBlock } from './license.js';
+-import { cpuMoves, ensureLeagues, membersOf, movesNotes, syncOwnLeague } from './pyramid.js';
++import { cpuMoves, ensureLeagues, growLeagues, membersOf, movesNotes, shrinkLeagues, syncOwnLeague } from './pyramid.js';
++import { isReal, REAL_LEAGUE, REAL_RULES, realClubs, zones } from './realleagues.js';
+ import { leagueTitle, localizeClubs, localized, VERBAENDE } from './verband.js';
+ import { autoRelegation, nextRelegationPitch, relegationNeeded, relegationOf, relegationOutcome, relegationWeek } from './relegation.js';
+ import { applyPubToTeam } from './pub.js';
+@@ -346,7 +347,7 @@ export function createCareer({ seed = Date.now() % 1e9, club = {}, coach = null,
+   const league = LEAGUES[1];
+   const pick = squadPicker(rng, new Set(), STRENGTH_MODEL >= 3 ? 1 : null);
+   const human = { ...HUMAN_CLUB_DEFAULT, ...club, human: true, venue: league.humanVenue };
+-  const clubs = [human, ...leagueClubs(league, leagueSize).map((c) => ({ ...c, human: false }))].map((c) => ({
++  const clubs = [human, ...(leagueSize >= REAL_LEAGUE ? realClubs(1) : leagueClubs(league, leagueSize)).map((c) => ({ ...c, human: false }))].map((c) => ({
+     ...c,
+     squad: pick(c.tiers, SQUAD_SHAPES[league.squadShape]),
+   }));
+@@ -400,14 +401,16 @@ export function nextSeason(career) {
+   const rows = table(career);
+   const pos = rows.findIndex((r) => r.club.human) + 1;
+   const level = career.level ?? 1;
+-  // Direkt rauf als Meister, direkt runter als Letzter – dazwischen entscheidet die Relegation.
++  // Direkt rauf als Meister, direkt runter als Letzter – dazwischen entscheidet die Relegation. Echte Ligagrößen: so viele Plätze wie
++  // in der jeweiligen Liga (realleagues.js zones).
++  const zone = zones(career);
+   autoRelegation(career);
+   const rel = relegationOutcome(career);
+   // Profiligen (license.js): Verzichtet der Meister, ist der Zweite direkt durch; Zulassung, eigener Verzicht, 1. Liga ganz oben.
+-  const sporting = (pos === 1 && level < maxLevel(career)) || (pos === 2 && championWaives(career, rows)) || !!rel?.promoted;
++  const sporting = pos <= zone.up || (level < maxLevel(career) && pos === zone.up + 1 && championWaives(career, rows)) || !!rel?.promoted;
+   const upBlock = pos === 1 || sporting ? promotionBlock(career, level) : null;
+   const promoted = sporting && !upBlock;
+-  const relegated = (level > 1 && pos === rows.length) || !!rel?.relegated;
++  const relegated = pos > rows.length - zone.down || !!rel?.relegated;
+   const scorer = humanClub(career).squad.map((idx) => ({ idx, goals: career.players[idx]?.goals ?? 0 })).sort((a, b) => b.goals - a.goals)[0];
+   const topScorer = scorer?.goals ? { name: playerOf(career, scorer.idx).name, goals: scorer.goals } : null;
+   const me = humanClub(career);
+@@ -455,15 +458,18 @@ export function nextSeason(career) {
+   const newLevel = promoted ? level + 1 : relegated ? level - 1 : level;
+   const league = LEAGUES[newLevel];
+   // Auf- und Abstieg der CPU-Vereine in allen Ligen (pyramid.js); die eigene Liga mit ihrer echten Tabelle.
+-  const cpuMoved = cpuMoves(career, rows.filter((r) => !r.club.human).map((r) => r.club.id), getPool());
++  const cpuMoved = cpuMoves(career, rows.filter((r) => !r.club.human).map((r) => r.club.id), getPool(), rows, newLevel - level);
+   const rng = createRng(hashSeed(career.seed, career.season, 99));
+   const human = humanClub(career);
+   const sagaNotes = sagaSeasonEnd(career, { level });
+   human.venue = career.saga.homeLost[newLevel] ?? league.humanVenue;
+   let clubs = career.clubs;
+   const size = career.nextLeagueSize ?? career.leagueSize ?? 6; // neue Ligagröße gilt ab jetzt
++  const wasReal = isReal(career);
+   career.leagueSize = size;
+   career.nextLeagueSize = null;
++  if (isReal(career) && !wasReal) growLeagues(career, newLevel);
++  if (!isReal(career) && wasReal) shrinkLeagues(career);
+   sagaNotes.push(...movesNotes(career, cpuMoved, newLevel));
+   if (upBlock) sagaNotes.push(blockText(career, upBlock, level)); // Profiligen: kein Aufstieg trotz Platz (license.js)
+   const reserveNote = reserveSeasonEnd(career, newLevel); // Zweite Mannschaft: Platz, Auf-/Abstieg, nie höher als eine Liga unter der Ersten
+@@ -493,7 +499,7 @@ export function nextSeason(career) {
+     if ((career.strength ?? 1) >= 3) for (const idx of career.relegation?.opponent?.squad ?? []) used.add(idx);
+     const pick = squadPicker(rng, used, (career.strength ?? 1) >= 3 ? newLevel : null, proMap(career));
+     for (const c of career.clubs) if (!c.human) for (const idx of c.squad) delete career.players[idx];
+-    clubs = [human, ...[...membersOf(career, newLevel), ...(size >= 8 ? (EXTRA_CLUBS[newLevel] ?? []).map((e) => localized(career, e, newLevel, ensureLeagues(career))) : [])].map((c) => ({ ...c, human: false, squad: pick(c.tiers, SQUAD_SHAPES[league.squadShape]) }))];
++    clubs = [human, ...[...membersOf(career, newLevel), ...(size === 8 ? (EXTRA_CLUBS[newLevel] ?? []).map((e) => localized(career, e, newLevel, ensureLeagues(career))) : [])].map((c) => ({ ...c, human: false, squad: pick(c.tiers, SQUAD_SHAPES[league.squadShape]) }))];
+     for (const c of clubs) for (const idx of c.squad) career.players[idx] ??= freshRecord();
+   }
+   // Der Relegationsgegner verlässt den Spielstand wieder.
+@@ -560,7 +566,7 @@ export function nextSeason(career) {
+ function swapMembers(career, clubs, level, pickSquad) {
+   const members = membersOf(career, level);
+   const ids = new Set(members.map((d) => d.id));
+-  const extras = new Set((EXTRA_CLUBS[level] ?? []).map((e) => e.id));
++  const extras = new Set(isReal(career) ? [] : (EXTRA_CLUBS[level] ?? []).map((e) => e.id));
+   const out = [];
+   for (const c of clubs) {
+     if (c.human || extras.has(c.id) || ids.has(c.id)) out.push(c);
+@@ -577,6 +583,7 @@ function swapMembers(career, clubs, level, pickSquad) {
+ 
+ // Ligagröße geändert: Die zwei Zusatzvereine kommen dazu oder melden sich ab.
+ function resizeLeague(career, clubs, league, size, pick, notes) {
++  if (isReal(career)) return clubs; // alle Vereine stehen schon in der Vereinsliste (pyramid.js growLeagues)
+   const extras = EXTRA_CLUBS[league.level] ?? [];
+   const wanted = new Set(leagueClubs(league, size).map((c) => c.id));
+   const out = [];
+diff --git a/src/career/clubchange.js b/src/career/clubchange.js
+index 82a4df8..d43170d 100644
+--- a/src/career/clubchange.js
++++ b/src/career/clubchange.js
+@@ -20,7 +20,7 @@ import { facilities } from './facilities.js';
+ import { setSeasonGoal } from './board.js';
+ import { board, TRUST } from './pressure.js';
+ import { chronicle } from './sagas.js';
+-import { ensureLeagues, syncOwnLeague } from './pyramid.js';
++import { closeGap, ensureLeagues, syncOwnLeague } from './pyramid.js';
+ import { clubChanged } from './privat.js';
+ import { quickScore, strength } from './pokal.js';
+ 
+@@ -165,6 +165,7 @@ export function moveTo(c, clubId, wanted, reason = 'summer') {
+   const { squad, human, ...oldDef } = old;
+   leagues[oldLevel] = leagues[oldLevel].filter((d) => d.id !== clubId).concat({ ...oldDef, tiers: old.tiers ?? { ok: 0.5, gut: 0.35, stark: 0.15 } });
+   leagues[level] = leagues[level].filter((d) => d.id !== clubId);
++  closeGap(c, oldLevel, level, old.id);
+   const { squad: s0, human: h0, ...neuDef } = def;
+   // Neue Liga: frische Kader für alle (wie beim Auf- und Abstieg in career.js nextSeason).
+   const league = LEAGUES[level];
+@@ -172,7 +173,7 @@ export function moveTo(c, clubId, wanted, reason = 'summer') {
+   const pick = squadPicker(createRng(hash(c.seed ?? 0, c.season ?? 1, 97, idHash(clubId))), used, (c.strength ?? 1) >= 3 ? level : null, proMap(c));
+   const shape = SQUAD_SHAPES[league.squadShape];
+   const size = c.leagueSize ?? 6;
+-  const extras = size >= 8 ? (EXTRA_CLUBS[level] ?? []).map((e) => localized(c, e, level, leagues)) : [];
++  const extras = size === 8 ? (EXTRA_CLUBS[level] ?? []).map((e) => localized(c, e, level, leagues)) : [];
+   const neu = { ...neuDef, human: true, squad: [...pick(neuDef.tiers, shape), ...family] };
+   const others = [...leagues[level], ...extras].map((d) => ({ ...d, human: false, squad: pick(d.tiers, shape) }));
+   const clubs = [neu, ...others];
+diff --git a/src/career/clubs.js b/src/career/clubs.js
+index 78f505f..2d26c90 100644
+--- a/src/career/clubs.js
++++ b/src/career/clubs.js
+@@ -458,7 +458,7 @@ export const EXTRA_CLUBS = {
+   ],
+ };
+ 
+-export const leagueClubs = (league, size = 6) => [...league.clubs, ...(size >= 8 ? EXTRA_CLUBS[league.level] ?? [] : [])];
++export const leagueClubs = (league, size = 6) => [...league.clubs, ...(size === 8 ? EXTRA_CLUBS[league.level] ?? [] : [])];
+ 
+ export const MAX_LEVEL = 8; // oberste Stufe alter Spielstände
+ // Profiligen: Karrieren mit career.pro reichen bis zur 1. Liga (Stufe 12; 2. und 1. Liga seit 2026-11-05).
+diff --git a/src/career/pyramid.js b/src/career/pyramid.js
+index c77fd94..f9a791d 100644
+--- a/src/career/pyramid.js
++++ b/src/career/pyramid.js
+@@ -5,7 +5,7 @@
+ // Die Ligen ohne den eigenen Verein haben je fünf Vereine (wie clubs.js); Zusatzvereine der großen Liga (EXTRA_CLUBS) gehören
+ // nur zur Liga des eigenen Vereins und steigen nicht.
+ import { lifted, niveauOf, TOP_NIVEAU } from '../sim/niveau.js';
+-import { clubNiveaus } from './career.js';
++import { clubNiveaus, humanClub } from './career.js';
+ import { tr } from '../core/i18n.js';
+ import { createRng } from '../core/rng.js';
+ import { PITCHES } from '../sim/pitch.js';
+@@ -13,10 +13,11 @@ import { EXTRA_CLUBS, LEAGUES, maxLevel } from './clubs.js';
+ import { poisson, QUICK, quickSlope } from './pokal.js';
+ import { leagueTitle, localized } from './verband.js';
+ import { cpuWaives } from './license.js';
++import { isReal, outsideClubs, realClubs, zones } from './realleagues.js';
+ 
+ const hashSeed = (...parts) => parts.reduce((h, p) => (Math.imul(h ^ p, 0x9e3779b1) + 0x7f4a7c15) >>> 0, 0x2545f491); // wie career.js
+ const stripSquad = ({ squad, human, ...def }) => def;
+-const isExtra = (level, id) => (EXTRA_CLUBS[level] ?? []).some((e) => e.id === id);
++const isExtra = (career, level, id) => !isReal(career) && (EXTRA_CLUBS[level] ?? []).some((e) => e.id === id); // echte Ligagröße: alle Vereine sind Stammvereine
+ 
+ // Vereinslisten anlegen (alte Spielstände, neue Karriere): die festen Listen, für die eigene Liga die tatsächlichen Gegner.
+ // Spielstände von vor der Pyramide nach oben (Stufen 6–8) bekommen die neuen Ligen dazu, mit gewähltem Verband regional benannt.
+@@ -25,7 +26,7 @@ export function ensureLeagues(career) {
+   career.leagues ??= {};
+   for (let l = 1; l <= maxLevel(career); l++) {
+     if (career.leagues[l]) continue;
+-    career.leagues[l] = l === own ? career.clubs.filter((c) => !c.human && !isExtra(l, c.id)).map(stripSquad) : LEAGUES[l].clubs.map((d) => localized(career, { ...d }, l, career.leagues));
++    career.leagues[l] = l === own ? career.clubs.filter((c) => !c.human && !isExtra(career, l, c.id)).map(stripSquad) : (isReal(career) ? realClubs(l) : LEAGUES[l].clubs).map((d) => localized(career, { ...d }, l, career.leagues));
+   }
+   return career.leagues;
+ }
+@@ -137,11 +138,13 @@ export function simTable(career, level, pool) {
+ 
+ // Saisonende: Auf- und Abstieg der CPU-Vereine zwischen allen Ligen. ownOrder: CPU-Vereine der eigenen Liga in Tabellenfolge.
+ // Gibt die Wechsel zurück ({ level, up, down } mit Vereinsnamen) – für Kreisblatt und Chronik.
+-export function cpuMoves(career, ownOrder, pool) {
++// ownRows: Tabelle der eigenen Liga mit dem eigenen Verein, ownMove: +1/−1/0 = eigener Auf-/Abstieg (nur echte Ligagrößen).
++export function cpuMoves(career, ownOrder, pool, ownRows = null, ownMove = 0) {
+   const leagues = ensureLeagues(career);
+   const own = career.level ?? 1;
+   const order = {};
+   for (let l = 1; l <= maxLevel(career); l++) order[l] = l === own ? ownOrder.filter((id) => leagues[l].some((d) => d.id === id)) : simTable(career, l, pool);
++  if (isReal(career)) return realMoves(career, order, ownRows, ownMove);
+   const moves = [];
+   for (let l = 1; l < maxLevel(career); l++) {
+     // Profiligen (license.js): Der Beste verzichtet manchmal auf den Aufstieg – dann geht der Nächste (nur ein Verzicht je Grenze).
+@@ -158,15 +161,155 @@ export function cpuMoves(career, ownOrder, pool) {
+   return moves;
+ }
+ 
++// --- Echte Ligagrößen (realleagues.js) -----------------------------------------------------------------------------------
++// An jeder Grenze l | l+1 gehen die letzten `down` von l+1 runter und die ersten `up` von l rauf, dazu die Relegation. Gibt es unten
++// mehrere Staffeln (down > up), kommen die übrigen Aufsteiger aus den Nachbarstaffeln (career.outside) und die übrigen Absteiger
++// gehen dorthin. Der eigene Verein belegt wie jeder andere einen Platz: Jede Liga behält so genau ihre Größe.
++export function ensureOutside(career) {
++  career.outside ??= {};
++  const taken = new Set([...Object.values(career.leagues ?? {}).flat(), ...career.clubs].map((d) => d.id)); // nach dem Umschalten der Ligagröße (growLeagues) spielt mancher schon bei uns
++  const known = () => ({ ...career.leagues, ...Object.fromEntries(Object.entries(career.outside).map(([k, v]) => [`o${k}`, v])) }); // vergebene Namen
++  for (let l = 1; l <= 9; l++) {
++    if (career.outside[l]) continue;
++    career.outside[l] = [];
++    for (const d of outsideClubs(l)) if (!taken.has(d.id)) career.outside[l].push(localized(career, { ...d }, l, known()));
++  }
++  return career.outside;
++}
++// Kaderstärke nach der Klassenmischung (nur zum Ordnen der Vereine einer Liga).
++export const tierPower = (d) => (d.tiers?.stark ?? 0) + 2 * (d.tiers?.dorfstar ?? 0) + 3 * (d.tiers?.superstar ?? 0) + 0.5 * (d.tiers?.gut ?? 0);
++
++// Einstellung „Ligagröße“ geändert, gilt ab der neuen Saison (career.js nextSeason). own: Stufe des eigenen Vereins in der neuen Saison.
++// Kurz → echt: Jede Liga wird mit ihren übrigen Vereinen aufgefüllt; keiner, der schon irgendwo spielt, kommt doppelt.
++export function growLeagues(career, own) {
++  const leagues = ensureLeagues(career);
++  const listed = new Set([...Object.values(leagues).flat(), humanClub(career)].map((d) => d.id));
++  for (let l = 1; l <= maxLevel(career); l++) {
++    const want = zones(career, l).size - (l === own ? 1 : 0);
++    for (const d of [...realClubs(l), ...(l <= 9 ? outsideClubs(l) : [])]) {
++      if (leagues[l].length >= want) break;
++      if (listed.has(d.id)) continue;
++      listed.add(d.id);
++      const here = career.clubs.find((c) => c.id === d.id); // Zusatzvereine der kurzen Saison mit 8 spielen schon mit und gehören ab jetzt fest dazu
++      leagues[l].push(here ? stripSquad(here) : localized(career, { ...d }, l, leagues));
++    }
++  }
++}
++// Echt → kurz: fünf Vereine je Liga bleiben, zuerst die alten Stammvereine; die Zusatzvereine kommen wie bisher über clubs.js dazu.
++export function shrinkLeagues(career) {
++  const leagues = ensureLeagues(career);
++  const base = new Set(Object.values(LEAGUES).flatMap((L) => L.clubs.map((d) => d.id)));
++  const extra = new Set(Object.values(EXTRA_CLUBS).flat().map((d) => d.id));
++  for (const l of Object.keys(leagues)) leagues[l] = [...leagues[l]].filter((d) => !extra.has(d.id)).sort((a, b) => base.has(b.id) - base.has(a.id)).slice(0, 5);
++  delete career.outside;
++  delete career.cupSeeds;
++}
++// Vereinswechsel in eine andere Liga (clubchange.js), kurze Saison: Der neue Verein ist jetzt der eigene und fehlt seiner Liga als
++// Gegner, der alte ist in seiner Liga einer zu viel. Je Stufe dazwischen zieht deshalb ein Verein um eine Liga nach (nach oben der
++// stärkste, nach unten der schwächste; keep bleibt). Bei echten Ligagrößen zählt der eigene Verein mit – da geht es von selbst auf.
++export function closeGap(career, from, to, keep) {
++  if (isReal(career)) return;
++  const leagues = ensureLeagues(career);
++  const dir = Math.sign(to - from);
++  for (let l = from; l !== to; l += dir) {
++    const d = leagues[l].filter((x) => x.id !== keep).sort((a, b) => dir * (tierPower(b) - tierPower(a)))[0];
++    leagues[l] = leagues[l].filter((x) => x !== d);
++    leagues[l + dir] = leagues[l + dir].concat({ ...d, venue: venueFor(d.venue, l + dir) });
++  }
++}
++
++const OWN = '@'; // Platzhalter für den eigenen Verein in den Reihenfolgen
++function realMoves(career, order, ownRows, ownMove) {
++  const leagues = ensureLeagues(career);
++  const outside = ensureOutside(career);
++  const own = career.level ?? 1;
++  const top = maxLevel(career);
++  const rng = createRng(hashSeed(career.seed, career.season, 7333));
++  const rows = { ...order, [own]: ownRows ? ownRows.map((r) => (r.club.human ? OWN : r.club.id)) : [...order[own], OWN] };
++  career.cupSeeds = { season: career.season + 1, pros: [...(rows[12] ?? []), ...(rows[11] ?? [])].filter((id) => id !== OWN), third: (rows[10] ?? []).slice(0, 4).filter((id) => id !== OWN) }; // Feld des überregionalen Pokals (pokal.js)
++  const moves = [];
++  const goUp = {}; // Stufe → Kennungen, die von dort aufsteigen
++  const goDown = {}; // Stufe → Kennungen, die von dort absteigen
++  for (let l = 1; l < top; l++) {
++    const lo = zones(career, l);
++    const hi = zones(career, l + 1);
++    const ownUp = own === l && ownMove > 0;
++    const ownDown = own === l + 1 && ownMove < 0;
++    const list = rows[l].filter((id) => id !== OWN);
++    // Direkte Aufsteiger; wer verzichtet, macht Platz für den Nächsten (nur ein Verzicht je Grenze). Der eigene Verein steht mit seinem
++    // wirklichen Ausgang fest (Zulassung, Verzicht, Relegation – career.js nextSeason).
++    const waived = cpuWaives(career, l, list[0]) ? list[0] : null;
++    const pos = rows[l].filter((id) => id !== waived).indexOf(OWN) + 1; // eigener Platz ohne den, der verzichtet
++    const direct = ownUp && pos <= lo.up;
++    const willing = list.filter((id) => id !== waived);
++    const up = willing.slice(0, lo.up - (direct ? 1 : 0));
++    const down = rows[l + 1].slice(hi.size - hi.down).filter((id) => id !== OWN);
++    // Relegation: Tauschen der Untere und der Obere die Plätze? Mit dem eigenen Verein entscheidet sein Spiel, sonst der Zufall – der
++    // Höherklassige hält zweimal von dreimal die Klasse (Spielwert).
++    const low = rows[l][lo.playUp - 1];
++    const high = rows[l + 1][hi.playDown - 1];
++    if (lo.playUp && hi.playDown) {
++      const other = career.relegation?.season === career.season ? career.relegation.clubId : null; // Gegner des eigenen Vereins
++      if (ownUp && !direct) down.push(other && !down.includes(other) ? other : high);
++      else if (ownDown && high === OWN) up.push(up.includes(other) || !other ? willing.find((id) => !up.includes(id)) : other);
++      else if (low !== OWN && high !== OWN && !down.includes(high) && rng.chance(1 / 3)) {
++        const next = willing.find((id) => !up.includes(id));
++        if (next) {
++          up.push(next);
++          down.push(high);
++        }
++      }
++    }
++    if (ownDown) down.push(OWN);
++    goUp[l] = { ids: ownUp ? [...up, OWN] : up, waived };
++    goDown[l + 1] = down;
++  }
++  // Erst alle Wechsel bestimmen, dann ausführen (jede Liga gibt nach oben und unten zugleich ab).
++  const defOf = (l, id) => leagues[l].find((d) => d.id === id);
++  const next = Object.fromEntries(Object.keys(rows).map((l) => [l, leagues[l].filter((d) => !goUp[l]?.ids.includes(d.id) && !goDown[l]?.includes(d.id))]));
++  for (let l = 1; l < top; l++) {
++    const ups = goUp[l].ids;
++    const downs = goDown[l + 1];
++    // Unsere Staffel nimmt so viele Absteiger auf, wie Aufsteiger sie abgibt; vor den Fremden kommen die aus unserer Gegend zurück.
++    const ours = Math.min(ups.length, downs.length);
++    const back = [...downs].sort((a, b) => (b === OWN) - (a === OWN) || homeLevel(b) - homeLevel(a));
++    const stay = back.slice(0, ours);
++    const away = back.slice(ours);
++    for (const id of ups) if (id !== OWN) next[l + 1].push({ ...defOf(l, id), venue: venueFor(defOf(l, id).venue, l + 1) });
++    for (const id of stay) if (id !== OWN) next[l].push({ ...defOf(l + 1, id), venue: venueFor(defOf(l + 1, id).venue, l) });
++    if (away.length && l <= 9) {
++      const pool = outside[l];
++      for (const id of away.splice(pool.length)) next[l + 1].push(defOf(l + 1, id)); // kein Nachrücker mehr da: bleibt drin
++      const guests = pool.map((d) => [rng.next(), d]).sort((a, b) => a[0] - b[0]).slice(0, away.length).map((x) => x[1]);
++      outside[l] = pool.filter((d) => !guests.includes(d)).concat(away.map((id) => ({ ...defOf(l + 1, id), venue: venueFor(defOf(l + 1, id).venue, l) })));
++      for (const d of guests) next[l + 1].push({ ...d, venue: venueFor(d.venue, l + 1) });
++    }
++    const name = (lv, id) => defOf(lv, id)?.name;
++    const upN = ups.filter((id) => id !== OWN).map((id) => name(l, id));
++    const downN = downs.filter((id) => id !== OWN).map((id) => name(l + 1, id));
++    if (upN.length || downN.length) moves.push({ level: l, up: upN.join(', '), down: downN.join(', '), upId: ups.find((id) => id !== OWN), downId: downs.find((id) => id !== OWN), many: true, ...(goUp[l].waived ? { waived: name(l, goUp[l].waived) } : {}) });
++  }
++  for (const l of Object.keys(next)) leagues[l] = next[l];
++  return moves;
++}
++// Vereine aus unserer Gegend steigen eher in unsere Staffel ab, die Vereine aus dem übrigen Land (bundespokal.js) in die Nachbarstaffel.
++const homeLevel = (id) => (/^(profi|ama)-/.test(id) ? 0 : 1);
++
++function manyNote(career, m) {
++  const league = leagueTitle(career, m.level + 1);
++  return (m.waived ? tr(`Kreisblatt: ${m.waived} verzichtet auf den Aufstieg – zu teuer. `, `District Gazette: ${m.waived} turn down promotion – too expensive. `) : tr('Kreisblatt: ', 'District Gazette: '))
++    + [m.up && tr(`Aufsteiger in die ${league}: ${m.up}.`, `Promoted to the ${league}: ${m.up}.`), m.down && tr(`Absteiger aus der ${league}: ${m.down}.`, `Relegated from the ${league}: ${m.down}.`)].filter(Boolean).join(' ');
++}
++
+ // Kreisblatt: Auf- und Absteiger rund um die Liga, in der der eigene Verein nächste Saison spielt.
+ export function movesNotes(career, moves, level) {
+   return moves
+     .filter((m) => m.level === level || m.level === level - 1)
+-    .map((m) => (m.waived ? tr(`Kreisblatt: ${m.waived} verzichtet auf den Aufstieg – zu teuer. `, `District Gazette: ${m.waived} turn down promotion – too expensive. `) : '') + tr(`Kreisblatt: ${m.up} steigt in die ${leagueTitle(career, m.level + 1)} auf, ${m.down} muss runter in die ${leagueTitle(career, m.level)}.`, `District Gazette: ${m.up} go up to the ${leagueTitle(career, m.level + 1)}, ${m.down} drop to the ${leagueTitle(career, m.level)}.`));
++    .map((m) => m.many ? manyNote(career, m) : (m.waived ? tr(`Kreisblatt: ${m.waived} verzichtet auf den Aufstieg – zu teuer. `, `District Gazette: ${m.waived} turn down promotion – too expensive. `) : '') + tr(`Kreisblatt: ${m.up} steigt in die ${leagueTitle(career, m.level + 1)} auf, ${m.down} muss runter in die ${leagueTitle(career, m.level)}.`, `District Gazette: ${m.up} go up to the ${leagueTitle(career, m.level + 1)}, ${m.down} drop to the ${leagueTitle(career, m.level)}.`));
+ }
+ 
+ // Nach dem Saisonwechsel: Die eigene Liga hält ihre Vereinsliste aus den tatsächlichen Gegnern (Fusionen, neue Vereine).
+ export function syncOwnLeague(career) {
+   const l = career.level ?? 1;
+-  ensureLeagues(career)[l] = career.clubs.filter((c) => !c.human && !isExtra(l, c.id)).map(stripSquad);
++  ensureLeagues(career)[l] = career.clubs.filter((c) => !c.human && !isExtra(career, l, c.id)).map(stripSquad);
+ }
+diff --git a/src/career/realleagues.js b/src/career/realleagues.js
+new file mode 100644
+index 0000000..fd4c3e9
+--- /dev/null
++++ b/src/career/realleagues.js
+@@ -0,0 +1,142 @@
++// Echte Ligagrößen (Nutzerwunsch 2026-12-28: „erhöhe die Teamanzahl, halte dich an die echte Ligenstruktur so gut es geht“).
++// career.leagueSize = REAL_LEAGUE heißt „wie in echt“: jede Liga hat ihre eigene Vereinszahl, der eigene Verein belegt einen dieser
++// Plätze, und die Ligen sind alle voll besetzt. 6 und 8 (kurze Saison) bleiben wählbar und laufen wie bisher (clubs.js, pyramid.js).
++//
++// Quellen (abgerufen 2026-12-28):
++//  - 1. und 2. Liga je 18: zwei direkte Absteiger, der 16. spielt Relegation gegen den Dritten der Liga darunter
++//    (https://www.bundesliga.com/de/bundesliga/news/bundesliga-alle-infos-zur-relegation-termin-modus-abstieg-aufstieg-3008).
++//  - 3. Liga 20: „Die ersten beiden Mannschaften steigen direkt auf“, der Dritte spielt Relegation, „die vier letztplatzierten Vereine
++//    steigen in die viertklassige Regionalliga ab“ (https://de.wikipedia.org/wiki/3._Fußball-Liga).
++//  - Regionalliga 18 je Staffel (docs/KONZEPT-PROFILIGEN.md); drei Absteiger wie im Grundsatz der Regionalliga Nord
++//    (https://www.diefalsche9.de/?p=55004) – in echt schwankt die Zahl mit den Absteigern aus der 3. Liga. Nur der Meister steigt auf.
++//  - Oberliga 18, Landes-, Bezirks- und Kreisliga je 16: überall drei Absteiger, unter der Oberliga steigt der Meister auf (Hamburger
++//    Fußball-Verband, Auf- und Abstiegsmodus Herren 2025/26,
++//    https://www.hfv.de/wp-content/uploads/2025/09/25-08-15-Auf-und-Abstiegsmodus-2025-2026-Herren-und-Ue-Bereich3.pdf). Ebenso
++//    Bezirksliga und Kreisliga A im Bezirk Stuttgart/Böblingen (16 Mannschaften, drei Absteiger,
++//    https://www.wuerttfv.de/app/uploads/2024/06/20250727_SBB_Abstiegsregelung-Herren-25-26.pdf); Kreisliga B: 48 Mannschaften in drei
++//    Staffeln (https://fvn.de/media/2025_26_auf-_u._abstiegsplan.pdf). Für die unterste Kreisklasse HERGELEITET: ebenfalls 16.
++//  - Freizeitliga 10: Spielwert (erfundene Liga ohne Vorbild).
++//  - Relegation Zweiter gegen den Platz über den Abstiegsrängen: unterhalb der Regionalliga wie bisher im Spiel (relegation.js).
++import { tr } from '../core/i18n.js';
++import { FIELD_AMATEURS, FIELD_PROS, PROFIS } from './bundespokal.js';
++import { EXTRA_CLUBS, LEAGUES } from './clubs.js';
++
++export const REAL_LEAGUE = 20;
++export const LEAGUE_SIZES = [6, 8, REAL_LEAGUE]; // Auswahl in den Einstellungen
++export const isReal = (c) => (c?.leagueSize ?? 6) >= REAL_LEAGUE;
++
++// Je Stufe: Vereine (mit dem eigenen), direkte Aufsteiger, Relegationsplatz nach oben, direkte Absteiger, Relegationsplatz nach unten.
++export const REAL_RULES = {
++  1: { size: 10, up: 1, playUp: 2, down: 0, playDown: null },
++  2: { size: 16, up: 1, playUp: 2, down: 3, playDown: 13 },
++  3: { size: 16, up: 1, playUp: 2, down: 3, playDown: 13 },
++  4: { size: 16, up: 1, playUp: 2, down: 3, playDown: 13 },
++  5: { size: 16, up: 1, playUp: 2, down: 3, playDown: 13 },
++  6: { size: 16, up: 1, playUp: 2, down: 3, playDown: 13 },
++  7: { size: 16, up: 1, playUp: 2, down: 3, playDown: 13 },
++  8: { size: 18, up: 1, playUp: null, down: 3, playDown: 15 },
++  9: { size: 18, up: 1, playUp: null, down: 3, playDown: null },
++  10: { size: 20, up: 2, playUp: 3, down: 4, playDown: null },
++  11: { size: 18, up: 2, playUp: 3, down: 2, playDown: 16 },
++  12: { size: 18, up: 0, playUp: null, down: 2, playDown: 16 },
++};
++
++// Auf- und Abstiegsplätze der Liga, in der ein Verein spielt – für alle Ligagrößen (kurze Saison: einer rauf, einer runter, dazwischen
++// der Zweite und der Vorletzte in der Relegation, wie seit jeher). n: Vereine in der Liga, top: oberste Liga der Karriere.
++export function zones(career, level = career.level ?? 1, n = career.clubs.length, top = career.pro ? 12 : 8) {
++  if (isReal(career)) return { ...REAL_RULES[level], ...(level >= top ? { up: 0, playUp: null } : {}) };
++  return { size: n, up: level < top ? 1 : 0, playUp: level < top ? 2 : null, down: level > 1 ? 1 : 0, playDown: level > 1 ? n - 1 : null };
++}
++// 'up' | 'playUp' | 'playDown' | 'down' | null für einen Tabellenplatz (1 = Erster).
++export function zoneOf(z, pos) {
++  if (pos <= z.up) return 'up';
++  if (pos === z.playUp) return 'playUp';
++  if (pos > z.size - z.down) return 'down';
++  return pos === z.playDown ? 'playDown' : null;
++}
++
++// --- Vereine ------------------------------------------------------------------------------------------------------------
++// Neue Vereine je Stufe: 'Kennung|Name|English name'. Alles erfunden (Kanal, Hafen, Schifffahrt), Kürzel und Trikots abgeleitet.
++const MORE = {
++  1: ['feierabend|Lokomotive Feierabend|Locomotive Quitting Time', 'sperrmuell|SG Sperrmüll 99|Bulky Waste 99'],
++  2: ['schilfgraben|SV Schilfgraben|Reedditch SV', 'kleinschleuse|TSV Kleinschleuse|Little Lock TSV', 'faehrhaus|FC Fährhaus II|Ferry House II', 'treidelberg|SuS Treidelberg|Towhill Sports', 'nebelwiese|DJK Nebelwiese|Mist Meadow Guild', 'pumpenhaus|SG Pumpenhaus|Pump House SG', 'kahnfeld|VfB Kahnfeld|Bargefield VfB', 'rangierhof|ESV Rangierhof|Shunting Yard Railway', 'brachland|Fortuna Brachland|Fallow Fortune'],
++  3: ['hechtsprung|TuS Hechtsprung|Pikeleap TuS', 'uferrand|SV Uferrand|Bankside SV', 'schleusentor|FC Schleusentor|Lockgate FC', 'weidenbrink|TSV Weidenbrink|Willowbrink TSV', 'kiesgrube|SpVgg Kiesgrube|Gravel Pit Athletic', 'libellenau|SC Libellenau|Dragonfly Meadow SC', 'torfstich|Germania Torfstich|Peat Cut Germania', 'aalreuse|SG Aalreuse|Eel Trap SG', 'spundwand|VfL Spundwand|Sheet Pile VfL'],
++  4: ['wasserturm|TSV Wasserturm|Water Tower TSV', 'drehbruecke|SV Drehbrücke|Swing Bridge SV', 'graureiher|FC Graureiher|Grey Heron FC', 'kanalwinkel|SuS Kanalwinkel|Canal Corner Sports', 'hebewerk|TuS Hebewerk|Boat Lift TuS', 'kohlenhafen|SC Kohlenhafen|Coal Harbour SC', 'flussaue|Concordia Flussaue|Riverside Concordia', 'eisvogel|SV Eisvogel 1919|Kingfisher 1919', 'ladekai|VfR Ladekai|Loading Quay Rovers'],
++  5: ['stauwehr|FC Stauwehr|Weir FC', 'mastbaum|SV Mastbaum|Mastpole SV', 'kanalkreuz|TSV Kanalkreuz|Canal Cross TSV', 'speicher|SC Getreidespeicher 09|Granary 09', 'flussmitte|SpVgg Flussmitte|Midstream Athletic', 'zollhafen|Blau-Gelb Zollhafen|Customs Harbour Blues', 'rammbock|TuS Rammbock|Battering Ram TuS', 'reiherhorst|FV Reiherhorst|Heronry FV', 'lastkahn|VfB Lastkahn|Cargo Barge VfB'],
++  6: ['hochwasser|SV Hochwasser 1908|High Water 1908', 'trockendock|FC Trockendock|Dry Dock FC', 'kanalufer|TSV Kanalufer|Canalside TSV', 'schiffswinde|SC Schiffswinde|Windlass SC', 'kettenhafen|Fortuna Kettenhafen|Chain Harbour Fortune', 'ziegelkahn|SpVgg Ziegelkahn|Brick Barge Athletic', 'strandgut|TuS Strandgut|Driftwood TuS', 'deichkrone|VfL Deichkrone|Dyke Crown VfL', 'backbord|SG Backbord|Port Side SG'],
++  7: ['steuerbord|Borussia Steuerbord|Starboard Borussia', 'peilturm|FC Peilturm|Bearing Tower FC', 'takelage|SV Takelage|Rigging SV', 'flutgraben|TSV Flutgraben|Flood Ditch TSV', 'ankerkette|SC Ankerkette|Anchor Chain SC', 'hafenlicht|VfR Hafenlicht|Harbour Light Rovers', 'werfthalle|TuS Werfthalle|Shipyard Hall TuS', 'kielwasser|FSV Kielwasser|Wakewater FSV', 'gezeitenhof|SpVgg Gezeitenhof|Tidal Yard Athletic'],
++  8: ['sturmwarnung|SV Sturmwarnung|Gale Warning SV', 'kompassrose|FC Kompassrose|Compass Rose FC', 'brandungshoehe|TSV Brandungshöhe|Surf Heights TSV', 'nordkai|SC Nordkai 1904|North Quay 1904', 'schiffsglocke|VfB Schiffsglocke|Ship Bell VfB', 'wellental|Viktoria Wellental|Wave Valley Victoria', 'tiefgang|SpVgg Tiefgang|Deep Draught Athletic', 'kapitaenshoehe|FSV Kapitänshöhe|Captain Heights FSV', 'heringshafen|TuS Heringshafen|Herring Harbour TuS', 'flaggenberg|Eintracht Flaggenberg|Flaghill United', 'eisbrecher|SV Eisbrecher|Icebreaker SV'],
++  9: ['hochsee|FC Hochsee 1901|High Seas 1901', 'passatwind|SV Passatwind|Trade Wind SV', 'leuchtbake|SC Leuchtbake|Light Beacon SC', 'schoner|VfL Schoner 1913|Schooner 1913', 'fahrwasser|Eintracht Fahrwasser|Fairway United', 'kranbruecke|TSV Kranbrücke|Crane Bridge TSV', 'klueverbaum|SpVgg Klüverbaum|Jib Boom Athletic', 'steinmole|FC Steinmole|Stone Pier FC', 'frachthof|Borussia Frachthof|Freight Yard Borussia', 'schlickhafen|TuS Schlickhafen|Silt Harbour TuS'],
++};
++// Vereine der Nachbarstaffeln (gleiche Stufe, andere Gegend): Nur einer der Absteiger landet in unserer Staffel, und neben unserem
++// Meister steigen die Meister der Nachbarstaffeln auf. Stufen 7–9: die Amateure des überregionalen Pokals (bundespokal.js).
++const OUTSIDE = {
++  1: ['rasenlatscher|Rasenlatscher 97|Turf Shufflers 97', 'graetsche|FC Grätsche|Slide Tackle FC', 'thekenkicker|Thekenkicker Südkanal|South Canal Bar Kickers'],
++  2: ['brennnessel|SV Brennnessel|Stinging Nettle SV', 'maulwurf|TSV Maulwurfshügel|Molehill TSV', 'stoppelfeld|FC Stoppelfeld|Stubblefield FC'],
++  3: ['rapsfeld|SG Rapsfeld|Rapeseed SG', 'froschteich|TuS Froschteich|Frogpond TuS', 'apfelkahn|SV Apfelkahn|Apple Barge SV'],
++  4: ['hagebutte|SC Hagebutte|Rosehip SC', 'kiefernmoor|VfB Kiefernmoor|Pinemoor VfB', 'regenfass|SV Regenfass|Rain Barrel SV'],
++  5: ['nachtigall|FC Nachtigallental|Nightingale Vale FC', 'fuchsbrueck|TSV Fuchsbrück|Foxbridge TSV', 'sumpfdotter|SpVgg Sumpfdotter|Marsh Marigold Athletic'],
++  6: ['schwarzerle|SV Schwarzerle|Black Alder SV', 'haselkoppel|TuS Haselkoppel|Hazel Paddock TuS', 'rohrkolben|FC Rohrkolben|Bulrush FC'],
++};
++
++// Kürzel: Vereinsform und Ort (SV Schilfgraben → SSC); in einer Liga eindeutig (tests/realleagues.test.js).
++function shortOf(name) {
++  const words = name.replace(/\s\d+$|\sII$/, '').split(/[\s-]+/);
++  return (words.length > 2 ? words.slice(0, 3).map((w) => w[0]).join('') : words[1] ? words[0][0] + words[1].slice(0, 2) : words[0].slice(0, 3)).toUpperCase();
++}
++// Trikots: gedeckte Farben und Muster aus der Liste der übrigen Vereine, fest je Eintrag.
++const SHIRTS = [0x2f6f73, 0xc8352f, 0x1f3a6b, 0xe0b020, 0x3a7d44, 0x6a2c8c, 0xe8742a, 0xf2efe6, 0x7a1f3d, 0x2a6f97, 0x5a6e2f, 0x8a5a2b, 0x9bb7d4, 0x1f8a8a, 0x3b4a8f, 0xd8c690];
++const SECONDS = [0xf2efe6, 0x1c1c1c, 0xe3c35a, 0xf2efe6, 0x1f2a44];
++const PATTERNS = ['uni', 'streifen', 'schulter', 'karo', 'brustring', 'haelften', 'schaerpe', 'uni', 'nadel', 'ringel', 'chevron'];
++const KEEPERS = [0xe0b020, 0x3fa05a, 0x6b2a8a, 0xd9822b, 0x2f6fb5];
++function autoKit(i) {
++  const shirt = SHIRTS[(i * 7) % SHIRTS.length];
++  const light = shirt === 0xf2efe6 || shirt === 0xd8c690 || shirt === 0xe0b020 || shirt === 0x9bb7d4;
++  const second = light ? [0x1c1c1c, 0x1f2a44, 0x7a1f3d][i % 3] : SECONDS[i % SECONDS.length];
++  const keeper = KEEPERS.filter((k) => k !== shirt)[i % 4];
++  return { kit: { shirt, shorts: i % 3 === 0 ? shirt : second, socks: i % 2 ? second : shirt, pattern: PATTERNS[i % PATTERNS.length], second }, keeperKit: { shirt: keeper, shorts: 0x1c1c1c, socks: keeper } };
++}
++
++const RANK = { ok: 0, gut: 1, stark: 2, dorfstar: 3, superstar: 4, legende: 5 };
++const score = (t) => Object.entries(t).reduce((s, [k, w]) => s + RANK[k] * w, 0);
++const mix = (a, b) => Object.fromEntries(Object.keys(RANK).map((k) => [k, +(((a[k] ?? 0) + (b[k] ?? 0)) / 2).toFixed(3)]).filter(([, w]) => w > 0));
++// Kadermischung: das Mittel zweier benachbarter Stammvereine derselben Liga, reihum vom schwächsten bis zum stärksten – so bleibt die
++// Spreizung der Liga dieselbe wie bisher (career.js clubNiveaus ordnet nach dem Rang unter den Stammvereinen ein).
++const PAIR = [[2, 2], [1, 2], [2, 3], [0, 1], [3, 4], [1, 1], [3, 3], [0, 0], [4, 4]];
++function tiersFor(level, i) {
++  const base = LEAGUES[level].clubs.map((c) => c.tiers).sort((a, b) => score(a) - score(b));
++  const [a, b] = PAIR[i % PAIR.length];
++  return mix(base[a], base[b]);
++}
++const venueAt = (level, i) => LEAGUES[level].clubs[i % LEAGUES[level].clubs.length].venue;
++const build = (level, i, id, name, kit = null, short = shortOf(name)) => ({ id, name, short, venue: venueAt(level, i), ...(kit ?? autoKit(level * 5 + i)), tiers: tiersFor(level, i) });
++const parse = (level, line, i) => {
++  const [id, de, en] = line.split('|');
++  return build(level, i, `e${level}-${id}`, tr(de, en));
++};
++
++// Die 36 Profis des überregionalen Pokals (bundespokal.js) füllen die Ligen, die es nur einmal im Land gibt: elf Erst-, elf
++// Zweitligisten, dreizehn Drittligisten und einer in unserer Regionalliga.
++function pros(level) {
++  const all = FIELD_PROS();
++  const erst = all.filter((p) => p.klass === 'erst');
++  const zweit = all.filter((p) => p.klass === 'zweit');
++  const rest = [...erst.slice(11), ...zweit.slice(11)];
++  const list = level === 12 ? erst.slice(0, 11) : level === 11 ? zweit.slice(0, 11) : level === 10 ? rest.slice(0, 13) : level === 9 ? rest.slice(13) : [];
++  return list.map((p, i) => {
++    const known = PROFIS.find((x) => x.id === p.id);
++    return build(level, i, p.id, p.name, known ? { kit: known.kit, keeperKit: known.keeperKit } : null, p.short);
++  });
++}
++
++const cache = new Map();
++// Alle Vereine einer Liga in echter Größe: Stammvereine, die zwei Zusatzvereine, neue Vereine und Pokal-Profis.
++export function realClubs(level) {
++  if (!cache.has(level)) cache.set(level, [...LEAGUES[level].clubs, ...EXTRA_CLUBS[level], ...pros(level), ...(MORE[level] ?? []).map((line, i) => parse(level, line, i))]);
++  return cache.get(level);
++}
++// Vereine der Nachbarstaffeln je Stufe (1–9).
++export function outsideClubs(level) {
++  if (level <= 6) return OUTSIDE[level].map((line, i) => parse(level, line, i + 20));
++  return FIELD_AMATEURS().filter((_, i) => i % 3 === 9 - level).map((a, i) => build(level, i + 20, a.id, a.name, null, a.short));
++}
+diff --git a/src/career/relegation.js b/src/career/relegation.js
+index d2334b2..b2d9c05 100644
+--- a/src/career/relegation.js
++++ b/src/career/relegation.js
+@@ -9,15 +9,16 @@ import { PITCHES } from '../sim/pitch.js';
+ import { shootoutScore } from '../sim/shootout.js';
+ import { subRuleFor } from '../sim/squad.js';
+ import { LEAGUES, maxLevel } from './clubs.js';
+-import { championWaives, promotionBlock } from './license.js';
+-import { humanClub, proMap, resolveKits, simulateSync, squadPicker, SQUAD_SHAPES, table, takenIndices, teamForMatch } from './career.js';
++import { championWaives, cpuWaives, promotionBlock } from './license.js';
++import { getPool, humanClub, proMap, resolveKits, simulateSync, squadPicker, SQUAD_SHAPES, table, takenIndices, teamForMatch } from './career.js';
+ import { adjustMood } from './events.js';
+ import { applyWeather, rollWeather } from './weather.js';
+ import { coachAway, isCoach } from './personal.js';
+ import { isBanned } from './suspensions.js';
+ import { chronicle } from './sagas.js';
+-import { membersOf } from './pyramid.js';
++import { membersOf, simTable, tierPower } from './pyramid.js';
+ import { applyReferee, recordReferee } from './referees.js';
++import { isReal, zones } from './realleagues.js';
+ import { addRivalry, PLAYOFF } from './rivals.js';
+ import { leagueTitle } from './verband.js';
+ 
+@@ -29,21 +30,34 @@ export function relegationNeeded(career) {
+   const rows = table(career);
+   const pos = rows.findIndex((r) => r.club.human) + 1;
+   // Profiligen (license.js): Verzichtet der Meister, steigt der Zweite direkt auf; ohne Zulassung oder bei Verzicht keine Relegation.
+-  if (pos === 2 && level < maxLevel(career) && !championWaives(career, rows) && !promotionBlock(career)) return { kind: 'up', level, other: level + 1 };
+-  if (pos === rows.length - 1 && level > 1) return { kind: 'stay', level, other: level - 1 };
++  const z = zones(career);
++  if (pos === z.playUp && level < maxLevel(career) && !championWaives(career, rows) && !promotionBlock(career)) return { kind: 'up', level, other: level + 1 };
++  if (pos === z.playDown) return { kind: 'stay', level, other: level - 1 };
+   return null;
+ }
+ 
+ export const relegationOf = (career) => (career.relegation?.season === career.season ? career.relegation : null);
+ 
++// Gegner in echter Ligagröße: der Verein auf dem Relegationsplatz der anderen Liga (dieselbe Tabelle, nach der am Saisonende auf- und
++// abgestiegen wird – pyramid.js simTable). Kurze Saison: wie bisher der schwächste oben bzw. der stärkste unten.
++function opponentFor(career, need) {
++  const members = membersOf(career, need.other); // aktuelle Vereinsliste (pyramid.js)
++  if (isReal(career)) {
++    const z = zones(career, need.other);
++    const order = simTable(career, need.other, getPool());
++    const id = need.kind === 'up' ? order[z.playDown - 1] : order.filter((x, i) => i > 0 || !cpuWaives(career, need.other, x))[z.playUp - 1];
++    return members.find((d) => d.id === id);
++  }
++  const sorted = [...members].sort((a, b) => tierPower(a) - tierPower(b));
++  return need.kind === 'up' ? sorted[0] : sorted[sorted.length - 1];
++}
++
+ // Gegner anlegen: beim Aufstiegsspiel der schwächste Verein der Liga darüber
+ // (der „Vorletzte"), beim Klassenerhalt der stärkste von unten (der „Zweite").
+ export function startRelegation(career) {
+   const need = relegationNeeded(career);
+   if (!need || relegationOf(career)) return relegationOf(career);
+-  const strength = (c) => (c.tiers.stark ?? 0) + 2 * (c.tiers.dorfstar ?? 0) + 3 * (c.tiers.superstar ?? 0) + 0.5 * (c.tiers.gut ?? 0);
+-  const sorted = [...membersOf(career, need.other)].sort((a, b) => strength(a) - strength(b)); // aktuelle Vereinsliste (pyramid.js)
+-  const def = need.kind === 'up' ? sorted[0] : sorted[sorted.length - 1];
++  const def = opponentFor(career, need);
+   const rng = createRng((career.seed * 977 + career.season * 31) >>> 0);
+   const used = takenIndices(career); // auch Alte Herren, Nachbarligen, Pokalgäste
+   const squad = squadPicker(rng, used, (career.strength ?? 1) >= 3 ? need.other : null, proMap(career))(def.tiers, SQUAD_SHAPES[LEAGUES[Math.max(need.level, need.other)].squadShape]);
+diff --git a/src/career/verband.js b/src/career/verband.js
+index e3ea9b5..ffbea02 100644
+--- a/src/career/verband.js
++++ b/src/career/verband.js
+@@ -7,6 +7,7 @@
+ // Bezirksname: weiter der erfundene „Kanal“-Bezirk – keine echten Kreise oder Orte, Verbandsnamen nur als Region, ohne Kürzel.
+ import { tr } from '../core/i18n.js';
+ import { LEAGUES, maxLevel } from './clubs.js';
++import { isReal } from './realleagues.js';
+ import { NIVEAU_TARGET, PRO_TARGET } from '../sim/niveau.js';
+ 
+ // tiers: [Stufe 2, Stufe 3, Stufe 4, Stufe 5]; upper: [Stufe 6, Stufe 7, Stufe 8] = 7., 6. und 5. Liga (Oberliga), aus derselben
+@@ -72,6 +73,8 @@ export const verbandLeagues = (career) => Array.from({ length: maxLevel(career)
+ // (Wunschliste des Nutzers: -ing/-hofen in Bayern, -büttel/-stedt im Norden, -rode/-hagen in Niedersachsen und Hessen, -itz/-ow
+ // im Osten, -scheid/-rath im Rheinland). So bleiben die Orte erfunden. Vereinsformen je Region: Spielwerte nach dem Wunsch.
+ const STEMS = ['Schleusen', 'Pegel', 'Wehr', 'Düker', 'Kahn', 'Bojen', 'Poller', 'Anker', 'Kran', 'Treidel', 'Molen', 'Werft', 'Fähr', 'Lotsen', 'Pump', 'Kanal', 'Hafen', 'Ufer'];
++// Echte Ligagrößen brauchen rund 130 Orte statt 50: weitere Stämme derselben Art (erfunden).
++const MORE_STEMS = ['Schilf', 'Reiher', 'Ried', 'Damm', 'Brücken', 'Deich', 'Tau', 'Netz', 'Segel', 'Ruder', 'Kiel', 'Mast', 'Boots', 'Fischer', 'Mühlen', 'Sand', 'Kies', 'Weiden', 'Erlen', 'Otter', 'Hecht', 'Schleien', 'Torf', 'Moor', 'Sumpf', 'Flut', 'Strom', 'Graben', 'Brunnen', 'Quell'];
+ const REGION_STYLE = {
+   sued: { endings: ['hofen', 'ing', 'ach', 'kirchen'], forms: ['TSV', 'SpVgg', 'FC', 'SV', 'DJK'], extra: ['', '', 'Eintracht'] },
+   bw: { endings: ['ingen', 'weiler', 'hausen', 'bach'], forms: ['TSV', 'SV', 'FV', 'VfR', 'SpVgg'], extra: ['', '', 'Germania'] },
+@@ -88,9 +91,10 @@ const hashStr = (str) => [...str].reduce((h, ch) => (Math.imul(h ^ ch.charCodeAt
+ export function regionalName(career, def, used = new Set()) {
+   const style = REGION_STYLE[REGION_OF[career?.verband]];
+   if (!style) return null;
++  const stems = isReal(career) ? [...STEMS, ...MORE_STEMS] : STEMS;
+   for (let k = 0; k < 50; k++) {
+     const h = hashStr(`${def.id}:${career.verband}:${k}`);
+-    const place = STEMS[h % STEMS.length] + style.endings[(h >>> 5) % style.endings.length];
++    const place = stems[h % stems.length] + style.endings[(h >>> 5) % style.endings.length];
+     const form = style.forms[(h >>> 9) % style.forms.length];
+     const extra = style.extra[(h >>> 13) % style.extra.length];
+     const year = (h >>> 17) % 3 === 0 ? ` ${1890 + ((h >>> 19) % 40)}` : '';
+@@ -107,11 +111,15 @@ export function regionalName(career, def, used = new Set()) {
+   return null;
+ }
+ 
++// Stufen mit regionalen Namen: ab der untersten Kreisklasse; bei echten Ligagrößen nur bis zur Regionalliga – 3., 2. und 1. Liga gibt
++// es einmal im ganzen Land, dort (und im überregionalen Pokal) behalten die Vereine ihre Namen.
++const regional = (career, level) => level >= 2 && (!isReal(career) || level <= 9);
++
+ // Alle CPU-Vereine ab Stufe 2 regional benennen (Freizeitliga: Hobbynamen bleiben). Läuft bei der Wahl des Verbands.
+ export function localizeClubs(career, leagues) {
+   const used = new Set();
+   const rename = (d, level) => {
+-    if (level < 2 || d.human) return;
++    if (!regional(career, level) || d.human) return;
+     const r = regionalName(career, d, used);
+     if (r) Object.assign(d, r);
+   };
+@@ -135,7 +143,7 @@ export function usedNames(career, leagues) {
+   return used;
+ }
+ // Regionaler Name für einen später dazukommenden CPU-Verein (Stufe ≥ 2, nur mit gewähltem Verband).
+-export const localized = (career, def, level, leagues) => (career.verband && level >= 2 ? { ...def, ...(regionalName(career, def, usedNames(career, leagues)) ?? {}) } : def);
++export const localized = (career, def, level, leagues) => (career.verband && regional(career, level) ? { ...def, ...(regionalName(career, def, usedNames(career, leagues)) ?? {}) } : def);
+ 
+ // Anzeige „Stärke · Niveau“ (Konzept Spielerstärke 10, Entscheid „Zahl und Liganiveau“): Zu welcher Liga passt eine Stärke? Gemessen an
+ // den Zielwerten des Stärkemodells 3 (sim/niveau.js NIVEAU_TARGET, darüber pokal.js PRO_TARGET); Grenze ist jeweils die Mitte zwischen
+diff --git a/tests/realleagues.test.js b/tests/realleagues.test.js
+new file mode 100644
+index 0000000..4a83ee9
+--- /dev/null
++++ b/tests/realleagues.test.js
+@@ -0,0 +1,131 @@
++// Echte Ligagrößen (realleagues.js): Vereine, Auf- und Abstieg, Relegation, Umschalten der Ligagröße, Vereinswechsel (pyramid.js closeGap).
++import { describe, expect, it } from 'vitest';
++import { createCareer, finishRound, humanClub, nextSeason, seasonOver, setVerband, table } from '../src/career/career.js';
++import { moveTo } from '../src/career/clubchange.js';
++import { ensureLeagues, ensureOutside } from '../src/career/pyramid.js';
++import { REAL_LEAGUE, REAL_RULES, outsideClubs, realClubs, zoneOf, zones } from '../src/career/realleagues.js';
++import { relegationNeeded, startRelegation } from '../src/career/relegation.js';
++
++const LEVELS = Object.keys(REAL_RULES).map(Number);
++const double = (list) => list.filter((x, i) => list.indexOf(x) !== i);
++
++// Ganze Saison in fester Reihenfolge; der eigene Verein landet auf Platz `myPos`.
++function finishAt(c, myPos) {
++  const cpu = c.clubs.filter((x) => !x.human).map((x) => x.id);
++  const order = [...cpu.slice(0, myPos - 1), humanClub(c).id, ...cpu.slice(myPos - 1)];
++  const rank = Object.fromEntries(order.map((id, i) => [id, i]));
++  while (!seasonOver(c)) {
++    for (const f of c.fixtures[c.round]) f.result ??= rank[f.home] < rank[f.away] ? { home: 2, away: 0 } : { home: 0, away: 2 };
++    finishRound(c);
++  }
++  expect(table(c).findIndex((r) => r.club.human) + 1).toBe(myPos);
++}
++// Jede Liga voll besetzt, kein Verein und kein Name doppelt, Spielplan passend.
++function complete(c) {
++  const leagues = ensureLeagues(c);
++  const real = c.leagueSize === REAL_LEAGUE;
++  for (const l of LEVELS) expect(leagues[l].length, `Stufe ${l}`).toBe(real ? REAL_RULES[l].size - (l === c.level ? 1 : 0) : 5);
++  const n = real ? REAL_RULES[c.level].size : c.leagueSize;
++  expect(c.clubs).toHaveLength(n);
++  expect(c.fixtures).toHaveLength(2 * (n - 1));
++  expect(double(Object.values(leagues).flat().map((d) => d.id))).toEqual([]);
++  expect(Object.values(leagues).flat().map((d) => d.id)).not.toContain(humanClub(c).id);
++  expect(double(c.clubs.map((d) => d.name))).toEqual([]);
++}
++
++describe('Vereine und Regeln', () => {
++  it('jede Liga ist voll, Namen und Kennungen sind eindeutig, Kürzel je Liga auch', () => {
++    for (const l of LEVELS) {
++      expect(realClubs(l)).toHaveLength(REAL_RULES[l].size - (l === 1 ? 1 : 0)); // Freizeitliga: der eigene Verein ist der zehnte
++      expect(double(realClubs(l).map((d) => d.short)), `Stufe ${l}`).toEqual([]);
++    }
++    const all = [...LEVELS.flatMap(realClubs), ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap(outsideClubs)];
++    expect(double(all.map((d) => d.id))).toEqual([]);
++    expect(double(all.map((d) => d.name))).toEqual([]);
++    for (const d of all) expect(Object.values(d.tiers).reduce((a, b) => a + b, 0), d.name).toBeCloseTo(1, 1);
++  });
++
++  it('jede Grenze hat Auf- und Absteiger; wo es nur eine Liga im Land gibt, gehen genauso viele rauf wie runter', () => {
++    for (const l of LEVELS.slice(0, -1)) {
++      const lo = REAL_RULES[l];
++      const hi = REAL_RULES[l + 1];
++      expect(lo.up).toBeGreaterThan(0);
++      expect(hi.down).toBeGreaterThanOrEqual(lo.up);
++      expect(Boolean(lo.playUp)).toBe(Boolean(hi.playDown)); // Relegation hat immer zwei Seiten
++      if (l >= 10) expect(hi.down).toBe(lo.up);
++    }
++    const z = zones({ leagueSize: REAL_LEAGUE, level: 11, pro: true, clubs: [] });
++    expect([1, 2, 3, 4, 15, 16, 17, 18].map((p) => zoneOf(z, p))).toEqual(['up', 'up', 'playUp', null, null, 'playDown', 'down', 'down']);
++    const small = zones({ leagueSize: 8, level: 3, pro: true, clubs: new Array(8) });
++    expect([1, 2, 3, 6, 7, 8].map((p) => zoneOf(small, p))).toEqual(['up', 'playUp', null, null, 'playDown', 'down']); // kurze Saison wie bisher
++  });
++});
++
++describe('Saisonwechsel in echter Größe', () => {
++  it('Meister der Freizeitliga steigt auf, in der Kreisklasse geht es als Vorletzter wieder runter – alle Ligen bleiben voll', () => {
++    const c = createCareer({ seed: 7, leagueSize: REAL_LEAGUE });
++    complete(c);
++    expect(c.clubs).toHaveLength(10);
++    finishAt(c, 1);
++    nextSeason(c);
++    expect(c.level).toBe(2);
++    complete(c);
++    finishAt(c, 15);
++    nextSeason(c);
++    expect(c.level).toBe(1);
++    complete(c);
++    for (let l = 1; l <= 9; l++) expect(ensureOutside(c)[l]).toHaveLength(l <= 6 ? 3 : 9); // Nachbarstaffeln geben so viele ab, wie sie bekommen
++  });
++
++  it('Relegation: Gegner ist der Verein auf dem Relegationsplatz, nach einem Sieg tauschen beide die Liga', () => {
++    const up = createCareer({ seed: 7, leagueSize: REAL_LEAGUE });
++    finishAt(up, 2);
++    expect(relegationNeeded(up)).toMatchObject({ kind: 'up', other: 2 });
++    const r = startRelegation(up);
++    expect(ensureLeagues(up)[2].map((d) => d.id)).toContain(r.clubId);
++    Object.assign(r, { done: true, won: true });
++    nextSeason(up);
++    expect(up.level).toBe(2);
++    complete(up);
++    expect(ensureLeagues(up)[2].map((d) => d.id)).not.toContain(r.clubId);
++
++    finishAt(up, 13);
++    expect(relegationNeeded(up)).toMatchObject({ kind: 'stay', other: 1 });
++    const s = startRelegation(up);
++    Object.assign(s, { done: true, won: false });
++    nextSeason(up);
++    expect(up.level).toBe(1);
++    complete(up);
++    expect(ensureLeagues(up)[2].map((d) => d.id)).toContain(s.clubId);
++  });
++
++  it('Ligagröße umstellen: von acht auf echt und zurück, Verband mit regionalen Namen', () => {
++    const c = createCareer({ seed: 12, leagueSize: 8 });
++    setVerband(c, 'bayern');
++    finishAt(c, 4);
++    c.nextLeagueSize = REAL_LEAGUE;
++    nextSeason(c);
++    complete(c);
++    const names = Object.values(ensureLeagues(c)).flat().map((d) => d.name);
++    expect(double(names)).toEqual([]);
++    finishAt(c, 5);
++    c.nextLeagueSize = 8;
++    nextSeason(c);
++    complete(c);
++  });
++});
++
++describe('Vereinswechsel in eine andere Liga', () => {
++  it('beide Ligen behalten ihre Vereinszahl (früher hatte die neue einen zu wenig, die alte einen zu viel)', () => {
++    for (const leagueSize of [6, 8, REAL_LEAGUE]) {
++      const c = createCareer({ seed: 5, leagueSize });
++      for (const to of [4, 9, 2]) {
++        const target = ensureLeagues(c)[to][1].id;
++        expect(moveTo(c, target, to)).toBeTruthy();
++        expect(c.level).toBe(to);
++        expect(humanClub(c).id).toBe(target);
++        complete(c);
++      }
++    }
++  });
++});
+-- 
+2.43.0
+

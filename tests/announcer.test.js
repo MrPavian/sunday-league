@@ -47,4 +47,19 @@ describe('Stadionsprecher', () => {
       expect(l.after).toContain(l.call);
     }
   });
+
+  it('Aufstellung, Karten und Nachspielzeit: nur für die Stimme, weil das Spiel sie schon einblendet', () => {
+    const m = createMatch({ seed: 7, pitch: PITCHES.grossfeld, human: false, duration: 120 });
+    m.crowd = 300;
+    const pa = createAnnouncer(m, 7);
+    const [home, away] = pa.lineups();
+    for (const [t, text] of [[0, home], [1, away]]) for (const p of m.players.filter((x) => x.team === t)) expect(text).toContain(p.name.split(' ').at(-1));
+    const p = m.players[3];
+    const lines = pa.feed([{ type: 'card', color: 'red', playerId: p.id }, { type: 'added_time', half: 1, minutes: 1 }, { type: 'added_time', half: 2, minutes: 4 }]);
+    expect(lines.map((l) => l.kind)).toEqual(['welcome', 'lineup', 'card', 'added', 'added']);
+    expect(lines.filter((l) => !l.voice).map((l) => l.kind)).toEqual(['welcome']);
+    expect(lines[2].text).toBe(`Rote Karte für ${p.name}, ${m.teams[p.team].name}.`);
+    expect(lines[3].text).toMatch(/eine Minute/);
+    expect(lines[4].text).toMatch(/4 Minuten/);
+  });
 });

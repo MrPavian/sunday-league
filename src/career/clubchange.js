@@ -5,9 +5,9 @@
 // der Spieler –, kommt mit. Die bisherige Vereinsgeschichte steht in career.pastClubs.
 // Startkasse und Grundausstattung des neuen Vereins nach Liga sind Spielwerte.
 // Ligaübergreifend (ROADMAP 11.17 Punkt 2, 2026-11-06): Im Sommer kommen Anfragen aus der Liga darüber für erfolgreiche Trainer
-// (summerOffers), nach einer Entlassung im Sommer auch eine aus der Liga darunter (pressure.js). Der Wechsel in eine andere Liga
-// geht nur zum Saisonstart (moveTo): Die neue Liga bekommt frische Kader und einen neuen Spielplan, der alte Verein spielt als
-// CPU-Verein in seiner Liga weiter.
+// (summerOffers), nach einer Entlassung auch eine aus der Liga darunter (pressure.js), seit 2026-12-28 auch mitten in
+// der Saison. moveTo: Die neue Liga bekommt frische Kader und einen neuen Spielplan (bisherige Spieltage: catchUp), der alte Verein
+// spielt als CPU-Verein in seiner Liga weiter.
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { clubById, humanClub, migrateCareer, proMap, roundRobin, seasonOver, squadPicker, SQUAD_SHAPES, startWeek, table, takenIndices } from './career.js';
@@ -22,9 +22,10 @@ import { board, TRUST } from './pressure.js';
 import { chronicle } from './sagas.js';
 import { ensureLeagues, syncOwnLeague } from './pyramid.js';
 import { clubChanged } from './privat.js';
+import { quickScore, strength } from './pokal.js';
 
 // Vereinsgebunden: wird beim Wechsel gelöscht und von migrateCareer frisch angelegt.
-export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
+export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'later', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
 const CLUB_FLAGS = ['derbyRival', 'unrest', 'poached', 'chatFeud', 'summerfest', 'anniversary', 'talentScout', 'pressWeeks', 'fans', 'waiveUp', 'derbyFair'];
 
 // Grundausstattung, die ein Verein dieser Liga schon hat (Spielwert): unten nichts, oben Stadion und Flutlicht.
@@ -43,7 +44,7 @@ export function takeOver(c, clubId) {
   const fired = board(c).fired;
   const old = humanClub(c);
   const neu = clubById(c, clubId);
-  if (fired?.away?.some((o) => o.id === clubId) && c.round === 0) return moveTo(c, clubId, fired.away.find((o) => o.id === clubId).level, fired.reason);
+  if (fired?.away?.some((o) => o.id === clubId)) return moveTo(c, clubId, fired.away.find((o) => o.id === clubId).level, fired.reason);
   if (!neu || neu.human || !fired?.offers.includes(clubId)) return false;
   // Alter Verein wird CPU-Verein; die eigene Figur nimmt man mit, wenn sie im Kader steht.
   const coachIdx = c.coach?.idx;
@@ -135,7 +136,7 @@ export const summerMove = (c) => (c.summerMove?.season === c.season ? c.summerMo
 // Übernimmt zum Saisonstart einen Verein einer anderen Liga (oder derselben: Sommerwechsel in der obersten Liga).
 // Gesucht wird der Verein dort, wo er jetzt spielt – er kann im Sommer selbst auf- oder abgestiegen sein.
 export function moveTo(c, clubId, wanted, reason = 'summer') {
-  if ((c.round ?? 0) !== 0 || seasonOver(c)) return false;
+  if (seasonOver(c)) return false;
   const leagues = ensureLeagues(c);
   const old = humanClub(c);
   const oldLevel = c.level ?? 1;
@@ -176,11 +177,23 @@ export function moveTo(c, clubId, wanted, reason = 'summer') {
   const others = [...leagues[level], ...extras].map((d) => ({ ...d, human: false, squad: pick(d.tiers, shape) }));
   const clubs = [neu, ...others];
   for (const club of clubs) for (const idx of club.squad) c.players[idx] ??= freshRecord();
+  const played = (c.round ?? 0) / Math.max(1, c.fixtures?.length ?? 1); // Anteil der Saison, der schon vorbei ist
   Object.assign(c, { level, league: leagueTitle(c, level), clubs, fixtures: roundRobin(clubs.map((x) => x.id), createRng(hash(c.seed ?? 0, c.season ?? 1, 96))) });
+  catchUp(c, played);
   syncOwnLeague(c);
   freshStart(c, old, neu, reason, welcomeText(c, neu, reason, level < oldLevel), oldLevel);
   news(c, old, neu);
   return true;
+}
+
+// Wechsel mitten in der Saison: Die neue Liga ist genauso weit wie die alte. Ihre bisherigen Spieltage kommen aus dem Schnellmodell
+// der Pokale (pokal.js quickScore), der neue Verein hat sie ohne dich gespielt.
+function catchUp(c, played) {
+  c.round = Math.min(c.fixtures.length - 1, Math.round(played * c.fixtures.length));
+  const rng = createRng(hash(c.seed ?? 0, c.season ?? 1, 95, c.level));
+  const n = LEAGUES[c.level].format ?? 7;
+  const str = Object.fromEntries(c.clubs.map((x) => [x.id, strength(c, x, n)]));
+  for (const f of c.fixtures.slice(0, c.round).flat()) f.result = quickScore(c, str[f.home], str[f.away], rng);
 }
 
 const welcomeText = (c, neu, reason, down = false) => (down

@@ -2,7 +2,7 @@
 // Spiel „gesehen“; Spiel anschauen und Bolzplatz kosten eine Aktion und gehen einmal je Woche.
 import { describe, expect, it } from 'vitest';
 import { createCareer, currentFixtures, finishRound, humanClub, playerOf } from '../src/career/career.js';
-import { bolzplatz, canBolz, estimate, knowledge, observe, SPREAD, watchClub } from '../src/career/scouting.js';
+import { bolzplatz, canBolz, estimate, knowledge, observe, SPREAD, startWeek, TRAITS_FROM, watchClub } from '../src/career/scouting.js';
 import { ensureNeighbors, tstate } from '../src/career/transfers.js';
 
 describe('Scouting', () => {
@@ -61,5 +61,28 @@ describe('Scouting', () => {
     const idx = opp.squad[0];
     for (let i = 0; i < 6; i++) observe(c, idx, 2);
     expect(knowledge(c, idx)).toBe(3);
+  });
+
+  it('Spielerbeobachter: jede Woche ein Spieler von der Gerüchteküche von selbst, höchstens bis „beobachtet“; ohne ihn passiert nichts', () => {
+    const c = createCareer({ seed: 14 });
+    ensureNeighbors(c);
+    const far = tstate(c).neighbors[0].squad.slice(0, 2);
+    c.week.rumors = far.map((idx) => ({ idx, source: 'Test' }));
+    const actions = c.week.actions;
+    startWeek(c);
+    expect(far.map((i) => knowledge(c, i))).toEqual([0, 0]);
+    c.staff.scout = { idx: null, name: 'Karl Test', outside: true };
+    const chat = c.week.chat.length;
+    for (let k = 0; k < 2; k++) startWeek(c);
+    expect(far.map((i) => knowledge(c, i))).toEqual([1, 1]); // zuerst der, über den man am wenigsten weiß
+    expect(c.week.chat).toHaveLength(chat);
+    for (let k = 0; k < 2; k++) startWeek(c);
+    expect(far.map((i) => knowledge(c, i))).toEqual([TRAITS_FROM, TRAITS_FROM]);
+    expect(c.week.chat.at(-1).text).toMatch(/Karl Test/);
+    // Danach die Besten vom nächsten Gegner, nie genauer als „beobachtet“.
+    for (let k = 0; k < 60; k++) startWeek(c);
+    const opp = c.clubs.find((cl) => cl.id === (currentFixtures(c).find((f) => [f.home, f.away].includes(humanClub(c).id)).home === humanClub(c).id ? currentFixtures(c).find((f) => f.home === humanClub(c).id).away : currentFixtures(c).find((f) => f.away === humanClub(c).id).home));
+    expect(opp.squad.every((i) => knowledge(c, i) === TRAITS_FROM)).toBe(true);
+    expect(c.week.actions).toBe(actions);
   });
 });

@@ -1,0 +1,592 @@
+From 430c03e4e5ef7020829c0caca051de9872032d64 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 13:33:56 +0000
+Subject: [PATCH 36/36] =?UTF-8?q?Echte=20Ligagr=C3=B6=C3=9Fen,=20Teil=202?=
+ =?UTF-8?q?=20(Zwischenstand):=20Kalender,=20Bundespokal,=20Schnellspiele?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/bgsim.js       | 30 +++++++++---
+ src/career/calendar.js    | 20 ++++++++
+ src/career/europa.js      |  6 +++
+ src/career/natquali.js    |  3 +-
+ src/career/pokal.js       | 75 ++++++++++++++++++++++++------
+ src/career/pyramid.js     | 17 +++----
+ src/career/quickmatch.js  | 97 +++++++++++++++++++++++++++++++++++++++
+ src/career/realleagues.js |  4 ++
+ src/career/verband.js     | 10 ++--
+ src/career/weather.js     |  4 +-
+ tests/bundfield.test.js   | 34 ++++++++++++--
+ 11 files changed, 261 insertions(+), 39 deletions(-)
+ create mode 100644 src/career/quickmatch.js
+
+diff --git a/src/career/bgsim.js b/src/career/bgsim.js
+index 53c547d..103c026 100644
+--- a/src/career/bgsim.js
++++ b/src/career/bgsim.js
+@@ -6,7 +6,9 @@
+ // Seeds und Spieltage). Kann ein Gerät keine Worker (oder geht etwas schief), läuft alles wie bisher auf dem Haupt-Thread.
+ import { getLang, setLang } from '../core/i18n.js';
+ import { MATCH } from '../sim/match.js';
+-import { currentFixtures, prepareMatch, recordResult, registerCustomPlayers, simulate, simulateSync } from './career.js';
++import { currentFixtures, humanClub, prepareMatch, recordResult, registerCustomPlayers, simulate, simulateSync } from './career.js';
++import { playQuick } from './quickmatch.js';
++import { isReal } from './realleagues.js';
+ 
+ // Fertiges Spiel ohne seine Zufallsgeneratoren (Funktionen lassen sich nicht übergeben; nach dem Abpfiff braucht sie niemand).
+ export function plainMatch(m) {
+@@ -95,15 +97,29 @@ async function parallel(career, indices, opts) {
+   }
+ }
+ 
++// Echte Ligagröße: Voll gerechnet werden höchstens so viele Spiele nebenbei wie bisher in der Liga mit acht Vereinen (Freizeitliga
++// mit zehn Vereinen: alle vier, sie sind kurz), zuerst die der nächsten Gegner; die übrigen entscheidet quickmatch.js.
++export function fullFixtures(career, fixtures) {
++  if (!isReal(career)) return fixtures;
++  const me = humanClub(career).id;
++  const mine = (f) => f.home === me || f.away === me; // unbeobachtetes eigenes Spiel: immer voll
++  const others = fixtures.filter((f) => !mine(f));
++  const next = career.fixtures.slice(career.round + 1).map((r) => r.find(mine)).map((f) => (f.home === me ? f.away : f.home));
++  const soon = (f) => Math.min(...[f.home, f.away].map((id) => (next.includes(id) ? next.indexOf(id) : next.length)));
++  const max = (career.level ?? 1) === 1 ? 4 : 3;
++  return [...fixtures.filter(mine), ...others.sort((a, b) => soon(a) - soon(b)).slice(0, max)];
++}
++
+ // Die übrigen Spiele eines Spieltags rechnen und eintragen (matchflow.js runRound). Reihenfolge des Eintragens wie bisher.
+ export async function runFixtures(career, fixtures, { duration } = {}) {
+   const all = currentFixtures(career);
+-  const indices = fixtures.map((f) => all.indexOf(f));
+-  const plains = await parallel(career, indices, { duration });
+-  for (let k = 0; k < fixtures.length; k++) {
+-    const prepared = prepareMatch(career, fixtures[k], { duration });
+-    if (plains) prepared.match = plains[k];
++  const full = fullFixtures(career, fixtures);
++  const plains = await parallel(career, full.map((f) => all.indexOf(f)), { duration });
++  for (const f of fixtures) {
++    const prepared = prepareMatch(career, f, { duration });
++    if (!full.includes(f)) playQuick(career, prepared);
++    else if (plains) prepared.match = plains[full.indexOf(f)];
+     else await simulate(prepared);
+-    recordResult(career, fixtures[k], prepared);
++    recordResult(career, f, prepared);
+   }
+ }
+diff --git a/src/career/calendar.js b/src/career/calendar.js
+index 3aca228..64c805e 100644
+--- a/src/career/calendar.js
++++ b/src/career/calendar.js
+@@ -1,6 +1,8 @@
+ // Vereinskalender: Datum eines Spieltags – abgeleitet, nicht erfunden. Das Spiel kennt schon das
+ // Saisonjahr (Chronik: Saison 1 = 2026/27) und den Monat jedes Spieltags (Wetter: monthOf).
+ // Der n-te Spieltag in einem Monat liegt auf dem n-ten Sonntag; Anstoß wie auf der Spielkarte 10:30.
++// Lange Saisons (echte Ligagrößen, 30 bis 38 Spieltage) haben mehr Spieltage als diese Monate Sonntage: Dort wird jede Woche
++// gespielt (longDate), und der Monat folgt aus dem Datum statt umgekehrt.
+ import { tr } from '../core/i18n.js';
+ import { yearOf } from './sagas.js';
+ import { MONTHS, monthOf } from './weather.js';
+@@ -13,8 +15,26 @@ function firstSunday(year, month) {
+ 
+ const daysIn = (year, month) => new Date(Date.UTC(year, month, 0)).getUTCDate();
+ 
++// Lange Saison: Hinrunde ab dem dritten Sonntag im August (mit 38 Spieltagen eine Woche früher) ohne Pause bis in den Dezember,
++// Rückrunde ohne Pause bis zum letzten Sonntag im Mai, in den landesweiten Ligen bis zum dritten. HERGELEITET aus den echten
++// Rahmenterminen: 1. und 2. Liga Ende August bis Mitte Dezember und Januar bis Mitte Mai, 3. Liga ab Anfang August, Amateure Mitte
++// August bis Ende November und Ende Februar bis Ende Mai (https://www.dfb.de/news/rahmenterminkalender-fuer-saison-2026/2027-festgelegt).
++// Eigene Wochen für Länderspiele gibt es nicht.
++export const isLong = (c) => (c.fixtures?.length ?? 0) > 24;
++const WEEK = 7 * 24 * 3600 * 1000;
++function longDate(c, round) {
++  const n = c.fixtures.length;
++  const half = Math.floor(n / 2);
++  const year = yearOf(c);
++  const sunday = (y, month, nth) => Date.UTC(y, month - 1, firstSunday(y, month) + 7 * (nth - 1));
++  const last = firstSunday(year + 1, 5) + 28 <= 31 ? 5 : 4;
++  const t = new Date(round < half ? sunday(year, 8, half > 17 ? 2 : 3) + round * WEEK : sunday(year + 1, 5, (c.level ?? 1) >= 9 ? 3 : last) - (n - 1 - round) * WEEK);
++  return { year: t.getUTCFullYear(), month: t.getUTCMonth() + 1, day: t.getUTCDate() };
++}
++
+ // { year, month, day } für einen Spieltag (round 0-basiert).
+ export function matchDate(c, round = c.round) {
++  if (isLong(c)) return longDate(c, round);
+   const month = monthOf(c, round);
+   const year = yearOf(c) + (month <= 7 ? 1 : 0); // August–Dezember im ersten, Januar–Juli im zweiten Jahr
+   let nth = 0;
+diff --git a/src/career/europa.js b/src/career/europa.js
+index 2bfedc3..b7579bf 100644
+--- a/src/career/europa.js
++++ b/src/career/europa.js
+@@ -52,7 +52,13 @@ const PLAN = [
+   ...['po', 'r16', 'qf', 'sf'].flatMap((stage) => [{ stage, leg: 0 }, { stage, leg: 1 }]),
+   { stage: 'f', leg: 0 },
+ ];
++// Echte Ligagröße (1. Liga mit 34 Spieltagen): die Woche des Ligaspieltags nach dem jeweiligen Dienstag 2026/27 – Ligaphase 8.9., 13.10.,
++// 20.10., 3.11., 24.11., 8.12., 19.1., 27.1., Play-offs 16. und 23.2., Achtelfinale 9. und 16.3., Viertelfinale 6. und 13.4., Halbfinale
++// 27.4. und 4.5., Endspiel 5.6. (https://www.uefa.com/uefachampionsleague/news/02a6-20d57cfcd03e-407c22a7f465-1000/). Dezember und Januar
++// rücken um eine Woche (in der Winterpause gibt es keine Termine), das Endspiel liegt vor dem letzten Spieltag.
++const REAL_WEEKS = [4, 9, 10, 12, 15, 16, 18, 19, 21, 22, 24, 25, 28, 29, 31, 32, 33];
+ export function euroSlots(n) {
++  if (n === 34) return PLAN.map((p, i) => ({ ...p, week: REAL_WEEKS[i], day: 'tue' }));
+   const winter = Math.floor(n / 2);
+   const days = [];
+   for (let w = 0; w < n; w++) {
+diff --git a/src/career/natquali.js b/src/career/natquali.js
+index 130ea4f..91751e8 100644
+--- a/src/career/natquali.js
++++ b/src/career/natquali.js
+@@ -82,8 +82,9 @@ export function windowRounds(c) {
+       for (let k = from; k < half; k++) if (month(k) >= want) { r = k; break; }
+       if (r == null && from < half) r = from;
+     } else {
+-      // März: vor dem zweiten Spieltag nach der Winterpause.
++      // März: vor dem zweiten Spieltag nach der Winterpause (lange Saison: vor dem ersten im März).
+       r = half + 1 < n ? half + 1 : null;
++      while (r != null && r < n - 1 && month(r) < 3) r++;
+     }
+     out.push(r == null ? null : { round: r, days: w.days });
+     if (r != null) from = r + 1;
+diff --git a/src/career/pokal.js b/src/career/pokal.js
+index f2d9795..9774e70 100644
+--- a/src/career/pokal.js
++++ b/src/career/pokal.js
+@@ -11,12 +11,12 @@
+ // Gespielt wird im Format des Gastgebers: Wer als Bezirksligist zum Kreisklassen-Verein muss, spielt 7 gegen 7.
+ import { num, tr } from '../core/i18n.js';
+ import { createRng } from '../core/rng.js';
+-import { PRO_TARGET, slopeAt, techShare } from '../sim/niveau.js';
++import { PRO_TARGET, slopeAt, techShare, TOP_NIVEAU } from '../sim/niveau.js';
+ import { createMatch, EXTRA_SHARE, MATCH, matchDuration, setVenueHome } from '../sim/match.js';
+ import { BUND_PITCHES, PITCHES } from '../sim/pitch.js';
+ import { shootoutScore } from '../sim/shootout.js';
+ import { LEAGUES, MAX_LEVEL } from './clubs.js';
+-import { humanClub, playerOf, resolveKits, seasonOver, squadPicker, SQUAD_SHAPES, takenIndices, teamForMatch } from './career.js';
++import { getPool, humanClub, playerOf, proMap, resolveKits, seasonOver, squadPicker, SQUAD_SHAPES, takenIndices, teamForMatch } from './career.js';
+ import { isCoach } from './personal.js';
+ import { adjustMood } from './events.js';
+ import { BUND_AWAY, BUND_ERST, LEVEL_PROFI, BUND_NAME, BUND_PRIZE, BUND_PRIZE_UNIT_MAX, BUND_PRIZE_WINNER, BUND_ROUND_NAMES, BUND_SPONSOR, BUND_TEXT, BUND_VENUES, FIELD_AMATEURS, FIELD_PROS, FIELD_STRENGTH, OBERLIGA, PROFI_ATTRS, PROFI_KLASSEN, PROFIS } from './bundespokal.js';
+@@ -28,7 +28,7 @@ import { book, homeUnit, matchFinances } from './finances.js';
+ import { chronicle, yearOf } from './sagas.js';
+ import { adjustRel, shirtSponsor } from './sponsors.js';
+ import { applyWeather } from './weather.js';
+-import { membersOf } from './pyramid.js';
++import { defStrength, membersOf, tierPower } from './pyramid.js';
+ import { CUP_QUAL, EURO_KINDS, EURO_NAMES } from './europadata.js';
+ import { advanceEuro, euroHumanTie, euroWhen, prepareEuroMatch, recordEuroResult, slotName } from './europa.js';
+ 
+@@ -175,19 +175,34 @@ export function bundDraw(c, cup) {
+     const amas = alive.filter((f) => f.klass === 'amateur');
+     const pool = (c.level ?? 1) >= LEVEL_PROFI && r <= 1 && amas.length ? amas : pros.some((f) => f.klass === want) ? pros.filter((f) => f.klass === want) : pros.length ? pros : alive;
+     const f = rng.pick(pool);
+-    klass = PROFI_KLASSEN[f.klass] ?? { level: OBERLIGA_LEVEL, boost: 0, tiers: OBERLIGA[0].tiers };
+-    const known = PROFIS.find((x) => x.id === f.id);
+-    def = { ...(known ?? { id: f.id, name: f.name, short: f.short, kit: fieldKit(f.id), keeperKit: { shirt: 0xe0b020, shorts: 0x1c1c1c, socks: 0xe0b020 } }), tiers: klass.tiers, fieldId: f.id };
++    // Gegner aus der eigenen Liga: der Verein selbst mit seinem Kader, kein Gast.
++    const rival = c.clubs.find((x) => x.id === f.id);
++    if (rival) {
++      cup.levels[f.id] = f.level;
++      return bundTie(c, cup, f, rng);
++    }
++    const known = leagueDef(c, f.id) ?? PROFIS.find((x) => x.id === f.id);
++    // Kader wie in ihrer Liga: 3. Liga und Regionalliga, und Profis gegen einen Profi. Gegen einen Amateur schonen Profis Spieler
++    // (PROFI_KLASSEN und BUND_ROTATION, so eingemessen); Oberligisten wie bisher.
++    const league = c.pro && f.level > OBERLIGA_LEVEL && (f.klass === 'amateur' || (c.level ?? 1) >= LEVEL_PROFI);
++    klass = league ? { level: f.level, league, tiers: known?.tiers ?? LEAGUES[f.level].clubs[2].tiers } : PROFI_KLASSEN[f.klass] ?? { level: OBERLIGA_LEVEL, boost: 0, tiers: OBERLIGA[0].tiers };
++    def = { ...(known ?? { kit: fieldKit(f.id), keeperKit: { shirt: 0xe0b020, shorts: 0x1c1c1c, socks: 0xe0b020 } }), id: f.id, name: f.name, short: f.short, tiers: klass.tiers, fieldId: f.id };
+   } else {
+     const free = PROFIS.filter((p) => !cup.guests.some((g) => g.id === `pokal-bund-${p.id}`));
+     def = { ...rng.pick(free), tiers: klass.tiers };
+   }
+   const m3 = (c.strength ?? 1) >= 3;
+-  const squad = squadPicker(rng, takenIndices(c), m3 ? OBERLIGA_LEVEL : null)(def.tiers, SQUAD_SHAPES.xxl);
+-  for (const idx of squad) c.players[idx] = { ...fresh(), delta: m3 ? profiDelta(klass, playerOf(c, idx).position, c.strength) : Object.fromEntries(PROFI_ATTRS.map((k) => [k, klass.boost])) };
+-  const guest = { ...def, id: `pokal-bund-${def.id}`, human: false, venue: 'grossfeld', squad, level: klass.level, klass: klass === PROFI_KLASSEN.erst ? 'erst' : klass === PROFI_KLASSEN.zweit ? 'zweit' : 'amateur' };
++  const squad = squadPicker(rng, takenIndices(c), klass.league ? klass.level : m3 ? OBERLIGA_LEVEL : null, klass.league ? proMap(c) : null)(def.tiers, SQUAD_SHAPES.xxl);
++  for (const idx of squad) c.players[idx] = { ...fresh(), ...(klass.league ? {} : { delta: m3 ? profiDelta(klass, playerOf(c, idx).position, c.strength) : Object.fromEntries(PROFI_ATTRS.map((k) => [k, klass.boost])) }) };
++  const guest = { ...def, id: `pokal-bund-${def.id}`, human: false, venue: 'grossfeld', squad, level: klass.level, klass: klassOf(klass.level) };
+   cup.guests.push(guest);
+   cup.levels[guest.id] = guest.level;
++  bundTie(c, cup, guest, rng);
++}
++// Paarung des eigenen Vereins mit Heimrecht und Ort.
++function bundTie(c, cup, guest, rng) {
++  const r = cup.round;
++  const me = humanClub(c).id;
+   // Heimrecht nach DFB-Spielordnung § 46 Nr. 2.1.1 (Stand 28.11.2025): Runde 1 und 2 losen Amateure gegen Profis, der zuerst
+   // gezogene Amateur hat Heimrecht; ab dem Achtelfinale hat der zuerst Gezogene Heimrecht, gegen einen Profi aber immer der
+   // Amateur. Amateur ist im Pokal auch die 3. Liga (Stufe ≤ 10). Das Endspiel findet an einem festen Ort statt (hier: neutral
+@@ -253,7 +268,7 @@ export function preparePokalMatch(c, kind, tie, { human = false, duration } = {}
+   const rng = createRng((c.seed * 433 + c.season * 59 + cup.ties.indexOf(tie) * 7919 + SALT[kind][2]) >>> 0);
+   // Gegen den Profi: Großfeld, 11 gegen 11 – der Verband nimmt nichts anderes ab, auch wenn die Liga kleiner spielt.
+   // Spielort der Heimspiele (Entscheidung per Ereignis, Standard eigener Platz); beim Profi immer das große Stadion.
+-  const bundVenue = kind === 'bund' ? (home.human ? tie.venue ?? 'own' : home.klass === 'amateur' ? 'own' : 'stadium') : null; // beim Amateur auf dessen Platz
++  const bundVenue = kind === 'bund' ? (home.human ? tie.venue ?? 'own' : cup.levels[home.id] < LEVEL_PROFI ? 'own' : 'stadium') : null; // beim Amateur auf dessen Platz
+   const base = kind === 'bund' ? (bundVenue === 'own' ? PITCHES.grossfeld : BUND_PITCHES[BUND_VENUES[bundVenue].pitch]) : PITCHES[home.human ? home.venue : LEVEL_VENUE(homeLevel)] ?? PITCHES.rasenplatz;
+   const format = kind === 'bund' ? 11 : LEAGUES[Math.min(MAX_LEVEL, Math.max(2, homeLevel))].format ?? base.format;
+   const pitch = applyWeather({ ...base, format, referee: true }, c.week?.weather);
+@@ -489,17 +504,49 @@ function bundRoundEnd(c, cup) {
+ // --- Volles Teilnehmerfeld (64) ---------------------------------------------------------------------------------
+ // Stärke je Verein aus der gemessenen Verteilung seiner Klasse (FIELD_STRENGTH), fest je Saison; der eigene Verein mit
+ // seinem echten Kader. Die eigene Paarung läuft wie bisher (bundDraw, Spiel oder Liveticker), alle anderen per Schnellmodell.
++const KLASS_LEVEL = { erst: 12, zweit: LEVEL_PROFI, amateur: 8 }; // Stufe der Klassen im Pokal (Amateure: Oberliga-Kader)
++const klassOf = (level) => (level >= 12 ? 'erst' : level >= LEVEL_PROFI ? 'zweit' : 'amateur');
++// Teilnehmer wie in echt (DFB-Spielordnung § 46): alle Vereine der 1. und 2. Liga, vier aus der 3. Liga, dazu Landespokalsieger und
++// andere Amateure – aus den Ligen der Karriere (pyramid.js). Kurze Saison: Die kleinen Ligen werden mit weiteren Profis auf je 18
++// aufgefüllt. 3. Liga: die besten vier der Vorsaison und die Absteiger aus der 2. Liga (career.cupThird), in der ersten Saison die
++// vier stärksten. Aus der eigenen Gegend ist ein Regionalligist dabei, wenn nicht der eigene Verein den Platz hat.
++function cupEntrants(c, rng) {
++  if (!c.pro) return [...FIELD_PROS(), ...FIELD_AMATEURS()].map((f) => ({ ...f, level: KLASS_LEVEL[f.klass] }));
++  const own = c.level ?? 1;
++  const out = [];
++  const at = (l) => (l === own ? c.clubs.filter((x) => !x.human) : membersOf(c, l)).filter((d) => !out.some((f) => f.id === d.id));
++  const add = (list, level, extra) => out.push(...list.map((d) => ({ id: d.id, name: d.name, short: d.short, klass: klassOf(level), level, ...extra?.(d) })));
++  for (const klass of ['erst', 'zweit']) {
++    const l = KLASS_LEVEL[klass];
++    const list = at(l);
++    add(list, l);
++    add(FIELD_PROS().filter((p) => p.klass === klass && !out.some((f) => f.id === p.id)).slice(0, Math.max(0, 18 - list.length - (own === l ? 1 : 0))), l);
++  }
++  const str = (level) => (d) => ({ str: defStrength(d, getPool(), level, c.strength ?? 1, TOP_NIVEAU) });
++  const seeded = (d) => ((c.cupThird ?? []).includes(d.id) ? 100 : 0) + tierPower(d);
++  add(at(10).sort((a, b) => seeded(b) - seeded(a)).slice(0, own === 10 ? 3 : 4), 10, str(10));
++  if (own >= 10) add([rng.pick(at(9))], 9, str(9));
++  // Übrige Amateure aus dem ganzen Land; wer inzwischen höher spielt, ist schon dabei. Reicht es nicht, rücken Regional- und Oberligisten nach.
++  const mixed = (list) => list.map((d) => [rng.next(), d]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
++  const high = new Set([10, 11, 12].flatMap((l) => at(l).map((d) => d.id)));
++  const rest = [...mixed(FIELD_AMATEURS().map((a) => leagueDef(c, a.id) ?? a)), ...mixed(at(9)), ...mixed(at(8))];
++  add(rest.filter((d, i) => !high.has(d.id) && !out.some((f) => f.id === d.id) && rest.findIndex((x) => x.id === d.id) === i && d.id !== humanClub(c).id).slice(0, 63 - out.length), KLASS_LEVEL.amateur);
++  return out;
++}
++// Verein aus den Ligen der Karriere oder den Nachbarstaffeln (mit Trikot und Kadermischung), sonst undefined.
++const leagueDef = (c, id) => [...Object.values(c.leagues ?? {}), ...Object.values(c.outside ?? {})].flat().find((d) => d.id === id);
++
+ function initField(c, cup) {
+   const rng = createRng((c.seed * 97 + c.season * 331 + 7177) >>> 0);
+   const me = humanClub(c);
+   const gauss = () => Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next());
+   const FS = (c.strength ?? 1) >= 3 ? FIELD_STRENGTH_3 : FIELD_STRENGTH;
+-  const entry = (f) => ({ ...f, level: f.klass === 'erst' ? PROFI_KLASSEN.erst.level : f.klass === 'zweit' ? PROFI_KLASSEN.zweit.level : OBERLIGA_LEVEL, str: +(FS[f.klass][0] + gauss() * FS[f.klass][1]).toFixed(1) });
+-  cup.field = [{ id: me.id, name: me.name, short: me.short, klass: 'human', level: c.level ?? 1 }, ...FIELD_PROS().map(entry), ...FIELD_AMATEURS().map(entry)];
++  const entry = (f) => ({ ...f, str: +(f.str ?? FS[f.klass][0] + gauss() * FS[f.klass][1]).toFixed(1) });
++  cup.field = [{ id: me.id, name: me.name, short: me.short, klass: 'human', level: c.level ?? 1 }, ...cupEntrants(c, rng).map(entry)];
+   cup.alive = cup.field.map((f) => f.id);
+   cup.fieldTies = [];
+ }
+-const OBERLIGA_LEVEL = 8;
++const OBERLIGA_LEVEL = KLASS_LEVEL.amateur;
+ // Zugkraft im Pokal wie vor der Pyramide nach oben (Landesliga 6, Oberliga 7, Zweitligist 8, Erstligist 9): die Profis
+ // stehen jetzt auf 11/12, die Oberliga auf 8 – die Zuschauerzahlen der Pokalspiele bleiben dadurch gleich.
+ const crowdStep = (level) => (level >= PROFI_KLASSEN.zweit.level ? level - 3 : level >= OBERLIGA_LEVEL ? level - 1 : level);
+@@ -559,7 +606,7 @@ function bundMemory(c, cup, tie, won) {
+   const score = `${gf}:${ga}${tie.et ? ` ${tr('n. V.', 'a.e.t.')}` : ''}${pens ? ` (${pens} ${tr('i. E.', 'on pens')})` : ''}`;
+   const club = humanClub(c).name;
+   const last = r === cup.rounds.length - 1;
+-  (c.bundGames ??= []).push({ season: c.season, year: cup.year, round: r, opp: opp.name, klass: opp.klass, gf, ga, et: !!tie.et, pens, won, close });
++  (c.bundGames ??= []).push({ season: c.season, year: cup.year, round: r, opp: opp.name, klass: klassOf(cup.levels[opp.id]), gf, ga, et: !!tie.et, pens, won, close });
+   const rng = createRng((c.seed * 3 + c.season * 7 + gf * 13 + ga + r * 31) >>> 0);
+   const news = (list) => (c.pendingNews ??= []).push(rng.pick(list));
+   if (won) {
+diff --git a/src/career/pyramid.js b/src/career/pyramid.js
+index f9a791d..9b031b5 100644
+--- a/src/career/pyramid.js
++++ b/src/career/pyramid.js
+@@ -13,7 +13,7 @@ import { EXTRA_CLUBS, LEAGUES, maxLevel } from './clubs.js';
+ import { poisson, QUICK, quickSlope } from './pokal.js';
+ import { leagueTitle, localized } from './verband.js';
+ import { cpuWaives } from './license.js';
+-import { isReal, outsideClubs, realClubs, zones } from './realleagues.js';
++import { isNational, isReal, outsideClubs, realClubs, zones } from './realleagues.js';
+ 
+ const hashSeed = (...parts) => parts.reduce((h, p) => (Math.imul(h ^ p, 0x9e3779b1) + 0x7f4a7c15) >>> 0, 0x2545f491); // wie career.js
+ const stripSquad = ({ squad, human, ...def }) => def;
+@@ -144,7 +144,13 @@ export function cpuMoves(career, ownOrder, pool, ownRows = null, ownMove = 0) {
+   const own = career.level ?? 1;
+   const order = {};
+   for (let l = 1; l <= maxLevel(career); l++) order[l] = l === own ? ownOrder.filter((id) => leagues[l].some((d) => d.id === id)) : simTable(career, l, pool);
+-  if (isReal(career)) return realMoves(career, order, ownRows, ownMove);
++  const cup = new Set([...(order[11] ?? []), ...(order[10] ?? []).slice(0, 4)]);
++  const moves = isReal(career) ? realMoves(career, order, ownRows, ownMove) : smallMoves(career, order, pool);
++  if (order[10]) career.cupThird = leagues[10].map((d) => d.id).filter((id) => cup.has(id)); // 3. Liga im überregionalen Pokal (pokal.js cupEntrants)
++  return moves;
++}
++function smallMoves(career, order, pool) {
++  const leagues = career.leagues;
+   const moves = [];
+   for (let l = 1; l < maxLevel(career); l++) {
+     // Profiligen (license.js): Der Beste verzichtet manchmal auf den Aufstieg – dann geht der Nächste (nur ein Verzicht je Grenze).
+@@ -202,7 +208,6 @@ export function shrinkLeagues(career) {
+   const extra = new Set(Object.values(EXTRA_CLUBS).flat().map((d) => d.id));
+   for (const l of Object.keys(leagues)) leagues[l] = [...leagues[l]].filter((d) => !extra.has(d.id)).sort((a, b) => base.has(b.id) - base.has(a.id)).slice(0, 5);
+   delete career.outside;
+-  delete career.cupSeeds;
+ }
+ // Vereinswechsel in eine andere Liga (clubchange.js), kurze Saison: Der neue Verein ist jetzt der eigene und fehlt seiner Liga als
+ // Gegner, der alte ist in seiner Liga einer zu viel. Je Stufe dazwischen zieht deshalb ein Verein um eine Liga nach (nach oben der
+@@ -226,7 +231,6 @@ function realMoves(career, order, ownRows, ownMove) {
+   const top = maxLevel(career);
+   const rng = createRng(hashSeed(career.seed, career.season, 7333));
+   const rows = { ...order, [own]: ownRows ? ownRows.map((r) => (r.club.human ? OWN : r.club.id)) : [...order[own], OWN] };
+-  career.cupSeeds = { season: career.season + 1, pros: [...(rows[12] ?? []), ...(rows[11] ?? [])].filter((id) => id !== OWN), third: (rows[10] ?? []).slice(0, 4).filter((id) => id !== OWN) }; // Feld des überregionalen Pokals (pokal.js)
+   const moves = [];
+   const goUp = {}; // Stufe → Kennungen, die von dort aufsteigen
+   const goDown = {}; // Stufe → Kennungen, die von dort absteigen
+@@ -272,7 +276,7 @@ function realMoves(career, order, ownRows, ownMove) {
+     const downs = goDown[l + 1];
+     // Unsere Staffel nimmt so viele Absteiger auf, wie Aufsteiger sie abgibt; vor den Fremden kommen die aus unserer Gegend zurück.
+     const ours = Math.min(ups.length, downs.length);
+-    const back = [...downs].sort((a, b) => (b === OWN) - (a === OWN) || homeLevel(b) - homeLevel(a));
++    const back = [...downs].sort((a, b) => (b === OWN) - (a === OWN) || isNational(a) - isNational(b));
+     const stay = back.slice(0, ours);
+     const away = back.slice(ours);
+     for (const id of ups) if (id !== OWN) next[l + 1].push({ ...defOf(l, id), venue: venueFor(defOf(l, id).venue, l + 1) });
+@@ -292,9 +296,6 @@ function realMoves(career, order, ownRows, ownMove) {
+   for (const l of Object.keys(next)) leagues[l] = next[l];
+   return moves;
+ }
+-// Vereine aus unserer Gegend steigen eher in unsere Staffel ab, die Vereine aus dem übrigen Land (bundespokal.js) in die Nachbarstaffel.
+-const homeLevel = (id) => (/^(profi|ama)-/.test(id) ? 0 : 1);
+-
+ function manyNote(career, m) {
+   const league = leagueTitle(career, m.level + 1);
+   return (m.waived ? tr(`Kreisblatt: ${m.waived} verzichtet auf den Aufstieg – zu teuer. `, `District Gazette: ${m.waived} turn down promotion – too expensive. `) : tr('Kreisblatt: ', 'District Gazette: '))
+diff --git a/src/career/quickmatch.js b/src/career/quickmatch.js
+new file mode 100644
+index 0000000..471eca4
+--- /dev/null
++++ b/src/career/quickmatch.js
+@@ -0,0 +1,97 @@
++// Schnellspiele für große Ligen (echte Ligagrößen, realleagues.js): Ein voll gerechnetes Spiel kostet 1–5 s. Mit 18 Vereinen wären das
++// je Spieltag acht Spiele neben dem eigenen. Voll gerechnet werden deshalb nur wenige (bgsim.js runFixtures: zuerst die der nächsten
++// Gegner), die übrigen entscheidet dieses Modell: ein vorbereitetes Spiel (career.js prepareMatch) bekommt Ergebnis, Torschützen,
++// Spielzeiten und Spielerwerte und geht dann den normalen Weg (recordResult) – Tabelle, Torjägerliste, Noten und Fitness sind komplett.
++// Es fehlt nur die Spielanalyse (m.an); Vereine sammeln sie in ihren voll gerechneten Spielen.
++//
++// GEMESSEN an der vollen Simulation (KI gegen KI, 2026-12-28, scripts/quickmatch-calibrate.mjs; Zahlen in docs/LIGEN.md).
++import { createRng } from '../core/rng.js';
++import { poisson, strength } from './pokal.js';
++
++export const QUICKMATCH = {
++  // Tore je Mannschaft bei gleicher Stärke ohne Heimvorteil, nach der mittleren Stärke beider Vereine (dazwischen linear).
++  goals: [[60, 1], [87, 0.868], [130, 1.427], [188, 1.956]],
++  home: 0.26, // Heimvorteil (Exponent)
++  slope: 0.031, // je Punkt Stärkeunterschied (Exponent)
++  spread: 0.17, // Tagesform: Tore streuen um so viel mehr als der reine Zufall (gemessen das 1,13- bis 1,20-Fache von Poisson)
++  assist: 0.83, // Vorlagen je Tor
++  rating: 0.03, // Torgefahr je Wertungspunkt über dem Schnitt der Mitspieler (Exponent)
++  subs: [5, 0.38], // Wechsel: bis zu fünf, jeder mit dieser Chance
++};
++// Werte je ganzem Spiel und Position: [Tore, Vorlagen, Zweikämpfe, Paraden, Blocks, Kopfbälle, Luftlöcher, Fouls, Gelb, Rot].
++const ROLE = {
++  gk: [0, 0.004, 0, 4.3, 0, 0, 0, 0, 0, 0],
++  def: [0.012, 0.028, 0.49, 0, 0.36, 0.88, 0.22, 0.17, 0.042, 0.011],
++  mid: [0.121, 0.176, 0.67, 0, 0.18, 0.6, 0.55, 0.23, 0.063, 0.009],
++  fwd: [0.555, 0.265, 0.71, 0, 0.13, 0.85, 0.8, 0.22, 0.048, 0.008],
++};
++const KEYS = ['goals', 'assists', 'tackles', 'saves', 'blocks', 'headers', 'whiffs', 'fouls', 'yellow', 'red'];
++const roleOf = (p) => (ROLE[p.role] ? p.role : 'mid');
++
++export function goalRate(level) {
++  const g = QUICKMATCH.goals;
++  const i = Math.max(1, g.findIndex(([s]) => s >= level));
++  const [[x0, y0], [x1, y1]] = level > g.at(-1)[0] ? g.slice(-2) : [g[i - 1], g[i]];
++  return y0 + ((Math.max(x0, Math.min(x1, level)) - x0) / (x1 - x0)) * (y1 - y0);
++}
++// Torerwartung [Heim, Gast] aus den Stärken (Ø der besten n Spieler, pokal.js strength).
++export function expectedGoals(home, away) {
++  const base = goalRate((home + away) / 2);
++  const d = QUICKMATCH.slope * (home - away);
++  return [base * Math.exp(QUICKMATCH.home + d), base * Math.exp(-d)];
++}
++// Torerwartung mal Tagesform: Faktor mit Mittel 1 (Lognormal), so breit, dass die Tore um `spread` mehr streuen als Poisson.
++const form = (rng, lam) => {
++  const v = Math.log(1 + QUICKMATCH.spread / lam);
++  return lam * Math.exp(Math.sqrt(v) * rng.gauss() - v / 2);
++};
++function pickBy(rng, list, weight) {
++  const w = list.map(weight);
++  let r = rng.next() * w.reduce((a, b) => a + b, 0);
++  return list.find((_, i) => (r -= w[i]) < 0) ?? list.at(-1);
++}
++
++// Ein vorbereitetes Spiel ohne Simulation beenden. Fest je Spiel (Startwert des Spiels), der Zufall der Karriere bleibt unberührt.
++export function playQuick(career, prepared) {
++  const m = prepared.match;
++  const rng = createRng((m.seed ^ 0x51c4a11) >>> 0);
++  const n = m.pitch.format ?? 5;
++  const lam = expectedGoals(strength(career, prepared.home, n), strength(career, prepared.away, n));
++  if (prepared.humanIsAway) lam.reverse(); // Mannschaft 0 ist der eigene Verein
++  const stat = (p) => (m.stats.players[p.id] ??= { ...Object.fromEntries([...KEYS, 'ownGoals', 'shots', 'passes', 'slides', 'cars'].map((k) => [k, 0])), seconds: 0 });
++  for (const t of [0, 1]) {
++    const share = new Map(m.players.filter((p) => p.team === t).map((p) => [p, 1]));
++    const bench = m.bench[t].filter((p) => p.role !== 'gk' && !p.injury);
++    for (let k = 0; k < QUICKMATCH.subs[0] && bench.length; k++) {
++      if (!rng.chance(QUICKMATCH.subs[1])) continue;
++      const off = [...share].filter(([p, s]) => s === 1 && p.role !== 'gk').map(([p]) => p);
++      const on = bench.splice(Math.floor(rng.next() * bench.length), 1)[0];
++      const out = rng.pick(off.filter((p) => p.role === on.role).length ? off.filter((p) => p.role === on.role) : off);
++      if (!out) break;
++      const rest = rng.chance(0.4) ? 0.5 : rng.range(0.05, 0.5); // meist zur Halbzeit
++      share.set(out, 1 - rest);
++      share.set(on, rest);
++    }
++    const team = [...share];
++    for (const [p, s] of team) {
++      const st = stat(p);
++      st.seconds = m.duration * s;
++      ROLE[roleOf(p)].forEach((rate, i) => {
++        if (i > 1 && rate) st[KEYS[i]] = i > 8 ? +rng.chance(rate * s) : poisson(rng, rate * s);
++      });
++    }
++    m.score[t] = poisson(rng, form(rng, lam[t]));
++    const mean = team.reduce((a, [p]) => a + p.rating, 0) / team.length;
++    const danger = ([p, s]) => ROLE[roleOf(p)][0] * s * Math.exp(QUICKMATCH.rating * Math.max(-25, Math.min(25, p.rating - mean)));
++    for (let g = 0; g < m.score[t]; g++) {
++      const scorer = pickBy(rng, team, danger)[0];
++      const helper = rng.chance(QUICKMATCH.assist) ? pickBy(rng, team.filter(([p]) => p !== scorer), ([p, s]) => ROLE[roleOf(p)][1] * s)[0] : null;
++      stat(scorer).goals++;
++      if (helper) stat(helper).assists++;
++      m.stats.goals.push({ team: t, scorerId: scorer.id, assistId: helper?.id ?? null, ownGoal: false, time: 0 });
++    }
++  }
++  m.an = null;
++  m.phase = 'ended';
++  return m;
++}
+diff --git a/src/career/realleagues.js b/src/career/realleagues.js
+index fd4c3e9..a0667f2 100644
+--- a/src/career/realleagues.js
++++ b/src/career/realleagues.js
+@@ -115,6 +115,10 @@ const parse = (level, line, i) => {
+   return build(level, i, `e${level}-${id}`, tr(de, en));
+ };
+ 
++// Vereine aus dem ganzen Land (Teilnehmer des überregionalen Pokals): keine regionalen Namen (verband.js), und als Absteiger gehen sie
++// eher in die Nachbarstaffel (pyramid.js).
++export const isNational = (id) => /^(profi|ama)-/.test(id);
++
+ // Die 36 Profis des überregionalen Pokals (bundespokal.js) füllen die Ligen, die es nur einmal im Land gibt: elf Erst-, elf
+ // Zweitligisten, dreizehn Drittligisten und einer in unserer Regionalliga.
+ function pros(level) {
+diff --git a/src/career/verband.js b/src/career/verband.js
+index ffbea02..0db8f1d 100644
+--- a/src/career/verband.js
++++ b/src/career/verband.js
+@@ -7,7 +7,7 @@
+ // Bezirksname: weiter der erfundene „Kanal“-Bezirk – keine echten Kreise oder Orte, Verbandsnamen nur als Region, ohne Kürzel.
+ import { tr } from '../core/i18n.js';
+ import { LEAGUES, maxLevel } from './clubs.js';
+-import { isReal } from './realleagues.js';
++import { isNational, isReal } from './realleagues.js';
+ import { NIVEAU_TARGET, PRO_TARGET } from '../sim/niveau.js';
+ 
+ // tiers: [Stufe 2, Stufe 3, Stufe 4, Stufe 5]; upper: [Stufe 6, Stufe 7, Stufe 8] = 7., 6. und 5. Liga (Oberliga), aus derselben
+@@ -112,14 +112,14 @@ export function regionalName(career, def, used = new Set()) {
+ }
+ 
+ // Stufen mit regionalen Namen: ab der untersten Kreisklasse; bei echten Ligagrößen nur bis zur Regionalliga – 3., 2. und 1. Liga gibt
+-// es einmal im ganzen Land, dort (und im überregionalen Pokal) behalten die Vereine ihre Namen.
+-const regional = (career, level) => level >= 2 && (!isReal(career) || level <= 9);
++// es einmal im ganzen Land. Diese Vereine und die übrigen Teilnehmer des überregionalen Pokals behalten ihre Namen.
++const regional = (career, level, id) => level >= 2 && (!isReal(career) || (level <= 9 && !isNational(id)));
+ 
+ // Alle CPU-Vereine ab Stufe 2 regional benennen (Freizeitliga: Hobbynamen bleiben). Läuft bei der Wahl des Verbands.
+ export function localizeClubs(career, leagues) {
+   const used = new Set();
+   const rename = (d, level) => {
+-    if (!regional(career, level) || d.human) return;
++    if (!regional(career, level, d.id) || d.human) return;
+     const r = regionalName(career, d, used);
+     if (r) Object.assign(d, r);
+   };
+@@ -143,7 +143,7 @@ export function usedNames(career, leagues) {
+   return used;
+ }
+ // Regionaler Name für einen später dazukommenden CPU-Verein (Stufe ≥ 2, nur mit gewähltem Verband).
+-export const localized = (career, def, level, leagues) => (career.verband && regional(career, level) ? { ...def, ...(regionalName(career, def, usedNames(career, leagues)) ?? {}) } : def);
++export const localized = (career, def, level, leagues) => (career.verband && regional(career, level, def.id) ? { ...def, ...(regionalName(career, def, usedNames(career, leagues)) ?? {}) } : def);
+ 
+ // Anzeige „Stärke · Niveau“ (Konzept Spielerstärke 10, Entscheid „Zahl und Liganiveau“): Zu welcher Liga passt eine Stärke? Gemessen an
+ // den Zielwerten des Stärkemodells 3 (sim/niveau.js NIVEAU_TARGET, darüber pokal.js PRO_TARGET); Grenze ist jeweils die Mitte zwischen
+diff --git a/src/career/weather.js b/src/career/weather.js
+index 758f928..11f0302 100644
+--- a/src/career/weather.js
++++ b/src/career/weather.js
+@@ -4,6 +4,7 @@
+ import { tr } from '../core/i18n.js';
+ import { createRng } from '../core/rng.js';
+ import { wetSurface } from '../sim/incidents.js';
++import { isLong, matchDate } from './calendar.js';
+ 
+ export const MONTHS = tr(['', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+ const TEMP = [0, 1, 2, 6, 10, 15, 19, 21, 21, 16, 11, 6, 3];
+@@ -26,8 +27,9 @@ function table(month) {
+   return { sonne: 0.1, regen: 0.35, wind: 0.15, nebel: 0.15, frost: 0.15, schnee: 0.1 };
+ }
+ 
+-// Spieltag → Monat: erste Hälfte August bis November, zweite Hälfte März bis Mai.
++// Spieltag → Monat: erste Hälfte August bis November, zweite Hälfte März bis Mai; lange Saisons nach dem Kalender (calendar.js).
+ export function monthOf(c, round = c.round) {
++  if (isLong(c)) return matchDate(c, round).month;
+   const n = c.fixtures?.length ?? 10;
+   const half = Math.floor(n / 2);
+   const f = (r, len) => (len > 1 ? r / (len - 1) : 0);
+diff --git a/tests/bundfield.test.js b/tests/bundfield.test.js
+index 2cc378b..68fa981 100644
+--- a/tests/bundfield.test.js
++++ b/tests/bundfield.test.js
+@@ -1,8 +1,11 @@
+ // Bundespokal mit vollem Teilnehmerfeld (64, ROADMAP 11.9): alle Paarungen jeder Runde, der echte Sieger steht fest.
+ import { describe, expect, it } from 'vitest';
+ import { createCareer, finishRound, humanClub, simulateSync } from '../src/career/career.js';
+-import { fieldRound, humanTie, pokalClub, preparePokalMatch, recordPokalResult, startPokal } from '../src/career/pokal.js';
++import { bundDraw, fieldRound, humanTie, pokalClub, preparePokalMatch, recordPokalResult, startPokal } from '../src/career/pokal.js';
+ import { FIELD_AMATEURS, FIELD_PROS } from '../src/career/bundespokal.js';
++import { moveTo } from '../src/career/clubchange.js';
++import { ensureLeagues } from '../src/career/pyramid.js';
++import { REAL_LEAGUE } from '../src/career/realleagues.js';
+ 
+ const play = (seed, forceWin = false) => {
+   const c = createCareer({ seed });
+@@ -46,10 +49,35 @@ describe('Bundespokal: volles Feld', () => {
+     expect(cup.winner).toBe(cup.alive[0]);
+     if (cup.out) expect(cup.winner).not.toBe(humanClub(c).id);
+     expect(pokalClub(c, cup, cup.winner)?.name).toBeTruthy();
+-    // Gegner im eigenen Spiel ist immer ein Profi aus dem Feld, der noch dabei war.
+-    for (const g of cup.guests) expect([...FIELD_PROS(), ...FIELD_AMATEURS()].some((p) => p.id === g.fieldId)).toBe(true);
++    // Gegner im eigenen Spiel ist immer ein Verein aus dem Feld.
++    for (const g of cup.guests) expect(cup.field.some((p) => p.id === g.fieldId)).toBe(true);
+   }, 120000);
+ 
++  it('die Vereine der Ligen sind dabei: alle aus der 1. und 2. Liga, vier aus der 3. Liga; Ligagegner treten selbst an', () => {
++    for (const [leagueSize, level] of [[REAL_LEAGUE, 5], [REAL_LEAGUE, 11], [8, 4], [8, 12]]) {
++      const c = createCareer({ seed: 9, leagueSize });
++      moveTo(c, ensureLeagues(c)[level][1].id, level);
++      c.bundQual = c.season;
++      const cup = startPokal(c, 'bund');
++      const ids = cup.field.map((f) => f.id);
++      expect(new Set(ids).size).toBe(64);
++      expect(new Set(cup.field.map((f) => f.name)).size).toBe(64);
++      for (const l of [11, 12]) for (const d of ensureLeagues(c)[l]) expect(ids, d.name).toContain(d.id);
++      expect(cup.field.filter((f) => f.level === 12)).toHaveLength(18);
++      expect(cup.field.filter((f) => f.level === 11)).toHaveLength(18);
++      expect(cup.field.filter((f) => f.level === 10)).toHaveLength(4);
++      if (level < 11) continue;
++      // Zweimal gegen Amateure gewonnen, dann warten Profis: Aus der eigenen Liga kommt der Verein selbst, kein Doppelgänger.
++      cup.round = 2;
++      cup.alive = [humanClub(c).id, c.clubs.find((x) => !x.human).id];
++      bundDraw(c, cup);
++      const tie = cup.ties.at(-1);
++      const opp = pokalClub(c, cup, tie.home === humanClub(c).id ? tie.away : tie.home);
++      expect(c.clubs).toContain(opp);
++      expect(preparePokalMatch(c, 'bund', tie, { duration: 4 }).match.teams.map((t) => t.name)).toContain(opp.name);
++    }
++  });
++
+   it('wer alles gewinnt, ist Sieger; in jeder Runde stehen alle Paarungen fest', () => {
+     const { c, cup } = play(23, true);
+     expect(cup.winner).toBe(humanClub(c).id);
+-- 
+2.43.0
+

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, seasonOver } from '../src/career/career.js';
 import { NATIONS } from '../src/data/nations.js';
 import { NAT, nationName, nextOwnMatch, prepareNatMatch, quickOwnMatch, recordNatMatch } from '../src/career/nationalteams.js';
-import { acceptNatCoach, candidates, coachRep, coachSquad, declineNatCoach, NC, natCoachSeason, quitNatCoach, togglePick } from '../src/career/natcoach.js';
+import { acceptNatCoach, candidates, coachRep, coachSquad, declineNatCoach, NC, natCoachReview, natCoachSeason, quitNatCoach, togglePick } from '../src/career/natcoach.js';
 import { Clubhouse } from '../src/ui/Clubhouse.js';
 import { stepMatch } from '../src/sim/match.js';
 
@@ -61,6 +61,35 @@ describe('Nationaltrainer im Nebenamt', () => {
     expect(togglePick(c, out.poolIndex)).toBe(false); // voll: höchstens 26
     expect(quitNatCoach(c)).toBe(true);
     expect(c.natCoach).toBeUndefined();
+  });
+
+  it('Entlassung: eine schwache Saison bringt eine Verwarnung, zwei nacheinander kosten das Amt; kleine Länder haben Geduld', () => {
+    const tierOf = (t) => Object.keys(NATIONS).find((n) => NATIONS[n].tier === t);
+    const start = (nid) => {
+      const c = pro(12);
+      c.natOffer = { nid, season: 1, rep: 99 };
+      acceptNatCoach(c);
+      return c;
+    };
+    const season = (c, w, d, l) => {
+      c.season = (c.season ?? 1) + 1;
+      if (c.natCoach) c.natCoach.year = { w, d, l };
+      return natCoachReview(c)?.kind ?? null;
+    };
+    const top = start(tierOf(1));
+    const nid = top.natCoach.nid;
+    expect(season(top, 6, 2, 1)).toBeNull();
+    expect(season(top, 1, 1, 1)).toBeNull(); // zu wenige Spiele
+    expect(season(top, 3, 1, 5)).toBe('warned');
+    expect(natCoachReview(top)).toBeNull(); // nur einmal je Saison
+    expect(season(top, 6, 2, 1)).toBeNull(); // wieder gut: Verwarnung gelöscht
+    expect(season(top, 3, 1, 5)).toBe('warned');
+    expect(season(top, 2, 2, 5)).toBe('fired');
+    expect(top.natCoach).toBeUndefined();
+    expect(top.natHistoryCoach.at(-1)).toMatchObject({ nid, fired: true });
+    expect(top.natDeclined).toContain(nid);
+    const small = start(tierOf(5));
+    for (let i = 0; i < 4; i++) expect(season(small, 0, 0, 8)).toBeNull();
   });
 
   it('Länderspielpause: das eigene Land spielt an der Seitenlinie (Team 0, menschlich), Bilanz zählt', () => {

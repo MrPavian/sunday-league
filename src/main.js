@@ -227,6 +227,7 @@ function loadVenue(id, ads = null) {
   // Statische Kulisse zu wenigen Meshes verschmelzen (?nomerge zum Vergleichen).
   // Zuschauer-Plätze zur gemeinsamen Crowd (zwei Draw Calls), dann statische Kulisse verschmelzen.
   crowd = buildCrowd(venueRoot, venue.id, venueInfo.crowdCap, benchSeats(pitch));
+  crowd.stay = venueAds?.protest ?? 1; // Preisprotest: nach der Pause fehlen einige
   if (!params.has('nomerge')) mergeStatic(venueRoot);
   scene.add(venueRoot);
   pixel.applyShadowSize(scene);
@@ -263,7 +264,10 @@ function showMatch(m) {
   silence = m.tribute && m.humanTeam !== null ? { match: m, t: 0 } : null;
   view.silence = !!silence;
   veil.classList.remove('on');
-  if (announcer && !silence) music.walkout();
+  if (announcer && !silence) {
+    hud.showStories(storiesWithLineups(m));
+    music.walkout();
+  }
   // Taktik sichtbar (sim/orderfeedback.js): Greift ein eigener Befehl, kurzer Hinweis.
   orderFeedback = m.humanTeam !== null ? createOrderFeedback(m, m.manager ? m.coachTeam : m.humanTeam) : null;
   if (m.manager) shoutBar.show();
@@ -273,6 +277,8 @@ function showMatch(m) {
 // human: Testspiel mit eigener Mannschaft (Trainer-Modus, nur über die Test-URLs); false: Kulisse.
 // Durchsagen: Gong, Einblendung (nach der Tormeldung), auf Wunsch Sprachausgabe; beim Heimtor ruft die Kurve den Nachnamen.
 let announcer = null;
+// Laufschrift zum Anpfiff: erst die Anlässe der Partie, dann beide Aufstellungen. Ohne Bewegung stünde alles auf einmal da, dann nur die Anlässe.
+const storiesWithLineups = (m) => [...(m.stories ?? []), ...(document.documentElement.dataset.motion === 'reduced' ? [] : announcer.lineups().map((text) => ({ text })))];
 // Schweigeminute (render/silence.js): Die Simulation wartet, bis sie vorbei ist. Danach blendet das Bild kurz ab, und alle stehen zum Anstoß.
 let silence = null;
 const veil = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'veil' }));
@@ -285,7 +291,7 @@ function stepSilence(dt) {
   veil.classList.toggle('on', silence.t > SILENCE.hold);
   if (silence.t < SILENCE.hold + SILENCE.fade) return;
   view.silence = false;
-  hud.showStories(silence.match.stories);
+  hud.showStories(announcer ? storiesWithLineups(silence.match) : silence.match.stories);
   silence = null;
   veil.classList.remove('on');
   if (announcer) music.walkout();
@@ -295,10 +301,11 @@ const afterReplay = (fn, ms) => setTimeout(() => (regie?.state === 'replay' ? af
 function announce(lines) {
   for (const l of lines) {
     // Halbzeit und Abpfiff: erst nach der großen Einblendung des Spiels (Hud.js: 3,5 s bzw. „ABPFIFF“), sonst geht die Durchsage unter.
-    const delay = l.kind === 'goal' ? 2600 : l.kind === 'welcome' ? 1500 : l.kind === 'half' ? 3700 : l.kind === 'end' ? 1300 : 300;
+    const delay = l.kind === 'goal' ? 2600 : l.kind === 'welcome' || l.kind === 'lineup' ? 1500 : l.kind === 'half' ? 3700 : l.kind === 'end' ? 1300 : 300;
     const m0 = match;
     afterReplay(() => {
       if (m0 !== match || mode !== 'play') return;
+      if (l.voice) return speak(l.text);
       sound.gong();
       hud.toastQueued(`${tr('Stadionsprecher', 'Announcer')}: ${l.text}`, 3.2, l.kind === 'end' ? 9 : 2); // wartet, falls gerade Wichtigeres steht
       speak(l.text);

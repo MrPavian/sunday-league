@@ -12,6 +12,18 @@ import { esc, kbd } from './ds.js';
 const hex = (n) => (typeof n === 'number' ? `#${n.toString(16).padStart(6, '0')}` : '#2f6f3a');
 const bar = (v) => `<span class="sub-stamina" style="--v:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></span>`;
 
+const lastName = (p) => p?.name.split(' ').at(-1) ?? '';
+// Platz einer Position auf der Tafel in Prozent, Angriff nach oben. Seitlich wie die Aufstellung im Vereinsheim (clubhouse/team.js);
+// die Reihen der Feldspieler füllen die Höhe über dem Torwart, damit sich die Marken nicht überdecken.
+export const pitchSpot = (e, field) => {
+  const maxZ = Math.max(...field.map((p) => Math.abs(p.formationEntry.z)));
+  const xs = field.filter((p) => p.formationEntry.role !== 'gk').map((p) => p.formationEntry.x);
+  const lo = Math.min(...xs), hi = Math.max(...xs);
+  const row = field.map((p) => p.formationEntry).filter((f) => f.role !== 'gk' && Math.abs(f.x - e.x) < 0.09).sort((a, b) => a.z - b.z);
+  const x = row.length >= 5 ? 12 + (row.indexOf(e) * 76) / (row.length - 1) : 50 + e.z * (maxZ > 0.56 ? 38 / maxZ : 70); // Fünferreihe: gleichmäßig
+  return [x, e.role === 'gk' ? 91 : hi > lo ? 70 - ((e.x - lo) / (hi - lo)) * 60 : 40];
+};
+
 // Auswechseln: Wer raus, wer rein? Das Spiel steht, solange die Tafel offen ist.
 // Getauscht wird bei der nächsten Unterbrechung. Tastatur: ←/→ Spalte, ↑/↓ Spieler,
 // Enter oder noch mal die Wechseltaste bestätigt, Esc bricht ab.
@@ -242,7 +254,7 @@ export class SubPanel {
       ? tr(`Noch ${left} von ${rule.limit} Wechseln${winText} · raus ist raus`, `${left} of ${rule.limit} substitutions left${winText} · once off, stays off`)
       : tr('Beliebig oft wechseln · raus ist raus', 'Unlimited substitutions · once off, stays off');
     const swapOutRole = outs.find((p) => p.id === this.outId)?.role ?? null;
-    const row = (p, kind, selected) => {
+    const row = (p, kind, selected, tag = 'button') => {
       const knock = p.knock ? ` <em class="sub-knock">✚ ${esc(MATCH_INJURIES[p.knock.kind]?.label ?? '')}</em>` : '';
       const role = POSITIONS[kind === 'out' ? p.role : p.position] ?? '';
       const prof = [footLabel(p), ...profilesOf(p).map((id) => PROFILES[id].label), ...habitsOf(p).map((id) => HABIT_INFO[id].label), trickLine(p)].filter(Boolean).join(' · ');
@@ -254,7 +266,8 @@ export class SubPanel {
       const tip = tips.length ? `<small class="sub-tip ${kind}">${kind === 'in' ? tr('Passt jetzt', 'Good call now') : tr('Raus?', 'Take off?')}: ${esc(tips.join(', '))}</small>` : '';
       // Als Spielerkarte: Kopf in Vereinsfarbe, Name, Position, Kraftbalken; gewählt = Stempel.
       const mark = selected ? `<span class="m-stamp sub-mark${kind === 'in' ? ' ok' : ''}" style="--tilt:-8deg">${kind === 'in' ? tr('Rein', 'On') : tr('Raus', 'Off')}</span>` : '';
-      return `<button class="sub-row sub-card${selected ? ' active' : ''}${this.col === kind ? ' col' : ''}" data-action="${kind}" data-value="${p.id}" aria-pressed="${selected}"><span class="sub-name">${esc(p.name)}${knock}</span><small>${esc(role)}</small>${prof ? `<small class="sub-prof">${esc(prof)}</small>` : ''}${oop}${tip}${bar(p.stamina)}${mark}</button>`;
+      const act = tag === 'button' ? `data-action="${kind}" data-value="${p.id}" aria-pressed="${selected}"` : '';
+      return `<${tag} class="sub-row sub-card${selected ? ' active' : ''}${this.col === kind ? ' col' : ''}" ${act}><span class="sub-name">${esc(p.name)}${knock}</span><small>${esc(role)}</small>${prof ? `<small class="sub-prof">${esc(prof)}</small>` : ''}${oop}${tip}${bar(p.stamina)}${mark}</${tag}>`;
     };
     const swapOut = outs.find((p) => p.id === this.outId);
     const swapIn = ins.find((p) => p.id === this.inId);
@@ -263,15 +276,28 @@ export class SubPanel {
     const blocked = left <= 0 ? tr('Alle Wechsel aufgebraucht.', 'All substitutions used.') : noWindow ? tr('Alle Wechselgelegenheiten aufgebraucht – nur noch in der Halbzeit.', 'All substitution windows used – only at half-time now.') : !ins.length && !this.queue.length ? tr('Keiner mehr auf der Bank, der rein kann.', 'Nobody left on the bench who can come on.') : '';
     const byId = (id) => m.players.find((p) => p.id === id) ?? m.bench[this.team].find((p) => p.id === id);
     const queueHtml = this.queue.length ? `<ul class="sub-queue" aria-live="polite">${this.queue.map((q, i) => `<li>⇄ <b>${esc(byId(q.outId)?.name ?? '')}</b> ${tr('raus', 'off')} · <b>${esc(byId(q.inId)?.name ?? '')}</b> ${tr('rein', 'on')} <button class="linkish" data-action="unqueue" data-value="${i}" aria-label="${tr('Entfernen', 'Remove')}">✕</button></li>`).join('')}</ul>` : '';
+    // Wer auf dem Platz steht, an seiner Position (ROADMAP 2): Die Marken ziehen und tippen sich wie die Karten der Bank.
+    const field = m.players.filter((p) => p.team === this.team && p.formationEntry);
+    const token = (p) => {
+      const q = this.queue.find((x) => x.outId === p.id);
+      const free = outs.includes(p);
+      const [x, y] = pitchSpot(p.formationEntry, field);
+      const tips = this.outTips.get(p.id)?.length > 0;
+      const act = free ? `data-action="out" data-value="${p.id}" aria-pressed="${p.id === this.outId}"` : 'disabled';
+      const cls = [p.id === this.outId && 'active', this.col === 'out' && 'col', free && tips && 'tip', !free && 'gone'].filter(Boolean).join(' ');
+      const label = `${p.name}, ${POSITIONS[p.role] ?? ''}, ${tr('Kraft', 'energy')} ${Math.round(p.stamina * 100)} %`;
+      return `<button class="sub-token sub-card ${cls}" ${act} style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%" aria-label="${esc(label)}"><span class="lp-shirt">${p.knock || p.mustLeave ? '✚' : p.shirtNo ?? ''}</span><span class="lp-name">${esc(q ? `⇄ ${lastName(byId(q.inId))}` : lastName(p))}</span>${bar(p.stamina)}</button>`;
+    };
     const canAdd = !!(this.outId && this.inId) && this.room() > 1;
     const total = this.queue.length + (this.outId && this.inId && this.room() > 0 ? 1 : 0);
+    this.root.style.setProperty('--kit', hex(m.teams[this.team].kit?.shirt)); // am Rahmen: gilt auch für die gezogene Marke
     this.root.innerHTML = `
-      <div class="sub-panel" role="dialog" aria-label="${tr('Auswechseln', 'Substitution')}" style="--kit:${hex(m.teams[this.team].kit?.shirt)}">
+      <div class="sub-panel" role="dialog" aria-label="${tr('Auswechseln', 'Substitution')}">
         <header><h3>${tr('Auswechseln', 'Substitution')}</h3><small>${ruleText}</small></header>
         ${hurt.map((p) => `<p class="sub-hurt">✚ ${tr(`${esc(p.name)} ist verletzt und geht beim nächsten Stopp runter.`, `${esc(p.name)} is injured and comes off at the next stoppage.`)}</p>`).join('')}
         ${blocked ? `<p class="sub-blocked">${blocked}</p>` : `
         <div class="sub-cols">
-          <div><h4>${tr('Raus', 'Off')}</h4>${outs.map((p) => row(p, 'out', p.id === this.outId)).join('')}</div>
+          <div><h4>${tr('Raus', 'Off')}</h4><div class="sub-pitch"><i class="lp-mid"></i>${field.map(token).join('')}</div>${swapOut ? row(swapOut, 'out', true, 'div') : ''}</div>
           <div><h4>${tr('Rein', 'On')}</h4>${ins.map((p) => row(p, 'in', p.id === this.inId)).join('')}</div>
         </div>
         ${swap ? `<p class="sub-swap" aria-live="polite">⇄ <b>${esc(swap.out.name)}</b> ${tr('raus', 'off')} · <b>${esc(swap.in.name)}</b> ${tr('rein', 'on')}</p>` : ''}`}

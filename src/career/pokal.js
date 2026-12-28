@@ -21,6 +21,7 @@ import { isCoach } from './personal.js';
 import { adjustMood } from './events.js';
 import { BUND_AWAY, BUND_ERST, LEVEL_PROFI, BUND_NAME, BUND_PRIZE, BUND_PRIZE_UNIT_MAX, BUND_PRIZE_WINNER, BUND_ROUND_NAMES, BUND_SPONSOR, BUND_TEXT, BUND_VENUES, FIELD_AMATEURS, FIELD_PROS, FIELD_STRENGTH, OBERLIGA, PROFI_ATTRS, PROFI_KLASSEN, PROFIS } from './bundespokal.js';
 import { adjustFitness, afterMatchFitness, fitnessOf, MATCH_COST } from './fitness.js';
+import { applyReferee, recordReferee } from './referees.js';
 import { applyCards } from './suspensions.js';
 import { bundVenueAutoResolve } from './bundevents.js';
 import { book, homeUnit, matchFinances } from './finances.js';
@@ -28,7 +29,7 @@ import { chronicle, yearOf } from './sagas.js';
 import { adjustRel, shirtSponsor } from './sponsors.js';
 import { applyWeather } from './weather.js';
 import { membersOf } from './pyramid.js';
-import { EURO_KINDS, EURO_NAMES } from './europadata.js';
+import { CUP_QUAL, EURO_KINDS, EURO_NAMES } from './europadata.js';
 import { advanceEuro, euroHumanTie, euroWhen, prepareEuroMatch, recordEuroResult, slotName } from './europa.js';
 
 // Zufallssalze je Pokal (kreis/bezirk wie vor Einführung der übrigen Pokale, damit alte Auslosungen gleich bleiben):
@@ -241,6 +242,7 @@ export function pokalDue(c) {
   return humanTie(c, 'bund') ? 'bund' : null;
 }
 
+const CUP_REF = 40; // Pokal: anderer Schiri als am Sonntag (Versatz in referees.js slot)
 export function preparePokalMatch(c, kind, tie, { human = false, duration } = {}) {
   if (isEuroKind(kind)) return prepareEuroMatch(c, kind, tie, { human, duration });
   const cup = pokalOf(c, kind);
@@ -262,6 +264,7 @@ export function preparePokalMatch(c, kind, tie, { human = false, duration } = {}
   const humanIsAway = human && away.human;
   const teams = humanIsAway ? [teamAway, teamHome] : [teamHome, teamAway];
   const match = createMatch({ seed: rng.int(1, 1e9), pitch, teams, human, duration: duration ?? matchDuration(pitch), incidents: true });
+  if (kind !== 'bund' && (home.human || away.human)) applyReferee(c, match, c.round + CUP_REF);
   match.knockout = true; // unentschieden → (Verlängerung und) Elfmeterschießen
   match.extraTime = MATCH.pokalExtra; // Einstellung: erst Verlängerung (ein Drittel der Spielzeit)?
   match.midweek = !POKALE[kind].saturday; // Mittwochabend: Flutlicht (main.js); der überregionale Pokal läuft samstags
@@ -307,6 +310,8 @@ export function recordPokalResult(c, prepared) {
   }
   const [s0, s1] = m.score;
   tie.result = prepared.humanIsAway ? { home: s1, away: s0 } : { home: s0, away: s1 };
+  const { home: hg, away: ag } = tie.result;
+  recordReferee(c, prepared, ...(prepared.away?.human ? [ag, hg] : [hg, ag]));
   if (m.extra) tie.et = true; // nach Verlängerung (die Tore der Verlängerung stehen im Ergebnis)
   if (tie.result.home === tie.result.away) {
     const so = m.shootout;
@@ -395,7 +400,7 @@ export function quickSlope(c, sa, sb, bund = false) {
   if (bund) return QUICK_BUND3.perPoint;
   return slopeAt((sa + sb) / 2);
 }
-const strength = (c, club, n) => {
+export const strength = (c, club, n) => {
   const r = club.squad.map((i) => playerOf(c, i).rating).sort((a, b) => b - a).slice(0, n);
   return r.reduce((s, x) => s + x, 0) / Math.max(1, r.length);
 };
@@ -413,6 +418,11 @@ export const poisson = (rng, l) => {
   }
   return k;
 };
+// Ein Ligaspiel ohne Verlängerung im Schnellmodell (clubchange.js catchUp).
+export function quickScore(c, sh, sa, rng) {
+  const pp = quickSlope(c, sh, sa);
+  return { home: poisson(rng, QUICK.base * Math.exp(pp * (sh - sa) + QUICK.home)), away: poisson(rng, QUICK.base * Math.exp(-pp * (sh - sa))) };
+}
 export function quickTie(c, cup, tie, rng) {
   const sh = teamStrength(c, cup, tie.home, tie);
   const sa = teamStrength(c, cup, tie.away, tie);
@@ -651,8 +661,11 @@ function finishPokal(c, kind, winner) {
     if (winner === me) {
       c.trophies = [...(c.trophies ?? []), { name: `${cfg.name} ${cup.year}`, season: c.season }];
       adjustMood(c, 0.3);
-      chronicle(c, tr(`${cfg.name}sieger ${cup.year}! Ein Amateurverein hat den ${cfg.name} gewonnen. ${humanClub(c).name} im Märchenland.`, `${cfg.name} winners ${cup.year}! An amateur club has won the ${cfg.name}. ${humanClub(c).name} in fairy-tale land.`));
+      const pro = (c.level ?? 1) >= LEVEL_PROFI;
+      if (pro) chronicle(c, tr(`${cfg.name}sieger ${cup.year}! ${humanClub(c).name} holt den Pokal in die eigene Stadt.`, `${cfg.name} winners ${cup.year}! ${humanClub(c).name} bring the cup home.`));
+      else chronicle(c, tr(`${cfg.name}sieger ${cup.year}! Ein Amateurverein hat den ${cfg.name} gewonnen. ${humanClub(c).name} im Märchenland.`, `${cfg.name} winners ${cup.year}! An amateur club has won the ${cfg.name}. ${humanClub(c).name} in fairy-tale land.`));
       cup.log.push(tr(`POKALSIEGER! Der ${cfg.name} steht in der Vitrine.`, `CUP WINNERS! The ${cfg.name} is in the cabinet.`));
+      if (pro) cup.log.push(tr(`Als Pokalsieger seid ihr nächste Saison mindestens im ${EURO_NAMES[CUP_QUAL]} dabei – wenn ihr dann in der 1. Liga spielt.`, `As cup winners you enter at least the ${EURO_NAMES[CUP_QUAL]} next season – if you are in the top division then.`));
     } else if (cup.field) cup.log.push(tr(`${cfg.name}sieger ${cup.year}: ${name}.`, `${cfg.name} winners ${cup.year}: ${name}.`));
   } else if (winner === me) {
     const opp = pokalClub(c, cup, final.home === me ? final.away : final.home).name;
