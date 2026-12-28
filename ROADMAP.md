@@ -1173,6 +1173,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Offen: Liegt der Ball neben oder unter dem Körper, laufen die Beine weiter hindurch (rund 30 % der Berührungen stecken über 8 cm im Ball, wie bisher).
     e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,
        verschiedene Stürze und Arten aufzustehen.
+       Schon da (2026-12-28 nachgesehen): anlehnen, Ellbogen, abschirmen, am Trikot halten, Rempler, Taumeln, Stürze, Aufstehen. Gemessen (je 120 s):
+       Schulter an Schulter 3,6 % der Zeit auf dem Rasenplatz, 1,5 % auf dem Großfeld, meist 0,28 s lang, Arme dabei 22 bis 45 cm auseinander;
+       sichtbare Rempler 20 bzw. 7 je Minute. Abfangschritte aus dem Stand probiert und verworfen: in 59 Remplern kaum Wirkung auf rutschende Füße.
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
