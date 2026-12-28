@@ -1,0 +1,169 @@
+From 066f6b332d92a4ac7da3b34a483904cdad4fc466 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 10:00:32 +0000
+Subject: [PATCH 23/23] ROADMAP 79: Zusammenbruch am Spielfeldrand (geht gut
+ aus), Stand in der Roadmap
+
+Gibt Erste-Hilfe-Kurs und Defibrillator eine Folge im Spiel. Alles weiter ausgeschaltet.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md               | 12 +++++++++++
+ src/career/eventfit.js   |  1 +
+ src/career/health.js     | 46 +++++++++++++++++++++++++++++++++++++++-
+ tests/gesundheit.test.js | 25 ++++++++++++++++++++++
+ 4 files changed, 83 insertions(+), 1 deletion(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index bb0e694..0387da0 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1184,6 +1184,18 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        nirgends mehr auftauchen (Chat, Alte Herren, Angebote, Ämter, Sprüche). Alte Spielstände unverändert, Deutsch und Englisch, dann dem Nutzer
+        alle Texte zum Lesen geben, bevor es eingeschaltet wird.
+     **Reihenfolge:** g (Rechenlauf) → a und b → c → d → e. Erst nach der Alterung, weil erst dann auch die übrige Spielerwelt ein Karriereende hat.
++    **Stand 2026-12-28: a bis g gebaut, alles ausgeschaltet** (`LIFEPATHS.on` in `farewell.js`), bis der Nutzer die Texte gelesen hat.
++    - **Nutzerentscheid 2026-12-28:** „Es trifft nicht nur alte Menschen, dann halte dich an die Statistiken bei Sterberaten.“ Deshalb gilt für jeden ab 18 genau
++      die amtliche Rate seines Alters (`src/data/mortality.js`, Sterbetafeln 2022/24 für Männer und Frauen), niemand wird bevorzugt oder geschont. Dazu gehören
++      drei ältere Vereinsmitglieder als ganz normale Leute (Gründungsmitglied, Stammgast am Zaun usw.), die man vorher im Chat kennenlernt.
++    - **Rechenlauf (3 Karrieren über 20 Saisons):** ohne die drei Älteren 0,38 bis 0,51 Todesfälle je Karriere, mit ihnen 2,4, also etwa einer in acht Saisons
++      (Alter im Mittel 81). Sperren wie in g.
++    - **a, b:** Nachruf, Schweigeminute im Mittelkreis und Trauerflor beim nächsten Heimspiel in 3D (`silence.js`), Gedenkturnier, Erinnerung im Museum.
++    - **c, d, e (`health.js`):** Grippe 14 % des Kaders je Winter, lange Krankheit im Amt 7,5 % im Jahr, Herz und Depression nach Alter (RKI), Angst nach
++      dem Kreuzbandriss 25 %, zweiter Riss 20 bis 23 % (Wiggins 2016); alle Quellen stehen im Kopf der Datei. Schwere Fälle höchstens jede zweite Saison, dieselbe
++      Art frühestens nach fünf (Spielwert, damit seltener als in Wirklichkeit). Im Rechenlauf über 108 Saisons: Depression 13, lange Krankheit im Amt 7,
++      Grippe 0,9 Spieler je Saison. Bei Depression steht immer die Nummer der TelefonSeelsorge dabei. Der Defibrillator ändert keine Sterberate.
++    - **Nicht gebaut:** Heimweh und Burnout gibt es schon (`teenlife.js`, `personal.js`), deshalb keine zweite Fassung.
+ 73. **Mehr Plätze für die unteren Ligen** (L, Nutzerwunsch 2026-12-23): Abwechslung statt immer desselben Hinterhofs. Heute acht Spielorte
+     und das Stadion. Neu als Varianten vorhandener Maße (gleiche Spielregeln und Eichung, andere Umgebung), damit das Spiel nicht neu
+     ausbalanciert werden muss: verschiedene Parks, Fußballkäfig im Sportpark (mit Bande), verschiedene Parkplätze (Supermarkt,
+diff --git a/src/career/eventfit.js b/src/career/eventfit.js
+index 6a7d869..a82c91e 100644
+--- a/src/career/eventfit.js
++++ b/src/career/eventfit.js
+@@ -101,6 +101,7 @@ export const FIT = {
+   amt_krank: amateur,
+   vorsorge: amateur,
+   defi: amateur,
++  zusammenbruch: amateur,
+ };
+ 
+ export const fitsEvent = (c, id) => !FIT[id] || FIT[id](c);
+diff --git a/src/career/health.js b/src/career/health.js
+index fe0735d..c4be10a 100644
+--- a/src/career/health.js
++++ b/src/career/health.js
+@@ -41,6 +41,7 @@ export const HEALTH = {
+   // Spielwerte: schwere Fälle ab Saison 2, höchstens jede zweite Saison, dieselbe Art frühestens nach fünf, nicht in den letzten drei
+   // Spieltagen. Damit seltener als in Wirklichkeit (eine Depression träfe fast jeden Kader jedes Jahr).
+   from: 2, gap: 2, sameGap: 5, calm: 3, fluGap: 3,
++  collapse: 0.06, // Zusammenbruch am Spielfeldrand je Saison, höchstens einmal je Karriere, geht immer gut aus (Spielwert)
+ };
+ 
+ const hashSeed = (...parts) => parts.reduce((h, p) => (Math.imul(h ^ p, 0x9e3779b1) + 0x7f4a7c15) >>> 0, 0x51ed270b);
+@@ -98,7 +99,7 @@ export function healthWeek(c) {
+   flu(c, h);
+   // Derby, frische Diagnose und Feier gehen vor.
+   if (c.week.event || derbyThisWeek(c) || c.flags?.injuryNews || c.flags?.invalid) return;
+-  [lowVisit, heavyCase, kneeFear, retrain, care, slump].some((f) => f(c, h));
++  [lowVisit, heavyCase, collapse, kneeFear, retrain, care, slump].some((f) => f(c, h));
+ }
+ 
+ function setEvent(c, id, ctx, members = []) {
+@@ -142,6 +143,14 @@ function heavyCase(c, h) {
+   return !!p && told({ name: p.name, role: p.role ?? null, old: p.idx });
+ }
+ 
++// Kurs und Defibrillator ändern nur, wie es erzählt wird und was die Mannschaft daraus mitnimmt – überleben wird der Mann immer.
++function collapse(c, h) {
++  if (h.collapse || !heavyOn(c) || !fitsEvent(c, 'zusammenbruch') || c.season <= HEALTH.from || c.season - (h.last ?? -99) < HEALTH.gap || recentJoy(c)) return false;
++  if (!own(c, 131).chance(HEALTH.collapse / c.fixtures.length)) return false;
++  h.collapse = h.last = c.season;
++  return setEvent(c, 'zusammenbruch', {});
++}
++
+ // Langzeitkranker Ehrenamtler: Sein Eintrag wartet in h.sick, bis er zurück ist.
+ function comeBack(c, h) {
+   const s = h.sick;
+@@ -458,6 +467,41 @@ export const HEALTH_EVENTS = {
+     ],
+   },
+ 
++  zusammenbruch: {
++    weight: 0,
++    heavy: true,
++    needs: () => null,
++    text: (c) => {
++      const { aid, aed } = c.health ?? {};
++      const help = !aid
++        ? tr('Alle laufen durcheinander, bis jemand den Notruf wählt. Die Stimme am Telefon sagt an, was zu tun ist.', 'Everyone runs around until somebody calls the emergency number. The voice on the phone tells them what to do.')
++        : aed
++          ? tr('Unsere Ersthelfer wissen, was zu tun ist, und der Defibrillator hängt gleich neben der Tür.', 'Our first-aiders know what to do, and the defibrillator is right next to the door.')
++          : tr('Unsere Ersthelfer wissen, was zu tun ist: prüfen, rufen, drücken.', 'Our first-aiders know what to do: check, call, press.');
++      return `${tr('Beim Training bricht am Spielfeldrand ein Zuschauer zusammen.', 'During training a spectator collapses at the side of the pitch.')} ${help} ${tr('Als der Rettungswagen losfährt, sagt die Notärztin: „Er kommt durch.“', 'As the ambulance pulls away, the emergency doctor says: "He\'ll pull through."')}`;
++    },
++    options: [
++      {
++        label: (c) => (c.health?.aid ? tr('Den Ersthelfern vor allen danken', 'Thank the first-aiders in front of everyone') : tr(`Zwei von uns machen jetzt den Erste-Hilfe-Kurs (${euroFmt(Math.round(HEALTH.aid))})`, `Two of us now take the first aid course (${euroFmt(Math.round(HEALTH.aid))})`)),
++        effect: (c) => {
++          adjustMood(c, 0.05);
++          if (c.health.aid) return tr('Die beiden werden rot. „Das hätte jeder gemacht“, sagen sie. Eben nicht jeder, sagt die Mannschaft und klatscht.', 'The two of them blush. "Anyone would have done it," they say. Not anyone, says the team, and applauds.');
++          book(c, tr('Erste-Hilfe-Kurs für zwei', 'First aid course for two'), -Math.round(HEALTH.aid));
++          c.health.aid = c.season;
++          return tr('Es melden sich elf Leute für zwei Plätze. Beim nächsten Mal weiß hier jemand, was zu tun ist.', 'Eleven people sign up for two places. Next time, someone here will know what to do.');
++        },
++      },
++      {
++        label: tr('Ihn im Krankenhaus besuchen', 'Visit him in hospital'),
++        effect: (c) => (adjustMood(c, 0.03), tr('Ihr bringt ihm einen Schal mit. Er will wissen, wie das Training ausgegangen ist.', 'You bring him a scarf. He wants to know who won the training match.')),
++      },
++      {
++        label: tr('Das Training für heute beenden', 'End training for today'),
++        effect: () => tr('Keiner hat noch Lust auf Fußball. Ihr sitzt zusammen im Vereinsheim, bis seine Frau anruft: Es geht ihm besser.', 'Nobody feels like football any more. You sit together in the clubhouse until his wife calls: he is feeling better.'),
++      },
++    ],
++  },
++
+   formtief: {
+     weight: 0,
+     needs: () => null,
+diff --git a/tests/gesundheit.test.js b/tests/gesundheit.test.js
+index 9c8686e..df6771c 100644
+--- a/tests/gesundheit.test.js
++++ b/tests/gesundheit.test.js
+@@ -192,6 +192,31 @@ describe('Krankheit im Ehrenamt', () => {
+   });
+ });
+ 
++describe('Zusammenbruch am Spielfeldrand', () => {
++  it('kommt höchstens einmal je Karriere, geht immer gut aus und erzählt, ob jemand helfen konnte', () => {
++    let hits = 0;
++    const base = ready(5, 4);
++    for (let seed = 1; seed <= 20000; seed++) {
++      const c = { ...base, seed: seed * 37, week: { ...base.week, event: null }, health: { ...base.health }, eventLog: [] };
++      healthWeek(c);
++      if (c.week.event?.id !== 'zusammenbruch') continue;
++      hits++;
++      expect(c.week.event.text).toContain('Er kommt durch');
++      c.week.event = null;
++      c.season += 9;
++      c.health.drawn = c.season;
++      for (let n = 0; n < 5; n++) healthWeek(c);
++      expect(c.week.event?.id).not.toBe('zusammenbruch');
++    }
++    expect(Math.abs((hits / 20000) * base.fixtures.length - HEALTH.collapse)).toBeLessThan(0.025);
++    expect(hits).toBeGreaterThan(0);
++    const text = (h) => HEALTH_EVENTS.zusammenbruch.text({ ...base, health: h });
++    expect(text({})).toContain('Notruf');
++    expect(text({ aid: 1 })).toContain('prüfen, rufen, drücken');
++    expect(text({ aid: 1, aed: 3 })).toContain('Defibrillator');
++  });
++});
++
+ describe('Nach der Verletzung', () => {
+   it('ein Viertel traut sich nach dem Kreuzbandriss nicht zurück', () => {
+     let fear = 0;
+-- 
+2.43.0
+

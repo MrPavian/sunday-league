@@ -1,0 +1,127 @@
+From 276d91182de220e0fc5a9d159fd2bc38e29a1205 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 09:41:49 +0000
+Subject: [PATCH 21/23] ROADMAP 79 b: Laufschrift erst nach der Schweigeminute,
+ Museumskarten passen auf 320 px
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Texte im Vereinsleben und im Museum gekürzt. Alles weiter ausgeschaltet.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/storylines.js |  2 +-
+ src/main.js              |  1 +
+ src/style.css            |  4 ++--
+ src/ui/Hud.js            | 16 ++++++++++------
+ src/ui/clubhouse/club.js |  4 ++--
+ 5 files changed, 16 insertions(+), 11 deletions(-)
+
+diff --git a/src/career/storylines.js b/src/career/storylines.js
+index b685cee..8920df6 100644
+--- a/src/career/storylines.js
++++ b/src/career/storylines.js
+@@ -44,7 +44,7 @@ export function matchStories(c, match, team, oppId) {
+   const oppShort = opp?.short ?? opp?.name ?? '';
+   const out = [];
+   const add = (w, kind, text, playerId = null) => out.push({ w, kind, text, playerId });
+-  if (match.tribute) add(9, 'tribute', tr(`Vor dem Anpfiff: eine Schweigeminute für ${match.tribute.name}. Unsere Mannschaft trägt Trauerflor.`, `Before kick-off: a minute's silence for ${match.tribute.name}. Our team is wearing black armbands.`));
++  if (match.tribute) add(9, 'tribute', tr(`Im Gedenken an ${match.tribute.name} trägt unsere Mannschaft heute Trauerflor.`, `Our team is wearing black armbands today in memory of ${match.tribute.name}.`));
+   const mine = match.players.filter((p) => p.team === team);
+   for (const p of mine) {
+     const rec = c.players[p.poolIndex];
+diff --git a/src/main.js b/src/main.js
+index 7141c36..949b4a4 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -285,6 +285,7 @@ function stepSilence(dt) {
+   veil.classList.toggle('on', silence.t > SILENCE.hold);
+   if (silence.t < SILENCE.hold + SILENCE.fade) return;
+   view.silence = false;
++  hud.showStories(silence.match.stories);
+   silence = null;
+   veil.classList.remove('on');
+   if (announcer) music.walkout();
+diff --git a/src/style.css b/src/style.css
+index 491efef..92ada15 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -621,7 +621,7 @@ body.in-menu .edge { display: none; }
+ .derby { color: #111; background: #e0a050; padding: 0 6px; border: 1px solid #000; text-shadow: none; }
+ 
+ /* Jugend-Jahrgänge */
+-.youth-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
++.youth-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+ .youth-team { border: 2px solid #000; background: #23231c; padding: 6px 10px; }
+ .youth-team h5 { margin: 0 0 4px; font-size: 14px; }
+ .youth-team li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 3px 0; border-bottom: 1px solid #2f2f26; }
+@@ -885,7 +885,7 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
+ .fit-note span { margin-right: 8px; }
+ 
+ /* Vereinsmuseum */
+-.museum { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
++.museum { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+ .museum section { padding: 10px; background: rgba(0, 0, 0, 0.2); border: 2px solid #000; }
+ .museum h4 { margin: 0 0 8px; color: var(--accent); }
+ .vitrine { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+diff --git a/src/ui/Hud.js b/src/ui/Hud.js
+index c942dab..f4d1119 100644
+--- a/src/ui/Hud.js
++++ b/src/ui/Hud.js
+@@ -69,12 +69,8 @@ export class Hud {
+     });
+     this.$('.venue').innerHTML = `${match.pitch.name} · ${match.pitch.surface.name}${r ? ` · ${tr('Schiri', 'Referee')}: ${r.name}` : ''}<br><small>${match.teams.map((t, i) => `<span class="nb">${t.short ?? t.name}: ${tacticLabel(match.plan?.[i], match.pitch.format)}</span>`).join(' – ')}</small>`;
+     // Laufschrift mit den Anlässen dieser Partie (career/storylines.js, Punkt 34): läuft zum Anpfiff einige Male durch, dann weg.
+-    const stories = match.stories ?? [];
+-    const line = this.$('.storyline');
+-    line.hidden = !stories.length;
+-    line.querySelector('span').textContent = stories.map((x) => x.text).join('   ·   ');
+-    line.style.setProperty('--story-dur', `${Math.max(10, stories.reduce((n, x) => n + x.text.length, 0) * 0.16).toFixed(1)}s`);
+-    this.storyTimer = stories.length ? STORY_SECONDS : 0;
++    // Bei einer Schweigeminute erst danach (main.js stepSilence).
++    this.showStories(match.tribute && match.humanTeam !== null ? [] : match.stories);
+     this.toastQueue = [];
+     this.hideToast();
+     this.refName = r?.name ?? null;
+@@ -156,6 +152,14 @@ export class Hud {
+     this.toast(text, seconds, priority);
+   }
+ 
++  showStories(stories = []) {
++    const line = this.$('.storyline');
++    line.hidden = !stories.length;
++    line.querySelector('span').textContent = stories.map((x) => x.text).join('   ·   ');
++    line.style.setProperty('--story-dur', `${Math.max(10, stories.reduce((n, x) => n + x.text.length, 0) * 0.16).toFixed(1)}s`);
++    this.storyTimer = stories.length ? STORY_SECONDS : 0;
++  }
++
+   hideToast() {
+     const el = this.$('.toast');
+     this.toastTimer = 0;
+diff --git a/src/ui/clubhouse/club.js b/src/ui/clubhouse/club.js
+index 547583f..5e383de 100644
+--- a/src/ui/clubhouse/club.js
++++ b/src/ui/clubhouse/club.js
+@@ -627,7 +627,7 @@ export const clubScreens = {
+     if (!LIFEPATHS.on) return '';
+     const c = this.career;
+     const on = heavyOn(c);
+-    const list = elders(c).map((e) => `<li><b>${esc(e.name)}</b> (${e.age}) – ${e.what}, ${e.who}</li>`).join('');
++    const list = elders(c).map((e) => `<li><b>${esc(e.name)}</b> (${e.age}) ${e.who}</li>`).join('');
+     return `<div class="facilities souls" data-testid="souls"><h4>${tr('Gute Seelen des Vereins', 'The good souls of the club')}</h4>
+       ${list ? `<ul class="plain">${list}</ul>` : ''}
+       <p class="t-cap">${tr('Schwere Ereignisse (Krankheit, Trennung, Todesfall)', 'Heavy events (illness, separation, death)')}</p>
+@@ -663,7 +663,7 @@ export const clubScreens = {
+       <section><h4>${tr('Ehrentafel', 'Roll of honour')}</h4>${awards}${coachAwards}</section>
+       <section><h4>${tr('Rekorde', 'Records')}</h4>${records}</section>
+       <section><h4>${tr('Vereinslegenden', 'Club legends')}</h4>${legends}${honoured}${retired}</section>
+-      ${mu.memory.length ? `<section data-testid="in-memory"><h4>${tr('In Erinnerung', 'In memory')}</h4><ul class="plain">${mu.memory.map((d) => `<li><span>${esc(d.name)} <small>(${d.what}${d.apps ? `, ${d.apps} ${plural(d.apps, 'Spiel', 'Spiele', 'game', 'games')}` : ''})</small></span> <small>${tr(`verstorben in Saison ${d.season}, ${d.age} Jahre`, `died in season ${d.season}, aged ${d.age}`)}</small></li>`).join('')}</ul></section>` : ''}
++      ${mu.memory.length ? `<section data-testid="in-memory"><h4>${tr('In Erinnerung', 'In memory')}</h4><ul class="plain">${mu.memory.map((d) => `<li><span>${esc(d.name)} <small>(${d.what}${d.apps ? `, ${d.apps} ${plural(d.apps, 'Spiel', 'Spiele', 'game', 'games')}` : ''})</small></span> <small>${tr(`gestorben in Saison ${d.season} mit ${d.age} Jahren`, `died in season ${d.season}, aged ${d.age}`)}</small></li>`).join('')}</ul></section>` : ''}
+       <section><h4>${tr('Fotowand', 'Photo wall')}</h4>${photoWall(c)}</section>
+       <section><h4>${tr('Trikot- und Wappenarchiv', 'Kit and crest archive')}</h4>${kits}${crests}</section>
+       ${(c.reviews ?? []).length ? `<section><h4>${tr('Sonderhefte', 'Season specials')}</h4>${[...c.reviews].reverse().map((r) => `<details><summary>${r.year}/${String(r.year + 1).slice(2)} · ${r.headline}</summary>${reviewHTML(r, { page: r.season })}</details>`).join('')}</section>` : ''}
+-- 
+2.43.0
+
