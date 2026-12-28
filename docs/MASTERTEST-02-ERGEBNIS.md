@@ -8,6 +8,7 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
 - Kein Absturz, kein verlorener Spielstand, keine kaputte Zahl in der Karriere. Alle automatischen Prüfungen grün (29 von 29).
 - Ein schwerer Mangel (Karriere): Die Spielerwelt altert, ohne dass Nachwuchs kommt.
 - Ein mittlerer bis schwerer Mangel (Karriere): Die Gerüchteküche zeigt ab der Kreisliga A eine viel zu niedrige Stärke.
+- Zwei Trainerbefehle schaden auf den kleineren Plätzen, statt zu helfen.
 - Vier mittlere, gut sichtbare Anzeigefehler, der Rest ist gering.
 - Die Verteilung der Ergebnisse (knapp, torreich, Außenseiter) ist auf allen Plätzen breit und bleibt die Vorgabe.
 
@@ -17,7 +18,7 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
 |---|---|---|
 | 1 Automatische Prüfungen | 369 Testdateien, 4 Browser-Prüfungen, Wiederholbarkeit, 9 Karrieren über je 10 Saisons | grün, 0 Abbrüche |
 | 2 Kennzahlen gegen 173 | 8 Plätze und Stadion, 6.000 Spiele, dazu 2.760 Spiele Gegenprobe | siehe unten |
-| 3 Kreuz und quer | 8.064 Spiele Spielweisen, 2.304 Spiele Systeme, 5 Plätze Trainerbefehle, 3 Plätze × 8 Wetter, 4 Plätze Unterzahl (3.072 Spiele) | siehe unten |
+| 3 Kreuz und quer | 8.064 Spiele Spielweisen, 2.304 Spiele Systeme, 5 Plätze Trainerbefehle (6.800 Spiele, Gegenprobe 2.400), 3 Plätze × 8 Wetter, 4 Plätze Unterzahl (3.072 Spiele) | siehe unten |
 | 4 Schalter einzeln aus | 21 Schalter, je 48 Spiele, Großfeld | 6 deutlich wirksam, kein Schalter verschiebt die Tore gesichert |
 | 5 Karriere | 58 alte Stände aus 10 Versionen, Speichern nach jedem Schritt (6 Saisons), Stufe 1–12 über 14 Saisons | alle geladen, bitgleich, 0 Fehler |
 | 6 Durchspielen | 596 Bildschirme (Deutsch, Englisch, vier Größen), 38 3D-Bilder | 0 Seitenfehler, Anzeigefehler S1–S17 |
@@ -58,7 +59,9 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
   sich mit neuen Startwerten nicht bestätigt. Bestätigt ist nur der Hinterhof: 1-2 liegt 0,42 ± 0,13 Tore über dem Schnitt, 2-1 um
   0,42 ± 0,15 darunter. Das ist so groß wie die Unterschiede der Spielweisen und kein Mangel.
 - Trainerbefehle: 33 Befehle auf fünf Plätzen, je 40 Spiele. Fast alle wirken in die angekündigte Richtung, auf den großen Plätzen deutlicher als auf
-  Hinterhof und in der Halle. @@LENKEN@@
+  Hinterhof und in der Halle. Zwei Befehle schaden aber, statt zu helfen (Mangel B2, Gegenprobe mit
+  160 neuen Spielen je Platz): „Nach außen lenken“ kostet im Schnitt 0,47 ± 0,09 Tore je Spiel, „Zentrum zumachen“ in der Halle 0,54 ± 0,17 und auf dem
+  Sportplatz 0,84 ± 0,21. Auf dem Großfeld ist „Nach außen lenken“ wirkungslos, „Zentrum zumachen“ hilft dort (Gegnerschüsse −0,9 je Spiel).
 - Wetter: Hitze kostet am meisten Kraft (am Ende rund 10 Punkte weniger), tiefer Boden 3 bis 5 Punkte. Nebel ist reine Optik. Schnee kostet
   keine zusätzliche Kraft (Mangel W1). @@WETTER2@@
 - Unterzahl: Ein Spieler weniger ab Anpfiff kostet 0,6 Tore (Großfeld) bis 1,4 Tore (Halle), zwei weniger 1,4 bis 2,8. Je kleiner das Feld,
@@ -77,6 +80,7 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
 | Nr. | Mangel | Beleg | Vorschlag |
 |---|---|---|---|
 | K1 | Gerüchteküche zeigt die Grundstärke statt der echten Stärke | echte Stärke in der angezeigten Spanne: 73 % (Freizeitliga), 65 % (Stufe 2), 25 % (Stufe 3), ab Stufe 4 höchstens 1 %; ab Stufe 8 rund 65 Punkte zu niedrig | echte Stärke anzeigen. **Vom Nutzer beauftragt.** |
+| B2 | Trainerbefehle „Nach außen lenken“ und „Zentrum zumachen“ schaden auf den kleineren Plätzen | zusammen −0,47 ± 0,09 und −0,34 ± 0,09 Tore je Spiel (je 800 Spiele) | Ursache suchen; auf Plätzen ohne Nutzen notfalls nicht anbieten |
 | S1 | Spielernamen auf den Kaderkarten unten abgeschnitten | alle Größen | Kartenhöhe anpassen |
 | S11 | Liveticker zeigt „Ausrichtung: undefined“ | bis zur ersten Änderung der Ausrichtung, Deutsch und Englisch | Anzeige trennen vom Schalter |
 | S12 | Zeitung im Hochformat: Noten laufen über die Blätterleiste und aus dem Blatt | 360 und 320 px | Seite wachsen lassen |

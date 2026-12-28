@@ -1,0 +1,595 @@
+diff --git a/src/career/career.js b/src/career/career.js
+index 28c3073..737bc86 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -31,7 +31,7 @@ import { EXTRA_CLUBS, HUMAN_CLUB_DEFAULT, LEAGUES, leagueClubs, maxLevel } from
+ import { blockText, championWaives, promotionBlock } from './license.js';
+ import { cpuMoves, ensureLeagues, membersOf, movesNotes, syncOwnLeague } from './pyramid.js';
+ import { leagueTitle, localizeClubs, localized, VERBAENDE } from './verband.js';
+-import { autoRelegation, nextRelegationPitch, relegationNeeded, relegationOutcome, relegationWeek } from './relegation.js';
++import { autoRelegation, nextRelegationPitch, relegationNeeded, relegationOf, relegationOutcome, relegationWeek } from './relegation.js';
+ import { applyPubToTeam } from './pub.js';
+ import { rollInjuries } from './injuries.js';
+ import { afterMatchFitness, backFromInjury, fitnessOf, weeklyFitness } from './fitness.js';
+@@ -53,7 +53,7 @@ import { applyCards, banGames, banReason, isBanned, resetYellows, tickBans } fro
+ import { book, closeSeasonFinances, initFinances, KIT_COST, makeOffers, matchFinances, UPPER_FANS, weeklyFinances } from './finances.js';
+ 
+ import { nameEditionFor, nameLocaleOf } from '../data/names.js';
+-import { tierWeightsFor } from '../data/tiers.js';
++import { tierById, tierWeightsFor } from '../data/tiers.js';
+ import { agedLook, setNameLocale, setNameRegion } from '../data/origins.js';
+ import { kitPrice, useKitDeal } from './outfitter.js';
+ import { monthlyCoachAward, seasonCoachAward } from './coachawards.js';
+@@ -70,6 +70,7 @@ import { abandonSummerCup } from './tournament.js';
+ import { coachOf, afterMatchVoice, deliverNews, grudgeMatch, preMatchVoice } from './opponents.js';
+ import { midSeasonReport, seasonGoalVerdict, setSeasonGoal } from './board.js';
+ import { relsMap } from '../sim/bonds.js';
++import { generationOf, renewWorld } from './renewal.js';
+ import { memoryAfterMatch, placeFormers, preMatchMemories, rememberArrival, rememberDeparture, tagStories } from './memory.js';
+ import { matchStories, trackScoring } from './storylines.js';
+ import { afterMatchFriends } from './friends.js';
+@@ -162,7 +163,14 @@ export const youthNiveau = (career) => {
+   return Math.max(1, lv > 8 ? lv - 2 : lv - 1);
+ };
+ export const poolPlayer = (index) => CUSTOM.get(index) ?? getPool().get(index);
+-const rawPlayer = (career, idx) => career.custom?.[idx] ?? poolPlayer(idx);
++// Pool-Spieler dieser Karriere ohne Entwicklung und mit Grundalter: der erste unter dieser Nummer oder ein Nachfolger (renewal.js).
++export const rawPlayer = (career, idx) => {
++  const p = career.custom?.[idx] ?? poolPlayer(idx);
++  const gen = idx < CUSTOM_BASE ? generationOf(career, p) : 0;
++  if (!gen) return p;
++  const [lo, hi] = tierById(p.tier).age;
++  return getPool().heir(idx, gen, p.age - gen * (hi - lo + 1) + career.season - 1);
++};
+ 
+ 
+ // Spieler, wie er in dieser Karriere gerade ist: Pool-Grundwerte plus
+@@ -485,11 +493,14 @@ export function nextSeason(career) {
+     for (const c of clubs) for (const idx of c.squad) career.players[idx] ??= freshRecord();
+   }
+   // Der Relegationsgegner verlässt den Spielstand wieder.
+-  if (career.relegation) for (const idx of career.relegation.opponent.squad) if (!clubs.some((c) => c.squad.includes(idx))) delete career.players[idx];
++  // Nur der aus dieser Saison: Ein älterer Gegner steht noch im Stand, seine Spieler können längst in der eigenen A-Jugend sein.
++  for (const idx of relegationOf(career)?.opponent.squad ?? []) if (!clubs.some((c) => c.squad.includes(idx))) delete career.players[idx];
+   if (career.flags) Object.assign(career.flags, { summerfest: false, anniversary: false });
+   seasonPersonal(career, pos);
+   seasonPrivat(career); // Unterhalt, Wirkung des Trainertypus (privat.js)
+   if (career.arcs) career.arcs = career.arcs.filter((a) => a.id !== 'bruder'); // neuer Spielplan
++  const renewed = renewWorld(career, clubs, { poolPlayer, playerOf, freshRecord }); // Karriereende und Nachfolger außerhalb des eigenen Vereins (renewal.js)
++  if (renewed) sagaNotes.push(renewed);
+   Object.assign(career, {
+     level: newLevel,
+     league: leagueTitle(career, newLevel),
+@@ -520,7 +531,7 @@ export function nextSeason(career) {
+   for (const n of career.sponsorNotes ?? []) note(n);
+   career.sponsorNotes = [];
+   for (const r of retired) note(tr(`Abschied: ${r.name} (${r.age}) hört auf – ${r.apps} Spiele, ${r.goals} Tore. Bleibt uns erhalten als ${r.role}.`, `Farewell: ${r.name} (${r.age}) is retiring – ${r.apps} games, ${r.goals} goals. Staying on as ${r.role}.`));
+-  for (const idx of leaving) note(tr(`${poolPlayer(idx).name} war zu alt für die A-Jugend und ist zum Nachbarn gewechselt.`, `${poolPlayer(idx).name} was too old for the U19s and has moved to a neighbouring club.`));
++  for (const idx of leaving) note(tr(`${playerOf(career, idx).name} war zu alt für die A-Jugend und ist zum Nachbarn gewechselt.`, `${playerOf(career, idx).name} was too old for the U19s and has moved to a neighbouring club.`));
+   if (heir) note(heir);
+   if (intake.length) note(tr(`Neuer Jahrgang in der A-Jugend: ${intake.map((idx) => playerOf(career, idx).name).join(', ')}.`, `New intake in the U19s: ${intake.map((idx) => playerOf(career, idx).name).join(', ')}.`));
+   // Trainingsbericht aus der Saisonvorbereitung in die Gruppe.
+@@ -906,7 +917,7 @@ function makeRumors(career, rng, count = 3, exclude = []) {
+     const tier = weighted(rng, arrivalTiers(career, 'geruecht'));
+     const list = pool.byTier(tier).filter((p) => niveauFits(career, p.poolIndex));
+     for (let attempt = 0; attempt < 30; attempt++) {
+-      const p = rng.pick(list);
++      const p = playerOf(career, rng.pick(list).poolIndex); // echte Stärke mit Liga-Aufschlag (Master-Test K1), heutiger Spieler
+       if (taken.has(p.poolIndex) || rumors.some((r) => r.idx === p.poolIndex)) continue;
+       const spread = 6 + Math.floor(rng.next() * 6);
+       const shift = Math.floor(rng.next() * spread);
+@@ -930,7 +941,7 @@ export function addRumor(career, rng, source) {
+   const taken = takenIndices(career);
+   const list = pool.byTier(weighted(rng, arrivalTiers(career, 'wirt'))).filter((p) => niveauFits(career, p.poolIndex, true));
+   for (let attempt = 0; attempt < 40; attempt++) {
+-    const p = rng.pick(list);
++    const p = playerOf(career, rng.pick(list).poolIndex);
+     if (taken.has(p.poolIndex) || w.rumors.some((r) => r.idx === p.poolIndex)) continue;
+     const spread = 5 + Math.floor(rng.next() * 4);
+     const shift = Math.floor(rng.next() * spread);
+@@ -983,7 +994,7 @@ export function migrateCareer(career) {
+ 
+ // Wie hoch sind die Chancen, dass jemand zusagt?
+ export function recruitChance(career, rumor) {
+-  const p = poolPlayer(rumor.idx);
++  const p = rawPlayer(career, rumor.idx);
+   const club = humanClub(career);
+   const rows = table(career);
+   const rank = rows.findIndex((r) => r.club.human) + 1;
+@@ -998,7 +1009,7 @@ export function recruitChance(career, rumor) {
+     // Ex-Profis wollen keinen Rummel, aber eine gute Truppe.
+     if (played && rank === 1) chance -= 0.15;
+     if (career.flags?.pressWeeks > 0) chance -= 0.15; // Kreisblatt-Rummel
+-    const goodVibes = club.squad.some((idx) => ['teamchemie', 'anfuehrer'].some((t) => poolPlayer(idx).traits.includes(t)));
++    const goodVibes = club.squad.some((idx) => ['teamchemie', 'anfuehrer'].some((t) => rawPlayer(career, idx).traits.includes(t)));
+     if (goodVibes) chance += 0.12;
+   }
+   return Math.max(0.05, Math.min(0.95, chance));
+@@ -1020,7 +1031,7 @@ export const talkRumor = (career, i) => startTalk(career, career.week?.rumors[i]
+ export function argueRumor(career, i, arg) {
+   const r = career.week?.rumors[i];
+   if (!r) return null;
+-  return pickArgument(career, r, arg, { player: poolPlayer(r.idx), idx: r.idx, baseChance: recruitChance(career, r), join: () => joinSquad(career, r.idx, tr('Bin dabei!', 'I am in!')) });
++  return pickArgument(career, r, arg, { player: rawPlayer(career, r.idx), idx: r.idx, baseChance: recruitChance(career, r), join: () => joinSquad(career, r.idx, tr('Bin dabei!', 'I am in!')) });
+ }
+ 
+ // Neuer Spieler kommt in den Kader, die Gruppe erfährt es sofort.
+@@ -1053,7 +1064,7 @@ export function recruit(career, i) {
+   const club = humanClub(career);
+   if (!r || r.status !== 'open' || w.actions <= 0 || coachAway(career)) return null;
+   if (club.squad.length >= maxSquad(career)) return 'full';
+-  const p = poolPlayer(r.idx);
++  const p = rawPlayer(career, r.idx);
+   const rng = createRng(hashSeed(career.seed, career.season, career.round, r.idx, 13));
+   w.actions--;
+   if (rng.chance(recruitChance(career, r))) {
+@@ -1283,7 +1294,7 @@ const copyPlayer = (p) => ({ ...p, attrs: { ...p.attrs }, traits: [...p.traits],
+ 
+ function helperOf(career, club, idx) {
+   const mate = rawPlayer(career, club.squad[idx % club.squad.length]);
+-  return { ...copyPlayer(poolPlayer(idx)), helperFor: mate.name.split(' ')[0] };
++  return { ...copyPlayer(rawPlayer(career, idx)), helperFor: mate.name.split(' ')[0] };
+ }
+ 
+ export function teamForMatch(career, club, format, availability, rng) {
+diff --git a/src/career/clubchange.js b/src/career/clubchange.js
+index eb91e1d..c99bfb1 100644
+--- a/src/career/clubchange.js
++++ b/src/career/clubchange.js
+@@ -24,7 +24,7 @@ import { ensureLeagues, syncOwnLeague } from './pyramid.js';
+ import { clubChanged } from './privat.js';
+ 
+ // Vereinsgebunden: wird beim Wechsel gelöscht und von migrateCareer frisch angelegt.
+-export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
++export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
+ const CLUB_FLAGS = ['derbyRival', 'unrest', 'poached', 'chatFeud', 'summerfest', 'anniversary', 'talentScout', 'pressWeeks', 'fans', 'waiveUp', 'derbyFair'];
+ 
+ // Grundausstattung, die ein Verein dieser Liga schon hat (Spielwert): unten nichts, oben Stadion und Flutlicht.
+diff --git a/src/career/events.js b/src/career/events.js
+index 03bfb79..6993d21 100644
+--- a/src/career/events.js
++++ b/src/career/events.js
+@@ -555,7 +555,7 @@ export const EVENTS = {
+               const taken = takenIndices(c);
+               const free = getPool().everyone().filter((q) => q.tier === 'gut' && !taken.has(q.poolIndex) && niveauFits(c, q.poolIndex));
+               const p = free.length ? free[(c.round * 7 + c.season) % free.length] : null;
+-              if (p && joinSquad(c, p.poolIndex, tr('War beim Sommerfest – ich will mitspielen!', 'I was at the summer party – I want to play!'))) return tr(`120 € eingenommen, und ${p.name} will mitspielen!`, `€120 taken, and ${p.name} wants to play!`);
++              if (p && joinSquad(c, p.poolIndex, tr('War beim Sommerfest – ich will mitspielen!', 'I was at the summer party – I want to play!'))) return tr(`120 € eingenommen, und ${playerOf(c, p.poolIndex).name} will mitspielen!`, `€120 taken, and ${playerOf(c, p.poolIndex).name} wants to play!`);
+               return tr('120 € eingenommen. Und die Hüpfburg hat überlebt.', '€120 taken. And the bouncy castle survived.');
+             },
+           },
+diff --git a/src/career/museum.js b/src/career/museum.js
+index b6a3ffe..a52677b 100644
+--- a/src/career/museum.js
++++ b/src/career/museum.js
+@@ -25,9 +25,10 @@ export function museum(c) {
+   for (const g of (c.bundGames ?? []).filter((x) => x.won || x.close)) {
+     records.push({ label: g.won ? tr(`${BUND_NAME}: Sensation`, `${BUND_NAME}: sensation`) : tr(`${BUND_NAME}: achtbar verloren`, `${BUND_NAME}: honourable defeat`), text: `${g.gf}:${g.ga}${g.et ? ` ${tr('n. V.', 'a.e.t.')}` : ''}${g.pens ? ` (${g.pens} ${tr('i. E.', 'on pens')})` : ''} ${tr('gegen den Profiverein', 'v professional club')} ${g.opp} (S${g.season})` });
+   }
+-  const nemesis = Object.entries(c.nemesis ?? {}).sort((a, b) => b[1] - a[1])[0];
++  const worstNow = Object.entries(c.nemesis ?? {}).sort((a, b) => b[1] - a[1])[0];
++  const nemesis = worstNow && worstNow[1] >= (c.nemesisPast?.goals ?? 2) ? { name: playerOf(c, Number(worstNow[0]))?.name ?? '?', goals: worstNow[1] } : c.nemesisPast; // auch wer schon aufgehört hat (renewal.js)
+   records.push(...recordLines(c)); // Serien, Saisontore, Zuschauer (records.js, Punkt 39)
+-  if (nemesis && nemesis[1] >= 2) records.push({ label: tr('Angstgegner', 'Bogeyman'), text: `${playerOf(c, Number(nemesis[0]))?.name ?? '?'} – ${nemesis[1]} ${tr('Tore gegen uns', 'goals against us')}` });
++  if (nemesis) records.push({ label: tr('Angstgegner', 'Bogeyman'), text: `${nemesis.name} – ${nemesis.goals} ${tr('Tore gegen uns', 'goals against us')}` });
+ 
+   // Legenden: meiste Tore für den Verein – aktuelle Spieler und Ehemalige.
+   const current = club.squad.map((idx) => {
+@@ -35,7 +36,8 @@ export function museum(c) {
+     return { name: playerOf(c, idx)?.name ?? '?', goals: (r.total?.goals ?? 0) + (r.goals ?? 0), apps: (r.total?.apps ?? 0) + (r.apps ?? 0), active: true };
+   });
+   const formers = Object.entries(c.formers ?? {}).map(([k, f]) => ({ name: f.name ?? playerOf(c, Number(k))?.name ?? '?', goals: f.goals ?? 0, apps: f.apps ?? 0, active: false }));
+-  const legends = [...current, ...formers].filter((p) => p.apps > 0).sort((a, b) => b.goals - a.goals || b.apps - a.apps).slice(0, 5);
++  const past = (c.formersPast ?? []).map((f) => ({ ...f, active: false })); // zu alt für die Alten Herren (renewal.js)
++  const legends = [...current, ...formers, ...past].filter((p) => p.apps > 0).sort((a, b) => b.goals - a.goals || b.apps - a.apps).slice(0, 5);
+ 
+   const kits = [...(club.kitHistory ?? []), { season: c.season, kit: club.kit, now: true }];
+   const crests = [...(club.crestHistory ?? []), ...(club.crest ? [{ season: c.season, crest: club.crest, now: true }] : [])];
+diff --git a/src/career/oldboys.js b/src/career/oldboys.js
+index e9f5e7b..8927edf 100644
+--- a/src/career/oldboys.js
++++ b/src/career/oldboys.js
+@@ -133,7 +133,6 @@ function oldPlayers() {
+ // Ü32-Spieler aus dem Pool für die gewünschten Positionen; Stufen nach Gewicht.
+ function pickOld(c, rng, positions, weights, used) {
+   const lists = oldPlayers();
+-  const years = (c.season ?? 1) - 1;
+   const entries = Object.entries(weights);
+   const total = entries.reduce((s, [, w]) => s + w, 0);
+   const tier = () => {
+@@ -147,7 +146,7 @@ function pickOld(c, rng, positions, weights, used) {
+       const list = lists[`${tier()}:${pos}`];
+       if (!list?.length) continue;
+       const idx = rng.pick(list);
+-      const age = getPool().get(idx).age + years;
++      const age = playerOf(c, idx).age;
+       // Stärkemodell 3: vom Niveau der eigenen Liga (niveauFits) – wie Jugend und Zugänge (2026-11-06).
+       if (used.has(idx) || age < AGE_MIN || age > AGE_MAX - 3 || !niveauFits(c, idx)) continue;
+       used.add(idx);
+diff --git a/src/career/personal.js b/src/career/personal.js
+index 9e8d054..ec983bc 100644
+--- a/src/career/personal.js
++++ b/src/career/personal.js
+@@ -184,12 +184,13 @@ export function initCoach(career, input = null) {
+   const rng = createRng((career.seed * 97 + 13) >>> 0);
+   const pool = getPool();
+   const taken = new Set([...career.clubs.flatMap((c) => c.squad), ...(career.youth?.prospects ?? [])]);
++  const ageOf = (p) => playerOf(career, p.poolIndex).age;
+   let idx = null;
+   if (club.squad.length < maxSquad(career)) {
+     for (let i = 0; i < 400 && idx === null; i++) {
+       const p = pool.get(rng.int(0, pool.size - 1));
+       // Stärkemodell 3: vom Niveau der eigenen Liga (sonst stand ein Spielertrainer mit Stärke 135 in der Freizeitliga, 2026-11-06).
+-      if (!taken.has(p.poolIndex) && p.tier === 'gut' && p.age >= 30 && p.age <= 38 && niveauFits(career, p.poolIndex)) idx = p.poolIndex;
++      if (!taken.has(p.poolIndex) && p.tier === 'gut' && ageOf(p) >= 30 && ageOf(p) <= 38 && niveauFits(career, p.poolIndex)) idx = p.poolIndex;
+     }
+   }
+   const family = rng.pick(FAMILIES);
+diff --git a/src/career/records.js b/src/career/records.js
+index 692a2ab..7065adb 100644
+--- a/src/career/records.js
++++ b/src/career/records.js
+@@ -68,7 +68,7 @@ export function matchRecords(c, gf, ga, oppName) {
+       r.seasonGoals = { goals: g, name: lastName(c, idx), season: c.season };
+     }
+   }
+-  const others = (idx) => Math.max(0, ...squad.filter((j) => j !== idx).map((j) => allTime(c, j)), ...Object.values(c.formers ?? {}).map((f) => f.goals ?? 0));
++  const others = (idx) => Math.max(0, ...squad.filter((j) => j !== idx).map((j) => allTime(c, j)), ...Object.values(c.formers ?? {}).map((f) => f.goals ?? 0), ...(c.formersPast ?? []).map((f) => f.goals));
+   const leader = squad.reduce((a, idx) => (!a || allTime(c, idx) > allTime(c, a) ? idx : a), null);
+   if (leader != null) {
+     const n = allTime(c, leader), name = lastName(c, leader);
+diff --git a/src/career/renewal.js b/src/career/renewal.js
+new file mode 100644
+index 0000000..a3cd473
+--- /dev/null
++++ b/src/career/renewal.js
+@@ -0,0 +1,81 @@
++// Die Spielerwelt erneuert sich (Master-Test K3, Nutzerauftrag 2026-12-27). Vorher wurde jede Saison jeder der 25 000 Pool-Spieler ein
++// Jahr älter, ohne dass je einer aufhörte: ab Saison 3 gab es keine Talente mehr, in Saison 14 waren die Gegner im Mittel 43.
++//
++// Jede Pool-Nummer durchläuft jetzt die Altersspanne ihrer Klasse (data/tiers.js) im Kreis: Wer das Höchstalter überschreitet, hört auf,
++// und unter derselben Nummer beginnt im Mindestalter ein Nachfolger – neuer Mensch, gleiche Position, Klasse und Stärke
++// (generator.js heir). Die Alter sind im Pool je Klasse gleichmäßig verteilt, darum bleibt die Verteilung jedes Jahr wie in Saison 1,
++// und die Stärke der Vereine ändert sich nicht. Kein neuer Spielwert.
++//
++// Wer zum eigenen Verein gehört oder gehörte, bleibt derselbe Mensch und altert weiter (heldPeople). Gespeichert werden nur die Nummern,
++// die dadurch von der Rechnung abweichen: career.gens = { Nummer: Generation }. Ohne career.gens (Spielstand vor dieser Version) gilt bis
++// zum nächsten Saisonwechsel die alte Rechnung.
++import { tr } from '../core/i18n.js';
++import { TIERS } from '../data/tiers.js';
++import { CUSTOM_BASE } from './career.js';
++import { AGE_MAX } from './oldboys.js';
++
++const SPAN = Object.fromEntries(TIERS.map((t) => [t.id, t.age]));
++const naturalGen = (p, season) => {
++  const [lo, hi] = SPAN[p.tier];
++  return Math.floor((p.age - lo + season - 1) / (hi - lo + 1));
++};
++// Der wievielte Spieler unter dieser Nummer gerade spielt (0 = der aus dem Pool).
++export const generationOf = (career, p) => (career.gens ? career.gens[p.poolIndex] ?? naturalGen(p, career.season ?? 1) : 0);
++
++// Alle, die der Verein kennt: Sie werden nie ausgetauscht.
++export function heldPeople(c) {
++  const t = c.transfers ?? {};
++  return new Set(
++    [
++      ...c.clubs.find((x) => x.human).squad,
++      ...(c.youth?.prospects ?? []),
++      c.youth?.coach?.from,
++      ...(c.alumni ?? []).map((a) => a.idx),
++      ...Object.keys(c.formers ?? {}).map(Number),
++      ...(c.legends ?? []).map((l) => l.idx),
++      ...(c.oldBoys?.squad ?? []),
++      ...(c.oldBoys?.offers ?? []).map((x) => x.idx),
++      ...Object.values(c.staff ?? {}).map((s) => s?.idx),
++      c.coach?.idx,
++      ...(c.saga?.pros ?? []).map((x) => x.idx),
++      ...(c.arcs ?? []).map((a) => a.idx),
++      ...(c.week?.rumors ?? []).map((r) => r.idx), // offene Gerüchte bleiben über den Sommer am Brett
++      ...[t.loans, t.offers, t.pending].flatMap((l) => (l ?? []).map((x) => x.idx)),
++    ].filter((idx) => idx != null),
++  );
++}
++
++// Saisonwechsel, direkt vor dem Hochzählen der Saison. clubs: die Vereine der neuen Saison. deps: { poolPlayer, playerOf, freshRecord }.
++// Liefert eine Meldung (nur beim ersten Mal in einem alten Spielstand) oder null.
++export function renewWorld(c, clubs, { poolPlayer, playerOf, freshRecord }) {
++  const late = !c.gens && c.season > 1;
++  // Ehemalige gelten als bekannt, bis sie auch für die Alten Herren zu alt sind; danach zählt nur noch ihre Bilanz (Museum, Rekorde).
++  const others = heldPeople({ ...c, formers: {} });
++  for (const [k, f] of Object.entries(c.formers ?? {})) {
++    const idx = Number(k);
++    if (others.has(idx) || idx >= CUSTOM_BASE || playerOf(c, idx).age < AGE_MAX) continue;
++    (c.formersPast ??= []).push({ name: f.name ?? playerOf(c, idx).name, goals: f.goals ?? 0, apps: f.apps ?? 0 });
++    delete c.formers[idx];
++  }
++  const held = heldPeople(c);
++  // Wäre unter dieser Nummer ab der nächsten Saison ein anderer dran? (Selbst angelegte Spieler haben keine Pool-Nummer.)
++  const due = (idx) => idx < CUSTOM_BASE && generationOf(c, poolPlayer(idx)) !== naturalGen(poolPlayer(idx), c.season + 1);
++  const gens = {};
++  for (const idx of held) if (due(idx)) gens[idx] = generationOf(c, poolPlayer(idx));
++  // Wer aufhört, nimmt seine Zahlen mit; der Nachfolger fängt bei null an.
++  const playing = new Set(clubs.flatMap((x) => x.squad));
++  let gone = 0;
++  for (const k of new Set([...Object.keys(c.players), ...Object.keys(c.nemesis ?? {}), ...Object.keys(c.joinedFrom ?? {})])) {
++    const idx = Number(k);
++    if (held.has(idx) || !due(idx)) continue;
++    if ((c.nemesis?.[idx] ?? 0) > Math.max(1, c.nemesisPast?.goals ?? 0)) c.nemesisPast = { name: playerOf(c, idx).name, goals: c.nemesis[idx] };
++    for (const list of [c.nemesis, c.nemesisSaid, c.joinedFrom, c.players]) if (list) delete list[idx];
++    if (playing.has(idx)) {
++      c.players[idx] = freshRecord();
++      gone++;
++    }
++  }
++  for (const k of Object.keys(c.relations ?? {})) if (k.split('-').some((x) => !held.has(Number(x)) && due(Number(x)))) delete c.relations[k]; // Freund- und Feindschaften
++  c.gens = gens;
++  return late && gone ? tr('Generationswechsel in der Liga: Im Sommer haben viele ältere Spieler aufgehört, junge rücken nach.', 'A changing of the guard in the league: plenty of older players called it a day over the summer, and youngsters are moving up.') : null;
++}
+diff --git a/src/career/stories.js b/src/career/stories.js
+index 7fea638..b277eef 100644
+--- a/src/career/stories.js
++++ b/src/career/stories.js
+@@ -267,7 +267,7 @@ export const STORIES = {
+         const tier = Object.entries(w).find(([, x]) => (r -= x) < 0)?.[0] ?? 'gut';
+         for (let i = 0; i < 400; i++) {
+           const p = pool.get(rng.int(0, pool.size - 1));
+-          if (!taken.has(p.poolIndex) && p.age >= 29 && p.age <= 38 && p.tier === tier && niveauFits(c, p.poolIndex)) return { s: p.poolIndex };
++          if (!taken.has(p.poolIndex) && p.tier === tier && playerOf(c, p.poolIndex).age >= 29 && playerOf(c, p.poolIndex).age <= 38 && niveauFits(c, p.poolIndex)) return { s: p.poolIndex };
+         }
+         return null;
+       },
+diff --git a/src/career/training.js b/src/career/training.js
+index bd7bf9b..f7a411d 100644
+--- a/src/career/training.js
++++ b/src/career/training.js
+@@ -85,8 +85,9 @@ export function startTraining(career) {
+   };
+   // Mindestens ein junger Spieler – vielleicht ein Rohdiamant.
+   // Der Junge kommt aus derselben Stufen-Verteilung (höchstens stark: jüngere sind noch nicht weiter).
++  const ageOf = (p) => playerOf(career, p.poolIndex).age; // heutiges Alter, nicht das Grundalter im Pool
+   const youngTier = weightedTier(rng, career, 'stark');
+-  const young = pick((p) => p.age <= 20 && p.tier === youngTier && niveauFits(career, p.poolIndex)) ?? pick((p) => p.age <= 20 && p.tier === 'gut' && niveauFits(career, p.poolIndex));
++  const young = pick((p) => p.tier === youngTier && ageOf(p) <= 20 && niveauFits(career, p.poolIndex)) ?? pick((p) => p.tier === 'gut' && ageOf(p) <= 20 && niveauFits(career, p.poolIndex));
+   if (young) trialists.push({ idx: young.poolIndex });
+   while (trialists.length < TRIALISTS) {
+     const tier = weightedTier(rng, career);
+diff --git a/src/sim/generator.js b/src/sim/generator.js
+index f5c8822..0a8424d 100644
+--- a/src/sim/generator.js
++++ b/src/sim/generator.js
+@@ -97,6 +97,9 @@ function pickTraits(rng, dist) {
+   return traits;
+ }
+ 
++// Name mit Herkunft; die ältesten Namenslisten kennen keine Herkunft.
++const identityOf = (names, rng, age) => (names.identity ? names.identity(rng, age) : { name: names.person ? names.person(rng, age) : `${rng.pick(names.first)} ${rng.pick(names.last)}`, origin: null });
++
+ function generateLegend(rng, role, names) {
+   // Passender Archetyp zur gewünschten Position, sonst irgendeiner (außer Torwart).
+   const fitting = LEGEND_ARCHETYPES.filter((a) => (role === 'gk' ? a.role === 'gk' : a.role !== 'gk'));
+@@ -104,7 +107,7 @@ function generateLegend(rng, role, names) {
+   const age = rng.int(32, 42);
+   const attrs = {};
+   for (const k of ROLL_ATTRS) attrs[k] = clamp(arch.attrs[k] + rng.gauss() * 0.02, 0.05, 0.98);
+-  const id = names.identity ? names.identity(rng, age) : { name: names.person ? names.person(rng, age) : `${rng.pick(names.first)} ${rng.pick(names.last)}`, origin: null };
++  const id = identityOf(names, rng, age);
+   const legend = {
+     name: id.name,
+     age,
+@@ -142,7 +145,7 @@ export function generatePlayer(rng, { role = 'mid', tier = null, tierWeights = n
+       attrs.technique = clamp(attrs.technique + 0.05, 0.08, 1);
+     }
+     const stories = STORIES[t.id];
+-    const id = names.identity ? names.identity(rng, age) : { name: names.person ? names.person(rng, age) : `${rng.pick(names.first)} ${rng.pick(names.last)}`, origin: null };
++    const id = identityOf(names, rng, age);
+     player = {
+       name: id.name,
+       age,
+@@ -245,11 +248,42 @@ export function createPlayerPool({ seed = 1921, size = 25000, edition = 2, regio
+     cache.set(index, p);
+     return p;
+   };
++  // Nachfolger unter derselben Nummer (career/renewal.js): Position, Klasse, Werte und Besonderheiten bleiben, der Mensch ist neu. gen: der
++  // wievielte (ab 1), now: sein heutiges Alter. Je Nummer liegt nur der aktuelle im Speicher.
++  const heirs = new Map();
++  const heir = (index, gen, now) => {
++    const last = heirs.get(index);
++    if (last?.gen === gen && last.now === now) return last.p;
++    const base = get(index);
++    const [lo, hi] = tierById(base.tier).age;
++    const rng = createRng((seed ^ Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(gen, 0x85ebca6b)) >>> 0);
++    const arch = base.archetype ? LEGEND_ARCHETYPES.find((a) => a.id === base.archetype) : null;
++    const id = identityOf(names, rng, lo);
++    // Beruf: bis 18 Schule oder Lehre, bis zum Mindestalter des Berufs Studium oder Lehre (wie playerOf), dann der Beruf.
++    const job = arch ? base.profession : rng.pick(names.jobs.filter((j) => (MIN_AGE[j] ?? 0) <= 28));
++    const young = now <= 18 ? fitProfession(job, 18) : index % 2 ? 'Student (1. Semester)' : 'Azubi Bürokaufmann';
++    // Aussehen wie beim Würfeln (makeLook): Glatze erst über 30, Bauch erst über 28.
++    const look = makeLook(rng, 35, arch?.look, id.origin);
++    if (now <= 30 && !arch) look.bald = false;
++    if (now <= 28) look.belly /= 3;
++    const tell = arch ? arch.story : STORIES[base.tier] ? rng.pick(STORIES[base.tier]) : null;
++    const p = {
++      ...base,
++      name: region ? regionalize(id.name, lo, index + gen * size, region) : id.name,
++      age: base.age - gen * (hi - lo + 1),
++      profession: now <= 18 || now < (MIN_AGE[job] ?? 0) ? young : job,
++      backstory: tell ? tell(careerFacts(rng, lo)) : null,
++      look,
++    };
++    heirs.set(index, { gen, now, p });
++    return p;
++  };
+   let all = null;
+   const everyone = () => (all ??= Array.from({ length: size }, (_, i) => get(i)));
+   return {
+     size,
+     get,
++    heir,
+     everyone,
+     countByTier() {
+       const counts = {};
+diff --git a/tests/renewal.test.js b/tests/renewal.test.js
+new file mode 100644
+index 0000000..2577a17
+--- /dev/null
++++ b/tests/renewal.test.js
+@@ -0,0 +1,159 @@
++// Die Spielerwelt erneuert sich (src/career/renewal.js, Master-Test K3) und die Gerüchteküche zeigt die echte Stärke (K1).
++import { describe, expect, it } from 'vitest';
++import { addRumor, createCareer, finishRound, getPool, humanClub, migrateCareer, nextSeason, niveauFits, playerOf, releasePlayer, seasonOver, startWeek, takenIndices } from '../src/career/career.js';
++import { museum } from '../src/career/museum.js';
++import { AGE_MAX } from '../src/career/oldboys.js';
++import { setRelation } from '../src/career/relations.js';
++import { generationOf, heldPeople } from '../src/career/renewal.js';
++import { createRng } from '../src/core/rng.js';
++import { TIERS } from '../src/data/tiers.js';
++
++const playSeason = (c) => {
++  while (!seasonOver(c)) {
++    for (const f of c.fixtures[c.round]) f.result ??= { home: 1, away: 1 };
++    finishRound(c);
++  }
++};
++const seasons = (c, n) => {
++  for (let i = 0; i < n; i++) {
++    playSeason(c);
++    nextSeason(c);
++  }
++};
++const opponents = (c) => c.clubs.filter((x) => !x.human).flatMap((x) => x.squad);
++const median = (l) => [...l].sort((a, b) => a - b)[l.length >> 1];
++const person = (c, idx) => `${playerOf(c, idx).name} ${playerOf(c, idx).position}`;
++const pool = () => getPool().everyone();
++
++describe('Spielerwelt erneuert sich', () => {
++  it('auch nach zwölf Saisons: jeder in der Altersspanne seiner Klasse, Gegner so alt wie am Anfang, freie Talente da', () => {
++    const c = createCareer({ seed: 11 });
++    const start = median(pool().map((p) => p.age));
++    seasons(c, 12);
++    expect(c.season).toBe(13);
++    const held = heldPeople(c);
++    for (const p of pool()) {
++      if (held.has(p.poolIndex)) continue;
++      const [lo, hi] = TIERS.find((t) => t.id === p.tier).age;
++      const age = playerOf(c, p.poolIndex).age;
++      expect(age >= lo && age <= hi).toBe(true);
++    }
++    expect(Math.abs(median(pool().map((p) => playerOf(c, p.poolIndex).age)) - start)).toBeLessThanOrEqual(1);
++    expect(Math.max(...opponents(c).filter((i) => !held.has(i)).map((i) => playerOf(c, i).age))).toBeLessThanOrEqual(44);
++    const taken = takenIndices(c);
++    expect(pool().some((p) => !taken.has(p.poolIndex) && niveauFits(c, p.poolIndex) && playerOf(c, p.poolIndex).age <= 18)).toBe(true);
++  });
++
++  it('Nachfolger: anderer Mensch, gleiche Position, Klasse und Stärke, passender Beruf; Zahlen fangen bei null an', () => {
++    const c = createCareer({ seed: 11 });
++    const idx = opponents(c).find((i) => playerOf(c, i).age === TIERS.find((t) => t.id === playerOf(c, i).tier).age[1]) ?? opponents(c)[0];
++    const [lo, hi] = TIERS.find((t) => t.id === playerOf(c, idx).tier).age;
++    const old = playerOf(c, idx);
++    const years = hi - old.age + 1; // so viele Saisons bis zum Karriereende
++    c.season = years; // direkt davor
++    c.gens = {};
++    c.players[idx].total = { apps: 90, goals: 30, assists: 5 };
++    playSeason(c);
++    const club = c.clubs.find((x) => x.squad.includes(idx)).id;
++    nextSeason(c);
++    const heir = playerOf(c, idx);
++    expect(generationOf(c, getPool().get(idx))).toBe(1);
++    expect(heir.age).toBe(lo);
++    expect(heir.name).not.toBe(old.name);
++    expect([heir.position, heir.tier, heir.rating]).toEqual([old.position, old.tier, old.rating]);
++    if (lo <= 18) expect(heir.profession).toMatch(/Schüler|Azubi|FSJ/);
++    if (c.clubs.some((x) => x.id === club && x.squad.includes(idx))) expect(c.players[idx].total ?? { apps: 0 }).toMatchObject({ apps: 0 });
++  });
++
++  it('wer zum Verein gehört oder gehörte, bleibt derselbe Mensch und wird jedes Jahr ein Jahr älter', () => {
++    const c = createCareer({ seed: 12 });
++    seasons(c, 3);
++    const [a, b] = humanClub(c).squad;
++    c.alumni.push({ idx: b, name: playerOf(c, b).name, age: playerOf(c, b).age, apps: 40, goals: 9, season: c.season, role: 'Ehrenmitglied' });
++    releasePlayer(c, a); // Ehemaliger
++    for (let i = 0; i < 8; i++) {
++      const known = [...heldPeople(c)].filter((i) => !c.custom?.[i]);
++      const before = known.map((idx) => [idx, person(c, idx), playerOf(c, idx).age]);
++      seasons(c, 1);
++      const still = heldPeople(c);
++      for (const [idx, who, age] of before) if (still.has(idx)) expect([idx, person(c, idx), playerOf(c, idx).age]).toEqual([idx, who, age + 1]);
++    }
++    expect(c.formers[a] || c.formersPast?.length).toBeTruthy();
++  });
++
++  it('ein Ehemaliger zählt im Museum weiter, auch wenn er zu alt ist und seine Nummer neu vergeben wird', () => {
++    const c = createCareer({ seed: 13 });
++    const idx = humanClub(c).squad.find((i) => i !== c.coach?.idx);
++    const name = playerOf(c, idx).name;
++    c.players[idx].total = { apps: 200, goals: 150, assists: 0 };
++    const mate = humanClub(c).squad.find((i) => i !== idx);
++    setRelation(c, idx, mate, 'feinde');
++    releasePlayer(c, idx);
++    c.nemesis = { [opponents(c)[0]]: 1 };
++    for (let k = 0; k < 40 && c.formers[idx]; k++) seasons(c, 1);
++    expect(c.formers[idx]).toBeUndefined();
++    expect(c.season).toBeGreaterThan(AGE_MAX - 44);
++    expect(museum(c).legends[0]).toMatchObject({ name, goals: 150 });
++    expect(playerOf(c, idx).name).not.toBe(name);
++    expect(Object.keys(c.relations).some((k) => k.split('-').includes(String(idx)))).toBe(false); // der Neue erbt keine Feindschaft
++  });
++
++  it('alter Spielstand: Laden ändert niemanden, der Wechsel kommt im Sommer mit Nachricht; Speichern und Laden bleibt gleich', () => {
++    const c = createCareer({ seed: 14 });
++    seasons(c, 1);
++    delete c.gens; // Stand vor dieser Version …
++    c.season = 14; // … in Saison 14
++    startWeek(c);
++    const loaded = migrateCareer(JSON.parse(JSON.stringify(c)));
++    expect(loaded.gens).toBeUndefined();
++    for (const i of opponents(c)) expect(playerOf(loaded, i).age).toBe(getPool().get(i).age + 13);
++    seasons(loaded, 1);
++    expect(loaded.week.chat.some((m) => /Generationswechsel/.test(m.text))).toBe(true);
++    expect(median(opponents(loaded).map((i) => playerOf(loaded, i).age))).toBeLessThan(36);
++    const again = migrateCareer(JSON.parse(JSON.stringify(loaded)));
++    for (const x of loaded.clubs) for (const i of x.squad) expect(playerOf(again, i)).toEqual(playerOf(loaded, i));
++    seasons(loaded, 1);
++    expect(loaded.week.chat.some((m) => /Generationswechsel/.test(m.text))).toBe(false); // nur einmal
++  });
++
++  it('ein Relegationsgegner vom Vorjahr darf in der eigenen A-Jugend sein: Sein Datensatz bleibt, der Saisonwechsel läuft', () => {
++    const c = createCareer({ seed: 16 });
++    const lose = () => {
++      const me = humanClub(c).id;
++      while (!seasonOver(c)) {
++        for (const f of c.fixtures[c.round]) f.result ??= { home: f.home === me ? 0 : 1, away: f.away === me ? 0 : 1 };
++        finishRound(c);
++      }
++    };
++    lose(); // Letzter in der untersten Liga: keine neue Relegation
++    const idx = c.youth.prospects.find((i) => playerOf(c, i).age === 17);
++    expect(idx).toBeDefined();
++    c.relegation = { season: c.season - 1, kind: 'up', opponent: { squad: [idx] }, legs: [] };
++    nextSeason(c);
++    expect(c.youth.prospects).toContain(idx);
++    expect(c.players[idx]).toBeDefined();
++    lose();
++    nextSeason(c); // brach hier ab
++  });
++});
++
++describe('Gerüchteküche', () => {
++  it('die geschätzte Spanne enthält in jeder Liga die echte Stärke, der Name im Text stimmt', () => {
++    for (let level = 1; level <= 12; level++) {
++      const c = createCareer({ seed: 20 + level });
++      c.level = level;
++      c.season = 9;
++      c.gens = {};
++      c.week.rumors = [];
++      startWeek(c);
++      for (let k = 0; k < 4; k++) addRumor(c, createRng(level * 10 + k), 'Der Wirt kennt {first}.');
++      expect(c.week.rumors.length).toBeGreaterThan(3);
++      for (const r of c.week.rumors) {
++        const p = playerOf(c, r.idx);
++        expect(p.rating).toBeGreaterThanOrEqual(r.range[0]);
++        expect(p.rating).toBeLessThanOrEqual(r.range[1]);
++        if (r.source.startsWith('Der Wirt kennt')) expect(r.source).toContain(p.name.split(' ')[0]);
++      }
++    }
++  });
++});

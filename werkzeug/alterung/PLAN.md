@@ -44,3 +44,9 @@ Test: Spanne enthält in jeder Liga die echte Stärke. Dazu K2 (Rohdiamant-Grenz
 - Umstellen auf `rawPlayer(career, …)`, weil Name oder Alter gelesen werden: career.js 523, 986, 1001, 1023, 1056, 1286; training.js 74–98 (junger Gast nach
   Grundalter!); personal.js 185; stories.js 262; oldboys.js 150 (Alter Ü32); nationalteams.js 138; natcoach.js 95.
 - Liste der festgehaltenen Personen beim Saisonwechsel bestimmen, vor `career.season++` in `nextSeason`.
+
+## Stand 2026-12-28, 00:46 UTC: gebaut in einer Arbeitskopie (regie/k3), Änderung liegt in k1k3.patch
+- Neue Datei src/career/renewal.js, Nachfolger in generator.js (heir), Ansatz in career.js rawPlayer/nextSeason, 7 neue Tests (renewal.test.js), jeder schlägt ohne seine Reparatur an.
+- Dabei gefunden und behoben: N2 Saisonwechsel bricht ab, wenn ein Spieler des Relegationsgegners vom Vorjahr in der eigenen A-Jugend steht (career.js, relegationOf statt career.relegation); Nachfolger erbte Freund-/Feindschaften; älteste Namensliste ohne Herkunft.
+- Prüfung: 25 Saisons Startwert 11 und 21, 58 alte Stände je ein Saisonwechsel (0 Fehler, 0 falsche Personen), 177 Karriere-Testdateien grün.
+- Einspielen: cd /home/user/sunday-league && git apply --3way <patch>; dann punkt-65, volle Suite auf GitHub, dann main zusammen mit 4654cb0, ROADMAP 79 und dem Bericht.
