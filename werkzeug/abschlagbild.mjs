@@ -12,7 +12,7 @@ const res = await p.evaluate(async ([venue, seed, list, n, every]) => {
   const MV = await import('/src/render/MatchView.js'), { MOTION } = await viaSrc('/src/render/MatchView.js', /from "([^"]*\/motion\.js[^"]*)"/), THREE = await viaSrc('/src/render/MatchView.js', /from "([^"]*three[^"]*)"/);
   const { createMatch, stepMatch } = await import('/src/sim/match.js'), { PITCHES } = await import('/src/sim/pitch.js'), { duelPairs } = await viaSrc('/src/render/MatchView.js', /from "([^"]*\/reactions\.js[^"]*)"/);
   const W = 200, H = 240, want = list.split(',').map(Number), info = [], dt = 1 / 60;
-  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W * n, H * 2 * want.length, false); r.setClearColor(0xa9c4d8); r.setScissorTest(true); r.outputColorSpace = THREE.LinearSRGBColorSpace;
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W * n, H * 2 * want.length, false); r.setClearColor(0x8fb4d0); r.setScissorTest(true); r.outputColorSpace = THREE.LinearSRGBColorSpace;
   const gr = document.createElement('canvas'); gr.width = gr.height = 64; const g2 = gr.getContext('2d'); g2.fillStyle = '#6f9a4c'; g2.fillRect(0, 0, 64, 64); g2.fillStyle = '#7aa656'; g2.fillRect(0, 0, 32, 32); g2.fillRect(32, 32, 32, 32);
   const tx = new THREE.CanvasTexture(gr); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(70, 45);
   const plan = [];
@@ -24,7 +24,7 @@ const res = await p.evaluate(async ([venue, seed, list, n, every]) => {
     view.handleEvents(m); m.events.length = 0; let c = -1;
     if (!on) { // Vorlauf: Wann spielt wer ab?
       const t = createMatch({ seed, pitch: PITCHES[venue], human: false, aiCoach: false, level: 8 }), w = new Map();
-      for (let i = 0; i < 60 * 100 && plan.length <= Math.max(...want); i++) { stepMatch(t, undefined, dt); t.events.length = 0; const r = t.keeperRelease; if (r && r.time !== w.get('r')) { w.set('r', r.time); const q = t.players.find((x) => x.id === r.id); if (r.lofted) plan.push({ i: i - 36, id: q.id, foe: q.id, dir: Math.atan2(-Math.sign(q.pos.x), 0), surf: '', typ: 'Abschlag' }); } }
+      for (let i = 0; i < 60 * 100 && plan.length <= Math.max(...want); i++) { stepMatch(t, undefined, dt); t.events.length = 0; const r = t.keeperRelease; if (r && r.time !== w.get('r')) { w.set('r', r.time); const q = t.players.find((x) => x.id === r.id); if (r.lofted) plan.push({ i: i - 36, id: q.id, foe: q.id, dir: Math.atan2(-Math.sign(q.pos.x), 0) - 0.75, surf: '', typ: 'Abschlag' }); } }
     }
     const jobs = want.map((k, row) => ({ ...plan[k], k, row })).filter((j) => j.id);
     const end = Math.max(...jobs.map((j) => j.i)) + 40;
@@ -34,7 +34,7 @@ const res = await p.evaluate(async ([venue, seed, list, n, every]) => {
         const f = i - j.i + 2, col = f / every; if (col < 0 || col >= n || !Number.isInteger(col)) continue;
         const md = view.models.get(j.id), g = md.group.position.clone().add(view.models.get(j.foe).group.position).multiplyScalar(0.5), vis = new Map(); for (const [id, o] of view.models) vis.set(id, o.group.visible), (o.group.visible = id === j.id || id === j.foe);
         const sx = Math.cos(j.dir), sz = -Math.sin(j.dir), fx = Math.sin(j.dir), fz = Math.cos(j.dir);
-        cam.position.set(g.x + sx * 5, 1.5, g.z + sz * 5); cam.lookAt(g.x, 0.9, g.z); cam.updateMatrixWorld();
+        cam.position.set(g.x + sx * 5.6, 1.7, g.z + sz * 5.6); cam.lookAt(g.x, 0.9, g.z); cam.updateMatrixWorld();
         const y = H * (2 * want.length - 1 - (j.row * 2 + (on ? 1 : 0))); r.setViewport(col * W, y, W, H); r.setScissor(col * W, y, W, H); r.render(scene, cam);
         for (const [id, o] of view.models) o.group.visible = vis.get(id);
         if (on && col === 0) info.push(`${j.k}: Bild ${j.i} ${j.typ} ${j.surf}`);
