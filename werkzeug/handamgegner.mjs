@@ -1,0 +1,18 @@
+// Liegt im Zweikampf (duelPairs, k > 0,5) eine Hand am Gegner? Abstand Hand–Oberkörper des anderen (Achse Hüfte–Schultern, Radius 0,2 m), größter Armsprung je Bild. node handamgegner.mjs <Repo> <venue> <Seeds,…> <Sekunden> [Schalter,…]
+import { pathToFileURL } from 'node:url'; import { createRequire } from 'node:module'; const [R, venue, seeds = '1', secs = '60'] = process.argv.slice(2), imp = (f) => import(pathToFileURL(`${R}/src/${f}`));
+const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 256 : k === 'data' ? new Uint8ClampedArray(4 * 256 * 256) : el()), apply: () => el(), set: () => true }); globalThis.document ??= { createElement: () => el(), createElementNS: () => el(), documentElement: {}, addEventListener() {} }; globalThis.window ??= globalThis; globalThis.localStorage ??= { getItem: () => null, setItem() {} };
+const THREE = await import(pathToFileURL(createRequire(`${R}/x.js`).resolve('three').replace('three.cjs', 'three.module.js')));
+const { MOTION } = await imp('render/player/motion.js'); for (const k of (process.argv[6] ?? '').split(',')) if (k) MOTION[k] = true;
+const { createMatch, stepMatch } = await imp('sim/match.js'), { PITCHES } = await imp('sim/pitch.js'), { MatchView } = await imp('render/MatchView.js'), { duelPairs, bumpPlan } = await imp('render/reactions.js');
+const pc = (x, w) => { const y = [...x].sort((p, q) => p - q); return y.length ? y[Math.min(y.length - 1, Math.floor(y.length * w))] : NaN; }, D = 180 / Math.PI, best = [], ball = [], foe = [], J = [], dist = [], W = (o, x, y, z) => o.localToWorld(new THREE.Vector3(x, y, z)), arms = ['upperArmL', 'upperArmR', 'lowerArmL', 'lowerArmR'];
+const gap = (a, b) => { const h = b.bones.hips.getWorldPosition(new THREE.Vector3()), t = b.bones.upperArmL.getWorldPosition(new THREE.Vector3()).add(b.bones.upperArmR.getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5).sub(h); return Math.min(...['L', 'R'].map((s) => { const p = W(a.bones[`lowerArm${s}`], 0, -0.27, 0).sub(h), u = Math.max(0, Math.min(1, p.dot(t) / t.lengthSq())); return p.addScaledVector(t, -u).length() - 0.2; })); };
+for (const s of seeds.split(',')) {
+  const m = createMatch({ seed: +s, pitch: PITCHES[venue], human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), Q = new Map(); view.handleEvents(m); m.events.length = 0;
+  for (let i = 0; i < +secs * 60 && m.phase !== 'end'; i++) {
+    stepMatch(m, undefined, 1 / 60); view.handleEvents(m); m.events.length = 0; view.sync(m, 1 / 60); const d = duelPairs(m)[0];
+    for (const [id, md] of view.models) if (d && (id === d.id || id === d.foe)) { const q = arms.map((k) => md.bones[k].quaternion.clone()), o = Q.get(id); if (o?.i === i - 1) J.push(Math.max(...q.map((x, a) => x.angleTo(o.q[a]) * D))); Q.set(id, { i, q }); }
+    if (d && d.k > 0.5) { const a = view.models.get(d.id), b = view.models.get(d.foe); a.group.updateMatrixWorld(true); b.group.updateMatrixWorld(true); const x = gap(a, b), y = gap(b, a); ball.push(x); foe.push(y); best.push(Math.min(x, y)); dist.push(a.group.position.distanceTo(b.group.position)); }
+  }
+}
+const q = (L) => [0.05, 0.5, 0.95].map((w) => (pc(L, w) * 100).toFixed(0)).join('/'), n = (L) => ((L.filter((x) => x < 0.05).length / L.length) * 100).toFixed(0);
+console.log(venue, process.argv[6] ?? 'aus', best.length, 'Bilder · Hand–Gegner 5/50/95 %', q(best), 'cm · am Gegner', n(best), '% · Ballführender', n(ball), '% · Gegner', n(foe), '% · steckt >10 cm', ((best.filter((x) => x < -0.1).length / best.length) * 100).toFixed(0), '% · Abstand der beiden', q(dist), 'cm · Armsprung 50/95/99 %', [0.5, 0.95, 0.99].map((w) => pc(J, w).toFixed(0)).join('/'), '°');
