@@ -1,12 +1,62 @@
+From be400d9d6359ecdea29e07668b96c0220101504c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 19:37:58 +0000
+Subject: [PATCH 29/29] =?UTF-8?q?Verschiedene=20Anl=C3=A4ufe=20bei=20Elfme?=
+ =?UTF-8?q?ter,=20Freisto=C3=9F=20und=20Ecke,=20eigener=20Schussstil=20je?=
+ =?UTF-8?q?=20Spieler=20(gebaut,=20aus)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Neun Anläufe von einem kurzen Schritt bis zu sechs schnellen, mit Stopp, Stottern, Hopser und Trippeln. Jeder Schütze hat seine
+Variante, Schrittlänge, Tempo und Winkel streuen. Häufigkeiten beim Elfmeter nach 220 Bundesliga-Elfmetern (Pinheiro & Feber 2024).
+Nur Darstellung (render/player/runup.js, Schalter MOTION.runup und MOTION.shot), das Spiel bleibt gleich. ROADMAP 74 c.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |   9 +++
+ src/render/MatchView.js      |  42 ++++++----
+ src/render/player/animate.js |  71 ++++++++++++++++-
+ src/render/player/motion.js  |   4 +-
+ src/render/player/poses.js   |  32 ++++----
+ src/render/player/runup.js   | 148 +++++++++++++++++++++++++++++++++++
+ src/render/player/stride.js  |  20 +++--
+ src/render/player/style.js   |  27 ++++++-
+ tests/anlauf.test.js         | 133 +++++++++++++++++++++++++++++++
+ 9 files changed, 441 insertions(+), 45 deletions(-)
+ create mode 100644 src/render/player/runup.js
+ create mode 100644 tests/anlauf.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 577a20a..c6a14c5 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1148,6 +1148,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        ([Premier League](https://pmc.ncbi.nlm.nih.gov/articles/PMC3778701/)).
+     c. **Schussstile:** Anlauf und Ausholen je Spieler (kurzes Ausholen, weiter Durchschwung, Vollspann mit Absprung, Schlenzer mit
+        Körperlage), sichtbar passend zur Fußfläche; Freistoß- und Elfmeterrituale je Schütze (Schritte zurück, Verzögern).
++       2026-12-28 gebaut, **aus** (Nutzerwunsch „verschiedene Anläufe … mit Streuung“; Schalter `MOTION.runup` und `MOTION.shot`,
++       `render/player/runup.js`, `style.js` `kickStyle`; nur Darstellung, Schussergebnis unverändert): neun Anläufe vor Elfmeter, Freistoß
++       und Ecke – kurz (1–2 Schritte), gehen, normal (zwei kurze, ein langer), Stopp, lang (4–5 große), Stottern, Hopser, weit (6 schnelle),
++       Trippeln (8 winzige). Jeder Schütze hat seine Variante, Schrittlänge, Tempo und Winkel streuen von Spieler zu Spieler und etwas von
++       Schuss zu Schuss; in höchstens 15 % nimmt er eine andere. Elfmeter wie in der Bundesliga ([Pinheiro & Feber 2024](https://dergipark.org.tr/en/download/article-file/3824311),
++       220 Elfmeter): 1–3 Schritte 50 %, 4–5 42 %, mehr 8 %, mit Unterbrechung 35 %, schnell 26 %. Winkel 30° ± 15°, Ausholen je Schütze:
++       Knie ±27 %, Becken ±44 % ([Scurr & Hall 2009](https://www.jssm.org/volume08/iss2/cap/jssm-08-230.pdf)). Häufigkeiten bei Freistoß und Ecke, Schrittmaße, Schwungzeiten: Spielwerte.
++       Gemessen (Großfeld): Schussfuß beim Kontakt 0,40 → 0,15 m vor der Ballmitte, Standfuß rutscht nicht. Ohne Platz (Ecke in
++       der Halle) kein Anlauf. Offen: Die Pause vor dem Elfmeter ist 1,8 s kurz, längere Rituale bräuchten mehr (ändert die Spielzeit, Nutzerentscheid).
+     d. **Ballkontakte:** Annahme mit Brust, Oberschenkel, Sohle und Innenseite, Mitnahme in den Lauf, Abschirmen, Hacke, Direktpass,
+        Flugkopfball, Seitfallzieher; der Fuß trifft den Ball wirklich (Kontaktpunkt wie beim Standfuß berechnet).
+     e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,
 diff --git a/src/render/MatchView.js b/src/render/MatchView.js
-index fd6e624..a0631fb 100644
+index fd6e624..e519c05 100644
 --- a/src/render/MatchView.js
 +++ b/src/render/MatchView.js
 @@ -11,11 +11,12 @@ import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setK
  import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
  import { KEEP, keepOn } from '../sim/keepreal.js';
  import { BACKSTEP, bodyYaw, shownSpeed, turnTo } from './player/heading.js';
-+import { nextKick, planRun, stepRun } from './player/runup.js';
++import { nextKick, planRun, RUNUP, stepRun } from './player/runup.js';
  import { browHeight, newHeader, planHeader } from './player/header.js';
  import { MOTION } from './player/motion.js';
  import { newSave, planSave } from './player/save.js';
@@ -24,7 +74,7 @@ index fd6e624..a0631fb 100644
  
  // Überträgt den Simulationszustand auf die 3D-Modelle. Auch Ersatzspieler
  // bekommen ein Modell – sichtbar ist nur, wer auf dem Platz steht.
-@@ -150,11 +152,12 @@ const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))
+@@ -150,12 +152,14 @@ const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a))
  const ACC_JUMP = 30;
  const deadZone = (a) => Math.sign(a) * Math.max(0, Math.abs(a) - BODY_SIM.leanDz);
  export function bodyLean(m, p, yaw, dt, o) {
@@ -40,9 +90,11 @@ index fd6e624..a0631fb 100644
 +  pv.x = vx;
 +  pv.z = vz;
    if (Math.hypot(ax, az) > ACC_JUMP || p.state !== 'normal') ax = az = 0;
++  if (m.runup) (ax *= m.runup.out ? 0 : RUNUP.lean), (az *= m.runup.out ? 0 : RUNUP.lean); // nach dem Schuss kein Bremsen: Der Schwung läuft aus
    const sy = Math.sin(yaw);
    const cy = Math.cos(yaw);
-@@ -885,8 +888,9 @@ export class MatchView {
+   const k = Math.min(1, dt * BODY_SIM.leanRate);
+@@ -885,8 +889,9 @@ export class MatchView {
    kickPrep(p, m, ball, dt) {
      const t = p.pending?.type;
      const near = Math.hypot(p.pos.x - ball.pos.x, p.pos.z - ball.pos.z) < 1.4 && ball.pos.y < 0.8;
@@ -53,7 +105,7 @@ index fd6e624..a0631fb 100644
    }
  
    // Torwart duckt sich weg: harter Ball in Kopfhöhe knapp an ihm vorbei (vorausberechnet).
-@@ -1135,7 +1139,8 @@ export class MatchView {
+@@ -1135,7 +1140,8 @@ export class MatchView {
      model.armband = !!p.captain; // Binde wandert bei der Auswechslung (sim/squad.js) – dann neu einkleiden
      model.celebration = celebrationFor(p.id);
      model.footPref = legPref(p); // Bein des starken Fußes, fest je Spieler (sim/habits.js)
@@ -63,7 +115,7 @@ index fd6e624..a0631fb 100644
      if (p.hot) {
        // In Form: eine kleine Pixelflamme über dem Kopf.
        model.flame = new THREE.Sprite(keepAlpha(new THREE.SpriteMaterial({ map: flameTexture(), transparent: true, depthWrite: false })));
-@@ -1161,7 +1166,7 @@ export class MatchView {
+@@ -1161,7 +1167,7 @@ export class MatchView {
    // Wann die Figur nicht zum Ball schauen darf (heading.js): 2 – Aktion läuft, 1 – steht an, 0 – frei.
    bodyBusy(m, p, match) {
      const clk = m.clock;
@@ -72,7 +124,7 @@ index fd6e624..a0631fb 100644
      return p.pending || m.headPrep > 0 || match.ball.holder === p.id || (match.setPiece?.takerId === p.id && !match.setPiece.taken) || match.incident ? 1 : 0;
    }
  
-@@ -1172,7 +1177,7 @@ export class MatchView {
+@@ -1172,7 +1178,7 @@ export class MatchView {
      this.stepFx(match, sdt);
      for (const model of this.models.values()) model.group.visible = false;
      let idx = -1;
@@ -81,7 +133,7 @@ index fd6e624..a0631fb 100644
      const spGest = setPieceGestures(match); // Ecke: Arm hoch, Einwurf: Mitspieler winken
      const duels = duelPairs(match);
      this.spacing.update(match, dt, sdt);
-@@ -1184,8 +1189,11 @@ export class MatchView {
+@@ -1184,8 +1190,11 @@ export class MatchView {
        const clk = moveClocks(m, p, sdt);
        this.throwInState(m, p, match, tin, dt);
        const gap = this.spacing.of(p.id); // nicht in einem anderen stehen (spacing.js)
@@ -95,7 +147,7 @@ index fd6e624..a0631fb 100644
        m.group.position.set(px, 0, pz);
        // Torwart: Oberkörper zum Ball, auch wenn er seitlich an der Linie entlang schiebt – nur wenn
        // er den Ball selbst am Fuß hat, sich wirft oder weit läuft, zeigt er in Laufrichtung.
-@@ -1206,6 +1214,8 @@ export class MatchView {
+@@ -1206,6 +1215,8 @@ export class MatchView {
        } else if (BACKSTEP.on) angle = bodyYaw(m, p, match, angle, dt, this.bodyBusy(m, p, match));
        // Einwerfer: im Anlauf läuft er längs der Linie, dreht erst am Punkt in die Wurfrichtung.
        if (m.inOff > 0.001) angle = lerpAngle(m.inDir * (Math.PI / 2), angle, m.inTurn);
@@ -104,7 +156,7 @@ index fd6e624..a0631fb 100644
        // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.
        if (clk.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
        m.kickSeen = clk.kickAnim;
-@@ -1269,7 +1279,7 @@ export class MatchView {
+@@ -1269,7 +1280,7 @@ export class MatchView {
        if (m.faceTime > 0) m.faceTime -= dt;
        // Ein wiederverwendetes Optionsobjekt statt 22 neuer pro Bild (animatePlayer liest nur).
        const o = ANIM;
@@ -113,7 +165,7 @@ index fd6e624..a0631fb 100644
        if (ovSpeed >= 0 && (fo.on ? fo.act !== 'sturzRueck' : true)) o.speed = Math.max(o.speed, ovSpeed);
        o.act = fo.on ? fo.act : null;
        o.actT = fo.on ? fo.actT : 0;
-@@ -1433,7 +1443,8 @@ export class MatchView {
+@@ -1433,7 +1444,8 @@ export class MatchView {
        o.cover = ip ? ip.cover : 0;
        o.gesture = ip ? ip.gesture : null;
        if (!o.gesture && cu && cu.g && cu.g !== 'jubel') o.gesture = cu.g;
@@ -123,7 +175,7 @@ index fd6e624..a0631fb 100644
        m.group.position.y = ip ? ip.lift : 0;
        if (still) o.gesture = 'stille';
        // Nach dem Schuss: Hände an den Kopf, abwinken, Faust des Torwarts (nur Darstellung, aus Ereignissen).
-@@ -1449,7 +1460,7 @@ export class MatchView {
+@@ -1449,7 +1461,7 @@ export class MatchView {
          if (!m.kickOn) m.kickSide = o.kickAnim > 0 && p.kickSide ? -p.kickSide : kickFoot(p, match.ball, m.footPref);
          m.kickOn = true;
          // Fläche des Fußes (sim/footwork.js): beim Ausholen die geplante, ab dem Kontakt die gespielte.
@@ -355,17 +407,17 @@ index 4cb4dbc..77c623c 100644
    bn.hips.position.y += (lerp(0.12, 0.08, q) - 0.045) * w;
 diff --git a/src/render/player/runup.js b/src/render/player/runup.js
 new file mode 100644
-index 0000000..14cee54
+index 0000000..3450387
 --- /dev/null
 +++ b/src/render/player/runup.js
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,148 @@
 +// Anlauf bei Freistoß, Ecke und Elfmeter (Roadmap 74 c; Schalter MOTION.runup). Nur Darstellung: Die Simulation stellt den Schützen sofort an
 +// den Ball und lässt ihn nach einer festen Pause schießen. Gezeigt wird er in dieser Zeit weiter hinten, läuft an und ist genau beim Schuss am
 +// Ball. Jeder Schütze hat seine Variante; Schrittlänge, Tempo und Winkel streuen von Spieler zu Spieler und etwas von Schuss zu Schuss.
 +// Elfmeter – Häufigkeit so, dass die Summen der Bundesliga stimmen (220 Elfmeter: Pinheiro & Feber 2024, Turk J Kinesiol 10:79, Tabelle 2):
 +//   1–3 Schritte 50 %, 4–5 42 %, mehr 8 %; schnell 26 %; mit Unterbrechung 35 %. Verteilung innerhalb der Summen: Spielwert.
 +// Freistoß: meist 2–3 Schritte (Kellis & Katis 2007, J Sports Sci Med 6:154), beim direkten Freistoß zwei Schritte bei allen vier Schützen (Brown
-+//   u. a., ISBS), zwei kurze und ein langer (Messi) oder vier (Ronaldo). Häufigkeiten: Spielwerte.
++//   u. a., ISBS); im Profifußball auch zwei kurze und ein langer oder vier große (Presse). Häufigkeiten: Spielwerte.
 +// Winkel 30,3° ± 15,2° (Scurr & Hall 2009, J Sports Sci Med 8:230), Tempo am Ball 3–4 m/s (Kellis & Katis). Schrittmaße: Spielwerte.
 +import { normal, uniform } from './style.js';
 +
@@ -397,6 +449,7 @@ index 0000000..14cee54
 +  prep: 0.16, swing: 0.08, blend: 0.07, free: 0.06, turn: 0.3, // s vor dem Schuss: ausholen, Bein nach vorn schwingen; Übergang zur echten Fußfläche; Fuß löst sich vom Ball; in Schussrichtung drehen
 +  carry: 0.16, back: 0.35, // s Auslauf nach dem Schuss; Anteil des eigenen Wegs, mit dem die Figur danach auf ihren Platz zurückkommt
 +  stand: 0.05, beside: 0.08, ahead: 0.28, // Standbein: s vor dem Schuss aufgesetzt, m weiter außen als im Stand und vor der Hüfte
++  lean: 0.5, // Neigung beim Antreten: Anteil der üblichen (er läuft locker an)
 +  hop: 0.35, // Höhe des Hopsers gegenüber dem Sprung über die Grätsche (0,38 m)
 +};
 +
@@ -619,3 +672,145 @@ index 3987bf9..1f62e83 100644
  // Schwere Beine 0…1 aus der Ausdauer (sim: 1 frisch, die Müdesten am Ende etwa 0,3).
  export const worn = (stamina) => Math.max(0, Math.min(1, (WORN.from - stamina) / (WORN.from - WORN.to)));
  // Laufstil dieser Figur (MatchView vergibt ihn) oder nichts: Standardfigur.
+diff --git a/tests/anlauf.test.js b/tests/anlauf.test.js
+new file mode 100644
+index 0000000..1870c49
+--- /dev/null
++++ b/tests/anlauf.test.js
+@@ -0,0 +1,133 @@
++// Anlauf bei Standards und Schussstile (Roadmap 74 c; render/player/runup.js, style.js kickStyle): nur Darstellung, das Spiel bleibt gleich.
++import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
++import * as THREE from 'three';
++import { MatchView } from '../src/render/MatchView.js';
++import { MOTION } from '../src/render/player/motion.js';
++import { KINDS, planRun, RUNUP } from '../src/render/player/runup.js';
++import { kickStyle } from '../src/render/player/style.js';
++import { createMatch, stepMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { attackDir } from '../src/sim/players.js';
++import { penaltySpot, startSetPiece } from '../src/sim/setpieces.js';
++import { startShootout } from '../src/sim/shootout.js';
++
++const before = { ...MOTION }, dt = 1 / 60, deg = 180 / Math.PI;
++beforeAll(() => {
++  const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 64 : k === 'data' ? new Uint8ClampedArray(4 * 64 * 64) : el()), apply: () => el(), set: () => true });
++  vi.stubGlobal('document', { createElement: () => el() });
++});
++afterEach(() => Object.assign(MOTION, before));
++
++const hash = (i) => Math.imul(i + 1, 0x9e3779b1) ^ 0x51f15e;
++const sd = (a) => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length); };
++const taker = () => ({ id: 'a', pos: { x: 41, z: 0 }, vel: { x: 0, z: 0 }, facing: { x: 1, z: 0 } });
++const plan = (h, time = 60, left = 1.8, use = 'penalty') => planRun({ time, ball: { pos: { x: 41.5, z: 0 } }, pitch: PITCHES.grossfeld, players: [] }, taker(), { key: 1, left, use }, h, 1);
++
++function setup(on, seed = 4) {
++  MOTION.runup = MOTION.shot = on;
++  const m = createMatch({ seed, pitch: PITCHES.grossfeld, human: false, aiCoach: false, level: 9 }), view = new MatchView(new THREE.Scene(), m);
++  const step = () => (stepMatch(m, undefined, dt), view.handleEvents(m), (m.events.length = 0), view.sync(m, dt));
++  view.handleEvents(m);
++  for (let i = 0; i < 30; i++) step();
++  return { m, view, step };
++}
++// Schuss des Spielers id abwarten: weitester Abstand der Figur von ihrem Platz davor; Abstand und Fuß–Ball beim Schuss.
++function shoot({ m, view, step }, id) {
++  const ball = { ...m.ball.pos }, p = m.players.find((q) => q.id === id), r = { far: 0, jump: 0 };
++  let last = null;
++  for (let i = 0; i < 200; i++) {
++    const at = { ...p.pos }; // Platz vor dem Schuss: Beim Elfmeterschießen rückt ihn die Simulation mit dem Schuss 10 cm vor
++    step();
++    const md = view.models.get(id), off = Math.hypot(md.group.position.x - at.x, md.group.position.z - at.z);
++    r.kind ??= md.runup?.kind;
++    if (last) r.jump = Math.max(r.jump, Math.hypot(md.group.position.x - last.x, md.group.position.z - last.z));
++    if (p.kickAnim > 0) {
++      md.group.updateMatrixWorld(true);
++      const f = md.bones[md.kickSide > 0 ? 'footR' : 'footL'].localToWorld(new THREE.Vector3(0, -0.04, 0.09));
++      return Object.assign(r, { off, foot: Math.hypot(f.x - ball.x, f.z - ball.z), high: f.y });
++    }
++    if (off > 0.05) last = { x: md.group.position.x, z: md.group.position.z };
++    r.far = Math.max(r.far, off);
++  }
++  return r;
++}
++function penalties(on, n) {
++  const g = setup(on), { m } = g, out = [];
++  for (let i = 0; i < n; i++) {
++    const team = i % 2, side = m.players.filter((p) => p.team === team && p.role !== 'gk');
++    m.phase = 'play';
++    for (const p of m.players) (p.state = 'normal'), (p.mood = null);
++    startSetPiece(m, { type: 'penalty', team, spot: penaltySpot(m, team), takerId: side[i % side.length].id });
++    out.push(shoot(g, m.setPiece.takerId));
++    for (let k = 0; k < 20; k++) g.step();
++  }
++  return { out, end: JSON.stringify([m.time, m.score, m.ball.pos, m.players.map((p) => [p.pos, p.vel, p.facing])]) };
++}
++
++describe('Anlauf bei Standards und Schussstile (Roadmap 74 c)', () => {
++  it('Elfmeter: Schrittzahl, Pausen und Winkel streuen wie in echt', () => {
++    const all = Array.from({ length: 4000 }, (_, i) => plan(hash(i))), part = (f) => (100 * all.filter(f).length) / all.length;
++    const steps = (r) => r.steps.filter((q) => q.l > 0.15).length; // Trippeln auf der Stelle zählt nicht als Schritt
++    // Bundesliga, 220 Elfmeter (Pinheiro & Feber 2024): 1–3 Schritte 50 %, 4–5 42 %, mehr 8 %, mit Unterbrechung 35 %, schnell 26 %
++    expect(Math.abs(part((r) => steps(r) <= 3) - 50)).toBeLessThan(4);
++    expect(Math.abs(part((r) => steps(r) === 4 || steps(r) === 5) - 42)).toBeLessThan(4);
++    expect(Math.abs(part((r) => steps(r) > 5) - 8)).toBeLessThan(2);
++    expect(Math.abs(part((r) => ['stopp', 'stotter', 'hopser', 'trippel'].includes(r.kind)) - 35)).toBeLessThan(3);
++    expect(Math.abs(part((r) => ['lang', 'weit'].includes(r.kind)) - 26)).toBeLessThan(3);
++    expect(new Set(all.map((r) => r.kind)).size).toBe(Object.keys(KINDS).length);
++    expect(sd(all.map((r) => r.a)) * deg).toBeGreaterThan(12); // echt 30° ± 15°
++    expect(sd(all.map((r) => r.a)) * deg).toBeLessThan(17);
++  });
++
++  it('Jeder hat seine Variante, von Schuss zu Schuss etwas anders', () => {
++    const kicks = Array.from({ length: 200 }, (_, i) => plan(hash(3), 60 + i)), own = kicks.filter((r) => r.kind === kicks.map((k) => k.kind).sort((a, b) => kicks.filter((r) => r.kind === b).length - kicks.filter((r) => r.kind === a).length)[0]);
++    expect(own.length / kicks.length).toBeGreaterThan(1 - RUNUP.each.other - 0.05);
++    expect(new Set(own.map((r) => r.len.toFixed(3))).size).toBeGreaterThan(own.length / 2);
++    expect(plan(hash(3))).toEqual(plan(hash(3)));
++  });
++
++  it('Kurze Pause oder kein Platz: weniger Schritte, zur Not gar kein Anlauf', () => {
++    for (let i = 0; i < 200; i++) {
++      const r = plan(hash(i), 60, 0.7);
++      expect(r.run).toBeLessThanOrEqual(0.7);
++      expect(plan(hash(i), 60, 0.2)).toBe(null);
++    }
++    const eng = { ...PITCHES.grossfeld, wallX: 41.5, boundary: 'lines', halfWidth: 0 }; // rundum kein Platz
++    expect(planRun({ time: 60, ball: { pos: { x: 41.5, z: 0 } }, pitch: { ...eng, wallX: 0 }, players: [] }, taker(), { key: 1, left: 1.8, use: 'penalty' }, hash(1), 1)).toBe(null);
++  });
++
++  it('Im Spiel: läuft von hinten an, ist genau beim Schuss am Ball und trifft ihn mit dem Fuß; die Simulation bleibt gleich', () => {
++    const on = penalties(true, 8), off = penalties(false, 8);
++    expect(on.end).toBe(off.end);
++    expect(new Set(on.out.map((r) => r.kind)).size).toBeGreaterThan(2);
++    for (const r of on.out) {
++      expect(r.far).toBeGreaterThan(0.5);
++      expect(r.off).toBeLessThan(0.05);
++      expect(r.jump).toBeLessThan(0.12); // m je Bild: höchstens 7 m/s
++      expect(r.foot).toBeLessThan(0.22);
++      expect(r.high).toBeLessThan(0.15);
++    }
++    for (const r of off.out) expect(r.far).toBeLessThan(0.05);
++  });
++
++  it('Auch im Elfmeterschießen', () => {
++    const g = setup(true);
++    startShootout(g.m);
++    const r = shoot(g, g.m.shootout.shooterId);
++    expect(r.kind).toBeDefined();
++    expect(r.far).toBeGreaterThan(0.5);
++    expect(r.off).toBeLessThan(0.05);
++    expect(r.foot).toBeLessThan(0.22);
++  });
++
++  it('Schussstil: fest je Spieler, streut wie gemessen, im Mittel die Standardfigur', () => {
++    const attrs = { shooting: 0.5, technique: 0.5, power: 0.5 }, all = Array.from({ length: 2000 }, (_, i) => kickStyle(hash(i), attrs)), mean = (k) => all.reduce((s, z) => s + z[k], 0) / all.length;
++    expect(kickStyle(hash(7), attrs)).toEqual(kickStyle(hash(7), attrs));
++    expect(Math.abs(mean('knee') - 1)).toBeLessThan(0.05);
++    expect(Math.abs(mean('twist') - 1)).toBeLessThan(0.05);
++    expect(sd(all.map((z) => z.knee))).toBeGreaterThan(0.2); // Scurr & Hall 2009: Kniebeugung 68,1° ± 18,6°
++    expect(sd(all.map((z) => z.knee))).toBeLessThan(0.3);
++    expect(sd(all.map((z) => z.twist))).toBeGreaterThan(0.35); // Beckendrehung 26,6° ± 11,7°
++    expect(sd(all.map((z) => z.twist))).toBeLessThan(0.48);
++  });
++});
+-- 
+2.43.0
+
