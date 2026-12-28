@@ -506,6 +506,19 @@ export function foeBearing(a, dx, dz) {
 
 export const SIM_STEP = 1 / 60;
 
+// Bewegungsuhren (s bis zum Ende von Schuss, Kopfball, Hecht, Sprung, Fausten, Trick): Bei Tor, Standard und Halbzeit zählt die Simulation sie
+// nicht weiter (dt = Spielzeit seit dem letzten Bild). Ohne eigene Uhr hing der Torwart nach jedem dritten Gegentor bis zum Anstoß im Hecht, der Schütze jubelte mit hängendem Schussbein.
+const CLOCKS = ['kickAnim', 'headAnim', 'diveAnim', 'jumpAnim', 'punchAnim', 'trickAnim'];
+export function moveClocks(m, p, dt) {
+  const c = (m.clock ??= {}), sim = (m.clockSim ??= {});
+  for (const k of CLOCKS) {
+    const v = p[k] ?? 0;
+    c[k] = v > 0 && v === sim[k] ? Math.max(0, c[k] - dt) : v;
+    sim[k] = v;
+  }
+  return c;
+}
+
 // Feste Variation 0…1 aus beliebigen Kennungen (FNV-1a) – dieselben Spieler und Art geben immer dieselbe Szene.
 export function variation(...keys) {
   let h = 2166136261;

@@ -1080,7 +1080,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
     ✅ **Zweiter Baustein 2026-12-28 – eingeschaltet (`MOTION` in `render/player/motion.js`, Nutzer-OK „Ja weiter“)**: `run`, `kick`, `stand`, `smooth`,
-    `touch`, `head`, dann `tackle` und `save` (Nutzer-OK „Ja“). `drive` ist gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
+    `touch`, `head`, dann `tackle` und `save` (Nutzer-OK „Ja“). `drive` und `joy` sind gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
 
     | Mangel | vorher | neu | Teil |
     |---|---|---|---|
@@ -1103,6 +1103,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Antritt, Kurve: Füße stehen immer unter der Hüfte, nur der Oberkörper neigt sich (Rasenplatz, Großfeld, je 60 s; nötig wären rund 50 cm) | Antritt 5 cm dahinter, Kurve 1 cm auf der falschen Seite | Antritt 26 cm dahinter, Kurve 25 cm außen, Hüfte 5–6 cm tiefer, erste Schritte schneller | `drive` |
     | Bremsen: Füße hinten statt vorn, gebremst wird im Mittel nur 0,16 s | 6–7 cm auf der falschen Seite | 13–15 cm davor, Oberkörper fast aufrecht | `drive` |
     | Taumeln nach einem Rempler: Beine starr, die Figur gleitet mit 4–7 m/s über den Rasen | Standfuß gleitet mit bis zu 10 m/s | läuft weiter, nur der Oberkörper taumelt | `drive` |
+    | Torwart hängt nach dem Gegentor im Hecht, Schütze jubelt mit hängendem Schussbein (32 Tore auf Bolz- und Rasenplatz) | 10 Hechte, 11 Sprünge und 3 Schüsse standen bis zum Anstoß still, dazu 1–5 je Spiel bei Standards und in der Halbzeit | laufen zu Ende (eigene Uhr der Anzeige) | ohne Schalter, Fehler behoben |
+    | Torjubel und Gegentor: Haltung springt in einem Bild um | 149–155° (Median) beim Beginn | 8–13°, Arme gehen in 0,3 s hoch, jeder reagiert bis 0,35 s später | `joy` |
+    | Hüpfen mit steifen Beinen, auch im Lauf (fünf Faustschläge je s) | Hüfte wippt, Knie gestreckt | Absprung aus den Knien, nur im Stand; Knierutscher geht zu Boden und steht auf | `joy` |
     | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
 
     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
@@ -1116,7 +1119,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Spielwerte, die Flugbahn ist hergeleitet (Wurfparabel). Elfmeterschießen und Fußabwehr bleiben wie vorher. Antritt und Bremsen:
     Abstand der Füße hergeleitet (h · a / g), höchstens 0,34 m; 1,82 Schrittpaare je s und Kontaktzeit nach Murphy u. a. 2003 (PMC3963247),
     Fuß vor dem Körper beim Bremsen nach Harper u. a. 2022 (PMC9474351), Neigung Spielwert. Danach:
-    Jubel, Schiri, Trainer.
+    Schiri, Trainer.
 
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste

@@ -1,5 +1,7 @@
-import { arm, armTo, legTo, BILD, BUCH_L, BUCH_R, CLIMB_HIGH, CLIMB_MID, DEHNEN, DOSE, FIST_HIGH, FIST_LOW, KARTE, leg, mix3, OHR, OHR_Y, PUNKT, REKLAMIEREN, SHRUG, smooth, TROESTEN, TRINKEN, UNSCHULD, VORTEIL } from './poses.js';
+import { arm, armTo, legTo, BILD, BUCH_L, BUCH_R, CLIMB_HIGH, CLIMB_MID, DEHNEN, DOSE, FIST_HIGH, FIST_LOW, KARTE, leg, mix3, mixPose, OHR, OHR_Y, PUNKT, REKLAMIEREN, SHRUG, smooth, snapPose, TROESTEN, TRINKEN, UNSCHULD, VORTEIL } from './poses.js';
 import { HIDDEN } from './bones.js';
+import { joyBlend, joyTime } from './joy.js';
+import { MOTION } from './motion.js';
 
 // --- Gesten und Torjubel --------------------------------------------------------------
 // Tabellen nach Name: jede Geste bzw. jeder Jubel ist eine kleine Funktion (st, Zeit) und setzt nur Knochen und Gesicht.
@@ -356,7 +358,21 @@ export function gestureLayer(st) {
   } else (model.gestT = 0), (model.gestName = null);
 }
 
-// Torjubel – jeder hat seinen eigenen (t = model.phase).
+// Knierutscher: auf die Knie, Unterschenkel flach nach hinten, Oberkörper zurück (w = Anteil).
+function kneel({ model, bn }, w) {
+  const base = w < 1 ? snapPose(model) : null;
+  bn.hips.position.y = 0.46;
+  bn.hips.rotation.set(0, 0, 0);
+  leg(bn, 'L', -0.05, 1.5, 0.6);
+  leg(bn, 'R', -0.05, 1.5, 0.6);
+  bn.spine.rotation.set(-0.35, 0, 0);
+  bn.head.rotation.x = -0.35;
+  arm(bn, 'L', -2.8, 0.3, -0.2);
+  arm(bn, 'R', -2.8, 0.3, -0.2);
+  if (base) mixPose(model, base, w);
+}
+
+// Torjubel – jeder hat seinen eigenen (t = model.phase bzw. joy.js joyTime).
 const JUBEL = table({
   flugzeug(st, t) {
     const { bn } = st;
@@ -369,28 +385,19 @@ const JUBEL = table({
     const { bn } = st;
     arm(bn, 'R', -2.6 + Math.sin(t * 3) * 0.3, 0.15, -0.6);
     arm(bn, 'L', -0.2, 0.3, -1.2);
-    bn.hips.position.y += Math.abs(Math.sin(t * 3)) * 0.06;
+    if (!MOTION.joy) bn.hips.position.y += Math.abs(Math.sin(t * 3)) * 0.06;
   },
   tanz(st, t) {
     const { bn } = st;
     arm(bn, 'L', -2.4 + Math.sin(t * 4) * 0.7, 0.35, -0.3);
     arm(bn, 'R', -2.4 - Math.sin(t * 4) * 0.7, 0.35, -0.3);
-    bn.hips.position.y += Math.abs(Math.sin(t * 4)) * 0.12;
+    if (!MOTION.joy) bn.hips.position.y += Math.abs(Math.sin(t * 4)) * 0.12;
     bn.spine.rotation.x = -0.12;
   },
   rutscher(st, t) {
     const { bn, speed } = st;
-    if (speed > 1.5) {
-      // Knierutscher: auf die Knie, Unterschenkel flach nach hinten, Oberkörper zurück.
-      bn.hips.position.y = 0.46;
-      bn.hips.rotation.set(0, 0, 0);
-      leg(bn, 'L', -0.05, 1.5, 0.6);
-      leg(bn, 'R', -0.05, 1.5, 0.6);
-      bn.spine.rotation.set(-0.35, 0, 0);
-      bn.head.rotation.x = -0.35;
-      arm(bn, 'L', -2.8, 0.3, -0.2);
-      arm(bn, 'R', -2.8, 0.3, -0.2);
-    } else {
+    if (speed > 1.5 && !MOTION.joy) kneel(st, 1);
+    else {
       arm(bn, 'L', -2.8, 0.3, -0.2);
       arm(bn, 'R', -2.8, 0.3, -0.2);
     }
@@ -401,7 +408,7 @@ const JUBEL = table({
     arm(bn, 'L', -2.75, 0.2, -1.25);
     arm(bn, 'R', -2.75, 0.2, -1.25);
     bn.spine.rotation.x = -0.12;
-    bn.hood.scale.setScalar(1);
+    if (!MOTION.joy || st.model.joy.s > st.model.joy.T * 0.6) bn.hood.scale.setScalar(1); // erst wenn die Hände oben sind
   },
   ohr(st, t) {
     const { bn } = st;
@@ -432,7 +439,7 @@ const JUBEL = table({
     // Traube um den Torschützen: Arme um ihn herum, alle hüpfen.
     arm(bn, 'L', -1.7, 0.75, -0.9);
     arm(bn, 'R', -1.7, 0.75, -0.9);
-    bn.hips.position.y += Math.abs(Math.sin(t * 6)) * 0.09;
+    if (!MOTION.joy) bn.hips.position.y += Math.abs(Math.sin(t * 6)) * 0.09;
     bn.spine.rotation.x = 0.12;
   },
   hinterher(st, t) {
@@ -447,15 +454,15 @@ const JUBEL = table({
     arm(bn, 'R', -0.55 - Math.sin(t * 6) * 0.08, 0.45, -1.9);
     bn.spine.rotation.x = -0.2;
     bn.head.rotation.x = -0.5;
-    bn.hips.position.y += Math.abs(Math.sin(t * 5)) * 0.07;
+    if (!MOTION.joy) bn.hips.position.y += Math.abs(Math.sin(t * 5)) * 0.07;
   },
 });
 
 // Torjubel (celebrate) bzw. Gegentor (sad).
 export function celebrateLayer(st) {
-  const { model, bn, celebrate, sad } = st;
+  const { model, bn, celebrate, sad } = st, J = MOTION.joy ? model.joy : null;
   if (celebrate) {
-    const t = model.phase;
+    const t = J ? joyTime(J, celebrate) : model.phase;
     st.face = 'happy';
     bn.head.rotation.x = -0.25;
     JUBEL[celebrate]?.(st, t);
@@ -467,4 +474,8 @@ export function celebrateLayer(st) {
   arm(bn, 'R', 0.1, 0.55, -1.5);
   st.face = 'sad';
   }
+  if (!J) return;
+  joyBlend(model);
+  if (J.knee > 0) kneel(st, smooth(0, 1, J.knee));
+  else if (J.y > 0) (bn.hips.position.y += J.y), (bn.footL.rotation.x += 2.5 * J.y), (bn.footR.rotation.x += 2.5 * J.y); // in der Luft hängen die Spitzen
 }

@@ -13,7 +13,8 @@
 //   save – Parade mit Ziel (save.js): Der Torwart springt rechtzeitig ab, die Hände sind am Ball, wenn er ihn hält.
 //   drive – Antritt, Bremsen und Kurve (drive.js): Die Füße stützen sich gegen die Richtung ab, kurze schnelle Schritte; wer im Lauf
 //   taumelt, läuft weiter, statt mit starren Beinen zu gleiten.
-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: false };
+//   joy – Torjubel und Gegentor mit weichen Übergängen, Hüpfen aus den Knien, Knierutscher mit Hinfallen und Aufstehen (joy.js).
+export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: false, joy: false };
 
 // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
 // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.

@@ -5,6 +5,7 @@ import { gestureLayer, celebrateLayer } from './gestures.js';
 import { groundLayer } from './ground.js';
 import { headerAim, headerDip, headerTurn } from './header.js';
 import { catchPose, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDuckLayer, keeperFumbleLayer, keeperJumpLayer, keeperPunchLayer, keeperReadyLayer, keeperThrowLayer } from './keeper.js';
+import { joyNow } from './joy.js';
 import { setFace } from './model.js';
 import { MOTION } from './motion.js';
 import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
@@ -318,6 +319,7 @@ function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head,
   }
   if (save) (model.hipX += save.sx), (model.hipZ += save.sz), (model.hipY += save.dip);
   if (tackle?.w) (model.hipX += tackle.sx), (model.hipZ += tackle.sz), (model.hipY += tackle.dip);
+  if (MOTION.joy && model.joy.y < 0) model.hipY -= model.joy.y; // Hüpfen: in die Knie
   if (head) (model.hipY += headerDip(head)), (model.hipTurn += headerTurn(head));
 }
 
@@ -561,6 +563,7 @@ const st = {};
 // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
 export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, tackle = null, save = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, ax = 0, az = 0, misc = null }) {
   const bn = model.bones;
+  if (MOTION.joy) celebrate = joyNow(model, celebrate, sad, speed, dt);
   resetPose(model);
   model.bones.hood.scale.setScalar(HIDDEN);
   // Eigener Stand (motion.js) nur in Ruhe: Griffe, Stürze und Paraden rechnen mit der Grundstellung.
