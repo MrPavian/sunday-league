@@ -260,7 +260,7 @@ export const STORIES = {
       needs: (c, rng) => {
         if (c.round < 2 || humanClub(c).squad.length >= maxSquad(c)) return null;
         const pool = getPool();
-        const taken = new Set([...c.clubs.flatMap((x) => x.squad), ...(c.youth?.prospects ?? []), ...(c.alumni ?? []).map((a) => a.idx), ...arcsOf(c).map((a) => a.idx)]);
+        const taken = new Set([...c.clubs.flatMap((x) => x.squad), ...(c.youth?.prospects ?? []), ...(c.alumni ?? []).map((a) => a.idx), ...(c.farewell?.dead ?? []).map((d) => d.idx), ...arcsOf(c).map((a) => a.idx)]);
         // Stufe passend zur Liga (data/tiers.js, Weg 'comeback'), dann ein Spieler dieser Stufe.
         const w = arrivalTiers(c, 'comeback');
         let r = rng.next() * Object.values(w).reduce((a, b) => a + b, 0);

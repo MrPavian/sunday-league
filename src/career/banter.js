@@ -93,6 +93,7 @@ export function weeklyBanter(c) {
     if (st === 'no' && !(rec.injuryWeeks > 0) && !(rec.awayWeeks > 0)) rec.noStreak = (rec.noStreak ?? 0) + 1;
     else if (st === 'yes' || st === 'late' || st === 'bench') rec.noStreak = 0;
   }
+  if (w.quiet) return []; // Todesfall im Verein (farewell.js): keine Sprüche
   const me = humanClub(c).id;
   const last = c.fixtures[c.round - 1]?.find((f) => f.home === me || f.away === me);
   const res = last?.result ? (last.home === me ? [last.result.home, last.result.away] : [last.result.away, last.result.home]) : null;

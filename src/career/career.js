@@ -48,6 +48,8 @@ import { crewAt } from '../sim/benchcrew.js';
 import { coachWeek, hiredGrowth, presidentSeasonEnd, weeklyHired } from './president.js'; // Präsidium nach dem Traineramt (ROADMAP 11.9)
 import { childrenGrowUp, coachAway, coachName, initCoach, isCoach, isPresident, personalWeek, seasonPersonal, weeklyPersonal } from './personal.js';
 import { absenceFactor, advanceArcs, applyForm, autoResolve, resultMood, rollNotice, rollWeekEvent, weeklyMood } from './events.js';
+import { farewellWeek, tributeDone, tributeFor } from './farewell.js';
+import { healthWeek, kneeBack } from './health.js';
 import { developYouth, expireYouth, initYouth, retirements, youthIntake } from './youth.js';
 import { eloScale, environmentChanged, rememberEnvironment, seasonGain } from './development.js';
 import { applyCards, banGames, banReason, isBanned, resetYellows, tickBans } from './suspensions.js';
@@ -767,8 +769,10 @@ export function startWeek(career) {
   career.flags.derbyRival = leagueOf(career).derby?.club ?? null;
   advanceArcs(career);
   personalWeek(career);
-  weeklyBanter(career); // Sprüche im Chat – mit Folgen
   bundVenueEvent(career); // Spielortwahl vor dem Heimspiel im überregionalen Pokal
+  farewellWeek(career); // Todesfall im Verein: nur, wenn sonst keine Entscheidung ansteht
+  healthWeek(career); // Krankheit, Rückkehr nach Verletzung, Psyche (health.js)
+  weeklyBanter(career); // Sprüche im Chat – mit Folgen
   tigerWeek(career); // Tim „Der Tiger“: Vorwoche verarbeiten, Chatzeile (vor der Ereigniswahl)
   rollWeekEvent(career);
   rollNotice(career); // Schwarzes Brett: kleines Vereinsleben-Thema
@@ -888,6 +892,7 @@ export const takenIndices = (career) =>
     ...career.clubs.flatMap((c) => c.squad),
     ...(career.youth?.prospects ?? []),
     ...(career.alumni ?? []).map((a) => a.idx),
+    ...(career.farewell?.dead ?? []).map((d) => d.idx), // Verstorbene kommen nie als Neuzugang wieder (farewell.js)
     ...(career.transfers?.neighbors ?? []).flatMap((n) => n.squad), // Nachbarligen des Transfermarkts (transfers.js)
     ...(career.oldBoys?.squad ?? []), // Alte Herren (oldboys.js): eigener Kader und die Gegner der Ü32-Runde
     ...(career.oldBoys?.league?.opps ?? []).flatMap((o) => o.squad),
@@ -1414,6 +1419,7 @@ export function prepareMatch(career, fixture, { human = false, duration } = {}) 
   const onPitch = new Set(match.players.map((p) => p.poolIndex));
   const crew = (club) => (club.human ? benchCrew(career, { playerOf, playing: onPitch }) : crewAt(career.level ?? 1));
   match.benchCrew = humanIsAway ? [crew(away), crew(home)] : [crew(home), crew(away)];
+  if (home.human && tributeFor(career)) match.tribute = tributeFor(career); // Schweigeminute und Trauerflor (farewell.js), nur Darstellung; daheim sind wir Team 0
   if ((home.human || away.human) && facesNemesis(career)) match.coachHeat = career.coachRival.heat ?? 0; // Trainer an der Seitenlinie (sim/coachclash.js, render/coaches.js)
   if (home.human || away.human) applyReferee(career, match); // Schiri aus dem festen Stamm (referees.js)
   // Eigenes Spiel: Manchmal kommt am Spieltag etwas dazwischen.
@@ -1525,6 +1531,7 @@ export function recordResult(career, fixture, prepared) {
 export function finishRound(career) {
   if (career.week?.breakWeek === 'winter') return finishWinterBreak(career); // „Weiter“ in der Winterpause: kein Spieltag
   abandonSummerCup(career); // angefangenes Sommerturnier endet mit dem ersten Spieltag
+  tributeDone(career);
   autoResolve(career);
   weeklyFinances(career);
   weeklyMood(career);
@@ -1544,6 +1551,7 @@ export function finishRound(career) {
     if (rec.injuryWeeks > 0) {
       rec.injuryWeeks--;
       if (rec.injuryWeeks === 0) backFromInjury(career, Number(key), rec.injury?.weeks ?? 1); // … wer zurückkommt, ist noch nicht ganz da
+      if (rec.injuryWeeks === 0) kneeBack(career, Number(key), rec.injury);
     }
     if (rec.injuryWeeks === 0) rec.injury = null;
     if (rec.awayWeeks > 0) rec.awayWeeks--;
@@ -1613,6 +1621,7 @@ export function finishWinterBreak(career) {
     if (rec.injuryWeeks > 0) {
       rec.injuryWeeks--;
       if (rec.injuryWeeks === 0) backFromInjury(career, Number(key), rec.injury?.weeks ?? 1);
+      if (rec.injuryWeeks === 0) kneeBack(career, Number(key), rec.injury);
     }
     if (rec.injuryWeeks === 0) rec.injury = null;
     if (rec.awayWeeks > 0) rec.awayWeeks--;

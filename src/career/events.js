@@ -3,6 +3,8 @@
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { bonusAttr } from '../sim/skill.js';
+import { FAREWELL_EVENTS } from './farewell.js';
+import { HEALTH_EVENTS } from './health.js';
 import { book } from './finances.js';
 import { arrivalTiers, getPool, humanClub, joinSquad, niveauFits, playerOf, takenIndices } from './career.js';
 import { advanceStories, arcsOf, STORY_STARTS, storyDecision } from './stories.js';
@@ -660,6 +662,8 @@ const eventPacks = () => (packs ??= [
   { pack: TEAM_EVENTS, roll: true }, // Zweite Mannschaft und Frauenteam (teamevents.js)
   { pack: CLUB_ARCS, roll: true }, // Vereinskrisen und -chancen über mehrere Wochen (clubarcs.js, ROADMAP Punkt 43)
   { pack: COUNCIL_EVENTS, roll: true }, // Spielerrat (council.js, ROADMAP Punkt 44)
+  { pack: FAREWELL_EVENTS, roll: false }, // Abschied (farewell.js, ROADMAP Punkt 79)
+  { pack: HEALTH_EVENTS, roll: false }, // Krankheit, Knie, Psyche (health.js, ROADMAP Punkt 79)
 ]);
 const rolledEntries = () => eventPacks().filter((x) => x.roll).flatMap((x) => Object.entries(x.pack));
 // Für Messungen (scripts/events-count.mjs): alle Ereignisse, die wöchentlich gezogen werden können.
@@ -764,7 +768,7 @@ export function autoResolve(career) {
 const NOTICE_CHANCE = 0.55;
 export function rollNotice(career) {
   const w = career.week;
-  if (!w || w.notice) return null;
+  if (!w || w.notice || w.quiet) return null; // quiet: Todesfall im Verein (farewell.js)
   const rng = createRng((career.seed * 11 + career.season * 173 + career.round * 29 + 7) >>> 0);
   const cands = Object.entries(CLUBLIFE_EVENTS)
     .map(([id, ev]) => ({ id, ev, ctx: ev.needs(career, rng) }))

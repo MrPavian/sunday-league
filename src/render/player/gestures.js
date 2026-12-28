@@ -247,6 +247,15 @@ const GESTEN = table({
     bn.head.rotation.y += Math.sin(g * 1.4) * 0.12 * k;
     st.face = 'sad';
   },
+  // Schweigeminute: Kopf gesenkt, Hände vor dem Körper übereinander.
+  stille(st) {
+    const { bn } = st;
+    arm(bn, 'L', -0.42, -0.34, -0.5);
+    arm(bn, 'R', -0.42, -0.34, -0.5);
+    bn.spine.rotation.x += 0.05;
+    bn.head.rotation.x += 0.42;
+    st.face = 'sad';
+  },
   vorteil(st, g) {
     const { bn } = st;
     // Schiri: Vorteil – beide Arme nach vorn gestreckt, Handflächen nach unten, leicht schwenkend.

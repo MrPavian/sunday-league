@@ -6,6 +6,7 @@ import { humanClub, playerOf } from './career.js';
 import { clubLegends } from './legends.js';
 import { canRelease, retiredNumbers } from './numbers.js';
 import { recordLines } from './records.js';
+import { lostHere } from './farewell.js';
 
 export function museum(c) {
   const club = humanClub(c);
@@ -39,7 +40,8 @@ export function museum(c) {
   const past = (c.formersPast ?? []).map((f) => ({ ...f, active: false })); // zu alt für die Alten Herren (renewal.js)
   const legends = [...current, ...formers, ...past].filter((p) => p.apps > 0).sort((a, b) => b.goals - a.goals || b.apps - a.apps).slice(0, 5);
 
+  const gone = new Set(lostHere(c).map((d) => `${d.idx}:${d.name}`)); // verstorben (farewell.js)
   const kits = [...(club.kitHistory ?? []), { season: c.season, kit: club.kit, now: true }];
   const crests = [...(club.crestHistory ?? []), ...(club.crest ? [{ season: c.season, crest: club.crest, now: true }] : [])];
-  return { trophies, awards, records, legends, honoured: clubLegends(c), retired: retiredNumbers(c).map((r) => ({ ...r, canRelease: canRelease(c, r) })), kits, crests };
+  return { trophies, awards, records, legends, honoured: clubLegends(c).map((l) => (gone.has(`${l.idx}:${l.name}`) ? { ...l, board: null, gone: true } : l)), memory: [...lostHere(c)].reverse(), retired: retiredNumbers(c).map((r) => ({ ...r, canRelease: canRelease(c, r) })), kits, crests };
 }

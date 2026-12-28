@@ -264,6 +264,7 @@ export function setPartnerSex(c, sex) {
 export function setHeavy(c, on) {
   const p = privat(c);
   if (p) p.heavy = !!on;
+  c.heavy = !!on; // gilt für den ganzen Verein (farewell.js)
 }
 export const upkeep = (c) => {
   const p = privat(c);

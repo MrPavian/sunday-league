@@ -1,0 +1,720 @@
+From 69ad4451c03e004f0d5bb50dba29315bb04919d3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 10:48:47 +0000
+Subject: [PATCH 27/27] =?UTF-8?q?Karriere-Reste:=20Absturz=20bei=20der=20E?=
+ =?UTF-8?q?uropapokal-Auslosung=20behoben,=20Nationaltrainer=20kann=20entl?=
+ =?UTF-8?q?assen=20werden,=20Relegationsgegner=20als=20Rivalen,=20Schiri?=
+ =?UTF-8?q?=20mit=20Ged=C3=A4chtnis,=20Ehrenamt=20Spielerbeobachter?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/europa.js        | 28 +++++++++++++++++--
+ src/career/events.js        | 16 +++++++++--
+ src/career/natcoach.js      | 55 ++++++++++++++++++++++++++++++++++---
+ src/career/nationalteams.js |  4 ++-
+ src/career/pokal.js         |  4 +++
+ src/career/referees.js      | 27 ++++++++++++++----
+ src/career/relegation.js    | 13 +++++++++
+ src/career/rivals.js        |  9 ++++--
+ src/career/scouting.js      | 20 +++++++++++++-
+ src/career/staff.js         |  2 +-
+ src/career/youth.js         |  1 +
+ src/ui/clubhouse/home.js    |  4 +--
+ tests/europa.test.js        | 24 +++++++++++++++-
+ tests/natcoach.test.js      | 31 ++++++++++++++++++++-
+ tests/referees.test.js      | 24 +++++++++++++++-
+ tests/rivals.test.js        | 21 +++++++++++++-
+ tests/scouting.test.js      | 25 ++++++++++++++++-
+ 17 files changed, 280 insertions(+), 28 deletions(-)
+
+diff --git a/src/career/europa.js b/src/career/europa.js
+index 0087609..e24f663 100644
+--- a/src/career/europa.js
++++ b/src/career/europa.js
+@@ -39,6 +39,7 @@ export { EURO_KINDS, EURO_NAMES, EURO_PRIZES, EURO_QUAL };
+ export const EURO_LEVEL = 12; // nur aus der 1. Liga
+ const N = 36;
+ const POT = 9;
++const MAX_LAND = 4; // Vereine eines Landes je Topf, mehr lassen sich nicht auslosen (hergeleitet, evenPots)
+ const MATCHDAYS = 8;
+ const KICKOFF = tr('21:00 Uhr', '9pm');
+ const DAY_NAME = { tue: tr('Dienstag', 'Tuesday'), wed: tr('Mittwoch', 'Wednesday'), thu: tr('Donnerstag', 'Thursday') };
+@@ -140,8 +141,9 @@ function buildField(c, kind, rng, domestic) {
+ // --- Auslosung der Ligaphase ------------------------------------------------------------------------------------
+ // Jeder Spieltag ist eine vollständige Paarung aller 36 (Suche mit Zurücksetzen). Bedingungen: kein Gegner doppelt, nie dasselbe Land,
+ // je Topf genau ein Heim- und ein Auswärtsspiel. Klappt ein Durchgang nicht, wird neu begonnen (deterministisch über rng).
++// Voraussetzung: höchstens vier Vereine eines Landes je Topf (evenPots). Dann reichten in 1.050 Probe-Auslosungen immer unter 300 Durchgänge.
+ export function drawLeaguePhase(field, potOf, rng) {
+-  for (let attempt = 0; attempt < 400; attempt++) {
++  for (let attempt = 0; attempt < 5000; attempt++) {
+     const days = tryDraw(field, potOf, rng);
+     if (days) return days;
+   }
+@@ -204,6 +206,27 @@ function tryDraw(field, potOf, rng) {
+   return days;
+ }
+ 
++// Töpfe nach Stärke. Fünf der neun Vereine eines Topfs aus demselben Land lassen sich nicht auslosen (jeder braucht aus dem eigenen Topf
++// zwei fremde Gegner): Dann tauscht der schwächste von ihnen mit dem stärksten passenden Verein des nächsten Topfs, im letzten Topf umgekehrt.
++export function evenPots(order, countryOf) {
++  const ids = [...order];
++  const inPot = (p, land) => ids.slice(p * POT, (p + 1) * POT).filter((id) => countryOf[id] === land).length;
++  const pots = ids.length / POT;
++  for (let p = 0; p < pots; p++) {
++    for (const land of new Set(ids.slice(p * POT, (p + 1) * POT).map((id) => countryOf[id]))) {
++      while (inPot(p, land) > MAX_LAND) {
++        const down = p < pots - 1;
++        const q = down ? p + 1 : p - 1;
++        const from = Array.from({ length: POT }, (_, i) => p * POT + (down ? POT - 1 - i : i)).find((i) => countryOf[ids[i]] === land);
++        const to = Array.from({ length: POT }, (_, i) => q * POT + (down ? i : POT - 1 - i)).find((i) => countryOf[ids[i]] !== land && inPot(p, countryOf[ids[i]]) < MAX_LAND);
++        if (to == null) break;
++        [ids[from], ids[to]] = [ids[to], ids[from]];
++      }
++    }
++  }
++  return ids;
++}
++
+ // --- Start -----------------------------------------------------------------------------------------------------
+ export const euroEligible = (c) => (c.level ?? 1) === EURO_LEVEL && !!c.euroQual && c.euroQual.season === c.season && EURO_KINDS.includes(c.euroQual.kind);
+ 
+@@ -218,7 +241,8 @@ export function startEuro(c) {
+   cup.levels[me] = EURO_LEVEL;
+   // Lostöpfe nach Stärke (in echt nach dem Klubkoeffizienten; den gibt es im Spiel nicht).
+   const order = [...field].sort((a, b) => strOf(c, cup, b.id) - strOf(c, cup, a.id)).map((f) => f.id);
+-  for (const f of field) f.pot = Math.floor(order.indexOf(f.id) / POT);
++  const seeded = evenPots(order, Object.fromEntries(field.map((f) => [f.id, f.country])));
++  for (const f of field) f.pot = Math.floor(seeded.indexOf(f.id) / POT);
+   const days = drawLeaguePhase(field, field.map((f) => f.pot), rng);
+   cup.lp = { days };
+   c.pokale ??= {};
+diff --git a/src/career/events.js b/src/career/events.js
+index 0fbcc2e..81a3fdc 100644
+--- a/src/career/events.js
++++ b/src/career/events.js
+@@ -32,6 +32,7 @@ import { PHASE_EVENTS, phaseChainDue } from './phaseevents.js';
+ import { TIGER_EVENTS, tigerChainDue } from './tiger.js';
+ import { applyTwist } from './twists.js';
+ import { canLose, joinRival, leaveTeam, outcome, sitOut } from './outcomes.js';
++import { complained, lastReferee } from './referees.js';
+ import { lateOr } from './spielbericht.js';
+ import { coachPerk, isCoach } from './personal.js';
+ import { CLUB_PERKS, jobPerk } from '../data/jobs.js';
+@@ -135,6 +136,12 @@ function pickSubject(career, rng, filter = () => true) {
+ const labelOf = (o, career) => (typeof o.label === 'function' ? o.label(career) : o.label);
+ // options[i].effect(career, ctx, rng) → Ergebnistext.
+ 
++// Der Schiri merkt sich, ob ihr euch entschuldigt habt (referees.js).
++const reffed = (sorry, list) => {
++  const run = outcome(list);
++  return (c, ctx, rng) => (complained(c, sorry), run(c, ctx, rng));
++};
++
+ export const EVENTS = {
+   vereinsheim: {
+     weight: 3,
+@@ -596,10 +603,13 @@ export const EVENTS = {
+   schiri_beschwerde: {
+     weight: 1,
+     needs: (c) => ((c.level ?? 1) > 1 ? {} : null),
+-    text: () => tr('Der Schiri vom letzten Spiel hat sich beim Kreis beschwert: „Unsportliches Meckern".', 'The referee from the last match has complained to the district FA: "unsporting dissent".'),
++    text: (c) => {
++      const name = lastReferee(c)?.name;
++      return tr(`${name ? `${name}, der Schiri vom letzten Spiel,` : 'Der Schiri vom letzten Spiel'} hat sich beim Kreis beschwert: „Unsportliches Meckern“.`, `${name ? `${name}, the referee from the last match,` : 'The referee from the last match'} has complained to the district FA: "unsporting dissent".`);
++    },
+     options: [
+-      { label: tr('Offizielle Entschuldigung schreiben', 'Write an official apology'), effect: outcome([{ w: 3, run: (c) => (adjustMood(c, -0.03), tr('Akzeptiert. Die Jungs finden es peinlich.', 'Accepted. The lads find it embarrassing.')) }, { w: 1, run: (c) => (adjustMood(c, 0.03), tr('Der Schiri antwortet persönlich und kommt mal zum Training als Gast. Netter Kerl.', 'The referee replies personally and comes to training as a guest. Nice bloke.')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe trotz Entschuldigung', 'FA fine despite apology'), -10), tr('Die Entschuldigung kommt an, die Strafe trotzdem: 10 €.', 'The apology lands, the fine does too: €10.')) }]) },
+-      { label: tr('Verbandsstrafe zahlen (25 €)', 'Pay the FA fine (€25)'), effect: outcome([{ w: 3, run: (c) => (book(c, tr('Verbandsstrafe', 'FA fine'), -25), tr('Bezahlt. Einer schlägt vor, das Meckern teurer zu machen.', 'Paid. Someone suggests making dissent more expensive.')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe', 'FA fine'), -25), adjustMood(c, 0.04), tr('Die Mannschaft legt zusammen. Solidarität!', 'The team chips in together. Solidarity!')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe + Gebühr', 'FA fine + fee'), -40), tr('Mit Bearbeitungsgebühr: 40 €. Bürokratie.', 'With an admin fee: €40. Bureaucracy.')) }]) },
++      { label: tr('Offizielle Entschuldigung schreiben', 'Write an official apology'), effect: reffed(true, [{ w: 3, run: (c) => (adjustMood(c, -0.03), tr('Akzeptiert. Die Jungs finden es peinlich.', 'Accepted. The lads find it embarrassing.')) }, { w: 1, run: (c) => (adjustMood(c, 0.03), tr('Der Schiri antwortet persönlich und kommt mal zum Training als Gast. Netter Kerl.', 'The referee replies personally and comes to training as a guest. Nice bloke.')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe trotz Entschuldigung', 'FA fine despite apology'), -10), tr('Die Entschuldigung kommt an, die Strafe trotzdem: 10 €.', 'The apology lands, the fine does too: €10.')) }]) },
++      { label: tr('Verbandsstrafe zahlen (25 €)', 'Pay the FA fine (€25)'), effect: reffed(false, [{ w: 3, run: (c) => (book(c, tr('Verbandsstrafe', 'FA fine'), -25), tr('Bezahlt. Einer schlägt vor, das Meckern teurer zu machen.', 'Paid. Someone suggests making dissent more expensive.')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe', 'FA fine'), -25), adjustMood(c, 0.04), tr('Die Mannschaft legt zusammen. Solidarität!', 'The team chips in together. Solidarity!')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe + Gebühr', 'FA fine + fee'), -40), tr('Mit Bearbeitungsgebühr: 40 €. Bürokratie.', 'With an admin fee: €40. Bureaucracy.')) }]) },
+     ],
+   },
+ };
+diff --git a/src/career/natcoach.js b/src/career/natcoach.js
+index cd6607f..03cffe1 100644
+--- a/src/career/natcoach.js
++++ b/src/career/natcoach.js
+@@ -20,12 +20,17 @@ import { liftedTo } from '../sim/niveau.js';
+ import { getPool, humanClub, playerOf, takenIndices } from './career.js';
+ import { isCoach } from './personal.js';
+ import { statusBonus } from './privat.js';
+-import { yearOf } from './sagas.js';
++import { chronicle, yearOf } from './sagas.js';
+ import { hash, idHash, NAT, nationName, nationOf, targetOf } from './nationalteams.js';
+ 
+ export const NC = {
+   need: { 1: 85, 2: 72, 3: 58, 4: 44, 5: 30 }, // Ruf, ab dem ein Land der Stärkestufe anfragt (Spielwert)
+   offerChance: 0.5, // je Saison, wenn mindestens ein Land infrage kommt (Spielwert)
++  // Entlassung: Punkte je Spiel, die der Verband je Saison mindestens erwartet, nach Stärkestufe (gemessen im Schnellmodell, 421 Saisons:
++  // vier von fünf Saisons liegen darüber). Einmal darunter gibt es eine Verwarnung, zweimal nacheinander die Entlassung (Spielwert).
++  // Kleine Länder (Stufe 5) erwarten nichts und haben Geduld.
++  bar: { 1: 1.6, 2: 1.3, 3: 1, 4: 0.8, 5: 0 },
++  minGames: 4, // weniger Spiele sagen nichts aus (Spielwert)
+   pool: { gk: 5, def: 16, mid: 14, fwd: 11 }, // erfundene Kandidaten je Land und Jahr (Spielwert)
+ };
+ 
+@@ -168,9 +173,51 @@ export function natCoachResult(c, m) {
+   if (!nc || !m.result || (m.home !== nc.nid && m.away !== nc.nid)) return;
+   const [a, b] = m.home === nc.nid ? [m.result.home, m.result.away] : [m.result.away, m.result.home];
+   const pens = m.pens ? (m.home === nc.nid ? m.pens.home - m.pens.away : m.pens.away - m.pens.home) : 0;
+-  if (a > b || (a === b && pens > 0)) nc.w++;
+-  else if (a < b || pens < 0) nc.l++;
+-  else nc.d++;
++  const key = a > b || (a === b && pens > 0) ? 'w' : a < b || pens < 0 ? 'l' : 'd';
++  nc[key]++;
++  const y = (nc.year ??= { w: 0, d: 0, l: 0 });
++  y[key]++;
++}
++
++// Saisonstart, wenn alle Spiele der alten Saison gerechnet sind: Der Verband zieht Bilanz.
++export function natCoachReview(c) {
++  const nc = c.natCoach;
++  if (!nc || nc.reviewed === c.season) return null;
++  nc.reviewed = c.season;
++  const y = nc.year;
++  nc.year = { w: 0, d: 0, l: 0 };
++  const games = y ? y.w + y.d + y.l : 0;
++  if (games < NC.minGames) return null;
++  const bar = NC.bar[NATIONS[nc.nid].tier];
++  const points = (3 * y.w + y.d) / games;
++  if (points >= bar) {
++    nc.warned = false;
++    return null;
++  }
++  const name = nationName(nc.nid);
++  const sum = tr(`${y.w} Siege, ${y.d} Unentschieden, ${y.l} Niederlagen`, `${y.w} won, ${y.d} drawn, ${y.l} lost`);
++  if (!nc.warned) {
++    nc.warned = true;
++    return { kind: 'warned', text: tr(`Der Verband von ${name} ist unzufrieden: ${sum}. „Noch so ein Jahr können wir uns nicht leisten.“`, `The ${name} federation is unhappy: ${sum}. "We can't afford another year like that."`) };
++  }
++  quitNatCoach(c);
++  c.natHistoryCoach.at(-1).fired = true;
++  (c.natDeclined ??= []).push(nc.nid); // dieses Land fragt nicht noch einmal
++  chronicle(c, tr(`Entlassen als Nationaltrainer von ${name} (Bilanz ${nc.w}–${nc.d}–${nc.l}).`, `Dismissed as ${name} manager (record ${nc.w}–${nc.d}–${nc.l}).`));
++  return { kind: 'fired', text: tr(`Der Verband von ${name} trennt sich von dir: ${sum}, zum zweiten Mal nacheinander zu wenig. Dein Verein bleibt dir.`, `The ${name} federation parts company with you: ${sum}, not enough for the second year running. You keep your club.`) };
++}
++
++// Was der Verband erwartet und wie es in dieser Saison steht (Karte im Vereinsheim).
++export function natCoachGoal(c) {
++  const nc = c.natCoach;
++  const bar = nc && NC.bar[NATIONS[nc.nid].tier];
++  if (!bar) return '';
++  const y = nc.year ?? { w: 0, d: 0, l: 0 };
++  const games = y.w + y.d + y.l;
++  const num = (x) => tr(x.toFixed(1).replace('.', ','), x.toFixed(1));
++  const now = games ? tr(` Diese Saison: ${num((3 * y.w + y.d) / games)} aus ${games} ${games === 1 ? 'Spiel' : 'Spielen'}.`, ` This season: ${num((3 * y.w + y.d) / games)} from ${games} ${games === 1 ? 'match' : 'matches'}.`) : '';
++  const warned = nc.warned ? tr(' Du bist verwarnt.', ' You have been warned.') : '';
++  return tr(`Der Verband erwartet mindestens ${num(bar)} Punkte je Spiel.${now}${warned}`, `The federation expects at least ${num(bar)} points per match.${now}${warned}`);
+ }
+ 
+ export const natCoachLine = (c) => {
+diff --git a/src/career/nationalteams.js b/src/career/nationalteams.js
+index 0d58193..67edb17 100644
+--- a/src/career/nationalteams.js
++++ b/src/career/nationalteams.js
+@@ -29,7 +29,7 @@ import { chronicle, yearOf } from './sagas.js';
+ import { hostsOf, interOutcome, nextQualiMatch, playWindow, qualiAfter, qualiComp, qualiOutcome, qualiWeek } from './natquali.js';
+ import { INTER, interDraw, playoffDraw, quickPlayoffs, rankAll } from './natplayoffs.js';
+ import { confElim } from './natelim.js';
+-import { applyCoach, coachSquad, natCoachResult, natCoachSeason } from './natcoach.js';
++import { applyCoach, coachSquad, natCoachResult, natCoachReview, natCoachSeason } from './natcoach.js';
+ 
+ // --- Turniere ---------------------------------------------------------------------------------------------------------
+ // from/to: [Monat, Tag]. Quellen und Spielwerte stehen im Konzept (Abschnitt 2); kurz:
+@@ -684,6 +684,8 @@ export function breakWeek(c) {
+ export function startWeek(c) {
+   if ((c.round ?? 0) === 0) natCoachSeason(c); // Anfrage als Nationaltrainer zum Saisonstart (natcoach.js)
+   qualiWeek(c); // Länderspielfenster (natquali.js)
++  const review = (c.round ?? 0) === 0 ? natCoachReview(c) : null; // Bilanz erst, wenn auch die Juni-Spiele gerechnet sind
++  if (review) note(c, review.text);
+   if (c.week?.breakWeek) return;
+   if (natRunning(c, 'winter').length) finishAll(c, 'winter');
+ }
+diff --git a/src/career/pokal.js b/src/career/pokal.js
+index 2df88d1..e32d75b 100644
+--- a/src/career/pokal.js
++++ b/src/career/pokal.js
+@@ -21,6 +21,7 @@ import { isCoach } from './personal.js';
+ import { adjustMood } from './events.js';
+ import { BUND_AWAY, BUND_ERST, LEVEL_PROFI, BUND_NAME, BUND_PRIZE, BUND_PRIZE_UNIT_MAX, BUND_PRIZE_WINNER, BUND_ROUND_NAMES, BUND_SPONSOR, BUND_TEXT, BUND_VENUES, FIELD_AMATEURS, FIELD_PROS, FIELD_STRENGTH, OBERLIGA, PROFI_ATTRS, PROFI_KLASSEN, PROFIS } from './bundespokal.js';
+ import { adjustFitness, afterMatchFitness, fitnessOf, MATCH_COST } from './fitness.js';
++import { applyReferee, recordReferee } from './referees.js';
+ import { applyCards } from './suspensions.js';
+ import { bundVenueAutoResolve } from './bundevents.js';
+ import { book, homeUnit, matchFinances } from './finances.js';
+@@ -241,6 +242,7 @@ export function pokalDue(c) {
+   return humanTie(c, 'bund') ? 'bund' : null;
+ }
+ 
++const CUP_REF = 40; // Pokal: anderer Schiri als am Sonntag (Versatz in referees.js slot)
+ export function preparePokalMatch(c, kind, tie, { human = false, duration } = {}) {
+   if (isEuroKind(kind)) return prepareEuroMatch(c, kind, tie, { human, duration });
+   const cup = pokalOf(c, kind);
+@@ -262,6 +264,7 @@ export function preparePokalMatch(c, kind, tie, { human = false, duration } = {}
+   const humanIsAway = human && away.human;
+   const teams = humanIsAway ? [teamAway, teamHome] : [teamHome, teamAway];
+   const match = createMatch({ seed: rng.int(1, 1e9), pitch, teams, human, duration: duration ?? matchDuration(pitch), incidents: true });
++  if (kind !== 'bund' && (home.human || away.human)) applyReferee(c, match, c.round + CUP_REF);
+   match.knockout = true; // unentschieden → (Verlängerung und) Elfmeterschießen
+   match.extraTime = MATCH.pokalExtra; // Einstellung: erst Verlängerung (ein Drittel der Spielzeit)?
+   match.midweek = !POKALE[kind].saturday; // Mittwochabend: Flutlicht (main.js); der überregionale Pokal läuft samstags
+@@ -307,6 +310,7 @@ export function recordPokalResult(c, prepared) {
+   }
+   const [s0, s1] = m.score;
+   tie.result = prepared.humanIsAway ? { home: s1, away: s0 } : { home: s0, away: s1 };
++  recordReferee(c, prepared, prepared.home.human ? tie.result.home : tie.result.away, prepared.home.human ? tie.result.away : tie.result.home);
+   if (m.extra) tie.et = true; // nach Verlängerung (die Tore der Verlängerung stehen im Ergebnis)
+   if (tie.result.home === tie.result.away) {
+     const so = m.shootout;
+diff --git a/src/career/referees.js b/src/career/referees.js
+index a49660f..762acdb 100644
+--- a/src/career/referees.js
++++ b/src/career/referees.js
+@@ -8,7 +8,8 @@
+ // Die Grenzen legt jeder Verband selbst fest; hier: Kreis Stufe 2–4, Bezirk 5–6, Verband 7–8 (hergeleitet aus den Liganamen).
+ // Spielwerte: Größe des Stamms, Verteilung der Eigenarten je Ebene (oben seltener kurzsichtig), Eigenheiten.
+ //
+-// Nur das eigene Ligaspiel bekommt einen Schiri aus dem Stamm; die Spiele der anderen und das Golden bleiben, wie sie waren.
++// Eigene Spiele in Liga, Kreis- und Bezirkspokal und Relegation bekommen einen Schiri aus dem Stamm; die Spiele der anderen und das
++// Golden bleiben, wie sie waren. Er merkt sich, wie ihr mit seiner Beschwerde umgegangen seid (complained).
+ // Eigener Zufall (hash), damit kein bestehender Zufallsstrom verschoben wird.
+ import { tr } from '../core/i18n.js';
+ import { createRng } from '../core/rng.js';
+@@ -77,11 +78,11 @@ export function refereeFor(c, round = c.round) {
+ export const history = (c, id) => c.referees?.hist?.[id] ?? null;
+ 
+ // In prepareMatch: Name, Art und Aussehen des Stamm-Schiris auf den Schiri der Partie legen.
+-export function applyReferee(c, match) {
++export function applyReferee(c, match, round = c.round) {
+   if (!match.referee) return null;
+-  const r = refereeFor(c);
++  const r = refereeFor(c, round);
+   if (!r) return null;
+-  Object.assign(match.referee, { name: r.name, trait: r.trait, look: { ...match.referee.look, ...r.look }, refId: r.id });
++  Object.assign(match.referee, { name: r.name, trait: history(c, r.id)?.sour ? 'pingelig' : r.trait, look: { ...match.referee.look, ...r.look }, refId: r.id });
+   return r;
+ }
+ 
+@@ -100,6 +101,17 @@ export function recordReferee(c, prepared, ownGoals, oppGoals) {
+   h.y += t.yellow;
+   h.r += t.red;
+   h.last = `${c.season}:${c.round}`;
++  delete h.sour; // ein Spiel lang nachtragend, dann ist es gut
++}
++
++// Beschwerde beim Kreis (events.js schiri_beschwerde): Wer zahlt statt sich zu entschuldigen, trifft beim nächsten Mal auf einen
++// pingeligen Schiri (Spielwert). Es ist der vom letzten Ligaspiel.
++export const lastReferee = (c) => ((c.round ?? 0) > 0 ? refereeFor(c, c.round - 1) : null);
++export function complained(c, sorry) {
++  const h = history(c, lastReferee(c)?.id);
++  if (!h) return;
++  if (sorry) delete h.sour;
++  else h.sour = true;
+ }
+ 
+ // Zu Wochenbeginn: Wenn man ihn schon kennt, sagt einer im Chat etwas über ihn.
+@@ -112,8 +124,11 @@ export function startWeek(c) {
+   const squad = humanClub(c).squad.filter((i) => i !== c.coach?.idx);
+   if (!squad.length) return;
+   const from = squad[hash(c.seed ?? 0, c.season ?? 1, c.round, 5503) % squad.length];
++  const sour = h.sour;
+   const strict = h.g >= 2 && (h.y + 3 * h.r) / h.g >= 3;
+-  const text = strict
++  const text = sour
++    ? tr(`Sonntag pfeift ${r.name}. Der, der sich beim Kreis über uns beschwert hat. Vergessen hat der das nicht.`, `${r.name} is reffing on Sunday. The one who complained about us to the district FA. He hasn't forgotten.`)
++    : strict
+     ? tr(`Sonntag pfeift wieder ${r.name}. Bei dem hatten wir ${h.y} Gelbe in ${h.g} Spielen – Klappe halten, Jungs.`, `${r.name} is reffing again on Sunday. ${h.y} yellows in ${h.g} games with him – keep your mouths shut, lads.`)
+     : QUIRKS[r.quirk].chat.replace('{name}', r.name);
+   w.chat.push({ from, text, time: 'Mi 19:12', referee: r.id });
+@@ -125,7 +140,7 @@ export function refereeLine(c) {
+   if (!r) return '';
+   const h = history(c, r.id);
+   const rec = h ? tr(` · mit euch ${h.g} Sp. (${h.w}-${h.d}-${h.l}), ${h.y} Gelb${h.r ? `, ${h.r} Rot` : ''}`, ` · with you ${h.g} gp (${h.w}-${h.d}-${h.l}), ${h.y} yellow${h.r ? `, ${h.r} red` : ''}`) : tr(' · pfeift zum ersten Mal bei euch', ' · first time reffing you');
+-  return `${tr('Es pfeift', 'Referee')}: <b>${r.name}</b> (${REF_TRAITS[r.trait].name})${rec}`;
++  return `${tr('Es pfeift', 'Referee')}: <b>${r.name}</b> (${REF_TRAITS[h?.sour ? 'pingelig' : r.trait].name})${rec}${h?.sour ? tr(' · trägt euch das Meckern nach', ' · still holds the dissent against you') : ''}`;
+ }
+ 
+ // Gespann: Assistenten vom Verband ab Kreisliga A (Stufe 4), darunter Linienrichter vom Heimverein (Quelle oben).
+diff --git a/src/career/relegation.js b/src/career/relegation.js
+index 0e47a3c..d2334b2 100644
+--- a/src/career/relegation.js
++++ b/src/career/relegation.js
+@@ -17,6 +17,8 @@ import { coachAway, isCoach } from './personal.js';
+ import { isBanned } from './suspensions.js';
+ import { chronicle } from './sagas.js';
+ import { membersOf } from './pyramid.js';
++import { applyReferee, recordReferee } from './referees.js';
++import { addRivalry, PLAYOFF } from './rivals.js';
+ import { leagueTitle } from './verband.js';
+ 
+ const RELEGATION_ID = 'relegation';
+@@ -55,6 +57,7 @@ export function startRelegation(career) {
+     fromLevel: need.level,
+     otherLevel: need.other,
+     opponent,
++    clubId: def.id, // echte Kennung für die Rivalität (rivals.js)
+     legs: [
+       { home: humanHigher ? RELEGATION_ID : humanClub(career).id, result: null },
+       { home: humanHigher ? humanClub(career).id : RELEGATION_ID, result: null },
+@@ -130,6 +133,7 @@ export function prepareRelegationMatch(career, { human = false, duration } = {})
+   const teams = humanIsAway ? [teamAway, teamHome] : [teamHome, teamAway];
+   const match = createMatch({ seed: rng.int(1, 1e9), pitch, teams, human, duration, incidents: true });
+   match.subRule = subRuleFor(MATCH.subs, higher.level);
++  applyReferee(career, match, career.round + r.leg);
+   // Gastgeber für Sprecher und Kurve (vorher fehlend: auswärts galt der eigene Verein als Gastgeber) und Heimvorteil (sim/skill.js).
+   match.homeTeam = humanIsAway ? 1 : 0;
+   setVenueHome(match, match.homeTeam);
+@@ -153,6 +157,7 @@ export function recordRelegationLeg(career, prepared) {
+   const ours = t0IsMe ? m.score[0] : m.score[1];
+   const theirs = t0IsMe ? m.score[1] : m.score[0];
+   r.legs[r.leg].result = { ours, theirs };
++  recordReferee(career, prepared, ours, theirs);
+   r.agg[0] += ours;
+   r.agg[1] += theirs;
+   if (r.leg === 0) {
+@@ -180,6 +185,14 @@ export function recordRelegationLeg(career, prepared) {
+   } else r.won = r.agg[0] > r.agg[1];
+   r.done = true;
+   adjustMood(career, r.won ? 0.15 : -0.1);
++  const agg = `${r.agg[0]}:${r.agg[1]}`;
++  addRivalry(
++    career,
++    r.clubId,
++    r.won ? PLAYOFF.won : PLAYOFF.lost,
++    r.won ? tr(`Wir haben sie ${career.season} in der Relegation geschlagen (${agg}).`, `We beat them in the ${career.season} play-off (${agg}).`) : tr(`Sie haben uns ${career.season} in der Relegation geschlagen (${agg}).`, `They beat us in the ${career.season} play-off (${agg}).`),
++    r.opponent.name,
++  );
+   const league = leagueTitle(career, r.kind === 'up' ? r.otherLevel : r.fromLevel);
+   chronicle(
+     career,
+diff --git a/src/career/rivals.js b/src/career/rivals.js
+index 7074006..9cd7bb4 100644
+--- a/src/career/rivals.js
++++ b/src/career/rivals.js
+@@ -3,7 +3,8 @@
+ //  - Spitzen- oder Kellerduell (beide oben bzw. beide unten in der Tabelle),
+ //  - Rudelbildung (Fehde auf dem Tiefpunkt, opponents.js),
+ //  - einer wechselt von uns zu ihnen (outcomes.js joinRival: Abwerbung, Wechsel zum Rivalen),
+-//  - sie holen den Titel, den wir knapp verpasst haben (Zweiter hinter ihnen).
++//  - sie holen den Titel, den wir knapp verpasst haben (Zweiter hinter ihnen),
++//  - Relegation gegeneinander (relegation.js): verloren schmerzt mehr als gewonnen.
+ // Jede Rivalität hat Punkte (0–10) und ihre Gründe in Worten. Ab RIVAL Punkten wird das Spiel wie ein Derby: hitziger gepfiffen,
+ // mehr Zuschauer; das Ergebnis schlägt stärker auf die Stimmung. Rivalitäten kühlen jede Sommerpause ab, wenn nichts nachkommt.
+ // Vereine behalten ihre Kennung beim Auf- und Abstieg (pyramid.js) – trifft man sich in einer anderen Liga wieder, lebt sie weiter.
+@@ -23,13 +24,15 @@ export const rivalPoints = (c, id) => c.rivals?.[id]?.pts ?? 0;
+ export const isRival = (c, id) => !!id && rivalPoints(c, id) >= RIVAL;
+ export const rivalLabel = (pts) => (pts >= ARCH ? tr('Erzrivale', 'Arch-rival') : pts >= RIVAL ? tr('Rivale', 'Rival') : tr('Reibereien', 'Friction'));
+ 
+-export function addRivalry(c, id, pts, text) {
++export const PLAYOFF = { lost: 4, won: 2 }; // Relegation (Spielwert): wer verliert, hat sofort einen Rivalen, auch noch nach der Sommerpause
++// name: für Vereine, die gerade in einer anderen Liga spielen.
++export function addRivalry(c, id, pts, text, name = null) {
+   if (!id || id === humanClub(c)?.id) return;
+   const r = (st(c)[id] ??= { pts: 0, reasons: [] });
+   const was = r.pts;
+   r.pts = Math.min(MAX, Math.round((r.pts + pts) * 10) / 10);
+   r.reasons = [...r.reasons, { season: c.season, text }].slice(-REASONS_KEPT);
+-  r.name = clubById(c, id)?.name ?? r.name;
++  r.name = clubById(c, id)?.name ?? name ?? r.name;
+   if (was < RIVAL && r.pts >= RIVAL) (c.pendingNews ??= []).push(tr(`Kreisblatt: Zwischen euch und ${r.name} ist es jetzt eine echte Rivalität. ${text}`, `District Gazette: You and ${r.name} are proper rivals now. ${text}`));
+ }
+ 
+diff --git a/src/career/scouting.js b/src/career/scouting.js
+index d63b4b2..5f8ce76 100644
+--- a/src/career/scouting.js
++++ b/src/career/scouting.js
+@@ -4,7 +4,8 @@
+ //  - Stufe 1 bekommt man von selbst: Spieler der eigenen Liga (man spielt gegen sie), Gegner nach dem Spiel.
+ //  - „Spiel anschauen“ bei einem Verein (eine Aktion der Woche): alle seine Spieler eine Stufe weiter, die drei auffälligsten zwei.
+ //  - „Bolzplatz“ (eine Aktion): zwei Vereinslose für die Gerüchteküche, schon einmal gesehen.
+-// Hängt über hooks.js ein (finishRound); der Zustand liegt in c.scouting. Spannen und Stufen sind Spielwerte.
++//  - Spielerbeobachter (Ehrenamt, staff.js): jede Woche von selbst ein Spieler von der Gerüchteküche, sonst einer vom nächsten Gegner.
++// Hängt über hooks.js ein (startWeek, finishRound); der Zustand liegt in c.scouting. Spannen und Stufen sind Spielwerte.
+ import { tr } from '../core/i18n.js';
+ import { createRng } from '../core/rng.js';
+ import { addRumor, humanClub, playerOf } from './career.js';
+@@ -96,3 +97,20 @@ export function finishRound(c) {
+   const opp = c.clubs.find((cl) => cl.id === (f.home === me.id ? f.away : f.home));
+   for (const idx of opp?.squad ?? []) observe(c, idx, 1, 1);
+ }
++
++// Spielerbeobachter: jede Woche ein Spieler eine Stufe weiter, höchstens bis „beobachtet“ (Spielwert) – ganz genau weiß man es nur,
++// wenn man selbst hinfährt. Zuerst der, über den man am wenigsten weiß.
++export function startWeek(c) {
++  const scout = c.staff?.scout;
++  if (!scout || !c.week || c.week.breakWeek) return;
++  const me = humanClub(c);
++  const f = c.fixtures?.[c.round]?.find((x) => x.home === me.id || x.away === me.id);
++  const next = f && c.clubs.find((cl) => cl.id === (f.home === me.id ? f.away : f.home));
++  const best = [...(next?.squad ?? [])].sort((a, b) => playerOf(c, b).rating - playerOf(c, a).rating);
++  const least = (list) => list.filter((i) => knowledge(c, i) < TRAITS_FROM).sort((a, b) => knowledge(c, a) - knowledge(c, b))[0];
++  const idx = least((c.week.rumors ?? []).map((r) => r.idx)) ?? least(best);
++  if (idx == null) return;
++  observe(c, idx, 1, TRAITS_FROM);
++  const e = estimate(c, idx);
++  if (e.traits) c.week.chat?.push({ from: scout.idx ?? null, text: tr(`${playerOf(c, idx).name} habe ich mir jetzt zweimal angesehen. Stärke ${estimateText(e)}, würde ich sagen.${scout.idx == null ? ` (${scout.name})` : ''}`, `I've now watched ${playerOf(c, idx).name} twice. I'd say strength ${estimateText(e)}.${scout.idx == null ? ` (${scout.name})` : ''}`), time: 'Di 21:40' });
++}
+diff --git a/src/career/staff.js b/src/career/staff.js
+index 30813cf..01d6250 100644
+--- a/src/career/staff.js
++++ b/src/career/staff.js
+@@ -20,7 +20,7 @@ import { coachQuality, STAFF_ROLES, standIn } from './youth.js';
+ export const UEBUNGSLEITER_MONTH = 275; // 3.300 € / 12
+ export const EHRENAMT_MONTH = 80; // 960 € / 12
+ export const STAFF_MIN_AGE = 25;
+-export const ROLES = ['cotrainer', 'wirt', 'platzwart', 'jugendleiter', 'masseur', 'zeugwart'];
++export const ROLES = ['cotrainer', 'wirt', 'platzwart', 'jugendleiter', 'masseur', 'zeugwart', 'scout'];
+ export const feeOf = (role) => (role === 'cotrainer' ? UEBUNGSLEITER_MONTH : EHRENAMT_MONTH);
+ export const weeklyFee = (role) => Math.round((feeOf(role) * 12) / 52);
+ 
+diff --git a/src/career/youth.js b/src/career/youth.js
+index 9f4d6a5..27a605d 100644
+--- a/src/career/youth.js
++++ b/src/career/youth.js
+@@ -17,6 +17,7 @@ export const STAFF_ROLES = {
+   platzwart: { name: tr('Platzwart', 'Groundsman'), effect: tr('Halbe Platzmiete – er macht den Platz selbst.', 'Half the pitch rent – he looks after the pitch himself.') },
+   masseur: { name: tr('Masseur', 'Massage therapist'), effect: tr('Etwas weniger Verletzungen (−5 %).', 'Slightly fewer injuries (−5 %).') },
+   zeugwart: { name: tr('Zeugwart', 'Kit man'), effect: tr('Kein Waschunfall mit den Trikots, die Stimmung bleibt etwas besser.', 'No laundry accidents with the shirts, the mood stays a bit better.') },
++  scout: { name: tr('Spielerbeobachter', 'Scout'), effect: tr('Sieht sich jede Woche einen Spieler von der Gerüchteküche an, du brauchst dafür keine Aktion.', 'Watches one player from the rumour board every week, at no cost of your actions.') },
+ };
+ export const ZEUGWART_MOOD = 0.01; // je Woche, halb so viel wie ein Teamchemie-Typ (events.js weeklyMood)
+ export const masseurInjuryMul = (c) => (c.staff?.masseur ? 0.95 : 1);
+diff --git a/src/ui/clubhouse/home.js b/src/ui/clubhouse/home.js
+index c7bc182..9ec9905 100644
+--- a/src/ui/clubhouse/home.js
++++ b/src/ui/clubhouse/home.js
+@@ -19,7 +19,7 @@ import { blockText, championWaives, licenseNeeds, promotionBlock } from '../../c
+ import { firedState, offerClubs } from '../../career/pressure.js';
+ import { startCash, summerMove, summerOffers } from '../../career/clubchange.js';
+ import { NAT, nationName, natRunning, nextOwnMatch, reachLabel, recentNat, stepLabel, tournamentName } from '../../career/nationalteams.js';
+-import { candidates, coachSquad, natCoachLine } from '../../career/natcoach.js';
++import { candidates, coachSquad, natCoachGoal, natCoachLine } from '../../career/natcoach.js';
+ import { windowView } from '../../career/natquali.js';
+ import { leagueTitle } from '../../career/verband.js';
+ import { orderLabel } from '../../sim/commands.js';
+@@ -313,7 +313,7 @@ export const homeScreens = {
+         .join('')}</div>`)
+       .join('');
+     return `<div class="ui-card" data-testid="natcoach-card"><p class="label">${tr('Nationaltrainer', 'National team')}</p>
+-      <p class="t-body">${natCoachLine(c)}</p>
++      <p class="t-body">${natCoachLine(c)}${natCoachGoal(c) ? `<br><small>${natCoachGoal(c)}</small>` : ''}</p>
+       <details class="natcoach-squad"${this.natSquadOpen ? ' open' : ''}><summary>${tr(`Kader (${squad.size} von ${NAT.squad}) – ★ aus deinem Verein`, `Squad (${squad.size} of ${NAT.squad}) – ★ from your club`)}</summary>${rows}
+         <div class="ui-row">${button(tr('Co-Trainer stellt auf', 'Assistant picks'), { kind: 'ghost', action: 'natCoachAuto' })}</div></details>
+       <div class="ui-row">${button(tr('Amt niederlegen', 'Resign'), { kind: 'ghost', action: 'natCoachQuit' })}</div></div>`;
+diff --git a/tests/europa.test.js b/tests/europa.test.js
+index e4f7484..1a607ef 100644
+--- a/tests/europa.test.js
++++ b/tests/europa.test.js
+@@ -1,8 +1,9 @@
+ import { describe, expect, it } from 'vitest';
+ import { createCareer, finishRound, humanClub, nextSeason, seasonOver } from '../src/career/career.js';
+ import { midweekGap, pokalDue, pokalEligible, humanTie, preparePokalMatch, POKALE } from '../src/career/pokal.js';
+-import { EURO_KINDS, EURO_NAMES, EURO_PRIZES, euroOf, euroSeasonEnd, euroSlots, euroTable, playSlot, startEuro } from '../src/career/europa.js';
++import { EURO_KINDS, EURO_NAMES, EURO_PRIZES, euroOf, euroSeasonEnd, euroSlots, euroTable, evenPots, playSlot, startEuro } from '../src/career/europa.js';
+ import { EURO_POOL } from '../src/career/europadata.js';
++import { createRng } from '../src/core/rng.js';
+ 
+ const me = (c) => humanClub(c).id;
+ const play = (c, mine = 2, theirs = 0) => {
+@@ -78,6 +79,27 @@ describe('Europapokal', () => {
+     }
+   });
+ 
++  it('Auslosung klappt auch, wenn fünf Vereine eines Landes gleich stark sind: höchstens vier je Lostopf, sonst bleiben die Töpfe wie nach Stärke', () => {
++    // Der frühere Absturz: seed 428, fünf Vereine eines Landes in einem Topf.
++    const c = qualified(428, 'eu1');
++    const cup = startEuro(c);
++    expect(cup.lp.days).toHaveLength(8);
++    const count = (ids, land) => [0, 1, 2, 3].map((p) => ids.slice(p * 9, p * 9 + 9).reduce((n, id) => ({ ...n, [land[id]]: (n[land[id]] ?? 0) + 1 }), {}));
++    const worst = (ids, land) => Math.max(...count(ids, land).flatMap(Object.values));
++    // Zufällige Reihenfolgen mit bis zu acht Vereinen aus einem Land: nie mehr als vier im Topf; was schon passt, bleibt unverändert.
++    const rng = createRng(5);
++    for (let k = 0; k < 400; k++) {
++      const ids = Array.from({ length: 36 }, (_, i) => `v${i}`);
++      const big = 5 + (k % 4);
++      const land = Object.fromEntries(ids.map((id, i) => [id, i < big ? 'a' : i < big + 6 ? 'b' : `l${i % 11}`]));
++      const order = ids.map((id) => ({ id, r: rng.next() * (land[id] === 'a' ? 0.3 : 1) })).sort((a, b) => (k % 2 ? a.r - b.r : b.r - a.r)).map((x) => x.id);
++      const out = evenPots(order, land);
++      expect([...out].sort()).toEqual([...ids].sort());
++      expect(worst(out, land)).toBeLessThanOrEqual(4);
++      if (worst(order, land) <= 4) expect(out).toEqual(order);
++    }
++  });
++
+   it('Startgeld sofort, Prämien nur für den eigenen Verein; ausgeschieden wird der Rest gleich ausgespielt', () => {
+     const c = qualified(21, 'eu2');
+     const cash = c.cash;
+diff --git a/tests/natcoach.test.js b/tests/natcoach.test.js
+index 2efb6ef..60b23aa 100644
+--- a/tests/natcoach.test.js
++++ b/tests/natcoach.test.js
+@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
+ import { createCareer, finishRound, humanClub, seasonOver } from '../src/career/career.js';
+ import { NATIONS } from '../src/data/nations.js';
+ import { NAT, nationName, nextOwnMatch, prepareNatMatch, quickOwnMatch, recordNatMatch } from '../src/career/nationalteams.js';
+-import { acceptNatCoach, candidates, coachRep, coachSquad, declineNatCoach, NC, natCoachSeason, quitNatCoach, togglePick } from '../src/career/natcoach.js';
++import { acceptNatCoach, candidates, coachRep, coachSquad, declineNatCoach, NC, natCoachReview, natCoachSeason, quitNatCoach, togglePick } from '../src/career/natcoach.js';
+ import { Clubhouse } from '../src/ui/Clubhouse.js';
+ import { stepMatch } from '../src/sim/match.js';
+ 
+@@ -63,6 +63,35 @@ describe('Nationaltrainer im Nebenamt', () => {
+     expect(c.natCoach).toBeUndefined();
+   });
+ 
++  it('Entlassung: eine schwache Saison bringt eine Verwarnung, zwei nacheinander kosten das Amt; kleine Länder haben Geduld', () => {
++    const tierOf = (t) => Object.keys(NATIONS).find((n) => NATIONS[n].tier === t);
++    const start = (nid) => {
++      const c = pro(12);
++      c.natOffer = { nid, season: 1, rep: 99 };
++      acceptNatCoach(c);
++      return c;
++    };
++    const season = (c, w, d, l) => {
++      c.season = (c.season ?? 1) + 1;
++      if (c.natCoach) c.natCoach.year = { w, d, l };
++      return natCoachReview(c)?.kind ?? null;
++    };
++    const top = start(tierOf(1));
++    const nid = top.natCoach.nid;
++    expect(season(top, 6, 2, 1)).toBeNull();
++    expect(season(top, 1, 1, 1)).toBeNull(); // zu wenige Spiele
++    expect(season(top, 3, 1, 5)).toBe('warned');
++    expect(natCoachReview(top)).toBeNull(); // nur einmal je Saison
++    expect(season(top, 6, 2, 1)).toBeNull(); // wieder gut: Verwarnung gelöscht
++    expect(season(top, 3, 1, 5)).toBe('warned');
++    expect(season(top, 2, 2, 5)).toBe('fired');
++    expect(top.natCoach).toBeUndefined();
++    expect(top.natHistoryCoach.at(-1)).toMatchObject({ nid, fired: true });
++    expect(top.natDeclined).toContain(nid);
++    const small = start(tierOf(5));
++    for (let i = 0; i < 4; i++) expect(season(small, 0, 0, 8)).toBeNull();
++  });
++
+   it('Länderspielpause: das eigene Land spielt an der Seitenlinie (Team 0, menschlich), Bilanz zählt', () => {
+     const c = pro(12);
+     c.natOffer = { nid: 'ger', season: 1, rep: 70 };
+diff --git a/tests/referees.test.js b/tests/referees.test.js
+index 79fa1ce..dc92e78 100644
+--- a/tests/referees.test.js
++++ b/tests/referees.test.js
+@@ -2,7 +2,7 @@
+ // hintereinander derselbe, Bilanz mit dem eigenen Verein, Freizeitliga ohne Schiri.
+ import { describe, expect, it } from 'vitest';
+ import { createCareer, humanFixture, prepareMatch, recordResult, simulateSync } from '../src/career/career.js';
+-import { BANDS, bandOf, history, pool, refereeFor, refereeLine } from '../src/career/referees.js';
++import { applyReferee, BANDS, bandOf, complained, history, lastReferee, pool, recordReferee, refereeFor, refereeLine } from '../src/career/referees.js';
+ import { REF_TRAITS } from '../src/sim/referee.js';
+ 
+ describe('Schiedsrichter mit Gesicht', () => {
+@@ -54,4 +54,26 @@ describe('Schiedsrichter mit Gesicht', () => {
+       expect(refereeLine({ ...c, round: c.round })).toContain(r.name);
+     }
+   }, 60000);
++
++  it('Beschwerde: Wer zahlt statt sich zu entschuldigen, trifft den Schiri beim nächsten Mal pingelig – ein Spiel lang', () => {
++    const c = createCareer({ seed: 24 });
++    c.level = 3;
++    expect(lastReferee(c)).toBeNull(); // vor dem ersten Spiel gibt es keinen
++    complained(c, false);
++    const r = pool(c).find((x) => x.trait !== 'pingelig');
++    c.round = Array.from({ length: 40 }, (_, k) => k + 1).find((k) => refereeFor(c, k - 1).id === r.id);
++    c.referees.hist[r.id] = { g: 1, w: 0, d: 0, l: 1, y: 1, r: 0 };
++    const play = () => {
++      const match = { referee: { look: {} }, humanTeam: 0, stats: { teams: [{ yellow: 0, red: 0 }] } };
++      applyReferee(c, match, c.round - 1);
++      return match;
++    };
++    complained(c, true);
++    expect(play().referee.trait).toBe(r.trait);
++    complained(c, false);
++    const match = play();
++    expect(match.referee).toMatchObject({ refId: r.id, trait: 'pingelig' });
++    recordReferee(c, { match }, 1, 0);
++    expect(play().referee.trait).toBe(r.trait);
++  });
+ });
+diff --git a/tests/rivals.test.js b/tests/rivals.test.js
+index 5ac62c4..35e93e4 100644
+--- a/tests/rivals.test.js
++++ b/tests/rivals.test.js
+@@ -3,7 +3,8 @@
+ import { describe, expect, it } from 'vitest';
+ import { createCareer, humanClub, humanFixture, prepareMatch, table } from '../src/career/career.js';
+ import { joinRival } from '../src/career/outcomes.js';
+-import { addRivalry, finishRound, isRival, nextSeason, RIVAL, rivalList, rivalPoints } from '../src/career/rivals.js';
++import { recordRelegationLeg } from '../src/career/relegation.js';
++import { addRivalry, finishRound, isRival, nextSeason, PLAYOFF, RIVAL, rivalList, rivalPoints } from '../src/career/rivals.js';
+ 
+ const oppOf = (c) => {
+   const f = humanFixture(c);
+@@ -67,4 +68,22 @@ describe('Rivalitäten', () => {
+     finishRound(c); // nur einmal je Saison
+     expect(rivalList(c).find((r) => r.id === champ).reasons.filter((r) => r.text.includes('Titel'))).toHaveLength(1);
+   });
++
++  it('Relegation: Wer uns schlägt, ist sofort ein Rivale, wen wir schlagen, fast – mit echter Kennung und Namen aus der anderen Liga', () => {
++    const decide = (score) => {
++      const c = createCareer({ seed: 34 });
++      const opponent = { id: 'relegation', name: 'SV Beispiel', squad: [] };
++      c.relegation = { season: c.season, kind: 'up', fromLevel: 1, otherLevel: 2, opponent, clubId: 'sv-beispiel', legs: [{ result: { ours: 1, theirs: 1 } }, { result: null }], leg: 1, agg: [1, 1], pens: null, done: false, won: null };
++      recordRelegationLeg(c, { match: { humanTeam: 0, score }, homeIsMe: true });
++      return c;
++    };
++    const lost = decide([0, 2]);
++    expect(rivalPoints(lost, 'sv-beispiel')).toBe(PLAYOFF.lost);
++    expect(isRival(lost, 'sv-beispiel')).toBe(true);
++    expect(rivalList(lost)[0]).toMatchObject({ name: 'SV Beispiel', here: false });
++    expect(lost.pendingNews.at(-1)).toMatch(/SV Beispiel/);
++    const won = decide([2, 0]);
++    expect(rivalPoints(won, 'sv-beispiel')).toBe(PLAYOFF.won);
++    expect(isRival(won, 'sv-beispiel')).toBe(false);
++  });
+ });
+diff --git a/tests/scouting.test.js b/tests/scouting.test.js
+index 334dff5..3d1fb5b 100644
+--- a/tests/scouting.test.js
++++ b/tests/scouting.test.js
+@@ -2,7 +2,7 @@
+ // Spiel „gesehen“; Spiel anschauen und Bolzplatz kosten eine Aktion und gehen einmal je Woche.
+ import { describe, expect, it } from 'vitest';
+ import { createCareer, currentFixtures, finishRound, humanClub, playerOf } from '../src/career/career.js';
+-import { bolzplatz, canBolz, estimate, knowledge, observe, SPREAD, watchClub } from '../src/career/scouting.js';
++import { bolzplatz, canBolz, estimate, knowledge, observe, SPREAD, startWeek, TRAITS_FROM, watchClub } from '../src/career/scouting.js';
+ import { ensureNeighbors, tstate } from '../src/career/transfers.js';
+ 
+ describe('Scouting', () => {
+@@ -62,4 +62,27 @@ describe('Scouting', () => {
+     for (let i = 0; i < 6; i++) observe(c, idx, 2);
+     expect(knowledge(c, idx)).toBe(3);
+   });
++
++  it('Spielerbeobachter: jede Woche ein Spieler von der Gerüchteküche von selbst, höchstens bis „beobachtet“; ohne ihn passiert nichts', () => {
++    const c = createCareer({ seed: 14 });
++    ensureNeighbors(c);
++    const far = tstate(c).neighbors[0].squad.slice(0, 2);
++    c.week.rumors = far.map((idx) => ({ idx, source: 'Test' }));
++    const actions = c.week.actions;
++    startWeek(c);
++    expect(far.map((i) => knowledge(c, i))).toEqual([0, 0]);
++    c.staff.scout = { idx: null, name: 'Karl Test', outside: true };
++    const chat = c.week.chat.length;
++    for (let k = 0; k < 2; k++) startWeek(c);
++    expect(far.map((i) => knowledge(c, i))).toEqual([1, 1]); // zuerst der, über den man am wenigsten weiß
++    expect(c.week.chat).toHaveLength(chat);
++    for (let k = 0; k < 2; k++) startWeek(c);
++    expect(far.map((i) => knowledge(c, i))).toEqual([TRAITS_FROM, TRAITS_FROM]);
++    expect(c.week.chat.at(-1).text).toMatch(/Karl Test/);
++    // Danach die Besten vom nächsten Gegner, nie genauer als „beobachtet“.
++    for (let k = 0; k < 60; k++) startWeek(c);
++    const opp = c.clubs.find((cl) => cl.id === (currentFixtures(c).find((f) => [f.home, f.away].includes(humanClub(c).id)).home === humanClub(c).id ? currentFixtures(c).find((f) => f.home === humanClub(c).id).away : currentFixtures(c).find((f) => f.away === humanClub(c).id).home));
++    expect(opp.squad.every((i) => knowledge(c, i) === TRAITS_FROM)).toBe(true);
++    expect(c.week.actions).toBe(actions);
++  });
+ });
+-- 
+2.43.0
+

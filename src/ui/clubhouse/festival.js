@@ -3,7 +3,7 @@
 import { num, tr } from '../../core/i18n.js';
 import { button, esc } from '../ds.js';
 import { crewNeeded, FEST_ORDER, FEST_PARTS, festivalDue, festivalOf, festivalPlan, festivalPreview, festivalSkip, festivalToggle, holdFestival, partCost, volunteers } from '../../career/festival.js';
-import { CUPS, cupOf, summerCupDue, summerCupRunning, summerOffer } from '../../career/tournament.js';
+import { CUPS, cupOf, cupTitle, summerCupDue, summerCupRunning, summerOffer } from '../../career/tournament.js';
 import { euro } from './shared.js';
 
 export const festivalScreens = {
@@ -65,7 +65,7 @@ export const festivalScreens = {
   summerCard() {
     const c = this.career;
     const cfg = CUPS.sommer;
-    if (summerCupRunning(c)) return `<div class="winter-cup summer-cup"><p class="label">${cfg.name}</p><p>${tr('Das Turnier läuft. Der erste Ligaspieltag steigt danach.', 'The tournament is under way. The first league matchday follows.')}</p>${button(tr('Zum Sommerturnier', 'To the summer tournament'), { kind: 'primary big block', action: 'tab', value: 'cup' })}${button(tr('Turnier abbrechen', 'Call it off'), { action: 'onCupSkip', value: 'sommer' })}</div>`;
+    if (summerCupRunning(c)) return `<div class="winter-cup summer-cup"><p class="label">${cupTitle(c, 'sommer', cupOf(c, 'sommer'))}</p><p>${tr('Das Turnier läuft. Der erste Ligaspieltag steigt danach.', 'The tournament is under way. The first league matchday follows.')}</p>${button(tr('Zum Sommerturnier', 'To the summer tournament'), { kind: 'primary big block', action: 'tab', value: 'cup' })}${button(tr('Turnier abbrechen', 'Call it off'), { action: 'onCupSkip', value: 'sommer' })}</div>`;
     if (!summerCupDue(c)) return '';
     const o = summerOffer(c);
     const host = [4, 6, 8].map((n) => button(tr(`Selbst ausrichten · ${n} Teams · ${euro(o.hostCosts[n])}`, `Host it yourselves · ${n} teams · ${euro(o.hostCosts[n])}`), { action: 'onSummerStart', value: `host:${n}`, disabled: c.cash < o.hostCosts[n] })).join('');

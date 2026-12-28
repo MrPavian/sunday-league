@@ -2,6 +2,7 @@
 // A-Jugend, Ehemalige bleiben dem Verein als Co-Trainer, Wirt oder Platzwart.
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
+import { personName } from '../data/origins.js';
 import { hasTrait } from '../data/traits.js';
 import { MIND_KEYS } from '../sim/mind.js';
 import { ATTR_KEYS } from '../sim/strength.js';
@@ -20,6 +21,14 @@ export const STAFF_ROLES = {
 export const ZEUGWART_MOOD = 0.01; // je Woche, halb so viel wie ein Teamchemie-Typ (events.js weeklyMood)
 export const masseurInjuryMul = (c) => (c.staff?.masseur ? 0.95 : 1);
 
+// Der Jugendleiter der ersten Stunde springt immer ein, wenn das Amt frei wird. Lebt er nicht mehr (farewell.js), macht es ein anderer.
+export function standIn(career) {
+  const gone = new Set((career.farewell?.dead ?? []).map((d) => d.name));
+  let name = 'Heinz Brückner';
+  for (let n = 1; gone.has(name); n++) name = personName(createRng(((career.seed ?? 0) * 131 + n * 7919) >>> 0), 58);
+  return { name, quality: 0.4, from: null };
+}
+
 export function initYouth(career) {
   career.youth ??= { coach: { name: 'Heinz Brückner', quality: 0.4, from: null }, prospects: [] };
   career.staff ??= { cotrainer: null, wirt: null, platzwart: null };
@@ -33,7 +42,7 @@ export function initYouth(career) {
 }
 
 const taken = (career) =>
-  new Set([...career.clubs.flatMap((c) => c.squad), ...career.youth.prospects, ...career.alumni.map((a) => a.idx)]);
+  new Set([...career.clubs.flatMap((c) => c.squad), ...career.youth.prospects, ...career.alumni.map((a) => a.idx), ...(career.farewell?.dead ?? []).map((d) => d.idx)]);
 
 // Neuer Jahrgang in der A-Jugend. deps: { getPool, playerOf, freshRecord }
 export function youthIntake(career, deps, rng = createRng(career.seed + career.season * 7919)) {
@@ -156,6 +165,6 @@ export function retirements(career, deps, minSquad, rng = createRng(career.seed 
 // Ämter stehen in der Sprache im Spielstand, in der sie vergeben wurden – für die Anzeige übersetzen.
 const ROLE_EN = {
   'Co-Trainer': 'assistant manager', 'Wirt im Vereinsheim': 'clubhouse bar manager', Platzwart: 'groundsman', Zeugwart: 'kit man', Jugendtrainer: 'youth coach',
-  Ehrenmitglied: 'honorary member', 'Betreuer und Zeugwart': 'kit man and helper', Ehrenpräsident: 'honorary president',
+  Ehrenmitglied: 'honorary member', 'Betreuer und Zeugwart': 'kit man and helper', Ehrenpräsident: 'honorary president', Schiedsrichter: 'referee',
 };
 export const roleName = (role) => tr(role, ROLE_EN[role] ?? role);

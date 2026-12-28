@@ -25,6 +25,8 @@ export const HONOURS = {
 };
 export const isLegend = (a) => (a?.apps ?? 0) >= LEGEND.apps || (a?.goals ?? 0) >= LEGEND.goals;
 export const clubLegends = (c) => c.legends ?? [];
+// Wer noch lebt (farewell.js) – nur die kommen zu Besuch oder in den Vorstand.
+const living = (c) => clubLegends(c).filter((l) => !(c.farewell?.dead ?? []).some((d) => d.idx === l.idx && d.name === l.name));
 const known = (c, a) => clubLegends(c).some((l) => l.idx === a.idx && l.name === a.name);
 // Ehemalige, die Legende sind und noch nicht verabschiedet wurden (nur frisch Ausgeschiedene: diese oder letzte Saison).
 export const pendingLegend = (c) => (c.alumni ?? []).find((a) => isLegend(a) && !known(c, a) && c.season - a.season <= 1) ?? null;
@@ -80,7 +82,7 @@ export const LEGEND_EVENTS = {
     weight: 2,
     needs: (c, rng) => {
       if (once(c, 'legende_besuch') || squad(c).length < 3) return null;
-      const old = clubLegends(c).filter((l) => l.season < c.season);
+      const old = living(c).filter((l) => l.season < c.season);
       if (!old.length) return null;
       const l = rng.pick(old);
       return { name: l.name, apps: l.apps };
@@ -105,7 +107,7 @@ export const LEGEND_EVENTS = {
     weight: 1.5,
     needs: (c, rng) => {
       if (once(c, 'legende_vorstand') || clubLegends(c).some((l) => l.board)) return null;
-      const old = clubLegends(c).filter((l) => c.season - l.season >= 2);
+      const old = living(c).filter((l) => c.season - l.season >= 2);
       if (!old.length) return null;
       const l = rng.pick(old);
       return { name: l.name, idx: l.idx };

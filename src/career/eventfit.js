@@ -97,6 +97,11 @@ export const FIT = {
   zapfanlage: amateur,
   // teenlife.js
   ausbildung: semi,
+  // health.js: Ehrenamt und eigener Ersthelfer – ab der Regionalliga gibt es Angestellte, Physio und Arzt
+  amt_krank: amateur,
+  vorsorge: amateur,
+  defi: amateur,
+  zusammenbruch: amateur,
 };
 
 export const fitsEvent = (c, id) => !FIT[id] || FIT[id](c);

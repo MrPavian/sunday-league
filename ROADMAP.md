@@ -1184,6 +1184,18 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        nirgends mehr auftauchen (Chat, Alte Herren, Angebote, Ämter, Sprüche). Alte Spielstände unverändert, Deutsch und Englisch, dann dem Nutzer
        alle Texte zum Lesen geben, bevor es eingeschaltet wird.
     **Reihenfolge:** g (Rechenlauf) → a und b → c → d → e. Erst nach der Alterung, weil erst dann auch die übrige Spielerwelt ein Karriereende hat.
+    **Stand 2026-12-28: a bis g gebaut, alles ausgeschaltet** (`LIFEPATHS.on` in `farewell.js`), bis der Nutzer die Texte gelesen hat.
+    - **Nutzerentscheid 2026-12-28:** „Es trifft nicht nur alte Menschen, dann halte dich an die Statistiken bei Sterberaten.“ Deshalb gilt für jeden ab 18 genau
+      die amtliche Rate seines Alters (`src/data/mortality.js`, Sterbetafeln 2022/24 für Männer und Frauen), niemand wird bevorzugt oder geschont. Dazu gehören
+      drei ältere Vereinsmitglieder als ganz normale Leute (Gründungsmitglied, Stammgast am Zaun usw.), die man vorher im Chat kennenlernt.
+    - **Rechenlauf (3 Karrieren über 20 Saisons):** ohne die drei Älteren 0,38 bis 0,51 Todesfälle je Karriere, mit ihnen 2,4, also etwa einer in acht Saisons
+      (Alter im Mittel 81). Sperren wie in g.
+    - **a, b:** Nachruf, Schweigeminute im Mittelkreis und Trauerflor beim nächsten Heimspiel in 3D (`silence.js`), Gedenkturnier, Erinnerung im Museum.
+    - **c, d, e (`health.js`):** Grippe 14 % des Kaders je Winter, lange Krankheit im Amt 7,5 % im Jahr, Herz und Depression nach Alter (RKI), Angst nach
+      dem Kreuzbandriss 25 %, zweiter Riss 20 bis 23 % (Wiggins 2016); alle Quellen stehen im Kopf der Datei. Schwere Fälle höchstens jede zweite Saison, dieselbe
+      Art frühestens nach fünf (Spielwert, damit seltener als in Wirklichkeit). Im Rechenlauf über 108 Saisons: Depression 13, lange Krankheit im Amt 7,
+      Grippe 0,9 Spieler je Saison. Bei Depression steht immer die Nummer der TelefonSeelsorge dabei. Der Defibrillator ändert keine Sterberate.
+    - **Nicht gebaut:** Heimweh und Burnout gibt es schon (`teenlife.js`, `personal.js`), deshalb keine zweite Fassung.
 73. **Mehr Plätze für die unteren Ligen** (L, Nutzerwunsch 2026-12-23): Abwechslung statt immer desselben Hinterhofs. Heute acht Spielorte
     und das Stadion. Neu als Varianten vorhandener Maße (gleiche Spielregeln und Eichung, andere Umgebung), damit das Spiel nicht neu
     ausbalanciert werden muss: verschiedene Parks, Fußballkäfig im Sportpark (mit Bande), verschiedene Parkplätze (Supermarkt,

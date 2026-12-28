@@ -33,7 +33,7 @@ describe('Ereignisse passen zur Liga', () => {
     expect(fitsEvent(at(1, 'rasenplatz'), 'nachbar')).toBe(false);
   });
   it('jede Regel gehört zu einem bestehenden Ereignis', async () => {
-    const mods = await Promise.all(['events', 'stories', 'personal', 'sagas', 'life', 'academy', 'sponsors', 'poaching', 'leagueevents', 'seasonevents', 'localevents', 'phaseevents', 'clublife', 'teenlife'].map((m) => import(`../src/career/${m}.js`)));
+    const mods = await Promise.all(['events', 'stories', 'personal', 'sagas', 'life', 'academy', 'sponsors', 'poaching', 'leagueevents', 'seasonevents', 'localevents', 'phaseevents', 'clublife', 'teenlife', 'health'].map((m) => import(`../src/career/${m}.js`)));
     const ids = new Set(mods.flatMap((m) => Object.values(m).filter((v) => v && typeof v === 'object' && !Array.isArray(v)).flatMap((v) => Object.keys(v))));
     for (const id of Object.keys(FIT)) expect(ids.has(id), id).toBe(true);
   });

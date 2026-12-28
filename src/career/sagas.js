@@ -346,6 +346,7 @@ export function chronicleData(c) {
   const people = [
     ...human.squad.map((idx) => ({ name: playerOf(c, idx).name, apps: (c.players[idx]?.total?.apps ?? 0) + (c.players[idx]?.apps ?? 0), goals: (c.players[idx]?.total?.goals ?? 0) + (c.players[idx]?.goals ?? 0), active: true })),
     ...(c.alumni ?? []).map((a) => ({ name: a.name, apps: a.apps, goals: a.goals, active: false })),
+    ...(c.farewell?.dead ?? []).filter((d) => d.club === human.id && d.apps).map((d) => ({ name: d.name, apps: d.apps, goals: d.goals, active: false })),
   ];
   const topApps = [...people].sort((a, b) => b.apps - a.apps).slice(0, 3);
   const topGoals = [...people].sort((a, b) => b.goals - a.goals).slice(0, 3);

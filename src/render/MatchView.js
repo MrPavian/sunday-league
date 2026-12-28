@@ -15,6 +15,7 @@ import { boardTexture, drawBoard } from './textures.js';
 import { Spacing } from './spacing.js';
 import { box, group } from './props.js';
 import { mergeStatic } from './merge.js';
+import { silencePose } from './silence.js';
 import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
 import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
 import { TIGER_LOOK, TIGER_NUMBER, tigerCue, tigerKit, tigerReact, tigerSpot, tigerState, tigerStep, tigerYaw } from './tiger.js';
@@ -1071,7 +1072,7 @@ export class MatchView {
   buildModel(match, p, number) {
     const team = match.teams[p.team];
     const keeper = p.role === 'gk';
-    const model = createPlayerModel(p.look, keeper ? team.keeperKit : team.kit, { number, keeper, sponsor: team.sponsor ?? null, sleeve: team.sleeve ?? null, atlas: typeof document !== 'undefined' ? this.atlasFor(p.team, keeper) : null, captain: !!p.captain });
+    const model = createPlayerModel(p.look, keeper ? team.keeperKit : team.kit, { number, keeper, sponsor: team.sponsor ?? null, sleeve: team.sleeve ?? null, atlas: typeof document !== 'undefined' ? this.atlasFor(p.team, keeper) : null, captain: !!p.captain, mourning: !!match.tribute && p.team === 0 });
     model.number = number;
     model.keeperKit = keeper;
     model.armband = !!p.captain; // Binde wandert bei der Auswechslung (sim/squad.js) – dann neu einkleiden
@@ -1157,8 +1158,13 @@ export class MatchView {
       // Foul-Szene (Sturz, Griff) oder Geste am Schiri/Gehenden verschiebt und dreht die Figur gegenüber der Simulation.
       const fo = this.foulOf(p, px, pz, angle);
       const cu = fo.on ? null : this.cueOf(p, px, pz, angle);
+      const still = this.silence ? silencePose(match, p) : null; // Schweigeminute: am Mittelkreis
       let ovSpeed = -1;
-      if (fo.on || cu.w) {
+      if (still) {
+        m.group.position.set(still.x, 0, still.z);
+        m.group.rotation.y = still.yaw;
+        ovSpeed = 0;
+      } else if (fo.on || cu.w) {
         const src = fo.on ? fo : cu;
         const sh = this.shown.get(p.id);
         m.group.position.x = src.x;
@@ -1351,6 +1357,7 @@ export class MatchView {
       if (!o.gesture && cu && cu.g && cu.g !== 'jubel') o.gesture = cu.g;
       if (!o.gesture) o.gesture = spGest.get(p.id) ?? null;
       m.group.position.y = ip ? ip.lift : 0;
+      if (still) o.gesture = 'stille';
       // Nach dem Schuss: Hände an den Kopf, abwinken, Faust des Torwarts (nur Darstellung, aus Ereignissen).
       if (m.reactTime > 0) {
         m.reactTime -= dt;
@@ -1449,6 +1456,7 @@ export class MatchView {
         REF_ANIM.gesture = cg;
         this.referee.group.rotation.y = Math.atan2(rc.x - r.pos.x, rc.z - r.pos.z);
       }
+      if (this.silence) REF_ANIM.gesture = 'stille';
       animatePlayer(this.referee, REF_ANIM);
       this.blob(this.referee, r.pos.x + gap.x, r.pos.z + gap.z);
     }

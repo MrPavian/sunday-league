@@ -13,6 +13,7 @@ import { coachPerk, isCoach } from './personal.js';
 import { chronicle } from './sagas.js';
 import { roleName } from './youth.js';
 import { FIT_LOW } from './fitness.js';
+import { invalidOut, tearsAgain } from './health.js';
 import { injuryChanceMul, injuryWeeksMul } from './facilities.js';
 import { teamInjuryChanceMul, teamInjuryWeeksMul } from './coachteam.js';
 import { masseurInjuryMul } from './youth.js';
@@ -59,9 +60,10 @@ export function rollInjuries(c, prepared, fixtureRound = c.round) {
     // Im Spiel verletzt? Dann ist die Diagnose genau das – eine Prellung ohne Auswechslung
     // ist oft am Montag schon vergessen.
     const knock = p.knock;
-    if (knock && !knock.out && knock.kind === 'prellung' && rng.chance(0.6)) continue;
-    if (!knock && !rng.chance(chance)) continue;
-    const type = knock?.kind && INJURIES[knock.kind] ? knock.kind : rollType(rng);
+    const again = tearsAgain(c, p.poolIndex, fixtureRound); // das operierte Kreuzband (health.js)
+    if (!again && knock && !knock.out && knock.kind === 'prellung' && rng.chance(0.6)) continue;
+    if (!again && !knock && !rng.chance(chance)) continue;
+    const type = again ? 'kreuzband' : knock?.kind && INJURIES[knock.kind] ? knock.kind : rollType(rng);
     const def = INJURIES[type];
     const rolled = rng.int(def.weeks[0], def.weeks[1]);
     // Medizin am Platz (facilities.js) und Physio im Kader: Es zählt das Bessere, zusammen höchstens 10 % mehr.
@@ -70,7 +72,7 @@ export function rollInjuries(c, prepared, fixtureRound = c.round) {
     const weeks = share < 1 ? Math.max(1, Math.round(rolled * share)) : rolled;
     rec.injuryWeeks = Math.max(rec.injuryWeeks ?? 0, weeks);
     rec.injury = { type, label: def.label, weeks };
-    news.push({ idx: p.poolIndex, type, weeks });
+    news.push({ idx: p.poolIndex, type, weeks, ...(again && { again }) });
   }
   const severe = news.find((n) => n.weeks >= SEVERE);
   if (severe) {
@@ -114,7 +116,9 @@ export const INJURY_EVENTS = {
       if (!n || !humanClub(c).squad.includes(n.idx) || isCoach(c, n.idx)) return null;
       return { ...n };
     },
-    text: (c, ctx) => tr(`Diagnose vom Orthopäden: ${first(c, ctx.s ?? ctx.idx)} hat einen ${INJURIES[ctx.type].label}. Mindestens ${ctx.weeks} Wochen Pause.`, `Diagnosis from the orthopaedist: ${first(c, ctx.s ?? ctx.idx)} has a ${INJURIES[ctx.type].label}. At least ${ctx.weeks} weeks out.`),
+    text: (c, ctx) => ctx.again
+      ? tr(`Wieder das Kreuzband, sagt der Orthopäde. ${first(c, ctx.idx)} starrt auf sein Knie. Mindestens ${ctx.weeks} Wochen Pause, und alles beginnt von vorn.`, `It's the cruciate ligament again, the orthopaedist says. ${first(c, ctx.idx)} stares at his knee. At least ${ctx.weeks} weeks out, and everything starts from the beginning.`)
+      : tr(`Diagnose vom Orthopäden: ${first(c, ctx.s ?? ctx.idx)} hat einen ${INJURIES[ctx.type].label}. Mindestens ${ctx.weeks} Wochen Pause.`, `Diagnosis from the orthopaedist: ${first(c, ctx.s ?? ctx.idx)} has a ${INJURIES[ctx.type].label}. At least ${ctx.weeks} weeks out.`),
     options: [
       {
         label: tr(`Beste Behandlung beim Physio am Markt (${euroFmt(60)})`, `Best treatment at the physio in town (${euroFmt(60)})`),
@@ -193,6 +197,7 @@ function farewell(c, ctx, role, text, mood = 0.05) {
   const name = playerOf(c, ctx.idx).name;
   c.flags.invalid = null;
   const title = roleName(endCareer(c, ctx.idx, role));
+  if (!role) invalidOut(c, ctx.idx);
   adjustMood(c, mood);
   chronicle(c, tr(`${name} muss nach einer schweren Verletzung aufhören und bleibt als ${title} im Verein.`, `${name} has to retire after a serious injury and stays with the club as ${title}.`));
   return `${text} (${title})`;

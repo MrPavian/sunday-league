@@ -31,6 +31,7 @@ export function heldPeople(c) {
       ...(c.youth?.prospects ?? []),
       c.youth?.coach?.from,
       ...(c.alumni ?? []).map((a) => a.idx),
+      ...(c.farewell?.dead ?? []).map((d) => d.idx),
       ...Object.keys(c.formers ?? {}).map(Number),
       ...(c.legends ?? []).map((l) => l.idx),
       ...(c.oldBoys?.squad ?? []),

@@ -621,7 +621,7 @@ body.in-menu .edge { display: none; }
 .derby { color: #111; background: #e0a050; padding: 0 6px; border: 1px solid #000; text-shadow: none; }
 
 /* Jugend-Jahrgänge */
-.youth-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.youth-teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; }
 .youth-team { border: 2px solid #000; background: #23231c; padding: 6px 10px; }
 .youth-team h5 { margin: 0 0 4px; font-size: 14px; }
 .youth-team li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 3px 0; border-bottom: 1px solid #2f2f26; }
@@ -885,7 +885,7 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
 .fit-note span { margin-right: 8px; }
 
 /* Vereinsmuseum */
-.museum { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.museum { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
 .museum section { padding: 10px; background: rgba(0, 0, 0, 0.2); border: 2px solid #000; }
 .museum h4 { margin: 0 0 8px; color: var(--accent); }
 .vitrine { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -1263,6 +1263,13 @@ body.manager .venue { display: none; } /* steht jetzt im INFO-Blatt */
 body.touch #shoutbar kbd { display: none; }
 
 /* Regie (ui/SceneOverlay.js): Schild der Tor-Wiederholung und Tafel beim Vorauslaufen zur nächsten Szene. */
+/* Kurzes Abblenden nach der Schweigeminute (main.js stepSilence) */
+#veil { position: fixed; inset: 0; z-index: 4; background: #0b0c0d; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+#veil.on { opacity: 1; }
+#silence { position: fixed; z-index: 5; left: var(--s4); right: var(--s4); bottom: 72px; margin: 0; text-align: center; font-size: 20px; color: var(--ink); text-shadow: var(--shadow); pointer-events: none; }
+#silence small { display: block; font-size: 14px; opacity: 0.85; }
+#silence[hidden] { display: none; }
+@media (orientation: portrait) { #silence { bottom: 170px; } }
 #ahead, #replay { position: absolute; inset: 0; text-shadow: var(--shadow); }
 #ahead[hidden], #replay[hidden] { display: none; }
 #ahead { display: flex; align-items: flex-end; justify-content: center; padding: var(--s4) var(--s4) 160px; background: rgba(8, 9, 10, 0.62); }
