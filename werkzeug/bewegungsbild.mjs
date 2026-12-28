@@ -45,8 +45,10 @@ const url = await p.evaluate(async ([list, n, view, teile]) => {
   scene.add(fl);
   const cam = new THREE.PerspectiveCamera(22, W / H, 0.1, 50);
   for (let q = 0; q < S.length; q++) {
-    const [name, sp] = S[q].split(':'), z = name === 'lauf' ? { v: +sp, sec: 0, at: () => ({}) } : SZ[name];
-    const m = PM.createPlayerModel(look, kit, {});
+    const [name, sp] = S[q].split(':'), z = name === 'lauf' || name.startsWith('stil_') ? { v: +sp, sec: 0, at: () => ({}) } : SZ[name];
+    const TY = { gleich: [], sprinter: [{ pace: 0.95, technique: 0.6 }, 0.05, 12], dorfkicker: [{ pace: 0.35, technique: 0.15 }, 0.35, 3], techniker: [{ pace: 0.6, technique: 0.95 }, 0.05, 10], schwer: [{ pace: 0.25, technique: 0.4 }, 0.85, 5], muede: [{ pace: 0.5, technique: 0.5 }, 0.2, 8], humpelt: [{ pace: 0.5, technique: 0.5 }, 0.2, 8] }[name.slice(5)];
+    const m = PM.createPlayerModel(TY?.length ? { ...look, belly: TY[1] } : look, kit, {});
+    if (TY?.length) { const ST = await import('/src/render/player/style.js'); m.style = ST.runStyle(Math.imul(TY[2], 0x9e3779b1) >>> 0, TY[0], TY[1]); if (name.endsWith('muede')) m.worn = 1; if (name.endsWith('humpelt')) m.sore = 'L'; }
     scene.add(m.group);
     let v = z.v;
     let dreh = 0; A.x = A.z = 0; const step = (o) => { const g = m.group; g.rotation.y += dreh * O.dt; g.position.x += Math.sin(g.rotation.y) * v * O.dt; g.position.z += Math.cos(g.rotation.y) * v * O.dt; PM.animatePlayer(m, { ...O, speed: v, ...o }); };
