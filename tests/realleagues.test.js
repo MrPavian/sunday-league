@@ -5,7 +5,7 @@ import { moveTo } from '../src/career/clubchange.js';
 import { ensureLeagues, ensureOutside } from '../src/career/pyramid.js';
 import { edges, REAL_LEAGUE, REAL_RULES, outsideClubs, realClubs, zoneOf, zones } from '../src/career/realleagues.js';
 import { goalName, targetPos } from '../src/career/board.js';
-import { euroSeasonEnd } from '../src/career/europa.js';
+import { euroHumanTie, euroSeasonEnd, euroTable, playSlot, prepareEuroMatch, recordEuroResult, startEuro } from '../src/career/europa.js';
 import { relegationNeeded, startRelegation } from '../src/career/relegation.js';
 
 const LEVELS = Object.keys(REAL_RULES).map(Number);
@@ -169,5 +169,84 @@ describe('Was am Tabellenplatz hängt', () => {
     expect(run(6, 12)).toEqual(['eu3', [4, 2, 0]]); // Pokalsieger weit unten: Plätze der Liga bleiben, sein Platz kommt dazu
     expect(run(7, 6)).toEqual(['eu3', [4, 2, 0]]); // Pokalsieger auf Platz 6 geht in den zweiten, Platz 7 rückt nach
     expect(run(9, 9)).toEqual(['eu2', [4, 1, 1]]); // selbst Pokalsieger
+  });
+
+  it('alle Vereine der 1. Liga, die sich qualifiziert haben, sind dabei; auch vier und fünf aus einem Land lassen sich auslosen', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const c = createCareer({ seed, leagueSize: REAL_LEAGUE });
+      moveTo(c, ensureLeagues(c)[12][seed].id, 12);
+      const n = 3 + (seed % 2); // vier über die Tabelle, dazu manchmal der Titelverteidiger
+      const others = c.clubs.filter((x) => !x.human).slice(0, n).map((x) => x.id);
+      c.euroQual = { season: c.season, kind: 'eu1', domestic: { eu1: others, eu2: [], eu3: [] } };
+      const cup = startEuro(c);
+      const own = cup.field.filter((f) => f.country === 'ger').map((f) => f.id);
+      expect(cup.field).toHaveLength(36);
+      expect(own.sort()).toEqual([humanClub(c).id, ...others].sort());
+      for (const g of cup.lp.days.flat()) expect(own.includes(g.home) && own.includes(g.away)).toBe(false);
+    }
+  });
+
+  // Ein Heimspiel oder Auswärtsspiel mit festem Ergebnis aus Sicht des eigenen Vereins.
+  const playOwn = (c, cup, [ours, theirs]) => {
+    c.round = cup.slots[cup.cursor].week;
+    c.week = { availability: {} };
+    const tie = euroHumanTie(c, cup.kind);
+    const p = prepareEuroMatch(c, cup.kind, tie, { duration: 20 });
+    p.match.score = p.match.teams[0].name === humanClub(c).name ? [ours, theirs] : [theirs, ours];
+    recordEuroResult(c, p);
+    return c.week.midweek.note;
+  };
+  const third = (seed = 7) => {
+    const c = createCareer({ seed, leagueSize: REAL_LEAGUE });
+    moveTo(c, ensureLeagues(c)[12][2].id, 12);
+    c.euroQual = { season: c.season, kind: 'eu3', domestic: { eu1: [], eu2: [], eu3: [] } };
+    return { c, cup: startEuro(c) };
+  };
+  it('dritter Wettbewerb: erst die Qualifikation; der Sieger spielt in der Ligaphase und bekommt erst dann das Startgeld', () => {
+    const { c, cup } = third();
+    expect(cup.slots.slice(0, 3).map((s) => [s.stage, s.week, s.day])).toEqual([['q', 1, 'thu'], ['q', 2, 'thu'], ['lp', 4, 'tue']]);
+    expect(cup.ties.map((t) => t.stage)).toEqual(['q', 'q']); // die Spiele der Ligaphase stehen noch nicht fest
+    expect(cup.field.some((f) => f.id === cup.quali.id)).toBe(false);
+    expect(cup.earned).toBe(0);
+    playOwn(c, cup, [1, 0]);
+    expect(playOwn(c, cup, [2, 2])).toMatch(/Ligaphase|league phase/);
+    expect(cup.earned).toBe(175000 + 3170000); // UEFA-Rundschreiben 48/2026: 175.000 € je gespielter Runde, dann das Startgeld
+    expect(cup.ties.filter((t) => t.stage === 'lp')).toHaveLength(8);
+    expect(cup.out).toBe(false);
+    playOwn(c, cup, [3, 0]);
+    expect(euroTable(c, cup).find((r) => r.id === humanClub(c).id).pts).toBe(3);
+  });
+
+  it('wer die Qualifikation verliert, überlässt dem Gegner den Platz; der Wettbewerb wird ohne ihn zu Ende gespielt', () => {
+    const { c, cup } = third();
+    playOwn(c, cup, [0, 2]);
+    expect(playOwn(c, cup, [1, 1])).toMatch(/Ausgeschieden|Knocked out/); // nicht „Im Endspiel verloren“
+    expect(cup).toMatchObject({ out: true, done: true, reached: 'q', earned: 175000 + 750000 });
+    const table = euroTable(c, cup);
+    expect(table).toHaveLength(36);
+    expect(table.every((r) => r.p === 8)).toBe(true);
+    expect(table.some((r) => r.id === cup.quali.id)).toBe(true);
+    expect(table.some((r) => r.id === humanClub(c).id)).toBe(false);
+    expect(cup.field.some((f) => f.id === cup.winner)).toBe(true);
+    expect(euroSeasonEnd(c, { pos: 10, level: 12, rows: table.map((r) => ({ club: { id: r.id } })) })).toMatch(/Qualifikation|qualifying/);
+    // Auch unbeobachtet (verpasste Termine) läuft alles durch: gegen einen gewöhnlichen und gegen einen übermächtigen Gegner.
+    for (const str of [null, 400]) {
+      const x = third();
+      if (str) x.cup.quali.str = str;
+      while (!x.cup.done) playSlot(x.c, x.cup, x.cup.cursor);
+      expect(x.cup.reached === 'q').toBe(!!str);
+    }
+  });
+
+  it('Gegner in der Qualifikation: aus verschiedenen Ländern, nicht schon im Feld, schwächer als der Schnitt des Felds', () => {
+    const seen = new Set();
+    for (let seed = 1; seed <= 10; seed++) {
+      const { cup } = third(seed);
+      const str = cup.field.filter((f) => f.str).map((f) => f.str);
+      expect(cup.field.map((f) => f.id)).not.toContain(cup.quali.id);
+      expect(cup.quali.str).toBeLessThan(str.reduce((a, b) => a + b, 0) / str.length + 2);
+      seen.add(cup.quali.country);
+    }
+    expect(seen.size).toBeGreaterThan(3);
   });
 });

@@ -78,7 +78,7 @@ export const seasonScreens = {
     const c = this.career;
     const cup = euroOf(c);
     const me = humanClub(c).id;
-    const nameOf = (id) => esc(cup.field.find((f) => f.id === id)?.name ?? '?');
+    const nameOf = (id) => esc((cup.field.find((f) => f.id === id) ?? [cup.quali, humanClub(c)].find((f) => f?.id === id))?.name ?? '?');
     const p = EURO_PRIZES[cup.kind];
     const rows = euroTable(c, cup);
     const table = `<table class="squad cup-table euro-table" data-testid="euro-table"><thead><tr><th>#</th><th>${tr('Verein', 'Club')}</th><th>${tr('Sp.', 'P')}</th><th>${tr('Tore', 'Goals')}</th><th>${tr('Pkt.', 'Pts')}</th></tr></thead><tbody>${rows
@@ -90,17 +90,18 @@ export const seasonScreens = {
       const res = t.result ? `<b>${t.result.home}:${t.result.away}</b>${t.et ? ` <small>${tr('n. V.', 'a.e.t.')}</small>` : ''}${t.pens ? ` <small>${tieOnPens(t)}</small>` : ''}` : '–:–';
       return `<li class="mine"><small>${slotName(when)} · ${weekdayLabel(weekdayDate(c, when.week, when.day), when.day)}</small> ${t.home === me ? tr('gegen', 'v') : tr('bei', 'at')} ${esc(opp?.name ?? '?')} ${res}</li>`;
     }).join('');
-    const ko = ['po', 'r16', 'qf', 'sf', 'f'].filter((st) => cup.ko[st]?.length).map((st) => `<h4>${euroStage(st)}</h4><ul class="plain cup-list">${cup.ko[st].map((t) => {
+    const ko = ['q', 'po', 'r16', 'qf', 'sf', 'f'].filter((st) => cup.ko[st]?.length).map((st) => `<h4>${euroStage(st)}</h4><ul class="plain cup-list">${cup.ko[st].map((t) => {
       const legs = t.legs.filter((l) => l?.hg != null).map((l) => `${l.hg}:${l.ag}`).join(', ');
       return `<li class="${t.a === me || t.b === me ? 'mine' : ''}">${nameOf(t.b)} – ${nameOf(t.a)} ${legs ? `<b>${legs}</b>` : '–:–'}${t.et ? ` <small>${tr('n. V.', 'a.e.t.')}</small>` : ''}${t.pens ? ` <small>(${t.pens.home}:${t.pens.away} ${tr('i. E.', 'pens')})</small>` : ''}${t.winner ? ` → ${nameOf(t.winner)}` : ''}</li>`;
     }).join('')}</ul>`).reverse().join('');
-    const state = cup.done ? `<p class="reply ok">${cup.log.slice(-2).join(' ')}</p>` : cup.out ? `<p>${tr('Ihr seid raus – der Wettbewerb ist zu Ende gespielt.', 'You are out – the competition has been played to the end.')}</p>` : `<p>${tr('Ihr seid dabei. Die Spiele stehen dienstags und donnerstags auf der Startseite.', 'You are in. The games appear on the home page on Tuesdays and Thursdays.')}</p>`;
+    const quali = cup.slots[cup.cursor]?.stage === 'q';
+    const state = cup.done ? `<p class="reply ok">${cup.log.slice(-2).join(' ')}</p>` : cup.out ? `<p>${tr('Ihr seid raus – der Wettbewerb ist zu Ende gespielt.', 'You are out – the competition has been played to the end.')}</p>` : quali ? `<p>${tr('Erst die Qualifikation: Nur der Sieger spielt in der Ligaphase. Die Spiele stehen donnerstags auf der Startseite.', 'Qualifying first: only the winners reach the league phase. The games appear on the home page on Thursdays.')}</p>` : `<p>${tr('Ihr seid dabei. Die Spiele stehen unter der Woche auf der Startseite.', 'You are in. The games appear on the home page in midweek.')}</p>`;
     const rules = tr('Ligaphase mit 36 Vereinen, je 8 Spiele gegen Gegner aus vier Lostöpfen · Platz 1–8 direkt ins Achtelfinale, 9–24 in die Play-offs · K.-o.-Runden mit Hin- und Rückspiel, Endspiel neutral', 'League phase with 36 clubs, 8 games each against opponents from four pots · places 1–8 straight into the round of 16, 9–24 into the play-offs · two-legged knockout rounds, one-off final');
     const prizes = tr(`Prämien (echte Beträge 2025/26): Startgeld ${euroMoney(p.start)}, Sieg ${euroMoney(p.win)}, Remis ${euroMoney(p.draw)}, Achtelfinale ${euroMoney(p.r16)}, Viertelfinale ${euroMoney(p.qf)}, Halbfinale ${euroMoney(p.sf)}, Endspiel ${euroMoney(p.f)}, Sieg im Endspiel +${euroMoney(p.winner)}.`, `Prize money (real 2025/26 amounts): starting fee ${euroMoney(p.start)}, win ${euroMoney(p.win)}, draw ${euroMoney(p.draw)}, round of 16 ${euroMoney(p.r16)}, quarter-finals ${euroMoney(p.qf)}, semi-finals ${euroMoney(p.sf)}, final ${euroMoney(p.f)}, winning the final +${euroMoney(p.winner)}.`);
-    return `<p class="chat-head" data-testid="euro-section">${EURO_NAMES[cup.kind]} ${cup.year} · ${rules}</p>${state}
+    return `<p class="chat-head" data-testid="euro-section">${EURO_NAMES[cup.kind]} ${cup.year} · ${cup.quali ? tr('Qualifikation mit Hin- und Rückspiel · ', 'Two-legged qualifying play-off · ') : ''}${rules}</p>${state}
       <p class="t-2">${tr('Bisher eingenommen', 'Earned so far')}: <b>${euroMoney(cup.earned ?? 0)}</b></p><p class="t-2">${prizes}</p>
       ${ko}<h4>${tr('Eure Spiele', 'Your games')}</h4><ul class="plain cup-list">${mine}</ul>
-      <details class="cup-field" ${cup.cursor <= 8 ? 'open' : ''}><summary>${tr('Tabelle der Ligaphase', 'League phase table')}</summary>${table}</details>`;
+      ${quali ? '' : `<details class="cup-field" ${['lp', 'po'].includes(cup.slots[cup.cursor]?.stage) ? 'open' : ''}><summary>${tr('Tabelle der Ligaphase', 'League phase table')}</summary>${table}</details>`}`;
   },
 
   // Der Weg nach oben: Kreispokal → Bezirkspokal → Landespokal → überregionaler Pokal, mit Stand dieser Saison.

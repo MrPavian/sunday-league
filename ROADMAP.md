@@ -1305,17 +1305,19 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 
 **Wettbewerbe und Regeln**
 - Europapokal (11.17 Punkt 13): ~~Startplatz für den Pokalsieger~~ ✅ 2026-12-28 (dazu Titelverteidiger; `europadata.js` `CUP_QUAL`, `TITLE_QUAL`).
-  Offen: Qualifikationsrunden, Klubkoeffizient für die Töpfe, Stadien und
-  Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren, Feinheiten der Prämienverteilung.
+  ~~Qualifikationsrunden~~ ✅ 2026-12-28 (echte Ligagröße: Platz 6 spielt im August Hin- und Rückspiel um die Ligaphase des dritten Wettbewerbs;
+  `europa.js` `startQuali`). Offen: Klubkoeffizient für die Töpfe, Stadien und Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren,
+  Feinheiten der Prämienverteilung.
 - Nationalteams (11.17 Punkt 14): Stimmung, ausländische Schiedsrichter; Qualifikation anderer Verbände über zwei Saisons;
   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
 - Regelwerke (11.17): höchstens neun Ersatzspieler in der 1./2. Liga (nur Sekundärquelle); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
-  Zeitstrafen unterhalb der Oberliga; Gruppenregeln der übrigen Kontinentalturniere.
-- Sommerturnier in einer eigenen Vorbereitungswoche (11.10) (prüfen).
+  ~~Zeitstrafen unterhalb der Oberliga~~ (geprüft 2026-12-28, wird nicht gebaut: 2025/26 duldet der DFB sie nur noch bei Unsportlichkeiten, nicht
+  mehr bei Fouls; Hessen hat sie deshalb abgeschafft, [hessenschau](https://www.hessenschau.de/sport/fussball/zeitstrafen-im-hessischen-fussball-wieder-abgeschafft-v1,amateurfussball-zeitstrafen-100.html)); Gruppenregeln der übrigen Kontinentalturniere.
+- ~~Sommerturnier in einer eigenen Vorbereitungswoche (11.10)~~ (geprüft 2026-12-28: läuft schon vor dem ersten Spieltag, `tournament.js` `summerCupRunning`).
 
 **Geld (nur mit Quelle)**
 - Logen und Business-Plätze, Aufpreis für Sitzplätze unterhalb der Regionalliga (bisher keine belastbaren Zahlen).
-- Ticketschnitt der 3. Liga, Lizenzgebühren (11.14); echte Ligaschnitte für die 6. und 7. Liga (11.10) (prüfen).
+- Ticketschnitt der 3. Liga, Lizenzgebühren (11.14); echte Ligaschnitte für die 6. und 7. Liga (11.10; geprüft 2026-12-28: weiter keine Quelle, Wert hergeleitet in `finances.js`).
 - Fahrtkosten der Schiedsrichter; Ausrüster-Logo auf dem Trikot (Grafik).
 
 **3D-Spiel und Darstellung**

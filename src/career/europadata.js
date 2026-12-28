@@ -29,6 +29,8 @@ export const TITLE_QUAL = { eu1: 'eu1', eu2: 'eu1', eu3: 'eu2' };
 // start = Startgeld (equal share), win/draw = je Spiel der Ligaphase, share = ein Anteil der Platzierungsprämie (Platz 36 = 1 Anteil,
 // Platz 1 = 36 Anteile), top8/top16 = Zuschlag für Platz 1–8 bzw. 9–16, po/r16/qf/sf/f = Erreichen von Play-offs, Achtel-, Viertel-,
 // Halbfinale und Finale, winner = Zuschlag für den Sieger.
+// round/missed = Qualifikation: feste Zahlung je gespielter Runde und Zuschlag beim Ausscheiden in den Play-offs zur Ligaphase (Rundschreiben
+// Nr. 48/2026 vom 13.07.2026, Abschnitt Qualifikation, https://www.ksi.is/api/download/media/e1wixrnh/20260713_circular_2026_48_en-1.pdf).
 // Nicht nachgebildet: die „value pillar“ (Marktanteile und Zehnjahreswertung – im Spiel gibt es keine Koeffizienten) und die
 // Umverteilung nicht ausgezahlter Remis-Prämien auf die Platzierungsprämie.
 export const EURO_PRIZES = {
@@ -37,7 +39,7 @@ export const EURO_PRIZES = {
   // Supercup (Abschnitt „2025 UEFA Super Cup" desselben Rundschreibens; Zahlen laut Berichten zum Spiel am 13.08.2025 in Udine):
   // je Teilnehmer 4 Mio. €, der Sieger 1 Mio. € dazu.
   esc: { start: 4000000, winner: 1000000 },
-  eu3: { start: 3170000, win: 400000, draw: 133000, share: 28000, top8: 400000, top16: 200000, po: 200000, r16: 800000, qf: 1300000, sf: 2500000, f: 4000000, winner: 3000000 },
+  eu3: { round: 175000, missed: 750000, start: 3170000, win: 400000, draw: 133000, share: 28000, top8: 400000, top16: 200000, po: 200000, r16: 800000, qf: 1300000, sf: 2500000, f: 4000000, winner: 3000000 },
 };
 
 // Stärke der ausländischen Teilnehmer (Mittel, Streuung; Ø Wertung der besten 11 wie pokal.js). Spielwert, hergeleitet aus der

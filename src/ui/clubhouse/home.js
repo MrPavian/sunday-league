@@ -415,7 +415,7 @@ export const homeScreens = {
     return `<div class="pokal-card euro-card" data-testid="euro-card"><p class="t-cap">${pokalWhen(kind, tie.day)} · <b>${POKALE[kind].name}</b> · ${roundName(cup, tie.round)}</p>
       <p class="t-body">${where} ${tr('gegen', 'against')} <b>${esc(opp.name)}</b>${land}.</p>
       ${agg ? `<p class="t-2">${agg}</p>` : ''}
-      <p class="t-2">11 ${tr('gegen', 'v')} 11 · ${tr('Flutlicht', 'Floodlights')} · ${tr('bisher', 'so far')} ${euroMoney(cup.earned ?? 0)} ${tr('Prämien', 'prize money')}</p>
+      <p class="t-2">11 ${tr('gegen', 'v')} 11 · ${tr('Flutlicht', 'Floodlights')}${cup.earned ? ` · ${tr('bisher', 'so far')} ${euroMoney(cup.earned)} ${tr('Prämien', 'prize money')}` : ''}</p>
       ${button(isPresident(c) ? tr('Spiel von der Tribüne ansehen', 'Watch the game from the stand') : tr('Anpfiff – an der Seitenlinie', 'Kick-off – on the touchline'), { kind: 'primary big block coach-play', action: 'onPokalCoach', value: kind })}
       <div class="hub-alt">${button(isPresident(c) ? tr('Liveticker', 'Live ticker') : tr('Liveticker mit Entscheidungen', 'Live ticker with decisions'), { action: 'onPokalSimulate', value: kind })}</div></div>`;
   },
