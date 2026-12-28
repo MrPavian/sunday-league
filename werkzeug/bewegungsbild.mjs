@@ -23,12 +23,13 @@ const url = await p.evaluate(async ([list, n, view, teile]) => {
   const O = { dt: 1 / 60, kickAnim: 0, headAnim: 0, holding: null, state: 'normal' };
   // Szene: { v, warm (Bilder Vorlauf), len (Bilder), at: (i 0…1, Sek.) => Eingaben }
   const kickAt = (kind, prep, sec, surf) => (u, t) => (t < prep ? { kick: kind, kickFoot: 1, kickSurf: surf, kickPrep: t / prep } : t < prep + 0.3 ? { kick: kind, kickFoot: 1, kickSurf: surf, kickAnim: 0.53 * (0.3 - (t - prep)) } : { kick: kind, kickFoot: 1, kickSurf: surf, kickTail: Math.max(0, 1 - (t - prep - 0.3) / 0.18) });
+  const A = { x: 0, z: 0 }, zug = (x, z) => { A.x += (x - A.x) * 8 / 60; A.z += (z - A.z) * 8 / 60; return { ax: A.x, az: A.z, lean: 0.5 * Math.atan(A.z), roll: -0.5 * Math.atan(A.x) }; }; // Beschleunigung als Anteil von g, geglättet wie im Spiel
   const SZ = {
     schuss: { v: 4, sec: 0.62, at: kickAt('shot', 0.14, 0.7, 'spann') }, pass: { v: 2.5, sec: 0.62, at: kickAt('pass', 0.14, 0.7, 'innen') }, schuss_stand: { v: 0, sec: 0.62, at: kickAt('shot', 0.14, 0.7, 'spann') },
     kopfball: { v: 1.5, sec: 0.8, at: (u, t) => (t < 0.45 ? { headPrep: t / 0.45 } : { headAnim: Math.max(0.001, 0.3 - (t - 0.45)) }) },
     brust: { v: 1, sec: 0.6, at: (u) => ({ ctrl: { kind: 'brust', t: u, side: 1 } }) }, schenkel: { v: 1, sec: 0.6, at: (u) => ({ ctrl: { kind: 'schenkel', t: u, side: 1 } }) }, annahme: { v: 1.5, sec: 0.5, at: (u) => ({ ctrl: { kind: 'fuss', t: u, side: 1 } }) },
     zweikampf: { v: 3, sec: 0.8, at: (u) => ({ duel: Math.sin(Math.PI * u), duelDir: 1.57, duelPush: Math.max(0, Math.sin(Math.PI * u * 2)) }) }, abschirmen: { v: 1, sec: 0.8, at: () => ({ duel: 1, duelDir: 3.1, duelShield: 1 }) },
-    fuehren: { v: 4, sec: 0.7, at: () => ({ carry: 1 }) }, antritt: { v: 0, sec: 1.0, acc: 4.5, at: (u) => ({ lean: 0.2 * (1 - u) }) }, bremsen: { v: 7, sec: 1.0, acc: -6, at: () => ({ lean: -0.18 }) }, stand: { v: 0, sec: 4, at: () => ({}) }, muede: { v: 0, sec: 3, at: () => ({ tired: true }) },
+    fuehren: { v: 4, sec: 0.7, at: () => ({ carry: 1 }) }, antritt: { v: 0, sec: 0.95, acc: 6.3, at: () => zug(0, 0.44) }, bremsen: { v: 6, sec: 0.75, acc: -8.5, at: () => zug(0, -0.66) }, kurve: { v: 5.5, sec: 0.9, dreh: 1.27, at: () => zug(0.51, 0) }, wende: { v: 5.5, sec: 0.6, dreh: -1.27, at: () => zug(-0.51, 0) }, stand: { v: 0, sec: 4, at: () => ({}) }, muede: { v: 0, sec: 3, at: () => ({ tired: true }) },
   };
   const scene = new THREE.Scene();
   scene.add(new THREE.AmbientLight(0xffffff, 1.5));
@@ -44,9 +45,9 @@ const url = await p.evaluate(async ([list, n, view, teile]) => {
     const m = PM.createPlayerModel(look, kit, {});
     scene.add(m.group);
     let v = z.v;
-    const step = (o) => { m.group.position.z += v * O.dt; PM.animatePlayer(m, { ...O, speed: v, ...o }); };
+    let dreh = 0; A.x = A.z = 0; const step = (o) => { const g = m.group; g.rotation.y += dreh * O.dt; g.position.x += Math.sin(g.rotation.y) * v * O.dt; g.position.z += Math.cos(g.rotation.y) * v * O.dt; PM.animatePlayer(m, { ...O, speed: v, ...o }); };
     for (let i = 0; i < 90; i++) step({});
-    let sec = z.sec;
+    let sec = z.sec; dreh = z.dreh ?? 0;
     if (!sec) { const p0 = m.phase; let k = 0; while (m.phase - p0 < Math.PI * 2 && k < 400) { step({}); k++; } sec = k / 60; }
     const N = Math.round(sec * 60);
     for (let k = 0, i = 0; k < n; k++) {
@@ -54,8 +55,8 @@ const url = await p.evaluate(async ([list, n, view, teile]) => {
       for (; i <= to; i++) { if (z.acc) v = Math.max(0, Math.min(7.5, v + z.acc / 60)); step(z.at(i / N, i / 60)); }
       const g = m.group.position, d = 6.2, a = view === 'vorn' ? 0 : view === 'schraeg' ? 0.8 : Math.PI / 2;
       const cz = z.fest ? z0 + z.v * sec * 0.5 : g.z;
-      cam.position.set(Math.sin(a) * d, 1.35, cz + Math.cos(a) * d);
-      cam.lookAt(0, 0.95, cz);
+      const yw = z.dreh ? m.group.rotation.y : 0; cam.position.set(g.x + Math.sin(a + yw) * d, 1.35, cz + Math.cos(a + yw) * d);
+      cam.lookAt(g.x, 0.95, cz);
       r.setViewport(k * W, (S.length - 1 - q) * H, W, H);
       r.setScissor(k * W, (S.length - 1 - q) * H, W, H);
       r.render(scene, cam);
