@@ -110,6 +110,6 @@ describe('Rand', () => {
     Object.assign(m, { half: 2, time: 460, score: [3, 0], events: [{ type: 'goal', team: 0 }] });
     c.handleEvents(m);
     for (let k = 0; k < 60; k++) c.update(0.1), Array.from(c.type).forEach((x) => expect(x).toBeLessThan(12));
-    expect(ring(true).body.geometry.attributes.position.count - n).toBe(6); // der Schal: zwei Dreiecke
+    expect(ring(true).body.geometry.attributes.position.count).toBe(n); // volle Hütte: Den Schal zeigen die freien Unterschenkel, er kostet kein Dreieck
   });
 });
