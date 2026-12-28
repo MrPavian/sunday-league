@@ -20,7 +20,7 @@ function pick(c, rng, filter) {
   const list = regulars(c).filter((idx) => filter(playerOf(c, idx), c.players[idx]));
   return list.length ? { s: rng.pick(list) } : null;
 }
-const away = (c, idx, weeks, reason) => {
+export const away = (c, idx, weeks, reason) => {
   const rec = c.players[idx];
   rec.awayWeeks = Math.max(rec.awayWeeks ?? 0, weeks);
   rec.awayReason = reason;

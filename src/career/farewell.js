@@ -142,7 +142,7 @@ export function draw(c) {
 }
 
 const JOY = ['hochzeit', 'hochzeitstag', 'priv_hochzeit', 'priv_nachwuchs', 'sommerfest', 'jubilaeum', 'aufstiegsfeier', 'abschiedsspiel', 'legende_abschied', 'sponsor_feier', 'weihnachtsfeier', 'trainingslager', 'tiger_geburtstag', 'ah_grillen', 'priv_trauer'];
-const recentJoy = (c) => (c.eventLog ?? []).some((e) => e.season === c.season && c.round - e.round <= FAREWELL.joy && JOY.includes(e.id));
+export const recentJoy = (c) => (c.eventLog ?? []).some((e) => e.season === c.season && c.round - e.round <= FAREWELL.joy && JOY.includes(e.id));
 
 // Zu Wochenbeginn, vor den Zufallsereignissen. Steht schon eine Entscheidung an oder wurde gerade gefeiert, wartet die Nachricht.
 export function farewellWeek(c) {

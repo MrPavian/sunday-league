@@ -49,6 +49,7 @@ import { coachWeek, hiredGrowth, presidentSeasonEnd, weeklyHired } from './presi
 import { childrenGrowUp, coachAway, coachName, initCoach, isCoach, isPresident, personalWeek, seasonPersonal, weeklyPersonal } from './personal.js';
 import { absenceFactor, advanceArcs, applyForm, autoResolve, resultMood, rollNotice, rollWeekEvent, weeklyMood } from './events.js';
 import { farewellWeek, tributeDone, tributeFor } from './farewell.js';
+import { healthWeek, kneeBack } from './health.js';
 import { developYouth, expireYouth, initYouth, retirements, youthIntake } from './youth.js';
 import { eloScale, environmentChanged, rememberEnvironment, seasonGain } from './development.js';
 import { applyCards, banGames, banReason, isBanned, resetYellows, tickBans } from './suspensions.js';
@@ -770,6 +771,7 @@ export function startWeek(career) {
   personalWeek(career);
   bundVenueEvent(career); // Spielortwahl vor dem Heimspiel im überregionalen Pokal
   farewellWeek(career); // Todesfall im Verein: nur, wenn sonst keine Entscheidung ansteht
+  healthWeek(career); // Krankheit, Rückkehr nach Verletzung, Psyche (health.js)
   weeklyBanter(career); // Sprüche im Chat – mit Folgen
   tigerWeek(career); // Tim „Der Tiger“: Vorwoche verarbeiten, Chatzeile (vor der Ereigniswahl)
   rollWeekEvent(career);
@@ -1549,6 +1551,7 @@ export function finishRound(career) {
     if (rec.injuryWeeks > 0) {
       rec.injuryWeeks--;
       if (rec.injuryWeeks === 0) backFromInjury(career, Number(key), rec.injury?.weeks ?? 1); // … wer zurückkommt, ist noch nicht ganz da
+      if (rec.injuryWeeks === 0) kneeBack(career, Number(key), rec.injury);
     }
     if (rec.injuryWeeks === 0) rec.injury = null;
     if (rec.awayWeeks > 0) rec.awayWeeks--;
@@ -1618,6 +1621,7 @@ export function finishWinterBreak(career) {
     if (rec.injuryWeeks > 0) {
       rec.injuryWeeks--;
       if (rec.injuryWeeks === 0) backFromInjury(career, Number(key), rec.injury?.weeks ?? 1);
+      if (rec.injuryWeeks === 0) kneeBack(career, Number(key), rec.injury);
     }
     if (rec.injuryWeeks === 0) rec.injury = null;
     if (rec.awayWeeks > 0) rec.awayWeeks--;

@@ -165,6 +165,6 @@ export function retirements(career, deps, minSquad, rng = createRng(career.seed 
 // Ämter stehen in der Sprache im Spielstand, in der sie vergeben wurden – für die Anzeige übersetzen.
 const ROLE_EN = {
   'Co-Trainer': 'assistant manager', 'Wirt im Vereinsheim': 'clubhouse bar manager', Platzwart: 'groundsman', Zeugwart: 'kit man', Jugendtrainer: 'youth coach',
-  Ehrenmitglied: 'honorary member', 'Betreuer und Zeugwart': 'kit man and helper', Ehrenpräsident: 'honorary president',
+  Ehrenmitglied: 'honorary member', 'Betreuer und Zeugwart': 'kit man and helper', Ehrenpräsident: 'honorary president', Schiedsrichter: 'referee',
 };
 export const roleName = (role) => tr(role, ROLE_EN[role] ?? role);
