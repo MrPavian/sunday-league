@@ -1183,6 +1183,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        **Schritte in Bereitschaft (2026-12-28), gebaut, Schalter `MOTION.keeper` noch aus** (`stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
        Haltung in der Hocke überschrieb die Beine, er glitt über den Rasen. Jetzt steht er tief und breit und setzt mit kurzen, schnellen Schritten nach, ohne
        zu kreuzen. Beide Füße gleiten beim Verschieben (bis 2 m/s) noch in 6 % der Bilder auf dem Rasenplatz (vorher 99 %), im Park 18 % (vorher 97 %).
+       **Anzeigefehler behoben (2026-12-28):** Nach dem ersten Angriff blieb ein winziger Rest der Bereitschaft stehen und hielt die Beine steif. Er glitt auch
+       beim normalen Gehen (Rasenplatz 61 → 18 % der Bilder), und beim Abschlag schwang kein Bein.
     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
        2026-12-28 **eingeschaltet** (Nutzer-OK; Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder

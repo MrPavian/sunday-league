@@ -1414,6 +1414,9 @@ export class MatchView {
         m.readyK = (m.readyK ?? 0) + (threat - (m.readyK ?? 0)) * Math.min(1, dt * 8);
         // Breitmachen, wenn ein Gegner mit dem Ball allein auf ihn zukommt (weich ein- und ausgeblendet).
         m.wideK = (m.wideK ?? 0) + (wideStance(match, p) - (m.wideK ?? 0)) * Math.min(1, dt * 6);
+        // Ganz ausklingen lassen: Ein winziger Rest hielt die Beine sonst steif, er glitt beim Laufen, und beim Abschlag schwang kein Bein.
+        if (!threat && m.readyK < 0.01) m.readyK = 0;
+        if (m.wideK < 0.01) m.wideK = 0;
         const busy = o.jump > 0 || o.punch > 0 || (own && !o.save.up);
         o.ready = busy ? 0 : m.readyK;
         o.wide = busy ? 0 : m.wideK;

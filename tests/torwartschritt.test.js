@@ -18,7 +18,8 @@ afterEach(() => (MOTION.keeper = was));
 function play(on) {
   MOTION.keeper = on;
   const m = createMatch({ seed: 1, pitch: PITCHES.park, human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), last = new Map();
-  const log = [], slide = [], deep = [];
+  const log = [], slide = [], deep = [], was = new Set();
+  let stiff = 0, free = 0;
   for (let i = 0; i < 45 * 60; i++) {
     stepMatch(m, undefined, DT);
     log.push(m.ball.pos.x, m.ball.pos.z);
@@ -28,6 +29,8 @@ function play(on) {
     for (const p of m.players) {
       if (p.role !== 'gk') continue;
       const md = view.models.get(p.id), v = Math.hypot(p.vel.x, p.vel.z), old = last.get(p.id);
+      if (md.readyK > 0.7) was.add(p.id);
+      else if (was.has(p.id)) (stiff += md.readyK > 0 && md.readyK < 0.01), (free += md.readyK === 0);
       md.group.updateMatrixWorld(true);
       const f = ['L', 'R'].map((s) => md.bones[`foot${s}`].getWorldPosition(new THREE.Vector3()));
       last.set(p.id, { i, f });
@@ -36,7 +39,7 @@ function play(on) {
       if (v > 0.3 && v < 2) slide.push(Math.min(...f.map((x, k) => Math.hypot(x.x - old.f[k].x, x.z - old.f[k].z))) / DT > 0.25);
     }
   }
-  return { log, n: slide.length, share: slide.filter(Boolean).length / slide.length, deep: deep.reduce((a, b) => a + b, 0) / deep.length };
+  return { log, stiff, free, n: slide.length, share: slide.filter(Boolean).length / slide.length, deep: deep.reduce((a, b) => a + b, 0) / deep.length };
 }
 
 describe('Torwart in Bereitschaft', () => {
@@ -47,5 +50,8 @@ describe('Torwart in Bereitschaft', () => {
     expect(off.share).toBeGreaterThan(0.8);
     expect(on.share).toBeLessThan(0.35);
     expect(on.deep).toBeGreaterThan(off.deep - 0.05);
+    // Danach klingt die Haltung ganz aus: Ein winziger Rest hielt die Beine sonst für den Rest des Spiels steif.
+    expect(off.stiff).toBe(0);
+    expect(off.free).toBeGreaterThan(300);
   });
 });
