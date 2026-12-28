@@ -1174,7 +1174,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        kaum. Offen: am Trikot zupfen (kommt mit h).
     h. **Zwischen den Szenen:** Stutzen hochziehen, Schuh binden, trinken, dehnen, Trikot in die Hose, bei Kälte reiben, bei Hitze Wasser
        über den Kopf; Mauer springt und schützt sich; Einlaufen, Seitenwahl, Mannschaftskreis, Handschlag nach dem Spiel.
-       2026-12-28 erster Teil gebaut, **aus** (Schalter `MOTION.quiet`, `render/quiet.js`; nur Darstellung, Spiel bitgleich): Wer weit weg
+       2026-12-28 erster Teil gebaut und **eingeschaltet** (Nutzer-OK, Schalter `MOTION.quiet`, `render/quiet.js`; nur Darstellung, Spiel bitgleich): Wer weit weg
        vom Ball steht oder geht, zieht die Stutzen hoch, steckt das Trikot in die Hose, zupft am Kragen, wischt sich den Schweiß ab, reibt sich
        die Hände, lockert den Nacken, dehnt sich, bindet den Schuh oder stützt sich auf die Knie – je nach Hitze, Frost, Kraft, Position und
        Typ. Nach dem Abpfiff jubeln und klatschen die Sieger, die Verlierer greifen sich an den Kopf (vorher standen alle still da).
