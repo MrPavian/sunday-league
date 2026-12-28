@@ -33,6 +33,8 @@ const url = await p.evaluate(async ([list, n, view, teile]) => {
   };
   // Jubel: jubel_<Name> (im Stand), jubellauf_<Name> (aus dem Lauf, bremst ab)
   for (const k of ['faust', 'tanz', 'umarmen', 'schrei', 'rutscher', 'trikot', 'ohr', 'ruecken', 'brust', 'flugzeug', 'hinterher']) (SZ[`jubel_${k}`] = { v: 0, sec: 1.2, at: () => ({ celebrate: k }) }), (SZ[`jubellauf_${k}`] = { v: 5.5, acc: -4, sec: 1.9, at: () => ({ celebrate: k }) });
+  // Geste: geste_<Name> (0,8 s Geste, dann 0,5 s zurück)
+  for (const e of S) if (e.startsWith('geste_')) SZ[e] = { v: 0, sec: 1.3, at: (u, t) => ({ gesture: t < 0.8 ? e.slice(6) : null }) };
   const scene = new THREE.Scene();
   scene.add(new THREE.AmbientLight(0xffffff, 1.5));
   const sun = new THREE.DirectionalLight(0xffffff, 1.7);
