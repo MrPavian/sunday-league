@@ -553,10 +553,10 @@ export const teamScreens = {
     return this.trainingPlanBlock() + this.coachTeamBlock() + this.openTraining();
   },
 
-  // Trainerteam ab der Regionalliga (coachteam.js): Torwarttrainer, Athletiktrainer, Physio mit Gehalt.
+  // Trainerteam ab der Regionalliga (coachteam.js): Torwarttrainer, Athletiktrainer, Physio und Arzt mit Gehalt.
   coachTeamBlock() {
     const c = this.career;
-    if (!teamOpen(c)) return (c.level ?? 1) >= TEAM_FROM - 1 ? `<p class="hint">${tr('Ab der Regionalliga kannst du ein Trainerteam einstellen: Torwarttrainer, Athletiktrainer und Physiotherapeut.', 'From the Regionalliga you can hire coaching staff: goalkeeper coach, fitness coach and physiotherapist.')}</p>` : '';
+    if (!teamOpen(c)) return (c.level ?? 1) >= TEAM_FROM - 1 ? `<p class="hint">${tr('Ab der Regionalliga kannst du ein Trainerteam einstellen: Torwarttrainer, Athletiktrainer, Physiotherapeut und Mannschaftsarzt.', 'From the Regionalliga you can hire coaching staff: goalkeeper coach, fitness coach, physiotherapist and team doctor.')}</p>` : '';
     const off = !c.week || this.results;
     const stars = (q) => '★'.repeat(Math.max(1, Math.round(q * 5))) + '☆'.repeat(5 - Math.max(1, Math.round(q * 5)));
     const rows = TEAM_ROLE_IDS.map((role) => {
@@ -741,7 +741,7 @@ export const teamScreens = {
     }).join('');
     return `<h4>${tr('Ehrenamt', 'Volunteers')}</h4>
       <ul class="plain staff">${rows}</ul>
-      <p class="empty">${tr(`Unbesetzte Ämter kosten dich jede Woche Kraft. Ein Spieler ab ${STAFF_MIN_AGE} macht es umsonst nebenher, verlässt er den Verein, ist das Amt wieder frei. Auf den Aushang meldet sich jemand von außen, der die steuerfreie Pauschale bekommt (Trainer ${UEBUNGSLEITER_MONTH} €, sonst ${EHRENAMT_MONTH} € im Monat). Ist die Kasse leer, hört er auf.`, `Vacant posts cost you energy every week. A player aged ${STAFF_MIN_AGE}+ does it for free on the side; if he leaves the club, the post is vacant again. Someone from outside answers the notice and gets the tax-free allowance (coach €${UEBUNGSLEITER_MONTH}, otherwise €${EHRENAMT_MONTH} a month). If the kitty runs dry, he quits.`)}</p>`;
+      <p class="empty">${tr(`Ohne Co-Trainer, Wirt oder Platzwart kostet dich jede Woche mehr Kraft. Wer zum Team an der Linie gehört, sitzt beim Spiel mit auf der Trainerbank. Ein Spieler ab ${STAFF_MIN_AGE} macht es umsonst nebenher, verlässt er den Verein, ist das Amt wieder frei. Auf den Aushang meldet sich jemand von außen, der die steuerfreie Pauschale bekommt (Trainer ${UEBUNGSLEITER_MONTH} €, sonst ${EHRENAMT_MONTH} € im Monat). Ist die Kasse leer, hört er auf.`, `Without an assistant manager, a bar manager or a groundsman every week costs you more energy. Everyone on the touchline team sits on the bench during matches. A player aged ${STAFF_MIN_AGE}+ does it for free on the side; if he leaves the club, the post is vacant again. Someone from outside answers the notice and gets the tax-free allowance (coach €${UEBUNGSLEITER_MONTH}, otherwise €${EHRENAMT_MONTH} a month). If the kitty runs dry, he quits.`)}</p>`;
   },
 
   // Jahrgänge E bis B: je Mannschaft ein Trainer und ein Trainingsschwerpunkt.

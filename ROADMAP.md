@@ -10,7 +10,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 ## 1. Als Nächstes
 
 **Reihenfolge (Nutzerentscheid 2026-12-28), nach dem Regen auf dem Großfeld und Version 175:**
-1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank, 79 Lebenswege.
+1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank ✅ 2026-12-28, 79 Lebenswege.
 2. **Kleine Reste:** Abschnitte 2 und 3 dieser Datei (Geld-Punkte nur mit Quelle).
 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 76 Tablet.
 4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen.
@@ -518,8 +518,11 @@ Android-Gerät steht nach Nutzerentscheid ganz am Ende.
     Laufwege zeigen, Jubel und Ärger. Je heißer die Rivalität (coachrival.js), desto wilder; ab einer gewissen Hitze Nase an Nase,
     der Schiri trennt und kann Gelb zeigen (IFAB Regel 12: Karten auch für Teamoffizielle), im schlimmsten Fall Tribüne.
     Grafik-Budget Ascheplatz dafür auf 80 Draw Calls angehoben (Nutzerentscheid 2026-11-15).
-17. **Betreuerstab an der Bank.** Co-Trainer, Masseur, Teamarzt, Zeugwart usw. als eigene Anstellungen; wer angestellt ist, sitzt
+17. **Betreuerstab an der Bank.** ✅ **2026-12-28** (sim/benchcrew.js, render/bench.js, crowd.js, tests/benchcrew.test.js). Co-Trainer, Masseur, Teamarzt, Zeugwart usw. als eigene Anstellungen; wer angestellt ist, sitzt
     im Spiel sichtbar auf oder an der Trainerbank (Trainerteam aus 11.17 Punkt 5 und Ehrenämter aus staff.js einbeziehen).
+    Gebaut: neue Ehrenämter Masseur und Zeugwart, Mannschaftsarzt im Trainerteam ab der Regionalliga; die Gegner haben je nach Liga
+    null bis sieben Leute. Sie jubeln und ärgern sich mit. Rasen-, Asche- und Sportplatz, Großfeld und Stadien (Halle, Park,
+    Parkplatz und Hinterhof haben keine Trainerbank).
 18. **Profibereich am Spielfeldrand.** Vierter Offizieller mit Auswechseltafel (Rückennummern raus/rein) und Anzeige der
     Nachspielzeit. Dafür die Nachspielzeit in die Simulation einbauen (Unterbrechungen, Wechsel, Tore zählen; Regel 7).
     Gebaut 2026-12-27 (docs/TAKTIK-KERN-27-GESPANN.md): vierter Offizieller mit Tafel ab der 3. Liga, Assistenten ab Kreisliga A.

@@ -9,15 +9,25 @@ import { niveauFits } from './career.js';
 import { onPromote } from './bridge.js';
 
 const YOUTH_MAX_AGE = 19;
+// Wirkungen: Spielwerte. Masseur und Zeugwart kosten unbesetzt keine Kraft (personal.js missingStaff), sie sind ein Zusatz.
 export const STAFF_ROLES = {
   cotrainer: { name: tr('Co-Trainer', 'Assistant manager'), effect: tr('Spieler entwickeln sich schneller (+15 %).', 'Players develop faster (+15 %).') },
   wirt: { name: tr('Wirt im Vereinsheim', 'Clubhouse bar manager'), effect: tr('Mehr Getränkeverkauf bei Heimspielen (+30 %).', 'More drinks sales at home games (+30 %).') },
   platzwart: { name: tr('Platzwart', 'Groundsman'), effect: tr('Halbe Platzmiete – er macht den Platz selbst.', 'Half the pitch rent – he looks after the pitch himself.') },
+  masseur: { name: tr('Masseur', 'Massage therapist'), effect: tr('Etwas weniger Verletzungen (−5 %).', 'Slightly fewer injuries (−5 %).') },
+  zeugwart: { name: tr('Zeugwart', 'Kit man'), effect: tr('Kein Waschunfall mit den Trikots, die Stimmung bleibt etwas besser.', 'No laundry accidents with the shirts, the mood stays a bit better.') },
 };
+export const ZEUGWART_MOOD = 0.01; // je Woche, halb so viel wie ein Teamchemie-Typ (events.js weeklyMood)
+export const masseurInjuryMul = (c) => (c.staff?.masseur ? 0.95 : 1);
 
 export function initYouth(career) {
   career.youth ??= { coach: { name: 'Heinz Brückner', quality: 0.4, from: null }, prospects: [] };
   career.staff ??= { cotrainer: null, wirt: null, platzwart: null };
+  // Alte Stände: „der Betreuer“ war nur ein Name ohne Amt.
+  if (career.flags?.betreuer) {
+    career.staff.zeugwart ??= { idx: null, name: career.flags.betreuer };
+    delete career.flags.betreuer;
+  }
   career.alumni ??= [];
   return career;
 }
@@ -130,6 +140,9 @@ export function retirements(career, deps, minSquad, rng = createRng(career.seed 
     } else if (!career.staff.platzwart) {
       career.staff.platzwart = { idx, name: p.name };
       role = STAFF_ROLES.platzwart.name;
+    } else if (!career.staff.zeugwart) {
+      career.staff.zeugwart = { idx, name: p.name };
+      role = STAFF_ROLES.zeugwart.name;
     }
     const apps = (rec.total?.apps ?? 0) + rec.apps;
     const goals = (rec.total?.goals ?? 0) + rec.goals;
@@ -142,7 +155,7 @@ export function retirements(career, deps, minSquad, rng = createRng(career.seed 
 
 // Ämter stehen in der Sprache im Spielstand, in der sie vergeben wurden – für die Anzeige übersetzen.
 const ROLE_EN = {
-  'Co-Trainer': 'assistant manager', 'Wirt im Vereinsheim': 'clubhouse bar manager', Platzwart: 'groundsman', Jugendtrainer: 'youth coach',
+  'Co-Trainer': 'assistant manager', 'Wirt im Vereinsheim': 'clubhouse bar manager', Platzwart: 'groundsman', Zeugwart: 'kit man', Jugendtrainer: 'youth coach',
   Ehrenmitglied: 'honorary member', 'Betreuer und Zeugwart': 'kit man and helper', Ehrenpräsident: 'honorary president',
 };
 export const roleName = (role) => tr(role, ROLE_EN[role] ?? role);

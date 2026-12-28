@@ -1,5 +1,5 @@
-// Trainerteam ab der Regionalliga (ROADMAP 11.17 Punkt 5): Torwarttrainer, Athletiktrainer und Physiotherapeut mit Gehalt
-// und Wirkung. Jede Saison melden sich je Aufgabe zwei Leute – ein günstigerer und ein erfahrener. Das Gehalt richtet sich
+// Trainerteam ab der Regionalliga (ROADMAP 11.17 Punkt 5): Torwarttrainer, Athletiktrainer, Physiotherapeut und Mannschaftsarzt mit
+// Gehalt und Wirkung. Jede Saison melden sich je Aufgabe zwei Leute – ein günstigerer und ein erfahrener. Das Gehalt richtet sich
 // nach Liga und Erfahrung und wird jede Woche gezahlt; reicht die Kasse nicht, geht die Person. Unter der Regionalliga
 // gibt es kein bezahltes Trainerteam (dort helfen Co-Trainer und Ehrenamt, staff.js).
 //
@@ -12,12 +12,16 @@
 //    https://www.stepstone.de/gehalt/Athletiktrainer-in.html); Physiotherapeut Median 3452 € im Monat (Entgeltatlas der Bundesagentur für Arbeit, Stichtag 31.12.2025, Vollzeit,
 //    zitiert bei medi-karriere.de, https://www.medi-karriere.de/magazin/therapie-berufe-gehaelter/). Für Torwarttrainer
 //    fanden sich keine belastbaren Zahlen – HERGELEITET wie der Athletiktrainer.
+//    Mannschaftsarzt: Median für Orthopäden 9377 € im Monat, volle Stelle (medi-karriere.de, abgerufen 2026-12-28,
+//    https://www.medi-karriere.de/medizinische-berufe/orthopaede-gehalt/). HERGELEITET: ein Tag in der Woche neben der eigenen
+//    Praxis = 1/5 → 1875 €; der Umfang ist ein Spielwert, Honorare legen die Vereine nicht offen.
 //  - 2. und 1. Liga: Spielwerte (× 2 bzw. × 3,5 auf die 3. Liga); Vereine legen diese Gehälter nicht offen.
 //  - Erfahrung: Gehalt × (0,7 + 0,6 × Qualität) – Spielwert.
 // Wirkung (Spielwerte, in der Größenordnung des Vereinsgeländes: voll besetzt etwa 10–20 %):
 //  - Torwarttrainer: Torhüter entwickeln sich bis zu 20 % schneller.
 //  - Athletiktrainer: bis zu 10 % weniger Verletzungen, schneller wieder fit.
 //  - Physiotherapeut: Verletzte bis zu 15 % schneller zurück.
+//  - Mannschaftsarzt: bis zu 10 % kürzere Ausfallzeit, weil er früher und genauer erkennt, was fehlt.
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { personName } from '../data/origins.js';
@@ -28,10 +32,11 @@ export const TEAM_ROLES = {
   torwart: { name: tr('Torwarttrainer', 'Goalkeeper coach'), effect: tr('Torhüter entwickeln sich schneller (bis +20 %).', 'Goalkeepers develop faster (up to +20 %).') },
   athletik: { name: tr('Athletiktrainer', 'Fitness coach'), effect: tr('Weniger Verletzungen (bis −10 %), schneller wieder fit.', 'Fewer injuries (up to −10 %), back to fitness sooner.') },
   physio: { name: tr('Physiotherapeut', 'Physiotherapist'), effect: tr('Verletzte sind schneller zurück (bis −15 % Ausfallzeit).', 'Injured players return sooner (up to −15 % time out).') },
+  arzt: { name: tr('Mannschaftsarzt', 'Team doctor'), effect: tr('Erkennt Verletzungen früher (bis −10 % Ausfallzeit).', 'Spots injuries sooner (up to −10 % time out).') },
 };
 export const TEAM_ROLE_IDS = Object.keys(TEAM_ROLES);
 
-const BASE = { torwart: 3033, athletik: 3033, physio: 3452 }; // 3. Liga, € im Monat (siehe oben)
+const BASE = { torwart: 3033, athletik: 3033, physio: 3452, arzt: 1875 }; // 3. Liga, € im Monat (siehe oben)
 const LEVEL_MUL = { 11: 2, 12: 3.5 }; // Spielwerte
 export const MINIJOB = 603;
 
@@ -79,7 +84,7 @@ const q = (c, role) => (teamOpen(c) ? (c.coachTeam?.[role]?.quality ?? 0) : 0);
 export const keeperGrowthMul = (c) => 1 + 0.2 * q(c, 'torwart');
 export const teamInjuryChanceMul = (c) => 1 - 0.1 * q(c, 'athletik');
 export const teamRecoveryBonus = (c) => 0.02 * q(c, 'athletik');
-export const teamInjuryWeeksMul = (c) => 1 - 0.15 * q(c, 'physio');
+export const teamInjuryWeeksMul = (c) => (1 - 0.15 * q(c, 'physio')) * (1 - 0.1 * q(c, 'arzt'));
 
 // Gehalt der Woche für die aktuelle Liga.
 export const currentSalary = (c, role) => {

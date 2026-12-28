@@ -15,6 +15,7 @@ import { roleName } from './youth.js';
 import { FIT_LOW } from './fitness.js';
 import { injuryChanceMul, injuryWeeksMul } from './facilities.js';
 import { teamInjuryChanceMul, teamInjuryWeeksMul } from './coachteam.js';
+import { masseurInjuryMul } from './youth.js';
 import { tr, euroFmt } from '../core/i18n.js';
 
 export const INJURIES = {
@@ -54,7 +55,7 @@ export function rollInjuries(c, prepared, fixtureRound = c.round) {
     if (hasTrait(p, 'raucher')) chance *= 1.2;
     if ((p.injury?.severity ?? 0) >= 2) chance += 0.15; // die Schürfwunde war schlimmer als gedacht
     if ((p.fitness ?? 1) < FIT_LOW) chance *= 1.6; // nicht fit: Muskeln machen eher zu
-    chance *= injuryChanceMul(c) * teamInjuryChanceMul(c); // Kraftraum, Physio, medizinische Abteilung, Athletiktrainer
+    chance *= injuryChanceMul(c) * teamInjuryChanceMul(c) * masseurInjuryMul(c); // Kraftraum, Physio, medizinische Abteilung, Athletiktrainer, Masseur
     // Im Spiel verletzt? Dann ist die Diagnose genau das – eine Prellung ohne Auswechslung
     // ist oft am Montag schon vergessen.
     const knock = p.knock;
@@ -65,7 +66,7 @@ export function rollInjuries(c, prepared, fixtureRound = c.round) {
     const rolled = rng.int(def.weeks[0], def.weeks[1]);
     // Medizin am Platz (facilities.js) und Physio im Kader: Es zählt das Bessere, zusammen höchstens 10 % mehr.
     const fac = injuryWeeksMul(c);
-    const share = (medic ? Math.min(0.75, fac * 0.9) : fac) * teamInjuryWeeksMul(c); // dazu der Physiotherapeut im Trainerteam
+    const share = (medic ? Math.min(0.75, fac * 0.9) : fac) * teamInjuryWeeksMul(c); // dazu Physiotherapeut und Arzt im Trainerteam
     const weeks = share < 1 ? Math.max(1, Math.round(rolled * share)) : rolled;
     rec.injuryWeeks = Math.max(rec.injuryWeeks ?? 0, weeks);
     rec.injury = { type, label: def.label, weeks };
@@ -89,13 +90,15 @@ export function endCareer(c, idx, role) {
   club.squad = club.squad.filter((x) => x !== idx);
   if (c.week) delete c.week.availability[idx];
   let title = 'Ehrenmitglied';
-  if (role && c.staff && !c.staff[role]) {
+  if (role === 'betreuer') {
+    title = 'Betreuer und Zeugwart';
+    if (c.staff) c.staff.zeugwart ??= { idx, name: p.name };
+  } else if (role && c.staff && !c.staff[role]) {
     c.staff[role] = { idx, name: p.name };
     title = { cotrainer: 'Co-Trainer', platzwart: 'Platzwart', wirt: 'Wirt im Vereinsheim' }[role];
-  } else if (role === 'betreuer') title = 'Betreuer und Zeugwart';
+  }
   c.alumni ??= [];
   c.alumni.push({ idx, name: p.name, age: p.age, apps: (rec?.total?.apps ?? 0) + (rec?.apps ?? 0), goals: (rec?.total?.goals ?? 0) + (rec?.goals ?? 0), season: c.season, role: title, number: c.numbers?.[idx] ?? null });
-  if (role === 'betreuer') c.flags.betreuer = p.name;
   delete c.players[idx];
   return title;
 }

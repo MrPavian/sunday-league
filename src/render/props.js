@@ -408,11 +408,11 @@ export function makeSideline(pitch, rng, { benches = true, gear = true, pole = 0
       const z = -hw - 1.5;
       // Plexiglas-Haube (hell) auf dunklem Rahmen.
       g.add(
-        box(2.6, 1.3, 0.06, 0xd8e0e0, x, 0.65, z - 0.42), // Rückwand
-        box(2.7, 0.06, 1.0, 0xd8e0e0, x, 1.33, z - 0.05), // Dach
-        box(0.06, 1.3, 0.9, 0xd8e0e0, x - 1.3, 0.65, z - 0.05),
-        box(0.06, 1.3, 0.9, 0xd8e0e0, x + 1.3, 0.65, z - 0.05),
-        box(2.72, 0.05, 0.05, 0x4a5058, x, 1.37, z + 0.45), // Dachkante
+        box(2.6, 2.05, 0.06, 0xd8e0e0, x, 1.025, z - 0.42), // Rückwand
+        box(2.7, 0.06, 1.0, 0xd8e0e0, x, 2.08, z - 0.05), // Dach: Wer aufspringt, steht darunter (bench.js)
+        box(0.06, 2.05, 0.9, 0xd8e0e0, x - 1.3, 1.025, z - 0.05),
+        box(0.06, 2.05, 0.9, 0xd8e0e0, x + 1.3, 1.025, z - 0.05),
+        box(2.72, 0.05, 0.05, 0x4a5058, x, 2.12, z + 0.45), // Dachkante
         box(2.4, 0.08, 0.4, 0x8a5a3a, x, 0.45, z - 0.15), // Sitzbank
         box(2.4, 0.42, 0.06, 0x3a3a3a, x, 0.22, z - 0.3),
       );

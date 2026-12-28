@@ -33,6 +33,7 @@ import { canLose, joinRival, leaveTeam, outcome, sitOut } from './outcomes.js';
 import { lateOr } from './spielbericht.js';
 import { coachPerk, isCoach } from './personal.js';
 import { CLUB_PERKS, jobPerk } from '../data/jobs.js';
+import { ZEUGWART_MOOD } from './youth.js';
 import { isBanned } from './suspensions.js';
 import { adjustFitness } from './fitness.js';
 import { setRelation } from './relations.js';
@@ -85,7 +86,7 @@ export function weeklyMood(career) {
   const club = humanClub(career);
   const lifts = (idx, p = playerOf(career, idx)) => p.traits.includes('teamchemie') || (idx !== career.coach?.idx && jobPerk(p.profession)?.mood);
   const chemists = club.squad.filter((idx) => lifts(idx)).length + (coachPerk(career) === 'stimmung' ? CLUB_PERKS.stimmung.chemists : 0);
-  career.mood = clamp1(mood(career) * 0.88 + Math.min(0.06, chemists * 0.02));
+  career.mood = clamp1(mood(career) * 0.88 + Math.min(0.06, chemists * 0.02 + (career.staff?.zeugwart ? ZEUGWART_MOOD : 0)));
   for (const idx of club.squad) {
     const rec = career.players[idx];
     if (!rec) continue;
@@ -424,7 +425,7 @@ export const EVENTS = {
 
   trikots_eingelaufen: {
     weight: 1,
-    needs: () => ({}),
+    needs: (c) => (c.staff?.zeugwart ? null : {}), // der Zeugwart liest die Waschzettel
     text: () => tr('Katastrophe: Wer hat die Trikots auf 90 Grad gewaschen? Die passen jetzt der F-Jugend.', 'Disaster: who washed the shirts at 90 degrees? Now they fit the under-8s.'),
     options: [
       {

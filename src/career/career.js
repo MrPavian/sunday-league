@@ -43,7 +43,8 @@ import { applyWeather, rollWeather, WEATHER, WEATHER_CHAT } from './weather.js';
 import { derbyResult, isDerbyFixture } from './derby.js';
 import { applyChemistry, pastLink, relationsAmong, setRelation } from './relations.js';
 import { applyFusion, chronicle, initSagas, sagaChat, sagaSeasonEnd, sagaWeek, yearOf } from './sagas.js';
-import { weeklyStaff } from './staff.js';
+import { benchCrew, weeklyStaff } from './staff.js';
+import { crewAt } from '../sim/benchcrew.js';
 import { coachWeek, hiredGrowth, presidentSeasonEnd, weeklyHired } from './president.js'; // Präsidium nach dem Traineramt (ROADMAP 11.9)
 import { childrenGrowUp, coachAway, coachName, initCoach, isCoach, isPresident, personalWeek, seasonPersonal, weeklyPersonal } from './personal.js';
 import { absenceFactor, advanceArcs, applyForm, autoResolve, resultMood, rollNotice, rollWeekEvent, weeklyMood } from './events.js';
@@ -1409,6 +1410,10 @@ export function prepareMatch(career, fixture, { human = false, duration } = {}) 
   if ((home.human || away.human) && career.coach?.idx != null && career.coach.mode !== 'coachOnly' && !isPresident(career)) {
     match.playerCoach = { team: home.human !== humanIsAway ? 0 : 1, idx: career.coach.idx };
   }
+  // Betreuerstab auf der Bank (render/bench.js): bei uns, wer angestellt ist, beim Gegner so viele wie in der Liga üblich.
+  const onPitch = new Set(match.players.map((p) => p.poolIndex));
+  const crew = (club) => (club.human ? benchCrew(career, { playerOf, playing: onPitch }) : crewAt(career.level ?? 1));
+  match.benchCrew = humanIsAway ? [crew(away), crew(home)] : [crew(home), crew(away)];
   if ((home.human || away.human) && facesNemesis(career)) match.coachHeat = career.coachRival.heat ?? 0; // Trainer an der Seitenlinie (sim/coachclash.js, render/coaches.js)
   if (home.human || away.human) applyReferee(career, match); // Schiri aus dem festen Stamm (referees.js)
   // Eigenes Spiel: Manchmal kommt am Spieltag etwas dazwischen.
