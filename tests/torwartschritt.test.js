@@ -10,6 +10,7 @@ globalThis.document ??= { createElement: () => el(), createElementNS: () => el()
 globalThis.window ??= { addEventListener() {} };
 globalThis.localStorage ??= { getItem: () => null, setItem() {} };
 const { MatchView } = await import('../src/render/MatchView.js');
+const { animatePlayer, createPlayerModel } = await import('../src/render/PlayerModel.js');
 
 const DT = 1 / 60, was = MOTION.keeper;
 afterEach(() => (MOTION.keeper = was));
@@ -53,5 +54,19 @@ describe('Torwart in Bereitschaft', () => {
     // Danach klingt die Haltung ganz aus: Ein winziger Rest hielt die Beine sonst für den Rest des Spiels steif.
     expect(off.stiff).toBe(0);
     expect(off.free).toBeGreaterThan(300);
+  });
+
+  it('macht er sich im Stand breit, setzt er beide Füße nach außen und danach wieder zurück', () => {
+    MOTION.keeper = true;
+    const m = createPlayerModel({ skin: 0xe0b090, hair: 0x3a2a1a, height: 1, belly: 0 }, { shirt: 1, shorts: 1, socks: 1, pattern: 'uni' }, { keeper: true });
+    const stand = (o) => {
+      for (let i = 0; i < 45; i++) animatePlayer(m, { dt: DT, speed: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', ...o });
+      m.mesh.updateMatrixWorld(true);
+      const [l, r] = ['L', 'R'].map((s) => m.bones[`foot${s}`].getWorldPosition(new THREE.Vector3()));
+      return Math.hypot(l.x - r.x, l.z - r.z);
+    };
+    const ready = stand({ ready: 1 }), wide = stand({ ready: 1, wide: 1 }), back = stand({ ready: 1 });
+    expect(wide).toBeGreaterThan(ready + 0.15);
+    expect(Math.abs(back - ready)).toBeLessThan(0.11);
   });
 });

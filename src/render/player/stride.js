@@ -49,8 +49,8 @@ const IDLE = { from: 0.4, to: 0.2, slack: 0.14, turn: 0.5, time: 0.22 };
 const SINK = 0.06, RISE = 0.15;
 // Torwart in Bereitschaft (m.guard 0…1) und breit vor dem Stürmer (m.broad 0…1; MOTION.keeper, animate.js hipsFirst): Hüfte tiefer (dip m), Füße
 // weiter auseinander (still im Stand, go in der Bewegung, m je Fuß), seitwärts bleiben gap m mehr dazwischen, damit er nachsetzt statt zu
-// kreuzen, Schritte kürzer und schneller (quick). Spielwerte.
-export const GUARD = { dip: [0.17, 0.07], still: [0.12, 0.12], go: [0.12, 0.08], gap: 0.18, quick: 0.4 };
+// kreuzen, Schritte kürzer und schneller (quick); im Stand setzt er schon ab slack m nach. Spielwerte.
+export const GUARD = { dip: [0.17, 0.07], still: [0.12, 0.12], go: [0.12, 0.08], gap: 0.18, quick: 0.4, slack: 0.05 };
 const guard = (m, [k, w]) => k * (m.guard ?? 0) + w * (m.broad ?? 0);
 
 // Haltung eines Beins: Oberschenkel t (vor −) und s (seitlich), Knie k, Fuß f/y/z.
@@ -213,7 +213,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
       if (fresh) (L.on = true), (L.x = gx + sx), (L.z = gz + sz), (L.yaw = yaw + fy);
       if (!L.on && L.step < 0) lift(L, 0), (L.step = 0); // kommt aus dem Lauf: Schritt zu Ende führen
       const lx = ((L.x - gx) * c - (L.z - gz) * n) / sc, lz = ((L.x - gx) * n + (L.z - gz) * c) / sc, ty = wrap(L.yaw - yaw);
-      if (L.on && O.step < 0 && (Math.hypot(lx - h, lz - fz) > IDLE.slack || Math.abs(wrap(ty - fy)) > IDLE.turn)) lift(L, 0), (L.step = 0);
+      if (L.on && O.step < 0 && (Math.hypot(lx - h, lz - fz) > IDLE.slack + (GUARD.slack - IDLE.slack) * (m.guard ?? 0) || Math.abs(wrap(ty - fy)) > IDLE.turn)) lift(L, 0), (L.step = 0);
       if (L.on) show(m.bones, side, L, solve(m, side, lx, lz, ty, 0, false));
       else {
         L.step += dt / IDLE.time;
