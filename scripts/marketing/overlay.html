@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- Schriftzug und Texte des Plakats (bearbeitbar). Farben und Schrift wie das Startbild des Spiels (src/style.css, #title).
+     Aufruf: overlay.html?layout=wide|square&img=<Bild ohne Text>&ball=x,y,r (Pixel; der Ball liegt vor dem Schriftzug)&plain=1 (nur das Bild) -->
+<html lang="en"><head><meta charset="utf-8"><title>Sunday League – poster</title>
+<style>
+@font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-700-normal.woff2'); }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-500-normal.woff2'); }
+* { margin: 0; box-sizing: border-box; }
+body { font-family: 'Pixelify Sans'; background: #0c0c14; }
+#poster { position: relative; overflow: hidden; }
+#poster > img, #ball { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.shade { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, rgba(6, 10, 14, .82), rgba(6, 10, 14, 0)); }
+.title { position: absolute; font-weight: 700; line-height: .8; text-transform: uppercase; white-space: nowrap; filter: drop-shadow(var(--s) var(--s) 0 #0c0c0c); }
+.title span { display: block; position: relative; }
+.title .back { color: #0c0c0c; -webkit-text-stroke: var(--o) #0c0c0c; paint-order: stroke; }
+.title .face { position: absolute; inset: 0; color: transparent; background: linear-gradient(to bottom, #fff3a0 0 30%, #ffe14d 30% 62%, #ffc22e 62%); background-clip: text; -webkit-background-clip: text; }
+.tag { position: absolute; font-weight: 700; color: #f6f1e4; white-space: nowrap; text-shadow: var(--t) var(--t) 0 #0c0c0c, calc(var(--t) * -.6) calc(var(--t) * -.6) 0 #0c0c0c, calc(var(--t) * .6) calc(var(--t) * -.6) 0 #0c0c0c, calc(var(--t) * -.6) calc(var(--t) * .6) 0 #0c0c0c; }
+.foot { position: absolute; display: flex; align-items: center; white-space: nowrap; }
+.foot b { display: block; font-weight: 700; color: #f6f1e4; }
+.foot i { display: block; font-style: normal; font-weight: 500; color: #ffe14d; }
+.foot b, .foot i { text-shadow: 3px 3px 0 #0c0c0c; }
+/* 16:9 */
+.wide { width: 1920px; height: 1080px; }
+.wide .title { left: 58px; top: 62px; font-size: 228px; --o: 22px; --s: 10px; letter-spacing: 2px; }
+.wide .tag { left: 62px; top: 448px; font-size: 48px; --t: 5px; }
+.wide .shade { height: 230px; }
+.wide .foot { left: 62px; bottom: 42px; gap: 26px; }
+.wide .foot svg { width: 92px; height: 92px; }
+.wide .foot b { font-size: 44px; } .wide .foot i { font-size: 29px; margin-top: 4px; }
+/* 1:1 */
+.square { width: 1080px; height: 1080px; }
+.square .title { left: 0; right: 0; top: 34px; font-size: 212px; --o: 20px; --s: 9px; text-align: center; letter-spacing: 2px; }
+.square .tag { left: 0; right: 0; top: 386px; font-size: 52px; --t: 5px; text-align: center; }
+.square .shade { height: 250px; }
+.square .foot { left: 0; right: 0; bottom: 40px; justify-content: center; gap: 24px; }
+.square .foot svg { width: 84px; height: 84px; }
+.square .foot b { font-size: 36px; } .square .foot i { font-size: 25px; margin-top: 4px; }
+</style></head><body>
+<div id="poster"><img id="pic" alt=""><div class="shade"></div>
+<div class="title"><span><span class="back">Sunday</span><span class="face">Sunday</span></span><span><span class="back">League</span><span class="face">League</span></span></div>
+<img id="ball" alt="">
+<div class="tag">MORE THAN A FOOTBALL MANAGER.</div>
+<div class="foot"><span id="crest"></span><div><b>Build your club. Shape your team. Live the game.</b><i>From the local Sunday league to international glory.</i></div></div>
+</div>
+<script type="module">
+import { crestSVG } from '/src/ui/logo.js';
+const q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id);
+$('poster').className = q.get('layout') ?? 'wide';
+if (q.get('plain') === '1') document.querySelectorAll('.shade, .title, .tag, .foot').forEach((e) => e.remove());
+else $('crest').innerHTML = crestSVG(92);
+$('pic').src = q.get('img');
+if (q.get('ball')) { const [x, y, r] = q.get('ball').split(',').map(Number); $('ball').src = q.get('img'); $('ball').style.clipPath = `circle(${r}px at ${x}px ${y}px)`; } else $('ball').remove();
+await Promise.all([document.fonts.load("700 50px 'Pixelify Sans'"), document.fonts.load("500 50px 'Pixelify Sans'"), $('pic').decode()]);
+document.body.dataset.ready = '1';
+</script></body></html>

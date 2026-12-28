@@ -290,6 +290,7 @@ npm run e2e      # Browser-Prüfungen mit Playwright (Menüs, Spiel, Karriere, G
 npm run longrun -- 8        # acht Saisons am Stück durchspielen und auf Auffälligkeiten prüfen
 npm run longrun -- 10 77 --bot  # dito als aktiver Bot-Manager, mit Kassen-Aufschlüsselung je Liga
 node scripts/engine.mjs 30 240  # Match-Engine vermessen: Tore, Schüsse, Ecken, Elfer … je Platz
+node scripts/marketing/poster.mjs  # Werbeplakate in docs/marketing neu erzeugen (Quer, ohne Text, Quadrat)
 npm run build    # Produktions-Build nach dist/
 npm run preview  # Build lokal ansehen
 ```
