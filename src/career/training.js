@@ -85,8 +85,9 @@ export function startTraining(career) {
   };
   // Mindestens ein junger Spieler – vielleicht ein Rohdiamant.
   // Der Junge kommt aus derselben Stufen-Verteilung (höchstens stark: jüngere sind noch nicht weiter).
+  const ageOf = (p) => playerOf(career, p.poolIndex).age; // heutiges Alter, nicht das Grundalter im Pool
   const youngTier = weightedTier(rng, career, 'stark');
-  const young = pick((p) => p.age <= 20 && p.tier === youngTier && niveauFits(career, p.poolIndex)) ?? pick((p) => p.age <= 20 && p.tier === 'gut' && niveauFits(career, p.poolIndex));
+  const young = pick((p) => p.tier === youngTier && ageOf(p) <= 20 && niveauFits(career, p.poolIndex)) ?? pick((p) => p.tier === 'gut' && ageOf(p) <= 20 && niveauFits(career, p.poolIndex));
   if (young) trialists.push({ idx: young.poolIndex });
   while (trialists.length < TRIALISTS) {
     const tier = weightedTier(rng, career);

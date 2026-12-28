@@ -133,7 +133,6 @@ function oldPlayers() {
 // Ü32-Spieler aus dem Pool für die gewünschten Positionen; Stufen nach Gewicht.
 function pickOld(c, rng, positions, weights, used) {
   const lists = oldPlayers();
-  const years = (c.season ?? 1) - 1;
   const entries = Object.entries(weights);
   const total = entries.reduce((s, [, w]) => s + w, 0);
   const tier = () => {
@@ -147,7 +146,7 @@ function pickOld(c, rng, positions, weights, used) {
       const list = lists[`${tier()}:${pos}`];
       if (!list?.length) continue;
       const idx = rng.pick(list);
-      const age = getPool().get(idx).age + years;
+      const age = playerOf(c, idx).age;
       // Stärkemodell 3: vom Niveau der eigenen Liga (niveauFits) – wie Jugend und Zugänge (2026-11-06).
       if (used.has(idx) || age < AGE_MIN || age > AGE_MAX - 3 || !niveauFits(c, idx)) continue;
       used.add(idx);

@@ -25,9 +25,10 @@ export function museum(c) {
   for (const g of (c.bundGames ?? []).filter((x) => x.won || x.close)) {
     records.push({ label: g.won ? tr(`${BUND_NAME}: Sensation`, `${BUND_NAME}: sensation`) : tr(`${BUND_NAME}: achtbar verloren`, `${BUND_NAME}: honourable defeat`), text: `${g.gf}:${g.ga}${g.et ? ` ${tr('n. V.', 'a.e.t.')}` : ''}${g.pens ? ` (${g.pens} ${tr('i. E.', 'on pens')})` : ''} ${tr('gegen den Profiverein', 'v professional club')} ${g.opp} (S${g.season})` });
   }
-  const nemesis = Object.entries(c.nemesis ?? {}).sort((a, b) => b[1] - a[1])[0];
+  const worstNow = Object.entries(c.nemesis ?? {}).sort((a, b) => b[1] - a[1])[0];
+  const nemesis = worstNow && worstNow[1] >= (c.nemesisPast?.goals ?? 2) ? { name: playerOf(c, Number(worstNow[0]))?.name ?? '?', goals: worstNow[1] } : c.nemesisPast; // auch wer schon aufgehört hat (renewal.js)
   records.push(...recordLines(c)); // Serien, Saisontore, Zuschauer (records.js, Punkt 39)
-  if (nemesis && nemesis[1] >= 2) records.push({ label: tr('Angstgegner', 'Bogeyman'), text: `${playerOf(c, Number(nemesis[0]))?.name ?? '?'} – ${nemesis[1]} ${tr('Tore gegen uns', 'goals against us')}` });
+  if (nemesis) records.push({ label: tr('Angstgegner', 'Bogeyman'), text: `${nemesis.name} – ${nemesis.goals} ${tr('Tore gegen uns', 'goals against us')}` });
 
   // Legenden: meiste Tore für den Verein – aktuelle Spieler und Ehemalige.
   const current = club.squad.map((idx) => {
@@ -35,7 +36,8 @@ export function museum(c) {
     return { name: playerOf(c, idx)?.name ?? '?', goals: (r.total?.goals ?? 0) + (r.goals ?? 0), apps: (r.total?.apps ?? 0) + (r.apps ?? 0), active: true };
   });
   const formers = Object.entries(c.formers ?? {}).map(([k, f]) => ({ name: f.name ?? playerOf(c, Number(k))?.name ?? '?', goals: f.goals ?? 0, apps: f.apps ?? 0, active: false }));
-  const legends = [...current, ...formers].filter((p) => p.apps > 0).sort((a, b) => b.goals - a.goals || b.apps - a.apps).slice(0, 5);
+  const past = (c.formersPast ?? []).map((f) => ({ ...f, active: false })); // zu alt für die Alten Herren (renewal.js)
+  const legends = [...current, ...formers, ...past].filter((p) => p.apps > 0).sort((a, b) => b.goals - a.goals || b.apps - a.apps).slice(0, 5);
 
   const kits = [...(club.kitHistory ?? []), { season: c.season, kit: club.kit, now: true }];
   const crests = [...(club.crestHistory ?? []), ...(club.crest ? [{ season: c.season, crest: club.crest, now: true }] : [])];

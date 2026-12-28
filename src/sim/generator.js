@@ -97,6 +97,9 @@ function pickTraits(rng, dist) {
   return traits;
 }
 
+// Name mit Herkunft; die ältesten Namenslisten kennen keine Herkunft.
+const identityOf = (names, rng, age) => (names.identity ? names.identity(rng, age) : { name: names.person ? names.person(rng, age) : `${rng.pick(names.first)} ${rng.pick(names.last)}`, origin: null });
+
 function generateLegend(rng, role, names) {
   // Passender Archetyp zur gewünschten Position, sonst irgendeiner (außer Torwart).
   const fitting = LEGEND_ARCHETYPES.filter((a) => (role === 'gk' ? a.role === 'gk' : a.role !== 'gk'));
@@ -104,7 +107,7 @@ function generateLegend(rng, role, names) {
   const age = rng.int(32, 42);
   const attrs = {};
   for (const k of ROLL_ATTRS) attrs[k] = clamp(arch.attrs[k] + rng.gauss() * 0.02, 0.05, 0.98);
-  const id = names.identity ? names.identity(rng, age) : { name: names.person ? names.person(rng, age) : `${rng.pick(names.first)} ${rng.pick(names.last)}`, origin: null };
+  const id = identityOf(names, rng, age);
   const legend = {
     name: id.name,
     age,
@@ -142,7 +145,7 @@ export function generatePlayer(rng, { role = 'mid', tier = null, tierWeights = n
       attrs.technique = clamp(attrs.technique + 0.05, 0.08, 1);
     }
     const stories = STORIES[t.id];
-    const id = names.identity ? names.identity(rng, age) : { name: names.person ? names.person(rng, age) : `${rng.pick(names.first)} ${rng.pick(names.last)}`, origin: null };
+    const id = identityOf(names, rng, age);
     player = {
       name: id.name,
       age,
@@ -245,11 +248,42 @@ export function createPlayerPool({ seed = 1921, size = 25000, edition = 2, regio
     cache.set(index, p);
     return p;
   };
+  // Nachfolger unter derselben Nummer (career/renewal.js): Position, Klasse, Werte und Besonderheiten bleiben, der Mensch ist neu. gen: der
+  // wievielte (ab 1), now: sein heutiges Alter. Je Nummer liegt nur der aktuelle im Speicher.
+  const heirs = new Map();
+  const heir = (index, gen, now) => {
+    const last = heirs.get(index);
+    if (last?.gen === gen && last.now === now) return last.p;
+    const base = get(index);
+    const [lo, hi] = tierById(base.tier).age;
+    const rng = createRng((seed ^ Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(gen, 0x85ebca6b)) >>> 0);
+    const arch = base.archetype ? LEGEND_ARCHETYPES.find((a) => a.id === base.archetype) : null;
+    const id = identityOf(names, rng, lo);
+    // Beruf: bis 18 Schule oder Lehre, bis zum Mindestalter des Berufs Studium oder Lehre (wie playerOf), dann der Beruf.
+    const job = arch ? base.profession : rng.pick(names.jobs.filter((j) => (MIN_AGE[j] ?? 0) <= 28));
+    const young = now <= 18 ? fitProfession(job, 18) : index % 2 ? 'Student (1. Semester)' : 'Azubi Bürokaufmann';
+    // Aussehen wie beim Würfeln (makeLook): Glatze erst über 30, Bauch erst über 28.
+    const look = makeLook(rng, 35, arch?.look, id.origin);
+    if (now <= 30 && !arch) look.bald = false;
+    if (now <= 28) look.belly /= 3;
+    const tell = arch ? arch.story : STORIES[base.tier] ? rng.pick(STORIES[base.tier]) : null;
+    const p = {
+      ...base,
+      name: region ? regionalize(id.name, lo, index + gen * size, region) : id.name,
+      age: base.age - gen * (hi - lo + 1),
+      profession: now <= 18 || now < (MIN_AGE[job] ?? 0) ? young : job,
+      backstory: tell ? tell(careerFacts(rng, lo)) : null,
+      look,
+    };
+    heirs.set(index, { gen, now, p });
+    return p;
+  };
   let all = null;
   const everyone = () => (all ??= Array.from({ length: size }, (_, i) => get(i)));
   return {
     size,
     get,
+    heir,
     everyone,
     countByTier() {
       const counts = {};

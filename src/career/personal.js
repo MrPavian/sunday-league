@@ -184,12 +184,13 @@ export function initCoach(career, input = null) {
   const rng = createRng((career.seed * 97 + 13) >>> 0);
   const pool = getPool();
   const taken = new Set([...career.clubs.flatMap((c) => c.squad), ...(career.youth?.prospects ?? [])]);
+  const ageOf = (p) => playerOf(career, p.poolIndex).age;
   let idx = null;
   if (club.squad.length < maxSquad(career)) {
     for (let i = 0; i < 400 && idx === null; i++) {
       const p = pool.get(rng.int(0, pool.size - 1));
       // Stärkemodell 3: vom Niveau der eigenen Liga (sonst stand ein Spielertrainer mit Stärke 135 in der Freizeitliga, 2026-11-06).
-      if (!taken.has(p.poolIndex) && p.tier === 'gut' && p.age >= 30 && p.age <= 38 && niveauFits(career, p.poolIndex)) idx = p.poolIndex;
+      if (!taken.has(p.poolIndex) && p.tier === 'gut' && ageOf(p) >= 30 && ageOf(p) <= 38 && niveauFits(career, p.poolIndex)) idx = p.poolIndex;
     }
   }
   const family = rng.pick(FAMILIES);
