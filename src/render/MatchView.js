@@ -67,6 +67,7 @@ const DIRT = {
 };
 import { Effects } from './Effects.js';
 import { IncidentView } from './IncidentView.js';
+import { WAY_OUT } from '../sim/shelter.js';
 import { WeatherFx } from './weather.js';
 
 // Wiederverwendete Animations-Optionen (keine Objekte pro Figur und Bild).
@@ -537,7 +538,7 @@ export class MatchView {
         // Abklatschen an der Mittellinie, dann trottet der Ausgewechselte raus (beim Anstoß stehen alle schon auf ihren Plätzen).
         const inc = match.players.find((q) => q.id === e.inId);
         this.warmOut.add(e.outId);
-        if (inc && subAtLine(match, inc) && this.models.has(e.outId)) this.leaving.push({ id: e.outId, x: inc.pos.x, z: inc.pos.z, t: 0 });
+        if (inc && subAtLine(match, inc) && this.models.has(e.outId)) this.leaving.push({ id: e.outId, x: inc.pos.x, z: inc.pos.z, t: 0, way: WAY_OUT[match.pitch.id] });
         const mi = this.models.get(e.inId);
         if (mi && subAtLine(match, inc)) Object.assign(mi, { reactGesture: 'abklatschen', reactTime: 0.6, gestT: 0 });
       }
@@ -1600,6 +1601,7 @@ export class MatchView {
       const m = this.models.get(l.id);
       const sc = subScene(l, dt);
       if (sc.done || !m || match.players.some((q) => q.id === l.id)) return false;
+      l.at = sc;
       m.group.visible = true;
       m.group.position.set(sc.x, 0, sc.z);
       m.group.rotation.y = sc.angle;
@@ -1655,7 +1657,7 @@ export class MatchView {
     this.endBlobs();
     this.weather.update(match, dt);
     this.syncWetLook();
-    this.incidents.sync(match, dt, this.weather.state);
+    this.incidents.sync(match, dt, this.weather.state, [...this.leaving.map((l) => l.at), ...this.walkers.map((w) => w.out)]);
     this.effects.update(match, dt);
 
     const c = match.players.find((p) => p.id === match.controlledId);

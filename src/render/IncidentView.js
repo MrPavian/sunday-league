@@ -5,6 +5,7 @@ import { keepAlpha, toon } from './materials.js';
 import { currentQuality } from './quality.js';
 import { boardDoorPeople, boardDoorTarget, visitorLift } from './reactions.js';
 import { buildBoardDoor } from './venues/hall.js';
+import { WAY_OUT } from '../sim/shelter.js';
 import { animatePlayer, createPlayerModel, disposeKit } from './PlayerModel.js';
 
 // Volle Wetterdichte; die Qualitätsstufe (quality.js: weather) nimmt davon einen Anteil.
@@ -204,10 +205,10 @@ export class IncidentView {
     }
     root.add(this.sprinklers);
 
-    // Bandentür der Halle: geschlossen die meiste Zeit, schwingt auf, solange jemand durchgeht (boardDoorTarget).
+    // Bandentür der Halle, Pforte im Hinterhof (sim/shelter.js WAY_OUT): meist geschlossen, schwingt auf, solange jemand durchgeht (boardDoorTarget).
     this.door = null;
     this.doorOpen = 0;
-    if (pitch.id === 'halle') {
+    if (WAY_OUT[pitch.id]?.leaf) {
       this.door = buildBoardDoor(pitch);
       this.door.setOpen(0);
       root.add(this.door.group);
@@ -215,7 +216,8 @@ export class IncidentView {
   }
 
   // env: Umgebungszustand aus weather.js (Wind, Regenstärke); ohne: windstill.
-  sync(match, dt, env = null) {
+  // leaving: Orte der Ausgewechselten und Ausgeschlossenen auf dem Weg nach draußen (MatchView).
+  sync(match, dt, env = null, leaving = []) {
     this.time += dt;
     this.wind.x = env?.windX ?? 0;
     this.wind.z = env?.windZ ?? 0;
@@ -228,13 +230,14 @@ export class IncidentView {
     this.syncFlakes(this.snow, match.weather === 'snow', dt, 1.1, 0.4);
     this.syncFlakes(this.leaves, match.weather === 'leaves', dt, 0.8, 1.2);
     this.syncSprinklers(!!match.sprinklers);
-    this.syncDoor(match, dt);
+    this.syncDoor(match, dt, leaving);
   }
 
   // Tür weich auf- und zuschwingen (Glättung hier, Ziel aus der reinen Funktion in reactions.js).
-  syncDoor(match, dt) {
+  syncDoor(match, dt, leaving) {
     if (!this.door) return;
-    const target = boardDoorTarget(boardDoorPeople(match), match.pitch.halfWidth);
+    const people = match.pitch.id === 'halle' ? boardDoorPeople(match) : []; // im Hof kommen Besucher nicht durch die Pforte
+    const target = boardDoorTarget(people.concat(leaving), match.pitch.halfWidth, WAY_OUT[match.pitch.id]);
     const k = 1 - Math.exp(-dt * 7);
     this.doorOpen += (target - this.doorOpen) * k;
     if (Math.abs(target - this.doorOpen) < 0.002) this.doorOpen = target;

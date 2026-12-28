@@ -567,6 +567,52 @@ export async function presidentStart(b, shots = process.env.E2E_SHOTS) {
   }
   return ok.done();
 }
+
+// Als Präsident auf dem Handy: Nach dem Abpfiff (auch nach den besten Szenen in 3D) führt ein Knopf zurück ins Vereinsheim (Nutzerhinweis
+// 2026-12-28: Er saß in der Trainerleiste, die es auf der Tribüne nicht gibt). Während des Spiels bleibt die Leiste weg.
+export async function presidentEnd(b, shots = process.env.E2E_SHOTS) {
+  const ok = checker('Präsident auf dem Handy: „Weiter“ nach dem Abpfiff, auch nach den besten Szenen (hoch und quer)');
+  for (const [size, dauer] of [['port', 60], ['land', 60]]) {
+    const p = await page(b, size, { query: `?notitle&debug&dauer=${dauer}` });
+    await p.click('.career button');
+    await p.waitForTimeout(500);
+    await p.click('#creator [data-action="startMode"][data-value="president"]');
+    await p.fill('#cc-first', 'Erika');
+    await p.fill('#cc-last', 'Test');
+    await p.click('#creator [data-action="done"]');
+    await p.waitForTimeout(1500);
+    await click(p, '[data-action="foundClub"]');
+    await p.waitForTimeout(800);
+    await click(p, '.hire [data-action="talk"]');
+    await click(p, '.hire [data-action="sign"]');
+    await p.waitForTimeout(800);
+    if (await p.$('[data-tut="no"]')) await click(p, '[data-tut="no"]');
+    await click(p, '[data-action="onCoach"]');
+    await p.waitForTimeout(2500);
+    ok(await p.evaluate(() => __sl.match.humanTeam === null && document.getElementById('shoutbar').hidden), `${size}: Trainerleiste auf der Tribüne`);
+    await p.evaluate(() => {
+      const { match: m, regie: r } = __sl;
+      while (m.time < m.duration * 0.95 && m.phase !== 'ended') r.next().events.length = 0;
+    });
+    await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 120000 }).catch(() => {});
+    if (await p.$('#end [data-scenes]')) {
+      await click(p, '#end [data-scenes]');
+      await p.waitForTimeout(1000);
+      await click(p, '#replay button');
+      await p.waitForTimeout(500);
+    }
+    if (shots) await p.screenshot({ path: `${shots}/president-end-${size}.png` });
+    const go = p.locator('#shoutbar [data-tap="restart"]');
+    ok(await go.isVisible(), `${size}: kein „Weiter“ auf dem Kreisblatt`);
+    ok(!(await p.locator('#shoutbar [data-tap="menu"], #shoutbar [data-tap="plan"], #shoutbar [data-tap="sub"]').filter({ visible: true }).count()), `${size}: Trainerknöpfe auf dem Kreisblatt`);
+    ok(!(await smallTargets(p, '#shoutbar button')).length, `${size}: „Weiter“ kleiner als 44 px`);
+    await go.tap({ timeout: 5000 }).catch((e) => ok(false, `${size}: „Weiter“ lässt sich nicht antippen (${e.message.split('\n')[0]})`));
+    await p.waitForFunction(() => !document.getElementById('club').hidden, null, { timeout: 30000 }).catch(() => ok(false, `${size}: „Weiter“ führt nicht ins Vereinsheim`));
+    ok(!p.errors.length, `${size}: Fehler ${p.errors.slice(0, 2).join(' | ')}`);
+    await p.context().close();
+  }
+  return ok.done();
+}
 const SIZES_TOUCH = ['port', 'land', 'tiny'];
 
 // Nach dem Traineramt (ROADMAP 11.9): Spielstand im Sommer nach dem Rücktritt laden, „Trainer verpflichten – du wirst
@@ -1272,6 +1318,7 @@ export async function run() {
   if (!ONLY || ONLY.has('managerOnly')) f += await managerOnly(b);
   if (!ONLY || ONLY.has('presidentStart')) f += await presidentStart(b);
   if (!ONLY || ONLY.has('presidentFlow')) f += await presidentFlow(b);
+  if (!ONLY || ONLY.has('presidentEnd')) f += await presidentEnd(b);
   if (!ONLY || ONLY.has('eventFold')) f += await eventFold(b);
   if (!ONLY || ONLY.has('saveAtWhistle')) f += await saveAtWhistle(b);
   if (!ONLY || ONLY.has('pokal')) f += await pokal(b);

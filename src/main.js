@@ -698,6 +698,7 @@ function frame(now) {
       commitCareerMatch();
       // Karrierespiel: Das Menü führt hier nirgends hin (das Ergebnis zählt) – Knopf weg.
       shoutBar.root.classList.toggle('no-menu', !!careerMatch);
+      shoutBar.show(); // auch als Präsident auf der Tribüne: Der Knopf „Weiter“ sitzt in dieser Leiste (ohne ihn käme man auf dem Handy nicht zurück)
       const keys = careerMatch ? tr('<b>Enter</b> weiter ins Vereinsheim', '<b>Enter</b> back to the clubhouse') : undefined;
       const show = () => (clearTimeout(wait), (paper = null), ended === match && mode === 'play' && endScreen.show(ended, { keys, scenes: regie?.bestCount() ?? 0, onScenes: playBest }));
       const hands = MOTION.quiet ? view.hands.until() * 1000 : 0; // Zeit für den Handschlag

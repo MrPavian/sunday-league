@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { tr } from '../../core/i18n.js';
 import { emissiveToon, toon } from '../materials.js';
 import { addLights, box, ground, makeBench, makeGoalFrame } from '../props.js';
-import { GEO } from '../../sim/shelter.js';
+import { GEO, WAY_OUT } from '../../sim/shelter.js';
 import { endWallX } from '../../sim/players.js';
 import { crowdRow, makeSpectator } from '../spectators.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -146,12 +146,12 @@ export function buildHall(root, pitch, rng, scene) {
   return { viewHeight: 12, bounds: { x: hl + 4, z: 2.5 } };
 }
 
-// Bandentür: ein Mesh (Eckenfarben, ein Draw Call) aus Türblatt in Bandenfarbe, drei Scharnieren und einem Griff.
+// Bandentür (und Pforte im Hinterhof, WAY_OUT): ein Mesh (Eckenfarben, ein Draw Call) aus Türblatt in Bandenfarbe, drei Scharnieren und einem Griff.
 // Der Drehpunkt (Gruppe) sitzt am Scharnier links (x = doorX - doorW / 2) in der Bandenlinie; sie schwingt nach außen (+z, weg vom Feld),
 // damit sie nie ins Spielfeld ragt. setOpen(0…1) dreht bis rund 100°.
 const DOOR_ANGLE = 1.75;
 export function buildBoardDoor(pitch) {
-  const g = GEO.hall;
+  const g = WAY_OUT[pitch.id];
   const w = g.doorW - 0.03; // kleine Fuge zur Bande
   const hinge = 0x6b6b6b;
   const parts = [];
@@ -166,8 +166,8 @@ export function buildBoardDoor(pitch) {
     geo.deleteAttribute('uv');
     parts.push(geo);
   };
-  add(w, 0.9, 0.12, 0xf2efe6, 0.015 + w / 2, 0.45, 0); // Türblatt
-  add(w - 0.16, 0.05, 0.125, 0xd9d4c4, 0.015 + w / 2, 0.45, 0); // abgesetzter Querstreifen als Fuge/Füllung
+  add(w, 0.9, 0.12, g.leaf, 0.015 + w / 2, 0.45, 0); // Türblatt
+  add(w - 0.16, 0.05, 0.125, g.trim, 0.015 + w / 2, 0.45, 0); // abgesetzter Querstreifen als Fuge/Füllung
   for (const y of [0.12, 0.45, 0.78]) add(0.07, 0.1, 0.16, hinge, 0.04, y, 0); // Scharniere
   add(0.18, 0.06, 0.18, hinge, 0.015 + w - 0.16, 0.5, 0); // Griff
   const mesh = new THREE.Mesh(mergeGeometries(parts, false), vertexToon());
@@ -176,7 +176,7 @@ export function buildBoardDoor(pitch) {
   mesh.receiveShadow = true;
   mesh.userData.keep = true;
   const pivot = new THREE.Group();
-  pivot.position.set(g.doorX - g.doorW / 2, 0, pitch.halfWidth + 0.1);
+  pivot.position.set(g.doorX - g.doorW / 2, 0, pitch.halfWidth + g.line);
   pivot.add(mesh);
   return {
     group: pivot,
