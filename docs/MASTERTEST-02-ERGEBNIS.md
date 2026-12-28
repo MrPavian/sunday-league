@@ -1,11 +1,12 @@
 # Master-Test, Teil 2: Ergebnis und Mängelliste (ROADMAP 71, Audit Punkt 15)
 
-Geprüft: Version 174 (`5dffd99`). Vergleich: Version 173 (`06c54f0`). Der Test hat nichts am Spiel geändert. Zahlen in Klammern „±“ sind ein
-Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
+Geprüft: Version 174 (`5dffd99`). Vergleich: Version 173 (`06c54f0`). Der Test selbst hat nichts am Spiel geändert; K1, K3 und N2 sind danach
+im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind ein Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
 
 ## Kurz
 
-- Kein Absturz, kein verlorener Spielstand, keine kaputte Zahl in der Karriere. Alle automatischen Prüfungen grün (29 von 29).
+- Kein verlorener Spielstand, keine kaputte Zahl in der Karriere. Alle automatischen Prüfungen grün (29 von 29).
+- Ein seltener Abbruch beim Saisonwechsel (N2), erst beim Beheben von K3 gefunden.
 - Ein schwerer Mangel (Karriere): Die Spielerwelt altert, ohne dass Nachwuchs kommt.
 - Ein mittlerer bis schwerer Mangel (Karriere): Die Gerüchteküche zeigt ab der Kreisliga A eine viel zu niedrige Stärke.
 - Zwei Trainerbefehle schaden auf den kleineren Plätzen, statt zu helfen.
@@ -63,7 +64,8 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
   160 neuen Spielen je Platz): „Nach außen lenken“ kostet im Schnitt 0,47 ± 0,09 Tore je Spiel, „Zentrum zumachen“ in der Halle 0,54 ± 0,17 und auf dem
   Sportplatz 0,84 ± 0,21. Auf dem Großfeld ist „Nach außen lenken“ wirkungslos, „Zentrum zumachen“ hilft dort (Gegnerschüsse −0,9 je Spiel).
 - Wetter: Hitze kostet am meisten Kraft (am Ende rund 10 Punkte weniger), tiefer Boden 3 bis 5 Punkte. Nebel ist reine Optik. Schnee kostet
-  keine zusätzliche Kraft (Mangel W1). @@WETTER2@@
+  keine zusätzliche Kraft (Mangel W1). Auf dem Großfeld fallen im
+  Schnee außerdem 2,95 statt 2,11 Tore (180 Spiele je Lage, 5 Standardfehler). Frost ist unauffällig.
 - Unterzahl: Ein Spieler weniger ab Anpfiff kostet 0,6 Tore (Großfeld) bis 1,4 Tore (Halle), zwei weniger 1,4 bis 2,8. Je kleiner das Feld,
   desto schlimmer. Überraschungssiege bleiben möglich: mit einem Mann weniger 14 bis 26 % Siege, mit zweien 4 bis 17 %. Kein Mangel.
 
@@ -73,14 +75,15 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
 
 | Nr. | Mangel | Beleg | Vorschlag |
 |---|---|---|---|
-| K3 | Spielerwelt altert ohne Nachwuchs. Niemand außerhalb des eigenen Kaders hört auf, keine jungen Spieler kommen nach. | Freie Talente bis 18: Saison 1: 366, Saison 2: 150, ab Saison 3: 0. KI-Kader im Mittel 32 Jahre (Saison 1) → 43 (Saison 14), ältester Erstligaspieler 57. A-Jugend später leer. | Karriereende und junge Nachfolger für alle Spieler außerhalb des eigenen Vereins. **Vom Nutzer beauftragt.** |
+| K3 | Spielerwelt altert ohne Nachwuchs. Niemand außerhalb des eigenen Kaders hört auf, keine jungen Spieler kommen nach. | Freie Talente bis 18: Saison 1: 366, Saison 2: 150, ab Saison 3: 0. KI-Kader im Mittel 32 Jahre (Saison 1) → 43 (Saison 14), ältester Erstligaspieler 57. A-Jugend später leer. | Karriereende und junge Nachfolger für alle Spieler außerhalb des eigenen Vereins. **Behoben.** |
 
 ### Mittel
 
 | Nr. | Mangel | Beleg | Vorschlag |
 |---|---|---|---|
-| K1 | Gerüchteküche zeigt die Grundstärke statt der echten Stärke | echte Stärke in der angezeigten Spanne: 73 % (Freizeitliga), 65 % (Stufe 2), 25 % (Stufe 3), ab Stufe 4 höchstens 1 %; ab Stufe 8 rund 65 Punkte zu niedrig | echte Stärke anzeigen. **Vom Nutzer beauftragt.** |
+| K1 | Gerüchteküche zeigt die Grundstärke statt der echten Stärke | echte Stärke in der angezeigten Spanne: 73 % (Freizeitliga), 65 % (Stufe 2), 25 % (Stufe 3), ab Stufe 4 höchstens 1 %; ab Stufe 8 rund 65 Punkte zu niedrig | echte Stärke anzeigen. **Behoben.** |
 | B2 | Trainerbefehle „Nach außen lenken“ und „Zentrum zumachen“ schaden auf den kleineren Plätzen | zusammen −0,47 ± 0,09 und −0,34 ± 0,09 Tore je Spiel (je 800 Spiele) | Ursache suchen; auf Plätzen ohne Nutzen notfalls nicht anbieten |
+| W1 | Schnee macht das Spiel leichter statt schwerer: keine zusätzliche Kraft, auf dem Großfeld 40 % mehr Tore | Tore 2,11 → 2,95, Schüsse 12,5 → 14,8, Kraft am Ende +1 bis +3 Punkte | Schnee wie tiefen Boden behandeln (Laufen kostet mehr), dann neu messen; zusammen mit W2 |
 | S1 | Spielernamen auf den Kaderkarten unten abgeschnitten | alle Größen | Kartenhöhe anpassen |
 | S11 | Liveticker zeigt „Ausrichtung: undefined“ | bis zur ersten Änderung der Ausrichtung, Deutsch und Englisch | Anzeige trennen vom Schalter |
 | S12 | Zeitung im Hochformat: Noten laufen über die Blätterleiste und aus dem Blatt | 360 und 320 px | Seite wachsen lassen |
@@ -91,6 +94,7 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
 | Nr. | Mangel |
 |---|---|
 | K2 | „Rohdiamant“ ist eine feste Grenze aus der Freizeitliga; ab Stufe 5 ist jeder junge Gast einer |
+| N2 | Saisonwechsel bricht ab, wenn ein Spieler des Relegationsgegners vom Vorjahr in der eigenen A-Jugend steht (schon in 173, selten). **Behoben.** |
 | N1 | Meldungen vom letzten Spiel vor der Winterpause kommen erst in der Woche danach (schon in 173) |
 | S2, S3 | doppelter Trennpunkt in der Kaderzeile, Punkt am Zeilenanfang in der Gerüchteküche |
 | S4, S5, S15 | Bedienhilfen: 29 Farbknöpfe ohne Namen, zwei Listen nicht per Tastatur zu bewegen, Kontrast knapp zu schwach (Tabellenkopf 2,94), einige Knöpfe im Spiel unter 44 px |
@@ -102,7 +106,6 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
 | S13 | Tutorial-Knöpfe „Nein, danke“ und „Tutorial beenden“ kaum lesbar |
 | S14 | Einstellungen erwähnen noch „wer selbst spielt“ |
 | B1 | „Tempo raus: Länger überlegen“ stimmt nicht mehr, die Mannschaft spielt mehr und sicherere Pässe |
-| W1 | Schnee kostet keine zusätzliche Kraft, die Spieler sind danach sogar etwas frischer |
 | W2 | Rasenheizung schützt nur vor der Platzsperre; im Spiel ist der Platz auch in der 1. Liga weiß oder gefroren. Echt ist sie ab der 3. Liga Pflicht, Alternative volles Dach ([DFB-Saisonreport 2023/24](https://www.dfb.de/ePaper/DFB-Saisonreport-3-Liga-202324/51/)) |
 | S16 | Englisch: „8. place“, deutsche Anführungszeichen |
 | R1 | Rechenzeit je Spielschritt auf dem Großfeld 0,07 → 0,10 ms. Im laufenden Spiel nicht spürbar, ein übersprungenes Spiel dauert hier rund 3 statt 2 Sekunden |
@@ -129,3 +132,13 @@ Standardfehler; „gesichert“ heißt mehr als drei Standardfehler.
 
 - Echtes Android-Gerät (macht der Nutzer).
 - Ton nur über die automatischen Tests, nicht mit dem Ohr.
+
+## Danach behoben (Nutzerauftrag „Ok, danach mit Alterung und Gerüchteküche anfangen“)
+
+- **K3 Spielerwelt** (`src/career/renewal.js`): Jede Nummer im Spielerpool durchläuft die Altersspanne ihrer Klasse im Kreis. Wer das Höchstalter
+  überschreitet, hört auf, unter derselben Nummer beginnt ein Nachfolger im Mindestalter: neuer Mensch, gleiche Position, Klasse und Stärke. Wer zum
+  eigenen Verein gehört oder gehörte, bleibt derselbe Mensch. Kein neuer Spielwert. Gemessen in Saison 26: Gegner 18/31/44 Jahre (jüngster, mittlerer,
+  ältester) statt 42/54/68, freie Talente 53 statt 0. Alte Spielstände: Laden ändert nichts, der Wechsel kommt im nächsten Sommer mit einer Meldung.
+- **K1 Gerüchteküche**: Die Spanne liegt jetzt in allen zwölf Ligen um die echte Stärke.
+- **N2**: Beim Aufräumen zählt nur noch der Relegationsgegner der laufenden Saison.
+- Geprüft: zwei Karrieren über 25 Saisons, 58 alte Spielstände über einen Saisonwechsel, 7 neue Tests (`tests/renewal.test.js`), volle Suite.

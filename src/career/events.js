@@ -555,7 +555,7 @@ export const EVENTS = {
               const taken = takenIndices(c);
               const free = getPool().everyone().filter((q) => q.tier === 'gut' && !taken.has(q.poolIndex) && niveauFits(c, q.poolIndex));
               const p = free.length ? free[(c.round * 7 + c.season) % free.length] : null;
-              if (p && joinSquad(c, p.poolIndex, tr('War beim Sommerfest – ich will mitspielen!', 'I was at the summer party – I want to play!'))) return tr(`120 € eingenommen, und ${p.name} will mitspielen!`, `€120 taken, and ${p.name} wants to play!`);
+              if (p && joinSquad(c, p.poolIndex, tr('War beim Sommerfest – ich will mitspielen!', 'I was at the summer party – I want to play!'))) return tr(`120 € eingenommen, und ${playerOf(c, p.poolIndex).name} will mitspielen!`, `€120 taken, and ${playerOf(c, p.poolIndex).name} wants to play!`);
               return tr('120 € eingenommen. Und die Hüpfburg hat überlebt.', '€120 taken. And the bouncy castle survived.');
             },
           },

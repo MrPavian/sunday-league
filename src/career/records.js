@@ -68,7 +68,7 @@ export function matchRecords(c, gf, ga, oppName) {
       r.seasonGoals = { goals: g, name: lastName(c, idx), season: c.season };
     }
   }
-  const others = (idx) => Math.max(0, ...squad.filter((j) => j !== idx).map((j) => allTime(c, j)), ...Object.values(c.formers ?? {}).map((f) => f.goals ?? 0));
+  const others = (idx) => Math.max(0, ...squad.filter((j) => j !== idx).map((j) => allTime(c, j)), ...Object.values(c.formers ?? {}).map((f) => f.goals ?? 0), ...(c.formersPast ?? []).map((f) => f.goals));
   const leader = squad.reduce((a, idx) => (!a || allTime(c, idx) > allTime(c, a) ? idx : a), null);
   if (leader != null) {
     const n = allTime(c, leader), name = lastName(c, leader);

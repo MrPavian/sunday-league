@@ -267,7 +267,7 @@ export const STORIES = {
         const tier = Object.entries(w).find(([, x]) => (r -= x) < 0)?.[0] ?? 'gut';
         for (let i = 0; i < 400; i++) {
           const p = pool.get(rng.int(0, pool.size - 1));
-          if (!taken.has(p.poolIndex) && p.age >= 29 && p.age <= 38 && p.tier === tier && niveauFits(c, p.poolIndex)) return { s: p.poolIndex };
+          if (!taken.has(p.poolIndex) && p.tier === tier && playerOf(c, p.poolIndex).age >= 29 && playerOf(c, p.poolIndex).age <= 38 && niveauFits(c, p.poolIndex)) return { s: p.poolIndex };
         }
         return null;
       },

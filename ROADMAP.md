@@ -1199,6 +1199,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Mitspieler im Strafraum, wie auf dem Großfeld. Tordifferenz −0,52 → −0,17 je Spiel (480 Duelle).
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
+    **Erledigt 2026-12-28** (Version 174): Ergebnis und Mängelliste in `docs/MASTERTEST-02-ERGEBNIS.md`. Behoben: Spielerwelt erneuert sich,
+    Gerüchteküche, Abbruch beim Saisonwechsel. Die übrigen Mängel nach Nutzerentscheid.
 69. **Fertigstellung festlegen** (S, Nutzerentscheid 2026-12-22: ganz am Ende, wenn alles andere durch ist): eine Seite mit drei
     Listen – muss noch rein, wird poliert, fällt weg –, der Nutzer entscheidet Punkt für Punkt. Bis dahin wächst die Roadmap nur,
     nirgends steht, wann das Spiel fertig ist. Dazu gehören auch die ausgeschalteten Schalter ohne Wirkung (Audit Realism 2.0).

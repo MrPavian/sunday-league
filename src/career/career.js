@@ -31,7 +31,7 @@ import { EXTRA_CLUBS, HUMAN_CLUB_DEFAULT, LEAGUES, leagueClubs, maxLevel } from 
 import { blockText, championWaives, promotionBlock } from './license.js';
 import { cpuMoves, ensureLeagues, membersOf, movesNotes, syncOwnLeague } from './pyramid.js';
 import { leagueTitle, localizeClubs, localized, VERBAENDE } from './verband.js';
-import { autoRelegation, nextRelegationPitch, relegationNeeded, relegationOutcome, relegationWeek } from './relegation.js';
+import { autoRelegation, nextRelegationPitch, relegationNeeded, relegationOf, relegationOutcome, relegationWeek } from './relegation.js';
 import { applyPubToTeam } from './pub.js';
 import { rollInjuries } from './injuries.js';
 import { afterMatchFitness, backFromInjury, fitnessOf, weeklyFitness } from './fitness.js';
@@ -53,7 +53,7 @@ import { applyCards, banGames, banReason, isBanned, resetYellows, tickBans } fro
 import { book, closeSeasonFinances, initFinances, KIT_COST, makeOffers, matchFinances, UPPER_FANS, weeklyFinances } from './finances.js';
 
 import { nameEditionFor, nameLocaleOf } from '../data/names.js';
-import { tierWeightsFor } from '../data/tiers.js';
+import { tierById, tierWeightsFor } from '../data/tiers.js';
 import { agedLook, setNameLocale, setNameRegion } from '../data/origins.js';
 import { kitPrice, useKitDeal } from './outfitter.js';
 import { monthlyCoachAward, seasonCoachAward } from './coachawards.js';
@@ -70,6 +70,7 @@ import { abandonSummerCup } from './tournament.js';
 import { coachOf, afterMatchVoice, deliverNews, grudgeMatch, preMatchVoice } from './opponents.js';
 import { midSeasonReport, seasonGoalVerdict, setSeasonGoal } from './board.js';
 import { relsMap } from '../sim/bonds.js';
+import { generationOf, renewWorld } from './renewal.js';
 import { memoryAfterMatch, placeFormers, preMatchMemories, rememberArrival, rememberDeparture, tagStories } from './memory.js';
 import { matchStories, trackScoring } from './storylines.js';
 import { afterMatchFriends } from './friends.js';
@@ -162,7 +163,14 @@ export const youthNiveau = (career) => {
   return Math.max(1, lv > 8 ? lv - 2 : lv - 1);
 };
 export const poolPlayer = (index) => CUSTOM.get(index) ?? getPool().get(index);
-const rawPlayer = (career, idx) => career.custom?.[idx] ?? poolPlayer(idx);
+// Pool-Spieler dieser Karriere ohne Entwicklung und mit Grundalter: der erste unter dieser Nummer oder ein Nachfolger (renewal.js).
+export const rawPlayer = (career, idx) => {
+  const p = career.custom?.[idx] ?? poolPlayer(idx);
+  const gen = idx < CUSTOM_BASE ? generationOf(career, p) : 0;
+  if (!gen) return p;
+  const [lo, hi] = tierById(p.tier).age;
+  return getPool().heir(idx, gen, p.age - gen * (hi - lo + 1) + career.season - 1);
+};
 
 
 // Spieler, wie er in dieser Karriere gerade ist: Pool-Grundwerte plus
@@ -485,11 +493,14 @@ export function nextSeason(career) {
     for (const c of clubs) for (const idx of c.squad) career.players[idx] ??= freshRecord();
   }
   // Der Relegationsgegner verlässt den Spielstand wieder.
-  if (career.relegation) for (const idx of career.relegation.opponent.squad) if (!clubs.some((c) => c.squad.includes(idx))) delete career.players[idx];
+  // Nur der aus dieser Saison: Ein älterer Gegner steht noch im Stand, seine Spieler können längst in der eigenen A-Jugend sein.
+  for (const idx of relegationOf(career)?.opponent.squad ?? []) if (!clubs.some((c) => c.squad.includes(idx))) delete career.players[idx];
   if (career.flags) Object.assign(career.flags, { summerfest: false, anniversary: false });
   seasonPersonal(career, pos);
   seasonPrivat(career); // Unterhalt, Wirkung des Trainertypus (privat.js)
   if (career.arcs) career.arcs = career.arcs.filter((a) => a.id !== 'bruder'); // neuer Spielplan
+  const renewed = renewWorld(career, clubs, { poolPlayer, playerOf, freshRecord }); // Karriereende und Nachfolger außerhalb des eigenen Vereins (renewal.js)
+  if (renewed) sagaNotes.push(renewed);
   Object.assign(career, {
     level: newLevel,
     league: leagueTitle(career, newLevel),
@@ -520,7 +531,7 @@ export function nextSeason(career) {
   for (const n of career.sponsorNotes ?? []) note(n);
   career.sponsorNotes = [];
   for (const r of retired) note(tr(`Abschied: ${r.name} (${r.age}) hört auf – ${r.apps} Spiele, ${r.goals} Tore. Bleibt uns erhalten als ${r.role}.`, `Farewell: ${r.name} (${r.age}) is retiring – ${r.apps} games, ${r.goals} goals. Staying on as ${r.role}.`));
-  for (const idx of leaving) note(tr(`${poolPlayer(idx).name} war zu alt für die A-Jugend und ist zum Nachbarn gewechselt.`, `${poolPlayer(idx).name} was too old for the U19s and has moved to a neighbouring club.`));
+  for (const idx of leaving) note(tr(`${playerOf(career, idx).name} war zu alt für die A-Jugend und ist zum Nachbarn gewechselt.`, `${playerOf(career, idx).name} was too old for the U19s and has moved to a neighbouring club.`));
   if (heir) note(heir);
   if (intake.length) note(tr(`Neuer Jahrgang in der A-Jugend: ${intake.map((idx) => playerOf(career, idx).name).join(', ')}.`, `New intake in the U19s: ${intake.map((idx) => playerOf(career, idx).name).join(', ')}.`));
   // Trainingsbericht aus der Saisonvorbereitung in die Gruppe.
@@ -906,7 +917,7 @@ function makeRumors(career, rng, count = 3, exclude = []) {
     const tier = weighted(rng, arrivalTiers(career, 'geruecht'));
     const list = pool.byTier(tier).filter((p) => niveauFits(career, p.poolIndex));
     for (let attempt = 0; attempt < 30; attempt++) {
-      const p = rng.pick(list);
+      const p = playerOf(career, rng.pick(list).poolIndex); // echte Stärke mit Liga-Aufschlag (Master-Test K1), heutiger Spieler
       if (taken.has(p.poolIndex) || rumors.some((r) => r.idx === p.poolIndex)) continue;
       const spread = 6 + Math.floor(rng.next() * 6);
       const shift = Math.floor(rng.next() * spread);
@@ -930,7 +941,7 @@ export function addRumor(career, rng, source) {
   const taken = takenIndices(career);
   const list = pool.byTier(weighted(rng, arrivalTiers(career, 'wirt'))).filter((p) => niveauFits(career, p.poolIndex, true));
   for (let attempt = 0; attempt < 40; attempt++) {
-    const p = rng.pick(list);
+    const p = playerOf(career, rng.pick(list).poolIndex);
     if (taken.has(p.poolIndex) || w.rumors.some((r) => r.idx === p.poolIndex)) continue;
     const spread = 5 + Math.floor(rng.next() * 4);
     const shift = Math.floor(rng.next() * spread);
@@ -983,7 +994,7 @@ export function migrateCareer(career) {
 
 // Wie hoch sind die Chancen, dass jemand zusagt?
 export function recruitChance(career, rumor) {
-  const p = poolPlayer(rumor.idx);
+  const p = rawPlayer(career, rumor.idx);
   const club = humanClub(career);
   const rows = table(career);
   const rank = rows.findIndex((r) => r.club.human) + 1;
@@ -998,7 +1009,7 @@ export function recruitChance(career, rumor) {
     // Ex-Profis wollen keinen Rummel, aber eine gute Truppe.
     if (played && rank === 1) chance -= 0.15;
     if (career.flags?.pressWeeks > 0) chance -= 0.15; // Kreisblatt-Rummel
-    const goodVibes = club.squad.some((idx) => ['teamchemie', 'anfuehrer'].some((t) => poolPlayer(idx).traits.includes(t)));
+    const goodVibes = club.squad.some((idx) => ['teamchemie', 'anfuehrer'].some((t) => rawPlayer(career, idx).traits.includes(t)));
     if (goodVibes) chance += 0.12;
   }
   return Math.max(0.05, Math.min(0.95, chance));
@@ -1020,7 +1031,7 @@ export const talkRumor = (career, i) => startTalk(career, career.week?.rumors[i]
 export function argueRumor(career, i, arg) {
   const r = career.week?.rumors[i];
   if (!r) return null;
-  return pickArgument(career, r, arg, { player: poolPlayer(r.idx), idx: r.idx, baseChance: recruitChance(career, r), join: () => joinSquad(career, r.idx, tr('Bin dabei!', 'I am in!')) });
+  return pickArgument(career, r, arg, { player: rawPlayer(career, r.idx), idx: r.idx, baseChance: recruitChance(career, r), join: () => joinSquad(career, r.idx, tr('Bin dabei!', 'I am in!')) });
 }
 
 // Neuer Spieler kommt in den Kader, die Gruppe erfährt es sofort.
@@ -1053,7 +1064,7 @@ export function recruit(career, i) {
   const club = humanClub(career);
   if (!r || r.status !== 'open' || w.actions <= 0 || coachAway(career)) return null;
   if (club.squad.length >= maxSquad(career)) return 'full';
-  const p = poolPlayer(r.idx);
+  const p = rawPlayer(career, r.idx);
   const rng = createRng(hashSeed(career.seed, career.season, career.round, r.idx, 13));
   w.actions--;
   if (rng.chance(recruitChance(career, r))) {
@@ -1283,7 +1294,7 @@ const copyPlayer = (p) => ({ ...p, attrs: { ...p.attrs }, traits: [...p.traits],
 
 function helperOf(career, club, idx) {
   const mate = rawPlayer(career, club.squad[idx % club.squad.length]);
-  return { ...copyPlayer(poolPlayer(idx)), helperFor: mate.name.split(' ')[0] };
+  return { ...copyPlayer(rawPlayer(career, idx)), helperFor: mate.name.split(' ')[0] };
 }
 
 export function teamForMatch(career, club, format, availability, rng) {
