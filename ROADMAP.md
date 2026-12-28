@@ -1289,7 +1289,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
   Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren, Feinheiten der Prämienverteilung.
 - Nationalteams (11.17 Punkt 14): Stimmung, ausländische Schiedsrichter; Qualifikation anderer Verbände über zwei Saisons;
   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
-- Regelwerke (11.17): höchstens neun Ersatzspieler in der 1./2. Liga (nur Sekundärquelle); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist so, `career.js` unavailable);
+- Regelwerke (11.17): höchstens neun Ersatzspieler in der 1./2. Liga (nur Sekundärquelle); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
   Zeitstrafen unterhalb der Oberliga; Gruppenregeln der übrigen Kontinentalturniere.
 - Sommerturnier in einer eigenen Vorbereitungswoche (11.10) (prüfen).
 
