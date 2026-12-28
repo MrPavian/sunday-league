@@ -13,7 +13,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank ✅ 2026-12-28, 79 Lebenswege.
 2. **Kleine Reste:** Abschnitte 2 und 3 dieser Datei (Geld-Punkte nur mit Quelle).
 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 80 Leute am Spielfeldrand, 76 Tablet.
-4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen.
+4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen, 82 Bessere Stimmen (Nutzerentscheid: warten, bis der Punkt dran ist).
 5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
 6. **Zum Schluss:** 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
 
@@ -1356,7 +1356,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     d. **Englisch:** gleiches Verfahren mit dem englischen Vorbild [tiny-voca](https://github.com/n4ze3m/tiny-voca) (Apache-2.0, Datensatz CC BY 4.0: Namensnennung).
     e. **Laden:** erst bei Bedarf, nicht beim Start; Größe der App (heute 6,2 MB) im Blick. Abschaltbar wie bisher, fehlt eine Datei, bleibt die Einblendung.
     f. **Kennzeichnung:** Hinweis „Stimmen KI-erzeugt“ und Lizenzangaben bei den Mitwirkenden; das unhörbare Wasserzeichen des Modells bleibt drin.
-    Vor dem Bau: Hörprobe vom 2026-12-28 (acht Zurufe, fünf Durchsagen) vom Nutzer beurteilen lassen – besonders, ob die Rufe wirklich gerufen klingen.
+    g. **Verschiedene Stimmen:** aus den zwei Grundstimmen durch Klangfarbe (Körpergröße), Tonhöhe, Tempo und Stimmung. Ausprobiert mit zehn Spielern
+       (tief, kräftig, jung, hektisch, meckernd, ruhig, zwei Spielerinnen …) und vier Sprechern (älterer Herr, Stimmungsmacher, seriös, Sprecherin): Grundton
+       138 bis 343 Hz. Passend zu Alter und Typ des Spielers, Sprecher je Verein und Liga.
+    Hörprobe vom 2026-12-28 (acht Zurufe, fünf Durchsagen): Nutzer „Stimmen sind so besser“.
 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
     Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten
