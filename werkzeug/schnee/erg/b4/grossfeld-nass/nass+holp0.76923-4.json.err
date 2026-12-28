@@ -1,0 +1,8 @@
+file:///tmp/claude-0/s/856900208832/scratchpad/w/schnee/nass.mjs:20
+      if (e.type === 'shot') { z.schuesse++; const p = m.players.find((q) => q.id === e.playerId); const d = Math.hypot(pitch.halfLength - Math.abs(p.pos.x), p.pos.z); z.abstand += d; if (d < 12) z.schussNah++; if (m.time - wechsel < 6) z.nachVerlust++; }
+                                                                                                                                                      ^
+
+TypeError: Cannot read properties of undefined (reading 'pos')
+    at file:///tmp/claude-0/s/856900208832/scratchpad/w/schnee/nass.mjs:20:151
+
+Node.js v22.24.0

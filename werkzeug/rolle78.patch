@@ -1,0 +1,506 @@
+diff --git a/ROADMAP.md b/ROADMAP.md
+index ddc98cb..db8b966 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1142,6 +1142,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     c. **Zu klären:** Reicht die Startkasse für den ersten Trainer (alle Schwierigkeitsgrade)? Alter und Angaben zur Person des Präsidenten,
+        Einführung und Tipps für die Rolle, Abwahl schon in der ersten Saison, Rückweg auf die Trainerbank (`clubchange.js`).
+     d. **Prüfen:** je Rolle eine ganze Saison durchspielen, Spielstand laden, Deutsch und Englisch, alte Spielstände unverändert.
++    ✅ **Gebaut 2026-12-28** (`personal.js` `startedAsPresident`, `president.js` `firstHire`, `CoachCreator.js`, `CoachHire.js`, `Tutorial.js`,
++    Test `startpraesident`): dritte Karte „Präsident“; nach der Gründung kommen gleich drei Bewerber, die Startkasse reicht in allen
++    Schwierigkeitsgraden (60 Karrieren gerechnet). Keine alte Ära, eigene Texte und Einführung. Wer als Präsident begonnen hat und abgewählt
++    wird, führt auch den neuen Verein als Präsident. Alter wie beim Trainer 25 bis 70 (Spielwert).
+ 79. **Lebenswege: Abschied, Krankheit, Sportinvalidität, Psyche** (L, Nutzerwunsch 2026-12-27; nach der Alterung aus dem Master-Test):
+     Menschen im Verein werden alt, krank und sterben auch einmal. Selten, ruhig erzählt, und der Verein hält zusammen.
+     **Gibt es schon:** sieben Verletzungsarten bis zum Kreuzbandriss, danach Sportinvalidität mit neuem Amt im Verein (`injuries.js`,
+diff --git a/scripts/e2e/modes.mjs b/scripts/e2e/modes.mjs
+index 4607a83..bb77e14 100644
+--- a/scripts/e2e/modes.mjs
++++ b/scripts/e2e/modes.mjs
+@@ -504,7 +504,7 @@ export async function managerOnly(b, shots = process.env.E2E_SHOTS) {
+     const p = await page(b, size, { query: '?notitle&debug' });
+     await p.click('.career button');
+     await p.waitForTimeout(500);
+-    ok((await p.$$('#creator [data-action="startMode"]')).length === 2, `${size}: zwei Startmodi fehlen`);
++    ok((await p.$$('#creator [data-action="startMode"]')).length === 3, `${size}: drei Startrollen fehlen`);
+     ok(await p.evaluate(() => document.querySelector('#creator [data-action="startMode"][data-value="player"]').getAttribute('aria-pressed') === 'true'), `${size}: Spielertrainer ist nicht Vorgabe`);
+     if (shots) await p.screenshot({ path: `${shots}/choice-${size}-player.png` });
+     await p.click('#creator [data-action="startMode"][data-value="coachOnly"]');
+@@ -536,6 +536,37 @@ export async function managerOnly(b, shots = process.env.E2E_SHOTS) {
+   }
+   return ok.done();
+ }
++
++// Karrierestart als Präsident (ROADMAP 78): nach der Gründung gleich drei Bewerber, danach Präsidium und Platz auf der Tribüne.
++export async function presidentStart(b, shots = process.env.E2E_SHOTS) {
++  const ok = checker('Karrierestart als Präsident: Verein gründen, ersten Trainer einstellen, Spiel von der Tribüne');
++  for (const size of ['port', 'land']) {
++    const p = await page(b, size, { query: '?notitle&debug' });
++    await p.click('.career button');
++    await p.waitForTimeout(500);
++    await p.click('#creator [data-action="startMode"][data-value="president"]');
++    await p.waitForTimeout(300);
++    ok(!(await p.$('#creator button.style[data-action="style"]')), `${size}: Spielertyp trotz „Präsident"`);
++    ok(!(await hScroll(p)), `${size}: seitliches Scrollen im Editor`);
++    await p.fill('#cc-first', 'Erika');
++    await p.fill('#cc-last', 'Test');
++    await p.click('#creator [data-action="done"]');
++    await p.waitForTimeout(1500);
++    await click(p, '[data-action="foundClub"]');
++    await p.waitForTimeout(800);
++    ok((await p.$$('.hire [data-action="talk"]')).length === 3, `${size}: nach der Gründung fehlen die drei Bewerber`);
++    if (shots) await p.screenshot({ path: `${shots}/president-${size}.png` });
++    await click(p, '.hire [data-action="talk"]');
++    await click(p, '.hire [data-action="sign"]');
++    await p.waitForTimeout(800);
++    const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('sunday-league:career')));
++    ok(saved.coach.office === 'president' && !!saved.hired?.name, `${size}: kein Präsident oder kein Trainer im Spielstand`);
++    ok(/Tribüne/.test(await p.evaluate(() => document.querySelector('[data-action="onCoach"]')?.textContent ?? '')), `${size}: Knopf „von der Tribüne" fehlt`);
++    ok(!p.errors.length, `${size}: Fehler ${p.errors.slice(0, 2).join(' | ')}`);
++    await p.context().close();
++  }
++  return ok.done();
++}
+ const SIZES_TOUCH = ['port', 'land', 'tiny'];
+ 
+ // Nach dem Traineramt (ROADMAP 11.9): Spielstand im Sommer nach dem Rücktritt laden, „Trainer verpflichten – du wirst
+@@ -1239,6 +1270,7 @@ export async function run() {
+   if (!ONLY || ONLY.has('homeViews')) f += await homeViews(b);
+   if (!ONLY || ONLY.has('clubSetup')) f += await clubSetup(b);
+   if (!ONLY || ONLY.has('managerOnly')) f += await managerOnly(b);
++  if (!ONLY || ONLY.has('presidentStart')) f += await presidentStart(b);
+   if (!ONLY || ONLY.has('presidentFlow')) f += await presidentFlow(b);
+   if (!ONLY || ONLY.has('eventFold')) f += await eventFold(b);
+   if (!ONLY || ONLY.has('saveAtWhistle')) f += await saveAtWhistle(b);
+diff --git a/src/career/clubchange.js b/src/career/clubchange.js
+index c99bfb1..ce90a84 100644
+--- a/src/career/clubchange.js
++++ b/src/career/clubchange.js
+@@ -14,7 +14,7 @@ import { clubById, humanClub, migrateCareer, proMap, roundRobin, seasonOver, squ
+ import { EXTRA_CLUBS, LEAGUES, maxLevel } from './clubs.js';
+ import { leagueTitle, localized } from './verband.js';
+ import { ensureContracts } from './contracts.js';
+-import { isPresident } from './personal.js';
++import { isPresident, startedAsPresident } from './personal.js';
+ import { homeUnit } from './finances.js';
+ import { facilities } from './facilities.js';
+ import { setSeasonGoal } from './board.js';
+@@ -68,7 +68,9 @@ function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1
+   for (const k of CLUB_FLAGS) delete c.flags?.[k];
+   if (c.cpuCoaches) delete c.cpuCoaches[neu.id];
+   if (c.coach) {
+-    delete c.coach.office; // wieder an der Linie (auch nach der Abwahl als Präsident)
++    // Wer als Präsident begonnen hat, bleibt es auch beim neuen Verein und sucht dort einen Trainer; sonst wieder an die Linie.
++    if (startedAsPresident(c) && isPresident(c)) c.coach.presidentSince = c.season;
++    else delete c.coach.office;
+     c.coach.clubSince = c.season;
+   }
+   c.founded = 1900 + ((c.seed ?? 0) + [...neu.id].reduce((s, ch) => s + ch.charCodeAt(0), 0)) % 110;
+@@ -80,7 +82,9 @@ function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1
+   const b = board(c);
+   Object.assign(b, { trust: TRUST.newClub, warned: false, ultimatum: null, losses: 0, fired: null, votes: b0.votes ?? [] });
+   clubChanged(c, oldLevel, reason); // neuer Vertrag, Umzug oder Pendeln (privat.js)
+-  chronicle(c, tr(`Neuer Verein: ${neu.name} übernimmt den Trainer von ${old.name}.`, `New club: ${neu.name} take over the manager from ${old.name}.`));
++  chronicle(c, isPresident(c)
++    ? tr(`Neuer Verein: ${neu.name} holt den Präsidenten von ${old.name}.`, `New club: ${neu.name} bring in the president of ${old.name}.`)
++    : tr(`Neuer Verein: ${neu.name} übernimmt den Trainer von ${old.name}.`, `New club: ${neu.name} take over the manager from ${old.name}.`));
+   if (!seasonOver(c)) {
+     c.week = null;
+     ensureContracts(c); // Profiverein: die Spieler haben schon Verträge (keine Meldung „erster Vertrag“)
+@@ -184,7 +188,7 @@ const welcomeText = (c, neu, reason, down = false) => (down
+   : reason === 'summer'
+     ? tr(`Willkommen bei ${neu.name} in der ${c.league}! Neuer Verein, neue Kabine – der Vorstand erwartet viel von dir.`, `Welcome to ${neu.name} in the ${c.league}! New club, new dressing room – the board expects a lot from you.`)
+     : null);
+-const news = (c, old, neu) => (c.pendingNews ??= []).push(tr(`Kreisblatt: Der Trainer von ${old.name} wechselt zu ${neu.name}.`, `District Gazette: the ${old.name} manager moves to ${neu.name}.`));
++const news = (c, old, neu) => (c.pendingNews ??= []).push(tr(`Kreisblatt: Der Trainer von ${old.name} wechselt zu ${neu.name}.`, `District Gazette: the ${old.name} ${isPresident(c) ? 'president' : 'manager'} moves to ${neu.name}.`));
+ 
+ // Hook (hooks.js): Saisonwechsel – eine angenommene Sommer-Anfrage wird jetzt wirksam.
+ export function nextSeason(c) {
+diff --git a/src/career/personal.js b/src/career/personal.js
+index ec983bc..d01a792 100644
+--- a/src/career/personal.js
++++ b/src/career/personal.js
+@@ -37,9 +37,11 @@ export const coachAway = (c) => (c.coach?.awayWeeks ?? 0) > 0;
+ export const trainingLocked = (c) => coachAway(c) || (c.coach?.noTraining ?? 0) > 0;
+ export const isCoach = (c, idx) => idx != null && c.coach?.idx === idx;
+ // Startmodus (ROADMAP 11.9): 'player' = Spielertrainer (alte Spielstände), 'coachOnly' = Nur Trainer ohne eigene Spielerfigur im Kader.
++// Wer als Präsident beginnt (ROADMAP 78), ist ebenfalls 'coachOnly' und sitzt von Anfang an im Präsidium (startedAsPresident).
+ export const coachMode = (c) => c.coach?.mode ?? 'player';
+ // Nach dem Traineramt: Der eigene Mensch sitzt im Präsidium, ein eingestellter Trainer steht an der Linie (president.js).
+ export const isPresident = (c) => c.coach?.office === 'president';
++export const startedAsPresident = (c) => !!c.coach?.bornPresident;
+ 
+ export function adjustPatience(c, d) {
+   if (c.coach) c.coach.patience = clamp100(c.coach.patience + d);
+@@ -159,7 +161,7 @@ export function initCoach(career, input = null) {
+     const children = (input.children ?? []).slice(0, 3).map((k) => ({ name: k.name || 'Kind', age: Math.max(0, Math.min(25, Math.round(k.age ?? 5))), sex: k.sex === 'w' ? 'w' : 'm', idx: null }));
+     career.coach = {
+       idx,
+-      mode: input.mode === 'coachOnly' ? 'coachOnly' : 'player',
++      mode: input.mode === 'coachOnly' || input.mode === 'president' ? 'coachOnly' : 'player',
+       custom: true,
+       first: input.first,
+       last: input.last,
+@@ -174,6 +176,7 @@ export function initCoach(career, input = null) {
+       awayWeeks: 0,
+       noTraining: 0,
+       flags: {},
++      ...(input.mode === 'president' && { office: 'president', bornPresident: true, presidentSince: 1 }), // den ersten Trainer stellt er selbst ein (president.js)
+     };
+     // Nur Trainer: Die Figur existiert (Name, Aussehen, Alter), steht aber nie im Kader – wie nach den Schuhen an den Nagel.
+     if (career.coach.mode !== 'coachOnly') club.squad.push(idx);
+diff --git a/src/career/president.js b/src/career/president.js
+index d8c66a5..4700308 100644
+--- a/src/career/president.js
++++ b/src/career/president.js
+@@ -23,7 +23,7 @@ import { adjustMood } from './events.js';
+ import { book } from './finances.js';
+ import { coachPlaying, hangUpBoots, legacy } from './legacy.js';
+ import { COACH5 } from './opponents.js';
+-import { isPresident } from './personal.js';
++import { coachName, isPresident, startedAsPresident } from './personal.js';
+ import { chronicle } from './sagas.js';
+ import { promoteProspect } from './youth.js';
+ 
+@@ -41,6 +41,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+ 
+ export const hasCoach = (c) => !!c.hired;
+ export const vacant = (c) => isPresident(c) && !c.hired;
++// Als Präsident begonnen (ROADMAP 78) und noch nie einen Trainer eingestellt: Es gibt keine Trainerzeit, die zu Ende geht.
++export const firstHire = (c) => vacant(c) && startedAsPresident(c) && !c.hiredCount;
+ export const hiredAge = (c) => (c.hired ? c.hired.age + Math.max(0, (c.season ?? 1) - c.hired.since) : null);
+ export const weeklySalary = (c) => c.hired?.salary ?? 0;
+ export const severance = (c) => (c.hired ? Math.round(c.hired.salary * SEVERANCE_WEEKS) : 0);
+@@ -207,6 +209,7 @@ export function appointCoach(c, cand) {
+   const L = legacy(c);
+   const first = !isPresident(c);
+   if (first && !L.choosing) return { ok: false, reason: 'notchoosing' }; // erst Rücktritt bzw. Schuhe-Entscheidung (legacy.js)
++  const opening = firstHire(c);
+   const oldName = first ? becomePresident(c, cand) : null;
+   const fee = hireFee(c, cand);
+   if (fee) book(c, tr(`Handgeld Trainer ${cand.name}`, `Signing-on fee, manager ${cand.name}`), -fee);
+@@ -240,7 +243,9 @@ export function appointCoach(c, cand) {
+     ? tr(`Neue Ära: ${cand.name} (${cand.age}) ist der neue Trainer. ${oldName} sitzt ab jetzt im Präsidium und sieht sich die Spiele von der Tribüne an.`, `New era: ${cand.name} (${cand.age}) is the new manager. ${oldName} now sits in the president's office and watches the games from the stand.`)
+     : tr(`${cand.name} (${cand.age}) ist der neue Trainer.`, `${cand.name} (${cand.age}) is the new manager.`);
+   L.notes.push(text);
+-  (c.pendingNews ??= []).push(first
++  (c.pendingNews ??= []).push(opening
++    ? tr(`Kreisblatt: ${humanClub(c).name} hat einen Trainer. Präsident ${coachName(c)} holt ${cand.name} (${cand.age}), Spielstil „${STYLES[cand.style].label}“. Sein Motto: „${cand.pitch}“`, `District Gazette: ${humanClub(c).name} have a manager. President ${coachName(c)} brings in ${cand.name} (${cand.age}), style "${STYLES[cand.style].label}". His motto: "${cand.pitch}"`)
++    : first
+     ? tr(`Kreisblatt: ${oldName} gibt die Linie ab und führt den Verein als Präsident. Neuer Trainer: ${cand.name} (${cand.age}), Spielstil „${STYLES[cand.style].label}“. Sein Motto: „${cand.pitch}“`, `District Gazette: ${oldName} hands over the touchline and runs the club as president. New manager: ${cand.name} (${cand.age}), style "${STYLES[cand.style].label}". His motto: "${cand.pitch}"`)
+     : tr(`Kreisblatt: ${cand.name} (${cand.age}) ist der neue Trainer.`, `District Gazette: ${cand.name} (${cand.age}) is the new manager.`));
+   chronicle(c, tr(`${cand.name} wird Trainer (Spielstil: ${STYLES[cand.style].label}).`, `${cand.name} becomes manager (style: ${STYLES[cand.style].label}).`));
+diff --git a/src/ui/Clubhouse.js b/src/ui/Clubhouse.js
+index 5f1eea1..23fe69c 100644
+--- a/src/ui/Clubhouse.js
++++ b/src/ui/Clubhouse.js
+@@ -45,7 +45,7 @@ import { resolveEvent } from '../career/events.js';
+ import { legacy, resolveLegacy, stepDown, succeed, successionCandidates } from '../career/legacy.js';
+ import { releaseNumber, setNumber } from '../career/numbers.js';
+ import { acceptNatCoach, declineNatCoach, quitNatCoach, togglePick } from '../career/natcoach.js';
+-import { fireCoach, setPresidentGoal } from '../career/president.js';
++import { fireCoach, firstHire, setPresidentGoal } from '../career/president.js';
+ import { isPresident } from '../career/personal.js';
+ import { askWirt, buyRound, playDart, setTactic, talk } from '../career/pub.js';
+ import { poachKid, setYouthFocus } from '../career/academy.js';
+@@ -239,6 +239,7 @@ export class Clubhouse {
+         this.crestYear = null;
+         this.tab = 'home';
+         this.h.onChange();
++        if (firstHire(this.career)) return this.h.onHireCoach(false); // als Präsident begonnen: gleich den ersten Trainer einstellen
+       } else if (action === 'saveClub') {
+         const res = updateClub(this.career, this.draft);
+         this.clubNote = res === 'nocash' ? tr(`Zu wenig in der Kasse – ein neuer Trikotsatz kostet ${kitPrice(this.career)} €.`, `Not enough in the kitty – a new kit costs €${kitPrice(this.career)}.`) : tr('Bestellt!', 'Ordered!');
+@@ -839,14 +840,14 @@ export class Clubhouse {
+       const answer = (yes) => {
+         if (yes) startTutorial(c);
+         else stopTutorial(c);
+-        this.tab = CLUB_STEPS()[0].tab;
++        this.tab = CLUB_STEPS(c)[0].tab;
+         this.h.onChange();
+         this.render();
+       };
+-      return this.tut.show(OFFER_STEP(), { onNext: () => answer(true), onStop: () => answer(false), nextLabel: tr('Ja, gern', 'Yes, please'), stopLabel: tr('Nein, danke', 'No, thanks') });
++      return this.tut.show(OFFER_STEP(c), { onNext: () => answer(true), onStop: () => answer(false), nextLabel: tr('Ja, gern', 'Yes, please'), stopLabel: tr('Nein, danke', 'No, thanks') });
+     }
+     if (!tutorialActive(c, 'club')) return this.tut.hide();
+-    const steps = CLUB_STEPS();
++    const steps = CLUB_STEPS(c);
+     const i = Math.min(c.tutorial.club, steps.length - 1);
+     this.tut.show(steps[i], {
+       index: i,
+diff --git a/src/ui/CoachCreator.js b/src/ui/CoachCreator.js
+index cef7002..eff8bc1 100644
+--- a/src/ui/CoachCreator.js
++++ b/src/ui/CoachCreator.js
+@@ -29,7 +29,7 @@ export class CoachCreator {
+   constructor(root) {
+     this.root = root;
+     this.data = {
+-      mode: 'player', // 'player' = Spielertrainer, 'coachOnly' = Nur Trainer (keine eigene Spielerfigur im Kader)
++      mode: 'player', // 'player' = Spielertrainer, 'coachOnly' = Trainer, 'president' = Präsident (beide ohne eigene Spielerfigur im Kader)
+       first: '',
+       last: '',
+       age: 32,
+@@ -80,8 +80,8 @@ export class CoachCreator {
+     const { action, value } = t.dataset;
+     const d = this.data;
+     if (action === 'startMode') {
+-      d.mode = value === 'coachOnly' ? 'coachOnly' : 'player';
+-      d.age = Math.max(d.mode === 'coachOnly' ? 25 : 18, Math.min(d.mode === 'coachOnly' ? 70 : 55, d.age)); // Spielertrainer 18–55, Nur Trainer 25–70
++      d.mode = value;
++      d.age = Math.max(d.mode === 'player' ? 18 : 25, Math.min(d.mode === 'player' ? 55 : 70, d.age)); // Spielertrainer 18–55, Trainer und Präsident 25–70
+     } else if (action === 'style') d.style = value;
+     else if (action === 'relation') d.relation = value;
+     else if (action === 'careerLevel') d.difficulty = value;
+@@ -126,10 +126,12 @@ export class CoachCreator {
+       .join('');
+     const swatch = (action, colors, current) =>
+       colors.map((col) => `<button type="button" class="swatch ${current === col ? 'on' : ''}" style="background:${hex(col)}" data-action="${action}" data-value="${col}" aria-label="${tr('Farbe', 'Colour')}"></button>`).join('');
+-    const only = d.mode === 'coachOnly';
++    const only = d.mode !== 'player';
++    const pres = d.mode === 'president';
+     const modes = `<div class="styles modes" role="group" aria-label="${tr('Startmodus', 'Start mode')}">
+         <button type="button" class="style ${!only ? 'on' : ''}" data-action="startMode" data-value="player" aria-pressed="${!only}"><b>${tr('Spielertrainer', 'Player-manager')}</b><span>${tr('Du stehst selbst im Kader (von der KI gesteuert) – mit Karriereende, Kindern und Nachfolge.', 'You are in the squad yourself (AI-controlled) – with career end, children and succession.')}</span></button>
+-        <button type="button" class="style ${only ? 'on' : ''}" data-action="startMode" data-value="coachOnly" aria-pressed="${only}"><b>${tr('Nur Trainer', 'Manager only')}</b><span>${tr('Du stehst nur an der Seitenlinie. Keine eigene Spielerfigur im Kader, keine Einsätze.', 'You only stand on the touchline. No player figure of your own in the squad, no appearances.')}</span></button>
++        <button type="button" class="style ${only && !pres ? 'on' : ''}" data-action="startMode" data-value="coachOnly" aria-pressed="${only && !pres}"><b>${tr('Nur Trainer', 'Manager only')}</b><span>${tr('Du stehst nur an der Seitenlinie. Keine eigene Spielerfigur im Kader, keine Einsätze.', 'You only stand on the touchline. No player figure of your own in the squad, no appearances.')}</span></button>
++        ${this.successor ? '' : `<button type="button" class="style ${pres ? 'on' : ''}" data-action="startMode" data-value="president" aria-pressed="${pres}"><b>${tr('Präsident', 'President')}</b><span>${tr('Du entscheidest über Geld, Ausbau, Sponsoren und Saisonziele und stellst den Trainer ein. Aufstellung und Taktik macht er, du schaust von der Tribüne zu.', 'You decide on money, expansion, sponsors and season targets and hire the manager. He picks the team and the tactics, you watch from the stand.')}</span></button>`}
+       </div>`;
+     const children = d.children
+       .map(
+@@ -147,8 +149,8 @@ export class CoachCreator {
+     const keep = [this.root.scrollTop, panel?.scrollTop ?? 0, document.scrollingElement?.scrollTop ?? 0];
+     this.root.innerHTML = `
+       <div class="club-panel creator">
+-        <h2>${this.successor ? tr('Der neue Trainer', 'The new manager') : only ? tr('Dein Trainer', 'Your manager') : tr('Dein Spielertrainer', 'Your player-manager')}</h2>
+-        <p class="lead">${this.successor ? (only ? tr(`Eine neue Ära beim ${this.successor}. Der Neue steht nur an der Seitenlinie.`, `A new era at ${this.successor}. The new manager stays on the touchline.`) : tr(`Eine neue Ära beim ${this.successor}. Bis 45 spielt der Neue selbst mit.`, `A new era at ${this.successor}. Up to 45, the new manager plays too.`)) : only ? tr('Du trainierst einen Freizeitverein von der Seitenlinie – ohne selbst zu spielen. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club from the touchline – without playing yourself. You choose the club name, kit and crest right after this.') : tr('Du trainierst einen Freizeitverein – und stehst selbst mit auf dem Platz. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club – and play in the team yourself. You choose the club name, kit and crest right after this.')}</p>
++        <h2>${this.successor ? tr('Der neue Trainer', 'The new manager') : pres ? tr('Dein Präsident', 'Your president') : only ? tr('Dein Trainer', 'Your manager') : tr('Dein Spielertrainer', 'Your player-manager')}</h2>
++        <p class="lead">${this.successor ? (only ? tr(`Eine neue Ära beim ${this.successor}. Der Neue steht nur an der Seitenlinie.`, `A new era at ${this.successor}. The new manager stays on the touchline.`) : tr(`Eine neue Ära beim ${this.successor}. Bis 45 spielt der Neue selbst mit.`, `A new era at ${this.successor}. Up to 45, the new manager plays too.`)) : pres ? tr('Du führst einen Freizeitverein vom Präsidium aus. Name, Trikot und Wappen legst du gleich danach fest, dann stellst du den ersten Trainer ein.', 'You run a recreational club from the president\'s office. You choose the name, kit and crest right after this, then you hire the first manager.') : only ? tr('Du trainierst einen Freizeitverein von der Seitenlinie – ohne selbst zu spielen. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club from the touchline – without playing yourself. You choose the club name, kit and crest right after this.') : tr('Du trainierst einen Freizeitverein – und stehst selbst mit auf dem Platz. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club – and play in the team yourself. You choose the club name, kit and crest right after this.')}</p>
+         <h4>${tr('Wie willst du starten?', 'How do you want to start?')}</h4>
+         ${modes}
+         ${this.successor ? '' : `<h4>${tr('Schwierigkeit', 'Difficulty')} <small>– ${tr('später unter Verein → Du umstellbar', 'can be changed later under Club → Me')}</small></h4>
+@@ -211,8 +213,9 @@ export class CoachCreator {
+     // Figur wie im Spiel (render/figurePreview.js); ohne WebGL nur das Porträt.
+     const fig = figurePreviewURL(d.look, PREVIEW_KIT);
+     const figure = fig ? `<img class="cc-figure" src="${fig}" width="120" height="180" alt="${tr('Vorschau deiner Figur', 'Preview of your figure')}">` : '';
+-    if (d.mode === 'coachOnly') {
+-      el.innerHTML = `${figure}<div class="portrait-row">${portraitSVG(d.look, { size: 72, label: tr('Dein Trainer', 'Your manager') })}<div><p><b>${esc(`${d.first || tr('Du', 'You')} ${d.last}`.trim())}</b> · ${d.age}${tr(' J.', ' yrs')}</p><p class="empty">${tr('Als Trainer zählt kein Spielerwert – nur wie du aussiehst und wen du an der Linie spielen lässt.', 'As a manager there is no player rating – only how you look and who you let play.')}</p></div></div>`;
++    if (d.mode !== 'player') {
++      const pres = d.mode === 'president';
++      el.innerHTML = `${figure}<div class="portrait-row">${portraitSVG(d.look, { size: 72, label: pres ? tr('Dein Präsident', 'Your president') : tr('Dein Trainer', 'Your manager') })}<div><p><b>${esc(`${d.first || tr('Du', 'You')} ${d.last}`.trim())}</b> · ${d.age}${tr(' J.', ' yrs')}</p><p class="empty">${pres ? tr('Als Präsident zählt kein Spielerwert – nur wie du aussiehst und wen du als Trainer holst.', 'As a president there is no player rating – only how you look and who you hire as manager.') : tr('Als Trainer zählt kein Spielerwert – nur wie du aussiehst und wen du an der Linie spielen lässt.', 'As a manager there is no player rating – only how you look and who you let play.')}</p></div></div>`;
+       return;
+     }
+     const p = createCoachPlayer({ ...d, first: d.first || tr('Du', 'You'), last: d.last }, this.seed);
+diff --git a/src/ui/CoachHire.js b/src/ui/CoachHire.js
+index 0b85861..c88fca6 100644
+--- a/src/ui/CoachHire.js
++++ b/src/ui/CoachHire.js
+@@ -2,7 +2,7 @@
+ // Danach sitzt man im Präsidium (president.js). Dieselbe Maske dient auch dem Ersatz nach einer Entlassung.
+ import { quote, tr } from '../core/i18n.js';
+ import { STYLES } from '../sim/tactics.js';
+-import { canHire, coachApplicants, haggle, hireFee, interviewAnswer, QUESTIONS, questionLabel } from '../career/president.js';
++import { canHire, coachApplicants, firstHire, haggle, hireFee, interviewAnswer, QUESTIONS, questionLabel } from '../career/president.js';
+ import { esc } from './ds.js';
+ import { portraitSVG } from './portrait.js';
+ import { humanClub } from '../career/career.js';
+@@ -17,7 +17,7 @@ export class CoachHire {
+     root.addEventListener('keydown', (e) => e.stopPropagation());
+   }
+ 
+-  // first: erste Einstellung (man wird Präsident) oder Ersatz (Präsident sucht neuen Trainer)
++  // first: erste Einstellung (man wird Präsident) oder Ersatz (Präsident sucht neuen Trainer).
+   show(career, { onDone, onCancel, first = true } = {}) {
+     this.c = career;
+     this.first = first;
+@@ -72,7 +72,7 @@ export class CoachHire {
+     const shirt = club.kit?.shirt ?? 0x2f6fb5;
+     const body = this.sel == null ? this.list(shirt) : this.interview(this.cands[this.sel], shirt);
+     this.root.innerHTML = `<div class="club-panel creator hire">
+-      <h2>${this.first ? tr('Den neuen Trainer engagieren', 'Hire the new manager') : tr('Neuen Trainer verpflichten', 'Hire a new manager')}</h2>
++      <h2>${firstHire(c) ? tr('Den ersten Trainer einstellen', 'Hire the first manager') : this.first ? tr('Den neuen Trainer engagieren', 'Hire the new manager') : tr('Neuen Trainer verpflichten', 'Hire a new manager')}</h2>
+       ${body}
+     </div>`;
+   }
+@@ -95,7 +95,7 @@ export class CoachHire {
+         </article>`,
+       )
+       .join('');
+-    return `<p class="lead">${this.first ? tr('Du gibst die Linie ab und führst den Verein künftig vom Präsidium aus. Wer soll an der Seitenlinie stehen? Drei Bewerber haben sich gemeldet.', 'You are handing over the touchline and will run the club from the president\'s office. Who should stand on the touchline? Three applicants have come forward.') : tr('Die Stelle ist frei. Drei Bewerber haben sich gemeldet.', 'The post is vacant. Three applicants have come forward.')}</p>
++    return `<p class="lead">${firstHire(this.c) ? tr('Der Verein ist gegründet, die Trainerbank noch leer. Drei Bewerber haben sich gemeldet. Wen holst du?', 'The club is founded, the bench is still empty. Three applicants have come forward. Who do you want?') : this.first ? tr('Du gibst die Linie ab und führst den Verein künftig vom Präsidium aus. Wer soll an der Seitenlinie stehen? Drei Bewerber haben sich gemeldet.', 'You are handing over the touchline and will run the club from the president\'s office. Who should stand on the touchline? Three applicants have come forward.') : tr('Die Stelle ist frei. Drei Bewerber haben sich gemeldet.', 'The post is vacant. Three applicants have come forward.')}</p>
+       <div class="cands">${rows}</div>
+       <p class="t-2">${tr('Kasse', 'Kitty')}: ${euro(Math.round(this.c.cash))}${(this.c.hiredCount ?? 0) > 0 ? tr(' · ab dem zweiten Trainer fällt Handgeld an (zwei Wochenlöhne)', ' · from the second manager on there is a signing-on fee (two weeks\' wages)') : ''}</p>
+       <div class="actions"><button type="button" data-action="cancel">${tr('Zurück', 'Back')}</button></div>`;
+diff --git a/src/ui/Tutorial.js b/src/ui/Tutorial.js
+index 52301e7..4a52a1c 100644
+--- a/src/ui/Tutorial.js
++++ b/src/ui/Tutorial.js
+@@ -5,24 +5,26 @@
+ //           Halbzeit); solange ein Hinweis offen ist, steht das Spiel.
+ // Der Stand liegt im Spielstand (career.tutorial), damit er Neustarts übersteht.
+ import { tr } from '../core/i18n.js';
++import { isPresident } from '../career/personal.js';
+ import { kbdNote } from './ds.js';
+ 
+-export const CLUB_STEPS = () => [
++// Im Präsidium (ROADMAP 78) macht der eingestellte Trainer Aufstellung und Taktik: andere Worte, dieselben Ziele.
++export const CLUB_STEPS = (c) => [
+   { id: 'hub', tab: 'home', target: '.hub-match', title: tr('Willkommen im Vereinsheim', 'Welcome to the clubhouse'), text: tr('Hier unter „Heute“ siehst du die Woche: den nächsten Gegner, was ansteht – und unten den Anpfiff. Jede Woche endet mit dem Spiel.', 'Under "Today" you see the week: the next opponent, what needs doing – and the kick-off at the bottom. Every week ends with the match.') },
+   { id: 'chat', tab: 'chat', target: '.club-rail [data-value="phone"]', title: tr('Handy: die Chatgruppe', 'Phone: the group chat'), text: tr('Hier sagen die Spieler für Sonntag zu oder ab. Manchmal wartet eine Entscheidung – die rote Zahl zeigt sie an.', 'This is where players say yes or no for Sunday. Sometimes a decision is waiting – the red number shows it.') },
+-  { id: 'lineup', tab: 'lineup', target: '.club-rail [data-value="team"]', title: tr('Mannschaft: Aufstellung', 'Squad: line-up'), text: tr('Wer spielt, wer sitzt draußen? Tippe einen Spieler an und dann den Platz, auf den er soll.', 'Who plays, who sits out? Tap a player and then the spot he should go to.') },
+-  { id: 'tactic', tab: 'lineup', part: 'tactic', target: '[data-part="tactic"] .teams-head', title: tr('Taktik', 'Tactics'), text: tr('System, Spielstil und Spielplan. Passt der Stil nicht zur Mannschaft, zeigt es dir die Anzeige.', 'Formation, playing style and game plan. If the style does not suit the team, the indicator tells you.') },
++  { id: 'lineup', tab: 'lineup', target: '.club-rail [data-value="team"]', title: tr('Mannschaft: Aufstellung', 'Squad: line-up'), text: isPresident(c) ? tr('Wer spielt, entscheidet dein Trainer. Hier siehst du, wen er aufstellt.', 'Your manager decides who plays. Here you see who he picks.') : tr('Wer spielt, wer sitzt draußen? Tippe einen Spieler an und dann den Platz, auf den er soll.', 'Who plays, who sits out? Tap a player and then the spot he should go to.') },
++  { id: 'tactic', tab: 'lineup', part: 'tactic', target: '[data-part="tactic"] .teams-head', title: tr('Taktik', 'Tactics'), text: isPresident(c) ? tr('System und Spielstil legt dein Trainer fest. Passt dir das nicht, brauchst du einen anderen Trainer.', 'Your manager sets the formation and playing style. If you do not like it, you need a different manager.') : tr('System, Spielstil und Spielplan. Passt der Stil nicht zur Mannschaft, zeigt es dir die Anzeige.', 'Formation, playing style and game plan. If the style does not suit the team, the indicator tells you.') },
+   { id: 'training', tab: 'training', target: '[data-action="tab"][data-value="training"]', title: tr('Training', 'Training'), text: tr('Trainingsplan und Übungen. Jede Woche hast du nur ein paar Aktionen – überleg, wofür.', 'Training plan and drills. You only have a few actions each week – choose wisely.') },
+   { id: 'transfers', tab: 'transfers', target: '[data-action="tab"][data-value="transfers"]', title: tr('Transfers', 'Transfers'), text: tr('Neue Spieler über die Gerüchteküche und die Suche. Unter „Teams“ findest du Jugend, Frauen und Alte Herren.', 'New players via the rumour mill and the search. Under "Teams" you find the youth, women and old boys.') },
+   { id: 'season', tab: 'table', target: '.club-rail [data-value="season"]', title: tr('Saison', 'Season'), text: tr('Tabelle, Spielplan und Turniere. Das Saisonziel des Vorstands steht oben.', 'Table, fixtures and tournaments. The board\'s season target is at the top.') },
+   { id: 'cash', tab: 'cash', target: '.club-rail [data-value="club"]', title: tr('Verein: Kasse', 'Club: kitty'), text: tr('Einnahmen, Ausgaben, Sponsoren. Ohne Geld kein Ausbau – und keine Fahrt zum Saisonabschluss.', 'Income, spending, sponsors. No money, no upgrades – and no end-of-season trip.') },
+   { id: 'anlage', tab: 'cash', part: 'anlage', target: '[data-part="anlage"] .teams-head', title: tr('Anlage', 'Grounds'), text: tr('Platz pflegen und ausbauen: Duschen, Tribüne, Trainingsplätze, Medizin und mehr. Jeder Ausbau wirkt auf etwas Bestimmtes.', 'Look after the pitch and expand: showers, stands, training pitches, medical and more. Each upgrade affects something specific.') },
+   { id: 'pub', tab: 'pub', target: '.club-rail [data-value="pub"]', title: tr('Kneipe', 'Pub'), text: tr('Am Stammtisch hörst du, was im Ort geredet wird – und manchmal wird hier ein Spieler überredet.', 'At the regulars\' table you hear what the town is saying – and sometimes a player gets talked round here.') },
+-  { id: 'go', tab: 'home', target: '.coach-play', title: tr('Anpfiff', 'Kick-off'), text: tr('Bereit? Mit „Anpfiff – an der Seitenlinie“ stehst du beim Spiel am Rand. Das Tutorial findest du jederzeit in den Einstellungen wieder.', 'Ready? With "Kick-off – on the touchline" you stand at the side of the pitch. You can restart the tutorial any time in the settings.') },
++  { id: 'go', tab: 'home', target: '.coach-play', title: tr('Anpfiff', 'Kick-off'), text: isPresident(c) ? tr('Bereit? Du schaust von der Tribüne zu, an der Linie steht dein Trainer. Das Präsidium findest du unter Verein → Du, das Tutorial jederzeit in den Einstellungen.', 'Ready? You watch from the stand, your manager is on the touchline. You find the president\'s office under Club → Me, and the tutorial any time in the settings.') : tr('Bereit? Mit „Anpfiff – an der Seitenlinie“ stehst du beim Spiel am Rand. Das Tutorial findest du jederzeit in den Einstellungen wieder.', 'Ready? With "Kick-off – on the touchline" you stand at the side of the pitch. You can restart the tutorial any time in the settings.') },
+ ];
+ 
+ // Angebot nach der Gründung (ohne Ziel: Blase in der Mitte).
+-export const OFFER_STEP = () => ({ id: 'offer', target: null, title: tr('Kurze Führung gefällig?', 'Fancy a quick tour?'), text: tr('Erst ein Rundgang durchs Vereinsheim, dann Hinweise beim ersten Spiel an der Seitenlinie. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'First a walk through the clubhouse, then tips during your first match on the touchline. You can stop any time and restart it later in the settings.') });
++export const OFFER_STEP = (c) => ({ id: 'offer', target: null, title: tr('Kurze Führung gefällig?', 'Fancy a quick tour?'), text: isPresident(c) ? tr('Ein Rundgang durchs Vereinsheim. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'A walk through the clubhouse. You can stop any time and restart it later in the settings.') : tr('Erst ein Rundgang durchs Vereinsheim, dann Hinweise beim ersten Spiel an der Seitenlinie. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'First a walk through the clubhouse, then tips during your first match on the touchline. You can stop any time and restart it later in the settings.') });
+ 
+ // m = laufendes Spiel. when: Ab wann der Hinweis kommt (der Reihe nach).
+ export const MATCH_STEPS = () => [
+@@ -37,7 +39,7 @@ export const MATCH_STEPS = () => [
+ export const tutorialState = (c) => c?.tutorial ?? null;
+ // Beim Karrierestart gefragt oder in den Einstellungen neu gestartet: beide Teile von vorn.
+ export function startTutorial(c) {
+-  c.tutorial = { club: 0, match: 0 };
++  c.tutorial = { club: 0, match: isPresident(c) ? 'done' : 0 }; // die Hinweise beim Spiel gelten für die Seitenlinie
+   return c.tutorial;
+ }
+ export function stopTutorial(c, part = null) {
+diff --git a/src/ui/clubhouse/home.js b/src/ui/clubhouse/home.js
+index 636bea9..c7bc182 100644
+--- a/src/ui/clubhouse/home.js
++++ b/src/ui/clubhouse/home.js
+@@ -43,7 +43,7 @@ import { humanTie, pokalClub, pokalDue, pokalWonNow, POKALE, pokalOf, pokalWhen,
+ import { countryName, euroMoney, firstLegOf } from '../../career/europa.js';
+ import { levelName } from '../../career/bundespokal.js';
+ import { MATCH } from '../../sim/match.js';
+-import { coachAway, coachMode, energyLabel, isPresident, patienceLabel, standInName } from '../../career/personal.js';
++import { coachAway, coachMode, energyLabel, isPresident, patienceLabel, standInName, startedAsPresident } from '../../career/personal.js';
+ import { PITCHES } from '../../sim/pitch.js';
+ import { FIT_LOW, fitnessOf, fitnessPct } from '../../career/fitness.js';
+ 
+@@ -174,7 +174,7 @@ export const homeScreens = {
+       w.event && w.event.choice === null ? tr('In der Gruppe wartet eine Entscheidung auf dich.', 'A decision is waiting for you in the group chat.') : '',
+       w.postponed ? `${tr(`Platzsperre: Das Spiel wird am ${nachholLabel(c)} nachgeholt (weniger Zuschauer, mehr Absagen).`, `Pitch closed: the game is replayed on ${nachholLabel(c)} (fewer spectators, more drop-outs).`)} ${button(tr('Trotzdem spielen', 'Play anyway'), { action: 'playAnyway' })}` : '',
+       count('yes') < venue.format ? tr('Zu wenige Zusagen – es hilft jemand aus dem Bekanntenkreis aus.', 'Not enough players – someone from a mate\'s circle will help out.') : '',
+-      vacant(c) ? tr('Trainerstelle vakant – im Präsidium einen neuen Trainer verpflichten.', 'Manager post vacant – hire a new manager from the president\'s office.') : '',
++      vacant(c) ? `${tr('Trainerstelle vakant – der Kapitän stellt auf.', 'Manager post vacant – the captain picks the team.')} ${button(tr('Trainer einstellen', 'Hire a manager'), { action: 'hireCoach' })}` : '',
+       deepGround(w.weather, venue.surface.id) ? tr('Tiefer Boden: Der Ball bleibt im Matsch hängen, das Laufen kostet mehr Kraft.', 'Heavy pitch: the ball sticks in the mud, running costs more energy.') : '',
+       injuredNote(c, club),
+       unfitNote(c, club),
+@@ -507,7 +507,7 @@ export const homeScreens = {
+     const away = (f.away ?? []).map((o) => `<button class="successor" data-action="takeOver" data-value="${o.id}" data-testid="take-over-away"><b>${o.name}</b><small>${tr(`${leagueTitle(c, o.level)} · eine Liga tiefer · Startkasse ${startCash(o.level).toLocaleString('de-DE')} €`, `${leagueTitle(c, o.level)} · one league down · starting kitty €${startCash(o.level).toLocaleString('en-GB')}`)}</small></button>`).join('');
+     return `<div class="fixture-card" data-testid="fired"><p class="label">${f.reason === 'president' ? tr('Abgewählt', 'Voted out') : tr('Entlassen', 'Sacked')}</p>
+       <h3>${tr('Wie geht es weiter?', 'What next?')}</h3>
+-      <p>${tr(`Diese Vereine aus der ${leagueTitle(c, c.level ?? 1)} wollen dich als Trainer. Du übernimmst Kader, Tabellenplatz und Spielplan – Kasse, Anlage und Sponsoren fangen neu an.`, `These clubs from the ${leagueTitle(c, c.level ?? 1)} want you as manager. You take over their squad, league position and fixtures – kitty, grounds and sponsors start afresh.`)}</p>
++      <p>${tr(`Diese Vereine aus der ${leagueTitle(c, c.level ?? 1)} wollen dich als ${startedAsPresident(c) ? 'Präsidenten' : 'Trainer'}. Du übernimmst Kader, Tabellenplatz und Spielplan – Kasse, Anlage und Sponsoren fangen neu an.`, `These clubs from the ${leagueTitle(c, c.level ?? 1)} want you as ${startedAsPresident(c) ? 'president' : 'manager'}. You take over their squad, league position and fixtures – kitty, grounds and sponsors start afresh.`)}</p>
+       ${away ? `<p class="t-2">${tr('Aus der Liga darunter ruft auch einer an: Dort bekommst du einen neuen Kader und einen neuen Spielplan.', 'A club from the league below has called too: there you get a new squad and new fixtures.')}</p>` : ''}
+       <div class="ui-stack">${offers}${away}</div></div>`;
+   },
+diff --git a/tests/startpraesident.test.js b/tests/startpraesident.test.js
+new file mode 100644
+index 0000000..da613cd
+--- /dev/null
++++ b/tests/startpraesident.test.js
+@@ -0,0 +1,91 @@
++import { describe, expect, it } from 'vitest';
++import { createCareer, currentFixtures, currentLineup, finishRound, humanClub, migrateCareer, nextSeason, playerOf, prepareMatch, recordResult, seasonOver, simulateSync } from '../src/career/career.js';
++import { board } from '../src/career/pressure.js';
++import { takeOver } from '../src/career/clubchange.js';
++import { DIFFICULTIES, setDifficulty } from '../src/career/difficulty.js';
++import { legacy } from '../src/career/legacy.js';
++import { isPresident } from '../src/career/personal.js';
++import { appointCoach, canHire, coachApplicants, firstHire, vacant } from '../src/career/president.js';
++import { CLUB_STEPS, startTutorial } from '../src/ui/Tutorial.js';
++
++const input = (mode) => ({ first: 'Uwe', last: 'Brandt', age: 48, relation: 'verheiratet', profession: 'Elektriker', style: 'libero', children: [], mode });
++const start = (seed, mode = 'president') => createCareer({ seed, coach: input(mode) });
++// Kurze Spiele: Geprüft wird der Ablauf der Karriere, nicht das Spiel.
++function playWeek(c) {
++  for (const f of currentFixtures(c)) {
++    const p = prepareMatch(c, f, { duration: 20 });
++    simulateSync(p);
++    recordResult(c, f, p);
++  }
++  finishRound(c);
++  return migrateCareer(JSON.parse(JSON.stringify(c)));
++}
++
++describe('Karriere als Präsident beginnen (ROADMAP 78)', () => {
++  it('sitzt vom ersten Tag an im Präsidium, ohne Trainer, ohne Figur im Kader und ohne alte Ära', () => {
++    const c = start(21);
++    expect(isPresident(c)).toBe(true);
++    expect(vacant(c) && firstHire(c)).toBe(true);
++    expect(humanClub(c).squad).not.toContain(c.coach.idx);
++    expect(playerOf(c, c.coach.idx).name).toBe('Uwe Brandt');
++    expect(legacy(c).eras).toEqual([]);
++    for (const mode of ['player', 'coachOnly']) expect(isPresident(start(21, mode))).toBe(false);
++  });
++
++  it('die Startkasse reicht in jedem Schwierigkeitsgrad für jeden Bewerber, die erste Einstellung kostet kein Handgeld', () => {
++    for (let seed = 1; seed <= 20; seed++) {
++      for (const d of DIFFICULTIES) {
++        const c = start(seed);
++        setDifficulty(c, d);
++        for (const cand of coachApplicants(c)) expect(canHire(c, cand)).toBe(true);
++      }
++    }
++    const c = start(22), cash = c.cash;
++    expect(appointCoach(c, coachApplicants(c)[0]).ok).toBe(true);
++    expect(c.cash).toBe(cash);
++  });
++
++  it('der erste Trainer beendet keine Ära: keine Meldung „Ende einer Ära“, danach ist er ein gewöhnlicher Ersatz', () => {
++    const c = start(23);
++    const cand = coachApplicants(c)[1];
++    appointCoach(c, cand);
++    expect(c.hired.name).toBe(cand.name);
++    expect(firstHire(c)).toBe(false);
++    expect(legacy(c).eras).toEqual([]);
++    expect(c.pendingNews.at(-1)).toContain('Präsident Uwe Brandt');
++    expect(JSON.stringify([c.saga, c.pendingNews])).not.toMatch(/Ende einer Ära|gibt die Linie ab/);
++    expect(humanClub(c).tactic.style).toBe(cand.style);
++  });
++
++  it('eine ganze Saison mit Speichern und Laden, danach die nächste: immer noch Präsident', () => {
++    let c = start(24);
++    appointCoach(c, coachApplicants(c)[0]);
++    while (!seasonOver(c)) {
++      expect(currentLineup(c).lineup).not.toContain(c.coach.idx);
++      c = playWeek(c);
++    }
++    nextSeason(c);
++    expect(c.season).toBe(2);
++    expect(isPresident(c)).toBe(true);
++    expect(humanClub(c).squad).not.toContain(c.coach.idx);
++  });
++
++  it('abgewählt: Wer als Präsident begonnen hat, wird es auch beim neuen Verein', () => {
++    const c = start(25);
++    appointCoach(c, coachApplicants(c)[0]);
++    const neu = c.clubs.find((x) => !x.human);
++    board(c).fired = { season: 1, round: 0, reason: 'president', from: humanClub(c).id, offers: [neu.id], away: [] };
++    expect(takeOver(c, neu.id)).toBe(true);
++    expect(humanClub(c).id).toBe(neu.id);
++    expect(isPresident(c) && vacant(c)).toBe(true);
++    for (const cand of coachApplicants(c)) expect(canHire(c, cand)).toBe(true);
++  });
++
++  it('die Einführung erklärt die Rolle: keine Hinweise für die Seitenlinie', () => {
++    const c = start(26);
++    startTutorial(c);
++    expect(c.tutorial.match).toBe('done');
++    expect(CLUB_STEPS(c).find((s) => s.id === 'go').text).toContain('Tribüne');
++    expect(CLUB_STEPS(start(26, 'coachOnly')).find((s) => s.id === 'go').text).toContain('Seitenlinie');
++  });
++});
