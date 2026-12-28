@@ -1134,6 +1134,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     a. **Laufstile** als wenige Regler (Schrittlänge, Kniehub, Oberkörperneigung, Armhaltung, Federn, Schulterrolle): Sprinter, Trabender,
        Dauerläufer, Schwerer Typ, Techniker mit kurzen Schritten, Dorfkicker mit hängenden Armen. Kraft wirkt sichtbar: müde Spieler
        schleppen, stützen die Hände in die Hüften, nach Verletzung hinken sie.
+       🔧 2026-12-28 gebaut, noch aus (`MOTION.style`, `render/player/style.js`, Nutzerentscheid offen): Schrittfrequenz ±5 % und Bodenkontakt ±7,5 %
+       je Person ([Patoz u. a. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9760857), 115 Läufer), Rumpfneigung ±3,6° ([Teng & Powers 2014](https://pubmed.ncbi.nlm.nih.gov/25155651/)),
+       Hub daraus berechnet; Arme, Schultern, Knie, Fersen, Fußstellung, Einfluss von Tempo, Technik und Bauch: Spielwerte. Gemessen: Die
+       richtige von 22 Figuren am Bewegungsbild (Gelenkwinkel, anderes Tempo) wiedererkannt 3 → 95 %. Dazu gefunden: Im Traben (2,5–3,6 m/s)
+       sollte der Fuß 40–47 % der Zeit am Boden sein, echt 33–38 %; mit dem Teil 38/35/33 %. Müde: Arme hängen, Knie und Fersen tiefer,
+       Hände in die Hüften; Schürfwunde: kurzer Tritt auf dem wunden Bein.
     b. **Richtungswechsel und Tempo:** Antritt mit Vorlage, Bremsschritt, Abstoppen und Drehen über den Außenfuß, Seitschritt statt
        Kreuzschritt, Rückwärtslauf, Kopf und Schultern drehen vor dem Körper zum Ball.
        ✅ Rückwärtslauf und Seitschritt 2026-12-26 eingeschaltet (vorgezogen, Nutzerwunsch; `render/player/heading.js`, Schalter `BACKSTEP`, nur

@@ -6,12 +6,16 @@ import { DRIVE } from './drive.js';
 import { BACKSTEP, backness } from './heading.js';
 import { habit, MOTION } from './motion.js';
 import { clearGround, smooth, STEP } from './poses.js';
+import { LIMP, riseOf, styled, WORN } from './style.js';
 
 // Schrittfolge je Tempo: [m/s, Schritte je s, Anteil des Schrittpaars mit Bodenkontakt]. Quellen: Gehen 0,94/1,32/1,77 m/s (Schrittlänge ×
 // Kadenz, J NeuroEng Rehab 6:9) mit ~60 % Kontakt; Übergang Gehen/Laufen 2,1 m/s bei ~140 Schritten/min (Kontakt 50 % = keine
 // Flugphase, Definition); 5,66 m/s 3,16 Schritte/s, 0,170 s (5000-m-Rennen, PMC8473258); 8,32 und 9,33 m/s 4,49/4,73 Schritte/s, 0,117/
 // 0,104 s (Fußballer im Sprint, PMC12047830). Stand: 0,76 (bisheriger Takt der Figur). Dazwischen linear.
 const GAIT = [[0, 0.764, 0.62], [0.94, 1.6, 0.6], [1.32, 1.87, 0.6], [1.77, 2.11, 0.6], [2.1, 2.33, 0.5], [5.66, 3.16, 0.269], [8.32, 4.49, 0.263], [9.33, 4.73, 0.246]];
+// Mit eigenem Laufstil (MOTION.style) auch das Traben nach Messwerten: 2,5/3,06/3,61 m/s mit 37,7/34,7/32,6 % Bodenkontakt und 0,80/0,82/0,84 ×
+// √(g/Beinlänge) Schritten je s (115 Läufer, Patoz u. a. 2022, PMC9760857, hier für 0,94 m Beinlänge). Vorher schlichen sie (47/44/40 %).
+const JOG = [...GAIT.slice(0, 5), [2.5, 2.58, 0.377], [3.06, 2.65, 0.347], [3.61, 2.71, 0.326], ...GAIT.slice(5)];
 // Die Figur hat kürzere Beine (0,815 m statt ~0,94 m): schnellere Schritte (Wurzel des Längenverhältnisses, hergeleitet).
 const LEG_FIT = 1.07;
 const REACH = 0.88; // m: weiter kann der Körper über einen stehenden Fuß nicht hinweg (Beinlänge der Figur, hergeleitet)
@@ -23,12 +27,14 @@ const GAP = 0.1, SPREAD = 0.2, SIDE = 0.4; // m: Seitschritt (GAP, SPREAD Spielw
 const TAU = Math.PI * 2;
 
 const G = { f: 0, duty: 0 };
-function gait(speed, D = null) {
+function gait(speed, D = null, S = null, tired = 0) {
+  const T = S ? JOG : GAIT;
   let i = 1;
-  while (i < GAIT.length - 1 && speed > GAIT[i][0]) i++;
-  const a = GAIT[i - 1], b = GAIT[i], t = Math.min(1, Math.max(0, (speed - a[0]) / (b[0] - a[0])));
+  while (i < T.length - 1 && speed > T[i][0]) i++;
+  const a = T[i - 1], b = T[i], t = Math.min(1, Math.max(0, (speed - a[0]) / (b[0] - a[0])));
   G.f = (a[1] + (b[1] - a[1]) * t) * (speed > 0.94 ? LEG_FIT : 1 + (LEG_FIT - 1) * (speed / 0.94));
   G.duty = a[2] + (b[2] - a[2]) * t;
+  if (S) (G.f *= S.f), (G.duty *= 1 + (S.duty * (1 + WORN.duty * tired) - 1) * smooth(1.9, 2.5, speed)); // im Gehen bleibt der Kontakt gleich
   if (D?.w) (G.f += Math.max(0, DRIVE.steps * LEG_FIT - G.f) * D.w), (G.duty += Math.min(0, DRIVE.duty - G.duty) * D.go); // Antritt, Bremsen
   return G;
 }
@@ -48,9 +54,11 @@ const pose = () => ({ t: 0, s: 0, k: 0.08, f: 0, y: 0, z: 0 });
 const short = (fp, cr) => ((1 - 0.22 * cr) * (1 - 0.4 * Math.abs(fp?.vx ?? 0))) / (1 + 0.09 * backness(fp));
 const driven = (m) => (MOTION.drive ? m.drive : null);
 // Schritte je s der Figur (poses.js: Takt der Laufbewegung).
-export const stepRate = (m, speed, cr) => gait(speed, driven(m)).f / short(m.fp, cr);
+const own = (m, speed) => gait(speed, driven(m), styled(m), m.worn ?? 0);
+export const stepRate = (m, speed, cr) => own(m, speed).f / short(m.fp, cr);
+export const hub = (m, speed) => { const { f, duty } = own(m, speed); return riseOf(f / LEG_FIT, duty); }; // Hub des Körpers je Schritt (m), wie motion.js RISE für einen Menschen
 // Ende der Standphase (rad im Schrittpaar), ohne Ball und vorwärts.
-export const stanceEnd = (m, speed) => { const { f, duty } = gait(speed, driven(m)); return Math.min(duty, (Math.min((speed * duty * 2) / f, REACH) * f) / (2 * Math.max(0.1, speed))) * TAU; };
+export const stanceEnd = (m, speed) => { const { f, duty } = own(m, speed); return Math.min(duty, (Math.min((speed * duty * 2) / f, REACH) * f) / (2 * Math.max(0.1, speed))) * TAU; };
 const newLeg = () => ({ on: false, early: false, x: 0, z: 0, yaw: 0, p0: 0, pr: -1, step: -1, cur: pose(), from: pose() });
 const OUT = { ...pose(), ok: true };
 const copy = (a, b) => { for (const n of PARTS) a[n] = b[n]; };
@@ -211,7 +219,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
   fp.sink = 0;
   const treadmill = fp.still > 0.2;
   const vl = Math.hypot(fp.vx, fp.vz) || 1, vx = treadmill ? 0 : fp.vx / vl, vz = treadmill ? 1 : fp.vz / vl;
-  const D = driven(m), px = (D?.x ?? 0) * (1 - DRIVE.hip), pz = (D?.z ?? 0) * (1 - DRIVE.hip), { f, duty: d0 } = gait(speed, D), k = short(fp, cr); // px, pz: Füße gegen die Richtung versetzt (drive.js)
+  const D = driven(m), px = (D?.x ?? 0) * (1 - DRIVE.hip), pz = (D?.z ?? 0) * (1 - DRIVE.hip), S = styled(m), { f, duty: d0 } = own(m, speed), k = short(fp, cr); // px, pz: Füße gegen die Richtung versetzt (drive.js)
   // Seitschritt statt Kreuzschritt (heading.js): Das vordere Bein setzt weiter außen auf, das hintere zieht nur nach – so weit, dass die
   // Füße beim Aufsetzen des hinteren noch GAP m auseinander sind (hergeleitet aus Weg je Schritt und Hüftbreite). Der Körper bleibt mittig,
   // kein Fuß steht weiter als SIDE m außerhalb der Hüfte (sonst kürzerer Bodenkontakt). Schräg nach vorn bleibt es beim normalen Lauf.
@@ -232,16 +240,17 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
   }
   for (const side of ['L', 'R']) {
     const L = fp[side], off = side === 'L' ? 0 : Math.PI, h = m.rest[`upperLeg${side}`][0], out = spread * Math.sign(vx) * (h * vx > 0 ? 1 : -1);
+    const sore = S && m.sore === side ? LIMP : 1, toe = S ? Math.sign(h) * S.toe * Math.max(0, vz) : 0; // Humpeln: kurz auf dem wunden Bein
     const p = (((m.phase + off) % TAU) + TAU) % TAU;
     L.step = -1;
-    if (p >= end) L.early = false;
-    if (p < end && !L.early) {
-      const u = p / end;
+    if (p >= end * sore) L.early = false;
+    if (p < end * sore && !L.early) {
+      const u = p / (end * sore);
       if (!L.on) {
-        const a = len * (front - u), lx = (h + vx * a + out + px) * sc, lz = (vz * a + pz) * sc;
+        const a = len * sore * (front - u), lx = (h + vx * a + out + px) * sc, lz = (vz * a + pz) * sc;
         L.x = gx + lx * c + lz * n;
         L.z = gz - lx * n + lz * c;
-        L.yaw = yaw;
+        L.yaw = yaw + toe;
         L.on = true;
       } else if (treadmill) (L.x -= n * speed * dt), (L.z -= c * speed * dt);
       const wx = (L.x - gx) / sc, wz = (L.z - gz) / sc;
@@ -262,9 +271,9 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
       continue;
     }
     L.pr = pr;
-    const q = Math.max(0, Math.min(1, (pr - L.p0) / (TAU - L.p0))), a = len * front;
-    const o = solve(m, side, h + vx * a + out + px, vz * a + pz, 0, vz > 0.5 ? -0.25 : 0, across);
-    swing(m, side, L, o, q, (0.1 + 0.85 * s) * (1 - 0.3 * cr), (0.45 + 1.25 * s) * (1 - 0.3 * cr), 0.35 * cr);
+    const q = Math.max(0, Math.min(1, (pr - L.p0) / (TAU - L.p0))), a = len * sore * front, high = S ? 1 - WORN.lift * (m.worn ?? 0) : 1;
+    const o = solve(m, side, h + vx * a + out + px, vz * a + pz, toe, vz > 0.5 ? -0.25 : 0, across);
+    swing(m, side, L, o, q, (0.1 + 0.85 * s) * (1 - 0.3 * cr) * (S ? S.knee * high : 1), (0.45 + 1.25 * s) * (1 - 0.3 * cr) * (S ? S.heel * high : 1), 0.35 * cr);
   }
 }
 

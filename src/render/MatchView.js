@@ -15,6 +15,7 @@ import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
 import { newSave, planSave } from './player/save.js';
 import { DRIVE } from './player/drive.js';
+import { runStyle, worn } from './player/style.js';
 import { newTackle, planTackle } from './player/tackle.js';
 import { assistantsOn, fourthOn } from '../sim/officials.js';
 import { screenSpot, varOn } from '../sim/var.js';
@@ -277,6 +278,7 @@ export class MatchView {
     if (this.referee) this.root.remove(this.referee.group);
     if (this.referee) disposeKit(this.referee);
     this.referee = createPlayerModel(r.look, r.kit ?? { shirt: 0x1c1c1c, shorts: 0x1c1c1c, socks: 0x1c1c1c }, { edge: 'neutral', referee: true });
+    this.referee.style = runStyle(this.referee.hash);
     this.refereeName = r.name;
     this.wetLook = -1; // Nässe auch auf den neuen Schiri
     this.root.add(this.referee.group);
@@ -324,6 +326,7 @@ export class MatchView {
     if (!match.referee || !assistantsOn(match)) return;
     for (const i of [0, 1]) {
       const model = createPlayerModel(assistantLook(match, i), ASSIST_KIT, { edge: 'neutral' });
+      model.style = runStyle(model.hash);
       model.mesh.castShadow = false;
       this.root.add(model.group);
       this.assistants.push({ model, st: {} });
@@ -1132,6 +1135,7 @@ export class MatchView {
     model.armband = !!p.captain; // Binde wandert bei der Auswechslung (sim/squad.js) – dann neu einkleiden
     model.celebration = celebrationFor(p.id);
     model.footPref = legPref(p); // Bein des starken Fußes, fest je Spieler (sim/habits.js)
+    model.style = runStyle(model.hash, p.attrs, p.look?.belly); // eigener Laufstil (player/style.js)
     if (p.hot) {
       // In Form: eine kleine Pixelflamme über dem Kopf.
       model.flame = new THREE.Sprite(keepAlpha(new THREE.SpriteMaterial({ map: flameTexture(), transparent: true, depthWrite: false })));
@@ -1289,6 +1293,8 @@ export class MatchView {
       o.face = m.faceTime > 0 ? m.faceHint : null;
       m.tired = tiredFace(p, m.tired);
       o.tired = m.tired;
+      m.worn = worn(p.stamina); // schwere Beine (player/style.js)
+      m.sore = p.injury ? (m.footPref > 0 ? 'L' : 'R') : null; // humpelt auf dem Standbein
       setKitWet(m, this.wetLook);
       // Ausgeholt wird vorher (kickPrep, solange die Simulation den Schuss plant); der Ball fliegt
       // im ersten Schritt los – die Beinbewegung steht dann im Durchschwung: Treffpunkt ≈ Abflug.
