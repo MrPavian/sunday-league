@@ -4,6 +4,8 @@ import { createCareer, finishRound, currentFixtures } from '../src/career/career
 import { createRng } from '../src/core/rng.js';
 import { coachRep } from '../src/career/natcoach.js';
 import { board } from '../src/career/pressure.js';
+import { ownKids } from '../src/career/academy.js';
+import { childrenGrowUp } from '../src/career/personal.js';
 import { nextSeason, seasonOver, table, humanClub } from '../src/career/career.js';
 import { setSummerMove, summerOffers } from '../src/career/clubchange.js';
 import { clubChanged, MOVE, moveCost, moveHome, raiseChance, SALARY, salaryFactor, auftreten, buy, buyLux, donate, EXPECT, GOODS, PAY, priceOf, privat, privatOn, PRIVAT_EVENTS, seasonIncome, seasonPrivat, setHeavy, setPartnerSex, takeTrip, TRIP, typus, upkeep, weeklyIncome, weeklyPrivat } from '../src/career/privat.js';
@@ -207,6 +209,66 @@ describe('Familienereignisse', () => {
     expect(PRIVAT_EVENTS.priv_einschulung.needs(c)).toBe(null);
     expect(setPartnerSex(c, 'm')).toBe(true);
     expect(c.coach.partner).toBe('Dein Mann');
+  });
+});
+
+describe('Eigenes Kind in der Vereinsjugend', () => {
+  const family = (age, sex = 'w') => {
+    const c = make(14, coach({ relation: 'verheiratet', children: [{ name: 'Paula', age, sex }] }));
+    privat(c);
+    c.round = 5;
+    return c;
+  };
+  it('Bank, Endspiel, Aufhören: nur wenn es im Verein spielt; jede Frage höchstens einmal', () => {
+    for (const id of ['priv_kind_bank', 'priv_kind_spiel', 'priv_kind_schluss']) {
+      expect(PRIVAT_EVENTS[id].needs(family(6)), id).toBe(null); // zu jung für eine Mannschaft
+      expect(PRIVAT_EVENTS[id].needs(family(17)), id).toBe(null);
+      expect(PRIVAT_EVENTS[id].needs(make()), id).toBe(null); // keine Kinder
+      for (const option of [0, 1, 2]) {
+        const c = family(13);
+        expect(run(id, c, option)).toMatch(/\w/);
+        expect(PRIVAT_EVENTS[id].needs(c), id).toBe(null);
+      }
+    }
+    expect(PRIVAT_EVENTS.priv_kind_bank.text(family(13), { child: 0 })).toContain('C-Jugend');
+  });
+  it('wer aufhört, spielt nicht mehr mit und wird später auch kein Spieler', () => {
+    const c = family(13, 'm');
+    expect(ownKids(c)).toHaveLength(1);
+    run('priv_kind_schluss', c, 0);
+    expect(ownKids(c)).toHaveLength(0);
+    c.season = 6;
+    expect(childrenGrowUp(c)).toEqual([]);
+    expect(c.coach.children[0].idx).toBe(null);
+  });
+  it('zu jeder Frage gibt es eine Antwort, die zu Hause gut ankommt, und eine, die Geduld kostet', () => {
+    for (const id of ['priv_kind_bank', 'priv_kind_spiel', 'priv_kind_schluss']) {
+      const d = [0, 1, 2].map((o) => { const c = family(13); c.coach.patience = 50; run(id, c, o); return c.coach.patience - 50; });
+      expect(Math.max(...d), id).toBeGreaterThan(0);
+      expect(Math.min(...d), id).toBeLessThan(0);
+    }
+  });
+});
+
+describe('Presse zu großen Anschaffungen', () => {
+  it('ab Limousine, Villa und Boot, einmal je Saison; nach einer Niederlage leidet das Vertrauen', () => {
+    const c = make();
+    privat(c).wallet = 9e6;
+    buy(c, 'car', 1);
+    buy(c, 'wear', 4);
+    expect((c.pendingNews ?? []).filter((x) => /gegönnt/.test(x))).toHaveLength(0);
+    buy(c, 'car', 4);
+    buyLux(c, 'boot');
+    expect(c.pendingNews.filter((x) => /gegönnt/.test(x))).toHaveLength(1);
+    expect(c.pendingNews.at(-1)).toContain('Sportwagen');
+    const lost = make();
+    privat(lost).wallet = 9e6;
+    for (const f of lost.fixtures[0]) f.result = f.home === humanClub(lost).id ? { home: 0, away: 3 } : { home: 3, away: 0 };
+    lost.round = 1;
+    const before = board(lost).trust;
+    buy(lost, 'car', 4);
+    expect(board(lost).trust).toBe(before - 1);
+    expect(lost.pendingNews.at(-1)).toContain('Niederlage');
   });
 });
 

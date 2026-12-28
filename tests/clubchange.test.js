@@ -1,7 +1,7 @@
 // Vereinswechsel im Sommer und ligaübergreifend (clubchange.js summerOffers, setSummerMove, moveTo; pressure.js lowerOffers).
 import { describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, nextSeason, seasonOver, table } from '../src/career/career.js';
-import { board } from '../src/career/pressure.js';
+import { board, lowerOffers } from '../src/career/pressure.js';
 import { setSummerMove, startCash, summerMove, summerOffers, takeOver } from '../src/career/clubchange.js';
 import { ensureLeagues } from '../src/career/pyramid.js';
 
@@ -98,6 +98,36 @@ describe('Anfragen im Sommer', () => {
     playOn(c);
     nextSeason(c);
     consistent(c);
+  });
+});
+
+describe('Entlassung mitten in der Saison: auch ein Angebot von unten', () => {
+  it('die Liga darunter ist genauso weit, ihre bisherigen Spieltage sind gespielt, und die Saison geht normal zu Ende', () => {
+    for (const seed of [41, 42, 43]) {
+      const c = createCareer({ seed });
+      finishAt(c, 1);
+      nextSeason(c);
+      const share = 0.4;
+      while (c.round < share * c.fixtures.length) {
+        for (const f of c.fixtures[c.round]) f.result ??= { home: 1, away: 1 };
+        finishRound(c);
+      }
+      const done = c.round / c.fixtures.length;
+      board(c).fired = { season: c.season, round: c.round, reason: 'coach', from: me(c).id, offers: [], away: lowerOffers(c) };
+      const [target] = board(c).fired.away;
+      expect(target.level).toBe(c.level - 1);
+      expect(takeOver(c, target.id)).toBe(true);
+      expect(me(c).id).toBe(target.id);
+      expect(c.round).toBe(Math.round(done * c.fixtures.length));
+      expect(c.fixtures.slice(0, c.round).flat().every((f) => Number.isInteger(f.result.home) && Number.isInteger(f.result.away))).toBe(true);
+      expect(c.fixtures.slice(c.round).flat().every((f) => f.result == null)).toBe(true);
+      expect(table(c).reduce((n, r) => n + r.played, 0)).toBe(c.fixtures.slice(0, c.round).flat().length * 2);
+      expect(c.week.event === null || typeof c.week.event.text === 'string').toBe(true);
+      consistent(c);
+      playOn(c);
+      nextSeason(c);
+      consistent(c);
+    }
   });
 });
 

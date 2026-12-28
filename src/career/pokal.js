@@ -310,7 +310,8 @@ export function recordPokalResult(c, prepared) {
   }
   const [s0, s1] = m.score;
   tie.result = prepared.humanIsAway ? { home: s1, away: s0 } : { home: s0, away: s1 };
-  recordReferee(c, prepared, prepared.home.human ? tie.result.home : tie.result.away, prepared.home.human ? tie.result.away : tie.result.home);
+  const { home: hg, away: ag } = tie.result;
+  recordReferee(c, prepared, ...(prepared.away?.human ? [ag, hg] : [hg, ag]));
   if (m.extra) tie.et = true; // nach Verlängerung (die Tore der Verlängerung stehen im Ergebnis)
   if (tie.result.home === tie.result.away) {
     const so = m.shootout;
@@ -399,7 +400,7 @@ export function quickSlope(c, sa, sb, bund = false) {
   if (bund) return QUICK_BUND3.perPoint;
   return slopeAt((sa + sb) / 2);
 }
-const strength = (c, club, n) => {
+export const strength = (c, club, n) => {
   const r = club.squad.map((i) => playerOf(c, i).rating).sort((a, b) => b - a).slice(0, n);
   return r.reduce((s, x) => s + x, 0) / Math.max(1, r.length);
 };
@@ -417,6 +418,11 @@ export const poisson = (rng, l) => {
   }
   return k;
 };
+// Ein Ligaspiel ohne Verlängerung im Schnellmodell (clubchange.js catchUp).
+export function quickScore(c, sh, sa, rng) {
+  const pp = quickSlope(c, sh, sa);
+  return { home: poisson(rng, QUICK.base * Math.exp(pp * (sh - sa) + QUICK.home)), away: poisson(rng, QUICK.base * Math.exp(-pp * (sh - sa))) };
+}
 export function quickTie(c, cup, tie, rng) {
   const sh = teamStrength(c, cup, tie.home, tie);
   const sa = teamStrength(c, cup, tie.away, tie);

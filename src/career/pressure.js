@@ -60,7 +60,7 @@ export const trustLabel = (v) => (v >= 70 ? tr('fest im Sattel', 'firmly in the 
 const post = (c, text) => c.week?.chat.splice(1, 0, { from: null, text, time: 'Mo 08:25', press: true });
 
 // Punkte des eigenen Ligaspiels, das eben gespielt wurde (c.round ist schon weitergezählt).
-function lastPoints(c) {
+export function lastPoints(c) {
   const me = humanClub(c).id;
   const f = (c.fixtures[c.round - 1] ?? []).find((x) => x.result && (x.home === me || x.away === me));
   if (!f) return null;
@@ -77,10 +77,10 @@ export function makeOffers(c, exclude) {
   return order.slice(0, TRUST.offers).map((x) => x.id);
 }
 
-// Entlassung im Sommer (vor dem ersten Spieltag): dazu ein Verein aus der Liga darunter (clubchange.js moveTo, Spielwert: einer).
+// Nach jeder Entlassung ruft auch ein Verein aus der Liga darunter an (clubchange.js moveTo, Spielwert: einer), bis 2026-12-28 nur im Sommer.
 export function lowerOffers(c) {
   const level = c.level ?? 1;
-  if ((c.round ?? 0) !== 0 || level <= 1) return [];
+  if (level <= 1) return [];
   const pool = ensureLeagues(c)[level - 1] ?? [];
   return pool
     .map((d) => ({ id: d.id, name: d.name, level: level - 1, h: hash(c.seed ?? 0, c.season ?? 1, 7, [...d.id].reduce((s, ch) => s + ch.charCodeAt(0), 0)) }))

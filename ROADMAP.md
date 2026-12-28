@@ -1271,9 +1271,11 @@ Aus den „Offen“-Vermerken des Archivs übernommen. Was durch spätere Arbeit
 Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 
 **Trainer und Verein**
-- Privatleben (11.17 Punkt 17): Patchwork-Familie, eigenes Kind im Nachwuchs als Ereignis, Presse-Meldungen zu Käufen, Besitz in 3D
+- Privatleben (11.17 Punkt 17): ~~eigenes Kind im Nachwuchs als Ereignis, Presse-Meldungen zu Käufen~~ ✅ 2026-12-28 (Bank, Endspiel, Aufhören; `privat.js`).
+  Offen: Patchwork-Familie, Besitz in 3D
   (Auto auf dem Parkplatz), bessere Quellen für Gehälter unterhalb der 1. Liga.
-- Vereinswechsel (11.17 Punkt 2): Anfragen von unten nach einer Entlassung mitten in der Saison.
+- ~~Vereinswechsel (11.17 Punkt 2): Anfragen von unten nach einer Entlassung mitten in der Saison~~ ✅ 2026-12-28 (die neue Liga ist genauso weit,
+  ihre bisherigen Spieltage kommen aus dem Schnellmodell; `clubchange.js` `catchUp`).
 - Trainerteam (11.17 Punkt 5): auch für CPU-Vereine; Co-Trainer als bezahlte Stelle in den Profiligen.
 - Nationaltrainer (11.17 Punkt 15): ~~Entlassung bei Misserfolg~~ ✅ 2026-12-28 (zwei schwache Saisons nacheinander, Schwelle je Länderstärke aus
   421 gerechneten Saisons); Gehalt (keine belegten Zahlen); Hauptamt bewusst nicht.
