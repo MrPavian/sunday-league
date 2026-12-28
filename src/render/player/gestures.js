@@ -348,7 +348,6 @@ GESTEN.karteRot = GESTEN.karteGelb;
 // Gesten bei Vorfällen, Aufwärmen, Schiri und Fan (gesture); jede beginnt bei null (model.gestT zählt hoch).
 export function gestureLayer(st) {
   const { bn, model, dt, gesture, state, dive } = st;
-  bn.upperArmR.rotation.y = 0; // dreht nur die Geste „ohr“
   if (gesture && (state === 'normal' || (state === 'recover' && gesture === 'reklamieren')) && !dive) {
     if (model.gestName !== gesture) (model.gestName = gesture), (model.gestT = 0); // jede Geste beginnt bei null
     model.gestT = (model.gestT ?? 0) + (dt ?? 0);

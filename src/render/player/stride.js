@@ -3,7 +3,8 @@
 // Diagnose (Großfeld, 60 s): Der Fuß am Boden rutschte um 100–230 % der Körperstrecke mit und steckte in 11–34 % der Zeit im Rasen –
 // die Beine schwangen nach festen Winkeln, unabhängig von der gelaufenen Strecke.
 import { BACKSTEP, backness } from './heading.js';
-import { smooth, STEP } from './poses.js';
+import { habit, MOTION } from './motion.js';
+import { clearGround, smooth, STEP } from './poses.js';
 
 // Schrittfolge je Tempo: [m/s, Schritte je s, Anteil des Schrittpaars mit Bodenkontakt]. Quellen: Gehen 0,94/1,32/1,77 m/s (Schrittlänge ×
 // Kadenz, J NeuroEng Rehab 6:9) mit ~60 % Kontakt; Übergang Gehen/Laufen 2,1 m/s bei ~140 Schritten/min (Kontakt 50 % = keine
@@ -44,6 +45,8 @@ const pose = () => ({ t: 0, s: 0, k: 0.08, f: 0, y: 0, z: 0 });
 const short = (fp, cr) => ((1 - 0.22 * cr) * (1 - 0.4 * Math.abs(fp?.vx ?? 0))) / (1 + 0.09 * backness(fp));
 // Schritte je s der Figur (poses.js: Takt der Laufbewegung).
 export const stepRate = (m, speed, cr) => gait(speed).f / short(m.fp, cr);
+// Ende der Standphase (rad im Schrittpaar), ohne Ball und vorwärts.
+export const stanceEnd = (speed) => { const { f, duty } = gait(speed); return Math.min(duty, (Math.min((speed * duty * 2) / f, REACH) * f) / (2 * Math.max(0.1, speed))) * TAU; };
 const newLeg = () => ({ on: false, early: false, x: 0, z: 0, yaw: 0, p0: 0, pr: -1, step: -1, cur: pose(), from: pose() });
 const OUT = { ...pose(), ok: true };
 const copy = (a, b) => { for (const n of PARTS) a[n] = b[n]; };
@@ -102,11 +105,14 @@ function solve(m, side, tx, tz, yaw, roll, side1) {
   return OUT;
 }
 
-function show(bn, side, L, o) {
-  if (o !== L.cur) copy(L.cur, o);
+function bend(bn, side, o) {
   bn[`upperLeg${side}`].rotation.set(o.t, 0, o.s);
   bn[`lowerLeg${side}`].rotation.x = o.k;
   bn[`foot${side}`].rotation.set(o.f, o.y, o.z);
+}
+function show(bn, side, L, o) {
+  if (o !== L.cur) copy(L.cur, o);
+  bend(bn, side, o);
 }
 
 // Schwungbein: von der Haltung beim Abheben zur Landehaltung o (q 0…1), dazwischen Oberschenkel um raise vor und Knie um bend gebeugt.
@@ -152,24 +158,26 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
   const stood = fp.idle && !fresh;
   fp.idle = speed < (fp.idle ? IDLE.from : IDLE.to);
   if (fp.idle) {
+    const H = MOTION.stand && m.calm ? (m.habit ??= habit(m.hash ?? 0)) : null, bw = H ? H.wide + 0.07 * m.low : 0; // eigene Fußstellung, sprungbereit breiter
     // Hüfte so weit tiefer, dass auch das versetzte Bein flach steht (Bogenhöhe Abstand² / 2 · Beinlänge).
-    let away = 0;
+    let away = fresh && H ? Math.hypot(bw, H.ahead) : 0;
     for (const side of ['L', 'R']) {
       const L = fp[side], h = m.rest[`upperLeg${side}`][0];
       if (L.on && !fresh) away = Math.max(away, Math.hypot(((L.x - gx) * c - (L.z - gz) * n) / sc - h, ((L.x - gx) * n + (L.z - gz) * c) / sc));
     }
     m.bones.hips.position.y -= Math.min(0.03, away * away * 0.7);
     for (const side of ['L', 'R']) {
-      const L = fp[side], O = fp[side === 'L' ? 'R' : 'L'], h = m.rest[`upperLeg${side}`][0];
-      if (fresh) (L.on = true), (L.x = gx + h * sc * c), (L.z = gz - h * sc * n), (L.yaw = yaw);
+      const L = fp[side], O = fp[side === 'L' ? 'R' : 'L'], out = Math.sign(m.rest[`upperLeg${side}`][0]), h = m.rest[`upperLeg${side}`][0] + out * bw;
+      const fz = H && H.foot === side ? H.ahead : 0, fy = H ? out * H.toe : 0, sx = (h * c + fz * n) * sc, sz = (fz * c - h * n) * sc; // Platz des Fußes
+      if (fresh) (L.on = true), (L.x = gx + sx), (L.z = gz + sz), (L.yaw = yaw + fy);
       if (!L.on && L.step < 0) lift(L, 0), (L.step = 0); // kommt aus dem Lauf: Schritt zu Ende führen
       const lx = ((L.x - gx) * c - (L.z - gz) * n) / sc, lz = ((L.x - gx) * n + (L.z - gz) * c) / sc, ty = wrap(L.yaw - yaw);
-      if (L.on && O.step < 0 && (Math.hypot(lx - h, lz) > IDLE.slack || Math.abs(ty) > IDLE.turn)) lift(L, 0), (L.step = 0);
+      if (L.on && O.step < 0 && (Math.hypot(lx - h, lz - fz) > IDLE.slack || Math.abs(wrap(ty - fy)) > IDLE.turn)) lift(L, 0), (L.step = 0);
       if (L.on) show(m.bones, side, L, solve(m, side, lx, lz, ty, 0, false));
       else {
         L.step += dt / IDLE.time;
-        if (L.step >= 1) (L.on = true), (L.step = -1), (L.x = gx + h * sc * c), (L.z = gz - h * sc * n), (L.yaw = yaw);
-        const o = solve(m, side, h, 0, 0, 0, false);
+        if (L.step >= 1) (L.on = true), (L.step = -1), (L.x = gx + sx), (L.z = gz + sz), (L.yaw = yaw + fy);
+        const o = solve(m, side, h, fz, fy, 0, false);
         if (L.on) show(m.bones, side, L, o);
         else swing(m, side, L, o, Math.round(L.step * 4) / 4, 0.1, 0.35, 0);
       }
@@ -230,4 +238,82 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
     const o = solve(m, side, h + vx * a + out, vz * a, 0, vz > 0.5 ? -0.25 : 0, across);
     swing(m, side, L, o, q, (0.1 + 0.85 * s) * (1 - 0.3 * cr), (0.45 + 1.25 * s) * (1 - 0.3 * cr), 0.35 * cr);
   }
+}
+
+// Standbein bei Schuss und Pass (MOTION.kick): Steht der Fuß schon unter dem Körper, bleibt er liegen; sonst setzt er in LAND s neben dem Ball
+// auf. Dort bleibt er, bis das Bein nicht mehr reicht oder die Bewegung ausklingt. Dann übernimmt wieder der Lauf: Dieses Bein hebt gerade ab,
+// das Schussbein setzt als nächstes auf. Letzter Schritt des Schusses: Hüfte und Oberkörper stehen schon. on = Schuss läuft. Spielwerte.
+const LAND = 0.1, UNDER = [-0.3, 0.35], AHEAD = 0.16;
+export function plantKick(m, side, dt, on, speed) {
+  const K = (m.kickFix ??= { side: null, done: false, x: 0, z: 0, yaw: 0, t: 1, up: 1, from: pose(), cur: pose() });
+  if (!on) {
+    if (K.side && !K.done && runOn(m, K, speed, true)) bend(m.bones, K.side, K.cur); // dieses Bild noch wie eben, der Lauf übernimmt ab dem nächsten
+    return void (K.side = null);
+  }
+  const g = m.group, sc = g.scale.x || 1, yaw = g.rotation.y, c = Math.cos(yaw), n = Math.sin(yaw), L = m.fp[side];
+  if (K.side !== side) {
+    const lz = ((L.x - g.position.x) * n + (L.z - g.position.z) * c) / sc;
+    K.side = side;
+    K.done = false;
+    copy(K.from, L.cur);
+    if (L.on && lz > UNDER[0] && lz < UNDER[1]) (K.t = 1), (K.x = L.x), (K.z = L.z), (K.yaw = L.yaw);
+    else {
+      const h = m.rest[`upperLeg${side}`][0] * 1.25 * sc, z = AHEAD * sc + speed * LAND;
+      const { t, k } = L.cur, now = m.rest[`lowerLeg${side}`][1] * Math.sin(t) + m.rest[`foot${side}`][1] * Math.sin(t + k); // Fuß jetzt, m vor der Hüfte
+      K.t = 0;
+      K.up = Math.min(1, Math.abs(z / sc - now) / 0.5); // kurzer Weg: kaum anheben
+      K.yaw = yaw;
+      K.x = g.position.x + h * c + z * n;
+      K.z = g.position.z - h * n + z * c;
+    }
+  }
+  if (K.done && !L.on) return show(m.bones, side, L, L.cur); // wieder im Lauf, Schwung
+  const S = K.done ? L : K, wx = (S.x - g.position.x) / sc, wz = (S.z - g.position.z) / sc;
+  const o = solve(m, side, wx * c - wz * n, wx * n + wz * c, wrap(S.yaw - yaw), 0, false);
+  if (K.done) return void bend(m.bones, side, o); // wieder im Lauf, nächster Schritt: Hüfte steht wegen des Schusses noch tiefer
+  if (K.t < 1) {
+    K.t = Math.min(1, K.t + dt / LAND);
+    const e = smooth(0, 1, K.t);
+    for (const k of PARTS) K.cur[k] = K.from[k] + (o[k] - K.from[k]) * e;
+    K.cur.k += 0.8 * K.up * Math.sin(Math.PI * K.t); // Fuß hebt sich über den Rasen
+  } else if (o.ok) copy(K.cur, o);
+  else runOn(m, K, speed, false);
+  bend(m.bones, side, K.cur);
+  if (K.t < 1) clearGround(m.bones, side, 0.02 * (1 - K.t));
+}
+
+// Zurück in den Lauf: Reicht das Standbein noch (on), bleibt der Fuß liegen und die Phase richtet sich nach seinem Platz unter dem Körper;
+// sonst hebt es ab. Das andere Bein ist im Schwung und hat bis zum Aufsetzen noch Zeit (im Gehen stehen sonst kurz beide).
+function runOn(m, K, speed, on) {
+  const L = m.fp[K.side], O = m.fp[K.side === 'L' ? 'R' : 'L'], end = stanceEnd(speed);
+  K.done = true;
+  if (m.fp.idle || K.t < 1) return false;
+  const g = m.group, { f, duty } = gait(speed), lz = (K.x - g.position.x) * Math.sin(g.rotation.y) + (K.z - g.position.z) * Math.cos(g.rotation.y);
+  const u = on ? FRONT - lz / Math.min((speed * duty * 2) / f, REACH) : 1;
+  const p = Math.max(Math.max(0, end - Math.PI) + 0.01, Math.min(u * end, end - 0.01, Math.PI * 0.75));
+  copy(L.cur, K.cur);
+  m.phase = p - (K.side === 'L' ? 0 : Math.PI) + Math.ceil(m.phase / TAU) * TAU;
+  L.early = !on;
+  if (on) (L.on = true), (L.x = K.x), (L.z = K.z), (L.yaw = K.yaw);
+  else lift(L, p);
+  O.early = false;
+  lift(O, p + Math.PI);
+  return true;
+}
+
+// Flache Ballannahme: Innenseite des Fußes an den Ball (x, z Meter in der Figur), w 0…1. Fuß OPEN rad nach außen gedreht und LIFT m über dem
+// Rasen; die Ballmitte liegt 16 cm neben (Ballradius + halbe Fußbreite) und 7 cm vor dem Knöchel. Bis FAR m vor und SIDE_IN/SIDE_OUT m
+// neben dem Körper. Spielwerte.
+const OPEN = 0.7, LIFT = 0.06, FAR = 0.5, SIDE_IN = -0.05, SIDE_OUT = 0.4;
+export function reachFoot(m, side, x, z, w) {
+  const out = Math.sign(m.rest[`upperLeg${side}`][0]), yaw = out * OPEN, sn = Math.sin(OPEN), cs = Math.cos(OPEN), sc = m.group.scale.x || 1, { hips } = m.bones;
+  const tx = out * Math.max(SIDE_IN, Math.min(SIDE_OUT, (out * x) / sc - 0.07 * sn + 0.16 * cs)), tz = Math.max(-0.1, Math.min(FAR, z / sc - 0.07 * cs - 0.16 * sn));
+  hips.position.y -= LIFT;
+  const o = solve(m, side, tx, tz, yaw, 0, false);
+  hips.position.y += LIFT;
+  const L = (r, v) => r + (v - r) * w, u = m.bones[`upperLeg${side}`].rotation, k = m.bones[`lowerLeg${side}`].rotation, f = m.bones[`foot${side}`].rotation;
+  u.set(L(u.x, o.t), u.y * (1 - w), L(u.z, o.s));
+  k.x = L(k.x, o.k) + 0.5 * Math.sin(Math.PI * w); // auf dem Weg hin und zurück über dem Rasen
+  f.set(L(f.x, o.f), L(f.y, o.y), L(f.z, o.z));
+  clearGround(m.bones, side, 0.025);
 }

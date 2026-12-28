@@ -1,7 +1,8 @@
 import { FALL } from '../reactions.js';
 import { BONES, HIDDEN, REF_BONES } from './bones.js';
 import { backness } from './heading.js';
-import { plantFeet, stepRate } from './stride.js';
+import { ELBOW, habit, MOTION, rise, WAIT } from './motion.js';
+import { plantFeet, stanceEnd, stepRate } from './stride.js';
 
 // --- Posen --------------------------------------------------------------------------
 // Prozedural, ohne Zuteilungen pro Bild. Der Laufzyklus wird bewusst auf acht Posen
@@ -34,8 +35,7 @@ export function leg(bn, s, thigh, knee, foot) {
 // Arm: Schulter vor/zurück (vorne = negativ), seitlich (außen: L negativ, R positiv), Ellbogen (beugen = negativ).
 export function arm(bn, s, fwd, out, elbow) {
   const up = bn[`upperArm${s}`];
-  up.rotation.x = fwd;
-  up.rotation.z = s === 'L' ? -out : out;
+  up.rotation.set(fwd, 0, s === 'L' ? -out : out);
   bn[`lowerArm${s}`].rotation.x = elbow;
 }
 
@@ -43,6 +43,7 @@ export function arm(bn, s, fwd, out, elbow) {
 export function armTo(bn, s, fwd, out, elbow, w) {
   const up = bn[`upperArm${s}`];
   up.rotation.x = lerp(up.rotation.x, fwd, w);
+  up.rotation.y *= 1 - w;
   up.rotation.z = lerp(up.rotation.z, s === 'L' ? -out : out, w);
   const lo = bn[`lowerArm${s}`];
   lo.rotation.x = lerp(lo.rotation.x, elbow, w);
@@ -120,32 +121,38 @@ export const inRunLean = (u) => lerp(0.1, -0.15, smooth(0.35, 0.75, u));
 
 // Laufen: Kontakt → Abfedern → Durchschwingen → Abdruck, Arme gegengleich und leicht
 // verzögert, Hüfte kippt und dreht mit, Schultern drehen dagegen, Kopf bleibt ruhig. Beine mit festem Standfuß: stride.js.
-export function locomotion(m, speed, dt, carry = 0) {
+export function locomotion(m, speed, dt, carry = 0, alert = 0) {
   const bn = m.bones;
   const s = clamp01(speed / 7.5); // 0 Stand … 1 Sprint
   const move = smooth(0.15, 1.4, speed); // Übergang aus dem Stand
   m.phase += dt * Math.PI * stepRate(m, speed, carry * move);
   m.idle += dt;
-  const ph = Math.round(m.phase / STEP) * STEP;
+  const ph = MOTION.smooth ? m.phase : Math.round(m.phase / STEP) * STEP;
   const cp = Math.cos(ph);
   const sp = Math.sin(ph);
   // Mit Ball am Fuß: kürzere, flachere Schritte, der Ball wird bei jedem Schritt angetippt (Fuß streckt sich nach vorn, stride.js).
   const cr = carry * move;
+  const jog = smooth(1.6, 3, speed); // 0 Gehen … 1 Laufen
   // Arme: Gegenbewegung zum Bein, beim Sprint weiter und stärker angewinkelt.
   const lag = 0.35;
   const aa = (0.18 + 0.7 * s) * move * (1 - 0.45 * cr);
-  const elbow = -(0.25 + 1.05 * s) * move - 0.12 - 0.25 * cr;
+  const elbow = MOTION.run ? -lerp(0.12, lerp(ELBOW.walk, ELBOW.run, jog), move) - 0.1 * cr : -(0.25 + 1.05 * s) * move - 0.12 - 0.25 * cr;
   const aOut = 0.1 + 0.04 * s + 0.2 * cr; // Arme etwas vom Körper weg: Balance beim Führen des Balls
   // Rückwärts und seitwärts (heading.js): tiefer Stand, Brust über den Knien, Arme angewinkelt vom Körper weg, wenig Armschwung. Spielwerte.
   // Ändert sich nur mit der gerasterten Phase wie die Schwungbeine (sonst steckte der Fuß beim Absenken der Hüfte im Rasen).
-  if (ph !== m.lowPh) (m.low = (m.low ?? 0) + (backness(m.fp) * move - (m.low ?? 0)) * 0.4), (m.lowPh = ph);
+  if (MOTION.stand && m.fp?.idle) (m.low = (m.low ?? 0) + (alert - (m.low ?? 0)) * Math.min(1, dt * 4)), (m.lowPh = ph); // im Stand sprungbereit, wenn der Ball nah ist
+  else if (ph !== m.lowPh) (m.low = (m.low ?? 0) + (Math.max(backness(m.fp) * move, MOTION.stand ? alert * (1 - jog) : 0) - (m.low ?? 0)) * 0.4), (m.lowPh = ph);
   const low = m.low < 0.01 ? 0 : m.low;
   const as = aa * (1 - 0.55 * low), ao = aOut + 0.3 * low, ae = elbow + (-1.05 - elbow) * low;
-  arm(bn, 'L', as * Math.cos(ph - lag), ao, ae);
-  arm(bn, 'R', -as * Math.cos(ph - lag), ao, ae);
+  const flex = MOTION.run ? lerp(ELBOW.swingWalk, ELBOW.swingRun, jog) * move * (1 - low) * Math.cos(ph - lag) : 0; // vorn mehr gebeugt, hinten offen
+  arm(bn, 'L', as * Math.cos(ph - lag), ao, ae + flex);
+  arm(bn, 'R', -as * Math.cos(ph - lag), ao, ae - flex);
   // Hüfte: federt zweimal je Schrittpaar, kippt zum Standbein, dreht mit dem Bein.
-  const bob = (0.012 + 0.04 * s) * move;
-  bn.hips.position.y += -bob * (0.5 + 0.5 * Math.cos(2 * ph - 0.6));
+  if (MOTION.run) {
+    // Mitte der Standphase: im Lauf am tiefsten, im Gehen am höchsten (umgekehrtes Pendel); dazwischen flacht der Hub ab (motion.js RISE).
+    const up = Math.cos(2 * ph - stanceEnd(speed)) * (1 - 2 * smooth(1.8, 2.3, speed));
+    bn.hips.position.y += rise(speed) * move * 0.5 * (up - 1) - 0.025 * smooth(5, 8, speed); // im Sprint setzt das Knie gebeugt auf
+  } else bn.hips.position.y += -(0.012 + 0.04 * s) * move * (0.5 + 0.5 * Math.cos(2 * ph - 0.6));
   bn.hips.rotation.z = 0.045 * s * move * sp;
   bn.hips.rotation.y = 0.14 * s * move * cp;
   bn.spine.rotation.y = -0.22 * s * move * cp;
@@ -165,9 +172,30 @@ export function locomotion(m, speed, dt, carry = 0) {
     for (const side of ['L', 'R']) bn[`lowerLeg${side}`].rotation.x += still * 0.06;
     bn.upperArmL.rotation.z -= still * 0.06;
     bn.upperArmR.rotation.z += still * 0.06;
-  }
+    if (MOTION.stand && m.calm) stand(m, still * (1 - low) * m.calm * m.own, dt);
+  } else m.stood = 0;
+  if (m.hipY || m.hipTurn || m.hipRoll) (bn.hips.position.y -= m.hipY), (bn.hips.rotation.y += m.hipTurn), (bn.hips.rotation.z += m.hipRoll); // Zweikampf, Rempler, Kurve (animate.js)
   plantFeet(m, speed, dt, s, cr, ph);
   return s;
+}
+
+// Stehen: Gewicht auf einem Bein (wechselt alle paar Sekunden), Arme locker angewinkelt oder nach einer Weile in der Hüfte (motion.js habit).
+const HIP_ARM = [1.15, 1.15, -1.2]; // Hand seitlich an der Hüfte, Ellbogen nach außen (Gitter-Suche, 0,2 cm; dazu der Oberarm um HIP_Y gedreht)
+const HIP_Y = 1.1;
+function stand(m, w, dt) {
+  const bn = m.bones, H = (m.habit ??= habit(m.hash ?? 0));
+  m.stood = w > 0.95 ? (m.stood ?? 0) + dt : 0;
+  const t = m.idle * 0.45 * H.slow, side = H.load * Math.max(-1, Math.min(1, 2.5 * Math.sin(t))) * w;
+  bn.hips.position.x += 0.028 * side;
+  bn.hips.rotation.z += 0.05 * side;
+  bn.spine.rotation.z -= 0.065 * side;
+  bn.hips.rotation.y += 0.06 * side;
+  bn.head.rotation.y += 0.22 * Math.sin(t * 0.7 + H.toe * 20) * w; // schaut sich um
+  const hip = H.arms ? smooth(WAIT, WAIT + 0.5, m.stood) : 0;
+  for (const s of ['L', 'R']) {
+    armTo(bn, s, -0.12 - 0.2 * H.bend, H.out, -H.bend - 0.1, w);
+    if (hip && s !== m.full && (H.arms > 2 || (s === 'L') === H.load > 0)) armTo(bn, s, ...HIP_ARM, hip * w), (bn[`upperArm${s}`].rotation.y = (s === 'L' ? HIP_Y : -HIP_Y) * hip * w);
+  }
 }
 
 // Schuss und Pass: Ausholen → Kontakt → Durchziehen → zurück. power 1 Schuss, ~0,55 Pass.
@@ -249,7 +277,7 @@ export function kickPose(bn, t, power, foot = 1, surf = null) {
 
 // Das Schussbein streift nicht durch den Boden: Knie weiter beugen (Bein unter oder hinter dem Körper) bzw. Oberschenkel höher
 // (Bein vorn), bis Sohle und Spitze frei sind. Maße des Schuhs: Sohle 8 cm unter dem Gelenk, Spitze 21 cm davor, Ferse 9 cm dahinter.
-function clearGround(bn, s) {
+export function clearGround(bn, s, min = 0) {
   const up = bn[`upperLeg${s}`].rotation;
   const lo = bn[`lowerLeg${s}`];
   const ft = bn[`foot${s}`];
@@ -257,7 +285,7 @@ function clearGround(bn, s) {
     const shank = up.x + lo.rotation.x;
     const sole = shank + ft.rotation.x;
     const drop = 0.08 * Math.cos(sole) + (sole > 0 ? 0.21 : -0.09) * Math.sin(sole);
-    if (bn.hips.position.y + lo.position.y * Math.cos(up.x) + ft.position.y * Math.cos(shank) - drop >= 0) return;
+    if (bn.hips.position.y + lo.position.y * Math.cos(up.x) + ft.position.y * Math.cos(shank) - drop >= min) return;
     if (shank > 0) (lo.rotation.x += 0.06), (up.x -= 0.04);
     else up.x -= 0.05;
   }
