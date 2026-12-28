@@ -13,7 +13,10 @@ const GERMAN = new Set(Array.from({ length: 3000 }, (_, i) => germanFirst(create
 const STRICT = ['tr', 'ar', 'wa', 'yu', 'gr', 'pt', 'it'];
 
 describe('Namen nach Herkunft (Auflage 7)', () => {
-  it('neue deutsche Karrieren nutzen Auflage 9 (Auflage 8 mit mehr Namen je Herkunft)', () => expect(NAME_EDITION).toBe(9));
+  it('neue deutsche Karrieren nutzen Auflage 11 (Namen wie Auflage 9, dazu mehr Berufe)', () => {
+    expect(NAME_EDITION).toBe(11);
+    expect(nameLocaleOf(11)).toBe(nameLocaleOf(9));
+  });
 
   it('Auflage 9: mehr verschiedene Namen als Auflage 8, gleiche Werte und Herkünfte', () => {
     const names = (ed) => {

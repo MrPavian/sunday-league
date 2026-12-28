@@ -97,11 +97,14 @@ export const NAME_EDITIONS = {
   9: { identity: personIdentityDE9, jobs: JOBS_V3 },
   // Zehnte Auflage: englische Karriere mit mehr Vor- und Nachnamen (origins_en10.js). Alte englische Spielstände behalten 5.
   10: { identity: personIdentityEN10, jobs: JOBS_V3 },
+  // Elfte und zwölfte Auflage: Namen wie 9 (deutsch) und 10 (englisch), dazu die neuen Berufe.
+  11: { identity: personIdentityDE9, jobs: PROFESSIONS },
+  12: { identity: personIdentityEN10, jobs: PROFESSIONS },
 };
-export const NAME_EDITION = 9;
-export const NAME_EDITION_EN = 10;
+export const NAME_EDITION = 11;
+export const NAME_EDITION_EN = 12;
 // Welcher Namenssatz zu einer Auflage gehört (für Schiri, Trainer, Kinder … in origins.js).
-export const nameLocaleOf = (edition) => (edition === 10 ? 'en10' : edition === 5 ? 'en' : edition === 9 ? 'de9' : edition === 8 ? 'de8' : edition === 7 ? 'de7' : edition === 6 ? 'de6' : 'de');
+export const nameLocaleOf = (edition) => (edition === 10 || edition === 12 ? 'en10' : edition === 5 ? 'en' : edition === 9 || edition === 11 ? 'de9' : edition === 8 ? 'de8' : edition === 7 ? 'de7' : edition === 6 ? 'de6' : 'de');
 export const nameEditionFor = (lang) => (lang === 'en' ? NAME_EDITION_EN : NAME_EDITION);
 
 export const SKIN_TONES = [0xf1d0b5, 0xe6b894, 0xd29f7a, 0xb57c55, 0x8d5a3b, 0x6b4128];

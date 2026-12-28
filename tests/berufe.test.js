@@ -5,7 +5,7 @@ import { buildCost, sponsorMul } from '../src/career/facilities.js';
 import { youthFactor } from '../src/career/bridge.js';
 import { coachPerk } from '../src/career/personal.js';
 import { CLUB_PERKS, clubPerk, jobPerk } from '../src/data/jobs.js';
-import { JOB_EN, JOBS_V3, NAME_EDITIONS, PROFESSIONS } from '../src/data/names.js';
+import { JOB_EN, JOBS_V3, NAME_EDITION, NAME_EDITION_EN, NAME_EDITIONS, PROFESSIONS } from '../src/data/names.js';
 
 const start = (profession, mode = 'coachOnly') => createCareer({ seed: 11, coach: { first: 'Toni', last: 'Test', age: 40, style: 'spielmacher', relation: 'single', children: [], profession, mode } });
 
@@ -15,6 +15,8 @@ describe('Berufe', () => {
     expect(new Set(PROFESSIONS).size).toBe(PROFESSIONS.length);
     for (const job of PROFESSIONS) expect(JOB_EN[job], job).toBeTruthy();
     expect(NAME_EDITIONS[9].jobs).toBe(JOBS_V3);
+    expect(NAME_EDITIONS[NAME_EDITION].jobs).toBe(PROFESSIONS);
+    expect(NAME_EDITIONS[NAME_EDITION_EN].jobs).toBe(PROFESSIONS);
     expect(JOBS_V3).not.toContain('Ergotherapeut');
   });
   it('jede Vereins-Wirkung hat einen Text, frei eingetippte Formen zählen mit', () => {

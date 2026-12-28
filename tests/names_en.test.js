@@ -49,8 +49,9 @@ describe('English names', () => {
     expect(origins.nameLocale()).toBe('de'); // Schiri & Co. passend zur Karriere
   });
 
-  it('new German careers use edition 9 (names fit the origin, more origins and names: tests/names_origin.test.js); edition 6 has more names, edition 4 keeps its smaller pool', () => {
-    expect(names.nameEditionFor('de')).toBe(9);
+  it('new German careers use edition 11 (edition 9 with more jobs; names fit the origin, more origins and names: tests/names_origin.test.js); edition 6 has more names, edition 4 keeps its smaller pool', () => {
+    expect(names.nameEditionFor('de')).toBe(11);
+    expect(names.nameLocaleOf(11)).toBe(names.nameLocaleOf(9));
     const fresh = career.createCareer({ seed: 7 });
     fresh.names = 6;
     career.migrateCareer(fresh);
@@ -73,7 +74,8 @@ describe('English names', () => {
   });
 
   it('edition 10 extends edition 5: every old name stays, old English saves keep edition 5', () => {
-    expect(names.NAME_EDITION_EN).toBe(10);
+    expect(names.NAME_EDITION_EN).toBe(12); // edition 10 with more jobs
+    expect(names.nameLocaleOf(12)).toBe(names.nameLocaleOf(10));
     expect(names.nameLocaleOf(5)).toBe('en');
     expect(names.nameLocaleOf(10)).toBe('en10');
     for (const [id, o] of Object.entries(en.ORIGINS_EN)) {
