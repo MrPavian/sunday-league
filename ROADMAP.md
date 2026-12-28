@@ -1187,7 +1187,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Hand. Gemessen (je 5 Spiele): 47 % der Spieler auf dem Großfeld, 56 bis 64 % auf den kleineren Plätzen. Alles Spielwerte. Dazu ohne
        Schalter: Der Ball rollt nach dem Abpfiff aus, statt mitten im Rollen stehen zu bleiben (vorher in 23 von 24 Spielen).
        Offen: Trinken und Wasser über den Kopf, Einlaufen, Seitenwahl, Mannschaftskreis.
-    i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Balljungen, Zuschauer mit Wellen, Schals und Enttäuschung.
+    i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Zuschauer mit Wellen, Schals und Enttäuschung (Balljungen: Punkt 80).
+       Gebaut 2026-12-28, Schalter `MOTION.edge` aus (render/edge.js, crowd.js). **Trainer:** vier Typen, fest je Verein (ruhig 30 %, dirigent 30 %,
+       antreiber 25 %, tobend 15 %); meist sehen sie zu, dazwischen Anweisungen (Smith & Cushion 2006, PubMed 16492600), sie gehen bis 1 m auf und
+       ab und reagieren je Typ. **Bank:** eigenes Tor – alle springen auf, Gegentor – ein Teil sinkt zusammen, dazu Chancen und Pfiffe.
+       **Zuschauer:** Schals hoch zum Anpfiff und nach dem Sieg (nur wer einen trägt), nach Gegentor und Niederlage Hände an den Kopf, dann
+       hängende Schultern. **Welle** nur in Stadion und Großfeld mit Tribüne: 12 m/s, 9 m breit (Farkas, Helbing & Vicsek 2002, Nature 419, 131),
+       höchstens eine je Spiel, ab Minute 55 bei zwei Toren Abstand und gut besetzten Rängen. Anteile, Zeiten und Auslöser sind Spielwerte.
+       Gemessen: höchstens 0,05 ms je Takt bei 1.116 Leuten, zwei Dreiecke je Figur mehr, Trainer nie näher als 0,96 m an anderen.
     Vorher klären: Rechenzeit am Handy je Baustein messen (Punkt 72c); ein Bewegungs-Prüfstand (alle Figuren und Bewegungen auf einer Seite, mit
     Zeitlupe) erleichtert Beurteilung durch den Nutzer.
 72. **Grafik ausreizen** (XL, Nutzerwunsch 2026-12-23): Die Spielgrafik polieren, ohne den Pixel-Charme zu verlieren – alles prüfen, vom

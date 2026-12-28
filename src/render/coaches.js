@@ -12,7 +12,7 @@ const ZONE = { rasenplatz: 0.9, ascheplatz: 0.9 };
 // Die Mannschaftsbank steht 1 m hinter dem Trainer (vom Nutzer: Trainer stehen vor ihren Bänken, 2026-11-15).
 export const BENCH_BEHIND = 1.0;
 export const coachVenues = () => Object.keys(ZONE);
-export const COACH = { x: 0.2, walk: 2.6, gap: 0.7, clash: 5.5 };
+export const COACH = { x: 0.2, walk: 2.6, pace: 1.1, gap: 0.7, clash: 5.5 };
 
 // Ort je Mannschaft: Mannschaft 0 links (x < 0), 1 rechts – auf Höhe der eigenen Hälfte, nah an der Mittellinie.
 export function coachSpots(match) {

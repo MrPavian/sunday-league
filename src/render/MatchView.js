@@ -29,6 +29,7 @@ import { createHands } from './handshake.js';
 import { createQuiet } from './quiet.js';
 import { createTalk } from './talk.js';
 import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
+import { coachHabit, coachTemper, temperCue } from './edge.js';
 import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
 import { TIGER_LOOK, TIGER_NUMBER, tigerCue, tigerKit, tigerReact, tigerSpot, tigerState, tigerStep, tigerYaw } from './tiger.js';
 import { keepAlpha, pixelTexture } from './materials.js';
@@ -326,7 +327,7 @@ export class MatchView {
       model.mesh.castShadow = false;
       model.group.position.set(spot.x, 0, spot.z);
       this.root.add(model.group);
-      this.coaches.push({ model, spot, team: spot.team, st: { t: ((match.seed ?? 1) % 17) * 1.3 + spot.team * 5, cue: null, clashT: 0, gone: false } });
+      this.coaches.push({ model, spot, team: spot.team, temper: coachTemper(match.teams[spot.team]?.name), st: { t: ((match.seed ?? 1) % 17) * 1.3 + spot.team * 5, cue: null, clashT: 0, gone: false } });
     }
   }
 
@@ -412,12 +413,15 @@ export class MatchView {
       st.t += dt;
       if (st.cue && (st.cue.time -= dt) <= 0) st.cue = null;
       if (st.clashT > 0) st.clashT -= dt;
+      const calm = MOTION.edge && !st.gone && !(st.clashT > 0) ? coachHabit(c.temper, match.teams[c.team]?.name, st.t, heat) : null;
       const tgt = st.gone ? { x: spot.x, z: spot.z + Math.sign(spot.z) * 9 } : coachTarget(spot, c.team, st.clashT > 0); // Rot: vom Platz weg
+      if (calm) tgt.x += calm.at;
       const p = model.group.position;
       const dx = tgt.x - p.x;
       const dz = tgt.z - p.z;
       const d = Math.hypot(dx, dz);
-      const step = Math.min(d, COACH.walk * dt);
+      const pace = calm ? COACH.pace : COACH.walk;
+      const step = Math.min(d, pace * dt);
       if (d > 1e-3) (p.x += (dx / d) * step), (p.z += (dz / d) * step);
       const moving = d > 0.05;
       if (st.gone && !moving) model.group.visible = false; // Rot: auf die Tribüne
@@ -425,8 +429,8 @@ export class MatchView {
       const look = st.clashT > 0 && other ? other.model.group.position : match.ball.pos;
       model.group.rotation.y = turnTo(model, moving ? Math.atan2(dx, dz) : Math.atan2(look.x - p.x, look.z - p.z), dt);
       COACH_ANIM.dt = dt;
-      COACH_ANIM.speed = moving ? COACH.walk : 0;
-      COACH_ANIM.gesture = moving && !st.cue ? null : st.cue ? st.cue.gesture : coachIdle(st.t, heat);
+      COACH_ANIM.speed = moving ? pace : 0;
+      COACH_ANIM.gesture = moving && !st.cue ? null : st.cue ? st.cue.gesture : calm ? calm.gesture : coachIdle(st.t, heat);
       COACH_ANIM.face = st.cue?.face ?? null;
       animatePlayer(model, COACH_ANIM);
       this.blob(model, p.x, p.z);
@@ -508,7 +512,7 @@ export class MatchView {
       for (const e of match.events) {
         if (e.type === 'shot' || (e.type === 'header' && e.onGoal)) this.coachShotTeam = teamOf(e.playerId);
         for (const c of this.coaches) {
-          const cue = coachCue(c.team, e, teamOf, match.coachHeat ?? 0, this.coachShotTeam ?? null);
+          const plain = coachCue(c.team, e, teamOf, match.coachHeat ?? 0, this.coachShotTeam ?? null), cue = MOTION.edge ? temperCue(c.temper, plain) : plain;
           if (cue && (!c.st.cue || c.st.cue.prio <= cue.prio)) c.st.cue = cue;
           if (e.type === 'coachclash') c.st.clashT = COACH.clash;
           if (e.type === 'coachcard' && e.team === c.team && e.color === 'red') c.st.gone = true;
