@@ -58,7 +58,7 @@ const JOBS_V2 = [
   'Hochzeitsfotograf', 'Schornsteinfeger', 'Kranführer', 'Winzer', 'Pfarrer', 'Kellner', 'Zugbegleiter', 'Webdesigner',
 ];
 // Dritte Auflage: noch mehr Berufe, viele davon mit Bonus (siehe data/jobs.js).
-export const PROFESSIONS = [
+export const JOBS_V3 = [
   ...JOBS_V2,
   'Fahrradkurier', 'Pizzabote', 'Sportlehrer', 'Förster', 'Gerüstbauer', 'Müllwerker', 'Türsteher', 'Hufschmied',
   'Uhrmacher', 'Goldschmied', 'Fluglotse', 'Schlagzeuger', 'Bademeister', 'Sicherheitsmann', 'Verkäufer im Getränkemarkt',
@@ -66,26 +66,37 @@ export const PROFESSIONS = [
   'Stuckateur', 'Optiker', 'Straßenbahnfahrer', 'Gemüsehändler', 'Bestatter', 'Influencer', 'Zollbeamter',
   'Gerichtsvollzieher', 'Soldat', 'Musiklehrer', 'Hörgeräteakustiker', 'Kommunalpolitiker', 'Heizungsbauer', 'Polizist', 'Koch', 'Softwareentwickler',
 ];
+// Alle Berufe (Nutzerwunsch: Ergotherapeut, Sozialarbeiter …), auch als Vorschläge für die eigene Figur. Die Auflagen 3–10
+// würfeln weiter aus JOBS_V3, damit in bestehenden Spielständen jeder seinen Beruf behält.
+export const PROFESSIONS = [
+  ...JOBS_V3,
+  'Erzieher', 'Vertriebler', 'Mechatroniker', 'Landschaftsgärtner', 'Ergotherapeut', 'Hausarzt', 'Chirurg', 'Apotheker',
+  'Logopäde', 'Altenpfleger', 'Heilerziehungspfleger', 'Psychologe', 'Gymnasiallehrer', 'Tanzlehrer', 'Architekt',
+  'Bauingenieur', 'Vermessungstechniker', 'Straßenbauer', 'Schlosser', 'Schweißer', 'Maler', 'Gärtner',
+  'Industriemechaniker', 'Chemielaborant', 'Möbelpacker', 'Bergführer', 'Fischer', 'Binnenschiffer', 'Pilot', 'Gastwirt',
+  'Konditor', 'Journalist', 'Autoverkäufer', 'Marketingmanager', 'Buchhalter', 'Rechtsanwalt', 'Verwaltungsangestellter',
+  'Archäologe', 'Schauspieler',
+];
 
 // Welche Namensauflage eine Karriere benutzt (1 = alte Spielstände).
 export const NAME_EDITIONS = {
   1: { first: FIRST_V1, last: LAST_V1, jobs: JOBS_V1 },
   2: { first: FIRST_NAMES, last: LAST_NAMES, jobs: JOBS_V2 },
-  3: { first: FIRST_NAMES, last: LAST_NAMES, jobs: PROFESSIONS },
+  3: { first: FIRST_NAMES, last: LAST_NAMES, jobs: JOBS_V3 },
   // Vierte Auflage: stimmige Namen nach Herkunft und Jahrgang (siehe data/origins.js).
-  4: { identity: personIdentityDE, jobs: PROFESSIONS },
+  4: { identity: personIdentityDE, jobs: JOBS_V3 },
   // Fünfte Auflage: englische Karriere (siehe data/origins_en.js). Neue Karrieren wählen 4 oder 5 nach Sprache.
-  5: { identity: personIdentityEN, jobs: PROFESSIONS },
+  5: { identity: personIdentityEN, jobs: JOBS_V3 },
   // Sechste Auflage: deutsche Karriere mit mehr Vor- und Nachnamen.
-  6: { identity: personIdentityDE6, jobs: PROFESSIONS },
+  6: { identity: personIdentityDE6, jobs: JOBS_V3 },
   // Siebte Auflage: wie 6, aber Vor- und Nachname passen zur Herkunft (origins.js, ORIGINS_STRICT).
-  7: { identity: personIdentityDE7, jobs: PROFESSIONS },
+  7: { identity: personIdentityDE7, jobs: JOBS_V3 },
   // Achte Auflage: wie 7, dazu Ukraine, Rumänien, Kosovo, Afghanistan, Bulgarien, Iran, Vietnam (origins.js ORIGINS_NEW).
-  8: { identity: personIdentityDE8, jobs: PROFESSIONS },
+  8: { identity: personIdentityDE8, jobs: JOBS_V3 },
   // Neunte Auflage: wie 8, mit mehr Vor- und Nachnamen in jeder Herkunftsgruppe (origins.js DE_SET_9).
-  9: { identity: personIdentityDE9, jobs: PROFESSIONS },
+  9: { identity: personIdentityDE9, jobs: JOBS_V3 },
   // Zehnte Auflage: englische Karriere mit mehr Vor- und Nachnamen (origins_en10.js). Alte englische Spielstände behalten 5.
-  10: { identity: personIdentityEN10, jobs: PROFESSIONS },
+  10: { identity: personIdentityEN10, jobs: JOBS_V3 },
 };
 export const NAME_EDITION = 9;
 export const NAME_EDITION_EN = 10;
@@ -113,7 +124,7 @@ export const JOB_EN = {
   Sachbearbeiter: 'clerk', 'Junior-Ingenieur': 'junior engineer', 'Trainee bei der Sparkasse': 'trainee at the savings bank',
   Softwareentwickler: 'software developer', Referendar: 'trainee teacher', Erzieherin: 'nursery teacher', Polizistin: 'police officer',
   Lehrerin: 'teacher', Physiotherapeutin: 'physiotherapist', Ingenieurin: 'engineer',
-  Metzger: 'butcher', Tischler: 'carpenter', Landwirt: 'farmer', Fliesenleger: 'tiler', Postbote: 'postman', Rettungssanitäter: 'paramedic',
+  Metzger: 'butcher', Tischler: 'joiner', Landwirt: 'farmer', Fliesenleger: 'tiler', Postbote: 'postman', Rettungssanitäter: 'paramedic',
   Feuerwehrmann: 'firefighter', Taxifahrer: 'taxi driver', Gebäudereiniger: 'cleaner', Maurer: 'bricklayer', Bankkaufmann: 'bank clerk',
   Immobilienmakler: 'estate agent', Kioskbesitzer: 'kiosk owner', Fitnesstrainer: 'personal trainer', Tätowierer: 'tattoo artist', DJ: 'DJ',
   'Handyladen-Betreiber': 'runs a phone shop', Pizzabäcker: 'pizza chef', Sozialarbeiter: 'social worker', Doktorand: 'PhD student',
@@ -126,6 +137,14 @@ export const JOB_EN = {
   Glaser: 'glazier', Zimmermann: 'carpenter', Baggerfahrer: 'digger driver', Stuckateur: 'plasterer', Optiker: 'optician', Straßenbahnfahrer: 'tram driver',
   Gemüsehändler: 'greengrocer', Bestatter: 'undertaker', Influencer: 'influencer', Zollbeamter: 'customs officer', Gerichtsvollzieher: 'bailiff',
   Soldat: 'soldier', Musiklehrer: 'music teacher', Hörgeräteakustiker: 'hearing aid technician', Kommunalpolitiker: 'local councillor', Heizungsbauer: 'heating engineer',
+  Ergotherapeut: 'occupational therapist', Hausarzt: 'GP', Chirurg: 'surgeon', Apotheker: 'pharmacist', Logopäde: 'speech therapist',
+  Altenpfleger: 'elderly care nurse', Heilerziehungspfleger: 'disability support worker', Psychologe: 'psychologist',
+  Gymnasiallehrer: 'secondary school teacher', Tanzlehrer: 'dance teacher', Architekt: 'architect', Bauingenieur: 'civil engineer',
+  Vermessungstechniker: 'surveyor', Straßenbauer: 'road builder', Schlosser: 'locksmith', Schweißer: 'welder', Maler: 'painter and decorator',
+  Gärtner: 'gardener', Industriemechaniker: 'industrial mechanic', Chemielaborant: 'lab technician', Möbelpacker: 'removal man',
+  Bergführer: 'mountain guide', Fischer: 'fisherman', Binnenschiffer: 'barge skipper', Pilot: 'pilot', Gastwirt: 'pub landlord',
+  Konditor: 'pastry chef', Journalist: 'journalist', Autoverkäufer: 'car salesman', Marketingmanager: 'marketing manager', Buchhalter: 'accountant',
+  Rechtsanwalt: 'solicitor', Verwaltungsangestellter: 'council clerk', Archäologe: 'archaeologist', Schauspieler: 'actor',
 };
 
 export function jobName(job) {

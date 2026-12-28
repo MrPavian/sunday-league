@@ -11,6 +11,8 @@ import { tr } from '../core/i18n.js';
 import { humanClub, playerOf } from './career.js';
 import { setRelation } from './relations.js';
 import { coachQuality } from './youth.js';
+import { coachPerk } from './personal.js';
+import { CLUB_PERKS } from '../data/jobs.js';
 
 export const MAX_UP = 2; // mehr verträgt ein Kreisliga-Training nicht
 export const REIFE_WEEKS = 8; // so lange dauert es, bis einer dazugehört
@@ -70,7 +72,7 @@ export function weeklyBridge(c) {
 export function youthFactor(c, idx, rounds) {
   const rec = c.players[idx];
   const up = Math.min(1, (rec?.upWeeks ?? 0) / Math.max(1, rounds));
-  return 1 + UP_BONUS * up + pateBonus(c, idx);
+  return 1 + UP_BONUS * up + pateBonus(c, idx) + (coachPerk(c) === 'jugend' ? CLUB_PERKS.jugend.add : 0);
 }
 export function seasonBridge(c) {
   for (const idx of prospectsOf(c)) if (c.players[idx]) c.players[idx].upWeeks = 0;

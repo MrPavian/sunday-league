@@ -1,6 +1,7 @@
 import { DIFFICULTIES, difficultyDesc, difficultyName } from '../career/difficulty.js';
 import { tr } from '../core/i18n.js';
 import { HAIR_COLORS, jobKey, jobName, PROFESSIONS, SKIN_TONES } from '../data/names.js';
+import { CLUB_PERKS, clubPerk, jobPerk } from '../data/jobs.js';
 import { TRAITS } from '../data/traits.js';
 import { createCoachPlayer, RELATIONS, STYLES } from '../career/personal.js';
 import { POSITIONS } from '../sim/generator.js';
@@ -22,7 +23,7 @@ const BOOTS = tr(
 const PREVIEW_KIT = { shirt: 0xf2efe6, shorts: 0x1c1c1c, socks: 0xf2efe6, pattern: 'uni' };
 
 const ATTR_LABELS = tr({ pace: 'Tempo', stamina: 'Ausdauer', technique: 'Technik', passing: 'Passen', shooting: 'Schuss', tackling: 'Zweikampf', heading: 'Kopfball', keeping: 'Torwart', strength: 'Körper' }, { pace: 'Pace', stamina: 'Stamina', technique: 'Technique', passing: 'Passing', shooting: 'Shooting', tackling: 'Tackling', heading: 'Heading', keeping: 'Goalkeeping', strength: 'Strength' });
-const JOBS = [...PROFESSIONS.filter((j) => !j.startsWith('Azubi') && !j.startsWith('Student')), 'Mechatroniker', 'Polizist', 'Koch', 'Landschaftsgärtner', 'Erzieher', 'Vertriebler'];
+const JOBS = PROFESSIONS.filter((j) => !j.startsWith('Azubi') && !j.startsWith('Student')).sort((a, b) => jobName(a).localeCompare(jobName(b)));
 
 // Neue Karriere: Du legst deinen Spielertrainer selbst an.
 export class CoachCreator {
@@ -72,6 +73,19 @@ export class CoachCreator {
       this.data.children[Number(i)][key] = key === 'age' ? Number(t.value) : t.value;
     } else this.data[f] = t.value;
     if (f === 'age' || f.startsWith('child-')) this.renderPreview();
+    if (f === 'profession') this.root.querySelector('#cc-job-info').innerHTML = this.jobInfo();
+  }
+
+  // Was der eingetippte Beruf bringt: im Verein immer, auf dem Platz nur, wer selbst spielt.
+  jobInfo() {
+    const job = jobKey(this.data.profession);
+    const club = clubPerk(job);
+    const perk = this.data.mode === 'player' ? jobPerk(job) : null;
+    const own = perk?.medic ? null : perk; // steht schon als Hilfe für den Verein da
+    const lines = [club && `<b>${tr('Im Verein', 'At the club')}:</b> ${CLUB_PERKS[club].label}`, own && `<b>${tr('Auf dem Platz', 'On the pitch')}:</b> ${own.label}`].filter(Boolean);
+    if (lines.length) return lines.join('<br>');
+    if (job?.trim()) return tr('Dieser Beruf bringt keinen Vorteil – und keinen Nachteil.', 'This job brings no advantage – and no disadvantage.');
+    return tr('Viele Berufe helfen dem Verein, zum Beispiel Ergotherapeut, Sozialarbeiter oder Elektriker.', 'Many jobs help the club, for example occupational therapist, social worker or electrician.');
   }
 
   onClick(e) {
@@ -166,6 +180,7 @@ export class CoachCreator {
               <label>${tr('Beruf', 'Job')} <input id="cc-job" data-field="profession" value="${esc(d.profession)}" list="cc-jobs" maxlength="28" placeholder="${tr('z. B. Elektriker', 'e.g. electrician')}"></label>
               <datalist id="cc-jobs">${JOBS.map((j) => `<option value="${esc(jobName(j))}">`).join('')}</datalist>
             </div>
+            <p class="hint" id="cc-job-info" aria-live="polite">${this.jobInfo()}</p>
             <h4>${tr('Beziehung', 'Relationship')}</h4>
             <div class="choice">${relations}</div>
             <h4>${tr('Kinder <small>– Söhne kommen mit 16 in die A-Jugend, Töchter ins Frauenteam</small>', 'Children <small>– sons join the U19s at 16, daughters the women\'s team</small>')}</h4>

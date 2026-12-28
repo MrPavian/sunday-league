@@ -3,7 +3,7 @@ import { clamp } from '../core/math.js';
 import { createRng } from '../core/rng.js';
 import { HIGHER_AMATEUR_CLUBS, LOWER_LEAGUES, PRO_CLUBS } from '../data/clubs.js';
 import { LEGEND_ARCHETYPES } from '../data/legends.js';
-import { HAIR_COLORS, NAME_EDITIONS, PROFESSIONS, SKIN_TONES } from '../data/names.js';
+import { HAIR_COLORS, JOBS_V3, NAME_EDITIONS, SKIN_TONES } from '../data/names.js';
 import { hairIndex, personIdentity, regionalize, skinIndex } from '../data/origins.js';
 import { RANDOM_TRAIT_IDS } from '../data/traits.js';
 import { rollTier, tierById } from '../data/tiers.js';
@@ -47,7 +47,7 @@ const STORIES = {
 // Karrierejahre passen zum Alter: frühestens mit 18 bei den Herren.
 // Berufe passend zum Alter – kein 17-jähriger Frührentner. Ersetzt nur den
 // gezogenen Beruf, damit die Zufallsfolge (und damit der Pool) gleich bleibt.
-const MIN_AGE = { Frührentner: 38, 'Student (12. Semester)': 23, Zahnarzt: 26, Steuerberater: 26, Grundschullehrer: 25, Versicherungsmakler: 22, Doktorand: 24, Pfarrer: 28, Immobilienmakler: 23, Winzer: 22, Kioskbesitzer: 24, Tierarzt: 26, Fluglotse: 24, Kommunalpolitiker: 25, Physiotherapeut: 21, Sportlehrer: 25, Musiklehrer: 25, Bestatter: 22, Förster: 23, Gerichtsvollzieher: 26, Uhrmacher: 21, Hufschmied: 20 };
+const MIN_AGE = { Frührentner: 38, 'Student (12. Semester)': 23, Zahnarzt: 26, Steuerberater: 26, Grundschullehrer: 25, Versicherungsmakler: 22, Doktorand: 24, Pfarrer: 28, Immobilienmakler: 23, Winzer: 22, Kioskbesitzer: 24, Tierarzt: 26, Fluglotse: 24, Kommunalpolitiker: 25, Physiotherapeut: 21, Sportlehrer: 25, Musiklehrer: 25, Bestatter: 22, Förster: 23, Gerichtsvollzieher: 26, Uhrmacher: 21, Hufschmied: 20, Ergotherapeut: 21, Logopäde: 21, Hausarzt: 31, Chirurg: 31, Apotheker: 26, Psychologe: 25, Gymnasiallehrer: 26, Architekt: 25, Bauingenieur: 23, Pilot: 23, Rechtsanwalt: 27, Archäologe: 25, Gastwirt: 23 };
 const YOUNG_JOBS = ['Schüler (Abi-Jahrgang)', 'Azubi Kfz-Mechatroniker', 'Azubi Elektriker', 'FSJ im Altenheim', 'Schüler'];
 
 export function fitProfession(job, age) {
@@ -127,7 +127,7 @@ function generateLegend(rng, role, names) {
   return legend;
 }
 
-export function generatePlayer(rng, { role = 'mid', tier = null, tierWeights = null, names = { identity: personIdentity, jobs: PROFESSIONS } } = {}) {
+export function generatePlayer(rng, { role = 'mid', tier = null, tierWeights = null, names = { identity: personIdentity, jobs: JOBS_V3 } } = {}) {
   const t = tier ? tierById(tier) : rollTier(rng, tierWeights);
   let player;
   if (t.id === 'legende') {

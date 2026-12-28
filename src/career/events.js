@@ -31,7 +31,8 @@ import { TIGER_EVENTS, tigerChainDue } from './tiger.js';
 import { applyTwist } from './twists.js';
 import { canLose, joinRival, leaveTeam, outcome, sitOut } from './outcomes.js';
 import { lateOr } from './spielbericht.js';
-import { isCoach } from './personal.js';
+import { coachPerk, isCoach } from './personal.js';
+import { CLUB_PERKS } from '../data/jobs.js';
 import { isBanned } from './suspensions.js';
 import { adjustFitness } from './fitness.js';
 import { setRelation } from './relations.js';
@@ -82,7 +83,7 @@ export function applyForm(p, rec, teamMood = 0) {
 // Ende der Woche: Form und Stimmung klingen ab, Teamchemie-Typen heben die Laune.
 export function weeklyMood(career) {
   const club = humanClub(career);
-  const chemists = club.squad.filter((idx) => playerOf(career, idx).traits.includes('teamchemie')).length;
+  const chemists = club.squad.filter((idx) => playerOf(career, idx).traits.includes('teamchemie')).length + (coachPerk(career) === 'stimmung' ? CLUB_PERKS.stimmung.chemists : 0);
   career.mood = clamp1(mood(career) * 0.88 + Math.min(0.06, chemists * 0.02));
   for (const idx of club.squad) {
     const rec = career.players[idx];

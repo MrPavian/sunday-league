@@ -12,6 +12,7 @@ import { deriveStrength } from '../sim/strength.js';
 import { adjustMood } from './events.js';
 import { lateOr, statusFor } from './spielbericht.js';
 import { jobName } from '../data/names.js';
+import { clubPerk } from '../data/jobs.js';
 import { trainingRelief } from './facilities.js';
 import { appointTreasurer } from './clublife.js';
 import { addFromYouth } from './women.js';
@@ -36,6 +37,8 @@ export const coachOf = (c) => c.coach ?? null;
 export const coachAway = (c) => (c.coach?.awayWeeks ?? 0) > 0;
 export const trainingLocked = (c) => coachAway(c) || (c.coach?.noTraining ?? 0) > 0;
 export const isCoach = (c, idx) => idx != null && c.coach?.idx === idx;
+// Womit der Beruf der eigenen Figur dem Verein hilft (data/jobs.js CLUB_PERKS) – nur für selbst angelegte Figuren.
+export const coachPerk = (c) => (c.coach?.custom && c.coach.idx != null ? clubPerk(playerOf(c, c.coach.idx)?.profession) : null);
 // Startmodus (ROADMAP 11.9): 'player' = Spielertrainer (alte Spielstände), 'coachOnly' = Nur Trainer ohne eigene Spielerfigur im Kader.
 // Wer als Präsident beginnt (ROADMAP 78), ist ebenfalls 'coachOnly' und sitzt von Anfang an im Präsidium (startedAsPresident).
 export const coachMode = (c) => c.coach?.mode ?? 'player';
