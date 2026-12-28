@@ -1148,7 +1148,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        ([Premier League](https://pmc.ncbi.nlm.nih.gov/articles/PMC3778701/)).
     c. **Schussstile:** Anlauf und Ausholen je Spieler (kurzes Ausholen, weiter Durchschwung, Vollspann mit Absprung, Schlenzer mit
        Körperlage), sichtbar passend zur Fußfläche; Freistoß- und Elfmeterrituale je Schütze (Schritte zurück, Verzögern).
-       2026-12-28 gebaut, **aus** (Nutzerwunsch „verschiedene Anläufe … mit Streuung“; Schalter `MOTION.runup` und `MOTION.shot`,
+       ✅ 2026-12-28 eingeschaltet (Nutzer-OK „Ja“; Nutzerwunsch „verschiedene Anläufe … mit Streuung“; Schalter `MOTION.runup` und `MOTION.shot`,
        `render/player/runup.js`, `style.js` `kickStyle`; nur Darstellung, Schussergebnis unverändert): neun Anläufe vor Elfmeter, Freistoß
        und Ecke – kurz (1–2 Schritte), gehen, normal (zwei kurze, ein langer), Stopp, lang (4–5 große), Stottern, Hopser, weit (6 schnelle),
        Trippeln (8 winzige). Jeder Schütze hat seine Variante, Schrittlänge, Tempo und Winkel streuen von Spieler zu Spieler und etwas von
