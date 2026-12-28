@@ -1,7 +1,7 @@
 From be7d7979fcac13f5f7e86297d5aa65803d7cd726 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 10:21:14 +0000
-Subject: [PATCH 25/27] Tests: Ereignisse der Lebenswege in der Liste der
+Subject: [PATCH 25/28] Tests: Ereignisse der Lebenswege in der Liste der
  Ligaregeln
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

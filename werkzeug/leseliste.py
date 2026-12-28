@@ -28,8 +28,13 @@ INFO={
  'formtief':('Formtief','Höchstens einmal je Saison, wenn bei einem Spieler gerade nichts klappt.'),
  'tief':('Depression','Im Rechenlauf etwa einmal in acht Saisons, seltener als in Wirklichkeit. Er kommt immer zurück: mit Arzt nach 12 Wochen, mit Geduld nach 15, unter Druck erst nach 18.'),
  'tief_besuch':('Depression, der erste Besuch','Rund einen Monat vor der Rückkehr.'),
+ 'gerettet_dank':('NEU: Der Gerettete kommt wieder','Sechs Wochen nach dem Zusammenbruch. Er bleibt danach als Stammgast am Zaun. 46 € je Gast ist die durchschnittliche Spende in Deutschland (Deutscher Spendenrat, 2025). 25 Gäste bezahlen genau den Defibrillator.'),
+ 'gerettet_dank_defi':('NEU: Der Gerettete kommt wieder, wenn schon ein Defibrillator da ist','Wie oben, nur die Spende bleibt in der Kasse (12 bis 25 Gäste).'),
+ 'nachlass_geld':('NEU: Vermächtnis','Fünf Wochen nach einem Todesfall, bei etwa jedem vierten. Zahlen zu Vermächtnissen an Sportvereine gibt es nicht, darum zehn Jahresbeiträge des Vereins. Alle drei Antworten heben die Stimmung gleich.'),
+ 'nachlass_stueck':('NEU: Erinnerungsstück','Fünf Wochen nach einem Todesfall, bei etwa drei von vier. Alle drei Antworten heben die Stimmung gleich.'),
+ 'offenes_ohr':('NEU: Er will für andere da sein','Acht Wochen nach der Rückkehr aus der Depression.'),
 }
-ORDER=[('Abschied',['abschied','abschied_zweiter']),('Krankheit',['grippe','amt_krank','herz','herz_ah']),('Vorsorge',['vorsorge','defi','zusammenbruch','zusammenbruch_kurs','zusammenbruch_defi']),('Verletzung',['knie_angst','umschulung']),('Psyche',['formtief','tief','tief_besuch'])]
+ORDER=[('Abschied',['abschied','abschied_zweiter','nachlass_geld','nachlass_stueck']),('Krankheit',['grippe','amt_krank','herz','herz_ah']),('Vorsorge',['vorsorge','defi','zusammenbruch','zusammenbruch_kurs','zusammenbruch_defi','gerettet_dank','gerettet_dank_defi']),('Verletzung',['knie_angst','umschulung']),('Psyche',['formtief','tief','tief_besuch','offenes_ohr'])]
 de={x['id']:x for x in D['out']}; en={x['id']:x for x in E['out']}
 P=[]; n=0
 def lst(a,b): return '<ul>'+''.join(f'<li>{two(x,y,"span")}</li>' for x,y in uniq2(a,b))+'</ul>'
@@ -47,13 +52,14 @@ for part,ids in ORDER:
             P.append(f'<div class="opt">{two(o["label"],q["label"],cls="label")}'+''.join(two(a,c) for a,c in uniq(o['results'],q['results']))+'</div>')
         P.append('</section>')
     if part=='Abschied':
+        P.append('<h3>NEU: Alle Erinnerungsstücke, je nach Mensch</h3>'+lst(D['stuecke'],E['stuecke']))
         P.append('<h3>Nachrufe im Kreisblatt</h3>'+lst(D['obits'],E['obits']))
         P.append('<h3>So steht es in der Entscheidung bei jüngeren Menschen</h3>'+lst(D['news'][1:],E['news'][1:]))
         P.append('<h3>Im 3D-Spiel</h3>'+lst(['Schweigeminute für Horst Beispiel','Im Gedenken an Horst Beispiel trägt unsere Mannschaft heute Trauerflor.'],["A minute's silence for Horst Beispiel",STORY_EN:=json.load(open(b+'crawl.json'))]))
         P.append('<h3>Im Museum</h3>'+lst(['In Erinnerung','gestorben in Saison 4 mit 84 Jahren'],['In memory','died in season 4, aged 84']))
     if part=='Krankheit': P.append('<h3>Rückkehr ins Amt</h3>'+lst(D['back'][:3],E['back'][:3]))
     if part=='Verletzung': P.append('<h3>Zweiter Kreuzbandriss</h3>'+lst([D['again']],[E['again']]))
-    if part=='Psyche': P.append('<h3>Rückkehr nach der Depression</h3>'+lst(D['back'][3:],E['back'][3:])); P.append('<h3>Kurze Absagen im Chat</h3>'+lst(['Grippe. Ich liege flach.']+D['short'],["Flu. I'm flat on my back."]+E['short']))
+    if part=='Psyche': P.append('<h3>NEU: Die Mannschaft nimmt Anteil (Chat)</h3>'+lst(D['anteil'],E['anteil'])); P.append('<h3>Rückkehr nach der Depression</h3>'+lst(D['back'][3:],E['back'][3:])); P.append('<h3>Kurze Absagen im Chat</h3>'+lst(['Grippe. Ich liege flach.']+D['short'],["Flu. I'm flat on my back."]+E['short']))
 page=f'''<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lebenswege: alle Texte</title><style>
 :root{{color-scheme:light dark;--bg:#f6f5f1;--fg:#20221f;--mute:#62665e;--card:#fff;--line:#d9d8d0;--acc:#1f6b3a}}
 @media(prefers-color-scheme:dark){{:root{{--bg:#151815;--fg:#e8e9e3;--mute:#a1a79b;--card:#1e221e;--line:#363c35;--acc:#7fce9a}}}}
@@ -63,7 +69,7 @@ section{{background:var(--card);border:1px solid var(--line);border-radius:10px;
 p{{margin:.35rem 0}}.note{{color:var(--mute);font-size:.9rem}}.text{{font-size:1.08rem}}.opt{{border-top:1px solid var(--line);margin-top:.8rem;padding-top:.5rem}}.label{{font-weight:650;color:var(--acc)}}
 ul{{padding-left:1.1rem;margin:.3rem 0}}li{{margin:.4rem 0}}.en{{display:none}}span.de,span.en{{}}body.en .en{{display:block}}body.en .de{{display:none}}body.both .en{{display:block;color:var(--mute);font-size:.92em}}body.both span.de{{display:block}}
 nav{{position:sticky;top:0;display:flex;gap:.5rem;background:var(--bg);padding:.6rem 0;z-index:1}}nav button{{flex:1;min-height:44px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}}nav button[aria-pressed=true]{{background:var(--acc);color:var(--bg);border-color:var(--acc)}}
-</style></head><body><h1>Lebenswege: alle Texte zum Lesen</h1><p>Alles ist noch ausgeschaltet. Fett steht, was du im Spiel antippst, darunter, was dann passiert. Mehrere Absätze unter einer Antwort sind verschiedene Ausgänge. Die Namen sind Beispiele.</p>
+</style></head><body><h1>Lebenswege: alle Texte zum Lesen</h1><p>Alles ist noch ausgeschaltet. Fett steht, was du im Spiel antippst, darunter, was dann passiert. Mehrere Absätze unter einer Antwort sind verschiedene Ausgänge. Die Namen sind Beispiele. Was seit der letzten Fassung dazugekommen ist, trägt das Wort NEU. Außerdem neu: Nach einem Todesfall sinkt die Stimmung drei Wochen lang etwas, egal wie du dich entscheidest.</p>
 <nav><button data-m="" aria-pressed="true">Deutsch</button><button data-m="en" aria-pressed="false">Englisch</button><button data-m="both" aria-pressed="false">Beides</button></nav>
 {"".join(P)}
 <script>document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{{document.body.className=b.dataset.m;document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b))}})</script></body></html>'''
