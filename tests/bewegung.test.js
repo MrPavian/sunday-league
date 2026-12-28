@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { animatePlayer, createPlayerModel } from '../src/render/PlayerModel.js';
+import { browHeight, newHeader, planHeader } from '../src/render/player/header.js';
 import { MOTION } from '../src/render/player/motion.js';
 
 const look = { skin: 0xe0b090, hair: 0x3a2a1a, height: 1.02 };
@@ -150,6 +151,40 @@ describe('Natürlichere Bewegungen', () => {
       expect(Math.abs(gap), `${speed} m/s`).toBeLessThan(0.05);
       expect(Math.min(point(m, other, -0.085).y, point(m, other, 0.21).y), `${speed} m/s Standbein`).toBeLessThan(0.02);
       expect(Math.min(point(m, s, -0.085).y, point(m, s, 0.21).y)).toBeGreaterThan(0.02);
+    }
+  });
+
+  it('head: Beim Kopfball trifft die Stirn den Ball, gesprungen wird nur so hoch wie nötig', () => {
+    MOTION.touch = MOTION.head = true;
+    // Ball fliegt auf den Spieler zu und ist bei der Berührung y m hoch und x m neben der Laufrichtung (0,7 m Reichweite der Simulation).
+    const play = (y, speed, x) => {
+      const m = createPlayerModel(look, kit), H = newHeader(), p = { pos: { x: 0, z: 0 }, vel: { x: 0, z: speed }, state: 'normal', kickCooldown: 0, look }, top = { hip: 0, jerk: 0 };
+      const dt = 1 / 60, vel = { x: 0, y: 0, z: -8 }, touch = { x, y, z: Math.sqrt(0.49 - x * x) };
+      let hip = null, v = 0, gap = 9;
+      for (let i = -60; i <= 40; i++) {
+        const t = i * dt;
+        p.pos.z = speed * t;
+        const ball = { pos: { x: touch.x, y: touch.y + vel.y * t - 4.905 * t * t, z: touch.z + vel.z * t }, vel: { ...vel, y: vel.y - 9.81 * t }, holder: null };
+        if (i > 0) ball.pos.z = 50; // weggeköpft
+        planHeader(H, p, ball, { angle: 0, hit: i === 0, busy: false, stand: browHeight(m), dt });
+        m.group.position.set(0, 0, p.pos.z);
+        animatePlayer(m, { ...base, speed, head: H });
+        m.group.updateMatrixWorld(true);
+        const h = m.bones.hips.position.y, now = hip == null ? 0 : (h - hip) / dt;
+        if (i > -58) top.jerk = Math.max(top.jerk, Math.abs(now - v));
+        [hip, v] = [h, now];
+        top.hip = Math.max(top.hip, h - m.rest.hips[1]);
+        if (i === 0) gap = m.bones.head.localToWorld(new THREE.Vector3(0, 0.17, 0.12)).distanceTo(new THREE.Vector3(ball.pos.x, ball.pos.y, ball.pos.z)) - 0.11;
+      }
+      expect(Math.abs(hip - m.rest.hips[1]), 'am Ende wieder im Lauf').toBeLessThan(0.1);
+      return { gap, ...top };
+    };
+    for (const speed of [0, 2.5, 5]) for (const x of [0, 0.35, -0.5]) for (const y of [1.45, 1.7, 2]) {
+      const r = play(y, speed, x), name = `Ball ${y} m hoch, ${x} m seitlich, ${speed} m/s`;
+      expect(r.gap, name).toBeLessThan(0.1);
+      expect(r.jerk, name).toBeLessThan(4); // Absprung höchstens mit der Geschwindigkeit, die der Sprung braucht
+      if (y < 1.5) expect(r.hip, name).toBeLessThan(0.05);
+      if (y === 2) expect(r.hip, name).toBeGreaterThan(0.2);
     }
   });
 
