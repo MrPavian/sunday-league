@@ -407,7 +407,7 @@ export const HEALTH_EVENTS = {
       {
         label: tr('Ihm Zeit lassen: drei Wochen ohne Zweikämpfe', 'Give him time: three weeks without tackles'),
         effect: outcome([
-          { w: 4, run: (c, x) => (away(c, x.s, 3, tr('Ich trainiere mit, aber noch ohne Zweikämpfe.', "I'm training, but no tackles yet.")), tr(`Drei Wochen nur laufen, passen und schießen. Dann fragt ${first(c, x.s)} selbst, ob er wieder richtig mitmachen darf.`, `Three weeks of nothing but running, passing and shooting. Then ${first(c, x.s)} asks himself whether he can join in properly again.`)) },
+          { w: 4, run: (c, x) => (away(c, x.s, 3, tr('Ich trainiere mit, aber noch ohne Zweikämpfe.', "I'm training, but no tackles yet.")), tr(`Drei Wochen nur laufen, passen und schießen. Dann fragt ${first(c, x.s)} selbst, ob er wieder richtig mitmachen darf.`, `Three weeks of nothing but running, passing and shooting. Then it is ${first(c, x.s)} who asks if he can join in properly again.`)) },
           { w: (c) => (canLose(c) ? 1 : 0), run: (c, x) => { const n = first(c, x.s); quits(c, x.s); return tr(`${n} denkt lange nach und hört auf. Er fährt jetzt Rad und kommt zu jedem Heimspiel.`, `${n} thinks about it for a long time and stops. He cycles now and comes to every home game.`); } },
         ]),
       },
@@ -435,14 +435,14 @@ export const HEALTH_EVENTS = {
         effect: (c) => {
           book(c, tr('Erste-Hilfe-Kurs für zwei', 'First aid course for two'), -Math.round(HEALTH.aid));
           c.health.aid = c.season;
-          return tr('Einen Samstag lang drücken die beiden auf einer Puppe herum. Am Montag zeigen sie es allen anderen: prüfen, rufen, drücken.', 'The two of them spend a Saturday practising on a dummy. On Monday they show everyone else: check, call, press.');
+          return tr('Einen Samstag lang üben die beiden an einer Puppe. Am Montag zeigen sie es allen anderen: prüfen, rufen, drücken.', 'The two of them spend a Saturday practising on a dummy. On Monday they show everyone else: check, call, press.');
         },
       },
       {
         label: tr('Alle ab 35 gehen zum Gesundheits-Check, den zahlt die Kasse', 'Everyone over 35 goes for a health check, covered by health insurance'),
         effect: (c) => {
           c.health.check = c.season;
-          return tr('Im Wartezimmer sitzt plötzlich die halbe Mannschaft. Bei zweien ist der Blutdruck zu hoch. Gut, dass sie es jetzt wissen.', 'Suddenly half the team is sitting in the waiting room. Two of them have high blood pressure. Good that they know now.');
+          return tr('Im Wartezimmer sitzen lauter bekannte Gesichter. Bei zweien ist der Blutdruck zu hoch. Gut, dass sie es jetzt wissen.', 'The waiting room is full of familiar faces. Two of them have high blood pressure. Good that they know now.');
         },
       },
       { label: tr('Darüber reden wir ein andermal', "We'll talk about it another time"), effect: () => tr('Das Thema bleibt liegen. Es kommt bestimmt wieder.', 'The subject is left for now. It is sure to come up again.') },
