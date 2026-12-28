@@ -26,7 +26,7 @@ const res = await p.evaluate(async ([type, list, n, venue]) => {
     step(); t += dt;
     for (const q of m.players) {
       const w = view.talk.of(q.id), md = view.models.get(q.id);
-      if (!w || !want.has(w.g) || md.gestName !== w.g || work.some((x) => x.id === q.id)) continue;
+      if (!w || Math.hypot(q.vel.x, q.vel.z) > 3 || !want.has(w.g) || md.gestName !== w.g || work.some((x) => x.id === q.id)) continue;
       work.push({ id: q.id, row: want.get(w.g), k: 0, t: 0 }); want.delete(w.g); info[work.at(-1).row] = `${w.g}: ${q.role}${q.captain ? ' Kapitän' : ''} ${q.traits.join(' ')}, Minute ${(t / 60).toFixed(1)}, ${Math.hypot(q.vel.x, q.vel.z).toFixed(1)} m/s`;
     }
     for (const x of [...work]) {
@@ -45,6 +45,8 @@ const res = await p.evaluate(async ([type, list, n, venue]) => {
   return { url: r.domElement.toDataURL(), info, h: H * S.length, w: W * n, H };
 }, [type, list, +n, venue]);
 console.log(res.info.join('\n'));
+const NAME = { deuten: 'Zeigt auf den freien Mann', call: 'Fordert den Ball', raus: 'Aufrücken!', ruhig: 'Ruhig!', daumen: 'Verstanden', klatschen: 'Klatscht', frust: 'Ich war doch frei!', abwinken: 'Winkt ab', sorry: 'Mein Fehler', eckeArm: 'Einwurf für uns!' };
+res.info = res.info.map((x) => NAME[x.split(':')[0]] ?? x);
 await p.setViewportSize({ width: res.w, height: res.h });
 await p.setContent(`<body style="margin:0"><img src="${res.url}" style="display:block">${res.info.map((t, i) => `<div style="position:absolute;left:6px;top:${i * res.H + 4}px;font:bold 21px sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000">${t.replace(/, Seite.*/, '')}</div>`).join('')}</body>`);
 await p.screenshot({ path: out }); await b.close();

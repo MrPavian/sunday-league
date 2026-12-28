@@ -6,6 +6,7 @@ import { DRIVE } from './drive.js';
 import { BACKSTEP, backness } from './heading.js';
 import { habit, MOTION } from './motion.js';
 import { clearGround, smooth, STEP } from './poses.js';
+import { RUNUP } from './runup.js';
 import { LIMP, riseOf, styled, WORN } from './style.js';
 
 // Schrittfolge je Tempo: [m/s, Schritte je s, Anteil des Schrittpaars mit Bodenkontakt]. Quellen: Gehen 0,94/1,32/1,77 m/s (Schrittlänge ×
@@ -54,7 +55,7 @@ const pose = () => ({ t: 0, s: 0, k: 0.08, f: 0, y: 0, z: 0 });
 const short = (fp, cr) => ((1 - 0.22 * cr) * (1 - 0.4 * Math.abs(fp?.vx ?? 0))) / (1 + 0.09 * backness(fp));
 const driven = (m) => (MOTION.drive ? m.drive : null);
 // Schritte je s der Figur (poses.js: Takt der Laufbewegung).
-const own = (m, speed) => gait(speed, driven(m), styled(m), m.worn ?? 0);
+const own = (m, speed) => { const g = gait(speed, driven(m), styled(m), m.worn ?? 0); if (m.runup?.f) g.f = m.runup.f; return g; }; // im Anlauf eigene Schrittzahl (runup.js)
 export const stepRate = (m, speed, cr) => own(m, speed).f / short(m.fp, cr);
 export const hub = (m, speed) => { const { f, duty } = own(m, speed); return riseOf(f / LEG_FIT, duty); }; // Hub des Körpers je Schritt (m), wie motion.js RISE für einen Menschen
 // Ende der Standphase (rad im Schrittpaar), ohne Ball und vorwärts.
@@ -233,7 +234,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
   if (shove) front = Math.min(Math.max(0, DRIVE.reach - shove) / (way / sc), Math.max(front, 1 - (DRIVE.trail + shove) / (way / sc)));
   const end = Math.min(d0, (way * f) / k / (2 * speed)) * TAU, len = way / sc, across = Math.abs(vz) < 0.5;
   // Antritt aus dem Stand: Das Bein, das als nächstes dran wäre, hebt gerade ab – nicht mitten in einen laufenden Schwung hinein.
-  if (stood) {
+  if (stood && m.runup?.phase == null) {
     const k = Math.floor((m.phase - end) / Math.PI) + 1;
     m.phase = end + k * Math.PI + 0.01;
     ph = Math.round(m.phase / STEP) * STEP;
@@ -282,18 +283,25 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
 // das Schussbein setzt als nächstes auf. Letzter Schritt des Schusses: Hüfte und Oberkörper stehen schon. on = Schuss läuft. Spielwerte.
 const LAND = 0.1, UNDER = [-0.3, 0.35], AHEAD = 0.16;
 export function plantKick(m, side, dt, on, speed) {
-  const K = (m.kickFix ??= { side: null, done: false, x: 0, z: 0, yaw: 0, t: 1, up: 1, from: pose(), cur: pose() });
+  const K = (m.kickFix ??= { side: null, done: false, x: 0, z: 0, yaw: 0, t: 1, up: 1, land: LAND, from: pose(), cur: pose() });
   if (!on) {
     if (K.side && !K.done && runOn(m, K, speed, true)) bend(m.bones, K.side, K.cur); // dieses Bild noch wie eben, der Lauf übernimmt ab dem nächsten
     return void (K.side = null);
   }
   const g = m.group, sc = g.scale.x || 1, yaw = g.rotation.y, c = Math.cos(yaw), n = Math.sin(yaw), L = m.fp[side];
   if (K.side !== side) {
-    const lz = ((L.x - g.position.x) * n + (L.z - g.position.z) * c) / sc;
+    const lz = ((L.x - g.position.x) * n + (L.z - g.position.z) * c) / sc, R = m.runup?.prep > 0 ? m.runup : null;
     K.side = side;
     K.done = false;
     copy(K.from, L.cur);
-    if (L.on && lz > UNDER[0] && lz < UNDER[1]) (K.t = 1), (K.x = L.x), (K.z = L.z), (K.yaw = L.yaw);
+    K.land = LAND;
+    if (R) {
+      // Anlauf (runup.js): Der Platz beim Schuss steht fest, der Fuß setzt kurz vorher daneben auf.
+      const a = R.face, h = m.rest[`upperLeg${side}`][0], x = (h * 1.25 + Math.sign(h) * RUNUP.beside) * sc, z = RUNUP.ahead * sc;
+      (K.t = 0), (K.up = 1), (K.yaw = a), (K.land = Math.max(LAND, R.left - RUNUP.stand));
+      K.x = R.px + x * Math.cos(a) + z * Math.sin(a);
+      K.z = R.pz - x * Math.sin(a) + z * Math.cos(a);
+    } else if (L.on && lz > UNDER[0] && lz < UNDER[1]) (K.t = 1), (K.x = L.x), (K.z = L.z), (K.yaw = L.yaw);
     else {
       const h = m.rest[`upperLeg${side}`][0] * 1.25 * sc, z = AHEAD * sc + speed * LAND;
       const { t, k } = L.cur, now = m.rest[`lowerLeg${side}`][1] * Math.sin(t) + m.rest[`foot${side}`][1] * Math.sin(t + k); // Fuß jetzt, m vor der Hüfte
@@ -309,7 +317,7 @@ export function plantKick(m, side, dt, on, speed) {
   const o = solve(m, side, wx * c - wz * n, wx * n + wz * c, wrap(S.yaw - yaw), 0, false);
   if (K.done) return void bend(m.bones, side, o); // wieder im Lauf, nächster Schritt: Hüfte steht wegen des Schusses noch tiefer
   if (K.t < 1) {
-    K.t = Math.min(1, K.t + dt / LAND);
+    K.t = Math.min(1, K.t + dt / K.land);
     const e = smooth(0, 1, K.t);
     for (const k of PARTS) K.cur[k] = K.from[k] + (o[k] - K.from[k]) * e;
     K.cur.k += 0.8 * K.up * Math.sin(Math.PI * K.t); // Fuß hebt sich über den Rasen

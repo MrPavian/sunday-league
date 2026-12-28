@@ -11,11 +11,12 @@ import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setK
 import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
 import { KEEP, keepOn } from '../sim/keepreal.js';
 import { BACKSTEP, bodyYaw, shownSpeed, turnTo } from './player/heading.js';
+import { nextKick, planRun, RUNUP, stepRun } from './player/runup.js';
 import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
 import { newSave, planSave } from './player/save.js';
 import { DRIVE } from './player/drive.js';
-import { runStyle, worn } from './player/style.js';
+import { kickStyle, runStyle, worn } from './player/style.js';
 import { newTackle, planTackle } from './player/tackle.js';
 import { assistantsOn, fourthOn } from '../sim/officials.js';
 import { screenSpot, varOn } from '../sim/var.js';
@@ -142,6 +143,7 @@ function celebrationFor(id) {
 
 // Winkel a nach b auf kürzestem Weg überblenden (t 0 → 1).
 const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+const stepAngle = (a, b, s) => a + Math.max(-s, Math.min(s, Math.atan2(Math.sin(b - a), Math.cos(b - a)))); // höchstens s weiter
 
 // Überträgt den Simulationszustand auf die 3D-Modelle. Auch Ersatzspieler
 // bekommen ein Modell – sichtbar ist nur, wer auf dem Platz steht.
@@ -150,12 +152,14 @@ const lerpAngle = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) 
 const ACC_JUMP = 30;
 const deadZone = (a) => Math.sign(a) * Math.max(0, Math.abs(a) - BODY_SIM.leanDz);
 export function bodyLean(m, p, yaw, dt, o) {
-  const pv = m.pvel ?? (m.pvel = { x: p.vel.x, z: p.vel.z });
-  let ax = dt > 0 ? (p.vel.x - pv.x) / dt : 0;
-  let az = dt > 0 ? (p.vel.z - pv.z) / dt : 0;
-  pv.x = p.vel.x;
-  pv.z = p.vel.z;
+  const run = m.runup?.v ?? 0, vx = p.vel.x + run * (m.runup?.dx ?? 0), vz = p.vel.z + run * (m.runup?.dz ?? 0); // gezeigtes Tempo, auch im Anlauf (runup.js)
+  const pv = m.pvel ?? (m.pvel = { x: vx, z: vz });
+  let ax = dt > 0 ? (vx - pv.x) / dt : 0;
+  let az = dt > 0 ? (vz - pv.z) / dt : 0;
+  pv.x = vx;
+  pv.z = vz;
   if (Math.hypot(ax, az) > ACC_JUMP || p.state !== 'normal') ax = az = 0;
+  if (m.runup) (ax *= m.runup.out ? 0 : RUNUP.lean), (az *= m.runup.out ? 0 : RUNUP.lean); // nach dem Schuss kein Bremsen: Der Schwung läuft aus
   const sy = Math.sin(yaw);
   const cy = Math.cos(yaw);
   const k = Math.min(1, dt * BODY_SIM.leanRate);
@@ -885,8 +889,9 @@ export class MatchView {
   kickPrep(p, m, ball, dt) {
     const t = p.pending?.type;
     const near = Math.hypot(p.pos.x - ball.pos.x, p.pos.z - ball.pos.z) < 1.4 && ball.pos.y < 0.8;
+    if (m.runup?.prep > 0) return void (m.kickPrep = m.runup.prep);
     const on = p.kickAnim <= 0 && (t === 'shoot' || t === 'pass') && !p.pending.turning && near && p.state === 'normal' && ball.holder !== p.id;
-    m.kickPrep = on ? Math.min(1, (m.kickPrep ?? 0) + dt / 0.14) : Math.max(0, (m.kickPrep ?? 0) - dt / 0.1);
+    m.kickPrep = on ? Math.min(1, (m.kickPrep ?? 0) + dt / 0.14) : Math.max(0, Math.min(1, m.kickPrep ?? 0) - dt / 0.1);
   }
 
   // Torwart duckt sich weg: harter Ball in Kopfhöhe knapp an ihm vorbei (vorausberechnet).
@@ -1135,7 +1140,8 @@ export class MatchView {
     model.armband = !!p.captain; // Binde wandert bei der Auswechslung (sim/squad.js) – dann neu einkleiden
     model.celebration = celebrationFor(p.id);
     model.footPref = legPref(p); // Bein des starken Fußes, fest je Spieler (sim/habits.js)
-    model.style = runStyle(model.hash, p.attrs, p.look?.belly); // eigener Laufstil (player/style.js)
+    model.style = runStyle(model.hash, p.attrs, p.look?.belly); // eigener Laufstil und Schussstil (player/style.js)
+    model.shot = kickStyle(model.hash, p.attrs);
     if (p.hot) {
       // In Form: eine kleine Pixelflamme über dem Kopf.
       model.flame = new THREE.Sprite(keepAlpha(new THREE.SpriteMaterial({ map: flameTexture(), transparent: true, depthWrite: false })));
@@ -1161,7 +1167,7 @@ export class MatchView {
   // Wann die Figur nicht zum Ball schauen darf (heading.js): 2 – Aktion läuft, 1 – steht an, 0 – frei.
   bodyBusy(m, p, match) {
     const clk = m.clock;
-    if (clk.kickAnim > 0 || clk.headAnim > 0 || clk.trickAnim > 0 || p.state !== 'normal' || p.mood || m.inOff > 0.001) return 2;
+    if (clk.kickAnim > 0 || clk.headAnim > 0 || clk.trickAnim > 0 || p.state !== 'normal' || p.mood || m.inOff > 0.001 || m.runup) return 2;
     return p.pending || m.headPrep > 0 || match.ball.holder === p.id || (match.setPiece?.takerId === p.id && !match.setPiece.taken) || match.incident ? 1 : 0;
   }
 
@@ -1172,7 +1178,7 @@ export class MatchView {
     this.stepFx(match, sdt);
     for (const model of this.models.values()) model.group.visible = false;
     let idx = -1;
-    const tin = throwInRun(match);
+    const tin = throwInRun(match), kick = MOTION.runup ? nextKick(match) : null;
     const spGest = setPieceGestures(match); // Ecke: Arm hoch, Einwurf: Mitspieler winken
     const duels = duelPairs(match);
     this.spacing.update(match, dt, sdt);
@@ -1184,8 +1190,11 @@ export class MatchView {
       const clk = moveClocks(m, p, sdt);
       this.throwInState(m, p, match, tin, dt);
       const gap = this.spacing.of(p.id); // nicht in einem anderen stehen (spacing.js)
-      const px = p.pos.x + gap.x - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Einwerfers: hinter dem Punkt
-      const pz = p.pos.z + gap.z;
+      const mine = kick?.id === p.id ? kick : null;
+      if (mine && m.runKey !== mine.key) (m.runKey = mine.key), (m.runup = planRun(match, p, mine, m.hash ?? 0, m.footPref ?? 1, m.group.scale.x || 1));
+      if (m.runup) m.runup = stepRun(m.runup, p, mine, sdt);
+      const px = p.pos.x + gap.x + (m.runup?.x ?? 0) - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Schützen und des Einwerfers: hinter dem Punkt
+      const pz = p.pos.z + gap.z + (m.runup?.z ?? 0);
       m.group.position.set(px, 0, pz);
       // Torwart: Oberkörper zum Ball, auch wenn er seitlich an der Linie entlang schiebt – nur wenn
       // er den Ball selbst am Fuß hat, sich wirft oder weit läuft, zeigt er in Laufrichtung.
@@ -1206,6 +1215,8 @@ export class MatchView {
       } else if (BACKSTEP.on) angle = bodyYaw(m, p, match, angle, dt, this.bodyBusy(m, p, match));
       // Einwerfer: im Anlauf läuft er längs der Linie, dreht erst am Punkt in die Wurfrichtung.
       if (m.inOff > 0.001) angle = lerpAngle(m.inDir * (Math.PI / 2), angle, m.inTurn);
+      if (m.runup && !m.runup.out) angle = lerpAngle(m.runup.a, angle, m.runup.turn);
+      else if (m.runup) m.bodyYaw = angle = stepAngle(m.group.rotation.y, angle, (m.runup.use === 'pass' ? BACKSTEP.quick : BACKSTEP.turn) * sdt); // Die Simulation dreht ihn beim Schuss sofort zum Ziel
       // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.
       if (clk.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
       m.kickSeen = clk.kickAnim;
@@ -1269,7 +1280,7 @@ export class MatchView {
       if (m.faceTime > 0) m.faceTime -= dt;
       // Ein wiederverwendetes Optionsobjekt statt 22 neuer pro Bild (animatePlayer liest nur).
       const o = ANIM;
-      o.speed = m.inOff > 0.001 ? m.inSpeed : shownSpeed(m, p, dt);
+      o.speed = m.inOff > 0.001 ? m.inSpeed : m.runup ? Math.max(m.runup.v, shownSpeed(m, p, dt)) : shownSpeed(m, p, dt);
       if (ovSpeed >= 0 && (fo.on ? fo.act !== 'sturzRueck' : true)) o.speed = Math.max(o.speed, ovSpeed);
       o.act = fo.on ? fo.act : null;
       o.actT = fo.on ? fo.actT : 0;
@@ -1433,7 +1444,8 @@ export class MatchView {
       o.cover = ip ? ip.cover : 0;
       o.gesture = ip ? ip.gesture : null;
       if (!o.gesture && cu && cu.g && cu.g !== 'jubel') o.gesture = cu.g;
-      if (!o.gesture) o.gesture = spGest.get(p.id) ?? null;
+      if (!o.gesture && !(m.runup?.v > 0)) o.gesture = spGest.get(p.id) ?? null; // im Anlauf ist der Arm wieder unten
+      if (m.runup?.hop) o.hop = m.runup.hop;
       m.group.position.y = ip ? ip.lift : 0;
       if (still) o.gesture = 'stille';
       // Nach dem Schuss: Hände an den Kopf, abwinken, Faust des Torwarts (nur Darstellung, aus Ereignissen).
@@ -1449,7 +1461,7 @@ export class MatchView {
         if (!m.kickOn) m.kickSide = o.kickAnim > 0 && p.kickSide ? -p.kickSide : kickFoot(p, match.ball, m.footPref);
         m.kickOn = true;
         // Fläche des Fußes (sim/footwork.js): beim Ausholen die geplante, ab dem Kontakt die gespielte.
-        m.kickSurf = o.kickAnim > 0 ? p.kickSurf ?? null : p.pending ? plannedSurface(p.pending, Math.hypot(attackDir(match, p.team) * match.pitch.halfLength - p.pos.x, p.pos.z)) : m.kickSurf;
+        m.kickSurf = o.kickAnim > 0 ? p.kickSurf ?? null : p.pending || m.runup?.prep ? plannedSurface(p.pending ?? m.runup.plan, Math.hypot(attackDir(match, p.team) * match.pitch.halfLength - p.pos.x, p.pos.z)) : m.kickSurf;
       } else m.kickOn = false;
       if (o.kickAnim > 0) (m.kickTail = 0), (m.kickWas = true), (m.kickKind = o.kick);
       else if (m.kickWas) (m.kickWas = false), (m.kickTail = 1);

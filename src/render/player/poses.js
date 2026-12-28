@@ -3,7 +3,7 @@ import { BONES, HIDDEN, REF_BONES } from './bones.js';
 import { backness } from './heading.js';
 import { ELBOW, habit, MOTION, rise, WAIT } from './motion.js';
 import { hub, plantFeet, stanceEnd, stepRate } from './stride.js';
-import { styled, WORN } from './style.js';
+import { shotStyle, styled, WORN } from './style.js';
 
 // --- Posen --------------------------------------------------------------------------
 // Prozedural, ohne Zuteilungen pro Bild. Der Laufzyklus wird bewusst auf acht Posen
@@ -136,7 +136,7 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
   const bn = m.bones;
   const s = clamp01(speed / 7.5); // 0 Stand … 1 Sprint
   const move = smooth(0.15, 1.4, speed); // Übergang aus dem Stand
-  m.phase += dt * Math.PI * stepRate(m, speed, carry * move);
+  m.phase = m.runup?.phase ?? m.phase + dt * Math.PI * stepRate(m, speed, carry * move);
   m.idle += dt;
   const ph = MOTION.smooth ? m.phase : Math.round(m.phase / STEP) * STEP;
   const cp = Math.cos(ph);
@@ -230,7 +230,7 @@ export const KICK_SURF = {
   aussen: { turn: -0.6, foot: 0.4, tilt: 0, wide: 0.3, swing: 0.8 },
   picke: { turn: 0, foot: -0.15, tilt: 0, wide: 0, swing: 0.6 },
 };
-export function kickPose(bn, t, power, foot = 1, surf = null) {
+export function kickPose(bn, t, power, foot = 1, surf = null, Z = shotStyle({})) {
   if (surf === 'hacke') return heelPose(bn, t, foot);
   const F = KICK_SURF[surf];
   const P = F ? power * F.swing : power;
@@ -240,27 +240,27 @@ export function kickPose(bn, t, power, foot = 1, surf = null) {
   let lean;
   if (t < 0.35) {
     const u = t / 0.35;
-    thigh = 0.95 * P * u;
-    knee = 1.35 * P * u;
-    twist = 0.32 * P * u;
+    thigh = 0.95 * P * Z.thigh * u;
+    knee = 1.35 * P * Z.knee * u;
+    twist = 0.32 * P * Z.twist * u;
     lean = -0.06 * u;
   } else if (t < 0.5) {
     const u = (t - 0.35) / 0.15;
-    thigh = lerp(0.95 * P, -0.55 * P, u);
-    knee = lerp(1.35 * P, 0.12, u);
-    twist = lerp(0.32 * P, 0, u);
+    thigh = lerp(0.95 * P * Z.thigh, -0.55 * P, u);
+    knee = lerp(1.35 * P * Z.knee, 0.12, u);
+    twist = lerp(0.32 * P * Z.twist, 0, u);
     lean = lerp(-0.06, 0.12 * P, u);
   } else if (t < 0.8) {
     const u = (t - 0.5) / 0.3;
-    thigh = lerp(-0.55 * P, -1.25 * P, u);
+    thigh = lerp(-0.55 * P, -1.25 * P * Z.follow, u);
     knee = lerp(0.12, 0.06, u);
-    twist = lerp(0, -0.22 * P, u);
+    twist = lerp(0, -0.22 * P * Z.twist, u);
     lean = lerp(0.12 * P, 0.2 * P, u);
   } else {
     const u = (t - 0.8) / 0.2;
-    thigh = lerp(-1.25 * P, -0.2, u);
+    thigh = lerp(-1.25 * P * Z.follow, -0.2, u);
     knee = lerp(0.06, 0.3, u);
-    twist = lerp(-0.22 * P, 0, u);
+    twist = lerp(-0.22 * P * Z.twist, 0, u);
     lean = lerp(0.2 * P, 0.08, u);
   }
   const kick = foot > 0 ? 'R' : 'L';
@@ -276,8 +276,8 @@ export function kickPose(bn, t, power, foot = 1, surf = null) {
   bn.spine.rotation.x = lean;
   bn.hips.rotation.y = -twist * 0.5 * foot;
   // Arme gleichen aus: der gegenüberliegende nach vorn-außen, der andere zurück.
-  arm(bn, plant, -0.45 * P, 0.55 * P, -0.5);
-  arm(bn, kick, 0.35 * P, 0.35 * P, -0.4);
+  arm(bn, plant, -0.45 * P, 0.55 * P * Z.arm, -0.5);
+  arm(bn, kick, 0.35 * P, 0.35 * P * Z.arm, -0.4);
   bn.head.rotation.x = 0.18; // Blick auf den Ball
   if (!F) return;
   // Fläche: beim Ausholen eindrehen, durch den Kontakt halten, am Ende lösen.
@@ -286,7 +286,7 @@ export function kickPose(bn, t, power, foot = 1, surf = null) {
   up.rotation.y = F.turn * foot * h;
   up.rotation.z = foot * ((F.open ?? 0) * h + F.wide * smooth(0.45, 0.75, t) * (1 - smooth(0.8, 1, t)));
   bn[`foot${kick}`].rotation.x = lerp(bn[`foot${kick}`].rotation.x, F.foot, h);
-  bn.spine.rotation.z = F.tilt * foot * h;
+  bn.spine.rotation.z = (F.tilt + Z.tilt * q) * foot * h;
   // Standbein steiler (Sohle flach, Fußmitte 23 cm vor der Hüfte): Die Hüfte sinkt nur 4,5 cm, das Schussbein hat Platz.
   leg(bn, plant, -0.45 * w, 0.35 * w, 0.1 * w);
   bn.hips.position.y += (lerp(0.12, 0.08, q) - 0.045) * w;

@@ -9,10 +9,10 @@ const SD = { f: 0.05, duty: 0.075, lean: 0.063, elbow: 0.2, swing: 0.22, out: 0.
 export const WORN = { from: 0.55, to: 0.3, duty: 0.08, elbow: 0.45, lean: 0.09, chin: 0.16, lift: 0.3, swing: 0.25 };
 export const LIMP = 0.72; // Bodenkontakt des wunden Beins gegenüber dem gesunden
 
-// Normalverteilte feste Zahl je Merkmal, höchstens zwei Streuungen.
-function normal(h, k) {
-  const r = (n) => ((Math.imul((h ^ (n * 0x9e3779b1)) | 1, 0x85ebca6b) >>> 8) + 1) / 0x1000001;
-  return Math.max(-2, Math.min(2, Math.sqrt(-2 * Math.log(r(k + 20))) * Math.cos(2 * Math.PI * r(k + 40))));
+// Feste Zahl je Merkmal: gleichverteilt 0…1 oder normalverteilt, höchstens zwei Streuungen.
+export const uniform = (h, n) => ((Math.imul((h ^ (n * 0x9e3779b1)) | 1, 0x85ebca6b) >>> 8) + 1) / 0x1000001;
+export function normal(h, k) {
+  return Math.max(-2, Math.min(2, Math.sqrt(-2 * Math.log(uniform(h, k + 20))) * Math.cos(2 * Math.PI * uniform(h, k + 40))));
 }
 const clamp = (x) => Math.max(-1, Math.min(1, x)), clamp2 = (x) => Math.max(-2, Math.min(2, x));
 
@@ -35,6 +35,25 @@ export function runStyle(h, a = null, belly = 0.2) {
     chin: SD.chin * z(11),
   };
 }
+
+// Eigener Schussstil (Roadmap 74 c; Schalter MOTION.shot): Ausholen, Drehung und Durchschwung je Schütze; der Kontakt bleibt für alle gleich, damit der
+// Fuß am Ball ist. Streuung zwischen Schützen: Kniebeugung beim Ausholen ±27 %, Beckendrehung ±44 %, Bein zur Seite ±8,4° (7 Hobbyspieler,
+// Scurr & Hall 2009, J Sports Sci Med 8:230, Tabellen 2 und 3). Oberschenkel, Durchschwung, Arme und Einfluss der Eigenschaften: Spielwerte.
+const SHOT = { knee: 0.27, twist: 0.44, tilt: 0.147, thigh: 0.2, follow: 0.2, arm: 0.3 };
+export function kickStyle(h, a = null) {
+  const z = (k) => normal(h, k), hard = a ? clamp(((a.shooting + (a.strength ?? 0.5)) / 2 - 0.5) * 3) : 0;
+  const back = clamp2(z(16) + 0.5 * hard);
+  return {
+    knee: 1 + SHOT.knee * back,
+    thigh: 1 + SHOT.thigh * clamp2(0.6 * back + 0.8 * z(17)),
+    twist: Math.max(0.15, 1 + SHOT.twist * z(18)),
+    tilt: SHOT.tilt * z(19),
+    follow: 1 + SHOT.follow * clamp2(z(20) + 0.5 * hard),
+    arm: 1 + SHOT.arm * z(21),
+  };
+}
+const PLAIN = { knee: 1, thigh: 1, twist: 1, tilt: 0, follow: 1, arm: 1 };
+export const shotStyle = (m) => (MOTION.shot && m.shot) || PLAIN;
 
 // Schwere Beine 0…1 aus der Ausdauer (sim: 1 frisch, die Müdesten am Ende etwa 0,3).
 export const worn = (stamina) => Math.max(0, Math.min(1, (WORN.from - stamina) / (WORN.from - WORN.to)));
