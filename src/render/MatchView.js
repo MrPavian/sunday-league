@@ -9,6 +9,7 @@ import { plannedSurface } from '../sim/footwork.js';
 import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { BACKSTEP, bodyYaw } from './player/heading.js';
+import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
 import { assistantsOn, fourthOn } from '../sim/officials.js';
 import { screenSpot, varOn } from '../sim/var.js';
@@ -1171,6 +1172,8 @@ export class MatchView {
       // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.
       if (p.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
       m.kickSeen = p.kickAnim;
+      const headHit = p.headAnim > 0 && !(m.lastHeadAnim > 0);
+      if (MOTION.head && headHit) (m.heelYaw = m.group.rotation.y), (m.heelT = 0); // Kopfball: ebenso, erst köpfen, dann drehen
       if (m.heelYaw != null) {
         m.heelT += dt;
         if (m.heelT >= HEEL_HOLD + HEEL_TURN) m.heelYaw = null;
@@ -1220,7 +1223,8 @@ export class MatchView {
       this.kickPrep(p, m, match.ball, dt);
       this.keeperDuck(p, m, match.ball, dt);
       // Kopfball beginnt: wie weit er vorher abgesprungen war, bestimmt die Sprunghöhe danach.
-      if (p.headAnim > 0 && !(m.lastHeadAnim > 0)) m.headJump = Math.min(1, (m.headPrepPeak ?? 0) * 1.4);
+      if (MOTION.head && p.role !== 'gk') planHeader((m.header ??= newHeader()), p, match.ball, { angle, hit: headHit, busy: p.kickAnim > 0 || !!m.ctrl, stand: browHeight(m), dt: sdt });
+      if (headHit) m.headJump = Math.min(1, (m.headPrepPeak ?? 0) * 1.4);
       m.lastHeadAnim = p.headAnim;
       m.headPrepPeak = Math.max(m.headPrep, (m.headPrepPeak ?? 0) - dt * 3);
       if (m.hitInfo && m.hitInfo.t < 1) m.hitInfo.t = Math.min(1, m.hitInfo.t + dt / 0.35);
@@ -1284,6 +1288,7 @@ export class MatchView {
       // Ballannahme läuft (CTRL_T Sekunden), Mauer springt mit dem Freistoß (WALL_T Sekunden).
       if (m.ctrl && (m.ctrl.t += dt / (m.ctrl.kind === 'fuss' ? FOOT_T : CTRL_T)) >= 1) m.ctrl = null;
       o.ctrl = p.state === 'normal' ? m.ctrl : null;
+      o.head = MOTION.head ? m.header ?? null : null;
       o.reach = MOTION.touch ? this.receive(p, m, match, angle, dt) : null;
       if (m.misc && (m.misc.t += dt / MISC_T) >= 1) m.misc = null;
       o.misc = p.state === 'normal' ? m.misc : null;

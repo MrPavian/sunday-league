@@ -174,6 +174,7 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
     bn.upperArmR.rotation.z += still * 0.06;
     if (MOTION.stand && m.calm) stand(m, still * (1 - low) * m.calm * m.own, dt);
   } else m.stood = 0;
+  if (m.hipX || m.hipZ) (bn.hips.position.x += m.hipX), (bn.hips.position.z += m.hipZ); // Kopfball: Körper zum Ball (header.js)
   if (m.hipY || m.hipTurn || m.hipRoll) (bn.hips.position.y -= m.hipY), (bn.hips.rotation.y += m.hipTurn), (bn.hips.rotation.z += m.hipRoll); // Zweikampf, Rempler, Kurve (animate.js)
   plantFeet(m, speed, dt, s, cr, ph);
   return s;

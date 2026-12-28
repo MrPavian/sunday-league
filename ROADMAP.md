@@ -1091,13 +1091,16 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Knie im Sprint zu wenig gebeugt, Abdruck zu kurz | 114° / −21° (echt 148° / −29°) | offen | – |
     | Füße rutschen im Zweikampf mit (2,5 / 5 m/s), auch bei Rempler und Kurvenlage | 39 / 97 cm | 0 | `touch` |
     | Flache Annahme: Fuß geht erst nach der Berührung zum Ball und schleift (2,5 / 5 m/s) | 60 / 68 cm | Fuß ist bei der Berührung am Ball, 20 / 0 cm | `touch` |
+    | Kopfball: feste Bewegung, Stirn trifft den Ball nicht (52 Kopfbälle, drei Plätze) | Lücke im Median 52 cm, 20 von 52 ganz ohne Absprung | 1 cm, alle mit Vorlauf; Sprunghöhe nach dem Ball, freier Fall | `head` |
+    | Kopfball: Figur dreht sich im Bild der Berührung schlagartig, Hüfte ruckt (Median) | 7,6 m/s je Bild | dreht 0,35 s später weich; 1,6 m/s je Bild | `head` |
     | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
 
     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
     21:167); tiefster Punkt in der Mitte des Bodenkontakts Hobara 2013 (PMC3786338); Gelenkwinkel im Sprint Miyashiro u. a. 2019
     (PMC7739839), Clark u. a. 2025 (Front Sports Act Living 7:1535798); Armhaltung Yegian u. a. 2019 (J Exp Biol 222:jeb197228, nur
     Richtung). Ausschlag der Ellbogen, eigener Stand und Vorlauf der Annahme (0,14 s) sind Spielwerte; Abstand des Balls bei der
-    Berührung 0,55 m gemessen (446 Annahmen, drei Plätze). Danach: Kopfball, Grätsche und Sturz,
+    Berührung 0,55 m gemessen (446 Annahmen, drei Plätze). Kopfball: Reichweite und Mindesthöhe des Balls
+    aus der Simulation, Steigen und Fallen mit 9,81 m/s², Neigung und Knietiefe Spielwerte. Danach: Grätsche und Sturz,
     Torwart, Antritt/Bremsen/Drehen, Sprint, Jubel, Schiri, Trainer.
 
 **D – Zum Schluss**
