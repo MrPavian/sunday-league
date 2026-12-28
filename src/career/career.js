@@ -25,7 +25,7 @@ import { createChanceLog, feedChances } from '../sim/chances.js';
 import { PITCHES } from '../sim/pitch.js';
 import { allPlayers, subRuleFor } from '../sim/squad.js';
 import { gradePlayers } from '../sim/stats.js';
-import { absenceChance, DECLINE_TEXT, FAREWELL, INJURED, JOIN_TEXT, LATE, LATE_STRICT, noReasons, NUDGE_NO, NUDGE_YES, RUMOR_SOURCES, YES } from './chat.js';
+import { absenceChance, DECLINE_TEXT, FAREWELL, fulltime, INJURED, JOIN_TEXT, LATE, LATE_STRICT, noReasons, NUDGE_NO, NUDGE_YES, PRO_ABSENCE, PRO_NO, RUMOR_SOURCES, YES } from './chat.js';
 import { runHooks } from './hooks.js';
 import { EXTRA_CLUBS, HUMAN_CLUB_DEFAULT, LEAGUES, leagueClubs, maxLevel } from './clubs.js';
 import { blockText, championWaives, promotionBlock } from './license.js';
@@ -686,6 +686,7 @@ export function startWeek(career) {
   const club = humanClub(career);
   const weather = rollWeather(career);
   const weatherAbsence = WEATHER[weather.id].absence;
+  const pro = fulltime(career); // Profis fehlen selten, und Nachhaken hilft gegen Fieber nicht
   const availability = {};
   const chat = [];
   let minute = 0;
@@ -737,10 +738,10 @@ export function startWeek(career) {
     } else if (rec.awayWeeks > 0) {
       status = 'no';
       text = rec.awayReason ?? tr('Bin diese Woche nicht da.', 'Not around this week.');
-    } else if (rng.chance(absenceChance(p.profession) * (career.spirit ? 0.75 : 1) * absenceFactor(career, idx) * weatherAbsence * facilityAbsence(career) * (postponed ? nachholAbsence(career) : 1))) {
+    } else if (rng.chance(pro ? PRO_ABSENCE * absenceFactor(career, idx) : absenceChance(p.profession) * (career.spirit ? 0.75 : 1) * absenceFactor(career, idx) * weatherAbsence * facilityAbsence(career) * (postponed ? nachholAbsence(career) : 1))) {
       status = 'no';
-      text = fresh(noReasons(p.profession));
-    } else if (rng.chance(0.07)) {
+      text = fresh(pro ? PRO_NO : noReasons(p.profession));
+    } else if (rng.chance(pro ? 0 : 0.07)) {
       // Gleiche Zahl Ziehungen in jeder Liga; ab Kreisliga A kommt kein „später" mehr in Frage.
       status = statusFor(career, 'late');
       text = fresh(spielberichtStreng(career) ? LATE_STRICT : LATE);
@@ -753,7 +754,7 @@ export function startWeek(career) {
   // Einer kommentiert das Wetter.
   const talker = club.squad.find((idx) => availability[idx] === 'yes' && !isCoach(career, idx));
   if (talker != null) chat.push({ from: talker, text: rng.pick(WEATHER_CHAT[weather.id]), time: 'Sa 09:40' });
-  career.week = { availability, chat, nudges: NUDGES_PER_WEEK, nudged: [], lineup: null, training: null, event: null, weather, postponed };
+  career.week = { availability, chat, nudges: pro ? 0 : NUDGES_PER_WEEK, nudged: [], lineup: null, training: null, event: null, weather, postponed };
   if (postponed) chat.splice(1, 0, { from: null, text: sperreText(postponed.reason), time: 'Fr 17:00' });
   bundChat(career, chat); // überregionaler Pokal: Auslosung, Vorfreude, Spieltag
   preMatchMemories(career, opponent, chat); // „Wisst ihr, wer bei denen spielt?"
@@ -1564,8 +1565,8 @@ export function finishRound(career) {
   // dort liegt das Hallenturnier. Vorher lag es in der Woche des Spieltags, direkt vor dem Ligaspiel.
   if (!seasonOver(career) && career.round === winterRound(career) && career.flags?.winterBreak !== career.season) {
     career.week = winterBreakWeek(career);
-    runHooks('breakWeek', career); // Transfermarkt: Wechselperiode II öffnet schon in der Winterpause
     deliverNews(career, career.week.chat); // Meldungen vom letzten Spiel vor der Pause
+    runHooks('breakWeek', career); // Transfermarkt: Wechselperiode II öffnet schon in der Winterpause
   } else startWeek(career);
   if (career.week) deliverGrumbles(career, career.week.chat); // Murren wegen fremder Position
   for (const text of coachWeek(career)) career.week?.chat.push({ from: null, text, time: 'Mo 08:05' }); // Präsidium: der Trainer erledigt seine Wochenarbeit

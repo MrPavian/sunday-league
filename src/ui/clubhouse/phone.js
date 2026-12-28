@@ -6,6 +6,7 @@ import { button, haptic, icon } from '../ds.js';
 import { lockScreen, phone } from '../world.js';
 import { crestExtras, crestOf, crestSVG } from '../crest.js';
 import { humanClub, nudge } from '../../career/career.js';
+import { fulltime } from '../../career/chat.js';
 import { roleName } from '../../career/youth.js';
 import { eventView, storyTag } from '../../career/events.js';
 import { isCoach } from '../../career/personal.js';
@@ -97,8 +98,8 @@ export const phoneScreens = {
         <div class="wa-head">${button('‹', { kind: 'ghost icon', action: 'phone-lock', 'aria-label': tr('Zum Sperrbildschirm', 'To the lock screen') })}
           <span class="wa-crest">${crestSVG(crestOf(club), { size: 26, short: club.short, year: crestExtras(c).year, label: club.name })}</span>
           <div><b>${groupName}</b><small>${club.squad.length} ${tr('Mitglieder', 'members')}</small></div>${pinChip}</div>
-        ${eventCard ? `<div class="wa-pinned${fold === 'mini' ? ' mini' : ''}">${eventCard}</div>` : ''}<div class="wa-body"><div class="chat">${bubbles}</div></div>
-        <div class="wa-reply"><span>${tr('Nachhaken', 'Chase up')} (${w.nudges} ${tr('übrig', 'left')}):</span>${replies}</div>`;
+        ${eventCard ? `<div class="wa-pinned${fold === 'mini' ? ' mini' : ''}">${eventCard}</div>` : ''}<div class="wa-body" tabindex="0" role="region" aria-label="${groupName}"><div class="chat">${bubbles}</div></div>
+        <div class="wa-reply" tabindex="0">${fulltime(c) ? `<em>${tr('Profis fehlen nur, wenn es nicht anders geht. Nachhaken hilft da nicht.', 'Professionals only miss a game when they have to. Chasing up won’t help.')}</em>` : `<span>${tr('Nachhaken', 'Chase up')} (${w.nudges} ${tr('übrig', 'left')}):</span>${replies}`}</div>`;
     }
     const buzz = this.phoneView === 'lock' && this.phoneBuzz;
     this.phoneBuzz = false;
