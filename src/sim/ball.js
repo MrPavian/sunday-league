@@ -259,7 +259,7 @@ export function rollStopTime(v0, surface) {
 }
 
 // Umkehrung: Startgeschwindigkeit, mit der der Ball nach d Metern noch vEnd m/s hat (vEnd = 0: kommt gerade an).
-// surface.passDecel: Bremsung, mit der der Passgeber rechnet, wenn er den Boden falsch einschätzt (Schnee, weather.js).
+// surface.passDecel: Bremsung, mit der der Passgeber rechnet, wenn er sich nicht ganz auf den Boden einstellt (Schnee: weather.js, Nässe: incidents.js wetSurface).
 export function rollSpeedFor(d, vEnd, surface) {
   const c = surface?.passDecel ? surface.passDecel / ROLL_DRAG : rollC(surface);
   return Math.sqrt((vEnd * vEnd + c) * Math.exp(2 * ROLL_DRAG * d) - c);

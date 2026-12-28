@@ -1,8 +1,87 @@
+diff --git a/CHANGELOG.en.md b/CHANGELOG.en.md
+index 780d0df..04d2046 100644
+--- a/CHANGELOG.en.md
++++ b/CHANGELOG.en.md
+@@ -6,6 +6,27 @@ What has changed in Sunday League – newest delivery first, in plain player lan
+ The most recent weeks are covered in detail, the early days of the game (25 September to 6 October) briefly.
+ In the game, the same highlights are under **Settings → What's new**.
+ 
++## 2026-12-28-1 – Start as president, new jobs and a player world that grows older
++
++### New
++- **Start as president:** a third role when creating a career, next to player-manager and manager; the first manager costs no signing-on fee.
++- **35 new jobs** (data/names.js, data/jobs.js), 27 of them with a perk on the pitch; players in new careers can have them (name editions 11/12), old saves stay the same. The job of your own character helps the club in every role: the injured come back sooner, a better mood, 3% more from sponsors, building work 5% cheaper or U19s that develop faster.
++- **The player world renews itself** (career/renewal.js): whoever passes the maximum age of their level retires and a younger player steps up. Anyone who belongs or belonged to your own club stays the same person; old saves switch over next summer.
++- **Undersoil heating** works in matches (career/weather.js, career/platz.js): no snow or frost on the pitch – at your own club once built, at opponents from the Second Division.
++
++### Changed
++- **Snow** (career/weather.js `SNOW_DRAIN`, `SNOW_PASS`): running takes 15% more energy, passes fall short more often.
++- **Wet ground** (sim/incidents.js `wetSurface`): the pitch no longer gets bumpier, and passes arrive faster than expected. On the full-size pitch rain now brings as many goals as dry weather again (measured 2.5 instead of 1.8 per match, dry 2.4).
++- **Puddles** only on the car park, backyard, park, cinder and small grass pitches.
++- **Professionals** from the Third Division miss around 1% of weeks instead of 14–22%, and for other reasons than in the Kreisliga.
++- **Coaching orders** on small pitches: “Close the middle” is gentler, “Show them wide” only comes in at 11-a-side.
++
++### Fixed
++- The **rumour mill** gave strengths that were too low; **rough diamonds** turned up far too often in higher leagues.
++- The **change of season** could break off when a player of the play-off opponent was in your own under-19s; messages from before the winter break were lost.
++- **Display:** cut-off names on squad cards, “undefined” in the live ticker, overflowing newspaper in portrait, covered labels on the tactics board; better accessibility (contrast, button size, keyboard).
++- Everything from the master test: docs/MASTERTEST-02-ERGEBNIS.md.
++
+ ## 2026-12-27-1 – Camera direction, sound with depth, refereeing teams and truer football on the full-size pitch
+ 
+ ### New
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index ff6fbb2..62006ea 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -6,6 +6,27 @@ Was sich in Sunday League geändert hat – neueste Lieferung oben, in normaler
+ Die jüngsten Wochen stehen ausführlich da, die frühen Tage des Spiels (25. September bis 6. Oktober) kompakt.
+ Im Spiel findest du dieselben Highlights unter **Einstellungen → Was ist neu**.
+ 
++## 2026-12-28-1 – Als Präsident starten, neue Berufe und eine Spielerwelt, die älter wird
++
++### Neu
++- **Als Präsident starten:** dritte Rolle beim Anlegen der Karriere neben Spielertrainer und Trainer; der erste Trainer kostet kein Handgeld.
++- **35 neue Berufe** (data/names.js, data/jobs.js), 27 davon mit Vorteil auf dem Platz; Spieler neuer Karrieren können sie haben (Namensauflage 11/12), alte Spielstände bleiben gleich. Der Beruf der eigenen Figur hilft dem Verein, in jeder Rolle: Verletzte schneller zurück, bessere Stimmung, 3 % mehr von den Sponsoren, Ausbauten 5 % günstiger oder eine schnellere A-Jugend.
++- **Spielerwelt erneuert sich** (career/renewal.js): Wer das Höchstalter seiner Klasse überschreitet, hört auf, ein Jüngerer rückt nach. Wer zum eigenen Verein gehört oder gehörte, bleibt derselbe Mensch; alte Spielstände wechseln im nächsten Sommer.
++- **Rasenheizung** wirkt im Spiel (career/weather.js, career/platz.js): kein Schnee und kein Frost auf dem Spielfeld – im eigenen Verein, wenn gebaut, bei Gegnern ab der 2. Liga.
++
++### Geändert
++- **Schnee** (career/weather.js `SNOW_DRAIN`, `SNOW_PASS`): Laufen kostet 15 % mehr Kraft, Pässe geraten öfter zu kurz.
++- **Nasser Boden** (sim/incidents.js `wetSurface`): Der Platz wird nicht mehr holpriger, und Pässe kommen schneller an als gedacht. Auf dem Großfeld fallen bei Regen wieder so viele Tore wie im Trockenen (gemessen 2,5 statt 1,8 je Spiel, trocken 2,4).
++- **Pfützen** nur noch auf Parkplatz, Hinterhof, Park, Asche und Rasenplatz.
++- **Profis** ab der 3. Liga sagen rund 1 % der Wochen ab statt 14–22 % und aus anderen Gründen als in der Kreisliga.
++- **Trainerbefehle** auf kleinen Plätzen: „Zentrum zumachen“ sanfter, „Nach außen lenken“ erst im 11 gegen 11.
++
++### Behoben
++- Die **Gerüchteküche** nannte zu niedrige Stärken; **Rohdiamanten** kamen in höheren Ligen viel zu oft.
++- Der **Saisonwechsel** konnte abbrechen, wenn ein Spieler des Relegationsgegners in der eigenen A-Jugend stand; Meldungen vor der Winterpause gingen verloren.
++- **Anzeige:** abgeschnittene Namen auf Kaderkarten, „undefined“ im Liveticker, überlaufende Zeitung im Hochformat, verdeckte Beschriftung auf der Taktiktafel; Bedienhilfen verbessert (Kontrast, Knopfgröße, Tastatur).
++- Alles aus dem Master-Test: docs/MASTERTEST-02-ERGEBNIS.md.
++
+ ## 2026-12-27-1 – Kameraregie, Ton im Raum, Schiedsrichter im Team und echterer Fußball auf dem Großfeld
+ 
+ ### Neu
 diff --git a/ROADMAP.md b/ROADMAP.md
-index ddc98cb..db8b966 100644
+index ddc98cb..e67270d 100644
 --- a/ROADMAP.md
 +++ b/ROADMAP.md
-@@ -1142,6 +1142,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+@@ -9,6 +9,14 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
+ 
+ ## 1. Als Nächstes
+ 
++**Reihenfolge (Nutzerentscheid 2026-12-28), nach dem Regen auf dem Großfeld und Version 175:**
++1. **Karriere:** 78 Rolle zum Start, 17 Betreuerstab an der Bank, 79 Lebenswege.
++2. **Kleine Reste:** Abschnitte 2 und 3 dieser Datei (Geld-Punkte nur mit Quelle).
++3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 76 Tablet.
++4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen.
++5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
++6. **Zum Schluss:** 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
++
+ ### FIS 2.0 – Mannschafts- und Einzelspieler-KI (Nutzerauftrag 2026-12-03)
+ **Reihenfolge und Arbeitsregeln (Nutzerauftrag 2026-12-08):**
+ 1. Zuerst „Verhalten der Spielerrollen und Positionen“ (unten) zu Ende bringen – mit allen Nebensträngen, auch künftigen.
+@@ -1142,6 +1150,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
      c. **Zu klären:** Reicht die Startkasse für den ersten Trainer (alle Schwierigkeitsgrade)? Alter und Angaben zur Person des Präsidenten,
         Einführung und Tipps für die Rolle, Abwahl schon in der ersten Saison, Rückweg auf die Trainerbank (`clubchange.js`).
      d. **Prüfen:** je Rolle eine ganze Saison durchspielen, Spielstand laden, Deutsch und Englisch, alte Spielstände unverändert.
@@ -13,6 +92,21 @@ index ddc98cb..db8b966 100644
  79. **Lebenswege: Abschied, Krankheit, Sportinvalidität, Psyche** (L, Nutzerwunsch 2026-12-27; nach der Alterung aus dem Master-Test):
      Menschen im Verein werden alt, krank und sterben auch einmal. Selten, ruhig erzählt, und der Verein hält zusammen.
      **Gibt es schon:** sieben Verletzungsarten bis zum Kreuzbandriss, danach Sportinvalidität mit neuem Amt im Verein (`injuries.js`,
+diff --git a/docs/MASTERTEST-02-ERGEBNIS.md b/docs/MASTERTEST-02-ERGEBNIS.md
+index 0cd7221..ccceb5d 100644
+--- a/docs/MASTERTEST-02-ERGEBNIS.md
++++ b/docs/MASTERTEST-02-ERGEBNIS.md
+@@ -167,5 +167,8 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
+   +8,4 MB Programmspeicher (Grenze 8, unverändert). Das ist kein Leck: Von Spiel 4 bis 12 kommen 2,6 MB dazu, davon 2,0 MB vom Browser übersetzter
+   Programmcode und rund 0,3 MB Spieldaten; der Rest entsteht beim Anlaufen in den ersten drei Spielen.
+ - **T2**: `switches.test.js` rechnet in diesem einen Test ohne KI-Trainer.
+-- Offen: Auf nassem Großfeld fallen rund ein Viertel weniger Tore als auf trockenem (1,7 statt 2,3), schon in Version 174. Echte Zahlen zeigen kaum
+-  einen Effekt. Entscheidung des Nutzers.
++- **Nasser Boden** (`sim/incidents.js` `wetSurface`, Nutzer-OK): Auf nassem Großfeld fielen rund ein Viertel weniger Tore als auf trockenem, schon in
++  Version 174; echte Zahlen zeigen kaum einen Effekt. Ursachen waren der um 30 % holprigere Boden und Pässe, die auf nassem Rasen genauso schnell
++  ankamen wie auf trockenem. Jetzt bleibt der Boden so eben wie vorher, und die Spieler schlagen ihre Pässe wie auf trockenem Boden, sie kommen also
++  schneller an. Tore je Spiel (trocken · nass vorher · nass jetzt): Großfeld 2,35 · 1,80 · 2,48 (je 240 Spiele), Rasenplatz 3,38 · 3,17 · 3,55,
++  Sportplatz 3,91 · 3,38 · 3,55 (je 120 Spiele). Trockene Spiele und tiefer Boden im Winter rechnen wie bisher.
 diff --git a/scripts/e2e/modes.mjs b/scripts/e2e/modes.mjs
 index 4607a83..bb77e14 100644
 --- a/scripts/e2e/modes.mjs
@@ -72,6 +166,66 @@ index 4607a83..bb77e14 100644
    if (!ONLY || ONLY.has('presidentFlow')) f += await presidentFlow(b);
    if (!ONLY || ONLY.has('eventFold')) f += await eventFold(b);
    if (!ONLY || ONLY.has('saveAtWhistle')) f += await saveAtWhistle(b);
+diff --git a/scripts/longrun.mjs b/scripts/longrun.mjs
+index 9790a6f..f21baee 100644
+--- a/scripts/longrun.mjs
++++ b/scripts/longrun.mjs
+@@ -16,6 +16,8 @@ import { appointCoach, coachApplicants } from '../src/career/president.js';
+ import * as OB from '../src/career/oldboys.js';
+ // --coachonly: Start als Nur Trainer; --president: nach der ersten Saison zurücktreten und einen Trainer verpflichten (Präsidium, ROADMAP 11.9).
+ const COACHONLY = process.argv.includes('--coachonly') || process.argv.includes('--president'), PRESIDENT = process.argv.includes('--president');
++// --startpresident: Karriere vom ersten Tag an als Präsident (ROADMAP 78), Trainer vor dem ersten Spieltag einstellen.
++const STARTPRES = process.argv.includes('--startpresident');
+ // --staff=outside: alle freien Ämter per Aushang (Pauschale), --staff=squad: aus dem Kader (umsonst).
+ const STAFF = (process.argv.find((a) => a.startsWith('--staff=')) ?? '').split('=')[1] ?? '';
+ const SEASONS = +process.argv[2] || 8, seed = +process.argv[3] || 4242;
+@@ -108,7 +110,8 @@ function ohCheck(c) {
+ }
+ if (OLDBOYS) OB.SIM.duration = 240;
+ const t0 = Date.now();
+-let c = createCareer({ seed, leagueSize: process.argv.includes('--8') ? 8 : 6, coach: COACHONLY ? { first: 'Uwe', last: 'Brandt', age: 44, relation: 'verheiratet', profession: 'Elektriker', style: 'libero', children: [], mode: 'coachOnly' } : null });
++let c = createCareer({ seed, leagueSize: process.argv.includes('--8') ? 8 : 6, coach: COACHONLY || STARTPRES ? { first: 'Uwe', last: 'Brandt', age: 44, relation: 'verheiratet', profession: 'Elektriker', style: 'libero', children: [], mode: STARTPRES ? 'president' : 'coachOnly' } : null });
++if (STARTPRES) { const r = appointCoach(c, coachApplicants(c)[1]); if (!r.ok) throw new Error('hire ' + r.reason); }
+ const rng = createRng(seed + 1);
+ const seen = new Map(); const dupWeek = []; const perSeason = [];
+ let chatMax = 0, errors = [];
+diff --git a/src/career/bridge.js b/src/career/bridge.js
+index 7c4bb8e..0c3d32b 100644
+--- a/src/career/bridge.js
++++ b/src/career/bridge.js
+@@ -11,6 +11,8 @@ import { tr } from '../core/i18n.js';
+ import { humanClub, playerOf } from './career.js';
+ import { setRelation } from './relations.js';
+ import { coachQuality } from './youth.js';
++import { coachPerk } from './personal.js';
++import { CLUB_PERKS } from '../data/jobs.js';
+ 
+ export const MAX_UP = 2; // mehr verträgt ein Kreisliga-Training nicht
+ export const REIFE_WEEKS = 8; // so lange dauert es, bis einer dazugehört
+@@ -70,7 +72,7 @@ export function weeklyBridge(c) {
+ export function youthFactor(c, idx, rounds) {
+   const rec = c.players[idx];
+   const up = Math.min(1, (rec?.upWeeks ?? 0) / Math.max(1, rounds));
+-  return 1 + UP_BONUS * up + pateBonus(c, idx);
++  return 1 + UP_BONUS * up + pateBonus(c, idx) + (coachPerk(c) === 'jugend' ? CLUB_PERKS.jugend.add : 0);
+ }
+ export function seasonBridge(c) {
+   for (const idx of prospectsOf(c)) if (c.players[idx]) c.players[idx].upWeeks = 0;
+diff --git a/src/career/chat.js b/src/career/chat.js
+index 1cc3efb..1768753 100644
+--- a/src/career/chat.js
++++ b/src/career/chat.js
+@@ -4,8 +4,8 @@
+ // viele Varianten es gibt – mehr Varianten ändern nur den Text, nie Geld, Stimmung oder Tabellen.
+ import { tr } from '../core/i18n.js';
+ 
+-export const SHIFT_JOBS = ['Pflegekraft', 'Schichtarbeiter', 'Busfahrer', 'Bäcker', 'Lagerist', 'Paketbote'];
+-export const TRAVEL_JOBS = ['Elektriker', 'Dachdecker', 'Versicherungsmakler', 'IT-Admin'];
++export const SHIFT_JOBS = ['Pflegekraft', 'Schichtarbeiter', 'Busfahrer', 'Bäcker', 'Lagerist', 'Paketbote', 'Altenpfleger'];
++export const TRAVEL_JOBS = ['Elektriker', 'Dachdecker', 'Versicherungsmakler', 'IT-Admin', 'Pilot', 'Binnenschiffer'];
+ 
+ export const YES = tr(
+   [
 diff --git a/src/career/clubchange.js b/src/career/clubchange.js
 index c99bfb1..ce90a84 100644
 --- a/src/career/clubchange.js
@@ -116,13 +270,103 @@ index c99bfb1..ce90a84 100644
  
  // Hook (hooks.js): Saisonwechsel – eine angenommene Sommer-Anfrage wird jetzt wirksam.
  export function nextSeason(c) {
+diff --git a/src/career/events.js b/src/career/events.js
+index 6993d21..6502801 100644
+--- a/src/career/events.js
++++ b/src/career/events.js
+@@ -31,7 +31,8 @@ import { TIGER_EVENTS, tigerChainDue } from './tiger.js';
+ import { applyTwist } from './twists.js';
+ import { canLose, joinRival, leaveTeam, outcome, sitOut } from './outcomes.js';
+ import { lateOr } from './spielbericht.js';
+-import { isCoach } from './personal.js';
++import { coachPerk, isCoach } from './personal.js';
++import { CLUB_PERKS } from '../data/jobs.js';
+ import { isBanned } from './suspensions.js';
+ import { adjustFitness } from './fitness.js';
+ import { setRelation } from './relations.js';
+@@ -82,7 +83,7 @@ export function applyForm(p, rec, teamMood = 0) {
+ // Ende der Woche: Form und Stimmung klingen ab, Teamchemie-Typen heben die Laune.
+ export function weeklyMood(career) {
+   const club = humanClub(career);
+-  const chemists = club.squad.filter((idx) => playerOf(career, idx).traits.includes('teamchemie')).length;
++  const chemists = club.squad.filter((idx) => playerOf(career, idx).traits.includes('teamchemie')).length + (coachPerk(career) === 'stimmung' ? CLUB_PERKS.stimmung.chemists : 0);
+   career.mood = clamp1(mood(career) * 0.88 + Math.min(0.06, chemists * 0.02));
+   for (const idx of club.squad) {
+     const rec = career.players[idx];
+diff --git a/src/career/facilities.js b/src/career/facilities.js
+index a5e3c77..cf1f57c 100644
+--- a/src/career/facilities.js
++++ b/src/career/facilities.js
+@@ -8,7 +8,8 @@ import { adjustMood } from './events.js';
+ import { book } from './finances.js';
+ import { isDormant, payUpkeep } from './debt.js';
+ import { first, outcome, sitOut } from './outcomes.js';
+-import { isCoach } from './personal.js';
++import { coachPerk, isCoach } from './personal.js';
++import { CLUB_PERKS } from '../data/jobs.js';
+ import { chronicle } from './sagas.js';
+ import { hasGround, landOk, landState } from './platz.js';
+ 
+@@ -155,7 +156,7 @@ export const injuryWeeksMul = (c) => mulOf(c, [['behandlungsraum', 0.9], ['physi
+ // Erholung je Woche (fitness.js, zusätzlich zum Grundwert 0,12).
+ export const recoveryBonus = (c) => (hasFacility(c, 'kraftraum') ? 0.02 : 0) + (hasFacility(c, 'regeneration') ? 0.03 : 0);
+ // Sponsoren und Vermarktung (sponsors.js, finances.js).
+-export const sponsorMul = (c) => mulOf(c, [['vereinsbuero', 1.05], ['geschaeftsstelle', 1.06], ['marketing', 1.07]]);
++export const sponsorMul = (c) => mulOf(c, [['vereinsbuero', 1.05], ['geschaeftsstelle', 1.06], ['marketing', 1.07]]) * (coachPerk(c) === 'sponsoren' ? CLUB_PERKS.sponsoren.mul : 1);
+ // Zuschauer: Parkplatz, Vorplatz, Kartenverkauf.
+ export const surroundMul = (c) => mulOf(c, [['parkplatz', 1.04], ['vorplatz', 1.05], ['geschaeftsstelle', 1.03], ['marketing', 1.04]]);
+ // Fanshop: Euro je Zuschauer und Heimspiel (Spielwert; in den Profiligen steckt der Fanartikelverkauf schon in der Vermarktung –
+@@ -171,7 +172,7 @@ export const trainingRelief = (c) => (hasFacility(c, 'flutlicht') ? 1 : 0);
+ export function buildCost(c, id, mode = 'handwerker') {
+   const def = FACILITIES[id];
+   const permit = def.land && landState(c) !== 'eigen' ? 1.05 : 1;
+-  return Math.round((mode === 'einsatz' ? def.cost / 2 : def.cost) * permit);
++  return Math.round((mode === 'einsatz' ? def.cost / 2 : def.cost) * permit * (coachPerk(c) === 'handwerk' ? CLUB_PERKS.handwerk.mul : 1));
+ }
+ export function buildWeeks(c, id, mode = 'handwerker') {
+   const def = FACILITIES[id];
+diff --git a/src/career/injuries.js b/src/career/injuries.js
+index 7156b01..55ea9ff 100644
+--- a/src/career/injuries.js
++++ b/src/career/injuries.js
+@@ -9,7 +9,7 @@ import { book } from './finances.js';
+ import { humanClub, MIN_SQUAD, playerOf } from './career.js';
+ import { adjustForm, adjustMood } from './events.js';
+ import { first, outcome } from './outcomes.js';
+-import { isCoach } from './personal.js';
++import { coachPerk, isCoach } from './personal.js';
+ import { chronicle } from './sagas.js';
+ import { roleName } from './youth.js';
+ import { FIT_LOW } from './fitness.js';
+@@ -42,8 +42,8 @@ export function rollInjuries(c, prepared, fixtureRound = c.round) {
+   const rng = createRng((c.seed * 613 + c.season * 97 + fixtureRound * 13 + 7) >>> 0);
+   const news = [];
+   const players = [...m.players, ...m.bench.flat(), ...(m.sentOff ?? [])];
+-  // Physio, Sanitäter & Co. im Kader: Verletzte sind ein Viertel schneller zurück.
+-  const medic = humanClub(c).squad.some((idx) => jobPerk(playerOf(c, idx)?.profession)?.medic);
++  // Physio, Sanitäter & Co. im Kader oder als eigene Figur: Verletzte sind ein Viertel schneller zurück.
++  const medic = humanClub(c).squad.some((idx) => jobPerk(playerOf(c, idx)?.profession)?.medic) || coachPerk(c) === 'heilung';
+   for (const p of players) {
+     const rec = c.players[p.poolIndex];
+     const st = m.stats.players[p.id];
 diff --git a/src/career/personal.js b/src/career/personal.js
-index ec983bc..d01a792 100644
+index ec983bc..4ae5c18 100644
 --- a/src/career/personal.js
 +++ b/src/career/personal.js
-@@ -37,9 +37,11 @@ export const coachAway = (c) => (c.coach?.awayWeeks ?? 0) > 0;
+@@ -12,6 +12,7 @@ import { deriveStrength } from '../sim/strength.js';
+ import { adjustMood } from './events.js';
+ import { lateOr, statusFor } from './spielbericht.js';
+ import { jobName } from '../data/names.js';
++import { clubPerk } from '../data/jobs.js';
+ import { trainingRelief } from './facilities.js';
+ import { appointTreasurer } from './clublife.js';
+ import { addFromYouth } from './women.js';
+@@ -36,10 +37,14 @@ export const coachOf = (c) => c.coach ?? null;
+ export const coachAway = (c) => (c.coach?.awayWeeks ?? 0) > 0;
  export const trainingLocked = (c) => coachAway(c) || (c.coach?.noTraining ?? 0) > 0;
  export const isCoach = (c, idx) => idx != null && c.coach?.idx === idx;
++// Womit der Beruf der eigenen Figur dem Verein hilft (data/jobs.js CLUB_PERKS) – nur für selbst angelegte Figuren.
++export const coachPerk = (c) => (c.coach?.custom && c.coach.idx != null ? clubPerk(playerOf(c, c.coach.idx)?.profession) : null);
  // Startmodus (ROADMAP 11.9): 'player' = Spielertrainer (alte Spielstände), 'coachOnly' = Nur Trainer ohne eigene Spielerfigur im Kader.
 +// Wer als Präsident beginnt (ROADMAP 78), ist ebenfalls 'coachOnly' und sitzt von Anfang an im Präsidium (startedAsPresident).
  export const coachMode = (c) => c.coach?.mode ?? 'player';
@@ -132,7 +376,7 @@ index ec983bc..d01a792 100644
  
  export function adjustPatience(c, d) {
    if (c.coach) c.coach.patience = clamp100(c.coach.patience + d);
-@@ -159,7 +161,7 @@ export function initCoach(career, input = null) {
+@@ -159,7 +164,7 @@ export function initCoach(career, input = null) {
      const children = (input.children ?? []).slice(0, 3).map((k) => ({ name: k.name || 'Kind', age: Math.max(0, Math.min(25, Math.round(k.age ?? 5))), sex: k.sex === 'w' ? 'w' : 'm', idx: null }));
      career.coach = {
        idx,
@@ -141,7 +385,7 @@ index ec983bc..d01a792 100644
        custom: true,
        first: input.first,
        last: input.last,
-@@ -174,6 +176,7 @@ export function initCoach(career, input = null) {
+@@ -174,6 +179,7 @@ export function initCoach(career, input = null) {
        awayWeeks: 0,
        noTraining: 0,
        flags: {},
@@ -190,6 +434,284 @@ index d8c66a5..4700308 100644
      ? tr(`Kreisblatt: ${oldName} gibt die Linie ab und führt den Verein als Präsident. Neuer Trainer: ${cand.name} (${cand.age}), Spielstil „${STYLES[cand.style].label}“. Sein Motto: „${cand.pitch}“`, `District Gazette: ${oldName} hands over the touchline and runs the club as president. New manager: ${cand.name} (${cand.age}), style "${STYLES[cand.style].label}". His motto: "${cand.pitch}"`)
      : tr(`Kreisblatt: ${cand.name} (${cand.age}) ist der neue Trainer.`, `District Gazette: ${cand.name} (${cand.age}) is the new manager.`));
    chronicle(c, tr(`${cand.name} wird Trainer (Spielstil: ${STYLES[cand.style].label}).`, `${cand.name} becomes manager (style: ${STYLES[cand.style].label}).`));
+diff --git a/src/career/weather.js b/src/career/weather.js
+index a2a4db8..758f928 100644
+--- a/src/career/weather.js
++++ b/src/career/weather.js
+@@ -3,6 +3,7 @@
+ // Ball, Ausdauer, Zuschauer – und darauf, wer sonntags lieber im Bett bleibt.
+ import { tr } from '../core/i18n.js';
+ import { createRng } from '../core/rng.js';
++import { wetSurface } from '../sim/incidents.js';
+ 
+ export const MONTHS = tr(['', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+ const TEMP = [0, 1, 2, 6, 10, 15, 19, 21, 21, 16, 11, 6, 3];
+@@ -86,7 +87,7 @@ export function applyWeather(pitch, w, heated = false) {
+   // Heglund 1998, J Exp Biol 201:2071–2080); aufgeweichter Rasen ist fester als Sand, darum 1,15. Rollwiderstand ×1,6: Spielwert.
+   const deep = deepGround(w, s.id);
+   if (deep) s = { ...s, deep: true, name: `${s.name} (${tr('tief', 'heavy')})`, rollDecel: s.rollDecel * 1.6, bumpiness: s.bumpiness * 1.5, slideDamp: s.slideDamp * 0.75, scrapeChance: s.scrapeChance * 0.5 };
+-  else if (def.grip) s = { ...s, wet: true, name: `${s.name} (${tr('nass', 'wet')})`, rollDecel: s.rollDecel * def.grip, bumpiness: s.bumpiness * 1.3, slideDamp: s.slideDamp * 0.75, scrapeChance: s.scrapeChance * 0.6 };
++  else if (def.grip) s = wetSurface(s, def.grip);
+   const free = heated && !!(def.frost || def.snow);
+   if (def.frost && !free) s = { ...s, name: `${s.name} (${tr('gefroren', 'frozen')})`, bounce: Math.min(0.8, s.bounce * 1.25), bumpiness: s.bumpiness * 1.7, scrapeChance: Math.min(0.9, s.scrapeChance + 0.3), slideDamp: s.slideDamp * 1.3 };
+   if (def.snow && !free) s = { ...s, name: `${s.name} (${tr('Schnee', 'snow')})`, rollDecel: s.rollDecel * 1.9, passDecel: s.rollDecel * (1 + 0.9 * SNOW_PASS), bounce: s.bounce * 0.6, bumpiness: s.bumpiness * 1.4, scrapeChance: s.scrapeChance * 0.3 };
+diff --git a/src/data/changelog.js b/src/data/changelog.js
+index b1094c1..bb38726 100644
+--- a/src/data/changelog.js
++++ b/src/data/changelog.js
+@@ -1,6 +1,11 @@
+ // „Was ist neu": die Highlights jeder Lieferung, zweisprachig. Neueste zuerst; id = Datum der Lieferung.
+ // Muss zu CHANGELOG.md / CHANGELOG.en.md passen (tests/whatsnew.test.js prüft die Überschriften).
+ export const CHANGELOG = [
++  {
++    id: '2026-12-28-1',
++    de: { title: 'Als Präsident starten, neue Berufe und eine Spielerwelt, die älter wird', items: ['Neuer Start: Du kannst eine Karriere jetzt auch als Präsident beginnen. Du kümmerst dich um Geld, Ausbau und Sponsoren und stellst den Trainer ein, der aufstellt. Dazu gibt es 35 neue Berufe, vom Ergotherapeuten bis zum Architekten, und der Beruf deiner Figur hilft dem Verein.', 'Die Spielerwelt erneuert sich: Auch bei den anderen Vereinen hören Spieler jetzt irgendwann auf, und Jüngere rücken nach. Alte Spielstände machen ab dem nächsten Sommer mit.', 'Schnee und Regen: Im Schnee kostet Laufen mehr Kraft, und Pässe geraten öfter zu kurz. Ab der 2. Liga hält die Rasenheizung den Platz grün, bei dir, sobald du sie gebaut hast. Auf nassem Großfeld spielen die Mannschaften jetzt so mutig wie auf trockenem, und Pfützen gibt es nur noch auf den einfachen Plätzen.', 'Mannschaft und Markt: Die Gerüchteküche nennt die echte Stärke der Spieler. Profis sagen nur noch selten ab, und aus anderen Gründen als in der Kreisliga. Und der Trainerbefehl „Zentrum zumachen“ schadet auf kleinen Plätzen der eigenen Abwehr nicht mehr.', 'Aufgeräumt: Namen auf den Kaderkarten stehen ganz da, die Zeitung läuft im Hochformat nicht mehr über, die Taktiktafel hat eine Legende, und Knöpfe und Listen lassen sich leichter bedienen.'] },
++    en: { title: 'Start as president, new jobs and a player world that grows older', items: ['A new start: you can now begin a career as president, too. You look after money, building work and sponsors and hire the manager who picks the team. There are also 35 new jobs, from occupational therapist to architect, and the job of your character helps the club.', 'The player world renews itself: at the other clubs, too, players now retire at some point and younger ones step up. Old saves join in from the next summer.', 'Snow and rain: in the snow running takes more out of the players, and passes fall short more often. From the Second Division undersoil heating keeps the pitch green – at your club as soon as you have built it. On a wet full-size pitch teams now play as boldly as on a dry one, and puddles only form on the simpler pitches.', 'Team and market: the rumour mill gives the players’ true strength. Professionals rarely cry off any more, and for other reasons than in the Kreisliga. And on small pitches the order “Close the middle” no longer hurts your own defence.', 'Tidied up: names on the squad cards are shown in full, the newspaper no longer overflows in portrait, the tactics board has a legend, and buttons and lists are easier to use.'] },
++  },
+   {
+     id: '2026-12-27-1',
+     de: { title: 'Kameraregie, Ton im Raum, Schiedsrichter im Team und echterer Fußball auf dem Großfeld', items: ['Mehr Regie im Spiel: Die Kamera zeigt Torjubel, Ecken, Freistöße in Tornähe, Karten und Wechsel aus der Nähe. Abschalten kannst du das in den Einstellungen unter „Spiel“. Nach dem Abpfiff kannst du dir die besten Szenen in 3D noch einmal ansehen, und das Kreisblatt kürt das Tor des Monats.', 'Neuer Ton: Was weiter weg passiert, klingt leiser und dumpfer, das Stadion hallt ein wenig, und die Zuschauer hörst du von allen Seiten. Die Spieler rufen sich etwas zu – „Hintermann!“, „Hier!“, „Zeit!“ – mit Stimme und kleiner Sprechblase.', 'Schiedsrichter im Team: Ab der Kreisliga A winken Assistenten an der Linie, ab der 3. Liga gibt es einen vierten Offiziellen, ab der 2. Liga den Videobeweis. Der Schiedsrichter läuft klüger mit – und übersieht ein Foul, wenn ihm jemand die Sicht verdeckt.', 'Echterer Fußball auf dem Großfeld: Die Abwehr steht enger zusammen, der Aufbau ist ruhiger, und wer angreift, kommt öfter in den Strafraum. Dazu mehr Kopfballtore, Ecken wie im echten Spiel, abgefälschte Schüsse, Pressing und Deckung je nach Spielweise. KI-Trainer wechseln später.', 'Echtere Bewegungen: Spieler laufen auch rückwärts und seitwärts, der Standfuß rutscht nicht mehr, und im Zweikampf halten die Körper Abstand, statt durcheinander zu laufen. Behoben: Der Trainerbefehl „Über links/rechts“ schadet der eigenen Mannschaft auf dem Großfeld nicht mehr, und Figuren und Zuschauer stecken nicht mehr im Boden oder in der Tribüne.'] },
+diff --git a/src/data/jobs.js b/src/data/jobs.js
+index 8dcfc63..61d8156 100644
+--- a/src/data/jobs.js
++++ b/src/data/jobs.js
+@@ -59,9 +59,67 @@ export const JOB_PERKS = {
+   Rettungssanitäter: P(tr('Erste Hilfe am Spielfeldrand: Verletzte sind schneller zurück', 'First aid on the touchline: the injured come back sooner'), { medic: true }),
+   Tierarzt: P(tr('Hat schon Schlimmeres geflickt: Verletzte sind schneller zurück', 'Has patched up worse: the injured come back sooner'), { medic: true }),
+   Orthopädietechniker: P(tr('Baut Einlagen für alle: Verletzte sind schneller zurück', 'Makes insoles for everyone: the injured come back sooner'), { medic: true }),
++  // Neue Berufe (Nutzerwunsch). Alle Werte sind Spielwerte in der Größe der übrigen Boni.
++  Ergotherapeut: P(tr('Übt mit jedem, bis alles wieder klappt: Verletzte sind schneller zurück', 'Works with everyone until it all moves again: the injured come back sooner'), { medic: true }),
++  Hausarzt: P(tr('Sprechstunde in der Kabine: Verletzte sind schneller zurück', 'Holds surgery in the dressing room: the injured come back sooner'), { medic: true }),
++  Apotheker: P(tr('Hat Salben und Bandagen immer dabei: Verletzte sind schneller zurück', 'Always carries ointment and bandages: the injured come back sooner'), { medic: true }),
++  Chirurg: P(tr('Die ruhigste Hand der Liga: mehr Technik', 'The steadiest hands in the league: more technique'), { attrs: { technique: 0.04 } }),
++  Sozialarbeiter: P(tr('Redet mit jedem und schlichtet jeden Streit: das Team spielt besser zusammen', 'Talks to everyone and settles every row: the team plays better together'), { team: { schule: { passing: 0.01 } } }),
++  Heilerziehungspfleger: P(tr('Geduld ohne Ende: das Team spielt besser zusammen', 'Endless patience: the team plays better together'), { team: { schule: { passing: 0.01 } } }),
++  Erzieher: P(tr('Wer eine Kita-Gruppe bändigt, schafft auch eine Kabine: das Team spielt besser zusammen', 'If he can handle a nursery group, he can handle a dressing room: the team plays better together'), { team: { schule: { passing: 0.01 } } }),
++  Psychologe: P(tr('Nimmt allen das Nervenflattern: alle bleiben ruhiger am Ball', 'Takes away everyone’s nerves: everyone stays calmer on the ball'), { team: { segen: { technique: 0.01 } } }),
++  Logopäde: P(tr('Spricht klar und deutlich: das Team steht besser', 'Speaks loud and clear: the team keeps its shape better'), { team: { kommando: { tackling: 0.01 } } }),
++  Gastwirt: P(tr('Die dritte Halbzeit geht aufs Haus: bessere Teamchemie', 'The third half is on the house: better team chemistry'), { team: { bier: { passing: 0.015, technique: 0.01 } } }),
++  Konditor: P(tr('Bringt sonntags Kuchen mit: alle haben mehr Ausdauer', 'Brings cake on Sundays: everyone has more stamina'), { team: { grill: { stamina: 0.015 } } }),
++  Altenpfleger: P(tr('Den ganzen Tag auf den Beinen: mehr Ausdauer', 'On his feet all day: more stamina'), { attrs: { stamina: 0.04 } }),
++  Bergführer: P(tr('Steigt vor der Arbeit auf den Berg: mehr Ausdauer', 'Climbs a mountain before work: more stamina'), { attrs: { stamina: 0.05 } }),
++  Fischer: P(tr('Um drei Uhr auf dem Wasser: Ausdauer und Zweikampf', 'Out on the water by three: stamina and tackling'), { attrs: { stamina: 0.03, tackling: 0.02 } }),
++  Gärtner: P(tr('Immer an der frischen Luft: mehr Ausdauer', 'Always out in the fresh air: more stamina'), { attrs: { stamina: 0.03 } }),
++  Landschaftsgärtner: P(tr('Schleppt Steine und Rasenrollen: Ausdauer und Zweikampf', 'Hauls stones and rolls of turf: stamina and tackling'), { attrs: { stamina: 0.03, tackling: 0.02 } }),
++  Möbelpacker: P(tr('Trägt Klaviere in den fünften Stock: stark im Zweikampf', 'Carries pianos up to the fifth floor: strong in the tackle'), { attrs: { tackling: 0.04, stamina: 0.01 } }),
++  Straßenbauer: P(tr('Steht im Sommer auf heißem Asphalt: Zweikampf und Ausdauer', 'Stands on hot tarmac all summer: tackling and stamina'), { attrs: { tackling: 0.03, stamina: 0.02 } }),
++  Schlosser: P(tr('Macht hinten zu: stark im Zweikampf', 'Locks the back door: strong in the tackle'), { attrs: { tackling: 0.03 } }),
++  Schweißer: P(tr('Zieht die Naht genau dorthin, wo sie hin soll: besserer Schuss', 'Puts the seam exactly where he wants it: better shooting'), { attrs: { shooting: 0.03 } }),
++  Maler: P(tr('Streicht Decken über Kopf: gewinnt Kopfbälle', 'Paints ceilings above his head: wins headers'), { attrs: { heading: 0.03 } }),
++  Tanzlehrer: P(tr('Schnelle Füße im Takt: Technik und Tempo', 'Quick feet in time: technique and pace'), { attrs: { technique: 0.03, pace: 0.01 } }),
++  Archäologe: P(tr('Gräbt jeden Ball aus: stark im Zweikampf', 'Digs out every ball: strong in the tackle'), { attrs: { tackling: 0.03 } }),
++  Architekt: P(tr('Sieht Räume, wo andere Wände sehen: besseres Passspiel', 'Sees space where others see walls: better passing'), { attrs: { passing: 0.03 } }),
++  Vermessungstechniker: P(tr('Misst jeden Pass auf den Zentimeter: besseres Passspiel', 'Measures every pass to the centimetre: better passing'), { attrs: { passing: 0.04 } }),
++  Pilot: P(tr('Überblick aus zehn Kilometern Höhe: besseres Passspiel', 'The view from 30,000 feet: better passing'), { attrs: { passing: 0.03 } }),
++  Gymnasiallehrer: P(tr('Sieht jeden Spickzettel und jede Lücke: besseres Passspiel', 'Spots every crib sheet and every gap: better passing'), { attrs: { passing: 0.03 } }),
+ };
+ 
+-export const jobPerk = (job) => JOB_PERKS[job] ?? null;
++// „Ergotherapeutin" oder „ergotherapeut" zählt wie „Ergotherapeut": den Beruf der eigenen Figur tippt man frei ein.
++const lookup = (map, job) => {
++  if (!job) return null;
++  if (map[job]) return map[job];
++  const j = job.trim().replace(/frau$/, 'mann').replace(/in$/, '');
++  return map[j.charAt(0).toUpperCase() + j.slice(1)] ?? null;
++};
++export const jobPerk = (job) => lookup(JOB_PERKS, job);
++
++// Was der Beruf der eigenen Figur dem Verein bringt – auch wer nur Trainer oder Präsident ist, hat etwas davon.
++// SPIELWERTE, jeder höchstens so groß wie der kleinste vergleichbare Ausbau (facilities.js) bzw. wie ein Spieler mit derselben Wirkung.
++export const CLUB_PERKS = {
++  heilung: { label: tr('Kennt sich mit Verletzungen aus: Verletzte sind schneller zurück', 'Knows about injuries: the injured come back sooner') },
++  stimmung: { label: tr('Kann gut mit Menschen: Die Stimmung in der Mannschaft bleibt besser', 'Good with people: the mood in the team stays better'), chemists: 1 },
++  sponsoren: { label: tr('Kennt die richtigen Leute: 3 % mehr von den Sponsoren', 'Knows the right people: 3% more from the sponsors'), mul: 1.03 },
++  handwerk: { label: tr('Vom Fach: Ausbauten am Vereinsgelände kosten 5 % weniger', 'Knows the trade: building work at the club costs 5% less'), mul: 0.95 },
++  jugend: { label: tr('Kann gut erklären: Die A-Jugend entwickelt sich etwas schneller', 'Good at explaining: the U19s develop a little faster'), add: 0.05 },
++};
++const CLUB_JOBS = Object.fromEntries(
++  Object.entries({
++    heilung: ['Physiotherapeut', 'Ergotherapeut', 'Hausarzt', 'Chirurg', 'Apotheker', 'Rettungssanitäter', 'Orthopädietechniker', 'Tierarzt', 'Pflegekraft', 'Altenpfleger'],
++    stimmung: ['Sozialarbeiter', 'Streetworker', 'Psychologe', 'Pfarrer', 'Heilerziehungspfleger', 'Logopäde', 'DJ', 'Gastwirt', 'Friseur', 'Barista'],
++    sponsoren: ['Vertriebler', 'Versicherungsmakler', 'Immobilienmakler', 'Bankkaufmann', 'Autoverkäufer', 'Marketingmanager', 'Journalist', 'Kommunalpolitiker', 'Rechtsanwalt', 'Steuerberater', 'Buchhalter', 'Influencer'],
++    handwerk: [
++      'Elektriker', 'Maurer', 'Dachdecker', 'Tischler', 'Zimmermann', 'Fliesenleger', 'Heizungsbauer', 'Gerüstbauer', 'Glaser', 'Stuckateur', 'Baggerfahrer', 'Hausmeister',
++      'Maler', 'Schlosser', 'Schweißer', 'Straßenbauer', 'Landschaftsgärtner', 'Architekt', 'Bauingenieur', 'Vermessungstechniker',
++    ],
++    jugend: ['Grundschullehrer', 'Gymnasiallehrer', 'Sportlehrer', 'Musiklehrer', 'Tanzlehrer', 'Fahrlehrer', 'Fitnesstrainer', 'Erzieher', 'Lehrer', 'Referendar'],
++  }).flatMap(([kind, jobs]) => jobs.map((j) => [j, kind])),
++);
++export const clubPerk = (job) => lookup(CLUB_JOBS, job);
+ 
+ 
+ // Boni aufs Spiel anwenden: eigener Beruf plus die Team-Boni der Mitspieler.
+diff --git a/src/data/names.js b/src/data/names.js
+index 7a5084c..d5a99d9 100644
+--- a/src/data/names.js
++++ b/src/data/names.js
+@@ -58,7 +58,7 @@ const JOBS_V2 = [
+   'Hochzeitsfotograf', 'Schornsteinfeger', 'Kranführer', 'Winzer', 'Pfarrer', 'Kellner', 'Zugbegleiter', 'Webdesigner',
+ ];
+ // Dritte Auflage: noch mehr Berufe, viele davon mit Bonus (siehe data/jobs.js).
+-export const PROFESSIONS = [
++export const JOBS_V3 = [
+   ...JOBS_V2,
+   'Fahrradkurier', 'Pizzabote', 'Sportlehrer', 'Förster', 'Gerüstbauer', 'Müllwerker', 'Türsteher', 'Hufschmied',
+   'Uhrmacher', 'Goldschmied', 'Fluglotse', 'Schlagzeuger', 'Bademeister', 'Sicherheitsmann', 'Verkäufer im Getränkemarkt',
+@@ -66,31 +66,45 @@ export const PROFESSIONS = [
+   'Stuckateur', 'Optiker', 'Straßenbahnfahrer', 'Gemüsehändler', 'Bestatter', 'Influencer', 'Zollbeamter',
+   'Gerichtsvollzieher', 'Soldat', 'Musiklehrer', 'Hörgeräteakustiker', 'Kommunalpolitiker', 'Heizungsbauer', 'Polizist', 'Koch', 'Softwareentwickler',
+ ];
++// Alle Berufe (Nutzerwunsch: Ergotherapeut, Sozialarbeiter …), auch als Vorschläge für die eigene Figur. Die Auflagen 3–10
++// würfeln weiter aus JOBS_V3, damit in bestehenden Spielständen jeder seinen Beruf behält.
++export const PROFESSIONS = [
++  ...JOBS_V3,
++  'Erzieher', 'Vertriebler', 'Mechatroniker', 'Landschaftsgärtner', 'Ergotherapeut', 'Hausarzt', 'Chirurg', 'Apotheker',
++  'Logopäde', 'Altenpfleger', 'Heilerziehungspfleger', 'Psychologe', 'Gymnasiallehrer', 'Tanzlehrer', 'Architekt',
++  'Bauingenieur', 'Vermessungstechniker', 'Straßenbauer', 'Schlosser', 'Schweißer', 'Maler', 'Gärtner',
++  'Industriemechaniker', 'Chemielaborant', 'Möbelpacker', 'Bergführer', 'Fischer', 'Binnenschiffer', 'Pilot', 'Gastwirt',
++  'Konditor', 'Journalist', 'Autoverkäufer', 'Marketingmanager', 'Buchhalter', 'Rechtsanwalt', 'Verwaltungsangestellter',
++  'Archäologe', 'Schauspieler',
++];
+ 
+ // Welche Namensauflage eine Karriere benutzt (1 = alte Spielstände).
+ export const NAME_EDITIONS = {
+   1: { first: FIRST_V1, last: LAST_V1, jobs: JOBS_V1 },
+   2: { first: FIRST_NAMES, last: LAST_NAMES, jobs: JOBS_V2 },
+-  3: { first: FIRST_NAMES, last: LAST_NAMES, jobs: PROFESSIONS },
++  3: { first: FIRST_NAMES, last: LAST_NAMES, jobs: JOBS_V3 },
+   // Vierte Auflage: stimmige Namen nach Herkunft und Jahrgang (siehe data/origins.js).
+-  4: { identity: personIdentityDE, jobs: PROFESSIONS },
++  4: { identity: personIdentityDE, jobs: JOBS_V3 },
+   // Fünfte Auflage: englische Karriere (siehe data/origins_en.js). Neue Karrieren wählen 4 oder 5 nach Sprache.
+-  5: { identity: personIdentityEN, jobs: PROFESSIONS },
++  5: { identity: personIdentityEN, jobs: JOBS_V3 },
+   // Sechste Auflage: deutsche Karriere mit mehr Vor- und Nachnamen.
+-  6: { identity: personIdentityDE6, jobs: PROFESSIONS },
++  6: { identity: personIdentityDE6, jobs: JOBS_V3 },
+   // Siebte Auflage: wie 6, aber Vor- und Nachname passen zur Herkunft (origins.js, ORIGINS_STRICT).
+-  7: { identity: personIdentityDE7, jobs: PROFESSIONS },
++  7: { identity: personIdentityDE7, jobs: JOBS_V3 },
+   // Achte Auflage: wie 7, dazu Ukraine, Rumänien, Kosovo, Afghanistan, Bulgarien, Iran, Vietnam (origins.js ORIGINS_NEW).
+-  8: { identity: personIdentityDE8, jobs: PROFESSIONS },
++  8: { identity: personIdentityDE8, jobs: JOBS_V3 },
+   // Neunte Auflage: wie 8, mit mehr Vor- und Nachnamen in jeder Herkunftsgruppe (origins.js DE_SET_9).
+-  9: { identity: personIdentityDE9, jobs: PROFESSIONS },
++  9: { identity: personIdentityDE9, jobs: JOBS_V3 },
+   // Zehnte Auflage: englische Karriere mit mehr Vor- und Nachnamen (origins_en10.js). Alte englische Spielstände behalten 5.
+-  10: { identity: personIdentityEN10, jobs: PROFESSIONS },
++  10: { identity: personIdentityEN10, jobs: JOBS_V3 },
++  // Elfte und zwölfte Auflage: Namen wie 9 (deutsch) und 10 (englisch), dazu die neuen Berufe.
++  11: { identity: personIdentityDE9, jobs: PROFESSIONS },
++  12: { identity: personIdentityEN10, jobs: PROFESSIONS },
+ };
+-export const NAME_EDITION = 9;
+-export const NAME_EDITION_EN = 10;
++export const NAME_EDITION = 11;
++export const NAME_EDITION_EN = 12;
+ // Welcher Namenssatz zu einer Auflage gehört (für Schiri, Trainer, Kinder … in origins.js).
+-export const nameLocaleOf = (edition) => (edition === 10 ? 'en10' : edition === 5 ? 'en' : edition === 9 ? 'de9' : edition === 8 ? 'de8' : edition === 7 ? 'de7' : edition === 6 ? 'de6' : 'de');
++export const nameLocaleOf = (edition) => (edition === 10 || edition === 12 ? 'en10' : edition === 5 ? 'en' : edition === 9 || edition === 11 ? 'de9' : edition === 8 ? 'de8' : edition === 7 ? 'de7' : edition === 6 ? 'de6' : 'de');
+ export const nameEditionFor = (lang) => (lang === 'en' ? NAME_EDITION_EN : NAME_EDITION);
+ 
+ export const SKIN_TONES = [0xf1d0b5, 0xe6b894, 0xd29f7a, 0xb57c55, 0x8d5a3b, 0x6b4128];
+@@ -113,7 +127,7 @@ export const JOB_EN = {
+   Sachbearbeiter: 'clerk', 'Junior-Ingenieur': 'junior engineer', 'Trainee bei der Sparkasse': 'trainee at the savings bank',
+   Softwareentwickler: 'software developer', Referendar: 'trainee teacher', Erzieherin: 'nursery teacher', Polizistin: 'police officer',
+   Lehrerin: 'teacher', Physiotherapeutin: 'physiotherapist', Ingenieurin: 'engineer',
+-  Metzger: 'butcher', Tischler: 'carpenter', Landwirt: 'farmer', Fliesenleger: 'tiler', Postbote: 'postman', Rettungssanitäter: 'paramedic',
++  Metzger: 'butcher', Tischler: 'joiner', Landwirt: 'farmer', Fliesenleger: 'tiler', Postbote: 'postman', Rettungssanitäter: 'paramedic',
+   Feuerwehrmann: 'firefighter', Taxifahrer: 'taxi driver', Gebäudereiniger: 'cleaner', Maurer: 'bricklayer', Bankkaufmann: 'bank clerk',
+   Immobilienmakler: 'estate agent', Kioskbesitzer: 'kiosk owner', Fitnesstrainer: 'personal trainer', Tätowierer: 'tattoo artist', DJ: 'DJ',
+   'Handyladen-Betreiber': 'runs a phone shop', Pizzabäcker: 'pizza chef', Sozialarbeiter: 'social worker', Doktorand: 'PhD student',
+@@ -126,6 +140,14 @@ export const JOB_EN = {
+   Glaser: 'glazier', Zimmermann: 'carpenter', Baggerfahrer: 'digger driver', Stuckateur: 'plasterer', Optiker: 'optician', Straßenbahnfahrer: 'tram driver',
+   Gemüsehändler: 'greengrocer', Bestatter: 'undertaker', Influencer: 'influencer', Zollbeamter: 'customs officer', Gerichtsvollzieher: 'bailiff',
+   Soldat: 'soldier', Musiklehrer: 'music teacher', Hörgeräteakustiker: 'hearing aid technician', Kommunalpolitiker: 'local councillor', Heizungsbauer: 'heating engineer',
++  Ergotherapeut: 'occupational therapist', Hausarzt: 'GP', Chirurg: 'surgeon', Apotheker: 'pharmacist', Logopäde: 'speech therapist',
++  Altenpfleger: 'elderly care nurse', Heilerziehungspfleger: 'disability support worker', Psychologe: 'psychologist',
++  Gymnasiallehrer: 'secondary school teacher', Tanzlehrer: 'dance teacher', Architekt: 'architect', Bauingenieur: 'civil engineer',
++  Vermessungstechniker: 'surveyor', Straßenbauer: 'road builder', Schlosser: 'locksmith', Schweißer: 'welder', Maler: 'painter and decorator',
++  Gärtner: 'gardener', Industriemechaniker: 'industrial mechanic', Chemielaborant: 'lab technician', Möbelpacker: 'removal man',
++  Bergführer: 'mountain guide', Fischer: 'fisherman', Binnenschiffer: 'barge skipper', Pilot: 'pilot', Gastwirt: 'pub landlord',
++  Konditor: 'pastry chef', Journalist: 'journalist', Autoverkäufer: 'car salesman', Marketingmanager: 'marketing manager', Buchhalter: 'accountant',
++  Rechtsanwalt: 'solicitor', Verwaltungsangestellter: 'council clerk', Archäologe: 'archaeologist', Schauspieler: 'actor',
+ };
+ 
+ export function jobName(job) {
+diff --git a/src/sim/ball.js b/src/sim/ball.js
+index 0819822..860707b 100644
+--- a/src/sim/ball.js
++++ b/src/sim/ball.js
+@@ -259,7 +259,7 @@ export function rollStopTime(v0, surface) {
+ }
+ 
+ // Umkehrung: Startgeschwindigkeit, mit der der Ball nach d Metern noch vEnd m/s hat (vEnd = 0: kommt gerade an).
+-// surface.passDecel: Bremsung, mit der der Passgeber rechnet, wenn er den Boden falsch einschätzt (Schnee, weather.js).
++// surface.passDecel: Bremsung, mit der der Passgeber rechnet, wenn er sich nicht ganz auf den Boden einstellt (Schnee: weather.js, Nässe: incidents.js wetSurface).
+ export function rollSpeedFor(d, vEnd, surface) {
+   const c = surface?.passDecel ? surface.passDecel / ROLL_DRAG : rollC(surface);
+   return Math.sqrt((vEnd * vEnd + c) * Math.exp(2 * ROLL_DRAG * d) - c);
+diff --git a/src/sim/generator.js b/src/sim/generator.js
+index 0a8424d..1b0383e 100644
+--- a/src/sim/generator.js
++++ b/src/sim/generator.js
+@@ -3,7 +3,7 @@ import { clamp } from '../core/math.js';
+ import { createRng } from '../core/rng.js';
+ import { HIGHER_AMATEUR_CLUBS, LOWER_LEAGUES, PRO_CLUBS } from '../data/clubs.js';
+ import { LEGEND_ARCHETYPES } from '../data/legends.js';
+-import { HAIR_COLORS, NAME_EDITIONS, PROFESSIONS, SKIN_TONES } from '../data/names.js';
++import { HAIR_COLORS, JOBS_V3, NAME_EDITIONS, SKIN_TONES } from '../data/names.js';
+ import { hairIndex, personIdentity, regionalize, skinIndex } from '../data/origins.js';
+ import { RANDOM_TRAIT_IDS } from '../data/traits.js';
+ import { rollTier, tierById } from '../data/tiers.js';
+@@ -47,7 +47,7 @@ const STORIES = {
+ // Karrierejahre passen zum Alter: frühestens mit 18 bei den Herren.
+ // Berufe passend zum Alter – kein 17-jähriger Frührentner. Ersetzt nur den
+ // gezogenen Beruf, damit die Zufallsfolge (und damit der Pool) gleich bleibt.
+-const MIN_AGE = { Frührentner: 38, 'Student (12. Semester)': 23, Zahnarzt: 26, Steuerberater: 26, Grundschullehrer: 25, Versicherungsmakler: 22, Doktorand: 24, Pfarrer: 28, Immobilienmakler: 23, Winzer: 22, Kioskbesitzer: 24, Tierarzt: 26, Fluglotse: 24, Kommunalpolitiker: 25, Physiotherapeut: 21, Sportlehrer: 25, Musiklehrer: 25, Bestatter: 22, Förster: 23, Gerichtsvollzieher: 26, Uhrmacher: 21, Hufschmied: 20 };
++const MIN_AGE = { Frührentner: 38, 'Student (12. Semester)': 23, Zahnarzt: 26, Steuerberater: 26, Grundschullehrer: 25, Versicherungsmakler: 22, Doktorand: 24, Pfarrer: 28, Immobilienmakler: 23, Winzer: 22, Kioskbesitzer: 24, Tierarzt: 26, Fluglotse: 24, Kommunalpolitiker: 25, Physiotherapeut: 21, Sportlehrer: 25, Musiklehrer: 25, Bestatter: 22, Förster: 23, Gerichtsvollzieher: 26, Uhrmacher: 21, Hufschmied: 20, Ergotherapeut: 21, Logopäde: 21, Hausarzt: 31, Chirurg: 31, Apotheker: 26, Psychologe: 25, Gymnasiallehrer: 26, Architekt: 25, Bauingenieur: 23, Pilot: 23, Rechtsanwalt: 27, Archäologe: 25, Gastwirt: 23 };
+ const YOUNG_JOBS = ['Schüler (Abi-Jahrgang)', 'Azubi Kfz-Mechatroniker', 'Azubi Elektriker', 'FSJ im Altenheim', 'Schüler'];
+ 
+ export function fitProfession(job, age) {
+@@ -127,7 +127,7 @@ function generateLegend(rng, role, names) {
+   return legend;
+ }
+ 
+-export function generatePlayer(rng, { role = 'mid', tier = null, tierWeights = null, names = { identity: personIdentity, jobs: PROFESSIONS } } = {}) {
++export function generatePlayer(rng, { role = 'mid', tier = null, tierWeights = null, names = { identity: personIdentity, jobs: JOBS_V3 } } = {}) {
+   const t = tier ? tierById(tier) : rollTier(rng, tierWeights);
+   let player;
+   if (t.id === 'legende') {
+diff --git a/src/sim/incidents.js b/src/sim/incidents.js
+index 0a44d9f..246b0ab 100644
+--- a/src/sim/incidents.js
++++ b/src/sim/incidents.js
+@@ -788,9 +788,12 @@ function endIncident(m, r) {
+   }
+ }
+ 
++// Nasser Boden: Der Ball rollt weiter und rutscht beim Aufsetzen weiter (ball.js). Die Spieler schlagen ihre Pässe so fest wie auf
++// trockenem Boden (passDecel), sie kommen also schneller an, und der Ball geht öfter ins Aus. SPIELWERT, gemessen (Großfeld, Tore
++// je Spiel, je 240 Spiele): trocken 2,35 · so 2,48 · mit angepasst weichen Pässen und 30 % holprigerem Boden wie bis Version 174 1,80.
+ export function wetSurface(s, grip) {
+   if (s.wet) return s;
+-  return { ...s, wet: true, name: `${s.name} (${tr('nass', 'wet')})`, rollDecel: s.rollDecel * grip, bumpiness: s.bumpiness * 1.3, slideDamp: s.slideDamp * 0.75, scrapeChance: s.scrapeChance * 0.6 };
++  return { ...s, wet: true, name: `${s.name} (${tr('nass', 'wet')})`, rollDecel: s.rollDecel * grip, passDecel: s.rollDecel, slideDamp: s.slideDamp * 0.75, scrapeChance: s.scrapeChance * 0.6 };
+ }
+ 
+ function walk(e, target, speed, dt) {
+diff --git a/src/style.css b/src/style.css
+index 3eba832..0353211 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -546,6 +546,7 @@ body.in-menu .edge { display: none; }
+ .creator input:focus-visible { outline: 2px solid var(--accent); }
+ .creator input[type='number'] { width: 70px; }
+ .creator .choice { display: flex; flex-wrap: wrap; gap: 6px; }
++.creator .hint { margin: 0; font-size: 13px; opacity: 0.85; }
+ .creator .child-row { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
+ .creator .child-row label { flex: 0 0 auto; }
+ .creator .child-row input:first-child { flex: 1 1 120px; }
 diff --git a/src/ui/Clubhouse.js b/src/ui/Clubhouse.js
 index 5f1eea1..23fe69c 100644
 --- a/src/ui/Clubhouse.js
@@ -230,10 +752,26 @@ index 5f1eea1..23fe69c 100644
      this.tut.show(steps[i], {
        index: i,
 diff --git a/src/ui/CoachCreator.js b/src/ui/CoachCreator.js
-index cef7002..eff8bc1 100644
+index cef7002..41580ad 100644
 --- a/src/ui/CoachCreator.js
 +++ b/src/ui/CoachCreator.js
-@@ -29,7 +29,7 @@ export class CoachCreator {
+@@ -1,6 +1,7 @@
+ import { DIFFICULTIES, difficultyDesc, difficultyName } from '../career/difficulty.js';
+ import { tr } from '../core/i18n.js';
+ import { HAIR_COLORS, jobKey, jobName, PROFESSIONS, SKIN_TONES } from '../data/names.js';
++import { CLUB_PERKS, clubPerk, jobPerk } from '../data/jobs.js';
+ import { TRAITS } from '../data/traits.js';
+ import { createCoachPlayer, RELATIONS, STYLES } from '../career/personal.js';
+ import { POSITIONS } from '../sim/generator.js';
+@@ -22,14 +23,14 @@ const BOOTS = tr(
+ const PREVIEW_KIT = { shirt: 0xf2efe6, shorts: 0x1c1c1c, socks: 0xf2efe6, pattern: 'uni' };
+ 
+ const ATTR_LABELS = tr({ pace: 'Tempo', stamina: 'Ausdauer', technique: 'Technik', passing: 'Passen', shooting: 'Schuss', tackling: 'Zweikampf', heading: 'Kopfball', keeping: 'Torwart', strength: 'Körper' }, { pace: 'Pace', stamina: 'Stamina', technique: 'Technique', passing: 'Passing', shooting: 'Shooting', tackling: 'Tackling', heading: 'Heading', keeping: 'Goalkeeping', strength: 'Strength' });
+-const JOBS = [...PROFESSIONS.filter((j) => !j.startsWith('Azubi') && !j.startsWith('Student')), 'Mechatroniker', 'Polizist', 'Koch', 'Landschaftsgärtner', 'Erzieher', 'Vertriebler'];
++const JOBS = PROFESSIONS.filter((j) => !j.startsWith('Azubi') && !j.startsWith('Student')).sort((a, b) => jobName(a).localeCompare(jobName(b)));
+ 
+ // Neue Karriere: Du legst deinen Spielertrainer selbst an.
+ export class CoachCreator {
    constructor(root) {
      this.root = root;
      this.data = {
@@ -242,7 +780,27 @@ index cef7002..eff8bc1 100644
        first: '',
        last: '',
        age: 32,
-@@ -80,8 +80,8 @@ export class CoachCreator {
+@@ -72,6 +73,19 @@ export class CoachCreator {
+       this.data.children[Number(i)][key] = key === 'age' ? Number(t.value) : t.value;
+     } else this.data[f] = t.value;
+     if (f === 'age' || f.startsWith('child-')) this.renderPreview();
++    if (f === 'profession') this.root.querySelector('#cc-job-info').innerHTML = this.jobInfo();
++  }
++
++  // Was der eingetippte Beruf bringt: im Verein immer, auf dem Platz nur, wer selbst spielt.
++  jobInfo() {
++    const job = jobKey(this.data.profession);
++    const club = clubPerk(job);
++    const perk = this.data.mode === 'player' ? jobPerk(job) : null;
++    const own = perk?.medic ? null : perk; // steht schon als Hilfe für den Verein da
++    const lines = [club && `<b>${tr('Im Verein', 'At the club')}:</b> ${CLUB_PERKS[club].label}`, own && `<b>${tr('Auf dem Platz', 'On the pitch')}:</b> ${own.label}`].filter(Boolean);
++    if (lines.length) return lines.join('<br>');
++    if (job?.trim()) return tr('Dieser Beruf bringt keinen Vorteil – und keinen Nachteil.', 'This job brings no advantage – and no disadvantage.');
++    return tr('Viele Berufe helfen dem Verein, zum Beispiel Ergotherapeut, Sozialarbeiter oder Elektriker.', 'Many jobs help the club, for example occupational therapist, social worker or electrician.');
+   }
+ 
+   onClick(e) {
+@@ -80,8 +94,8 @@ export class CoachCreator {
      const { action, value } = t.dataset;
      const d = this.data;
      if (action === 'startMode') {
@@ -253,7 +811,7 @@ index cef7002..eff8bc1 100644
      } else if (action === 'style') d.style = value;
      else if (action === 'relation') d.relation = value;
      else if (action === 'careerLevel') d.difficulty = value;
-@@ -126,10 +126,12 @@ export class CoachCreator {
+@@ -126,10 +140,12 @@ export class CoachCreator {
        .join('');
      const swatch = (action, colors, current) =>
        colors.map((col) => `<button type="button" class="swatch ${current === col ? 'on' : ''}" style="background:${hex(col)}" data-action="${action}" data-value="${col}" aria-label="${tr('Farbe', 'Colour')}"></button>`).join('');
@@ -268,7 +826,7 @@ index cef7002..eff8bc1 100644
        </div>`;
      const children = d.children
        .map(
-@@ -147,8 +149,8 @@ export class CoachCreator {
+@@ -147,8 +163,8 @@ export class CoachCreator {
      const keep = [this.root.scrollTop, panel?.scrollTop ?? 0, document.scrollingElement?.scrollTop ?? 0];
      this.root.innerHTML = `
        <div class="club-panel creator">
@@ -279,7 +837,15 @@ index cef7002..eff8bc1 100644
          <h4>${tr('Wie willst du starten?', 'How do you want to start?')}</h4>
          ${modes}
          ${this.successor ? '' : `<h4>${tr('Schwierigkeit', 'Difficulty')} <small>– ${tr('später unter Verein → Du umstellbar', 'can be changed later under Club → Me')}</small></h4>
-@@ -211,8 +213,9 @@ export class CoachCreator {
+@@ -164,6 +180,7 @@ export class CoachCreator {
+               <label>${tr('Beruf', 'Job')} <input id="cc-job" data-field="profession" value="${esc(d.profession)}" list="cc-jobs" maxlength="28" placeholder="${tr('z. B. Elektriker', 'e.g. electrician')}"></label>
+               <datalist id="cc-jobs">${JOBS.map((j) => `<option value="${esc(jobName(j))}">`).join('')}</datalist>
+             </div>
++            <p class="hint" id="cc-job-info" aria-live="polite">${this.jobInfo()}</p>
+             <h4>${tr('Beziehung', 'Relationship')}</h4>
+             <div class="choice">${relations}</div>
+             <h4>${tr('Kinder <small>– Söhne kommen mit 16 in die A-Jugend, Töchter ins Frauenteam</small>', 'Children <small>– sons join the U19s at 16, daughters the women\'s team</small>')}</h4>
+@@ -211,8 +228,9 @@ export class CoachCreator {
      // Figur wie im Spiel (render/figurePreview.js); ohne WebGL nur das Porträt.
      const fig = figurePreviewURL(d.look, PREVIEW_KIT);
      const figure = fig ? `<img class="cc-figure" src="${fig}" width="120" height="180" alt="${tr('Vorschau deiner Figur', 'Preview of your figure')}">` : '';
@@ -332,7 +898,7 @@ index 0b85861..c88fca6 100644
        <p class="t-2">${tr('Kasse', 'Kitty')}: ${euro(Math.round(this.c.cash))}${(this.c.hiredCount ?? 0) > 0 ? tr(' · ab dem zweiten Trainer fällt Handgeld an (zwei Wochenlöhne)', ' · from the second manager on there is a signing-on fee (two weeks\' wages)') : ''}</p>
        <div class="actions"><button type="button" data-action="cancel">${tr('Zurück', 'Back')}</button></div>`;
 diff --git a/src/ui/Tutorial.js b/src/ui/Tutorial.js
-index 52301e7..4a52a1c 100644
+index 52301e7..634d3c0 100644
 --- a/src/ui/Tutorial.js
 +++ b/src/ui/Tutorial.js
 @@ -5,24 +5,26 @@
@@ -344,7 +910,7 @@ index 52301e7..4a52a1c 100644
  
 -export const CLUB_STEPS = () => [
 +// Im Präsidium (ROADMAP 78) macht der eingestellte Trainer Aufstellung und Taktik: andere Worte, dieselben Ziele.
-+export const CLUB_STEPS = (c) => [
++export const CLUB_STEPS = (c = {}) => [
    { id: 'hub', tab: 'home', target: '.hub-match', title: tr('Willkommen im Vereinsheim', 'Welcome to the clubhouse'), text: tr('Hier unter „Heute“ siehst du die Woche: den nächsten Gegner, was ansteht – und unten den Anpfiff. Jede Woche endet mit dem Spiel.', 'Under "Today" you see the week: the next opponent, what needs doing – and the kick-off at the bottom. Every week ends with the match.') },
    { id: 'chat', tab: 'chat', target: '.club-rail [data-value="phone"]', title: tr('Handy: die Chatgruppe', 'Phone: the group chat'), text: tr('Hier sagen die Spieler für Sonntag zu oder ab. Manchmal wartet eine Entscheidung – die rote Zahl zeigt sie an.', 'This is where players say yes or no for Sunday. Sometimes a decision is waiting – the red number shows it.') },
 -  { id: 'lineup', tab: 'lineup', target: '.club-rail [data-value="team"]', title: tr('Mannschaft: Aufstellung', 'Squad: line-up'), text: tr('Wer spielt, wer sitzt draußen? Tippe einen Spieler an und dann den Platz, auf den er soll.', 'Who plays, who sits out? Tap a player and then the spot he should go to.') },
@@ -363,7 +929,7 @@ index 52301e7..4a52a1c 100644
  
  // Angebot nach der Gründung (ohne Ziel: Blase in der Mitte).
 -export const OFFER_STEP = () => ({ id: 'offer', target: null, title: tr('Kurze Führung gefällig?', 'Fancy a quick tour?'), text: tr('Erst ein Rundgang durchs Vereinsheim, dann Hinweise beim ersten Spiel an der Seitenlinie. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'First a walk through the clubhouse, then tips during your first match on the touchline. You can stop any time and restart it later in the settings.') });
-+export const OFFER_STEP = (c) => ({ id: 'offer', target: null, title: tr('Kurze Führung gefällig?', 'Fancy a quick tour?'), text: isPresident(c) ? tr('Ein Rundgang durchs Vereinsheim. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'A walk through the clubhouse. You can stop any time and restart it later in the settings.') : tr('Erst ein Rundgang durchs Vereinsheim, dann Hinweise beim ersten Spiel an der Seitenlinie. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'First a walk through the clubhouse, then tips during your first match on the touchline. You can stop any time and restart it later in the settings.') });
++export const OFFER_STEP = (c = {}) => ({ id: 'offer', target: null, title: tr('Kurze Führung gefällig?', 'Fancy a quick tour?'), text: isPresident(c) ? tr('Ein Rundgang durchs Vereinsheim. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'A walk through the clubhouse. You can stop any time and restart it later in the settings.') : tr('Erst ein Rundgang durchs Vereinsheim, dann Hinweise beim ersten Spiel an der Seitenlinie. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'First a walk through the clubhouse, then tips during your first match on the touchline. You can stop any time and restart it later in the settings.') });
  
  // m = laufendes Spiel. when: Ab wann der Hinweis kommt (der Reihe nach).
  export const MATCH_STEPS = () => [
@@ -376,6 +942,31 @@ index 52301e7..4a52a1c 100644
    return c.tutorial;
  }
  export function stopTutorial(c, part = null) {
+diff --git a/src/ui/clubhouse/club.js b/src/ui/clubhouse/club.js
+index e254b70..dbbca92 100644
+--- a/src/ui/clubhouse/club.js
++++ b/src/ui/clubhouse/club.js
+@@ -25,10 +25,11 @@ import { arenaOf, BRANCHEN, bossOf, cancelCost, goalStatus, goalText, lineOf, re
+ import { newWish } from '../../career/sponsorwish.js';
+ import { chronicleData, yearOf } from '../../career/sagas.js';
+ import { coachPlaying, legacy, eraSummary } from '../../career/legacy.js';
+-import { childAge, coachName, familyText, isPresident, STYLES } from '../../career/personal.js';
++import { childAge, coachName, coachPerk, familyText, isPresident, STYLES } from '../../career/personal.js';
+ import { hiredAge } from '../../career/president.js';
+ import { STYLES as PLAY_STYLES } from '../../sim/tactics.js';
+ import { jobName } from '../../data/names.js';
++import { CLUB_PERKS } from '../../data/jobs.js';
+ import { POSITIONS } from '../../sim/generator.js';
+ import { hex, first, euro } from './shared.js';
+ import { bandOf, BANDS, history, officialAssistants, pool, QUIRKS, refereeFor } from '../../career/referees.js';
+@@ -86,6 +87,7 @@ export const clubScreens = {
+     const profile = k
+       ? `<div class="me-card"><h4>${tr('Du', 'You')} – ${isPresident(c) ? tr('Präsident', 'president') : coachPlaying(c) ? tr('Spielertrainer', 'player-manager') : tr('Trainer', 'manager')}${k.generation > 1 ? tr(` <small>(${k.generation}. Trainer-Ära)</small>`, ` <small>(manager era no. ${k.generation})</small>`) : ''}</h4>
+           <p><b>${coachName(c)}</b>${me ? ` · ${me.age}${tr(' J.', ' yrs')} · ${jobName(me.profession)}${coachPlaying(c) ? ` · ${POSITIONS[me.position]} · ${tr('Stärke', 'Rating')} ${me.rating}${niveauText(c, me.rating)}` : ''}` : ''}${k.oldBoys ? tr(' · kickt bei den Alten Herren', ' · plays for the old boys') : ''}</p>
++          ${coachPerk(c) ? `<p data-testid="job-club">${tr('Dein Beruf hilft', 'Your job helps')}: ${CLUB_PERKS[coachPerk(c)].label}</p>` : ''}
+           ${k.style && (coachPlaying(c) || k.mode !== 'coachOnly') ? `<p>${tr('Spielertyp', 'Player type')}: ${STYLES[k.style]?.name ?? ''}</p>` : ''}
+           <p>${k.relation ? familyText(k.relation, k.children ?? []) : k.family}${k.flags.kasse ? tr(' · machst nebenbei die Vereinskasse', ' · also keeping the club accounts') : ''}${k.flags.familyAtGames ? tr(' · die Familie kommt sonntags mit', ' · the family comes along on Sundays') : ''}</p>
+           ${(k.children ?? []).length ? `<ul class="plain">${k.children.map((ch) => {
 diff --git a/src/ui/clubhouse/home.js b/src/ui/clubhouse/home.js
 index 636bea9..c7bc182 100644
 --- a/src/ui/clubhouse/home.js
@@ -407,6 +998,103 @@ index 636bea9..c7bc182 100644
        ${away ? `<p class="t-2">${tr('Aus der Liga darunter ruft auch einer an: Dort bekommst du einen neuen Kader und einen neuen Spielplan.', 'A club from the league below has called too: there you get a new squad and new fixtures.')}</p>` : ''}
        <div class="ui-stack">${offers}${away}</div></div>`;
    },
+diff --git a/tests/berufe.test.js b/tests/berufe.test.js
+new file mode 100644
+index 0000000..34adafa
+--- /dev/null
++++ b/tests/berufe.test.js
+@@ -0,0 +1,49 @@
++import { describe, expect, it } from 'vitest';
++import { createCareer, humanClub, playerOf } from '../src/career/career.js';
++import { weeklyMood } from '../src/career/events.js';
++import { buildCost, sponsorMul } from '../src/career/facilities.js';
++import { youthFactor } from '../src/career/bridge.js';
++import { coachPerk } from '../src/career/personal.js';
++import { CLUB_PERKS, clubPerk, jobPerk } from '../src/data/jobs.js';
++import { JOB_EN, JOBS_V3, NAME_EDITION, NAME_EDITION_EN, NAME_EDITIONS, PROFESSIONS } from '../src/data/names.js';
++
++const start = (profession, mode = 'coachOnly') => createCareer({ seed: 11, coach: { first: 'Toni', last: 'Test', age: 40, style: 'spielmacher', relation: 'single', children: [], profession, mode } });
++
++describe('Berufe', () => {
++  it('neue Berufe sind in der Liste, übersetzt und nicht doppelt; ältere Auflagen behalten ihre Liste', () => {
++    for (const job of ['Ergotherapeut', 'Sozialarbeiter', 'Hausarzt', 'Architekt', 'Gastwirt']) expect(PROFESSIONS, job).toContain(job);
++    expect(new Set(PROFESSIONS).size).toBe(PROFESSIONS.length);
++    for (const job of PROFESSIONS) expect(JOB_EN[job], job).toBeTruthy();
++    expect(NAME_EDITIONS[9].jobs).toBe(JOBS_V3);
++    expect(NAME_EDITIONS[NAME_EDITION].jobs).toBe(PROFESSIONS);
++    expect(NAME_EDITIONS[NAME_EDITION_EN].jobs).toBe(PROFESSIONS);
++    expect(JOBS_V3).not.toContain('Ergotherapeut');
++  });
++  it('jede Vereins-Wirkung hat einen Text, frei eingetippte Formen zählen mit', () => {
++    for (const job of PROFESSIONS) if (clubPerk(job)) expect(CLUB_PERKS[clubPerk(job)].label, job).toBeTruthy();
++    expect(clubPerk('Ergotherapeutin')).toBe('heilung');
++    expect(clubPerk(' sozialarbeiterin ')).toBe('stimmung');
++    expect(clubPerk('Bankkauffrau')).toBe('sponsoren');
++    expect(jobPerk('Ergotherapeutin')?.medic).toBe(true);
++    expect(clubPerk('Angestellter')).toBe(null);
++    expect(clubPerk('')).toBe(null);
++  });
++  it('der eigene Beruf hilft dem Verein, auch als Trainer oder Präsident', () => {
++    const none = start('Angestellter');
++    expect(coachPerk(none)).toBe(null);
++    for (const mode of ['player', 'coachOnly', 'president']) expect(coachPerk(start('Ergotherapeut', mode)), mode).toBe('heilung');
++    expect(sponsorMul(start('Vertriebler')) / sponsorMul(none)).toBeCloseTo(1.03, 6);
++    const kunst = buildCost(none, 'kunstrasen');
++    expect(buildCost(start('Elektriker'), 'kunstrasen')).toBe(Math.round(kunst * 0.95));
++    const idx = humanClub(none).squad[0];
++    expect(youthFactor(start('Sportlehrer'), idx, 10) - youthFactor(none, idx, 10)).toBeCloseTo(0.05, 6);
++    const social = start('Sozialarbeiter');
++    none.mood = social.mood = 0;
++    for (const c of [none, social]) for (const i of humanClub(c).squad) playerOf(c, i).traits = playerOf(c, i).traits.filter((t) => t !== 'teamchemie');
++    weeklyMood(none), weeklyMood(social);
++    expect(social.mood - none.mood).toBeCloseTo(0.02, 6);
++  });
++  it('ohne selbst angelegte Figur (alte Spielstände) ändert sich nichts', () => {
++    expect(coachPerk(createCareer({ seed: 11 }))).toBe(null);
++  });
++});
+diff --git a/tests/names_en.test.js b/tests/names_en.test.js
+index 78d32d6..5cfcc0e 100644
+--- a/tests/names_en.test.js
++++ b/tests/names_en.test.js
+@@ -49,8 +49,9 @@ describe('English names', () => {
+     expect(origins.nameLocale()).toBe('de'); // Schiri & Co. passend zur Karriere
+   });
+ 
+-  it('new German careers use edition 9 (names fit the origin, more origins and names: tests/names_origin.test.js); edition 6 has more names, edition 4 keeps its smaller pool', () => {
+-    expect(names.nameEditionFor('de')).toBe(9);
++  it('new German careers use edition 11 (edition 9 with more jobs; names fit the origin, more origins and names: tests/names_origin.test.js); edition 6 has more names, edition 4 keeps its smaller pool', () => {
++    expect(names.nameEditionFor('de')).toBe(11);
++    expect(names.nameLocaleOf(11)).toBe(names.nameLocaleOf(9));
+     const fresh = career.createCareer({ seed: 7 });
+     fresh.names = 6;
+     career.migrateCareer(fresh);
+@@ -73,7 +74,8 @@ describe('English names', () => {
+   });
+ 
+   it('edition 10 extends edition 5: every old name stays, old English saves keep edition 5', () => {
+-    expect(names.NAME_EDITION_EN).toBe(10);
++    expect(names.NAME_EDITION_EN).toBe(12); // edition 10 with more jobs
++    expect(names.nameLocaleOf(12)).toBe(names.nameLocaleOf(10));
+     expect(names.nameLocaleOf(5)).toBe('en');
+     expect(names.nameLocaleOf(10)).toBe('en10');
+     for (const [id, o] of Object.entries(en.ORIGINS_EN)) {
+diff --git a/tests/names_origin.test.js b/tests/names_origin.test.js
+index b122b77..3cd8808 100644
+--- a/tests/names_origin.test.js
++++ b/tests/names_origin.test.js
+@@ -13,7 +13,10 @@ const GERMAN = new Set(Array.from({ length: 3000 }, (_, i) => germanFirst(create
+ const STRICT = ['tr', 'ar', 'wa', 'yu', 'gr', 'pt', 'it'];
+ 
+ describe('Namen nach Herkunft (Auflage 7)', () => {
+-  it('neue deutsche Karrieren nutzen Auflage 9 (Auflage 8 mit mehr Namen je Herkunft)', () => expect(NAME_EDITION).toBe(9));
++  it('neue deutsche Karrieren nutzen Auflage 11 (Namen wie Auflage 9, dazu mehr Berufe)', () => {
++    expect(NAME_EDITION).toBe(11);
++    expect(nameLocaleOf(11)).toBe(nameLocaleOf(9));
++  });
+ 
+   it('Auflage 9: mehr verschiedene Namen als Auflage 8, gleiche Werte und Herkünfte', () => {
+     const names = (ed) => {
 diff --git a/tests/startpraesident.test.js b/tests/startpraesident.test.js
 new file mode 100644
 index 0000000..da613cd
@@ -504,3 +1192,21 @@ index 0000000..da613cd
 +    expect(CLUB_STEPS(start(26, 'coachOnly')).find((s) => s.id === 'go').text).toContain('Seitenlinie');
 +  });
 +});
+diff --git a/tests/weatherdeep.test.js b/tests/weatherdeep.test.js
+index 0fce842..7f0c8d2 100644
+--- a/tests/weatherdeep.test.js
++++ b/tests/weatherdeep.test.js
+@@ -21,6 +21,13 @@ describe('Tiefer Platz (ROADMAP 11.17 Punkt 9)', () => {
+     expect(p.surface.rollDecel).toBeLessThan(PITCHES.rasenplatz.surface.rollDecel);
+     expect(p.heavy).toBe(1);
+   });
++  it('nasser Boden: Pässe kommen schneller an als gedacht, der Boden wird nicht holpriger', () => {
++    const dry = PITCHES.grossfeld.surface, wet = applyWeather(PITCHES.grossfeld, rain(9)).surface;
++    expect(wet.wet).toBe(true);
++    expect(wet.bumpiness).toBe(dry.bumpiness);
++    expect(rollSpeedFor(20, 0, wet)).toBeCloseTo(rollSpeedFor(20, 0, dry), 6); // gleich fest geschlagen …
++    expect(rollDistance(rollSpeedFor(20, 0, wet), 60, wet)).toBeGreaterThan(22); // … rollt aber weiter
++  });
+   it('Kunstrasen und Asphalt werden nicht tief', () => {
+     expect(deepGround(rain(11), SURFACES.artificial.id)).toBe(false);
+     expect(deepGround(rain(11), SURFACES.asphalt.id)).toBe(false);

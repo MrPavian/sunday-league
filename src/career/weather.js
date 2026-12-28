@@ -3,6 +3,7 @@
 // Ball, Ausdauer, Zuschauer – und darauf, wer sonntags lieber im Bett bleibt.
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
+import { wetSurface } from '../sim/incidents.js';
 
 export const MONTHS = tr(['', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
 const TEMP = [0, 1, 2, 6, 10, 15, 19, 21, 21, 16, 11, 6, 3];
@@ -86,7 +87,7 @@ export function applyWeather(pitch, w, heated = false) {
   // Heglund 1998, J Exp Biol 201:2071–2080); aufgeweichter Rasen ist fester als Sand, darum 1,15. Rollwiderstand ×1,6: Spielwert.
   const deep = deepGround(w, s.id);
   if (deep) s = { ...s, deep: true, name: `${s.name} (${tr('tief', 'heavy')})`, rollDecel: s.rollDecel * 1.6, bumpiness: s.bumpiness * 1.5, slideDamp: s.slideDamp * 0.75, scrapeChance: s.scrapeChance * 0.5 };
-  else if (def.grip) s = { ...s, wet: true, name: `${s.name} (${tr('nass', 'wet')})`, rollDecel: s.rollDecel * def.grip, bumpiness: s.bumpiness * 1.3, slideDamp: s.slideDamp * 0.75, scrapeChance: s.scrapeChance * 0.6 };
+  else if (def.grip) s = wetSurface(s, def.grip);
   const free = heated && !!(def.frost || def.snow);
   if (def.frost && !free) s = { ...s, name: `${s.name} (${tr('gefroren', 'frozen')})`, bounce: Math.min(0.8, s.bounce * 1.25), bumpiness: s.bumpiness * 1.7, scrapeChance: Math.min(0.9, s.scrapeChance + 0.3), slideDamp: s.slideDamp * 1.3 };
   if (def.snow && !free) s = { ...s, name: `${s.name} (${tr('Schnee', 'snow')})`, rollDecel: s.rollDecel * 1.9, passDecel: s.rollDecel * (1 + 0.9 * SNOW_PASS), bounce: s.bounce * 0.6, bumpiness: s.bumpiness * 1.4, scrapeChance: s.scrapeChance * 0.3 };
