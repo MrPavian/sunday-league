@@ -1,7 +1,7 @@
 From 066f6b332d92a4ac7da3b34a483904cdad4fc466 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 10:00:32 +0000
-Subject: [PATCH 23/36] ROADMAP 79: Zusammenbruch am Spielfeldrand (geht gut
+Subject: [PATCH 23/37] ROADMAP 79: Zusammenbruch am Spielfeldrand (geht gut
  aus), Stand in der Roadmap
 
 Gibt Erste-Hilfe-Kurs und Defibrillator eine Folge im Spiel. Alles weiter ausgeschaltet.
