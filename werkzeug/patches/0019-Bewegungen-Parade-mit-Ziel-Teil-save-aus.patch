@@ -1,0 +1,708 @@
+From 0011ceb1f84f5e9a0aec34650eb8034b39697513 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 18:11:04 +0000
+Subject: [PATCH 19/19] =?UTF-8?q?Bewegungen:=20Parade=20mit=20Ziel=20(Teil?=
+ =?UTF-8?q?=20=E2=80=9Esave=E2=80=9C,=20aus)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Der Torwart springt rechtzeitig ab und hat die Hände am Ball, wenn er ihn hält. Bisher stoppte der Ball auf dem Großfeld rund
+2 m vor ihm in der Luft. Nur Darstellung; aus bitgleich. handReach aus keeperSaves ausgelagert (gleiche Formel).
+Neu: drei Tests in tests/bewegung.test.js.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |  11 ++-
+ src/render/BallView.js       |  20 +++--
+ src/render/MatchView.js      |  49 ++++++++---
+ src/render/player/animate.js |  18 ++++-
+ src/render/player/keeper.js  |  32 +++++---
+ src/render/player/motion.js  |   3 +-
+ src/render/player/save.js    | 152 +++++++++++++++++++++++++++++++++++
+ src/sim/actions.js           |   4 +-
+ tests/bewegung.test.js       |  71 ++++++++++++++++
+ 9 files changed, 325 insertions(+), 35 deletions(-)
+ create mode 100644 src/render/player/save.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index d8a74ac..127ec30 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1080,7 +1080,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
+     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
+     ✅ **Zweiter Baustein 2026-12-28 – eingeschaltet (`MOTION` in `render/player/motion.js`, Nutzer-OK „Ja weiter“)**: `run`, `kick`, `stand`, `smooth`,
+-    `touch`, `head`. `tackle` ist gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
++    `touch`, `head`. `tackle` und `save` sind gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
+ 
+     | Mangel | vorher | neu | Teil |
+     |---|---|---|---|
+@@ -1097,6 +1097,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     | Grätsche: immer mit links, Fuß neben dem Ball (24 Ballgewinne, sechs Spiele) | Lücke im Median 24–30 cm | Fuß auf der Ballseite, 4–9 cm | `tackle` |
+     | Grätsche: Körper schwebt beim Rutschen über dem Rasen (Hüfte 46 cm hoch) und fällt zu schnell | 7–8 m/s | liegt auf (20 cm), 3 m/s wie im freien Fall | `tackle` |
+     | Sturz: Gefoulter liegt im nächsten Bild (Hüfte) | 32–38 m/s | strauchelt und fällt sichtbar, 4–6 m/s | `tackle` |
++    | Parade: Ball stoppt oder lenkt ab, bevor eine Hand da ist (38 Paraden, sieben Spiele) | Lücke im Median Rasenplatz 0,55–0,87 m, Großfeld 1,9–2,3 m | gefangen 1–7 cm, abgewehrt 11–22 cm (ein halbes Bild Ballflug) | `save` |
++    | Parade: Hechtsprung beginnt erst bei der Berührung (Hüfte) | bis 8–10 m/s, einmal 19 | Absprung 0,13–0,4 s vorher, Wurfparabel, meist 3–6 m/s | `save` |
++    | Parade: Langsamer Ball (unter 5 m/s) oder zweiter Ball direkt danach | – | zwei von 20 auf dem Großfeld noch wie vorher, offen | – |
+     | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
+ 
+     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
+@@ -1105,8 +1108,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     Richtung). Ausschlag der Ellbogen, eigener Stand und Vorlauf der Annahme (0,14 s) sind Spielwerte; Abstand des Balls bei der
+     Berührung 0,55 m gemessen (446 Annahmen, drei Plätze). Kopfball: Reichweite und Mindesthöhe des Balls
+     aus der Simulation, Steigen und Fallen mit 9,81 m/s², Neigung und Knietiefe Spielwerte. Grätsche:
+-    Rutschlage und Zeiten sind Spielwerte, die Fallzeit ist hergeleitet (freier Fall). Danach:
+-    Torwart, Antritt/Bremsen/Drehen, Sprint, Jubel, Schiri, Trainer.
++    Rutschlage und Zeiten sind Spielwerte, die Fallzeit ist hergeleitet (freier Fall). Parade:
++    Reichweite und Regeln aus der Simulation (`handReach`), der sichtbare Ball fliegt bis zu den Händen weiter; Vorlauf und Haltung sind
++    Spielwerte, die Flugbahn ist hergeleitet (Wurfparabel). Elfmeterschießen und Fußabwehr bleiben wie vorher. Danach:
++    Antritt/Bremsen/Drehen, Sprint, Jubel, Schiri, Trainer.
+ 
+ **D – Zum Schluss**
+ 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste
+diff --git a/src/render/BallView.js b/src/render/BallView.js
+index 33e5cb8..94e2cb7 100644
+--- a/src/render/BallView.js
++++ b/src/render/BallView.js
+@@ -46,6 +46,7 @@ export class BallView {
+     // Ball folgt ihr und löst sich weich, wenn keine Meldung mehr kommt (carryW 0…1).
+     this.carry = { x: 0, y: 0, z: 0, on: false };
+     this.carryW = 0;
++    this.at = null;
+ 
+     // Schweif: wenige Punkte hinter dem Ball, vorne 3 Pixel, hinten 1 – in Ballfarbe, halbtransparent.
+     this.trailN = q.ballTrail ?? 0;
+@@ -161,13 +162,18 @@ export class BallView {
+     c.on = true;
+   }
+ 
++  // Ball für dieses Bild genau hierhin (Parade, player/save.js); held: bleibt danach in der Hand.
++  place(x, y, z, held) {
++    this.at = { x, y, z, held };
++  }
++
+   // Jedes Bild: Ball an die Simulationsposition, Drehung, Stauchen, Schweif, Netze.
+   // blob(x, z, scale, density) setzt den Kontaktschatten (MatchView, gleicher Draw Call wie die Spieler).
+   sync(match, dt, blob) {
+     const b = match.ball;
+     const g = this.group;
+     g.visible = !match.ballHidden;
+-    const h = Math.max(0, b.pos.y - BALL_RADIUS); // Höhe über dem Boden
++    const h = Math.max(0, (this.at ?? b.pos).y - BALL_RADIUS); // Höhe über dem Boden
+     const air = h > 0.08;
+     // Aufsetzer: fällt schnell, steigt wieder – kurz 1–2 Pixel stauchen, keine Cartoon-Verformung.
+     if (this.lastVy < -3 && b.vel.y >= 0 && h < 0.1) this.squash = SQUASH_TIME * Math.min(1, -this.lastVy / 8);
+@@ -197,6 +203,8 @@ export class BallView {
+       bz += (c.z - bz) * this.carryW;
+     }
+     c.on = false;
++    const at = this.at;
++    if (at) (bx = at.x), (by = at.y), (bz = at.z), (this.carryW = at.held ? 1 : 0), (this.at = null);
+     g.position.set(bx, by - BALL_RADIUS + BALL_VISUAL_RADIUS * sy, bz);
+     rollBall(this.mesh, b.vel, dt, air);
+ 
+@@ -207,11 +215,11 @@ export class BallView {
+     this.stats.shadow = density;
+     this.stats.height = h;
+ 
+-    this.syncTrail(b, dt);
++    this.syncTrail(b, dt, at ?? b.pos);
+     this.syncNets(dt);
+   }
+ 
+-  syncTrail(b, dt) {
++  syncTrail(b, dt, pos) {
+     if (!this.trail) return;
+     this.accent = Math.max(0, this.accent - dt);
+     const speed = Math.hypot(b.vel.x, b.vel.y, b.vel.z);
+@@ -223,12 +231,12 @@ export class BallView {
+     const ix = -b.vel.x / speed;
+     const iy = -b.vel.y / speed;
+     const iz = -b.vel.z / speed;
+-    const y = b.pos.y - BALL_RADIUS + BALL_VISUAL_RADIUS;
++    const y = pos.y - BALL_RADIUS + BALL_VISUAL_RADIUS;
+     for (let i = 0; i < this.trailN; i++) {
+       const d = 0.22 + i * 0.17;
+-      this.trailPos[i * 3] = b.pos.x + ix * d;
++      this.trailPos[i * 3] = pos.x + ix * d;
+       this.trailPos[i * 3 + 1] = y + iy * d;
+-      this.trailPos[i * 3 + 2] = b.pos.z + iz * d;
++      this.trailPos[i * 3 + 2] = pos.z + iz * d;
+     }
+     this.trail.geometry.attributes.position.needsUpdate = true;
+   }
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index b3a473d..e0d9225 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -8,9 +8,12 @@ import { attackDir, clampWallX } from '../sim/players.js';
+ import { plannedSurface } from '../sim/footwork.js';
+ import { BallView } from './BallView.js';
+ import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
++import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
++import { KEEP, keepOn } from '../sim/keepreal.js';
+ import { BACKSTEP, bodyYaw } from './player/heading.js';
+ import { browHeight, newHeader, planHeader } from './player/header.js';
+ import { MOTION } from './player/motion.js';
++import { newSave, planSave } from './player/save.js';
+ import { newTackle, planTackle } from './player/tackle.js';
+ import { assistantsOn, fourthOn } from '../sim/officials.js';
+ import { screenSpot, varOn } from '../sim/var.js';
+@@ -66,6 +69,7 @@ const MAST_SHADE = 0.45; // Halbdunkel auf der Hälfte mit dem ausgefallenen Flu
+ const HAND = new THREE.Vector3();
+ const HAND2 = new THREE.Vector3();
+ const DIVE_REC = 0.8; // Abrollen und Aufstehen nach dem Hechtsprung (s, nur Darstellung)
++const riseT = (r) => DIVE_REC + 0.3 * Math.max(0, (r.far ?? 0) - 0.55); // nach weitem Flug (Parade mit Ziel) entsprechend länger (Spielwert)
+ const IN_T = 0.42; // Einwurf: Wurf vom Loslassen der Haltung bis zum Durchschwung (s)
+ const KICK_TAIL = 0.22; // Schuss/Pass: Ausklingen nach dem Durchschwung (s)
+ // Hackenpass: so lange (s) hält die Figur ihre Richtung, danach dreht sie sich in HEEL_TURN s mit (Spielwerte fürs Aussehen).
+@@ -1028,11 +1032,30 @@ export class MatchView {
+     this.ballView.holdAt((HAND.x + HAND2.x) / 2, (HAND.y + HAND2.y) / 2, (HAND.z + HAND2.z) / 2);
+   }
+ 
++  // Parade mit Ziel (player/save.js): Flugbahn vorausrechnen, sichtbaren Ball bis zu den Händen weiterfliegen lassen, danach aufstehen.
++  keeperSave(m, p, match, dt) {
++    const K = (m.save ??= newSave()), { pitch } = match, goalX = -attackDir(match, p.team) * pitch.halfLength, g = m.group;
++    if (match.phase === 'shootout' || (match.phase !== 'play' && !K.on && !K.own)) return null;
++    const cross = !!match.pass?.cross && match.pass.team !== p.team, reach = match.phase === 'play' && inHandZone(pitch, p.pos, goalX, 0.2) && !(p.catchCooldown > 0) ? handReach(match, p) : 0;
++    const { pos, vel } = match.ball, t = (goalX - pos.x) / vel.x, wide = keepOn(match, 'judge') && Math.abs(pos.z + vel.z * t) > pitch.goalHalfWidth + KEEP.wide; // klar vorbei: Er lässt ihn durch
++    const can = (at) => inHandZone(pitch, at, goalX, 0.2) && at.y < (cross ? KEEPER_CLAIM_Y : 2.3) && (cross || (t > 0 && !wide));
++    planSave(K, p, match.ball, { pos: g.position, yaw: g.rotation.y, scale: g.scale.x || 1, hipY: m.rest.hips[1], hip: m.bones.hips.position.y, reach, can, dt });
++    if (K.ball.on) this.ballView.place(K.ball.x, K.ball.y, K.ball.z, K.ball.hold);
++    if (K.done) (m.diveRec = { t: 0, side: K.side, far: K.far, fz: K.hz }), (m.diveHigh = K.high);
++    return K;
++  }
++
+   // Der Ball folgt den Händen des Torwarts, solange er fängt, wirft oder den Ball fallen lässt
+   // (die Simulation hat ihn da schon an der Brust bzw. losgeschickt).
+   keeperCarry(m, o) {
+     const bn = m.bones;
+-    const dived = !!(o.dive && o.dive.caught);
++    const dived = !!(o.dive && o.dive.caught), S = o.save;
++    if (S?.up ? S.hit === 'gefangen' && S.t >= 0 && !S.ball.on : dived && m.diveRec?.far != null) {
++      m.group.updateMatrixWorld(true);
++      bn.lowerArmL.localToWorld(HAND.set(0, -0.27, 0));
++      bn.lowerArmR.localToWorld(HAND2.set(0, -0.27, 0));
++      return this.ballView.holdAt((HAND.x + HAND2.x) / 2, (HAND.y + HAND2.y) / 2, (HAND.z + HAND2.z) / 2);
++    }
+     if (!(o.catchKind || dived || (o.throwT > 0 && o.throwT < 0.44) || (o.drop > 0 && o.drop < 0.5))) return;
+     m.group.updateMatrixWorld(true);
+     if (o.catchKind || dived) {
+@@ -1165,7 +1188,7 @@ export class MatchView {
+         // weich nachdrehen (kürzester Weg), damit er nicht ruckartig umspringt
+         const prev = m.gkAngle ?? angle;
+         const d = Math.atan2(Math.sin(angle - prev), Math.cos(angle - prev));
+-        angle = p.diveAnim > 0 ? prev : prev + d * Math.min(1, dt * 10);
++        angle = p.diveAnim > 0 || m.save?.up || m.diveRec?.far != null ? prev : prev + d * Math.min(1, dt * 10);
+         m.gkAngle = angle;
+       } else if (BACKSTEP.on) angle = bodyYaw(m, p, match, angle, dt, this.bodyBusy(m, p, match));
+       // Einwerfer: im Anlauf läuft er längs der Linie, dreht erst am Punkt in die Wurfrichtung.
+@@ -1210,7 +1233,7 @@ export class MatchView {
+         this.effects.splash(p.pos.x + p.facing.x * 0.6, p.pos.z + p.facing.z * 0.6, 6, 1.3, 1.2);
+       } else if (p.diveAnim <= 0 && this.diving.has(p.id)) {
+         this.diving.delete(p.id);
+-        m.diveRec = m.diveBlock ? null : { t: 0, side: m.diveSideView ?? 1 }; // gleich aufstehen statt hochzuschnellen (nach dem Breitmachen steht er schon)
++        if (!m.save?.own) m.diveRec = m.diveBlock ? null : { t: 0, side: m.diveSideView ?? 1 }; // gleich aufstehen statt hochzuschnellen (nach dem Breitmachen steht er schon)
+       }
+       if (p.state === 'tackle') this.soil(p.id, dt * 0.15);
+       else if (len(p.vel.x, p.vel.z) > 5.5) this.soil(p.id, dt * 0.002);
+@@ -1291,6 +1314,9 @@ export class MatchView {
+       o.ctrl = p.state === 'normal' ? m.ctrl : null;
+       o.head = MOTION.head ? m.header ?? null : null;
+       o.tackle = MOTION.tackle ? planTackle((m.tackle ??= newTackle()), p, match.ball, { at: m.group.position, yaw: m.group.rotation.y, scale: m.group.scale.x, dt: sdt, hip: m.bones.hips.position.y / m.rest.hips[1] }) : null;
++      o.save = MOTION.save && p.role === 'gk' ? this.keeperSave(m, p, match, sdt) : null;
++      const own = !!o.save?.own || !!o.save?.up; // die geplante Parade ersetzt Hechtsprung und Sprung der Simulation
++      if (own) o.jump = 0;
+       o.reach = MOTION.touch ? this.receive(p, m, match, angle, dt) : null;
+       if (m.misc && (m.misc.t += dt / MISC_T) >= 1) m.misc = null;
+       o.misc = p.state === 'normal' ? m.misc : null;
+@@ -1306,7 +1332,7 @@ export class MatchView {
+       o.hop = hopAt != null && p.state === 'normal' ? (match.time - hopAt) / HOP_T : 0;
+       if (o.hop >= 1 || (hopAt != null && p.state !== 'normal')) (this.hops.delete(p.id), (o.hop = 0));
+       o.wallJump = wsp?.type === 'freekick' && wsp.taken && match.wallIds?.includes(p.id) && wsp.takenAt != null ? Math.max(0, (match.time - wsp.takenAt) / WALL_T) : 0;
+-      o.punch = p.punchAnim > 0 ? 1 - p.punchAnim / 0.35 : 0;
++      o.punch = p.punchAnim > 0 && !own ? 1 - p.punchAnim / 0.35 : 0;
+       o.punchStyle = m.punchStyle ?? 'beide';
+       if (p.role === 'gk') {
+         const goalX = -attackDir(match, p.team) * match.pitch.halfLength;
+@@ -1314,17 +1340,18 @@ export class MatchView {
+         m.readyK = (m.readyK ?? 0) + (threat - (m.readyK ?? 0)) * Math.min(1, dt * 8);
+         // Breitmachen, wenn ein Gegner mit dem Ball allein auf ihn zukommt (weich ein- und ausgeblendet).
+         m.wideK = (m.wideK ?? 0) + (wideStance(match, p) - (m.wideK ?? 0)) * Math.min(1, dt * 6);
+-        const busy = o.jump > 0 || o.punch > 0;
++        const busy = o.jump > 0 || o.punch > 0 || (own && !o.save.up);
+         o.ready = busy ? 0 : m.readyK;
+         o.wide = busy ? 0 : m.wideK;
+         // Fangen: je nach Ballhöhe Hände vor der Brust, über dem Kopf oder tief; dann Ball an die Brust.
++        if (own) m.catchKind = null;
+         if (m.catchKind && match.ball.holder === p.id && (m.catchSince += dt) < CATCH_T) {
+           o.catchKind = m.catchKind;
+           o.catchT = m.catchSince / CATCH_T;
+         } else m.catchKind = null;
+         // Abpraller zählt erst, wenn der Hechtsprung vorbei ist.
+         if (m.fumbleLeft > 0) {
+-          if (p.diveAnim <= 0 && p.jumpAnim <= 0) m.fumbleLeft -= dt;
++          if (p.diveAnim <= 0 && p.jumpAnim <= 0 && !own) m.fumbleLeft -= dt;
+           o.fumble = Math.max(0, 1 - m.fumbleLeft / FUMBLE_T);
+         }
+         // Abwurf (Arm holt aus, wirft) und Abschlag aus der Hand (Ball fallen lassen, Volley): ab dem
+@@ -1348,7 +1375,8 @@ export class MatchView {
+       o.state = p.state;
+       o.getUp = p.state === 'recover' && p.recoverFrom ? { from: p.recoverFrom, k: Math.max(0, Math.min(1, p.stateTimer / GET_UP[p.recoverFrom])) } : null;
+       o.injured = !!p.injury;
+-      if (p.diveAnim > 0) {
++      if (o.save?.up) o.dive = null;
++      else if (p.diveAnim > 0 && !own) {
+         DIVE.t = p.diveAnim;
+         DIVE.side = p.diveSide * (Math.sin(m.group.rotation.y) > 0 ? 1 : -1); // zur Blickrichtung passend
+         DIVE.high = m.diveHigh ?? 0;
+@@ -1356,16 +1384,19 @@ export class MatchView {
+         DIVE.rec = null;
+         DIVE.oneHand = oneHandDive(DIVE.high, DIVE.caught, p.id, m.diveStart ?? 0);
+         DIVE.block = !!m.diveBlock;
++        DIVE.far = DIVE.fz = undefined;
+         m.diveSideView = DIVE.side;
+         o.dive = DIVE;
+-      } else if (m.diveRec && p.state === 'normal' && m.diveRec.t < DIVE_REC) {
++      } else if (m.diveRec && p.state === 'normal' && m.diveRec.t < riseT(m.diveRec)) {
+         m.diveRec.t += dt;
+         DIVE.side = m.diveRec.side;
+         DIVE.high = m.diveHigh ?? 0;
+         DIVE.caught = match.ball.holder === p.id;
+-        DIVE.rec = Math.min(1, m.diveRec.t / DIVE_REC);
++        DIVE.rec = Math.min(1, m.diveRec.t / riseT(m.diveRec));
+         DIVE.oneHand = false;
+         DIVE.block = false;
++        DIVE.far = m.diveRec.far;
++        DIVE.fz = m.diveRec.fz;
+         o.dive = DIVE;
+       } else {
+         m.diveRec = null;
+diff --git a/src/render/player/animate.js b/src/render/player/animate.js
+index bbd415f..a017585 100644
+--- a/src/render/player/animate.js
++++ b/src/render/player/animate.js
+@@ -8,6 +8,7 @@ import { setFace } from './model.js';
+ import { MOTION } from './motion.js';
+ import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
+ import { plantKick, reachFoot } from './stride.js';
++import { savePose } from './save.js';
+ import { downPose, lie, pokePose, slidePose } from './tackle.js';
+ import { FALL } from '../reactions.js';
+ 
+@@ -303,13 +304,14 @@ function fooledLayer(st) {
+ const duelTurn = (dir) => Math.max(-0.7, Math.min(0.7, dir - (dir >= 0 ? 1.5708 : -1.5708)));
+ 
+ // Hüfte verstellen, bevor die Füße aufsetzen (MOTION.touch, poses.js locomotion): Zweikampf, Rempler und Kurvenlage wie in den Schichten.
+-function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle) {
++function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save) {
+   const d = duel > 0 && !dive ? duel : 0, h = hit && !dive ? Math.sin(Math.min(1, hit.t) * Math.PI) : 0, on = MOTION.touch && state === 'normal';
+   model.hipY = on ? (0.06 + 0.03 * duelPush) * d + 0.03 * h : 0;
+   model.hipTurn = on ? -0.3 * duelTurn(duelDir) * d - (h ? 0.12 * h * hit.side : 0) : 0;
+   model.hipRoll = on ? 0.4 * roll : 0;
+   model.hipX = head?.sx ?? 0;
+   model.hipZ = head?.sz ?? 0;
++  if (save) (model.hipX += save.sx), (model.hipZ += save.sz), (model.hipY += save.dip);
+   if (tackle?.w) (model.hipX += tackle.sx), (model.hipZ += tackle.sz), (model.hipY += tackle.dip);
+   if (head) (model.hipY += headerDip(head)), (model.hipTurn += headerTurn(head));
+ }
+@@ -450,6 +452,12 @@ function coverLayer(st) {
+   }
+ }
+ 
++function saveLayer(st) {
++  if (!st.save?.up) return;
++  savePose(st.model, st.save, st.hipY);
++  st.face = 'effort';
++}
++
+ function foulLayer(st) {
+   const { bn, model, hipY, state, dive, act, actT, actS, actVr, actW } = st, slid = st.tackle && st.getUp?.from === 'tackle';
+   // Foul: Sturz, Taumeln und Griffe (act, nur Darstellung; reactions.js foulPlan/foulFrame) – überlagern alles andere, weich ein
+@@ -484,7 +492,7 @@ function finishLayer(st) {
+   const { bn, model, hipY, state, dive, getUp, tired, faceHint, celebrate, actGround } = st;
+   // Wie hoch der Körper über dem Boden ist (für den Kontaktschatten).
+   model.lift = Math.max(0, bn.hips.position.y - hipY);
+-  model.grounded = actGround || state === 'tackle' || state === 'down' || state === 'acro' || (!!dive && (dive.rec ?? 0) < 0.5) || (getUp?.k ?? 0) > 0.4;
++  model.grounded = actGround || state === 'tackle' || state === 'down' || state === 'acro' || (!!dive && (dive.rec ?? 0) < 0.5) || !!st.save?.up || (getUp?.k ?? 0) > 0.4;
+   if (tired && st.face === 'neutral') st.face = 'exhausted'; // steht oder trabt, aber ausgepumpt
+   if (faceHint && !celebrate && st.face !== 'pain') st.face = faceHint;
+   setFace(model, st.face);
+@@ -516,6 +524,7 @@ const LAYERS = [
+   getUpLayer, // Aufstehen
+   acroLayer, // Fallrückzieher, Seitfallzieher
+   keeperDiveLayer, // Torwart: Hechtsprung
++  saveLayer, // Torwart: Parade mit Ziel
+   keeperFumbleLayer, // Torwart: Abpraller
+   coverLayer, // Gewitter: Hände über den Kopf
+   gestureLayer, // Gesten bei Vorfällen, Aufwärmen, Schiri, Fan
+@@ -544,7 +553,7 @@ const st = {};
+ // nach rechts), duelShield 0…1 (Ball abschirmen: Rücken zum Gegner) und duelPush 0…1 (Kontakt: kurzer Stoß).
+ // Fouls: act (Name der Pose, ACTS), actT (Sekunden seit dem Foul), actS (Seite ±1), actVr (Variation 0…1, nie Zufall), actW (Überblendung 0…1);
+ // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
+-export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, tackle = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, misc = null }) {
++export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, tackle = null, save = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, misc = null }) {
+   const bn = model.bones;
+   resetPose(model);
+   model.bones.hood.scale.setScalar(HIDDEN);
+@@ -552,7 +561,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
+   model.calm = state === 'normal' && !act && !dive && !(slideT >= 0) ? Math.min(1, (model.calm ?? 1) + dt / 0.3) : 0;
+   const busy = gesture || kickPrep > 0 || kickAnim > 0; // Geste oder Schuss: Gewicht wieder in die Mitte, nur die Füße bleiben stehen
+   model.own = Math.max(0, Math.min(1, (model.own ?? (busy ? 0 : 1)) + (busy ? -dt / 0.12 : dt / 0.3)));
+-  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle);
++  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save);
+   const s = locomotion(model, speed, dt, carry, alert);
+   st.model = model;
+   st.bn = bn;
+@@ -627,6 +636,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
+   st.carry = carry;
+   st.slideT = slideT;
+   st.tackle = tackle;
++  st.save = save;
+   for (let i = 0; i < LAYERS.length; i++) LAYERS[i](st);
+ }
+ 
+diff --git a/src/render/player/keeper.js b/src/render/player/keeper.js
+index d98cd84..296e86e 100644
+--- a/src/render/player/keeper.js
++++ b/src/render/player/keeper.js
+@@ -155,22 +155,27 @@ export function keeperDuckLayer(st) {
+ export function keeperDiveLayer(st) {
+   const { bn, dive, hipY } = st;
+   if (dive) {
+-    const side = dive.side;
+-    const high = dive.high ?? 0;
+-    const lie = hipY * 0.38;
+-    const reach = lerp(-2.35, -3.05, high); // flach: Arme Richtung Boden, hoch: lang über den Kopf
+-    const roll = side * lerp(1.75, 1.45, high); // flach: Kopf unter der Hüfte, Abtauchen in die tiefe Ecke
+-    const low = side > 0 ? 'L' : 'R';
+-    const top = low === 'L' ? 'R' : 'L';
+-    // Arme am Ende der Landung: gefangen an der Brust, sonst noch lang.
+-    const armEnd = dive.caught ? [-1.05, -0.28, -1.25] : [reach + 0.15, 0.2, -0.1];
+-    const d = { side, high, lie, reach, roll, low, top, armEnd };
++    const d = diveShape(dive, hipY);
+     if (dive.block && dive.rec == null) blockSpread(bn, dive, hipY);
+     else if (dive.rec != null) diveRise(bn, dive, d, hipY);
+     else diveFlight(bn, dive, d, hipY);
+     st.face = 'effort';
+   }
+ }
++function diveShape(dive, hipY) {
++  const side = dive.side;
++  const high = dive.high ?? 0;
++  const lie = hipY * 0.38;
++  const reach = lerp(-2.35, -3.05, high); // flach: Arme Richtung Boden, hoch: lang über den Kopf
++  const roll = side * lerp(1.75, 1.45, high); // flach: Kopf unter der Hüfte, Abtauchen in die tiefe Ecke
++  const low = side > 0 ? 'L' : 'R';
++  const top = low === 'L' ? 'R' : 'L';
++  // Arme am Ende der Landung: gefangen an der Brust, sonst noch lang.
++  const armEnd = dive.caught ? [-1.05, -0.28, -1.25] : [reach + 0.15, 0.2, -0.1];
++  return { side, high, lie, reach, roll, low, top, armEnd };
++}
++// Seitenlage nach der Landung = Beginn des Aufstehens (save.js); far/fz = so weit liegt die Hüfte neben/vor der Stelle der Simulation (m).
++export const lieDown = (bn, dive, hipY) => ((dive.rec = 0), diveRise(bn, dive, diveShape(dive, hipY), hipY));
+ 
+ // Breitmachen vor dem Dribbler (reactions.js blockDive, dive.t 0,5 → 0): tief in die Knie, ein Knie fast am Boden, das andere Bein
+ // lang zur Seite, Arme gespreizt nach unten – füllt die Lücke vor dem Ball. Am Ende kommt er wieder hoch.
+@@ -204,7 +209,12 @@ function diveRise(bn, dive, d, hipY) {
+   const up = Math.sin(u * Math.PI) ** 2;
+   const stand = smooth(0, 1, u);
+   bn.hips.rotation.set(-1.35 * A * lieK, 0, roll * (1 - A));
+-  bn.hips.position.x = -side * (0.55 + 0.25 * A) * (1 - stand);
++  if (dive.far == null) bn.hips.position.x = -side * (0.55 + 0.25 * A) * (1 - stand);
++  else {
++    // Parade mit Ziel (save.js): Er liegt weiter weg und kommt über das ganze Aufstehen zurück.
++    const back = 1 - smooth(0.1, 1, e);
++    (bn.hips.position.x = -side * dive.far * back), (bn.hips.position.z = dive.fz * back);
++  }
+   bn.hips.position.y = lerp(lerp(lie, 0.3, A), hipY, stand) + 0.1 * up;
+   bn.spine.rotation.set(0.2 * (1 - A) + 0.5 * up, 0, side * 0.12 * (1 - A));
+   bn.head.rotation.x = 0.35 * A * lieK;
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 392e779..6c78a89 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -10,7 +10,8 @@
+ //   die Hüfte vor dem Aufsetzen der Füße, sie rutschen nicht mehr mit.
+ //   head – Kopfball mit Ziel (header.js): Sprung passend zur Höhe des Balls, die Stirn trifft ihn.
+ //   tackle – Grätsche und Stochern mit Ziel, sichtbarer Sturz (tackle.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: false };
++//   save – Parade mit Ziel (save.js): Der Torwart springt rechtzeitig ab, die Hände sind am Ball, wenn er ihn hält.
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: false, save: false };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/src/render/player/save.js b/src/render/player/save.js
+new file mode 100644
+index 0000000..49c9917
+--- /dev/null
++++ b/src/render/player/save.js
+@@ -0,0 +1,152 @@
++// Parade mit Ziel (motion.js save): Die Simulation hält den Ball, sobald er in Reichweite kommt – auf dem Großfeld bis 2,5 m vor dem
++// Torwart. Die Ansicht rechnet die Flugbahn voraus: Der Torwart springt rechtzeitig ab, der sichtbare Ball fliegt bis zu den Händen weiter
++// und wird erst dort gefangen oder abgelenkt. Nur Darstellung.
++// Vorher begann der Hechtsprung erst bei der Berührung: Die Hand war im Median 0,6–2,4 m vom Ball entfernt (Rasenplatz, Großfeld).
++import { Quaternion, Vector3 } from 'three';
++import { armTo, clamp01, leg, lerp, mixPose, smooth, snapPose } from './poses.js';
++import { fold } from './stride.js';
++import { HOLD_ARM, lieDown } from './keeper.js';
++
++const G = 9.81, BALL = 0.11;
++// Spielwerte: so früh sieht er den Ball kommen (s) und so schnell muss er sein (m/s), Berührung so weit vor dem Körper (m), Flugzeit (s, dazu
++// je m Weg der Hüfte, höchstens), höchster Sprung (m), liegen bleiben (s), Ausklingen im Stehen (s), so weit greift er daneben (m), der
++// abgewehrte Ball findet in back s auf die Bahn der Simulation zurück.
++const SAVE = { see: 0.55, slow: 5, ahead: 0.3, fly: 0.2, per: 0.17, flyMax: 0.42, jump: 0.55, rest: 0.22, out: 0.4, miss: 0.3, back: 0.35 };
++const LATE = 0.15, LONG = 1.02, ARM = 0.54, HAND = 0.27, REACH = 0.5, WIDE = 0.14, FRONT = 0.2, LOW = 0.38; // Hüfte → Hände bei gestreckten Armen, davon Arm, Ellbogen → Handfläche, Schulter → Ball bei fast gestreckten Armen, Hand neben der Ballmitte (m, model.js); Hüfte im Liegen (× Stand, keeper.js)
++const cap = (x, a, b) => Math.max(a, Math.min(b, x));
++
++// on = Parade läuft, t = Zeit bis (−) bzw. seit der sichtbaren Berührung, up = abgesprungen bzw. Hände unterwegs, F = Dauer davon; hit = was die
++// Simulation daraus gemacht hat (null = noch nichts), s = Zeit seitdem; own = diese Parade ersetzt diveAnim/jumpAnim der Simulation.
++export const newSave = () => ({ on: false, t: 0, up: false, F: 0, hit: null, s: 0, own: false, done: false, b: null, age: 0, X: 0, Y: 1, Z: 0, x: 0, y: 1, z: 0.3, side: 1, fly: false, dive: false, q: 0, roll: 0, hx: 0, hy: 0, hz: 0, y0: 0, vy: 0, land: 0, far: 0, sx: 0, sz: 0, dip: 0, lean: 0, high: 0, arms: new Float32Array(6), last: { dive: 0, jump: 0, held: false }, ball: { on: false, hold: false, x: 0, y: 0, z: 0 }, off: { x: 0, y: 0, z: 0 } });
++
++const P = { x: 0, y: 0, z: 0 };
++const along = (b, t, o) => ((o.x = b.x + b.vx * t), (o.y = Math.max(BALL, b.y + b.vy * t - (G * t * t) / 2)), (o.z = b.z + b.vz * t), o);
++
++// Zeit (s), bis der Ball bei ihm ist (P = Stelle); -1 = kommt nicht. can(P) – hält die Simulation ihn dort mit den Händen? Auf kleinen Plätzen
++// erst kurz vor der Linie, dann etwas später als auf Höhe des Körpers (LATE s).
++function meet(pos, ball, reach, can) {
++  const { x: vx, z: vz } = ball.vel, v2 = vx * vx + vz * vz;
++  if (ball.holder || ball.lastAction === 'dribble' || v2 < SAVE.slow ** 2) return -1;
++  const rx = ball.pos.x - pos.x, rz = ball.pos.z - pos.z, near = -(rx * vx + rz * vz), v = Math.sqrt(v2), T = Math.max(0, (near - SAVE.ahead * v) / v2);
++  if (near <= 0 || T > SAVE.see || Math.abs(rx * vz - rz * vx) / v > reach) return -1;
++  const b = { x: ball.pos.x, y: ball.pos.y, z: ball.pos.z, vx, vy: ball.vel.y, vz };
++  for (let t = T; t < T + LATE; t += 1 / 60) if (can(along(b, t, P)) && Math.hypot(P.x - pos.x, P.z - pos.z) < reach) return t;
++  return -1;
++}
++
++// Haltung bei der Berührung: Neigung, Hüfte und ob er abspringt (aus der Lage des Balls in Figur-Koordinaten).
++function shape(K, hipY) {
++  const ax = Math.max(0, -K.side * K.x), low = 1 - clamp01((K.y - 0.35) / 0.6), py = K.y - hipY, far = Math.hypot(ax, py) || 1;
++  K.high = 1 - low;
++  K.q = smooth(lerp(0.42, 0.3, low), lerp(1, 0.8, low), ax); // 0 = im Stehen, 1 = Hechtsprung
++  // Hüfte auf der Linie Hüfte im Stand – Ball, so weit weg, wie die Arme reichen.
++  const top = hipY + SAVE.jump, y = cap(hipY + py * Math.max(0, 1 - LONG / far), 0.26, top), r = Math.min(1.75, Math.acos(cap((K.y - y) / LONG, -1, 1)));
++  (K.hy = lerp(hipY - 0.06 - cap(0.75 - K.y, 0, 1) * 0.5, y, K.q)), (K.hx = Math.max(0, ax - LONG * Math.sin(r)) * K.q);
++  // Dann genau so weit nachrücken, bis die Arme von den Schultern aus reichen; der Hechtsprung geht schräg nach vorn, der Ball liegt vor den Armen.
++  K.lean = 1.5 * cap(0.8 - K.y, 0, 1) * (1 - K.q); // flach auf den Mann: Er beugt sich über den Ball
++  const S = LONG - ARM, ex = ax - K.hx - S * Math.sin(r * K.q), ey = K.y - K.hy - S * Math.cos(r * K.q) * Math.cos(K.lean), z0 = cap(K.z - FRONT, -0.2, 0.6) * K.q, ez = K.z - z0 - S * Math.sin(K.lean);
++  const m = Math.max(0, 1 - REACH / Math.hypot(ex, ey, ez));
++  (K.hx = Math.max(0, K.hx + ex * m)), (K.hy = cap(K.hy + ey * m, lerp(0.42, 0.26, K.q), top)), (K.hz = cap(z0 + ez * m, -0.2, 0.6));
++  K.roll = K.side * lerp(r * K.q, Math.min(1.9, Math.atan2(ax - K.hx, K.y - K.hy)), K.q); // der Körper zeigt genau zum Ball
++  if (!K.up) (K.dive = K.q > 0.25 || K.hx > 0.3), (K.fly = K.dive || K.hy > hipY + 0.02);
++  return K.fly ? Math.min(SAVE.flyMax, Math.max(SAVE.fly + SAVE.per * Math.hypot(K.hx, K.hz), Math.sqrt((2 * Math.max(0, K.hy - hipY)) / G))) : 0.22;
++}
++
++// Je Bild: K fortschreiben. pos/yaw/scale = Figur, hipY/hip = Hüfthöhe im Stand/gerade (Figur-Maß), reach = Reichweite der Simulation.
++export function planSave(K, p, ball, { pos, yaw, scale, hipY, hip, reach, can, dt }) {
++  const L = K.last, held = ball.holder === p.id, start = p.diveAnim > L.dive || p.jumpAnim > L.jump || (held && !L.held);
++  (L.dive = p.diveAnim), (L.jump = p.jumpAnim), (L.held = held);
++  K.ball.on = K.done = false;
++  if (p.diveAnim <= 0 && p.jumpAnim <= 0 && !K.on) K.own = false;
++  if (p.state !== 'normal') return (K.on = K.up = false), K;
++  if (K.on) (K.t += dt), (K.s += dt), (K.age += dt);
++  if (!K.hit) {
++    const T = start ? -1 : meet(pos, ball, reach, can);
++    if (T >= 0) {
++      if (!K.on) (K.on = true), (K.up = false);
++      (K.t = -T), (K.X = P.x), (K.Y = P.y), (K.Z = P.z);
++      K.b = { x: ball.pos.x, y: ball.pos.y, z: ball.pos.z, vx: ball.vel.x, vy: ball.vel.y, vz: ball.vel.z };
++      K.age = 0;
++    } else if (!K.on) return K;
++    else if (start) (K.hit = held ? 'gefangen' : ball.lastTouch === p.id && ball.lastAction === 'save' ? 'abgewehrt' : 'vorbei'), (K.s = dt), (K.own = true);
++    else if (!K.up) return (K.on = false), K; // abgefälscht, geblockt: gar nicht erst springen
++    else if (K.t >= 0.05) (K.hit = 'vorbei'), (K.s = 0);
++  }
++  if (K.t < 0 || !K.up) {
++    const c = Math.cos(yaw), n = Math.sin(yaw), dx = (K.X - pos.x) / scale, dz = (K.Z - pos.z) / scale;
++    (K.x = dx * c - dz * n), (K.z = dx * n + dz * c), (K.y = K.Y / scale);
++    if (K.hit === 'vorbei') (K.x -= Math.sign(K.x) * SAVE.miss * Math.min(1, K.s / 0.08)), (K.y -= 0.1 * Math.min(1, K.s / 0.08));
++    if (!K.up) K.side = K.x < 0 ? 1 : -1;
++    const F = shape(K, hipY);
++    if (!K.up && (K.t > -F || K.hit)) (K.up = true), (K.F = Math.max(0.08, -K.t)), (K.y0 = hip), K.t > -0.08 && (K.t = -0.08);
++    // Wurfparabel vom Absprung durch die Höhe bei der Berührung bis zum Boden; seitlich rutscht er noch etwas weiter.
++    K.vy = (K.hy - K.y0 - (G * K.F * K.F) / 2) / (K.F || 1);
++    K.land = K.fly ? (K.vy + Math.sqrt(Math.max(0, K.vy * K.vy + 2 * G * Math.max(0, K.hy - (K.dive ? hipY * LOW : hipY))))) / G : 0;
++    K.far = K.hx * (1 + (0.5 * Math.max(0.06, K.land)) / Math.max(0.2, K.F));
++  }
++  // Im Stehen gefangen: Hüfte tiefer und zum Ball, die Füße bleiben am Boden (poses.js locomotion).
++  const g = K.up && !K.fly ? smooth(-K.F, 0, K.t) * (1 - smooth(0.1, SAVE.out, K.t)) : 0;
++  (K.dip = g * (hipY - K.hy)), (K.sx = -K.side * g * Math.min(0.3, K.hx)), (K.sz = g * cap(K.hz, -0.1, 0.25));
++  if (K.t > (K.dive ? K.land + SAVE.rest : SAVE.out)) return (K.done = K.dive), (K.on = K.up = false), (K.hit = null), K;
++  // Sichtbarer Ball: weiter auf der alten Bahn bis zu den Händen; abgewehrt von dort zurück auf die Bahn der Simulation.
++  const B = K.ball, O = K.off;
++  if (K.hit && K.hit !== 'vorbei' && (K.t < 0 || K.s <= dt)) (B.on = true), (B.hold = K.hit === 'gefangen'), along(K.b, K.age, B), (O.x = B.x - ball.pos.x), (O.y = B.y - ball.pos.y), (O.z = B.z - ball.pos.z);
++  else if (K.hit === 'abgewehrt' && K.t < SAVE.back) {
++    const w = 1 - K.t / SAVE.back;
++    (B.on = true), (B.hold = false), (B.x = ball.pos.x + O.x * w), (B.y = Math.max(BALL, ball.pos.y + O.y * w)), (B.z = ball.pos.z + O.z * w);
++  }
++  return K;
++}
++
++const Q = new Quaternion(), D = new Vector3(), E = new Vector3();
++// Beide Hände an den Ball (x, y, z in Figur-Koordinaten): Winkel nach K.arms [vor, seitlich, Ellbogen je Arm].
++function reachArms(bn, K) {
++  D.set(K.x, K.y, K.z).sub(bn.hips.position).applyQuaternion(Q.copy(bn.hips.quaternion).invert()).sub(bn.spine.position).applyQuaternion(Q.copy(bn.spine.quaternion).invert());
++  for (const [i, s] of [[0, 'L'], [3, 'R']]) {
++    const a = -bn[`lowerArm${s}`].position.y;
++    E.copy(D).sub(bn[`upperArm${s}`].position);
++    (E.x += s === 'R' ? WIDE : -WIDE), (E.z -= 0.03);
++    const d = Math.min((a + HAND) * 0.999, E.length());
++    E.setLength(d);
++    const f = fold(E.x, E.y, -E.z, d, a, HAND); // wie das Bein, nach vorn gespiegelt: Der Ellbogen beugt andersherum als das Knie
++    (K.arms[i] = -f.t), (K.arms[i + 1] = f.s), (K.arms[i + 2] = -f.k);
++  }
++}
++
++export function savePose(model, K, hipY) {
++  if (!K.up) return;
++  const bn = model.bones, { hips, spine, head } = bn, { t, F, side, fly, dive } = K, low = side > 0 ? 'L' : 'R', top = low === 'L' ? 'R' : 'L';
++  const u = clamp01((t + F) / F), k = smooth(0, 1, u), caught = K.hit === 'gefangen', down = dive ? smooth(K.land - 0.08, K.land + 0.14, t) : 0;
++  if (fly) {
++    const from = snapPose(model), a = Math.min(Math.max(t, -F), dive ? K.land : 9), fall = dive ? smooth(0, Math.max(0.08, K.land), t) : 0;
++    hips.position.set(-side * (t < 0 ? K.hx * u : lerp(K.hx, K.far, fall)), Math.max(dive ? hipY * LOW : 0, K.hy + K.vy * a - (G * a * a) / 2), K.hz * Math.min(1, u));
++    if (!dive && t > 0) hips.position.y = Math.max(hips.position.y, hipY - 0.12 * Math.sin(Math.PI * clamp01((t - K.land) / 0.25)));
++    hips.rotation.set(0, 0, lerp(K.roll * k, side * 1.6, fall));
++    spine.rotation.set(lerp(0.25, K.lean, k), 0, 0);
++    head.rotation.set(-0.25 * k * (1 - K.q), 0, 0);
++    // Beine: Abdruck gestreckt; beim Hechtsprung das untere angezogen, beim Sprung nach oben ein Knie hoch.
++    const j = 1 - K.q, land = dive ? 0 : smooth(K.land - 0.05, K.land + 0.1, t);
++    leg(bn, low, lerp(-0.2, -1, j) * k * (1 - land), lerp(0.7, 1.4, j) * k * (1 - land), 0.3 * k * (1 - land));
++    leg(bn, top, lerp(0.1, 0.1, j) * k * (1 - land), lerp(0.15, 0.4, j) * k * (1 - land), 0.3 * k * (1 - land));
++    if (down) lieBlend(model, K, hipY, down);
++    const { x, y, z } = hips.position;
++    mixPose(model, from, smooth(-F, -F + 0.09, t) * (dive ? 1 : 1 - smooth(K.land + 0.02, SAVE.out, t)));
++    if (t < 0) hips.position.set(x, y, z); // Die Flugbahn beginnt an der Hüfte: Nur die Haltung wird überblendet.
++  } else {
++    const g = k * (1 - smooth(0.1, SAVE.out, t));
++    spine.rotation.x = lerp(spine.rotation.x, K.lean, g);
++    head.rotation.x = lerp(head.rotation.x, 0.1, g);
++  }
++  // Arme zum Ball; danach gefangen an die Brust, sonst ausklingen (im Liegen: lieBlend).
++  if (t <= 0) reachArms(bn, K);
++  const w = smooth(-Math.min(F, 0.26), -0.02, t) * (dive ? 1 - (caught ? 0 : down) : caught ? 1 : 1 - smooth(0.08, SAVE.out, t)), pull = caught ? smooth(0.06, 0.34, t) : 0;
++  for (const [i, s] of [[0, 'L'], [3, 'R']]) armTo(bn, s, lerp(K.arms[i], HOLD_ARM[0], pull), (s === 'L' ? -1 : 1) * lerp(K.arms[i + 1], (s === 'L' ? -1 : 1) * HOLD_ARM[1], pull), lerp(K.arms[i + 2], HOLD_ARM[2], pull), w);
++}
++
++// In die Seitenlage, aus der keeper.js diveRise aufsteht.
++function lieBlend(model, K, hipY, w) {
++  const a = lieBlend.a ??= new Float32Array(64), b = snapPose(model);
++  a.set(b);
++  lieDown(model.bones, { side: K.side, high: K.high, caught: K.hit === 'gefangen', far: K.far, fz: K.hz }, hipY);
++  mixPose(model, a, w);
++}
+diff --git a/src/sim/actions.js b/src/sim/actions.js
+index 76dac6e..84e9b12 100644
+--- a/src/sim/actions.js
++++ b/src/sim/actions.js
+@@ -749,6 +749,8 @@ export function inHandZone(pitch, pos, goalX, margin = 0) {
+ 
+ // Abstand der Skalen Torwartspiel (Torhüter, Ø 0,61) und Abschluss (Stürmer, Ø 0,50) bzw. Technik (Ø 0,45, +0,05) in heutigen Kadern.
+ const KEEPER_VS_SHOT = 0.11;
++// Reichweite mit den Händen (m, waagerecht; auch für die Ansicht: render/player/save.js).
++export const handReach = (m, p) => (0.85 + 0.75 * cap1(p.attrs.keeping)) * clamp(m.pitch.goalHalfWidth / 1.6, 0.85, 1.3) * Math.max(1, m.pitch.goalHalfWidth / KEEPER_REACH_GW) * (spotKick(m) ? 0.62 : 1);
+ export function keeperSaves(m) {
+   const { ball, rng, pitch } = m;
+   if (ball.holder) return;
+@@ -770,7 +772,7 @@ export function keeperSaves(m) {
+     // Beim Elfmeter steht er fest auf der Linie – ohne Anlauf reicht der Sprung weniger weit.
+     // Vor dem 7,32-m-Tor (Großfeld) deckt er anteilig so viel ab wie vor dem 5-m-Tor (KEEPER_REACH_GW): Vorher gingen dort
+     // 35 von 486 Schüssen aus dem Strafraum rein, an die er gar nicht herankam (120 Spiele), jetzt 10.
+-    const reach = hands ? (0.85 + 0.75 * cap1(p.attrs.keeping)) * clamp(pitch.goalHalfWidth / 1.6, 0.85, 1.3) * Math.max(1, pitch.goalHalfWidth / KEEPER_REACH_GW) * (spotKick(m) ? 0.62 : 1) : 0.55 + 0.35 * cap1(p.attrs.keeping); // Reichweite wächst über 1 nicht weiter (gemessen: sonst halten Profi-Torhüter fast alles)
++    const reach = hands ? handReach(m, p) : 0.55 + 0.35 * cap1(p.attrs.keeping); // Reichweite wächst über 1 nicht weiter (gemessen: sonst halten Profi-Torhüter fast alles)
+     // Gegnerische Flanke: Er fängt sie auch, wenn sie nicht aufs Tor fliegt (Ecken kommen von der Grundlinie weg), und streckt
+     // sich höher (ai.js KEEPER_CLAIM). Vorher sprang er nur für Bälle Richtung Tor und bis 2,3 m.
+     const oppCross = hands && !!m.pass?.cross && m.pass.team !== p.team && ball.pos.y > 1;
+diff --git a/tests/bewegung.test.js b/tests/bewegung.test.js
+index ea7bed0..62ebf88 100644
+--- a/tests/bewegung.test.js
++++ b/tests/bewegung.test.js
+@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
+ import { animatePlayer, createPlayerModel } from '../src/render/PlayerModel.js';
+ import { browHeight, newHeader, planHeader } from '../src/render/player/header.js';
+ import { MOTION } from '../src/render/player/motion.js';
++import { newSave, planSave } from '../src/render/player/save.js';
+ import { newTackle, planTackle } from '../src/render/player/tackle.js';
+ 
+ const look = { skin: 0xe0b090, hair: 0x3a2a1a, height: 1.02 };
+@@ -247,6 +248,76 @@ describe('Natürlichere Bewegungen', () => {
+     }
+   });
+ 
++  // Schuss auf den Torwart (x, y = Stelle auf Höhe des Körpers); die Simulation hält den Ball schon 2,5 m vor ihm (Großfeld).
++  function parade(x, y, art) {
++    const m = createPlayerModel(look, kit), K = newSave(), dt = base.dt, v = 19, T = 0.8, p = { id: 'a', state: 'normal', diveAnim: 0, jumpAnim: 0 };
++    const ball = { pos: new THREE.Vector3(x * 0.4, 0.3, v * T + 0.3), vel: { x: (x * 0.6) / T, y: (y - 0.3 + 4.905 * T * T) / T, z: -v }, holder: null, lastAction: 'shoot', lastTouch: 'b' };
++    const scale = look.height, hip = new THREE.Vector3(), last = new THREE.Vector3(), shown = new THREE.Vector3(), before = ball.pos.clone(), r = { gap: 9, speed: 0, jump: 0, low: 9, inHead: 0 };
++    let rec = null, rise = 1;
++    for (let i = -60; i < 190; i++) {
++      if (i >= 0 && !ball.holder) (ball.vel.y -= 9.81 * dt), ball.pos.addScaledVector(ball.vel, dt), (ball.pos.y = Math.max(0.11, ball.pos.y));
++      if (i >= 0 && !r.held && Math.hypot(ball.pos.x, ball.pos.z) < 2.5) {
++        (r.held = i), (p.diveAnim = 0.5);
++        if (art === 'gefangen') ball.holder = 'a';
++        if (art === 'abgewehrt') (ball.lastAction = 'save'), (ball.lastTouch = 'a'), (ball.vel = { x: Math.sign(x) * 8, y: 2, z: 3 });
++      }
++      planSave(K, p, ball, { pos: m.group.position, yaw: 0, scale, hipY: m.rest.hips[1], hip: m.bones.hips.position.y, reach: 2.5, can: () => i >= 0, dt });
++      if (K.done) (rec = { t: 0, side: K.side, far: K.far, fz: K.hz }), (rise = 0.8 + 0.3 * Math.max(0, K.far - 0.55));
++      if (rec && (rec.t += dt) > rise) rec = null;
++      step(m, { speed: 0, holding: ball.holder ? 'chest' : null, save: K, dive: rec && { t: 0, side: rec.side, high: K.high, caught: !!ball.holder, rec: rec.t / rise, far: rec.far, fz: rec.fz } });
++      p.diveAnim = Math.max(0, p.diveAnim - dt);
++      const hands = ['L', 'R'].map((s) => m.bones[`lowerArm${s}`].localToWorld(new THREE.Vector3(0, -0.27, 0)));
++      if (K.ball.on) shown.copy(K.ball);
++      else if (ball.holder) shown.addVectors(hands[0], hands[1]).multiplyScalar(0.5);
++      else shown.copy(ball.pos);
++      if (K.up && Math.abs(K.t) < 0.02) r.gap = Math.min(r.gap, ...hands.map((h) => h.distanceTo(new THREE.Vector3(K.X, K.Y, K.Z)) - 0.11)); // bis zur Stelle der Berührung (sie liegt zwischen zwei Bildern)
++      if (i > 0) r.jump = Math.max(r.jump, shown.distanceTo(before) / dt);
++      before.copy(shown);
++      m.bones.hips.getWorldPosition(hip);
++      if (i > -30) (r.speed = Math.max(r.speed, hip.distanceTo(last) / dt)), (r.low = Math.min(r.low, hip.y));
++      last.copy(hip);
++      for (const s of ['L', 'R']) for (let h = 0.05; h <= 0.3; h += 0.05) {
++        const c = m.bones.head.worldToLocal(m.bones[`lowerArm${s}`].localToWorld(new THREE.Vector3(0, -h, 0)));
++        r.inHead = Math.max(r.inHead, Math.min(0.135 - Math.abs(c.x), c.y, 0.27 - c.y, 0.135 - Math.abs(c.z)));
++      }
++    }
++    return { ...r, end: Math.hypot(hip.x, hip.z), up: hip.y, stand: m.rest.hips[1] * scale };
++  }
++  const SHOTS = [[-1.5, 0.25, 'gefangen'], [1.7, 1.75, 'abgewehrt'], [0.1, 1.15, 'gefangen'], [0.15, 2.05, 'abgewehrt'], [0.1, 0.2, 'gefangen'], [0.8, 0.9, 'gefangen'], [2.1, 1.2, 'abgewehrt']];
++
++  it('save: Der Torwart ist mit den Händen am Ball, wenn er ihn hält; der sichtbare Ball springt nicht', () => {
++    for (const [x, y, art] of SHOTS) {
++      const r = parade(x, y, art), name = `${art} bei ${x}/${y} m`;
++      expect(r.held, name).toBeGreaterThan(0);
++      expect(r.gap, name).toBeLessThan(0.1); // vorher im Spiel 0,6–2,4 m
++      expect(r.jump, name).toBeLessThan(30); // m/s, geschossen mit 19–20
++      expect(r.inHead, name).toBeLessThan(0.04); // Unterarm nicht durch den Kopf
++    }
++    expect(parade(-1.6, 0.9, 'vorbei').gap).toBeGreaterThan(0.1); // geschlagen: Er greift daneben
++  });
++
++  it('save: Er springt, landet und steht ohne Ruck wieder auf', () => {
++    for (const [x, y, art] of SHOTS) {
++      const r = parade(x, y, art), name = `${art} bei ${x}/${y} m`;
++      expect(r.speed, name).toBeLessThan(9); // Hüfte (m/s); vorher bis 10
++      expect(r.low, name).toBeGreaterThan(0.2);
++      expect(r.end, name).toBeLessThan(0.05);
++      expect(Math.abs(r.up - r.stand), name).toBeLessThan(0.06);
++    }
++  });
++
++  it('save: Kommt der Ball nicht zu ihm, bleibt die Haltung unverändert', () => {
++    const a = createPlayerModel(look, kit), b = createPlayerModel(look, kit), K = newSave(), p = { id: 'a', state: 'normal', diveAnim: 0, jumpAnim: 0 };
++    const ball = { pos: { x: 4, y: 0.5, z: 12 }, vel: { x: 0, y: 0, z: -20 }, holder: null, lastAction: 'shoot', lastTouch: 'b' };
++    for (let i = 0; i < 60; i++) {
++      ball.pos.z -= 20 / 60;
++      planSave(K, p, ball, { pos: b.group.position, yaw: 0, scale: look.height, hipY: b.rest.hips[1], hip: b.bones.hips.position.y, reach: 2.5, can: () => true, dt: base.dt });
++      step(a, { speed: 0 }), step(b, { speed: 0, save: K });
++    }
++    const pose = (m) => Object.values(m.bones).flatMap((o) => [...o.position.toArray(), ...o.quaternion.toArray()]);
++    expect(pose(b)).toEqual(pose(a));
++  });
++
+   it('smooth: Die Laufbewegung hält keine Pose mehr fest', () => {
+     const held = (on) => {
+       MOTION.smooth = on;
+-- 
+2.43.0
+
