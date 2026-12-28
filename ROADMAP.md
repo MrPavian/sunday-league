@@ -1080,7 +1080,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
     ✅ **Zweiter Baustein 2026-12-28 – eingeschaltet (`MOTION` in `render/player/motion.js`, Nutzer-OK „Ja weiter“)**: `run`, `kick`, `stand`, `smooth`,
-    `touch`, `head`, dann `tackle` und `save` (Nutzer-OK „Ja“). `drive` ist gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
+    `touch`, `head`, dann `tackle` und `save` (Nutzer-OK „Ja“). Danach `drive` und `joy` (Nutzer-OK „Ja“). Mängelliste, gemessen:
 
     | Mangel | vorher | neu | Teil |
     |---|---|---|---|
@@ -1103,6 +1103,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Antritt, Kurve: Füße stehen immer unter der Hüfte, nur der Oberkörper neigt sich (Rasenplatz, Großfeld, je 60 s; nötig wären rund 50 cm) | Antritt 5 cm dahinter, Kurve 1 cm auf der falschen Seite | Antritt 26 cm dahinter, Kurve 25 cm außen, Hüfte 5–6 cm tiefer, erste Schritte schneller | `drive` |
     | Bremsen: Füße hinten statt vorn, gebremst wird im Mittel nur 0,16 s | 6–7 cm auf der falschen Seite | 13–15 cm davor, Oberkörper fast aufrecht | `drive` |
     | Taumeln nach einem Rempler: Beine starr, die Figur gleitet mit 4–7 m/s über den Rasen | Standfuß gleitet mit bis zu 10 m/s | läuft weiter, nur der Oberkörper taumelt | `drive` |
+    | Torwart hängt nach dem Gegentor im Hecht, Schütze jubelt mit hängendem Schussbein (32 Tore auf Bolz- und Rasenplatz) | 10 Hechte, 11 Sprünge und 3 Schüsse standen bis zum Anstoß still, dazu 1–5 je Spiel bei Standards und in der Halbzeit | laufen zu Ende (eigene Uhr der Anzeige) | ohne Schalter, Fehler behoben |
+    | Torjubel und Gegentor: Haltung springt in einem Bild um | 149–155° (Median) beim Beginn | 8–13°, Arme gehen in 0,3 s hoch, jeder reagiert bis 0,35 s später | `joy` |
+    | Hüpfen mit steifen Beinen, auch im Lauf (fünf Faustschläge je s) | Hüfte wippt, Knie gestreckt | Absprung aus den Knien, nur im Stand; Knierutscher geht zu Boden und steht auf | `joy` |
+    | 39 Gesten (Zeigen, Karte, Fahne, Tafel, Dehnen …): Haltung springt am Anfang und am Ende | Median 53° und 88°, Karte und Fahne fallen in einem Bild um 174° | 1° und 1°, höchstens 4° | `joy` |
+    | Nachstellschritt beim Drehen im Stand: gestrecktes Knie knickt in einem Bild ein (Trainer 222-mal über 30° in 150 s) | 34° | 20°, Trainer noch 1-mal | `drive` |
+    | Laufen auf der Stelle, weil die Simulation das letzte Tempo stehen lässt: Halbzeit, Schiri beim Torjubel, offene Taktiktafel | 90–95 % der Spieler drei Sekunden lang, Schiri 82–100 % der Jubelzeit | laufen in 0,25 s aus und stehen | ohne Schalter, Fehler behoben |
+    | Schiri und Trainer drehen sich in einem Bild, wenn ein Zeichen beginnt oder endet (150 s Rasenplatz) | Schiri 25-mal über 720 °/s, höchstens 6800 °/s, gleitet in 1 % der Bilder mit 4,9 m/s | nie über 401 °/s, 0,06 m/s | ohne Schalter, Fehler behoben |
     | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
 
     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
@@ -1115,8 +1122,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Reichweite und Regeln aus der Simulation (`handReach`), der sichtbare Ball fliegt bis zu den Händen weiter; Vorlauf und Haltung sind
     Spielwerte, die Flugbahn ist hergeleitet (Wurfparabel). Elfmeterschießen und Fußabwehr bleiben wie vorher. Antritt und Bremsen:
     Abstand der Füße hergeleitet (h · a / g), höchstens 0,34 m; 1,82 Schrittpaare je s und Kontaktzeit nach Murphy u. a. 2003 (PMC3963247),
-    Fuß vor dem Körper beim Bremsen nach Harper u. a. 2022 (PMC9474351), Neigung Spielwert. Danach:
-    Jubel, Schiri, Trainer.
+    Fuß vor dem Körper beim Bremsen nach Harper u. a. 2022 (PMC9474351), Neigung Spielwert. Danach: fertig (Schiri und Trainer sind mitgemessen).
 
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste
@@ -1128,6 +1134,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     a. **Laufstile** als wenige Regler (Schrittlänge, Kniehub, Oberkörperneigung, Armhaltung, Federn, Schulterrolle): Sprinter, Trabender,
        Dauerläufer, Schwerer Typ, Techniker mit kurzen Schritten, Dorfkicker mit hängenden Armen. Kraft wirkt sichtbar: müde Spieler
        schleppen, stützen die Hände in die Hüften, nach Verletzung hinken sie.
+       ✅ 2026-12-28 eingeschaltet (Nutzer-OK „Ja“; `MOTION.style`, `render/player/style.js`): Schrittfrequenz ±5 % und Bodenkontakt ±7,5 %
+       je Person ([Patoz u. a. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9760857), 115 Läufer), Rumpfneigung ±3,6° ([Teng & Powers 2014](https://pubmed.ncbi.nlm.nih.gov/25155651/)),
+       Hub daraus berechnet; Arme, Schultern, Knie, Fersen, Fußstellung, Einfluss von Tempo, Technik und Bauch: Spielwerte. Gemessen: Die
+       richtige von 22 Figuren am Bewegungsbild (Gelenkwinkel, anderes Tempo) wiedererkannt 3 → 95 %. Dazu gefunden: Im Traben (2,5–3,6 m/s)
+       sollte der Fuß 40–47 % der Zeit am Boden sein, echt 33–38 %; mit dem Teil 38/35/33 %. Müde: Arme hängen, Knie und Fersen tiefer,
+       Hände in die Hüften; Schürfwunde: kurzer Tritt auf dem wunden Bein.
     b. **Richtungswechsel und Tempo:** Antritt mit Vorlage, Bremsschritt, Abstoppen und Drehen über den Außenfuß, Seitschritt statt
        Kreuzschritt, Rückwärtslauf, Kopf und Schultern drehen vor dem Körper zum Ball.
        ✅ Rückwärtslauf und Seitschritt 2026-12-26 eingeschaltet (vorgezogen, Nutzerwunsch; `render/player/heading.js`, Schalter `BACKSTEP`, nur

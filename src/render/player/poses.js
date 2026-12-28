@@ -2,7 +2,8 @@ import { FALL } from '../reactions.js';
 import { BONES, HIDDEN, REF_BONES } from './bones.js';
 import { backness } from './heading.js';
 import { ELBOW, habit, MOTION, rise, WAIT } from './motion.js';
-import { plantFeet, stanceEnd, stepRate } from './stride.js';
+import { hub, plantFeet, stanceEnd, stepRate } from './stride.js';
+import { styled, WORN } from './style.js';
 
 // --- Posen --------------------------------------------------------------------------
 // Prozedural, ohne Zuteilungen pro Bild. Der Laufzyklus wird bewusst auf acht Posen
@@ -146,9 +147,10 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
   // Arme: Gegenbewegung zum Bein, beim Sprint weiter und stärker angewinkelt.
   const lag = 0.35;
   const D = MOTION.drive ? m.drive : null, go = D?.go ?? 0; // Antritt: Arme und Knie schon bei wenig Tempo wie im Sprint
-  const aa = (0.18 + 0.7 * Math.max(s, 0.8 * go)) * move * (1 - 0.45 * cr);
-  const elbow = MOTION.run ? -lerp(0.12, lerp(ELBOW.walk, ELBOW.run, jog), move) - 0.1 * cr : -(0.25 + 1.05 * s) * move - 0.12 - 0.25 * cr;
-  const aOut = 0.1 + 0.04 * s + 0.2 * cr + 0.25 * ((D?.w ?? 0) - go); // Arme etwas vom Körper weg: Balance beim Führen des Balls
+  const S = styled(m), w = S ? m.worn ?? 0 : 0; // eigener Laufstil, schwere Beine (style.js)
+  const aa = (0.18 + 0.7 * Math.max(s, 0.8 * go)) * move * (1 - 0.45 * cr) * (S ? S.swing * (1 - WORN.swing * w) : 1);
+  const elbow = MOTION.run ? -lerp(0.12, lerp(ELBOW.walk, ELBOW.run - (S ? S.elbow + WORN.elbow * w : 0), jog), move) - 0.1 * cr : -(0.25 + 1.05 * s) * move - 0.12 - 0.25 * cr;
+  const aOut = 0.1 + 0.04 * s + 0.2 * cr + 0.25 * ((D?.w ?? 0) - go) + (S ? S.out * move : 0); // Arme etwas vom Körper weg: Balance beim Führen des Balls
   // Rückwärts und seitwärts (heading.js): tiefer Stand, Brust über den Knien, Arme angewinkelt vom Körper weg, wenig Armschwung. Spielwerte.
   // Ändert sich nur mit der gerasterten Phase wie die Schwungbeine (sonst steckte der Fuß beim Absenken der Hüfte im Rasen).
   if (MOTION.stand && m.fp?.idle) (m.low = (m.low ?? 0) + (alert - (m.low ?? 0)) * Math.min(1, dt * 4)), (m.lowPh = ph); // im Stand sprungbereit, wenn der Ball nah ist
@@ -162,15 +164,17 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
   if (MOTION.run) {
     // Mitte der Standphase: im Lauf am tiefsten, im Gehen am höchsten (umgekehrtes Pendel); dazwischen flacht der Hub ab (motion.js RISE).
     const up = Math.cos(2 * ph - stanceEnd(m, speed)) * (1 - 2 * smooth(1.8, 2.3, speed));
-    bn.hips.position.y += rise(speed) * move * 0.5 * (up - 1) - 0.025 * smooth(5, 8, speed); // im Sprint setzt das Knie gebeugt auf
+    const own = S && speed > 2.1 ? smooth(2.1, 2.6, speed) : 0, lift = own ? lerp(rise(speed), hub(m, speed), own) : rise(speed);
+    bn.hips.position.y += lift * move * 0.5 * (up - 1) - 0.025 * smooth(5, 8, speed); // im Sprint setzt das Knie gebeugt auf
   } else bn.hips.position.y += -(0.012 + 0.04 * s) * move * (0.5 + 0.5 * Math.cos(2 * ph - 0.6));
   bn.hips.rotation.z = 0.045 * s * move * sp;
   bn.hips.rotation.y = 0.14 * s * move * cp;
-  bn.spine.rotation.y = -0.22 * s * move * cp;
+  bn.spine.rotation.y = -0.22 * s * move * cp * (S ? S.twist : 1);
   bn.spine.rotation.z = -0.03 * s * move * sp;
   bn.spine.rotation.x = 0.04 + 0.2 * s * move + 0.1 * cr;
   bn.spine.rotation.x += (0.2 - bn.spine.rotation.x) * low;
-  bn.head.rotation.x = -bn.spine.rotation.x * 0.7 + 0.42 * cr; // der Blick geht zum Ball
+  if (S) bn.spine.rotation.x += (S.lean * jog + WORN.lean * w) * move;
+  bn.head.rotation.x = -bn.spine.rotation.x * 0.7 + 0.42 * cr + (S ? (S.chin + WORN.chin * w) * move : 0); // der Blick geht zum Ball
   bn.hips.position.y -= 0.03 * cr + 0.055 * low;
   bn.head.rotation.y = -bn.spine.rotation.y * 0.5 - bn.hips.rotation.y * 0.5;
   // Stand: atmen, Gewicht verlagern, Arme locker.
@@ -197,16 +201,18 @@ const HIP_Y = 1.1;
 function stand(m, w, dt) {
   const bn = m.bones, H = (m.habit ??= habit(m.hash ?? 0));
   m.stood = w > 0.95 ? (m.stood ?? 0) + dt : 0;
+  if (!m.stood) m.spent = !!styled(m) && m.worn > 0.5; // ausgepumpt: beide Hände in die Hüften
+  const arms = m.spent ? 3 : H.arms;
   const t = m.idle * 0.45 * H.slow, side = H.load * Math.max(-1, Math.min(1, 2.5 * Math.sin(t))) * w;
   bn.hips.position.x += 0.028 * side;
   bn.hips.rotation.z += 0.05 * side;
   bn.spine.rotation.z -= 0.065 * side;
   bn.hips.rotation.y += 0.06 * side;
   bn.head.rotation.y += 0.22 * Math.sin(t * 0.7 + H.toe * 20) * w; // schaut sich um
-  const hip = H.arms ? smooth(WAIT, WAIT + 0.5, m.stood) : 0;
+  const hip = arms ? smooth(WAIT, WAIT + 0.5, m.stood) : 0;
   for (const s of ['L', 'R']) {
     armTo(bn, s, -0.12 - 0.2 * H.bend, H.out, -H.bend - 0.1, w);
-    if (hip && s !== m.full && (H.arms > 2 || (s === 'L') === H.load > 0)) armTo(bn, s, ...HIP_ARM, hip * w), (bn[`upperArm${s}`].rotation.y = (s === 'L' ? HIP_Y : -HIP_Y) * hip * w);
+    if (hip && s !== m.full && (arms > 2 || (s === 'L') === H.load > 0)) armTo(bn, s, ...HIP_ARM, hip * w), (bn[`upperArm${s}`].rotation.y = (s === 'L' ? HIP_Y : -HIP_Y) * hip * w);
   }
 }
 

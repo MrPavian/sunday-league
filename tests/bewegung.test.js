@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
 import { animatePlayer, createPlayerModel } from '../src/render/PlayerModel.js';
 import { browHeight, newHeader, planHeader } from '../src/render/player/header.js';
+import { shownSpeed, turnTo } from '../src/render/player/heading.js';
 import { MOTION } from '../src/render/player/motion.js';
 import { newSave, planSave } from '../src/render/player/save.js';
 import { newTackle, planTackle } from '../src/render/player/tackle.js';
@@ -364,6 +365,111 @@ describe('Natürlichere Bewegungen', () => {
   it('drive: Wer im Lauf taumelt, läuft weiter, statt über den Rasen zu gleiten', () => {
     MOTION.drive = true;
     for (const act of ['taumelSeite', 'taumelRueck', 'taumelVorn']) expect(drive({ v: 5, act }).slip, act).toBeLessThan(0.5); // vorher bis 10 m/s
+  });
+
+  it('drive: Beim Drehen im Stand hebt der Fuß allmählich ab, das Knie knickt nicht in einem Bild ein', () => {
+    const knee = (on) => {
+      MOTION.drive = on;
+      const m = createPlayerModel(look, kit);
+      let last = null, most = 0;
+      for (let i = 0; i < 240; i++) {
+        if (i > 30) m.group.rotation.y += 1.2 * base.dt;
+        step(m, { speed: 0 });
+        const now = ['L', 'R'].map((s) => m.bones[`lowerLeg${s}`].rotation.x);
+        if (i > 30) most = Math.max(most, ...now.map((x, k) => Math.abs(x - last[k])));
+        last = now;
+      }
+      return (most * 180) / Math.PI;
+    };
+    expect(knee(false)).toBeGreaterThan(30);
+    expect(knee(true)).toBeLessThan(25);
+  });
+
+  it('Wer nicht vorankommt, läuft nicht auf der Stelle (Halbzeit, Schiri beim Torjubel); Schiri und Trainer drehen sich allmählich', () => {
+    const m = {}, p = { pos: { x: 0, z: 0 }, vel: { x: 5, z: 0 } };
+    for (let i = 0; i < 60; i++) (p.pos.x += 5 / 60), expect(shownSpeed(m, p, 1 / 60)).toBe(5);
+    let v = 5;
+    for (let i = 0; i < 30; i++) v = shownSpeed(m, p, 1 / 60); // bleibt stehen, das Tempo der Simulation nicht
+    expect(v).toBe(0);
+    for (let i = 0; i < 8; i++) (p.pos.x += 5 / 60), (v = shownSpeed(m, p, 1 / 60));
+    expect(v).toBe(5);
+    const r = {};
+    let yaw = turnTo(r, 0, 1 / 60), most = 0;
+    for (let i = 0; i < 60; i++) {
+      const next = turnTo(r, 3, 1 / 60);
+      most = Math.max(most, Math.abs(next - yaw));
+      yaw = next;
+    }
+    expect(yaw).toBeCloseTo(3, 6);
+    expect((most * 60 * 180) / Math.PI).toBeLessThan(500); // °/s
+  });
+
+  const UPPER = ['spine', 'head', 'upperArmL', 'lowerArmL', 'upperArmR', 'lowerArmR'];
+  // Größter Sprung des Oberkörpers von Bild zu Bild (Grad) beim Beginn und beim Ende.
+  function cheer(name, speed) {
+    const m = createPlayerModel(look, kit), get = () => UPPER.flatMap((n) => m.bones[n].rotation.toArray().slice(0, 3));
+    for (let i = 0; i < 60; i++) step(m, { speed });
+    let last = get(), jump = 0, reached = 0;
+    for (let i = 0; i < 150; i++) {
+      step(m, name === 'sad' ? { speed, sad: i < 90 } : { speed, celebrate: i < 90 ? name : null });
+      const now = get();
+      jump = Math.max(jump, ...now.map((x, k) => Math.abs(Math.atan2(Math.sin(x - last[k]), Math.cos(x - last[k])))));
+      if (i === 89) reached = Math.min(m.bones.upperArmL.rotation.x, m.bones.upperArmR.rotation.x);
+      last = now;
+    }
+    return { jump: (jump * 180) / Math.PI, reached };
+  }
+
+  it('joy: Torjubel und Gegentor beginnen und enden ohne Sprung', () => {
+    const names = ['flugzeug', 'faust', 'tanz', 'rutscher', 'trikot', 'ohr', 'ruecken', 'brust', 'umarmen', 'hinterher', 'schrei', 'sad'];
+    MOTION.joy = false;
+    expect(cheer('tanz', 0).jump).toBeGreaterThan(90);
+    MOTION.joy = true;
+    for (const n of names) for (const v of [0, 4]) expect(cheer(n, v).jump, `${n} ${v}`).toBeLessThan(30);
+    expect(cheer('tanz', 0).reached).toBeLessThan(-1.5); // die Arme kommen oben an
+  });
+
+  it('joy: Gesten beginnen und enden ohne Sprung, auch mit den Beinen; das Bildschirm-Zeichen läuft rund', () => {
+    const ALL = ['spine', 'head', 'upperArmL', 'lowerArmL', 'upperArmR', 'lowerArmR', 'upperLegL', 'lowerLegL', 'upperLegR', 'lowerLegR'];
+    const jump = (gesture) => {
+      const m = createPlayerModel(look, kit), get = () => ALL.map((n) => m.bones[n].quaternion.clone());
+      let last = null, most = 0;
+      for (let i = 0; i < 260; i++) {
+        step(m, { speed: 0, gesture: i >= 60 && i < 200 ? gesture : null });
+        const now = get();
+        if (last && i > 40) most = Math.max(most, ...now.map((q, k) => (q.angleTo(last[k]) * 180) / Math.PI));
+        last = now;
+      }
+      return most;
+    };
+    MOTION.joy = false;
+    expect(jump('eckeArm')).toBeGreaterThan(90);
+    MOTION.joy = true;
+    for (const g of ['finger', 'arme', 'call', 'haende', 'zeigen', 'bildschirm', 'vorteil', 'karteGelb', 'fahne', 'tafel', 'wade', 'klettern', 'schuh', 'dehnenL', 'hopser']) expect(jump(g), g).toBeLessThan(30);
+  });
+
+  it('joy: Gehüpft wird aus den Knien und nur im Stand, der Knierutscher steht wieder auf', () => {
+    MOTION.joy = true;
+    const m = createPlayerModel(look, kit);
+    let knee = 0, up = 0, deep = 0;
+    for (let i = 0; i < 240; i++) {
+      step(m, { speed: 0, celebrate: 'tanz' });
+      const low = Math.min(...['L', 'R'].flatMap((s) => [point(m, s, -0.085).y, point(m, s, 0.21).y]));
+      if (i > 60) (knee = Math.max(knee, m.bones.lowerLegL.rotation.x)), (up = Math.max(up, low)), (deep = Math.min(deep, low));
+    }
+    expect(knee).toBeGreaterThan(0.5); // vorher steif
+    expect(up).toBeGreaterThan(0.06);
+    expect(up).toBeLessThan(0.15);
+    expect(deep).toBeGreaterThan(-0.01);
+    const r = createPlayerModel(look, kit), hips = [];
+    for (let i = 0; i < 60; i++) step(r, { speed: 5.5 });
+    for (let i = 0; i < 180; i++) (step(r, { speed: Math.max(0, 5.5 - i / 15), celebrate: 'rutscher' }), hips.push(r.bones.hips.position.y));
+    MOTION.joy = false;
+    const old = createPlayerModel(look, kit);
+    step(old, { speed: 4, celebrate: 'rutscher' });
+    expect(Math.min(...hips)).toBeCloseTo(old.bones.hips.position.y, 2); // so tief wie bisher
+    expect(hips.at(-1)).toBeGreaterThan(0.8);
+    expect(Math.max(...hips.slice(1).map((y, i) => Math.abs(y - hips[i])))).toBeLessThan(0.05);
   });
 
   it('smooth: Die Laufbewegung hält keine Pose mehr fest', () => {

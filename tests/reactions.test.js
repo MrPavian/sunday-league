@@ -1,7 +1,7 @@
 // Reaktionen der Figuren (nur Darstellung): Nach einem vergebenen Schuss greift sich der Schütze an den Kopf
 // oder winkt ab, der Torwart ballt nach der Parade die Faust; beim Tor bilden die Mitspieler eine Traube.
 import { describe, expect, it } from 'vitest';
-import { advantageGesture, BOOK_FOR, CARD_AT, CARD_HOLD, cardGesture, consolers, dribbleCarry, FALL, FALL_TOTAL, foulFrame, foulLayout, foulPlace, foulPlan, isAerial, penaltyGoal, poseTime, refCrowd, variation, walkOffStart, walkOffStep, WALK_MAX, whistleTimes, catchKind, DUEL_FAR, duelPairs, foeBearing, isFumble, kickFoot, THROW_RUN, throwInRun, mateCelebration, punchStyle, refereeSignal, shotReactions, SUB_FIVE, SUB_WALK, subScene, tiredFace, TIRED_SPEED, TIRED_STAMINA, wideStance, crowdCues, isChance, warmupPicks, warmupTime, WARMUP_FROM, warmupSpot, warmupStep, WARMUP_AWAY, WARMUP_CYCLE, WARMUP_HOME, WARMUP_LANE, WARMUP_PLAN } from '../src/render/reactions.js';
+import { advantageGesture, BOOK_FOR, CARD_AT, CARD_HOLD, cardGesture, catchKind, consolers, crowdCues, dribbleCarry, DUEL_FAR, duelPairs, FALL, FALL_TOTAL, foeBearing, foulFrame, foulLayout, foulPlace, foulPlan, isAerial, isChance, isFumble, kickFoot, mateCelebration, moveClocks, penaltyGoal, poseTime, punchStyle, refCrowd, refereeSignal, shotReactions, SIM_STEP, SUB_FIVE, SUB_WALK, subScene, THROW_RUN, throwInRun, TIRED_SPEED, TIRED_STAMINA, tiredFace, variation, WALK_MAX, walkOffStart, walkOffStep, WARMUP_AWAY, WARMUP_CYCLE, WARMUP_FROM, WARMUP_HOME, WARMUP_LANE, WARMUP_PLAN, warmupPicks, warmupSpot, warmupStep, warmupTime, whistleTimes, wideStance } from '../src/render/reactions.js';
 import { minute90 } from '../src/sim/minute.js';
 import { LIMITED_SUBS } from '../src/sim/squad.js';
 import { attackDir } from '../src/sim/players.js';
@@ -635,5 +635,26 @@ describe('Fouls sichtbar machen', () => {
     expect(foulsSeen).toBeGreaterThan(8);
     expect(kinds.size).toBeGreaterThanOrEqual(3);
   }, 60000); // alleine 26–32 s auf dem Testrechner, auch schon beim Stand vor dieser Lieferung
-});
 
+  it('Bewegungsuhren: Schuss, Kopfball und Hecht laufen auch bei Tor, Standard und Halbzeit zu Ende (echtes Spiel)', () => {
+    let held = 0, stuck = 0;
+    for (let seed = 1; seed <= 3; seed++) {
+      const m = createMatch({ seed, pitch: PITCHES.bolzplatz, human: false }), seen = new Map();
+      for (let i = 0; i < 480 * 60 && m.phase !== 'ended'; i++) {
+        stepMatch(m, undefined, SIM_STEP);
+        m.events.length = 0;
+        for (const p of m.players) {
+          const q = seen.get(p.id) ?? { sim: 0, n: 0, own: 0 }, c = moveClocks(q, p, SIM_STEP);
+          const same = p.diveAnim + p.kickAnim > 0 && p.diveAnim + p.kickAnim === q.sim;
+          q.n = same ? q.n + 1 : 0;
+          if (q.n === 60) (held++, (stuck += c.diveAnim + c.kickAnim)); // in der Simulation seit 1 s unverändert
+          if (!same) expect([c.diveAnim, c.kickAnim, c.headAnim]).toEqual([p.diveAnim, p.kickAnim, p.headAnim]);
+          q.sim = p.diveAnim + p.kickAnim;
+          seen.set(p.id, q);
+        }
+      }
+    }
+    expect(held).toBeGreaterThan(0);
+    expect(stuck).toBe(0);
+  });
+});

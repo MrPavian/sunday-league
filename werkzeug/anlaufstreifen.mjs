@@ -12,7 +12,7 @@ const res = await p.evaluate(async ([type, list, n, venue]) => {
   const MV = await import('/src/render/MatchView.js'), { MOTION } = await viaSrc('/src/render/MatchView.js', /from "([^"]*\/motion\.js[^"]*)"/), RU = await viaSrc('/src/render/MatchView.js', /from "([^"]*runup\.js[^"]*)"/), THREE = await viaSrc('/src/render/MatchView.js', /from "([^"]*three[^"]*)"/);
   MOTION.runup = MOTION.shot = true;
   const { createMatch, stepMatch } = await import('/src/sim/match.js'), { PITCHES } = await import('/src/sim/pitch.js'), { startSetPiece, penaltySpot } = await import('/src/sim/setpieces.js'), { attackDir } = await import('/src/sim/players.js');
-  const W = 170, H = 220, S = list.split(','), info = [];
+  const W = 250, H = 300, S = list.split(','), info = [];
   const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W * n, H * S.length, false); r.setClearColor(0xa9c4d8); r.setScissorTest(true); r.outputColorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xdbe8ff, 0x5a5140, 1.4)); const sun = new THREE.DirectionalLight(0xfff0d8, 2.2); sun.position.set(3, 8, 5); scene.add(sun);
   const m = createMatch({ seed: 5, pitch: PITCHES[venue], human: false, aiCoach: false, level: 9 }), view = new MV.MatchView(scene, m), P = m.pitch, dt = 1 / 60;
@@ -36,7 +36,7 @@ const res = await p.evaluate(async ([type, list, n, venue]) => {
     while (k < n && t < 4) {
       if (t >= start + ((end - start) * k) / (n - 1) - 1e-6) {
         const g = md.group.position, zz = -(md.footPref ?? 1) * s; // Kamera auf der Seite des Schussbeins
-        cam.position.set(g.x * 0.85 + spot.x * 0.15, 1.35, g.z - zz * 6.2); cam.lookAt(g.x * 0.85 + spot.x * 0.15, 0.85, g.z);
+        const cx = g.x + s * 0.35; cam.position.set(cx, 1.35, g.z - zz * 6.2); cam.lookAt(cx, 0.85, g.z);
         for (const q of m.players) view.models.get(q.id).group.visible = q.id === taker.id;
         const x = k * W, y = (S.length - 1 - row) * H; r.setViewport(x, y, W - 2, H - 2); r.setScissor(x, y, W - 2, H - 2); r.render(scene, cam); k++;
         for (const q of m.players) view.models.get(q.id).group.visible = true;
@@ -48,6 +48,8 @@ const res = await p.evaluate(async ([type, list, n, venue]) => {
   return { url: r.domElement.toDataURL(), info, h: H * S.length, w: W * n, H };
 }, [type, list, +n, venue]);
 console.log(res.info.join('\n'));
+const NAME = { kurz: 'Kurz', gehen: 'Gehen', normal: 'Normal: zwei kurze, ein langer', stopp: 'Stopp', lang: 'Lange Schritte', stotter: 'Stottern', hopser: 'Hopser', weit: 'Weit und schnell', trippel: 'Trippeln' };
+res.info = res.info.map((t) => t.replace(/^(\w+): (.*), Seite.*/, (a, k, r) => `${NAME[k] ?? k} – ${r.replace(/\./g, ',')}`));
 await p.setViewportSize({ width: res.w, height: res.h });
-await p.setContent(`<body style="margin:0"><img src="${res.url}" style="display:block">${res.info.map((t, i) => `<div style="position:absolute;left:6px;top:${i * res.H + 4}px;font:bold 15px sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000">${t.replace(/, Seite.*/, '')}</div>`).join('')}</body>`);
+await p.setContent(`<body style="margin:0"><img src="${res.url}" style="display:block">${res.info.map((t, i) => `<div style="position:absolute;left:6px;top:${i * res.H + 4}px;font:bold 21px sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000">${t.replace(/, Seite.*/, '')}</div>`).join('')}</body>`);
 await p.screenshot({ path: out }); await b.close();

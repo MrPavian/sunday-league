@@ -2,7 +2,7 @@ import { GET_UP } from '../sim/tackles.js';
 import * as THREE from 'three';
 import { ACRO, TRICKS } from '../sim/tricks.js';
 import { len } from '../core/math.js';
-import { advantageGesture, bumpPlan, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, blockDive, HOP_T, mateCelebration, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, shotReactions, slideDodger, SIM_STEP, subAtLine, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, warmupPicks, warmupSpot, warmupStep, warmupTime, WARMUP_AWAY, WARMUP_HOME, whistleTimes, wideStance, setPieceGestures } from './reactions.js';
+import { advantageGesture, blockDive, bumpPlan, cardGesture, catchKind, CONSOLE_AT, consolers, dribbleCarry, duelPairs, foeBearing, foulFrame, foulPlace, foulPlan, HOP_T, incidentPose, isAerial, isFumble, kickFoot, LEG_BLOCK, legPref, mateCelebration, moveClocks, oneHandDive, penaltyGoal, punchStyle, refCrowd, refereePose, refereeSignal, setPieceGestures, shotReactions, SIM_STEP, slideDodger, subAtLine, subScene, throwInRun, tiredFace, variation, walkOffStart, walkOffStep, WARMUP_AWAY, WARMUP_HOME, warmupPicks, warmupSpot, warmupStep, warmupTime, whistleTimes, wideStance } from './reactions.js';
 import { allPlayers, findAnyPlayer } from '../sim/squad.js';
 import { attackDir, clampWallX } from '../sim/players.js';
 import { plannedSurface } from '../sim/footwork.js';
@@ -10,11 +10,12 @@ import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
 import { KEEP, keepOn } from '../sim/keepreal.js';
-import { BACKSTEP, bodyYaw } from './player/heading.js';
+import { BACKSTEP, bodyYaw, shownSpeed, turnTo } from './player/heading.js';
 import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
 import { newSave, planSave } from './player/save.js';
 import { DRIVE } from './player/drive.js';
+import { runStyle, worn } from './player/style.js';
 import { newTackle, planTackle } from './player/tackle.js';
 import { assistantsOn, fourthOn } from '../sim/officials.js';
 import { screenSpot, varOn } from '../sim/var.js';
@@ -277,6 +278,7 @@ export class MatchView {
     if (this.referee) this.root.remove(this.referee.group);
     if (this.referee) disposeKit(this.referee);
     this.referee = createPlayerModel(r.look, r.kit ?? { shirt: 0x1c1c1c, shorts: 0x1c1c1c, socks: 0x1c1c1c }, { edge: 'neutral', referee: true });
+    this.referee.style = runStyle(this.referee.hash);
     this.refereeName = r.name;
     this.wetLook = -1; // Nässe auch auf den neuen Schiri
     this.root.add(this.referee.group);
@@ -324,6 +326,7 @@ export class MatchView {
     if (!match.referee || !assistantsOn(match)) return;
     for (const i of [0, 1]) {
       const model = createPlayerModel(assistantLook(match, i), ASSIST_KIT, { edge: 'neutral' });
+      model.style = runStyle(model.hash);
       model.mesh.castShadow = false;
       this.root.add(model.group);
       this.assistants.push({ model, st: {} });
@@ -410,7 +413,7 @@ export class MatchView {
       if (st.gone && !moving) model.group.visible = false; // Rot: auf die Tribüne
       const other = this.coaches.find((o) => o !== c);
       const look = st.clashT > 0 && other ? other.model.group.position : match.ball.pos;
-      model.group.rotation.y = moving ? Math.atan2(dx, dz) : Math.atan2(look.x - p.x, look.z - p.z);
+      model.group.rotation.y = turnTo(model, moving ? Math.atan2(dx, dz) : Math.atan2(look.x - p.x, look.z - p.z), dt);
       COACH_ANIM.dt = dt;
       COACH_ANIM.speed = moving ? COACH.walk : 0;
       COACH_ANIM.gesture = moving && !st.cue ? null : st.cue ? st.cue.gesture : coachIdle(st.t, heat);
@@ -1132,6 +1135,7 @@ export class MatchView {
     model.armband = !!p.captain; // Binde wandert bei der Auswechslung (sim/squad.js) – dann neu einkleiden
     model.celebration = celebrationFor(p.id);
     model.footPref = legPref(p); // Bein des starken Fußes, fest je Spieler (sim/habits.js)
+    model.style = runStyle(model.hash, p.attrs, p.look?.belly); // eigener Laufstil (player/style.js)
     if (p.hot) {
       // In Form: eine kleine Pixelflamme über dem Kopf.
       model.flame = new THREE.Sprite(keepAlpha(new THREE.SpriteMaterial({ map: flameTexture(), transparent: true, depthWrite: false })));
@@ -1156,7 +1160,8 @@ export class MatchView {
 
   // Wann die Figur nicht zum Ball schauen darf (heading.js): 2 – Aktion läuft, 1 – steht an, 0 – frei.
   bodyBusy(m, p, match) {
-    if (p.kickAnim > 0 || p.headAnim > 0 || p.trickAnim > 0 || p.state !== 'normal' || p.mood || m.inOff > 0.001) return 2;
+    const clk = m.clock;
+    if (clk.kickAnim > 0 || clk.headAnim > 0 || clk.trickAnim > 0 || p.state !== 'normal' || p.mood || m.inOff > 0.001) return 2;
     return p.pending || m.headPrep > 0 || match.ball.holder === p.id || (match.setPiece?.takerId === p.id && !match.setPiece.taken) || match.incident ? 1 : 0;
   }
 
@@ -1176,6 +1181,7 @@ export class MatchView {
       let m = this.models.get(p.id);
       if (m.keeperKit !== (p.role === 'gk') || m.armband !== !!p.captain) m = this.rekit(match, p);
       m.group.visible = true;
+      const clk = moveClocks(m, p, sdt);
       this.throwInState(m, p, match, tin, dt);
       const gap = this.spacing.of(p.id); // nicht in einem anderen stehen (spacing.js)
       const px = p.pos.x + gap.x - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Einwerfers: hinter dem Punkt
@@ -1184,7 +1190,7 @@ export class MatchView {
       // Torwart: Oberkörper zum Ball, auch wenn er seitlich an der Linie entlang schiebt – nur wenn
       // er den Ball selbst am Fuß hat, sich wirft oder weit läuft, zeigt er in Laufrichtung.
       let angle = Math.atan2(p.facing.x, p.facing.z);
-      if (p.role === 'gk' && p.state === 'normal' && !(p.diveAnim > 0) && match.ball.holder !== p.id) {
+      if (p.role === 'gk' && p.state === 'normal' && !(clk.diveAnim > 0) && match.ball.holder !== p.id) {
         const bx = match.ball.pos.x - p.pos.x;
         const bz = match.ball.pos.z - p.pos.z;
         const atFeet = match.ball.lastTouch === p.id && bx * bx + bz * bz < 1.44;
@@ -1195,15 +1201,15 @@ export class MatchView {
         // weich nachdrehen (kürzester Weg), damit er nicht ruckartig umspringt
         const prev = m.gkAngle ?? angle;
         const d = Math.atan2(Math.sin(angle - prev), Math.cos(angle - prev));
-        angle = p.diveAnim > 0 || m.save?.up || m.diveRec?.far != null ? prev : prev + d * Math.min(1, dt * 10);
+        angle = clk.diveAnim > 0 || m.save?.up || m.diveRec?.far != null ? prev : prev + d * Math.min(1, dt * 10);
         m.gkAngle = angle;
       } else if (BACKSTEP.on) angle = bodyYaw(m, p, match, angle, dt, this.bodyBusy(m, p, match));
       // Einwerfer: im Anlauf läuft er längs der Linie, dreht erst am Punkt in die Wurfrichtung.
       if (m.inOff > 0.001) angle = lerpAngle(m.inDir * (Math.PI / 2), angle, m.inTurn);
       // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.
-      if (p.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
-      m.kickSeen = p.kickAnim;
-      const headHit = p.headAnim > 0 && !(m.lastHeadAnim > 0);
+      if (clk.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
+      m.kickSeen = clk.kickAnim;
+      const headHit = clk.headAnim > 0 && !(m.lastHeadAnim > 0);
       if (MOTION.head && headHit) (m.heelYaw = m.group.rotation.y), (m.heelT = 0); // Kopfball: ebenso, erst köpfen, dann drehen
       if (m.heelYaw != null) {
         m.heelT += dt;
@@ -1230,7 +1236,7 @@ export class MatchView {
       }
       if (m.flame) m.flame.scale.y = 0.4 + Math.sin(this.time * 12 + p.pos.x) * 0.04; // flackert
       // Hechtsprung des Torwarts und Rutschen am Boden machen dreckig; Laufen ein wenig.
-      if (p.diveAnim > 0 && !this.diving.has(p.id)) {
+      if (clk.diveAnim > 0 && !this.diving.has(p.id)) {
         this.diving.add(p.id);
         m.diveHigh = Math.max(0, Math.min(1, (match.ball.pos.y - 0.35) / 1.1)); // flach oder hoch, je nach Ball
         m.diveStart = match.time;
@@ -1238,7 +1244,7 @@ export class MatchView {
         m.diveRec = null;
         this.soil(p.id, 0.1);
         this.effects.splash(p.pos.x + p.facing.x * 0.6, p.pos.z + p.facing.z * 0.6, 6, 1.3, 1.2);
-      } else if (p.diveAnim <= 0 && this.diving.has(p.id)) {
+      } else if (clk.diveAnim <= 0 && this.diving.has(p.id)) {
         this.diving.delete(p.id);
         if (!m.save?.own) m.diveRec = m.diveBlock ? null : { t: 0, side: m.diveSideView ?? 1 }; // gleich aufstehen statt hochzuschnellen (nach dem Breitmachen steht er schon)
       }
@@ -1254,16 +1260,16 @@ export class MatchView {
       this.kickPrep(p, m, match.ball, dt);
       this.keeperDuck(p, m, match.ball, dt);
       // Kopfball beginnt: wie weit er vorher abgesprungen war, bestimmt die Sprunghöhe danach.
-      if (MOTION.head && p.role !== 'gk') planHeader((m.header ??= newHeader()), p, match.ball, { angle, hit: headHit, busy: p.kickAnim > 0 || !!m.ctrl, stand: browHeight(m), dt: sdt });
+      if (MOTION.head && p.role !== 'gk') planHeader((m.header ??= newHeader()), p, match.ball, { angle, hit: headHit, busy: clk.kickAnim > 0 || !!m.ctrl, stand: browHeight(m), dt: sdt });
       if (headHit) m.headJump = Math.min(1, (m.headPrepPeak ?? 0) * 1.4);
-      m.lastHeadAnim = p.headAnim;
+      m.lastHeadAnim = clk.headAnim;
       m.headPrepPeak = Math.max(m.headPrep, (m.headPrepPeak ?? 0) - dt * 3);
       if (m.hitInfo && m.hitInfo.t < 1) m.hitInfo.t = Math.min(1, m.hitInfo.t + dt / 0.35);
       if (m.blockT >= 0) (m.blockT += dt / LEG_BLOCK.T), m.blockT >= 1 && (m.blockT = -1);
       if (m.faceTime > 0) m.faceTime -= dt;
       // Ein wiederverwendetes Optionsobjekt statt 22 neuer pro Bild (animatePlayer liest nur).
       const o = ANIM;
-      o.speed = m.inOff > 0.001 ? m.inSpeed : len(p.vel.x, p.vel.z);
+      o.speed = m.inOff > 0.001 ? m.inSpeed : shownSpeed(m, p, dt);
       if (ovSpeed >= 0 && (fo.on ? fo.act !== 'sturzRueck' : true)) o.speed = Math.max(o.speed, ovSpeed);
       o.act = fo.on ? fo.act : null;
       o.actT = fo.on ? fo.actT : 0;
@@ -1287,14 +1293,16 @@ export class MatchView {
       o.face = m.faceTime > 0 ? m.faceHint : null;
       m.tired = tiredFace(p, m.tired);
       o.tired = m.tired;
+      m.worn = worn(p.stamina); // schwere Beine (player/style.js)
+      m.sore = p.injury ? (m.footPref > 0 ? 'L' : 'R') : null; // humpelt auf dem Standbein
       setKitWet(m, this.wetLook);
       // Ausgeholt wird vorher (kickPrep, solange die Simulation den Schuss plant); der Ball fliegt
       // im ersten Schritt los – die Beinbewegung steht dann im Durchschwung: Treffpunkt ≈ Abflug.
-      o.kickAnim = p.kickAnim * 0.53;
+      o.kickAnim = clk.kickAnim * 0.53;
       o.kickPrep = m.kickPrep;
       // Schuss oder Pass? Nur zum Anschauen: geplante Aktion bzw. letzter Ballkontakt.
-      o.kick = (p.kickAnim > 0 ? match.ball.lastTouch === p.id && match.ball.lastAction === 'shoot' : p.pending?.type === 'shoot') ? 'shot' : 'pass';
-      o.headAnim = p.headAnim;
+      o.kick = (clk.kickAnim > 0 ? match.ball.lastTouch === p.id && match.ball.lastAction === 'shoot' : p.pending?.type === 'shoot') ? 'shot' : 'pass';
+      o.headAnim = clk.headAnim;
       o.holding = match.ball.holder === p.id ? (p.role === 'gk' ? 'chest' : 'overhead') : null;
       // Einwurf: Anlauf (tinRun) und Wurf (tinT) ersetzen die starre Haltung über dem Kopf.
       o.tinRun = 0;
@@ -1315,7 +1323,7 @@ export class MatchView {
       o.fumble = 0;
       o.catchKind = null;
       o.catchT = 0;
-      o.jump = p.jumpAnim > 0 ? 1 - p.jumpAnim / 0.5 : 0;
+      o.jump = clk.jumpAnim > 0 ? 1 - clk.jumpAnim / 0.5 : 0;
       // Ballannahme läuft (CTRL_T Sekunden), Mauer springt mit dem Freistoß (WALL_T Sekunden).
       if (m.ctrl && (m.ctrl.t += dt / (m.ctrl.kind === 'fuss' ? FOOT_T : CTRL_T)) >= 1) m.ctrl = null;
       o.ctrl = p.state === 'normal' ? m.ctrl : null;
@@ -1338,7 +1346,7 @@ export class MatchView {
       o.hop = hopAt != null && p.state === 'normal' ? (match.time - hopAt) / HOP_T : 0;
       if (o.hop >= 1 || (hopAt != null && p.state !== 'normal')) (this.hops.delete(p.id), (o.hop = 0));
       o.wallJump = wsp?.type === 'freekick' && wsp.taken && match.wallIds?.includes(p.id) && wsp.takenAt != null ? Math.max(0, (match.time - wsp.takenAt) / WALL_T) : 0;
-      o.punch = p.punchAnim > 0 && !own ? 1 - p.punchAnim / 0.35 : 0;
+      o.punch = clk.punchAnim > 0 && !own ? 1 - clk.punchAnim / 0.35 : 0;
       o.punchStyle = m.punchStyle ?? 'beide';
       if (p.role === 'gk') {
         const goalX = -attackDir(match, p.team) * match.pitch.halfLength;
@@ -1357,7 +1365,7 @@ export class MatchView {
         } else m.catchKind = null;
         // Abpraller zählt erst, wenn der Hechtsprung vorbei ist.
         if (m.fumbleLeft > 0) {
-          if (p.diveAnim <= 0 && p.jumpAnim <= 0 && !own) m.fumbleLeft -= dt;
+          if (clk.diveAnim <= 0 && clk.jumpAnim <= 0 && !own) m.fumbleLeft -= dt;
           o.fumble = Math.max(0, 1 - m.fumbleLeft / FUMBLE_T);
         }
         // Abwurf (Arm holt aus, wirft) und Abschlag aus der Hand (Ball fallen lassen, Volley): ab dem
@@ -1382,8 +1390,8 @@ export class MatchView {
       o.getUp = p.state === 'recover' && p.recoverFrom ? { from: p.recoverFrom, k: Math.max(0, Math.min(1, p.stateTimer / GET_UP[p.recoverFrom])) } : null;
       o.injured = !!p.injury;
       if (o.save?.up) o.dive = null;
-      else if (p.diveAnim > 0 && !own) {
-        DIVE.t = p.diveAnim;
+      else if (clk.diveAnim > 0 && !own) {
+        DIVE.t = clk.diveAnim;
         DIVE.side = p.diveSide * (Math.sin(m.group.rotation.y) > 0 ? 1 : -1); // zur Blickrichtung passend
         DIVE.high = m.diveHigh ?? 0;
         DIVE.caught = match.ball.holder === p.id;
@@ -1409,9 +1417,9 @@ export class MatchView {
         o.dive = null;
       }
       // Tricks und Akrobatik (Simulation: trick/trickAnim, acro/acroAnim).
-      const tk = p.trickAnim > 0 ? TRICKS[p.trick] : null;
+      const tk = clk.trickAnim > 0 ? TRICKS[p.trick] : null;
       o.trick = tk ? p.trick : null;
-      o.trickT = tk ? 1 - p.trickAnim / tk.time : 0;
+      o.trickT = tk ? 1 - clk.trickAnim / tk.time : 0;
       o.trickSide = p.trickSide ?? 1;
       const ac = p.state === 'acro' ? ACRO[p.acro] : null;
       o.acro = ac ? p.acro : null;
@@ -1500,7 +1508,7 @@ export class MatchView {
       const gap = this.spacing.of('schiri');
       this.referee.group.position.set(r.pos.x + gap.x, 0, r.pos.z + gap.z);
       this.referee.group.rotation.y = Math.atan2(r.facing.x, r.facing.z);
-      REF_ANIM.speed = len(r.vel.x, r.vel.z);
+      REF_ANIM.speed = shownSpeed(this.referee, r, dt);
       REF_ANIM.dt = dt;
       // Zeigt an, wohin es geht (Ecke, Abstoß, Elfmeter, Freistoß, Einwurf, nach dem Tor zur Mitte).
       const sg = this.refSignal;
@@ -1527,6 +1535,7 @@ export class MatchView {
         this.referee.group.rotation.y = Math.atan2(rc.x - r.pos.x, rc.z - r.pos.z);
       }
       if (this.silence) REF_ANIM.gesture = 'stille';
+      this.referee.group.rotation.y = turnTo(this.referee, this.referee.group.rotation.y, dt);
       animatePlayer(this.referee, REF_ANIM);
       this.blob(this.referee, r.pos.x + gap.x, r.pos.z + gap.z);
     }

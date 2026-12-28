@@ -32,3 +32,23 @@ export function bodyYaw(m, p, match, angle, dt, busy) {
 
 // Haltung beim Rückwärts- und Seitwärtslaufen aus der gezeigten Bewegung (stride.js: fp.vx/vz in Figur-Koordinaten): low 0…1.
 export const backness = (fp) => (BACKSTEP.on && fp ? Math.min(1, Math.max(0, (0.5 - fp.vz) / 0.5)) : 0);
+
+// Schiri und Trainer drehen sich mit BACKSTEP.turn statt in einem Bild (vorher bis 6800 °/s, wenn ein Zeichen begann oder endete).
+export function turnTo(m, yaw, dt) {
+  const from = m.turnYaw ?? yaw, s = BACKSTEP.turn * dt;
+  return (m.turnYaw = wrap(from + Math.max(-s, Math.min(s, wrap(yaw - from)))));
+}
+
+// Gezeigtes Tempo: In der Halbzeit, beim Torjubel (Schiri), bei offener Taktiktafel und nach dem Abpfiff lässt die Simulation das letzte Tempo
+// stehen, obwohl niemand mehr vorankommt – die Figuren liefen auf der Stelle (Halbzeit: 90–95 % der Spieler). Wer CHECK s lang weniger als
+// ein Drittel seines Tempos geschafft hat, läuft in STOP s aus. Spielwerte.
+const CHECK = 0.08, STOP = 0.25;
+export function shownSpeed(m, p, dt) {
+  const v = Math.hypot(p.vel.x, p.vel.z), h = (m.halt ??= { x: p.pos.x, z: p.pos.z, t: 0, on: false, k: 1 });
+  if ((h.t += dt) >= CHECK) {
+    h.on = v > 0.3 && Math.hypot(p.pos.x - h.x, p.pos.z - h.z) < (v * h.t) / 3;
+    (h.x = p.pos.x), (h.z = p.pos.z), (h.t = 0);
+  }
+  h.k = h.on ? Math.max(0, h.k - dt / STOP) : 1;
+  return v * h.k;
+}
