@@ -1181,7 +1181,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Häufigkeiten: keine Zählungen gefunden, alles Spielwerte. Gemessen (Großfeld): Unterbrechungen dauern nur rund 1 s, dafür steht oder
        geht jeder 1,2-mal je Minute mindestens 2 s lang mehr als 18 m vom Ball entfernt; rund eine Bewegung je Spieler und Minute, drei von
        vier werden fertig, der Rest bricht weich ab, weil er loslaufen muss. Die Mauer springt und schützt sich schon länger (Punkt 27).
-       Offen: Trinken und Wasser über den Kopf, Einlaufen, Seitenwahl, Mannschaftskreis, Handschlag (bis zur Ergebnisseite sind es nur 1,2 s).
+       **Handschlag** (Nutzerwunsch 2026-12-28, gleicher Schalter, `render/handshake.js`): Nach kurzem Jubel gehen Gegner, die höchstens 11 m
+       auseinander stehen, aufeinander zu und geben sich die rechte Hand; das Kreisblatt wartet so lange (3,3 bis 5,4 s statt 1,2 s), Tippen,
+       Enter oder „Weiter“ zeigt es sofort. Wer jemandem in den Weg käme, bleibt stehen; der Meckerer gibt nach einer Niederlage keinem die
+       Hand. Gemessen (je 5 Spiele): 47 % der Spieler auf dem Großfeld, 56 bis 64 % auf den kleineren Plätzen. Alles Spielwerte. Dazu ohne
+       Schalter: Der Ball rollt nach dem Abpfiff aus, statt mitten im Rollen stehen zu bleiben (vorher in 23 von 24 Spielen).
+       Offen: Trinken und Wasser über den Kopf, Einlaufen, Seitenwahl, Mannschaftskreis.
     i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Balljungen, Zuschauer mit Wellen, Schals und Enttäuschung.
     Vorher klären: Rechenzeit am Handy je Baustein messen (Punkt 72c); ein Bewegungs-Prüfstand (alle Figuren und Bewegungen auf einer Seite, mit
     Zeitlupe) erleichtert Beurteilung durch den Nutzer.

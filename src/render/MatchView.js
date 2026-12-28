@@ -25,6 +25,7 @@ import { Spacing } from './spacing.js';
 import { box, group } from './props.js';
 import { mergeStatic } from './merge.js';
 import { silencePose } from './silence.js';
+import { createHands } from './handshake.js';
 import { createQuiet } from './quiet.js';
 import { createTalk } from './talk.js';
 import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
@@ -184,7 +185,8 @@ export class MatchView {
     scene.add(this.root);
     this.models = new Map();
     this.talk = createTalk(); // Gesten im laufenden Spiel
-    this.quiet = createQuiet(); // zwischen den Szenen
+    this.quiet = createQuiet();
+    this.hands = createHands(); // Handschlag nach dem Abpfiff // zwischen den Szenen
     this.shotState = {}; // letzter Schuss (für die Reaktion danach)
     this.leaving = []; // Ausgewechselte auf dem Weg vom Platz (nur Darstellung)
     // Fouls, Pfiff, Karten (reactions.js): Szenen der Beteiligten, Gesten der anderen, Ausgeschlossene auf dem Weg vom Platz.
@@ -550,6 +552,7 @@ export class MatchView {
     this.reactions(match);
     if (MOTION.talk) this.talk.feed(match, (p) => this.models.get(p.id)?.hash ?? 0);
     if (MOTION.quiet) this.quiet.feed(match);
+    if (MOTION.quiet && match.events.some((e) => e.type === 'end')) this.hands.plan(match, this.shown);
   }
 
   // Kurze sichtbare Reaktionen auf Kontakte – nur aus Ereignissen, die die Simulation ohnehin
@@ -1188,6 +1191,7 @@ export class MatchView {
     const spGest = setPieceGestures(match); // Ecke: Arm hoch, Einwurf: Mitspieler winken
     const duels = duelPairs(match);
     this.spacing.update(match, dt, sdt);
+    this.hands.update(match, dt);
     for (const p of match.players) {
       idx++;
       let m = this.models.get(p.id);
@@ -1238,13 +1242,14 @@ export class MatchView {
       const fo = this.foulOf(p, px, pz, angle);
       const cu = fo.on ? null : this.cueOf(p, px, pz, angle);
       const still = this.silence ? silencePose(match, p) : null; // Schweigeminute: am Mittelkreis
+      const hand = MOTION.quiet && match.phase === 'ended' ? this.hands.of(match, p.id, px, pz, angle) : null; // Abpfiff: geht zum Gegner und gibt ihm die Hand
       let ovSpeed = -1;
       if (still) {
         m.group.position.set(still.x, 0, still.z);
         m.group.rotation.y = still.yaw;
         ovSpeed = 0;
-      } else if (fo.on || cu.w) {
-        const src = fo.on ? fo : cu;
+      } else if (fo.on || cu.w || hand) {
+        const src = fo.on ? fo : cu.w ? cu : hand;
         const sh = this.shown.get(p.id);
         m.group.position.x = src.x;
         m.group.position.z = src.z;
@@ -1464,7 +1469,8 @@ export class MatchView {
       if (say) (o.gesture = say.g), (m.aim = say.at ? Math.atan2(say.at.pos.x - m.group.position.x, say.at.pos.z - m.group.position.z) - m.group.rotation.y : 0);
       if (MOTION.quiet && !o.gesture && !celebrate && !o.sad && !m.runup) {
         const g = this.quiet.of(p.id);
-        if (g === 'jubel') o.celebrate = 'faust';
+        if (hand?.busy) o.gesture = hand.shake ? 'handschlag' : null;
+        else if (g === 'jubel') o.celebrate = 'faust';
         else if (g === 'sad') o.sad = true;
         else o.gesture = g;
       }
@@ -1570,7 +1576,7 @@ export class MatchView {
     this.prevBall.x = match.ball.pos.x;
     this.prevBall.y = match.ball.pos.y;
     this.prevBall.z = match.ball.pos.z;
-    this.ballView.sync(match, dt, this.ballBlob);
+    this.ballView.sync(this.hands.roll(match, dt), dt, this.ballBlob);
     this.endBlobs();
     this.weather.update(match, dt);
     this.syncWetLook();

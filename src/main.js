@@ -125,6 +125,9 @@ shoutBar.onPlan = () => {
   if (mode !== 'play' || !match?.manager || match.phase === 'ended' || subPanel.isOpen) return;
   planPanel.open(match, match.coachTeam, { advanced: coachLevel() === 'profi' }, () => (drainInput = true));
 };
+// Abpfiff: Das Kreisblatt wartet auf den Handschlag (render/handshake.js); Tippen oder Enter zeigt es sofort. from: ein Tippen aus dem Spiel heraus zählt nicht.
+let paper = null;
+window.addEventListener('pointerdown', (e) => paper && performance.now() > paper.from && !e.target.closest?.('button') && paper.show());
 let drainInput = false; // nach dem Schließen der Wechseltafel: liegengebliebene Tasten verwerfen
 const endScreen = new EndScreen(document.getElementById('end'));
 const sound = new Sound();
@@ -244,6 +247,7 @@ function loadVenue(id, ads = null) {
 }
 
 function showMatch(m) {
+  paper = null;
   endScreen.hide();
   view?.dispose();
   applyColorSafeKits(m, colorSafe);
@@ -655,7 +659,8 @@ function frame(now) {
       uiKeys(intent);
       if (regie?.state === 'scene' && intent.shout != null && match.manager) hud.toast(tr('Gilt gleich nach dieser Szene', 'Takes effect right after this scene'), 1.4, 2);
       if ((regie?.shown ?? match).phase === 'ended' && intent.restart) {
-        if (careerMatch) finishCareerMatch();
+        if (paper) paper.show();
+        else if (careerMatch) finishCareerMatch();
         else startMatch(true);
       } else if (intent.menu && !careerMatch) openMenu();
     } else if (match.phase === 'ended') {
@@ -694,7 +699,10 @@ function frame(now) {
       // Karrierespiel: Das Menü führt hier nirgends hin (das Ergebnis zählt) – Knopf weg.
       shoutBar.root.classList.toggle('no-menu', !!careerMatch);
       const keys = careerMatch ? tr('<b>Enter</b> weiter ins Vereinsheim', '<b>Enter</b> back to the clubhouse') : undefined;
-      setTimeout(() => ended === match && mode === 'play' && endScreen.show(ended, { keys, scenes: regie?.bestCount() ?? 0, onScenes: playBest }), announcer ? 4600 : 1200); // mit Sprecher: Zeit für den Endstand
+      const show = () => (clearTimeout(wait), (paper = null), ended === match && mode === 'play' && endScreen.show(ended, { keys, scenes: regie?.bestCount() ?? 0, onScenes: playBest }));
+      const hands = MOTION.quiet ? view.hands.until() * 1000 : 0; // Zeit für den Handschlag
+      const wait = setTimeout(show, Math.max(announcer ? 4600 : 1200, hands)); // mit Sprecher: Zeit für den Endstand
+      if (hands) paper = { show, from: performance.now() + 600 };
     }
     if (mode === 'play' && match.manager && match.events.some((e) => e.type === 'halftime')) openHalftime();
     match.events.length = 0;

@@ -8,6 +8,7 @@ import { MOTION } from './motion.js';
 const SOCK = { lean: 1.4, turn: 0.25, low: [-1, 0.15, -0.06], high: [-0.5, 0.2, -1.44], knee: [-1.08, -0.3, -0.36] };
 const WAIST = [0, -0.4, -0.72], WAIST_IN = [-0.24, -0.34, -0.12], COLLAR = [0.1, -0.95, -1.85], COLLAR_OUT = [-0.18, -0.82, -1.62];
 const BROW = [-1.80, -0.82, -1.26], BROW_OUT = [-2.10, -0.28, -1.38], RUB = [-0.3, -0.7, -1.08], BLOW = [-0.66, -1, -1.74], NECK = [-1.86, -1, -2.34];
+const HAND = [-0.96, -0.46, -0.12]; // Handschlag: Hand 40 cm vor dem Bauch, 1 m hoch (Gitter-Suche, 1,3 cm)
 const KNEES = { lean: 1.15, arm: [-0.96, -0.16, -0.06] };
 
 // Tabellen nach Name: jede Geste bzw. jeder Jubel ist eine kleine Funktion (st, Zeit) und setzt nur Knochen und Gesicht.
@@ -185,6 +186,14 @@ const GESTEN = table({
     const a = mix3(BROW, BROW_OUT, smooth(0.3, 1, g));
     arm(bn, 'R', a[0], a[1], a[2]);
     bn.head.rotation.x += 0.12;
+  },
+  handschlag(st, g) {
+    const { bn } = st;
+    // Handschlag nach dem Spiel (render/handshake.js): rechte Hand (Knochen L) nach vorn, dreimal schütteln, kurzer Blick auf die Hände.
+    const k = smooth(0, 0.3, g), r = 0.1 * Math.sin((g - 0.35) * 17) * smooth(0.3, 0.45, g) * (1 - smooth(0.95, 1.1, g));
+    armTo(bn, 'L', HAND[0] + r, HAND[1], HAND[2] - r * 0.5, k);
+    bn.spine.rotation.x += 0.07 * k;
+    bn.head.rotation.x += 0.1 * k * (1 - smooth(0.5, 0.8, g));
   },
   reiben(st, g) {
     const { bn } = st;
