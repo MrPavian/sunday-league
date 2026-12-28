@@ -5337,12 +5337,12 @@
   },
   "geste-abwinken": {
    "frames": 170,
-   "hash": "d98f1327ded4f115",
+   "hash": "5f3f2aa33ff2b6b4",
    "faces": "neutral",
    "first": [
     0.8417,
     0,
-    0.0591,
+    0.0543,
     -0.028,
     0,
     0.35,

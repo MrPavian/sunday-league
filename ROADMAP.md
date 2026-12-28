@@ -1164,14 +1164,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
-       2026-12-28 gebaut, **aus** (Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder
+       2026-12-28 **eingeschaltet** (Nutzer-OK; Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder
        Lücke zeigen, Daumen hoch, beruhigen, aufrücken lassen, Arm hoch bei Einwurf und Abseits, klatschen, „Ich war doch frei!“, abwinken,
        entschuldigen; Zurufe (`calls.js`) bekommen die Geste dazu. So oft wie bei der WM 2022 ([143 Spieler, 33 Spiele](https://pmc.ncbi.nlm.nih.gov/articles/PMC12865708/)):
        je Spieler und Minute taktisch 2,03, negativ 0,45, positiv 0,23; Innenverteidiger 3,05, Flügel 1,69, Stürmer 1,79, Kapitäne +20 % (dort nicht gesichert).
        Meckerer, Anführer, Teamchemie, Ruhe am Ball, Torwart, Außenverteidiger, Anlässe, Dauern: Spielwerte. Gemessen (Großfeld, vier
-       Spiele): alle Gesten 0,33 → 2,5–3,0 je Minute (echt rund 2,8), Abwehr 0,12 → 2,7; Sportplatz 0,54 → 3,5, Halle 0,39 → 3,2.
-       Beim Einschalten ändert sich die Vergleichshaltung „abwinken“ (`playermodel.json`): Der weiche Übergang verschluckte den Schlag, man
-       sah ihn kaum. Offen: am Trikot zupfen (kommt mit h).
+       Spiele): alle Gesten 0,33 → 2,5–3,0 je Minute (echt 2,7), Abwehr 0,12 → 2,7; Sportplatz 0,54 → 3,5, Halle 0,39 → 3,2.
+       Vergleichshaltung „abwinken“ (`playermodel.json`) erneuert (Nutzer-OK): Der weiche Übergang verschluckte den Schlag, man sah ihn
+       kaum. Offen: am Trikot zupfen (kommt mit h).
     h. **Zwischen den Szenen:** Stutzen hochziehen, Schuh binden, trinken, dehnen, Trikot in die Hose, bei Kälte reiben, bei Hitze Wasser
        über den Kopf; Mauer springt und schützt sich; Einlaufen, Seitenwahl, Mannschaftskreis, Handschlag nach dem Spiel.
     i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Balljungen, Zuschauer mit Wellen, Schals und Enttäuschung.
