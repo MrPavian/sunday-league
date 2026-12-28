@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createCareer, humanClub, prepareMatch } from '../src/career/career.js';
 import { facilities } from '../src/career/facilities.js';
 import { applyWeather, deepGround, HEAVY_DRAIN, SNOW_DRAIN } from '../src/career/weather.js';
+import { rollDistance, rollSpeedFor } from '../src/sim/ball.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { SURFACES } from '../src/sim/surfaces.js';
 
@@ -34,6 +35,13 @@ describe('Schnee und Rasenheizung (Master-Test W1, W2)', () => {
   it('Schnee kostet beim Laufen mehr Kraft, Frost nicht', () => {
     expect(applyWeather(PITCHES.rasenplatz, winter('schnee')).heavy).toBe(SNOW_DRAIN);
     expect(applyWeather(PITCHES.rasenplatz, winter('frost')).heavy).toBe(1);
+  });
+  it('im Schnee geraten Pässe zu kurz: Die Spieler gleichen nur einen Teil der Extrabremsung aus', () => {
+    const normal = PITCHES.grossfeld.surface, snow = applyWeather(PITCHES.grossfeld, winter('schnee')).surface;
+    const reach = (surface) => rollDistance(rollSpeedFor(20, 0, surface), 60, surface);
+    expect(reach(normal)).toBeCloseTo(20, 1);
+    expect(reach(snow)).toBeGreaterThan(10);
+    expect(reach(snow)).toBeLessThan(18);
   });
   it('mit Rasenheizung bleibt der Boden bei Schnee und Frost wie bei Sonne, es schneit trotzdem', () => {
     for (const id of ['schnee', 'frost']) {

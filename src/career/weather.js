@@ -68,6 +68,10 @@ export const HEAVY_DRAIN = 1.15;
 // Santee 2019, „Terrain coefficients for predicting energy costs of walking over snow“, https://pubmed.ncbi.nlm.nih.gov/30487109/,
 // Formel bei Einsinktiefe 0) geteilt durch 1,1 für einen gewöhnlichen Erdboden (Pandolf-Tabelle) ≈ 1,15.
 export const SNOW_DRAIN = 1.15;
+// Im Schnee bleibt der Ball früher liegen, und die Pässe geraten zu kurz: Die Spieler gleichen nur diesen Teil der Extrabremsung aus.
+// SPIELWERT, gemessen (Großfeld, Tore je Spiel, 120–240 Spiele je Wert): ohne Schnee 2,35; voller Ausgleich 2,77, halber 2,63, 0,3: 2,09, keiner 1,62.
+// Rasenplatz 3,44 → 3,61 und Ascheplatz 3,37 → 3,09 mit 0,3 (je 150 Spiele, beides im Rahmen des Zufalls).
+export const SNOW_PASS = 0.3;
 export const deepGround = (w, surfaceId) => !!w && !!WEATHER[w.id]?.grip && DEEP_MONTHS.has(w.month) && DEEP_SURFACES.has(surfaceId);
 
 // Wetter auf den Platz anwenden (in der Halle gibt es kein Wetter). heated: Rasenheizung (platz.js heatedHome) hält das Spielfeld
@@ -85,7 +89,7 @@ export function applyWeather(pitch, w, heated = false) {
   else if (def.grip) s = { ...s, wet: true, name: `${s.name} (${tr('nass', 'wet')})`, rollDecel: s.rollDecel * def.grip, bumpiness: s.bumpiness * 1.3, slideDamp: s.slideDamp * 0.75, scrapeChance: s.scrapeChance * 0.6 };
   const free = heated && !!(def.frost || def.snow);
   if (def.frost && !free) s = { ...s, name: `${s.name} (${tr('gefroren', 'frozen')})`, bounce: Math.min(0.8, s.bounce * 1.25), bumpiness: s.bumpiness * 1.7, scrapeChance: Math.min(0.9, s.scrapeChance + 0.3), slideDamp: s.slideDamp * 1.3 };
-  if (def.snow && !free) s = { ...s, name: `${s.name} (${tr('Schnee', 'snow')})`, rollDecel: s.rollDecel * 1.9, bounce: s.bounce * 0.6, bumpiness: s.bumpiness * 1.4, scrapeChance: s.scrapeChance * 0.3 };
+  if (def.snow && !free) s = { ...s, name: `${s.name} (${tr('Schnee', 'snow')})`, rollDecel: s.rollDecel * 1.9, passDecel: s.rollDecel * (1 + 0.9 * SNOW_PASS), bounce: s.bounce * 0.6, bumpiness: s.bumpiness * 1.4, scrapeChance: s.scrapeChance * 0.3 };
   return {
     ...pitch,
     surface: s,
