@@ -1,0 +1,112 @@
+From 480ab033f8cea0c5f3bd5ddb94ca4a10bc7cd180 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 09:01:32 +0000
+Subject: [PATCH 17/18] =?UTF-8?q?Auswahlfelder=20im=20Stil=20der=20Kn?=
+ =?UTF-8?q?=C3=B6pfe=20statt=20wei=C3=9Fem=20Browser-Feld;=20Ehrenamt=20pa?=
+ =?UTF-8?q?sst=20auf=20320=20px?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/ds.css    |  9 +++++++++
+ src/style.css | 15 ++++++---------
+ 2 files changed, 15 insertions(+), 9 deletions(-)
+
+diff --git a/src/ds.css b/src/ds.css
+index 088bc37..af07532 100644
+--- a/src/ds.css
++++ b/src/ds.css
+@@ -295,6 +295,15 @@ button.ui-card:active, .ui-card.tap:active { transform: translateY(2px); box-sha
+ /* <small> verkleinert relativ – nie unter die Caption-Größe. */
+ small { font-size: max(var(--fs-caption), 0.85em); }
+ 
++/* Auswahlfelder: wie die Knöpfe statt weißes Browser-Feld. */
++select {
++  appearance: none; max-width: 100%; padding: 6px 30px 6px 10px; font: inherit; font-size: var(--fs-secondary); color: var(--ink); cursor: pointer;
++  background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffe14d' d='M0 0h6v1H5v1H4v1H2V2H1V1H0z'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 8px;
++  border: 2px solid #000; border-radius: 0; box-shadow: 0 3px 0 #000;
++}
++select:disabled { opacity: 0.45; cursor: default; }
++option { color: var(--ink); background: #1d2126; }
++
+ /* Fokus sichtbar – Tastatur und Gamepad-Nutzer sehen, wo sie sind. */
+ button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+ 
+diff --git a/src/style.css b/src/style.css
+index 0353211..7c9cd75 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -400,7 +400,6 @@ kbd {
+ .menu-panel .career button.secondary { background: var(--panel); color: var(--ink); text-shadow: var(--shadow); }
+ .lineup { display: grid; gap: 6px; margin-bottom: 10px; }
+ .lineup .slot { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 8px; padding: 4px 8px; border-left: 5px solid #888; background: rgba(255, 255, 255, 0.04); }
+-.lineup select { font: inherit; font-size: 14px; color: var(--ink); background: #1d2126; border: 2px solid #000; padding: 3px 6px; }
+ .bench { margin: 0 0 10px; padding-left: 18px; font-size: 14px; }
+ .club-panel h4 { margin: 6px 0 4px; }
+ .rumors { display: grid; gap: 10px; }
+@@ -430,7 +429,7 @@ kbd {
+ #end .rc { background: #d9342b; }
+ .club-form { display: grid; grid-template-columns: 140px 1fr; gap: 16px; }
+ @media (max-width: 600px) { .club-form { grid-template-columns: 1fr; } }
+-.club-form.verband-form { grid-template-columns: 1fr; }
++.club-form.verband-form { grid-template-columns: minmax(0, 1fr); }
+ .kit-preview { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 6px; }
+ .kit-preview .shirt { width: 90px; height: 80px; border: 3px solid #000; image-rendering: pixelated; clip-path: polygon(20% 0, 80% 0, 100% 22%, 86% 36%, 80% 30%, 80% 100%, 20% 100%, 20% 30%, 14% 36%, 0 22%); }
+ .kit-preview .shorts { width: 56px; height: 26px; border: 3px solid #000; }
+@@ -439,7 +438,7 @@ kbd {
+ .kit-preview b { margin-top: 6px; font-size: 18px; }
+ .kit-preview .sponsor-note { max-width: 130px; text-align: center; font-size: var(--fs-caption); opacity: 0.8; }
+ .club-form .fields { display: grid; gap: 8px; }
+-.club-form label { display: grid; gap: 2px; font-size: 13px; }
++.club-form label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: 13px; }
+ .club-form input { font: inherit; font-size: 16px; color: var(--ink); background: #1d2126; border: 2px solid #000; padding: 4px 8px; }
+ .swatch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; }
+ .swatch-row span { width: 70px; }
+@@ -597,7 +596,7 @@ body.in-menu .edge { display: none; }
+ .pub-grid article.wide { grid-column: 1 / -1; }
+ .pub-grid h4 { margin: 0; }
+ .pub-grid p { margin: 0; }
+-.pub select { font: inherit; padding: 4px 6px; color: var(--ink); background: #1b1d1a; border: 2px solid #000; justify-self: start; }
++.pub select { justify-self: start; }
+ .dossier { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 13px; }
+ .dart { display: grid; gap: 6px; }
+ .dart .board { position: relative; height: 34px; border: 2px solid #000; background: linear-gradient(90deg, #1f3a26, #2f6f3a 50%, #1f3a26); }
+@@ -1900,21 +1899,20 @@ body.manager #end { padding-bottom: 84px; }
+ .prospects tr.bridge-row td { padding-top: 0; }
+ .prospects tr:has(+ tr.bridge-row) td { border-bottom: 0; }
+ .prospects .bridge button.active { background: var(--accent); color: #111; }
+-.prospects .bridge select { font: inherit; max-width: 160px; }
++.prospects .bridge select { max-width: 160px; }
+ /* Android-Zurück-Taste: kurzer Hinweis unten */
+ .back-toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9999; padding: 8px 14px; background: #1b1d22; color: var(--ink, #f2efe6); border: 2px solid #000; box-shadow: 2px 2px 0 #000; font-size: var(--fs-secondary, 14px); max-width: calc(100vw - 32px); text-align: center; }
+ .back-toast[hidden] { display: none; }
+ 
+ /* Gründungsversammlung (Karrierestart): Name, Trikot, Wappen. */
+-.club-panel.founding { display: grid; gap: 12px; align-content: start; padding-bottom: 24px; }
++.club-panel.founding { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; padding-bottom: 24px; }
+ .founding h2 { margin: 0; color: var(--accent); font-size: clamp(20px, 7.4vw, 30px); overflow-wrap: anywhere; }
+ .founding .lead { margin: 0; opacity: 0.85; max-width: 70ch; }
+ .founding-actions { display: flex; justify-content: flex-end; position: sticky; bottom: 0; padding: 10px 0; background: linear-gradient(transparent, rgba(10, 12, 14, 0.95) 40%); }
+ 
+ /* Ehrenamt selbst besetzen. */
+-.staff li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 10px; }
++.staff li { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 10px; }
+ .staff .staff-pick { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+-.staff .staff-pick select { max-width: 100%; }
+ 
+ /* Entschiedene Vereinsentscheidung im Handy: minimieren (schmale Leiste) oder ausblenden. */
+ .event-card .label { display: flex; align-items: center; gap: 4px; }
+@@ -2135,7 +2133,6 @@ body.manager #end { padding-bottom: 84px; }
+ .preset-save { display: flex; gap: var(--s2); flex-wrap: wrap; }
+ .preset-save input { flex: 1 1 160px; min-width: 0; }
+ .switch-rule { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+-.switch-rule select { max-width: 100%; }
+ .switch-list { list-style: none; margin: 0 0 var(--s2); padding: 0; font-size: 0.9em; }
+ .switch-list li.done { opacity: 0.6; }
+ 
+-- 
+2.43.0
+
