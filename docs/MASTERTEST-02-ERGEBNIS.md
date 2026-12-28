@@ -110,7 +110,7 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
 | S16 | Englisch: „8. place“, deutsche Anführungszeichen **Behoben.** |
 | R1 | Rechenzeit je Spielschritt auf dem Großfeld 0,07 → 0,10 ms. Im laufenden Spiel nicht spürbar, ein übersprungenes Spiel dauert hier rund 3 statt 2 Sekunden |
 | T1 | Prüfskript `longrun.mjs` meldet eine Nachricht doppelt (Fehler des Skripts) **Behoben.** |
-| T3 | Speicherprüfung `memory.mjs` bleibt bei mehr als vier Spielen im Pokal stehen (Prüfskript) **Behoben** (Einzelheiten unten); offen ist, was dabei auffiel: der Programmspeicher wächst über zwölf Spiele um 8,4 MB, erlaubt sind 8. |
+| T3 | Speicherprüfung `memory.mjs` bleibt bei mehr als vier Spielen im Pokal stehen (Prüfskript) **Behoben.** |
 | T4 | `orders-check-expect.mjs` erwartet bei drei Befehlen noch das alte Verhalten (Prüfskript) **Behoben.** |
 | T2 | Test `switches.test.js` hängt am Startwert; Vorschlag `aiCoach: false` in diesem einen Test **Behoben.** |
 
@@ -163,7 +163,9 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
   768 gepaarte Spiele. Großfeld und Stadien rechnen Spiel für Spiel wie vorher.
 - **T3 Speicherprüfung**: Das Skript kommt jetzt durch Verlängerung (bis zu drei Pausen) und Winterpause. Es war außerdem blind für festgehaltene
   Elemente (der Browser nennt sie inzwischen anders) und hielt selbst welche fest. Beides behoben; mit absichtlich eingebautem Leck schlägt es an, im
-  Spiel bleiben die losgelösten Elemente über zwölf Spiele gleich (1176).
+  Spiel bleiben die losgelösten Elemente über zwölf Spiele gleich (1176). Mit den vorgesehenen vier Spielen besteht es. Über zwölf Spiele meldet es
+  +8,4 MB Programmspeicher (Grenze 8, unverändert). Das ist kein Leck: Von Spiel 4 bis 12 kommen 2,6 MB dazu, davon 2,0 MB vom Browser übersetzter
+  Programmcode und rund 0,3 MB Spieldaten; der Rest entsteht beim Anlaufen in den ersten drei Spielen.
 - **T2**: `switches.test.js` rechnet in diesem einen Test ohne KI-Trainer.
 - Offen: Auf nassem Großfeld fallen rund ein Viertel weniger Tore als auf trockenem (1,7 statt 2,3), schon in Version 174. Echte Zahlen zeigen kaum
   einen Effekt. Entscheidung des Nutzers.
