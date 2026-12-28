@@ -110,7 +110,7 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
 | S16 | Englisch: „8. place“, deutsche Anführungszeichen **Behoben.** |
 | R1 | Rechenzeit je Spielschritt auf dem Großfeld 0,07 → 0,10 ms. Im laufenden Spiel nicht spürbar, ein übersprungenes Spiel dauert hier rund 3 statt 2 Sekunden |
 | T1 | Prüfskript `longrun.mjs` meldet eine Nachricht doppelt (Fehler des Skripts) **Behoben.** |
-| T3 | Speicherprüfung `memory.mjs` bleibt bei mehr als vier Spielen im Pokal stehen (Prüfskript) **Behoben.** |
+| T3 | Speicherprüfung `memory.mjs` bleibt bei mehr als vier Spielen im Pokal stehen (Prüfskript) **Behoben** – auch Verlängerung (bis zu drei Pausen) und Winterpause; Beweis: zwölf Spiele hintereinander, alle drei Teile bestanden, losgelöste Elemente 1 → 1. |
 | T4 | `orders-check-expect.mjs` erwartet bei drei Befehlen noch das alte Verhalten (Prüfskript) **Behoben.** |
 | T2 | Test `switches.test.js` hängt am Startwert; Vorschlag `aiCoach: false` in diesem einen Test **Behoben.** |
 

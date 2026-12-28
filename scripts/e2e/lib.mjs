@@ -80,12 +80,14 @@ export async function declineTutorial(p) {
 // Karrierespiel als Trainer bis zum Abpfiff, zurück ins Vereinsheim. In einer Pokalwoche heißt der Anpfiff onPokalCoach.
 export async function playCareerMatch(p) {
   const anpfiff = '[data-action="onPokalCoach"], [data-action="onCoach"]';
-  await p.waitForSelector(anpfiff, { state: 'attached', timeout: 60000 });
+  await p.locator(anpfiff).first().waitFor({ state: 'attached', timeout: 60000 }); // kein waitForSelector: dessen Griff hielte das ganze Vereinsheim im Speicher
   await click(p, anpfiff);
   await p.waitForTimeout(2500);
-  await p.waitForFunction(() => !document.getElementById('halfpanel').hidden || !document.getElementById('end').hidden, null, { timeout: 300000 });
-  await leaveHalftime(p);
-  await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 300000 });
+  // Im Pokal gibt es bis zu drei Pausen: Halbzeit, vor der Verlängerung und deren Seitenwechsel.
+  for (let pause = 0; pause < 4 && (await p.evaluate(() => document.getElementById('end').hidden)); pause++) {
+    await p.waitForFunction(() => !document.getElementById('halfpanel').hidden || !document.getElementById('end').hidden, null, { timeout: 300000 });
+    await leaveHalftime(p);
+  }
   await p.waitForTimeout(800);
   await p.keyboard.press('Enter');
   await p.waitForFunction(() => !document.getElementById('club').hidden, null, { timeout: 30000 });

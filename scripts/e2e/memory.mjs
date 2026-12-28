@@ -3,23 +3,19 @@
 // erzwungen) dürfen GPU-Texturen, Geometrien, JS-Heap und Listener nicht dauerhaft wachsen.
 import { checker, launch, newCareer, page, playCareerMatch } from './lib.mjs';
 
-// Losgelöste DOM-Knoten aus einem Heap-Snapshot (vollständige Bereinigung inklusive DOM). Der
-// Performance-Zähler „Nodes" enthält noch nicht eingesammelten Müll und taugt dafür nicht.
-async function detachedNodes(cdp) {
-  const chunks = [];
-  const on = (e) => chunks.push(e.chunk);
-  cdp.on('HeapProfiler.addHeapSnapshotChunk', on);
+// Losgelöste DOM-Knoten: alle Knoten im Speicher minus die Knoten im Dokument. Ein Heap-Snapshot räumt vorher vollständig auf
+// (auch DOM), sonst zählte der Performance-Zähler „Nodes" noch nicht eingesammelten Müll mit. Die Knotennamen im Snapshot selbst
+// taugen nicht: Chrome nennt sie je nach Version „HTMLDivElement" oder „<div class=…>".
+async function detachedNodes(p, cdp) {
   await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
-  cdp.off('HeapProfiler.addHeapSnapshotChunk', on);
-  const snap = JSON.parse(chunks.join(''));
-  const f = snap.snapshot.meta.node_fields;
-  const NF = f.length;
-  const iName = f.indexOf('name');
-  const iDet = f.indexOf('detachedness');
-  if (iDet < 0) return null;
-  let n = 0;
-  for (let i = 0; i < snap.nodes.length; i += NF) if (snap.nodes[i + iDet] === 2 && /^(HTML|SVG)/.test(snap.strings[snap.nodes[i + iName]])) n++;
-  return n;
+  const { metrics } = await cdp.send('Performance.getMetrics');
+  const inDoc = await p.evaluate(() => {
+    const w = document.createTreeWalker(document);
+    let n = 1;
+    while (w.nextNode()) n++;
+    return n;
+  });
+  return metrics.find((x) => x.name === 'Nodes').value - inDoc;
 }
 
 async function career(b, matches) {
@@ -43,10 +39,14 @@ async function career(b, matches) {
   for (let i = 1; i <= matches; i++) {
     await playCareerMatch(p);
     const row = await snap();
-    if (i === 1 || i === matches) row.detached = await detachedNodes(cdp);
+    if (i === 1 || i === matches) row.detached = await detachedNodes(p, cdp);
     rows.push(row);
-    await p.evaluate(() => document.querySelector('[data-action="onNextWeek"]')?.click());
-    await p.waitForTimeout(1200);
+    // Weiter zum nächsten Anpfiff, auch durch Pokalwoche und Winterpause (Hallenturnier auslassen).
+    for (let k = 0; k < 5; k++) {
+      await p.evaluate(() => document.querySelector('[data-action="onNextWeek"], [data-action="onMidweekDone"], [data-action="onCupSkip"], [data-action="onBreakDone"]')?.click());
+      await p.waitForTimeout(1200);
+      if (await p.locator('[data-action="onPokalCoach"], [data-action="onCoach"]').count()) break;
+    }
   }
   console.table(rows);
   const first = rows[0];
