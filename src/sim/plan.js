@@ -91,10 +91,14 @@ export const ORDER_GROUPS = Object.keys(ORDER_EFFECTS);
 export const ordersOf = (m, team) => m.orders?.[team] ?? null;
 export const orderOf = (m, team, group) => m.orders?.[team]?.[group] ?? null;
 
+// Passt der Befehl zum Format (Spieler je Mannschaft)? „Nach außen lenken“ gibt es erst im 11 gegen 11: Auf kleineren Plätzen lenkte
+// keine gemessene Fassung, ohne Tore zu kosten (Master-Test B2); dort übernimmt das „Zentrum zumachen“.
+export const orderFits = (format, group, value) => !(group === 'guard' && value === 'aussen' && format < 11);
+
 // Befehl setzen oder (value = null) zurücknehmen. Wird fürs Spielprotokoll und die
 // Nachanalyse gemerkt (m.decisions).
 export function setOrder(m, team, group, value, { by = 'coach' } = {}) {
-  if (!ORDER_EFFECTS[group] || (value != null && !ORDER_EFFECTS[group][value])) return false;
+  if (!ORDER_EFFECTS[group] || (value != null && (!ORDER_EFFECTS[group][value] || !orderFits(m.pitch.format, group, value)))) return false;
   m.orders ??= [{}, {}];
   const before = m.orders[team][group] ?? null;
   if (before === value) return false;

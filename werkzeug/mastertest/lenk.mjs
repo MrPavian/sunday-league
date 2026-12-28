@@ -5,7 +5,7 @@ const [name, rest] = liste[0].split('='), [cmd, ...kv] = rest.split(';');
 if (kv.length) globalThis.FUN = Object.fromEntries(kv.map((x) => x.split(':')).map(([k, v]) => [k, +v]));
 await I('career/career.js');
 const { createMatch, stepMatch, matchDuration } = await I('sim/match.js'), { PITCHES } = await I('sim/pitch.js'), { setOrder } = await I('sim/plan.js'), { enableManager } = await I('sim/coach.js');
-const pitch = PITCHES[platz], out = [], N = 24;
+const pitch = PITCHES[platz], out = [], N = 24; if (!pitch) throw new Error('Platz unbekannt: ' + platz);
 for (let i = +teil * N; i < +teil * N + N; i++) {
   const m = createMatch({ seed: 1450000 + i, pitch, human: false, duration: matchDuration(pitch), aiCoach: false });
   enableManager(m, 0); if (cmd !== '-') setOrder(m, 0, ...cmd.split(':'));

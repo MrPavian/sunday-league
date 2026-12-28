@@ -5,7 +5,7 @@
 //   Auswahl: kommagetrennte Befehle, z. B. guard:zentrum,cover:left – nur diese, ohne den Lauf ohne Befehl – den liefert ein früherer Lauf)
 import { createMatch, matchDuration, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
-import { ORDER_GROUPS, setOrder } from '../src/sim/plan.js';
+import { ORDER_GROUPS, orderFits, setOrder } from '../src/sim/plan.js';
 import { ORDERS, SIMPLE, applySimple } from '../src/sim/commands.js';
 import { enableManager, setMentality } from '../src/sim/coach.js';
 import { attackDir } from '../src/sim/players.js';
@@ -19,7 +19,7 @@ const [part, parts] = (process.argv[4] ?? '0/1').split('/').map(Number);
 import { EXPECT } from './orders-check-expect.mjs';
 
 const only = process.argv[5]?.split(',');
-const configs = only ? only.filter((_, i) => i % parts === part) : ['-', ...Object.keys(EXPECT)].filter((_, i) => i === 0 || (i - 1) % parts === part);
+const configs = only ? only.filter((_, i) => i % parts === part) : ['-', ...Object.keys(EXPECT).filter((k) => orderFits(pitch.format, ...k.split(':')))].filter((_, i) => i === 0 || (i - 1) % parts === part);
 // Jede Gruppe aus ORDERS muss hier geprüft werden (sonst fehlt ein Befehl in der Prüfung).
 const missing = Object.keys(ORDERS).filter((k) => !EXPECT[k]);
 if (missing.length) throw new Error(`Befehle ohne Prüfung: ${missing.join(', ')}`);

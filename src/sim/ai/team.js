@@ -315,11 +315,10 @@ export function updateTactics(m, dt) {
         const d = Math.min(3.5, dist2d(ball.pos, ownGoal) * 0.5);
         // Lenken: Der Absichernde stellt den Weg nach innen zu (nach außen lenken) bzw. bleibt in der Mitte (Zentrum zumachen).
         const fun = styleOf(m, team).funnel;
-        const fn = funnelOf(pitch);
         const fade = funnelFade(pitch, ball.pos, ownGoal);
-        const inside = fun === 'wide' && Math.abs(ball.pos.z) > 1.5 ? -Math.sign(ball.pos.z) * fn.inside * pitch.halfWidth * fade : 0;
+        const inside = fun === 'wide' && Math.abs(ball.pos.z) > 1.5 ? -Math.sign(ball.pos.z) * FUNNEL.inside * pitch.halfWidth * fade : 0;
         const cz = ball.pos.z + dir.z * d + inside;
-        m.tactics[cover.id] = { type: 'cover', ...clampToPitch(pitch, ball.pos.x + dir.x * d, fun === 'centre' ? cz * (1 - (1 - fn.centre) * fade) : cz) };
+        m.tactics[cover.id] = { type: 'cover', ...clampToPitch(pitch, ball.pos.x + dir.x * d, fun === 'centre' ? cz * (1 - (1 - funnelCentre(pitch)) * fade) : cz) };
         if (lane) Object.assign(m.tactics[cover.id], laneSpot(m, ownGoal, cover.pos)), (m.tactics[cover.id].trap = dist2d(cover.pos, m.tactics[cover.id]) > BOX_PLAY.sprint);
       }
       // Zonendeckung: Jeder bleibt in seinem Raum (Ankerpunkt aus dem System) und
@@ -345,7 +344,7 @@ export function updateTactics(m, dt) {
         const second = rest.reduce((a, b) => (pd(b) < pd(a) ? b : a));
         if (dist2d(second.pos, ball.pos) < (st.pressZone === 'high' ? 14 : st.pressZone === 'mid' ? 11 : 9)) {
           // Nach außen lenken: auch der zweite Mann stellt den Weg nach innen zu.
-          const sIn = st.funnel === 'wide' && Math.abs(ball.pos.z) > 1.5 ? -Math.sign(ball.pos.z) * funnelOf(pitch).inside * pitch.halfWidth * funnelFade(pitch, ball.pos, ownGoal) : 0;
+          const sIn = st.funnel === 'wide' && Math.abs(ball.pos.z) > 1.5 ? -Math.sign(ball.pos.z) * FUNNEL.inside * pitch.halfWidth * funnelFade(pitch, ball.pos, ownGoal) : 0;
           m.tactics[second.id] = { type: 'mark', ...clampToPitch(pitch, ball.pos.x, ball.pos.z + sIn) };
           pressers.add(second.id);
           rest.splice(rest.indexOf(second), 1);
@@ -389,10 +388,10 @@ export function updateTactics(m, dt) {
         let gap = (st.pressZone === 'high' ? 1 : 1.5) * (hasBonus(best, 'star') ? BONUS_SIM.starMark : 1); // Star der Liga: enger decken (bonus.js)
         if (MARK_LOOSE.on) { const db = dist2d(best.pos, ball.pos); if (db > MARK_LOOSE.near) gap = Math.max(gap, Math.min(MARK_LOOSE.max, gap + MARK_LOOSE.k * (db - MARK_LOOSE.near))); }
         // Nach außen lenken: Die Mitte wird eng gedeckt, auf den Außen bleibt Abstand – dorthin gehen die Anspiele.
-        if (st.funnel === 'wide') gap *= Math.abs(best.pos.z) > pitch.halfWidth * FUNNEL_WING ? funnelOf(pitch).loose : FUNNEL_TIGHT;
+        if (st.funnel === 'wide') gap *= Math.abs(best.pos.z) > pitch.halfWidth * FUNNEL.wing ? FUNNEL.loose : FUNNEL.tight;
         let mz = bp.z + dir.z * gap;
         // Zentrum zumachen: Deckungen rücken zur Mitte, außen bleibt Platz.
-        if (st.funnel === 'centre') mz *= 1 - (1 - funnelOf(pitch).centre) * funnelFade(pitch, best.pos, ownGoal);
+        if (st.funnel === 'centre') mz *= 1 - (1 - funnelCentre(pitch)) * funnelFade(pitch, best.pos, ownGoal);
         m.tactics[p.id] = { type: 'mark', ...clampToPitch(pitch, bp.x + dir.x * gap, mz) };
       }
       // Hohes Pressing: In der gegnerischen Hälfte geht auch der Absichernde mit drauf.
@@ -623,23 +622,13 @@ function shoutTactics(m, team, players) {
   }
 }
 
-// Lenken (Befehle „Nach außen lenken“ / „Zentrum zumachen“), Spielwerte aus orders-check (7er Rasenplatz, 96 Spiele; Großfeld, 64):
-// inside – Versatz des Absichernden/zweiten Manns nach innen (Anteil der halben Breite); centre – Anteil der Breite, den
-// Deckungen und Absichernder im Zentrum behalten; wing/loose/tight – Außen (ab Anteil der halben Breite) werden mit dem
-// loose-fachen, die Mitte mit dem tight-fachen Abstand gedeckt. Auf dem Großfeld (halbe Breite 34 m) kräftiger, weil dort
-// mehr Raum zwischen den Spielern liegt (Übergang linear zwischen halber Breite 17 m und 34 m).
-const FUNNEL_WING = 0.4;
-const FUNNEL_TIGHT = 0.6;
-const funnelCache = new Map();
-function funnelOf(pitch) {
-  let f = funnelCache.get(pitch.halfWidth);
-  if (!f) {
-    const k = clamp((pitch.halfWidth - 17) / 17, 0, 1);
-    f = { inside: 0.15 + 0.07 * k, centre: 0.5 - 0.2 * k, loose: 4 + k };
-    funnelCache.set(pitch.halfWidth, f);
-  }
-  return f;
-}
+// Lenken (Befehle „Nach außen lenken“ / „Zentrum zumachen“), Spielwerte, gemessen mit gepaarten Spielen mit und ohne Befehl.
+// Nach außen lenken (nur 11 gegen 11, plan.js orderFits): inside – Versatz des Absichernden/zweiten Manns nach innen (Anteil der
+// halben Breite); Außen (ab wing der halben Breite) werden mit dem loose-fachen, die Mitte mit dem tight-fachen Abstand gedeckt.
+const FUNNEL = { inside: 0.22, wing: 0.4, loose: 5, tight: 0.6 };
+// Zentrum zumachen: Anteil der Breite, den Deckungen und Absichernder behalten. Auf kleineren Plätzen sanfter: Mit 0,3–0,5 steht
+// der Absichernde neben der Linie Ball – Tor und gibt den Weg frei (−0,48 ± 0,14 Tore je Spiel; mit 0,8: −0,10 ± 0,09).
+const funnelCentre = (pitch) => (pitch.format >= 11 ? 0.3 : 0.8);
 // Seite absichern: um diesen Anteil der halben Breite verschiebt der Block gegen den Ball (Spielwert, gemessen mit blockZ).
 export const COVER_SHIFT = 0.2;
 // Vor dem eigenen Tor wird nicht gelenkt, sondern normal gedeckt: 0 im Strafraumbereich … 1 ab der Mitte des Verteidigungsdrittels.

@@ -24,7 +24,7 @@ import { aboveLeague, playerTalentGuess } from '../../career/development.js';
 import { ATTR_LABELS } from '../attrLabels.js';
 import { NUMBER_MAX, numberOf, retiredNumbers } from '../../career/numbers.js';
 import { isLight, playerCard as collectorCard, trainerCard } from '../world.js';
-import { planTarget } from '../../sim/plan.js';
+import { orderFits, planTarget } from '../../sim/plan.js';
 import { oopInfo, oopText } from '../../sim/position.js';
 import { famAt } from '../../career/positions.js';
 import { jobPerk } from '../../data/jobs.js';
@@ -262,7 +262,7 @@ export const teamScreens = {
 
   // Spielplan: mit welchen Befehlen die Mannschaft aufläuft. Einsteiger: sechs Pakete,
   // Profi: jede Gruppe einzeln.
-  planBlock(orders) {
+  planBlock(orders, format) {
     const active = (pack) => Object.entries(pack.orders).every(([g, v]) => v == null || orders[g] === v);
     // Einsteiger-Pakete als Trainerkarten: jede Karte zeigt, welche Befehle sie setzt.
     const played = this.playedCard;
@@ -271,7 +271,7 @@ export const teamScreens = {
       trainerCard({ action: 'planSimple', value: id, title: SIMPLE[id].label, lines: packLines(id), active: active(SIMPLE[id]), played: played === id }),
     ).join('');
     const groups = Object.keys(GROUP_LABELS).map((g) => {
-      const chips = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`)).map((k) => {
+      const chips = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`) && orderFits(format, ...k.split(':'))).map((k) => {
         const v = k.split(':')[1];
         return `<button class="${orders[g] === v ? 'active' : ''}" data-action="planOrder" data-group="${g}" data-value="${v}" title="${ORDERS[k].hint}">${ORDERS[k].label}</button>`;
       }).join('');
@@ -352,7 +352,7 @@ export const teamScreens = {
         <div class="styles">${styles}</div>
         <p class="hint">${PLAY_STYLES[tactic.style].desc}</p>
         ${fitNote ? `<p class="fit-note">${pitch ? `${tr('Sonntag', 'Sunday')}: ${pitch.name}, ${pitch.surface.name}. ` : ''}${fitNote}</p>` : ''}
-        ${ro ? '' : this.planBlock(tactic.orders ?? {})}
+        ${ro ? '' : this.planBlock(tactic.orders ?? {}, format)}
       </div>`;
   },
 
