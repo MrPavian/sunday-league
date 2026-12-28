@@ -1080,7 +1080,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
     ✅ **Zweiter Baustein 2026-12-28 – eingeschaltet (`MOTION` in `render/player/motion.js`, Nutzer-OK „Ja weiter“)**: `run`, `kick`, `stand`, `smooth`,
-    `touch`, `head`. `tackle` ist gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
+    `touch`, `head`, dann `tackle` und `save` (Nutzer-OK „Ja“). `drive` ist gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
 
     | Mangel | vorher | neu | Teil |
     |---|---|---|---|
@@ -1089,7 +1089,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Standfuß rutscht bei Schuss und Pass mit (Stand / 2,5 / 5 m/s) | 0,5 / 1,8 / 2,5 m | 0 / 0,3–0,45 / 0,35–0,5 m (Landen und Abrollen) | `kick` |
     | Alle stehen gleich, Füße zusammen, linker Fuß 2 cm über dem Boden | – | eigener Stand je Figur, beide Sohlen flach (200 Figuren, 0 cm) | `stand` |
     | Laufbewegung ruckt in acht Posen, Arme springen bis 39° | 67–86 % der Bilder unbewegt | fließend | `smooth` |
-    | Knie im Sprint zu wenig gebeugt, Abdruck zu kurz | 114° / −21° (echt 148° / −29°) | offen | – |
+    | Sprint (7,5–9 m/s): Knie zu wenig gebeugt, Abdruck zu kurz? | kein Mangel, der alte Maßstab 148° stammte aus einer anderen Studie: Oberschenkel 34° zurück, Knie 116° gebeugt, wenn der andere Fuß aufsetzt | Mannschaftssportler 34–35° und 112–118° (Clark u. a. 2025, Innenwinkel 62–68° umgerechnet); bleibt | – |
     | Füße rutschen im Zweikampf mit (2,5 / 5 m/s), auch bei Rempler und Kurvenlage | 39 / 97 cm | 0 | `touch` |
     | Flache Annahme: Fuß geht erst nach der Berührung zum Ball und schleift (2,5 / 5 m/s) | 60 / 68 cm | Fuß ist bei der Berührung am Ball, 20 / 0 cm | `touch` |
     | Kopfball: feste Bewegung, Stirn trifft den Ball nicht (52 Kopfbälle, drei Plätze) | Lücke im Median 52 cm, 20 von 52 ganz ohne Absprung | 1 cm, alle mit Vorlauf; Sprunghöhe nach dem Ball, freier Fall | `head` |
@@ -1097,6 +1097,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Grätsche: immer mit links, Fuß neben dem Ball (24 Ballgewinne, sechs Spiele) | Lücke im Median 24–30 cm | Fuß auf der Ballseite, 4–9 cm | `tackle` |
     | Grätsche: Körper schwebt beim Rutschen über dem Rasen (Hüfte 46 cm hoch) und fällt zu schnell | 7–8 m/s | liegt auf (20 cm), 3 m/s wie im freien Fall | `tackle` |
     | Sturz: Gefoulter liegt im nächsten Bild (Hüfte) | 32–38 m/s | strauchelt und fällt sichtbar, 4–6 m/s | `tackle` |
+    | Parade: Ball stoppt oder lenkt ab, bevor eine Hand da ist (38 Paraden, sieben Spiele) | Lücke im Median Rasenplatz 0,55–0,87 m, Großfeld 1,9–2,3 m | gefangen 1–7 cm, abgewehrt 11–22 cm (ein halbes Bild Ballflug) | `save` |
+    | Parade: Hechtsprung beginnt erst bei der Berührung (Hüfte) | bis 8–10 m/s, einmal 19 | Absprung 0,13–0,4 s vorher, Wurfparabel, meist 3–6 m/s | `save` |
+    | Parade: Langsamer Ball (unter 5 m/s) oder zweiter Ball direkt danach | – | zwei von 20 auf dem Großfeld noch wie vorher, offen | – |
+    | Antritt, Kurve: Füße stehen immer unter der Hüfte, nur der Oberkörper neigt sich (Rasenplatz, Großfeld, je 60 s; nötig wären rund 50 cm) | Antritt 5 cm dahinter, Kurve 1 cm auf der falschen Seite | Antritt 26 cm dahinter, Kurve 25 cm außen, Hüfte 5–6 cm tiefer, erste Schritte schneller | `drive` |
+    | Bremsen: Füße hinten statt vorn, gebremst wird im Mittel nur 0,16 s | 6–7 cm auf der falschen Seite | 13–15 cm davor, Oberkörper fast aufrecht | `drive` |
+    | Taumeln nach einem Rempler: Beine starr, die Figur gleitet mit 4–7 m/s über den Rasen | Standfuß gleitet mit bis zu 10 m/s | läuft weiter, nur der Oberkörper taumelt | `drive` |
     | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
 
     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
@@ -1105,8 +1111,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Richtung). Ausschlag der Ellbogen, eigener Stand und Vorlauf der Annahme (0,14 s) sind Spielwerte; Abstand des Balls bei der
     Berührung 0,55 m gemessen (446 Annahmen, drei Plätze). Kopfball: Reichweite und Mindesthöhe des Balls
     aus der Simulation, Steigen und Fallen mit 9,81 m/s², Neigung und Knietiefe Spielwerte. Grätsche:
-    Rutschlage und Zeiten sind Spielwerte, die Fallzeit ist hergeleitet (freier Fall). Danach:
-    Torwart, Antritt/Bremsen/Drehen, Sprint, Jubel, Schiri, Trainer.
+    Rutschlage und Zeiten sind Spielwerte, die Fallzeit ist hergeleitet (freier Fall). Parade:
+    Reichweite und Regeln aus der Simulation (`handReach`), der sichtbare Ball fliegt bis zu den Händen weiter; Vorlauf und Haltung sind
+    Spielwerte, die Flugbahn ist hergeleitet (Wurfparabel). Elfmeterschießen und Fußabwehr bleiben wie vorher. Antritt und Bremsen:
+    Abstand der Füße hergeleitet (h · a / g), höchstens 0,34 m; 1,82 Schrittpaare je s und Kontaktzeit nach Murphy u. a. 2003 (PMC3963247),
+    Fuß vor dem Körper beim Bremsen nach Harper u. a. 2022 (PMC9474351), Neigung Spielwert. Danach:
+    Jubel, Schiri, Trainer.
 
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste

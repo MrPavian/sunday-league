@@ -107,6 +107,16 @@ export function mixPose(m, a, w) {
   p.z = lerp(a[i + 2], p.z, w);
 }
 
+// Hüfte und Beine aus der gemerkten Haltung a zurückholen.
+export function keepLegs(m, a) {
+  let i = 0;
+  for (const n of BONES) {
+    if (n === 'hips' || /Leg|foot/.test(n)) m.bones[n].rotation.set(a[i], a[i + 1], a[i + 2]);
+    i += 3;
+  }
+  m.bones.hips.position.set(a[i], a[i + 1], a[i + 2]);
+}
+
 // Einwurf mit Anlauf: Arme [vor, außen, Ellbogen] – jeweils per Gitter-Suche auf einen Zielpunkt der
 // Hand (Mitte der beiden Hände = Ballmitte): Ball vor dem Bauch beim Anlauf (0,5 cm), hinter dem Kopf
 // (1 cm), Loslassen vor der Stirn (4 cm), Durchschwung vor dem Körper (0,3 cm).
@@ -135,9 +145,10 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
   const jog = smooth(1.6, 3, speed); // 0 Gehen … 1 Laufen
   // Arme: Gegenbewegung zum Bein, beim Sprint weiter und stärker angewinkelt.
   const lag = 0.35;
-  const aa = (0.18 + 0.7 * s) * move * (1 - 0.45 * cr);
+  const D = MOTION.drive ? m.drive : null, go = D?.go ?? 0; // Antritt: Arme und Knie schon bei wenig Tempo wie im Sprint
+  const aa = (0.18 + 0.7 * Math.max(s, 0.8 * go)) * move * (1 - 0.45 * cr);
   const elbow = MOTION.run ? -lerp(0.12, lerp(ELBOW.walk, ELBOW.run, jog), move) - 0.1 * cr : -(0.25 + 1.05 * s) * move - 0.12 - 0.25 * cr;
-  const aOut = 0.1 + 0.04 * s + 0.2 * cr; // Arme etwas vom Körper weg: Balance beim Führen des Balls
+  const aOut = 0.1 + 0.04 * s + 0.2 * cr + 0.25 * ((D?.w ?? 0) - go); // Arme etwas vom Körper weg: Balance beim Führen des Balls
   // Rückwärts und seitwärts (heading.js): tiefer Stand, Brust über den Knien, Arme angewinkelt vom Körper weg, wenig Armschwung. Spielwerte.
   // Ändert sich nur mit der gerasterten Phase wie die Schwungbeine (sonst steckte der Fuß beim Absenken der Hüfte im Rasen).
   if (MOTION.stand && m.fp?.idle) (m.low = (m.low ?? 0) + (alert - (m.low ?? 0)) * Math.min(1, dt * 4)), (m.lowPh = ph); // im Stand sprungbereit, wenn der Ball nah ist
@@ -150,7 +161,7 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
   // Hüfte: federt zweimal je Schrittpaar, kippt zum Standbein, dreht mit dem Bein.
   if (MOTION.run) {
     // Mitte der Standphase: im Lauf am tiefsten, im Gehen am höchsten (umgekehrtes Pendel); dazwischen flacht der Hub ab (motion.js RISE).
-    const up = Math.cos(2 * ph - stanceEnd(speed)) * (1 - 2 * smooth(1.8, 2.3, speed));
+    const up = Math.cos(2 * ph - stanceEnd(m, speed)) * (1 - 2 * smooth(1.8, 2.3, speed));
     bn.hips.position.y += rise(speed) * move * 0.5 * (up - 1) - 0.025 * smooth(5, 8, speed); // im Sprint setzt das Knie gebeugt auf
   } else bn.hips.position.y += -(0.012 + 0.04 * s) * move * (0.5 + 0.5 * Math.cos(2 * ph - 0.6));
   bn.hips.rotation.z = 0.045 * s * move * sp;

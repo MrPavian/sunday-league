@@ -749,6 +749,8 @@ export function inHandZone(pitch, pos, goalX, margin = 0) {
 
 // Abstand der Skalen Torwartspiel (Torhüter, Ø 0,61) und Abschluss (Stürmer, Ø 0,50) bzw. Technik (Ø 0,45, +0,05) in heutigen Kadern.
 const KEEPER_VS_SHOT = 0.11;
+// Reichweite mit den Händen (m, waagerecht; auch für die Ansicht: render/player/save.js).
+export const handReach = (m, p) => (0.85 + 0.75 * cap1(p.attrs.keeping)) * clamp(m.pitch.goalHalfWidth / 1.6, 0.85, 1.3) * Math.max(1, m.pitch.goalHalfWidth / KEEPER_REACH_GW) * (spotKick(m) ? 0.62 : 1);
 export function keeperSaves(m) {
   const { ball, rng, pitch } = m;
   if (ball.holder) return;
@@ -770,7 +772,7 @@ export function keeperSaves(m) {
     // Beim Elfmeter steht er fest auf der Linie – ohne Anlauf reicht der Sprung weniger weit.
     // Vor dem 7,32-m-Tor (Großfeld) deckt er anteilig so viel ab wie vor dem 5-m-Tor (KEEPER_REACH_GW): Vorher gingen dort
     // 35 von 486 Schüssen aus dem Strafraum rein, an die er gar nicht herankam (120 Spiele), jetzt 10.
-    const reach = hands ? (0.85 + 0.75 * cap1(p.attrs.keeping)) * clamp(pitch.goalHalfWidth / 1.6, 0.85, 1.3) * Math.max(1, pitch.goalHalfWidth / KEEPER_REACH_GW) * (spotKick(m) ? 0.62 : 1) : 0.55 + 0.35 * cap1(p.attrs.keeping); // Reichweite wächst über 1 nicht weiter (gemessen: sonst halten Profi-Torhüter fast alles)
+    const reach = hands ? handReach(m, p) : 0.55 + 0.35 * cap1(p.attrs.keeping); // Reichweite wächst über 1 nicht weiter (gemessen: sonst halten Profi-Torhüter fast alles)
     // Gegnerische Flanke: Er fängt sie auch, wenn sie nicht aufs Tor fliegt (Ecken kommen von der Grundlinie weg), und streckt
     // sich höher (ai.js KEEPER_CLAIM). Vorher sprang er nur für Bälle Richtung Tor und bis 2,3 m.
     const oppCross = hands && !!m.pass?.cross && m.pass.team !== p.team && ball.pos.y > 1;

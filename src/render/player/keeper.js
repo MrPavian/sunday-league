@@ -155,22 +155,27 @@ export function keeperDuckLayer(st) {
 export function keeperDiveLayer(st) {
   const { bn, dive, hipY } = st;
   if (dive) {
-    const side = dive.side;
-    const high = dive.high ?? 0;
-    const lie = hipY * 0.38;
-    const reach = lerp(-2.35, -3.05, high); // flach: Arme Richtung Boden, hoch: lang über den Kopf
-    const roll = side * lerp(1.75, 1.45, high); // flach: Kopf unter der Hüfte, Abtauchen in die tiefe Ecke
-    const low = side > 0 ? 'L' : 'R';
-    const top = low === 'L' ? 'R' : 'L';
-    // Arme am Ende der Landung: gefangen an der Brust, sonst noch lang.
-    const armEnd = dive.caught ? [-1.05, -0.28, -1.25] : [reach + 0.15, 0.2, -0.1];
-    const d = { side, high, lie, reach, roll, low, top, armEnd };
+    const d = diveShape(dive, hipY);
     if (dive.block && dive.rec == null) blockSpread(bn, dive, hipY);
     else if (dive.rec != null) diveRise(bn, dive, d, hipY);
     else diveFlight(bn, dive, d, hipY);
     st.face = 'effort';
   }
 }
+function diveShape(dive, hipY) {
+  const side = dive.side;
+  const high = dive.high ?? 0;
+  const lie = hipY * 0.38;
+  const reach = lerp(-2.35, -3.05, high); // flach: Arme Richtung Boden, hoch: lang über den Kopf
+  const roll = side * lerp(1.75, 1.45, high); // flach: Kopf unter der Hüfte, Abtauchen in die tiefe Ecke
+  const low = side > 0 ? 'L' : 'R';
+  const top = low === 'L' ? 'R' : 'L';
+  // Arme am Ende der Landung: gefangen an der Brust, sonst noch lang.
+  const armEnd = dive.caught ? [-1.05, -0.28, -1.25] : [reach + 0.15, 0.2, -0.1];
+  return { side, high, lie, reach, roll, low, top, armEnd };
+}
+// Seitenlage nach der Landung = Beginn des Aufstehens (save.js); far/fz = so weit liegt die Hüfte neben/vor der Stelle der Simulation (m).
+export const lieDown = (bn, dive, hipY) => ((dive.rec = 0), diveRise(bn, dive, diveShape(dive, hipY), hipY));
 
 // Breitmachen vor dem Dribbler (reactions.js blockDive, dive.t 0,5 → 0): tief in die Knie, ein Knie fast am Boden, das andere Bein
 // lang zur Seite, Arme gespreizt nach unten – füllt die Lücke vor dem Ball. Am Ende kommt er wieder hoch.
@@ -204,7 +209,12 @@ function diveRise(bn, dive, d, hipY) {
   const up = Math.sin(u * Math.PI) ** 2;
   const stand = smooth(0, 1, u);
   bn.hips.rotation.set(-1.35 * A * lieK, 0, roll * (1 - A));
-  bn.hips.position.x = -side * (0.55 + 0.25 * A) * (1 - stand);
+  if (dive.far == null) bn.hips.position.x = -side * (0.55 + 0.25 * A) * (1 - stand);
+  else {
+    // Parade mit Ziel (save.js): Er liegt weiter weg und kommt über das ganze Aufstehen zurück.
+    const back = 1 - smooth(0.1, 1, e);
+    (bn.hips.position.x = -side * dive.far * back), (bn.hips.position.z = dive.fz * back);
+  }
   bn.hips.position.y = lerp(lerp(lie, 0.3, A), hipY, stand) + 0.1 * up;
   bn.spine.rotation.set(0.2 * (1 - A) + 0.5 * up, 0, side * 0.12 * (1 - A));
   bn.head.rotation.x = 0.35 * A * lieK;
