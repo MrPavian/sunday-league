@@ -52,8 +52,9 @@ const GESTEN = table({
   abwinken(st, g) {
     const { bn } = st;
     // Ärger: ein Arm schlägt nach unten durch die Luft.
-    const k = Math.min(1, g / 0.35);
-    arm(bn, 'R', -1.6 + 1.5 * k, 0.35, -0.4);
+    // talk: erst hoch, dann der Schlag; vorher schluckte ihn der Übergang (joy.js), man sah fast nichts.
+    const k = MOTION.talk ? smooth(0.3, 0.55, g) : Math.min(1, g / 0.35);
+    arm(bn, 'R', MOTION.talk ? -2.1 + 2 * k : -1.6 + 1.5 * k, 0.35, -0.4);
     bn.spine.rotation.x += 0.1 * k;
   },
   abklatschen(st, g) {
@@ -342,6 +343,46 @@ const GESTEN = table({
     armTo(bn, 'R', PUNKT[0], PUNKT[1], PUNKT[2], k);
     armTo(bn, 'L', 0.1, 0.4, -1.1, k);
     bn.spine.rotation.x += 0.1 * k;
+  },
+  // Gesten im laufenden Spiel (talk.js). Deuten: Arm auf der Seite des Ziels (model.aim, rad aus Sicht der Figur), zwei kurze Stöße, Blick mit.
+  deuten(st, g) {
+    const { bn, model } = st, a = Math.atan2(Math.sin(model.aim ?? 0), Math.cos(model.aim ?? 0)), s = a < 0 ? 'L' : 'R';
+    arm(bn, s, -1.42, Math.min(1.9, Math.abs(a)), -0.35 + 0.3 * Math.sin(g * 11));
+    bn.head.rotation.y += Math.max(-1, Math.min(1, a));
+  },
+  // Aufrücken: beide Arme schieben die Mannschaft nach vorn.
+  raus(st, g) {
+    const k = 0.5 - 0.5 * Math.cos(g * 9);
+    for (const s of ['L', 'R']) arm(st.bn, s, -1.5 - 0.2 * k, 0.45, -1.9 + 1.75 * k);
+  },
+  // Ruhe: beide Hände flach vor dem Bauch, drücken nach unten.
+  ruhig(st, g) {
+    const w = 0.16 * Math.sin(g * 8);
+    for (const s of ['L', 'R']) arm(st.bn, s, -0.95 + w, 0.3, -0.35 - w);
+  },
+  // Verstanden, gut gemacht: Daumen hoch.
+  daumen(st, g) {
+    arm(st.bn, 'R', -2.0, 0.35, -0.45);
+    st.bn.head.rotation.x += 0.08 * Math.sin(g * 9);
+  },
+  // Klatschen vor der Brust: Hände 6 bis 48 cm auseinander (Gitter-Suche an der Figur, unter 1 cm).
+  klatschen(st, g) {
+    const a = mix3([-0.65, -0.55, -0.7], [-0.45, -0.1, -1.25], Math.abs(Math.sin(g * 11)));
+    for (const s of ['L', 'R']) arm(st.bn, s, a[0], a[1], a[2]);
+    st.face = 'happy';
+  },
+  // „Ich war doch frei!“: beide Arme fliegen hoch und fallen an die Hüfte.
+  frust(st, g) {
+    const { bn } = st, k = smooth(0, 0.2, g) * (1 - smooth(0.6, 0.95, g));
+    for (const s of ['L', 'R']) armTo(bn, s, -1.0, 1.7, -0.25, k);
+    bn.head.rotation.x -= 0.2 * k;
+    st.face = 'angry';
+  },
+  // „Mein Fehler“: ein Arm ruhig hoch, Kopf gesenkt.
+  sorry(st) {
+    arm(st.bn, 'R', -2.75, 0.3, -0.25);
+    st.bn.head.rotation.x += 0.2;
+    st.face = 'sad';
   },
 });
 GESTEN.dehnenR = GESTEN.dehnenL;

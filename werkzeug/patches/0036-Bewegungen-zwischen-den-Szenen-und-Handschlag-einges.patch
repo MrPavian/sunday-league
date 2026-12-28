@@ -1,0 +1,50 @@
+From ae10ccdc7870fa167ce78413731b14387dc0a3dc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 21:03:36 +0000
+Subject: [PATCH 36/36] Bewegungen zwischen den Szenen und Handschlag
+ eingeschaltet (Nutzer-OK)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+MOTION.quiet an: kleine Bewegungen weit weg vom Ball, Reaktion auf den Abpfiff und Handschlag; das Kreisblatt wartet, bis die Hände
+geschüttelt sind (höchstens 5,4 s, Tippen, Enter oder „Weiter“ zeigt es sofort).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                  | 2 +-
+ src/render/player/motion.js | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 8d80dc6..d495046 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1174,7 +1174,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        kaum. Offen: am Trikot zupfen (kommt mit h).
+     h. **Zwischen den Szenen:** Stutzen hochziehen, Schuh binden, trinken, dehnen, Trikot in die Hose, bei Kälte reiben, bei Hitze Wasser
+        über den Kopf; Mauer springt und schützt sich; Einlaufen, Seitenwahl, Mannschaftskreis, Handschlag nach dem Spiel.
+-       2026-12-28 erster Teil gebaut, **aus** (Schalter `MOTION.quiet`, `render/quiet.js`; nur Darstellung, Spiel bitgleich): Wer weit weg
++       2026-12-28 erster Teil gebaut und **eingeschaltet** (Nutzer-OK, Schalter `MOTION.quiet`, `render/quiet.js`; nur Darstellung, Spiel bitgleich): Wer weit weg
+        vom Ball steht oder geht, zieht die Stutzen hoch, steckt das Trikot in die Hose, zupft am Kragen, wischt sich den Schweiß ab, reibt sich
+        die Hände, lockert den Nacken, dehnt sich, bindet den Schuh oder stützt sich auf die Knie – je nach Hitze, Frost, Kraft, Position und
+        Typ. Nach dem Abpfiff jubeln und klatschen die Sieger, die Verlierer greifen sich an den Kopf (vorher standen alle still da).
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index b390bcb..0aed288 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -18,8 +18,8 @@
+ //   runup – Anlauf bei Freistoß, Ecke und Elfmeter (runup.js).
+ //   shot – eigener Schussstil je Spieler (style.js kickStyle).
+ //   talk – Gesten im laufenden Spiel, je nach Typ (render/talk.js).
+-//   quiet – zwischen den Szenen: Stutzen, Trikot, Schweiß, Hände auf den Knien (render/quiet.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: false };
++//   quiet – zwischen den Szenen: Stutzen, Trikot, Schweiß, Hände auf den Knien (render/quiet.js); Handschlag nach dem Abpfiff (render/handshake.js).
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+-- 
+2.43.0
+

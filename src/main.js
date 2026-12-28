@@ -19,6 +19,7 @@ import { createRng } from './core/rng.js';
 import { Input } from './input/Input.js';
 import { CameraRig } from './render/CameraRig.js';
 import { MatchView } from './render/MatchView.js';
+import { MOTION } from './render/player/motion.js';
 import { PixelRenderer } from './render/PixelRenderer.js';
 import { DebugOverlay } from './render/DebugOverlay.js';
 import { cameraViewHeight, createGovernor, detectPlatform, gpuName, LADDER, pickInitialQuality, QUALITY, setCurrentQuality } from './render/quality.js';
@@ -673,7 +674,7 @@ function frame(now) {
     if (mode === 'play') sound.handle(m, { x: rig.target.x, z: rig.target.z, half: rig.camera.right });
     if (mode === 'play') cameraPlan.feed(m);
     const call = mode === 'play' ? calls.feed(m) : null;
-    if (call) sound.call(call.text, call.player.pos, call.voice);
+    if (call) sound.call(call.text, call.player.pos, call.voice), MOTION.talk && view.talk.say(call);
     if (m !== match) {
       m.events.length = 0;
       acc -= STEP;

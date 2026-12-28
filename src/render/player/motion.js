@@ -17,7 +17,8 @@
 //   style – eigener Laufstil je Spieler, schwere Beine, Humpeln (style.js).
 //   runup – Anlauf bei Freistoß, Ecke und Elfmeter (runup.js).
 //   shot – eigener Schussstil je Spieler (style.js kickStyle).
-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true };
+//   talk – Gesten im laufenden Spiel, je nach Typ (render/talk.js).
+export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true };
 
 // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
 // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
