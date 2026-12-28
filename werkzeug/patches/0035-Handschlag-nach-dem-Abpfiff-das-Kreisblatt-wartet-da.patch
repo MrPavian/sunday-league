@@ -1,7 +1,7 @@
 From 4ca2afca17c7fee46e108d53f489995587b94fa2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 20:57:27 +0000
-Subject: [PATCH 35/41] Handschlag nach dem Abpfiff, das Kreisblatt wartet
+Subject: [PATCH 35/42] Handschlag nach dem Abpfiff, das Kreisblatt wartet
  darauf (gebaut, aus)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
