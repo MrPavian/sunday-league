@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BALL_RADIUS } from '../sim/ball.js';
 import { BALL_VISUAL_RADIUS, createBallModel, rollBall } from './BallModel.js';
 import { keepAlpha } from './materials.js';
+import { STRIKE } from './player/strike.js';
 import { currentQuality } from './quality.js';
 
 // Ball 2.0 – Darstellung des Balls. Die Simulation wird nur gelesen (Position, Geschwindigkeit,
@@ -41,12 +42,14 @@ export class BallView {
     this.stats = { trail: 0, net: 0, shadow: 0, height: 0, impacts: 0 };
     // Kontakt-Versatz: Die Simulation schießt aus bis zu 0,75–1 m Abstand. Fürs Auge startet
     // der Ball am Fuß (bzw. Kopf) und holt seine echte Bahn in KICK_BLEND Sekunden ein.
-    this.off = { x: 0, y: 0, z: 0, t: 1 };
+    this.off = { x: 0, y: 0, z: 0, t: 1, rest: false };
+    this.was = { x: 0, y: 0, z: 0 }; // Ball der Simulation im letzten Bild
     // In der Hand des Torwarts (Fangen, Wurf, Abschlag): MatchView meldet je Bild die Handposition, der
     // Ball folgt ihr und löst sich weich, wenn keine Meldung mehr kommt (carryW 0…1).
     this.carry = { x: 0, y: 0, z: 0, on: false };
     this.carryW = 0;
     this.at = null;
+    this.rest = null; // liegt noch am Fuß (rest)
 
     // Schweif: wenige Punkte hinter dem Ball, vorne 3 Pixel, hinten 1 – in Ballfarbe, halbtransparent.
     this.trailN = q.ballTrail ?? 0;
@@ -124,6 +127,7 @@ export class BallView {
     this.off.y = head ? fy - b.y : 0;
     this.off.z = dz;
     this.off.t = 0;
+    this.off.rest = false;
   }
 
   // Tor: das Netz beult sich dort aus, wo der Ball einschlägt, ein paar Netz-Pixel fliegen,
@@ -167,6 +171,11 @@ export class BallView {
     this.at = { x, y, z, held };
   }
 
+  // Ball für dieses Bild noch am Fuß (Abspiel, player/strike.js), v = so schnell bewegt er sich dabei.
+  waitAt(x, y, z, vx, vz) {
+    this.at = { x, y, z, rest: { x, y, z, vel: { x: vx, y: 0, z: vz } } };
+  }
+
   // Jedes Bild: Ball an die Simulationsposition, Drehung, Stauchen, Schweif, Netze.
   // blob(x, z, scale, density) setzt den Kontaktschatten (MatchView, gleicher Draw Call wie die Spieler).
   sync(match, dt, blob) {
@@ -185,9 +194,13 @@ export class BallView {
       this.squash = Math.max(0, this.squash - dt);
     }
     g.scale.set(1 + (1 - sy) * 0.5, sy, 1 + (1 - sy) * 0.5);
-    const o = this.off;
+    const o = this.off, last = this.rest;
     let w = 0;
-    if (o.t < KICK_BLEND) {
+    this.rest = this.at?.rest ?? null;
+    if (last && !this.at) (o.x = last.x - this.was.x), (o.y = last.y - this.was.y), (o.z = last.z - this.was.z), (o.t = 0), (o.rest = true); // gespielt: Rückstand gleichmäßig aufholen
+    else if (this.rest) o.t = KICK_BLEND;
+    if (o.rest && o.t < STRIKE.catch) (o.t += dt), (w = Math.max(0, 1 - o.t / STRIKE.catch));
+    else if (o.t < KICK_BLEND) {
       o.t += dt;
       w = Math.max(0, 1 - o.t / KICK_BLEND);
       w *= w;
@@ -206,7 +219,7 @@ export class BallView {
     const at = this.at;
     if (at) (bx = at.x), (by = at.y), (bz = at.z), (this.carryW = at.held ? 1 : 0), (this.at = null);
     g.position.set(bx, by - BALL_RADIUS + BALL_VISUAL_RADIUS * sy, bz);
-    rollBall(this.mesh, b.vel, dt, air);
+    rollBall(this.mesh, this.rest?.vel ?? b.vel, dt, air);
 
     // Kontaktschatten: am Boden klein und satt, je höher desto größer und lichter (gerastert).
     const k = Math.min(1, h / 3);
@@ -215,7 +228,8 @@ export class BallView {
     this.stats.shadow = density;
     this.stats.height = h;
 
-    this.syncTrail(b, dt, at ?? b.pos);
+    (this.was.x = b.pos.x), (this.was.y = b.pos.y), (this.was.z = b.pos.z);
+    this.syncTrail(b, dt, o.rest && w ? { x: bx, y: by, z: bz } : at ?? b.pos);
     this.syncNets(dt);
   }
 
@@ -223,7 +237,7 @@ export class BallView {
     if (!this.trail) return;
     this.accent = Math.max(0, this.accent - dt);
     const speed = Math.hypot(b.vel.x, b.vel.y, b.vel.z);
-    const on = (speed > TRAIL_SPEED || (this.accent > 0 && speed > 6)) && this.group.visible;
+    const on = (speed > TRAIL_SPEED || (this.accent > 0 && speed > 6)) && this.group.visible && !this.rest;
     this.trail.visible = on;
     this.stats.trail = on ? this.trailN : 0;
     if (!on) return;

@@ -14,6 +14,7 @@ import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose
 import { plantKick, reachFoot } from './stride.js';
 import { shotStyle } from './style.js';
 import { savePose } from './save.js';
+import { STRIKE } from './strike.js';
 import { downPose, lie, pokePose, slidePose } from './tackle.js';
 import { FALL } from '../reactions.js';
 
@@ -78,10 +79,10 @@ const HIP = new Vector3(), KNEE = new Vector3(), FOOT = new Vector3(), AIM = new
 const REACH_BALL = 0.16, BALL_UP = 0.08, STEP = 0.02;
 function toBall(m, foot, R, w) {
   if (!(w > 0)) return;
-  const side = foot > 0 ? 'R' : 'L', leg = m.bones[`upperLeg${side}`], shin = m.bones[`lowerLeg${side}`], up = leg.rotation, knee = shin.rotation, yaw = m.group.rotation.y;
+  const side = foot > 0 ? 'R' : 'L', leg = m.bones[`upperLeg${side}`], shin = m.bones[`lowerLeg${side}`], up = leg.rotation, knee = shin.rotation, yaw = R.to ?? m.group.rotation.y;
   const x0 = up.x, z0 = up.z, k0 = knee.x, mid = (out) => (leg.updateWorldMatrix(false, true), m.bones[`foot${side}`].localToWorld(out.set(0, -0.04, 0.09)));
   m.group.updateMatrixWorld(true);
-  AIM.set(R.bx - Math.sin(yaw) * REACH_BALL, BALL_UP, R.bz - Math.cos(yaw) * REACH_BALL);
+  AIM.set(R.bx - Math.sin(yaw) * REACH_BALL, Math.max(BALL_UP, (R.by ?? 0) - 0.03), R.bz - Math.cos(yaw) * REACH_BALL);
   leg.getWorldPosition(HIP);
   knee.x = Math.max(0.5, k0); // eindeutig gebeugt
   for (let i = 0; i < 3; i++) {
@@ -100,6 +101,17 @@ function toBall(m, foot, R, w) {
   knee.x = lerp(k0, knee.x, w);
 }
 const cap = (x, a) => Math.max(-a, Math.min(a, x));
+// Schussbein beim Abspiel (strike.js), u 0…1 vom Ausholen bis zum Treffer: Das Knie bleibt erst gebeugt (der Fuß kommt unter dem Körper durch), der
+// Oberschenkel zieht vor, dann schnellt der Unterschenkel nach. Ausgangslage ist die Haltung beim Treffer, so passt der Weg danach dazu.
+function swingLeg(m, foot, S, u) {
+  const side = foot > 0 ? 'R' : 'L', up = m.bones[`upperLeg${side}`].rotation, knee = m.bones[`lowerLeg${side}`].rotation;
+  if (u <= 0) return void ((knee.x = lerp(knee.x, Math.max(knee.x, STRIKE.knee), S.prep)), (S.thigh = up.x));
+  toBall(m, foot, S, 1);
+  up.x = lerp(S.thigh, up.x, u);
+  up.z *= u;
+  knee.x = lerp(STRIKE.knee, knee.x, u * u);
+  clearGround(m.bones, side);
+}
 const KICK_A = new Float32Array(KICK_BONES.length * 3 + 1);
 // Zwischen zwei Schusshaltungen a und b (je Zeit, Kraft, Fläche), w 0…1, Oberschenkel des Schussbeins thigh.
 function kickBetween(bn, foot, a, b, w, Z, thigh = w) {
@@ -115,12 +127,14 @@ function kickBetween(bn, foot, a, b, w, Z, thigh = w) {
 }
 // Schuss nach dem Anlauf (runup.js): Der Zeitpunkt ist bekannt, das Bein schwingt vor dem Kontakt durch (kickPrep 1…2). Mit welcher Fläche er
 // trifft, steht erst beim Schuss fest: aus der erwarteten weich hinüber.
-function runupKick({ bn, dt, kickAnim, kickPrep, kickFoot, kickSurf }, R, kt, P, Z) {
+function runupKick({ bn, model, dt, kickAnim, kickPrep, kickFoot, kickSurf }, R, kt, P, Z) {
   if (kickAnim <= 0 && R.prep > 0) {
     (R.surf = kickSurf), (R.power = P);
-    if (kickPrep > 1) kickBetween(bn, kickFoot, [0.35, P, kickSurf], [0.5, P, kickSurf], (kickPrep - 1) ** 2, Z, Math.sin(((kickPrep - 1) * Math.PI) / 2)); // erst der Oberschenkel, dann schnellt der Unterschenkel nach vorn (Kellis & Katis 2007)
+    const u = kickPrep - 1, own = R === model.strike; // Abspiel (strike.js)
+    if (own) kickBetween(bn, kickFoot, [0.35, P, kickSurf], [0.5, P, kickSurf], Math.max(0, u) ** 2, Z, u > 0 ? 1 : 0); // kickW blendet das Ausholen ein, das Schussbein führt swingLeg
+    else if (u > 0) kickBetween(bn, kickFoot, [0.35, P, kickSurf], [0.5, P, kickSurf], u ** 2, Z, Math.sin((u * Math.PI) / 2)); // erst der Oberschenkel, dann schnellt der Unterschenkel nach vorn (Kellis & Katis 2007)
     else kickPose(bn, kt, P, kickFoot, kickSurf, Z);
-    return void (R.reach = kickPrep - 1);
+    return void (R.reach = u);
   }
   R.blend = R.surf === undefined ? 1 : Math.min(1, (R.blend ?? 0) + dt / RUNUP.blend);
   const t = Math.max(0.5, kt);
@@ -137,16 +151,17 @@ function kickLayer(st) {
   // Ausholen blendet in ~3 Bildern ein.
   const kTarget = kickAnim > 0 ? 1 : kickTail > 0 ? smooth(0, 1, kickTail) : smooth(0, 1, kickPrep);
   const kPrev = model.kickW ?? 0;
-  model.kickW = kTarget > kPrev && dt > 0 ? Math.min(kTarget, kPrev + dt / 0.05) : kTarget;
+  model.kickW = model.strike && !model.strike.hit ? Math.max(kPrev, Math.min(1, model.strike.prep)) : kTarget > kPrev && dt > 0 ? Math.min(kTarget, kPrev + dt / 0.05) : kTarget;
   const poke = st.tackle?.kind === 'poke' ? st.tackle : null;
   if (model.kickW > 0 && !poke && (state === 'normal' || state === 'poke')) {
     const t0 = 1 - kickAnim / 0.3;
     // Nach dem Kontakt (0,47) läuft der Durchschwung etwas langsamer, das Ausklingen hängt sich bei 0,8 an.
     const kt = kickAnim > 0 ? (t0 < 0.47 ? t0 : 0.47 + (t0 - 0.47) * 0.62) : kickTail > 0 ? 0.8 + 0.2 * (1 - kickTail) : 0.35 * Math.min(1, kickPrep);
     const base = snapPose(model);
-    const P = kick === 'pass' ? 0.55 : 1, R = model.runup, Z = shotStyle(model);
+    const P = kick === 'pass' ? 0.55 : 1, R = model.strike ?? model.runup, Z = shotStyle(model);
     if (R) runupKick(st, R, kt, P, Z);
     else kickPose(bn, kt, P, kickFoot, kickSurf, Z);
+    if (R && R === model.strike) bn[kickFoot > 0 ? 'upperLegR' : 'upperLegL'].rotation.y *= R.leg; // Körper steht schräg zum Ziel
     if (MOTION.stand) bn[kickFoot > 0 ? 'footR' : 'footL'].rotation.y = 0; // Fußspitze nicht mehr wie im Stand nach außen: Die Fläche zeigt zum Ball
     mixPose(model, base, model.kickW);
     st.face = 'effort';
@@ -155,7 +170,9 @@ function kickLayer(st) {
   if (poke) return void (plantKick(model, poke.side === 'L' ? 'R' : 'L', dt, state === 'poke', st.speed), pokePose(model, poke), (st.face = 'effort'));
   const on = MOTION.kick && model.kickW > 0 && state === 'normal' && kickSurf !== 'hacke', side = on ? kickFoot : takeSide(st);
   plantKick(model, side > 0 ? 'L' : 'R', dt, side !== 0, st.speed);
-  if (on && model.runup?.reach > 0) toBall(model, kickFoot, model.runup, model.runup.reach);
+  const R = model.strike ?? model.runup;
+  if (on && R && R === model.strike && !R.out) swingLeg(model, kickFoot, R, Math.max(0, R.reach));
+  else if (on && R?.reach > 0) toBall(model, kickFoot, R, R.reach);
 }
 
 function holdLayer(st) {

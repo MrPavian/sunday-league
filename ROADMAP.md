@@ -1159,6 +1159,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        der Halle) kein Anlauf. Offen: Die Pause vor dem Elfmeter ist 1,8 s kurz, längere Rituale bräuchten mehr (ändert die Spielzeit, Nutzerentscheid).
     d. **Ballkontakte:** Annahme mit Brust, Oberschenkel, Sohle und Innenseite, Mitnahme in den Lauf, Abschirmen, Hacke, Direktpass,
        Flugkopfball, Seitfallzieher; der Fuß trifft den Ball wirklich (Kontaktpunkt wie beim Standfuß berechnet).
+       **Abspiel** gebaut 2026-12-28, Schalter `MOTION.strike` aus (`render/player/strike.js`; nur Darstellung, Spiel bitgleich): Die Simulation
+       spielt den Ball meist sofort und dreht den Spieler im selben Bild zum Ziel; man sah den Fuß neben dem Ball und die Figur sprang herum.
+       Jetzt dreht sie sich, holt mit gebeugtem Knie aus und schwingt durch (0,07 bis 0,12 s), der gezeigte Ball wartet so lange am Fuß und
+       holt seine Bahn in 0,25 s ein. Der Schuss klingt 0,09 s später: Mehr als 45 ms zu früher Ton fällt auf ([ITU-R BT.1359-1](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf)).
+       Zeiten, Weiten und Winkel: Spielwerte. Gemessen (Rasenplatz / Großfeld, flacher Direktpass): Fuß höchstens 5 cm am Ball 36 → 98 % / 33 → 90 %,
+       größter Gelenksprung je Bild (Mitte) 59 → 40° / 67 → 41°. Beim nächsten Ballkontakt sitzt der Ball in 9 von 10 Fällen wie bisher, außer ein
+       Gegner geht sofort dazwischen. Offen: hohe Bälle über 0,7 m, Annahme mit Sohle und Innenseite, Mitnahme, Hacke, Flugkopfball.
     e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,
        verschiedene Stürze und Arten aufzustehen.
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
@@ -1194,7 +1201,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        **Zuschauer:** Schals hoch zum Anpfiff und nach dem Sieg (nur wer einen trägt), nach Gegentor und Niederlage Hände an den Kopf, dann
        hängende Schultern. **Welle** nur in Stadion und Großfeld mit Tribüne: 12 m/s, 9 m breit (Farkas, Helbing & Vicsek 2002, Nature 419, 131),
        höchstens eine je Spiel, ab Minute 55 bei zwei Toren Abstand und gut besetzten Rängen. Anteile, Zeiten und Auslöser sind Spielwerte.
-       Gemessen: höchstens 0,05 ms je Takt bei 1.116 Leuten, zwei Dreiecke je Figur mehr, Trainer nie näher als 0,96 m an anderen.
+       Gemessen: höchstens 0,05 ms je Takt bei 1.116 Leuten, in der vollen Hütte kein Dreieck mehr (sonst vier je Figur), Trainer nie näher als 0,96 m an anderen.
     Vorher klären: Rechenzeit am Handy je Baustein messen (Punkt 72c); ein Bewegungs-Prüfstand (alle Figuren und Bewegungen auf einer Seite, mit
     Zeitlupe) erleichtert Beurteilung durch den Nutzer.
 72. **Grafik ausreizen** (XL, Nutzerwunsch 2026-12-23): Die Spielgrafik polieren, ohne den Pixel-Charme zu verlieren – alles prüfen, vom

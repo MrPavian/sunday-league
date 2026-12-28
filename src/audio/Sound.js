@@ -10,6 +10,8 @@ const LEVELS_KEY = 'sunday-league:levels'; // getrennte Regler (Barrierefreiheit
 export const LEVEL_KINDS = ['fx', 'music', 'speech'];
 
 import { crowdMood, nearMiss } from '../render/mood.js';
+import { MOTION } from '../render/player/motion.js';
+import { STRIKE } from '../render/player/strike.js';
 import { placeSound, PLACE, syllables, VOICE } from './place.js';
 
 export class Sound {
@@ -184,10 +186,11 @@ export class Sound {
 
   // --- Effekte ---------------------------------------------------------------
 
+  // Abspiel (render/player/strike.js): Der Fuß trifft den gezeigten Ball STRIKE.sound s später. Mehr als 45 ms zu früher Ton fällt auf (ITU-R BT.1359-1).
   kick(power = 0.5, pan = 0) {
-    const d = this.out(pan);
-    this.tone('sine', 110 + power * 40, 45, 0.12, 0.35 + power * 0.5, d);
-    this.noise('bandpass', 900, 1.2, 0.05, 0.2 + power * 0.3, d);
+    const d = this.out(pan), t = this.ctx.currentTime + (MOTION.strike ? STRIKE.sound : 0);
+    this.tone('sine', 110 + power * 40, 45, 0.12, 0.35 + power * 0.5, d, t);
+    this.noise('bandpass', 900, 1.2, 0.05, 0.2 + power * 0.3, d, t);
   }
 
   touch(pan = 0) {
