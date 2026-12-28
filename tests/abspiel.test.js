@@ -21,7 +21,7 @@ const player = (yaw, surf = 'spann') => ({ facing: { x: Math.sin(yaw), z: Math.c
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // Ein Spiel in der Ansicht: je Abspiel der kleinste Abstand Fuß–gezeigter Ball, dazu der Rückstand des gezeigten Balls 0,5 s danach.
-function play(strike, seed = 1, secs = 25) {
+function play(strike, seed = 1, secs = 40) {
   MOTION.strike = strike;
   const m = createMatch({ seed, pitch: PITCHES.rasenplatz, human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), P = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
   const kicks = [], lag = [], log = [], was = new Map();
@@ -100,11 +100,15 @@ describe('Abspiel', () => {
     expect(stepStrike(S, 0, 0, DT, true).out).toBe(true);
   });
 
-  it('im Spiel: Der Fuß ist am gezeigten Ball, nach einer halben Sekunde rollt er auf der echten Bahn; die Simulation bleibt gleich', () => {
-    const a = play(false), b = play(true), near = (r) => r.gaps.filter((g) => g < 0.06).length / r.gaps.length;
+  // Dasselbe Spiel mit Schalter aus und an, auf zwei Tests verteilt (je rund 4 s).
+  const runs = {}, run = (strike) => (runs[strike] ??= play(strike)), near = (r) => r.gaps.filter((g) => g < 0.06).length / r.gaps.length;
+  it('im Spiel: Der Fuß ist am gezeigten Ball', () => {
+    expect(run(true).gaps.length).toBeGreaterThan(8);
+    expect(near(run(true))).toBeGreaterThan(0.8);
+  });
+  it('ohne Schalter trifft er seltener; nach einer halben Sekunde rollt der Ball auf der echten Bahn, die Simulation bleibt gleich', () => {
+    const a = run(false), b = run(true);
     expect(b.log).toEqual(a.log);
-    expect(b.gaps.length).toBeGreaterThan(6);
-    expect(near(b)).toBeGreaterThan(0.8);
     expect(near(b)).toBeGreaterThan(near(a) + 0.2);
     expect(Math.max(...b.lag)).toBeLessThan(Math.max(...a.lag) + 0.05);
   });

@@ -1159,7 +1159,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        der Halle) kein Anlauf. Offen: Die Pause vor dem Elfmeter ist 1,8 s kurz, längere Rituale bräuchten mehr (ändert die Spielzeit, Nutzerentscheid).
     d. **Ballkontakte:** Annahme mit Brust, Oberschenkel, Sohle und Innenseite, Mitnahme in den Lauf, Abschirmen, Hacke, Direktpass,
        Flugkopfball, Seitfallzieher; der Fuß trifft den Ball wirklich (Kontaktpunkt wie beim Standfuß berechnet).
-       **Abspiel** gebaut 2026-12-28, Schalter `MOTION.strike` aus (`render/player/strike.js`; nur Darstellung, Spiel bitgleich): Die Simulation
+       **Abspiel** 2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.strike`, `render/player/strike.js`; nur Darstellung, Spiel bitgleich): Die Simulation
        spielt den Ball meist sofort und dreht den Spieler im selben Bild zum Ziel; man sah den Fuß neben dem Ball und die Figur sprang herum.
        Jetzt dreht sie sich, holt mit gebeugtem Knie aus und schwingt durch (0,07 bis 0,12 s), der gezeigte Ball wartet so lange am Fuß und
        holt seine Bahn in 0,25 s ein. Der Schuss klingt 0,09 s später: Mehr als 45 ms zu früher Ton fällt auf ([ITU-R BT.1359-1](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf)).
@@ -1195,7 +1195,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Schalter: Der Ball rollt nach dem Abpfiff aus, statt mitten im Rollen stehen zu bleiben (vorher in 23 von 24 Spielen).
        Offen: Trinken und Wasser über den Kopf, Einlaufen, Seitenwahl, Mannschaftskreis.
     i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Zuschauer mit Wellen, Schals und Enttäuschung (Balljungen: Punkt 80).
-       Gebaut 2026-12-28, Schalter `MOTION.edge` aus (render/edge.js, crowd.js). **Trainer:** vier Typen, fest je Verein (ruhig 30 %, dirigent 30 %,
+       2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.edge`, render/edge.js, crowd.js). **Trainer:** vier Typen, fest je Verein (ruhig 30 %, dirigent 30 %,
        antreiber 25 %, tobend 15 %); meist sehen sie zu, dazwischen Anweisungen (Smith & Cushion 2006, PubMed 16492600), sie gehen bis 1 m auf und
        ab und reagieren je Typ. **Bank:** eigenes Tor – alle springen auf, Gegentor – ein Teil sinkt zusammen, dazu Chancen und Pfiffe.
        **Zuschauer:** Schals hoch zum Anpfiff und nach dem Sieg (nur wer einen trägt), nach Gegentor und Niederlage Hände an den Kopf, dann
