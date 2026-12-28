@@ -14,6 +14,7 @@ import { BACKSTEP, bodyYaw } from './player/heading.js';
 import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
 import { newSave, planSave } from './player/save.js';
+import { DRIVE } from './player/drive.js';
 import { newTackle, planTackle } from './player/tackle.js';
 import { assistantsOn, fourthOn } from '../sim/officials.js';
 import { screenSpot, varOn } from '../sim/var.js';
@@ -161,6 +162,12 @@ export function bodyLean(m, p, yaw, dt, o) {
   m.accS = (m.accS ?? 0) + (ax * cy - az * sy - (m.accS ?? 0)) * k;
   o.lean = BODY_SIM.leanK * Math.atan(deadZone(m.accF) / GRAV);
   o.roll = -BODY_SIM.leanK * Math.atan(deadZone(m.accS) / GRAV);
+  // Für drive.js in Feldrichtung geglättet und erst dann gedreht: Bei schnellen Wendungen zeigte die Neigung sonst in die falsche Richtung.
+  const q = Math.min(1, dt * DRIVE.rate), A = (m.acc ??= { x: 0, z: 0 });
+  (A.x += (ax - A.x) * q), (A.z += (az - A.z) * q);
+  const a = Math.hypot(A.x, A.z), g = a > BODY_SIM.leanDz ? (1 - BODY_SIM.leanDz / a) / GRAV : 0;
+  (o.ax = (A.x * cy - A.z * sy) * g), (o.az = (A.x * sy + A.z * cy) * g);
+  if (MOTION.drive) (o.lean = Math.atan(o.az) * (o.az > 0 ? DRIVE.front : DRIVE.back)), (o.roll = -Math.atan(o.ax) * DRIVE.side);
 }
 
 export class MatchView {
@@ -1320,8 +1327,7 @@ export class MatchView {
       o.reach = MOTION.touch ? this.receive(p, m, match, angle, dt) : null;
       if (m.misc && (m.misc.t += dt / MISC_T) >= 1) m.misc = null;
       o.misc = p.state === 'normal' ? m.misc : null;
-      o.lean = 0;
-      o.roll = 0;
+      o.lean = o.roll = o.ax = o.az = 0;
       if (BODY_SIM.lean) bodyLean(m, p, angle, dt, o);
       const wsp = match.setPiece;
       // Über die Grätsche springen (reactions.js slideDodger): der Grätschende merkt sich den Ausweichenden, der hüpft HOP_T s lang.

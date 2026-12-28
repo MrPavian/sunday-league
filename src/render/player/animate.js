@@ -1,12 +1,13 @@
 import { paintTile } from './atlas.js';
 import { HIDDEN } from './bones.js';
+import { DRIVE, planDrive } from './drive.js';
 import { gestureLayer, celebrateLayer } from './gestures.js';
 import { groundLayer } from './ground.js';
 import { headerAim, headerDip, headerTurn } from './header.js';
 import { catchPose, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDuckLayer, keeperFumbleLayer, keeperJumpLayer, keeperPunchLayer, keeperReadyLayer, keeperThrowLayer } from './keeper.js';
 import { setFace } from './model.js';
 import { MOTION } from './motion.js';
-import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
+import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
 import { plantKick, reachFoot } from './stride.js';
 import { savePose } from './save.js';
 import { downPose, lie, pokePose, slidePose } from './tackle.js';
@@ -304,13 +305,17 @@ function fooledLayer(st) {
 const duelTurn = (dir) => Math.max(-0.7, Math.min(0.7, dir - (dir >= 0 ? 1.5708 : -1.5708)));
 
 // Hüfte verstellen, bevor die Füße aufsetzen (MOTION.touch, poses.js locomotion): Zweikampf, Rempler und Kurvenlage wie in den Schichten.
-function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save) {
+function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az) {
   const d = duel > 0 && !dive ? duel : 0, h = hit && !dive ? Math.sin(Math.min(1, hit.t) * Math.PI) : 0, on = MOTION.touch && state === 'normal';
   model.hipY = on ? (0.06 + 0.03 * duelPush) * d + 0.03 * h : 0;
   model.hipTurn = on ? -0.3 * duelTurn(duelDir) * d - (h ? 0.12 * h * hit.side : 0) : 0;
   model.hipRoll = on ? 0.4 * roll : 0;
   model.hipX = head?.sx ?? 0;
   model.hipZ = head?.sz ?? 0;
+  if (MOTION.drive) {
+    const run = state === 'normal' && !dive && !save?.up, D = planDrive(model, run ? ax : 0, run ? az : 0);
+    (model.hipX -= D.x * DRIVE.hip), (model.hipZ -= D.z * DRIVE.hip), (model.hipY += D.dip);
+  }
   if (save) (model.hipX += save.sx), (model.hipZ += save.sz), (model.hipY += save.dip);
   if (tackle?.w) (model.hipX += tackle.sx), (model.hipZ += tackle.sz), (model.hipY += tackle.dip);
   if (head) (model.hipY += headerDip(head)), (model.hipTurn += headerTurn(head));
@@ -482,6 +487,7 @@ function foulLayer(st) {
       foulActPose(bn, act, actT, actS, actVr);
       st.face = 'effort';
     }
+    if (MOTION.drive && spec[2] === 0 && spec[1] !== 'air' && !model.fp?.idle) keepLegs(model, base); // im Lauf taumelt nur der Oberkörper
     mixPose(model, base, actW);
   }
   st.actGround = actGround;
@@ -553,7 +559,7 @@ const st = {};
 // nach rechts), duelShield 0…1 (Ball abschirmen: Rücken zum Gegner) und duelPush 0…1 (Kontakt: kurzer Stoß).
 // Fouls: act (Name der Pose, ACTS), actT (Sekunden seit dem Foul), actS (Seite ±1), actVr (Variation 0…1, nie Zufall), actW (Überblendung 0…1);
 // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
-export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, tackle = null, save = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, misc = null }) {
+export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, tackle = null, save = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, ax = 0, az = 0, misc = null }) {
   const bn = model.bones;
   resetPose(model);
   model.bones.hood.scale.setScalar(HIDDEN);
@@ -561,7 +567,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
   model.calm = state === 'normal' && !act && !dive && !(slideT >= 0) ? Math.min(1, (model.calm ?? 1) + dt / 0.3) : 0;
   const busy = gesture || kickPrep > 0 || kickAnim > 0; // Geste oder Schuss: Gewicht wieder in die Mitte, nur die Füße bleiben stehen
   model.own = Math.max(0, Math.min(1, (model.own ?? (busy ? 0 : 1)) + (busy ? -dt / 0.12 : dt / 0.3)));
-  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save);
+  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az);
   const s = locomotion(model, speed, dt, carry, alert);
   st.model = model;
   st.bn = bn;

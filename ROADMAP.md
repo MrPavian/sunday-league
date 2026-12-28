@@ -1080,7 +1080,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
     ✅ **Zweiter Baustein 2026-12-28 – eingeschaltet (`MOTION` in `render/player/motion.js`, Nutzer-OK „Ja weiter“)**: `run`, `kick`, `stand`, `smooth`,
-    `touch`, `head`, dann `tackle` und `save` (Nutzer-OK „Ja“). Mängelliste, gemessen:
+    `touch`, `head`, dann `tackle` und `save` (Nutzer-OK „Ja“). `drive` ist gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
 
     | Mangel | vorher | neu | Teil |
     |---|---|---|---|
@@ -1100,6 +1100,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Parade: Ball stoppt oder lenkt ab, bevor eine Hand da ist (38 Paraden, sieben Spiele) | Lücke im Median Rasenplatz 0,55–0,87 m, Großfeld 1,9–2,3 m | gefangen 1–7 cm, abgewehrt 11–22 cm (ein halbes Bild Ballflug) | `save` |
     | Parade: Hechtsprung beginnt erst bei der Berührung (Hüfte) | bis 8–10 m/s, einmal 19 | Absprung 0,13–0,4 s vorher, Wurfparabel, meist 3–6 m/s | `save` |
     | Parade: Langsamer Ball (unter 5 m/s) oder zweiter Ball direkt danach | – | zwei von 20 auf dem Großfeld noch wie vorher, offen | – |
+    | Antritt, Kurve: Füße stehen immer unter der Hüfte, nur der Oberkörper neigt sich (Rasenplatz, Großfeld, je 60 s; nötig wären rund 50 cm) | Antritt 5 cm dahinter, Kurve 1 cm auf der falschen Seite | Antritt 26 cm dahinter, Kurve 25 cm außen, Hüfte 5–6 cm tiefer, erste Schritte schneller | `drive` |
+    | Bremsen: Füße hinten statt vorn, gebremst wird im Mittel nur 0,16 s | 6–7 cm auf der falschen Seite | 13–15 cm davor, Oberkörper fast aufrecht | `drive` |
+    | Taumeln nach einem Rempler: Beine starr, die Figur gleitet mit 4–7 m/s über den Rasen | Standfuß gleitet mit bis zu 10 m/s | läuft weiter, nur der Oberkörper taumelt | `drive` |
     | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
 
     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
@@ -1110,8 +1113,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     aus der Simulation, Steigen und Fallen mit 9,81 m/s², Neigung und Knietiefe Spielwerte. Grätsche:
     Rutschlage und Zeiten sind Spielwerte, die Fallzeit ist hergeleitet (freier Fall). Parade:
     Reichweite und Regeln aus der Simulation (`handReach`), der sichtbare Ball fliegt bis zu den Händen weiter; Vorlauf und Haltung sind
-    Spielwerte, die Flugbahn ist hergeleitet (Wurfparabel). Elfmeterschießen und Fußabwehr bleiben wie vorher. Danach:
-    Antritt/Bremsen/Drehen, Sprint, Jubel, Schiri, Trainer.
+    Spielwerte, die Flugbahn ist hergeleitet (Wurfparabel). Elfmeterschießen und Fußabwehr bleiben wie vorher. Antritt und Bremsen:
+    Abstand der Füße hergeleitet (h · a / g), höchstens 0,34 m; 1,82 Schrittpaare je s und Kontaktzeit nach Murphy u. a. 2003 (PMC3963247),
+    Fuß vor dem Körper beim Bremsen nach Harper u. a. 2022 (PMC9474351), Neigung Spielwert. Danach:
+    Sprint, Jubel, Schiri, Trainer.
 
 **D – Zum Schluss**
 15. **Test auf einem echten Android-Gerät** (durch den Nutzer): Bildrate, Akku, Touch-Ziele, Ton und Sprachausgabe; Mängelliste

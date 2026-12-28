@@ -318,6 +318,54 @@ describe('Natürlichere Bewegungen', () => {
     expect(pose(b)).toEqual(pose(a));
   });
 
+  // Beschleunigung as/af (rechts, vorn; m/s²) wie im Spiel geglättet, turn = Drehung (rad/s); → Fuß am Boden vor/rechts der Hüfte (m, Mittel),
+  // größtes Rutschen des Standfußes (m/s), kleinste Höhe des Schwungbeins in der Mitte des Schwungs (m). act: Taumeln nach einem Rempler.
+  function drive({ v, as = 0, af = 0, turn = 0, to = null, act = null }) {
+    let fz = 0, fx = 0, n = 0, slip = 0, low = 1;
+    for (let ph = 0; ph < 6; ph++) {
+      const m = createPlayerModel(look, kit), g = m.group, A = { x: 0, z: 0 };
+      let speed = v, last = null, stood = [];
+      for (let i = -60 - 3 * ph; i < 42; i++) {
+        const go = i >= 0 && !(to != null && (af > 0 ? speed >= to : speed <= to));
+        if (go) speed += af / 60;
+        A.x += ((go ? as : 0) / 9.81 - A.x) * 0.13;
+        A.z += ((go ? af : 0) / 9.81 - A.z) * 0.13;
+        if (i >= 0) g.rotation.y += turn / 60;
+        g.position.x += (Math.sin(g.rotation.y) * speed) / 60;
+        g.position.z += (Math.cos(g.rotation.y) * speed) / 60;
+        animatePlayer(m, { ...base, speed, ax: A.x, az: A.z, ...(act && i >= 0 ? { act, actT: i / 60, actW: 1 } : {}) });
+        g.updateMatrixWorld(true);
+        const now = ['L', 'R'].map((q) => [point(m, q, -0.085), point(m, q, 0.21)]), h = m.bones.hips.getWorldPosition(new THREE.Vector3()), c = Math.cos(g.rotation.y), k = Math.sin(g.rotation.y);
+        now.forEach(([a, b], q) => {
+          const L = m.fp[q ? 'R' : 'L'], on = L.on && stood[q];
+          stood[q] = L.on;
+          if (i > 0 && !L.on && !m.fp.idle && L.pr > 4 && L.pr < 5.2) low = Math.min(low, a.y, b.y);
+          if (Math.min(a.y, b.y) > 0.02) return;
+          const dx = (a.x + b.x) / 2 - h.x, dz = (a.z + b.z) / 2 - h.z;
+          if (go && i > 9) (fx += dx * c - dz * k), (fz += dx * k + dz * c), n++;
+          const d = last?.[q].map((o, e) => (o.y < 0.012 && now[q][e].y < 0.012 ? o.distanceTo(now[q][e]) : 9));
+          if (i > 0 && on && d && Math.min(...d) < 9) slip = Math.max(slip, Math.min(...d) * 60);
+        });
+        last = now;
+      }
+    }
+    return { fx: fx / n, fz: fz / n, slip, low };
+  }
+
+  it('drive: Beim Antritt stehen die Füße hinter dem Körper, beim Bremsen davor, in der Kurve außen', () => {
+    MOTION.drive = true;
+    const go = drive({ v: 0, af: 6.3, to: 6 }), stop = drive({ v: 6, af: -8.5, to: 0.8 }), bend = drive({ v: 5.5, as: 7, turn: 1.27 });
+    expect(go.fz).toBeLessThan(-0.15); // vorher −0,03 m
+    expect(stop.fz).toBeGreaterThan(0.1); // vorher −0,07 m
+    expect(bend.fx).toBeLessThan(-0.2); // Kurve nach rechts: Füße links
+    for (const r of [go, stop, bend]) (expect(r.slip).toBeLessThan(0.5), expect(r.low).toBeGreaterThan(0.01));
+  });
+
+  it('drive: Wer im Lauf taumelt, läuft weiter, statt über den Rasen zu gleiten', () => {
+    MOTION.drive = true;
+    for (const act of ['taumelSeite', 'taumelRueck', 'taumelVorn']) expect(drive({ v: 5, act }).slip, act).toBeLessThan(0.5); // vorher bis 10 m/s
+  });
+
   it('smooth: Die Laufbewegung hält keine Pose mehr fest', () => {
     const held = (on) => {
       MOTION.smooth = on;
