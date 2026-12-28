@@ -389,6 +389,7 @@ kbd {
 .mini li { display: flex; justify-content: space-between; counter-increment: pos; }
 .mini li::before { content: counter(pos) '.'; width: 22px; }
 .mini li span { flex: 1; }
+.mini li.gap { border-top: 2px dotted currentColor; }
 .round { margin-bottom: 8px; font-size: 13px; }
 .round h4 { margin: 0 0 2px; font-size: 14px; }
 .round p { margin: 0; display: flex; justify-content: space-between; }
@@ -1771,6 +1772,13 @@ line.tb-chalk { stroke-width: 1; }
 .pin-sheet table.league th { color: rgba(42, 38, 32, 0.8); opacity: 1; }
 .pin-sheet table.league tr.mine td, .pin-sheet table.league tr.mine td b { color: var(--paper-ink); }
 .pin-sheet table.league tr.mine td { background: linear-gradient(transparent 12%, rgba(255, 225, 77, 0.75) 12% 88%, transparent 88%); }
+/* Auf- und Abstiegsplätze, 1. Liga: Plätze im Europapokal (Farbbalken vor dem Platz, Legende unter der Tabelle) */
+.zone { --z: transparent; }
+.pin-sheet table.league td.zone { box-shadow: inset 5px 0 0 var(--z); }
+.z-up { --z: #2e8b3a; } .z-playUp { --z: #9ccf6a; } .z-playDown { --z: #e8a33a; } .z-down { --z: #c8352f; }
+.z-eu1 { --z: #2f6fb5; } .z-eu2 { --z: #e8742a; } .z-eu3 { --z: #1f8a8a; }
+.zone-legend { display: flex; flex-wrap: wrap; gap: 2px var(--s3); }
+.zone-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 5px; background: var(--z); }
 .pin-sheet .club-cell { padding: 0; }
 .club-panel .pin-sheet button.tbl-club { display: flex; align-items: center; gap: 6px; width: 100%; min-height: var(--touch-min); padding: 0 6px; text-align: left; color: var(--paper-ink); background: transparent; border: 0; box-shadow: none; text-shadow: none; }
 .club-panel .pin-sheet button.tbl-club[aria-expanded='true'] { text-decoration: underline; text-decoration-color: var(--marker-red); }
@@ -1837,7 +1845,8 @@ line.tb-chalk { stroke-width: 1; }
 .settings-panel .nb-page .hint { color: rgba(42, 38, 32, 0.8); opacity: 1; }
 .settings-panel .nb-page .keys span, .settings-panel .nb-page .half-grid span, .settings-panel .nb-page .half-grid b { color: var(--paper-ink); }
 
-@media (max-width: 720px) { .pin-sheet { padding-left: var(--s2); padding-right: var(--s2); } .pin-sheet table.league td, .pin-sheet table.league th { padding-left: 3px; padding-right: 3px; } }
+@media (max-width: 720px) { .pin-sheet { padding-left: var(--s2); padding-right: var(--s2); } .pin-sheet table.league td, .pin-sheet table.league th { padding-left: 3px; padding-right: 3px; } .pin-sheet table.league td.zone { padding-left: 8px; } .pin-sheet .club-cell { width: 100%; } .club-panel .pin-sheet button.tbl-club { padding: 0 2px; font-size: 13px; } .tbl-club svg { flex: none; } .tbl-club span { hyphens: auto; overflow-wrap: anywhere; } } /* lange Vereinsnamen trennen, sonst fallen die Punkte aus dem Blatt */
+@media (max-width: 340px) { .pin-sheet table.league th:nth-child(7), .pin-sheet table.league td:nth-child(7) { display: none; } } /* sehr schmal: Name vor Tore */
 /* Trainer-Modus: unten liegen „Weiter/Menü" – die Zeitung lässt darüber Platz, damit Blättern erreichbar bleibt */
 body.manager #end { padding-bottom: 84px; }
 

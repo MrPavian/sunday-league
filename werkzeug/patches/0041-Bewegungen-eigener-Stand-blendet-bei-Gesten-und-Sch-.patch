@@ -1,7 +1,7 @@
 From 99c2b2021c34cd2ef986910561e448b42def2cc7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 14:52:11 +0000
-Subject: [PATCH 41/41] =?UTF-8?q?Bewegungen:=20eigener=20Stand=20blendet?=
+Subject: [PATCH 41/42] =?UTF-8?q?Bewegungen:=20eigener=20Stand=20blendet?=
  =?UTF-8?q?=20bei=20Gesten=20und=20Sch=C3=BCssen=20aus?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

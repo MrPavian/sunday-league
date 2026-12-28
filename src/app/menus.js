@@ -103,7 +103,7 @@ export function createMenus(ctx) {
             }
           }
           if (key === 'leaguesize') {
-            ctx.leagueSize = Number(value) === 6 ? 6 : 8;
+            ctx.leagueSize = Number(value);
             remember('sunday-league:leaguesize', String(ctx.leagueSize));
             if (ctx.career) {
               // Laufende Karriere: gilt ab der nächsten Saison.

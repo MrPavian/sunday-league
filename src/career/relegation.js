@@ -9,15 +9,16 @@ import { PITCHES } from '../sim/pitch.js';
 import { shootoutScore } from '../sim/shootout.js';
 import { subRuleFor } from '../sim/squad.js';
 import { LEAGUES, maxLevel } from './clubs.js';
-import { championWaives, promotionBlock } from './license.js';
-import { humanClub, proMap, resolveKits, simulateSync, squadPicker, SQUAD_SHAPES, table, takenIndices, teamForMatch } from './career.js';
+import { championWaives, cpuWaives, promotionBlock } from './license.js';
+import { getPool, humanClub, proMap, resolveKits, simulateSync, squadPicker, SQUAD_SHAPES, table, takenIndices, teamForMatch } from './career.js';
 import { adjustMood } from './events.js';
 import { applyWeather, rollWeather } from './weather.js';
 import { coachAway, isCoach } from './personal.js';
 import { isBanned } from './suspensions.js';
 import { chronicle } from './sagas.js';
-import { membersOf } from './pyramid.js';
+import { membersOf, simTable, tierPower } from './pyramid.js';
 import { applyReferee, recordReferee } from './referees.js';
+import { isReal, zones } from './realleagues.js';
 import { addRivalry, PLAYOFF } from './rivals.js';
 import { leagueTitle } from './verband.js';
 
@@ -29,21 +30,34 @@ export function relegationNeeded(career) {
   const rows = table(career);
   const pos = rows.findIndex((r) => r.club.human) + 1;
   // Profiligen (license.js): Verzichtet der Meister, steigt der Zweite direkt auf; ohne Zulassung oder bei Verzicht keine Relegation.
-  if (pos === 2 && level < maxLevel(career) && !championWaives(career, rows) && !promotionBlock(career)) return { kind: 'up', level, other: level + 1 };
-  if (pos === rows.length - 1 && level > 1) return { kind: 'stay', level, other: level - 1 };
+  const z = zones(career);
+  if (pos === z.playUp && level < maxLevel(career) && !championWaives(career, rows) && !promotionBlock(career)) return { kind: 'up', level, other: level + 1 };
+  if (pos === z.playDown) return { kind: 'stay', level, other: level - 1 };
   return null;
 }
 
 export const relegationOf = (career) => (career.relegation?.season === career.season ? career.relegation : null);
+
+// Gegner in echter Ligagröße: der Verein auf dem Relegationsplatz der anderen Liga (dieselbe Tabelle, nach der am Saisonende auf- und
+// abgestiegen wird – pyramid.js simTable). Kurze Saison: wie bisher der schwächste oben bzw. der stärkste unten.
+function opponentFor(career, need) {
+  const members = membersOf(career, need.other); // aktuelle Vereinsliste (pyramid.js)
+  if (isReal(career)) {
+    const z = zones(career, need.other);
+    const order = simTable(career, need.other, getPool());
+    const id = need.kind === 'up' ? order[z.playDown - 1] : order.filter((x, i) => i > 0 || !cpuWaives(career, need.other, x))[z.playUp - 1];
+    return members.find((d) => d.id === id);
+  }
+  const sorted = [...members].sort((a, b) => tierPower(a) - tierPower(b));
+  return need.kind === 'up' ? sorted[0] : sorted[sorted.length - 1];
+}
 
 // Gegner anlegen: beim Aufstiegsspiel der schwächste Verein der Liga darüber
 // (der „Vorletzte"), beim Klassenerhalt der stärkste von unten (der „Zweite").
 export function startRelegation(career) {
   const need = relegationNeeded(career);
   if (!need || relegationOf(career)) return relegationOf(career);
-  const strength = (c) => (c.tiers.stark ?? 0) + 2 * (c.tiers.dorfstar ?? 0) + 3 * (c.tiers.superstar ?? 0) + 0.5 * (c.tiers.gut ?? 0);
-  const sorted = [...membersOf(career, need.other)].sort((a, b) => strength(a) - strength(b)); // aktuelle Vereinsliste (pyramid.js)
-  const def = need.kind === 'up' ? sorted[0] : sorted[sorted.length - 1];
+  const def = opponentFor(career, need);
   const rng = createRng((career.seed * 977 + career.season * 31) >>> 0);
   const used = takenIndices(career); // auch Alte Herren, Nachbarligen, Pokalgäste
   const squad = squadPicker(rng, used, (career.strength ?? 1) >= 3 ? need.other : null, proMap(career))(def.tiers, SQUAD_SHAPES[LEAGUES[Math.max(need.level, need.other)].squadShape]);

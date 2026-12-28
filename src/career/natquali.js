@@ -82,8 +82,9 @@ export function windowRounds(c) {
       for (let k = from; k < half; k++) if (month(k) >= want) { r = k; break; }
       if (r == null && from < half) r = from;
     } else {
-      // März: vor dem zweiten Spieltag nach der Winterpause.
+      // März: vor dem zweiten Spieltag nach der Winterpause (lange Saison: vor dem ersten im März).
       r = half + 1 < n ? half + 1 : null;
+      while (r != null && r < n - 1 && month(r) < 3) r++;
     }
     out.push(r == null ? null : { round: r, days: w.days });
     if (r != null) from = r + 1;

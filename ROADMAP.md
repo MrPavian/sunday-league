@@ -1224,6 +1224,21 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     f. **Technik:** wie der Betreuerstab als Teil der Zuschauer-Figuren (`crowd.js`, kein zusätzlicher Zeichenaufruf), Grafik-Budget je Platz bleibt,
        auf schwachen Handys weniger Leute. Niemand steht im Weg: Abstand zu Assistenten, Aufwärmbahnen, Bänken und Werbebanden prüfen.
     Nimmt die offenen Balljungen aus 57 (Teil 4) und 74 i auf.
+81. **Echte Ligagrößen und Ligavereine im Bundespokal** (L, Nutzerwunsch 2026-12-28) ✅ **2026-12-28**, Regeln, Vereine und Quellen in
+    `src/career/realleagues.js`:
+    a. **Vereine:** Freizeitliga 10, Kreisklasse C bis Verbandsliga 16, Oberliga und Regionalliga 18, 3. Liga 20, 2. und 1. Liga 18
+       (77 neue erfundene Vereine). Auf- und Abstieg mit Relegation an jeder Grenze wie in echt; Gegner in der Relegation ist der
+       Verein auf dem Platz in der anderen Liga. Voreinstellung für neue Karrieren; 8 und 6 Vereine (kurze Saison) bleiben wählbar,
+       laufende Karrieren wechseln über die Einstellung zur nächsten Saison.
+    b. **Schnellspiele** (`quickmatch.js`): je Spieltag drei fremde Spiele voll gerechnet (zuerst die der nächsten Gegner), der Rest nach
+       einem Modell, an 2000 vollen Spielen eingemessen (Tore, Heimvorteil, Außenseiter, Streuung, Torschützen, Wechsel).
+    c. **Bundespokal:** alle Vereine der 1. und 2. Liga, vier aus der 3. Liga, dazu Amateure; ein Gegner aus der eigenen Liga spielt mit
+       seinem Kader. Die Schonung der Profis richtet sich nach dem Gegner – vorher waren sie gegen Drittligisten schwächer als diese.
+    d. **Kalender und Europapokal:** 30 bis 38 Spieltage von August bis Mai mit Winterpause, Termine unter der Woche; mit 18 Vereinen
+       Plätze 1–4, 5 und 6, der Platz des Pokalsiegers zählt auch, wenn ein anderer Verein gewinnt.
+    e. **Was am Tabellenplatz hängt:** Saisonziele, Rückhalt im Vorstand (über die Saison so stark wie bisher), Duelle oben und unten,
+       Sponsoren, Saisonende, Relegation; Tabelle mit farbigen Auf- und Abstiegsplätzen.
+    f. **Behoben:** Nach einem Vereinswechsel hatte eine Liga einen Verein zu wenig.
 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
     Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten
@@ -1271,8 +1286,8 @@ Aus den „Offen“-Vermerken des Archivs übernommen. Was durch spätere Arbeit
 Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 
 **Trainer und Verein**
-- Privatleben (11.17 Punkt 17): ~~eigenes Kind im Nachwuchs als Ereignis, Presse-Meldungen zu Käufen~~ ✅ 2026-12-28 (Bank, Endspiel, Aufhören; `privat.js`).
-  Offen: Patchwork-Familie, Besitz in 3D
+- Privatleben (11.17 Punkt 17): ~~eigenes Kind im Nachwuchs als Ereignis, Presse-Meldungen zu Käufen~~ ✅ 2026-12-28 (Bank, Endspiel, Aufhören; `privat.js`),
+  ~~Patchwork-Familie~~ ✅ 2026-12-28 (Kind des neuen Partners, Wochenende mit den eigenen Kindern nach einer Trennung). Offen: Besitz in 3D
   (Auto auf dem Parkplatz), bessere Quellen für Gehälter unterhalb der 1. Liga.
 - ~~Vereinswechsel (11.17 Punkt 2): Anfragen von unten nach einer Entlassung mitten in der Saison~~ ✅ 2026-12-28 (die neue Liga ist genauso weit,
   ihre bisherigen Spieltage kommen aus dem Schnellmodell; `clubchange.js` `catchUp`).
@@ -1290,17 +1305,19 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 
 **Wettbewerbe und Regeln**
 - Europapokal (11.17 Punkt 13): ~~Startplatz für den Pokalsieger~~ ✅ 2026-12-28 (dazu Titelverteidiger; `europadata.js` `CUP_QUAL`, `TITLE_QUAL`).
-  Offen: Qualifikationsrunden, Klubkoeffizient für die Töpfe, Stadien und
-  Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren, Feinheiten der Prämienverteilung.
+  ~~Qualifikationsrunden~~ ✅ 2026-12-28 (echte Ligagröße: Platz 6 spielt im August Hin- und Rückspiel um die Ligaphase des dritten Wettbewerbs;
+  `europa.js` `startQuali`). Offen: Klubkoeffizient für die Töpfe, Stadien und Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren,
+  Feinheiten der Prämienverteilung.
 - Nationalteams (11.17 Punkt 14): Stimmung, ausländische Schiedsrichter; Qualifikation anderer Verbände über zwei Saisons;
   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
 - Regelwerke (11.17): höchstens neun Ersatzspieler in der 1./2. Liga (nur Sekundärquelle); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
-  Zeitstrafen unterhalb der Oberliga; Gruppenregeln der übrigen Kontinentalturniere.
-- Sommerturnier in einer eigenen Vorbereitungswoche (11.10) (prüfen).
+  ~~Zeitstrafen unterhalb der Oberliga~~ (geprüft 2026-12-28, wird nicht gebaut: 2025/26 duldet der DFB sie nur noch bei Unsportlichkeiten, nicht
+  mehr bei Fouls; Hessen hat sie deshalb abgeschafft, [hessenschau](https://www.hessenschau.de/sport/fussball/zeitstrafen-im-hessischen-fussball-wieder-abgeschafft-v1,amateurfussball-zeitstrafen-100.html)); Gruppenregeln der übrigen Kontinentalturniere.
+- ~~Sommerturnier in einer eigenen Vorbereitungswoche (11.10)~~ (geprüft 2026-12-28: läuft schon vor dem ersten Spieltag, `tournament.js` `summerCupRunning`).
 
 **Geld (nur mit Quelle)**
 - Logen und Business-Plätze, Aufpreis für Sitzplätze unterhalb der Regionalliga (bisher keine belastbaren Zahlen).
-- Ticketschnitt der 3. Liga, Lizenzgebühren (11.14); echte Ligaschnitte für die 6. und 7. Liga (11.10) (prüfen).
+- Ticketschnitt der 3. Liga, Lizenzgebühren (11.14); echte Ligaschnitte für die 6. und 7. Liga (11.10; geprüft 2026-12-28: weiter keine Quelle, Wert hergeleitet in `finances.js`).
 - Fahrtkosten der Schiedsrichter; Ausrüster-Logo auf dem Trikot (Grafik).
 
 **3D-Spiel und Darstellung**

@@ -4,6 +4,7 @@ import { createCalls } from './render/calls.js';
 import { createCameraPlan } from './render/cameraplan.js';
 import { crowdMood, MOOD } from './render/mood.js';
 import { tr } from './core/i18n.js';
+import { LEAGUE_SIZES, REAL_LEAGUE } from './career/realleagues.js';
 import * as THREE from 'three';
 import '@fontsource/pixelify-sans/400.css';
 import '@fontsource/pixelify-sans/600.css';
@@ -136,7 +137,7 @@ const title = new TitleScreen(titleRoot);
 const saveSlots = new SaveSlots(document.getElementById('saves'));
 
 let colorSafe = false;
-let leagueSize = 8; // neue Karrieren: 8 Teams, 14 Spieltage
+let leagueSize = REAL_LEAGUE; // neue Karrieren: echte Ligagrößen (career/realleagues.js)
 // Handy und Tablet: eigenes Layout (Bedienleiste, kein Tastaturhinweis). Gespielt wird immer als Trainer.
 const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 if (TOUCH) document.body.classList.add('touch');
@@ -148,7 +149,8 @@ try {
   if (localStorage.getItem('sunday-league:cupshare') === '1') MATCH.cupShare = 1;
   if (localStorage.getItem('sunday-league:pokalextra') === '1') MATCH.pokalExtra = true;
   if (['frei', 'begrenzt'].includes(localStorage.getItem('sunday-league:subs'))) MATCH.subs = localStorage.getItem('sunday-league:subs');
-  if (localStorage.getItem('sunday-league:leaguesize') === '6') leagueSize = 6;
+  const size = Number(localStorage.getItem('sunday-league:leaguesize'));
+  if (LEAGUE_SIZES.includes(size)) leagueSize = size;
 } catch {
   // egal
 }

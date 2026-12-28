@@ -17,7 +17,7 @@ import { first, outcome, sitOut } from './outcomes.js';
 import { lateOr } from './spielbericht.js';
 import { adjustEnergy } from './personal.js';
 import { setRelation } from './relations.js';
-import { GOALS, targetPos } from './board.js';
+import { farAbove, goalName, targetPos } from './board.js';
 import { POKALE, pokalOf } from './pokal.js';
 import { isBanned } from './suspensions.js';
 import { doneThisSeason, dueLink, followUp, hurt, level, local, neighbors, opponentName, rounds, some, squad, startChain, supporters, team } from './localevents.js';
@@ -473,23 +473,23 @@ export const PHASE_EVENTS = {
   ziel_nachverhandeln: local('ziel_nachverhandeln', {
     weight: 8,
     needs: (c) => (phase(c) === 0 && c.round >= 1 && goalLive(c) && !c.goal.mid && !doneThisSeason(c, 'ziel_nachverhandeln') ? { type: c.goal.type } : null),
-    text: (c, ctx) => tr(`Vorstand Erwin hat das Saisonziel „${GOALS[ctx.type].name}" ausgegeben und fragt jetzt am Vereinsheim nach, wie ihr es seht. „Ich bin offen. Nicht unbedingt für Änderungen, aber offen."`, `Chairman Erwin has set the season target "${GOALS[ctx.type].name}" and now asks at the clubhouse how you see it. "I am open. Not necessarily to changes, but open."`),
+    text: (c, ctx) => tr(`Vorstand Erwin hat das Saisonziel „${goalName(c, ctx.type)}" ausgegeben und fragt jetzt am Vereinsheim nach, wie ihr es seht. „Ich bin offen. Nicht unbedingt für Änderungen, aber offen."`, `Chairman Erwin has set the season target "${goalName(c, ctx.type)}" and now asks at the clubhouse how you see it. "I am open. Not necessarily to changes, but open."`),
     options: [
       {
         label: tr('Mehr wagen: Ziel eine Stufe höher', 'Dare more: target one step higher'),
         effect: outcome([
-          { w: 3, if: (c) => goalType(c) !== 'aufstieg', run: (c) => (shiftGoal(c, 1), adjustMood(c, 0.06), tr(`Neues Ziel: ${GOALS[c.goal.type].name}. Erwin klopft dir auf die Schulter. „Dann sind wir uns einig. Ich schreibe es auf einen Bierdeckel."`, `New target: ${GOALS[c.goal.type].name}. Erwin pats you on the shoulder. "Then we agree. I will write it on a beer mat."`)) },
-          { w: 1.5, if: (c) => goalType(c) !== 'aufstieg', run: (c) => (shiftGoal(c, 1), team(c, 0.08), tr(`Neues Ziel: ${GOALS[c.goal.type].name}. Die Mannschaft liest es am Schwarzen Brett und steht am nächsten Training eine halbe Stunde früher da.`, `New target: ${GOALS[c.goal.type].name}. The squad read it on the notice board and arrive half an hour early at the next training.`)) },
-          { w: 1, if: (c) => goalType(c) !== 'aufstieg', run: (c) => (shiftGoal(c, 1), adjustMood(c, -0.04), tr(`Neues Ziel: ${GOALS[c.goal.type].name}. Ein Verteidiger murmelt: „Wer hat das beschlossen?" Erwin: „Der, der morgen früh aufsteht."`, `New target: ${GOALS[c.goal.type].name}. A defender mumbles: "Who decided that?" Erwin: "The one who gets up early tomorrow."`)) },
+          { w: 3, if: (c) => goalType(c) !== 'aufstieg', run: (c) => (shiftGoal(c, 1), adjustMood(c, 0.06), tr(`Neues Ziel: ${goalName(c, c.goal.type)}. Erwin klopft dir auf die Schulter. „Dann sind wir uns einig. Ich schreibe es auf einen Bierdeckel."`, `New target: ${goalName(c, c.goal.type)}. Erwin pats you on the shoulder. "Then we agree. I will write it on a beer mat."`)) },
+          { w: 1.5, if: (c) => goalType(c) !== 'aufstieg', run: (c) => (shiftGoal(c, 1), team(c, 0.08), tr(`Neues Ziel: ${goalName(c, c.goal.type)}. Die Mannschaft liest es am Schwarzen Brett und steht am nächsten Training eine halbe Stunde früher da.`, `New target: ${goalName(c, c.goal.type)}. The squad read it on the notice board and arrive half an hour early at the next training.`)) },
+          { w: 1, if: (c) => goalType(c) !== 'aufstieg', run: (c) => (shiftGoal(c, 1), adjustMood(c, -0.04), tr(`Neues Ziel: ${goalName(c, c.goal.type)}. Ein Verteidiger murmelt: „Wer hat das beschlossen?" Erwin: „Der, der morgen früh aufsteht."`, `New target: ${goalName(c, c.goal.type)}. A defender mumbles: "Who decided that?" Erwin: "The one who gets up early tomorrow."`)) },
           { w: 1, if: (c) => goalType(c) === 'aufstieg', run: (c) => (adjustMood(c, 0.03), tr('Höher als der Aufstieg geht es nicht. Erwin schmunzelt: „Meisterschaft ohne Aufstieg gibt es leider nicht."', 'There is nothing higher than promotion. Erwin smiles: "A championship without promotion, sadly, does not exist."')) },
         ]),
       },
       {
         label: tr('Tiefer stapeln: Ziel eine Stufe tiefer', 'Lower the bar: target one step lower'),
         effect: outcome([
-          { w: 3, if: (c) => goalType(c) !== 'erhalt', run: (c) => (shiftGoal(c, -1), adjustMood(c, 0.03), tr(`Neues Ziel: ${GOALS[c.goal.type].name}. Die Mannschaft atmet auf. Erwin seufzt, notiert es aber.`, `New target: ${GOALS[c.goal.type].name}. The squad breathe out. Erwin sighs, but writes it down.`)) },
-          { w: 1.5, if: (c) => goalType(c) !== 'erhalt', run: (c) => (shiftGoal(c, -1), adjustMood(c, -0.04), tr(`Neues Ziel: ${GOALS[c.goal.type].name}. Der Vorstand fragt, ob du dir den Kader überhaupt angesehen hast.`, `New target: ${GOALS[c.goal.type].name}. The board asks whether you have actually looked at the squad.`)) },
-          { w: 1, if: (c) => goalType(c) !== 'erhalt', run: (c) => (shiftGoal(c, -1), book(c, tr('Vorstand: Verständnis-Spende', 'Board: donation of understanding'), 25), tr(`Neues Ziel: ${GOALS[c.goal.type].name}. Erwin zeigt Verständnis und spendet 25 € für Bälle: „Dann bitte aber auch wirklich einhalten."`, `New target: ${GOALS[c.goal.type].name}. Erwin shows understanding and donates €25 for balls: "But then please really stick to it."`)) },
+          { w: 3, if: (c) => goalType(c) !== 'erhalt', run: (c) => (shiftGoal(c, -1), adjustMood(c, 0.03), tr(`Neues Ziel: ${goalName(c, c.goal.type)}. Die Mannschaft atmet auf. Erwin seufzt, notiert es aber.`, `New target: ${goalName(c, c.goal.type)}. The squad breathe out. Erwin sighs, but writes it down.`)) },
+          { w: 1.5, if: (c) => goalType(c) !== 'erhalt', run: (c) => (shiftGoal(c, -1), adjustMood(c, -0.04), tr(`Neues Ziel: ${goalName(c, c.goal.type)}. Der Vorstand fragt, ob du dir den Kader überhaupt angesehen hast.`, `New target: ${goalName(c, c.goal.type)}. The board asks whether you have actually looked at the squad.`)) },
+          { w: 1, if: (c) => goalType(c) !== 'erhalt', run: (c) => (shiftGoal(c, -1), book(c, tr('Vorstand: Verständnis-Spende', 'Board: donation of understanding'), 25), tr(`Neues Ziel: ${goalName(c, c.goal.type)}. Erwin zeigt Verständnis und spendet 25 € für Bälle: „Dann bitte aber auch wirklich einhalten."`, `New target: ${goalName(c, c.goal.type)}. Erwin shows understanding and donates €25 for balls: "But then please really stick to it."`)) },
           { w: 1, if: (c) => goalType(c) === 'erhalt', run: (c) => (adjustMood(c, -0.02), tr('Tiefer geht es nicht. Erwin schaut dich an, als hättest du die Saison gerade abgesagt.', 'There is nothing lower. Erwin looks at you as though you had just cancelled the season.')) },
         ]),
       },
@@ -510,7 +510,7 @@ export const PHASE_EVENTS = {
       if (phase(c) !== 1 || !goalLive(c) || doneThisSeason(c, 'ziel_zwischenbilanz')) return null;
       const pos = myPos(c);
       const target = c.goal.target;
-      return { pos, state: pos <= target - 2 ? 'vorn' : pos <= target ? 'plan' : 'hinten' };
+      return { pos, state: pos <= target - farAbove(c) + 1 ? 'vorn' : pos <= target ? 'plan' : 'hinten' };
     },
     text: (c, ctx) =>
       ctx.state === 'vorn'
@@ -530,8 +530,8 @@ export const PHASE_EVENTS = {
       {
         label: tr('Mit dem Vorstand sprechen: Ziel anpassen', 'Talk to the board: adjust the target'),
         effect: outcome([
-          { w: (c, ctx) => (ctx.state === 'vorn' ? 4 : 0), if: (c) => goalType(c) !== 'aufstieg', run: (c) => (shiftGoal(c, 1), adjustMood(c, 0.07), tr(`Das Ziel wird angehoben: ${GOALS[c.goal.type].name}. Erwin schreibt es auf eine Serviette und unterschreibt zweimal.`, `The target is raised: ${GOALS[c.goal.type].name}. Erwin writes it on a napkin and signs twice.`)) },
-          { w: (c, ctx) => (ctx.state === 'hinten' ? 4 : 0), if: (c) => goalType(c) !== 'erhalt', run: (c) => (shiftGoal(c, -1), adjustMood(c, 0.03), tr(`Das Ziel wird gesenkt: ${GOALS[c.goal.type].name}. Erwin murrt, aber die Mannschaft darf wieder frei spielen.`, `The target is lowered: ${GOALS[c.goal.type].name}. Erwin grumbles, but the squad may play freely again.`)) },
+          { w: (c, ctx) => (ctx.state === 'vorn' ? 4 : 0), if: (c) => goalType(c) !== 'aufstieg', run: (c) => (shiftGoal(c, 1), adjustMood(c, 0.07), tr(`Das Ziel wird angehoben: ${goalName(c, c.goal.type)}. Erwin schreibt es auf eine Serviette und unterschreibt zweimal.`, `The target is raised: ${goalName(c, c.goal.type)}. Erwin writes it on a napkin and signs twice.`)) },
+          { w: (c, ctx) => (ctx.state === 'hinten' ? 4 : 0), if: (c) => goalType(c) !== 'erhalt', run: (c) => (shiftGoal(c, -1), adjustMood(c, 0.03), tr(`Das Ziel wird gesenkt: ${goalName(c, c.goal.type)}. Erwin murrt, aber die Mannschaft darf wieder frei spielen.`, `The target is lowered: ${goalName(c, c.goal.type)}. Erwin grumbles, but the squad may play freely again.`)) },
           { w: (c, ctx) => (ctx.state === 'plan' ? 3 : 0.5), run: (c) => (adjustMood(c, 0.02), tr('Ihr redet eine Stunde, am Ende bleibt alles, wie es ist. Gutes Gefühl trotzdem, für beide.', 'You talk for an hour, in the end everything stays as it is. A good feeling anyway, for both.')) },
         ]),
       },

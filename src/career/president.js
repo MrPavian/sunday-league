@@ -17,7 +17,7 @@ import { createRng } from '../core/rng.js';
 import { HAIR_COLORS, SKIN_TONES } from '../data/names.js';
 import { hairIndex, personIdentity, skinIndex } from '../data/origins.js';
 import { STYLE_IDS, STYLES, systemsFor } from '../sim/tactics.js';
-import { GOALS, targetPos } from './board.js';
+import { goalName, GOALS, targetPos } from './board.js';
 import { humanClub, maxSquad, nudge, playerOf, recruit, seasonOver } from './career.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
@@ -126,10 +126,10 @@ export function coachApplicants(c) {
 export const QUESTIONS = ['style', 'goal', 'wish', 'money'];
 export const questionLabel = (q) => ({ style: tr('Wie lässt du spielen?', 'How do you set the team up?'), goal: tr('Was traust du der Mannschaft zu?', 'What do you think this team can do?'), wish: tr('Was wünschst du dir vom Verein?', 'What do you want from the club?'), money: tr('Und das Gehalt?', 'And the pay?') })[q];
 
-export function interviewAnswer(cand, q) {
+export function interviewAnswer(cand, q, c = null) {
   if (q === 'style') return STYLE_ANSWER[cand.style];
   if (q === 'goal') {
-    const g = GOALS[cand.promise].name;
+    const g = c ? goalName(c, cand.promise) : GOALS[cand.promise].name;
     return cand.quality >= 0.7
       ? tr(`Mit mir: ${g}. Ich lege mich fest.`, `With me: ${g}. I will commit to that.`)
       : cand.quality >= 0.52

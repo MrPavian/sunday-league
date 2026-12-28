@@ -51,7 +51,7 @@ export class CoachHire {
     } else if (action === 'list') this.sel = null;
     else if (action === 'ask') {
       const cand = this.cands[this.sel];
-      if (!this.talk.some((x) => x.q === value)) this.talk.push({ q: value, a: interviewAnswer(cand, value) });
+      if (!this.talk.some((x) => x.q === value)) this.talk.push({ q: value, a: interviewAnswer(cand, value, this.c) });
     } else if (action === 'haggle') {
       const r = haggle(this.c, this.cands[this.sel]);
       this.cands[this.sel] = r.cand;

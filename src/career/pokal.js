@@ -11,12 +11,12 @@
 // Gespielt wird im Format des Gastgebers: Wer als Bezirksligist zum Kreisklassen-Verein muss, spielt 7 gegen 7.
 import { num, tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
-import { PRO_TARGET, slopeAt, techShare } from '../sim/niveau.js';
+import { PRO_TARGET, slopeAt, techShare, TOP_NIVEAU } from '../sim/niveau.js';
 import { createMatch, EXTRA_SHARE, MATCH, matchDuration, setVenueHome } from '../sim/match.js';
 import { BUND_PITCHES, PITCHES } from '../sim/pitch.js';
 import { shootoutScore } from '../sim/shootout.js';
 import { LEAGUES, MAX_LEVEL } from './clubs.js';
-import { humanClub, playerOf, resolveKits, seasonOver, squadPicker, SQUAD_SHAPES, takenIndices, teamForMatch } from './career.js';
+import { getPool, humanClub, playerOf, proMap, resolveKits, seasonOver, squadPicker, SQUAD_SHAPES, takenIndices, teamForMatch } from './career.js';
 import { isCoach } from './personal.js';
 import { adjustMood } from './events.js';
 import { BUND_AWAY, BUND_ERST, LEVEL_PROFI, BUND_NAME, BUND_PRIZE, BUND_PRIZE_UNIT_MAX, BUND_PRIZE_WINNER, BUND_ROUND_NAMES, BUND_SPONSOR, BUND_TEXT, BUND_VENUES, FIELD_AMATEURS, FIELD_PROS, FIELD_STRENGTH, OBERLIGA, PROFI_ATTRS, PROFI_KLASSEN, PROFIS } from './bundespokal.js';
@@ -28,7 +28,7 @@ import { book, homeUnit, matchFinances } from './finances.js';
 import { chronicle, yearOf } from './sagas.js';
 import { adjustRel, shirtSponsor } from './sponsors.js';
 import { applyWeather } from './weather.js';
-import { membersOf } from './pyramid.js';
+import { defStrength, membersOf, tierPower } from './pyramid.js';
 import { CUP_QUAL, EURO_KINDS, EURO_NAMES } from './europadata.js';
 import { advanceEuro, euroHumanTie, euroWhen, prepareEuroMatch, recordEuroResult, slotName } from './europa.js';
 
@@ -175,19 +175,35 @@ export function bundDraw(c, cup) {
     const amas = alive.filter((f) => f.klass === 'amateur');
     const pool = (c.level ?? 1) >= LEVEL_PROFI && r <= 1 && amas.length ? amas : pros.some((f) => f.klass === want) ? pros.filter((f) => f.klass === want) : pros.length ? pros : alive;
     const f = rng.pick(pool);
-    klass = PROFI_KLASSEN[f.klass] ?? { level: OBERLIGA_LEVEL, boost: 0, tiers: OBERLIGA[0].tiers };
-    const known = PROFIS.find((x) => x.id === f.id);
-    def = { ...(known ?? { id: f.id, name: f.name, short: f.short, kit: fieldKit(f.id), keeperKit: { shirt: 0xe0b020, shorts: 0x1c1c1c, socks: 0xe0b020 } }), tiers: klass.tiers, fieldId: f.id };
+    // Gegner aus der eigenen Liga: der Verein selbst mit seinem Kader, kein Gast.
+    const rival = c.clubs.find((x) => x.id === f.id);
+    if (rival) {
+      cup.levels[f.id] = f.level;
+      return bundTie(c, cup, f, rng);
+    }
+    const known = leagueDef(c, f.id) ?? PROFIS.find((x) => x.id === f.id);
+    // Kader wie in ihrer Liga: 3. Liga und Regionalliga, und Profis gegen einen Profi. Gegen einen Amateur schonen Profis Spieler
+    // (PROFI_KLASSEN und BUND_ROTATION, so eingemessen); Oberligisten wie bisher.
+    const league = c.pro && f.level > OBERLIGA_LEVEL && (f.klass === 'amateur' || (c.level ?? 1) >= LEVEL_PROFI);
+    klass = league ? { level: f.level, league, tiers: known?.tiers ?? LEAGUES[f.level].clubs[2].tiers } : PROFI_KLASSEN[f.klass] ?? { level: OBERLIGA_LEVEL, boost: 0, tiers: OBERLIGA[0].tiers };
+    def = { ...(known ?? { kit: fieldKit(f.id), keeperKit: { shirt: 0xe0b020, shorts: 0x1c1c1c, socks: 0xe0b020 } }), id: f.id, name: f.name, short: f.short, tiers: klass.tiers, fieldId: f.id };
   } else {
     const free = PROFIS.filter((p) => !cup.guests.some((g) => g.id === `pokal-bund-${p.id}`));
     def = { ...rng.pick(free), tiers: klass.tiers };
   }
   const m3 = (c.strength ?? 1) >= 3;
-  const squad = squadPicker(rng, takenIndices(c), m3 ? OBERLIGA_LEVEL : null)(def.tiers, SQUAD_SHAPES.xxl);
-  for (const idx of squad) c.players[idx] = { ...fresh(), delta: m3 ? profiDelta(klass, playerOf(c, idx).position, c.strength) : Object.fromEntries(PROFI_ATTRS.map((k) => [k, klass.boost])) };
-  const guest = { ...def, id: `pokal-bund-${def.id}`, human: false, venue: 'grossfeld', squad, level: klass.level, klass: klass === PROFI_KLASSEN.erst ? 'erst' : klass === PROFI_KLASSEN.zweit ? 'zweit' : 'amateur' };
+  const own = strength(c, humanClub(c), 11);
+  const squad = squadPicker(rng, takenIndices(c), klass.league ? klass.level : m3 ? OBERLIGA_LEVEL : null, klass.league ? proMap(c) : null)(def.tiers, SQUAD_SHAPES.xxl);
+  for (const idx of squad) c.players[idx] = { ...fresh(), ...(klass.league ? {} : { delta: m3 ? profiDelta(klass, playerOf(c, idx).position, c.strength, own) : Object.fromEntries(PROFI_ATTRS.map((k) => [k, klass.boost])) }) };
+  const guest = { ...def, id: `pokal-bund-${def.id}`, human: false, venue: 'grossfeld', squad, level: klass.level, klass: klassOf(klass.level) };
   cup.guests.push(guest);
   cup.levels[guest.id] = guest.level;
+  bundTie(c, cup, guest, rng);
+}
+// Paarung des eigenen Vereins mit Heimrecht und Ort.
+function bundTie(c, cup, guest, rng) {
+  const r = cup.round;
+  const me = humanClub(c).id;
   // Heimrecht nach DFB-Spielordnung § 46 Nr. 2.1.1 (Stand 28.11.2025): Runde 1 und 2 losen Amateure gegen Profis, der zuerst
   // gezogene Amateur hat Heimrecht; ab dem Achtelfinale hat der zuerst Gezogene Heimrecht, gegen einen Profi aber immer der
   // Amateur. Amateur ist im Pokal auch die 3. Liga (Stufe ≤ 10). Das Endspiel findet an einem festen Ort statt (hier: neutral
@@ -253,7 +269,7 @@ export function preparePokalMatch(c, kind, tie, { human = false, duration } = {}
   const rng = createRng((c.seed * 433 + c.season * 59 + cup.ties.indexOf(tie) * 7919 + SALT[kind][2]) >>> 0);
   // Gegen den Profi: Großfeld, 11 gegen 11 – der Verband nimmt nichts anderes ab, auch wenn die Liga kleiner spielt.
   // Spielort der Heimspiele (Entscheidung per Ereignis, Standard eigener Platz); beim Profi immer das große Stadion.
-  const bundVenue = kind === 'bund' ? (home.human ? tie.venue ?? 'own' : home.klass === 'amateur' ? 'own' : 'stadium') : null; // beim Amateur auf dessen Platz
+  const bundVenue = kind === 'bund' ? (home.human ? tie.venue ?? 'own' : cup.levels[home.id] < LEVEL_PROFI ? 'own' : 'stadium') : null; // beim Amateur auf dessen Platz
   const base = kind === 'bund' ? (bundVenue === 'own' ? PITCHES.grossfeld : BUND_PITCHES[BUND_VENUES[bundVenue].pitch]) : PITCHES[home.human ? home.venue : LEVEL_VENUE(homeLevel)] ?? PITCHES.rasenplatz;
   const format = kind === 'bund' ? 11 : LEAGUES[Math.min(MAX_LEVEL, Math.max(2, homeLevel))].format ?? base.format;
   const pitch = applyWeather({ ...base, format, referee: true }, c.week?.weather);
@@ -382,10 +398,12 @@ export const FIELD_STRENGTH_3 = { erst: [186, 3], zweit: [171, 3], amateur: [129
 // Balancing-QA I22 (docs/BALANCING-QA-18-I22-POKAL.md): Seit den längeren Halbzeiten auf dem Großfeld (V4) setzt sich der Profi
 // gegen den Amateur fast immer durch (Oberligist weiter in 0,5–1 % statt 3–5 %). Profis lassen im Pokal gegen Amateure Stammkräfte
 // draußen: ihr Zuschlag über dem Oberliga-Niveau (129) sinkt im Bundespokal um den Anteil share (Spielwert, per Messung eingestellt;
-// ein fester Abzug traf Zweit- und Erstligist nicht zugleich). Schalter aus = wie vorher.
+// ein fester Abzug traf Zweit- und Erstligist nicht zugleich). Schalter aus = wie vorher. Gegen einen stärkeren Amateur (Regionalliga,
+// 3. Liga: 140–165) sinkt nur der Vorsprung auf ihn – vorher wurde der Profi dort schwächer als der Gegner.
 export const BUND_ROTATION = { on: true, share: 0.5 };
-export function profiDelta(klass, pos = 'mid', model = 3) {
-  const target = 129 + ((PRO_TARGET[klass.level] ?? 129) - 129) * (BUND_ROTATION.on ? 1 - BUND_ROTATION.share : 1);
+const rested = (str, opp) => str - (BUND_ROTATION.on ? BUND_ROTATION.share : 0) * Math.max(0, str - Math.max(129, opp));
+export function profiDelta(klass, pos = 'mid', model = 3, opp = 0) {
+  const target = rested(PRO_TARGET[klass.level] ?? 129, opp);
   const tech = (target - 129) / (100 * (model >= 4 ? techShare(pos, model) : 0.7));
   return Object.fromEntries(PROFI_ATTRS.map((k) => [k, k === 'pace' || k === 'stamina' ? klass.boost : tech]));
 }
@@ -489,17 +507,49 @@ function bundRoundEnd(c, cup) {
 // --- Volles Teilnehmerfeld (64) ---------------------------------------------------------------------------------
 // Stärke je Verein aus der gemessenen Verteilung seiner Klasse (FIELD_STRENGTH), fest je Saison; der eigene Verein mit
 // seinem echten Kader. Die eigene Paarung läuft wie bisher (bundDraw, Spiel oder Liveticker), alle anderen per Schnellmodell.
+const KLASS_LEVEL = { erst: 12, zweit: LEVEL_PROFI, amateur: 8 }; // Stufe der Klassen im Pokal (Amateure: Oberliga-Kader)
+const klassOf = (level) => (level >= 12 ? 'erst' : level >= LEVEL_PROFI ? 'zweit' : 'amateur');
+// Teilnehmer wie in echt (DFB-Spielordnung § 46): alle Vereine der 1. und 2. Liga, vier aus der 3. Liga, dazu Landespokalsieger und
+// andere Amateure – aus den Ligen der Karriere (pyramid.js). Kurze Saison: Die kleinen Ligen werden mit weiteren Profis auf je 18
+// aufgefüllt. 3. Liga: die besten vier der Vorsaison und die Absteiger aus der 2. Liga (career.cupThird), in der ersten Saison die
+// vier stärksten. Aus der eigenen Gegend ist ein Regionalligist dabei, wenn nicht der eigene Verein den Platz hat.
+function cupEntrants(c, rng) {
+  if (!c.pro) return [...FIELD_PROS(), ...FIELD_AMATEURS()].map((f) => ({ ...f, level: KLASS_LEVEL[f.klass] }));
+  const own = c.level ?? 1;
+  const out = [];
+  const at = (l) => (l === own ? c.clubs.filter((x) => !x.human) : membersOf(c, l)).filter((d) => !out.some((f) => f.id === d.id));
+  const add = (list, level, extra) => out.push(...list.map((d) => ({ id: d.id, name: d.name, short: d.short, klass: klassOf(level), level, ...extra?.(d) })));
+  for (const klass of ['erst', 'zweit']) {
+    const l = KLASS_LEVEL[klass];
+    const list = at(l);
+    add(list, l);
+    add(FIELD_PROS().filter((p) => p.klass === klass && !out.some((f) => f.id === p.id)).slice(0, Math.max(0, 18 - list.length - (own === l ? 1 : 0))), l);
+  }
+  const str = (level) => (d) => ({ str: defStrength(d, getPool(), level, c.strength ?? 1, TOP_NIVEAU) });
+  const seeded = (d) => ((c.cupThird ?? []).includes(d.id) ? 100 : 0) + tierPower(d);
+  add(at(10).sort((a, b) => seeded(b) - seeded(a)).slice(0, own === 10 ? 3 : 4), 10, str(10));
+  if (own >= 10) add([rng.pick(at(9))], 9, str(9));
+  // Übrige Amateure aus dem ganzen Land; wer inzwischen höher spielt, ist schon dabei. Reicht es nicht, rücken Regional- und Oberligisten nach.
+  const mixed = (list) => list.map((d) => [rng.next(), d]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  const high = new Set([10, 11, 12].flatMap((l) => at(l).map((d) => d.id)));
+  const rest = [...mixed(FIELD_AMATEURS().map((a) => leagueDef(c, a.id) ?? a)), ...mixed(at(9)), ...mixed(at(8))];
+  add(rest.filter((d, i) => !high.has(d.id) && !out.some((f) => f.id === d.id) && rest.findIndex((x) => x.id === d.id) === i && d.id !== humanClub(c).id).slice(0, 63 - out.length), KLASS_LEVEL.amateur);
+  return out;
+}
+// Verein aus den Ligen der Karriere oder den Nachbarstaffeln (mit Trikot und Kadermischung), sonst undefined.
+const leagueDef = (c, id) => [...Object.values(c.leagues ?? {}), ...Object.values(c.outside ?? {})].flat().find((d) => d.id === id);
+
 function initField(c, cup) {
   const rng = createRng((c.seed * 97 + c.season * 331 + 7177) >>> 0);
   const me = humanClub(c);
   const gauss = () => Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next());
   const FS = (c.strength ?? 1) >= 3 ? FIELD_STRENGTH_3 : FIELD_STRENGTH;
-  const entry = (f) => ({ ...f, level: f.klass === 'erst' ? PROFI_KLASSEN.erst.level : f.klass === 'zweit' ? PROFI_KLASSEN.zweit.level : OBERLIGA_LEVEL, str: +(FS[f.klass][0] + gauss() * FS[f.klass][1]).toFixed(1) });
-  cup.field = [{ id: me.id, name: me.name, short: me.short, klass: 'human', level: c.level ?? 1 }, ...FIELD_PROS().map(entry), ...FIELD_AMATEURS().map(entry)];
+  const entry = (f) => ({ ...f, str: +(f.str ?? FS[f.klass][0] + gauss() * FS[f.klass][1]).toFixed(1) });
+  cup.field = [{ id: me.id, name: me.name, short: me.short, klass: 'human', level: c.level ?? 1 }, ...cupEntrants(c, rng).map(entry)];
   cup.alive = cup.field.map((f) => f.id);
   cup.fieldTies = [];
 }
-const OBERLIGA_LEVEL = 8;
+const OBERLIGA_LEVEL = KLASS_LEVEL.amateur;
 // Zugkraft im Pokal wie vor der Pyramide nach oben (Landesliga 6, Oberliga 7, Zweitligist 8, Erstligist 9): die Profis
 // stehen jetzt auf 11/12, die Oberliga auf 8 – die Zuschauerzahlen der Pokalspiele bleiben dadurch gleich.
 const crowdStep = (level) => (level >= PROFI_KLASSEN.zweit.level ? level - 3 : level >= OBERLIGA_LEVEL ? level - 1 : level);
@@ -527,7 +577,7 @@ function playFieldRound(c, cup, r, humanTie) {
     const ama = (id) => lvl(id) < LEVEL_PROFI;
     const [a, b] = ama(rest[i + 1]) && !ama(rest[i]) ? [rest[i + 1], rest[i]] : [rest[i], rest[i + 1]];
     // I22: Profi gegen Amateur mit Rotation (BUND_ROTATION, wie profiDelta beim Gegner des eigenen Vereins).
-    const rot = (x, y) => (BUND_ROTATION.on && (c.strength ?? 1) >= 3 && !ama(x) && ama(y) ? 129 + (str(x) - 129) * (1 - BUND_ROTATION.share) : str(x));
+    const rot = (x, y) => ((c.strength ?? 1) >= 3 && !ama(x) && ama(y) ? rested(str(x), str(y)) : str(x));
     const sa = rot(a, b), sb = rot(b, a);
     const d = sa - sb;
     const pp = quickSlope(c, sa, sb, true);
@@ -559,7 +609,7 @@ function bundMemory(c, cup, tie, won) {
   const score = `${gf}:${ga}${tie.et ? ` ${tr('n. V.', 'a.e.t.')}` : ''}${pens ? ` (${pens} ${tr('i. E.', 'on pens')})` : ''}`;
   const club = humanClub(c).name;
   const last = r === cup.rounds.length - 1;
-  (c.bundGames ??= []).push({ season: c.season, year: cup.year, round: r, opp: opp.name, klass: opp.klass, gf, ga, et: !!tie.et, pens, won, close });
+  (c.bundGames ??= []).push({ season: c.season, year: cup.year, round: r, opp: opp.name, klass: klassOf(cup.levels[opp.id]), gf, ga, et: !!tie.et, pens, won, close });
   const rng = createRng((c.seed * 3 + c.season * 7 + gf * 13 + ga + r * 31) >>> 0);
   const news = (list) => (c.pendingNews ??= []).push(rng.pick(list));
   if (won) {

@@ -6,7 +6,9 @@
 // Seeds und Spieltage). Kann ein Gerät keine Worker (oder geht etwas schief), läuft alles wie bisher auf dem Haupt-Thread.
 import { getLang, setLang } from '../core/i18n.js';
 import { MATCH } from '../sim/match.js';
-import { currentFixtures, prepareMatch, recordResult, registerCustomPlayers, simulate, simulateSync } from './career.js';
+import { currentFixtures, humanClub, prepareMatch, recordResult, registerCustomPlayers, simulate, simulateSync } from './career.js';
+import { playQuick } from './quickmatch.js';
+import { isReal } from './realleagues.js';
 
 // Fertiges Spiel ohne seine Zufallsgeneratoren (Funktionen lassen sich nicht übergeben; nach dem Abpfiff braucht sie niemand).
 export function plainMatch(m) {
@@ -95,15 +97,29 @@ async function parallel(career, indices, opts) {
   }
 }
 
+// Echte Ligagröße: Voll gerechnet werden höchstens so viele Spiele nebenbei wie bisher in der Liga mit acht Vereinen (Freizeitliga
+// mit zehn Vereinen: alle vier, sie sind kurz), zuerst die der nächsten Gegner; die übrigen entscheidet quickmatch.js.
+export function fullFixtures(career, fixtures) {
+  if (!isReal(career)) return fixtures;
+  const me = humanClub(career).id;
+  const mine = (f) => f.home === me || f.away === me; // unbeobachtetes eigenes Spiel: immer voll
+  const others = fixtures.filter((f) => !mine(f));
+  const next = career.fixtures.slice(career.round + 1).map((r) => r.find(mine)).map((f) => (f.home === me ? f.away : f.home));
+  const soon = (f) => Math.min(...[f.home, f.away].map((id) => (next.includes(id) ? next.indexOf(id) : next.length)));
+  const max = (career.level ?? 1) === 1 ? 4 : 3;
+  return [...fixtures.filter(mine), ...others.sort((a, b) => soon(a) - soon(b)).slice(0, max)];
+}
+
 // Die übrigen Spiele eines Spieltags rechnen und eintragen (matchflow.js runRound). Reihenfolge des Eintragens wie bisher.
 export async function runFixtures(career, fixtures, { duration } = {}) {
   const all = currentFixtures(career);
-  const indices = fixtures.map((f) => all.indexOf(f));
-  const plains = await parallel(career, indices, { duration });
-  for (let k = 0; k < fixtures.length; k++) {
-    const prepared = prepareMatch(career, fixtures[k], { duration });
-    if (plains) prepared.match = plains[k];
+  const full = fullFixtures(career, fixtures);
+  const plains = await parallel(career, full.map((f) => all.indexOf(f)), { duration });
+  for (const f of fixtures) {
+    const prepared = prepareMatch(career, f, { duration });
+    if (!full.includes(f)) playQuick(career, prepared);
+    else if (plains) prepared.match = plains[full.indexOf(f)];
     else await simulate(prepared);
-    recordResult(career, fixtures[k], prepared);
+    recordResult(career, f, prepared);
   }
 }

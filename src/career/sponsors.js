@@ -357,7 +357,8 @@ export function negotiate(career, i) {
   if (!o || o.negotiated || career.round !== 0) return null;
   const rng = createRng((career.seed * 41 + career.season * 17 + i * 7 + o.id.length) >>> 0);
   const last = career.history?.at(-1);
-  const standing = 0.5 * (career.mood ?? 0) + (last ? (last.pos <= 2 ? 0.2 : last.pos >= 5 ? -0.15 : 0) : 0) + (o.renew ? 0.15 : 0);
+  const n = last?.table?.length ?? 8; // oben: die ersten zwei (große Liga: drei), unten: ab der Tabellenhälfte
+  const standing = 0.5 * (career.mood ?? 0) + (last ? (last.pos <= Math.max(2, Math.round(n / 6)) ? 0.2 : last.pos > Math.max(4, n / 2) ? -0.15 : 0) : 0) + (o.renew ? 0.15 : 0);
   const p = Math.max(0.1, Math.min(0.85, TRAITS[o.trait].haggle + standing));
   const boss = bossOf(o);
   o.negotiated = true;

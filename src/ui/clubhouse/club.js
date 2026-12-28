@@ -25,7 +25,7 @@ import { arenaOf, BRANCHEN, bossOf, cancelCost, goalStatus, goalText, lineOf, re
 import { newWish } from '../../career/sponsorwish.js';
 import { chronicleData, yearOf } from '../../career/sagas.js';
 import { coachPlaying, legacy, eraSummary } from '../../career/legacy.js';
-import { childAge, coachName, coachPerk, familyText, isPresident, STYLES } from '../../career/personal.js';
+import { kidWord, childAge, coachName, coachPerk, familyText, isPresident, STYLES } from '../../career/personal.js';
 import { hiredAge } from '../../career/president.js';
 import { STYLES as PLAY_STYLES } from '../../sim/tactics.js';
 import { jobName } from '../../data/names.js';
@@ -95,7 +95,7 @@ export const clubScreens = {
           ${(k.children ?? []).length ? `<ul class="plain">${k.children.map((ch) => {
             const age = childAge(c, ch);
             const where = ch.stopped ? tr('spielt keinen Fußball mehr', 'no longer plays football') : ch.inFrauen ? tr('spielt im Frauenteam', 'plays in the women\'s team') : ch.idx != null ? (c.youth.prospects.includes(ch.idx) ? tr('in der A-Jugend', 'in the U19s') : humanClub(c).squad.includes(ch.idx) ? tr('im Kader', 'in the squad') : tr('spielt woanders', 'plays elsewhere')) : age >= 16 && ch.sex === 'w' ? tr('wartet auf ein Frauenteam', 'waiting for a women\'s team') : tr(`kickt ab 16 mit (noch ${Math.max(0, 16 - age)} Jahre)`, `plays from 16 (${Math.max(0, 16 - age)} years to go)`);
-            return `<li>${ch.sex === 'w' ? tr('Tochter', 'Daughter') : tr('Sohn', 'Son')} ${ch.name}, ${age}${tr(' J.', ' yrs')} – ${where}</li>`;
+            return `<li>${kidWord(ch).replace(/^./, (x) => x.toUpperCase())} ${ch.name}, ${age}${tr(' J.', ' yrs')} – ${where}</li>`;
           }).join('')}</ul>` : ''}
           ${this.meBars()}
           ${this.trustLine()}

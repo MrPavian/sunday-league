@@ -33,9 +33,10 @@ import { chronicle, yearOf } from './sagas.js';
 import { applyCards } from './suspensions.js';
 import { heatedHome } from './platz.js';
 import { applyWeather } from './weather.js';
-import { CUP_QUAL, EURO_COUNTRY, EURO_KINDS, EURO_NAMES, EURO_POOL, EURO_PRIZES, EURO_QUAL, EURO_STRENGTH, EURO_STRENGTH_OLD, EURO_TIERS, TITLE_QUAL } from './europadata.js';
+import { CUP_QUAL, EURO_COUNTRY, EURO_KINDS, EURO_NAMES, EURO_POOL, EURO_PRIZES, EURO_QUAL, EURO_QUAL_REAL, EURO_STRENGTH, EURO_STRENGTH_OLD, EURO_TIERS, TITLE_QUAL } from './europadata.js';
+import { isReal } from './realleagues.js';
 
-export { EURO_KINDS, EURO_NAMES, EURO_PRIZES, EURO_QUAL };
+export { EURO_KINDS, EURO_NAMES, EURO_PRIZES, EURO_QUAL, EURO_QUAL_REAL };
 export const EURO_LEVEL = 12; // nur aus der 1. Liga
 const N = 36;
 const POT = 9;
@@ -52,7 +53,16 @@ const PLAN = [
   ...['po', 'r16', 'qf', 'sf'].flatMap((stage) => [{ stage, leg: 0 }, { stage, leg: 1 }]),
   { stage: 'f', leg: 0 },
 ];
-export function euroSlots(n) {
+// Echte Ligagröße (1. Liga mit 34 Spieltagen): die Woche des Ligaspieltags nach dem jeweiligen Dienstag 2026/27 – Ligaphase 8.9., 13.10.,
+// 20.10., 3.11., 24.11., 8.12., 19.1., 27.1., Play-offs 16. und 23.2., Achtelfinale 9. und 16.3., Viertelfinale 6. und 13.4., Halbfinale
+// 27.4. und 4.5., Endspiel 5.6. (https://www.uefa.com/uefachampionsleague/news/02a6-20d57cfcd03e-407c22a7f465-1000/). Dezember und Januar
+// rücken um eine Woche (in der Winterpause gibt es keine Termine), das Endspiel liegt vor dem letzten Spieltag.
+// Der dritte Wettbewerb beginnt für den Tabellensechsten mit den Play-offs zur Ligaphase am 20. und 27.8.2026
+// (https://www.uefa.com/uefaconferenceleague/news/02a6-20e5e911587f-cc10425958b3-1000--conference-league-qualifying-fixtures-results-dates-how-it-works/).
+const QUALI = [{ stage: 'q', leg: 0, week: 1, day: 'thu' }, { stage: 'q', leg: 1, week: 2, day: 'thu' }];
+const REAL_WEEKS = [4, 9, 10, 12, 15, 16, 18, 19, 21, 22, 24, 25, 28, 29, 31, 32, 33];
+export function euroSlots(n, kind) {
+  if (n === 34) return [...(kind === 'eu3' ? QUALI : []), ...PLAN.map((p, i) => ({ ...p, week: REAL_WEEKS[i], day: 'tue' }))];
   const winter = Math.floor(n / 2);
   const days = [];
   for (let w = 0; w < n; w++) {
@@ -65,6 +75,7 @@ export function euroSlots(n) {
 }
 
 const STAGE_NAME = {
+  q: tr('Qualifikation', 'Qualifying play-off'),
   lp: tr('Ligaphase', 'League phase'),
   po: tr('K.-o.-Play-offs', 'Knockout play-offs'),
   r16: tr('Achtelfinale', 'Round of 16'),
@@ -88,8 +99,9 @@ const squadStrength = (c, club) => {
   const r = club.squad.map((i) => playerOf(c, i).rating).sort((a, b) => b - a).slice(0, 11);
   return r.reduce((s, x) => s + x, 0) / Math.max(1, r.length);
 };
+const entry = (cup, id) => cup.field.find((x) => x.id === id) ?? (cup.quali?.id === id ? cup.quali : undefined);
 function strOf(c, cup, id) {
-  const f = cup.field.find((x) => x.id === id);
+  const f = entry(cup, id);
   if (f?.human) return squadStrength(c, humanClub(c));
   if (f?.domestic) {
     const club = clubById(c, id);
@@ -123,7 +135,7 @@ function buildField(c, kind, rng, domestic) {
   const field = [{ id: me.id, name: me.name, short: me.short, country: 'ger', human: true }];
   for (const id of domestic) {
     const club = clubById(c, id);
-    if (club && !club.human && field.length < 3) field.push({ id, name: club.name, short: club.short, country: 'ger', domestic: true });
+    if (club && !club.human) field.push({ id, name: club.name, short: club.short, country: 'ger', domestic: true });
   }
   const tiers = EURO_TIERS[kind];
   const need = N - field.length;
@@ -237,7 +249,7 @@ export function startEuro(c) {
   const domestic = c.euroQual.domestic?.[kind] ?? [];
   const field = buildField(c, kind, rng, domestic);
   const me = humanClub(c).id;
-  const cup = { kind, euro: true, season: c.season, year: yearOf(c), field, guests: [], levels: {}, slots: euroSlots(c.fixtures.length), cursor: 0, ties: [], lp: null, ko: {}, out: false, winner: null, log: [], done: false, earned: 0 };
+  const cup = { kind, euro: true, season: c.season, year: yearOf(c), field, guests: [], levels: {}, slots: euroSlots(c.fixtures.length, kind), cursor: 0, ties: [], lp: null, ko: {}, out: false, winner: null, log: [], done: false, earned: 0 };
   cup.levels[me] = EURO_LEVEL;
   // Lostöpfe nach Stärke (in echt nach dem Klubkoeffizienten; den gibt es im Spiel nicht).
   const order = [...field].sort((a, b) => strOf(c, cup, b.id) - strOf(c, cup, a.id)).map((f) => f.id);
@@ -247,18 +259,55 @@ export function startEuro(c) {
   cup.lp = { days };
   c.pokale ??= {};
   c.pokale[kind] = cup;
-  days.forEach((pairs, md) => {
+  if (cup.slots[0].stage === 'q') startQuali(c, cup, rng);
+  else enterLeague(c, cup, rng);
+  return cup;
+}
+function enterLeague(c, cup, rng) {
+  const me = humanClub(c).id;
+  cup.lp.days.forEach((pairs, md) => {
     const g = pairs.find((p) => p.home === me || p.away === me);
     if (g) addHumanTie(c, cup, { stage: 'lp', md, home: g.home, away: g.away }, rng);
   });
   prize(c, cup, 'start', tr('Startgeld', 'Starting fee'));
-  cup.log.push(tr(`${EURO_NAMES[kind]} ${cup.year}: Ligaphase mit 36 Vereinen, ihr steht in Topf ${field[0].pot + 1}.`, `${EURO_NAMES[kind]} ${cup.year}: league phase with 36 clubs, you are in pot ${field[0].pot + 1}.`));
-  return cup;
+  cup.log.push(tr(`${EURO_NAMES[cup.kind]} ${cup.year}: Ligaphase mit 36 Vereinen, ihr steht in Topf ${cup.field[0].pot + 1}.`, `${EURO_NAMES[cup.kind]} ${cup.year}: league phase with 36 clubs, you are in pot ${cup.field[0].pot + 1}.`));
+}
+
+// --- Qualifikation (dritter Wettbewerb, echte Ligagröße) ---------------------------------------------------------
+// Der Gegner kommt aus der schwächeren Hälfte des Felds (der Verein aus der 1. Liga ist gesetzt): Mittel minus halbe Glocke. Wer verliert,
+// überlässt ihm den Platz in der Ligaphase. Deren Gegner stehen erst nach dem Rückspiel fest (enterLeague).
+function startQuali(c, cup, rng) {
+  const inField = new Set(cup.field.map((f) => f.id));
+  const pool = EURO_POOL.filter((x) => EURO_TIERS[cup.kind].includes(x.tier) && !inField.has(x.id));
+  const x = pool[rng.int(0, pool.length - 1)];
+  const [mean, sd] = ((c.strength ?? 1) >= 3 ? EURO_STRENGTH : EURO_STRENGTH_OLD)[cup.kind];
+  cup.quali = { id: x.id, name: x.name, short: x.short, country: x.country, str: +(mean - Math.abs(gaussOf(rng)) * sd).toFixed(1) };
+  const me = humanClub(c).id;
+  const [a, b] = rng.chance(0.5) ? [me, x.id] : [x.id, me];
+  cup.ko.q = [{ a, b, legs: [], winner: null }];
+  addKoTies(c, cup, 'q', rng);
+  cup.log.push(tr(`${EURO_NAMES[cup.kind]} ${cup.year}: Qualifikation gegen ${x.name}. Nur der Sieger spielt in der Ligaphase.`, `${EURO_NAMES[cup.kind]} ${cup.year}: qualifying play-off against ${x.name}. Only the winners reach the league phase.`));
+}
+function qualiEnd(c, cup, rng) {
+  const me = humanClub(c).id;
+  prize(c, cup, 'round', tr('Qualifikation', 'Qualifying play-off'));
+  if (cup.ko.q[0].winner === me) {
+    enterLeague(c, cup, rng);
+    return;
+  }
+  prize(c, cup, 'missed', tr('Ausgleich für das Aus in der Qualifikation', 'Payment for going out in qualifying'));
+  const swap = (id) => (id === me ? cup.quali.id : id);
+  cup.field[0] = { ...cup.quali, pot: cup.field[0].pot };
+  for (const g of cup.lp.days.flat()) [g.home, g.away] = [swap(g.home), swap(g.away)];
+  cup.out = true;
+  cup.reached = 'q';
+  adjustMood(c, -0.04);
+  cup.log.push(tr(`Qualifikation verloren – ${cup.quali.name} spielt in der Ligaphase.`, `Qualifying lost – ${cup.quali.name} go into the league phase.`));
 }
 
 // Gegner des eigenen Vereins als Gast mit echtem Kader (für das Spiel in 3D), wie im überregionalen Pokal (pokal.js bundDraw).
 function guestFor(c, cup, fieldId, rng) {
-  const f = cup.field.find((x) => x.id === fieldId);
+  const f = entry(cup, fieldId);
   if (!f || f.human) return humanClub(c).id;
   if (f.domestic) return f.id;
   const gid = `euro-${f.id}`;
@@ -370,13 +419,14 @@ export function recordEuroResult(c, prepared) {
 // Text unter dem Ergebnis im Vereinsheim.
 function euroNote(c, cup, tie) {
   if (cup.sc) return cup.winner === humanClub(c).id ? tr(`${EURO_NAMES.esc}-Sieger!`, `${EURO_NAMES.esc} winners!`) : tr('Supercup verloren.', 'Super Cup lost.');
+  if (cup.out) return tr('Ausgeschieden.', 'Knocked out.'); // der Rest ist dann schon ausgespielt (cup.done)
   if (cup.done) return cup.winner === humanClub(c).id ? tr(`${EURO_NAMES[cup.kind]}-Sieger!`, `${EURO_NAMES[cup.kind]} winners!`) : tr('Im Endspiel verloren.', 'Lost the final.');
-  if (cup.out) return tr('Ausgeschieden.', 'Knocked out.');
   if (tie.stage === 'lp') {
     const pos = euroTable(c, cup).findIndex((r) => r.id === humanClub(c).id) + 1;
     return tr(`Ligaphase: jetzt Platz ${pos} von 36.`, `League phase: now ${nth(pos)} of 36.`);
   }
   if (tie.leg === 0) return tr('Das Rückspiel entscheidet.', 'The second leg decides.');
+  if (tie.stage === 'q') return tr('Ihr steht in der Ligaphase!', 'You are in the league phase!');
   return tr('Eine Runde weiter.', 'Through to the next round.');
 }
 
@@ -530,7 +580,18 @@ function leaguePhaseEnd(c, cup, rng) {
   const table = euroTable(c, cup);
   cup.final = table.map((r) => r.id);
   const me = humanClub(c).id;
-  const pos = cup.final.indexOf(me) + 1;
+  if (!cup.out) leagueReward(c, cup, cup.final.indexOf(me) + 1);
+  // Play-offs: 9/10 gegen 23/24, 11/12 gegen 21/22, 13/14 gegen 19/20, 15/16 gegen 17/18 (Los innerhalb der Paare).
+  const at = (p) => cup.final[p - 1];
+  cup.ko.po = [];
+  for (let k = 0; k < 4; k++) {
+    const seeded = [at(9 + 2 * k), at(10 + 2 * k)];
+    const unseeded = rng.chance(0.5) ? [at(23 - 2 * k), at(24 - 2 * k)] : [at(24 - 2 * k), at(23 - 2 * k)];
+    seeded.forEach((a, i) => cup.ko.po.push({ a, b: unseeded[i], legs: [], winner: null, path: k }));
+  }
+  addKoTies(c, cup, 'po', rng);
+}
+function leagueReward(c, cup, pos) {
   prize(c, cup, 'share', tr(`Platzierungsprämie Ligaphase (Platz ${pos})`, `League phase ranking bonus (${nth(pos)})`), 37 - pos);
   if (pos <= 8) prize(c, cup, 'top8', tr('Zuschlag Platz 1–8', 'Bonus for places 1–8'));
   else if (pos <= 16) prize(c, cup, 'top16', tr('Zuschlag Platz 9–16', 'Bonus for places 9–16'));
@@ -546,15 +607,6 @@ function leaguePhaseEnd(c, cup, rng) {
     adjustMood(c, -0.04);
     cup.log.push(tr(`Ligaphase beendet: Platz ${pos} – ausgeschieden.`, `League phase over: ${nth(pos)} – eliminated.`));
   }
-  // Play-offs: 9/10 gegen 23/24, 11/12 gegen 21/22, 13/14 gegen 19/20, 15/16 gegen 17/18 (Los innerhalb der Paare).
-  const at = (p) => cup.final[p - 1];
-  cup.ko.po = [];
-  for (let k = 0; k < 4; k++) {
-    const seeded = [at(9 + 2 * k), at(10 + 2 * k)];
-    const unseeded = rng.chance(0.5) ? [at(23 - 2 * k), at(24 - 2 * k)] : [at(24 - 2 * k), at(23 - 2 * k)];
-    seeded.forEach((a, i) => cup.ko.po.push({ a, b: unseeded[i], legs: [], winner: null, path: k }));
-  }
-  addKoTies(c, cup, 'po', rng);
 }
 
 // Achtelfinale: 1/2 gegen die Sieger aus 15/16–17/18, 3/4 gegen 13/14–19/20, 5/6 gegen 11/12–21/22, 7/8 gegen 9/10–23/24.
@@ -572,6 +624,7 @@ function drawR16(c, cup, rng) {
 }
 
 function stageEnd(c, cup, stage, rng) {
+  if (stage === 'q') return qualiEnd(c, cup, rng);
   const me = humanClub(c).id;
   const ties = cup.ko[stage];
   const mineTie = ties.find((t) => t.a === me || t.b === me);
@@ -668,7 +721,7 @@ export function euroSeasonEnd(c, { pos, level, rows, promoted = false, relegated
     while (!cup.done && cup.cursor < cup.slots.length && guard++ < 40) playSlot(c, cup, cup.cursor);
   }
   if (cup) {
-    const reach = { lp: tr('Aus in der Ligaphase', 'out in the league phase'), po: tr('Aus in den Play-offs', 'out in the play-offs'), r16: tr('Aus im Achtelfinale', 'out in the round of 16'), qf: tr('Aus im Viertelfinale', 'out in the quarter-finals'), sf: tr('Aus im Halbfinale', 'out in the semi-finals'), f: tr('Endspiel verloren', 'lost the final'), win: tr('Sieger', 'winners') }[cup.reached] ?? '';
+    const reach = { q: tr('Aus in der Qualifikation', 'out in the qualifying play-off'), lp: tr('Aus in der Ligaphase', 'out in the league phase'), po: tr('Aus in den Play-offs', 'out in the play-offs'), r16: tr('Aus im Achtelfinale', 'out in the round of 16'), qf: tr('Aus im Viertelfinale', 'out in the quarter-finals'), sf: tr('Aus im Halbfinale', 'out in the semi-finals'), f: tr('Endspiel verloren', 'lost the final'), win: tr('Sieger', 'winners') }[cup.reached] ?? '';
     note = tr(`${EURO_NAMES[cup.kind]}: ${reach}, Prämien ${fmtMoney(cup.earned)}.`, `${EURO_NAMES[cup.kind]}: ${reach}, prize money ${fmtMoney(cup.earned)}.`);
     c.euroHistory = [...(c.euroHistory ?? []), { season: c.season, kind: cup.kind, reached: cup.reached ?? null, earned: cup.earned, winner: cup.field.find((f) => f.id === cup.winner)?.name ?? null }];
   }
@@ -681,16 +734,23 @@ export function euroSeasonEnd(c, { pos, level, rows, promoted = false, relegated
   }
   // Startplatz: aus der Tabelle, als Pokalsieger im zweiten Wettbewerb, als Titelverteidiger eine Stufe höher (europadata.js). Es zählt der beste.
   const me = humanClub(c).id;
-  const cupWin = c.pokale?.bund?.season === c.season && c.pokale.bund.winner === me;
-  const spots = level === EURO_LEVEL ? Object.values(EURO_QUAL) : [];
-  let kind = spots[pos - 1] ?? null;
+  const cupWinner = c.pokale?.bund?.season === c.season ? c.pokale.bund.winner : null;
+  const cupWin = cupWinner === me;
+  const spots = level === EURO_LEVEL ? Object.values(isReal(c) ? EURO_QUAL_REAL : EURO_QUAL) : [];
+  // Echte Ligagröße: Der Pokalsieger ist oft ein anderer Verein der Liga – sein Platz zählt genauso.
+  const rival = isReal(c) && !cupWin && level === EURO_LEVEL ? rows.find((r) => r.club.id === cupWinner) : null;
+  const direct = rival && ['eu1', CUP_QUAL].includes(spots[rows.indexOf(rival)]); // schon über die Liga dabei: Die Tabelle rückt nach
+  if (direct) spots.splice(spots.indexOf(CUP_QUAL), 0, CUP_QUAL);
+  const order = rival && !direct ? rows.filter((r) => r !== rival) : rows;
+  const mine = pos - 1 - (order !== rows && rows.indexOf(rival) < pos ? 1 : 0);
+  let kind = spots[mine] ?? null;
   let why = tr(`Platz ${pos}`, `${nth(pos)} place`);
   if (cupWin && kind !== 'eu1' && kind !== CUP_QUAL) {
     kind = CUP_QUAL; // der Platz aus der Liga geht an den Nächsten
     why = tr('Pokalsieger', 'Cup winners');
   } else {
     if (cupWin) spots.splice(spots.indexOf(CUP_QUAL), 0, CUP_QUAL); // schon über die Liga dabei: Die Tabelle rückt nach
-    if (kind) spots.splice(pos - 1, 1);
+    if (kind) spots.splice(mine, 1);
   }
   const up = cup?.winner === me ? TITLE_QUAL[cup.kind] : null;
   if (up && !(EURO_KINDS.indexOf(kind) >= 0 && EURO_KINDS.indexOf(kind) <= EURO_KINDS.indexOf(up))) {
@@ -701,10 +761,12 @@ export function euroSeasonEnd(c, { pos, level, rows, promoted = false, relegated
     const top = level + !!promoted - !!relegated === EURO_LEVEL;
     if (top) {
       const domestic = Object.fromEntries(EURO_KINDS.map((k) => [k, []]));
-      rows.filter((r) => !r.club.human).forEach((r, i) => spots[i] && domestic[spots[i]].push(r.club.id));
+      order.filter((r) => !r.club.human).forEach((r, i) => spots[i] && domestic[spots[i]].push(r.club.id));
+      if (order !== rows) domestic[CUP_QUAL].push(rival.club.id);
       c.euroQual = { season: c.season + 1, kind, domestic };
     }
-    const q = top ? tr(`${why}: nächste Saison im ${EURO_NAMES[kind]}.`, `${why}: next season in the ${EURO_NAMES[kind]}.`)
+    const quali = isReal(c) && kind === 'eu3';
+    const q = top ? tr(`${why}: nächste Saison ${quali ? 'in der Qualifikation zum' : 'im'} ${EURO_NAMES[kind]}.`, `${why}: next season in the ${quali ? 'qualifying play-off for the ' : ''}${EURO_NAMES[kind]}.`)
       : tr(`${why}: Der Platz im ${EURO_NAMES[kind]} verfällt, denn ihr spielt nächste Saison nicht in der 1. Liga.`, `${why}: the place in the ${EURO_NAMES[kind]} lapses, as you will not be in the top division next season.`);
     note = note ? `${note} ${q}` : q;
   }

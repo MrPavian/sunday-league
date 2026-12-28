@@ -6,7 +6,7 @@ import { spielberichtStreng } from '../../career/spielbericht.js';
 import { effectChips } from '../../career/consequences.js';
 import { seasonReview } from '../../career/review.js';
 import { reviewHTML } from '../review.js';
-import { GOALS } from '../../career/board.js';
+import { goalName } from '../../career/board.js';
 import { button, esc, icon } from '../ds.js';
 import { clubScene } from '../ClubScene.js';
 import { phone } from '../world.js';
@@ -22,6 +22,7 @@ import { NAT, nationName, natRunning, nextOwnMatch, reachLabel, recentNat, stepL
 import { candidates, coachSquad, natCoachGoal, natCoachLine } from '../../career/natcoach.js';
 import { windowView } from '../../career/natquali.js';
 import { leagueTitle } from '../../career/verband.js';
+import { zones } from '../../career/realleagues.js';
 import { orderLabel } from '../../sim/commands.js';
 import { clubById, humanClub, kitChoice, leagueOf, humanFixture, playerOf, seasonOver, table } from '../../career/career.js';
 import { DESTINATIONS, tripChoose, tripStage, tripState, tripVerdict } from '../../career/trip.js';
@@ -214,7 +215,7 @@ export const homeScreens = {
           <span class="ui-chip" style="--c:#d9534f">${count('no')} ${tr('Absagen', 'out')}</span>
           <span class="ui-chip plain">${tr('Stimmung', 'Spirit')}: <b class="mood mood-${moodLabel(c.mood ?? 0)}">${moodText(c.mood ?? 0)}</b></span>
         </div>
-        ${c.goal?.season === c.season ? `<p class="t-2 goal-line">${tr('Saisonziel', 'Season target')}: <b>${GOALS[c.goal.type].name}</b> · ${tr('jetzt', 'now')} ${place}. ${tr('Platz', 'place')} <small>(${tr('Ziel', 'target')}: ${tr('bis Platz', 'top')} ${c.goal.target})</small></p>` : ''}
+        ${c.goal?.season === c.season ? `<p class="t-2 goal-line">${tr('Saisonziel', 'Season target')}: <b>${goalName(c, c.goal.type)}</b> · ${tr('jetzt', 'now')} ${place}. ${tr('Platz', 'place')} <small>(${tr('Ziel', 'target')}: ${tr('bis Platz', 'top')} ${c.goal.target})</small></p>` : ''}
         ${notes.length ? `<ul class="hub-notes">${notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : ''}
         ${stories.length ? `<ul class="stories">${stories.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
         <div class="hub-actions">${actions}</div>
@@ -414,7 +415,7 @@ export const homeScreens = {
     return `<div class="pokal-card euro-card" data-testid="euro-card"><p class="t-cap">${pokalWhen(kind, tie.day)} · <b>${POKALE[kind].name}</b> · ${roundName(cup, tie.round)}</p>
       <p class="t-body">${where} ${tr('gegen', 'against')} <b>${esc(opp.name)}</b>${land}.</p>
       ${agg ? `<p class="t-2">${agg}</p>` : ''}
-      <p class="t-2">11 ${tr('gegen', 'v')} 11 · ${tr('Flutlicht', 'Floodlights')} · ${tr('bisher', 'so far')} ${euroMoney(cup.earned ?? 0)} ${tr('Prämien', 'prize money')}</p>
+      <p class="t-2">11 ${tr('gegen', 'v')} 11 · ${tr('Flutlicht', 'Floodlights')}${cup.earned ? ` · ${tr('bisher', 'so far')} ${euroMoney(cup.earned)} ${tr('Prämien', 'prize money')}` : ''}</p>
       ${button(isPresident(c) ? tr('Spiel von der Tribüne ansehen', 'Watch the game from the stand') : tr('Anpfiff – an der Seitenlinie', 'Kick-off – on the touchline'), { kind: 'primary big block coach-play', action: 'onPokalCoach', value: kind })}
       <div class="hub-alt">${button(isPresident(c) ? tr('Liveticker', 'Live ticker') : tr('Liveticker mit Entscheidungen', 'Live ticker with decisions'), { action: 'onPokalSimulate', value: kind })}</div></div>`;
   },
@@ -458,20 +459,25 @@ export const homeScreens = {
     let msg;
     const rel = relegationOf(c);
     const block = c.pro ? promotionBlock(c, level) : null; // Profiligen (license.js)
-    const upNow = (pos === 1 && level < maxLevel(c)) || (pos === 2 && championWaives(c, t));
+    const z = zones(c);
+    const waived = pos === z.up + 1 && level < maxLevel(c) && championWaives(c, t); // der Nächste rückt nach
+    const upNow = pos <= z.up || waived;
+    const place = pos === 1 ? tr('MEISTER', 'CHAMPIONS') : pos === 2 ? tr('Vizemeister', 'Runners-up') : tr(`Platz ${pos}`, `Place ${pos}`);
     if (c.pro && pos === 1 && level >= maxLevel(c)) msg = tr(`MEISTER der ${leagueTitle(c, level)}! ${blockText(c, 'top', level)}`, `${leagueTitle(c, level)} CHAMPIONS! ${blockText(c, 'top', level)}`);
-    else if (c.pro && upNow && block) msg = tr(`${pos === 1 ? 'MEISTER!' : 'Vizemeister – und der Meister verzichtet!'} ${blockText(c, block, level)}`, `${pos === 1 ? 'CHAMPIONS!' : 'Runners-up – and the champions waive promotion!'} ${blockText(c, block, level)}`);
-    else if (c.pro && pos === 2 && championWaives(c, t)) msg = tr(`Vizemeister – und ${champ.name} verzichtet auf den Aufstieg! Ihr steigt direkt auf in die ${leagueTitle(c, level + 1)}.`, `Runners-up – and ${champ.name} turn down promotion! You go straight up to the ${leagueTitle(c, level + 1)}.`);
+    else if (c.pro && upNow && block) msg = tr(`${place}${waived ? ' – und der Meister verzichtet' : ''}! ${blockText(c, block, level)}`, `${place}${waived ? ' – and the champions waive promotion' : ''}! ${blockText(c, block, level)}`);
+    else if (c.pro && waived) msg = tr(`${place} – und ${champ.name} verzichtet auf den Aufstieg! Ihr steigt direkt auf in die ${leagueTitle(c, level + 1)}.`, `${place} – and ${champ.name} turn down promotion! You go straight up to the ${leagueTitle(c, level + 1)}.`);
     else if (c.pro && pos === 1 && level >= 3) msg = tr(`MEISTER der ${leagueTitle(c, level)}! Aufstieg in die ${leagueTitle(c, level + 1)}.`, `${leagueTitle(c, level)} CHAMPIONS! Promotion to the ${leagueTitle(c, level + 1)}.`);
     else if (pos === 1 && level === 1) msg = tr('MEISTER! Aufstieg in die Kreisklasse C – eigener Rasenplatz, Schiri, 7 gegen 7. Die Runde im Vereinsheim geht aufs Haus.', 'CHAMPIONS! Promotion to District League C – your own grass pitch, a referee, 7-a-side. The round at the clubhouse is on the house.');
     else if (pos === 1 && level === 2) msg = tr('MEISTER der Kreisklasse C! Aufstieg in die Kreisklasse B – stärkere Gegner, mehr Zuschauer, mehr Geld.', 'District League C CHAMPIONS! Promotion to District League B – tougher opponents, bigger crowds, more money.');
     else if (pos === 1) msg = tr('MEISTER der Kreisklasse B! Ganz oben im Kanalbezirk. Die Schale bekommt einen Ehrenplatz im Vereinsheim.', 'District League B CHAMPIONS! The top of the Canal District. The trophy gets pride of place in the clubhouse.');
+    else if (upNow) msg = tr(`${place}! Aufstieg in die ${leagueTitle(c, level + 1)}.`, `${place}! Promotion to the ${leagueTitle(c, level + 1)}.`);
+    else if (!last && pos > z.size - z.down) msg = tr(`Platz ${pos} – Abstieg in die ${leagueTitle(c, level - 1)}. Kopf hoch, nächstes Jahr geht's wieder rauf.`, `Place ${pos} – relegated to the ${leagueTitle(c, level - 1)}. Chin up, next year we go again.`);
     else if (last && level > 1) msg = tr(`Letzter Platz – Abstieg in die ${leagueTitle(c, level - 1)}. Kopf hoch, nächstes Jahr geht's wieder rauf.`, `Bottom of the table – relegated to the ${leagueTitle(c, level - 1)}. Chin up, next year we go again.`);
     else if (rel?.done) msg = rel.kind === 'up'
-      ? rel.won ? tr(`Vizemeister – und über die Relegation aufgestiegen (${rel.agg[0]}:${rel.agg[1]}${rel.pens ? `, i. E. ${rel.pens.ours}:${rel.pens.theirs}` : ''})! Ab jetzt ${leagueTitle(c, level + 1)}.`, `Runners-up – and promoted via the play-off (${rel.agg[0]}-${rel.agg[1]}${rel.pens ? `, ${rel.pens.ours}-${rel.pens.theirs} on pens` : ''})! ${leagueTitle(c, level + 1)} from now on.`) : tr(`Vizemeister, aber die Relegation verloren (${rel.agg[0]}:${rel.agg[1]}${rel.pens ? `, i. E. ${rel.pens.ours}:${rel.pens.theirs}` : ''}). Nächstes Jahr.`, `Runners-up, but lost the play-off (${rel.agg[0]}-${rel.agg[1]}${rel.pens ? `, ${rel.pens.ours}-${rel.pens.theirs} on pens` : ''}). Next year.`)
+      ? rel.won ? tr(`${place} – und über die Relegation aufgestiegen (${rel.agg[0]}:${rel.agg[1]}${rel.pens ? `, i. E. ${rel.pens.ours}:${rel.pens.theirs}` : ''})! Ab jetzt ${leagueTitle(c, level + 1)}.`, `${place} – and promoted via the play-off (${rel.agg[0]}-${rel.agg[1]}${rel.pens ? `, ${rel.pens.ours}-${rel.pens.theirs} on pens` : ''})! ${leagueTitle(c, level + 1)} from now on.`) : tr(`${place}, aber die Relegation verloren (${rel.agg[0]}:${rel.agg[1]}${rel.pens ? `, i. E. ${rel.pens.ours}:${rel.pens.theirs}` : ''}). Nächstes Jahr.`, `${place}, but lost the play-off (${rel.agg[0]}-${rel.agg[1]}${rel.pens ? `, ${rel.pens.ours}-${rel.pens.theirs} on pens` : ''}). Next year.`)
       : rel.won ? tr(`Klassenerhalt in der Relegation (${rel.agg[0]}:${rel.agg[1]}${rel.pens ? `, i. E. ${rel.pens.ours}:${rel.pens.theirs}` : ''}). Durchatmen!`, `Survived in the play-off (${rel.agg[0]}-${rel.agg[1]}${rel.pens ? `, ${rel.pens.ours}-${rel.pens.theirs} on pens` : ''}). Deep breath!`) : tr(`Relegation verloren (${rel.agg[0]}:${rel.agg[1]}${rel.pens ? `, i. E. ${rel.pens.ours}:${rel.pens.theirs}` : ''}) – Abstieg in die ${leagueTitle(c, level - 1)}.`, `Lost the play-off (${rel.agg[0]}-${rel.agg[1]}${rel.pens ? `, ${rel.pens.ours}-${rel.pens.theirs} on pens` : ''}) – relegated to the ${leagueTitle(c, level - 1)}.`);
-    else if (pos === 2 && relegationNeeded(c)) msg = tr('Vizemeister! Jetzt noch die Relegation – zwei Spiele um den Aufstieg.', 'Runners-up! Now the play-off – two games for promotion.');
-    else if (relegationNeeded(c)) msg = tr('Vorletzter. Jetzt zählt es: Relegation um den Klassenerhalt.', 'Second from bottom. Now it counts: a play-off to stay up.');
+    else if (relegationNeeded(c)?.kind === 'up') msg = tr(`${place}! Jetzt noch die Relegation – zwei Spiele um den Aufstieg.`, `${place}! Now the play-off – two games for promotion.`);
+    else if (relegationNeeded(c)) msg = tr(`${pos === t.length - 1 ? 'Vorletzter' : place}. Jetzt zählt es: Relegation um den Klassenerhalt.`, `${pos === t.length - 1 ? 'Second from bottom' : place}. Now it counts: a play-off to stay up.`);
     else if (pos === 2) msg = tr('Vizemeister! Nächstes Jahr greifen wir an.', 'Runners-up! Next year we go for it.');
     else if (last) msg = tr('Rote Laterne. Aber die Stimmung stimmt.', 'Wooden spoon. But the spirit is right.');
     else msg = tr('Solides Mittelfeld. Die Mannschaftsfahrt ist trotzdem gebucht.', 'Solid mid-table. The team trip is still booked.');
@@ -485,10 +491,10 @@ export const homeScreens = {
         <p>${msg}</p>
         <p>${tr('Meister', 'Champions')}: <b>${champ.name}</b></p>
         ${reviewHTML(seasonReview(c), { share: true, page: '' })}
-        ${this.miniTable()}
+        ${this.miniTable(true)}
         ${chronicle}
         ${this.tripBlock()}
-        ${this.waiveAside(upNow || (pos === 2 && relegationNeeded(c)) || !!rel?.won && rel.kind === 'up')}
+        ${this.waiveAside(upNow || relegationNeeded(c)?.kind === 'up' || !!rel?.won && rel.kind === 'up')}
         ${this.summerAside()}
         ${this.natAside()}
         ${this.legacyAside() ?? this.relegationAside() ?? this.cupAside()}
@@ -548,10 +554,12 @@ export const homeScreens = {
     const legs = r
       ? r.legs.map((l, i) => `<li>${i === 0 ? tr('Hinspiel', 'First leg') : tr('Rückspiel', 'Second leg')} ${l.home === 'relegation' ? tr('auswärts', 'away') : tr('zu Hause', 'at home')}: ${l.result ? `<b>${l.result.ours}:${l.result.theirs}</b>` : '–'}</li>`).join('')
       : '';
+    const rows = table(c);
+    const pos = rows.findIndex((x) => x.club.human) + 1;
     const intro =
       need.kind === 'up'
-        ? tr(`Vizemeister – jetzt geht es in der Relegation um den Aufstieg in die ${target}. Gegner: <b>${opp.name}</b>.`, `Runners-up – now the play-off decides promotion to the ${target}. Opponent: <b>${opp.name}</b>.`)
-        : tr(`Vorletzter – in der Relegation geht es um den Klassenerhalt in der ${target}. Gegner: <b>${opp.name}</b>.`, `Second from bottom – the play-off decides whether we stay in the ${target}. Opponent: <b>${opp.name}</b>.`);
+        ? tr(`${pos === 2 ? 'Vizemeister' : `Platz ${pos}`} – jetzt geht es in der Relegation um den Aufstieg in die ${target}. Gegner: <b>${opp.name}</b>.`, `${pos === 2 ? 'Runners-up' : `Place ${pos}`} – now the play-off decides promotion to the ${target}. Opponent: <b>${opp.name}</b>.`)
+        : tr(`${pos === rows.length - 1 ? 'Vorletzter' : `Platz ${pos}`} – in der Relegation geht es um den Klassenerhalt in der ${target}. Gegner: <b>${opp.name}</b>.`, `${pos === rows.length - 1 ? 'Second from bottom' : `Place ${pos}`} – the play-off decides whether we stay in the ${target}. Opponent: <b>${opp.name}</b>.`);
     const leg = r ? r.leg : 0;
     // Nach dem Hinspiel erst ein eigener Schritt (wie nach dem Pokalspiel unter der Woche), dann das Rückspiel.
     const actions = c.week?.legDone
@@ -621,9 +629,14 @@ export const homeScreens = {
     return `${t.log.length && !t.skipped ? `<p class="reply ok">${t.log.at(-1)}</p>` : ''}${this.festivalCard({ seasonEnd: true })}<button class="primary" data-action="onNewSeason">${tr('Nächste Saison', 'Next season')}</button>`;
   },
 
-  miniTable() {
-    return `<ol class="mini">${table(this.career)
-      .map((r) => `<li class="${r.club.human ? 'mine' : ''}"><span>${r.club.short}</span><b>${r.pts}</b></li>`)
+  // Lange Tabelle (über 10 Vereine): der Erste und drei Plätze um den eigenen Verein; full zeigt alle.
+  miniTable(full = false) {
+    const rows = table(this.career);
+    const me = rows.findIndex((r) => r.club.human);
+    const from = Math.max(0, Math.min(me - 3, rows.length - 7));
+    const show = (i) => full || rows.length <= 10 || i === 0 || (i >= from && i < from + 7);
+    return `<ol class="mini">${rows
+      .map((r, i) => (show(i) ? `<li class="${r.club.human ? 'mine' : ''}${i > 0 && !show(i - 1) ? ' gap' : ''}"${i > 0 && !show(i - 1) ? ` style="counter-set:pos ${i + 1}"` : ''}><span>${r.club.short}</span><b>${r.pts}</b></li>` : ''))
       .join('')}</ol>`;
   },
 
