@@ -6,7 +6,9 @@
 //   Stand, 1,8 m bei 2,5 m/s, 2,5 m bei 5 m/s).
 //   stand – jeder steht etwas anders (Fußstellung, Gewicht, Arme), fest aus Aussehen und Nummer abgeleitet.
 //   smooth – fließende statt gerasterter Laufbewegung (acht Posen je Schrittpaar).
-export const MOTION = { run: false, kick: false, stand: false, smooth: false };
+//   touch – Ballannahme: Der Fuß geht dem Ball schon vorher entgegen, das andere Bein trägt; Zweikampf, Rempler und Kurvenlage verstellen
+//   die Hüfte vor dem Aufsetzen der Füße, sie rutschen nicht mehr mit.
+export const MOTION = { run: false, kick: false, stand: false, smooth: false, touch: false };
 
 // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
 // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.

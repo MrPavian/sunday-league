@@ -114,6 +114,45 @@ describe('Natürlichere Bewegungen', () => {
     expect(can.R).toBeGreaterThan(0);
   });
 
+  // Weg, den der jeweils ruhigste Fuß am Boden mitrutscht (m), über zwölf Phasen des Laufs gemittelt.
+  const slide = (speed, sec, o) => {
+    let sum = 0;
+    for (let ph = 0; ph < 12; ph++) {
+      const m = createPlayerModel(look, kit);
+      for (let i = 0; i < 60 + ph * 3; i++) step(m, { speed });
+      let last = null;
+      for (let i = 0; i < sec * 60; i++) {
+        step(m, { speed, ...o(i / 60) });
+        const now = ['L', 'R'].flatMap((s) => [point(m, s, -0.085), point(m, s, 0.21)]);
+        const d = last ? now.flatMap((p, k) => (p.y < 0.02 && last[k].y < 0.02 ? [Math.hypot(p.x - last[k].x, p.z - last[k].z)] : [])) : [];
+        if (d.length) sum += Math.min(...d);
+        last = now;
+      }
+    }
+    return sum / 12;
+  };
+  it('touch: Zweikampf, Rempler und Kurvenlage schieben die Füße nicht mehr über den Boden', () => {
+    const cases = [(t) => ({ duel: 1, duelDir: 1.57, duelPush: 0.5 }), (t) => ({ hit: { t: t / 0.35, side: 1 } }), () => ({ roll: 0.25 })];
+    const run = (on) => ((MOTION.touch = on), cases.map((o) => slide(2.5, 0.35, o)));
+    const before = run(false), now = run(true);
+    expect(before[0]).toBeGreaterThan(0.1);
+    for (const x of now) expect(x).toBeLessThan(0.02);
+  });
+
+  it('touch: Bei der flachen Annahme ist die Innenseite des Fußes am Ball, das andere Bein trägt', () => {
+    MOTION.touch = true;
+    for (const speed of [0, 1.7, 2.5]) for (const side of [1, -1]) for (let ph = 0; ph < 6; ph++) {
+      const m = createPlayerModel(look, kit), s = side > 0 ? 'R' : 'L', other = side > 0 ? 'L' : 'R', ball = { x: 0.15 * side, z: 0.48 };
+      for (let i = 0; i < 60 + ph * 5; i++) step(m, { speed });
+      for (let i = 1; i <= 9; i++) step(m, { speed, reach: { side, ...ball, w: i / 9 } });
+      const mid = m.bones[`foot${s}`].localToWorld(new THREE.Vector3(0, -0.03, 0.07)).sub(m.group.position);
+      const gap = Math.hypot(mid.x - ball.x, mid.z - ball.z) - 0.11 - 0.05; // Ballradius, halbe Fußbreite
+      expect(Math.abs(gap), `${speed} m/s`).toBeLessThan(0.05);
+      expect(Math.min(point(m, other, -0.085).y, point(m, other, 0.21).y), `${speed} m/s Standbein`).toBeLessThan(0.02);
+      expect(Math.min(point(m, s, -0.085).y, point(m, s, 0.21).y)).toBeGreaterThan(0.02);
+    }
+  });
+
   it('smooth: Die Laufbewegung hält keine Pose mehr fest', () => {
     const held = (on) => {
       MOTION.smooth = on;

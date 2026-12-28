@@ -9,6 +9,7 @@ import { plannedSurface } from '../sim/footwork.js';
 import { BallView } from './BallView.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { BACKSTEP, bodyYaw } from './player/heading.js';
+import { MOTION } from './player/motion.js';
 import { assistantsOn, fourthOn } from '../sim/officials.js';
 import { screenSpot, varOn } from '../sim/var.js';
 import { boardTexture, drawBoard } from './textures.js';
@@ -89,6 +90,7 @@ const WALL_T = 0.6;
 //   foot – flache Annahme (Ereignis touch, Ball unter CTRL_LOW, vorher von einem anderen gespielt): Fuß dem Ball entgegen (FOOT_T s).
 export const BODY_SIM = { lean: true, leanK: 0.5, leanRate: 5, leanDz: 2, misc: true, foot: true }; // eingeschaltet (Nutzerentscheid 2026-12-16)
 const MISC_T = 0.45;
+const RECV_T = 0.14, RECV_D = 0.55; // flache Annahme: Vorlauf (Spielwert) und Abstand des Balls bei der Berührung
 const FOOT_T = 0.3;
 const GRAV = 9.81;
 const REF_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal' };
@@ -842,6 +844,26 @@ export class MatchView {
     m.headPrep = Math.max(m.headPrep, Math.min(1, 1 - (t - 0.08) / 0.17));
   }
 
+  // Flache Ballannahme (player/motion.js touch): Der Ball rollt auf den Spieler zu (aus Ballposition und -tempo relativ zu ihm
+  // vorausberechnet, ohne Einfluss aufs Spiel) – der Fuß geht ihm RECV_T s vorher entgegen, federt nach der Berührung mit ihm zurück und
+  // setzt ab. RECV_D: Abstand bei der Berührung, gemessen im Median 0,55 m (446 Annahmen auf drei Plätzen).
+  receive(p, m, match, angle, dt) {
+    const b = match.ball, r = (m.reach ??= { side: 1, x: 0, z: 0, w: 0 }), c = m.ctrl?.kind === 'fuss' ? m.ctrl : null;
+    let want = 0, x = b.pos.x - p.pos.x, z = b.pos.z - p.pos.z;
+    if (c) want = 1 - smoothstep(0.3, 1, c.t);
+    else if (p.role !== 'gk' && !b.holder && b.pos.y < CTRL_LOW && b.lastTouch !== p.id && !(m.kickPrep > 0) && !(p.kickAnim > 0)) {
+      const vx = b.vel.x - p.vel.x, vz = b.vel.z - p.vel.z, v = Math.hypot(vx, vz), near = v > 1 ? -(x * vx + z * vz) / v : -1; // Weg bis zur engsten Stelle
+      const miss2 = x * x + z * z - near * near, t = near > 0 && miss2 < 0.2 ? (near - Math.sqrt(Math.max(0, RECV_D * RECV_D - miss2))) / v : 9;
+      if (t < RECV_T) (want = 1 - Math.max(0, t) / RECV_T), (x += vx * Math.max(0, t)), (z += vz * Math.max(0, t));
+    }
+    if (p.state !== 'normal') want = 0;
+    if (want > 0 && r.w <= 0) r.side = c ? c.side : kickFoot(p, b, m.footPref);
+    if (want > 0) (r.x = x * Math.cos(angle) - z * Math.sin(angle)), (r.z = x * Math.sin(angle) + z * Math.cos(angle));
+    r.w += Math.max(-dt / 0.12, Math.min(dt / 0.06, want - r.w));
+    if (r.w < 0.001) r.w = 0;
+    return r;
+  }
+
   // Ausholen: Die Simulation plant Schuss oder Pass (p.pending) und der Spieler ist am Ball –
   // in ~0,14 s bis zum vollen Ausholen, sonst zurück in die Laufbewegung. Nicht, solange er vor einem Rückpass abbremst (takeball.js).
   kickPrep(p, m, ball, dt) {
@@ -1262,6 +1284,7 @@ export class MatchView {
       // Ballannahme läuft (CTRL_T Sekunden), Mauer springt mit dem Freistoß (WALL_T Sekunden).
       if (m.ctrl && (m.ctrl.t += dt / (m.ctrl.kind === 'fuss' ? FOOT_T : CTRL_T)) >= 1) m.ctrl = null;
       o.ctrl = p.state === 'normal' ? m.ctrl : null;
+      o.reach = MOTION.touch ? this.receive(p, m, match, angle, dt) : null;
       if (m.misc && (m.misc.t += dt / MISC_T) >= 1) m.misc = null;
       o.misc = p.state === 'normal' ? m.misc : null;
       o.lean = 0;

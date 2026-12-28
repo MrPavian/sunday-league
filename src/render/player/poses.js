@@ -174,6 +174,7 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
     bn.upperArmR.rotation.z += still * 0.06;
     if (MOTION.stand && m.calm) stand(m, still * (1 - low) * m.calm * m.own, dt);
   } else m.stood = 0;
+  if (m.hipY || m.hipTurn || m.hipRoll) (bn.hips.position.y -= m.hipY), (bn.hips.rotation.y += m.hipTurn), (bn.hips.rotation.z += m.hipRoll); // Zweikampf, Rempler, Kurve (animate.js)
   plantFeet(m, speed, dt, s, cr, ph);
   return s;
 }
@@ -276,7 +277,7 @@ export function kickPose(bn, t, power, foot = 1, surf = null) {
 
 // Das Schussbein streift nicht durch den Boden: Knie weiter beugen (Bein unter oder hinter dem Körper) bzw. Oberschenkel höher
 // (Bein vorn), bis Sohle und Spitze frei sind. Maße des Schuhs: Sohle 8 cm unter dem Gelenk, Spitze 21 cm davor, Ferse 9 cm dahinter.
-function clearGround(bn, s) {
+export function clearGround(bn, s, min = 0) {
   const up = bn[`upperLeg${s}`].rotation;
   const lo = bn[`lowerLeg${s}`];
   const ft = bn[`foot${s}`];
@@ -284,7 +285,7 @@ function clearGround(bn, s) {
     const shank = up.x + lo.rotation.x;
     const sole = shank + ft.rotation.x;
     const drop = 0.08 * Math.cos(sole) + (sole > 0 ? 0.21 : -0.09) * Math.sin(sole);
-    if (bn.hips.position.y + lo.position.y * Math.cos(up.x) + ft.position.y * Math.cos(shank) - drop >= 0) return;
+    if (bn.hips.position.y + lo.position.y * Math.cos(up.x) + ft.position.y * Math.cos(shank) - drop >= min) return;
     if (shank > 0) (lo.rotation.x += 0.06), (up.x -= 0.04);
     else up.x -= 0.05;
   }
