@@ -673,7 +673,7 @@ function frame(now) {
     if (mode === 'play') sound.handle(m, { x: rig.target.x, z: rig.target.z, half: rig.camera.right });
     if (mode === 'play') cameraPlan.feed(m);
     const call = mode === 'play' ? calls.feed(m) : null;
-    if (call) sound.call(call.text, call.player.pos, call.voice);
+    if (call) sound.call(call.text, call.player.pos, call.voice), MOTION.talk && view.talk.say(call);
     if (m !== match) {
       m.events.length = 0;
       acc -= STEP;
