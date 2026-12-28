@@ -3,7 +3,8 @@
 //  - Spitzen- oder Kellerduell (beide oben bzw. beide unten in der Tabelle),
 //  - Rudelbildung (Fehde auf dem Tiefpunkt, opponents.js),
 //  - einer wechselt von uns zu ihnen (outcomes.js joinRival: Abwerbung, Wechsel zum Rivalen),
-//  - sie holen den Titel, den wir knapp verpasst haben (Zweiter hinter ihnen).
+//  - sie holen den Titel, den wir knapp verpasst haben (Zweiter hinter ihnen),
+//  - Relegation gegeneinander (relegation.js): verloren schmerzt mehr als gewonnen.
 // Jede Rivalität hat Punkte (0–10) und ihre Gründe in Worten. Ab RIVAL Punkten wird das Spiel wie ein Derby: hitziger gepfiffen,
 // mehr Zuschauer; das Ergebnis schlägt stärker auf die Stimmung. Rivalitäten kühlen jede Sommerpause ab, wenn nichts nachkommt.
 // Vereine behalten ihre Kennung beim Auf- und Abstieg (pyramid.js) – trifft man sich in einer anderen Liga wieder, lebt sie weiter.
@@ -23,13 +24,15 @@ export const rivalPoints = (c, id) => c.rivals?.[id]?.pts ?? 0;
 export const isRival = (c, id) => !!id && rivalPoints(c, id) >= RIVAL;
 export const rivalLabel = (pts) => (pts >= ARCH ? tr('Erzrivale', 'Arch-rival') : pts >= RIVAL ? tr('Rivale', 'Rival') : tr('Reibereien', 'Friction'));
 
-export function addRivalry(c, id, pts, text) {
+export const PLAYOFF = { lost: 4, won: 2 }; // Relegation (Spielwert): wer verliert, hat sofort einen Rivalen, auch noch nach der Sommerpause
+// name: für Vereine, die gerade in einer anderen Liga spielen.
+export function addRivalry(c, id, pts, text, name = null) {
   if (!id || id === humanClub(c)?.id) return;
   const r = (st(c)[id] ??= { pts: 0, reasons: [] });
   const was = r.pts;
   r.pts = Math.min(MAX, Math.round((r.pts + pts) * 10) / 10);
   r.reasons = [...r.reasons, { season: c.season, text }].slice(-REASONS_KEPT);
-  r.name = clubById(c, id)?.name ?? r.name;
+  r.name = clubById(c, id)?.name ?? name ?? r.name;
   if (was < RIVAL && r.pts >= RIVAL) (c.pendingNews ??= []).push(tr(`Kreisblatt: Zwischen euch und ${r.name} ist es jetzt eine echte Rivalität. ${text}`, `District Gazette: You and ${r.name} are proper rivals now. ${text}`));
 }
 

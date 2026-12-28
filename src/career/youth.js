@@ -17,6 +17,7 @@ export const STAFF_ROLES = {
   platzwart: { name: tr('Platzwart', 'Groundsman'), effect: tr('Halbe Platzmiete – er macht den Platz selbst.', 'Half the pitch rent – he looks after the pitch himself.') },
   masseur: { name: tr('Masseur', 'Massage therapist'), effect: tr('Etwas weniger Verletzungen (−5 %).', 'Slightly fewer injuries (−5 %).') },
   zeugwart: { name: tr('Zeugwart', 'Kit man'), effect: tr('Kein Waschunfall mit den Trikots, die Stimmung bleibt etwas besser.', 'No laundry accidents with the shirts, the mood stays a bit better.') },
+  scout: { name: tr('Spielerbeobachter', 'Scout'), effect: tr('Sieht sich jede Woche einen Spieler von der Gerüchteküche an, du brauchst dafür keine Aktion.', 'Watches one player from the rumour board every week, at no cost of your actions.') },
 };
 export const ZEUGWART_MOOD = 0.01; // je Woche, halb so viel wie ein Teamchemie-Typ (events.js weeklyMood)
 export const masseurInjuryMul = (c) => (c.staff?.masseur ? 0.95 : 1);

@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { createCareer, humanClub, humanFixture, prepareMatch, table } from '../src/career/career.js';
 import { joinRival } from '../src/career/outcomes.js';
-import { addRivalry, finishRound, isRival, nextSeason, RIVAL, rivalList, rivalPoints } from '../src/career/rivals.js';
+import { recordRelegationLeg } from '../src/career/relegation.js';
+import { addRivalry, finishRound, isRival, nextSeason, PLAYOFF, RIVAL, rivalList, rivalPoints } from '../src/career/rivals.js';
 
 const oppOf = (c) => {
   const f = humanFixture(c);
@@ -66,5 +67,23 @@ describe('Rivalitäten', () => {
     expect(rivalPoints(c, champ)).toBeGreaterThan(0);
     finishRound(c); // nur einmal je Saison
     expect(rivalList(c).find((r) => r.id === champ).reasons.filter((r) => r.text.includes('Titel'))).toHaveLength(1);
+  });
+
+  it('Relegation: Wer uns schlägt, ist sofort ein Rivale, wen wir schlagen, fast – mit echter Kennung und Namen aus der anderen Liga', () => {
+    const decide = (score) => {
+      const c = createCareer({ seed: 34 });
+      const opponent = { id: 'relegation', name: 'SV Beispiel', squad: [] };
+      c.relegation = { season: c.season, kind: 'up', fromLevel: 1, otherLevel: 2, opponent, clubId: 'sv-beispiel', legs: [{ result: { ours: 1, theirs: 1 } }, { result: null }], leg: 1, agg: [1, 1], pens: null, done: false, won: null };
+      recordRelegationLeg(c, { match: { humanTeam: 0, score }, homeIsMe: true });
+      return c;
+    };
+    const lost = decide([0, 2]);
+    expect(rivalPoints(lost, 'sv-beispiel')).toBe(PLAYOFF.lost);
+    expect(isRival(lost, 'sv-beispiel')).toBe(true);
+    expect(rivalList(lost)[0]).toMatchObject({ name: 'SV Beispiel', here: false });
+    expect(lost.pendingNews.at(-1)).toMatch(/SV Beispiel/);
+    const won = decide([2, 0]);
+    expect(rivalPoints(won, 'sv-beispiel')).toBe(PLAYOFF.won);
+    expect(isRival(won, 'sv-beispiel')).toBe(false);
   });
 });

@@ -39,6 +39,7 @@ export { EURO_KINDS, EURO_NAMES, EURO_PRIZES, EURO_QUAL };
 export const EURO_LEVEL = 12; // nur aus der 1. Liga
 const N = 36;
 const POT = 9;
+const MAX_LAND = 4; // Vereine eines Landes je Topf, mehr lassen sich nicht auslosen (hergeleitet, evenPots)
 const MATCHDAYS = 8;
 const KICKOFF = tr('21:00 Uhr', '9pm');
 const DAY_NAME = { tue: tr('Dienstag', 'Tuesday'), wed: tr('Mittwoch', 'Wednesday'), thu: tr('Donnerstag', 'Thursday') };
@@ -140,8 +141,9 @@ function buildField(c, kind, rng, domestic) {
 // --- Auslosung der Ligaphase ------------------------------------------------------------------------------------
 // Jeder Spieltag ist eine vollständige Paarung aller 36 (Suche mit Zurücksetzen). Bedingungen: kein Gegner doppelt, nie dasselbe Land,
 // je Topf genau ein Heim- und ein Auswärtsspiel. Klappt ein Durchgang nicht, wird neu begonnen (deterministisch über rng).
+// Voraussetzung: höchstens vier Vereine eines Landes je Topf (evenPots). Dann reichten in 1.050 Probe-Auslosungen immer unter 300 Durchgänge.
 export function drawLeaguePhase(field, potOf, rng) {
-  for (let attempt = 0; attempt < 400; attempt++) {
+  for (let attempt = 0; attempt < 5000; attempt++) {
     const days = tryDraw(field, potOf, rng);
     if (days) return days;
   }
@@ -204,6 +206,27 @@ function tryDraw(field, potOf, rng) {
   return days;
 }
 
+// Töpfe nach Stärke. Fünf der neun Vereine eines Topfs aus demselben Land lassen sich nicht auslosen (jeder braucht aus dem eigenen Topf
+// zwei fremde Gegner): Dann tauscht der schwächste von ihnen mit dem stärksten passenden Verein des nächsten Topfs, im letzten Topf umgekehrt.
+export function evenPots(order, countryOf) {
+  const ids = [...order];
+  const inPot = (p, land) => ids.slice(p * POT, (p + 1) * POT).filter((id) => countryOf[id] === land).length;
+  const pots = ids.length / POT;
+  for (let p = 0; p < pots; p++) {
+    for (const land of new Set(ids.slice(p * POT, (p + 1) * POT).map((id) => countryOf[id]))) {
+      while (inPot(p, land) > MAX_LAND) {
+        const down = p < pots - 1;
+        const q = down ? p + 1 : p - 1;
+        const from = Array.from({ length: POT }, (_, i) => p * POT + (down ? POT - 1 - i : i)).find((i) => countryOf[ids[i]] === land);
+        const to = Array.from({ length: POT }, (_, i) => q * POT + (down ? i : POT - 1 - i)).find((i) => countryOf[ids[i]] !== land && inPot(p, countryOf[ids[i]]) < MAX_LAND);
+        if (to == null) break;
+        [ids[from], ids[to]] = [ids[to], ids[from]];
+      }
+    }
+  }
+  return ids;
+}
+
 // --- Start -----------------------------------------------------------------------------------------------------
 export const euroEligible = (c) => (c.level ?? 1) === EURO_LEVEL && !!c.euroQual && c.euroQual.season === c.season && EURO_KINDS.includes(c.euroQual.kind);
 
@@ -218,7 +241,8 @@ export function startEuro(c) {
   cup.levels[me] = EURO_LEVEL;
   // Lostöpfe nach Stärke (in echt nach dem Klubkoeffizienten; den gibt es im Spiel nicht).
   const order = [...field].sort((a, b) => strOf(c, cup, b.id) - strOf(c, cup, a.id)).map((f) => f.id);
-  for (const f of field) f.pot = Math.floor(order.indexOf(f.id) / POT);
+  const seeded = evenPots(order, Object.fromEntries(field.map((f) => [f.id, f.country])));
+  for (const f of field) f.pot = Math.floor(seeded.indexOf(f.id) / POT);
   const days = drawLeaguePhase(field, field.map((f) => f.pot), rng);
   cup.lp = { days };
   c.pokale ??= {};

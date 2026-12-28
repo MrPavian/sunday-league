@@ -32,6 +32,7 @@ import { PHASE_EVENTS, phaseChainDue } from './phaseevents.js';
 import { TIGER_EVENTS, tigerChainDue } from './tiger.js';
 import { applyTwist } from './twists.js';
 import { canLose, joinRival, leaveTeam, outcome, sitOut } from './outcomes.js';
+import { complained, lastReferee } from './referees.js';
 import { lateOr } from './spielbericht.js';
 import { coachPerk, isCoach } from './personal.js';
 import { CLUB_PERKS, jobPerk } from '../data/jobs.js';
@@ -134,6 +135,12 @@ function pickSubject(career, rng, filter = () => true) {
 // Antwort-Beschriftung: Text oder Funktion (career) → Text (Stufe-abhängige Antworten).
 const labelOf = (o, career) => (typeof o.label === 'function' ? o.label(career) : o.label);
 // options[i].effect(career, ctx, rng) → Ergebnistext.
+
+// Der Schiri merkt sich, ob ihr euch entschuldigt habt (referees.js).
+const reffed = (sorry, list) => {
+  const run = outcome(list);
+  return (c, ctx, rng) => (complained(c, sorry), run(c, ctx, rng));
+};
 
 export const EVENTS = {
   vereinsheim: {
@@ -596,10 +603,13 @@ export const EVENTS = {
   schiri_beschwerde: {
     weight: 1,
     needs: (c) => ((c.level ?? 1) > 1 ? {} : null),
-    text: () => tr('Der Schiri vom letzten Spiel hat sich beim Kreis beschwert: „Unsportliches Meckern".', 'The referee from the last match has complained to the district FA: "unsporting dissent".'),
+    text: (c) => {
+      const name = lastReferee(c)?.name;
+      return tr(`${name ? `${name}, der Schiri vom letzten Spiel,` : 'Der Schiri vom letzten Spiel'} hat sich beim Kreis beschwert: „Unsportliches Meckern“.`, `${name ? `${name}, the referee from the last match,` : 'The referee from the last match'} has complained to the district FA: "unsporting dissent".`);
+    },
     options: [
-      { label: tr('Offizielle Entschuldigung schreiben', 'Write an official apology'), effect: outcome([{ w: 3, run: (c) => (adjustMood(c, -0.03), tr('Akzeptiert. Die Jungs finden es peinlich.', 'Accepted. The lads find it embarrassing.')) }, { w: 1, run: (c) => (adjustMood(c, 0.03), tr('Der Schiri antwortet persönlich und kommt mal zum Training als Gast. Netter Kerl.', 'The referee replies personally and comes to training as a guest. Nice bloke.')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe trotz Entschuldigung', 'FA fine despite apology'), -10), tr('Die Entschuldigung kommt an, die Strafe trotzdem: 10 €.', 'The apology lands, the fine does too: €10.')) }]) },
-      { label: tr('Verbandsstrafe zahlen (25 €)', 'Pay the FA fine (€25)'), effect: outcome([{ w: 3, run: (c) => (book(c, tr('Verbandsstrafe', 'FA fine'), -25), tr('Bezahlt. Einer schlägt vor, das Meckern teurer zu machen.', 'Paid. Someone suggests making dissent more expensive.')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe', 'FA fine'), -25), adjustMood(c, 0.04), tr('Die Mannschaft legt zusammen. Solidarität!', 'The team chips in together. Solidarity!')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe + Gebühr', 'FA fine + fee'), -40), tr('Mit Bearbeitungsgebühr: 40 €. Bürokratie.', 'With an admin fee: €40. Bureaucracy.')) }]) },
+      { label: tr('Offizielle Entschuldigung schreiben', 'Write an official apology'), effect: reffed(true, [{ w: 3, run: (c) => (adjustMood(c, -0.03), tr('Akzeptiert. Die Jungs finden es peinlich.', 'Accepted. The lads find it embarrassing.')) }, { w: 1, run: (c) => (adjustMood(c, 0.03), tr('Der Schiri antwortet persönlich und kommt mal zum Training als Gast. Netter Kerl.', 'The referee replies personally and comes to training as a guest. Nice bloke.')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe trotz Entschuldigung', 'FA fine despite apology'), -10), tr('Die Entschuldigung kommt an, die Strafe trotzdem: 10 €.', 'The apology lands, the fine does too: €10.')) }]) },
+      { label: tr('Verbandsstrafe zahlen (25 €)', 'Pay the FA fine (€25)'), effect: reffed(false, [{ w: 3, run: (c) => (book(c, tr('Verbandsstrafe', 'FA fine'), -25), tr('Bezahlt. Einer schlägt vor, das Meckern teurer zu machen.', 'Paid. Someone suggests making dissent more expensive.')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe', 'FA fine'), -25), adjustMood(c, 0.04), tr('Die Mannschaft legt zusammen. Solidarität!', 'The team chips in together. Solidarity!')) }, { w: 1, run: (c) => (book(c, tr('Verbandsstrafe + Gebühr', 'FA fine + fee'), -40), tr('Mit Bearbeitungsgebühr: 40 €. Bürokratie.', 'With an admin fee: €40. Bureaucracy.')) }]) },
     ],
   },
 };

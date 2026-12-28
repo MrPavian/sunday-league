@@ -21,6 +21,7 @@ import { isCoach } from './personal.js';
 import { adjustMood } from './events.js';
 import { BUND_AWAY, BUND_ERST, LEVEL_PROFI, BUND_NAME, BUND_PRIZE, BUND_PRIZE_UNIT_MAX, BUND_PRIZE_WINNER, BUND_ROUND_NAMES, BUND_SPONSOR, BUND_TEXT, BUND_VENUES, FIELD_AMATEURS, FIELD_PROS, FIELD_STRENGTH, OBERLIGA, PROFI_ATTRS, PROFI_KLASSEN, PROFIS } from './bundespokal.js';
 import { adjustFitness, afterMatchFitness, fitnessOf, MATCH_COST } from './fitness.js';
+import { applyReferee, recordReferee } from './referees.js';
 import { applyCards } from './suspensions.js';
 import { bundVenueAutoResolve } from './bundevents.js';
 import { book, homeUnit, matchFinances } from './finances.js';
@@ -241,6 +242,7 @@ export function pokalDue(c) {
   return humanTie(c, 'bund') ? 'bund' : null;
 }
 
+const CUP_REF = 40; // Pokal: anderer Schiri als am Sonntag (Versatz in referees.js slot)
 export function preparePokalMatch(c, kind, tie, { human = false, duration } = {}) {
   if (isEuroKind(kind)) return prepareEuroMatch(c, kind, tie, { human, duration });
   const cup = pokalOf(c, kind);
@@ -262,6 +264,7 @@ export function preparePokalMatch(c, kind, tie, { human = false, duration } = {}
   const humanIsAway = human && away.human;
   const teams = humanIsAway ? [teamAway, teamHome] : [teamHome, teamAway];
   const match = createMatch({ seed: rng.int(1, 1e9), pitch, teams, human, duration: duration ?? matchDuration(pitch), incidents: true });
+  if (kind !== 'bund' && (home.human || away.human)) applyReferee(c, match, c.round + CUP_REF);
   match.knockout = true; // unentschieden → (Verlängerung und) Elfmeterschießen
   match.extraTime = MATCH.pokalExtra; // Einstellung: erst Verlängerung (ein Drittel der Spielzeit)?
   match.midweek = !POKALE[kind].saturday; // Mittwochabend: Flutlicht (main.js); der überregionale Pokal läuft samstags
@@ -307,6 +310,7 @@ export function recordPokalResult(c, prepared) {
   }
   const [s0, s1] = m.score;
   tie.result = prepared.humanIsAway ? { home: s1, away: s0 } : { home: s0, away: s1 };
+  recordReferee(c, prepared, prepared.home.human ? tie.result.home : tie.result.away, prepared.home.human ? tie.result.away : tie.result.home);
   if (m.extra) tie.et = true; // nach Verlängerung (die Tore der Verlängerung stehen im Ergebnis)
   if (tie.result.home === tie.result.away) {
     const so = m.shootout;

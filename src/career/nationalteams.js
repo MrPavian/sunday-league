@@ -29,7 +29,7 @@ import { chronicle, yearOf } from './sagas.js';
 import { hostsOf, interOutcome, nextQualiMatch, playWindow, qualiAfter, qualiComp, qualiOutcome, qualiWeek } from './natquali.js';
 import { INTER, interDraw, playoffDraw, quickPlayoffs, rankAll } from './natplayoffs.js';
 import { confElim } from './natelim.js';
-import { applyCoach, coachSquad, natCoachResult, natCoachSeason } from './natcoach.js';
+import { applyCoach, coachSquad, natCoachResult, natCoachReview, natCoachSeason } from './natcoach.js';
 
 // --- Turniere ---------------------------------------------------------------------------------------------------------
 // from/to: [Monat, Tag]. Quellen und Spielwerte stehen im Konzept (Abschnitt 2); kurz:
@@ -684,6 +684,8 @@ export function breakWeek(c) {
 export function startWeek(c) {
   if ((c.round ?? 0) === 0) natCoachSeason(c); // Anfrage als Nationaltrainer zum Saisonstart (natcoach.js)
   qualiWeek(c); // Länderspielfenster (natquali.js)
+  const review = (c.round ?? 0) === 0 ? natCoachReview(c) : null; // Bilanz erst, wenn auch die Juni-Spiele gerechnet sind
+  if (review) note(c, review.text);
   if (c.week?.breakWeek) return;
   if (natRunning(c, 'winter').length) finishAll(c, 'winter');
 }

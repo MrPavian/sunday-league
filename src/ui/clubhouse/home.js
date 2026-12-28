@@ -19,7 +19,7 @@ import { blockText, championWaives, licenseNeeds, promotionBlock } from '../../c
 import { firedState, offerClubs } from '../../career/pressure.js';
 import { startCash, summerMove, summerOffers } from '../../career/clubchange.js';
 import { NAT, nationName, natRunning, nextOwnMatch, reachLabel, recentNat, stepLabel, tournamentName } from '../../career/nationalteams.js';
-import { candidates, coachSquad, natCoachLine } from '../../career/natcoach.js';
+import { candidates, coachSquad, natCoachGoal, natCoachLine } from '../../career/natcoach.js';
 import { windowView } from '../../career/natquali.js';
 import { leagueTitle } from '../../career/verband.js';
 import { orderLabel } from '../../sim/commands.js';
@@ -313,7 +313,7 @@ export const homeScreens = {
         .join('')}</div>`)
       .join('');
     return `<div class="ui-card" data-testid="natcoach-card"><p class="label">${tr('Nationaltrainer', 'National team')}</p>
-      <p class="t-body">${natCoachLine(c)}</p>
+      <p class="t-body">${natCoachLine(c)}${natCoachGoal(c) ? `<br><small>${natCoachGoal(c)}</small>` : ''}</p>
       <details class="natcoach-squad"${this.natSquadOpen ? ' open' : ''}><summary>${tr(`Kader (${squad.size} von ${NAT.squad}) – ★ aus deinem Verein`, `Squad (${squad.size} of ${NAT.squad}) – ★ from your club`)}</summary>${rows}
         <div class="ui-row">${button(tr('Co-Trainer stellt auf', 'Assistant picks'), { kind: 'ghost', action: 'natCoachAuto' })}</div></details>
       <div class="ui-row">${button(tr('Amt niederlegen', 'Resign'), { kind: 'ghost', action: 'natCoachQuit' })}</div></div>`;

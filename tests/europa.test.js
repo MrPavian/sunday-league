@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, nextSeason, seasonOver } from '../src/career/career.js';
 import { midweekGap, pokalDue, pokalEligible, humanTie, preparePokalMatch, POKALE } from '../src/career/pokal.js';
-import { EURO_KINDS, EURO_NAMES, EURO_PRIZES, euroOf, euroSeasonEnd, euroSlots, euroTable, playSlot, startEuro } from '../src/career/europa.js';
+import { EURO_KINDS, EURO_NAMES, EURO_PRIZES, euroOf, euroSeasonEnd, euroSlots, euroTable, evenPots, playSlot, startEuro } from '../src/career/europa.js';
 import { EURO_POOL } from '../src/career/europadata.js';
+import { createRng } from '../src/core/rng.js';
 
 const me = (c) => humanClub(c).id;
 const play = (c, mine = 2, theirs = 0) => {
@@ -75,6 +76,27 @@ describe('Europapokal', () => {
       // Eigene Spiele: alle acht als Termine angelegt, Gegner mit echtem Kader.
       expect(cup.ties).toHaveLength(8);
       expect(cup.guests.every((g) => g.squad.length >= 18)).toBe(true);
+    }
+  });
+
+  it('Auslosung klappt auch, wenn fünf Vereine eines Landes gleich stark sind: höchstens vier je Lostopf, sonst bleiben die Töpfe wie nach Stärke', () => {
+    // Der frühere Absturz: seed 428, fünf Vereine eines Landes in einem Topf.
+    const c = qualified(428, 'eu1');
+    const cup = startEuro(c);
+    expect(cup.lp.days).toHaveLength(8);
+    const count = (ids, land) => [0, 1, 2, 3].map((p) => ids.slice(p * 9, p * 9 + 9).reduce((n, id) => ({ ...n, [land[id]]: (n[land[id]] ?? 0) + 1 }), {}));
+    const worst = (ids, land) => Math.max(...count(ids, land).flatMap(Object.values));
+    // Zufällige Reihenfolgen mit bis zu acht Vereinen aus einem Land: nie mehr als vier im Topf; was schon passt, bleibt unverändert.
+    const rng = createRng(5);
+    for (let k = 0; k < 400; k++) {
+      const ids = Array.from({ length: 36 }, (_, i) => `v${i}`);
+      const big = 5 + (k % 4);
+      const land = Object.fromEntries(ids.map((id, i) => [id, i < big ? 'a' : i < big + 6 ? 'b' : `l${i % 11}`]));
+      const order = ids.map((id) => ({ id, r: rng.next() * (land[id] === 'a' ? 0.3 : 1) })).sort((a, b) => (k % 2 ? a.r - b.r : b.r - a.r)).map((x) => x.id);
+      const out = evenPots(order, land);
+      expect([...out].sort()).toEqual([...ids].sort());
+      expect(worst(out, land)).toBeLessThanOrEqual(4);
+      if (worst(order, land) <= 4) expect(out).toEqual(order);
     }
   });
 
