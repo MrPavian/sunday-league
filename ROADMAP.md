@@ -1186,8 +1186,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     **Reihenfolge:** g (Rechenlauf) → a und b → c → d → e. Erst nach der Alterung, weil erst dann auch die übrige Spielerwelt ein Karriereende hat.
     h. **Wie es weitergeht (Nutzerwunsch 2026-12-28, gebaut, ausgeschaltet; `src/career/afterwards.js`):** Der Gerettete kommt nach sechs Wochen wieder, lädt
        ein oder sammelt Spenden (46 € je Gast, Durchschnittsspende 2025, [Deutscher Spendenrat](https://www.evangelisch.de/inhalte/252938/18-02-2026/spendenbilanz-2025-weniger-spender-hoehere-einzelbetraege)) und
-       bleibt als Stammgast. Nach einem Todesfall bringt die Familie fünf Wochen später ein Erinnerungsstück, bei jedem vierten ein kleines Vermächtnis (zehn Jahresbeiträge,
-       hergeleitet; Zahlen für Sportvereine gibt es nicht). Die Stimmung sinkt drei Wochen lang, bei jeder Antwort gleich. Bei einer Depression leidet der beste
+       bleibt als Stammgast. Nach einem Todesfall bringt die Familie fünf Wochen später ein Erinnerungsstück, bei jedem vierten ein Erbe. Nutzerentscheid 2026-12-28: 100 bis 1.000.000 €,
+       hohe Summen sehr selten (60 % bis 1.000 €, 30 % bis 10.000 €, 9 % bis 100.000 €, 1 % darüber; Spielwerte, Zahlen für Sportvereine gibt es nicht. Private Erbschaften
+       liegen zwischen 750 und 772.400 € im untersten und obersten Prozent, [DIW 5/2021](https://www.diw.de/documents/publikationen/73/diw_01.c.809862.de/21-5-2.pdf)). Die Stimmung sinkt drei Wochen lang, bei jeder Antwort gleich. Bei einer Depression leidet der beste
        Freund mit, nach der Rückkehr will der Genesene für andere da sein. Damit gilt „keine Belohnung in Geld“ aus b nur noch für den Abschied selbst.
     **Stand 2026-12-28: a bis g gebaut, alles ausgeschaltet** (`LIFEPATHS.on` in `farewell.js`), bis der Nutzer die Texte gelesen hat.
     - **Nutzerentscheid 2026-12-28:** „Es trifft nicht nur alte Menschen, dann halte dich an die Statistiken bei Sterberaten.“ Deshalb gilt für jeden ab 18 genau

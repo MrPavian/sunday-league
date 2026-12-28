@@ -1,16 +1,16 @@
 // Wie es nach einem Lebensweg weitergeht (ROADMAP 79, src/career/afterwards.js): der Gerettete, der Nachlass, das offene Ohr –
 // und die Mannschaft, die Anteil nimmt.
 import { afterEach, describe, expect, it } from 'vitest';
-import { AFTER, AFTER_EVENTS, estate, later, laterWeek, saved } from '../src/career/afterwards.js';
+import { AFTER, AFTER_EVENTS, estate, estateSum, later, laterWeek, saved } from '../src/career/afterwards.js';
 import { createCareer, finishRound, humanClub, playerOf, startWeek } from '../src/career/career.js';
 import { eventView, resolveEvent, rolledEventIds } from '../src/career/events.js';
 import { elders, farewell, FAREWELL, farewellWeek, LIFEPATHS, people } from '../src/career/farewell.js';
-import { MEMBER_FEE } from '../src/career/finances.js';
 import { HEALTH, HEALTH_EVENTS } from '../src/career/health.js';
 import { museum } from '../src/career/museum.js';
 import { setHeavy } from '../src/career/privat.js';
 import { setRelation } from '../src/career/relations.js';
 import { setLang } from '../src/core/i18n.js';
+import { createRng } from '../src/core/rng.js';
 
 afterEach(() => {
   LIFEPATHS.on = false;
@@ -85,7 +85,7 @@ describe('Der Gerettete', () => {
 });
 
 describe('Der Nachlass', () => {
-  it('auf jeden Abschied folgt Post der Familie, bei etwa einem Viertel mit Geld: zehn Jahresbeiträge', () => {
+  it('auf jeden Abschied folgt Post der Familie, bei etwa einem Viertel mit Geld', () => {
     let money = 0;
     const n = 400;
     for (let seed = 1; seed <= n; seed++) {
@@ -94,10 +94,38 @@ describe('Der Nachlass', () => {
       expect(c.later).toHaveLength(1);
       if (c.later[0].id !== 'nachlass_geld') continue;
       money++;
-      expect(c.later[0].ctx.sum).toBe(10 * MEMBER_FEE * 10);
+      expect(c.later[0].ctx.sum).toBeGreaterThanOrEqual(100);
     }
     expect(money / n).toBeGreaterThan(AFTER.money - 0.07);
     expect(money / n).toBeLessThan(AFTER.money + 0.07);
+  });
+
+  it('Erbe: 100 bis 1.000.000 €, je höher, desto seltener', () => {
+    const rng = createRng(4711);
+    const n = 100000;
+    const sums = Array.from({ length: n }, () => estateSum(rng));
+    expect(Math.min(...sums)).toBe(100);
+    expect(Math.max(...sums)).toBeLessThanOrEqual(1000000);
+    expect(Math.max(...sums)).toBeGreaterThan(900000);
+    expect(sums.every(Number.isInteger)).toBe(true);
+    const over = (x) => sums.filter((s) => s > x).length / n;
+    expect(over(1000)).toBeCloseTo(0.4, 1);
+    expect(over(10000)).toBeCloseTo(0.1, 2);
+    expect(over(100000)).toBeCloseTo(0.01, 2);
+    expect(over(500000)).toBeLessThan(over(100000) / 2);
+  });
+
+  it('großes Erbe: Trikots und Fest kosten höchstens 1.000 €, der Rest bleibt; es steht in der Zeitung und in der Chronik', () => {
+    for (const choice of [0, 1, 2]) {
+      const c = ready();
+      c.later = [{ id: 'nachlass_geld', ctx: { name: 'Karl Test', female: false, elder: 'platzwart', role: null, sum: 250000 } }];
+      fire(c);
+      const cash = c.cash;
+      const text = resolveEvent(c, choice);
+      expect(c.cash - cash).toBe(choice === 2 ? 250000 : 249000);
+      expect(/249\.000/.test(text)).toBe(choice !== 2);
+      expect(c.pendingNews.at(-1)).toContain('250.000');
+    }
   });
 
   it('jede Entscheidung wirkt gleich auf die Stimmung; Geld für Jugend oder Fest wird ganz ausgegeben, sonst bleibt es in der Kasse', () => {
@@ -174,9 +202,9 @@ it('alle Texte in beiden Sprachen vollständig', () => {
     setLang(lang);
     for (const [id, def] of Object.entries(AFTER_EVENTS))
       for (let k = 0; k < 3; k++)
-        for (const x of [{ elder: 'zaun', female: true }, { elder: null, role: 'platzwart' }, { elder: null, role: null }]) {
+        for (const x of [{ elder: 'zaun', female: true }, { elder: null, role: 'platzwart', sum: 640000 }, { elder: null, role: null }]) {
           const c = ready();
-          c.later = [{ id, ctx: { ...x, name: 'Karl Test', age: 61, sum: 300, s: mates(c)[0] } }];
+          c.later = [{ id, ctx: { sum: 300, ...x, name: 'Karl Test', age: 61, s: mates(c)[0] } }];
           expect(fire(c)).toBe(true);
           // Auch nach einem Sprachwechsel mitten im Ereignis: Text und Antworten in der neuen Sprache.
           c.week.event.text = 'alt';
