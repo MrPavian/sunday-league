@@ -124,7 +124,7 @@ export class Effects {
     const w = this.weather;
     if (!w) return false;
     const s = w.state;
-    const snow = s.snow > 0.4;
+    const snow = s.snow > 0.4 && !s.heated;
     if (!snow && s.wet <= 0.35) return false;
     const puddle = !snow && w.inPuddle(x, z);
     const k = (snow ? s.snow : Math.min(1, s.wet)) * s.splash * (puddle ? 1.7 : 1);
@@ -174,7 +174,7 @@ export class Effects {
     // spritzt es beim Sprint und beim scharfen Richtungswechsel, der Ball beim Aufsetzen.
     this.sprintTimer -= dt;
     const wet = this.wet;
-    const snow = (this.weather?.state.snow ?? 0) > 0.4;
+    const snow = (this.weather?.state.snow ?? 0) > 0.4 && !this.weather.state.heated;
     const dusty = this.fx === SURFACE_FX.ash && !wet && !snow;
     for (const p of match.players) {
       const speed = Math.hypot(p.vel.x, p.vel.z);

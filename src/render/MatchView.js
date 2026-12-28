@@ -908,7 +908,7 @@ export class MatchView {
     for (const a of this.atlases.values()) a.material?.color.setScalar(1 - 0.06 * w); // der Rest steckt im Atlas (setKitWet)
     this.referee?.mesh?.material.color.setScalar(1 - 0.12 * w);
     // Ball: nass etwas dunkler, im Schnee etwas heller (hebt sich vom Weiß durch seine Kante ab).
-    const snow = this.weather.state.snow > 0.3 ? 0.06 : 0;
+    const snow = this.weather.state.snow > 0.3 && !this.weather.state.heated ? 0.06 : 0;
     this.ball.material.color.setScalar(1 - 0.12 * w + snow);
   }
 

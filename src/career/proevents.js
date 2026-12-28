@@ -5,6 +5,7 @@
 import { tr } from '../core/i18n.js';
 import { humanClub, playerOf } from './career.js';
 import { adjustForm, adjustMood } from './events.js';
+import { hasFacility } from './facilities.js';
 import { book, homeUnit } from './finances.js';
 import { first, leaveTeam, outcome, sitOut } from './outcomes.js';
 import { adjustEnergy, isCoach } from './personal.js';
@@ -102,7 +103,7 @@ export const PRO_EVENTS = {
 
   rasenheizung: {
     weight: 2,
-    needs: (c) => (level(c) >= 10 && ['frost', 'schnee'].includes(c.week?.weather?.id) && !once(c, 'rasenheizung') ? { cost: money(c, 0.12) } : null),
+    needs: (c) => (hasFacility(c, 'rasenheizung') && ['frost', 'schnee'].includes(c.week?.weather?.id) && !once(c, 'rasenheizung') ? { cost: money(c, 0.12) } : null),
     text: (c, ctx) => tr(`Frost. Die Rasenheizung schafft nur zwei Drittel des Platzes – an der Eckfahne ist der Boden hart wie Beton. Die Reparatur über Nacht kostet ${eur(ctx.cost)} €.`, `Frost. The undersoil heating only manages two thirds of the pitch – by the corner flag the ground is hard as concrete. An overnight repair costs €${eur(ctx.cost)}.`),
     options: [
       { label: tr('Reparieren lassen', 'Have it repaired'), effect: (c, ctx) => (book(c, tr('Rasenheizung Notdienst', 'Undersoil heating emergency call-out'), -ctx.cost), tr('Am Morgen ist alles grün und weich.', 'By morning everything is green and soft.')) },

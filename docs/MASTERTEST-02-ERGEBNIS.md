@@ -83,7 +83,7 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
 |---|---|---|---|
 | K1 | Gerüchteküche zeigt die Grundstärke statt der echten Stärke | echte Stärke in der angezeigten Spanne: 73 % (Freizeitliga), 65 % (Stufe 2), 25 % (Stufe 3), ab Stufe 4 höchstens 1 %; ab Stufe 8 rund 65 Punkte zu niedrig | echte Stärke anzeigen. **Behoben.** |
 | B2 | Trainerbefehle „Nach außen lenken“ und „Zentrum zumachen“ schaden auf den kleineren Plätzen | zusammen −0,47 ± 0,09 und −0,34 ± 0,09 Tore je Spiel (je 800 Spiele) | Ursache suchen; auf Plätzen ohne Nutzen notfalls nicht anbieten |
-| W1 | Schnee macht das Spiel leichter statt schwerer: keine zusätzliche Kraft, auf dem Großfeld 40 % mehr Tore | Tore 2,11 → 2,95, Schüsse 12,5 → 14,8, Kraft am Ende +1 bis +3 Punkte | Schnee wie tiefen Boden behandeln (Laufen kostet mehr), dann neu messen; zusammen mit W2 |
+| W1 | Schnee macht das Spiel leichter statt schwerer: keine zusätzliche Kraft, auf dem Großfeld 40 % mehr Tore **Behoben.** | Tore 2,11 → 2,95, Schüsse 12,5 → 14,8, Kraft am Ende +1 bis +3 Punkte | Schnee wie tiefen Boden behandeln (Laufen kostet mehr), dann neu messen; zusammen mit W2 |
 | S1 | Spielernamen auf den Kaderkarten unten abgeschnitten **Behoben.** | alle Größen | Kartenhöhe anpassen |
 | S11 | Liveticker zeigt „Ausrichtung: undefined“ **Behoben.** | bis zur ersten Änderung der Ausrichtung, Deutsch und Englisch | Anzeige trennen vom Schalter |
 | S12 | Zeitung im Hochformat: Noten laufen über die Blätterleiste und aus dem Blatt **Behoben.** | 360 und 320 px | Seite wachsen lassen |
@@ -106,7 +106,7 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
 | S13 | Tutorial-Knöpfe „Nein, danke“ und „Tutorial beenden“ kaum lesbar **Behoben.** |
 | S14 | Einstellungen erwähnen noch „wer selbst spielt“ **Behoben.** |
 | B1 | „Tempo raus: Länger überlegen“ stimmt nicht mehr, die Mannschaft spielt mehr und sicherere Pässe **Behoben.** |
-| W2 | Rasenheizung schützt nur vor der Platzsperre; im Spiel ist der Platz auch in der 1. Liga weiß oder gefroren. Echt ist sie ab der 3. Liga Pflicht, Alternative volles Dach ([DFB-Saisonreport 2023/24](https://www.dfb.de/ePaper/DFB-Saisonreport-3-Liga-202324/51/)) |
+| W2 | Rasenheizung schützt nur vor der Platzsperre; im Spiel ist der Platz auch in der 1. Liga weiß oder gefroren. Echt ist sie ab der 3. Liga Pflicht, Alternative volles Dach ([DFB-Saisonreport 2023/24](https://www.dfb.de/ePaper/DFB-Saisonreport-3-Liga-202324/51/)) **Behoben.** |
 | S16 | Englisch: „8. place“, deutsche Anführungszeichen **Behoben.** |
 | R1 | Rechenzeit je Spielschritt auf dem Großfeld 0,07 → 0,10 ms. Im laufenden Spiel nicht spürbar, ein übersprungenes Spiel dauert hier rund 3 statt 2 Sekunden |
 | T1 | Prüfskript `longrun.mjs` meldet eine Nachricht doppelt (Fehler des Skripts) **Behoben.** |
@@ -142,3 +142,19 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
 - **K1 Gerüchteküche**: Die Spanne liegt jetzt in allen zwölf Ligen um die echte Stärke.
 - **N2**: Beim Aufräumen zählt nur noch der Relegationsgegner der laufenden Saison.
 - Geprüft: zwei Karrieren über 25 Saisons, 58 alte Spielstände über einen Saisonwechsel, 7 neue Tests (`tests/renewal.test.js`), volle Suite.
+
+## Danach behoben (Nutzerauftrag „Ja, Reihenfolge passt, Profis und Test auch ändern“)
+
+- **W1 Schnee**: Laufen kostet 15 % mehr Kraft (hergeleitet, `weather.js` SNOW_DRAIN), und die Pässe geraten zu kurz, weil die Spieler die
+  Extrabremsung nur zu 30 % ausgleichen (Spielwert SNOW_PASS). Tore je Spiel ohne Schnee / vorher / jetzt: Großfeld 2,35 / 2,77 / 2,09,
+  Rasenplatz 3,44 / 3,81 / 3,61, Ascheplatz 3,37 / 3,27 / 3,09 (150 bis 240 Spiele je Wert).
+- **W2 Rasenheizung**: Mit Heizung bleibt das Spielfeld bei Schnee und Frost grün und normal bespielbar, ringsum liegt Schnee. Eigener Verein: wenn
+  gebaut. Gegner: ab der 2. Liga, dort verlangt sie die Zulassung (`license.js`).
+- **Profis**: Ab der 3. Liga sagt je Spieler und Woche rund 1 % ab, mit eigenen Gründen und ohne Nachhaken. Kein echter Ortsname mehr. Vorteil
+  gegenüber den Gegnern (15 % Ausfälle einschließlich Verletzter): rund 0,05 Tore je Spiel.
+- **Pfützen** (Nutzerwunsch 2026-12-28): weg auf Sportplatz, Großfeld und in Stadien. Tore bei Regen auf dem Großfeld 1,69 mit und 1,74 ohne Pfützen
+  (je 120 Spiele, kein Unterschied).
+- **Rohdiamanten** (K2): 6 bis 21 % der jungen Probegäste je Liga (60 Probetrainings je Liga, erneuerte Spielerwelt).
+- **T2**: `switches.test.js` rechnet in diesem einen Test ohne KI-Trainer.
+- Offen: Auf nassem Großfeld fallen rund ein Viertel weniger Tore als auf trockenem (1,7 statt 2,3), schon in Version 174. Echte Zahlen zeigen kaum
+  einen Effekt. Entscheidung des Nutzers.

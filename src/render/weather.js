@@ -231,6 +231,7 @@ export class WeatherFx {
     this.tick = 0;
     const t = this.targets(match);
     s.weather = match.weather ?? null;
+    s.heated = this.pitch.heated ? 1 : 0; // Rasenheizung: Spielfeld bleibt grün, ringsum liegt Schnee
     if (init) {
       Object.assign(s, { wet: t.wet, rain: t.rain, snow: t.snow, frost: t.frost, fog: t.fog, heat: t.heat, leaves: t.leaves });
     } else {
@@ -359,7 +360,7 @@ export class WeatherFx {
   // höchstens so viele pro Sekunde, wie der Ringpuffer in ihrer Lebensdauer fasst.
   printsActive() {
     const s = this.state;
-    return !!this.printMax && (s.snow > 0.3 || (s.wet > 0.6 && this.profile.footprints));
+    return !!this.printMax && ((s.snow > 0.3 && !s.heated) || (s.wet > 0.6 && this.profile.footprints));
   }
 
   stepPrints(match, dt) {

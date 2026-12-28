@@ -8,7 +8,7 @@ import { legacySeasonEnd } from './legacy.js';
 import { sponsorResult } from './sponsors.js';
 import { autoTrip } from './trip.js';
 import { absenceMul as facilityAbsence, capacity, fansMul, growthMul, recruitBonus, weeklyFacilities, youthExtra, youthGrowthMul } from './facilities.js';
-import { applyPlatz, ensureVertrag, nachholAbsence, platz, platzNewSeason, sperreCheck, sperreText, weeklyPlatz } from './platz.js';
+import { applyPlatz, ensureVertrag, heatedHome, nachholAbsence, platz, platzNewSeason, sperreCheck, sperreText, weeklyPlatz } from './platz.js';
 import { createRng } from '../core/rng.js';
 import { createPlayerPool, ratePlayer, useRatingModel } from '../sim/generator.js';
 import { deductionOf, weeklyDebt } from './debt.js';
@@ -1369,7 +1369,7 @@ export function nextPitch(career) {
   const home = clubById(career, f.home);
   const league = leagueOf(career);
   const base = PITCHES[home.venue];
-  return applyWeather(applyPlatz({ ...base, format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather);
+  return applyWeather(applyPlatz({ ...base, format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather, heatedHome(career, home));
 }
 
 export function prepareMatch(career, fixture, { human = false, duration } = {}) {
@@ -1380,7 +1380,7 @@ export function prepareMatch(career, fixture, { human = false, duration } = {}) 
   const league = leagueOf(career);
   const base = PITCHES[home.venue];
   // Das Wetter der Woche gilt auf allen Plätzen der Liga.
-  const pitch = applyWeather(applyPlatz({ ...base, format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather);
+  const pitch = applyWeather(applyPlatz({ ...base, format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather, heatedHome(career, home));
   const avail = (c) => (c.human ? career.week.availability : aiAvailability(c, rng));
   const kits = resolveKits(home, away);
   const teamHome = teamForMatch(career, kits.home, pitch.format, avail(home), rng);
