@@ -1180,6 +1180,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        ausgefahren, die Hand liegt an ihm. Hand höchstens 5 cm am Gegner: Rasenplatz 20 → 48 % der Zweikampf-Bilder, Großfeld 42 → 54 % und 36 → 51 %;
        größter Armsprung je Bild (95 %) 9–10 → 15–18°. Bei Abschirmen und Festhalten des Ballführenden bleibt es wie bisher.
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
+       **Schritte in Bereitschaft (2026-12-28), gebaut, Schalter `MOTION.keeper` noch aus** (`stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
+       Haltung in der Hocke überschrieb die Beine, er glitt über den Rasen. Jetzt steht er tief und breit und setzt mit kurzen, schnellen Schritten nach, ohne
+       zu kreuzen. Beide Füße gleiten beim Verschieben (bis 2 m/s) noch in 6 % der Bilder auf dem Rasenplatz (vorher 99 %), im Park 18 % (vorher 97 %).
     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
        2026-12-28 **eingeschaltet** (Nutzer-OK; Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder

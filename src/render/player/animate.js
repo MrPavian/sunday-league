@@ -5,13 +5,13 @@ import { DRIVE, planDrive } from './drive.js';
 import { gestureLayer, celebrateLayer } from './gestures.js';
 import { groundLayer } from './ground.js';
 import { headerAim, headerDip, headerTurn } from './header.js';
-import { catchPose, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDuckLayer, keeperFumbleLayer, keeperJumpLayer, keeperPunchLayer, keeperReadyLayer, keeperThrowLayer } from './keeper.js';
+import { catchPose, crouch, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDuckLayer, keeperFumbleLayer, keeperJumpLayer, keeperPunchLayer, keeperReadyLayer, keeperThrowLayer } from './keeper.js';
 import { joyNow } from './joy.js';
 import { setFace } from './model.js';
 import { MOTION } from './motion.js';
 import { RUNUP } from './runup.js';
 import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
-import { leadBall, plantKick, reachFoot } from './stride.js';
+import { GUARD, leadBall, plantKick, reachFoot } from './stride.js';
 import { shotStyle } from './style.js';
 import { pressArm, savePose } from './save.js';
 import { STRIKE } from './strike.js';
@@ -389,7 +389,7 @@ function fooledLayer(st) {
 const duelTurn = (dir) => Math.max(-0.7, Math.min(0.7, dir - (dir >= 0 ? 1.5708 : -1.5708)));
 
 // Hüfte verstellen, bevor die Füße aufsetzen (MOTION.touch, poses.js locomotion): Zweikampf, Rempler und Kurvenlage wie in den Schichten.
-function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az) {
+function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az, speed, ready, wide) {
   const d = duel > 0 && !dive ? duel : 0, h = hit && !dive ? Math.sin(Math.min(1, hit.t) * Math.PI) : 0, on = MOTION.touch && state === 'normal';
   model.hipY = on ? (0.06 + 0.03 * duelPush) * d + 0.03 * h : 0;
   model.hipTurn = on ? -0.3 * duelTurn(duelDir) * d - (h ? 0.12 * h * hit.side : 0) : 0;
@@ -404,6 +404,11 @@ function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head,
   if (tackle?.w) (model.hipX += tackle.sx), (model.hipZ += tackle.sz), (model.hipY += tackle.dip);
   if (MOTION.joy && model.joy.y < 0) model.hipY -= model.joy.y; // Hüpfen: in die Knie
   if (head) (model.hipY += headerDip(head)), (model.hipTurn += headerTurn(head));
+  if (MOTION.keeper) {
+    const up = state === 'normal' && !dive ? crouch(clamp01(speed / 7.5)) : 0; // Torwart in Bereitschaft (keeper.js keeperReadyLayer)
+    (model.guard = Math.max(ready, wide) * up), (model.broad = wide * up);
+    model.hipY += GUARD.dip[0] * model.guard + GUARD.dip[1] * model.broad;
+  } else model.guard = model.broad = 0;
 }
 
 function duelLayer(st) {
@@ -655,7 +660,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
   model.calm = state === 'normal' && !act && !dive && !(slideT >= 0) ? Math.min(1, (model.calm ?? 1) + dt / 0.3) : 0;
   const busy = gesture || kickPrep > 0 || kickAnim > 0; // Geste oder Schuss: Gewicht wieder in die Mitte, nur die Füße bleiben stehen
   model.own = Math.max(0, Math.min(1, (model.own ?? (busy ? 0 : 1)) + (busy ? -dt / 0.12 : dt / 0.3)));
-  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az);
+  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az, speed, holding ? 0 : ready, holding ? 0 : wide);
   const s = locomotion(model, speed, dt, carry, alert);
   st.model = model;
   st.bn = bn;

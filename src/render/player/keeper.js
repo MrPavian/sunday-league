@@ -1,3 +1,4 @@
+import { MOTION } from './motion.js';
 import { arm, armTo, clamp01, leg, lerp, mix3, smooth } from './poses.js';
 
 // --- Torwart ------------------------------------------------------------------------
@@ -35,22 +36,25 @@ export function catchPose(bn, kind, t) {
   }
 }
 
+export const crouch = (s) => 1 - Math.min(0.5, s * 0.35); // beim Seitwärtsschieben etwas weniger tief (s: Tempo 0…1)
 export function keeperReadyLayer(st) {
   const { bn, s, ready, wide, holding, dive, state } = st;
   // Torwart in Bereitschaft: in die Knie, Oberkörper vor, Arme seitlich offen (0…1 eingeblendet).
   // Breitmachen (wide): noch tiefer, Beine weit auseinander, Arme waagerecht – macht sich groß vor dem Stürmer.
   if ((ready > 0 || wide > 0) && !holding && !dive && state === 'normal') {
     // Breitbeinig und Arme weit zur Seite – das liest man aus jeder Blickrichtung.
-    const sl = 1 - Math.min(0.5, s * 0.35); // beim Seitwärtsschieben etwas weniger tief
+    const sl = crouch(s);
     const k = Math.max(ready, wide) * sl;
     const w = wide * sl;
-    bn.hips.position.y -= 0.17 * k + 0.07 * w;
     bn.spine.rotation.x += 0.35 * k;
     bn.head.rotation.x -= 0.25 * k;
-    leg(bn, 'L', -0.6 * k - 0.15 * w, 1.05 * k + 0.2 * w, -0.45 * k);
-    leg(bn, 'R', -0.6 * k - 0.15 * w, 1.05 * k + 0.2 * w, -0.45 * k);
-    bn.upperLegL.rotation.z = -0.28 * k - 0.3 * w;
-    bn.upperLegR.rotation.z = 0.28 * k + 0.3 * w;
+    if (!MOTION.keeper) { // sonst stehen Hüfte und Füße schon richtig (animate.js hipsFirst, stride.js GUARD)
+      bn.hips.position.y -= 0.17 * k + 0.07 * w;
+      leg(bn, 'L', -0.6 * k - 0.15 * w, 1.05 * k + 0.2 * w, -0.45 * k);
+      leg(bn, 'R', -0.6 * k - 0.15 * w, 1.05 * k + 0.2 * w, -0.45 * k);
+      bn.upperLegL.rotation.z = -0.28 * k - 0.3 * w;
+      bn.upperLegR.rotation.z = 0.28 * k + 0.3 * w;
+    }
     // Gitter-Suche: bei w = 1 liegen die Hände waagerecht 0,78 m neben der Mitte (Schulterhöhe).
     arm(bn, 'L', lerp(-0.45 * k, 0, w), lerp(1.15 * k, 1.6, w), lerp(-0.55 * k, 0, w));
     arm(bn, 'R', lerp(-0.45 * k, 0, w), lerp(1.15 * k, 1.6, w), lerp(-0.55 * k, 0, w));
