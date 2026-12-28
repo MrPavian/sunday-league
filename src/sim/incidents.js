@@ -788,9 +788,12 @@ function endIncident(m, r) {
   }
 }
 
+// Nasser Boden: Der Ball rollt weiter und rutscht beim Aufsetzen weiter (ball.js). Die Spieler schlagen ihre Pässe so fest wie auf
+// trockenem Boden (passDecel), sie kommen also schneller an, und der Ball geht öfter ins Aus. SPIELWERT, gemessen (Großfeld, Tore
+// je Spiel, je 240 Spiele): trocken 2,35 · so 2,48 · mit angepasst weichen Pässen und 30 % holprigerem Boden wie bis Version 174 1,80.
 export function wetSurface(s, grip) {
   if (s.wet) return s;
-  return { ...s, wet: true, name: `${s.name} (${tr('nass', 'wet')})`, rollDecel: s.rollDecel * grip, bumpiness: s.bumpiness * 1.3, slideDamp: s.slideDamp * 0.75, scrapeChance: s.scrapeChance * 0.6 };
+  return { ...s, wet: true, name: `${s.name} (${tr('nass', 'wet')})`, rollDecel: s.rollDecel * grip, passDecel: s.rollDecel, slideDamp: s.slideDamp * 0.75, scrapeChance: s.scrapeChance * 0.6 };
 }
 
 function walk(e, target, speed, dt) {

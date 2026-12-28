@@ -21,6 +21,13 @@ describe('Tiefer Platz (ROADMAP 11.17 Punkt 9)', () => {
     expect(p.surface.rollDecel).toBeLessThan(PITCHES.rasenplatz.surface.rollDecel);
     expect(p.heavy).toBe(1);
   });
+  it('nasser Boden: Pässe kommen schneller an als gedacht, der Boden wird nicht holpriger', () => {
+    const dry = PITCHES.grossfeld.surface, wet = applyWeather(PITCHES.grossfeld, rain(9)).surface;
+    expect(wet.wet).toBe(true);
+    expect(wet.bumpiness).toBe(dry.bumpiness);
+    expect(rollSpeedFor(20, 0, wet)).toBeCloseTo(rollSpeedFor(20, 0, dry), 6); // gleich fest geschlagen …
+    expect(rollDistance(rollSpeedFor(20, 0, wet), 60, wet)).toBeGreaterThan(22); // … rollt aber weiter
+  });
   it('Kunstrasen und Asphalt werden nicht tief', () => {
     expect(deepGround(rain(11), SURFACES.artificial.id)).toBe(false);
     expect(deepGround(rain(11), SURFACES.asphalt.id)).toBe(false);

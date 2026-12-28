@@ -9,6 +9,14 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 
 ## 1. Als Nächstes
 
+**Reihenfolge (Nutzerentscheid 2026-12-28), nach dem Regen auf dem Großfeld und Version 175:**
+1. **Karriere:** 78 Rolle zum Start, 17 Betreuerstab an der Bank, 79 Lebenswege.
+2. **Kleine Reste:** Abschnitte 2 und 3 dieser Datei (Geld-Punkte nur mit Quelle).
+3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 76 Tablet.
+4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen.
+5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
+6. **Zum Schluss:** 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
+
 ### FIS 2.0 – Mannschafts- und Einzelspieler-KI (Nutzerauftrag 2026-12-03)
 **Reihenfolge und Arbeitsregeln (Nutzerauftrag 2026-12-08):**
 1. Zuerst „Verhalten der Spielerrollen und Positionen“ (unten) zu Ende bringen – mit allen Nebensträngen, auch künftigen.
