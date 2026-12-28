@@ -1,7 +1,7 @@
 From 224b42cdcb26e3a6472955e5b77d1ba197caec14 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 20:14:41 +0000
-Subject: [PATCH 31/45] Gesten im laufenden Spiel je nach Typ (gebaut, aus)
+Subject: [PATCH 31/46] Gesten im laufenden Spiel je nach Typ (gebaut, aus)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
