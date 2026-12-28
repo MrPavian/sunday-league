@@ -80,9 +80,12 @@ function create(c) {
   for (const [pos, n] of Object.entries(SHAPE)) for (let i = 0; i < n; i++) w.squad.push(newPlayer(c, rng, { pos, age: rng.int(17, 32), rating: base + rng.gauss() * 4 }));
   // Die Kapitänin aus der Gründung spielt mit.
   w.squad[SHAPE.gk + SHAPE.def].name = fr.captain;
-  const coachAge = rng.int(32, 55);
-  const cid = personIdentity(rng, coachAge);
-  w.coach = { name: `${girlName(rng, girlsOfYear(yearOf(c) - coachAge))} ${cid.name.split(' ').slice(1).join(' ')}`, age: coachAge };
+  w.coach = newCoach(c, rng);
+}
+export function newCoach(c, rng) {
+  const age = rng.int(32, 55);
+  const cid = personIdentity(rng, age);
+  return { name: `${girlName(rng, girlsOfYear(yearOf(c) - age))} ${cid.name.split(' ').slice(1).join(' ')}`, age };
 }
 
 // Aus der Jugend (academy.js, personal.js): mit 16 ins Frauenteam. talent 0–1 (wie die Jugend), Stärke: Spielwert.

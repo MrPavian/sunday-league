@@ -1263,6 +1263,13 @@ body.manager .venue { display: none; } /* steht jetzt im INFO-Blatt */
 body.touch #shoutbar kbd { display: none; }
 
 /* Regie (ui/SceneOverlay.js): Schild der Tor-Wiederholung und Tafel beim Vorauslaufen zur nächsten Szene. */
+/* Kurzes Abblenden nach der Schweigeminute (main.js stepSilence) */
+#veil { position: fixed; inset: 0; z-index: 4; background: #0b0c0d; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+#veil.on { opacity: 1; }
+#silence { position: fixed; z-index: 5; left: var(--s4); right: var(--s4); bottom: 72px; margin: 0; text-align: center; font-size: 20px; color: var(--ink); text-shadow: var(--shadow); pointer-events: none; }
+#silence small { display: block; font-size: 14px; opacity: 0.85; }
+#silence[hidden] { display: none; }
+@media (orientation: portrait) { #silence { bottom: 170px; } }
 #ahead, #replay { position: absolute; inset: 0; text-shadow: var(--shadow); }
 #ahead[hidden], #replay[hidden] { display: none; }
 #ahead { display: flex; align-items: flex-end; justify-content: center; padding: var(--s4) var(--s4) 160px; background: rgba(8, 9, 10, 0.62); }

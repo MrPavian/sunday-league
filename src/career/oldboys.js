@@ -174,6 +174,13 @@ function dropMember(c, idx) {
   if (!inClub && c.players[idx] && !c.formers?.[idx]) delete c.players[idx];
 }
 
+// Verstorben (farewell.js): aus Kader und Angeboten; seine Spiele bleiben in der Bilanz.
+export function leaveOldBoys(c, idx) {
+  if (!c.oldBoys) return;
+  dropMember(c, idx);
+  c.oldBoys.offers = c.oldBoys.offers.filter((x) => x.idx !== idx);
+}
+
 // Neue Gesichter bis zur Sollstärke.
 export function topUp(c, want = targetSize(c)) {
   const o = ensure(c);

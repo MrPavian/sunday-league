@@ -27,6 +27,7 @@ import { buildCrowd } from './render/crowd.js';
 import { moodOf, pickTimeOfDay, PUB_LOOK, resolveLighting } from './render/lighting.js';
 import { setEmissiveLevel } from './render/materials.js';
 import { disposeTree, mergeStatic } from './render/merge.js';
+import { SILENCE } from './render/silence.js';
 import { applyColorSafeKits } from './render/colorSafe.js';
 import { venueById } from './render/venues/index.js';
 import { createMatch, MATCH, MATCH_LENGTHS, stepMatch } from './sim/match.js';
@@ -36,6 +37,7 @@ import { Clubhouse } from './ui/Clubhouse.js';
 import { CoachCreator } from './ui/CoachCreator.js';
 import { CoachHire } from './ui/CoachHire.js';
 import { EndScreen } from './ui/EndScreen.js';
+import { esc } from './ui/ds.js';
 import { Hud } from './ui/Hud.js';
 import { Menu } from './ui/Menu.js';
 import { TitleScreen } from './ui/TitleScreen.js';
@@ -258,7 +260,10 @@ function showMatch(m) {
   hud.init(match);
   // Stadionsprecher (sim/announcer.js): nur mit eigener Mannschaft und Lautsprecheranlage; dazu Einlaufmusik.
   announcer = m.humanTeam !== null && announcerMode() !== 'aus' && hasAnnouncer(m) ? createAnnouncer(m, seed) : null;
-  if (announcer) music.walkout();
+  silence = m.tribute && m.humanTeam !== null ? { match: m, t: 0 } : null;
+  view.silence = !!silence;
+  veil.classList.remove('on');
+  if (announcer && !silence) music.walkout();
   // Taktik sichtbar (sim/orderfeedback.js): Greift ein eigener Befehl, kurzer Hinweis.
   orderFeedback = m.humanTeam !== null ? createOrderFeedback(m, m.manager ? m.coachTeam : m.humanTeam) : null;
   if (m.manager) shoutBar.show();
@@ -268,6 +273,22 @@ function showMatch(m) {
 // human: Testspiel mit eigener Mannschaft (Trainer-Modus, nur über die Test-URLs); false: Kulisse.
 // Durchsagen: Gong, Einblendung (nach der Tormeldung), auf Wunsch Sprachausgabe; beim Heimtor ruft die Kurve den Nachnamen.
 let announcer = null;
+// Schweigeminute (render/silence.js): Die Simulation wartet, bis sie vorbei ist. Danach blendet das Bild kurz ab, und alle stehen zum Anstoß.
+let silence = null;
+const veil = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'veil' }));
+const silenceText = document.body.appendChild(Object.assign(document.createElement('p'), { id: 'silence', hidden: true, role: 'status' }));
+function stepSilence(dt) {
+  if (rig.intro) return; // erst der Blick auf die Ränge
+  if (silence.t === 0) silenceText.innerHTML = `<small>${tr('Schweigeminute für', "A minute's silence for")}</small> ${esc(silence.match.tribute.name)}`;
+  silenceText.hidden = silence.t > SILENCE.hold;
+  silence.t += dt;
+  veil.classList.toggle('on', silence.t > SILENCE.hold);
+  if (silence.t < SILENCE.hold + SILENCE.fade) return;
+  view.silence = false;
+  silence = null;
+  veil.classList.remove('on');
+  if (announcer) music.walkout();
+}
 let orderFeedback = null;
 const afterReplay = (fn, ms) => setTimeout(() => (regie?.state === 'replay' ? afterReplay(fn, 300) : fn()), ms); // die Tor-Wiederholung geht vor
 function announce(lines) {
@@ -544,7 +565,7 @@ function frame(now) {
   if (DIAG) DIAG.frame++;
   const dt = Math.min(0.1, (now - last) / 1000);
   updateRegie();
-  const ahead = () => regie?.state === 'ahead' && regie.mode !== 'ganz';
+  const ahead = () => !silence && regie?.state === 'ahead' && regie.mode !== 'ganz';
   if (!ahead()) guardFps(Math.min(0.5, (now - last) / 1000)); // lange Pausen (Tab im Hintergrund) nicht mitzählen
   governQuality((now - last) / 1000);
   gfx.update((now - last) / 1000);
@@ -583,7 +604,17 @@ function frame(now) {
     acc = 0;
     input.poll();
   }
-  const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open;
+  if (silence && (mode !== 'play' || silence.match !== match)) {
+    silence = null;
+    silenceText.hidden = true;
+    veil.classList.remove('on');
+  }
+  if (silence) {
+    acc = 0;
+    input.poll();
+    stepSilence(dt);
+  }
+  const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open || !!silence;
   if (subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) regie?.touch(); // hier greift der Trainer ein
   if (!ahead()) aheadFor = 0;
   else if (paused) acc = 0;
@@ -674,7 +705,7 @@ function frame(now) {
   shoutBar.update(match, board);
   tutorialTick(board);
   if (DIAG) DIAG.sys = 'sound/crowd/camera';
-  sound.update(dt, mode !== 'play' || skipping ? null : board);
+  sound.update(dt, mode !== 'play' || skipping || silence ? null : board); // Schweigeminute: kein Laut von den Rängen
   if (crowd) crowd.match = shown;
   if (!skipping) crowd?.update(dt);
   const touchTeam = shown.ball.lastTouch != null ? getPlayer(shown, shown.ball.lastTouch)?.team : null;
@@ -688,7 +719,8 @@ function frame(now) {
   const focus = mode === 'play' && !replaying ? crowdMood(shown).focus : null;
   // Kameraregie (render/cameraplan.js): Ecke, Freistoß, Chance, Jubel, Karte, Wechsel.
   cameraPlan.on = cameraWork();
-  if (!cameraPlan.guide(rig, mode === 'play' && !replaying && !focus ? shown : null, dt)) {
+  if (silence) rig.follow(0, 0, dt, venueInfo.bounds, 0, 0, 0); // Schweigeminute: Mittelkreis
+  else if (!cameraPlan.guide(rig, mode === 'play' && !replaying && !focus ? shown : null, dt)) {
     const near = focus || replaying ? null : cameraPlan.near(shown);
     rig.setZoom(near?.zoom ?? (replaying ? REPLAY_CAM.zoom : focus?.zoom ?? 1), near?.rate ?? MOOD.zoomRate);
     if (focus) rig.follow(focus.x, focus.z, dt, focus.wide ? { x: venueInfo.bounds.x, z: focus.wide } : venueInfo.bounds, 0, 0, 0);

@@ -39,6 +39,7 @@ import { RIVAL, rivalLabel, rivalList } from '../../career/rivals.js';
 import { nemesis, nemesisHere, record, rivalLook } from '../../career/coachrival.js';
 import { HONOURS } from '../../career/legends.js';
 import { RETIRE_MAX, RETIRE_MIN } from '../../career/numbers.js';
+import { elders, heavyOn, LIFEPATHS } from '../../career/farewell.js';
 import { gateStats } from '../../career/attendance.js';
 import { maxLevel } from '../../career/clubs.js';
 import { licenseNeeds } from '../../career/license.js';
@@ -146,7 +147,7 @@ export const clubScreens = {
       ${tierRow('home')}${tierRow('car')}${tierRow('wear')}
       <div class="priv-kind"><p class="t-cap">${tr('Luxus', 'Luxury')}</p><div class="ui-row priv-row">${lux}${button(p.tripSeason === c.season ? tr('Fernreise ✓ (diese Saison)', 'Long-haul trip ✓ (this season)') : `${tr('Fernreise mit der Familie', 'Long-haul trip with the family')} · ${euro(TRIP.price)}`, { kind: 'ghost', action: 'privTrip', disabled: !tripOpen(c), 'data-testid': 'priv-trip' })}</div></div>
       <div class="priv-kind"><p class="t-cap">${tr('Zurückgeben', 'Giving back')}${p.donated ? ` · ${tr('bisher gespendet', 'donated so far')} ${euro(p.donated)}` : ''}</p><div class="ui-row priv-row">${button(don ? `${tr('An die Vereinskasse spenden', 'Donate to the club')} · ${euro(don)}` : tr('An die Vereinskasse spenden', 'Donate to the club'), { action: 'privDonate', disabled: !don, 'data-testid': 'priv-donate' })}</div></div>
-      <div class="priv-kind"><p class="t-cap">${tr('Schwere Ereignisse (Trennung, Trauerfall)', 'Heavy events (separation, bereavement)')}</p><div class="ui-row priv-row">${button(tr('Können vorkommen', 'May occur'), { kind: p.heavy ? 'primary' : 'ghost', action: 'privHeavy', value: 1 })}${button(tr('Aus', 'Off'), { kind: p.heavy ? 'ghost' : 'primary', action: 'privHeavy', value: 0, 'data-testid': 'priv-heavy-off' })}</div></div>
+      <div class="priv-kind"><p class="t-cap">${LIFEPATHS.on ? tr('Schwere Ereignisse im ganzen Verein (Krankheit, Trennung, Todesfall)', 'Heavy events for the whole club (illness, separation, death)') : tr('Schwere Ereignisse (Trennung, Trauerfall)', 'Heavy events (separation, bereavement)')}</p><div class="ui-row priv-row">${button(tr('Können vorkommen', 'May occur'), { kind: p.heavy ? 'primary' : 'ghost', action: 'privHeavy', value: 1 })}${button(tr('Aus', 'Off'), { kind: p.heavy ? 'ghost' : 'primary', action: 'privHeavy', value: 0, 'data-testid': 'priv-heavy-off' })}</div></div>
       <p class="empty">${tr('Dein Geld, nicht das des Vereins. Was du kaufst, wirkt: Ein Zuhause entspannt die Familie, ein Auto spart Kraft, und dein Auftreten sollte zur Liga passen – zu dick aufgetragen stört die Kabine, zu schlicht im Profifußball den Vorstand.', 'Your money, not the club\'s. What you buy has an effect: a home relaxes the family, a car saves energy, and your appearance should fit the league – too flashy bothers the dressing room, too plain in professional football bothers the board.')}</p>
     </div>`;
   },
@@ -154,7 +155,7 @@ export const clubScreens = {
     return `${this.platzBlock()}${this.facilityBlock()}`;
   },
   tab_leben() {
-    return `${this.clubLifeBlock()}${this.festivalCard()}${this.rivalBlock()}${this.refereeBlock()}${this.chronicleBlock()}`;
+    return `${this.clubLifeBlock()}${this.soulsBlock()}${this.festivalCard()}${this.rivalBlock()}${this.refereeBlock()}${this.chronicleBlock()}`;
   },
   // Trikot oben; der Wappen-Editor (viele Knöpfe) klappt erst auf Wunsch auf und bleibt dann offen.
   tab_kit() {
@@ -621,6 +622,19 @@ export const clubScreens = {
     </ul></div>`;
   },
 
+  // Ältere Mitglieder und der Schalter für schwere Ereignisse im ganzen Verein (farewell.js, ROADMAP 79).
+  soulsBlock() {
+    if (!LIFEPATHS.on) return '';
+    const c = this.career;
+    const on = heavyOn(c);
+    const list = elders(c).map((e) => `<li><b>${esc(e.name)}</b> (${e.age}) – ${e.what}, ${e.who}</li>`).join('');
+    return `<div class="facilities souls" data-testid="souls"><h4>${tr('Gute Seelen des Vereins', 'The good souls of the club')}</h4>
+      ${list ? `<ul class="plain">${list}</ul>` : ''}
+      <p class="t-cap">${tr('Schwere Ereignisse (Krankheit, Trennung, Todesfall)', 'Heavy events (illness, separation, death)')}</p>
+      <div class="ui-row">${button(tr('Können vorkommen', 'May occur'), { kind: on ? 'primary' : 'ghost', action: 'privHeavy', value: 1 })}${button(tr('Aus', 'Off'), { kind: on ? 'ghost' : 'primary', action: 'privHeavy', value: 0 })}</div>
+    </div>`;
+  },
+
   // Vereinsmuseum: Vitrine, Rekorde, Legenden, Archiv.
   tab_museum() {
     const c = this.career;
@@ -636,7 +650,7 @@ export const clubScreens = {
     const records = mu.records.length ? `<ul class="plain">${mu.records.map((r) => `<li><b>${r.label}:</b> ${r.text}</li>`).join('')}</ul>` : empty(tr('Rekorde entstehen mit der Zeit.', 'Records come with time.'));
     const legends = mu.legends.length ? `<ol class="plain">${mu.legends.map((l) => `<li><span>${l.name}${l.active ? '' : ` <small>(${tr('ehemalig', 'former')})</small>`}</span><b>${l.goals} ${plural(l.goals, 'Tor', 'Tore', 'goal', 'goals')} · ${l.apps} ${plural(l.apps, 'Spiel', 'Spiele', 'app', 'apps')}</b></li>`).join('')}</ol>` : empty(tr('Noch keine Legenden.', 'No legends yet.'));
     // Vereinslegenden (legends.js): verabschiedete Ehemalige mit ihrer Ehrung.
-    const honoured = mu.honoured.length ? `<h5>${tr('Verabschiedet', 'Honoured on retirement')}</h5><ul class="plain" data-testid="club-legends">${mu.honoured.map((l) => `<li><span>${esc(l.name)} <small>(${HONOURS[l.honour] ?? ''}, S${l.season}${l.board ? tr(', im Vorstand', ', on the board') : ''})</small></span> <b>${l.apps} ${plural(l.apps, 'Spiel', 'Spiele', 'app', 'apps')} · ${l.goals} ${plural(l.goals, 'Tor', 'Tore', 'goal', 'goals')}</b></li>`).join('')}</ul>` : '';
+    const honoured = mu.honoured.length ? `<h5>${tr('Verabschiedet', 'Honoured on retirement')}</h5><ul class="plain" data-testid="club-legends">${mu.honoured.map((l) => `<li><span>${esc(l.name)}${l.gone ? ' †' : ''} <small>(${HONOURS[l.honour] ?? ''}, S${l.season}${l.board ? tr(', im Vorstand', ', on the board') : ''})</small></span> <b>${l.apps} ${plural(l.apps, 'Spiel', 'Spiele', 'app', 'apps')} · ${l.goals} ${plural(l.goals, 'Tor', 'Tore', 'goal', 'goals')}</b></li>`).join('')}</ul>` : '';
     // Gesperrte Rückennummern (numbers.js): Freigabe von Hand nach drei Saisons, von selbst nach zehn.
     const retired = mu.retired.length ? `<h5>${tr('Gesperrte Rückennummern', 'Retired shirt numbers')}</h5><ul class="plain" data-testid="retired-numbers">${mu.retired.map((r) => `<li><span><b>${r.n}</b> ${esc(r.name)} <small>(S${r.season})</small></span> ${r.canRelease ? button(tr('Wieder vergeben', 'Issue again'), { kind: 'ghost', action: 'releaseNumber', value: r.n, 'data-testid': 'release-number' }) : `<small>${tr(`Freigabe ab S${r.season + RETIRE_MIN}`, `can be released from S${r.season + RETIRE_MIN}`)}</small>`}</li>`).join('')}</ul><p class="t-2">${tr(`Nach ${RETIRE_MAX} Saisons wird eine gesperrte Nummer von selbst wieder frei.`, `After ${RETIRE_MAX} seasons a retired number becomes free again by itself.`)}</p>` : '';
     const kits = `<div class="archive">${mu.kits.map((k) => `<figure><span class="kit-mini" style="background:url(${kitPreviewURL(k.kit)}) center/100% 100%"></span><figcaption>S${k.season}${k.now ? tr(' (aktuell)', ' (current)') : ''}</figcaption></figure>`).join('')}</div>`;
@@ -649,6 +663,7 @@ export const clubScreens = {
       <section><h4>${tr('Ehrentafel', 'Roll of honour')}</h4>${awards}${coachAwards}</section>
       <section><h4>${tr('Rekorde', 'Records')}</h4>${records}</section>
       <section><h4>${tr('Vereinslegenden', 'Club legends')}</h4>${legends}${honoured}${retired}</section>
+      ${mu.memory.length ? `<section data-testid="in-memory"><h4>${tr('In Erinnerung', 'In memory')}</h4><ul class="plain">${mu.memory.map((d) => `<li><span>${esc(d.name)} <small>(${d.what}${d.apps ? `, ${d.apps} ${plural(d.apps, 'Spiel', 'Spiele', 'game', 'games')}` : ''})</small></span> <small>${tr(`verstorben in Saison ${d.season}, ${d.age} Jahre`, `died in season ${d.season}, aged ${d.age}`)}</small></li>`).join('')}</ul></section>` : ''}
       <section><h4>${tr('Fotowand', 'Photo wall')}</h4>${photoWall(c)}</section>
       <section><h4>${tr('Trikot- und Wappenarchiv', 'Kit and crest archive')}</h4>${kits}${crests}</section>
       ${(c.reviews ?? []).length ? `<section><h4>${tr('Sonderhefte', 'Season specials')}</h4>${[...c.reviews].reverse().map((r) => `<details><summary>${r.year}/${String(r.year + 1).slice(2)} · ${r.headline}</summary>${reviewHTML(r, { page: r.season })}</details>`).join('')}</section>` : ''}

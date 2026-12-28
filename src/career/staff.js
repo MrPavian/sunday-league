@@ -15,7 +15,7 @@ import { createRng } from '../core/rng.js';
 import { personName } from '../data/origins.js';
 import { CREW_ORDER } from '../sim/benchcrew.js';
 import { book } from './finances.js';
-import { coachQuality, STAFF_ROLES } from './youth.js';
+import { coachQuality, STAFF_ROLES, standIn } from './youth.js';
 
 export const UEBUNGSLEITER_MONTH = 275; // 3.300 € / 12
 export const EHRENAMT_MONTH = 80; // 960 € / 12
@@ -75,7 +75,7 @@ export function appointStaff(c, role, who, deps) {
 
 // Amt abgeben. Der Jugendleiter wird nicht leer: Dann macht es wieder der alte Heinz.
 export function releaseStaff(c, role) {
-  if (role === 'jugendleiter') c.youth.coach = { name: 'Heinz Brückner', quality: 0.4, from: null };
+  if (role === 'jugendleiter') c.youth.coach = standIn(c);
   else if (c.staff?.[role]) c.staff[role] = null;
   else return false;
   return true;

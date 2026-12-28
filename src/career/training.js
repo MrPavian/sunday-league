@@ -73,7 +73,7 @@ export function startTraining(career) {
   if (!w || w.training || career.cash < TRAINING_COST || trainingLocked(career)) return false;
   const rng = createRng(seedOf(career, 5));
   const pool = getPool();
-  const taken = new Set([...career.clubs.flatMap((c) => c.squad), ...(career.youth?.prospects ?? []), ...(career.alumni ?? []).map((a) => a.idx)]);
+  const taken = new Set([...career.clubs.flatMap((c) => c.squad), ...(career.youth?.prospects ?? []), ...(career.alumni ?? []).map((a) => a.idx), ...(career.farewell?.dead ?? []).map((d) => d.idx)]);
   const rumored = new Set((w.rumors ?? []).map((r) => r.idx));
   const trialists = [];
   const pick = (filter) => {

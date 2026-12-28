@@ -20,9 +20,10 @@ export const SHADE = { under: 0.72, grad: 0.14 };
 // Aussehen; Frisur, Schulterbreite, Beinlänge und Kopfgröße leiten sich daraus ab.
 // atlas: gemeinsamer Team-Atlas (sonst bekommt die Figur einen eigenen).
 // edge: Kantenkennung für den Post-Shader (nur Spieler und Schiri).
-export function createPlayerModel(look, kit, { number = null, keeper = false, sponsor = null, sleeve = null, textured = true, atlas = null, edge = null, referee = false, captain = false } = {}) {
+export function createPlayerModel(look, kit, { number = null, keeper = false, sponsor = null, sleeve = null, textured = true, atlas = null, edge = null, referee = false, captain = false, mourning = false } = {}) {
   const d = designPlayer(look, kit, { number, keeper, sponsor, sleeve, textured, atlas, edge, referee });
   d.captain = captain;
+  d.mourning = mourning;
   const b = new Builder();
   buildLegs(b, d);
   buildTorso(b, d);
@@ -241,6 +242,8 @@ function buildArms(b, d) {
     b.box(`lowerArm${s}`, 0.1, 0.09, 0.115, keeper ? glove : skin, [out, -0.24, 0.005]);
     // Kapitänsbinde am linken Oberarm (career/captain.js): helles Band, bei hellem Trikot dunkel.
     if (d.captain && s === 'L') b.box('upperArmL', 0.185, 0.075, 0.19, bandColor(shirt), [out, -0.1, 0]); // über dem Ärmel, etwas breiter
+    // Trauerflor (career/farewell.js): schwarzes Band, beim Kapitän am anderen Arm; auf schwarzem Trikot weiß, sonst sähe man es nicht.
+    if (d.mourning && s === (d.captain ? 'R' : 'L')) b.box(`upperArm${s}`, 0.185, 0.06, 0.19, luminance(shirt) < 0.03 ? 0xf0f0f0 : 0x0c0c0c, [out, -0.1, 0]);
     if (sweat && (sweat === 2 || s === sweatSide)) b.box(`lowerArm${s}`, 0.122 * Math.min(1, bulk), 0.05, 0.122 * Math.min(1, bulk), accent, [out, -0.18, 0]); // Schweißband
     if (tapeHand === s) b.box(`lowerArm${s}`, 0.108, 0.03, 0.122, 0xf4f1e8, [out, -0.265, 0.005]); // Tape um die Handfläche
     if (keeper) {

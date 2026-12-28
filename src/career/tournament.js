@@ -4,6 +4,7 @@
 import { createRng } from '../core/rng.js';
 import { createMatch, MATCH, matchDuration } from '../sim/match.js';
 import { PITCHES } from '../sim/pitch.js';
+import { memorialCup } from './farewell.js';
 import { book } from './finances.js';
 import { clubById, humanClub, humanFixture, playerOf, proMap, resolveKits, seasonOver, squadPicker, SQUAD_SHAPES, takenIndices, teamForMatch, winterRound } from './career.js';
 import { adjustForm, adjustMood } from './events.js';
@@ -22,6 +23,8 @@ export const CUPS = {
 // Sommerturnier (ROADMAP 11.9): vor der Saison, 4–8 Teams, kurze Spiele. Preisgelder und Kosten sind Spielwerte
 // (keine Messwerte), geeicht über scripts/longrun.mjs --fest. Ort und Gastgeber stehen je Turnier in t.venue/t.place.
 CUPS.sommer = { name: tr('Sommerturnier', 'Summer tournament'), title: tr('Turniersieger', 'Tournament winners'), venue: 'ascheplatz', place: tr('Sportplatz des Gastgebers', 'the host\'s ground'), share: 0.5, short: true, prizes: { winner: 90, final: 40, semi: 15 }, absent: 0.1, absentWhy: tr('Urlaub und Sommerlaune: manche fehlen', 'Holidays and summer mood: some are missing'), sizes: [4, 6, 8], hostBase: 30, hostPerTeam: 10, startFee: 8, spendPerFan: 1.2 };
+// Richten wir das Sommerturnier selbst aus, trägt es den Namen eines Verstorbenen, wenn der Verein das beschlossen hat (farewell.js).
+export const cupTitle = (c, kind, t) => (kind === 'sommer' && t?.host && memorialCup(c)) || CUPS[kind].name;
 export const CUP_NAME = CUPS.stadt.name;
 export const PRIZES = CUPS.stadt.prizes;
 
@@ -289,14 +292,14 @@ function finishTournament(c, kind) {
   if (t.winner === me) {
     prize(tr(`Preisgeld ${cfg.name}`, `Prize money ${cfg.name}`), cfg.prizes.winner);
     adjustMood(c, kind === 'halle' ? 0.15 : 0.2);
-    c.trophies = [...(c.trophies ?? []), { name: `${cfg.name} ${t.year}${t.host ? tr(' (Heimturnier)', ' (hosted)') : ''}`, season: c.season }];
+    c.trophies = [...(c.trophies ?? []), { name: `${cupTitle(c, kind, t)} ${t.year}${t.host ? tr(' (Heimturnier)', ' (hosted)') : ''}`, season: c.season }];
     if (kind === 'stadt') c.flags.cityChamp = c.season;
     chronicle(c, tr(`${cfg.title} ${t.year}! Finale gegen ${cupClub(c, final.home === me ? final.away : final.home).name}.`, `${cfg.title} ${t.year}! Final against ${cupClub(c, final.home === me ? final.away : final.home).name}.`));
     t.log.push(tr(`${cfg.title.toUpperCase()}! Der Pokal steht jetzt in der Vitrine im Vereinsheim.${t.host ? '' : ` ${cfg.prizes.winner} € Preisgeld.`}`, `${cfg.title.toUpperCase()}! The cup now sits in the clubhouse cabinet.${t.host ? '' : ` ${euroFmt(cfg.prizes.winner)} prize money.`}`));
   } else if (final.home === me || final.away === me) {
     prize(tr(`Preisgeld ${cfg.name} (Finale)`, `Prize money ${cfg.name} (final)`), cfg.prizes.final);
     adjustMood(c, 0.06);
-    chronicle(c, tr(`Finale der ${cfg.name} ${t.year}, knapp verloren gegen ${winnerName}.`, `Final of the ${cfg.name} ${t.year}, lost narrowly to ${winnerName}.`));
+    chronicle(c, tr(`${cupTitle(c, kind, t)} ${t.year}: Finale knapp verloren gegen ${winnerName}.`, `${cupTitle(c, kind, t)} ${t.year}: final lost narrowly to ${winnerName}.`));
     t.log.push(tr(`Im Finale verloren.${t.host ? ' Der Pokal geht an die Gäste.' : ` ${cfg.prizes.final} € für den Zweiten und ein Kasten vom Veranstalter.`}`, `Lost in the final.${t.host ? ' The cup goes to the guests.' : ` ${euroFmt(cfg.prizes.final)} for the runners-up and a crate of beer from the organisers.`}`));
   } else if (sfTeams.includes(me)) {
     prize(tr(`Preisgeld ${cfg.name} (Halbfinale)`, `Prize money ${cfg.name} (semi-final)`), cfg.prizes.semi);
@@ -332,7 +335,7 @@ function summerAftermath(c, t) {
   for (const idx of humanClub(c).squad) if (c.players[idx]?.apps !== undefined && t.played?.includes(idx)) adjustForm(c, idx, won ? 0.3 : 0.15);
   adjustMood(c, won ? 0.05 : 0.02);
   const winnerName = cupClub(c, t.winner).name;
-  if (!won) chronicle(c, tr(`Kreisblatt: ${cfg.name} ${t.year}${t.host ? ' bei uns' : ''} – ${won ? 'wir holen den Pokal' : `Sieger ist ${winnerName}`}.`, `District Gazette: ${cfg.name} ${t.year}${t.host ? ' at our ground' : ''} – ${won ? 'we lift the trophy' : `${winnerName} win`}.`));
+  if (!won) chronicle(c, tr(`Kreisblatt: ${cupTitle(c, 'sommer', t)} ${t.year}${t.host ? ' bei uns' : ''} – ${won ? 'wir holen den Pokal' : `Sieger ist ${winnerName}`}.`, `District Gazette: ${cupTitle(c, 'sommer', t)} ${t.year}${t.host ? ' at our ground' : ''} – ${won ? 'we lift the trophy' : `${winnerName} win`}.`));
   if (won) c.flags.pressWeeks = Math.max(c.flags.pressWeeks ?? 0, 2);
 }
 

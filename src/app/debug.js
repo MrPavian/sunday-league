@@ -115,7 +115,7 @@ export function testPitch(pitch, params) {
   return w ? applyWeather(pitch, { id: WEATHER[w] ? w : 'sonne', leaves: w === 'laub', windDir: 1 }, params.has('heizung')) : pitch;
 }
 
-// Testschalter für ein Testspiel mit eigener Mannschaft (?incident, ?elfmeter, ?stau).
+// Testschalter für ein Testspiel mit eigener Mannschaft (?incident, ?elfmeter, ?stille, ?stau).
 export function applyTestSwitches(m, human, params) {
   // Testschalter: ?incident=hund|gewitter|… löst den Vorfall nach 3 Sekunden aus.
   // Unbekannte Namen ignorieren – ein Vorfall ohne Text ließ die Anzeige werfen und das Bild stehen.
@@ -124,6 +124,8 @@ export function applyTestSwitches(m, human, params) {
   if (human && INCIDENT_TYPES.includes(forced) && (forced !== 'ersatzschiri' || m.referee)) m.incidentPlan = { type: forced, at: 3 };
   // Testschalter: ?elfmeter (mit ?dauer=2) – Freundschaftsspiel als K.-o.-Spiel, bei Remis Elfmeterschießen.
   if (human && params.has('elfmeter')) m.knockout = true;
+  // Testschalter: ?stille=Name – Schweigeminute und Trauerflor vor dem Anpfiff (render/silence.js).
+  if (human && params.has('stille')) m.tribute = { name: params.get('stille') || 'Erwin Probst' };
   // Testschalter: ?stau – Spieltags-Überraschung „Stau" wie in der Karriere (einer kommt nach einem Drittel).
   // Ohne Bank, damit der Nachzügler wirklich später aufs Feld kommt (mit Bank rückt einer nach – wie tests/freeze.test.js).
   if (human && params.has('stau')) {

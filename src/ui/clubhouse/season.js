@@ -6,7 +6,7 @@ import { crestOf, crestSVG } from '../crest.js';
 import { clubById, humanClub, playerOf, seasonOver, table } from '../../career/career.js';
 import { dateLabel, matchDate, monthLabel, weekdayDate, weekdayLabel } from '../../career/calendar.js';
 import { nachholLabel } from '../../career/platz.js';
-import { CUPS, cupAvailability, cupClub, cupOf, groupTable, humanCupMatch, stageName, winterRound } from '../../career/tournament.js';
+import { CUPS, cupAvailability, cupClub, cupOf, cupTitle, groupTable, humanCupMatch, stageName, winterRound } from '../../career/tournament.js';
 import { fieldRound, POKALE, POKAL_KINDS, pokalClub, pokalEligible, pokalOf, roundName, roundTies, sponsorPraemie, tieOnPens } from '../../career/pokal.js';
 import { BUND_VENUES, levelName } from '../../career/bundespokal.js';
 import { leagueTitle } from '../../career/verband.js';
@@ -142,7 +142,7 @@ export const seasonScreens = {
         <button class="primary coach-play" data-action="onCupCoach" data-value="${kind}">${tr('Trainer an der Seitenlinie', 'Manager on the touchline')}</button> <button data-action="onCupSimulate" data-value="${kind}">${tr('Liveticker mit Entscheidungen', 'Live ticker with decisions')}</button></div>`;
     } else action = `<p>${tr('Ihr seid raus – die anderen spielen noch.', 'You are out – the others are still playing.')}</p><button data-action="onCupSimulate" data-value="${kind}">${tr('Nächste Runde anschauen', 'Watch the next round')}</button>`;
     return `
-      <p class="chat-head" data-testid="cup-${kind}">${cfg.name} ${t.year} · ${t.place ?? cfg.place} · ${t.size ? `${t.size} ${tr('Teams', 'teams')} · ` : ''}${t.host ? tr('Heimturnier: Theke und Startgelder statt Preisgeld', 'Home tournament: bar and entry fees instead of prize money') : tr(`Sieger ${cfg.prizes.winner} €, Finale ${cfg.prizes.final} €, Halbfinale ${cfg.prizes.semi} €`, `winner €${cfg.prizes.winner}, final €${cfg.prizes.final}, semi-final €${cfg.prizes.semi}`)}</p>
+      <p class="chat-head" data-testid="cup-${kind}">${cupTitle(c, kind, t)} ${t.year} · ${t.place ?? cfg.place} · ${t.size ? `${t.size} ${tr('Teams', 'teams')} · ` : ''}${t.host ? tr('Heimturnier: Theke und Startgelder statt Preisgeld', 'Home tournament: bar and entry fees instead of prize money') : tr(`Sieger ${cfg.prizes.winner} €, Finale ${cfg.prizes.final} €, Halbfinale ${cfg.prizes.semi} €`, `winner €${cfg.prizes.winner}, final €${cfg.prizes.final}, semi-final €${cfg.prizes.semi}`)}</p>
       ${action}
       <div class="cup-groups">${t.groups.map((_, g) => table(g)).join('')}</div>
       ${ko.length ? `<h4>${tr('K.-o.-Runde', 'Knockout round')}</h4><ul class="plain cup-list">${ko.map(line).join('')}</ul>` : ''}
