@@ -172,7 +172,7 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
     for (const side of ['L', 'R']) bn[`lowerLeg${side}`].rotation.x += still * 0.06;
     bn.upperArmL.rotation.z -= still * 0.06;
     bn.upperArmR.rotation.z += still * 0.06;
-    if (MOTION.stand && m.calm) stand(m, still * (1 - low) * m.calm, dt);
+    if (MOTION.stand && m.calm) stand(m, still * (1 - low) * m.calm * m.own, dt);
   } else m.stood = 0;
   plantFeet(m, speed, dt, s, cr, ph);
   return s;

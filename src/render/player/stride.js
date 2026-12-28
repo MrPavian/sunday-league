@@ -160,7 +160,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
   if (fp.idle) {
     const H = MOTION.stand && m.calm ? (m.habit ??= habit(m.hash ?? 0)) : null, bw = H ? H.wide + 0.07 * m.low : 0; // eigene Fußstellung, sprungbereit breiter
     // Hüfte so weit tiefer, dass auch das versetzte Bein flach steht (Bogenhöhe Abstand² / 2 · Beinlänge).
-    let away = 0;
+    let away = fresh && H ? Math.hypot(bw, H.ahead) : 0;
     for (const side of ['L', 'R']) {
       const L = fp[side], h = m.rest[`upperLeg${side}`][0];
       if (L.on && !fresh) away = Math.max(away, Math.hypot(((L.x - gx) * c - (L.z - gz) * n) / sc - h, ((L.x - gx) * n + (L.z - gz) * c) / sc));

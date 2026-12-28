@@ -76,6 +76,7 @@ function kickLayer(st) {
     const kt = kickAnim > 0 ? (t0 < 0.47 ? t0 : 0.47 + (t0 - 0.47) * 0.62) : kickTail > 0 ? 0.8 + 0.2 * (1 - kickTail) : 0.35 * Math.min(1, kickPrep);
     const base = snapPose(model);
     kickPose(bn, kt, kick === 'pass' ? 0.55 : 1, kickFoot, kickSurf);
+    if (MOTION.stand) bn[kickFoot > 0 ? 'footR' : 'footL'].rotation.y = 0; // Fußspitze nicht mehr wie im Stand nach außen: Die Fläche zeigt zum Ball
     mixPose(model, base, model.kickW);
     st.face = 'effort';
   }
@@ -492,6 +493,8 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
   model.bones.hood.scale.setScalar(HIDDEN);
   // Eigener Stand (motion.js) nur in Ruhe: Griffe, Stürze und Paraden rechnen mit der Grundstellung.
   model.calm = state === 'normal' && !act && !dive && !(slideT >= 0) ? Math.min(1, (model.calm ?? 1) + dt / 0.3) : 0;
+  const busy = gesture || kickPrep > 0 || kickAnim > 0; // Geste oder Schuss: Gewicht wieder in die Mitte, nur die Füße bleiben stehen
+  model.own = Math.max(0, Math.min(1, (model.own ?? (busy ? 0 : 1)) + (busy ? -dt / 0.12 : dt / 0.3)));
   const s = locomotion(model, speed, dt, carry, alert);
   st.model = model;
   st.bn = bn;
