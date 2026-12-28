@@ -1283,7 +1283,8 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
   kleineren Plätzen als dem Rasenplatz; Wirkungen nach Rückmeldung nachjustieren.
 - ~~Scouting (11.10): Scout als Ehrenamt~~ ✅ 2026-12-28 („Spielerbeobachter“, eine Beobachtung je Woche von selbst).
 - Training (11.10): einzelne Einheiten im Wochenverlauf, Trainingsbeteiligung.
-- Rivalitäten (11.10): Retortenclub mit reichem Sponsor, Rivalitäten der Fans. ~~Relegationsgegner~~ ✅ 2026-12-28.
+- ~~Rivalitäten (11.10): Retortenclub mit reichem Sponsor, Rivalitäten der Fans, Relegationsgegner~~ ✅ 2026-12-28 (`investor.js`: jeder achte Sommer,
+  Kreisklasse bis Verbandsliga; 5 bis 10 Punkte stärker, nach zwei bis vier Jahren ist das Geld weg; Fans klauen das Vereinsschild).
 - ~~Schiedsrichter (11.10)~~ ✅ 2026-12-28: Er merkt sich, wie mit seiner Beschwerde umgegangen wurde; der feste Stamm pfeift auch Kreis- und
   Bezirkspokal und die Relegation; Assistenten als Figuren gibt es seit Audit P2-12.
 

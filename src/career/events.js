@@ -3,6 +3,7 @@
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { bonusAttr } from '../sim/skill.js';
+import { RIVAL_EVENTS } from './investor.js';
 import { AFTER_EVENTS } from './afterwards.js';
 import { FAREWELL_EVENTS } from './farewell.js';
 import { HEALTH_EVENTS } from './health.js';
@@ -676,6 +677,7 @@ const eventPacks = () => (packs ??= [
   { pack: FAREWELL_EVENTS, roll: false }, // Abschied (farewell.js, ROADMAP Punkt 79)
   { pack: HEALTH_EVENTS, roll: false }, // Krankheit, Knie, Psyche (health.js, ROADMAP Punkt 79)
   { pack: AFTER_EVENTS, roll: false }, // wie es weitergeht (afterwards.js, ROADMAP Punkt 79)
+  { pack: RIVAL_EVENTS, roll: true }, // Fans der Rivalen (investor.js)
 ]);
 const rolledEntries = () => eventPacks().filter((x) => x.roll).flatMap((x) => Object.entries(x.pack));
 // Für Messungen (scripts/events-count.mjs): alle Ereignisse, die wöchentlich gezogen werden können.
