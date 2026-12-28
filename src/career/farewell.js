@@ -2,7 +2,8 @@
 // Ehemalige, Legenden, Alte Herren und drei ältere Mitglieder, die der Spielstand kennt. Für jeden gilt genau die amtliche
 // Sterberate seines Alters (data/mortality.js), keiner wird bevorzugt.
 // Grenzen (Nutzerentscheid 2026-12-27): niemand aus einem Kader, keine Kinder und Jugendlichen, nicht die eigene Figur oder ihre
-// Kinder. Keine Ursache, keine Witze, kein Geld, keine Punkte, keine Stimmung.
+// Kinder. Keine Ursache, keine Witze, keine Punkte. Die Mannschaft trauert mit (mourn), gleich stark bei jeder Entscheidung.
+// Wochen später meldet sich die Familie (afterwards.js estate).
 // Sperren (Spielwerte): nichts in den ersten zwei Saisons, danach zwei ganze Saisons Abstand, nicht in den letzten drei Spieltagen
 // (Aufstieg, Fest) und nicht kurz nach Hochzeit oder Feier.
 // Wer gestorben ist, taucht nirgends mehr auf (forget) und behält seinen Platz im Museum und in der Festschrift.
@@ -12,7 +13,9 @@ import { elderlyOfYear } from '../data/girlnames.js';
 import { deathRate } from '../data/mortality.js';
 import { nameLocale, personName } from '../data/origins.js';
 import { humanClub, humanFixture, playerOf } from './career.js';
+import { estate } from './afterwards.js';
 import { TEAM_ROLES } from './coachteam.js';
+import { adjustMood } from './events.js';
 import { leaveOldBoys } from './oldboys.js';
 import { privat } from './privat.js';
 import { chronicle, clubAge, yearOf } from './sagas.js';
@@ -21,7 +24,7 @@ import { newCoach } from './women.js';
 import { standIn } from './youth.js';
 
 export const LIFEPATHS = { on: false }; // Hauptschalter, bis der Nutzer die Texte freigegeben hat
-export const FAREWELL = { from: 3, gap: 3, calm: 3, joy: 2, elders: 3, elderAge: [60, 82], newElderAge: [60, 68] };
+export const FAREWELL = { from: 3, gap: 3, calm: 3, joy: 2, elders: 3, elderAge: [60, 82], newElderAge: [60, 68], mood: 0.05, mournWeeks: 3 }; // Trauer: Spielwerte
 // Der Schalter „Schwere Ereignisse“ (Privatleben, Vereinsleben) gilt für den ganzen Verein.
 export const heavyOn = (c) => c.heavy ?? privat(c)?.heavy ?? true;
 export const farewellOn = (c) => LIFEPATHS.on && heavyOn(c);
@@ -40,6 +43,7 @@ const ELDERS = {
   zaun: { what: tr('Stammgast am Zaun', 'regular at the fence'), who: tr('steht bei jedem Heimspiel an derselben Stelle am Zaun', 'stands at the same spot by the fence at every home game'), female: true },
   kassierer: { what: tr('frühere Kassiererin', 'former cashier'), who: tr('hat jahrelang am Eingang kassiert', 'took the money at the gate for years'), female: true },
   jugend: { what: tr('früherer Jugendtrainer', 'former youth coach'), who: tr('hat vielen hier das Fußballspielen beigebracht', 'taught many people here how to play football') },
+  gerettet: { what: tr('Stammgast am Zaun', 'regular at the fence'), who: tr('ist nach seinem Zusammenbruch wiedergekommen und geblieben', 'came back after his collapse and stayed') }, // afterwards.js
   fahrer: { what: tr('früherer Mannschaftsfahrer', 'former team driver'), who: tr('hat die Mannschaft jahrelang zu den Auswärtsspielen gefahren', 'drove the team to away games for years') },
 };
 const FIRST_F_EN = ['Margaret', 'Jean', 'Patricia', 'Maureen', 'Pauline', 'Brenda', 'Sheila', 'Janet', 'Christine', 'Susan', 'Linda', 'Barbara', 'Ann', 'Carol'];
@@ -70,6 +74,7 @@ const SOUL_LINES = {
   zaun: [(n) => tr(`${n} steht eine Stunde vor Anpfiff schon am Zaun, mit Thermoskanne.`, `${n} is at the fence an hour before kick-off, flask in hand.`), (n) => tr(`${n} hat für die Mannschaft Kuchen gebacken.`, `${n} has baked a cake for the team.`)],
   kassierer: [(n) => tr(`${n} hilft am Eingang aus und begrüßt jeden mit Namen.`, `${n} is helping out at the gate and greets everyone by name.`)],
   jugend: [(n) => tr(`${n} schaut beim Training der Kleinen zu und bindet nebenbei Schuhe zu.`, `${n} watches the little ones train and ties a few laces along the way.`)],
+  gerettet: [(n) => tr(`${n} steht wieder am Zaun und winkt jedem zu, den er vom Training kennt.`, `${n} is back at the fence, waving to everyone he knows from training.`), (n) => tr(`${n} hat Brötchen mitgebracht. „Ich war sowieso spazieren.“`, `${n} has brought bread rolls. "I was out for a walk anyway."`)],
   fahrer: [(n) => tr(`${n} bietet an, zum nächsten Auswärtsspiel wieder zu fahren.`, `${n} offers to drive to the next away game again.`)],
 };
 function soulChat(c) {
@@ -150,6 +155,10 @@ export function farewellWeek(c) {
   draw(c);
   soulChat(c);
   const f = c.farewell;
+  if (f.mourn && (f.mourn.season !== c.season || c.round >= f.mourn.round)) {
+    if (f.mourn.club === humanClub(c).id) adjustMood(c, FAREWELL.mood);
+    f.mourn = null;
+  }
   if (!f.due || c.round < f.due.round) return null;
   const p = f.due.club === humanClub(c).id && c.round < c.fixtures.length - FAREWELL.calm ? people(c).find((x) => x.key === f.due.key) : null;
   if (!p) return (f.due = null); // spielt wieder, ist weggezogen oder die Saison ist fast vorbei
@@ -170,6 +179,9 @@ export function farewell(c, p) {
   c.week.event = { id: 'abschied', ctx, text: def.text(c, ctx), options: def.options.map((o) => (typeof o.label === 'function' ? o.label(c) : o.label)), choice: null, result: null, story: 'Vereinsgeschichte' };
   (c.eventLog ??= []).push({ id: 'abschied', season: c.season, round: c.round });
   c.week.chat.splice(1, 0, { from: null, text: obituary(ctx), time: 'Mo 08:05', press: true });
+  adjustMood(c, -FAREWELL.mood);
+  f.mourn = { season: c.season, round: c.round + FAREWELL.mournWeeks, club: humanClub(c).id };
+  estate(c, ctx);
   chronicle(c, tr(`Der Verein trauert um ${p.name} (${whatOf(p)}, ${p.age} Jahre).`, `The club mourns ${p.name} (${whatOf(p)}, aged ${p.age}).`));
   return c.week.event;
 }
@@ -214,6 +226,7 @@ function lifeText(x) {
   if (x.elder === 'zaun') return tr('Sie stand bei jedem Heimspiel an derselben Stelle am Zaun, bei jedem Wetter.', 'She stood at the same spot by the fence at every home game, whatever the weather.');
   if (x.elder === 'kassierer') return tr('Sie hat jahrelang am Eingang kassiert und jeden mit Namen begrüßt.', 'She took the money at the gate for years and greeted everyone by name.');
   if (x.elder === 'jugend') return tr('Er hat vielen von uns das Fußballspielen beigebracht.', 'He taught many of us how to play football.');
+  if (x.elder === 'gerettet') return tr('Er ist nach seinem Zusammenbruch zu uns zurückgekommen und hat kaum noch ein Heimspiel verpasst.', 'He came back to us after his collapse and hardly missed a home game after that.');
   if (x.elder === 'fahrer') return tr('Er hat die Mannschaft jahrelang zu den Auswärtsspielen gefahren.', 'He drove the team to away games for years.');
   const played = games ? tr(` Früher hat er selbst für uns gespielt: ${games}.`, ` He used to play for us himself: ${games}.`) : '';
   if (x.role) return tr(`${he(x)} hat als ${roleText(x.role)} Woche für Woche für uns gearbeitet.${played}`, `${he(x)} worked for us week after week as ${roleText(x.role)}.${played}`);

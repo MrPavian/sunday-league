@@ -39,6 +39,7 @@ import { RIVAL, rivalLabel, rivalList } from '../../career/rivals.js';
 import { nemesis, nemesisHere, record, rivalLook } from '../../career/coachrival.js';
 import { HONOURS } from '../../career/legends.js';
 import { RETIRE_MAX, RETIRE_MIN } from '../../career/numbers.js';
+import { mementoText } from '../../career/afterwards.js';
 import { elders, heavyOn, LIFEPATHS } from '../../career/farewell.js';
 import { gateStats } from '../../career/attendance.js';
 import { maxLevel } from '../../career/clubs.js';
@@ -663,7 +664,7 @@ export const clubScreens = {
       <section><h4>${tr('Ehrentafel', 'Roll of honour')}</h4>${awards}${coachAwards}</section>
       <section><h4>${tr('Rekorde', 'Records')}</h4>${records}</section>
       <section><h4>${tr('Vereinslegenden', 'Club legends')}</h4>${legends}${honoured}${retired}</section>
-      ${mu.memory.length ? `<section data-testid="in-memory"><h4>${tr('In Erinnerung', 'In memory')}</h4><ul class="plain">${mu.memory.map((d) => `<li><span>${esc(d.name)} <small>(${d.what}${d.apps ? `, ${d.apps} ${plural(d.apps, 'Spiel', 'Spiele', 'game', 'games')}` : ''})</small></span> <small>${tr(`gestorben in Saison ${d.season} mit ${d.age} Jahren`, `died in season ${d.season}, aged ${d.age}`)}</small></li>`).join('')}</ul></section>` : ''}
+      ${mu.memory.length ? `<section data-testid="in-memory"><h4>${tr('In Erinnerung', 'In memory')}</h4><ul class="plain">${mu.memory.map((d) => `<li><span>${esc(d.name)} <small>(${d.what}${d.apps ? `, ${d.apps} ${plural(d.apps, 'Spiel', 'Spiele', 'game', 'games')}` : ''})</small>${d.memento ? `<br><small>${mementoText(d)}</small>` : ''}</span> <small>${tr(`gestorben in Saison ${d.season} mit ${d.age} Jahren`, `died in season ${d.season}, aged ${d.age}`)}</small></li>`).join('')}</ul></section>` : ''}
       <section><h4>${tr('Fotowand', 'Photo wall')}</h4>${photoWall(c)}</section>
       <section><h4>${tr('Trikot- und Wappenarchiv', 'Kit and crest archive')}</h4>${kits}${crests}</section>
       ${(c.reviews ?? []).length ? `<section><h4>${tr('Sonderhefte', 'Season specials')}</h4>${[...c.reviews].reverse().map((r) => `<details><summary>${r.year}/${String(r.year + 1).slice(2)} · ${r.headline}</summary>${reviewHTML(r, { page: r.season })}</details>`).join('')}</section>` : ''}

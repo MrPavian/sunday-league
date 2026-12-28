@@ -1184,6 +1184,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        nirgends mehr auftauchen (Chat, Alte Herren, Angebote, Ämter, Sprüche). Alte Spielstände unverändert, Deutsch und Englisch, dann dem Nutzer
        alle Texte zum Lesen geben, bevor es eingeschaltet wird.
     **Reihenfolge:** g (Rechenlauf) → a und b → c → d → e. Erst nach der Alterung, weil erst dann auch die übrige Spielerwelt ein Karriereende hat.
+    h. **Wie es weitergeht (Nutzerwunsch 2026-12-28, gebaut, ausgeschaltet; `src/career/afterwards.js`):** Der Gerettete kommt nach sechs Wochen wieder, lädt
+       ein oder sammelt Spenden (46 € je Gast, Durchschnittsspende 2025, [Deutscher Spendenrat](https://www.evangelisch.de/inhalte/252938/18-02-2026/spendenbilanz-2025-weniger-spender-hoehere-einzelbetraege)) und
+       bleibt als Stammgast. Nach einem Todesfall bringt die Familie fünf Wochen später ein Erinnerungsstück, bei jedem vierten ein kleines Vermächtnis (zehn Jahresbeiträge,
+       hergeleitet; Zahlen für Sportvereine gibt es nicht). Die Stimmung sinkt drei Wochen lang, bei jeder Antwort gleich. Bei einer Depression leidet der beste
+       Freund mit, nach der Rückkehr will der Genesene für andere da sein. Damit gilt „keine Belohnung in Geld“ aus b nur noch für den Abschied selbst.
     **Stand 2026-12-28: a bis g gebaut, alles ausgeschaltet** (`LIFEPATHS.on` in `farewell.js`), bis der Nutzer die Texte gelesen hat.
     - **Nutzerentscheid 2026-12-28:** „Es trifft nicht nur alte Menschen, dann halte dich an die Statistiken bei Sterberaten.“ Deshalb gilt für jeden ab 18 genau
       die amtliche Rate seines Alters (`src/data/mortality.js`, Sterbetafeln 2022/24 für Männer und Frauen), niemand wird bevorzugt oder geschont. Dazu gehören
@@ -1250,13 +1255,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Idee aus dem Skill „cut“ von [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios).
 
 ## 2. Kleinere Vorhaben aus der Durchsicht vom 2026-11-11
-- **Wechsel auf dem Platz statt in Listen:** Bankspieler auf die Position in der Aufstellung ziehen, wie im Vereinsheim.
-- **Stadionsprecher ausbauen:** Aufstellung vor dem Anpfiff, Karten, Nachspielzeit. Tor- und Wechsel-Durchsagen im Browser prüfen.
-- **Preisprotest sichtbar:** Spruchband in 3D auf der Tribüne.
-- **Ladezeit:** Hauptdatei 3,1 MB; messen, ob Nachladen bei Bedarf (Vereinsheim, Trikot-Editor, Nationalteams) spürbar hilft.
-- **career.js teilen** (1660 Zeilen): nur schrittweise, wenn dort ohnehin gearbeitet wird.
-- **Supercup als fester Browser-Test.**
-- **Barrierefreiheit.**
+- ~~Wechsel auf dem Platz statt in Listen~~ ✅ 2026-12-28 (`SubPanel.js`: Spieler als Marken auf dem Feld, tippen, ziehen oder Tastatur).
+- ~~Stadionsprecher ausbauen~~ ✅ 2026-12-28 (Aufstellungen vor dem Anpfiff, Karten, Nachspielzeit; `announcer.js`).
+- ~~Preisprotest sichtbar~~ ✅ 2026-12-28 (Spruchband in 3D, nach der Pause bleibt ein Teil der Plätze leer; `protestDue`).
+- ~~Ladezeit~~ gemessen 2026-12-28, kein Umbau: Hauptdatei 3,6 MB, übertragen 1,2 MB. Bis zum Menü 1,5 s, auf einem viermal langsameren Gerät 2,4 s,
+  dort mit 4G 3,8 s. Vereinsheim und Changelog später zu laden brächte mit 4G rund 0,1 s und in der App nichts (alles liegt auf dem Gerät).
+- **career.js teilen** (1830 Zeilen): nur schrittweise, wenn dort ohnehin gearbeitet wird.
+- ~~Supercup als fester Browser-Test~~ gibt es schon (`superCup` in `scripts/e2e/modes.mjs`).
+- **Barrierefreiheit:** teilweise da (reduzierte Bewegung, Beschriftungen, Farben auch ohne Rot-Grün-Unterschied lesbar).
 
 ## 3. Reste bereits gebauter Punkte
 Aus den „Offen“-Vermerken des Archivs übernommen. Was durch spätere Arbeit sicher erledigt ist, wurde weggelassen
@@ -1268,20 +1274,22 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
   (Auto auf dem Parkplatz), bessere Quellen für Gehälter unterhalb der 1. Liga.
 - Vereinswechsel (11.17 Punkt 2): Anfragen von unten nach einer Entlassung mitten in der Saison.
 - Trainerteam (11.17 Punkt 5): auch für CPU-Vereine; Co-Trainer als bezahlte Stelle in den Profiligen.
-- Nationaltrainer (11.17 Punkt 15): Entlassung bei Misserfolg; Gehalt (keine belegten Zahlen); Hauptamt bewusst nicht.
+- Nationaltrainer (11.17 Punkt 15): ~~Entlassung bei Misserfolg~~ ✅ 2026-12-28 (zwei schwache Saisons nacheinander, Schwelle je Länderstärke aus
+  421 gerechneten Saisons); Gehalt (keine belegten Zahlen); Hauptamt bewusst nicht.
 - Vereinsgelände (11.17 Punkt 16): Stadion-Erweiterung in mehr Stufen, Mehrzweckhalle, Fan-Treff, Wohnheim; Ausbau auch auf
   kleineren Plätzen als dem Rasenplatz; Wirkungen nach Rückmeldung nachjustieren.
-- Scouting (11.10): Scout als Ehrenamt (eine Beobachtung je Woche von selbst).
+- ~~Scouting (11.10): Scout als Ehrenamt~~ ✅ 2026-12-28 („Spielerbeobachter“, eine Beobachtung je Woche von selbst).
 - Training (11.10): einzelne Einheiten im Wochenverlauf, Trainingsbeteiligung.
-- Rivalitäten (11.10): Retortenclub mit reichem Sponsor, Relegationsgegner, Rivalitäten der Fans.
-- Schiedsrichter (11.10): Beschwerden mit Gedächtnis, Pokal- und Relegationsspiele, Assistenten als Figuren.
+- Rivalitäten (11.10): Retortenclub mit reichem Sponsor, Rivalitäten der Fans. ~~Relegationsgegner~~ ✅ 2026-12-28.
+- ~~Schiedsrichter (11.10)~~ ✅ 2026-12-28: Er merkt sich, wie mit seiner Beschwerde umgegangen wurde; der feste Stamm pfeift auch Kreis- und
+  Bezirkspokal und die Relegation; Assistenten als Figuren gibt es seit Audit P2-12.
 
 **Wettbewerbe und Regeln**
 - Europapokal (11.17 Punkt 13): Qualifikationsrunden, Startplatz für den Pokalsieger, Klubkoeffizient für die Töpfe, Stadien und
   Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren, Feinheiten der Prämienverteilung.
 - Nationalteams (11.17 Punkt 14): Stimmung, ausländische Schiedsrichter; Qualifikation anderer Verbände über zwei Saisons;
   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
-- Regelwerke (11.17): höchstens neun Ersatzspieler in der 1./2. Liga (nur Sekundärquelle); Gelb-Rot sperrt auch für die Zweite;
+- Regelwerke (11.17): höchstens neun Ersatzspieler in der 1./2. Liga (nur Sekundärquelle); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist so, `career.js` unavailable);
   Zeitstrafen unterhalb der Oberliga; Gruppenregeln der übrigen Kontinentalturniere.
 - Sommerturnier in einer eigenen Vorbereitungswoche (11.10) (prüfen).
 

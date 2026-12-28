@@ -3,6 +3,7 @@
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { bonusAttr } from '../sim/skill.js';
+import { AFTER_EVENTS } from './afterwards.js';
 import { FAREWELL_EVENTS } from './farewell.js';
 import { HEALTH_EVENTS } from './health.js';
 import { book } from './finances.js';
@@ -132,8 +133,8 @@ function pickSubject(career, rng, filter = () => true) {
 
 // --- Die Ereignisse ------------------------------------------------------------------
 // needs(career, rng) → Kontext oder null (dann passt das Ereignis gerade nicht).
-// Antwort-Beschriftung: Text oder Funktion (career) → Text (Stufe-abhängige Antworten).
-const labelOf = (o, career) => (typeof o.label === 'function' ? o.label(career) : o.label);
+// Antwort-Beschriftung: Text oder Funktion (career, ctx) → Text (Stufe-abhängige Antworten).
+const labelOf = (o, career, ctx = {}) => (typeof o.label === 'function' ? o.label(career, ctx) : o.label);
 // options[i].effect(career, ctx, rng) → Ergebnistext.
 
 // Der Schiri merkt sich, ob ihr euch entschuldigt habt (referees.js).
@@ -674,6 +675,7 @@ const eventPacks = () => (packs ??= [
   { pack: COUNCIL_EVENTS, roll: true }, // Spielerrat (council.js, ROADMAP Punkt 44)
   { pack: FAREWELL_EVENTS, roll: false }, // Abschied (farewell.js, ROADMAP Punkt 79)
   { pack: HEALTH_EVENTS, roll: false }, // Krankheit, Knie, Psyche (health.js, ROADMAP Punkt 79)
+  { pack: AFTER_EVENTS, roll: false }, // wie es weitergeht (afterwards.js, ROADMAP Punkt 79)
 ]);
 const rolledEntries = () => eventPacks().filter((x) => x.roll).flatMap((x) => Object.entries(x.pack));
 // Für Messungen (scripts/events-count.mjs): alle Ereignisse, die wöchentlich gezogen werden können.
@@ -724,7 +726,7 @@ export function eventView(career, e) {
   const def = e.id.startsWith('story:') ? null : eventDef(career, e.id);
   if (!def?.text) return { text: e.text, options: e.options };
   try {
-    return { text: def.text(career, e.ctx ?? {}), options: def.options.map((o) => labelOf(o, career)) };
+    return { text: def.text(career, e.ctx ?? {}), options: def.options.map((o) => labelOf(o, career, e.ctx)) };
   } catch {
     return { text: e.text, options: e.options };
   }

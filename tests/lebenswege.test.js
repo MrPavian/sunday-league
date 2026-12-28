@@ -157,7 +157,8 @@ describe('Abschied', () => {
         const w = c.week;
         if (!w) continue;
         seen.push(...(w.chat ?? []).filter((m) => m.from === idx || (m.text ?? '').includes(name)).map((m) => m.text));
-        for (const e of [w.event, w.notice]) if (e && eventView(c, e).text.includes(name)) seen.push(e.id);
+        // Die Post der Familie nennt ihn noch einmal (afterwards.js), das ist gewollt.
+        for (const e of [w.event, w.notice]) if (e && !e.id.startsWith('nachlass') && eventView(c, e).text.includes(name)) seen.push(e.id);
         if ((w.rumors ?? []).some((r) => r.idx === idx)) seen.push('Gerücht');
       }
       expect([...c.clubs.flatMap((x) => x.squad), ...c.youth.prospects, ...c.oldBoys.squad, ...c.alumni.map((a) => a.idx), ...Object.values(c.staff).map((h) => h?.idx)]).not.toContain(idx);
@@ -176,7 +177,7 @@ describe('Abschied', () => {
     expect(holderOf(c, 'jugendleiter').name).not.toBe(p.name);
   });
 
-  it('bringt weder Geld noch Stimmung; die Schweigeminute gilt genau für das nächste Heimspiel', () => {
+  it('bringt kein Geld, die Stimmung sinkt bei jeder Entscheidung gleich und erholt sich wieder; die Schweigeminute gilt genau für das nächste Heimspiel', () => {
     LIFEPATHS.on = true;
     for (const choice of [0, 1, 2]) {
       const c = createCareer({ seed: 9 });
@@ -184,7 +185,8 @@ describe('Abschied', () => {
       const p = people(c).find((x) => x.elder);
       farewell(c, p);
       resolveEvent(c, choice);
-      expect([c.cash, c.mood, c.board?.trust]).toEqual(before);
+      expect([c.cash, c.board?.trust]).toEqual([before[0], before[2]]);
+      expect(c.mood).toBeCloseTo(before[1] - FAREWELL.mood, 5);
       expect(c.week.event.effects ?? []).toEqual([]);
       expect(!!c.farewell.tribute).toBe(choice !== 1);
       if (choice === 0) expect(memorialCup(c)).toContain('Gedächtnisturnier');
@@ -200,6 +202,7 @@ describe('Abschied', () => {
         playOut(c, 1);
       }
       expect(home).toBe(2);
+      expect(c.farewell.mourn).toBe(null); // die Trauer ist vorbei (Rückgabe der Stimmung: danach.test.js)
     }
   });
 
