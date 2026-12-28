@@ -1093,6 +1093,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Flache Annahme: Fuß geht erst nach der Berührung zum Ball und schleift (2,5 / 5 m/s) | 60 / 68 cm | Fuß ist bei der Berührung am Ball, 20 / 0 cm | `touch` |
     | Kopfball: feste Bewegung, Stirn trifft den Ball nicht (52 Kopfbälle, drei Plätze) | Lücke im Median 52 cm, 20 von 52 ganz ohne Absprung | 1 cm, alle mit Vorlauf; Sprunghöhe nach dem Ball, freier Fall | `head` |
     | Kopfball: Figur dreht sich im Bild der Berührung schlagartig, Hüfte ruckt (Median) | 7,6 m/s je Bild | dreht 0,35 s später weich; 1,6 m/s je Bild | `head` |
+    | Grätsche: immer mit links, Fuß neben dem Ball (24 Ballgewinne, sechs Spiele) | Lücke im Median 24–30 cm | Fuß auf der Ballseite, 4–9 cm | `tackle` |
+    | Grätsche: Körper schwebt beim Rutschen über dem Rasen (Hüfte 46 cm hoch) und fällt zu schnell | 7–8 m/s | liegt auf (20 cm), 3 m/s wie im freien Fall | `tackle` |
+    | Sturz: Gefoulter liegt im nächsten Bild (Hüfte) | 32–38 m/s | strauchelt und fällt sichtbar, 4–6 m/s | `tackle` |
     | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
 
     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
@@ -1100,7 +1103,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     (PMC7739839), Clark u. a. 2025 (Front Sports Act Living 7:1535798); Armhaltung Yegian u. a. 2019 (J Exp Biol 222:jeb197228, nur
     Richtung). Ausschlag der Ellbogen, eigener Stand und Vorlauf der Annahme (0,14 s) sind Spielwerte; Abstand des Balls bei der
     Berührung 0,55 m gemessen (446 Annahmen, drei Plätze). Kopfball: Reichweite und Mindesthöhe des Balls
-    aus der Simulation, Steigen und Fallen mit 9,81 m/s², Neigung und Knietiefe Spielwerte. Danach: Grätsche und Sturz,
+    aus der Simulation, Steigen und Fallen mit 9,81 m/s², Neigung und Knietiefe Spielwerte. Grätsche:
+    Rutschlage und Zeiten sind Spielwerte, die Fallzeit ist hergeleitet (freier Fall). Danach:
     Torwart, Antritt/Bremsen/Drehen, Sprint, Jubel, Schiri, Trainer.
 
 **D – Zum Schluss**

@@ -9,7 +9,8 @@
 //   touch – Ballannahme: Der Fuß geht dem Ball schon vorher entgegen, das andere Bein trägt; Zweikampf, Rempler und Kurvenlage verstellen
 //   die Hüfte vor dem Aufsetzen der Füße, sie rutschen nicht mehr mit.
 //   head – Kopfball mit Ziel (header.js): Sprung passend zur Höhe des Balls, die Stirn trifft ihn.
-export const MOTION = { run: false, kick: false, stand: false, smooth: false, touch: false, head: false };
+//   tackle – Grätsche und Stochern mit Ziel, sichtbarer Sturz (tackle.js).
+export const MOTION = { run: false, kick: false, stand: false, smooth: false, touch: false, head: false, tackle: false };
 
 // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
 // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.

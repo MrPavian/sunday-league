@@ -415,7 +415,7 @@ export const ease3 = (t) => t * t * (3 - 2 * t);
 
 // Aufstehen aus der Lage `from` (u 0 liegt … 1 steht): erst der Oberkörper hoch bzw. aufsetzen, dann auf eine Hand gestützt
 // in die Hocke, dann hoch. Die Haltung geht weich von der Lage in die Hocke (kein Sprung in den Beinen). s: Sturzseite (±1).
-export function risePose(bn, from, u, hipY, s = 1) {
+export function risePose(bn, from, u, hipY, s = 1, flip = false) {
   const L = LIE[from];
   const lie = 1 - ease3(Math.min(1, u / 0.45)); // 1 → 0 in der ersten Hälfte
   const crouch = Math.sin(Math.min(1, u / 0.95) * Math.PI) * (u < 0.5 ? 1 : 1 - ease3((u - 0.5) / 0.5) * 0.6);
@@ -426,18 +426,18 @@ export function risePose(bn, from, u, hipY, s = 1) {
   bn.hips.rotation.x = L.rx * lie;
   bn.hips.rotation.z = from === 'side' ? -s * 1.45 * lie : 0;
   bn.spine.rotation.x = L.spine * lie + (from === 'tackle' ? 0.55 : 0.5) * crouch;
-  const order = from === 'side' && s > 0 ? ['R', 'L'] : ['L', 'R']; // Seitenlage: das untere Bein zuerst
+  const order = (from === 'side' && s > 0) || flip ? ['R', 'L'] : ['L', 'R']; // Seitenlage: das untere Bein zuerst; flip: mit rechts gegrätscht
   order.forEach((b, k) => {
     const l = L.legs[k];
-    const cr = b === 'L' ? [-1.1 * crouch, 1.7 * crouch] : [-0.6 * crouch, 1.2 * crouch];
+    const cr = (b === 'L') !== flip ? [-1.1 * crouch, 1.7 * crouch] : [-0.6 * crouch, 1.2 * crouch];
     let th = lerp(cr[0], l[0], ls);
     if (from === 'back') th += (-1.9 - bn.hips.rotation.x - l[0]) * ls; // aufgesetzt bleiben die Knie oben
     leg(bn, b, th, lerp(cr[1], l[1], ls), lerp(0.3, l[2], ls));
   });
   const armR = from === 'side' && s > 0 ? L.armL : L.armR; // Seitenlage: L.armL ist der untere Arm (Seite des Sturzes)
   const armL = from === 'side' && s > 0 ? L.armR : L.armL;
-  arm(bn, 'R', lerp(0.9 * crouch, armR[0], ls), lerp(0.35, armR[1], ls), lerp(-0.2, armR[2], ls)); // stützt sich ab
-  arm(bn, 'L', lerp(-0.4 * crouch, armL[0], ls), lerp(0.6 * crouch, armL[1], ls), lerp(-0.5 * crouch, armL[2], ls));
+  arm(bn, flip ? 'L' : 'R', lerp(0.9 * crouch, armR[0], ls), lerp(0.35, armR[1], ls), lerp(-0.2, armR[2], ls)); // stützt sich ab
+  arm(bn, flip ? 'R' : 'L', lerp(-0.4 * crouch, armL[0], ls), lerp(0.6 * crouch, armL[1], ls), lerp(-0.5 * crouch, armL[2], ls));
   bn.head.rotation.x = lerp(0.2 * crouch, L.head, ls);
 }
 
@@ -486,11 +486,12 @@ export function fallPose(bn, fam, ts, depth, s, vr, hipY) {
   const y = ease3(clamp01(ts / yank));
   const d = ease3(clamp01((ts - yank) / down));
   const l = clamp01((ts - t2) / lie);
+  const fell = (from) => (MOTION.tackle ? clamp01((ts - yank) / down) ** 2 : smooth(from, 1, d)); // im freien Fall (0,5 m in 0,32 s) statt mit bis zu 8 m/s
   const u = clamp01((ts - t3) / up);
   if (fam === 'back') {
     if (ts >= t3) return risePose(bn, 'back', u, hipY);
     bn.hips.rotation.x = -0.22 * y * (1 - d) - 1.45 * d;
-    bn.hips.position.y = hipY - (hipY - 0.22) * smooth(0.1, 1, d) - 0.03 * y * (1 - d) + 0.025 * Math.sin(l * Math.PI);
+    bn.hips.position.y = hipY - (hipY - 0.22) * fell(0.1) - 0.03 * y * (1 - d) + 0.025 * Math.sin(l * Math.PI);
     bn.spine.rotation.x = -0.25 * y * (1 - d) - 0.1 * d;
     bn.head.rotation.x = -0.2 * y * (1 - d) + lerp(0.6, 0.4, l) * d;
     const aL = mix3([(-1.05 + fl) * y, 0.8 * y, -0.3 * y], LIE.back.armL, d);
@@ -506,7 +507,7 @@ export function fallPose(bn, fam, ts, depth, s, vr, hipY) {
     const lo = s > 0 ? 'R' : 'L';
     const hi = s > 0 ? 'L' : 'R';
     bn.hips.rotation.z = -s * (0.14 * y * (1 - d) + 1.45 * d);
-    bn.hips.position.y = hipY - (hipY - 0.25) * smooth(0.1, 1, d) - 0.04 * y * (1 - d) + 0.02 * Math.sin(l * Math.PI);
+    bn.hips.position.y = hipY - (hipY - 0.25) * fell(0.1) - 0.04 * y * (1 - d) + 0.02 * Math.sin(l * Math.PI);
     bn.spine.rotation.z = -s * 0.4 * y * (1 - d);
     bn.spine.rotation.x = 0.15 * d;
     bn.head.rotation.x = 0.1 * d;
@@ -523,7 +524,7 @@ export function fallPose(bn, fam, ts, depth, s, vr, hipY) {
     // Bauchrutscher: nach vorn auf die Hände und den Bauch, die Beine kommen hinterher.
     if (ts >= t3) return risePose(bn, 'down', u, hipY);
     bn.hips.rotation.x = 0.3 * y * (1 - d) + LIE.down.rx * d;
-    bn.hips.position.y = hipY - (hipY - 0.2) * smooth(0.05, 1, d) - 0.04 * y * (1 - d);
+    bn.hips.position.y = hipY - (hipY - 0.2) * fell(0.05) - 0.04 * y * (1 - d);
     bn.spine.rotation.x = 0.5 * y * (1 - d) + 0.05 * d;
     bn.head.rotation.x = -0.3 * y * (1 - d) + LIE.down.head * d;
     const aL = mix3([-1.7 * y + fl * y, 0.5 * y, -0.15 * y], LIE.down.armL, d);

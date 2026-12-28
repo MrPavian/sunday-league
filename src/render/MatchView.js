@@ -11,6 +11,7 @@ import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setK
 import { BACKSTEP, bodyYaw } from './player/heading.js';
 import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
+import { newTackle, planTackle } from './player/tackle.js';
 import { assistantsOn, fourthOn } from '../sim/officials.js';
 import { screenSpot, varOn } from '../sim/var.js';
 import { boardTexture, drawBoard } from './textures.js';
@@ -1289,6 +1290,7 @@ export class MatchView {
       if (m.ctrl && (m.ctrl.t += dt / (m.ctrl.kind === 'fuss' ? FOOT_T : CTRL_T)) >= 1) m.ctrl = null;
       o.ctrl = p.state === 'normal' ? m.ctrl : null;
       o.head = MOTION.head ? m.header ?? null : null;
+      o.tackle = MOTION.tackle ? planTackle((m.tackle ??= newTackle()), p, match.ball, { at: m.group.position, yaw: m.group.rotation.y, scale: m.group.scale.x, dt: sdt, hip: m.bones.hips.position.y / m.rest.hips[1] }) : null;
       o.reach = MOTION.touch ? this.receive(p, m, match, angle, dt) : null;
       if (m.misc && (m.misc.t += dt / MISC_T) >= 1) m.misc = null;
       o.misc = p.state === 'normal' ? m.misc : null;

@@ -70,6 +70,17 @@ function footAxis(i, yaw, pitch, hips) {
   return V;
 }
 
+// Beugung für das Ziel (x, y, z) des Knöchels ab Hüftgelenk (d = Abstand, höchstens a + b), in den Achsen der Hüfte; a, b = Länge
+// Oberschenkel, Unterschenkel. → OUT t, s, k.
+export function fold(x, y, z, d, a, b) {
+  OUT.k = Math.acos(Math.max(-1, Math.min(1, (d * d - a * a - b * b) / (2 * a * b))));
+  const p = a + b * Math.cos(OUT.k), q = b * Math.sin(OUT.k);
+  OUT.s = Math.asin(Math.max(-1, Math.min(1, x / p)));
+  const t = Math.atan2(z, y) - Math.atan2(-q, -p * Math.cos(OUT.s));
+  OUT.t = Math.atan2(Math.sin(t), Math.cos(t));
+  return OUT;
+}
+
 // Bein lösen: Hüftgelenk → Knöchel eines Fußes, der flach auf (tx, tz) stünde (Figur-Koordinaten, Drehung yaw). roll > 0 Ferse hoch
 // (dreht um die Spitze), < 0 Spitze hoch (dreht um die Ferse); reicht das Bein nicht, rollt der Fuß weiter. side1: immer über die Spitze.
 function solve(m, side, tx, tz, yaw, roll, side1) {
@@ -93,11 +104,7 @@ function solve(m, side, tx, tz, yaw, roll, side1) {
   OUT.ok = d <= max + 0.01;
   if (d > max) (dx *= max / d), (dy *= max / d), (dz *= max / d), (d = max);
   const x1 = dx * cy - dz * sy, z1 = dx * sy + dz * cy, x2 = x1 * cz + dy * sz, y2 = dy * cz - x1 * sz; // in die Achsen der Hüfte
-  OUT.k = Math.acos(Math.max(-1, Math.min(1, (d * d - a * a - b * b) / (2 * a * b))));
-  const p = a + b * Math.cos(OUT.k), q = b * Math.sin(OUT.k);
-  OUT.s = Math.asin(Math.max(-1, Math.min(1, x2 / p)));
-  const t = Math.atan2(z1, y2) - Math.atan2(-q, -p * Math.cos(OUT.s));
-  OUT.t = Math.atan2(Math.sin(t), Math.cos(t));
+  fold(x2, y2, z1, d, a, b);
   const xx = footAxis(0, yaw, r, hips)[0], xy = footAxis(1, yaw, r, hips)[0], [xz, yz, zz] = footAxis(2, yaw, r, hips);
   OUT.f = Math.atan2(-yz, zz);
   OUT.y = Math.asin(Math.max(-1, Math.min(1, xz)));
@@ -306,11 +313,16 @@ function runOn(m, K, speed, on) {
 // neben dem Körper. Spielwerte.
 const OPEN = 0.7, LIFT = 0.06, FAR = 0.5, SIDE_IN = -0.05, SIDE_OUT = 0.4;
 export function reachFoot(m, side, x, z, w) {
-  const out = Math.sign(m.rest[`upperLeg${side}`][0]), yaw = out * OPEN, sn = Math.sin(OPEN), cs = Math.cos(OPEN), sc = m.group.scale.x || 1, { hips } = m.bones;
+  const out = Math.sign(m.rest[`upperLeg${side}`][0]), sn = Math.sin(OPEN), cs = Math.cos(OPEN), sc = m.group.scale.x || 1;
   const tx = out * Math.max(SIDE_IN, Math.min(SIDE_OUT, (out * x) / sc - 0.07 * sn + 0.16 * cs)), tz = Math.max(-0.1, Math.min(FAR, z / sc - 0.07 * cs - 0.16 * sn));
-  hips.position.y -= LIFT;
+  footAt(m, side, tx, tz, out * OPEN, LIFT, w);
+}
+// Fuß flach mit dem Knöchel über (tx, tz), Drehung yaw, up m über dem Rasen (Figur-Koordinaten), w 0…1.
+export function footAt(m, side, tx, tz, yaw, up, w) {
+  const { hips } = m.bones;
+  hips.position.y -= up;
   const o = solve(m, side, tx, tz, yaw, 0, false);
-  hips.position.y += LIFT;
+  hips.position.y += up;
   const L = (r, v) => r + (v - r) * w, u = m.bones[`upperLeg${side}`].rotation, k = m.bones[`lowerLeg${side}`].rotation, f = m.bones[`foot${side}`].rotation;
   u.set(L(u.x, o.t), u.y * (1 - w), L(u.z, o.s));
   k.x = L(k.x, o.k) + 0.5 * Math.sin(Math.PI * w); // auf dem Weg hin und zurück über dem Rasen

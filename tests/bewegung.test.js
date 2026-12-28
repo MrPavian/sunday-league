@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { animatePlayer, createPlayerModel } from '../src/render/PlayerModel.js';
 import { browHeight, newHeader, planHeader } from '../src/render/player/header.js';
 import { MOTION } from '../src/render/player/motion.js';
+import { newTackle, planTackle } from '../src/render/player/tackle.js';
 
 const look = { skin: 0xe0b090, hair: 0x3a2a1a, height: 1.02 };
 const kit = { shirt: 0xc0392b, shorts: 0xffffff, socks: 0xc0392b, pattern: 'uni' };
@@ -185,6 +186,64 @@ describe('Natürlichere Bewegungen', () => {
       expect(r.jerk, name).toBeLessThan(4); // Absprung höchstens mit der Geschwindigkeit, die der Sprung braucht
       if (y < 1.5) expect(r.hip, name).toBeLessThan(0.05);
       if (y === 2) expect(r.hip, name).toBeGreaterThan(0.2);
+    }
+  });
+
+  // Spieler läuft an, geht nach 60 Bildern in den Zustand state und berührt den Ball nach touch s; danach ist der Ball weg.
+  function challenge(state, { speed, x = 0, z = 0, touch = 0, phase = 0, frames, hold = 0.45 }) {
+    MOTION.tackle = true;
+    const m = createPlayerModel(look, kit), T = newTackle(), ball = { pos: { x: 0, y: 0.11, z: 0 } }, p = { state: 'normal', stateTimer: 0, tackleWon: false }, out = { fall: 0, gap: 9, slip: 0, end: 0, side: null };
+    let hip = null, foot = null;
+    for (let i = -60 - phase; i < frames; i++) {
+      const t = (i + 1) * base.dt;
+      if (i === 0) Object.assign(p, { state, stateTimer: hold });
+      if (i >= 0) p.stateTimer = hold - t;
+      p.tackleWon = i >= 0 && t >= touch;
+      m.group.position.z += speed * base.dt;
+      Object.assign(ball.pos, { x, z: m.group.position.z + z + speed * Math.max(0, touch - t) + (t > touch + 1e-6 ? 8 * (t - touch) : 0) });
+      planTackle(T, p, ball, { at: m.group.position, yaw: 0, scale: 1, dt: base.dt });
+      animatePlayer(m, { ...base, speed, state: p.state, tackle: T, kickAnim: state === 'poke' && i >= 0 ? Math.max(0, 0.3 - t) : 0 });
+      m.group.updateMatrixWorld(true);
+      const h = m.bones.hips.position.y;
+      if (i >= 0) {
+        out.fall = Math.max(out.fall, Math.abs(h - hip) / base.dt);
+        if (Math.abs(t - touch) < 1e-6) {
+          out.side = T.side;
+          const c = new THREE.Vector3(ball.pos.x, ball.pos.y, ball.pos.z), a = point(m, T.side, 0.21), b = point(m, T.side, -0.085);
+          out.gap = new THREE.Line3(a, b).closestPointToPoint(c, true, new THREE.Vector3()).distanceTo(c) - 0.11;
+        }
+        const stand = point(m, T.side === 'L' ? 'R' : 'L', 0.21); // Spitze: Die Ferse darf sich heben
+        if (i > 6 && foot.y < 0.01 && stand.y < 0.01) out.slip += Math.hypot(stand.x - foot.x, stand.z - foot.z);
+        foot = stand;
+      }
+      [hip, out.end] = [h, h];
+    }
+    return out;
+  }
+
+  it('tackle: Bei der Grätsche ist der Fuß auf der Ballseite am Ball, der Körper fällt sichtbar', () => {
+    for (const speed of [4, 6.5]) for (const x of [-0.35, 0, 0.35]) for (const z of [0.8, 1]) for (let ph = 0; ph < 5; ph++) {
+      const r = challenge('tackle', { speed, x, z, touch: 5 / 60, phase: ph * 5, frames: 26 }), name = `Ball ${x}/${z} m, ${speed} m/s, Schritt ${ph}`;
+      expect(r.gap, name).toBeLessThan(0.1);
+      expect(r.fall, name).toBeLessThan(4.5); // freier Fall aus dieser Höhe: 3,5 m/s
+      expect(r.end, name).toBeLessThan(0.25); // auf dem Rasen, nicht darüber (vorher 0,46 m)
+      if (x) expect(r.side, name).toBe(x > 0 ? 'R' : 'L');
+    }
+  });
+
+  it('tackle: Beim Stochern geht der Fuß an den Ball, der andere bleibt stehen', () => {
+    for (const speed of [1.5, 3]) for (const x of [-0.3, 0, 0.3]) for (const z of [0.6, 0.85]) for (let ph = 0; ph < 5; ph++) {
+      const r = challenge('poke', { speed, x, z, touch: 5 / 60, phase: ph * 5, frames: 17, hold: 0.28 }), name = `Ball ${x}/${z} m, ${speed} m/s, Schritt ${ph}`;
+      expect(r.gap, name).toBeLessThan(0.1);
+      expect(r.slip, name).toBeLessThan(0.06); // Summe bis zum Abheben, der Körper legt 25–50 cm zurück
+    }
+  });
+
+  it('tackle: Wer umgeworfen wird, stürzt sichtbar, statt im nächsten Bild zu liegen', () => {
+    for (const speed of [0, 3, 6]) {
+      const r = challenge('down', { speed, touch: 9, frames: 60, hold: 1.2 });
+      expect(r.fall, `${speed} m/s`).toBeLessThan(7); // vorher 28–38 m/s
+      expect(r.end, `${speed} m/s`).toBeLessThan(0.25);
     }
   });
 
