@@ -82,7 +82,7 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
 | Nr. | Mangel | Beleg | Vorschlag |
 |---|---|---|---|
 | K1 | Gerüchteküche zeigt die Grundstärke statt der echten Stärke | echte Stärke in der angezeigten Spanne: 73 % (Freizeitliga), 65 % (Stufe 2), 25 % (Stufe 3), ab Stufe 4 höchstens 1 %; ab Stufe 8 rund 65 Punkte zu niedrig | echte Stärke anzeigen. **Behoben.** |
-| B2 | Trainerbefehle „Nach außen lenken“ und „Zentrum zumachen“ schaden auf den kleineren Plätzen | zusammen −0,47 ± 0,09 und −0,34 ± 0,09 Tore je Spiel (je 800 Spiele) | Ursache suchen; auf Plätzen ohne Nutzen notfalls nicht anbieten |
+| B2 | Trainerbefehle „Nach außen lenken“ und „Zentrum zumachen“ schaden auf den kleineren Plätzen | zusammen −0,47 ± 0,09 und −0,34 ± 0,09 Tore je Spiel (je 800 Spiele) | Ursache suchen; auf Plätzen ohne Nutzen notfalls nicht anbieten. **Behoben.** |
 | W1 | Schnee macht das Spiel leichter statt schwerer: keine zusätzliche Kraft, auf dem Großfeld 40 % mehr Tore **Behoben.** | Tore 2,11 → 2,95, Schüsse 12,5 → 14,8, Kraft am Ende +1 bis +3 Punkte | Schnee wie tiefen Boden behandeln (Laufen kostet mehr), dann neu messen; zusammen mit W2 |
 | S1 | Spielernamen auf den Kaderkarten unten abgeschnitten **Behoben.** | alle Größen | Kartenhöhe anpassen |
 | S11 | Liveticker zeigt „Ausrichtung: undefined“ **Behoben.** | bis zur ersten Änderung der Ausrichtung, Deutsch und Englisch | Anzeige trennen vom Schalter |
@@ -110,7 +110,7 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
 | S16 | Englisch: „8. place“, deutsche Anführungszeichen **Behoben.** |
 | R1 | Rechenzeit je Spielschritt auf dem Großfeld 0,07 → 0,10 ms. Im laufenden Spiel nicht spürbar, ein übersprungenes Spiel dauert hier rund 3 statt 2 Sekunden |
 | T1 | Prüfskript `longrun.mjs` meldet eine Nachricht doppelt (Fehler des Skripts) **Behoben.** |
-| T3 | Speicherprüfung `memory.mjs` bleibt bei mehr als vier Spielen im Pokal stehen (Prüfskript) **Behoben.** |
+| T3 | Speicherprüfung `memory.mjs` bleibt bei mehr als vier Spielen im Pokal stehen (Prüfskript) **Behoben** (Einzelheiten unten); offen ist, was dabei auffiel: der Programmspeicher wächst über zwölf Spiele um 8,4 MB, erlaubt sind 8. |
 | T4 | `orders-check-expect.mjs` erwartet bei drei Befehlen noch das alte Verhalten (Prüfskript) **Behoben.** |
 | T2 | Test `switches.test.js` hängt am Startwert; Vorschlag `aiCoach: false` in diesem einen Test **Behoben.** |
 
@@ -155,6 +155,15 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
 - **Pfützen** (Nutzerwunsch 2026-12-28): weg auf Sportplatz, Großfeld und in Stadien. Tore bei Regen auf dem Großfeld 1,69 mit und 1,74 ohne Pfützen
   (je 120 Spiele, kein Unterschied).
 - **Rohdiamanten** (K2): 6 bis 21 % der jungen Probegäste je Liga (60 Probetrainings je Liga, erneuerte Spielerwelt).
+- **B2 Trainerbefehle**: Ursache war der Absichernde. Beide Befehle zogen ihn auf kleinen Plätzen von der Linie Ball – Tor weg und gaben den Weg
+  frei. „Zentrum zumachen“ rückt jetzt unterhalb des 11 gegen 11 sanfter ein (Spielwert 0,8 der Breite statt 0,3 bis 0,5): −0,10 ± 0,09 Tore je
+  Spiel statt −0,48 ± 0,14, und der Gegner greift um 4,8 ± 0,6 Punkte öfter über außen an. „Nach außen lenken“ gibt es erst im 11 gegen 11: Keine
+  von zehn gemessenen Fassungen lenkte auf kleinen Plätzen, ohne Tore zu kosten (schwach: +0,8 ± 0,6 Punkte bei −0,02 ± 0,09 Toren; stark: +2,4 ± 0,6
+  Punkte bei −0,22 ± 0,09 Toren). Gespeicherte Spielpläne behalten den Befehl für später. Hinterhof, Halle, Rasen- und Sportplatz, je Fassung 384 bis
+  768 gepaarte Spiele. Großfeld und Stadien rechnen Spiel für Spiel wie vorher.
+- **T3 Speicherprüfung**: Das Skript kommt jetzt durch Verlängerung (bis zu drei Pausen) und Winterpause. Es war außerdem blind für festgehaltene
+  Elemente (der Browser nennt sie inzwischen anders) und hielt selbst welche fest. Beides behoben; mit absichtlich eingebautem Leck schlägt es an, im
+  Spiel bleiben die losgelösten Elemente über zwölf Spiele gleich (1176).
 - **T2**: `switches.test.js` rechnet in diesem einen Test ohne KI-Trainer.
 - Offen: Auf nassem Großfeld fallen rund ein Viertel weniger Tore als auf trockenem (1,7 statt 2,3), schon in Version 174. Echte Zahlen zeigen kaum
   einen Effekt. Entscheidung des Nutzers.

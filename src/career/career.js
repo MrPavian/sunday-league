@@ -79,6 +79,7 @@ import { matchPlan } from '../intel/matchplan.js';
 import { afterMatchCaptain, armbandFor, fixArmband, viceOf } from './captain.js';
 import { defaultCrest } from '../ui/crest.js';
 import { clubTactic, normalizeTactic, systemFormation } from '../sim/tactics.js';
+import { orderFits } from '../sim/plan.js';
 import { shirtSponsor, sleeveSponsor, sponsorColor, SPONSORS } from './sponsors.js';
 import { advancePokale, bundChat } from './pokal.js';
 import { seasonPrivat, weeklyPrivat } from './privat.js';
@@ -808,7 +809,7 @@ export function nudge(career, idx) {
 // Format, ein Spielstil), die anderen haben ihre feste Handschrift.
 export function tacticOf(club, format) {
   if (!club.human) return { ...normalizeTactic(club.tactic ?? clubTactic(club.id, format), format), orders: patternOrders(club) }; // Handschrift des Trainers (patterns.js, Punkt 30)
-  return { ...normalizeTactic({ style: club.tactic?.style, system: club.tactic?.systems?.[format] }, format), orders: { ...(club.tactic?.orders ?? {}) } };
+  return { ...normalizeTactic({ style: club.tactic?.style, system: club.tactic?.systems?.[format] }, format), orders: Object.fromEntries(Object.entries(club.tactic?.orders ?? {}).filter(([g, v]) => orderFits(format, g, v))) };
 }
 
 // Spielplan vor dem Spiel: Befehle, mit denen die Mannschaft aufläuft (Gruppe → Wert,
