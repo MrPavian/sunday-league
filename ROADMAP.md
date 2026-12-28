@@ -1163,7 +1163,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        spielt den Ball meist sofort und dreht den Spieler im selben Bild zum Ziel; man sah den Fuß neben dem Ball und die Figur sprang herum.
        Jetzt dreht sie sich, holt mit gebeugtem Knie aus und schwingt durch (0,07 bis 0,12 s), der gezeigte Ball wartet so lange am Fuß und
        holt seine Bahn in 0,25 s ein. Der Schuss klingt 0,09 s später: Mehr als 45 ms zu früher Ton fällt auf ([ITU-R BT.1359-1](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf)).
-       Zeiten, Weiten und Winkel: Spielwerte. Gemessen (Rasenplatz / Großfeld, flacher Direktpass): Fuß höchstens 5 cm am Ball 36 → 98 % / 33 → 90 %,
+       Zeiten, Weiten und Winkel: Spielwerte. Gemessen am gezeichneten Ball (Radius 20 cm; 52 flache Direktpässe, Rasenplatz / Großfeld): Fuß höchstens 5 cm am Ball 73 → 100 % / 53 → 97 %; der Schuh steckt dabei meist 6 bis 10 cm im Ball, weil die Beine mit dem echten Radius (11 cm) rechnen;
        größter Gelenksprung je Bild (Mitte) 59 → 40° / 67 → 41°. Beim nächsten Ballkontakt sitzt der Ball in 9 von 10 Fällen wie bisher, außer ein
        Gegner geht sofort dazwischen. Offen: hohe Bälle über 0,7 m, Annahme mit Sohle und Innenseite, Mitnahme, Hacke, Flugkopfball.
     e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,

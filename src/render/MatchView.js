@@ -913,7 +913,7 @@ export class MatchView {
   strike(p, m, match, x, z, dt) {
     if (this.played === p.id) {
       this.played = null;
-      const at = this.ball.getWorldPosition(BALL_AT), foot = m.kickOn ? m.kickSide : p.kickSide ? -p.kickSide : kickFoot(p, BALL_AT, m.footPref), rel = match.keeperRelease;
+      const at = this.ball.getWorldPosition(BALL_AT), foot = m.kickOn ? m.kickSide : p.kickSide ? -p.kickSide : kickFoot(p, { pos: at }, m.footPref), rel = match.keeperRelease;
       const ok = m.clock.kickAnim > 0 && p.kickSurf && p.kickSurf !== 'hacke' && p.state === 'normal' && !(rel?.id === p.id && match.time - rel.time < 0.5) && m.inSince == null && m.runup?.surf === undefined && !p.acro;
       m.strike = ok ? startStrike(p, at, m.kickPrep ?? 0, foot, x, z, m.group.rotation.y) : null;
       if (m.strike) (m.strike.kick = match.ball.lastAction === 'shoot' ? 'shot' : 'pass'), (m.kickSide = foot), (m.kickOn = true), (m.strike.thigh = m.bones[foot > 0 ? 'upperLegR' : 'upperLegL'].rotation.x);

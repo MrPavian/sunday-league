@@ -113,6 +113,23 @@ describe('Abspiel', () => {
     expect(Math.max(...b.lag)).toBeLessThan(Math.max(...a.lag) + 0.05);
   });
 
+  // Browserprüfung 2026-12-28: Abspiel ohne vorgemerkten Fuß (kein Ausholen gesehen, Simulation nennt keinen) brach die Anzeige ab.
+  it('ohne vorgemerkten Fuß nimmt er den, der zum Ball passt', () => {
+    MOTION.strike = true;
+    const m = createMatch({ seed: 3, pitch: PITCHES.park, human: false, aiCoach: false }), view = new MatchView(new THREE.Scene(), m);
+    for (let i = 0; i < 30; i++) stepMatch(m, undefined, DT), view.handleEvents(m), (m.events.length = 0), view.sync(m, DT);
+    const p = m.players.find((q) => q.role !== 'gk' && q.state === 'normal'), md = view.models.get(p.id), x = p.pos.x, z = p.pos.z;
+    for (const side of [1, -1]) {
+      Object.assign(p, { kickSide: undefined, kickSurf: 'spann', acro: null });
+      Object.assign(md, { kickOn: false, strike: null, runup: null, inSince: null, footPref: 1 });
+      md.clock.kickAnim = 0.3;
+      view.ball.position.set(x + p.facing.x * 0.3 + p.facing.z * 0.5 * side, view.ball.position.y, z + p.facing.z * 0.3 - p.facing.x * 0.5 * side); // 0,5 m neben ihm
+      view.played = p.id;
+      view.strike(p, md, m, x, z, DT);
+      expect(md.strike).toBeTruthy();
+      expect(md.kickSide).toBe(side);
+    }
+  });
   it('der Schuss klingt erst beim Treffer', () => {
     const s = new Sound(), at = [];
     s.ctx = { currentTime: 5 };
