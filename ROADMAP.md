@@ -1080,7 +1080,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
     ✅ **Zweiter Baustein 2026-12-28 – eingeschaltet (`MOTION` in `render/player/motion.js`, Nutzer-OK „Ja weiter“)**: `run`, `kick`, `stand`, `smooth`,
-    `touch`, `head`, dann `tackle` und `save` (Nutzer-OK „Ja“). `drive` und `joy` sind gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
+    `touch`, `head`, dann `tackle` und `save` (Nutzer-OK „Ja“). Danach `drive` und `joy` (Nutzer-OK „Ja“). Mängelliste, gemessen:
 
     | Mangel | vorher | neu | Teil |
     |---|---|---|---|

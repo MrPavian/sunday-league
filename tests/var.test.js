@@ -162,6 +162,7 @@ describe('Videoassistent: Bild, Ton und Text', () => {
     expect(hand.distanceTo(new THREE.Vector3(head.x + 0.23, head.y + 0.1, head.z + 0.02))).toBeLessThan(0.05);
     expect(arm.z).toBeGreaterThan(0.35); // der andere Arm ist ausgestreckt
     let min = [9, 9], max = [-9, -9];
+    pose('bildschirm', 20); // die Arme gehen in 0,3 s vom Ohr nach vorn (joy.js JOY.blend)
     for (let i = 0; i < 60; i++) {
       const [l, r] = pose('bildschirm', 1);
       expect(Math.abs(l.x + r.x)).toBeLessThan(0.02); // beide Hände spiegelbildlich
@@ -169,7 +170,7 @@ describe('Videoassistent: Bild, Ton und Text', () => {
     }
     expect(max[0] - min[0]).toBeGreaterThan(0.25);
     expect(max[1] - min[1]).toBeGreaterThan(0.35);
-    pose(null, 2);
+    pose(null, 20); // und in 0,3 s wieder herunter
     expect(ref.bones.upperArmR.rotation.y).toBe(0);
   });
   it('der Bildschirm steht frei: nicht beim Assistenten, bei den Aufwärmenden oder am vierten Offiziellen', () => {
