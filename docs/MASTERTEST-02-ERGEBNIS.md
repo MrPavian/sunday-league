@@ -84,35 +84,35 @@ im Nutzerauftrag behoben worden (siehe Ende). Zahlen in Klammern „±“ sind e
 | K1 | Gerüchteküche zeigt die Grundstärke statt der echten Stärke | echte Stärke in der angezeigten Spanne: 73 % (Freizeitliga), 65 % (Stufe 2), 25 % (Stufe 3), ab Stufe 4 höchstens 1 %; ab Stufe 8 rund 65 Punkte zu niedrig | echte Stärke anzeigen. **Behoben.** |
 | B2 | Trainerbefehle „Nach außen lenken“ und „Zentrum zumachen“ schaden auf den kleineren Plätzen | zusammen −0,47 ± 0,09 und −0,34 ± 0,09 Tore je Spiel (je 800 Spiele) | Ursache suchen; auf Plätzen ohne Nutzen notfalls nicht anbieten |
 | W1 | Schnee macht das Spiel leichter statt schwerer: keine zusätzliche Kraft, auf dem Großfeld 40 % mehr Tore | Tore 2,11 → 2,95, Schüsse 12,5 → 14,8, Kraft am Ende +1 bis +3 Punkte | Schnee wie tiefen Boden behandeln (Laufen kostet mehr), dann neu messen; zusammen mit W2 |
-| S1 | Spielernamen auf den Kaderkarten unten abgeschnitten | alle Größen | Kartenhöhe anpassen |
-| S11 | Liveticker zeigt „Ausrichtung: undefined“ | bis zur ersten Änderung der Ausrichtung, Deutsch und Englisch | Anzeige trennen vom Schalter |
-| S12 | Zeitung im Hochformat: Noten laufen über die Blätterleiste und aus dem Blatt | 360 und 320 px | Seite wachsen lassen |
-| S17 | Gründungsseite quer und Desktop: Hinweis liegt über der Auswahl „Landesverband“ | 800 × 360, 1366 × 768 | einspaltig setzen |
+| S1 | Spielernamen auf den Kaderkarten unten abgeschnitten **Behoben.** | alle Größen | Kartenhöhe anpassen |
+| S11 | Liveticker zeigt „Ausrichtung: undefined“ **Behoben.** | bis zur ersten Änderung der Ausrichtung, Deutsch und Englisch | Anzeige trennen vom Schalter |
+| S12 | Zeitung im Hochformat: Noten laufen über die Blätterleiste und aus dem Blatt **Behoben.** | 360 und 320 px | Seite wachsen lassen |
+| S17 | Gründungsseite quer und Desktop: Hinweis liegt über der Auswahl „Landesverband“ **Behoben.** | 800 × 360, 1366 × 768 | einspaltig setzen |
 
 ### Gering
 
 | Nr. | Mangel |
 |---|---|
-| K2 | „Rohdiamant“ ist eine feste Grenze aus der Freizeitliga; ab Stufe 5 ist jeder junge Gast einer |
+| K2 | „Rohdiamant“ ist eine feste Grenze aus der Freizeitliga; ab Stufe 5 ist jeder junge Gast einer **Behoben.** |
 | N2 | Saisonwechsel bricht ab, wenn ein Spieler des Relegationsgegners vom Vorjahr in der eigenen A-Jugend steht (schon in 173, selten). **Behoben.** |
-| N1 | Meldungen vom letzten Spiel vor der Winterpause kommen erst in der Woche danach (schon in 173) |
-| S2, S3 | doppelter Trennpunkt in der Kaderzeile, Punkt am Zeilenanfang in der Gerüchteküche |
-| S4, S5, S15 | Bedienhilfen: 29 Farbknöpfe ohne Namen, zwei Listen nicht per Tastatur zu bewegen, Kontrast knapp zu schwach (Tabellenkopf 2,94), einige Knöpfe im Spiel unter 44 px |
-| S6 | Wasserspritzer und Schneebrocken so groß wie der Ball |
-| S7 | „2-1-1“ bricht im Hochformat mitten im System um |
-| S8 | „~69 %“ sieht in der Pixelschrift aus wie „-69 %“ |
-| S9 | große Beträge ohne Tausenderpunkte in Pokal- und Sponsorentexten |
-| S10 | Wort „Abwehrlinie“ auf der Taktiktafel von einem Spielerpunkt verdeckt, Kraft-Schildchen verdecken Namen |
-| S13 | Tutorial-Knöpfe „Nein, danke“ und „Tutorial beenden“ kaum lesbar |
-| S14 | Einstellungen erwähnen noch „wer selbst spielt“ |
-| B1 | „Tempo raus: Länger überlegen“ stimmt nicht mehr, die Mannschaft spielt mehr und sicherere Pässe |
+| N1 | Meldungen vom letzten Spiel vor der Winterpause kommen erst in der Woche danach (schon in 173) **Behoben.** |
+| S2, S3 | doppelter Trennpunkt in der Kaderzeile, Punkt am Zeilenanfang in der Gerüchteküche **Behoben.** |
+| S4, S5, S15 | Bedienhilfen: 29 Farbknöpfe ohne Namen, zwei Listen nicht per Tastatur zu bewegen, Kontrast knapp zu schwach (Tabellenkopf 2,94), einige Knöpfe im Spiel unter 44 px **Behoben.** |
+| S6 | Wasserspritzer und Schneebrocken so groß wie der Ball **Behoben.** |
+| S7 | „2-1-1“ bricht im Hochformat mitten im System um **Behoben.** |
+| S8 | „~69 %“ sieht in der Pixelschrift aus wie „-69 %“ **Behoben.** |
+| S9 | große Beträge ohne Tausenderpunkte in Pokal- und Sponsorentexten **Behoben.** |
+| S10 | Wort „Abwehrlinie“ auf der Taktiktafel von einem Spielerpunkt verdeckt, Kraft-Schildchen verdecken Namen **Behoben.** |
+| S13 | Tutorial-Knöpfe „Nein, danke“ und „Tutorial beenden“ kaum lesbar **Behoben.** |
+| S14 | Einstellungen erwähnen noch „wer selbst spielt“ **Behoben.** |
+| B1 | „Tempo raus: Länger überlegen“ stimmt nicht mehr, die Mannschaft spielt mehr und sicherere Pässe **Behoben.** |
 | W2 | Rasenheizung schützt nur vor der Platzsperre; im Spiel ist der Platz auch in der 1. Liga weiß oder gefroren. Echt ist sie ab der 3. Liga Pflicht, Alternative volles Dach ([DFB-Saisonreport 2023/24](https://www.dfb.de/ePaper/DFB-Saisonreport-3-Liga-202324/51/)) |
-| S16 | Englisch: „8. place“, deutsche Anführungszeichen |
+| S16 | Englisch: „8. place“, deutsche Anführungszeichen **Behoben.** |
 | R1 | Rechenzeit je Spielschritt auf dem Großfeld 0,07 → 0,10 ms. Im laufenden Spiel nicht spürbar, ein übersprungenes Spiel dauert hier rund 3 statt 2 Sekunden |
-| T1 | Prüfskript `longrun.mjs` meldet eine Nachricht doppelt (Fehler des Skripts) |
-| T3 | Speicherprüfung `memory.mjs` bleibt bei mehr als vier Spielen im Pokal stehen (Prüfskript) |
-| T4 | `orders-check-expect.mjs` erwartet bei drei Befehlen noch das alte Verhalten (Prüfskript) |
-| T2 | Test `switches.test.js` hängt am Startwert; Vorschlag `aiCoach: false` in diesem einen Test |
+| T1 | Prüfskript `longrun.mjs` meldet eine Nachricht doppelt (Fehler des Skripts) **Behoben.** |
+| T3 | Speicherprüfung `memory.mjs` bleibt bei mehr als vier Spielen im Pokal stehen (Prüfskript) **Behoben.** |
+| T4 | `orders-check-expect.mjs` erwartet bei drei Befehlen noch das alte Verhalten (Prüfskript) **Behoben.** |
+| T2 | Test `switches.test.js` hängt am Startwert; Vorschlag `aiCoach: false` in diesem einen Test **Behoben.** |
 
 ## Fragen an den Nutzer
 

@@ -1177,7 +1177,7 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
 .lp-role { font-size: var(--fs-caption); padding: 0 4px; background: rgba(0, 0, 0, 0.45); border-left: 3px solid var(--rc); }
 .lp-role.off { color: #ffcf7a; }
 /* Fitness auf der Magnettafel: nur wenn nicht ganz fit; unter 70 % rot (Farbe + Zahl). */
-.lp-fit { font-size: var(--fs-caption); padding: 0 4px; color: #1a1408; background: #e0b020; border: 1px solid #000; }
+.lp-fit { font-size: var(--fs-caption); text-shadow: none; padding: 0 4px; color: #1a1408; background: #e0b020; border: 1px solid #000; }
 .lp-token .lp-fit { position: absolute; top: 0; left: calc(50% + 12px); white-space: nowrap; }
 .lp-fit.low { color: #fff; background: #d9534f; }
 .lp-token.role-gk { --rc: #e8742a; }

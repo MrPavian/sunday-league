@@ -4,7 +4,7 @@ import { createRng } from '../core/rng.js';
 import { book } from './finances.js';
 import { trainingLocked } from './personal.js';
 import { arrivalTiers, getPool, humanClub, joinSquad, maxSquad, niveauFits, playerOf, RECRUIT_BASE } from './career.js';
-import { NIVEAU_LIFT, TOP_NIVEAU } from '../sim/niveau.js';
+import { NIVEAU_LIFT } from '../sim/niveau.js';
 import { tr } from '../core/i18n.js';
 
 export const TRAINING_COST = 5;
@@ -128,7 +128,8 @@ export function runStation(career, id) {
 
 // Rohdiamant: jung und schon richtig gut – wird nach dem Training erkennbar. Die Grenze 52 (Spielwert der Freizeitliga) steigt mit dem
 // Niveau der Liga, sonst wäre ab Stufe 5 jeder junge Gast einer (Master-Test K2).
-export const isRawDiamond = (p, level = 1) => p.age <= 21 && p.rating >= 52 + NIVEAU_LIFT[Math.min(level, TOP_NIVEAU) - 1];
+// Zu Profivereinen kommen Probegäste aus dem Amateurbereich (Niveau 7–8, niveauFits), darum steigt sie über Stufe 8 nicht weiter.
+export const isRawDiamond = (p, level = 1) => p.age <= 21 && p.rating >= 52 + NIVEAU_LIFT[Math.min(level, 8) - 1];
 
 export function trainingDone(career) {
   return (career.week?.training?.stations.length ?? 0) >= MAX_STATIONS;
