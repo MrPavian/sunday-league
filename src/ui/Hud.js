@@ -69,12 +69,8 @@ export class Hud {
     });
     this.$('.venue').innerHTML = `${match.pitch.name} · ${match.pitch.surface.name}${r ? ` · ${tr('Schiri', 'Referee')}: ${r.name}` : ''}<br><small>${match.teams.map((t, i) => `<span class="nb">${t.short ?? t.name}: ${tacticLabel(match.plan?.[i], match.pitch.format)}</span>`).join(' – ')}</small>`;
     // Laufschrift mit den Anlässen dieser Partie (career/storylines.js, Punkt 34): läuft zum Anpfiff einige Male durch, dann weg.
-    const stories = match.stories ?? [];
-    const line = this.$('.storyline');
-    line.hidden = !stories.length;
-    line.querySelector('span').textContent = stories.map((x) => x.text).join('   ·   ');
-    line.style.setProperty('--story-dur', `${Math.max(10, stories.reduce((n, x) => n + x.text.length, 0) * 0.16).toFixed(1)}s`);
-    this.storyTimer = stories.length ? STORY_SECONDS : 0;
+    // Bei einer Schweigeminute erst danach (main.js stepSilence).
+    this.showStories(match.tribute && match.humanTeam !== null ? [] : match.stories);
     this.toastQueue = [];
     this.hideToast();
     this.refName = r?.name ?? null;
@@ -154,6 +150,14 @@ export class Hud {
       return;
     }
     this.toast(text, seconds, priority);
+  }
+
+  showStories(stories = []) {
+    const line = this.$('.storyline');
+    line.hidden = !stories.length;
+    line.querySelector('span').textContent = stories.map((x) => x.text).join('   ·   ');
+    line.style.setProperty('--story-dur', `${Math.max(10, stories.reduce((n, x) => n + x.text.length, 0) * 0.16).toFixed(1)}s`);
+    this.storyTimer = stories.length ? STORY_SECONDS : 0;
   }
 
   hideToast() {

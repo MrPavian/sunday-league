@@ -285,6 +285,7 @@ function stepSilence(dt) {
   veil.classList.toggle('on', silence.t > SILENCE.hold);
   if (silence.t < SILENCE.hold + SILENCE.fade) return;
   view.silence = false;
+  hud.showStories(silence.match.stories);
   silence = null;
   veil.classList.remove('on');
   if (announcer) music.walkout();

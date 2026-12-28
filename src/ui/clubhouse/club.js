@@ -627,7 +627,7 @@ export const clubScreens = {
     if (!LIFEPATHS.on) return '';
     const c = this.career;
     const on = heavyOn(c);
-    const list = elders(c).map((e) => `<li><b>${esc(e.name)}</b> (${e.age}) – ${e.what}, ${e.who}</li>`).join('');
+    const list = elders(c).map((e) => `<li><b>${esc(e.name)}</b> (${e.age}) ${e.who}</li>`).join('');
     return `<div class="facilities souls" data-testid="souls"><h4>${tr('Gute Seelen des Vereins', 'The good souls of the club')}</h4>
       ${list ? `<ul class="plain">${list}</ul>` : ''}
       <p class="t-cap">${tr('Schwere Ereignisse (Krankheit, Trennung, Todesfall)', 'Heavy events (illness, separation, death)')}</p>
@@ -663,7 +663,7 @@ export const clubScreens = {
       <section><h4>${tr('Ehrentafel', 'Roll of honour')}</h4>${awards}${coachAwards}</section>
       <section><h4>${tr('Rekorde', 'Records')}</h4>${records}</section>
       <section><h4>${tr('Vereinslegenden', 'Club legends')}</h4>${legends}${honoured}${retired}</section>
-      ${mu.memory.length ? `<section data-testid="in-memory"><h4>${tr('In Erinnerung', 'In memory')}</h4><ul class="plain">${mu.memory.map((d) => `<li><span>${esc(d.name)} <small>(${d.what}${d.apps ? `, ${d.apps} ${plural(d.apps, 'Spiel', 'Spiele', 'game', 'games')}` : ''})</small></span> <small>${tr(`verstorben in Saison ${d.season}, ${d.age} Jahre`, `died in season ${d.season}, aged ${d.age}`)}</small></li>`).join('')}</ul></section>` : ''}
+      ${mu.memory.length ? `<section data-testid="in-memory"><h4>${tr('In Erinnerung', 'In memory')}</h4><ul class="plain">${mu.memory.map((d) => `<li><span>${esc(d.name)} <small>(${d.what}${d.apps ? `, ${d.apps} ${plural(d.apps, 'Spiel', 'Spiele', 'game', 'games')}` : ''})</small></span> <small>${tr(`gestorben in Saison ${d.season} mit ${d.age} Jahren`, `died in season ${d.season}, aged ${d.age}`)}</small></li>`).join('')}</ul></section>` : ''}
       <section><h4>${tr('Fotowand', 'Photo wall')}</h4>${photoWall(c)}</section>
       <section><h4>${tr('Trikot- und Wappenarchiv', 'Kit and crest archive')}</h4>${kits}${crests}</section>
       ${(c.reviews ?? []).length ? `<section><h4>${tr('Sonderhefte', 'Season specials')}</h4>${[...c.reviews].reverse().map((r) => `<details><summary>${r.year}/${String(r.year + 1).slice(2)} · ${r.headline}</summary>${reviewHTML(r, { page: r.season })}</details>`).join('')}</section>` : ''}

@@ -44,7 +44,7 @@ export function matchStories(c, match, team, oppId) {
   const oppShort = opp?.short ?? opp?.name ?? '';
   const out = [];
   const add = (w, kind, text, playerId = null) => out.push({ w, kind, text, playerId });
-  if (match.tribute) add(9, 'tribute', tr(`Vor dem Anpfiff: eine Schweigeminute für ${match.tribute.name}. Unsere Mannschaft trägt Trauerflor.`, `Before kick-off: a minute's silence for ${match.tribute.name}. Our team is wearing black armbands.`));
+  if (match.tribute) add(9, 'tribute', tr(`Im Gedenken an ${match.tribute.name} trägt unsere Mannschaft heute Trauerflor.`, `Our team is wearing black armbands today in memory of ${match.tribute.name}.`));
   const mine = match.players.filter((p) => p.team === team);
   for (const p of mine) {
     const rec = c.players[p.poolIndex];
