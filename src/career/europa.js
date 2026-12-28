@@ -33,9 +33,10 @@ import { chronicle, yearOf } from './sagas.js';
 import { applyCards } from './suspensions.js';
 import { heatedHome } from './platz.js';
 import { applyWeather } from './weather.js';
-import { CUP_QUAL, EURO_COUNTRY, EURO_KINDS, EURO_NAMES, EURO_POOL, EURO_PRIZES, EURO_QUAL, EURO_STRENGTH, EURO_STRENGTH_OLD, EURO_TIERS, TITLE_QUAL } from './europadata.js';
+import { CUP_QUAL, EURO_COUNTRY, EURO_KINDS, EURO_NAMES, EURO_POOL, EURO_PRIZES, EURO_QUAL, EURO_QUAL_REAL, EURO_STRENGTH, EURO_STRENGTH_OLD, EURO_TIERS, TITLE_QUAL } from './europadata.js';
+import { isReal } from './realleagues.js';
 
-export { EURO_KINDS, EURO_NAMES, EURO_PRIZES, EURO_QUAL };
+export { EURO_KINDS, EURO_NAMES, EURO_PRIZES, EURO_QUAL, EURO_QUAL_REAL };
 export const EURO_LEVEL = 12; // nur aus der 1. Liga
 const N = 36;
 const POT = 9;
@@ -687,16 +688,23 @@ export function euroSeasonEnd(c, { pos, level, rows, promoted = false, relegated
   }
   // Startplatz: aus der Tabelle, als Pokalsieger im zweiten Wettbewerb, als Titelverteidiger eine Stufe höher (europadata.js). Es zählt der beste.
   const me = humanClub(c).id;
-  const cupWin = c.pokale?.bund?.season === c.season && c.pokale.bund.winner === me;
-  const spots = level === EURO_LEVEL ? Object.values(EURO_QUAL) : [];
-  let kind = spots[pos - 1] ?? null;
+  const cupWinner = c.pokale?.bund?.season === c.season ? c.pokale.bund.winner : null;
+  const cupWin = cupWinner === me;
+  const spots = level === EURO_LEVEL ? Object.values(isReal(c) ? EURO_QUAL_REAL : EURO_QUAL) : [];
+  // Echte Ligagröße: Der Pokalsieger ist oft ein anderer Verein der Liga – sein Platz zählt genauso.
+  const rival = isReal(c) && !cupWin && level === EURO_LEVEL ? rows.find((r) => r.club.id === cupWinner) : null;
+  const direct = rival && ['eu1', CUP_QUAL].includes(spots[rows.indexOf(rival)]); // schon über die Liga dabei: Die Tabelle rückt nach
+  if (direct) spots.splice(spots.indexOf(CUP_QUAL), 0, CUP_QUAL);
+  const order = rival && !direct ? rows.filter((r) => r !== rival) : rows;
+  const mine = pos - 1 - (order !== rows && rows.indexOf(rival) < pos ? 1 : 0);
+  let kind = spots[mine] ?? null;
   let why = tr(`Platz ${pos}`, `${nth(pos)} place`);
   if (cupWin && kind !== 'eu1' && kind !== CUP_QUAL) {
     kind = CUP_QUAL; // der Platz aus der Liga geht an den Nächsten
     why = tr('Pokalsieger', 'Cup winners');
   } else {
     if (cupWin) spots.splice(spots.indexOf(CUP_QUAL), 0, CUP_QUAL); // schon über die Liga dabei: Die Tabelle rückt nach
-    if (kind) spots.splice(pos - 1, 1);
+    if (kind) spots.splice(mine, 1);
   }
   const up = cup?.winner === me ? TITLE_QUAL[cup.kind] : null;
   if (up && !(EURO_KINDS.indexOf(kind) >= 0 && EURO_KINDS.indexOf(kind) <= EURO_KINDS.indexOf(up))) {
@@ -707,7 +715,8 @@ export function euroSeasonEnd(c, { pos, level, rows, promoted = false, relegated
     const top = level + !!promoted - !!relegated === EURO_LEVEL;
     if (top) {
       const domestic = Object.fromEntries(EURO_KINDS.map((k) => [k, []]));
-      rows.filter((r) => !r.club.human).forEach((r, i) => spots[i] && domestic[spots[i]].push(r.club.id));
+      order.filter((r) => !r.club.human).forEach((r, i) => spots[i] && domestic[spots[i]].push(r.club.id));
+      if (order !== rows) domestic[CUP_QUAL].push(rival.club.id);
       c.euroQual = { season: c.season + 1, kind, domestic };
     }
     const q = top ? tr(`${why}: nächste Saison im ${EURO_NAMES[kind]}.`, `${why}: next season in the ${EURO_NAMES[kind]}.`)

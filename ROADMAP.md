@@ -1224,6 +1224,21 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     f. **Technik:** wie der Betreuerstab als Teil der Zuschauer-Figuren (`crowd.js`, kein zusätzlicher Zeichenaufruf), Grafik-Budget je Platz bleibt,
        auf schwachen Handys weniger Leute. Niemand steht im Weg: Abstand zu Assistenten, Aufwärmbahnen, Bänken und Werbebanden prüfen.
     Nimmt die offenen Balljungen aus 57 (Teil 4) und 74 i auf.
+81. **Echte Ligagrößen und Ligavereine im Bundespokal** (L, Nutzerwunsch 2026-12-28) ✅ **2026-12-28**, Regeln, Vereine und Quellen in
+    `src/career/realleagues.js`:
+    a. **Vereine:** Freizeitliga 10, Kreisklasse C bis Verbandsliga 16, Oberliga und Regionalliga 18, 3. Liga 20, 2. und 1. Liga 18
+       (77 neue erfundene Vereine). Auf- und Abstieg mit Relegation an jeder Grenze wie in echt; Gegner in der Relegation ist der
+       Verein auf dem Platz in der anderen Liga. Voreinstellung für neue Karrieren; 8 und 6 Vereine (kurze Saison) bleiben wählbar,
+       laufende Karrieren wechseln über die Einstellung zur nächsten Saison.
+    b. **Schnellspiele** (`quickmatch.js`): je Spieltag drei fremde Spiele voll gerechnet (zuerst die der nächsten Gegner), der Rest nach
+       einem Modell, an 2000 vollen Spielen eingemessen (Tore, Heimvorteil, Außenseiter, Streuung, Torschützen, Wechsel).
+    c. **Bundespokal:** alle Vereine der 1. und 2. Liga, vier aus der 3. Liga, dazu Amateure; ein Gegner aus der eigenen Liga spielt mit
+       seinem Kader. Die Schonung der Profis richtet sich nach dem Gegner – vorher waren sie gegen Drittligisten schwächer als diese.
+    d. **Kalender und Europapokal:** 30 bis 38 Spieltage von August bis Mai mit Winterpause, Termine unter der Woche; mit 18 Vereinen
+       Plätze 1–4, 5 und 6, der Platz des Pokalsiegers zählt auch, wenn ein anderer Verein gewinnt.
+    e. **Was am Tabellenplatz hängt:** Saisonziele, Rückhalt im Vorstand (über die Saison so stark wie bisher), Duelle oben und unten,
+       Sponsoren, Saisonende, Relegation; Tabelle mit farbigen Auf- und Abstiegsplätzen.
+    f. **Behoben:** Nach einem Vereinswechsel hatte eine Liga einen Verein zu wenig.
 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
     Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten

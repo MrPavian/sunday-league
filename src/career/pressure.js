@@ -12,6 +12,7 @@
 import { diff } from './difficulty.js';
 import { tr } from '../core/i18n.js';
 import { clubById, humanClub, seasonOver, table } from './career.js';
+import { farAbove } from './board.js';
 import { chronicle } from './sagas.js';
 import { isPresident } from './personal.js';
 import { forceOutHired } from './president.js';
@@ -26,7 +27,8 @@ export const TRUST = {
   games: 3, // Ultimatum: so viele Ligaspiele …
   need: 4, // … und so viele Punkte daraus
   after: 40, // Rückhalt nach bestandenem Ultimatum oder knapp verlorenem Antrag
-  perPoint: 4, // je Punkt über/unter der Erwartung (× Gewicht der Liga)
+  perPoint: 4, // je Punkt über/unter der Erwartung (× Gewicht der Liga) …
+  rounds: 14, // … bei so vielen Spieltagen; bei mehr anteilig weniger je Spiel
   summerFire: 5, // im Sommer: darunter sofort entlassen, sonst Ultimatum zum Saisonstart
   streak: 3, // ab so vielen Niederlagen in Folge zusätzlich …
   streakHit: 3, // … so viel weniger je Spiel (× Gewicht)
@@ -138,6 +140,7 @@ export function finishRound(c) {
   const b = board(c);
   if (b.fired) return;
   const w = weight(c);
+  const k = w * Math.min(1, TRUST.rounds / (c.fixtures?.length || TRUST.rounds)); // lange Saison: dieselbe Wirkung über die ganze Saison
   const pts = lastPoints(c);
   if (!w || pts == null) return;
   if (b.ultimatum) {
@@ -154,12 +157,12 @@ export function finishRound(c) {
   }
   b.losses = pts === 0 ? (b.losses ?? 0) + 1 : 0;
   const exp = EXPECT[c.goal?.type] ?? EXPECT.obere;
-  b.trust = clamp(b.trust + (pts - exp) * TRUST.perPoint * w - (b.losses >= TRUST.streak ? TRUST.streakHit * w : 0));
+  b.trust = clamp(b.trust + (pts - exp) * TRUST.perPoint * k - (b.losses >= TRUST.streak ? TRUST.streakHit * k : 0));
   // Saisonende: Ziel erreicht?
   if (seasonOver(c) && c.goal?.season === c.season) {
     const pos = table(c).findIndex((r) => r.club.human) + 1;
     const g = c.goal;
-    b.trust = clamp(b.trust + (pos <= g.target - 3 || (g.type !== 'aufstieg' && pos <= 2) ? TRUST.smash : pos <= g.target ? TRUST.goal : -TRUST.miss * w));
+    b.trust = clamp(b.trust + (pos <= g.target - farAbove(c) || (g.type !== 'aufstieg' && pos <= 2) ? TRUST.smash : pos <= g.target ? TRUST.goal : -TRUST.miss * w));
   }
   if (b.trust < TRUST.ultimatum) return crisis(c);
   if (b.trust < TRUST.warn && !b.warned) {

@@ -30,7 +30,7 @@ import { runHooks } from './hooks.js';
 import { EXTRA_CLUBS, HUMAN_CLUB_DEFAULT, LEAGUES, leagueClubs, maxLevel } from './clubs.js';
 import { blockText, championWaives, promotionBlock } from './license.js';
 import { cpuMoves, ensureLeagues, growLeagues, membersOf, movesNotes, shrinkLeagues, syncOwnLeague } from './pyramid.js';
-import { isReal, REAL_LEAGUE, REAL_RULES, realClubs, zones } from './realleagues.js';
+import { edges, isReal, REAL_LEAGUE, REAL_RULES, realClubs, zones } from './realleagues.js';
 import { leagueTitle, localizeClubs, localized, VERBAENDE } from './verband.js';
 import { autoRelegation, nextRelegationPitch, relegationNeeded, relegationOf, relegationOutcome, relegationWeek } from './relegation.js';
 import { applyPubToTeam } from './pub.js';
@@ -1015,8 +1015,9 @@ export function recruitChance(career, rumor) {
   const rank = rows.findIndex((r) => r.club.human) + 1;
   const played = rows[0].played > 0;
   let chance = RECRUIT_BASE[p.tier] + (rumor.scouted ? 0.1 : 0);
-  if (played && rank <= 2) chance += 0.08;
-  if (played && rank >= rows.length - 1) chance -= 0.05;
+  const edge = edges(zones(career));
+  if (played && rank <= edge.top) chance += 0.08;
+  if (played && rank >= edge.low) chance -= 0.05;
   chance += (career.mood ?? 0) * 0.08; // gute Stimmung spricht sich rum
   chance += recruitBonus(career); // warme Duschen, neue Kabine
   if (career.flags?.cityChamp === career.season - 1) chance += 0.05; // Stadtmeister!

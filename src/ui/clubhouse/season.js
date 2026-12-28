@@ -10,7 +10,8 @@ import { CUPS, cupAvailability, cupClub, cupOf, cupTitle, groupTable, humanCupMa
 import { fieldRound, POKALE, POKAL_KINDS, pokalClub, pokalEligible, pokalOf, roundName, roundTies, sponsorPraemie, tieOnPens } from '../../career/pokal.js';
 import { BUND_VENUES, levelName } from '../../career/bundespokal.js';
 import { leagueTitle } from '../../career/verband.js';
-import { countryName, EURO_NAMES, EURO_PRIZES, euroMoney, euroOf, euroTable, slotName, stageName as euroStage } from '../../career/europa.js';
+import { isReal, zoneOf, zones } from '../../career/realleagues.js';
+import { countryName, EURO_NAMES, EURO_PRIZES, EURO_QUAL, EURO_QUAL_REAL, euroMoney, euroOf, euroTable, slotName, stageName as euroStage } from '../../career/europa.js';
 import { MAX_LEVEL } from '../../career/clubs.js';
 import { MATCH } from '../../sim/match.js';
 import { first, leagueName } from './shared.js';
@@ -155,17 +156,24 @@ export const seasonScreens = {
   // alles aus dem Spielplan. Daneben: Aushang (Schwarzes Brett) und Plakat der Stadtmeisterschaften.
   tab_table() {
     const c = this.career;
+    const z = zones(c);
+    const euro = c.pro && (c.level ?? 1) >= 12 ? (isReal(c) ? EURO_QUAL_REAL : EURO_QUAL) : {}; // 1. Liga: Plätze im Europapokal
+    const zoneAt = (pos) => euro[pos] ?? zoneOf(z, pos);
+    const zoneClass = (pos) => (zoneAt(pos) ? `zone z-${zoneAt(pos)}` : '');
+    const used = [...new Set(c.clubs.map((_, i) => zoneAt(i + 1)).filter(Boolean))];
+    const zoneName = { up: tr('Aufstieg', 'Promotion'), playUp: tr('Relegation (Aufstieg)', 'Play-off (promotion)'), playDown: tr('Relegation (Abstieg)', 'Play-off (relegation)'), down: tr('Abstieg', 'Relegation'), ...EURO_NAMES };
+    const legend = used.length ? `<p class="t-2 zone-legend" data-testid="zone-legend">${used.map((k) => `<span class="zone z-${k}">${zoneName[k]}</span>`).join('')}</p>` : '';
     const rows = table(c)
       .map((r, i) => {
         const open = this.tableOpen === r.club.id;
-        const main = `<tr class="${r.club.human ? 'mine' : ''}${open ? ' open' : ''}"><td>${i + 1}.</td><td class="club-cell"><button class="tbl-club" data-action="tableRow" data-value="${r.club.id}" aria-expanded="${open}">${crestSVG(crestOf(r.club), { size: 16, label: r.club.name })}<span>${r.club.name}</span></button></td><td class="num">${r.played}</td>
+        const main = `<tr class="${r.club.human ? 'mine' : ''}${open ? ' open' : ''}"><td class="${zoneClass(i + 1)}">${i + 1}.</td><td class="club-cell"><button class="tbl-club" data-action="tableRow" data-value="${r.club.id}" aria-expanded="${open}">${crestSVG(crestOf(r.club), { size: 16, label: r.club.name })}<span>${r.club.name}</span></button></td><td class="num">${r.played}</td>
           <td class="num">${r.w}</td><td class="num">${r.d}</td><td class="num">${r.l}</td><td class="num">${r.gf}:${r.ga}</td><td class="num"><b>${r.pts}</b></td></tr>`;
         return open ? `${main}<tr class="tbl-detail"><td></td><td colspan="7">${this.clubForm(r.club.id)}</td></tr>` : main;
       })
       .join('');
     const sheet = `<div class="pin-sheet m-paper m-pin"><p class="t-cap">${leagueName(c)} · ${tr('Saison', 'Season')} ${c.season}</p>
       <table class="league"><thead><tr><th></th><th>${tr('Verein', 'Club')}</th><th>${tr('Sp.', 'P')}</th><th>${tr('S', 'W')}</th><th>${tr('U', 'D')}</th><th>${tr('N', 'L')}</th><th>${tr('Tore', 'Goals')}</th><th>${tr('Pkt.', 'Pts')}</th></tr></thead><tbody>${rows}</tbody></table>
-      <p class="t-2 pin-hint">${tr('Verein antippen: Form und nächstes Spiel.', 'Tap a club: form and next match.')}</p></div>`;
+      ${legend}<p class="t-2 pin-hint">${tr('Verein antippen: Form und nächstes Spiel.', 'Tap a club: form and next match.')}</p></div>`;
     const notice = this.noticeCard();
     return `<div class="pinboard m-cork">${sheet}<div class="pin-side">${notice ? `<div class="pin-notice m-tape">${notice}</div>` : ''}${this.cupPoster()}</div></div>`;
   },

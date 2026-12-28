@@ -7,6 +7,7 @@
 import { tr } from '../core/i18n.js';
 import { humanClub, playerOf, table } from './career.js';
 import { maxLevel } from './clubs.js';
+import { edges, zones } from './realleagues.js';
 import { adjustForm, adjustMood } from './events.js';
 import { book } from './finances.js';
 import { hasFacility } from './facilities.js';
@@ -33,7 +34,7 @@ const neighbors = (c, d) => (clubLife(c).neighbors = clampN(clubLife(c).neighbor
 const supporters = (c, d) => (clubLife(c).supporters = Math.max(0, clubLife(c).supporters + d));
 const standing = (c) => {
   const rows = table(c);
-  return { pos: rows.findIndex((r) => r.club.human) + 1, size: rows.length };
+  return { pos: rows.findIndex((r) => r.club.human) + 1, size: rows.length, ...edges(zones(c)) };
 };
 // Zufällige, verschiedene Spieler aus dem Kader (ohne dich selbst).
 const some = (c, rng, n) => {
@@ -59,8 +60,8 @@ export const SEASON_EVENTS = {
     weight: 10,
     needs: (c) => {
       if (level(c) >= maxLevel(c) || seasonDone(c, 'aufstiegsfeier') || c.round < rounds(c) - 3) return null;
-      const { pos } = standing(c);
-      return pos >= 1 && pos <= 2 ? { pos, left: rounds(c) - c.round } : null;
+      const { pos, top } = standing(c);
+      return pos >= 1 && pos <= top ? { pos, left: rounds(c) - c.round } : null;
     },
     text: (c, ctx) => tr(`Noch ${ctx.left} Spieltage, ihr steht auf Platz ${ctx.pos}. Der Wirt fragt, ob er schon Sekt kaltstellen soll – und die Fans malen ein Laken: „Aufstieg".`, `${ctx.left} matchdays to go, you are in position ${ctx.pos}. The landlord asks if he should chill the fizz already – and the fans are painting a bedsheet: "Promotion".`),
     options: [
@@ -93,8 +94,8 @@ export const SEASON_EVENTS = {
     weight: 10,
     needs: (c) => {
       if (level(c) < 2 || seasonDone(c, 'abstiegskrise') || c.round < rounds(c) - 4) return null;
-      const { pos, size } = standing(c);
-      return pos >= size - 1 ? { pos, size, left: rounds(c) - c.round } : null;
+      const { pos, size, low } = standing(c);
+      return pos >= low ? { pos, size, left: rounds(c) - c.round } : null;
     },
     text: (c, ctx) => tr(`Platz ${ctx.pos} von ${ctx.size}, noch ${ctx.left} Spieltage. Im Vereinsheim wird es still, wenn du hereinkommst. Der Vorsitzende fragt vorsichtig, ob du „einen Plan" hast.`, `Position ${ctx.pos} of ${ctx.size}, ${ctx.left} matchdays to go. The clubhouse goes quiet when you walk in. The chairman carefully asks whether you have "a plan".`),
     options: [

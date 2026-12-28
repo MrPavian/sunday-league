@@ -54,6 +54,9 @@ export function zoneOf(z, pos) {
   if (pos > z.size - z.down) return 'down';
   return pos === z.playDown ? 'playDown' : null;
 }
+// Ab wann es oben oder unten um etwas geht: letzter Aufstiegs- und erster Abstiegsplatz (jeweils mit Relegation). Ligen ohne solche
+// Plätze: die ersten zwei und die letzten zwei.
+export const edges = (z) => ({ top: Math.max(2, z.playUp ?? z.up), low: Math.min(z.size - 1, z.playDown ?? z.size - z.down + 1) });
 
 // --- Vereine ------------------------------------------------------------------------------------------------------------
 // Neue Vereine je Stufe: 'Kennung|Name|English name'. Alles erfunden (Kanal, Hafen, Schifffahrt), Kürzel und Trikots abgeleitet.

@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, nextSeason, seasonOver, setVerband, table } from '../src/career/career.js';
 import { moveTo } from '../src/career/clubchange.js';
 import { ensureLeagues, ensureOutside } from '../src/career/pyramid.js';
-import { REAL_LEAGUE, REAL_RULES, outsideClubs, realClubs, zoneOf, zones } from '../src/career/realleagues.js';
+import { edges, REAL_LEAGUE, REAL_RULES, outsideClubs, realClubs, zoneOf, zones } from '../src/career/realleagues.js';
+import { goalName, targetPos } from '../src/career/board.js';
+import { euroSeasonEnd } from '../src/career/europa.js';
 import { relegationNeeded, startRelegation } from '../src/career/relegation.js';
 
 const LEVELS = Object.keys(REAL_RULES).map(Number);
@@ -127,5 +129,45 @@ describe('Vereinswechsel in eine andere Liga', () => {
         complete(c);
       }
     }
+  });
+});
+
+describe('Was am Tabellenplatz hängt', () => {
+  it('Saisonziele: Aufstieg bis zur Relegation, Klassenerhalt über den Abstiegsplätzen, 1. Liga Europapokal; kurze Saison wie bisher', () => {
+    const c = createCareer({ seed: 7, leagueSize: REAL_LEAGUE });
+    const at = (level) => {
+      if (level !== c.level) moveTo(c, ensureLeagues(c)[level][2].id, level);
+      return ['aufstieg', 'obere', 'erhalt'].map((t) => targetPos(c, t));
+    };
+    expect(at(1)).toEqual([2, 5, 9]);
+    expect(at(5)).toEqual([2, 8, 12]);
+    expect(at(10)).toEqual([3, 10, 16]);
+    expect(at(12)).toEqual([6, 9, 15]);
+    expect(goalName(c, 'aufstieg')).toMatch(/Europa/);
+    expect(goalName(c, 'erhalt')).toMatch(/Klassenerhalt|relegation/);
+    const small = createCareer({ seed: 7, leagueSize: 8 });
+    expect(['aufstieg', 'obere', 'erhalt'].map((t) => targetPos(small, t))).toEqual([2, 4, 7]);
+    expect(edges(zones(small))).toEqual({ top: 2, low: 7 });
+  });
+
+  it('Europapokal mit 18 Vereinen: Plätze 1 bis 4, 5 und 6; der Platz des Pokalsiegers zählt, auch wenn es ein anderer Verein ist', () => {
+    const run = (pos, winner = null) => {
+      const c = createCareer({ seed: 7, leagueSize: REAL_LEAGUE });
+      moveTo(c, ensureLeagues(c)[12][2].id, 12);
+      const me = humanClub(c);
+      const others = c.clubs.filter((x) => !x.human);
+      const rows = [...others.slice(0, pos - 1), me, ...others.slice(pos - 1)].map((club) => ({ club }));
+      if (winner) c.pokale = { bund: { kind: 'bund', season: c.season, done: true, winner: rows[winner - 1].club.id } };
+      euroSeasonEnd(c, { pos, level: 12, rows });
+      const d = c.euroQual?.domestic;
+      return [c.euroQual?.kind ?? null, d ? [d.eu1.length, d.eu2.length, d.eu3.length] : null];
+    };
+    expect([1, 4, 5, 6, 7].map((p) => run(p)[0])).toEqual(['eu1', 'eu1', 'eu2', 'eu3', null]);
+    expect(run(1)[1]).toEqual([3, 1, 1]);
+    expect(run(6, 2)).toEqual(['eu2', [4, 1, 1]]); // Pokalsieger steht oben: 5 und 6 in den zweiten, 7 in den dritten Wettbewerb
+    expect(run(7, 2)).toEqual(['eu3', [4, 2, 0]]);
+    expect(run(6, 12)).toEqual(['eu3', [4, 2, 0]]); // Pokalsieger weit unten: Plätze der Liga bleiben, sein Platz kommt dazu
+    expect(run(7, 6)).toEqual(['eu3', [4, 2, 0]]); // Pokalsieger auf Platz 6 geht in den zweiten, Platz 7 rückt nach
+    expect(run(9, 9)).toEqual(['eu2', [4, 1, 1]]); // selbst Pokalsieger
   });
 });

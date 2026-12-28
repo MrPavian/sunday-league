@@ -1,8 +1,9 @@
 // Bundespokal mit vollem Teilnehmerfeld (64, ROADMAP 11.9): alle Paarungen jeder Runde, der echte Sieger steht fest.
 import { describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, simulateSync } from '../src/career/career.js';
-import { bundDraw, fieldRound, humanTie, pokalClub, preparePokalMatch, recordPokalResult, startPokal } from '../src/career/pokal.js';
-import { FIELD_AMATEURS, FIELD_PROS } from '../src/career/bundespokal.js';
+import { bundDraw, profiDelta, fieldRound, humanTie, pokalClub, preparePokalMatch, recordPokalResult, startPokal } from '../src/career/pokal.js';
+import { FIELD_AMATEURS, FIELD_PROS, PROFI_KLASSEN } from '../src/career/bundespokal.js';
+import { PRO_TARGET, techShare } from '../src/sim/niveau.js';
 import { moveTo } from '../src/career/clubchange.js';
 import { ensureLeagues } from '../src/career/pyramid.js';
 import { REAL_LEAGUE } from '../src/career/realleagues.js';
@@ -83,4 +84,15 @@ describe('Bundespokal: volles Feld', () => {
     expect(cup.winner).toBe(humanClub(c).id);
     for (let r = 0; r < 6; r++) expect(fieldRound(cup, r)).toHaveLength([31, 15, 7, 3, 1, 0][r]);
   }, 120000);
+});
+
+describe('Schonung der Profis', () => {
+  it('richtet sich nach dem Gegner: Gegen einen Oberligisten schrumpft der Vorsprung, gegen einen Drittligisten wird der Profi nie schwächer als er', () => {
+    const attr = (opp) => profiDelta(PROFI_KLASSEN.erst, 'mid', 4, opp).technique;
+    expect(attr(0)).toBe(attr(129)); // Oberliga und darunter: eingemessener Wert wie bisher
+    expect(attr(165)).toBeGreaterThan(attr(129));
+    const strengthOf = (opp) => 129 + attr(opp) * 100 * techShare('mid', 4);
+    expect(strengthOf(165)).toBeGreaterThan(165);
+    expect(strengthOf(250)).toBeCloseTo(PRO_TARGET[12], 5); // schwächer als der Gegner: niemand wird geschont
+  });
 });

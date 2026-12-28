@@ -11,6 +11,7 @@
 // Alle Punkte, Schwellen und Wirkungen sind Spielwerte. Kein eigener Zufall: Die Reihenfolge der bestehenden Zufallsströme bleibt.
 import { tr } from '../core/i18n.js';
 import { clubById, humanClub, playerOf, table } from './career.js';
+import { edges, zones } from './realleagues.js';
 import { adjustMood } from './events.js';
 
 export const RIVAL = 3; // ab hier Derby-Charakter (gemessen: so gibt es etwa jede zweite Saison einen echten Rivalen)
@@ -52,10 +53,11 @@ export function finishRound(c) {
     const rows = table(c);
     const pos = (id) => rows.findIndex((r) => r.club.id === id) + 1;
     const [a, b] = [pos(me.id), pos(oppId)];
+    const { top, low } = edges(zones(c));
     const late = c.round > (c.fixtures?.length ?? 0) / 2; // zweite Saisonhälfte: dann geht es um etwas
     const [gf, ga] = f.home === me.id ? [f.result.home, f.result.away] : [f.result.away, f.result.home];
-    if (late && a <= 2 && b <= 2) addRivalry(c, oppId, 1, tr(`Spitzenduell ${c.season}: ${gf}:${ga}.`, `Top-of-the-table clash ${c.season}: ${gf}-${ga}.`));
-    else if (late && a >= rows.length - 1 && b >= rows.length - 1) addRivalry(c, oppId, 1, tr(`Kellerduell ${c.season}: ${gf}:${ga}.`, `Relegation scrap ${c.season}: ${gf}-${ga}.`));
+    if (late && a <= top && b <= top) addRivalry(c, oppId, 1, tr(`Spitzenduell ${c.season}: ${gf}:${ga}.`, `Top-of-the-table clash ${c.season}: ${gf}-${ga}.`));
+    else if (late && a >= low && b >= low) addRivalry(c, oppId, 1, tr(`Kellerduell ${c.season}: ${gf}:${ga}.`, `Relegation scrap ${c.season}: ${gf}-${ga}.`));
     // Rudelbildung: Die Fehde ist in diesem Spiel gesunken (opponents.js afterMatchVoice).
     const feud = c.feuds?.[oppId] ?? 0;
     const r0 = st(c)._feud ?? (st(c)._feud = {});

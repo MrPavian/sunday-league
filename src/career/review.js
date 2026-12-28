@@ -3,7 +3,7 @@
 // Vorstand. Am Saisonende live berechnet und beim Saisonwechsel archiviert.
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
-import { GOALS } from './board.js';
+import { goalName } from './board.js';
 import { humanClub, playerOf, table } from './career.js';
 import { yearOf } from './sagas.js';
 
@@ -58,7 +58,7 @@ export function seasonReview(c) {
   if (spicy) items.push({ label: tr('Aufreger der Saison', 'Talking point of the season'), text: spicy });
   // Zeugnis vom Vorstand.
   const g = c.goal?.season === c.season ? c.goal : null;
-  if (g) items.push({ label: tr('Zeugnis vom Vorstand', 'Board report'), text: `${GOALS[g.type].name}: ${pos <= g.target ? tr('erreicht ✔', 'achieved ✔') : tr('verfehlt ✘', 'missed ✘')}` });
+  if (g) items.push({ label: tr('Zeugnis vom Vorstand', 'Board report'), text: `${goalName(c, g.type)}: ${pos <= g.target ? tr('erreicht ✔', 'achieved ✔') : tr('verfehlt ✘', 'missed ✘')}` });
   const sub = own ? tr(`${own.w} Siege, ${own.d} Remis, ${own.l} Niederlagen · ${own.gf}:${own.ga} Tore · ${own.pts} Punkte`, `${own.w} won, ${own.d} drawn, ${own.l} lost · goals ${own.gf}-${own.ga} · ${own.pts} points`) : '';
   // Für die teilbare Seite (ui/reviewpage.js): Abschlusstabelle, alle Ligaspiele, Kaderzahlen.
   const tableRows = rows.map((r) => ({ name: r.club.name, w: r.w, d: r.d, l: r.l, gf: r.gf, ga: r.ga, pts: r.pts, ...(r.club.human ? { mine: true } : {}) }));

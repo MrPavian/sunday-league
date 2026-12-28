@@ -192,8 +192,9 @@ export function bundDraw(c, cup) {
     def = { ...rng.pick(free), tiers: klass.tiers };
   }
   const m3 = (c.strength ?? 1) >= 3;
+  const own = strength(c, humanClub(c), 11);
   const squad = squadPicker(rng, takenIndices(c), klass.league ? klass.level : m3 ? OBERLIGA_LEVEL : null, klass.league ? proMap(c) : null)(def.tiers, SQUAD_SHAPES.xxl);
-  for (const idx of squad) c.players[idx] = { ...fresh(), ...(klass.league ? {} : { delta: m3 ? profiDelta(klass, playerOf(c, idx).position, c.strength) : Object.fromEntries(PROFI_ATTRS.map((k) => [k, klass.boost])) }) };
+  for (const idx of squad) c.players[idx] = { ...fresh(), ...(klass.league ? {} : { delta: m3 ? profiDelta(klass, playerOf(c, idx).position, c.strength, own) : Object.fromEntries(PROFI_ATTRS.map((k) => [k, klass.boost])) }) };
   const guest = { ...def, id: `pokal-bund-${def.id}`, human: false, venue: 'grossfeld', squad, level: klass.level, klass: klassOf(klass.level) };
   cup.guests.push(guest);
   cup.levels[guest.id] = guest.level;
@@ -397,10 +398,12 @@ export const FIELD_STRENGTH_3 = { erst: [186, 3], zweit: [171, 3], amateur: [129
 // Balancing-QA I22 (docs/BALANCING-QA-18-I22-POKAL.md): Seit den längeren Halbzeiten auf dem Großfeld (V4) setzt sich der Profi
 // gegen den Amateur fast immer durch (Oberligist weiter in 0,5–1 % statt 3–5 %). Profis lassen im Pokal gegen Amateure Stammkräfte
 // draußen: ihr Zuschlag über dem Oberliga-Niveau (129) sinkt im Bundespokal um den Anteil share (Spielwert, per Messung eingestellt;
-// ein fester Abzug traf Zweit- und Erstligist nicht zugleich). Schalter aus = wie vorher.
+// ein fester Abzug traf Zweit- und Erstligist nicht zugleich). Schalter aus = wie vorher. Gegen einen stärkeren Amateur (Regionalliga,
+// 3. Liga: 140–165) sinkt nur der Vorsprung auf ihn – vorher wurde der Profi dort schwächer als der Gegner.
 export const BUND_ROTATION = { on: true, share: 0.5 };
-export function profiDelta(klass, pos = 'mid', model = 3) {
-  const target = 129 + ((PRO_TARGET[klass.level] ?? 129) - 129) * (BUND_ROTATION.on ? 1 - BUND_ROTATION.share : 1);
+const rested = (str, opp) => str - (BUND_ROTATION.on ? BUND_ROTATION.share : 0) * Math.max(0, str - Math.max(129, opp));
+export function profiDelta(klass, pos = 'mid', model = 3, opp = 0) {
+  const target = rested(PRO_TARGET[klass.level] ?? 129, opp);
   const tech = (target - 129) / (100 * (model >= 4 ? techShare(pos, model) : 0.7));
   return Object.fromEntries(PROFI_ATTRS.map((k) => [k, k === 'pace' || k === 'stamina' ? klass.boost : tech]));
 }
@@ -574,7 +577,7 @@ function playFieldRound(c, cup, r, humanTie) {
     const ama = (id) => lvl(id) < LEVEL_PROFI;
     const [a, b] = ama(rest[i + 1]) && !ama(rest[i]) ? [rest[i + 1], rest[i]] : [rest[i], rest[i + 1]];
     // I22: Profi gegen Amateur mit Rotation (BUND_ROTATION, wie profiDelta beim Gegner des eigenen Vereins).
-    const rot = (x, y) => (BUND_ROTATION.on && (c.strength ?? 1) >= 3 && !ama(x) && ama(y) ? 129 + (str(x) - 129) * (1 - BUND_ROTATION.share) : str(x));
+    const rot = (x, y) => ((c.strength ?? 1) >= 3 && !ama(x) && ama(y) ? rested(str(x), str(y)) : str(x));
     const sa = rot(a, b), sb = rot(b, a);
     const d = sa - sb;
     const pp = quickSlope(c, sa, sb, true);

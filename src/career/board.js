@@ -3,12 +3,16 @@
 // mit Folgen für Stimmung und Kasse.
 import { tr } from '../core/i18n.js';
 import { humanClub, playerOf, table } from './career.js';
+import { maxLevel } from './clubs.js';
+import { EURO_QUAL_REAL } from './europadata.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
+import { edges, isReal, zones } from './realleagues.js';
 import { chronicle } from './sagas.js';
 
 const BOARD = tr('Vorstand (Erwin)', 'Chairman (Erwin)');
 
+// Namen der Ziele: In der obersten Liga gibt es keinen Aufstieg, in der echten Ligagröße steigen mehrere ab (goalName).
 export const GOALS = {
   aufstieg: { name: tr('Aufstieg', 'Promotion'), text: tr('Oben mitspielen, am besten aufsteigen.', 'Challenge at the top, ideally go up.') },
   obere: { name: tr('Obere Tabellenhälfte', 'Top half'), text: tr('Obere Tabellenhälfte. Mehr verlangt keiner.', 'Top half of the table. Nobody asks for more.') },
@@ -20,20 +24,36 @@ const strength = (c, club) => {
   return r.reduce((s, x) => s + x, 0) / Math.max(1, r.length);
 };
 
-// Zielplatz: ab welchem Platz gilt das Ziel als erreicht?
+export function goalName(c, type) {
+  const level = c.level ?? 1;
+  if (type === 'aufstieg' && level >= maxLevel(c)) return isReal(c) && c.pro ? tr('Europapokal', 'European football') : tr('Oben mitspielen', 'Challenge at the top');
+  return type === 'erhalt' && isReal(c) && level > 1 ? tr('Klassenerhalt', 'Avoid relegation') : GOALS[type].name;
+}
+function goalText(c, type) {
+  const level = c.level ?? 1;
+  if (type === 'aufstieg' && level >= maxLevel(c)) return isReal(c) && c.pro ? tr('Unter die ersten sechs, in den Europapokal.', 'Finish in the top six and play in Europe.') : tr('Oben mitspielen.', 'Challenge at the top.');
+  return type === 'erhalt' && isReal(c) && level > 1 ? tr('Die Klasse halten. Und Spaß haben.', 'Stay up. And have fun.') : GOALS[type].text;
+}
+
+// Zielplatz: ab welchem Platz gilt das Ziel als erreicht? Echte Ligagröße: Aufstieg oder Relegation, 1. Liga die sechs Plätze im
+// Europapokal, Klassenerhalt ohne Relegation.
 export function targetPos(c, type) {
   const n = c.clubs.length;
-  return type === 'aufstieg' ? 2 : type === 'obere' ? Math.ceil(n / 2) : n - 1;
+  const e = edges(zones(c));
+  if (type === 'aufstieg') return isReal(c) && c.pro && (c.level ?? 1) >= maxLevel(c) ? Object.keys(EURO_QUAL_REAL).length : e.top;
+  return type === 'obere' ? Math.ceil(n / 2) : isReal(c) && (c.level ?? 1) > 1 ? e.low - 1 : n - 1;
 }
+// „Deutlich besser als das Ziel“: drei Plätze, in großen Ligen ein Viertel der Tabelle.
+export const farAbove = (c) => Math.max(3, Math.round(c.clubs.length / 4));
 
 export function setSeasonGoal(c) {
   const me = humanClub(c);
   const ranked = [...c.clubs].sort((a, b) => strength(c, b) - strength(c, a));
   const rank = ranked.findIndex((x) => x.id === me.id) + 1;
   const n = c.clubs.length;
-  const type = rank <= 2 ? 'aufstieg' : rank <= Math.ceil(n / 2) ? 'obere' : 'erhalt';
+  const type = rank <= targetPos(c, 'aufstieg') ? 'aufstieg' : rank <= Math.ceil(n / 2) ? 'obere' : 'erhalt';
   c.goal = { season: c.season, type, target: targetPos(c, type), rank, mid: false };
-  c.week?.chat.splice(1, 0, { from: null, text: `${BOARD}: ${tr('Saisonziel', 'Season target')} – ${GOALS[type].text} ${tr(`Laut Papier seid ihr die Nummer ${rank} der Liga.`, `On paper you are number ${rank} in the league.`)}`, time: 'Mo 08:30', press: true });
+  c.week?.chat.splice(1, 0, { from: null, text: `${BOARD}: ${tr('Saisonziel', 'Season target')} – ${goalText(c, type)} ${tr(`Laut Papier seid ihr die Nummer ${rank} der Liga.`, `On paper you are number ${rank} in the league.`)}`, time: 'Mo 08:30', press: true });
   return c.goal;
 }
 
@@ -47,7 +67,7 @@ export function midSeasonReport(c) {
   const pos = posNow(c);
   const level = c.level ?? 1;
   let text;
-  if (pos <= g.target - 2 || (pos === 1 && g.target > 1)) {
+  if (pos <= g.target - farAbove(c) + 1 || (pos === 1 && g.target > 1)) {
     adjustMood(c, 0.06);
     book(c, tr('Vorstand spendiert neue Bälle', 'Board pays for new balls'), 20 * level);
     text = tr(`Zwischenzeugnis: Platz ${pos} – besser als erwartet! Der Vorstand spendiert neue Bälle.`, `Half-term report: place ${pos} – better than expected! The board buys new balls.`);
@@ -66,17 +86,17 @@ export function seasonGoalVerdict(c, pos) {
   if (!g || g.season !== c.season) return null;
   const level = c.level ?? 1;
   let text;
-  if (pos <= g.target - 3 || (g.type !== 'aufstieg' && pos <= 2)) {
+  if (pos <= g.target - farAbove(c) || (g.type !== 'aufstieg' && pos <= 2)) {
     adjustMood(c, 0.12);
     book(c, tr('Prämie vom Vorstand', 'Board bonus'), 80 * level);
-    text = tr(`Saisonziel (${GOALS[g.type].name}) weit übertroffen: Platz ${pos}! Der Vorstand zahlt eine Prämie und schmeißt eine Runde.`, `Season target (${GOALS[g.type].name}) smashed: place ${pos}! The board pays a bonus and buys a round.`);
+    text = tr(`Saisonziel (${goalName(c, g.type)}) weit übertroffen: Platz ${pos}! Der Vorstand zahlt eine Prämie und schmeißt eine Runde.`, `Season target (${goalName(c, g.type)}) smashed: place ${pos}! The board pays a bonus and buys a round.`);
   } else if (pos <= g.target) {
     adjustMood(c, 0.05);
     book(c, tr('Prämie vom Vorstand', 'Board bonus'), 30 * level);
-    text = tr(`Saisonziel (${GOALS[g.type].name}) erreicht: Platz ${pos}. Kleine Prämie.`, `Season target (${GOALS[g.type].name}) reached: place ${pos}. A small bonus.`);
+    text = tr(`Saisonziel (${goalName(c, g.type)}) erreicht: Platz ${pos}. Kleine Prämie.`, `Season target (${goalName(c, g.type)}) reached: place ${pos}. A small bonus.`);
   } else {
     adjustMood(c, -0.08);
-    text = tr(`Saisonziel (${GOALS[g.type].name}) verfehlt: Platz ${pos}. Beim Sommerfest wird getuschelt.`, `Season target (${GOALS[g.type].name}) missed: place ${pos}. People whisper at the summer party.`);
+    text = tr(`Saisonziel (${goalName(c, g.type)}) verfehlt: Platz ${pos}. Beim Sommerfest wird getuschelt.`, `Season target (${goalName(c, g.type)}) missed: place ${pos}. People whisper at the summer party.`);
   }
   chronicle(c, text);
   return text;
