@@ -30,11 +30,12 @@ INFO={
  'tief_besuch':('Depression, der erste Besuch','Rund einen Monat vor der Rückkehr.'),
  'gerettet_dank':('NEU: Der Gerettete kommt wieder','Sechs Wochen nach dem Zusammenbruch. Er bleibt danach als Stammgast am Zaun. 46 € je Gast ist die durchschnittliche Spende in Deutschland (Deutscher Spendenrat, 2025). 25 Gäste bezahlen genau den Defibrillator.'),
  'gerettet_dank_defi':('NEU: Der Gerettete kommt wieder, wenn schon ein Defibrillator da ist','Wie oben, nur die Spende bleibt in der Kasse (12 bis 25 Gäste).'),
- 'nachlass_geld':('NEU: Vermächtnis','Fünf Wochen nach einem Todesfall, bei etwa jedem vierten. Zahlen zu Vermächtnissen an Sportvereine gibt es nicht, darum zehn Jahresbeiträge des Vereins. Alle drei Antworten heben die Stimmung gleich.'),
+ 'nachlass_geld':('NEU: Erbe','Fünf Wochen nach einem Todesfall, bei etwa jedem vierten. 100 bis 1.000.000 €: sechs von zehn Erbschaften bis 1.000 €, drei von zehn bis 10.000 €, neun von hundert bis 100.000 €, eine von hundert darüber. Trikots und Fest kosten höchstens 1.000 €. Alle drei Antworten heben die Stimmung gleich.'),
+ 'nachlass_geld_gross':('NEU: Großes Erbe ab 100.000 €','Eine von hundert Erbschaften. Es steht auch im Kreisblatt und in der Vereinschronik.'),
  'nachlass_stueck':('NEU: Erinnerungsstück','Fünf Wochen nach einem Todesfall, bei etwa drei von vier. Alle drei Antworten heben die Stimmung gleich.'),
  'offenes_ohr':('NEU: Er will für andere da sein','Acht Wochen nach der Rückkehr aus der Depression.'),
 }
-ORDER=[('Abschied',['abschied','abschied_zweiter','nachlass_geld','nachlass_stueck']),('Krankheit',['grippe','amt_krank','herz','herz_ah']),('Vorsorge',['vorsorge','defi','zusammenbruch','zusammenbruch_kurs','zusammenbruch_defi','gerettet_dank','gerettet_dank_defi']),('Verletzung',['knie_angst','umschulung']),('Psyche',['formtief','tief','tief_besuch','offenes_ohr'])]
+ORDER=[('Abschied',['abschied','abschied_zweiter','nachlass_geld','nachlass_geld_gross','nachlass_stueck']),('Krankheit',['grippe','amt_krank','herz','herz_ah']),('Vorsorge',['vorsorge','defi','zusammenbruch','zusammenbruch_kurs','zusammenbruch_defi','gerettet_dank','gerettet_dank_defi']),('Verletzung',['knie_angst','umschulung']),('Psyche',['formtief','tief','tief_besuch','offenes_ohr'])]
 de={x['id']:x for x in D['out']}; en={x['id']:x for x in E['out']}
 P=[]; n=0
 def lst(a,b): return '<ul>'+''.join(f'<li>{two(x,y,"span")}</li>' for x,y in uniq2(a,b))+'</ul>'

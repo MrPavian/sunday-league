@@ -1,0 +1,27 @@
+From 5dbe68f362b85637ee350e4a2ea3f00bbfa96c1a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 10:56:44 +0000
+Subject: [PATCH 29/30] ROADMAP: Verweis berichtigt
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index b3305b5..a4db514 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1289,7 +1289,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
+   Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren, Feinheiten der Prämienverteilung.
+ - Nationalteams (11.17 Punkt 14): Stimmung, ausländische Schiedsrichter; Qualifikation anderer Verbände über zwei Saisons;
+   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
+-- Regelwerke (11.17): höchstens neun Ersatzspieler in der 1./2. Liga (nur Sekundärquelle); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist so, `career.js` unavailable);
++- Regelwerke (11.17): höchstens neun Ersatzspieler in der 1./2. Liga (nur Sekundärquelle); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
+   Zeitstrafen unterhalb der Oberliga; Gruppenregeln der übrigen Kontinentalturniere.
+ - Sommerturnier in einer eigenen Vorbereitungswoche (11.10) (prüfen).
+ 
+-- 
+2.43.0
+
