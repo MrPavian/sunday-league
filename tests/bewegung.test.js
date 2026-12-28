@@ -87,7 +87,7 @@ describe('Natürlichere Bewegungen', () => {
       const m = createPlayerModel(look, kit, { number });
       for (let i = 0; i < 240; i++) step(m, { speed: 0, ...o });
       const f = ['L', 'R'].map((s) => point(m, s, 0));
-      if (!o.act) for (const p of f) expect(Math.abs(p.y)).toBeLessThan(0.01); // Grundstellung: linker Fuß 2 cm zu hoch
+      if (!o.act) for (const s of ['L', 'R']) for (const z of [-0.085, 0.21]) expect(Math.abs(point(m, s, z).y)).toBeLessThan(0.006); // Ferse und Spitze (Grundstellung: linker Fuß 2 cm zu hoch)
       return [f[0].x, f[0].z, f[1].x, f[1].z, m.bones.upperArmL.rotation.x, m.bones.upperArmR.rotation.x].map((x) => +x.toFixed(4));
     };
     const all = [1, 2, 3, 4, 5, 6].map((n) => pose(n));

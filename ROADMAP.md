@@ -1079,14 +1079,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     bleibt bitgleich. Zu klären: ob der gerasterte Laufzyklus (acht Posen je Schrittpaar, gewollter Pixel-Look) bleibt.
     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
-    **Zweiter Baustein 2026-12-28 – gebaut, aus (`MOTION` in `render/player/motion.js`), Nutzerentscheid offen.** Mängelliste, gemessen:
+    ✅ **Zweiter Baustein 2026-12-28 – eingeschaltet (`MOTION` in `render/player/motion.js`, Nutzer-OK „Ja weiter“)**: `run`, `kick`, `stand`, `smooth`,
+    `touch`, `head`. `tackle` ist gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
 
     | Mangel | vorher | neu | Teil |
     |---|---|---|---|
     | Körper federt im Lauf verkehrt herum (tiefster Punkt beim Aufsetzen statt in der Mitte der Standphase) | 2,6 cm Hub bei 3,5 m/s | 4,9–7,1 cm Hub, Mitte am tiefsten | `run` |
     | Ellbogen im Trab zu gestreckt, im Gehen zu gebeugt, in jedem Schritt gleich | 49° / 32° | 63–97° / 11–24° | `run` |
     | Standfuß rutscht bei Schuss und Pass mit (Stand / 2,5 / 5 m/s) | 0,5 / 1,8 / 2,5 m | 0 / 0,3–0,45 / 0,35–0,5 m (Landen und Abrollen) | `kick` |
-    | Alle stehen gleich, Füße zusammen, linker Fuß 2 cm über dem Boden | – | eigener Stand je Figur, höchstens 0,9 cm | `stand` |
+    | Alle stehen gleich, Füße zusammen, linker Fuß 2 cm über dem Boden | – | eigener Stand je Figur, beide Sohlen flach (200 Figuren, 0 cm) | `stand` |
     | Laufbewegung ruckt in acht Posen, Arme springen bis 39° | 67–86 % der Bilder unbewegt | fließend | `smooth` |
     | Knie im Sprint zu wenig gebeugt, Abdruck zu kurz | 114° / −21° (echt 148° / −29°) | offen | – |
     | Füße rutschen im Zweikampf mit (2,5 / 5 m/s), auch bei Rempler und Kurvenlage | 39 / 97 cm | 0 | `touch` |

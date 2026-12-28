@@ -557,7 +557,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
   st.model = model;
   st.bn = bn;
   st.s = s;
-  st.hipY = model.rest.hips[1];
+  st.hipY = model.rest.hips[1] - (model.fp?.sink ?? 0); // Standhöhe dieser Figur (stride.js): Stürze und Paraden beginnen und enden dort
   st.face = s > 0.85 ? 'effort' : 'neutral';
   st.actGround = false;
   st.speed = speed;

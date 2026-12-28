@@ -62,10 +62,16 @@ describe('Fester Standfuß', () => {
     expect(sole(m, 'L').toe.distanceTo(before)).toBeLessThan(0.01);
     m.group.rotation.y = 1.2;
     for (let i = 0; i < 60; i++) animatePlayer(m, { ...base, speed: 0 });
-    for (const s of ['L', 'R']) {
-      const f = sole(m, s), yaw = Math.atan2(f.toe.x - f.heel.x, f.toe.z - f.heel.z);
-      expect(Math.abs(yaw - 1.2)).toBeLessThan(0.05);
+    // Beide Füße zusammen zeigen in die neue Richtung; jeder ist wie im eigenen Stand (motion.js habit) höchstens 0,35 rad nach außen gedreht.
+    const [l, r] = ['L', 'R'].map((s) => {
+      const f = sole(m, s);
       expect(Math.abs(f.toe.y)).toBeLessThan(0.006);
+      return Math.atan2(f.toe.x - f.heel.x, f.toe.z - f.heel.z) - 1.2;
+    });
+    expect(Math.abs((l + r) / 2)).toBeLessThan(0.05);
+    for (const out of [-l, r]) {
+      expect(out).toBeGreaterThan(-0.05);
+      expect(out).toBeLessThan(0.4);
     }
   });
 });

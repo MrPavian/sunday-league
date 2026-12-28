@@ -34,6 +34,7 @@ function gait(speed) {
 // Stand: Die Füße bleiben stehen, auch wenn sich der Körper dreht oder verlagert. Weicht ein Fuß mehr als slack m oder turn rad vom Platz
 // unter der Hüfte ab, setzt er mit einem kleinen Schritt (time s) nach, immer nur einer. Spielwerte.
 const IDLE = { from: 0.4, to: 0.2, slack: 0.14, turn: 0.5, time: 0.22 };
+const SINK = 0.06, RISE = 0.15;
 
 // Haltung eines Beins: Oberschenkel t (vor −) und s (seitlich), Knie k, Fuß f/y/z.
 const PARTS = ['t', 's', 'k', 'f', 'y', 'z'];
@@ -112,6 +113,13 @@ function solve(m, side, tx, tz, yaw, roll, side1) {
   return OUT;
 }
 
+// So viel m steht die Hüfte zu hoch, damit der Fuß flach auf (tx, tz) stehen kann (wie solve ohne Abrollen).
+function tooHigh(m, side, tx, tz) {
+  const { hips } = m.bones, { rotation: r, position: p } = hips, h = m.rest[`upperLeg${side}`][0], leg = -(m.rest[`lowerLeg${side}`][1] + m.rest[`foot${side}`][1]) * 0.9998;
+  const dx = tx - p.x - h * Math.cos(r.z) * Math.cos(r.y), dz = tz - p.z + h * Math.cos(r.z) * Math.sin(r.y);
+  return Math.max(0, p.y + h * Math.sin(r.z) - ANKLE - Math.sqrt(Math.max(0, leg * leg - dx * dx - dz * dz)));
+}
+
 function bend(bn, side, o) {
   bn[`upperLeg${side}`].rotation.set(o.t, 0, o.s);
   bn[`lowerLeg${side}`].rotation.x = o.k;
@@ -147,7 +155,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // Beine der Laufbewegung (letzter Schritt von poses.js locomotion, Hüfte und Oberkörper stehen schon). s = Tempo 0…1, cr = Ball am Fuß 0…1, ph = gerasterte Phase.
 export function plantFeet(m, speed, dt, s, cr, ph) {
-  const fp = (m.fp ??= { L: newLeg(), R: newLeg(), x: NaN, z: NaN, vx: 0, vz: 1, still: 0, idle: true });
+  const fp = (m.fp ??= { L: newLeg(), R: newLeg(), x: NaN, z: NaN, vx: 0, vz: 1, still: 0, sink: 0, idle: true });
   const g = m.group, gx = g.position.x, gz = g.position.z, yaw = g.rotation.y, sc = g.scale.x || 1;
   const c = Math.cos(yaw), n = Math.sin(yaw);
   // Laufrichtung in Figur-Koordinaten aus der gezeigten Bewegung (auch seitwärts und rückwärts); steht die Figur trotz Tempo: Laufband.
@@ -166,13 +174,17 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
   fp.idle = speed < (fp.idle ? IDLE.from : IDLE.to);
   if (fp.idle) {
     const H = MOTION.stand && m.calm ? (m.habit ??= habit(m.hash ?? 0)) : null, bw = H ? H.wide + 0.07 * m.low : 0; // eigene Fußstellung, sprungbereit breiter
-    // Hüfte so weit tiefer, dass auch das versetzte Bein flach steht (Bogenhöhe Abstand² / 2 · Beinlänge).
-    let away = fresh && H ? Math.hypot(bw, H.ahead) : 0;
+    // Hüfte so weit tiefer, dass auch das versetzte Bein flach steht (Bogenhöhe Abstand² / 2 · Beinlänge; mit eigenem Stand genau aus der
+    // Beinlänge, sonst stünde die Spitze des vorderen Fußes bis 3 cm hoch). Tiefer sofort, hoch mit RISE m/s.
+    let away = 0, need = 0;
     for (const side of ['L', 'R']) {
-      const L = fp[side], h = m.rest[`upperLeg${side}`][0];
-      if (L.on && !fresh) away = Math.max(away, Math.hypot(((L.x - gx) * c - (L.z - gz) * n) / sc - h, ((L.x - gx) * n + (L.z - gz) * c) / sc));
+      const L = fp[side], h = m.rest[`upperLeg${side}`][0], on = L.on && !fresh;
+      const lx = on ? ((L.x - gx) * c - (L.z - gz) * n) / sc : h + Math.sign(h) * bw, lz = on ? ((L.x - gx) * n + (L.z - gz) * c) / sc : H && H.foot === side ? H.ahead : 0;
+      if (on) away = Math.max(away, Math.hypot(lx - h, lz));
+      if (MOTION.stand) need = Math.max(need, tooHigh(m, side, lx, lz) * (on || fresh ? 1 : Math.max(0, L.step)));
     }
-    m.bones.hips.position.y -= Math.min(0.03, away * away * 0.7);
+    if (MOTION.stand) fp.sink = Math.min(SINK, Math.max(need, stood ? fp.sink - RISE * dt : 0));
+    m.bones.hips.position.y -= MOTION.stand ? fp.sink : Math.min(0.03, away * away * 0.7);
     for (const side of ['L', 'R']) {
       const L = fp[side], O = fp[side === 'L' ? 'R' : 'L'], out = Math.sign(m.rest[`upperLeg${side}`][0]), h = m.rest[`upperLeg${side}`][0] + out * bw;
       const fz = H && H.foot === side ? H.ahead : 0, fy = H ? out * H.toe : 0, sx = (h * c + fz * n) * sc, sz = (fz * c - h * n) * sc; // Platz des Fußes
@@ -191,6 +203,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
     }
     return;
   }
+  fp.sink = 0;
   const treadmill = fp.still > 0.2;
   const vl = Math.hypot(fp.vx, fp.vz) || 1, vx = treadmill ? 0 : fp.vx / vl, vz = treadmill ? 1 : fp.vz / vl;
   const { f, duty: d0 } = gait(speed), k = short(fp, cr);
