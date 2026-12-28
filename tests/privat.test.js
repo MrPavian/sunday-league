@@ -417,3 +417,48 @@ describe('Umzug bei Vereinswechsel', () => {
     expect(privat(c).commute).toBeUndefined(); // Kreisebene: bleibt in der Gegend
   });
 });
+
+describe('Patchwork-Familie', () => {
+  // Neue Beziehung, bei der ein Kind dazukommt (fest je Name, Saison und Spielstand).
+  const withStep = (children = []) => {
+    for (let seed = 1; seed < 40; seed++) {
+      const c = make(seed, coach({ relation: 'beziehung', children }));
+      privat(c);
+      Object.assign(c.coach, { partnerName: 'Lena', relSeason: 1 });
+      if (PRIVAT_EVENTS.priv_patchwork.needs(c)) return c;
+    }
+    throw new Error('kein Fall gefunden');
+  };
+  it('etwa jeder dritte neue Partner bringt ein Kind mit; wer nicht erst neu zusammen ist, wird nicht gefragt', () => {
+    const c = make(5, coach({ relation: 'beziehung' }));
+    privat(c);
+    c.coach.partnerName = 'Lena';
+    expect(PRIVAT_EVENTS.priv_patchwork.needs(c)).toBe(null); // seit dem Anlegen ein Paar
+    c.coach.relSeason = 1;
+    let n = 0;
+    for (c.seed = 1; c.seed <= 400; c.seed++) n += !!PRIVAT_EVENTS.priv_patchwork.needs(c);
+    expect(n / 400).toBeGreaterThan(0.27);
+    expect(n / 400).toBeLessThan(0.43);
+  });
+  it('das Kind behält seinen Namen, spielt in der Vereinsjugend und zieht bei einer Trennung wieder aus; eigene Kinder kommen am Wochenende', () => {
+    for (const option of [0, 1, 2]) {
+      const c = withStep([{ name: 'Paula', age: 9, sex: 'w' }]);
+      expect(run('priv_patchwork', c, option)).toMatch(/\w/);
+      expect(PRIVAT_EVENTS.priv_patchwork.needs(c)).toBe(null);
+      const step = c.coach.children[1];
+      expect(step.step).toBe(true);
+      expect(ownKids(c).map((k) => k.name)).toEqual(['Paula Test', `${step.name} ${step.last}`]);
+      expect(c.coach.family).toContain(step.name);
+      expect(PRIVAT_EVENTS.priv_wochenende.needs(c)).toBe(null);
+      Object.assign(c.coach, { krisen: 2, patience: 5 });
+      const text = PRIVAT_EVENTS.priv_trennung.options[1].effect(c, {}, createRng(1));
+      expect(text).toContain(`${step.name} zieht mit aus`);
+      expect(c.coach.children.map((k) => k.name)).toEqual(['Paula']);
+      expect(c.coach.family).not.toContain(step.name);
+      // Auswärtswochenende mit dem eigenen Kind: einmal je Saison.
+      while (PRIVAT_EVENTS.priv_wochenende.needs(c) === null) expect(++c.round).toBeLessThan(6);
+      expect(run('priv_wochenende', c, option)).toMatch(/\w/);
+      expect(PRIVAT_EVENTS.priv_wochenende.needs(c)).toBe(null);
+    }
+  });
+});

@@ -11,7 +11,7 @@ import { book } from './finances.js';
 import { addCustomPlayer, humanClub, maxSquad, playerOf, youthNiveau } from './career.js';
 import { adjustMood } from './events.js';
 import { outcome } from './outcomes.js';
-import { adjustEnergy, childAge } from './personal.js';
+import { adjustEnergy, childAge, kidName } from './personal.js';
 import { chronicle } from './sagas.js';
 import { bloomGrowth, looksStrength, missesTraining, parentJoy, persona, physEdge, quitExtra } from './kidpersona.js';
 import { pateCandidates, pateOf, reifeOf, trainingUp } from './bridge.js';
@@ -75,7 +75,7 @@ export function ownKids(c) {
     .map((ch) => {
       ch.talent ??= clamp01(0.35 + ((ch.name.length * 37) % 40) / 100);
       ch.joy ??= 0.85;
-      return { own: true, ref: ch, name: `${ch.name} ${c.coach.last ?? ''}`.trim(), girl: ch.sex === 'w', age: childAge(c, ch), talent: ch.talent, joy: ch.joy, position: 'mid' };
+      return { own: true, ref: ch, name: kidName(c, ch), girl: ch.sex === 'w', age: childAge(c, ch), talent: ch.talent, joy: ch.joy, position: 'mid' };
     });
 }
 

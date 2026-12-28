@@ -10,7 +10,7 @@ import { addCustomPlayer, humanClub, maxSquad, playerOf } from './career.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
 import { outcome } from './outcomes.js';
-import { adjustEnergy, adjustPatience, childAge, createCoachPlayer, familyText, isPresident, partnerOf, RELATIONS, STYLES } from './personal.js';
+import { adjustEnergy, adjustPatience, childAge, createCoachPlayer, familyText, isPresident, kidName, kidWord, partnerOf, RELATIONS, STYLES } from './personal.js';
 import { roleName } from './youth.js';
 import { chronicle } from './sagas.js';
 
@@ -218,7 +218,7 @@ export function successionCandidates(c) {
     const age = childAge(c, child);
     if (age < 23) continue;
     const plays = child.idx != null && club.squad.includes(child.idx);
-    out.push({ type: 'kind', child: child.name, name: `${child.name} ${k.last ?? ''}`.trim(), age, desc: tr(`${child.sex === 'w' ? 'Tochter' : 'Sohn'}${plays ? ', spielt im Kader – wird Spielertrainer' : ''}. Familientradition: Die Mannschaft kennt ${child.sex === 'w' ? 'sie' : 'ihn'} seit dem Kinderwagen.`, `${child.sex === 'w' ? 'Daughter' : 'Son'}${plays ? ', plays in the squad – becomes player-manager' : ''}. Family tradition: the team has known ${child.sex === 'w' ? 'her' : 'him'} since the pram.`) });
+    out.push({ type: 'kind', child: child.name, name: kidName(c, child), age, desc: tr(`${kidWord(child)}${plays ? ', spielt im Kader – wird Spielertrainer' : ''}. Familientradition: Die Mannschaft kennt ${child.sex === 'w' ? 'sie' : 'ihn'} seit dem Kinderwagen.`, `${child.sex === 'w' ? 'Daughter' : 'Son'}${plays ? ', plays in the squad – becomes player-manager' : ''}. Family tradition: the team has known ${child.sex === 'w' ? 'her' : 'him'} since the pram.`) });
   }
   const co = c.staff?.cotrainer;
   if (co && co.idx != null && co.idx !== k?.idx) out.push({ type: 'cotrainer', idx: co.idx, name: co.name, age: co.idx != null ? playerOf(c, co.idx).age : null, desc: tr('Dein Co-Trainer. Kennt jede Macke der Mannschaft und jeden Schlüssel zum Geräteraum.', 'Your assistant. Knows every quirk of the team and every key to the equipment room.') });
@@ -324,14 +324,14 @@ export function succeed(c, cand, input = null) {
     const child = old.children.find((k) => k.name === cand.child);
     let idx = child.idx;
     if (idx == null) {
-      const player = createCoachPlayer({ first: child.name, last: old.last ?? '', age: Math.min(55, cand.age), style: rng.pick(Object.keys(STYLES)), profession: rng.pick(['Erzieherin', 'Polizistin', 'Lehrerin', 'Physiotherapeutin', 'Ingenieurin']) }, (c.seed + child.name.length * 31) >>> 0);
+      const player = createCoachPlayer({ first: child.name, last: child.last ?? old.last ?? '', age: Math.min(55, cand.age), style: rng.pick(Object.keys(STYLES)), profession: rng.pick(['Erzieherin', 'Polizistin', 'Lehrerin', 'Physiotherapeutin', 'Ingenieurin']) }, (c.seed + child.name.length * 31) >>> 0);
       player.age = cand.age - (c.season - 1);
       idx = addCustomPlayer(c, player);
       c.players[idx] = { apps: 0, goals: 0, assists: 0, gradeSum: 0, graded: 0, injuryWeeks: 0 };
       child.idx = idx;
     }
-    const fam = randomFamily(rng, cand.age, old.last ?? '', c.season);
-    rec = coachRecord(c, { idx, first: child.name, last: old.last ?? '', style: playerOf(c, idx).style ?? null, relation: fam.relation, children: fam.children });
+    const fam = randomFamily(rng, cand.age, child.last ?? old.last ?? '', c.season);
+    rec = coachRecord(c, { idx, first: child.name, last: child.last ?? old.last ?? '', style: playerOf(c, idx).style ?? null, relation: fam.relation, children: fam.children });
     old.children = old.children.filter((k) => k !== child);
     chronicle(c, tr(`${cand.name} tritt in die Fußstapfen und übernimmt das Traineramt – die ${L.eras.length + 1}. Generation an der Seitenlinie.`, `${cand.name} follows in the family footsteps and takes over as manager – generation no. ${L.eras.length + 1} on the touchline.`));
   } else {

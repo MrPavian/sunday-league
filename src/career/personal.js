@@ -129,6 +129,10 @@ export function createCoachPlayer(input, seed = 1) {
 }
 
 // Ein Kind, das irgendwann selbst kickt: ein bisschen Talent vom Papa, der Rest ist Glück.
+// Nachname und Bezeichnung: Ein Stiefkind (privat.js priv_patchwork) behält seinen Namen.
+export const kidName = (c, child) => `${child.name} ${child.last ?? c.coach?.last ?? ''}`.trim();
+export const kidWord = (child) => (child.step ? (child.sex === 'w' ? tr('Stieftochter', 'stepdaughter') : tr('Stiefsohn', 'stepson')) : child.sex === 'w' ? tr('Tochter', 'daughter') : tr('Sohn', 'son'));
+
 function createKidPlayer(child, coach, parent, age, seed) {
   const rng = createRng((seed * 977 + child.name.length * 31 + age) >>> 0);
   // Wer in der eigenen Jugend gut gefördert wurde, bringt das Talent mit.
@@ -137,12 +141,12 @@ function createKidPlayer(child, coach, parent, age, seed) {
   const p = generatePlayer(rng, { role: role === 'gk' ? 'gk' : role, tier });
   const player = {
     ...p,
-    name: `${child.name} ${coach.last}`.trim(),
+    name: `${child.name} ${child.last ?? coach.last}`.trim(),
     age,
     profession: age <= 18 ? 'Schüler' : 'Azubi',
     position: role,
     backstory: tr('Hat auf dem Vereinsplatz laufen gelernt. Der Papa ist der Trainer – das hört er oft genug.', 'Learned to walk on the club pitch. His dad is the manager – he hears that often enough.'),
-    look: { ...p.look, skin: parent.look.skin, hair: rng.chance(0.6) ? parent.look.hair : p.look.hair, bald: false, beard: false },
+    look: { ...p.look, ...(child.step ? {} : { skin: parent.look.skin, hair: rng.chance(0.6) ? parent.look.hair : p.look.hair }), bald: false, beard: false },
     custom: 'kid',
   };
   player.attrs = { ...withMind(player), strength: deriveStrength(player) }; // Alter/Aussehen wurden oben überschrieben
@@ -222,8 +226,8 @@ export function childrenGrowUp(c) {
       if (age >= 16 && !child.inFrauen && c.saga?.frauen) {
         child.inFrauen = true;
         c.saga.frauen.strength = Math.min(0.9, c.saga.frauen.strength + 0.05);
-        addFromYouth(c, { name: `${child.name} ${k.last ?? ''}`.trim(), talent: child.talent ?? 0.45, age }); // women.js
-        c.saga.chronicle?.push({ season: c.season, text: tr(`${child.name} ${k.last ?? ''} (${age}), Tochter des Trainers, spielt jetzt im Frauenteam.`, `${child.name} ${k.last ?? ''} (${age}), the manager's daughter, now plays in the women's team.`) });
+        addFromYouth(c, { name: kidName(c, child), talent: child.talent ?? 0.45, age }); // women.js
+        c.saga.chronicle?.push({ season: c.season, text: tr(`${kidName(c, child)} (${age}), ${kidWord(child)} des Trainers, spielt jetzt im Frauenteam.`, `${kidName(c, child)} (${age}), the manager's ${kidWord(child)}, now plays in the women's team.`) });
         notes.push(tr(`${child.name} (${age}) spielt ab sofort im Frauenteam. Die Kapitänin ist begeistert.`, `${child.name} (${age}) now plays in the women's team. The captain is thrilled.`));
       }
       continue;
@@ -238,11 +242,11 @@ export function childrenGrowUp(c) {
     c.players[idx] = { apps: 0, goals: 0, assists: 0, gradeSum: 0, graded: 0, injuryWeeks: 0 };
     if (age <= 19 && c.youth) {
       c.youth.prospects.push(idx);
-      notes.push(tr(`Dein Sohn ${child.name} (${age}) spielt jetzt in der A-Jugend. Stärke ${playerOf(c, idx).rating} – der Jugendtrainer grinst.`, `Your son ${child.name} (${age}) now plays in the U19s. Rating ${playerOf(c, idx).rating} – the youth coach is grinning.`));
+      notes.push(tr(`Dein ${kidWord(child)} ${child.name} (${age}) spielt jetzt in der A-Jugend. Stärke ${playerOf(c, idx).rating} – der Jugendtrainer grinst.`, `Your ${kidWord(child)} ${child.name} (${age}) now plays in the U19s. Rating ${playerOf(c, idx).rating} – the youth coach is grinning.`));
     } else if (humanClub(c).squad.length < maxSquad(c)) {
       humanClub(c).squad.push(idx);
       c.players[idx].fromYouth = true;
-      notes.push(tr(`Dein Sohn ${child.name} (${age}) ist jetzt fest im Kader. Vater und Sohn in einer Mannschaft!`, `Your son ${child.name} (${age}) is now a regular in the squad. Father and son in the same team!`));
+      notes.push(tr(`Dein ${kidWord(child)} ${child.name} (${age}) ist jetzt fest im Kader. Vater und Sohn in einer Mannschaft!`, `Your ${kidWord(child)} ${child.name} (${age}) is now a regular in the squad. Father and son in the same team!`));
     }
   }
   return notes;

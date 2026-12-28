@@ -1271,8 +1271,8 @@ Aus den „Offen“-Vermerken des Archivs übernommen. Was durch spätere Arbeit
 Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 
 **Trainer und Verein**
-- Privatleben (11.17 Punkt 17): ~~eigenes Kind im Nachwuchs als Ereignis, Presse-Meldungen zu Käufen~~ ✅ 2026-12-28 (Bank, Endspiel, Aufhören; `privat.js`).
-  Offen: Patchwork-Familie, Besitz in 3D
+- Privatleben (11.17 Punkt 17): ~~eigenes Kind im Nachwuchs als Ereignis, Presse-Meldungen zu Käufen~~ ✅ 2026-12-28 (Bank, Endspiel, Aufhören; `privat.js`),
+  ~~Patchwork-Familie~~ ✅ 2026-12-28 (Kind des neuen Partners, Wochenende mit den eigenen Kindern nach einer Trennung). Offen: Besitz in 3D
   (Auto auf dem Parkplatz), bessere Quellen für Gehälter unterhalb der 1. Liga.
 - ~~Vereinswechsel (11.17 Punkt 2): Anfragen von unten nach einer Entlassung mitten in der Saison~~ ✅ 2026-12-28 (die neue Liga ist genauso weit,
   ihre bisherigen Spieltage kommen aus dem Schnellmodell; `clubchange.js` `catchUp`).

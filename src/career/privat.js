@@ -39,7 +39,9 @@
 // Familie etwas ab (Partnerin oder Partner, jedes Schulkind). Wechsel in den Ligen darunter bleiben in der Gegend.
 import { tr } from '../core/i18n.js';
 import { book } from './finances.js';
-import { humanClub, playerOf } from './career.js';
+import { createRng } from '../core/rng.js';
+import { LAST_NAMES } from '../data/names.js';
+import { humanClub, humanFixture, playerOf } from './career.js';
 import { adjustEnergy, adjustPatience, childAge, isPresident, RED, sendAway, setRelation } from './personal.js';
 import { board, lastPoints, trustOf } from './pressure.js';
 import { ownKids, TEAMS, teamOfAge } from './academy.js';
@@ -414,14 +416,24 @@ const split = (c) => {
   p.wallet -= cost;
   k.exName = k.partnerName;
   k.partnerName = null;
-  setRelation(c, 'single', null);
   k.flags.together = false;
   k.krisen = 0;
   k.splits = (k.splits ?? 0) + 1;
+  // Patchwork: Das Kind des Partners zieht mit aus, die eigenen Kinder kommen künftig am Wochenende (priv_wochenende).
+  const step = (k.children ?? []).filter((ch) => ch.step);
+  k.children = (k.children ?? []).filter((ch) => !ch.step);
+  for (const ch of k.children) ch.weekend = true;
+  k.kids = k.children.length;
+  setRelation(c, 'single', null);
   k.patience = 60;
   adjustEnergy(c, -15);
-  return { cost, married };
+  return { cost, married, step: step.map((ch) => ch.name) };
 };
+
+const kidsAfter = (c, r) => [
+  K(c).children.length ? tr('Die Kinder sehen euch beide. ', 'The children see you both. ') : '',
+  r.step.length ? tr(`${r.step.join(' und ')} zieht mit aus. `, `${r.step.join(' and ')} moves out as well. `) : '',
+].join('');
 
 // Eigenes Kind, das im Verein spielt: das jüngste passende (fest, ohne Zufall).
 const kid = (c, ctx) => K(c).children[ctx.child];
@@ -434,6 +446,24 @@ const kidTeam = (c, ctx) => TEAMS.find((t) => t.id === teamOfAge(childAge(c, kid
 const joy = (c, ctx, d) => (kid(c, ctx).joy = Math.max(0, Math.min(1, (kid(c, ctx).joy ?? 0.85) + d)));
 const talent = (c, ctx, d) => (kid(c, ctx).talent = Math.max(0, Math.min(1, (kid(c, ctx).talent ?? 0.5) + d)));
 const seen = (c) => (K(c).flags.kidGame = c.season);
+// Patchwork: Ob der neue Partner ein Kind mitbringt und welches, steht mit dem Namen fest (eigener Zufall, Spielwert: gut jeder dritte).
+const stepKid = (c) => {
+  const k = K(c);
+  const rng = createRng([...k.partnerName].reduce((h, x) => (h * 31 + x.charCodeAt(0)) >>> 0, (c.seed ?? 0) + (k.relSeason ?? 0) * 97));
+  if (!rng.chance(0.35)) return null;
+  const sex = rng.chance(0.5) ? 'w' : 'm';
+  const taken = new Set((k.children ?? []).map((x) => x.name));
+  return { name: rng.pick((sex === 'w' ? KIDS_W : KIDS_M).filter((n) => !taken.has(n))), sex, age: rng.int(7, 11), last: rng.pick(LAST_NAMES) };
+};
+const addStep = (c, x, joyAtStart) => {
+  const k = K(c);
+  k.children = [...(k.children ?? []), { name: x.name, last: x.last, sex: x.sex, age: x.age - ((c.season ?? 1) - 1), idx: null, step: true, school: true, joy: joyAtStart }];
+  k.kids = k.children.length;
+  k.flags.stepAsked = k.partnerName;
+  setRelation(c, k.relation, k.partnerSex);
+};
+// Kind aus der früheren Beziehung (split): am Wochenende bei dir.
+const weekendKid = (c) => (K(c).children ?? []).findIndex((ch) => ch.weekend && childAge(c, ch) >= 4 && childAge(c, ch) <= 14);
 const skipTraining = (c) => (K(c).noTraining = Math.max(K(c).noTraining ?? 0, 1));
 
 export const PRIVAT_EVENTS = {
@@ -515,6 +545,32 @@ export const PRIVAT_EVENTS = {
       { label: tr('„So redest du nicht mit mir!“', '"You do not talk to me like that!"'), effect: (c, ctx, rng) => ((K(c).children[ctx.child].teen = true), rng.chance(0.3) ? (adjustPatience(c, 2), tr('Erst Funkstille, dann eine gemurmelte Entschuldigung. Diesmal ging es gut.', 'First silence, then a mumbled apology. This time it went well.')) : (adjustPatience(c, -8), tr('Drei Tage Schweigen am Küchentisch.', 'Three days of silence at the kitchen table.'))) },
     ],
   },
+  // Patchwork-Familie
+  priv_patchwork: {
+    weight: 3,
+    needs: (c) => (ok(c) && K(c).relation !== 'single' && K(c).partnerName && K(c).relSeason != null && K(c).flags.stepAsked !== K(c).partnerName && (K(c).children ?? []).length < 3 ? stepKid(c) : null),
+    text: (c, x) => tr(`${partnerName(c)} bringt am Samstag jemanden mit: ${x.name}, ${x.age} Jahre alt, die Arme verschränkt. „${K(c).partnerSex === 'm' ? 'Papa' : 'Mama'} sagt, du bist Fußballtrainer. Ich finde Fußball doof.“`, `${partnerName(c)} brings someone along on Saturday: ${x.name}, ${x.age} years old, arms folded. "${K(c).partnerSex === 'm' ? 'Dad' : 'Mum'} says you are a football manager. I think football is stupid."`),
+    options: [
+      { label: tr('„Und was findest du gut?“', '"And what do you like?"'), effect: (c, x) => (addStep(c, x, 0.8), adjustPatience(c, 10), tr(`Käfer. Am Abend kennst du elf Arten beim Namen. Am Montag steht ${x.name} trotzdem am Platz. „Nur zum Gucken.“`, `Beetles. By the evening you know eleven species by name. On Monday ${x.name} turns up at the pitch all the same. "Just to watch."`)) },
+      { label: tr('Einen Ball holen und im Hof kicken', 'Fetch a ball and have a kick-about in the yard'), effect: (c, x) => (addStep(c, x, 0.9), adjustEnergy(c, -3), adjustPatience(c, 5), tr('Nach zehn Minuten sind die Arme nicht mehr verschränkt. Nach zwanzig ist die Scheibe der Nachbarn kaputt.', 'After ten minutes the arms are no longer folded. After twenty the neighbours\' window is broken.')) },
+      { label: tr('Kuchen essen und höflich bleiben', 'Eat cake and stay polite'), effect: (c, x) => (addStep(c, x, 0.6), adjustPatience(c, -3), tr('Drei Stück Kuchen, vier Sätze. Das wird dauern.', 'Three slices of cake, four sentences. This will take time.')) },
+    ],
+  },
+  priv_wochenende: {
+    weight: 2,
+    needs: (c) => {
+      if (!ok(c) || K(c).flags.weekendKid === c.season) return null;
+      const f = humanFixture(c);
+      const i = weekendKid(c);
+      return i >= 0 && f && f.away === humanClub(c).id ? { child: i } : null;
+    },
+    text: (c, ctx) => tr(`Dieses Wochenende ist ${kid(c, ctx).name} bei dir. Am Sonntag spielt ihr auswärts, der Bus fährt um neun.`, `This weekend ${kid(c, ctx).name} is staying with you. On Sunday you play away, the bus leaves at nine.`),
+    options: [
+      { label: tr('Mitnehmen', 'Take the kid along'), effect: (c, ctx) => ((K(c).flags.weekendKid = c.season), joy(c, ctx, 0.05), adjustPatience(c, 6), mood(c, 0.03), tr(`${kid(c, ctx).name} sitzt vorn beim Fahrer und kennt auf dem Rückweg alle Vereinslieder. Auch die, die Kinder nicht kennen sollten.`, `${kid(c, ctx).name} sits up front with the driver and knows every club song by the way home. Including the ones children should not know.`)) },
+      { label: tr('Zu Oma bringen', 'Drop the kid off at Grandma\'s'), effect: (c, ctx) => ((K(c).flags.weekendKid = c.season), adjustPatience(c, -2), tr(`Oma bringt ${kid(c, ctx).name} Skat bei. Als du klingelst, schuldet sie ${K(c).children[ctx.child].sex === 'w' ? 'ihr' : 'ihm'} vier Euro.`, `Grandma teaches ${kid(c, ctx).name} to play cards. By the time you ring the bell, she owes the kid four euros.`)) },
+      { label: () => tr('Das Wochenende tauschen', 'Swap the weekend'), effect: (c, ctx) => ((K(c).flags.weekendKid = c.season), joy(c, ctx, -0.1), adjustPatience(c, -8), tr(`${K(c).exName ?? 'Am Telefon'}: „Schon wieder?“ Im Hintergrund packt jemand seinen Rucksack aus.`, `${K(c).exName ?? 'On the phone'}: "Again?" In the background someone is unpacking a rucksack.`)) },
+    ],
+  },
   // Das eigene Kind in der Vereinsjugend (academy.js ownKids).
   priv_kind_bank: {
     weight: 1,
@@ -568,7 +624,7 @@ export const PRIVAT_EVENTS = {
         effect: (c) => {
           const r = split(c);
           mood(c, -0.02);
-          return r.married ? tr(`Ihr trennt euch, später folgt die Scheidung.${r.cost ? ` Vom Konto geht die Hälfte (${eur(r.cost)}).` : ''} Die Kinder sehen euch beide. Es dauert, bis sich das Leben neu sortiert.`, `You separate, and the divorce follows later.${r.cost ? ` Half of the account goes (${eur(r.cost)}).` : ''} The children see you both. It takes time for life to settle again.`) : tr('Ihr trennt euch. Es dauert, bis sich das Leben neu sortiert.', 'You separate. It takes time for life to settle again.');
+          return r.married ? tr(`Ihr trennt euch, später folgt die Scheidung.${r.cost ? ` Vom Konto geht die Hälfte (${eur(r.cost)}).` : ''} ${kidsAfter(c, r)}Es dauert, bis sich das Leben neu sortiert.`, `You separate, and the divorce follows later.${r.cost ? ` Half of the account goes (${eur(r.cost)}).` : ''} ${kidsAfter(c, r)}It takes time for life to settle again.`) : tr(`Ihr trennt euch. ${kidsAfter(c, r)}Es dauert, bis sich das Leben neu sortiert.`, `You separate. ${kidsAfter(c, r)}It takes time for life to settle again.`);
         },
       },
     ],
