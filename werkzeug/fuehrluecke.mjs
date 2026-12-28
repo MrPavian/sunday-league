@@ -1,0 +1,22 @@
+// Trifft der Fuß den Ball beim Führen (Berührung durch denselben Spieler)? Kleinster Abstand Schuh (bessere Seite)–gezeigter Ball im Bild der Berührung und in den 6 Bildern davor/danach. node fuehrluecke.mjs <Repo> <venue> <Seeds,…> <Sekunden> [Schalter,…]
+import { pathToFileURL } from 'node:url'; import { createRequire } from 'node:module'; const [R, venue, seeds = '1,2', secs = '60', T = ''] = process.argv.slice(2), imp = (f) => import(pathToFileURL(`${R}/src/${f}`));
+const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 256 : k === 'data' ? new Uint8ClampedArray(4 * 256 * 256) : el()), apply: () => el(), set: () => true }); globalThis.document ??= { createElement: () => el(), createElementNS: () => el(), documentElement: {}, addEventListener() {} }; globalThis.window ??= globalThis; globalThis.localStorage ??= { getItem: () => null, setItem() {} };
+const THREE = await import(pathToFileURL(createRequire(`${R}/x.js`).resolve('three').replace('three.cjs', 'three.module.js')));
+const { createMatch, stepMatch } = await imp('sim/match.js'), { PITCHES } = await imp('sim/pitch.js'), { MatchView } = await imp('render/MatchView.js'), { MOTION } = await imp('render/player/motion.js'); for (const k of T.split(',')) if (k) MOTION[k] = true;
+const dt = 1 / 60, D = 180 / Math.PI, BR = +(process.env.BR ?? 0.2), HALF = 0.05, all = [], legs = ['hips', 'upperLegL', 'upperLegR', 'lowerLegL', 'lowerLegR'], pc = (x, w) => { const y = x.filter(Number.isFinite).sort((p, q) => p - q); return y.length ? y[Math.min(y.length - 1, Math.floor(y.length * w))] : NaN; }, ab = new THREE.Vector3(), ap = new THREE.Vector3();
+const gap = (md, s, b) => { const o = md.bones[`foot${s}`], h = o.localToWorld(new THREE.Vector3(0, -0.035, -0.085)), t = o.localToWorld(new THREE.Vector3(0, -0.035, 0.21)); ab.copy(t).sub(h); ap.set(b.x, Math.max(BR, b.y), b.z).sub(h); const u = Math.max(0, Math.min(1, ap.dot(ab) / ab.lengthSq())); return ap.addScaledVector(ab, -u).length() - BR - HALF; }; // < 0: Schuh steckt im Ball
+const md0 = (view, id, s) => view.models.get(id).fp?.[s]?.on;
+const G = {};
+for (const seed of seeds.split(',')) {
+  const m = createMatch({ seed: +seed, pitch: PITCHES[venue], human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), P = new THREE.Vector3(), H = new Map(), open = []; view.handleEvents(m); m.events.length = 0; let prev = null;
+  for (let i = 0; i < +secs * 60 && m.phase !== 'end'; i++) {
+    const pv = { ...m.ball.vel }; stepMatch(m, undefined, dt); const dv = Math.hypot(m.ball.vel.x - pv.x, m.ball.vel.z - pv.z); view.handleEvents(m); const T = m.events.filter((e) => e.type === 'touch').map((e) => e.playerId); if (m.events.some((e) => e.type === 'pass' || e.type === 'shot')) prev = null; m.events.length = 0; view.sync(m, dt); view.ball.getWorldPosition(P);
+    for (const p of m.players) { const md = view.models.get(p.id); if (!md || Math.hypot(p.pos.x - P.x, p.pos.z - P.z) > 1.6) { H.delete(p.id); continue; } md.group.updateMatrixWorld(true); const h = H.get(p.id) ?? H.set(p.id, []).get(p.id); h.push(Math.min(gap(md, 'L', P), gap(md, 'R', P))); if (h.length > 5) h.shift(); }
+    for (const c of open) if (i > c.i && i <= c.i + 4) c.best = Math.min(c.best, H.get(c.id)?.at(-1) ?? 9);
+    for (const id of T) { const p = m.players.find((q) => q.id === id), h = H.get(id); if (id === prev && h && p.role !== 'gk') { const c = { i, id, dv, sw: [md0(view, id, 'L'), md0(view, id, 'R')].filter((q) => q === false).length, now: h.at(-1), best: Math.min(...h), v: Math.hypot(p.vel.x, p.vel.z), d: Math.hypot(p.pos.x - P.x, p.pos.z - P.z) }; open.push(c); all.push(c); } prev = id; }
+    while (open.length && open[0].i < i - 5) open.shift();
+  }
+}
+for (const c of all) (G[`${c.v < 1.5 ? '1 steht' : c.v < 4 ? '2 trabt' : '3 läuft'} · Ball ändert ${c.dv < 0.6 ? 'a <0,6' : c.dv < 1.5 ? 'b 0,6–1,5' : 'c >1,5'} m/s`] ??= []).push(c);
+const q = (L, f) => [0.5, 0.75, 0.95].map((w) => (pc(L.map(f), w) * 100).toFixed(0)).join('/');
+console.log(venue, T || '', all.length); for (const [k, L] of Object.entries(G).sort()) console.log(k.padEnd(36), String(L.length).padStart(4), '· im Bild', q(L, (c) => c.now), '· beste ±4', q(L, (c) => c.best), 'cm · <5 cm', ((L.filter((c) => c.best < 0.05).length / L.length) * 100).toFixed(0), '% · Ball–Körper', q(L, (c) => c.d), 'cm · ein Bein schwingt', ((L.filter((c) => c.sw > 0).length / L.length) * 100).toFixed(0), '%');

@@ -4,6 +4,13 @@ import { joyBlend, joyTime } from './joy.js';
 import { MOTION } from './motion.js';
 
 // --- Gesten und Torjubel --------------------------------------------------------------
+// Armwinkel (vor, außen, Ellbogen) für quiet.js; SOCK: low und high – Hand am Stutzen, knee – die andere stützt sich auf ihr Knie.
+const SOCK = { lean: 1.4, turn: 0.25, low: [-1, 0.15, -0.06], high: [-0.5, 0.2, -1.44], knee: [-1.08, -0.3, -0.36] };
+const WAIST = [0, -0.4, -0.72], WAIST_IN = [-0.24, -0.34, -0.12], COLLAR = [0.1, -0.95, -1.85], COLLAR_OUT = [-0.18, -0.82, -1.62];
+const BROW = [-1.80, -0.82, -1.26], BROW_OUT = [-2.10, -0.28, -1.38], RUB = [-0.3, -0.7, -1.08], BLOW = [-0.66, -1, -1.74], NECK = [-1.86, -1, -2.34];
+const HAND = [-0.96, -0.46, -0.12]; // Handschlag: Hand 40 cm vor dem Bauch, 1 m hoch (Gitter-Suche, 1,3 cm)
+const KNEES = { lean: 1.15, arm: [-0.96, -0.16, -0.06] };
+
 // Tabellen nach Name: jede Geste bzw. jeder Jubel ist eine kleine Funktion (st, Zeit) und setzt nur Knochen und Gesicht.
 // Aufgerufen von gestureLayer/celebrateLayer (feste Stellen in animate.js).
 const table = (o) => Object.assign(Object.create(null), o);
@@ -144,6 +151,76 @@ const GESTEN = table({
     const tie = Math.sin(g * 9) * 0.12;
     armTo(bn, 'R', -0.55 + tie, 0.08, -0.55, k);
     armTo(bn, 'L', -0.55 - tie, -0.05, -0.55, k);
+  },
+  // Zwischen den Szenen (quiet.js), Armwinkel per Gitter-Suche: Hand am Stutzen, am Hosenbund, am Kragen, an der Stirn, am Nacken, auf dem Knie.
+  stutzen(st, g) {
+    const { bn } = st;
+    // Bückt sich, zieht erst den einen, dann den anderen Stutzen hoch (die Hüfte geht über joy.js DIP mit).
+    const k = smooth(0, 0.35, g) - smooth(1.7, 2, g), right = g < 1, u = smooth(0.35, 0.85, right ? g : g - 0.8);
+    bn.spine.rotation.x += SOCK.lean * k;
+    bn.spine.rotation.y += SOCK.turn * (2 * smooth(0.85, 1.15, g) - 1) * k;
+    bn.head.rotation.x -= 0.1 * k;
+    const pull = mix3(SOCK.low, SOCK.high, u), w = smooth(0.95, 1.15, g); // Wechsel der Seiten
+    armTo(bn, 'R', ...(right ? pull : mix3(SOCK.high, SOCK.knee, w)), k);
+    armTo(bn, 'L', ...(right ? SOCK.knee : mix3(SOCK.knee, pull, w)), k);
+  },
+  trikot(st, g) {
+    const { bn } = st;
+    // Trikot in die Hose: beide Hände vorn am Bund, stopfen im Wechsel, der Kopf schaut runter.
+    for (const [s, ph] of [['L', 0], ['R', Math.PI]]) {
+      const a = mix3(WAIST, WAIST_IN, 0.5 + 0.5 * Math.sin(g * 9 + ph));
+      arm(bn, s, a[0], a[1], a[2]);
+    }
+    bn.head.rotation.x += 0.35;
+  },
+  zupfen(st, g) {
+    const { bn } = st;
+    // Luft ans Trikot: rechte Hand am Kragen, zieht dreimal nach vorn.
+    const a = mix3(COLLAR, COLLAR_OUT, 0.5 - 0.5 * Math.cos(g * 13));
+    arm(bn, 'R', a[0], a[1], a[2]);
+    bn.head.rotation.x -= 0.1;
+  },
+  schweiss(st, g) {
+    const { bn } = st;
+    // Mit dem Unterarm über die Stirn, von innen nach außen.
+    const a = mix3(BROW, BROW_OUT, smooth(0.3, 1, g));
+    arm(bn, 'R', a[0], a[1], a[2]);
+    bn.head.rotation.x += 0.12;
+  },
+  handschlag(st, g) {
+    const { bn } = st;
+    // Handschlag nach dem Spiel (render/handshake.js): rechte Hand (Knochen L) nach vorn, dreimal schütteln, kurzer Blick auf die Hände.
+    const k = smooth(0, 0.3, g), r = 0.1 * Math.sin((g - 0.35) * 17) * smooth(0.3, 0.45, g) * (1 - smooth(0.95, 1.1, g));
+    armTo(bn, 'L', HAND[0] + r, HAND[1], HAND[2] - r * 0.5, k);
+    bn.spine.rotation.x += 0.07 * k;
+    bn.head.rotation.x += 0.1 * k * (1 - smooth(0.5, 0.8, g));
+  },
+  reiben(st, g) {
+    const { bn } = st;
+    // Kalt: Hände vor der Brust reiben, dann hineinhauchen.
+    const k = smooth(1, 1.25, g), r = 0.09 * Math.sin(g * 22) * (1 - k);
+    const a = mix3(RUB, BLOW, k);
+    arm(bn, 'L', a[0] + r, a[1], a[2]);
+    arm(bn, 'R', a[0] - r, a[1], a[2]);
+    bn.head.rotation.x += 0.2 * k;
+    bn.spine.rotation.x += 0.06;
+  },
+  nacken(st, g) {
+    const { bn } = st;
+    // Nacken lockern: eine Hand am Hals, der Kopf rollt.
+    arm(bn, 'R', ...NECK);
+    bn.head.rotation.z += 0.32 * Math.sin(g * 3.5);
+    bn.head.rotation.x += 0.18 * Math.cos(g * 3.5);
+  },
+  puste(st, g) {
+    const { bn } = st;
+    // Ausgepumpt: Hände auf die Knie, der Rücken hebt und senkt sich mit dem Atem.
+    const k = smooth(0, 0.4, g);
+    bn.spine.rotation.x += (KNEES.lean + 0.05 * Math.sin(g * 6)) * k;
+    bn.head.rotation.x -= 0.25 * k;
+    armTo(bn, 'L', ...KNEES.arm, k);
+    armTo(bn, 'R', ...KNEES.arm, k);
+    st.face = 'exhausted';
   },
   dehnenL(st, g) {
     const { bn, gesture } = st;
