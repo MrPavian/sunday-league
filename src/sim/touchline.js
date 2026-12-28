@@ -383,4 +383,5 @@ function cardDecision(tl, card) {
   };
 }
 
-export const mentalityLabel = (m) => MENTALITIES[m.mentality ?? 'normal'];
+// createMatch setzt m.mentality auf true (Schalter), erst eine Ansage macht daraus eine Ausrichtung.
+export const mentalityLabel = (m) => MENTALITIES[m.mentality] ?? MENTALITIES.normal;
