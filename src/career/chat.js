@@ -4,8 +4,8 @@
 // viele Varianten es gibt – mehr Varianten ändern nur den Text, nie Geld, Stimmung oder Tabellen.
 import { tr } from '../core/i18n.js';
 
-export const SHIFT_JOBS = ['Pflegekraft', 'Schichtarbeiter', 'Busfahrer', 'Bäcker', 'Lagerist', 'Paketbote'];
-export const TRAVEL_JOBS = ['Elektriker', 'Dachdecker', 'Versicherungsmakler', 'IT-Admin'];
+export const SHIFT_JOBS = ['Pflegekraft', 'Schichtarbeiter', 'Busfahrer', 'Bäcker', 'Lagerist', 'Paketbote', 'Altenpfleger'];
+export const TRAVEL_JOBS = ['Elektriker', 'Dachdecker', 'Versicherungsmakler', 'IT-Admin', 'Pilot', 'Binnenschiffer'];
 
 export const YES = tr(
   [

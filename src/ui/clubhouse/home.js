@@ -43,7 +43,7 @@ import { humanTie, pokalClub, pokalDue, pokalWonNow, POKALE, pokalOf, pokalWhen,
 import { countryName, euroMoney, firstLegOf } from '../../career/europa.js';
 import { levelName } from '../../career/bundespokal.js';
 import { MATCH } from '../../sim/match.js';
-import { coachAway, coachMode, energyLabel, isPresident, patienceLabel, standInName } from '../../career/personal.js';
+import { coachAway, coachMode, energyLabel, isPresident, patienceLabel, standInName, startedAsPresident } from '../../career/personal.js';
 import { PITCHES } from '../../sim/pitch.js';
 import { FIT_LOW, fitnessOf, fitnessPct } from '../../career/fitness.js';
 
@@ -174,7 +174,7 @@ export const homeScreens = {
       w.event && w.event.choice === null ? tr('In der Gruppe wartet eine Entscheidung auf dich.', 'A decision is waiting for you in the group chat.') : '',
       w.postponed ? `${tr(`Platzsperre: Das Spiel wird am ${nachholLabel(c)} nachgeholt (weniger Zuschauer, mehr Absagen).`, `Pitch closed: the game is replayed on ${nachholLabel(c)} (fewer spectators, more drop-outs).`)} ${button(tr('Trotzdem spielen', 'Play anyway'), { action: 'playAnyway' })}` : '',
       count('yes') < venue.format ? tr('Zu wenige Zusagen – es hilft jemand aus dem Bekanntenkreis aus.', 'Not enough players – someone from a mate\'s circle will help out.') : '',
-      vacant(c) ? tr('Trainerstelle vakant – im Präsidium einen neuen Trainer verpflichten.', 'Manager post vacant – hire a new manager from the president\'s office.') : '',
+      vacant(c) ? `${tr('Trainerstelle vakant – der Kapitän stellt auf.', 'Manager post vacant – the captain picks the team.')} ${button(tr('Trainer einstellen', 'Hire a manager'), { action: 'hireCoach' })}` : '',
       deepGround(w.weather, venue.surface.id) ? tr('Tiefer Boden: Der Ball bleibt im Matsch hängen, das Laufen kostet mehr Kraft.', 'Heavy pitch: the ball sticks in the mud, running costs more energy.') : '',
       injuredNote(c, club),
       unfitNote(c, club),
@@ -507,7 +507,7 @@ export const homeScreens = {
     const away = (f.away ?? []).map((o) => `<button class="successor" data-action="takeOver" data-value="${o.id}" data-testid="take-over-away"><b>${o.name}</b><small>${tr(`${leagueTitle(c, o.level)} · eine Liga tiefer · Startkasse ${startCash(o.level).toLocaleString('de-DE')} €`, `${leagueTitle(c, o.level)} · one league down · starting kitty €${startCash(o.level).toLocaleString('en-GB')}`)}</small></button>`).join('');
     return `<div class="fixture-card" data-testid="fired"><p class="label">${f.reason === 'president' ? tr('Abgewählt', 'Voted out') : tr('Entlassen', 'Sacked')}</p>
       <h3>${tr('Wie geht es weiter?', 'What next?')}</h3>
-      <p>${tr(`Diese Vereine aus der ${leagueTitle(c, c.level ?? 1)} wollen dich als Trainer. Du übernimmst Kader, Tabellenplatz und Spielplan – Kasse, Anlage und Sponsoren fangen neu an.`, `These clubs from the ${leagueTitle(c, c.level ?? 1)} want you as manager. You take over their squad, league position and fixtures – kitty, grounds and sponsors start afresh.`)}</p>
+      <p>${tr(`Diese Vereine aus der ${leagueTitle(c, c.level ?? 1)} wollen dich als ${startedAsPresident(c) ? 'Präsidenten' : 'Trainer'}. Du übernimmst Kader, Tabellenplatz und Spielplan – Kasse, Anlage und Sponsoren fangen neu an.`, `These clubs from the ${leagueTitle(c, c.level ?? 1)} want you as ${startedAsPresident(c) ? 'president' : 'manager'}. You take over their squad, league position and fixtures – kitty, grounds and sponsors start afresh.`)}</p>
       ${away ? `<p class="t-2">${tr('Aus der Liga darunter ruft auch einer an: Dort bekommst du einen neuen Kader und einen neuen Spielplan.', 'A club from the league below has called too: there you get a new squad and new fixtures.')}</p>` : ''}
       <div class="ui-stack">${offers}${away}</div></div>`;
   },

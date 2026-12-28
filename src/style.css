@@ -546,6 +546,7 @@ body.in-menu .edge { display: none; }
 .creator input:focus-visible { outline: 2px solid var(--accent); }
 .creator input[type='number'] { width: 70px; }
 .creator .choice { display: flex; flex-wrap: wrap; gap: 6px; }
+.creator .hint { margin: 0; font-size: 13px; opacity: 0.85; }
 .creator .child-row { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
 .creator .child-row label { flex: 0 0 auto; }
 .creator .child-row input:first-child { flex: 1 1 120px; }

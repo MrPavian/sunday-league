@@ -1,6 +1,7 @@
 import { DIFFICULTIES, difficultyDesc, difficultyName } from '../career/difficulty.js';
 import { tr } from '../core/i18n.js';
 import { HAIR_COLORS, jobKey, jobName, PROFESSIONS, SKIN_TONES } from '../data/names.js';
+import { CLUB_PERKS, clubPerk, jobPerk } from '../data/jobs.js';
 import { TRAITS } from '../data/traits.js';
 import { createCoachPlayer, RELATIONS, STYLES } from '../career/personal.js';
 import { POSITIONS } from '../sim/generator.js';
@@ -22,14 +23,14 @@ const BOOTS = tr(
 const PREVIEW_KIT = { shirt: 0xf2efe6, shorts: 0x1c1c1c, socks: 0xf2efe6, pattern: 'uni' };
 
 const ATTR_LABELS = tr({ pace: 'Tempo', stamina: 'Ausdauer', technique: 'Technik', passing: 'Passen', shooting: 'Schuss', tackling: 'Zweikampf', heading: 'Kopfball', keeping: 'Torwart', strength: 'Körper' }, { pace: 'Pace', stamina: 'Stamina', technique: 'Technique', passing: 'Passing', shooting: 'Shooting', tackling: 'Tackling', heading: 'Heading', keeping: 'Goalkeeping', strength: 'Strength' });
-const JOBS = [...PROFESSIONS.filter((j) => !j.startsWith('Azubi') && !j.startsWith('Student')), 'Mechatroniker', 'Polizist', 'Koch', 'Landschaftsgärtner', 'Erzieher', 'Vertriebler'];
+const JOBS = PROFESSIONS.filter((j) => !j.startsWith('Azubi') && !j.startsWith('Student')).sort((a, b) => jobName(a).localeCompare(jobName(b)));
 
 // Neue Karriere: Du legst deinen Spielertrainer selbst an.
 export class CoachCreator {
   constructor(root) {
     this.root = root;
     this.data = {
-      mode: 'player', // 'player' = Spielertrainer, 'coachOnly' = Nur Trainer (keine eigene Spielerfigur im Kader)
+      mode: 'player', // 'player' = Spielertrainer, 'coachOnly' = Trainer, 'president' = Präsident (beide ohne eigene Spielerfigur im Kader)
       first: '',
       last: '',
       age: 32,
@@ -72,6 +73,19 @@ export class CoachCreator {
       this.data.children[Number(i)][key] = key === 'age' ? Number(t.value) : t.value;
     } else this.data[f] = t.value;
     if (f === 'age' || f.startsWith('child-')) this.renderPreview();
+    if (f === 'profession') this.root.querySelector('#cc-job-info').innerHTML = this.jobInfo();
+  }
+
+  // Was der eingetippte Beruf bringt: im Verein immer, auf dem Platz nur, wer selbst spielt.
+  jobInfo() {
+    const job = jobKey(this.data.profession);
+    const club = clubPerk(job);
+    const perk = this.data.mode === 'player' ? jobPerk(job) : null;
+    const own = perk?.medic || perk?.mood ? null : perk; // steht schon als Hilfe für den Verein da
+    const lines = [club && `<b>${tr('Im Verein', 'At the club')}:</b> ${CLUB_PERKS[club].label}`, own && `<b>${tr('Auf dem Platz', 'On the pitch')}:</b> ${own.label}`].filter(Boolean);
+    if (lines.length) return lines.join('<br>');
+    if (job?.trim()) return tr('Dieser Beruf bringt keinen Vorteil – und keinen Nachteil.', 'This job brings no advantage – and no disadvantage.');
+    return tr('Viele Berufe helfen dem Verein, zum Beispiel Ergotherapeut, Sozialarbeiter oder Elektriker.', 'Many jobs help the club, for example occupational therapist, social worker or electrician.');
   }
 
   onClick(e) {
@@ -80,8 +94,8 @@ export class CoachCreator {
     const { action, value } = t.dataset;
     const d = this.data;
     if (action === 'startMode') {
-      d.mode = value === 'coachOnly' ? 'coachOnly' : 'player';
-      d.age = Math.max(d.mode === 'coachOnly' ? 25 : 18, Math.min(d.mode === 'coachOnly' ? 70 : 55, d.age)); // Spielertrainer 18–55, Nur Trainer 25–70
+      d.mode = value;
+      d.age = Math.max(d.mode === 'player' ? 18 : 25, Math.min(d.mode === 'player' ? 55 : 70, d.age)); // Spielertrainer 18–55, Trainer und Präsident 25–70
     } else if (action === 'style') d.style = value;
     else if (action === 'relation') d.relation = value;
     else if (action === 'careerLevel') d.difficulty = value;
@@ -126,10 +140,12 @@ export class CoachCreator {
       .join('');
     const swatch = (action, colors, current) =>
       colors.map((col) => `<button type="button" class="swatch ${current === col ? 'on' : ''}" style="background:${hex(col)}" data-action="${action}" data-value="${col}" aria-label="${tr('Farbe', 'Colour')}"></button>`).join('');
-    const only = d.mode === 'coachOnly';
+    const only = d.mode !== 'player';
+    const pres = d.mode === 'president';
     const modes = `<div class="styles modes" role="group" aria-label="${tr('Startmodus', 'Start mode')}">
         <button type="button" class="style ${!only ? 'on' : ''}" data-action="startMode" data-value="player" aria-pressed="${!only}"><b>${tr('Spielertrainer', 'Player-manager')}</b><span>${tr('Du stehst selbst im Kader (von der KI gesteuert) – mit Karriereende, Kindern und Nachfolge.', 'You are in the squad yourself (AI-controlled) – with career end, children and succession.')}</span></button>
-        <button type="button" class="style ${only ? 'on' : ''}" data-action="startMode" data-value="coachOnly" aria-pressed="${only}"><b>${tr('Nur Trainer', 'Manager only')}</b><span>${tr('Du stehst nur an der Seitenlinie. Keine eigene Spielerfigur im Kader, keine Einsätze.', 'You only stand on the touchline. No player figure of your own in the squad, no appearances.')}</span></button>
+        <button type="button" class="style ${only && !pres ? 'on' : ''}" data-action="startMode" data-value="coachOnly" aria-pressed="${only && !pres}"><b>${tr('Nur Trainer', 'Manager only')}</b><span>${tr('Du stehst nur an der Seitenlinie. Keine eigene Spielerfigur im Kader, keine Einsätze.', 'You only stand on the touchline. No player figure of your own in the squad, no appearances.')}</span></button>
+        ${this.successor ? '' : `<button type="button" class="style ${pres ? 'on' : ''}" data-action="startMode" data-value="president" aria-pressed="${pres}"><b>${tr('Präsident', 'President')}</b><span>${tr('Du entscheidest über Geld, Ausbau, Sponsoren und Saisonziele und stellst den Trainer ein. Aufstellung und Taktik macht er, du schaust von der Tribüne zu.', 'You decide on money, expansion, sponsors and season targets and hire the manager. He picks the team and the tactics, you watch from the stand.')}</span></button>`}
       </div>`;
     const children = d.children
       .map(
@@ -147,8 +163,8 @@ export class CoachCreator {
     const keep = [this.root.scrollTop, panel?.scrollTop ?? 0, document.scrollingElement?.scrollTop ?? 0];
     this.root.innerHTML = `
       <div class="club-panel creator">
-        <h2>${this.successor ? tr('Der neue Trainer', 'The new manager') : only ? tr('Dein Trainer', 'Your manager') : tr('Dein Spielertrainer', 'Your player-manager')}</h2>
-        <p class="lead">${this.successor ? (only ? tr(`Eine neue Ära beim ${this.successor}. Der Neue steht nur an der Seitenlinie.`, `A new era at ${this.successor}. The new manager stays on the touchline.`) : tr(`Eine neue Ära beim ${this.successor}. Bis 45 spielt der Neue selbst mit.`, `A new era at ${this.successor}. Up to 45, the new manager plays too.`)) : only ? tr('Du trainierst einen Freizeitverein von der Seitenlinie – ohne selbst zu spielen. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club from the touchline – without playing yourself. You choose the club name, kit and crest right after this.') : tr('Du trainierst einen Freizeitverein – und stehst selbst mit auf dem Platz. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club – and play in the team yourself. You choose the club name, kit and crest right after this.')}</p>
+        <h2>${this.successor ? tr('Der neue Trainer', 'The new manager') : pres ? tr('Dein Präsident', 'Your president') : only ? tr('Dein Trainer', 'Your manager') : tr('Dein Spielertrainer', 'Your player-manager')}</h2>
+        <p class="lead">${this.successor ? (only ? tr(`Eine neue Ära beim ${this.successor}. Der Neue steht nur an der Seitenlinie.`, `A new era at ${this.successor}. The new manager stays on the touchline.`) : tr(`Eine neue Ära beim ${this.successor}. Bis 45 spielt der Neue selbst mit.`, `A new era at ${this.successor}. Up to 45, the new manager plays too.`)) : pres ? tr('Du führst einen Freizeitverein vom Präsidium aus. Name, Trikot und Wappen legst du gleich danach fest, dann stellst du den ersten Trainer ein.', 'You run a recreational club from the president\'s office. You choose the name, kit and crest right after this, then you hire the first manager.') : only ? tr('Du trainierst einen Freizeitverein von der Seitenlinie – ohne selbst zu spielen. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club from the touchline – without playing yourself. You choose the club name, kit and crest right after this.') : tr('Du trainierst einen Freizeitverein – und stehst selbst mit auf dem Platz. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club – and play in the team yourself. You choose the club name, kit and crest right after this.')}</p>
         <h4>${tr('Wie willst du starten?', 'How do you want to start?')}</h4>
         ${modes}
         ${this.successor ? '' : `<h4>${tr('Schwierigkeit', 'Difficulty')} <small>– ${tr('später unter Verein → Du umstellbar', 'can be changed later under Club → Me')}</small></h4>
@@ -164,6 +180,7 @@ export class CoachCreator {
               <label>${tr('Beruf', 'Job')} <input id="cc-job" data-field="profession" value="${esc(d.profession)}" list="cc-jobs" maxlength="28" placeholder="${tr('z. B. Elektriker', 'e.g. electrician')}"></label>
               <datalist id="cc-jobs">${JOBS.map((j) => `<option value="${esc(jobName(j))}">`).join('')}</datalist>
             </div>
+            <p class="hint" id="cc-job-info" aria-live="polite">${this.jobInfo()}</p>
             <h4>${tr('Beziehung', 'Relationship')}</h4>
             <div class="choice">${relations}</div>
             <h4>${tr('Kinder <small>– Söhne kommen mit 16 in die A-Jugend, Töchter ins Frauenteam</small>', 'Children <small>– sons join the U19s at 16, daughters the women\'s team</small>')}</h4>
@@ -211,8 +228,9 @@ export class CoachCreator {
     // Figur wie im Spiel (render/figurePreview.js); ohne WebGL nur das Porträt.
     const fig = figurePreviewURL(d.look, PREVIEW_KIT);
     const figure = fig ? `<img class="cc-figure" src="${fig}" width="120" height="180" alt="${tr('Vorschau deiner Figur', 'Preview of your figure')}">` : '';
-    if (d.mode === 'coachOnly') {
-      el.innerHTML = `${figure}<div class="portrait-row">${portraitSVG(d.look, { size: 72, label: tr('Dein Trainer', 'Your manager') })}<div><p><b>${esc(`${d.first || tr('Du', 'You')} ${d.last}`.trim())}</b> · ${d.age}${tr(' J.', ' yrs')}</p><p class="empty">${tr('Als Trainer zählt kein Spielerwert – nur wie du aussiehst und wen du an der Linie spielen lässt.', 'As a manager there is no player rating – only how you look and who you let play.')}</p></div></div>`;
+    if (d.mode !== 'player') {
+      const pres = d.mode === 'president';
+      el.innerHTML = `${figure}<div class="portrait-row">${portraitSVG(d.look, { size: 72, label: pres ? tr('Dein Präsident', 'Your president') : tr('Dein Trainer', 'Your manager') })}<div><p><b>${esc(`${d.first || tr('Du', 'You')} ${d.last}`.trim())}</b> · ${d.age}${tr(' J.', ' yrs')}</p><p class="empty">${pres ? tr('Als Präsident zählt kein Spielerwert – nur wie du aussiehst und wen du als Trainer holst.', 'As a president there is no player rating – only how you look and who you hire as manager.') : tr('Als Trainer zählt kein Spielerwert – nur wie du aussiehst und wen du an der Linie spielen lässt.', 'As a manager there is no player rating – only how you look and who you let play.')}</p></div></div>`;
       return;
     }
     const p = createCoachPlayer({ ...d, first: d.first || tr('Du', 'You'), last: d.last }, this.seed);

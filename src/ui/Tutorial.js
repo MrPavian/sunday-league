@@ -5,24 +5,26 @@
 //           Halbzeit); solange ein Hinweis offen ist, steht das Spiel.
 // Der Stand liegt im Spielstand (career.tutorial), damit er Neustarts übersteht.
 import { tr } from '../core/i18n.js';
+import { isPresident } from '../career/personal.js';
 import { kbdNote } from './ds.js';
 
-export const CLUB_STEPS = () => [
+// Im Präsidium (ROADMAP 78) macht der eingestellte Trainer Aufstellung und Taktik: andere Worte, dieselben Ziele.
+export const CLUB_STEPS = (c = {}) => [
   { id: 'hub', tab: 'home', target: '.hub-match', title: tr('Willkommen im Vereinsheim', 'Welcome to the clubhouse'), text: tr('Hier unter „Heute“ siehst du die Woche: den nächsten Gegner, was ansteht – und unten den Anpfiff. Jede Woche endet mit dem Spiel.', 'Under "Today" you see the week: the next opponent, what needs doing – and the kick-off at the bottom. Every week ends with the match.') },
   { id: 'chat', tab: 'chat', target: '.club-rail [data-value="phone"]', title: tr('Handy: die Chatgruppe', 'Phone: the group chat'), text: tr('Hier sagen die Spieler für Sonntag zu oder ab. Manchmal wartet eine Entscheidung – die rote Zahl zeigt sie an.', 'This is where players say yes or no for Sunday. Sometimes a decision is waiting – the red number shows it.') },
-  { id: 'lineup', tab: 'lineup', target: '.club-rail [data-value="team"]', title: tr('Mannschaft: Aufstellung', 'Squad: line-up'), text: tr('Wer spielt, wer sitzt draußen? Tippe einen Spieler an und dann den Platz, auf den er soll.', 'Who plays, who sits out? Tap a player and then the spot he should go to.') },
-  { id: 'tactic', tab: 'lineup', part: 'tactic', target: '[data-part="tactic"] .teams-head', title: tr('Taktik', 'Tactics'), text: tr('System, Spielstil und Spielplan. Passt der Stil nicht zur Mannschaft, zeigt es dir die Anzeige.', 'Formation, playing style and game plan. If the style does not suit the team, the indicator tells you.') },
+  { id: 'lineup', tab: 'lineup', target: '.club-rail [data-value="team"]', title: tr('Mannschaft: Aufstellung', 'Squad: line-up'), text: isPresident(c) ? tr('Wer spielt, entscheidet dein Trainer. Hier siehst du, wen er aufstellt.', 'Your manager decides who plays. Here you see who he picks.') : tr('Wer spielt, wer sitzt draußen? Tippe einen Spieler an und dann den Platz, auf den er soll.', 'Who plays, who sits out? Tap a player and then the spot he should go to.') },
+  { id: 'tactic', tab: 'lineup', part: 'tactic', target: '[data-part="tactic"] .teams-head', title: tr('Taktik', 'Tactics'), text: isPresident(c) ? tr('System und Spielstil legt dein Trainer fest. Passt dir das nicht, brauchst du einen anderen Trainer.', 'Your manager sets the formation and playing style. If you do not like it, you need a different manager.') : tr('System, Spielstil und Spielplan. Passt der Stil nicht zur Mannschaft, zeigt es dir die Anzeige.', 'Formation, playing style and game plan. If the style does not suit the team, the indicator tells you.') },
   { id: 'training', tab: 'training', target: '[data-action="tab"][data-value="training"]', title: tr('Training', 'Training'), text: tr('Trainingsplan und Übungen. Jede Woche hast du nur ein paar Aktionen – überleg, wofür.', 'Training plan and drills. You only have a few actions each week – choose wisely.') },
   { id: 'transfers', tab: 'transfers', target: '[data-action="tab"][data-value="transfers"]', title: tr('Transfers', 'Transfers'), text: tr('Neue Spieler über die Gerüchteküche und die Suche. Unter „Teams“ findest du Jugend, Frauen und Alte Herren.', 'New players via the rumour mill and the search. Under "Teams" you find the youth, women and old boys.') },
   { id: 'season', tab: 'table', target: '.club-rail [data-value="season"]', title: tr('Saison', 'Season'), text: tr('Tabelle, Spielplan und Turniere. Das Saisonziel des Vorstands steht oben.', 'Table, fixtures and tournaments. The board\'s season target is at the top.') },
   { id: 'cash', tab: 'cash', target: '.club-rail [data-value="club"]', title: tr('Verein: Kasse', 'Club: kitty'), text: tr('Einnahmen, Ausgaben, Sponsoren. Ohne Geld kein Ausbau – und keine Fahrt zum Saisonabschluss.', 'Income, spending, sponsors. No money, no upgrades – and no end-of-season trip.') },
   { id: 'anlage', tab: 'cash', part: 'anlage', target: '[data-part="anlage"] .teams-head', title: tr('Anlage', 'Grounds'), text: tr('Platz pflegen und ausbauen: Duschen, Tribüne, Trainingsplätze, Medizin und mehr. Jeder Ausbau wirkt auf etwas Bestimmtes.', 'Look after the pitch and expand: showers, stands, training pitches, medical and more. Each upgrade affects something specific.') },
   { id: 'pub', tab: 'pub', target: '.club-rail [data-value="pub"]', title: tr('Kneipe', 'Pub'), text: tr('Am Stammtisch hörst du, was im Ort geredet wird – und manchmal wird hier ein Spieler überredet.', 'At the regulars\' table you hear what the town is saying – and sometimes a player gets talked round here.') },
-  { id: 'go', tab: 'home', target: '.coach-play', title: tr('Anpfiff', 'Kick-off'), text: tr('Bereit? Mit „Anpfiff – an der Seitenlinie“ stehst du beim Spiel am Rand. Das Tutorial findest du jederzeit in den Einstellungen wieder.', 'Ready? With "Kick-off – on the touchline" you stand at the side of the pitch. You can restart the tutorial any time in the settings.') },
+  { id: 'go', tab: 'home', target: '.coach-play', title: tr('Anpfiff', 'Kick-off'), text: isPresident(c) ? tr('Bereit? Du schaust von der Tribüne zu, an der Linie steht dein Trainer. Das Präsidium findest du unter Verein → Du, das Tutorial jederzeit in den Einstellungen.', 'Ready? You watch from the stand, your manager is on the touchline. You find the president\'s office under Club → Me, and the tutorial any time in the settings.') : tr('Bereit? Mit „Anpfiff – an der Seitenlinie“ stehst du beim Spiel am Rand. Das Tutorial findest du jederzeit in den Einstellungen wieder.', 'Ready? With "Kick-off – on the touchline" you stand at the side of the pitch. You can restart the tutorial any time in the settings.') },
 ];
 
 // Angebot nach der Gründung (ohne Ziel: Blase in der Mitte).
-export const OFFER_STEP = () => ({ id: 'offer', target: null, title: tr('Kurze Führung gefällig?', 'Fancy a quick tour?'), text: tr('Erst ein Rundgang durchs Vereinsheim, dann Hinweise beim ersten Spiel an der Seitenlinie. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'First a walk through the clubhouse, then tips during your first match on the touchline. You can stop any time and restart it later in the settings.') });
+export const OFFER_STEP = (c = {}) => ({ id: 'offer', target: null, title: tr('Kurze Führung gefällig?', 'Fancy a quick tour?'), text: isPresident(c) ? tr('Ein Rundgang durchs Vereinsheim. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'A walk through the clubhouse. You can stop any time and restart it later in the settings.') : tr('Erst ein Rundgang durchs Vereinsheim, dann Hinweise beim ersten Spiel an der Seitenlinie. Jederzeit abbrechbar und später in den Einstellungen neu startbar.', 'First a walk through the clubhouse, then tips during your first match on the touchline. You can stop any time and restart it later in the settings.') });
 
 // m = laufendes Spiel. when: Ab wann der Hinweis kommt (der Reihe nach).
 export const MATCH_STEPS = () => [
@@ -37,7 +39,7 @@ export const MATCH_STEPS = () => [
 export const tutorialState = (c) => c?.tutorial ?? null;
 // Beim Karrierestart gefragt oder in den Einstellungen neu gestartet: beide Teile von vorn.
 export function startTutorial(c) {
-  c.tutorial = { club: 0, match: 0 };
+  c.tutorial = { club: 0, match: isPresident(c) ? 'done' : 0 }; // die Hinweise beim Spiel gelten für die Seitenlinie
   return c.tutorial;
 }
 export function stopTutorial(c, part = null) {

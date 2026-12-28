@@ -6,6 +6,27 @@ Was sich in Sunday League geändert hat – neueste Lieferung oben, in normaler 
 Die jüngsten Wochen stehen ausführlich da, die frühen Tage des Spiels (25. September bis 6. Oktober) kompakt.
 Im Spiel findest du dieselben Highlights unter **Einstellungen → Was ist neu**.
 
+## 2026-12-28-1 – Als Präsident starten, neue Berufe und eine Spielerwelt, die älter wird
+
+### Neu
+- **Als Präsident starten:** dritte Rolle beim Anlegen der Karriere neben Spielertrainer und Trainer; der erste Trainer kostet kein Handgeld.
+- **35 neue Berufe** (data/names.js, data/jobs.js), 27 davon mit Vorteil auf dem Platz; Spieler neuer Karrieren können sie haben (Namensauflage 11/12), alte Spielstände bleiben gleich. Der Beruf der eigenen Figur hilft dem Verein, in jeder Rolle: Verletzte schneller zurück, bessere Stimmung, 3 % mehr von den Sponsoren, Ausbauten 5 % günstiger oder eine schnellere A-Jugend.
+- **Spielerwelt erneuert sich** (career/renewal.js): Wer das Höchstalter seiner Klasse überschreitet, hört auf, ein Jüngerer rückt nach. Wer zum eigenen Verein gehört oder gehörte, bleibt derselbe Mensch; alte Spielstände wechseln im nächsten Sommer.
+- **Rasenheizung** wirkt im Spiel (career/weather.js, career/platz.js): kein Schnee und kein Frost auf dem Spielfeld – im eigenen Verein, wenn gebaut, bei Gegnern ab der 2. Liga.
+
+### Geändert
+- **Schnee** (career/weather.js `SNOW_DRAIN`, `SNOW_PASS`): Laufen kostet 15 % mehr Kraft, Pässe geraten öfter zu kurz.
+- **Nasser Boden** (sim/incidents.js `wetSurface`): Der Platz wird nicht mehr holpriger, und Pässe kommen schneller an als gedacht. Auf dem Großfeld fallen bei Regen wieder so viele Tore wie im Trockenen (gemessen 2,3 statt 1,8 je Spiel, trocken 2,4).
+- **Pfützen** nur noch auf Parkplatz, Hinterhof, Park, Asche und Rasenplatz.
+- **Profis** ab der 3. Liga sagen rund 1 % der Wochen ab statt 14–22 % und aus anderen Gründen als in der Kreisliga.
+- **Trainerbefehle** auf kleinen Plätzen: „Zentrum zumachen“ sanfter, „Nach außen lenken“ erst im 11 gegen 11.
+
+### Behoben
+- Die **Gerüchteküche** nannte zu niedrige Stärken; **Rohdiamanten** kamen in höheren Ligen viel zu oft.
+- Der **Saisonwechsel** konnte abbrechen, wenn ein Spieler des Relegationsgegners in der eigenen A-Jugend stand; Meldungen vor der Winterpause gingen verloren.
+- **Anzeige:** abgeschnittene Namen auf Kaderkarten, „undefined“ im Liveticker, überlaufende Zeitung im Hochformat, verdeckte Beschriftung auf der Taktiktafel; Bedienhilfen verbessert (Kontrast, Knopfgröße, Tastatur).
+- Alles aus dem Master-Test: docs/MASTERTEST-02-ERGEBNIS.md.
+
 ## 2026-12-27-1 – Kameraregie, Ton im Raum, Schiedsrichter im Team und echterer Fußball auf dem Großfeld
 
 ### Neu

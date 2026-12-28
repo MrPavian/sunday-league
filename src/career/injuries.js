@@ -9,7 +9,7 @@ import { book } from './finances.js';
 import { humanClub, MIN_SQUAD, playerOf } from './career.js';
 import { adjustForm, adjustMood } from './events.js';
 import { first, outcome } from './outcomes.js';
-import { isCoach } from './personal.js';
+import { coachPerk, isCoach } from './personal.js';
 import { chronicle } from './sagas.js';
 import { roleName } from './youth.js';
 import { FIT_LOW } from './fitness.js';
@@ -42,8 +42,8 @@ export function rollInjuries(c, prepared, fixtureRound = c.round) {
   const rng = createRng((c.seed * 613 + c.season * 97 + fixtureRound * 13 + 7) >>> 0);
   const news = [];
   const players = [...m.players, ...m.bench.flat(), ...(m.sentOff ?? [])];
-  // Physio, Sanitäter & Co. im Kader: Verletzte sind ein Viertel schneller zurück.
-  const medic = humanClub(c).squad.some((idx) => jobPerk(playerOf(c, idx)?.profession)?.medic);
+  // Physio, Sanitäter & Co. im Kader oder als eigene Figur: Verletzte sind ein Viertel schneller zurück.
+  const medic = humanClub(c).squad.some((idx) => jobPerk(playerOf(c, idx)?.profession)?.medic) || coachPerk(c) === 'heilung';
   for (const p of players) {
     const rec = c.players[p.poolIndex];
     const st = m.stats.players[p.id];

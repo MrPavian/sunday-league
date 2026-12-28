@@ -8,7 +8,8 @@ import { adjustMood } from './events.js';
 import { book } from './finances.js';
 import { isDormant, payUpkeep } from './debt.js';
 import { first, outcome, sitOut } from './outcomes.js';
-import { isCoach } from './personal.js';
+import { coachPerk, isCoach } from './personal.js';
+import { CLUB_PERKS } from '../data/jobs.js';
 import { chronicle } from './sagas.js';
 import { hasGround, landOk, landState } from './platz.js';
 
@@ -155,7 +156,7 @@ export const injuryWeeksMul = (c) => mulOf(c, [['behandlungsraum', 0.9], ['physi
 // Erholung je Woche (fitness.js, zusätzlich zum Grundwert 0,12).
 export const recoveryBonus = (c) => (hasFacility(c, 'kraftraum') ? 0.02 : 0) + (hasFacility(c, 'regeneration') ? 0.03 : 0);
 // Sponsoren und Vermarktung (sponsors.js, finances.js).
-export const sponsorMul = (c) => mulOf(c, [['vereinsbuero', 1.05], ['geschaeftsstelle', 1.06], ['marketing', 1.07]]);
+export const sponsorMul = (c) => mulOf(c, [['vereinsbuero', 1.05], ['geschaeftsstelle', 1.06], ['marketing', 1.07]]) * (coachPerk(c) === 'sponsoren' ? CLUB_PERKS.sponsoren.mul : 1);
 // Zuschauer: Parkplatz, Vorplatz, Kartenverkauf.
 export const surroundMul = (c) => mulOf(c, [['parkplatz', 1.04], ['vorplatz', 1.05], ['geschaeftsstelle', 1.03], ['marketing', 1.04]]);
 // Fanshop: Euro je Zuschauer und Heimspiel (Spielwert; in den Profiligen steckt der Fanartikelverkauf schon in der Vermarktung –
@@ -171,7 +172,7 @@ export const trainingRelief = (c) => (hasFacility(c, 'flutlicht') ? 1 : 0);
 export function buildCost(c, id, mode = 'handwerker') {
   const def = FACILITIES[id];
   const permit = def.land && landState(c) !== 'eigen' ? 1.05 : 1;
-  return Math.round((mode === 'einsatz' ? def.cost / 2 : def.cost) * permit);
+  return Math.round((mode === 'einsatz' ? def.cost / 2 : def.cost) * permit * (coachPerk(c) === 'handwerk' ? CLUB_PERKS.handwerk.mul : 1));
 }
 export function buildWeeks(c, id, mode = 'handwerker') {
   const def = FACILITIES[id];

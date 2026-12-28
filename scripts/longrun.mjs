@@ -16,6 +16,8 @@ import { appointCoach, coachApplicants } from '../src/career/president.js';
 import * as OB from '../src/career/oldboys.js';
 // --coachonly: Start als Nur Trainer; --president: nach der ersten Saison zurücktreten und einen Trainer verpflichten (Präsidium, ROADMAP 11.9).
 const COACHONLY = process.argv.includes('--coachonly') || process.argv.includes('--president'), PRESIDENT = process.argv.includes('--president');
+// --startpresident: Karriere vom ersten Tag an als Präsident (ROADMAP 78), Trainer vor dem ersten Spieltag einstellen.
+const STARTPRES = process.argv.includes('--startpresident');
 // --staff=outside: alle freien Ämter per Aushang (Pauschale), --staff=squad: aus dem Kader (umsonst).
 const STAFF = (process.argv.find((a) => a.startsWith('--staff=')) ?? '').split('=')[1] ?? '';
 const SEASONS = +process.argv[2] || 8, seed = +process.argv[3] || 4242;
@@ -108,7 +110,8 @@ function ohCheck(c) {
 }
 if (OLDBOYS) OB.SIM.duration = 240;
 const t0 = Date.now();
-let c = createCareer({ seed, leagueSize: process.argv.includes('--8') ? 8 : 6, coach: COACHONLY ? { first: 'Uwe', last: 'Brandt', age: 44, relation: 'verheiratet', profession: 'Elektriker', style: 'libero', children: [], mode: 'coachOnly' } : null });
+let c = createCareer({ seed, leagueSize: process.argv.includes('--8') ? 8 : 6, coach: COACHONLY || STARTPRES ? { first: 'Uwe', last: 'Brandt', age: 44, relation: 'verheiratet', profession: 'Elektriker', style: 'libero', children: [], mode: STARTPRES ? 'president' : 'coachOnly' } : null });
+if (STARTPRES) { const r = appointCoach(c, coachApplicants(c)[1]); if (!r.ok) throw new Error('hire ' + r.reason); }
 const rng = createRng(seed + 1);
 const seen = new Map(); const dupWeek = []; const perSeason = [];
 let chatMax = 0, errors = [];

@@ -504,7 +504,7 @@ export async function managerOnly(b, shots = process.env.E2E_SHOTS) {
     const p = await page(b, size, { query: '?notitle&debug' });
     await p.click('.career button');
     await p.waitForTimeout(500);
-    ok((await p.$$('#creator [data-action="startMode"]')).length === 2, `${size}: zwei Startmodi fehlen`);
+    ok((await p.$$('#creator [data-action="startMode"]')).length === 3, `${size}: drei Startrollen fehlen`);
     ok(await p.evaluate(() => document.querySelector('#creator [data-action="startMode"][data-value="player"]').getAttribute('aria-pressed') === 'true'), `${size}: Spielertrainer ist nicht Vorgabe`);
     if (shots) await p.screenshot({ path: `${shots}/choice-${size}-player.png` });
     await p.click('#creator [data-action="startMode"][data-value="coachOnly"]');
@@ -531,6 +531,37 @@ export async function managerOnly(b, shots = process.env.E2E_SHOTS) {
     await click(p, '[data-action="tab"][data-value="lineup"]');
     await p.waitForTimeout(300);
     ok((await p.$$('.lp-token')).length >= 4, `${size}: Aufstellung leer`);
+    ok(!p.errors.length, `${size}: Fehler ${p.errors.slice(0, 2).join(' | ')}`);
+    await p.context().close();
+  }
+  return ok.done();
+}
+
+// Karrierestart als Präsident (ROADMAP 78): nach der Gründung gleich drei Bewerber, danach Präsidium und Platz auf der Tribüne.
+export async function presidentStart(b, shots = process.env.E2E_SHOTS) {
+  const ok = checker('Karrierestart als Präsident: Verein gründen, ersten Trainer einstellen, Spiel von der Tribüne');
+  for (const size of ['port', 'land']) {
+    const p = await page(b, size, { query: '?notitle&debug' });
+    await p.click('.career button');
+    await p.waitForTimeout(500);
+    await p.click('#creator [data-action="startMode"][data-value="president"]');
+    await p.waitForTimeout(300);
+    ok(!(await p.$('#creator button.style[data-action="style"]')), `${size}: Spielertyp trotz „Präsident"`);
+    ok(!(await hScroll(p)), `${size}: seitliches Scrollen im Editor`);
+    await p.fill('#cc-first', 'Erika');
+    await p.fill('#cc-last', 'Test');
+    await p.click('#creator [data-action="done"]');
+    await p.waitForTimeout(1500);
+    await click(p, '[data-action="foundClub"]');
+    await p.waitForTimeout(800);
+    ok((await p.$$('.hire [data-action="talk"]')).length === 3, `${size}: nach der Gründung fehlen die drei Bewerber`);
+    if (shots) await p.screenshot({ path: `${shots}/president-${size}.png` });
+    await click(p, '.hire [data-action="talk"]');
+    await click(p, '.hire [data-action="sign"]');
+    await p.waitForTimeout(800);
+    const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('sunday-league:career')));
+    ok(saved.coach.office === 'president' && !!saved.hired?.name, `${size}: kein Präsident oder kein Trainer im Spielstand`);
+    ok(/Tribüne/.test(await p.evaluate(() => document.querySelector('[data-action="onCoach"]')?.textContent ?? '')), `${size}: Knopf „von der Tribüne" fehlt`);
     ok(!p.errors.length, `${size}: Fehler ${p.errors.slice(0, 2).join(' | ')}`);
     await p.context().close();
   }
@@ -1239,6 +1270,7 @@ export async function run() {
   if (!ONLY || ONLY.has('homeViews')) f += await homeViews(b);
   if (!ONLY || ONLY.has('clubSetup')) f += await clubSetup(b);
   if (!ONLY || ONLY.has('managerOnly')) f += await managerOnly(b);
+  if (!ONLY || ONLY.has('presidentStart')) f += await presidentStart(b);
   if (!ONLY || ONLY.has('presidentFlow')) f += await presidentFlow(b);
   if (!ONLY || ONLY.has('eventFold')) f += await eventFold(b);
   if (!ONLY || ONLY.has('saveAtWhistle')) f += await saveAtWhistle(b);

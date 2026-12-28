@@ -25,10 +25,11 @@ import { arenaOf, BRANCHEN, bossOf, cancelCost, goalStatus, goalText, lineOf, re
 import { newWish } from '../../career/sponsorwish.js';
 import { chronicleData, yearOf } from '../../career/sagas.js';
 import { coachPlaying, legacy, eraSummary } from '../../career/legacy.js';
-import { childAge, coachName, familyText, isPresident, STYLES } from '../../career/personal.js';
+import { childAge, coachName, coachPerk, familyText, isPresident, STYLES } from '../../career/personal.js';
 import { hiredAge } from '../../career/president.js';
 import { STYLES as PLAY_STYLES } from '../../sim/tactics.js';
 import { jobName } from '../../data/names.js';
+import { CLUB_PERKS } from '../../data/jobs.js';
 import { POSITIONS } from '../../sim/generator.js';
 import { hex, first, euro } from './shared.js';
 import { bandOf, BANDS, history, officialAssistants, pool, QUIRKS, refereeFor } from '../../career/referees.js';
@@ -86,6 +87,7 @@ export const clubScreens = {
     const profile = k
       ? `<div class="me-card"><h4>${tr('Du', 'You')} – ${isPresident(c) ? tr('Präsident', 'president') : coachPlaying(c) ? tr('Spielertrainer', 'player-manager') : tr('Trainer', 'manager')}${k.generation > 1 ? tr(` <small>(${k.generation}. Trainer-Ära)</small>`, ` <small>(manager era no. ${k.generation})</small>`) : ''}</h4>
           <p><b>${coachName(c)}</b>${me ? ` · ${me.age}${tr(' J.', ' yrs')} · ${jobName(me.profession)}${coachPlaying(c) ? ` · ${POSITIONS[me.position]} · ${tr('Stärke', 'Rating')} ${me.rating}${niveauText(c, me.rating)}` : ''}` : ''}${k.oldBoys ? tr(' · kickt bei den Alten Herren', ' · plays for the old boys') : ''}</p>
+          ${coachPerk(c) ? `<p data-testid="job-club">${tr('Dein Beruf hilft', 'Your job helps')}: ${CLUB_PERKS[coachPerk(c)].label}</p>` : ''}
           ${k.style && (coachPlaying(c) || k.mode !== 'coachOnly') ? `<p>${tr('Spielertyp', 'Player type')}: ${STYLES[k.style]?.name ?? ''}</p>` : ''}
           <p>${k.relation ? familyText(k.relation, k.children ?? []) : k.family}${k.flags.kasse ? tr(' · machst nebenbei die Vereinskasse', ' · also keeping the club accounts') : ''}${k.flags.familyAtGames ? tr(' · die Familie kommt sonntags mit', ' · the family comes along on Sundays') : ''}</p>
           ${(k.children ?? []).length ? `<ul class="plain">${k.children.map((ch) => {

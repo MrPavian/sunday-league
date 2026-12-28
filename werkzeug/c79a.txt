@@ -1,0 +1,9 @@
+ROADMAP 79 a/b/g: Abschied und Verein (ausgeschaltet)
+
+Sterberaten nach Alter aus der amtlichen Sterbetafel 2022/2024, für alle gleich.
+Drei ältere Vereinsmitglieder, Nachruf, Schweigeminute und Trauerflor in 3D,
+Gedenkturnier, Ecke „In Erinnerung“ im Museum, Nachfolge im Amt.
+Schalter LIFEPATHS.on bleibt aus, bis die Texte freigegeben sind.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD

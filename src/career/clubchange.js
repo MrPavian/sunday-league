@@ -14,7 +14,7 @@ import { clubById, humanClub, migrateCareer, proMap, roundRobin, seasonOver, squ
 import { EXTRA_CLUBS, LEAGUES, maxLevel } from './clubs.js';
 import { leagueTitle, localized } from './verband.js';
 import { ensureContracts } from './contracts.js';
-import { isPresident } from './personal.js';
+import { isPresident, startedAsPresident } from './personal.js';
 import { homeUnit } from './finances.js';
 import { facilities } from './facilities.js';
 import { setSeasonGoal } from './board.js';
@@ -68,7 +68,9 @@ function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1
   for (const k of CLUB_FLAGS) delete c.flags?.[k];
   if (c.cpuCoaches) delete c.cpuCoaches[neu.id];
   if (c.coach) {
-    delete c.coach.office; // wieder an der Linie (auch nach der Abwahl als Präsident)
+    // Wer als Präsident begonnen hat, bleibt es auch beim neuen Verein und sucht dort einen Trainer; sonst wieder an die Linie.
+    if (startedAsPresident(c) && isPresident(c)) c.coach.presidentSince = c.season;
+    else delete c.coach.office;
     c.coach.clubSince = c.season;
   }
   c.founded = 1900 + ((c.seed ?? 0) + [...neu.id].reduce((s, ch) => s + ch.charCodeAt(0), 0)) % 110;
@@ -80,7 +82,9 @@ function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1
   const b = board(c);
   Object.assign(b, { trust: TRUST.newClub, warned: false, ultimatum: null, losses: 0, fired: null, votes: b0.votes ?? [] });
   clubChanged(c, oldLevel, reason); // neuer Vertrag, Umzug oder Pendeln (privat.js)
-  chronicle(c, tr(`Neuer Verein: ${neu.name} übernimmt den Trainer von ${old.name}.`, `New club: ${neu.name} take over the manager from ${old.name}.`));
+  chronicle(c, isPresident(c)
+    ? tr(`Neuer Verein: ${neu.name} holt den Präsidenten von ${old.name}.`, `New club: ${neu.name} bring in the president of ${old.name}.`)
+    : tr(`Neuer Verein: ${neu.name} übernimmt den Trainer von ${old.name}.`, `New club: ${neu.name} take over the manager from ${old.name}.`));
   if (!seasonOver(c)) {
     c.week = null;
     ensureContracts(c); // Profiverein: die Spieler haben schon Verträge (keine Meldung „erster Vertrag“)
@@ -184,7 +188,7 @@ const welcomeText = (c, neu, reason, down = false) => (down
   : reason === 'summer'
     ? tr(`Willkommen bei ${neu.name} in der ${c.league}! Neuer Verein, neue Kabine – der Vorstand erwartet viel von dir.`, `Welcome to ${neu.name} in the ${c.league}! New club, new dressing room – the board expects a lot from you.`)
     : null);
-const news = (c, old, neu) => (c.pendingNews ??= []).push(tr(`Kreisblatt: Der Trainer von ${old.name} wechselt zu ${neu.name}.`, `District Gazette: the ${old.name} manager moves to ${neu.name}.`));
+const news = (c, old, neu) => (c.pendingNews ??= []).push(tr(`Kreisblatt: Der Trainer von ${old.name} wechselt zu ${neu.name}.`, `District Gazette: the ${old.name} ${isPresident(c) ? 'president' : 'manager'} moves to ${neu.name}.`));
 
 // Hook (hooks.js): Saisonwechsel – eine angenommene Sommer-Anfrage wird jetzt wirksam.
 export function nextSeason(c) {

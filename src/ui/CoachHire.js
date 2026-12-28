@@ -2,7 +2,7 @@
 // Danach sitzt man im Präsidium (president.js). Dieselbe Maske dient auch dem Ersatz nach einer Entlassung.
 import { quote, tr } from '../core/i18n.js';
 import { STYLES } from '../sim/tactics.js';
-import { canHire, coachApplicants, haggle, hireFee, interviewAnswer, QUESTIONS, questionLabel } from '../career/president.js';
+import { canHire, coachApplicants, firstHire, haggle, hireFee, interviewAnswer, QUESTIONS, questionLabel } from '../career/president.js';
 import { esc } from './ds.js';
 import { portraitSVG } from './portrait.js';
 import { humanClub } from '../career/career.js';
@@ -17,7 +17,7 @@ export class CoachHire {
     root.addEventListener('keydown', (e) => e.stopPropagation());
   }
 
-  // first: erste Einstellung (man wird Präsident) oder Ersatz (Präsident sucht neuen Trainer)
+  // first: erste Einstellung (man wird Präsident) oder Ersatz (Präsident sucht neuen Trainer).
   show(career, { onDone, onCancel, first = true } = {}) {
     this.c = career;
     this.first = first;
@@ -72,7 +72,7 @@ export class CoachHire {
     const shirt = club.kit?.shirt ?? 0x2f6fb5;
     const body = this.sel == null ? this.list(shirt) : this.interview(this.cands[this.sel], shirt);
     this.root.innerHTML = `<div class="club-panel creator hire">
-      <h2>${this.first ? tr('Den neuen Trainer engagieren', 'Hire the new manager') : tr('Neuen Trainer verpflichten', 'Hire a new manager')}</h2>
+      <h2>${firstHire(c) ? tr('Den ersten Trainer einstellen', 'Hire the first manager') : this.first ? tr('Den neuen Trainer engagieren', 'Hire the new manager') : tr('Neuen Trainer verpflichten', 'Hire a new manager')}</h2>
       ${body}
     </div>`;
   }
@@ -95,7 +95,7 @@ export class CoachHire {
         </article>`,
       )
       .join('');
-    return `<p class="lead">${this.first ? tr('Du gibst die Linie ab und führst den Verein künftig vom Präsidium aus. Wer soll an der Seitenlinie stehen? Drei Bewerber haben sich gemeldet.', 'You are handing over the touchline and will run the club from the president\'s office. Who should stand on the touchline? Three applicants have come forward.') : tr('Die Stelle ist frei. Drei Bewerber haben sich gemeldet.', 'The post is vacant. Three applicants have come forward.')}</p>
+    return `<p class="lead">${firstHire(this.c) ? tr('Der Verein ist gegründet, die Trainerbank noch leer. Drei Bewerber haben sich gemeldet. Wen holst du?', 'The club is founded, the bench is still empty. Three applicants have come forward. Who do you want?') : this.first ? tr('Du gibst die Linie ab und führst den Verein künftig vom Präsidium aus. Wer soll an der Seitenlinie stehen? Drei Bewerber haben sich gemeldet.', 'You are handing over the touchline and will run the club from the president\'s office. Who should stand on the touchline? Three applicants have come forward.') : tr('Die Stelle ist frei. Drei Bewerber haben sich gemeldet.', 'The post is vacant. Three applicants have come forward.')}</p>
       <div class="cands">${rows}</div>
       <p class="t-2">${tr('Kasse', 'Kitty')}: ${euro(Math.round(this.c.cash))}${(this.c.hiredCount ?? 0) > 0 ? tr(' · ab dem zweiten Trainer fällt Handgeld an (zwei Wochenlöhne)', ' · from the second manager on there is a signing-on fee (two weeks\' wages)') : ''}</p>
       <div class="actions"><button type="button" data-action="cancel">${tr('Zurück', 'Back')}</button></div>`;

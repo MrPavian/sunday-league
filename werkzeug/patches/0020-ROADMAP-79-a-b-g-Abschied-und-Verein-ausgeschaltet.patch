@@ -1,0 +1,1375 @@
+From 8c0c5b0d3b8df721d752eed5429decf5fe64a655 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 09:30:01 +0000
+Subject: [PATCH 20/20] ROADMAP 79 a/b/g: Abschied und Verein (ausgeschaltet)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Sterberaten nach Alter aus der amtlichen Sterbetafel 2022/2024, für alle gleich.
+Drei ältere Vereinsmitglieder, Nachruf, Schweigeminute und Trauerflor in 3D,
+Gedenkturnier, Ecke „In Erinnerung“ im Museum, Nachfolge im Amt.
+Schalter LIFEPATHS.on bleibt aus, bis die Texte freigegeben sind.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/app/debug.js              |   4 +-
+ src/career/banter.js          |   1 +
+ src/career/career.js          |   7 +-
+ src/career/clubchange.js      |   2 +-
+ src/career/events.js          |   4 +-
+ src/career/farewell.js        | 268 ++++++++++++++++++++++++++++++++++
+ src/career/legends.js         |   6 +-
+ src/career/museum.js          |   4 +-
+ src/career/oldboys.js         |   7 +
+ src/career/privat.js          |   1 +
+ src/career/renewal.js         |   1 +
+ src/career/sagas.js           |   1 +
+ src/career/staff.js           |   4 +-
+ src/career/stories.js         |   2 +-
+ src/career/storylines.js      |   1 +
+ src/career/tournament.js      |   9 +-
+ src/career/training.js        |   2 +-
+ src/career/women.js           |   9 +-
+ src/career/youth.js           |  11 +-
+ src/data/girlnames.js         |  11 ++
+ src/data/mortality.js         |  23 +++
+ src/main.js                   |  42 +++++-
+ src/render/MatchView.js       |  12 +-
+ src/render/player/gestures.js |   9 ++
+ src/render/player/model.js    |   5 +-
+ src/render/silence.js         |  23 +++
+ src/style.css                 |   7 +
+ src/ui/clubhouse/club.js      |  21 ++-
+ src/ui/clubhouse/festival.js  |   4 +-
+ src/ui/clubhouse/season.js    |   4 +-
+ tests/lebenswege.test.js      | 241 ++++++++++++++++++++++++++++++
+ 31 files changed, 713 insertions(+), 33 deletions(-)
+ create mode 100644 src/career/farewell.js
+ create mode 100644 src/data/mortality.js
+ create mode 100644 src/render/silence.js
+ create mode 100644 tests/lebenswege.test.js
+
+diff --git a/src/app/debug.js b/src/app/debug.js
+index 2e6d0e0..15e7154 100644
+--- a/src/app/debug.js
++++ b/src/app/debug.js
+@@ -115,7 +115,7 @@ export function testPitch(pitch, params) {
+   return w ? applyWeather(pitch, { id: WEATHER[w] ? w : 'sonne', leaves: w === 'laub', windDir: 1 }, params.has('heizung')) : pitch;
+ }
+ 
+-// Testschalter für ein Testspiel mit eigener Mannschaft (?incident, ?elfmeter, ?stau).
++// Testschalter für ein Testspiel mit eigener Mannschaft (?incident, ?elfmeter, ?stille, ?stau).
+ export function applyTestSwitches(m, human, params) {
+   // Testschalter: ?incident=hund|gewitter|… löst den Vorfall nach 3 Sekunden aus.
+   // Unbekannte Namen ignorieren – ein Vorfall ohne Text ließ die Anzeige werfen und das Bild stehen.
+@@ -124,6 +124,8 @@ export function applyTestSwitches(m, human, params) {
+   if (human && INCIDENT_TYPES.includes(forced) && (forced !== 'ersatzschiri' || m.referee)) m.incidentPlan = { type: forced, at: 3 };
+   // Testschalter: ?elfmeter (mit ?dauer=2) – Freundschaftsspiel als K.-o.-Spiel, bei Remis Elfmeterschießen.
+   if (human && params.has('elfmeter')) m.knockout = true;
++  // Testschalter: ?stille=Name – Schweigeminute und Trauerflor vor dem Anpfiff (render/silence.js).
++  if (human && params.has('stille')) m.tribute = { name: params.get('stille') || 'Erwin Probst' };
+   // Testschalter: ?stau – Spieltags-Überraschung „Stau" wie in der Karriere (einer kommt nach einem Drittel).
+   // Ohne Bank, damit der Nachzügler wirklich später aufs Feld kommt (mit Bank rückt einer nach – wie tests/freeze.test.js).
+   if (human && params.has('stau')) {
+diff --git a/src/career/banter.js b/src/career/banter.js
+index bd07d58..1cb4e45 100644
+--- a/src/career/banter.js
++++ b/src/career/banter.js
+@@ -93,6 +93,7 @@ export function weeklyBanter(c) {
+     if (st === 'no' && !(rec.injuryWeeks > 0) && !(rec.awayWeeks > 0)) rec.noStreak = (rec.noStreak ?? 0) + 1;
+     else if (st === 'yes' || st === 'late' || st === 'bench') rec.noStreak = 0;
+   }
++  if (w.quiet) return []; // Todesfall im Verein (farewell.js): keine Sprüche
+   const me = humanClub(c).id;
+   const last = c.fixtures[c.round - 1]?.find((f) => f.home === me || f.away === me);
+   const res = last?.result ? (last.home === me ? [last.result.home, last.result.away] : [last.result.away, last.result.home]) : null;
+diff --git a/src/career/career.js b/src/career/career.js
+index 62651a4..e7d9bcb 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -48,6 +48,7 @@ import { crewAt } from '../sim/benchcrew.js';
+ import { coachWeek, hiredGrowth, presidentSeasonEnd, weeklyHired } from './president.js'; // Präsidium nach dem Traineramt (ROADMAP 11.9)
+ import { childrenGrowUp, coachAway, coachName, initCoach, isCoach, isPresident, personalWeek, seasonPersonal, weeklyPersonal } from './personal.js';
+ import { absenceFactor, advanceArcs, applyForm, autoResolve, resultMood, rollNotice, rollWeekEvent, weeklyMood } from './events.js';
++import { farewellWeek, tributeDone, tributeFor } from './farewell.js';
+ import { developYouth, expireYouth, initYouth, retirements, youthIntake } from './youth.js';
+ import { eloScale, environmentChanged, rememberEnvironment, seasonGain } from './development.js';
+ import { applyCards, banGames, banReason, isBanned, resetYellows, tickBans } from './suspensions.js';
+@@ -767,8 +768,9 @@ export function startWeek(career) {
+   career.flags.derbyRival = leagueOf(career).derby?.club ?? null;
+   advanceArcs(career);
+   personalWeek(career);
+-  weeklyBanter(career); // Sprüche im Chat – mit Folgen
+   bundVenueEvent(career); // Spielortwahl vor dem Heimspiel im überregionalen Pokal
++  farewellWeek(career); // Todesfall im Verein: nur, wenn sonst keine Entscheidung ansteht
++  weeklyBanter(career); // Sprüche im Chat – mit Folgen
+   tigerWeek(career); // Tim „Der Tiger“: Vorwoche verarbeiten, Chatzeile (vor der Ereigniswahl)
+   rollWeekEvent(career);
+   rollNotice(career); // Schwarzes Brett: kleines Vereinsleben-Thema
+@@ -888,6 +890,7 @@ export const takenIndices = (career) =>
+     ...career.clubs.flatMap((c) => c.squad),
+     ...(career.youth?.prospects ?? []),
+     ...(career.alumni ?? []).map((a) => a.idx),
++    ...(career.farewell?.dead ?? []).map((d) => d.idx), // Verstorbene kommen nie als Neuzugang wieder (farewell.js)
+     ...(career.transfers?.neighbors ?? []).flatMap((n) => n.squad), // Nachbarligen des Transfermarkts (transfers.js)
+     ...(career.oldBoys?.squad ?? []), // Alte Herren (oldboys.js): eigener Kader und die Gegner der Ü32-Runde
+     ...(career.oldBoys?.league?.opps ?? []).flatMap((o) => o.squad),
+@@ -1414,6 +1417,7 @@ export function prepareMatch(career, fixture, { human = false, duration } = {})
+   const onPitch = new Set(match.players.map((p) => p.poolIndex));
+   const crew = (club) => (club.human ? benchCrew(career, { playerOf, playing: onPitch }) : crewAt(career.level ?? 1));
+   match.benchCrew = humanIsAway ? [crew(away), crew(home)] : [crew(home), crew(away)];
++  if (home.human && tributeFor(career)) match.tribute = tributeFor(career); // Schweigeminute und Trauerflor (farewell.js), nur Darstellung; daheim sind wir Team 0
+   if ((home.human || away.human) && facesNemesis(career)) match.coachHeat = career.coachRival.heat ?? 0; // Trainer an der Seitenlinie (sim/coachclash.js, render/coaches.js)
+   if (home.human || away.human) applyReferee(career, match); // Schiri aus dem festen Stamm (referees.js)
+   // Eigenes Spiel: Manchmal kommt am Spieltag etwas dazwischen.
+@@ -1525,6 +1529,7 @@ export function recordResult(career, fixture, prepared) {
+ export function finishRound(career) {
+   if (career.week?.breakWeek === 'winter') return finishWinterBreak(career); // „Weiter“ in der Winterpause: kein Spieltag
+   abandonSummerCup(career); // angefangenes Sommerturnier endet mit dem ersten Spieltag
++  tributeDone(career);
+   autoResolve(career);
+   weeklyFinances(career);
+   weeklyMood(career);
+diff --git a/src/career/clubchange.js b/src/career/clubchange.js
+index ce90a84..2c56a76 100644
+--- a/src/career/clubchange.js
++++ b/src/career/clubchange.js
+@@ -24,7 +24,7 @@ import { ensureLeagues, syncOwnLeague } from './pyramid.js';
+ import { clubChanged } from './privat.js';
+ 
+ // Vereinsgebunden: wird beim Wechsel gelöscht und von migrateCareer frisch angelegt.
+-export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
++export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
+ const CLUB_FLAGS = ['derbyRival', 'unrest', 'poached', 'chatFeud', 'summerfest', 'anniversary', 'talentScout', 'pressWeeks', 'fans', 'waiveUp', 'derbyFair'];
+ 
+ // Grundausstattung, die ein Verein dieser Liga schon hat (Spielwert): unten nichts, oben Stadion und Flutlicht.
+diff --git a/src/career/events.js b/src/career/events.js
+index a512f44..5ddc047 100644
+--- a/src/career/events.js
++++ b/src/career/events.js
+@@ -3,6 +3,7 @@
+ import { tr } from '../core/i18n.js';
+ import { createRng } from '../core/rng.js';
+ import { bonusAttr } from '../sim/skill.js';
++import { FAREWELL_EVENTS } from './farewell.js';
+ import { book } from './finances.js';
+ import { arrivalTiers, getPool, humanClub, joinSquad, niveauFits, playerOf, takenIndices } from './career.js';
+ import { advanceStories, arcsOf, STORY_STARTS, storyDecision } from './stories.js';
+@@ -660,6 +661,7 @@ const eventPacks = () => (packs ??= [
+   { pack: TEAM_EVENTS, roll: true }, // Zweite Mannschaft und Frauenteam (teamevents.js)
+   { pack: CLUB_ARCS, roll: true }, // Vereinskrisen und -chancen über mehrere Wochen (clubarcs.js, ROADMAP Punkt 43)
+   { pack: COUNCIL_EVENTS, roll: true }, // Spielerrat (council.js, ROADMAP Punkt 44)
++  { pack: FAREWELL_EVENTS, roll: false }, // Abschied (farewell.js, ROADMAP Punkt 79)
+ ]);
+ const rolledEntries = () => eventPacks().filter((x) => x.roll).flatMap((x) => Object.entries(x.pack));
+ // Für Messungen (scripts/events-count.mjs): alle Ereignisse, die wöchentlich gezogen werden können.
+@@ -764,7 +766,7 @@ export function autoResolve(career) {
+ const NOTICE_CHANCE = 0.55;
+ export function rollNotice(career) {
+   const w = career.week;
+-  if (!w || w.notice) return null;
++  if (!w || w.notice || w.quiet) return null; // quiet: Todesfall im Verein (farewell.js)
+   const rng = createRng((career.seed * 11 + career.season * 173 + career.round * 29 + 7) >>> 0);
+   const cands = Object.entries(CLUBLIFE_EVENTS)
+     .map(([id, ev]) => ({ id, ev, ctx: ev.needs(career, rng) }))
+diff --git a/src/career/farewell.js b/src/career/farewell.js
+new file mode 100644
+index 0000000..22c0320
+--- /dev/null
++++ b/src/career/farewell.js
+@@ -0,0 +1,268 @@
++// Abschied (ROADMAP 79 a, b und g, Nutzerauftrag 2026-12-28): Menschen rund um den Verein können sterben – Ehrenamtler, Trainer,
++// Ehemalige, Legenden, Alte Herren und drei ältere Mitglieder, die der Spielstand kennt. Für jeden gilt genau die amtliche
++// Sterberate seines Alters (data/mortality.js), keiner wird bevorzugt.
++// Grenzen (Nutzerentscheid 2026-12-27): niemand aus einem Kader, keine Kinder und Jugendlichen, nicht die eigene Figur oder ihre
++// Kinder. Keine Ursache, keine Witze, kein Geld, keine Punkte, keine Stimmung.
++// Sperren (Spielwerte): nichts in den ersten zwei Saisons, danach zwei ganze Saisons Abstand, nicht in den letzten drei Spieltagen
++// (Aufstieg, Fest) und nicht kurz nach Hochzeit oder Feier.
++// Wer gestorben ist, taucht nirgends mehr auf (forget) und behält seinen Platz im Museum und in der Festschrift.
++import { tr } from '../core/i18n.js';
++import { createRng } from '../core/rng.js';
++import { elderlyOfYear } from '../data/girlnames.js';
++import { deathRate } from '../data/mortality.js';
++import { nameLocale, personName } from '../data/origins.js';
++import { humanClub, humanFixture, playerOf } from './career.js';
++import { TEAM_ROLES } from './coachteam.js';
++import { leaveOldBoys } from './oldboys.js';
++import { privat } from './privat.js';
++import { chronicle, clubAge, yearOf } from './sagas.js';
++import { outsideCandidate, roleLabel, ROLES } from './staff.js';
++import { newCoach } from './women.js';
++import { standIn } from './youth.js';
++
++export const LIFEPATHS = { on: false }; // Hauptschalter, bis der Nutzer die Texte freigegeben hat
++export const FAREWELL = { from: 3, gap: 3, calm: 3, joy: 2, elders: 3, elderAge: [60, 82], newElderAge: [60, 68] };
++// Der Schalter „Schwere Ereignisse“ (Privatleben, Vereinsleben) gilt für den ganzen Verein.
++export const heavyOn = (c) => c.heavy ?? privat(c)?.heavy ?? true;
++export const farewellOn = (c) => LIFEPATHS.on && heavyOn(c);
++
++const hashSeed = (...parts) => parts.reduce((h, p) => (Math.imul(h ^ p, 0x9e3779b1) + 0x7f4a7c15) >>> 0, 0x2c1b3c6d);
++const strHash = (s) => [...s].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) >>> 0, 7);
++export const lost = (c) => c.farewell?.dead ?? [];
++export const lostHere = (c) => lost(c).filter((d) => d.club === humanClub(c).id);
++
++// --- Ältere Mitglieder ---------------------------------------------------------------------------------------------
++// who: ein Satz, den Vereinsleben, Kreisblatt und Museum benutzen.
++const ELDERS = {
++  gruender: { what: tr('Gründungsmitglied', 'founding member'), who: tr('hat den Verein mitgegründet', 'helped to found the club') },
++  urgestein: { what: tr('ältestes Mitglied', 'longest-serving member'), who: tr('ist seit der Jugend im Verein', 'has been with the club since childhood') },
++  platzwart: { what: tr('früherer Platzwart', 'former groundsman'), who: tr('hat jahrzehntelang den Platz gepflegt', 'looked after the pitch for decades') },
++  zaun: { what: tr('Stammgast am Zaun', 'regular at the fence'), who: tr('steht bei jedem Heimspiel an derselben Stelle am Zaun', 'stands at the same spot by the fence at every home game'), female: true },
++  kassierer: { what: tr('frühere Kassiererin', 'former cashier'), who: tr('hat jahrelang am Eingang kassiert', 'took the money at the gate for years'), female: true },
++  jugend: { what: tr('früherer Jugendtrainer', 'former youth coach'), who: tr('hat vielen hier das Fußballspielen beigebracht', 'taught many people here how to play football') },
++  fahrer: { what: tr('früherer Mannschaftsfahrer', 'former team driver'), who: tr('hat die Mannschaft jahrelang zu den Auswärtsspielen gefahren', 'drove the team to away games for years') },
++};
++const FIRST_F_EN = ['Margaret', 'Jean', 'Patricia', 'Maureen', 'Pauline', 'Brenda', 'Sheila', 'Janet', 'Christine', 'Susan', 'Linda', 'Barbara', 'Ann', 'Carol'];
++export const elderInfo = (kind) => ELDERS[kind];
++export const elders = (c) => (c.elders?.list ?? []).map((e) => ({ ...e, age: e.age + (c.season ?? 1) - e.since, ...ELDERS[e.kind] }));
++
++function fillElders(c) {
++  const el = (c.elders ??= { list: [], n: 0 });
++  while (el.list.length < FAREWELL.elders) {
++    const first = el.n < FAREWELL.elders;
++    const rng = createRng(hashSeed(c.seed ?? 0, strHash(humanClub(c).id), el.n, 61));
++    const age = rng.int(...(first ? FAREWELL.elderAge : FAREWELL.newElderAge));
++    // Mitgegründet haben kann nur, wer damals schon erwachsen war.
++    const start = age - clubAge(c) >= 18 ? 'gruender' : 'urgestein';
++    const order = [start, 'platzwart', 'zaun', 'kassierer', 'jugend', 'fahrer'];
++    const kind = order.slice(el.n % order.length).concat(order).find((k) => (k !== 'gruender' || el.n === 0) && !el.list.some((e) => e.kind === k));
++    let name = personName(rng, age);
++    if (ELDERS[kind].female) name = `${rng.pick(nameLocale() === 'en' ? FIRST_F_EN : elderlyOfYear(yearOf(c) - age))} ${name.split(' ').slice(1).join(' ')}`;
++    el.list.push({ id: el.n++, kind, name, female: !!ELDERS[kind].female, age, since: c.season ?? 1 });
++  }
++}
++
++// Ab und zu eine Zeile im Chat, damit man die Menschen kennt (Häufigkeit: Spielwert).
++const SOUL_LINES = {
++  gruender: [(n) => tr(`${n} hat Fotos aus der Gründungszeit mitgebracht. Im Vereinsheim will jeder sie sehen.`, `${n} has brought photos from the founding days. Everyone in the clubhouse wants to see them.`), (n) => tr(`${n} erzählt beim Kaffee, wie sie damals die ersten Tore selbst gebaut haben.`, `Over coffee, ${n} talks about how they built the first goals themselves.`)],
++  urgestein: [(n) => tr(`${n} sitzt nach dem Training im Vereinsheim und hört den Jüngeren zu.`, `${n} sits in the clubhouse after training and listens to the younger ones.`), (n) => tr(`${n} hat ein altes Trikot vorbeigebracht. Es hängt jetzt über der Theke.`, `${n} has dropped off an old shirt. It now hangs above the bar.`)],
++  platzwart: [(n) => tr(`${n} ist am Samstag die Linien abgegangen. Sein Urteil: gerade.`, `${n} walked the lines on Saturday. His verdict: straight.`), (n) => tr(`${n} hat eine Kuhle im Strafraum aufgefüllt. Gebeten hat ihn keiner.`, `${n} has filled in a hollow in the penalty area. Nobody asked him to.`)],
++  zaun: [(n) => tr(`${n} steht eine Stunde vor Anpfiff schon am Zaun, mit Thermoskanne.`, `${n} is at the fence an hour before kick-off, flask in hand.`), (n) => tr(`${n} hat für die Mannschaft Kuchen gebacken.`, `${n} has baked a cake for the team.`)],
++  kassierer: [(n) => tr(`${n} hilft am Eingang aus und begrüßt jeden mit Namen.`, `${n} is helping out at the gate and greets everyone by name.`)],
++  jugend: [(n) => tr(`${n} schaut beim Training der Kleinen zu und bindet nebenbei Schuhe zu.`, `${n} watches the little ones train and ties a few laces along the way.`)],
++  fahrer: [(n) => tr(`${n} bietet an, zum nächsten Auswärtsspiel wieder zu fahren.`, `${n} offers to drive to the next away game again.`)],
++};
++function soulChat(c) {
++  const rng = createRng(hashSeed(c.seed ?? 0, c.season, c.round, 67));
++  if (!rng.chance(0.15) || !c.elders?.list.length) return;
++  const e = rng.pick(c.elders.list);
++  c.week.chat.push({ from: null, text: rng.pick(SOUL_LINES[e.kind])(e.name), time: 'Do 18:20' });
++}
++
++// --- Wer gehört dazu ---------------------------------------------------------------------------------------------------
++// Alter eines Menschen vom Aushang: Der Spielstand kennt es nicht, die Bewerbung lässt sich aber genau nachrechnen (staff.js).
++// Passt keine (sehr alter Stand, andere Sprache), gilt ein fester Wert aus derselben Spanne 38 bis 67.
++function outsideAge(c, role, h) {
++  for (let s = c.season ?? 1; s >= 1; s--) {
++    const x = outsideCandidate({ ...c, season: s }, role);
++    if (x.name === h.name) return x.age + (c.season ?? 1) - s;
++  }
++  return createRng(hashSeed(c.seed ?? 0, strHash(h.name), 43)).int(38, 67) + (c.season ?? 1) - (h.since ?? 1);
++}
++
++export function people(c) {
++  const season = c.season ?? 1;
++  // Kader aller Vereine, Jugend, laufende Geschichten, die eigene Figur und ihre Kinder sind ausgenommen.
++  const safe = new Set([
++    c.coach?.idx,
++    ...(c.coach?.children ?? []).map((k) => k.idx),
++    ...(c.youth?.prospects ?? []),
++    ...c.clubs.flatMap((x) => x.squad),
++    ...(c.transfers?.neighbors ?? []).flatMap((n) => n.squad),
++    ...(c.arcs ?? []).map((a) => a.idx),
++  ]);
++  const out = new Map();
++  const add = (kind, { idx = null, name, age, female = false, ...more }) => {
++    if (idx != null && (safe.has(idx) || c.formers?.[idx]?.pro)) return;
++    const key = idx != null ? `p${idx}` : `n${name}`;
++    const old = out.get(key);
++    if (old) Object.assign(old, { ...more, ...old });
++    else out.set(key, { key, kind, idx, name, female, age: age ?? playerOf(c, idx).age, ...more });
++  };
++  for (const e of elders(c)) add('elder', { name: e.name, age: e.age, female: e.female, elder: e.kind });
++  for (const role of ROLES) {
++    const h = role === 'jugendleiter' ? c.youth?.coach : c.staff?.[role];
++    if (!h?.name) continue;
++    const idx = (role === 'jugendleiter' ? h.from : h.idx) ?? null;
++    add('amt', { idx, name: h.name, age: idx != null ? undefined : outsideAge(c, role, h), role });
++  }
++  for (const [role, h] of Object.entries(c.coachTeam ?? {})) if (h) add('amt', { name: h.name, age: h.age + season - h.since, role });
++  const w = c.women?.coach;
++  if (w) add('amt', { name: w.name, age: w.age + season - (w.since ?? c.saga?.frauen?.founded ?? season), female: true, role: 'frauen' });
++  for (const l of c.legends ?? []) add('legende', { idx: l.idx, name: l.name, apps: l.apps, goals: l.goals });
++  for (const idx of c.oldBoys?.squad ?? []) add('ah', { idx, name: playerOf(c, idx).name });
++  for (const a of c.alumni ?? []) add('ehemalig', { idx: a.idx, name: a.name, age: a.idx == null ? a.age + season - a.season : undefined, apps: a.apps, goals: a.goals });
++  return [...out.values()].filter((p) => !lost(c).some((d) => d.name === p.name && d.idx === p.idx));
++}
++
++// --- Auslosung -----------------------------------------------------------------------------------------------------------
++// Einmal je Saison, vor dem ersten Spieltag, mit eigenem Zufall: Jeder zieht gegen die Rate seines Alters. Höchstens einer.
++export function draw(c) {
++  const f = (c.farewell ??= { dead: [] });
++  if (f.drawn === c.season) return null;
++  f.drawn = c.season;
++  f.due = null;
++  fillElders(c);
++  if (c.round > 0 || c.season < FAREWELL.from || c.season - (f.last ?? -99) < FAREWELL.gap) return null;
++  const hits = people(c).filter((p) => createRng(hashSeed(c.seed ?? 0, c.season, strHash(p.key), 79)).next() < deathRate(p.age, p.female));
++  if (!hits.length) return null;
++  const rng = createRng(hashSeed(c.seed ?? 0, c.season, 83));
++  f.due = { key: rng.pick(hits).key, round: rng.int(1, Math.max(1, c.fixtures.length - 1 - FAREWELL.calm)), club: humanClub(c).id };
++  return f.due;
++}
++
++const JOY = ['hochzeit', 'hochzeitstag', 'priv_hochzeit', 'priv_nachwuchs', 'sommerfest', 'jubilaeum', 'aufstiegsfeier', 'abschiedsspiel', 'legende_abschied', 'sponsor_feier', 'weihnachtsfeier', 'trainingslager', 'tiger_geburtstag', 'ah_grillen', 'priv_trauer'];
++const recentJoy = (c) => (c.eventLog ?? []).some((e) => e.season === c.season && c.round - e.round <= FAREWELL.joy && JOY.includes(e.id));
++
++// Zu Wochenbeginn, vor den Zufallsereignissen. Steht schon eine Entscheidung an oder wurde gerade gefeiert, wartet die Nachricht.
++export function farewellWeek(c) {
++  if (!farewellOn(c) || !c.week) return null;
++  draw(c);
++  soulChat(c);
++  const f = c.farewell;
++  if (!f.due || c.round < f.due.round) return null;
++  const p = f.due.club === humanClub(c).id && c.round < c.fixtures.length - FAREWELL.calm ? people(c).find((x) => x.key === f.due.key) : null;
++  if (!p) return (f.due = null); // spielt wieder, ist weggezogen oder die Saison ist fast vorbei
++  if (c.week.event || recentJoy(c)) return null;
++  f.due = null;
++  return farewell(c, p);
++}
++
++// Der Abschied selbst: aus allen Listen nehmen, Nachruf, Chronik, Entscheidung der Woche.
++export function farewell(c, p) {
++  const f = (c.farewell ??= { dead: [] });
++  f.last = c.season;
++  f.dead.push({ idx: p.idx, name: p.name, age: p.age, female: p.female, what: whatOf(p), season: c.season, club: humanClub(c).id, ...(p.apps != null ? { apps: p.apps, goals: p.goals ?? 0 } : {}) });
++  forget(c, p);
++  const ctx = { name: p.name, age: p.age, female: p.female, kind: p.kind, elder: p.elder ?? null, role: p.role ?? null, apps: p.apps ?? null, goals: p.goals ?? null };
++  const def = FAREWELL_EVENTS.abschied;
++  c.week.quiet = true; // diese Woche keine Sprüche im Chat und kein Schwarzes Brett
++  c.week.event = { id: 'abschied', ctx, text: def.text(c, ctx), options: def.options.map((o) => (typeof o.label === 'function' ? o.label(c) : o.label)), choice: null, result: null, story: 'Vereinsgeschichte' };
++  (c.eventLog ??= []).push({ id: 'abschied', season: c.season, round: c.round });
++  c.week.chat.splice(1, 0, { from: null, text: obituary(ctx), time: 'Mo 08:05', press: true });
++  chronicle(c, tr(`Der Verein trauert um ${p.name} (${whatOf(p)}, ${p.age} Jahre).`, `The club mourns ${p.name} (${whatOf(p)}, aged ${p.age}).`));
++  return c.week.event;
++}
++
++// Aus allen Listen des Vereinslebens nehmen. Das Amt bleibt frei, die Bilanz zieht zu den früheren Spielern um (renewal.js).
++export function forget(c, { idx, name }) {
++  const same = (x) => !!x && (idx != null ? (x.idx ?? x.from) === idx : x.name === name);
++  if (c.elders) c.elders.list = c.elders.list.filter((e) => idx != null || e.name !== name);
++  for (const list of [c.staff, c.coachTeam]) for (const role of Object.keys(list ?? {})) if (same(list[role])) list[role] = null;
++  if (same(c.youth?.coach)) c.youth.coach = standIn(c);
++  for (const t of Object.values(c.youth?.teams ?? {})) if (t.coach?.name === name) t.coach = null;
++  if (idx == null && c.women?.coach?.name === name) c.women.coach = { ...newCoach(c, createRng(hashSeed(c.seed ?? 0, c.season, 89))), since: c.season };
++  if (c.alumni) c.alumni = c.alumni.filter((a) => !same(a));
++  if (idx != null) {
++    leaveOldBoys(c, idx);
++    const old = c.formers?.[idx];
++    if (old) {
++      (c.formersPast ??= []).push({ name: old.name ?? name, goals: old.goals ?? 0, apps: old.apps ?? 0 });
++      delete c.formers[idx];
++    }
++    for (const k of Object.keys(c.relations ?? {})) if (k.split('-').includes(String(idx))) delete c.relations[k];
++    if (c.week?.rumors) c.week.rumors = c.week.rumors.filter((r) => r.idx !== idx);
++    if (c.week?.chat) for (let i = c.week.chat.length - 1; i >= 0; i--) if (c.week.chat[i].from === idx) c.week.chat.splice(i, 1);
++  }
++}
++
++// --- Texte ------------------------------------------------------------------------------------------------------------------
++const roleText = (role) => (role === 'frauen' ? tr('Trainerin des Frauenteams', "coach of the women's team") : TEAM_ROLES[role]?.name ?? roleLabel(role));
++function whatOf(p) {
++  if (p.elder) return ELDERS[p.elder].what;
++  if (p.role) return roleText(p.role);
++  if (p.kind === 'legende') return tr('Vereinslegende', 'club legend');
++  return p.kind === 'ah' ? tr('Alte Herren', 'old boys') : tr('früherer Spieler', 'former player');
++}
++const he = (x) => (x.female ? tr('Sie', 'She') : tr('Er', 'He'));
++// Wer dieser Mensch für den Verein war. Zahlen nur, wenn der Spielstand sie kennt.
++function lifeText(x) {
++  const games = x.apps ? tr(`${x.apps} ${x.apps === 1 ? 'Spiel' : 'Spiele'}${x.goals ? ` und ${x.goals} ${x.goals === 1 ? 'Tor' : 'Tore'}` : ''}`, `${x.apps} ${x.apps === 1 ? 'game' : 'games'}${x.goals ? ` and ${x.goals} ${x.goals === 1 ? 'goal' : 'goals'}` : ''}`) : '';
++  if (x.elder === 'gruender') return tr('Er hat den Verein mitgegründet und fast kein Heimspiel verpasst.', 'He helped to found the club and hardly ever missed a home game.');
++  if (x.elder === 'urgestein') return tr('Er war seit der Jugend im Verein. Kaum jemand gehörte länger dazu.', 'He had been with the club since childhood. Hardly anyone belonged to it for longer.');
++  if (x.elder === 'platzwart') return tr('Er hat jahrzehntelang unseren Platz gepflegt und jede Linie selbst gezogen.', 'He looked after our pitch for decades and marked every line himself.');
++  if (x.elder === 'zaun') return tr('Sie stand bei jedem Heimspiel an derselben Stelle am Zaun, bei jedem Wetter.', 'She stood at the same spot by the fence at every home game, whatever the weather.');
++  if (x.elder === 'kassierer') return tr('Sie hat jahrelang am Eingang kassiert und jeden mit Namen begrüßt.', 'She took the money at the gate for years and greeted everyone by name.');
++  if (x.elder === 'jugend') return tr('Er hat vielen von uns das Fußballspielen beigebracht.', 'He taught many of us how to play football.');
++  if (x.elder === 'fahrer') return tr('Er hat die Mannschaft jahrelang zu den Auswärtsspielen gefahren.', 'He drove the team to away games for years.');
++  const played = games ? tr(` Früher hat er selbst für uns gespielt: ${games}.`, ` He used to play for us himself: ${games}.`) : '';
++  if (x.role) return tr(`${he(x)} hat als ${roleText(x.role)} Woche für Woche für uns gearbeitet.${played}`, `${he(x)} worked for us week after week as ${roleText(x.role)}.${played}`);
++  if (x.kind === 'legende') return tr(`${games} für unseren Verein – sein Name steht auf der Tafel der Vereinslegenden.`, `${games} for our club – his name is on the board of club legends.`);
++  if (x.kind === 'ah') return tr(`Er hat zuletzt bei unseren Alten Herren gespielt.${played}`, `He was playing for our old boys.${played}`);
++  return games ? tr(`Er hat ${games} für unseren Verein gemacht und kam danach noch oft an den Platz.`, `He made ${games} for our club and often came back to the ground afterwards.`) : tr('Er hat früher für uns gespielt und kam noch oft an den Platz.', 'He used to play for us and often came back to the ground.');
++}
++export const obituary = (x) => tr(`Kreisblatt, Nachruf: ${x.name} ist im Alter von ${x.age} Jahren gestorben. ${lifeText(x)} Unser Mitgefühl gilt der Familie.`, `District Gazette, obituary: ${x.name} has died at the age of ${x.age}. ${lifeText(x)} Our thoughts are with the family.`);
++
++const minute = (c, ctx) => (c.farewell.tribute = { name: ctx.name, club: humanClub(c).id });
++const photo = (ctx) => tr(`Ein Foto von ${ctx.name} hängt jetzt im Vereinsheim.`, `A photo of ${ctx.name} now hangs in the clubhouse.`);
++const lastName = (name) => name.split(' ').slice(1).join(' ') || name;
++export const memorialCup = (c) => (c.memorialCup ? tr(`${lastName(c.memorialCup)}-Gedächtnisturnier`, `${lastName(c.memorialCup)} Memorial Tournament`) : null);
++
++export const FAREWELL_EVENTS = {
++  abschied: {
++    weight: 0,
++    heavy: true,
++    needs: () => null, // wird nie gezogen, nur gesetzt (farewell)
++    text: (c, x) =>
++      tr(
++        `${x.name} ist gestorben, ${x.age < 60 ? 'mit nur' : 'mit'} ${x.age} Jahren. ${lifeText(x)}${x.role ? ' Das Amt bleibt erst einmal frei.' : ''} Wie nimmt der Verein Abschied?`,
++        `${x.name} has died, aged ${x.age < 60 ? 'only ' : ''}${x.age}. ${lifeText(x)}${x.role ? ' The post will stay vacant for now.' : ''} How does the club say goodbye?`,
++      ),
++    options: [
++      {
++        label: (c) => (c.memorialCup ? tr('Schweigeminute und ein Gedenkspiel der alten Weggefährten', "A minute's silence and a memorial match of old companions") : tr('Schweigeminute, und unser Sommerturnier trägt künftig den Namen', "A minute's silence, and our summer tournament will bear the name")),
++        effect: (c, x) => {
++          minute(c, x);
++          if (c.memorialCup) return tr(`Alte Weggefährten spielen am Samstag noch einmal zusammen. Was in der Sammelbüchse liegt, bekommt die Familie. ${photo(x)}`, `Old companions play together once more on Saturday. Whatever is in the collection box goes to the family. ${photo(x)}`);
++          c.memorialCup = x.name;
++          return tr(`Wenn wir das Sommerturnier ausrichten, heißt es ab jetzt ${memorialCup(c)}. Die Familie kommt zur Siegerehrung. ${photo(x)}`, `Whenever we host the summer tournament, it is now called the ${memorialCup(c)}. The family will come to the prize-giving. ${photo(x)}`);
++        },
++      },
++      {
++        label: tr('Still Abschied nehmen, so wie es die Familie möchte', 'Say goodbye quietly, the way the family wishes'),
++        effect: (c, x) => tr(`Eine kleine Gruppe aus dem Verein geht mit zur Beerdigung. Danach sitzen alle im Vereinsheim und erzählen von früher. ${photo(x)}`, `A small group from the club goes along to the funeral. Afterwards everyone sits in the clubhouse and talks about the old days. ${photo(x)}`),
++      },
++      {
++        label: tr('Schweigeminute und Trauerflor beim nächsten Heimspiel', "A minute's silence and black armbands at the next home game"),
++        effect: (c, x) => (minute(c, x), tr(`Vor dem nächsten Heimspiel stehen beide Mannschaften eine Minute still, und unsere Spieler tragen Trauerflor. ${photo(x)}`, `Before the next home game both teams will stand in silence for a minute, and our players will wear black armbands. ${photo(x)}`)),
++      },
++    ],
++  },
++};
++
++// Beim nächsten Heimspiel: Schweigeminute und Trauerflor (main.js, render/). Danach ist es erledigt.
++export const tributeFor = (c) => (c.farewell?.tribute?.club === humanClub(c).id ? { name: c.farewell.tribute.name } : null);
++// Nach dem Spieltag, noch vor der Entscheidung unbeantworteter Ereignisse: War es ein Heimspiel, ist die Schweigeminute gehalten.
++export function tributeDone(c) {
++  if (c.farewell?.tribute && humanFixture(c)?.home === humanClub(c).id) c.farewell.tribute = null;
++}
+diff --git a/src/career/legends.js b/src/career/legends.js
+index 51be53d..e479df4 100644
+--- a/src/career/legends.js
++++ b/src/career/legends.js
+@@ -25,6 +25,8 @@ export const HONOURS = {
+ };
+ export const isLegend = (a) => (a?.apps ?? 0) >= LEGEND.apps || (a?.goals ?? 0) >= LEGEND.goals;
+ export const clubLegends = (c) => c.legends ?? [];
++// Wer noch lebt (farewell.js) – nur die kommen zu Besuch oder in den Vorstand.
++const living = (c) => clubLegends(c).filter((l) => !(c.farewell?.dead ?? []).some((d) => d.idx === l.idx && d.name === l.name));
+ const known = (c, a) => clubLegends(c).some((l) => l.idx === a.idx && l.name === a.name);
+ // Ehemalige, die Legende sind und noch nicht verabschiedet wurden (nur frisch Ausgeschiedene: diese oder letzte Saison).
+ export const pendingLegend = (c) => (c.alumni ?? []).find((a) => isLegend(a) && !known(c, a) && c.season - a.season <= 1) ?? null;
+@@ -80,7 +82,7 @@ export const LEGEND_EVENTS = {
+     weight: 2,
+     needs: (c, rng) => {
+       if (once(c, 'legende_besuch') || squad(c).length < 3) return null;
+-      const old = clubLegends(c).filter((l) => l.season < c.season);
++      const old = living(c).filter((l) => l.season < c.season);
+       if (!old.length) return null;
+       const l = rng.pick(old);
+       return { name: l.name, apps: l.apps };
+@@ -105,7 +107,7 @@ export const LEGEND_EVENTS = {
+     weight: 1.5,
+     needs: (c, rng) => {
+       if (once(c, 'legende_vorstand') || clubLegends(c).some((l) => l.board)) return null;
+-      const old = clubLegends(c).filter((l) => c.season - l.season >= 2);
++      const old = living(c).filter((l) => c.season - l.season >= 2);
+       if (!old.length) return null;
+       const l = rng.pick(old);
+       return { name: l.name, idx: l.idx };
+diff --git a/src/career/museum.js b/src/career/museum.js
+index a52677b..8b446fb 100644
+--- a/src/career/museum.js
++++ b/src/career/museum.js
+@@ -6,6 +6,7 @@ import { humanClub, playerOf } from './career.js';
+ import { clubLegends } from './legends.js';
+ import { canRelease, retiredNumbers } from './numbers.js';
+ import { recordLines } from './records.js';
++import { lostHere } from './farewell.js';
+ 
+ export function museum(c) {
+   const club = humanClub(c);
+@@ -39,7 +40,8 @@ export function museum(c) {
+   const past = (c.formersPast ?? []).map((f) => ({ ...f, active: false })); // zu alt für die Alten Herren (renewal.js)
+   const legends = [...current, ...formers, ...past].filter((p) => p.apps > 0).sort((a, b) => b.goals - a.goals || b.apps - a.apps).slice(0, 5);
+ 
++  const gone = new Set(lostHere(c).map((d) => `${d.idx}:${d.name}`)); // verstorben (farewell.js)
+   const kits = [...(club.kitHistory ?? []), { season: c.season, kit: club.kit, now: true }];
+   const crests = [...(club.crestHistory ?? []), ...(club.crest ? [{ season: c.season, crest: club.crest, now: true }] : [])];
+-  return { trophies, awards, records, legends, honoured: clubLegends(c), retired: retiredNumbers(c).map((r) => ({ ...r, canRelease: canRelease(c, r) })), kits, crests };
++  return { trophies, awards, records, legends, honoured: clubLegends(c).map((l) => (gone.has(`${l.idx}:${l.name}`) ? { ...l, board: null, gone: true } : l)), memory: [...lostHere(c)].reverse(), retired: retiredNumbers(c).map((r) => ({ ...r, canRelease: canRelease(c, r) })), kits, crests };
+ }
+diff --git a/src/career/oldboys.js b/src/career/oldboys.js
+index 8927edf..f423cf6 100644
+--- a/src/career/oldboys.js
++++ b/src/career/oldboys.js
+@@ -174,6 +174,13 @@ function dropMember(c, idx) {
+   if (!inClub && c.players[idx] && !c.formers?.[idx]) delete c.players[idx];
+ }
+ 
++// Verstorben (farewell.js): aus Kader und Angeboten; seine Spiele bleiben in der Bilanz.
++export function leaveOldBoys(c, idx) {
++  if (!c.oldBoys) return;
++  dropMember(c, idx);
++  c.oldBoys.offers = c.oldBoys.offers.filter((x) => x.idx !== idx);
++}
++
+ // Neue Gesichter bis zur Sollstärke.
+ export function topUp(c, want = targetSize(c)) {
+   const o = ensure(c);
+diff --git a/src/career/privat.js b/src/career/privat.js
+index fabff4d..2643160 100644
+--- a/src/career/privat.js
++++ b/src/career/privat.js
+@@ -264,6 +264,7 @@ export function setPartnerSex(c, sex) {
+ export function setHeavy(c, on) {
+   const p = privat(c);
+   if (p) p.heavy = !!on;
++  c.heavy = !!on; // gilt für den ganzen Verein (farewell.js)
+ }
+ export const upkeep = (c) => {
+   const p = privat(c);
+diff --git a/src/career/renewal.js b/src/career/renewal.js
+index a3cd473..7988e62 100644
+--- a/src/career/renewal.js
++++ b/src/career/renewal.js
+@@ -31,6 +31,7 @@ export function heldPeople(c) {
+       ...(c.youth?.prospects ?? []),
+       c.youth?.coach?.from,
+       ...(c.alumni ?? []).map((a) => a.idx),
++      ...(c.farewell?.dead ?? []).map((d) => d.idx),
+       ...Object.keys(c.formers ?? {}).map(Number),
+       ...(c.legends ?? []).map((l) => l.idx),
+       ...(c.oldBoys?.squad ?? []),
+diff --git a/src/career/sagas.js b/src/career/sagas.js
+index 37d5835..c3a4275 100644
+--- a/src/career/sagas.js
++++ b/src/career/sagas.js
+@@ -346,6 +346,7 @@ export function chronicleData(c) {
+   const people = [
+     ...human.squad.map((idx) => ({ name: playerOf(c, idx).name, apps: (c.players[idx]?.total?.apps ?? 0) + (c.players[idx]?.apps ?? 0), goals: (c.players[idx]?.total?.goals ?? 0) + (c.players[idx]?.goals ?? 0), active: true })),
+     ...(c.alumni ?? []).map((a) => ({ name: a.name, apps: a.apps, goals: a.goals, active: false })),
++    ...(c.farewell?.dead ?? []).filter((d) => d.club === human.id && d.apps).map((d) => ({ name: d.name, apps: d.apps, goals: d.goals, active: false })),
+   ];
+   const topApps = [...people].sort((a, b) => b.apps - a.apps).slice(0, 3);
+   const topGoals = [...people].sort((a, b) => b.goals - a.goals).slice(0, 3);
+diff --git a/src/career/staff.js b/src/career/staff.js
+index 1c87765..30813cf 100644
+--- a/src/career/staff.js
++++ b/src/career/staff.js
+@@ -15,7 +15,7 @@ import { createRng } from '../core/rng.js';
+ import { personName } from '../data/origins.js';
+ import { CREW_ORDER } from '../sim/benchcrew.js';
+ import { book } from './finances.js';
+-import { coachQuality, STAFF_ROLES } from './youth.js';
++import { coachQuality, STAFF_ROLES, standIn } from './youth.js';
+ 
+ export const UEBUNGSLEITER_MONTH = 275; // 3.300 € / 12
+ export const EHRENAMT_MONTH = 80; // 960 € / 12
+@@ -75,7 +75,7 @@ export function appointStaff(c, role, who, deps) {
+ 
+ // Amt abgeben. Der Jugendleiter wird nicht leer: Dann macht es wieder der alte Heinz.
+ export function releaseStaff(c, role) {
+-  if (role === 'jugendleiter') c.youth.coach = { name: 'Heinz Brückner', quality: 0.4, from: null };
++  if (role === 'jugendleiter') c.youth.coach = standIn(c);
+   else if (c.staff?.[role]) c.staff[role] = null;
+   else return false;
+   return true;
+diff --git a/src/career/stories.js b/src/career/stories.js
+index b277eef..b8cbd33 100644
+--- a/src/career/stories.js
++++ b/src/career/stories.js
+@@ -260,7 +260,7 @@ export const STORIES = {
+       needs: (c, rng) => {
+         if (c.round < 2 || humanClub(c).squad.length >= maxSquad(c)) return null;
+         const pool = getPool();
+-        const taken = new Set([...c.clubs.flatMap((x) => x.squad), ...(c.youth?.prospects ?? []), ...(c.alumni ?? []).map((a) => a.idx), ...arcsOf(c).map((a) => a.idx)]);
++        const taken = new Set([...c.clubs.flatMap((x) => x.squad), ...(c.youth?.prospects ?? []), ...(c.alumni ?? []).map((a) => a.idx), ...(c.farewell?.dead ?? []).map((d) => d.idx), ...arcsOf(c).map((a) => a.idx)]);
+         // Stufe passend zur Liga (data/tiers.js, Weg 'comeback'), dann ein Spieler dieser Stufe.
+         const w = arrivalTiers(c, 'comeback');
+         let r = rng.next() * Object.values(w).reduce((a, b) => a + b, 0);
+diff --git a/src/career/storylines.js b/src/career/storylines.js
+index 56a2237..b685cee 100644
+--- a/src/career/storylines.js
++++ b/src/career/storylines.js
+@@ -44,6 +44,7 @@ export function matchStories(c, match, team, oppId) {
+   const oppShort = opp?.short ?? opp?.name ?? '';
+   const out = [];
+   const add = (w, kind, text, playerId = null) => out.push({ w, kind, text, playerId });
++  if (match.tribute) add(9, 'tribute', tr(`Vor dem Anpfiff: eine Schweigeminute für ${match.tribute.name}. Unsere Mannschaft trägt Trauerflor.`, `Before kick-off: a minute's silence for ${match.tribute.name}. Our team is wearing black armbands.`));
+   const mine = match.players.filter((p) => p.team === team);
+   for (const p of mine) {
+     const rec = c.players[p.poolIndex];
+diff --git a/src/career/tournament.js b/src/career/tournament.js
+index fb44b6d..46c7883 100644
+--- a/src/career/tournament.js
++++ b/src/career/tournament.js
+@@ -4,6 +4,7 @@
+ import { createRng } from '../core/rng.js';
+ import { createMatch, MATCH, matchDuration } from '../sim/match.js';
+ import { PITCHES } from '../sim/pitch.js';
++import { memorialCup } from './farewell.js';
+ import { book } from './finances.js';
+ import { clubById, humanClub, humanFixture, playerOf, proMap, resolveKits, seasonOver, squadPicker, SQUAD_SHAPES, takenIndices, teamForMatch, winterRound } from './career.js';
+ import { adjustForm, adjustMood } from './events.js';
+@@ -22,6 +23,8 @@ export const CUPS = {
+ // Sommerturnier (ROADMAP 11.9): vor der Saison, 4–8 Teams, kurze Spiele. Preisgelder und Kosten sind Spielwerte
+ // (keine Messwerte), geeicht über scripts/longrun.mjs --fest. Ort und Gastgeber stehen je Turnier in t.venue/t.place.
+ CUPS.sommer = { name: tr('Sommerturnier', 'Summer tournament'), title: tr('Turniersieger', 'Tournament winners'), venue: 'ascheplatz', place: tr('Sportplatz des Gastgebers', 'the host\'s ground'), share: 0.5, short: true, prizes: { winner: 90, final: 40, semi: 15 }, absent: 0.1, absentWhy: tr('Urlaub und Sommerlaune: manche fehlen', 'Holidays and summer mood: some are missing'), sizes: [4, 6, 8], hostBase: 30, hostPerTeam: 10, startFee: 8, spendPerFan: 1.2 };
++// Richten wir das Sommerturnier selbst aus, trägt es den Namen eines Verstorbenen, wenn der Verein das beschlossen hat (farewell.js).
++export const cupTitle = (c, kind, t) => (kind === 'sommer' && t?.host && memorialCup(c)) || CUPS[kind].name;
+ export const CUP_NAME = CUPS.stadt.name;
+ export const PRIZES = CUPS.stadt.prizes;
+ 
+@@ -289,14 +292,14 @@ function finishTournament(c, kind) {
+   if (t.winner === me) {
+     prize(tr(`Preisgeld ${cfg.name}`, `Prize money ${cfg.name}`), cfg.prizes.winner);
+     adjustMood(c, kind === 'halle' ? 0.15 : 0.2);
+-    c.trophies = [...(c.trophies ?? []), { name: `${cfg.name} ${t.year}${t.host ? tr(' (Heimturnier)', ' (hosted)') : ''}`, season: c.season }];
++    c.trophies = [...(c.trophies ?? []), { name: `${cupTitle(c, kind, t)} ${t.year}${t.host ? tr(' (Heimturnier)', ' (hosted)') : ''}`, season: c.season }];
+     if (kind === 'stadt') c.flags.cityChamp = c.season;
+     chronicle(c, tr(`${cfg.title} ${t.year}! Finale gegen ${cupClub(c, final.home === me ? final.away : final.home).name}.`, `${cfg.title} ${t.year}! Final against ${cupClub(c, final.home === me ? final.away : final.home).name}.`));
+     t.log.push(tr(`${cfg.title.toUpperCase()}! Der Pokal steht jetzt in der Vitrine im Vereinsheim.${t.host ? '' : ` ${cfg.prizes.winner} € Preisgeld.`}`, `${cfg.title.toUpperCase()}! The cup now sits in the clubhouse cabinet.${t.host ? '' : ` ${euroFmt(cfg.prizes.winner)} prize money.`}`));
+   } else if (final.home === me || final.away === me) {
+     prize(tr(`Preisgeld ${cfg.name} (Finale)`, `Prize money ${cfg.name} (final)`), cfg.prizes.final);
+     adjustMood(c, 0.06);
+-    chronicle(c, tr(`Finale der ${cfg.name} ${t.year}, knapp verloren gegen ${winnerName}.`, `Final of the ${cfg.name} ${t.year}, lost narrowly to ${winnerName}.`));
++    chronicle(c, tr(`${cupTitle(c, kind, t)} ${t.year}: Finale knapp verloren gegen ${winnerName}.`, `${cupTitle(c, kind, t)} ${t.year}: final lost narrowly to ${winnerName}.`));
+     t.log.push(tr(`Im Finale verloren.${t.host ? ' Der Pokal geht an die Gäste.' : ` ${cfg.prizes.final} € für den Zweiten und ein Kasten vom Veranstalter.`}`, `Lost in the final.${t.host ? ' The cup goes to the guests.' : ` ${euroFmt(cfg.prizes.final)} for the runners-up and a crate of beer from the organisers.`}`));
+   } else if (sfTeams.includes(me)) {
+     prize(tr(`Preisgeld ${cfg.name} (Halbfinale)`, `Prize money ${cfg.name} (semi-final)`), cfg.prizes.semi);
+@@ -332,7 +335,7 @@ function summerAftermath(c, t) {
+   for (const idx of humanClub(c).squad) if (c.players[idx]?.apps !== undefined && t.played?.includes(idx)) adjustForm(c, idx, won ? 0.3 : 0.15);
+   adjustMood(c, won ? 0.05 : 0.02);
+   const winnerName = cupClub(c, t.winner).name;
+-  if (!won) chronicle(c, tr(`Kreisblatt: ${cfg.name} ${t.year}${t.host ? ' bei uns' : ''} – ${won ? 'wir holen den Pokal' : `Sieger ist ${winnerName}`}.`, `District Gazette: ${cfg.name} ${t.year}${t.host ? ' at our ground' : ''} – ${won ? 'we lift the trophy' : `${winnerName} win`}.`));
++  if (!won) chronicle(c, tr(`Kreisblatt: ${cupTitle(c, 'sommer', t)} ${t.year}${t.host ? ' bei uns' : ''} – ${won ? 'wir holen den Pokal' : `Sieger ist ${winnerName}`}.`, `District Gazette: ${cupTitle(c, 'sommer', t)} ${t.year}${t.host ? ' at our ground' : ''} – ${won ? 'we lift the trophy' : `${winnerName} win`}.`));
+   if (won) c.flags.pressWeeks = Math.max(c.flags.pressWeeks ?? 0, 2);
+ }
+ 
+diff --git a/src/career/training.js b/src/career/training.js
+index bf39ff2..e088bfc 100644
+--- a/src/career/training.js
++++ b/src/career/training.js
+@@ -73,7 +73,7 @@ export function startTraining(career) {
+   if (!w || w.training || career.cash < TRAINING_COST || trainingLocked(career)) return false;
+   const rng = createRng(seedOf(career, 5));
+   const pool = getPool();
+-  const taken = new Set([...career.clubs.flatMap((c) => c.squad), ...(career.youth?.prospects ?? []), ...(career.alumni ?? []).map((a) => a.idx)]);
++  const taken = new Set([...career.clubs.flatMap((c) => c.squad), ...(career.youth?.prospects ?? []), ...(career.alumni ?? []).map((a) => a.idx), ...(career.farewell?.dead ?? []).map((d) => d.idx)]);
+   const rumored = new Set((w.rumors ?? []).map((r) => r.idx));
+   const trialists = [];
+   const pick = (filter) => {
+diff --git a/src/career/women.js b/src/career/women.js
+index e2c2c0e..75e48a3 100644
+--- a/src/career/women.js
++++ b/src/career/women.js
+@@ -80,9 +80,12 @@ function create(c) {
+   for (const [pos, n] of Object.entries(SHAPE)) for (let i = 0; i < n; i++) w.squad.push(newPlayer(c, rng, { pos, age: rng.int(17, 32), rating: base + rng.gauss() * 4 }));
+   // Die Kapitänin aus der Gründung spielt mit.
+   w.squad[SHAPE.gk + SHAPE.def].name = fr.captain;
+-  const coachAge = rng.int(32, 55);
+-  const cid = personIdentity(rng, coachAge);
+-  w.coach = { name: `${girlName(rng, girlsOfYear(yearOf(c) - coachAge))} ${cid.name.split(' ').slice(1).join(' ')}`, age: coachAge };
++  w.coach = newCoach(c, rng);
++}
++export function newCoach(c, rng) {
++  const age = rng.int(32, 55);
++  const cid = personIdentity(rng, age);
++  return { name: `${girlName(rng, girlsOfYear(yearOf(c) - age))} ${cid.name.split(' ').slice(1).join(' ')}`, age };
+ }
+ 
+ // Aus der Jugend (academy.js, personal.js): mit 16 ins Frauenteam. talent 0–1 (wie die Jugend), Stärke: Spielwert.
+diff --git a/src/career/youth.js b/src/career/youth.js
+index 10f941d..4300f24 100644
+--- a/src/career/youth.js
++++ b/src/career/youth.js
+@@ -2,6 +2,7 @@
+ // A-Jugend, Ehemalige bleiben dem Verein als Co-Trainer, Wirt oder Platzwart.
+ import { tr } from '../core/i18n.js';
+ import { createRng } from '../core/rng.js';
++import { personName } from '../data/origins.js';
+ import { hasTrait } from '../data/traits.js';
+ import { MIND_KEYS } from '../sim/mind.js';
+ import { ATTR_KEYS } from '../sim/strength.js';
+@@ -20,6 +21,14 @@ export const STAFF_ROLES = {
+ export const ZEUGWART_MOOD = 0.01; // je Woche, halb so viel wie ein Teamchemie-Typ (events.js weeklyMood)
+ export const masseurInjuryMul = (c) => (c.staff?.masseur ? 0.95 : 1);
+ 
++// Der Jugendleiter der ersten Stunde springt immer ein, wenn das Amt frei wird. Lebt er nicht mehr (farewell.js), macht es ein anderer.
++export function standIn(career) {
++  const gone = new Set((career.farewell?.dead ?? []).map((d) => d.name));
++  let name = 'Heinz Brückner';
++  for (let n = 1; gone.has(name); n++) name = personName(createRng(((career.seed ?? 0) * 131 + n * 7919) >>> 0), 58);
++  return { name, quality: 0.4, from: null };
++}
++
+ export function initYouth(career) {
+   career.youth ??= { coach: { name: 'Heinz Brückner', quality: 0.4, from: null }, prospects: [] };
+   career.staff ??= { cotrainer: null, wirt: null, platzwart: null };
+@@ -33,7 +42,7 @@ export function initYouth(career) {
+ }
+ 
+ const taken = (career) =>
+-  new Set([...career.clubs.flatMap((c) => c.squad), ...career.youth.prospects, ...career.alumni.map((a) => a.idx)]);
++  new Set([...career.clubs.flatMap((c) => c.squad), ...career.youth.prospects, ...career.alumni.map((a) => a.idx), ...(career.farewell?.dead ?? []).map((d) => d.idx)]);
+ 
+ // Neuer Jahrgang in der A-Jugend. deps: { getPool, playerOf, freshRecord }
+ export function youthIntake(career, deps, rng = createRng(career.seed + career.season * 7919)) {
+diff --git a/src/data/girlnames.js b/src/data/girlnames.js
+index 1fd14a5..0518b12 100644
+--- a/src/data/girlnames.js
++++ b/src/data/girlnames.js
+@@ -12,3 +12,14 @@ export const GIRLS_BY_YEAR = {
+ };
+ const YEARS = Object.keys(GIRLS_BY_YEAR).map(Number);
+ export const girlsOfYear = (year) => GIRLS_BY_YEAR[YEARS.reduce((best, y) => (Math.abs(y - year) < Math.abs(best - year) ? y : best), YEARS[0])];
++
++// Dieselbe Quelle für ältere Jahrgänge (abgerufen 2026-12-28: …/jahrgang/j1940, j1945, j1950, j1955, j1960): die gute Seele am Zaun
++// (farewell.js). Eigene Liste, damit die Namen im Frauenteam bleiben, wie sie sind.
++const ELDERLY = {
++  1940: ['Karin', 'Ingrid', 'Helga', 'Renate', 'Elke', 'Ursula', 'Erika', 'Christa', 'Gisela', 'Monika', 'Hannelore', 'Inge', 'Christel', 'Rosemarie', 'Ingeborg', 'Brigitte', 'Bärbel', 'Waltraud', 'Jutta', 'Ute'],
++  1945: ['Renate', 'Monika', 'Karin', 'Ursula', 'Brigitte', 'Ingrid', 'Elke', 'Bärbel', 'Christa', 'Helga', 'Gisela', 'Hannelore', 'Jutta', 'Barbara', 'Heike', 'Christel', 'Erika', 'Marion', 'Angelika', 'Anke'],
++  1950: ['Brigitte', 'Renate', 'Karin', 'Angelika', 'Monika', 'Ursula', 'Ingrid', 'Marion', 'Barbara', 'Gisela', 'Helga', 'Jutta', 'Hannelore', 'Gabriele', 'Birgit', 'Christa', 'Marianne', 'Bärbel', 'Maria', 'Elke'],
++  1955: ['Angelika', 'Monika', 'Birgit', 'Petra', 'Sabine', 'Brigitte', 'Gabriele', 'Karin', 'Susanne', 'Ute', 'Barbara', 'Renate', 'Maria', 'Jutta', 'Ulrike', 'Cornelia', 'Ursula', 'Ingrid', 'Marion', 'Silvia'],
++  1960: ['Sabine', 'Susanne', 'Petra', 'Birgit', 'Gabriele', 'Andrea', 'Martina', 'Ute', 'Heike', 'Angelika', 'Bettina', 'Karin', 'Angela', 'Monika', 'Christine', 'Cornelia', 'Brigitte', 'Marina', 'Silvia', 'Barbara'],
++};
++export const elderlyOfYear = (year) => ELDERLY[Math.min(1960, Math.max(1940, Math.round(year / 5) * 5))];
+diff --git a/src/data/mortality.js b/src/data/mortality.js
+new file mode 100644
+index 0000000..3e65bfc
+--- /dev/null
++++ b/src/data/mortality.js
+@@ -0,0 +1,23 @@
++// Sterberaten nach Alter und Geschlecht: Statistisches Bundesamt, Sterbetafel 2022/2024, Deutschland, einjährige
++// Sterbewahrscheinlichkeit q(x) je 100 000 Menschen im Alter 18 bis 100 (abgerufen 2026-12-28):
++// https://www.lifetable.de/File/GetDocument/data%5CDEU%5CDEU000020222024CU1.pdf
++// Die Zahlen gelten unverändert für jedes Alter (Nutzerentscheid 2026-12-28): Niemand wird bei der Auslosung bevorzugt.
++const FROM = 18;
++const MEN = [
++  38, 46, 46, 44, 45, 45, 42, 45, 48, 49, 47, 50, 53, 54, 62, 65, 78, 81, 91, 101, 105, 123, 131, 136, 158, 167, 183, 194, 219, 241, 263, 285, 330, 358, 405, 435, 478, 537, 595, 666, 745, 825,
++  927, 1023, 1143, 1271, 1422, 1543, 1680, 1850, 2000, 2182, 2332, 2568, 2757, 3020, 3259, 3626, 3872, 4248, 4641, 5217, 5811, 6355, 7092, 7878, 8951, 9995, 11376, 13053, 14740, 16793, 18727,
++  21101, 23758, 25980, 28369, 30698, 33622, 36315, 38767, 39954, 42042,
++];
++const WOMEN = [
++  19, 20, 19, 21, 19, 16, 20, 18, 20, 21, 23, 24, 25, 29, 34, 34, 40, 46, 47, 52, 62, 68, 68, 79, 82, 93, 99, 105, 119, 136, 148, 164, 185, 200, 217, 240, 270, 295, 327, 364, 397, 443, 501, 553,
++  612, 678, 764, 829, 930, 1000, 1092, 1202, 1306, 1437, 1590, 1740, 1904, 2164, 2375, 2688, 2966, 3348, 3774, 4183, 4796, 5347, 6201, 7156, 8317, 9749, 11205, 12812, 14688, 16817, 19055, 21260,
++  23609, 26132, 28572, 31111, 33983, 35873, 37226,
++];
++
++// Wahrscheinlichkeit, in diesem Lebensjahr zu sterben (0–1). Unter 18 immer 0: Kinder und Jugendliche sind ausgenommen
++// (Nutzerentscheid 2026-12-27). Über 100 gilt der letzte Wert der Tafel.
++export function deathRate(age, female = false) {
++  if (!(age >= FROM)) return 0;
++  const list = female ? WOMEN : MEN;
++  return list[Math.min(list.length - 1, Math.floor(age) - FROM)] / 100000;
++}
+diff --git a/src/main.js b/src/main.js
+index 15a6894..7141c36 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -27,6 +27,7 @@ import { buildCrowd } from './render/crowd.js';
+ import { moodOf, pickTimeOfDay, PUB_LOOK, resolveLighting } from './render/lighting.js';
+ import { setEmissiveLevel } from './render/materials.js';
+ import { disposeTree, mergeStatic } from './render/merge.js';
++import { SILENCE } from './render/silence.js';
+ import { applyColorSafeKits } from './render/colorSafe.js';
+ import { venueById } from './render/venues/index.js';
+ import { createMatch, MATCH, MATCH_LENGTHS, stepMatch } from './sim/match.js';
+@@ -36,6 +37,7 @@ import { Clubhouse } from './ui/Clubhouse.js';
+ import { CoachCreator } from './ui/CoachCreator.js';
+ import { CoachHire } from './ui/CoachHire.js';
+ import { EndScreen } from './ui/EndScreen.js';
++import { esc } from './ui/ds.js';
+ import { Hud } from './ui/Hud.js';
+ import { Menu } from './ui/Menu.js';
+ import { TitleScreen } from './ui/TitleScreen.js';
+@@ -258,7 +260,10 @@ function showMatch(m) {
+   hud.init(match);
+   // Stadionsprecher (sim/announcer.js): nur mit eigener Mannschaft und Lautsprecheranlage; dazu Einlaufmusik.
+   announcer = m.humanTeam !== null && announcerMode() !== 'aus' && hasAnnouncer(m) ? createAnnouncer(m, seed) : null;
+-  if (announcer) music.walkout();
++  silence = m.tribute && m.humanTeam !== null ? { match: m, t: 0 } : null;
++  view.silence = !!silence;
++  veil.classList.remove('on');
++  if (announcer && !silence) music.walkout();
+   // Taktik sichtbar (sim/orderfeedback.js): Greift ein eigener Befehl, kurzer Hinweis.
+   orderFeedback = m.humanTeam !== null ? createOrderFeedback(m, m.manager ? m.coachTeam : m.humanTeam) : null;
+   if (m.manager) shoutBar.show();
+@@ -268,6 +273,22 @@ function showMatch(m) {
+ // human: Testspiel mit eigener Mannschaft (Trainer-Modus, nur über die Test-URLs); false: Kulisse.
+ // Durchsagen: Gong, Einblendung (nach der Tormeldung), auf Wunsch Sprachausgabe; beim Heimtor ruft die Kurve den Nachnamen.
+ let announcer = null;
++// Schweigeminute (render/silence.js): Die Simulation wartet, bis sie vorbei ist. Danach blendet das Bild kurz ab, und alle stehen zum Anstoß.
++let silence = null;
++const veil = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'veil' }));
++const silenceText = document.body.appendChild(Object.assign(document.createElement('p'), { id: 'silence', hidden: true, role: 'status' }));
++function stepSilence(dt) {
++  if (rig.intro) return; // erst der Blick auf die Ränge
++  if (silence.t === 0) silenceText.innerHTML = `<small>${tr('Schweigeminute für', "A minute's silence for")}</small> ${esc(silence.match.tribute.name)}`;
++  silenceText.hidden = silence.t > SILENCE.hold;
++  silence.t += dt;
++  veil.classList.toggle('on', silence.t > SILENCE.hold);
++  if (silence.t < SILENCE.hold + SILENCE.fade) return;
++  view.silence = false;
++  silence = null;
++  veil.classList.remove('on');
++  if (announcer) music.walkout();
++}
+ let orderFeedback = null;
+ const afterReplay = (fn, ms) => setTimeout(() => (regie?.state === 'replay' ? afterReplay(fn, 300) : fn()), ms); // die Tor-Wiederholung geht vor
+ function announce(lines) {
+@@ -544,7 +565,7 @@ function frame(now) {
+   if (DIAG) DIAG.frame++;
+   const dt = Math.min(0.1, (now - last) / 1000);
+   updateRegie();
+-  const ahead = () => regie?.state === 'ahead' && regie.mode !== 'ganz';
++  const ahead = () => !silence && regie?.state === 'ahead' && regie.mode !== 'ganz';
+   if (!ahead()) guardFps(Math.min(0.5, (now - last) / 1000)); // lange Pausen (Tab im Hintergrund) nicht mitzählen
+   governQuality((now - last) / 1000);
+   gfx.update((now - last) / 1000);
+@@ -583,7 +604,17 @@ function frame(now) {
+     acc = 0;
+     input.poll();
+   }
+-  const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open;
++  if (silence && (mode !== 'play' || silence.match !== match)) {
++    silence = null;
++    silenceText.hidden = true;
++    veil.classList.remove('on');
++  }
++  if (silence) {
++    acc = 0;
++    input.poll();
++    stepSilence(dt);
++  }
++  const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open || !!silence;
+   if (subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) regie?.touch(); // hier greift der Trainer ein
+   if (!ahead()) aheadFor = 0;
+   else if (paused) acc = 0;
+@@ -674,7 +705,7 @@ function frame(now) {
+   shoutBar.update(match, board);
+   tutorialTick(board);
+   if (DIAG) DIAG.sys = 'sound/crowd/camera';
+-  sound.update(dt, mode !== 'play' || skipping ? null : board);
++  sound.update(dt, mode !== 'play' || skipping || silence ? null : board); // Schweigeminute: kein Laut von den Rängen
+   if (crowd) crowd.match = shown;
+   if (!skipping) crowd?.update(dt);
+   const touchTeam = shown.ball.lastTouch != null ? getPlayer(shown, shown.ball.lastTouch)?.team : null;
+@@ -688,7 +719,8 @@ function frame(now) {
+   const focus = mode === 'play' && !replaying ? crowdMood(shown).focus : null;
+   // Kameraregie (render/cameraplan.js): Ecke, Freistoß, Chance, Jubel, Karte, Wechsel.
+   cameraPlan.on = cameraWork();
+-  if (!cameraPlan.guide(rig, mode === 'play' && !replaying && !focus ? shown : null, dt)) {
++  if (silence) rig.follow(0, 0, dt, venueInfo.bounds, 0, 0, 0); // Schweigeminute: Mittelkreis
++  else if (!cameraPlan.guide(rig, mode === 'play' && !replaying && !focus ? shown : null, dt)) {
+     const near = focus || replaying ? null : cameraPlan.near(shown);
+     rig.setZoom(near?.zoom ?? (replaying ? REPLAY_CAM.zoom : focus?.zoom ?? 1), near?.rate ?? MOOD.zoomRate);
+     if (focus) rig.follow(focus.x, focus.z, dt, focus.wide ? { x: venueInfo.bounds.x, z: focus.wide } : venueInfo.bounds, 0, 0, 0);
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 478d292..19e88de 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -15,6 +15,7 @@ import { boardTexture, drawBoard } from './textures.js';
+ import { Spacing } from './spacing.js';
+ import { box, group } from './props.js';
+ import { mergeStatic } from './merge.js';
++import { silencePose } from './silence.js';
+ import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
+ import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
+ import { TIGER_LOOK, TIGER_NUMBER, tigerCue, tigerKit, tigerReact, tigerSpot, tigerState, tigerStep, tigerYaw } from './tiger.js';
+@@ -1071,7 +1072,7 @@ export class MatchView {
+   buildModel(match, p, number) {
+     const team = match.teams[p.team];
+     const keeper = p.role === 'gk';
+-    const model = createPlayerModel(p.look, keeper ? team.keeperKit : team.kit, { number, keeper, sponsor: team.sponsor ?? null, sleeve: team.sleeve ?? null, atlas: typeof document !== 'undefined' ? this.atlasFor(p.team, keeper) : null, captain: !!p.captain });
++    const model = createPlayerModel(p.look, keeper ? team.keeperKit : team.kit, { number, keeper, sponsor: team.sponsor ?? null, sleeve: team.sleeve ?? null, atlas: typeof document !== 'undefined' ? this.atlasFor(p.team, keeper) : null, captain: !!p.captain, mourning: !!match.tribute && p.team === 0 });
+     model.number = number;
+     model.keeperKit = keeper;
+     model.armband = !!p.captain; // Binde wandert bei der Auswechslung (sim/squad.js) – dann neu einkleiden
+@@ -1157,8 +1158,13 @@ export class MatchView {
+       // Foul-Szene (Sturz, Griff) oder Geste am Schiri/Gehenden verschiebt und dreht die Figur gegenüber der Simulation.
+       const fo = this.foulOf(p, px, pz, angle);
+       const cu = fo.on ? null : this.cueOf(p, px, pz, angle);
++      const still = this.silence ? silencePose(match, p) : null; // Schweigeminute: am Mittelkreis
+       let ovSpeed = -1;
+-      if (fo.on || cu.w) {
++      if (still) {
++        m.group.position.set(still.x, 0, still.z);
++        m.group.rotation.y = still.yaw;
++        ovSpeed = 0;
++      } else if (fo.on || cu.w) {
+         const src = fo.on ? fo : cu;
+         const sh = this.shown.get(p.id);
+         m.group.position.x = src.x;
+@@ -1351,6 +1357,7 @@ export class MatchView {
+       if (!o.gesture && cu && cu.g && cu.g !== 'jubel') o.gesture = cu.g;
+       if (!o.gesture) o.gesture = spGest.get(p.id) ?? null;
+       m.group.position.y = ip ? ip.lift : 0;
++      if (still) o.gesture = 'stille';
+       // Nach dem Schuss: Hände an den Kopf, abwinken, Faust des Torwarts (nur Darstellung, aus Ereignissen).
+       if (m.reactTime > 0) {
+         m.reactTime -= dt;
+@@ -1449,6 +1456,7 @@ export class MatchView {
+         REF_ANIM.gesture = cg;
+         this.referee.group.rotation.y = Math.atan2(rc.x - r.pos.x, rc.z - r.pos.z);
+       }
++      if (this.silence) REF_ANIM.gesture = 'stille';
+       animatePlayer(this.referee, REF_ANIM);
+       this.blob(this.referee, r.pos.x + gap.x, r.pos.z + gap.z);
+     }
+diff --git a/src/render/player/gestures.js b/src/render/player/gestures.js
+index 230ebfb..86cf177 100644
+--- a/src/render/player/gestures.js
++++ b/src/render/player/gestures.js
+@@ -247,6 +247,15 @@ const GESTEN = table({
+     bn.head.rotation.y += Math.sin(g * 1.4) * 0.12 * k;
+     st.face = 'sad';
+   },
++  // Schweigeminute: Kopf gesenkt, Hände vor dem Körper übereinander.
++  stille(st) {
++    const { bn } = st;
++    arm(bn, 'L', -0.42, -0.34, -0.5);
++    arm(bn, 'R', -0.42, -0.34, -0.5);
++    bn.spine.rotation.x += 0.05;
++    bn.head.rotation.x += 0.42;
++    st.face = 'sad';
++  },
+   vorteil(st, g) {
+     const { bn } = st;
+     // Schiri: Vorteil – beide Arme nach vorn gestreckt, Handflächen nach unten, leicht schwenkend.
+diff --git a/src/render/player/model.js b/src/render/player/model.js
+index 284cf18..92dfa01 100644
+--- a/src/render/player/model.js
++++ b/src/render/player/model.js
+@@ -20,9 +20,10 @@ export const SHADE = { under: 0.72, grad: 0.14 };
+ // Aussehen; Frisur, Schulterbreite, Beinlänge und Kopfgröße leiten sich daraus ab.
+ // atlas: gemeinsamer Team-Atlas (sonst bekommt die Figur einen eigenen).
+ // edge: Kantenkennung für den Post-Shader (nur Spieler und Schiri).
+-export function createPlayerModel(look, kit, { number = null, keeper = false, sponsor = null, sleeve = null, textured = true, atlas = null, edge = null, referee = false, captain = false } = {}) {
++export function createPlayerModel(look, kit, { number = null, keeper = false, sponsor = null, sleeve = null, textured = true, atlas = null, edge = null, referee = false, captain = false, mourning = false } = {}) {
+   const d = designPlayer(look, kit, { number, keeper, sponsor, sleeve, textured, atlas, edge, referee });
+   d.captain = captain;
++  d.mourning = mourning;
+   const b = new Builder();
+   buildLegs(b, d);
+   buildTorso(b, d);
+@@ -241,6 +242,8 @@ function buildArms(b, d) {
+     b.box(`lowerArm${s}`, 0.1, 0.09, 0.115, keeper ? glove : skin, [out, -0.24, 0.005]);
+     // Kapitänsbinde am linken Oberarm (career/captain.js): helles Band, bei hellem Trikot dunkel.
+     if (d.captain && s === 'L') b.box('upperArmL', 0.185, 0.075, 0.19, bandColor(shirt), [out, -0.1, 0]); // über dem Ärmel, etwas breiter
++    // Trauerflor (career/farewell.js): schwarzes Band, beim Kapitän am anderen Arm; auf schwarzem Trikot weiß, sonst sähe man es nicht.
++    if (d.mourning && s === (d.captain ? 'R' : 'L')) b.box(`upperArm${s}`, 0.185, 0.06, 0.19, luminance(shirt) < 0.03 ? 0xf0f0f0 : 0x0c0c0c, [out, -0.1, 0]);
+     if (sweat && (sweat === 2 || s === sweatSide)) b.box(`lowerArm${s}`, 0.122 * Math.min(1, bulk), 0.05, 0.122 * Math.min(1, bulk), accent, [out, -0.18, 0]); // Schweißband
+     if (tapeHand === s) b.box(`lowerArm${s}`, 0.108, 0.03, 0.122, 0xf4f1e8, [out, -0.265, 0.005]); // Tape um die Handfläche
+     if (keeper) {
+diff --git a/src/render/silence.js b/src/render/silence.js
+new file mode 100644
+index 0000000..bf3f9a4
+--- /dev/null
++++ b/src/render/silence.js
+@@ -0,0 +1,23 @@
++// Schweigeminute vor dem Anpfiff (ROADMAP 79 b, match.tribute aus career/farewell.js): Beide Mannschaften stehen um den
++// Mittelkreis, jede in ihrer Hälfte, Köpfe gesenkt. Nur Darstellung: main.js hält die Simulation so lange an, das Spiel
++// selbst bleibt Schritt für Schritt dasselbe.
++import { attackDir } from '../sim/players.js';
++
++export const SILENCE = { hold: 8, fade: 0.4 }; // Sekunden: gerafft wie das ganze Spiel (Modell), danach kurz abblenden
++const GAP = 0.9; // m bis zur Mittellinie, damit die Mannschaften nebeneinander Platz haben
++
++// Kreis wie auf dem Rasen gezeichnet (textures.js), auf kleinen Plätzen mindestens so groß, dass niemand im anderen steht.
++export const circleOf = (pitch) => Math.max(3, pitch.centerCircle ?? Math.min(5, pitch.halfWidth * 0.3));
++
++const out = { x: 0, z: 0, yaw: 0 };
++export function silencePose(match, p) {
++  const team = match.players.filter((x) => x.team === p.team);
++  const k = team.indexOf(p);
++  const r = circleOf(match.pitch);
++  const spread = Math.acos(GAP / r); // so weit reicht der Halbkreis zu beiden Seiten
++  const a = team.length > 1 ? (k / (team.length - 1)) * 2 * spread - spread : 0;
++  out.x = -attackDir(match, p.team) * Math.cos(a) * r;
++  out.z = Math.sin(a) * r;
++  out.yaw = Math.atan2(-out.x, -out.z);
++  return out;
++}
+diff --git a/src/style.css b/src/style.css
+index 7c9cd75..491efef 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -1263,6 +1263,13 @@ body.manager .venue { display: none; } /* steht jetzt im INFO-Blatt */
+ body.touch #shoutbar kbd { display: none; }
+ 
+ /* Regie (ui/SceneOverlay.js): Schild der Tor-Wiederholung und Tafel beim Vorauslaufen zur nächsten Szene. */
++/* Kurzes Abblenden nach der Schweigeminute (main.js stepSilence) */
++#veil { position: fixed; inset: 0; z-index: 4; background: #0b0c0d; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
++#veil.on { opacity: 1; }
++#silence { position: fixed; z-index: 5; left: var(--s4); right: var(--s4); bottom: 72px; margin: 0; text-align: center; font-size: 20px; color: var(--ink); text-shadow: var(--shadow); pointer-events: none; }
++#silence small { display: block; font-size: 14px; opacity: 0.85; }
++#silence[hidden] { display: none; }
++@media (orientation: portrait) { #silence { bottom: 170px; } }
+ #ahead, #replay { position: absolute; inset: 0; text-shadow: var(--shadow); }
+ #ahead[hidden], #replay[hidden] { display: none; }
+ #ahead { display: flex; align-items: flex-end; justify-content: center; padding: var(--s4) var(--s4) 160px; background: rgba(8, 9, 10, 0.62); }
+diff --git a/src/ui/clubhouse/club.js b/src/ui/clubhouse/club.js
+index dbbca92..547583f 100644
+--- a/src/ui/clubhouse/club.js
++++ b/src/ui/clubhouse/club.js
+@@ -39,6 +39,7 @@ import { RIVAL, rivalLabel, rivalList } from '../../career/rivals.js';
+ import { nemesis, nemesisHere, record, rivalLook } from '../../career/coachrival.js';
+ import { HONOURS } from '../../career/legends.js';
+ import { RETIRE_MAX, RETIRE_MIN } from '../../career/numbers.js';
++import { elders, heavyOn, LIFEPATHS } from '../../career/farewell.js';
+ import { gateStats } from '../../career/attendance.js';
+ import { maxLevel } from '../../career/clubs.js';
+ import { licenseNeeds } from '../../career/license.js';
+@@ -146,7 +147,7 @@ export const clubScreens = {
+       ${tierRow('home')}${tierRow('car')}${tierRow('wear')}
+       <div class="priv-kind"><p class="t-cap">${tr('Luxus', 'Luxury')}</p><div class="ui-row priv-row">${lux}${button(p.tripSeason === c.season ? tr('Fernreise ✓ (diese Saison)', 'Long-haul trip ✓ (this season)') : `${tr('Fernreise mit der Familie', 'Long-haul trip with the family')} · ${euro(TRIP.price)}`, { kind: 'ghost', action: 'privTrip', disabled: !tripOpen(c), 'data-testid': 'priv-trip' })}</div></div>
+       <div class="priv-kind"><p class="t-cap">${tr('Zurückgeben', 'Giving back')}${p.donated ? ` · ${tr('bisher gespendet', 'donated so far')} ${euro(p.donated)}` : ''}</p><div class="ui-row priv-row">${button(don ? `${tr('An die Vereinskasse spenden', 'Donate to the club')} · ${euro(don)}` : tr('An die Vereinskasse spenden', 'Donate to the club'), { action: 'privDonate', disabled: !don, 'data-testid': 'priv-donate' })}</div></div>
+-      <div class="priv-kind"><p class="t-cap">${tr('Schwere Ereignisse (Trennung, Trauerfall)', 'Heavy events (separation, bereavement)')}</p><div class="ui-row priv-row">${button(tr('Können vorkommen', 'May occur'), { kind: p.heavy ? 'primary' : 'ghost', action: 'privHeavy', value: 1 })}${button(tr('Aus', 'Off'), { kind: p.heavy ? 'ghost' : 'primary', action: 'privHeavy', value: 0, 'data-testid': 'priv-heavy-off' })}</div></div>
++      <div class="priv-kind"><p class="t-cap">${LIFEPATHS.on ? tr('Schwere Ereignisse im ganzen Verein (Krankheit, Trennung, Todesfall)', 'Heavy events for the whole club (illness, separation, death)') : tr('Schwere Ereignisse (Trennung, Trauerfall)', 'Heavy events (separation, bereavement)')}</p><div class="ui-row priv-row">${button(tr('Können vorkommen', 'May occur'), { kind: p.heavy ? 'primary' : 'ghost', action: 'privHeavy', value: 1 })}${button(tr('Aus', 'Off'), { kind: p.heavy ? 'ghost' : 'primary', action: 'privHeavy', value: 0, 'data-testid': 'priv-heavy-off' })}</div></div>
+       <p class="empty">${tr('Dein Geld, nicht das des Vereins. Was du kaufst, wirkt: Ein Zuhause entspannt die Familie, ein Auto spart Kraft, und dein Auftreten sollte zur Liga passen – zu dick aufgetragen stört die Kabine, zu schlicht im Profifußball den Vorstand.', 'Your money, not the club\'s. What you buy has an effect: a home relaxes the family, a car saves energy, and your appearance should fit the league – too flashy bothers the dressing room, too plain in professional football bothers the board.')}</p>
+     </div>`;
+   },
+@@ -154,7 +155,7 @@ export const clubScreens = {
+     return `${this.platzBlock()}${this.facilityBlock()}`;
+   },
+   tab_leben() {
+-    return `${this.clubLifeBlock()}${this.festivalCard()}${this.rivalBlock()}${this.refereeBlock()}${this.chronicleBlock()}`;
++    return `${this.clubLifeBlock()}${this.soulsBlock()}${this.festivalCard()}${this.rivalBlock()}${this.refereeBlock()}${this.chronicleBlock()}`;
+   },
+   // Trikot oben; der Wappen-Editor (viele Knöpfe) klappt erst auf Wunsch auf und bleibt dann offen.
+   tab_kit() {
+@@ -621,6 +622,19 @@ export const clubScreens = {
+     </ul></div>`;
+   },
+ 
++  // Ältere Mitglieder und der Schalter für schwere Ereignisse im ganzen Verein (farewell.js, ROADMAP 79).
++  soulsBlock() {
++    if (!LIFEPATHS.on) return '';
++    const c = this.career;
++    const on = heavyOn(c);
++    const list = elders(c).map((e) => `<li><b>${esc(e.name)}</b> (${e.age}) – ${e.what}, ${e.who}</li>`).join('');
++    return `<div class="facilities souls" data-testid="souls"><h4>${tr('Gute Seelen des Vereins', 'The good souls of the club')}</h4>
++      ${list ? `<ul class="plain">${list}</ul>` : ''}
++      <p class="t-cap">${tr('Schwere Ereignisse (Krankheit, Trennung, Todesfall)', 'Heavy events (illness, separation, death)')}</p>
++      <div class="ui-row">${button(tr('Können vorkommen', 'May occur'), { kind: on ? 'primary' : 'ghost', action: 'privHeavy', value: 1 })}${button(tr('Aus', 'Off'), { kind: on ? 'ghost' : 'primary', action: 'privHeavy', value: 0 })}</div>
++    </div>`;
++  },
++
+   // Vereinsmuseum: Vitrine, Rekorde, Legenden, Archiv.
+   tab_museum() {
+     const c = this.career;
+@@ -636,7 +650,7 @@ export const clubScreens = {
+     const records = mu.records.length ? `<ul class="plain">${mu.records.map((r) => `<li><b>${r.label}:</b> ${r.text}</li>`).join('')}</ul>` : empty(tr('Rekorde entstehen mit der Zeit.', 'Records come with time.'));
+     const legends = mu.legends.length ? `<ol class="plain">${mu.legends.map((l) => `<li><span>${l.name}${l.active ? '' : ` <small>(${tr('ehemalig', 'former')})</small>`}</span><b>${l.goals} ${plural(l.goals, 'Tor', 'Tore', 'goal', 'goals')} · ${l.apps} ${plural(l.apps, 'Spiel', 'Spiele', 'app', 'apps')}</b></li>`).join('')}</ol>` : empty(tr('Noch keine Legenden.', 'No legends yet.'));
+     // Vereinslegenden (legends.js): verabschiedete Ehemalige mit ihrer Ehrung.
+-    const honoured = mu.honoured.length ? `<h5>${tr('Verabschiedet', 'Honoured on retirement')}</h5><ul class="plain" data-testid="club-legends">${mu.honoured.map((l) => `<li><span>${esc(l.name)} <small>(${HONOURS[l.honour] ?? ''}, S${l.season}${l.board ? tr(', im Vorstand', ', on the board') : ''})</small></span> <b>${l.apps} ${plural(l.apps, 'Spiel', 'Spiele', 'app', 'apps')} · ${l.goals} ${plural(l.goals, 'Tor', 'Tore', 'goal', 'goals')}</b></li>`).join('')}</ul>` : '';
++    const honoured = mu.honoured.length ? `<h5>${tr('Verabschiedet', 'Honoured on retirement')}</h5><ul class="plain" data-testid="club-legends">${mu.honoured.map((l) => `<li><span>${esc(l.name)}${l.gone ? ' †' : ''} <small>(${HONOURS[l.honour] ?? ''}, S${l.season}${l.board ? tr(', im Vorstand', ', on the board') : ''})</small></span> <b>${l.apps} ${plural(l.apps, 'Spiel', 'Spiele', 'app', 'apps')} · ${l.goals} ${plural(l.goals, 'Tor', 'Tore', 'goal', 'goals')}</b></li>`).join('')}</ul>` : '';
+     // Gesperrte Rückennummern (numbers.js): Freigabe von Hand nach drei Saisons, von selbst nach zehn.
+     const retired = mu.retired.length ? `<h5>${tr('Gesperrte Rückennummern', 'Retired shirt numbers')}</h5><ul class="plain" data-testid="retired-numbers">${mu.retired.map((r) => `<li><span><b>${r.n}</b> ${esc(r.name)} <small>(S${r.season})</small></span> ${r.canRelease ? button(tr('Wieder vergeben', 'Issue again'), { kind: 'ghost', action: 'releaseNumber', value: r.n, 'data-testid': 'release-number' }) : `<small>${tr(`Freigabe ab S${r.season + RETIRE_MIN}`, `can be released from S${r.season + RETIRE_MIN}`)}</small>`}</li>`).join('')}</ul><p class="t-2">${tr(`Nach ${RETIRE_MAX} Saisons wird eine gesperrte Nummer von selbst wieder frei.`, `After ${RETIRE_MAX} seasons a retired number becomes free again by itself.`)}</p>` : '';
+     const kits = `<div class="archive">${mu.kits.map((k) => `<figure><span class="kit-mini" style="background:url(${kitPreviewURL(k.kit)}) center/100% 100%"></span><figcaption>S${k.season}${k.now ? tr(' (aktuell)', ' (current)') : ''}</figcaption></figure>`).join('')}</div>`;
+@@ -649,6 +663,7 @@ export const clubScreens = {
+       <section><h4>${tr('Ehrentafel', 'Roll of honour')}</h4>${awards}${coachAwards}</section>
+       <section><h4>${tr('Rekorde', 'Records')}</h4>${records}</section>
+       <section><h4>${tr('Vereinslegenden', 'Club legends')}</h4>${legends}${honoured}${retired}</section>
++      ${mu.memory.length ? `<section data-testid="in-memory"><h4>${tr('In Erinnerung', 'In memory')}</h4><ul class="plain">${mu.memory.map((d) => `<li><span>${esc(d.name)} <small>(${d.what}${d.apps ? `, ${d.apps} ${plural(d.apps, 'Spiel', 'Spiele', 'game', 'games')}` : ''})</small></span> <small>${tr(`verstorben in Saison ${d.season}, ${d.age} Jahre`, `died in season ${d.season}, aged ${d.age}`)}</small></li>`).join('')}</ul></section>` : ''}
+       <section><h4>${tr('Fotowand', 'Photo wall')}</h4>${photoWall(c)}</section>
+       <section><h4>${tr('Trikot- und Wappenarchiv', 'Kit and crest archive')}</h4>${kits}${crests}</section>
+       ${(c.reviews ?? []).length ? `<section><h4>${tr('Sonderhefte', 'Season specials')}</h4>${[...c.reviews].reverse().map((r) => `<details><summary>${r.year}/${String(r.year + 1).slice(2)} · ${r.headline}</summary>${reviewHTML(r, { page: r.season })}</details>`).join('')}</section>` : ''}
+diff --git a/src/ui/clubhouse/festival.js b/src/ui/clubhouse/festival.js
+index f213431..6be84df 100644
+--- a/src/ui/clubhouse/festival.js
++++ b/src/ui/clubhouse/festival.js
+@@ -3,7 +3,7 @@
+ import { num, tr } from '../../core/i18n.js';
+ import { button, esc } from '../ds.js';
+ import { crewNeeded, FEST_ORDER, FEST_PARTS, festivalDue, festivalOf, festivalPlan, festivalPreview, festivalSkip, festivalToggle, holdFestival, partCost, volunteers } from '../../career/festival.js';
+-import { CUPS, cupOf, summerCupDue, summerCupRunning, summerOffer } from '../../career/tournament.js';
++import { CUPS, cupOf, cupTitle, summerCupDue, summerCupRunning, summerOffer } from '../../career/tournament.js';
+ import { euro } from './shared.js';
+ 
+ export const festivalScreens = {
+@@ -65,7 +65,7 @@ export const festivalScreens = {
+   summerCard() {
+     const c = this.career;
+     const cfg = CUPS.sommer;
+-    if (summerCupRunning(c)) return `<div class="winter-cup summer-cup"><p class="label">${cfg.name}</p><p>${tr('Das Turnier läuft. Der erste Ligaspieltag steigt danach.', 'The tournament is under way. The first league matchday follows.')}</p>${button(tr('Zum Sommerturnier', 'To the summer tournament'), { kind: 'primary big block', action: 'tab', value: 'cup' })}${button(tr('Turnier abbrechen', 'Call it off'), { action: 'onCupSkip', value: 'sommer' })}</div>`;
++    if (summerCupRunning(c)) return `<div class="winter-cup summer-cup"><p class="label">${cupTitle(c, 'sommer', cupOf(c, 'sommer'))}</p><p>${tr('Das Turnier läuft. Der erste Ligaspieltag steigt danach.', 'The tournament is under way. The first league matchday follows.')}</p>${button(tr('Zum Sommerturnier', 'To the summer tournament'), { kind: 'primary big block', action: 'tab', value: 'cup' })}${button(tr('Turnier abbrechen', 'Call it off'), { action: 'onCupSkip', value: 'sommer' })}</div>`;
+     if (!summerCupDue(c)) return '';
+     const o = summerOffer(c);
+     const host = [4, 6, 8].map((n) => button(tr(`Selbst ausrichten · ${n} Teams · ${euro(o.hostCosts[n])}`, `Host it yourselves · ${n} teams · ${euro(o.hostCosts[n])}`), { action: 'onSummerStart', value: `host:${n}`, disabled: c.cash < o.hostCosts[n] })).join('');
+diff --git a/src/ui/clubhouse/season.js b/src/ui/clubhouse/season.js
+index a7027c7..6c38fdf 100644
+--- a/src/ui/clubhouse/season.js
++++ b/src/ui/clubhouse/season.js
+@@ -6,7 +6,7 @@ import { crestOf, crestSVG } from '../crest.js';
+ import { clubById, humanClub, playerOf, seasonOver, table } from '../../career/career.js';
+ import { dateLabel, matchDate, monthLabel, weekdayDate, weekdayLabel } from '../../career/calendar.js';
+ import { nachholLabel } from '../../career/platz.js';
+-import { CUPS, cupAvailability, cupClub, cupOf, groupTable, humanCupMatch, stageName, winterRound } from '../../career/tournament.js';
++import { CUPS, cupAvailability, cupClub, cupOf, cupTitle, groupTable, humanCupMatch, stageName, winterRound } from '../../career/tournament.js';
+ import { fieldRound, POKALE, POKAL_KINDS, pokalClub, pokalEligible, pokalOf, roundName, roundTies, sponsorPraemie, tieOnPens } from '../../career/pokal.js';
+ import { BUND_VENUES, levelName } from '../../career/bundespokal.js';
+ import { leagueTitle } from '../../career/verband.js';
+@@ -142,7 +142,7 @@ export const seasonScreens = {
+         <button class="primary coach-play" data-action="onCupCoach" data-value="${kind}">${tr('Trainer an der Seitenlinie', 'Manager on the touchline')}</button> <button data-action="onCupSimulate" data-value="${kind}">${tr('Liveticker mit Entscheidungen', 'Live ticker with decisions')}</button></div>`;
+     } else action = `<p>${tr('Ihr seid raus – die anderen spielen noch.', 'You are out – the others are still playing.')}</p><button data-action="onCupSimulate" data-value="${kind}">${tr('Nächste Runde anschauen', 'Watch the next round')}</button>`;
+     return `
+-      <p class="chat-head" data-testid="cup-${kind}">${cfg.name} ${t.year} · ${t.place ?? cfg.place} · ${t.size ? `${t.size} ${tr('Teams', 'teams')} · ` : ''}${t.host ? tr('Heimturnier: Theke und Startgelder statt Preisgeld', 'Home tournament: bar and entry fees instead of prize money') : tr(`Sieger ${cfg.prizes.winner} €, Finale ${cfg.prizes.final} €, Halbfinale ${cfg.prizes.semi} €`, `winner €${cfg.prizes.winner}, final €${cfg.prizes.final}, semi-final €${cfg.prizes.semi}`)}</p>
++      <p class="chat-head" data-testid="cup-${kind}">${cupTitle(c, kind, t)} ${t.year} · ${t.place ?? cfg.place} · ${t.size ? `${t.size} ${tr('Teams', 'teams')} · ` : ''}${t.host ? tr('Heimturnier: Theke und Startgelder statt Preisgeld', 'Home tournament: bar and entry fees instead of prize money') : tr(`Sieger ${cfg.prizes.winner} €, Finale ${cfg.prizes.final} €, Halbfinale ${cfg.prizes.semi} €`, `winner €${cfg.prizes.winner}, final €${cfg.prizes.final}, semi-final €${cfg.prizes.semi}`)}</p>
+       ${action}
+       <div class="cup-groups">${t.groups.map((_, g) => table(g)).join('')}</div>
+       ${ko.length ? `<h4>${tr('K.-o.-Runde', 'Knockout round')}</h4><ul class="plain cup-list">${ko.map(line).join('')}</ul>` : ''}
+diff --git a/tests/lebenswege.test.js b/tests/lebenswege.test.js
+new file mode 100644
+index 0000000..b99f51f
+--- /dev/null
++++ b/tests/lebenswege.test.js
+@@ -0,0 +1,241 @@
++// Lebenswege, Teil Abschied (ROADMAP 79 a, b, g): amtliche Sterberaten, Sperren, Nachruf – und Verstorbene tauchen nirgends mehr auf.
++import { afterEach, describe, expect, it } from 'vitest';
++import { createCareer, finishRound, humanClub, humanFixture, nextSeason, playerOf, prepareMatch, seasonOver, startWeek, takenIndices } from '../src/career/career.js';
++import { chronicleData } from '../src/career/sagas.js';
++import { deathRate } from '../src/data/mortality.js';
++import { draw, elders, farewell, FAREWELL, farewellWeek, LIFEPATHS, lost, memorialCup, people } from '../src/career/farewell.js';
++import { eventView, resolveEvent } from '../src/career/events.js';
++import { found } from '../src/career/oldboys.js';
++import { holderOf, releaseStaff } from '../src/career/staff.js';
++import { museum } from '../src/career/museum.js';
++import { setHeavy } from '../src/career/privat.js';
++import { setLang } from '../src/core/i18n.js';
++import { silencePose } from '../src/render/silence.js';
++import { createMatch, stepMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { attackDir } from '../src/sim/players.js';
++
++afterEach(() => {
++  LIFEPATHS.on = false;
++  setLang('de');
++});
++
++// Saison ohne Spiele durchlaufen lassen: überall 1:0 für das Heimteam.
++function playOut(c, rounds = Infinity) {
++  for (let n = 0; n < rounds && !seasonOver(c); n++) {
++    for (const f of c.fixtures[c.round]) f.result ??= { home: 1, away: 0 };
++    finishRound(c);
++    if (c.week?.breakWeek || c.week?.winter) startWeek(c);
++  }
++}
++const alum = (c, k, more = {}) => {
++  // Ein Mitspieler hört auf: aus dem Kader zu den Ehemaligen.
++  const idx = humanClub(c).squad.filter((i) => i !== c.coach?.idx)[k];
++  humanClub(c).squad = humanClub(c).squad.filter((i) => i !== idx);
++  c.alumni.push({ idx, name: playerOf(c, idx).name, age: playerOf(c, idx).age, apps: 120, goals: 30, season: 1, role: 'Ehrenmitglied', number: null, ...more });
++  return idx;
++};
++
++describe('Sterberaten', () => {
++  it('stehen genau wie in der amtlichen Tafel, unter 18 nie', () => {
++    expect(deathRate(30)).toBe(0.00053);
++    expect(deathRate(45)).toBe(0.00194);
++    expect(deathRate(80)).toBe(0.05811);
++    expect(deathRate(80, true)).toBe(0.03774);
++    expect(deathRate(100)).toBe(0.42042);
++    expect(deathRate(100, true)).toBe(0.37226);
++    expect(deathRate(17)).toBe(0);
++    for (const f of [false, true]) for (let a = 40; a < 100; a++) expect(deathRate(a + 1, f)).toBeGreaterThanOrEqual(deathRate(a, f));
++  });
++});
++
++describe('Abschied', () => {
++  it('ausgeschaltet bleibt der Spielstand, wie er ist', () => {
++    const c = createCareer({ seed: 5 });
++    playOut(c, 3);
++    expect(c.farewell).toBeUndefined();
++    expect(c.elders).toBeUndefined();
++  });
++
++  it('kennt Ämter, Ehemalige, Legenden, Alte Herren und drei Ältere – aber keine Kader, keine Jugend und nicht dich', () => {
++    LIFEPATHS.on = true;
++    const c = createCareer({ seed: 5 });
++    const a = alum(c, 0);
++    const list = people(c);
++    expect(elders(c)).toHaveLength(FAREWELL.elders);
++    expect(new Set(elders(c).map((e) => e.name)).size).toBe(3);
++    expect(list.some((p) => p.idx === a && p.apps === 120)).toBe(true);
++    expect(list.some((p) => p.role === 'jugendleiter')).toBe(true);
++    const safe = new Set([...c.clubs.flatMap((x) => x.squad), ...c.youth.prospects, c.coach?.idx]);
++    expect(list.filter((p) => p.idx != null && safe.has(p.idx))).toEqual([]);
++    expect(list.every((p) => p.age >= 18)).toBe(true);
++  });
++
++  it('nichts in den ersten zwei Saisons, danach zwei ganze Saisons Abstand', () => {
++    LIFEPATHS.on = true;
++    let cases = 0;
++    for (let seed = 1; seed <= 60; seed++) {
++      const c = createCareer({ seed });
++      for (let s = 1; s <= 12; s++) {
++        c.season = s;
++        c.round = 0;
++        if (c.farewell) c.farewell.drawn = null;
++        const due = draw(c);
++        if (!due) continue;
++        cases++;
++        expect(s).toBeGreaterThanOrEqual(3);
++        expect(s - (c.farewell.last ?? -99)).toBeGreaterThanOrEqual(3);
++        expect(due.round).toBeLessThan(c.fixtures.length - FAREWELL.calm);
++        c.farewell.last = s;
++      }
++    }
++    expect(cases).toBeGreaterThan(20);
++  });
++
++  it('wartet, solange eine andere Entscheidung ansteht oder gerade gefeiert wurde', () => {
++    LIFEPATHS.on = true;
++    const c = createCareer({ seed: 5 });
++    c.season = 3;
++    c.round = 2;
++    const key = people(c).find((p) => p.elder).key;
++    c.farewell = { dead: [], drawn: 3, due: { key, round: 1, club: humanClub(c).id } };
++    c.week.event = { id: 'x', choice: null };
++    expect(farewellWeek(c)).toBe(null);
++    c.week.event = null;
++    c.eventLog = [{ id: 'priv_hochzeit', season: 3, round: 1 }];
++    expect(farewellWeek(c)).toBe(null);
++    c.eventLog = [];
++    expect(farewellWeek(c)?.id).toBe('abschied');
++    expect(c.farewell.last).toBe(3);
++  });
++
++  it('Schalter „Schwere Ereignisse“ gilt für den ganzen Verein', () => {
++    LIFEPATHS.on = true;
++    const c = createCareer({ seed: 5, coach: { first: 'Uwe', last: 'Brandt', age: 50, relation: 'verheiratet', profession: 'Elektriker', style: 'libero', children: [] } });
++    c.season = 3;
++    c.farewell = { dead: [], drawn: 3, due: { key: people(c).find((p) => p.elder).key, round: 0, club: humanClub(c).id } };
++    c.week.event = null;
++    c.eventLog = [];
++    setHeavy(c, false);
++    expect(farewellWeek(c)).toBe(null);
++    setHeavy(c, true);
++    expect(farewellWeek(c)?.id).toBe('abschied');
++  });
++
++  it('Verstorbene tauchen nirgends mehr auf, bleiben aber im Museum und in der Festschrift', () => {
++    LIFEPATHS.on = true;
++    const c = createCareer({ seed: 11 });
++    c.season = 4;
++    const idx = alum(c, 0, { season: 1 });
++    const name = playerOf(c, idx).name;
++    c.staff.platzwart = { idx, name };
++    c.legends = [{ idx, name, apps: 120, goals: 30, season: 1, honour: 'trikot', board: 2 }];
++    c.formers = { [idx]: { season: 1, round: 0, apps: 120, goals: 30, club: null, name } };
++    found(c, { free: true });
++    if (!c.oldBoys.squad.includes(idx)) c.oldBoys.squad.push(idx);
++    c.week.event = null;
++    farewell(c, people(c).find((p) => p.idx === idx));
++    // Nachruf und Entscheidung nennen ihn einmal …
++    expect(c.week.event.text).toContain(name);
++    expect(c.week.chat.filter((m) => m.text?.includes(name))).toHaveLength(1);
++    resolveEvent(c, 2);
++    // … danach steht er in keiner Liste mehr.
++    expect(c.staff.platzwart).toBe(null);
++    expect(c.alumni.some((a) => a.idx === idx)).toBe(false);
++    expect(c.oldBoys.squad).not.toContain(idx);
++    expect(c.formers[idx]).toBeUndefined();
++    expect(people(c).some((p) => p.idx === idx)).toBe(false);
++    expect(takenIndices(c).has(idx)).toBe(true); // kommt nie als Neuzugang wieder
++    expect(museum(c).memory[0]).toMatchObject({ name, apps: 120 });
++    expect(museum(c).honoured[0]).toMatchObject({ gone: true, board: null });
++    expect(chronicleData(c).topApps.some((p) => p.name === name)).toBe(true);
++    // Zwei Saisons weiter: kein Chat, kein Ereignis, kein Amt, kein Gerücht, keine Alten Herren mit ihm.
++    const seen = [];
++    for (let s = 0; s < 2; s++) {
++      while (!seasonOver(c)) {
++        playOut(c, 1);
++        const w = c.week;
++        if (!w) continue;
++        seen.push(...(w.chat ?? []).filter((m) => m.from === idx || (m.text ?? '').includes(name)).map((m) => m.text));
++        for (const e of [w.event, w.notice]) if (e && eventView(c, e).text.includes(name)) seen.push(e.id);
++        if ((w.rumors ?? []).some((r) => r.idx === idx)) seen.push('Gerücht');
++      }
++      expect([...c.clubs.flatMap((x) => x.squad), ...c.youth.prospects, ...c.oldBoys.squad, ...c.alumni.map((a) => a.idx), ...Object.values(c.staff).map((h) => h?.idx)]).not.toContain(idx);
++      nextSeason(c);
++    }
++    expect(seen).toEqual([]);
++  });
++
++  it('auch der Jugendleiter der ersten Stunde kommt nicht wieder, wenn das Amt später frei wird', () => {
++    LIFEPATHS.on = true;
++    const c = createCareer({ seed: 5 });
++    const p = people(c).find((x) => x.role === 'jugendleiter');
++    farewell(c, p);
++    expect(holderOf(c, 'jugendleiter').name).not.toBe(p.name);
++    releaseStaff(c, 'jugendleiter');
++    expect(holderOf(c, 'jugendleiter').name).not.toBe(p.name);
++  });
++
++  it('bringt weder Geld noch Stimmung; die Schweigeminute gilt genau für das nächste Heimspiel', () => {
++    LIFEPATHS.on = true;
++    for (const choice of [0, 1, 2]) {
++      const c = createCareer({ seed: 9 });
++      const before = [c.cash, c.mood, c.board?.trust];
++      const p = people(c).find((x) => x.elder);
++      farewell(c, p);
++      resolveEvent(c, choice);
++      expect([c.cash, c.mood, c.board?.trust]).toEqual(before);
++      expect(c.week.event.effects ?? []).toEqual([]);
++      expect(!!c.farewell.tribute).toBe(choice !== 1);
++      if (choice === 0) expect(memorialCup(c)).toContain('Gedächtnisturnier');
++      if (choice === 1) continue;
++      let home = 0;
++      for (let n = 0; n < 6 && home < 2; n++) {
++        const f = humanFixture(c);
++        const atHome = f.home === humanClub(c).id;
++        const m = prepareMatch(c, f, { duration: 10 }).match;
++        if (!atHome) expect(m.tribute).toBeUndefined();
++        else if (home++ === 0) expect(m.tribute).toEqual({ name: p.name });
++        else expect(m.tribute).toBeUndefined();
++        playOut(c, 1);
++      }
++      expect(home).toBe(2);
++    }
++  });
++
++  it('auf Englisch ohne deutsche Reste', () => {
++    LIFEPATHS.on = true;
++    const c = createCareer({ seed: 5 });
++    const p = people(c).find((x) => x.elder === 'zaun');
++    farewell(c, p);
++    expect(lost(c)).toHaveLength(1);
++    setLang('en');
++    const view = eventView(c, c.week.event);
++    expect(view.text).toMatch(/has died, aged/);
++    expect(view.options).toHaveLength(3);
++  });
++});
++
++describe('Schweigeminute in 3D', () => {
++  it('auf jedem Platz stehen alle am Mittelkreis in der eigenen Hälfte, keiner im anderen', () => {
++    for (const [id, pitch] of Object.entries(PITCHES)) {
++      const m = createMatch({ seed: 3, pitch, human: false });
++      const spots = m.players.map((p) => ({ team: p.team, ...silencePose(m, p) }));
++      for (const [i, a] of spots.entries()) {
++        expect(Math.sign(a.x), id).toBe(-attackDir(m, a.team));
++        expect(Math.abs(a.z), id).toBeLessThan(pitch.halfWidth);
++        for (const b of spots.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.z - b.z), id).toBeGreaterThan(1.2);
++      }
++    }
++  });
++
++  it('ändert am Spiel nichts', () => {
++    const run = (tribute) => {
++      const m = createMatch({ seed: 12, pitch: PITCHES.park, human: false });
++      if (tribute) m.tribute = { name: 'Erwin Probst' };
++      for (let i = 0; i < 60 * 40; i++) stepMatch(m, undefined, 1 / 60);
++      return JSON.stringify([m.score, m.ball.pos, m.players.map((p) => p.pos)]);
++    };
++    expect(run(true)).toBe(run(false));
++  });
++});
+-- 
+2.43.0
+
