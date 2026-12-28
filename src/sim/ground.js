@@ -27,8 +27,9 @@ export const TURF = {
   puddleSkid: 0.55,
 };
 
-// Pfützen je Spielort bei Regen (Spielwert; Parkplatz und Asche sind bekannt für stehendes Wasser, gepflegter Rasen weniger).
-export const PUDDLE_COUNT = { parkplatz: 4, hinterhof: 3, park: 3, ascheplatz: 4, rasenplatz: 2, sportplatz: 2, grossfeld: 3, halle: 0 };
+// Pfützen je Spielort bei Regen (Spielwert; Parkplatz und Asche sind bekannt für stehendes Wasser). Sportplatz, Großfeld und
+// Stadien haben eine Drainage: dort steht kein Wasser, der Rasen ist nur nass (Nutzerwunsch 2026-12-28).
+export const PUDDLE_COUNT = { parkplatz: 4, hinterhof: 3, park: 3, ascheplatz: 4, rasenplatz: 2, sportplatz: 0, grossfeld: 0, halle: 0 };
 
 export const hashStr = (s) => {
   let h = 2166136261;
