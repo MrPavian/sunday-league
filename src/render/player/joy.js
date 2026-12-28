@@ -11,6 +11,8 @@ export const JOY = { blend: 0.3, sad: 0.6, wait: 0.35, down: 0.3, up: 0.6 };
 // Hüpfen: Höhe (m, wie bisher) und Takt der Arme (Hüpfer je halber Schwingung, gestures.js). Bodenkontakt CONTACT s (Spielwert), Flugzeit
 // und Kniebeuge hergeleitet (freier Fall; die Hüfte federt so tief, dass sie mit der Absprunggeschwindigkeit abhebt).
 const HOP = { faust: [0.06, 3], tanz: [0.12, 4], umarmen: [0.09, 6], schrei: [0.07, 6] }, CONTACT = 0.25, G = 9.81;
+// Bücken mit festen Füßen (quiet.js): so tief geht die Hüfte (m, Spielwert).
+const DIP = { stutzen: 0.24, puste: 0.12 };
 const UPPER = ['spine', 'head', 'upperArmL', 'lowerArmL', 'upperArmR', 'lowerArmR'];
 const LEGS = new Set(['wade', 'klettern', 'schuh', 'dehnenL', 'dehnenR', 'kreisen', 'hopser']); // Gesten mit den Beinen: ganze Figur überblenden
 // Armkreisen zählt über die volle Drehung hinaus: eine Runde abziehen, sonst dreht der Übergang sie zurück.
@@ -20,7 +22,7 @@ const turn = (a) => (a < -3.5 ? a + 2 * Math.PI : a > 3.5 ? a - 2 * Math.PI : a)
 // kein Übergang. → welcher Jubel gezeigt wird (null = noch keiner).
 export function joyNow(m, { celebrate, sad, gesture, busy, speed, dt }) {
   const fresh = !m.joy; // neue Figur: keine Haltung davor, sie steht sofort in der Geste
-  const J = (m.joy ??= { name: null, on: false, s: 9, T: JOY.blend, t: 0, wait: 0, hop: 0, y: 0, knee: 0, legs: false, from: null });
+  const J = (m.joy ??= { name: null, on: false, s: 9, T: JOY.blend, t: 0, wait: 0, hop: 0, dip: 0, y: 0, knee: 0, legs: false, from: null });
   J.wait = celebrate ? J.wait + dt : 0;
   const show = celebrate && (fresh || J.on || J.wait > JOY.wait * habit(m.hash ?? 0).out * 4) ? celebrate : null;
   const name = show ?? (sad && !celebrate ? 'sad' : (gesture ?? null));
@@ -42,6 +44,8 @@ export function joyNow(m, { celebrate, sad, gesture, busy, speed, dt }) {
     const v = Math.sqrt(2 * G * h), T = CONTACT + (2 * v) / G, c = J.t % T, k = J.hop / h;
     J.y = k * (c < CONTACT ? -((v * CONTACT) / Math.PI) * Math.sin((Math.PI * c) / CONTACT) : v * (c - CONTACT) - (G / 2) * (c - CONTACT) ** 2);
   }
+  J.dip += ((m.fp?.idle ? (DIP[name] ?? 0) : 0) - J.dip) * Math.min(1, dt * 7);
+  if (J.dip > 0.002) J.y -= J.dip;
   return show;
 }
 

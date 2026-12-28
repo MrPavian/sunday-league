@@ -25,6 +25,7 @@ import { Spacing } from './spacing.js';
 import { box, group } from './props.js';
 import { mergeStatic } from './merge.js';
 import { silencePose } from './silence.js';
+import { createQuiet } from './quiet.js';
 import { createTalk } from './talk.js';
 import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
 import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
@@ -183,6 +184,7 @@ export class MatchView {
     scene.add(this.root);
     this.models = new Map();
     this.talk = createTalk(); // Gesten im laufenden Spiel
+    this.quiet = createQuiet(); // zwischen den Szenen
     this.shotState = {}; // letzter Schuss (für die Reaktion danach)
     this.leaving = []; // Ausgewechselte auf dem Weg vom Platz (nur Darstellung)
     // Fouls, Pfiff, Karten (reactions.js): Szenen der Beteiligten, Gesten der anderen, Ausgeschlossene auf dem Weg vom Platz.
@@ -547,6 +549,7 @@ export class MatchView {
     }
     this.reactions(match);
     if (MOTION.talk) this.talk.feed(match, (p) => this.models.get(p.id)?.hash ?? 0);
+    if (MOTION.quiet) this.quiet.feed(match);
   }
 
   // Kurze sichtbare Reaktionen auf Kontakte – nur aus Ereignissen, die die Simulation ohnehin
@@ -1459,6 +1462,12 @@ export class MatchView {
       // Gesten im laufenden Spiel (talk.js); beim Zeigen geht der Arm zum Ziel, seitlich aus Sicht der Figur.
       const say = MOTION.talk && !o.gesture && !celebrate && !o.sad && !m.runup ? this.talk.of(p.id) : null;
       if (say) (o.gesture = say.g), (m.aim = say.at ? Math.atan2(say.at.pos.x - m.group.position.x, say.at.pos.z - m.group.position.z) - m.group.rotation.y : 0);
+      if (MOTION.quiet && !o.gesture && !celebrate && !o.sad && !m.runup) {
+        const g = this.quiet.of(p.id);
+        if (g === 'jubel') o.celebrate = 'faust';
+        else if (g === 'sad') o.sad = true;
+        else o.gesture = g;
+      }
       if (o.fumble > 0) o.gesture = null; // erst die Hände zurück, dann erst die Faust
       // Schuss und Pass: Schussbein nach der Ballseite (beim Ausholen festgelegt), danach klingt die
       // Bewegung aus, statt in die Laufbewegung zu springen.
