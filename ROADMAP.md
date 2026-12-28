@@ -1176,6 +1176,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Schon da (2026-12-28 nachgesehen): anlehnen, Ellbogen, abschirmen, am Trikot halten, Rempler, Taumeln, Stürze, Aufstehen. Gemessen (je 120 s):
        Schulter an Schulter 3,6 % der Zeit auf dem Rasenplatz, 1,5 % auf dem Großfeld, meist 0,28 s lang, Arme dabei 22 bis 45 cm auseinander;
        sichtbare Rempler 20 bzw. 7 je Minute. Abfangschritte aus dem Stand probiert und verworfen: in 59 Remplern kaum Wirkung auf rutschende Füße.
+       **Gegendruck** gebaut 2026-12-28, Schalter `MOTION.press` aus (`render/player/save.js` pressArm; Spielwerte): Der Arm auf der Seite des Gegners ist
+       ausgefahren, die Hand liegt an ihm. Hand höchstens 5 cm am Gegner: Rasenplatz 20 → 48 % der Zweikampf-Bilder, Großfeld 42 → 54 % und 36 → 51 %;
+       größter Armsprung je Bild (95 %) 9–10 → 15–18°. Bei Abschirmen und Festhalten des Ballführenden bleibt es wie bisher.
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).

@@ -75,7 +75,7 @@ const CATCH_T = 0.5; // Fangen: so lange dauert es, bis der Ball an der Brust li
 // Linienrichter aus dem Verein (staffFrame): Tempo in m/s, Spielwert.
 const STAFF_MOVE = { lines: 4.5 };
 const MAST_SHADE = 0.45; // Halbdunkel auf der Hälfte mit dem ausgefallenen Flutlichtmast (Deckkraft, Spielwert)
-const HAND = new THREE.Vector3(), BALL_AT = new THREE.Vector3();
+const HAND = new THREE.Vector3(), ARM_AT = new THREE.Vector3(), BALL_AT = new THREE.Vector3();
 const HAND2 = new THREE.Vector3();
 const DIVE_REC = 0.8; // Abrollen und Aufstehen nach dem Hechtsprung (s, nur Darstellung)
 const riseT = (r) => DIVE_REC + 0.3 * Math.max(0, (r.far ?? 0) - 0.55); // nach weitem Flug (Parade mit Ziel) entsprechend länger (Spielwert)
@@ -831,6 +831,7 @@ export class MatchView {
     m.duelHeld = (m.duelHeld ?? 0) + (held - (m.duelHeld ?? 0)) * Math.min(1, dt * 6);
     o.duel = 0;
     o.duelPush = 0;
+    o.duelAt = null;
     if (foe != null) m.duelFoe = foe;
     const f = m.duelK > 0.01 && m.duelFoe != null ? match.players.find((q) => q.id === m.duelFoe) : null;
     if (!f) return void (m.duelX = m.duelZ = null);
@@ -848,6 +849,9 @@ export class MatchView {
     o.duelPush = m.duelPush;
     o.duelHold = m.duelHold;
     o.duelHeld = m.duelHeld;
+    const b2 = MOTION.press ? this.models.get(f.id)?.bones : null;
+    o.duelAt = b2 ? b2.upperArmL.getWorldPosition((m.duelAt ??= new THREE.Vector3())).add(b2.upperArmR.getWorldPosition(ARM_AT)).multiplyScalar(0.5) : null; // Mitte zwischen seinen Schultern
+    if (o.duelAt) o.duelAt.y -= p.id < f.id ? 0.12 : 0.24; // beide Hände nicht auf derselben Höhe
   }
 
   // Kontakt im Zweikampf: kurzer Stoß (Schulter rein), auch wenn der Ball danach schon weg ist.
