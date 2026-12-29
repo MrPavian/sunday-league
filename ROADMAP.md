@@ -1180,12 +1180,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        ausgefahren, die Hand liegt an ihm. Hand höchstens 5 cm am Gegner: Rasenplatz 20 → 48 % der Zweikampf-Bilder, Großfeld 42 → 54 % und 36 → 51 %;
        größter Armsprung je Bild (95 %) 9–10 → 15–18°. Bei Abschirmen und Festhalten des Ballführenden bleibt es wie bisher.
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
-       **Schritte in Bereitschaft (2026-12-28), gebaut, Schalter `MOTION.keeper` noch aus** (`stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
+       **Schritte in Bereitschaft (2026-12-28), eingeschaltet** (Nutzer-OK; Schalter `MOTION.keeper`, `stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
        Haltung in der Hocke überschrieb die Beine, er glitt über den Rasen. Jetzt steht er tief und breit und setzt mit kurzen, schnellen Schritten nach, ohne
        zu kreuzen. Beide Füße gleiten beim Verschieben (bis 2 m/s) noch in 6 % der Bilder auf dem Rasenplatz (vorher 99 %), im Park 18 % (vorher 97 %).
        **Anzeigefehler behoben (2026-12-28):** Nach dem ersten Angriff blieb ein winziger Rest der Bereitschaft stehen und hielt die Beine steif. Er glitt auch
        beim normalen Gehen (Rasenplatz 61 → 18 % der Bilder), und beim Abschlag schwang kein Bein.
-       **Abschlag und Abwurf je nach Typ (2026-12-28), gebaut, Schalter `MOTION.hands` noch aus** (`release.js`, Werkzeug: Arbeitsstand `abschlagmass.mjs`): Wann er
+       **Abschlag und Abwurf je nach Typ (2026-12-28), eingeschaltet** (Nutzer-OK; Schalter `MOTION.hands`, `release.js`, Werkzeug: Arbeitsstand `abschlagmass.mjs`): Wann er
        den Ball freigibt, steht fast immer vorher fest (77 von 83 Fällen auf das Bild genau). Er beginnt deshalb 0,5 bis 0,7 s früher: Ball vorstrecken, fallen lassen, ausholen, treffen.
        Drei Arten: aus der Luft, seitlich, Dropkick; dazu ein seitlicher Wurf zu nahen Mitspielern. Der Fuß ist genau dann am Ball, wenn er losfliegt (vorher
        0,15 s zu spät), der gezeigte Ball fliegt höchstens so schnell wie der echte (vorher bis 4-mal so schnell, um aufzuholen). Nach einer Parade noch wie bisher.
