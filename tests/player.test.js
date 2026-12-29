@@ -161,7 +161,7 @@ describe('Spieler 2.0', () => {
     expect(m.bones.upperArmL.rotation.x).toBeCloseTo(-1.05, 5);
     pose({ ready: 1 });
     const ready = { arm: m.bones.upperArmR.rotation.z, leg: m.bones.upperLegR.rotation.z, hip: m.bones.hips.position.y };
-    pose({ ready: 1, wide: 1 });
+    for (let i = 0; i < 40; i++) pose({ ready: 1, wide: 1 }); // die Füße setzen in kleinen Schritten nach (MOTION.keeper), nicht in einem Bild
     expect(m.bones.upperArmR.rotation.z).toBeGreaterThan(ready.arm);
     expect(m.bones.upperLegR.rotation.z).toBeGreaterThan(ready.leg);
     expect(m.bones.hips.position.y).toBeLessThan(ready.hip);
