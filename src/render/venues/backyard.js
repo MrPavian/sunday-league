@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { emissiveToon, toon } from '../materials.js';
 import { addLights, box, ground, makeBike, makeBin, makeBush } from '../props.js';
 import { makeConcreteTexture, makeShutterTexture } from '../textures.js';
-import { GEO } from '../../sim/shelter.js';
+import { GEO, WAY_OUT } from '../../sim/shelter.js';
 import { TIGER_WINDOW } from '../tiger.js';
 
 // Hinterhof zwischen Mietshäusern: Garagentor auf der einen Seite, ein mit
@@ -118,13 +118,19 @@ export function buildBackyard(root, pitch, rng, scene) {
   root.add(box(0.02, 0.9, 0.6, 0xa0a0a0, -wx + 0.01, 1.6, -4.5)); // Schild "Ballspielen verboten"
   root.add(box(0.03, 0.5, 0.5, 0xc0392b, -wx + 0.02, 1.7, -4.5));
 
-  // Vorne nur eine niedrige Mauer, damit man drüber gucken kann.
-  root.add(box(W, 0.9, 0.35, 0x9a5a45, 0, 0.45, hw + 0.35));
-  root.add(box(W, 0.1, 0.45, 0x8a8a84, 0, 0.95, hw + 0.35));
+  // Vorne nur eine niedrige Mauer, damit man drüber gucken kann. In der Lücke sitzt die Pforte (WAY_OUT, Türblatt: IncidentView).
+  const gate = WAY_OUT.hinterhof;
+  for (const [x0, x1] of [[-W / 2, gate.doorX - gate.doorW / 2], [gate.doorX + gate.doorW / 2, W / 2]]) {
+    root.add(box(x1 - x0, 0.9, 0.35, 0x9a5a45, (x0 + x1) / 2, 0.45, hw + gate.line));
+    root.add(box(x1 - x0, 0.1, 0.45, 0x8a8a84, (x0 + x1) / 2, 0.95, hw + gate.line));
+  }
   for (const [x, c] of [[-9, 0x2f5f9f], [-8.2, 0xe0c030], [-7.4, 0x6b4a2a], [-6.6, 0x4a4a4a]]) root.add(makeBin(x, hw + 1.2, c));
   root.add(makeBike(4, hw + 1.1, 0xc0392b, 0.1));
   root.add(makeBike(5.2, hw + 1.2, 0x2f6fb5, -0.1));
-  for (let i = 0; i < 4; i++) root.add(makeBush(rng, rng.range(-14, 14), hw + 2.2));
+  for (let i = 0; i < 4; i++) {
+    const x = rng.range(-14, 14), off = x - gate.x;
+    root.add(makeBush(rng, Math.abs(off) < 1.6 ? gate.x + (off < 0 ? -1.6 : 1.6) : x, hw + 2.2)); // nicht vor der Pforte
+  }
 
   // Kein Flutlicht: abends leuchten nur die Fenster, der Hof bleibt gedämpft.
   return { viewHeight: 11, bounds: { x: wx + 3.5, z: 1.5 }, lights: { heads: [], pools: [], field: [wx, hw] } };

@@ -7,7 +7,7 @@ import { assistantsOn } from '../sim/officials.js';
 import { minute90 } from '../sim/minute.js';
 import { attackDir } from '../sim/players.js';
 import { CLIMB, FAN_CLIMB } from '../sim/incidents.js';
-import { GEO } from '../sim/shelter.js';
+import { GEO, WAY_OUT } from '../sim/shelter.js';
 import { plannedSubs, subsLeft, usableBench } from '../sim/squad.js';
 
 // Vergebene Chance: Der Schütze greift sich an den Kopf (Pfosten, Latte, vorbei) oder winkt ab
@@ -69,13 +69,26 @@ export function refereeSignal(match, attackDir) {
 export const subAtLine = (match, p) => Math.abs(p.pos.z) > match.pitch.halfWidth - 1.5;
 export const SUB_FIVE = 0.6;
 export const SUB_WALK = 1.8;
+const SUB_SPEED = 1.5; // m/s
+// Punkt nach d Metern auf dem Weg pts [[x, z], …] und die Richtung dort; end – schon am Ziel.
+function onPath(pts, d) {
+  for (let i = 1; ; i++) {
+    const [ax, az] = pts[i - 1], dx = pts[i][0] - ax, dz = pts[i][1] - az, len = Math.hypot(dx, dz), last = i === pts.length - 1;
+    if (d > len && !last) d -= len;
+    else return { x: ax + (dx / len) * Math.min(d, len), z: az + (dz / len) * Math.min(d, len), angle: Math.atan2(dx, dz), end: d > len };
+  }
+}
+// sub.way (sim/shelter.js WAY_OUT): Wo Wände stehen, geht er erst am Platzrand entlang zur Lücke, innen an den Eingewechselten vorbei.
 export function subScene(sub, dt) {
   sub.t += dt;
   const out = Math.sign(sub.z) || 1; // Richtung über die Seitenlinie
   if (sub.t < SUB_FIVE) return { x: sub.x + 0.55, z: sub.z, angle: -Math.PI / 2, speed: 0, gesture: 'abklatschen' };
-  const w = sub.t - SUB_FIVE;
-  if (w > SUB_WALK) return { done: true };
-  return { x: sub.x + 0.55, z: sub.z + out * w * 1.5, angle: out > 0 ? 0 : Math.PI, speed: 1.5, gesture: null };
+  if (!sub.path) {
+    const x = sub.x + 0.55, far = sub.z + out * SUB_WALK * SUB_SPEED, w = sub.way;
+    sub.path = !w || Math.abs(x - w.x) < 0.35 ? [[x, sub.z], [x, far]] : [[x, sub.z], [x, sub.z - 0.7 * out], [w.x, sub.z - 0.7 * out], [w.x, far]];
+  }
+  const { end, ...at } = onPath(sub.path, (sub.t - SUB_FIVE) * SUB_SPEED);
+  return end ? { done: true } : { ...at, speed: SUB_SPEED, gesture: null };
 }
 
 // --- Zuschauer (nur Darstellung) ---------------------------------------------------------
@@ -309,7 +322,7 @@ export const visitorLift = (v) => (v.climbCt > 0 ? fanLift(v.climbCt) : 0);
 // macht die Ansicht. Der Ball spielt keine Rolle: Die Bande prallt ihn auch bei offener Tür ab (ball.js, siehe hall.js).
 export const BOARD_DOOR = { openFrom: 1.6, openFull: 0.8, side: 0.4 };
 export function boardDoorTarget(points, halfWidth, door = GEO.hall) {
-  const lineZ = halfWidth + 0.1;
+  const lineZ = halfWidth + (door.line ?? 0.1);
   const reach = door.doorW / 2 + BOARD_DOOR.side;
   let open = 0;
   for (const p of points) {
@@ -757,12 +770,18 @@ export function advantageGesture(state, match) {
 }
 
 // Ausgeschlossen: steht kurz mit dem Kopf in der Hand und schüttelt ihn, geht dann langsam zur nächsten Seitenlinie
-// (Kamera-Seite, wenn er in deren Hälfte steht), bis er hinter ihr verschwindet. Der Weg ist gerade, quer zur Linie.
+// (Kamera-Seite, wenn er in deren Hälfte steht), bis er hinter ihr verschwindet. Der Weg ist gerade, quer zur Linie; wo Wände stehen,
+// führt er durch die Lücke vorn (sim/shelter.js WAY_OUT).
 // Liefert { x, z, angle, speed, gesture, done } aus w = { x, z, t, dirZ, len } (Anfang x, z); schreibt ins Ergebnis out.
 export const WALK_STAND = 1.4;
 export const WALK_SPEED = 1.7;
 export const WALK_MAX = 18;
 export function walkOffStart(pitch, pos) {
+  const way = WAY_OUT[pitch.id];
+  if (way) {
+    const path = [[pos.x, pos.z], [way.x, pitch.halfWidth - 1], [way.x, pitch.halfWidth + 2.4]];
+    return { x: pos.x, z: pos.z, t: 0, dirZ: 1, path, len: Math.hypot(way.x - pos.x, pitch.halfWidth - 1 - pos.z) + 3.4 };
+  }
   const dirZ = pos.z >= 0 ? 1 : -1;
   return { x: pos.x, z: pos.z, t: 0, dirZ, len: Math.max(1, pitch.halfWidth + 2.4 - pos.z * dirZ) };
 }
@@ -776,9 +795,10 @@ export function walkOffStep(w, dt, out = {}) {
   out.x = w.x;
   out.z = w.z + w.dirZ * d;
   out.angle = w.dirZ > 0 ? 0 : Math.PI;
+  if (w.path) ({ x: out.x, z: out.z, angle: out.angle } = onPath(w.path, d));
   out.speed = moving ? WALK_SPEED * Math.max(0.15, k) : 0;
   out.gesture = moving ? 'abgang' : 'kopfschuetteln';
-  out.done = d >= w.len || w.t > WALK_MAX;
+  out.done = d >= w.len || (!w.path && w.t > WALK_MAX);
   return out;
 }
 

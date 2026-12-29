@@ -27,6 +27,15 @@ export const GEO = {
   hall: { doorX: 0, doorW: 1.8, w: 48, d: 30 },
 };
 
+// Plätze mit Wänden: Wer den Platz verlässt (Auswechslung, Platzverweis; render/reactions.js), geht vorn durch diese Lücke, x – auf dieser
+// Linie. Bandentür der Halle, Pforte in der niedrigen Hofmauer, Lücke zwischen zwei parkenden Autos (keine Tür: ohne leaf, die Farbe des
+// Türblatts). line: so weit liegt die Wand hinter der Spielfeldgrenze (m). x liegt neben dem Eingewechselten (squad.js: x = 0, 1,3 …).
+export const WAY_OUT = {
+  halle: { ...GEO.hall, x: 0.55, line: 0.1, leaf: 0xf2efe6, trim: 0xd9d4c4 },
+  hinterhof: { doorX: 0.55, doorW: 1.4, x: 0.55, line: 0.35, leaf: 0x6b4a2a, trim: 0x8a6238 },
+  parkplatz: { x: 3.2 },
+};
+
 const rc = (x0, x1, z0, z1) => ({ x0, x1, z0, z1 });
 const around = (x, z, hx, hz = hx) => rc(x - hx, x + hx, z - hz, z + hz);
 const range = (a, b, step) => {

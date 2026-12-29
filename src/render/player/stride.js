@@ -47,6 +47,11 @@ function gait(speed, D = null, S = null, tired = 0) {
 // unter der Hüfte ab, setzt er mit einem kleinen Schritt (time s) nach, immer nur einer. Spielwerte.
 const IDLE = { from: 0.4, to: 0.2, slack: 0.14, turn: 0.5, time: 0.22 };
 const SINK = 0.06, RISE = 0.15;
+// Torwart in Bereitschaft (m.guard 0…1) und breit vor dem Stürmer (m.broad 0…1; MOTION.keeper, animate.js hipsFirst): Hüfte tiefer (dip m), Füße
+// weiter auseinander (still im Stand, go in der Bewegung, m je Fuß), seitwärts bleiben gap m mehr dazwischen, damit er nachsetzt statt zu
+// kreuzen, Schritte kürzer und schneller (quick); im Stand setzt er schon ab slack m nach. Spielwerte.
+export const GUARD = { dip: [0.17, 0.07], still: [0.12, 0.12], go: [0.12, 0.08], gap: 0.18, quick: 0.4, slack: 0.05 };
+const guard = (m, [k, w]) => k * (m.guard ?? 0) + w * (m.broad ?? 0);
 
 // Haltung eines Beins: Oberschenkel t (vor −) und s (seitlich), Knie k, Fuß f/y/z.
 const PARTS = ['t', 's', 'k', 'f', 'y', 'z'];
@@ -55,11 +60,11 @@ const pose = () => ({ t: 0, s: 0, k: 0.08, f: 0, y: 0, z: 0 });
 // Ausgleichsschritts (< 0 keiner); cur/from: gezeigte Haltung und die beim Abheben.
 // Kürzere, dafür schnellere Schritte mit Ball am Fuß (cr 0…1) und seitwärts (Seitschritt statt Kreuzschritt). Spielwerte.
 // Rückwärts 9 % mehr Schritte je s (Rasica u. a. 2020, PMC7557486).
-const short = (fp, cr) => ((1 - 0.22 * cr) * (1 - 0.4 * Math.abs(fp?.vx ?? 0))) / (1 + 0.09 * backness(fp));
+const short = (m, cr) => ((1 - 0.22 * cr) * (1 - 0.4 * Math.abs(m.fp?.vx ?? 0)) * (1 - GUARD.quick * (m.guard ?? 0))) / (1 + 0.09 * backness(m.fp));
 const driven = (m) => (MOTION.drive ? m.drive : null);
 // Schritte je s der Figur (poses.js: Takt der Laufbewegung).
 const own = (m, speed) => { const g = gait(speed, driven(m), styled(m), m.worn ?? 0); if (m.runup?.f) g.f = m.runup.f; return g; }; // im Anlauf eigene Schrittzahl (runup.js)
-export const stepRate = (m, speed, cr) => own(m, speed).f / short(m.fp, cr);
+export const stepRate = (m, speed, cr) => own(m, speed).f / short(m, cr);
 export const hub = (m, speed) => { const { f, duty } = own(m, speed); return riseOf(f / LEG_FIT, duty); }; // Hub des Körpers je Schritt (m), wie motion.js RISE für einen Menschen
 // Ende der Standphase (rad im Schrittpaar), ohne Ball und vorwärts.
 export const stanceEnd = (m, speed) => { const { f, duty } = own(m, speed); return Math.min(duty, (Math.min((speed * duty * 2) / f, REACH) * f) / (2 * Math.max(0.1, speed))) * TAU; };
@@ -190,7 +195,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
   const stood = fp.idle && !fresh;
   fp.idle = speed < (fp.idle ? IDLE.from : IDLE.to);
   if (fp.idle) {
-    const H = MOTION.stand && m.calm ? (m.habit ??= habit(m.hash ?? 0)) : null, bw = H ? H.wide + 0.07 * m.low : 0; // eigene Fußstellung, sprungbereit breiter
+    const H = MOTION.stand && m.calm ? (m.habit ??= habit(m.hash ?? 0)) : null, bw = (H ? H.wide + 0.07 * m.low : 0) + guard(m, GUARD.still); // eigene Fußstellung, sprungbereit breiter
     // Hüfte so weit tiefer, dass auch das versetzte Bein flach steht (Bogenhöhe Abstand² / 2 · Beinlänge; mit eigenem Stand genau aus der
     // Beinlänge, sonst stünde die Spitze des vorderen Fußes bis 3 cm hoch). Tiefer sofort, hoch mit RISE m/s.
     let away = 0, need = 0;
@@ -208,7 +213,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
       if (fresh) (L.on = true), (L.x = gx + sx), (L.z = gz + sz), (L.yaw = yaw + fy);
       if (!L.on && L.step < 0) lift(L, 0), (L.step = 0); // kommt aus dem Lauf: Schritt zu Ende führen
       const lx = ((L.x - gx) * c - (L.z - gz) * n) / sc, lz = ((L.x - gx) * n + (L.z - gz) * c) / sc, ty = wrap(L.yaw - yaw);
-      if (L.on && O.step < 0 && (Math.hypot(lx - h, lz - fz) > IDLE.slack || Math.abs(wrap(ty - fy)) > IDLE.turn)) lift(L, 0), (L.step = 0);
+      if (L.on && O.step < 0 && (Math.hypot(lx - h, lz - fz) > IDLE.slack + (GUARD.slack - IDLE.slack) * (m.guard ?? 0) || Math.abs(wrap(ty - fy)) > IDLE.turn)) lift(L, 0), (L.step = 0);
       if (L.on) show(m.bones, side, L, solve(m, side, lx, lz, ty, 0, false));
       else {
         L.step += dt / IDLE.time;
@@ -223,15 +228,15 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
   fp.sink = 0;
   const treadmill = fp.still > 0.2;
   const vl = Math.hypot(fp.vx, fp.vz) || 1, vx = treadmill ? 0 : fp.vx / vl, vz = treadmill ? 1 : fp.vz / vl;
-  const D = driven(m), px = (D?.x ?? 0) * (1 - DRIVE.hip), pz = (D?.z ?? 0) * (1 - DRIVE.hip), S = styled(m), { f, duty: d0 } = own(m, speed), k = short(fp, cr); // px, pz: Füße gegen die Richtung versetzt (drive.js)
+  const D = driven(m), px = (D?.x ?? 0) * (1 - DRIVE.hip), pz = (D?.z ?? 0) * (1 - DRIVE.hip), S = styled(m), { f, duty: d0 } = own(m, speed), k = short(m, cr), wide = guard(m, GUARD.go); // px, pz: Füße gegen die Richtung versetzt (drive.js)
   // Seitschritt statt Kreuzschritt (heading.js): Das vordere Bein setzt weiter außen auf, das hintere zieht nur nach – so weit, dass die
   // Füße beim Aufsetzen des hinteren noch GAP m auseinander sind (hergeleitet aus Weg je Schritt und Hüftbreite). Der Körper bleibt mittig,
   // kein Fuß steht weiter als SIDE m außerhalb der Hüfte (sonst kürzerer Bodenkontakt). Schräg nach vorn bleibt es beim normalen Lauf.
   const hip = Math.abs(m.rest.upperLegL[0]) * 2;
-  const spread = BACKSTEP.on && !treadmill ? Math.min(SPREAD, Math.max(0, ((speed * k) / f / sc) * Math.abs(vx) - hip + GAP) / 2) * (1 - smooth(0.2, 0.7, vz)) : 0;
+  const spread = BACKSTEP.on && !treadmill ? Math.min(SPREAD, Math.max(0, ((speed * k) / f / sc) * Math.abs(vx) - hip - 2 * wide + GAP + GUARD.gap * (m.guard ?? 0)) / 2) * (1 - smooth(0.2, 0.7, vz)) : 0;
   let front = spread > 0 ? FRONT + (0.5 - FRONT) * Math.abs(vx) : FRONT;
   let way = Math.min((speed * d0 * 2) / f, REACH) * k; // Weg des Körpers über den stehenden Fuß
-  if (spread > 0) way = Math.min(way, (2 * (SIDE - spread) * sc) / Math.max(0.3, Math.abs(vx)));
+  if (spread > 0) way = Math.min(way, (2 * (SIDE - spread - wide) * sc) / Math.max(0.3, Math.abs(vx)));
   // Versetzt (drive.js) reicht das Bein nach dieser Seite weniger weit: Der Weg am Boden liegt mehr auf der anderen.
   const shove = D ? D.x * vx + D.z * vz : 0;
   if (shove) front = Math.min(Math.max(0, DRIVE.reach - shove) / (way / sc), Math.max(front, 1 - (DRIVE.trail + shove) / (way / sc)));
@@ -243,7 +248,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
     ph = Math.round(m.phase / STEP) * STEP;
   }
   for (const side of ['L', 'R']) {
-    const L = fp[side], off = side === 'L' ? 0 : Math.PI, h = m.rest[`upperLeg${side}`][0], out = spread * Math.sign(vx) * (h * vx > 0 ? 1 : -1);
+    const L = fp[side], off = side === 'L' ? 0 : Math.PI, h = m.rest[`upperLeg${side}`][0], out = spread * Math.sign(vx) * (h * vx > 0 ? 1 : -1) + Math.sign(h) * wide;
     const sore = S && m.sore === side ? LIMP : 1, toe = S ? Math.sign(h) * S.toe * Math.max(0, vz) : 0; // Humpeln: kurz auf dem wunden Bein
     const p = (((m.phase + off) % TAU) + TAU) % TAU;
     L.step = -1;

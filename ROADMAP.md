@@ -13,7 +13,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank ✅ 2026-12-28, 79 Lebenswege.
 2. **Kleine Reste:** Abschnitte 2 und 3 dieser Datei (Geld-Punkte nur mit Quelle).
 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 80 Leute am Spielfeldrand, 76 Tablet.
-4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen.
+4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen, 82 Bessere Stimmen (Nutzerentscheid: warten, bis der Punkt dran ist).
 5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
 6. **Zum Schluss:** 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
 
@@ -1180,6 +1180,16 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        ausgefahren, die Hand liegt an ihm. Hand höchstens 5 cm am Gegner: Rasenplatz 20 → 48 % der Zweikampf-Bilder, Großfeld 42 → 54 % und 36 → 51 %;
        größter Armsprung je Bild (95 %) 9–10 → 15–18°. Bei Abschirmen und Festhalten des Ballführenden bleibt es wie bisher.
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
+       **Schritte in Bereitschaft (2026-12-28), gebaut, Schalter `MOTION.keeper` noch aus** (`stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
+       Haltung in der Hocke überschrieb die Beine, er glitt über den Rasen. Jetzt steht er tief und breit und setzt mit kurzen, schnellen Schritten nach, ohne
+       zu kreuzen. Beide Füße gleiten beim Verschieben (bis 2 m/s) noch in 6 % der Bilder auf dem Rasenplatz (vorher 99 %), im Park 18 % (vorher 97 %).
+       **Anzeigefehler behoben (2026-12-28):** Nach dem ersten Angriff blieb ein winziger Rest der Bereitschaft stehen und hielt die Beine steif. Er glitt auch
+       beim normalen Gehen (Rasenplatz 61 → 18 % der Bilder), und beim Abschlag schwang kein Bein.
+       **Abschlag und Abwurf je nach Typ (2026-12-28), gebaut, Schalter `MOTION.hands` noch aus** (`release.js`, Werkzeug: Arbeitsstand `abschlagmass.mjs`): Wann er
+       den Ball freigibt, steht fast immer vorher fest (77 von 83 Fällen auf das Bild genau). Er beginnt deshalb 0,5 bis 0,7 s früher: Ball vorstrecken, fallen lassen, ausholen, treffen.
+       Drei Arten: aus der Luft, seitlich, Dropkick; dazu ein seitlicher Wurf zu nahen Mitspielern. Der Fuß ist genau dann am Ball, wenn er losfliegt (vorher
+       0,15 s zu spät), der gezeigte Ball fliegt höchstens so schnell wie der echte (vorher bis 4-mal so schnell, um aufzuholen). Nach einer Parade noch wie bisher.
+       Offen: Rollen (die Simulation wirft jeden kurzen Ball hüfthoch), Abrollen, kurzer Sprung vor dem Schuss.
     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
        2026-12-28 **eingeschaltet** (Nutzer-OK; Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder
@@ -1344,6 +1354,22 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     e. **Was am Tabellenplatz hängt:** Saisonziele, Rückhalt im Vorstand (über die Saison so stark wie bisher), Duelle oben und unten,
        Sponsoren, Saisonende, Relegation; Tabelle mit farbigen Auf- und Abstiegsplätzen.
     f. **Behoben:** Nach einem Vereinswechsel hatte eine Liga einen Verein zu wenig.
+82. **Bessere Stimmen** (M, Nutzerwunsch 2026-12-28: „Die digitalen Stimmen finde ich nicht so gut“): fertige Aufnahmen statt künstlicher Töne, erzeugt
+    mit [tiny-voca-de](https://github.com/marselnenaj/tiny-voca-de) (Modell und Code Apache-2.0, eine Männer- und eine Frauenstimme, entworfen, keine echten Personen).
+    **Heute:** Zurufe baut der Browser aus einem Sägezahnton (`audio/Sound.js` call); der Stadionsprecher nutzt die Sprachausgabe des Geräts, je
+    nach Gerät mal gut, mal blechern. In der App bleibt er stumm: Die Android-WebView hat keine ([MDN](https://github.com/mdn/browser-compat-data/blob/main/api/SpeechSynthesis.json)).
+    a. **Vorab erzeugen, nicht im Spiel rechnen:** Das Modell wiegt 19,7 MB und braucht dazu eSpeak NG (GPL-3.0). Beides bleibt draußen, ins Spiel kommen
+       nur kurze Tondateien (Opus, gemessen 3,6 KB je Sekunde). Werkzeug und Textliste liegen im Repo, damit sich alles neu erzeugen lässt.
+    b. **Zurufe:** alle Rufe aus `calls.js` in mehreren Stimmlagen, gerufen statt gesprochen (höher, gepresst, Nachhall im Freien); Ort und Hall wie bisher.
+    c. **Stadionsprecher:** feste Sätze ganz, dazu Bausteine für Zahlen, Vereine und Namen (rund 1.100 Vor- und Nachnamen ohne die der Profis, geschätzt 3 bis 4 MB); mit
+       Lautsprecher-Klang, damit die Nahtstellen nicht auffallen. Selbst eingegebene Namen kennt er nicht: dann „unsere Nummer neun“.
+    d. **Englisch:** gleiches Verfahren mit dem englischen Vorbild [tiny-voca](https://github.com/n4ze3m/tiny-voca) (Apache-2.0, Datensatz CC BY 4.0: Namensnennung).
+    e. **Laden:** erst bei Bedarf, nicht beim Start; Größe der App (heute 6,2 MB) im Blick. Abschaltbar wie bisher, fehlt eine Datei, bleibt die Einblendung.
+    f. **Kennzeichnung:** Hinweis „Stimmen KI-erzeugt“ und Lizenzangaben bei den Mitwirkenden; das unhörbare Wasserzeichen des Modells bleibt drin.
+    g. **Verschiedene Stimmen:** aus den zwei Grundstimmen durch Klangfarbe (Körpergröße), Tonhöhe, Tempo und Stimmung. Ausprobiert mit zehn Spielern
+       (tief, kräftig, jung, hektisch, meckernd, ruhig, zwei Spielerinnen …) und vier Sprechern (älterer Herr, Stimmungsmacher, seriös, Sprecherin): Grundton
+       138 bis 343 Hz. Passend zu Alter und Typ des Spielers, Sprecher je Verein und Liga.
+    Hörprobe vom 2026-12-28 (acht Zurufe, fünf Durchsagen): Nutzer „Stimmen sind so besser“.
 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
     Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten
