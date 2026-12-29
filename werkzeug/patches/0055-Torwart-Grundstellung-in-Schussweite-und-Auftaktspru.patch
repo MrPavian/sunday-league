@@ -1,0 +1,285 @@
+From e97ca19ee3a15e9696fc4bc2463b1996eadc7428 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 07:24:08 +0000
+Subject: [PATCH 55/55] Torwart: Grundstellung in Schussweite und Auftaktsprung
+ beim Schuss (Roadmap 74 f, Schalter aus)
+
+MOTION.alert, nur Darstellung. Neuer Test tests/auftakt.test.js.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |  7 +++-
+ src/render/MatchView.js      | 19 +++++++++--
+ src/render/player/animate.js | 10 +++---
+ src/render/player/keeper.js  | 18 +++++++++-
+ src/render/player/motion.js  |  3 +-
+ tests/auftakt.test.js        | 64 ++++++++++++++++++++++++++++++++++++
+ 6 files changed, 112 insertions(+), 9 deletions(-)
+ create mode 100644 tests/auftakt.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 4217613..cd3ec4c 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1189,7 +1189,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        den Ball freigibt, steht fast immer vorher fest (77 von 83 Fällen auf das Bild genau). Er beginnt deshalb 0,5 bis 0,7 s früher: Ball vorstrecken, fallen lassen, ausholen, treffen.
+        Drei Arten: aus der Luft, seitlich, Dropkick; dazu ein seitlicher Wurf zu nahen Mitspielern. Der Fuß ist genau dann am Ball, wenn er losfliegt (vorher
+        0,15 s zu spät), der gezeigte Ball fliegt höchstens so schnell wie der echte (vorher bis 4-mal so schnell, um aufzuholen). Nach einer Parade noch wie bisher.
+-       Offen: Rollen (die Simulation wirft jeden kurzen Ball hüfthoch), Abrollen, kurzer Sprung vor dem Schuss.
++       Offen: Rollen (die Simulation wirft jeden kurzen Ball hüfthoch). Abrollen nach dem Hechtsprung war schon da (`keeper.js` diveRise).
++       **Grundstellung und Auftaktsprung (2026-12-29), gebaut, Schalter `MOTION.alert` noch aus** (`keeper.js` ALERT, splitStep; Werkzeuge: Arbeitsstand
++       `auftaktmass.mjs`, `auftaktbild.mjs`): Beim Schuss stand der Torwart auf dem Großfeld noch aufrecht mit geraden Beinen (11 von 11 Schüssen), er ging erst in
++       die Hocke, wenn der Ball schon flog. Jetzt steht er bereit, sobald ein Gegner in Schussweite am Ball ist (Mitte der Bereitschaft beim Schuss 0 → 0,65, Rasenplatz
++       0 → 0,46 und mehr), und macht beim Schuss den kleinen Sprung aus den Knien: 0,2 s in der Luft, abgehoben fast genau beim Treffer, wie 17 echte Torhüter in 430 Versuchen
++       ([Numazu u. a. 2022](https://doi.org/10.5432/jjpehss.21157)). Schussweite, Tiefe, Kniebeuge und Abfedern: Spielwerte. Füße gleiten beim Schieben 11 → 3 % (Rasenplatz).
+     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
+        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
+        2026-12-28 **eingeschaltet** (Nutzer-OK; Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 2bd6ea8..7e93931 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -18,6 +18,7 @@ import { browHeight, newHeader, planHeader } from './player/header.js';
+ import { MOTION } from './player/motion.js';
+ import { dropBall, kickAnimAt, kickPrepAt, KICKS, planRelease } from './player/release.js';
+ import { newLead, stepLead } from './player/lead.js';
++import { ALERT, SPLIT_T, splitStep } from './player/keeper.js';
+ import { newSave, planSave } from './player/save.js';
+ import { DRIVE } from './player/drive.js';
+ import { kickStyle, runStyle, worn } from './player/style.js';
+@@ -510,6 +511,7 @@ export class MatchView {
+   handleEvents(match) {
+     this.steps++;
+     if (MOTION.strike) for (const e of match.events) if (e.type === 'shot' || e.type === 'pass') this.played = e.playerId;
++    for (const e of match.events) if (e.type === 'shot' || (e.type === 'header' && e.onGoal)) this.shotBy = findAnyPlayer(match, e.playerId)?.team ?? null; // für den Auftaktsprung (alert)
+     this.effects.handle(match);
+     this.ballView.handle(match);
+     this.foulFx(match);
+@@ -1107,6 +1109,16 @@ export class MatchView {
+     return K;
+   }
+ 
++  // Torwart: Grundstellung, sobald ein Gegner in Schussweite am Ball ist (0…1), und Auftaktsprung beim Schuss (m.split; player/keeper.js).
++  alert(m, p, match, goalX, dt) {
++    const ball = match.ball, far = Math.hypot(ball.pos.x - goalX, ball.pos.z), near = Math.min(ALERT.near, ALERT.share * match.pitch.halfLength), v = Math.hypot(p.vel.x, p.vel.z);
++    if (this.shotBy != null && this.shotBy !== p.team && p.state === 'normal' && v < ALERT.slow && far < near * 1.5) m.splitT = 0;
++    if (m.splitT != null && (m.splitT += dt) >= SPLIT_T) m.splitT = null;
++    m.split = m.splitT == null ? 0 : splitStep(m.splitT);
++    if (m.splitT != null) return 1;
++    return match.phase === 'play' && !ball.holder && match.lastTouchTeam !== p.team && far < near ? ALERT.k * (1 - Math.min(1, Math.max(0, v - ALERT.slow))) : 0;
++  }
++
+   // Abschlag und Abwurf mit Vorlauf (player/release.js), nicht, solange er noch von einer Parade aufsteht. true: Die Haltung kommt von dort.
+   releasing(m, p, o, match, since, lofted, yaw) {
+     const holds = match.phase === 'play' && match.ball.holder === p.id && !o.catchKind && !o.save?.own && !o.save?.up && !(m.clock.diveAnim > 0), plan = holds ? releasePlan(match, p) : null, at = m.group.position;
+@@ -1441,15 +1453,17 @@ export class MatchView {
+       if (p.role === 'gk') {
+         const goalX = -attackDir(match, p.team) * match.pitch.halfLength;
+         const threat = match.phase === 'play' && !match.ball.holder && match.lastTouchTeam !== p.team && Math.hypot(match.ball.pos.x - goalX, match.ball.pos.z) < 12 ? 1 : 0;
+-        m.readyK = (m.readyK ?? 0) + (threat - (m.readyK ?? 0)) * Math.min(1, dt * 8);
++        const want = MOTION.alert ? Math.max(threat, this.alert(m, p, match, goalX, dt)) : threat;
++        m.readyK = (m.readyK ?? 0) + (want - (m.readyK ?? 0)) * Math.min(1, dt * 8);
+         // Breitmachen, wenn ein Gegner mit dem Ball allein auf ihn zukommt (weich ein- und ausgeblendet).
+         m.wideK = (m.wideK ?? 0) + (wideStance(match, p) - (m.wideK ?? 0)) * Math.min(1, dt * 6);
+         // Ganz ausklingen lassen: Ein winziger Rest hielt die Beine sonst steif, er glitt beim Laufen, und beim Abschlag schwang kein Bein.
+-        if (!threat && m.readyK < 0.01) m.readyK = 0;
++        if (!want && m.readyK < 0.01) m.readyK = 0;
+         if (m.wideK < 0.01) m.wideK = 0;
+         const busy = o.jump > 0 || o.punch > 0 || (own && !o.save.up);
+         o.ready = busy ? 0 : m.readyK;
+         o.wide = busy ? 0 : m.wideK;
++        o.split = busy || p.state !== 'normal' || match.ball.holder === p.id ? 0 : m.split ?? 0;
+         // Fangen: je nach Ballhöhe Hände vor der Brust, über dem Kopf oder tief; dann Ball an die Brust.
+         if (own) m.catchKind = null;
+         if (m.catchKind && match.ball.holder === p.id && (m.catchSince += dt) < CATCH_T) {
+@@ -1657,6 +1671,7 @@ export class MatchView {
+     this.endBlobs();
+     this.weather.update(match, dt);
+     this.syncWetLook();
++    this.shotBy = null;
+     this.incidents.sync(match, dt, this.weather.state, [...this.leaving.map((l) => l.at), ...this.walkers.map((w) => w.out)]);
+     this.effects.update(match, dt);
+ 
+diff --git a/src/render/player/animate.js b/src/render/player/animate.js
+index f34a486..18a5270 100644
+--- a/src/render/player/animate.js
++++ b/src/render/player/animate.js
+@@ -391,7 +391,7 @@ function fooledLayer(st) {
+ const duelTurn = (dir) => Math.max(-0.7, Math.min(0.7, dir - (dir >= 0 ? 1.5708 : -1.5708)));
+ 
+ // Hüfte verstellen, bevor die Füße aufsetzen (MOTION.touch, poses.js locomotion): Zweikampf, Rempler und Kurvenlage wie in den Schichten.
+-function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az, speed, ready, wide) {
++function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az, speed, ready, wide, split) {
+   const d = duel > 0 && !dive ? duel : 0, h = hit && !dive ? Math.sin(Math.min(1, hit.t) * Math.PI) : 0, on = MOTION.touch && state === 'normal';
+   model.hipY = on ? (0.06 + 0.03 * duelPush) * d + 0.03 * h : 0;
+   model.hipTurn = on ? -0.3 * duelTurn(duelDir) * d - (h ? 0.12 * h * hit.side : 0) : 0;
+@@ -409,7 +409,7 @@ function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head,
+   if (MOTION.keeper) {
+     const up = state === 'normal' && !dive ? crouch(clamp01(speed / 7.5)) : 0; // Torwart in Bereitschaft (keeper.js keeperReadyLayer)
+     (model.guard = Math.max(ready, wide) * up), (model.broad = wide * up);
+-    model.hipY += GUARD.dip[0] * model.guard + GUARD.dip[1] * model.broad;
++    model.hipY += GUARD.dip[0] * model.guard + GUARD.dip[1] * model.broad - Math.min(0, split);
+   } else model.guard = model.broad = 0;
+ }
+ 
+@@ -645,6 +645,7 @@ const st = {};
+ // kickPrep 0…1 – Schuss/Pass ist geplant: ausholen (die Simulation führt ihn als „pending“),
+ // trick/trickT/trickSide – Trick am Ball, acro/acroT – Fall-/Seitfallzieher, fooled 0…1 –
+ // ausgetrickst, steht kurz auf dem falschen Fuß.
++// split – Auftaktsprung des Torwarts (keeper.js splitStep): m über (+) bzw. unter (−) seiner Haltung.
+ // Torwart: catchKind 'kopf'|'brust'|'tief' + catchT 0…1 (Fangen, danach zieht er den Ball an die Brust),
+ // punchStyle 'beide'|'links'|'rechts' (Fausten), wide 0…1 (Breitmachen im 1 gegen 1), fumble 0…1
+ // (Abpraller: Hände klappen zurück), drop 0…1 (Abschlag aus der Hand: Ball fallen lassen, Volley).
+@@ -654,7 +655,7 @@ const st = {};
+ // nach rechts), duelShield 0…1 (Ball abschirmen: Rücken zum Gegner) und duelPush 0…1 (Kontakt: kurzer Stoß).
+ // Fouls: act (Name der Pose, ACTS), actT (Sekunden seit dem Foul), actS (Seite ±1), actVr (Variation 0…1, nie Zufall), actW (Überblendung 0…1);
+ // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
+-export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, lead = null, duelAt = null, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, tackle = null, save = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, ax = 0, az = 0, misc = null }) {
++export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, split = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, lead = null, duelAt = null, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, tackle = null, save = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, ax = 0, az = 0, misc = null }) {
+   const bn = model.bones;
+   if (MOTION.joy) celebrate = joyNow(model, { celebrate, sad, gesture: dive || state !== 'normal' ? null : gesture, busy: dive || save || state !== 'normal', speed, dt });
+   resetPose(model);
+@@ -663,7 +664,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
+   model.calm = state === 'normal' && !act && !dive && !(slideT >= 0) ? Math.min(1, (model.calm ?? 1) + dt / 0.3) : 0;
+   const busy = gesture || kickPrep > 0 || kickAnim > 0; // Geste oder Schuss: Gewicht wieder in die Mitte, nur die Füße bleiben stehen
+   model.own = Math.max(0, Math.min(1, (model.own ?? (busy ? 0 : 1)) + (busy ? -dt / 0.12 : dt / 0.3)));
+-  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az, speed, holding ? 0 : ready, holding ? 0 : wide);
++  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az, speed, holding ? 0 : ready, holding ? 0 : wide, split);
+   const s = locomotion(model, speed, dt, carry, alert);
+   st.model = model;
+   st.bn = bn;
+@@ -698,6 +699,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
+   st.acroT = acroT;
+   st.fooled = fooled;
+   st.ready = ready;
++  st.split = split;
+   st.throwT = throwT;
+   st.jump = jump;
+   st.ctrl = ctrl;
+diff --git a/src/render/player/keeper.js b/src/render/player/keeper.js
+index e852630..08d53b4 100644
+--- a/src/render/player/keeper.js
++++ b/src/render/player/keeper.js
+@@ -36,9 +36,24 @@ export function catchPose(bn, kind, t) {
+   }
+ }
+ 
++// Grundstellung (motion.js alert): near m vom Tor entfernt (höchstens share der halben Feldlänge) ist Schussweite, k = so tief steht er da; slow =
++// ab diesem Tempo (m/s) läuft er lieber. Spielwerte (gemessen: 90 % der Schüsse aus höchstens 21 m, Park 13,5 m).
++export const ALERT = { near: 22, share: 0.85, k: 0.6, slow: 3 };
++// Auftaktsprung beim Schuss: 17 Torhüter, 430 Schüsse (Numazu u. a. 2022, doi 10.5432/jjpehss.21157): abheben 0,03 ± 0,06 s vor dem Treffer, 0,2 s in
++// der Luft, 0,11 ± 0,07 m hoch. push – in die Knie (kürzer als echt, der Schuss kommt im Spiel ohne Ansage), land – abfedern (s): Spielwerte.
++// Ein Hüpfer aus den Knien wie beim Jubel (joy.js): v = Absprunggeschwindigkeit (freier Fall).
++export const SPLIT = { push: 0.1, air: 0.2, land: 0.2 };
++export function splitStep(t) { // t = s seit dem Schuss → m über (+) bzw. unter (−) der Haltung davor
++  const { push, air, land } = SPLIT, v = (9.81 * air) / 2, bend = (u, T) => -((v * T) / Math.PI) * Math.sin((Math.PI * u) / T);
++  if (t < push) return bend(t, push);
++  if (t < push + air) return v * (t - push) - 4.905 * (t - push) ** 2;
++  return t < push + air + land ? bend(t - push - air, land) : 0;
++}
++export const SPLIT_T = SPLIT.push + SPLIT.air + SPLIT.land;
++
+ export const crouch = (s) => 1 - Math.min(0.5, s * 0.35); // beim Seitwärtsschieben etwas weniger tief (s: Tempo 0…1)
+ export function keeperReadyLayer(st) {
+-  const { bn, s, ready, wide, holding, dive, state } = st;
++  const { bn, s, ready, wide, holding, dive, state, split } = st;
+   // Torwart in Bereitschaft: in die Knie, Oberkörper vor, Arme seitlich offen (0…1 eingeblendet).
+   // Breitmachen (wide): noch tiefer, Beine weit auseinander, Arme waagerecht – macht sich groß vor dem Stürmer.
+   if ((ready > 0 || wide > 0) && !holding && !dive && state === 'normal') {
+@@ -60,6 +75,7 @@ export function keeperReadyLayer(st) {
+     arm(bn, 'R', lerp(-0.45 * k, 0, w), lerp(1.15 * k, 1.6, w), lerp(-0.55 * k, 0, w));
+     st.face = 'effort';
+   }
++  if (split > 0 && !dive && state === 'normal') (bn.hips.position.y += split), (bn.footL.rotation.x += 2.5 * split), (bn.footR.rotation.x += 2.5 * split); // in der Luft hängen die Spitzen
+ }
+ 
+ export function keeperThrowLayer(st) {
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index a8411a6..35bd0e2 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -24,8 +24,9 @@
+ //   press – Zweikampf Schulter an Schulter: Arm ausgefahren, die Hand liegt am Gegner (save.js pressArm).
+ //   keeper – Torwart in Bereitschaft: tief und breit, aber mit kleinen schnellen Schritten statt über den Rasen zu gleiten (stride.js GUARD).
+ //   hands – Torwart: Abschlag und Abwurf beginnen so früh, dass Fuß oder Hand den Ball im richtigen Moment freigibt, jeder auf seine Art (release.js).
++//   alert – Torwart: Grundstellung, sobald ein Gegner in Schussweite am Ball ist, und kurzer Auftaktsprung beim Schuss (keeper.js ALERT, splitStep).
+ //   strike – Pass und Schuss aus dem Spiel: sichtbar ausholen, der Fuß trifft den Ball, der Ball springt nicht mehr (strike.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, press: true, keeper: true, hands: true };
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, press: true, keeper: true, hands: true, alert: false };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/tests/auftakt.test.js b/tests/auftakt.test.js
+new file mode 100644
+index 0000000..f5f6ff5
+--- /dev/null
++++ b/tests/auftakt.test.js
+@@ -0,0 +1,64 @@
++// Torwart (Roadmap 74 f, MOTION.alert): Grundstellung, sobald ein Gegner in Schussweite am Ball ist, und Auftaktsprung beim Schuss.
++// Nur Darstellung (player/keeper.js ALERT, splitStep; MatchView.js alert).
++import { afterEach, describe, expect, it } from 'vitest';
++import * as THREE from 'three';
++import { MOTION } from '../src/render/player/motion.js';
++import { SPLIT, SPLIT_T, splitStep } from '../src/render/player/keeper.js';
++import { createMatch, stepMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++
++const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 256 : k === 'data' ? new Uint8ClampedArray(4 * 256 * 256) : el()), apply: () => el(), set: () => true });
++globalThis.document ??= { createElement: () => el(), createElementNS: () => el(), documentElement: {}, addEventListener() {} };
++globalThis.window ??= { addEventListener() {} };
++globalThis.localStorage ??= { getItem: () => null, setItem() {} };
++const { MatchView } = await import('../src/render/MatchView.js');
++
++const DT = 1 / 60, was = MOTION.alert;
++afterEach(() => (MOTION.alert = was));
++
++// Beim Schuss: wie bereit ist der Torwart (0…1); danach: wie hoch geht er, solange er noch nicht zur Parade abspringt?
++function shots(on, venue, seed, secs) {
++  MOTION.alert = on;
++  const m = createMatch({ seed, pitch: PITCHES[venue], human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), ready = [], rise = [];
++  let sum = 0;
++  for (let i = 0; i < secs * 60; i++) {
++    stepMatch(m, undefined, DT);
++    view.handleEvents(m);
++    const shot = m.events.find((e) => e.type === 'shot'), by = shot && m.players.find((p) => p.id === shot.playerId)?.team;
++    m.events.length = 0;
++    view.sync(m, DT);
++    for (const p of m.players) sum += p.pos.x * 0.7 + p.pos.z;
++    for (const p of m.players) {
++      if (p.role !== 'gk') continue;
++      const md = view.models.get(p.id);
++      if (shot && p.team !== by && Math.hypot(p.vel.x, p.vel.z) < 2) ready.push(md.readyK ?? 0);
++      if (md.split) rise.push(md.split);
++    }
++  }
++  return { ready, rise, sum };
++}
++
++describe('Torwart: Grundstellung und Auftaktsprung', () => {
++  it('Auftaktsprung: erst in die Knie, 0,2 s in der Luft, abfedern, ohne Sprung in der Bewegung', () => {
++    let last = 0, top = 0, low = 0, air = 0;
++    for (let t = 0; t <= SPLIT_T + 0.05; t += DT) {
++      const y = splitStep(t);
++      expect(Math.abs(y - last)).toBeLessThan(0.02);
++      (last = y), (top = Math.max(top, y)), (low = Math.min(low, y)), (air += y > 0.002 ? DT : 0);
++    }
++    expect(last).toBe(0);
++    expect(air).toBeGreaterThan(SPLIT.air - 0.05);
++    expect(top - low).toBeGreaterThan(0.04); // Hub des Körpers, gemessen bei echten Torhütern 0,11 ± 0,07 m
++    expect(top - low).toBeLessThan(0.18);
++  });
++
++  it('steht beim Schuss bereit und hüpft; Spiel und Schalter aus unverändert', () => {
++    const off = shots(false, 'rasenplatz', 1, 100), on = shots(true, 'rasenplatz', 1, 100), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
++    expect(on.sum).toBe(off.sum);
++    expect(off.rise).toEqual([]);
++    expect(on.ready.length).toBeGreaterThan(3);
++    expect(mean(on.ready)).toBeGreaterThan(mean(off.ready) + 0.3);
++    expect(Math.max(...on.rise)).toBeGreaterThan(0.03);
++    expect(Math.min(...on.rise)).toBeLessThan(-0.03);
++  });
++});
+-- 
+2.43.0
+
