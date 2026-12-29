@@ -1189,7 +1189,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        den Ball freigibt, steht fast immer vorher fest (77 von 83 Fällen auf das Bild genau). Er beginnt deshalb 0,5 bis 0,7 s früher: Ball vorstrecken, fallen lassen, ausholen, treffen.
        Drei Arten: aus der Luft, seitlich, Dropkick; dazu ein seitlicher Wurf zu nahen Mitspielern. Der Fuß ist genau dann am Ball, wenn er losfliegt (vorher
        0,15 s zu spät), der gezeigte Ball fliegt höchstens so schnell wie der echte (vorher bis 4-mal so schnell, um aufzuholen). Nach einer Parade noch wie bisher.
-       Offen: Rollen (die Simulation wirft jeden kurzen Ball hüfthoch), Abrollen, kurzer Sprung vor dem Schuss.
+       Offen: Rollen (die Simulation wirft jeden kurzen Ball hüfthoch). Abrollen nach dem Hechtsprung war schon da (`keeper.js` diveRise).
+       **Grundstellung und Auftaktsprung (2026-12-29), gebaut, Schalter `MOTION.alert` noch aus** (`keeper.js` ALERT, splitStep; Werkzeuge: Arbeitsstand
+       `auftaktmass.mjs`, `auftaktbild.mjs`): Beim Schuss stand der Torwart auf dem Großfeld noch aufrecht mit geraden Beinen (11 von 11 Schüssen), er ging erst in
+       die Hocke, wenn der Ball schon flog. Jetzt steht er bereit, sobald ein Gegner in Schussweite am Ball ist (Mitte der Bereitschaft beim Schuss 0 → 0,65, Rasenplatz
+       0 → 0,46 und mehr), und macht beim Schuss den kleinen Sprung aus den Knien: 0,2 s in der Luft, abgehoben fast genau beim Treffer, wie 17 echte Torhüter in 430 Versuchen
+       ([Numazu u. a. 2022](https://doi.org/10.5432/jjpehss.21157)). Schussweite, Tiefe, Kniebeuge und Abfedern: Spielwerte. Füße gleiten beim Schieben 11 → 3 % (Rasenplatz).
     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
        2026-12-28 **eingeschaltet** (Nutzer-OK; Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder

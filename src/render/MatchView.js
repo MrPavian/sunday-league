@@ -18,6 +18,7 @@ import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
 import { dropBall, kickAnimAt, kickPrepAt, KICKS, planRelease } from './player/release.js';
 import { newLead, stepLead } from './player/lead.js';
+import { ALERT, SPLIT_T, splitStep } from './player/keeper.js';
 import { newSave, planSave } from './player/save.js';
 import { DRIVE } from './player/drive.js';
 import { kickStyle, runStyle, worn } from './player/style.js';
@@ -510,6 +511,7 @@ export class MatchView {
   handleEvents(match) {
     this.steps++;
     if (MOTION.strike) for (const e of match.events) if (e.type === 'shot' || e.type === 'pass') this.played = e.playerId;
+    for (const e of match.events) if (e.type === 'shot' || (e.type === 'header' && e.onGoal)) this.shotBy = findAnyPlayer(match, e.playerId)?.team ?? null; // für den Auftaktsprung (alert)
     this.effects.handle(match);
     this.ballView.handle(match);
     this.foulFx(match);
@@ -1107,6 +1109,16 @@ export class MatchView {
     return K;
   }
 
+  // Torwart: Grundstellung, sobald ein Gegner in Schussweite am Ball ist (0…1), und Auftaktsprung beim Schuss (m.split; player/keeper.js).
+  alert(m, p, match, goalX, dt) {
+    const ball = match.ball, far = Math.hypot(ball.pos.x - goalX, ball.pos.z), near = Math.min(ALERT.near, ALERT.share * match.pitch.halfLength), v = Math.hypot(p.vel.x, p.vel.z);
+    if (this.shotBy != null && this.shotBy !== p.team && p.state === 'normal' && v < ALERT.slow && far < near * 1.5) m.splitT = 0;
+    if (m.splitT != null && (m.splitT += dt) >= SPLIT_T) m.splitT = null;
+    m.split = m.splitT == null ? 0 : splitStep(m.splitT);
+    if (m.splitT != null) return 1;
+    return match.phase === 'play' && !ball.holder && match.lastTouchTeam !== p.team && far < near ? ALERT.k * (1 - Math.min(1, Math.max(0, v - ALERT.slow))) : 0;
+  }
+
   // Abschlag und Abwurf mit Vorlauf (player/release.js), nicht, solange er noch von einer Parade aufsteht. true: Die Haltung kommt von dort.
   releasing(m, p, o, match, since, lofted, yaw) {
     const holds = match.phase === 'play' && match.ball.holder === p.id && !o.catchKind && !o.save?.own && !o.save?.up && !(m.clock.diveAnim > 0), plan = holds ? releasePlan(match, p) : null, at = m.group.position;
@@ -1441,15 +1453,17 @@ export class MatchView {
       if (p.role === 'gk') {
         const goalX = -attackDir(match, p.team) * match.pitch.halfLength;
         const threat = match.phase === 'play' && !match.ball.holder && match.lastTouchTeam !== p.team && Math.hypot(match.ball.pos.x - goalX, match.ball.pos.z) < 12 ? 1 : 0;
-        m.readyK = (m.readyK ?? 0) + (threat - (m.readyK ?? 0)) * Math.min(1, dt * 8);
+        const want = MOTION.alert ? Math.max(threat, this.alert(m, p, match, goalX, dt)) : threat;
+        m.readyK = (m.readyK ?? 0) + (want - (m.readyK ?? 0)) * Math.min(1, dt * 8);
         // Breitmachen, wenn ein Gegner mit dem Ball allein auf ihn zukommt (weich ein- und ausgeblendet).
         m.wideK = (m.wideK ?? 0) + (wideStance(match, p) - (m.wideK ?? 0)) * Math.min(1, dt * 6);
         // Ganz ausklingen lassen: Ein winziger Rest hielt die Beine sonst steif, er glitt beim Laufen, und beim Abschlag schwang kein Bein.
-        if (!threat && m.readyK < 0.01) m.readyK = 0;
+        if (!want && m.readyK < 0.01) m.readyK = 0;
         if (m.wideK < 0.01) m.wideK = 0;
         const busy = o.jump > 0 || o.punch > 0 || (own && !o.save.up);
         o.ready = busy ? 0 : m.readyK;
         o.wide = busy ? 0 : m.wideK;
+        o.split = busy || p.state !== 'normal' || match.ball.holder === p.id ? 0 : m.split ?? 0;
         // Fangen: je nach Ballhöhe Hände vor der Brust, über dem Kopf oder tief; dann Ball an die Brust.
         if (own) m.catchKind = null;
         if (m.catchKind && match.ball.holder === p.id && (m.catchSince += dt) < CATCH_T) {
@@ -1657,6 +1671,7 @@ export class MatchView {
     this.endBlobs();
     this.weather.update(match, dt);
     this.syncWetLook();
+    this.shotBy = null;
     this.incidents.sync(match, dt, this.weather.state, [...this.leaving.map((l) => l.at), ...this.walkers.map((w) => w.out)]);
     this.effects.update(match, dt);
 
