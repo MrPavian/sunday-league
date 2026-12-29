@@ -1192,8 +1192,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Offen: Rollen (die Simulation wirft jeden kurzen Ball hüfthoch). Abrollen nach dem Hechtsprung war schon da (`keeper.js` diveRise).
        **Grundstellung und Auftaktsprung (2026-12-29), gebaut, Schalter `MOTION.alert` noch aus** (`keeper.js` ALERT, splitStep; Werkzeuge: Arbeitsstand
        `auftaktmass.mjs`, `auftaktbild.mjs`): Beim Schuss stand der Torwart auf dem Großfeld noch aufrecht mit geraden Beinen (11 von 11 Schüssen), er ging erst in
-       die Hocke, wenn der Ball schon flog. Jetzt steht er bereit, sobald ein Gegner in Schussweite am Ball ist (Mitte der Bereitschaft beim Schuss 0 → 0,65, Rasenplatz
-       0 → 0,46 und mehr), und macht beim Schuss den kleinen Sprung aus den Knien: 0,2 s in der Luft, abgehoben fast genau beim Treffer, wie 17 echte Torhüter in 430 Versuchen
+       die Hocke, wenn der Ball schon flog. Jetzt steht er bereit, sobald ein Gegner in Schussweite am Ball ist (Mitte der Bereitschaft beim Schuss 0 → 0,65 auf
+       Großfeld und Rasenplatz, 11 und 23 Schüsse), und macht beim Schuss den kleinen Sprung aus den Knien: 0,2 s in der Luft, abgehoben fast genau beim Treffer, wie 17 echte Torhüter in 430 Versuchen
        ([Numazu u. a. 2022](https://doi.org/10.5432/jjpehss.21157)). Schussweite, Tiefe, Kniebeuge und Abfedern: Spielwerte. Füße gleiten beim Schieben 11 → 3 % (Rasenplatz).
     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
@@ -1219,7 +1219,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Enter oder „Weiter“ zeigt es sofort. Wer jemandem in den Weg käme, bleibt stehen; der Meckerer gibt nach einer Niederlage keinem die
        Hand. Gemessen (je 5 Spiele): 47 % der Spieler auf dem Großfeld, 56 bis 64 % auf den kleineren Plätzen. Alles Spielwerte. Dazu ohne
        Schalter: Der Ball rollt nach dem Abpfiff aus, statt mitten im Rollen stehen zu bleiben (vorher in 23 von 24 Spielen).
-       Offen: Trinken und Wasser über den Kopf, Einlaufen, Seitenwahl, Mannschaftskreis.
+       **Vor dem Anpfiff** (2026-12-29, gebaut, Schalter `MOTION.prelude` noch aus; `render/prelude.js`, Test `anpfiff.test.js`, Werkzeuge: Arbeitsstand `vorspielbild.mjs`,
+       `vorspielmass.mjs`): Jede Elf steckt 3 s im Kreis die Köpfe zusammen, am Mittelpunkt geben sich die Kapitäne die Hand und der Schiedsrichter wirft die
+       Münze, dann klatschen alle und laufen an ihre Plätze. Der Anstoß wartet so lange (gemessen 5,2 bis 5,8 s je Platz), Tippen oder Enter überspringt. Nur
+       im ganzen Spiel mit eigener Mannschaft, nicht vor einer Schweigeminute und nicht in den Höhepunkten. Auf den Wegen bleiben 0,6 m Platz (8 Plätze,
+       je 8 Spiele). Ohne Schiedsrichter (kleine Plätze) treffen sich nur die Kapitäne. Alles Spielwerte.
+       Offen: Trinken und Wasser über den Kopf, Einlaufen.
     i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Zuschauer mit Wellen, Schals und Enttäuschung (Balljungen: Punkt 80).
        2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.edge`, render/edge.js, crowd.js). **Trainer:** vier Typen, fest je Verein (ruhig 30 %, dirigent 30 %,
        antreiber 25 %, tobend 15 %); meist sehen sie zu, dazwischen Anweisungen (Smith & Cushion 2006, PubMed 16492600), sie gehen bis 1 m auf und

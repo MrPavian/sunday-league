@@ -29,6 +29,7 @@ import { buildCrowd } from './render/crowd.js';
 import { moodOf, pickTimeOfDay, PUB_LOOK, resolveLighting } from './render/lighting.js';
 import { setEmissiveLevel } from './render/materials.js';
 import { disposeTree, mergeStatic } from './render/merge.js';
+import { createPrelude } from './render/prelude.js';
 import { SILENCE } from './render/silence.js';
 import { applyColorSafeKits } from './render/colorSafe.js';
 import { venueById } from './render/venues/index.js';
@@ -128,6 +129,7 @@ shoutBar.onPlan = () => {
 // Abpfiff: Das Kreisblatt wartet auf den Handschlag (render/handshake.js); Tippen oder Enter zeigt es sofort. from: ein Tippen aus dem Spiel heraus zählt nicht.
 let paper = null;
 window.addEventListener('pointerdown', (e) => paper && performance.now() > paper.from && !e.target.closest?.('button') && paper.show());
+window.addEventListener('pointerdown', (e) => mode === 'play' && !e.target.closest?.('button') && view?.prelude?.skip());
 let drainInput = false; // nach dem Schließen der Wechseltafel: liegengebliebene Tasten verwerfen
 const endScreen = new EndScreen(document.getElementById('end'));
 const sound = new Sound();
@@ -270,6 +272,8 @@ function showMatch(m) {
   announcer = m.humanTeam !== null && announcerMode() !== 'aus' && hasAnnouncer(m) ? createAnnouncer(m, seed) : null;
   silence = m.tribute && m.humanTeam !== null ? { match: m, t: 0 } : null;
   view.silence = !!silence;
+  // Vor dem Anpfiff: Mannschaftskreis und Seitenwahl (render/prelude.js), nur wer das ganze Spiel sieht; Tippen oder Enter überspringt.
+  view.prelude = MOTION.prelude && m.humanTeam !== null && !silence && viewMode() === 'ganz' ? createPrelude(m) : null;
   veil.classList.remove('on');
   if (announcer && !silence) {
     hud.showStories(storiesWithLineups(m));
@@ -629,7 +633,12 @@ function frame(now) {
     input.poll();
     stepSilence(dt);
   }
-  const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open || !!silence;
+  const before = !!view?.prelude && !view.prelude.ready;
+  if (before) {
+    acc = 0;
+    if (!drainInput && input.poll().restart) view.prelude.skip();
+  }
+  const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open || !!silence || before;
   if (subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) regie?.touch(); // hier greift der Trainer ein
   if (!ahead()) aheadFor = 0;
   else if (paused) acc = 0;
@@ -739,7 +748,7 @@ function frame(now) {
   const focus = mode === 'play' && !replaying ? crowdMood(shown).focus : null;
   // Kameraregie (render/cameraplan.js): Ecke, Freistoß, Chance, Jubel, Karte, Wechsel.
   cameraPlan.on = cameraWork();
-  if (silence) rig.follow(0, 0, dt, venueInfo.bounds, 0, 0, 0); // Schweigeminute: Mittelkreis
+  if (silence || before) rig.follow(0, 0, dt, venueInfo.bounds, 0, 0, 0); // Schweigeminute, Seitenwahl: Mittelkreis
   else if (!cameraPlan.guide(rig, mode === 'play' && !replaying && !focus ? shown : null, dt)) {
     const near = focus || replaying ? null : cameraPlan.near(shown);
     rig.setZoom(near?.zoom ?? (replaying ? REPLAY_CAM.zoom : focus?.zoom ?? 1), near?.rate ?? MOOD.zoomRate);

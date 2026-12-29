@@ -9,6 +9,7 @@ const SOCK = { lean: 1.4, turn: 0.25, low: [-1, 0.15, -0.06], high: [-0.5, 0.2, 
 const WAIST = [0, -0.4, -0.72], WAIST_IN = [-0.24, -0.34, -0.12], COLLAR = [0.1, -0.95, -1.85], COLLAR_OUT = [-0.18, -0.82, -1.62];
 const BROW = [-1.80, -0.82, -1.26], BROW_OUT = [-2.10, -0.28, -1.38], RUB = [-0.3, -0.7, -1.08], BLOW = [-0.66, -1, -1.74], NECK = [-1.86, -1, -2.34];
 const HAND = [-0.96, -0.46, -0.12]; // Handschlag: Hand 40 cm vor dem Bauch, 1 m hoch (Gitter-Suche, 1,3 cm)
+const HUDDLE = [-0.35, 1.45, -0.45]; // Mannschaftskreis: Arm über der Schulter des Nachbarn (Spielwert)
 const KNEES = { lean: 1.15, arm: [-0.96, -0.16, -0.06] };
 
 // Tabellen nach Name: jede Geste bzw. jeder Jubel ist eine kleine Funktion (st, Zeit) und setzt nur Knochen und Gesicht.
@@ -194,6 +195,23 @@ const GESTEN = table({
     armTo(bn, 'L', HAND[0] + r, HAND[1], HAND[2] - r * 0.5, k);
     bn.spine.rotation.x += 0.07 * k;
     bn.head.rotation.x += 0.1 * k * (1 - smooth(0.5, 0.8, g));
+  },
+  // Mannschaftskreis vor dem Anpfiff (render/prelude.js): Arme über die Schultern der Nachbarn, Oberkörper vor, Kopf unten, leichtes Wippen.
+  kreis(st, g) {
+    const { bn } = st;
+    arm(bn, 'L', ...HUDDLE);
+    arm(bn, 'R', ...HUDDLE);
+    bn.spine.rotation.x += 0.36 + 0.03 * Math.sin(g * 5);
+    bn.head.rotation.x += 0.22;
+    bn.head.rotation.y += 0.25 * Math.sin(g * 1.7);
+  },
+  // Seitenwahl: Der Schiedsrichter schnippt die Münze hoch, schaut ihr nach und fängt sie auf dem Handrücken.
+  muenze(st, g) {
+    const { bn } = st;
+    const k = smooth(0, 0.25, g), up = smooth(0.35, 0.45, g) - smooth(0.6, 0.85, g), got = smooth(0.95, 1.1, g);
+    armTo(bn, 'L', -0.75 - 0.35 * up, 0.05, -1.05 + 0.35 * up, k);
+    armTo(bn, 'R', -0.7, -0.35, -1.15, got);
+    bn.head.rotation.x += 0.3 * k - 0.6 * up;
   },
   reiben(st, g) {
     const { bn } = st;

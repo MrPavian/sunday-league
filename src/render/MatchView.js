@@ -1269,6 +1269,7 @@ export class MatchView {
     const duels = duelPairs(match);
     this.spacing.update(match, dt, sdt);
     this.hands.update(match, dt);
+    if (this.prelude) this.prelude.done ? (this.prelude = null) : this.prelude.update(dt);
     for (const p of match.players) {
       idx++;
       let m = this.models.get(p.id);
@@ -1322,13 +1323,14 @@ export class MatchView {
       const cu = fo.on ? null : this.cueOf(p, px, pz, angle);
       const still = this.silence ? silencePose(match, p) : null; // Schweigeminute: am Mittelkreis
       const hand = MOTION.quiet && match.phase === 'ended' ? this.hands.of(match, p.id, px, pz, angle) : null; // Abpfiff: geht zum Gegner und gibt ihm die Hand
+      const pre = this.prelude?.of(p.id, px, pz, angle, dt); // vor dem Anpfiff: Mannschaftskreis, Seitenwahl, Weg an den Platz
       let ovSpeed = -1;
       if (still) {
         m.group.position.set(still.x, 0, still.z);
         m.group.rotation.y = still.yaw;
         ovSpeed = 0;
-      } else if (fo.on || cu.w || hand) {
-        const src = fo.on ? fo : cu.w ? cu : hand;
+      } else if (fo.on || cu.w || hand || pre) {
+        const src = fo.on ? fo : cu.w ? cu : hand ?? pre;
         const sh = this.shown.get(p.id);
         m.group.position.x = src.x;
         m.group.position.z = src.z;
@@ -1546,15 +1548,16 @@ export class MatchView {
       if (m.runup?.hop) o.hop = m.runup.hop;
       m.group.position.y = ip ? ip.lift : 0;
       if (still) o.gesture = 'stille';
+      if (pre) o.gesture = pre.gesture;
       // Nach dem Schuss: Hände an den Kopf, abwinken, Faust des Torwarts (nur Darstellung, aus Ereignissen).
       if (m.reactTime > 0) {
         m.reactTime -= dt;
         if (!o.gesture && !celebrate && match.ball.holder !== p.id) o.gesture = m.reactGesture;
       }
       // Gesten im laufenden Spiel (talk.js); beim Zeigen geht der Arm zum Ziel, seitlich aus Sicht der Figur.
-      const say = MOTION.talk && !o.gesture && !celebrate && !o.sad && !m.runup ? this.talk.of(p.id) : null;
+      const say = MOTION.talk && !pre && !o.gesture && !celebrate && !o.sad && !m.runup ? this.talk.of(p.id) : null;
       if (say) (o.gesture = say.g), (m.aim = say.at ? Math.atan2(say.at.pos.x - m.group.position.x, say.at.pos.z - m.group.position.z) - m.group.rotation.y : 0);
-      if (MOTION.quiet && !o.gesture && !celebrate && !o.sad && !m.runup) {
+      if (MOTION.quiet && !pre && !o.gesture && !celebrate && !o.sad && !m.runup) {
         const g = this.quiet.of(p.id);
         if (hand?.busy) o.gesture = hand.shake ? 'handschlag' : null;
         else if (g === 'jubel') o.celebrate = 'faust';
@@ -1659,9 +1662,15 @@ export class MatchView {
         this.referee.group.rotation.y = Math.atan2(rc.x - r.pos.x, rc.z - r.pos.z);
       }
       if (this.silence) REF_ANIM.gesture = 'stille';
+      const pre = this.prelude?.of('schiri', r.pos.x + gap.x, r.pos.z + gap.z, this.referee.group.rotation.y, dt);
+      if (pre) {
+        this.referee.group.position.set(pre.x, 0, pre.z);
+        this.referee.group.rotation.y = pre.yaw;
+        (REF_ANIM.speed = pre.speed), (REF_ANIM.gesture = pre.gesture);
+      }
       this.referee.group.rotation.y = turnTo(this.referee, this.referee.group.rotation.y, dt);
       animatePlayer(this.referee, REF_ANIM);
-      this.blob(this.referee, r.pos.x + gap.x, r.pos.z + gap.z);
+      this.blob(this.referee, this.referee.group.position.x, this.referee.group.position.z);
     }
     this.prevTouch = match.ball.lastTouch;
     this.prevBall.x = match.ball.pos.x;
