@@ -1171,6 +1171,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Berührung mit der Spitze an den Ball; auf dem ruhenden Ball steht die Sohle. Zeiten, Weiten, Winkel: Spielwerte. Gemessen am gezeichneten Ball
        (Großfeld 126 / Rasenplatz 96 Berührungen): Fuß höchstens 5 cm am Ball 76 → 93 % / 72 → 82 %; größte Gelenkdrehung je Bild (95 %) 20 → 25°.
        Offen: Liegt der Ball neben oder unter dem Körper, laufen die Beine weiter hindurch (rund 30 % der Berührungen stecken über 8 cm im Ball, wie bisher).
+       Flugkopfball weggelassen (2026-12-29 gezählt, Arbeitsstand `kopfhoehe.mjs`): Von 24 Kopfbällen (Großfeld und Rasenplatz) war keiner tiefer als 1,2 m, er käme
+       nur mit einer Änderung der Simulation vor. Die Hacke hat ihre Bewegung schon (`poses.js` heelPose).
     e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,
        verschiedene Stürze und Arten aufzustehen.
        Schon da (2026-12-28 nachgesehen): anlehnen, Ellbogen, abschirmen, am Trikot halten, Rempler, Taumeln, Stürze, Aufstehen. Gemessen (je 120 s):
@@ -1179,6 +1181,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        **Gegendruck** 2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.press`, `render/player/save.js` pressArm; Spielwerte): Der Arm auf der Seite des Gegners ist
        ausgefahren, die Hand liegt an ihm. Hand höchstens 5 cm am Gegner: Rasenplatz 20 → 48 % der Zweikampf-Bilder, Großfeld 42 → 54 % und 36 → 51 %;
        größter Armsprung je Bild (95 %) 9–10 → 15–18°. Bei Abschirmen und Festhalten des Ballführenden bleibt es wie bisher.
+       Verschiedene Stürze und Arten aufzustehen: schon da (2026-12-29 nachgesehen, `poses.js` fallPose, risePose): rücklings, zur Seite, vornüber, durch die Luft, je mit
+       Variation (abrollen oder Bauchrutscher, Armrudern), Aufstehen passend zur Lage. Offen: Grätsche von vorn und hinten unterscheiden (kleine Wirkung).
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
        **Schritte in Bereitschaft (2026-12-28), eingeschaltet** (Nutzer-OK; Schalter `MOTION.keeper`, `stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
        Haltung in der Hocke überschrieb die Beine, er glitt über den Rasen. Jetzt steht er tief und breit und setzt mit kurzen, schnellen Schritten nach, ohne
@@ -1224,7 +1228,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Münze, dann klatschen alle und laufen an ihre Plätze. Der Anstoß wartet so lange (gemessen 5,2 bis 5,8 s je Platz), Tippen oder Enter überspringt. Nur
        im ganzen Spiel mit eigener Mannschaft, nicht vor einer Schweigeminute und nicht in den Höhepunkten. Auf den Wegen bleiben 0,6 m Platz (8 Plätze,
        je 8 Spiele). Ohne Schiedsrichter (kleine Plätze) treffen sich nur die Kapitäne. Alles Spielwerte.
-       Offen: Trinken und Wasser über den Kopf, Einlaufen.
+       Weggelassen (2026-12-29): Trinken und Wasser über den Kopf – Unterbrechungen dauern rund 1 s, und wer mehr als 26 m vom Ball weg Zeit hätte, ist nicht im
+       Bild. Einlaufen aus der Kabine: Der Kreis vor dem Anpfiff erfüllt denselben Zweck in kürzerer Zeit.
     i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Zuschauer mit Wellen, Schals und Enttäuschung (Balljungen: Punkt 80).
        2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.edge`, render/edge.js, crowd.js). **Trainer:** vier Typen, fest je Verein (ruhig 30 %, dirigent 30 %,
        antreiber 25 %, tobend 15 %); meist sehen sie zu, dazwischen Anweisungen (Smith & Cushion 2006, PubMed 16492600), sie gehen bis 1 m auf und
