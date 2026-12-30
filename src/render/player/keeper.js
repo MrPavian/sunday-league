@@ -36,9 +36,24 @@ export function catchPose(bn, kind, t) {
   }
 }
 
+// Grundstellung (motion.js alert): near m vom Tor entfernt (höchstens share der halben Feldlänge) ist Schussweite, k = so tief steht er da; slow =
+// ab diesem Tempo (m/s) läuft er lieber. Spielwerte (gemessen: 90 % der Schüsse aus höchstens 21 m, Park 13,5 m).
+export const ALERT = { near: 22, share: 0.85, k: 0.6, slow: 3 };
+// Auftaktsprung beim Schuss: 17 Torhüter, 430 Schüsse (Numazu u. a. 2022, doi 10.5432/jjpehss.21157): abheben 0,03 ± 0,06 s vor dem Treffer, 0,2 s in
+// der Luft, 0,11 ± 0,07 m hoch. push – in die Knie (kürzer als echt, der Schuss kommt im Spiel ohne Ansage), land – abfedern (s): Spielwerte.
+// Ein Hüpfer aus den Knien wie beim Jubel (joy.js): v = Absprunggeschwindigkeit (freier Fall).
+export const SPLIT = { push: 0.1, air: 0.2, land: 0.2 };
+export function splitStep(t) { // t = s seit dem Schuss → m über (+) bzw. unter (−) der Haltung davor
+  const { push, air, land } = SPLIT, v = (9.81 * air) / 2, bend = (u, T) => -((v * T) / Math.PI) * Math.sin((Math.PI * u) / T);
+  if (t < push) return bend(t, push);
+  if (t < push + air) return v * (t - push) - 4.905 * (t - push) ** 2;
+  return t < push + air + land ? bend(t - push - air, land) : 0;
+}
+export const SPLIT_T = SPLIT.push + SPLIT.air + SPLIT.land;
+
 export const crouch = (s) => 1 - Math.min(0.5, s * 0.35); // beim Seitwärtsschieben etwas weniger tief (s: Tempo 0…1)
 export function keeperReadyLayer(st) {
-  const { bn, s, ready, wide, holding, dive, state } = st;
+  const { bn, s, ready, wide, holding, dive, state, split } = st;
   // Torwart in Bereitschaft: in die Knie, Oberkörper vor, Arme seitlich offen (0…1 eingeblendet).
   // Breitmachen (wide): noch tiefer, Beine weit auseinander, Arme waagerecht – macht sich groß vor dem Stürmer.
   if ((ready > 0 || wide > 0) && !holding && !dive && state === 'normal') {
@@ -60,6 +75,7 @@ export function keeperReadyLayer(st) {
     arm(bn, 'R', lerp(-0.45 * k, 0, w), lerp(1.15 * k, 1.6, w), lerp(-0.55 * k, 0, w));
     st.face = 'effort';
   }
+  if (split > 0 && !dive && state === 'normal') (bn.hips.position.y += split), (bn.footL.rotation.x += 2.5 * split), (bn.footR.rotation.x += 2.5 * split); // in der Luft hängen die Spitzen
 }
 
 export function keeperThrowLayer(st) {

@@ -449,7 +449,7 @@ export function throwInRun(match) {
   // Die Spielzeit steht in der Pause vor dem Wurf (Simulation: 1 s); danach läuft sie weiter.
   const since = match.phase === 'setpiece' ? THROW_PAUSE - match.phaseTimer : THROW_PAUSE + match.time - sp.time;
   const u = clamp01(since / THROW_RUN);
-  const back = Math.max(0, Math.min(THROW_STEPS, match.pitch.halfLength - 0.3 + dir * p.pos.x));
+  const back = sp.lineup ? 0 : Math.max(0, Math.min(THROW_STEPS, match.pitch.halfLength - 0.3 + dir * p.pos.x));
   return { id: p.id, u, dir, off: back * (1 - u) ** 1.5, speed: ((back * 1.5) / THROW_RUN) * (1 - u) ** 0.5, turn: smoothstep(0.6, 1, u) };
 }
 
@@ -851,7 +851,7 @@ export const SP_GESTURE = { cornerLead: 1.1, cornerAfter: 0.4, callDist: 22, cal
 const NO_GESTURES = new Map();
 export function setPieceGestures(match) {
   const sp = match.setPiece;
-  if (!sp || sp.taken) return NO_GESTURES;
+  if (!sp || sp.taken || (sp.lineup && !sp.lineup.done)) return NO_GESTURES; // erst, wenn alle stehen (sim/lineup.js)
   if (sp.type === 'corner') {
     // Die Spieluhr steht, solange der Ball ruht (phaseTimer läuft herunter): Arm hoch in den letzten cornerLead Sekunden der
     // Pause und noch kurz in den Anlauf hinein.

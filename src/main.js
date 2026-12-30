@@ -29,6 +29,7 @@ import { buildCrowd } from './render/crowd.js';
 import { moodOf, pickTimeOfDay, PUB_LOOK, resolveLighting } from './render/lighting.js';
 import { setEmissiveLevel } from './render/materials.js';
 import { disposeTree, mergeStatic } from './render/merge.js';
+import { createPrelude } from './render/prelude.js';
 import { SILENCE } from './render/silence.js';
 import { applyColorSafeKits } from './render/colorSafe.js';
 import { venueById } from './render/venues/index.js';
@@ -128,6 +129,7 @@ shoutBar.onPlan = () => {
 // Abpfiff: Das Kreisblatt wartet auf den Handschlag (render/handshake.js); Tippen oder Enter zeigt es sofort. from: ein Tippen aus dem Spiel heraus zählt nicht.
 let paper = null;
 window.addEventListener('pointerdown', (e) => paper && performance.now() > paper.from && !e.target.closest?.('button') && paper.show());
+window.addEventListener('pointerdown', (e) => mode === 'play' && !e.target.closest?.('button') && view?.prelude?.skip());
 let drainInput = false; // nach dem Schließen der Wechseltafel: liegengebliebene Tasten verwerfen
 const endScreen = new EndScreen(document.getElementById('end'));
 const sound = new Sound();
@@ -270,6 +272,8 @@ function showMatch(m) {
   announcer = m.humanTeam !== null && announcerMode() !== 'aus' && hasAnnouncer(m) ? createAnnouncer(m, seed) : null;
   silence = m.tribute && m.humanTeam !== null ? { match: m, t: 0 } : null;
   view.silence = !!silence;
+  // Vor dem Anpfiff: Mannschaftskreis und Seitenwahl (render/prelude.js), nur wer das ganze Spiel sieht; Tippen oder Enter überspringt.
+  view.prelude = MOTION.prelude && m.humanTeam !== null && !silence && viewMode() === 'ganz' ? createPrelude(m) : null;
   veil.classList.remove('on');
   if (announcer && !silence) {
     hud.showStories(storiesWithLineups(m));
@@ -539,6 +543,13 @@ function hiddenEvents(events) {
   const own = events.filter((e) => e.type === 'shout' || e.type === 'sub_requested');
   if (own.length) hud.handleEvents(Object.create(match, { events: { value: own } }));
 }
+// Wechselfenster der eigenen Mannschaft; ohne eigene Mannschaft passiert nichts.
+function openSubs() {
+  const team = match.manager ? match.coachTeam : match.humanTeam;
+  if (team == null) return false;
+  subPanel.open(match, team, () => (drainInput = true));
+  return true;
+}
 function runAhead(dt) {
   aheadFor += dt;
   const raw = input.poll();
@@ -629,7 +640,18 @@ function frame(now) {
     input.poll();
     stepSilence(dt);
   }
-  const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open || !!silence;
+  const before = !!view?.prelude && !view.prelude.ready;
+  if (before) {
+    acc = 0;
+    // Wechselfenster und Menü gehen sofort auf, die Szene läuft dahinter weiter; ein Zuruf gilt ab dem ersten Spielschritt.
+    const raw = input.poll();
+    uiKeys(raw);
+    if (raw.sub) openSubs();
+    else if (raw.menu && !careerMatch) openMenu();
+    else if (raw.restart || raw.shout != null) view?.prelude?.skip();
+    if (raw.shout != null) input.shoutNow(raw.shout);
+  }
+  const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open || !!silence || before;
   if (subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) regie?.touch(); // hier greift der Trainer ein
   if (!ahead()) aheadFor = 0;
   else if (paused) acc = 0;
@@ -649,11 +671,7 @@ function frame(now) {
       m.events.length = 0;
       continue;
     }
-    const subTeam = match.manager ? match.coachTeam : match.humanTeam;
-    if (mode === 'play' && raw.sub && subTeam !== null && subTeam !== undefined && match.phase !== 'ended') {
-      raw = { ...raw, sub: false };
-      subPanel.open(match, subTeam, () => (drainInput = true));
-    }
+    if (mode === 'play' && raw.sub && match.phase !== 'ended' && openSubs()) raw = { ...raw, sub: false };
     const intent = mode === 'play' ? raw : undefined;
     if (mode === 'play') {
       uiKeys(intent);
@@ -739,7 +757,7 @@ function frame(now) {
   const focus = mode === 'play' && !replaying ? crowdMood(shown).focus : null;
   // Kameraregie (render/cameraplan.js): Ecke, Freistoß, Chance, Jubel, Karte, Wechsel.
   cameraPlan.on = cameraWork();
-  if (silence) rig.follow(0, 0, dt, venueInfo.bounds, 0, 0, 0); // Schweigeminute: Mittelkreis
+  if (silence || before) rig.follow(0, 0, dt, venueInfo.bounds, 0, 0, 0); // Schweigeminute, Seitenwahl: Mittelkreis
   else if (!cameraPlan.guide(rig, mode === 'play' && !replaying && !focus ? shown : null, dt)) {
     const near = focus || replaying ? null : cameraPlan.near(shown);
     rig.setZoom(near?.zoom ?? (replaying ? REPLAY_CAM.zoom : focus?.zoom ?? 1), near?.rate ?? MOOD.zoomRate);

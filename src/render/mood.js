@@ -39,7 +39,7 @@ export function crowdMood(m) {
   const taker = penaltyTaker(m);
   if (taker) {
     // Bildmitte ein Stück vor dem Ball zum Tor hin (focusAhead): Schütze, Ball und Torwart gemeinsam im Bild.
-    const b = m.ball.pos;
+    const b = m.setPiece.lineup?.spot ?? m.ball.pos; // beim Aufstellen (lineup.js) rollt der Ball noch zum Punkt
     return { tension: 0, hush: MOOD.hush, focus: { x: b.x + Math.sign(b.x || 1) * MOOD.focusAhead, z: (taker.pos.z + b.z) / 2, zoom: MOOD.zoom } };
   }
   return { tension: MOOD.lateTension * lateDrama(m), hush: 1, focus: null };

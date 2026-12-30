@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { emissiveToon, toon, vertexToon } from './materials.js';
 import { shadowBias } from './lighting.js';
 import { currentQuality } from './quality.js';
+import { NET_DEPTH } from '../sim/pitch.js';
 
 export const CAR_COLORS = [0x8c2f2f, 0x2f4f7f, 0xd8d4c8, 0x3b3b3b, 0x6a7d4a, 0xb8962e, 0x7a7f86, 0x4a2f5c];
 export const JACKET_COLORS = [0x2b3a55, 0x6b1e1e, 0x2e5d3a, 0x444444, 0xc27a1a];
@@ -54,6 +55,7 @@ export function makeCar(rng) {
       g.add(w);
     }
   g.add(box(1.5, 0.12, 0.05, 0xe8e2c0, 0, 0.62, long / 2));
+  g.userData.length = long;
   return g;
 }
 
@@ -243,10 +245,9 @@ export function makeMatchdayStaff(pitch, c = STAFF_LAWN) {
   return group(linesFig);
 }
 
-// Echtes Tor mit Pfosten, Latte und angedeutetem Netz (dünne Schnüre).
-// Mit Netzreaktion (Qualitätsstufe netFx) werden die Schnüre zu einem eigenen Mesh je Tor
-// zusammengefasst, das sich beim Tor ausbeulen kann (Ball 2.0, BallView) – sonst bleiben es
-// Einzelboxen, die mergeStatic mit der übrigen Kulisse verschmilzt.
+// Echtes Tor mit Pfosten, Latte und Netz: hinten, seitlich und oben durchscheinende Flächen mit Maschen. Vorher Schnüre von 2 cm als
+// Einzelboxen – aus der Kameraentfernung schmaler als ein Bildpunkt, auf den Rasenplätzen sah man kein Netz (Nutzerfund 2026-12-30).
+// Das Netz ist ein eigenes Mesh je Tor; mit Netzreaktion (Qualitätsstufe netFx) beult es sich beim Tor aus (Ball 2.0, BallView).
 // bands (Farbe): Handballtor in der Halle, Pfosten und Latte in zwei Farben gestreift – an den Ecken 28 cm, sonst 20 cm
 // (IHF Spielregeln, Erläuterungen zum Tor: https://www2.handball.ee/est/info/rules_ofthe_game_01.08.05.pdf). Vor der weißen
 // Bande verschwand ein weißes Tor; so sieht man, wo die Torlinie ist (vom Nutzer gemeldet: Spieler wirkten wie hinter der Bande).
@@ -259,10 +260,9 @@ const bandsAlong = (len) => {
   }
   return out;
 };
-export function makeGoalFrame(halfWidth, height, sign, depth = 1.2, { bands = null } = {}) {
+export function makeGoalFrame(halfWidth, height, sign, depth = NET_DEPTH, { bands = null } = {}) {
   const g = new THREE.Group();
   const white = 0xf2f2ee;
-  const net = 0xd8d8d0;
   const t = 0.12;
   if (bands != null) {
     const col = [bands, white];
@@ -275,31 +275,59 @@ export function makeGoalFrame(halfWidth, height, sign, depth = 1.2, { bands = nu
     g.add(box(t, height, t, white, 0, height / 2, halfWidth));
     g.add(box(t, t, halfWidth * 2 + t, white, 0, height, 0));
   }
-  const back = sign * depth;
-  const strings = [];
-  for (const z of [-halfWidth, halfWidth]) strings.push(box(depth, 0.04, 0.04, net, back / 2, height * 0.9, z));
-  for (let y = 0.3; y < height; y += 0.35) strings.push(box(0.02, 0.02, halfWidth * 2, net, back, y, 0));
-  for (let z = -halfWidth; z <= halfWidth + 0.01; z += 0.5) strings.push(box(0.02, height * 0.9, 0.02, net, back, height * 0.45, z));
-  for (let x = 0.3; x < depth; x += 0.35) strings.push(box(0.02, 0.02, halfWidth * 2, net, sign * x, height * 0.9, 0));
-  if (!(currentQuality().netFx > 0)) {
-    for (const m of strings) g.add(m);
-    return g;
-  }
-  const geo = mergeGeometries(strings.map((m) => m.geometry.clone().translate(m.position.x, m.position.y, m.position.z)), false);
-  for (const m of strings) m.geometry.dispose();
-  const mesh = new THREE.Mesh(geo, netMaterial(net, sign, depth));
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
+  const mesh = new THREE.Mesh(netGeometry(halfWidth, height, sign, depth), netMaterial(sign, depth));
+  mesh.renderOrder = 1;
   mesh.userData.keep = true; // nicht mit der Kulisse verschmelzen
-  mesh.userData.net = { sign, halfWidth, height, depth };
+  if (currentQuality().netFx > 0) mesh.userData.net = { sign, halfWidth, height, depth };
   g.add(mesh);
+  for (const z of [-halfWidth, halfWidth]) g.add(box(depth, 0.04, 0.04, 0xd8d8d0, (sign * depth) / 2, height, z)); // Netzbügel oben
   return g;
 }
 
-// Netz-Material: Die Schnüre werden hinten am stärksten und rund um den Einschlagpunkt
+// Netzflächen eines Tores: Rückseite, Dach und beide Seiten, fein genug unterteilt zum Ausbeulen; uv in Maschen.
+const NET_MESH = 0.24; // Maschenweite (m, Spielwert: echt 10–12 cm, das wäre aus der Kameraentfernung feiner als ein Bildpunkt)
+function netGeometry(halfWidth, height, sign, depth) {
+  const part = (w, h, place) => {
+    const geo = new THREE.PlaneGeometry(w, h, Math.ceil(w / 0.5), Math.ceil(h / 0.5));
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w) / NET_MESH, (uv.getY(i) * h) / NET_MESH);
+    return geo.applyMatrix4(place);
+  };
+  const m = () => new THREE.Matrix4();
+  const x = sign * depth;
+  const wide = halfWidth * 2;
+  return mergeGeometries([
+    part(wide, height, m().makeRotationY(Math.PI / 2).setPosition(x, height / 2, 0)),
+    part(wide, depth, m().makeRotationY(Math.PI / 2).multiply(m().makeRotationX(Math.PI / 2)).setPosition(x / 2, height, 0)),
+    ...[-halfWidth, halfWidth].map((z) => part(depth, height, m().setPosition(x / 2, height / 2, z))),
+  ]);
+}
+
+// Eine Masche als kleine Textur: helle Schnur am Rand, dazwischen ein Hauch Weiß, damit das Netz auch weit weg als Schleier zu sehen ist.
+let netTexture = null;
+function netMap() {
+  if (netTexture) return netTexture;
+  const n = 16;
+  const data = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) data.set([236, 236, 228, i % n < 3 || i < 3 * n ? 215 : 26], i * 4);
+  netTexture = new THREE.DataTexture(data, n, n);
+  netTexture.wrapS = netTexture.wrapT = THREE.RepeatWrapping;
+  netTexture.colorSpace = THREE.SRGBColorSpace;
+  netTexture.magFilter = THREE.LinearFilter;
+  netTexture.minFilter = THREE.LinearMipmapLinearFilter;
+  netTexture.generateMipmaps = true;
+  netTexture.anisotropy = 4;
+  netTexture.needsUpdate = true;
+  return netTexture;
+}
+
+// Netz-Material: Das Netz wird hinten am stärksten und rund um den Einschlagpunkt
 // (hit = Höhe, Breite) nach außen gedrückt; amount kommt aus einer gedämpften Feder.
-function netMaterial(color, sign, depth) {
-  const mat = toon(color).clone();
+function netMaterial(sign, depth) {
+  const mat = toon(0xffffff, { map: netMap() });
+  mat.transparent = true;
+  mat.depthWrite = false;
+  mat.side = THREE.DoubleSide;
   const amount = { value: 0 };
   const hit = { value: new THREE.Vector2(1, 0) };
   mat.userData.amount = amount;

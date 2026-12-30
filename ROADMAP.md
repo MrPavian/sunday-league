@@ -1171,6 +1171,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Berührung mit der Spitze an den Ball; auf dem ruhenden Ball steht die Sohle. Zeiten, Weiten, Winkel: Spielwerte. Gemessen am gezeichneten Ball
        (Großfeld 126 / Rasenplatz 96 Berührungen): Fuß höchstens 5 cm am Ball 76 → 93 % / 72 → 82 %; größte Gelenkdrehung je Bild (95 %) 20 → 25°.
        Offen: Liegt der Ball neben oder unter dem Körper, laufen die Beine weiter hindurch (rund 30 % der Berührungen stecken über 8 cm im Ball, wie bisher).
+       Flugkopfball weggelassen (2026-12-29 gezählt, Arbeitsstand `kopfhoehe.mjs`): Von 24 Kopfbällen (Großfeld und Rasenplatz) war keiner tiefer als 1,2 m, er käme
+       nur mit einer Änderung der Simulation vor. Die Hacke hat ihre Bewegung schon (`poses.js` heelPose).
     e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,
        verschiedene Stürze und Arten aufzustehen.
        Schon da (2026-12-28 nachgesehen): anlehnen, Ellbogen, abschirmen, am Trikot halten, Rempler, Taumeln, Stürze, Aufstehen. Gemessen (je 120 s):
@@ -1179,6 +1181,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        **Gegendruck** 2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.press`, `render/player/save.js` pressArm; Spielwerte): Der Arm auf der Seite des Gegners ist
        ausgefahren, die Hand liegt an ihm. Hand höchstens 5 cm am Gegner: Rasenplatz 20 → 48 % der Zweikampf-Bilder, Großfeld 42 → 54 % und 36 → 51 %;
        größter Armsprung je Bild (95 %) 9–10 → 15–18°. Bei Abschirmen und Festhalten des Ballführenden bleibt es wie bisher.
+       Verschiedene Stürze und Arten aufzustehen: schon da (2026-12-29 nachgesehen, `poses.js` fallPose, risePose): rücklings, zur Seite, vornüber, durch die Luft, je mit
+       Variation (abrollen oder Bauchrutscher, Armrudern), Aufstehen passend zur Lage. Offen: Grätsche von vorn und hinten unterscheiden (kleine Wirkung).
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
        **Schritte in Bereitschaft (2026-12-28), eingeschaltet** (Nutzer-OK; Schalter `MOTION.keeper`, `stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
        Haltung in der Hocke überschrieb die Beine, er glitt über den Rasen. Jetzt steht er tief und breit und setzt mit kurzen, schnellen Schritten nach, ohne
@@ -1189,7 +1193,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        den Ball freigibt, steht fast immer vorher fest (77 von 83 Fällen auf das Bild genau). Er beginnt deshalb 0,5 bis 0,7 s früher: Ball vorstrecken, fallen lassen, ausholen, treffen.
        Drei Arten: aus der Luft, seitlich, Dropkick; dazu ein seitlicher Wurf zu nahen Mitspielern. Der Fuß ist genau dann am Ball, wenn er losfliegt (vorher
        0,15 s zu spät), der gezeigte Ball fliegt höchstens so schnell wie der echte (vorher bis 4-mal so schnell, um aufzuholen). Nach einer Parade noch wie bisher.
-       Offen: Rollen (die Simulation wirft jeden kurzen Ball hüfthoch), Abrollen, kurzer Sprung vor dem Schuss.
+       Offen: Rollen (die Simulation wirft jeden kurzen Ball hüfthoch). Abrollen nach dem Hechtsprung war schon da (`keeper.js` diveRise).
+       **Grundstellung und Auftaktsprung (2026-12-29), gebaut, Schalter `MOTION.alert` noch aus** (`keeper.js` ALERT, splitStep; Werkzeuge: Arbeitsstand
+       `auftaktmass.mjs`, `auftaktbild.mjs`): Beim Schuss stand der Torwart auf dem Großfeld noch aufrecht mit geraden Beinen (11 von 11 Schüssen), er ging erst in
+       die Hocke, wenn der Ball schon flog. Jetzt steht er bereit, sobald ein Gegner in Schussweite am Ball ist (Mitte der Bereitschaft beim Schuss 0 → 0,65 auf
+       Großfeld und Rasenplatz, 11 und 23 Schüsse), und macht beim Schuss den kleinen Sprung aus den Knien: 0,2 s in der Luft, abgehoben fast genau beim Treffer, wie 17 echte Torhüter in 430 Versuchen
+       ([Numazu u. a. 2022](https://doi.org/10.5432/jjpehss.21157)). Schussweite, Tiefe, Kniebeuge und Abfedern: Spielwerte. Füße gleiten beim Schieben 11 → 3 % (Rasenplatz).
     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
        2026-12-28 **eingeschaltet** (Nutzer-OK; Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder
@@ -1214,7 +1223,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Enter oder „Weiter“ zeigt es sofort. Wer jemandem in den Weg käme, bleibt stehen; der Meckerer gibt nach einer Niederlage keinem die
        Hand. Gemessen (je 5 Spiele): 47 % der Spieler auf dem Großfeld, 56 bis 64 % auf den kleineren Plätzen. Alles Spielwerte. Dazu ohne
        Schalter: Der Ball rollt nach dem Abpfiff aus, statt mitten im Rollen stehen zu bleiben (vorher in 23 von 24 Spielen).
-       Offen: Trinken und Wasser über den Kopf, Einlaufen, Seitenwahl, Mannschaftskreis.
+       **Vor dem Anpfiff** (2026-12-29, gebaut, Schalter `MOTION.prelude` noch aus; `render/prelude.js`, Test `anpfiff.test.js`, Werkzeuge: Arbeitsstand `vorspielbild.mjs`,
+       `vorspielmass.mjs`): Jede Elf steckt 3 s im Kreis die Köpfe zusammen, am Mittelpunkt geben sich die Kapitäne die Hand und der Schiedsrichter wirft die
+       Münze, dann klatschen alle und laufen an ihre Plätze. Der Anstoß wartet so lange (gemessen 5,2 bis 5,8 s je Platz), Tippen oder Enter überspringt. Nur
+       im ganzen Spiel mit eigener Mannschaft, nicht vor einer Schweigeminute und nicht in den Höhepunkten. Auf den Wegen bleiben 0,6 m Platz (8 Plätze,
+       je 8 Spiele). Ohne Schiedsrichter (kleine Plätze) treffen sich nur die Kapitäne. Alles Spielwerte.
+       Weggelassen (2026-12-29): Trinken und Wasser über den Kopf – Unterbrechungen dauern rund 1 s, und wer mehr als 26 m vom Ball weg Zeit hätte, ist nicht im
+       Bild. Einlaufen aus der Kabine: Der Kreis vor dem Anpfiff erfüllt denselben Zweck in kürzerer Zeit.
     i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Zuschauer mit Wellen, Schals und Enttäuschung (Balljungen: Punkt 80).
        2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.edge`, render/edge.js, crowd.js). **Trainer:** vier Typen, fest je Verein (ruhig 30 %, dirigent 30 %,
        antreiber 25 %, tobend 15 %); meist sehen sie zu, dazwischen Anweisungen (Smith & Cushion 2006, PubMed 16492600), sie gehen bis 1 m auf und
@@ -1230,6 +1245,19 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Bildhöhe 250–500 Pixel), Licht, Wetter, Kantenzeichnung und Post-Effekte in einem Durchgang.
     a. **Bestandsaufnahme:** Bilder von jedem Platz bei Tag, Abend, Flutlicht, Regen und Schnee, aus jeder Kamera; je Platz Mängelliste
        (flache Flächen, leere Ränder, Tore und Netze, Linien, Bäume, Häuser, Zuschauer, Übergänge) und Rechenzeit.
+       **Gemacht 2026-12-30** (120 Bilder, alle zehn Plätze bei Tag, Abend, Regen, Schnee; Mitte, Tor, Ecke). Nach Wirkung je Aufwand:
+       1. ✅ **Tornetze** (Nutzerwunsch 2026-12-30): an jedem richtigen Tor eine durchscheinende Fläche mit Maschen statt 2 cm dünner Schnüre, die
+          aus der Entfernung niemand sah (`props.js` makeGoalFrame). Der Ball bleibt im Netz (`ball.js` catchInNet) statt bis zum Zaun zu fliegen.
+       2. **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
+          sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. (S)
+       3. **Schnee: weiße Linien auf Weiß.** Echt: farbige oder freigeräumte Linien und ein farbiger Ball. (S)
+       4. **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
+          Schatten je Figur von den Masten, heller Platz, dunkles Drumherum. (M)
+       5. **Große leere Rasenflächen** (Großfeld, Stadion): außer vor den Toren keine Abnutzung; Mittelkreis, Elfmeterpunkt und Laufwege. (S)
+       6. **Dünne Linien reißen** auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt): Linien nie schmaler als ein Bildpunkt. (S)
+       7. **Kleine Plätze:** Parkplatz am Abend mit schwarzen Flecken, Asche sehr kräftig orange. (S)
+          ✅ Parkplatz: Randsteine vor den Parkbuchten, wo der Ball abprallt, und jede Bucht besetzt (Nutzerfund 2026-12-30).
+       Halle und Hinterhof sehen schon gut aus.
     b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
@@ -1370,6 +1398,21 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        (tief, kräftig, jung, hektisch, meckernd, ruhig, zwei Spielerinnen …) und vier Sprechern (älterer Herr, Stimmungsmacher, seriös, Sprecherin): Grundton
        138 bis 343 Hz. Passend zu Alter und Typ des Spielers, Sprecher je Verein und Liga.
     Hörprobe vom 2026-12-28 (acht Zurufe, fünf Durchsagen): Nutzer „Stimmen sind so besser“.
+83. **Sponsoring als Verhandlung** (L, Nutzerwunsch 2026-12-30: „so ist es einfach nur Knöpfedrückerei“). Stand heute (`sponsors.js`,
+    `sponsorwish.js`): Angebote nur vor dem ersten Spieltag; „Nachverhandeln“ ist ein einziger Würfelwurf, ein Wunsch ein einziger Klick.
+    a. **Gespräch in Runden:** über Geld, Laufzeit, Bonus und Gegenleistung, die Laune des Chefs ist zu sehen; seine Eigenart (treu, ehrgeizig,
+       knauserig, großzügig) bestimmt, womit man ihn bekommt. Wer überzieht, verliert ihn.
+    b. **Selbst suchen:** Firmen ansprechen, begrenzte Zeit je Woche; Kontakte über Kneipe, Berufe der Spieler und Ehemalige. Auch in der Saison.
+    c. **Entscheidungen mit Preis:** Gegenleistungen kosten Training, Ruhe oder Ansehen; manche Firma passt nicht zu den Fans; Konkurrenz am Ort.
+    d. **Beziehung über Jahre:** Einladung zum Spiel, Sponsorenabend, Reaktion auf Ergebnisse, Empfehlung an andere Firmen.
+    Einnahmen insgesamt wie heute (vorher und nachher je Liga messen), alle Zahlen Spielwerte.
+84. **Präsident: mehr zu tun** (L, Nutzerfrage 2026-12-30). Stand heute (`president.js`, `pressure.js`): Trainer wählen und entlassen, Saisonziel,
+    Sponsoren, Ausbau, Kasse; während der Saison bleibt fast nur Zuschauen.
+    a. **Schreibtisch:** jede Woche ein bis drei Anliegen mit Folgen (Platz, Jugend, Nachbarn, Verband, Kabine), die Zeit reicht nicht für alle.
+    b. **Haushaltsplan** vor der Saison: Geld auf Trainer, Kader, Jugend, Gelände verteilen; Kassenwart warnt.
+    c. **Gespräch mit dem Trainer:** Lage, Wünsche nach Spielern freigeben oder ablehnen, Vertrag verlängern, Rückendeckung vor der Presse.
+    d. **Mitgliederversammlung** einmal im Jahr: Versprechen, Abstimmung, Vorstandsämter besetzen.
+    e. **Spieltag auf der Tribüne:** Gäste und Sponsoren neben sich, kurze Entscheidungen in der Pause, kein Eingriff in die Taktik.
 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
     Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten

@@ -25,6 +25,7 @@ import { shout } from './coach.js';
 import { createStats, trackStep } from './stats.js';
 import { createReferee, stepReferee } from './referee.js';
 import { carRule, keepOffThrower, restartFromOut, startSetPiece } from './setpieces.js';
+import { stepLineup } from './lineup.js';
 import { checkOffside, offsideVision } from './offside.js';
 import { stepBoard } from './officials.js';
 import { foulCheck, goalCheck, stepVar } from './var.js';
@@ -237,6 +238,7 @@ function step(m, input, dt) {
     // Sie stehen auf, statt bis zum Anpfiff in der Grätsche zu liegen.
     for (const p of m.players) if (p.state !== 'normal') stateMove(m, p, dt);
     stepLeftovers(m, dt); // Hund, Taube, Besucher gehen weiter vom Platz, statt in der Luft zu hängen
+    if (stepLineup(m, dt)) return; // die Teams stellen sich noch auf (lineup.js)
     if ((m.phaseTimer -= dt) <= 0) m.phase = 'play';
     return;
   }
