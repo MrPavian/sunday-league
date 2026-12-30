@@ -12,7 +12,7 @@ import { coachPerk, isCoach } from './personal.js';
 import { CLUB_PERKS } from '../data/jobs.js';
 import { chronicle } from './sagas.js';
 import { hasGround, landOk, landState } from './platz.js';
-import { buildParts, OWN_WORK, real } from './etat.js';
+import { bought, buildParts, OWN_WORK, real } from './etat.js';
 
 export const FACILITIES = {
   duschen: { group: 'heim', name: tr('Warme Duschen', 'Hot showers'), cost: 180, weeks: 2, upkeep: 1, desc: tr('Weniger Absagen, und Neue kommen lieber.', 'Fewer drop-outs, and new players are keener to join.'), done: tr('Die erste warme Dusche seit 1987. Einer duscht 40 Minuten.', 'The first hot shower since 1987. Someone stays in for 40 minutes.') },
@@ -206,12 +206,15 @@ export const canBuild = (c, id) => buildBlock(c, id) === null;
 export function build(c, id, mode = 'handwerker') {
   if (!canBuild(c, id)) return null;
   const def = FACILITIES[id];
+  const buy = bought(id);
+  if (buy) mode = 'handwerker';
   const cost = buildCost(c, id, mode);
   if (c.cash < cost) return null;
-  book(c, `${def.name}: ${mode === 'einsatz' ? tr('Material für den Arbeitseinsatz', 'materials for the work party') : tr('Handwerker', 'builders')}`, -cost);
+  book(c, `${def.name}: ${mode === 'einsatz' ? tr('Material für den Arbeitseinsatz', 'materials for the work party') : buy ? tr('Rechnung', 'invoice') : tr('Handwerker', 'builders')}`, -cost);
   facilities(c).building = { id, weeks: buildWeeks(c, id, mode), mode };
   let text = mode === 'einsatz' ? tr('Samstag, 9 Uhr, Arbeitseinsatz. Wer Werkzeug hat, bringt es mit.', 'Saturday, 9am, work party. Bring tools if you have them.') : tr('Die Handwerker kommen. Irgendwann. Diese Woche vielleicht.', 'The builders are coming. At some point. Maybe this week.');
   if (mode === 'einsatz') text = workParty(c, id);
+  if (buy) text = tr(`${def.name}: Alles unterschrieben. Jetzt heißt es warten.`, `${def.name}: all signed. Now we wait.`);
   facilities(c).note = text;
   return text;
 }

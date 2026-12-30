@@ -14,7 +14,7 @@ import { awayKitOf, clubById, humanClub, KIT_COLLARS, KIT_COLORS, KIT_PATTERNS, 
 import { spielberichtStreng } from '../../career/spielbericht.js';
 import { leagueTitle, niveauText, VERBAND_CHOICES, verbandLeagues } from '../../career/verband.js';
 import { FINES, MEMBER_FEE, SLOTS } from '../../career/finances.js';
-import { buildParts, members, monthlyFee, real } from '../../career/etat.js';
+import { bought, buildParts, members, monthlyFee, real } from '../../career/etat.js';
 import { auftreten, auftretenText, donateAmount, GOODS, goodName, kindLabel, LUX, luxName, MOVE, moveCost, priceOf, privat, salaryFactor, seasonIncome, TRIP, tripOpen, typus, typusDesc, typusName, upkeep, weeklyIncome } from '../../career/privat.js';
 import { demandMul, priceRatio, prices, PROTEST, TICKETS, ticketsOn } from '../../career/tickets.js';
 import { travelCost } from '../../career/travel.js';
@@ -576,7 +576,7 @@ export const clubScreens = {
           : queueIdx(id) >= 0
             ? `<span class="warn">${tr('vorgemerkt', 'queued')} (${queueIdx(id) + 1})</span>${button(tr('Streichen', 'Remove'), { action: 'dequeue', value: id })}`
             : block === null
-              ? `${button(`${tr('Handwerker', 'Builders')} (${euro(cost)})`, { action: 'build', value: `${id}:handwerker`, disabled: c.cash < cost })}${button(`${tr('Arbeitseinsatz', 'Work party')} (${euro(costE)}, ${buildWeeks(c, id, 'einsatz')} ${tr('Wo.', 'wks')})`, { action: 'build', value: `${id}:einsatz`, disabled: c.cash < costE })}`
+              ? `${button(`${bought(id) ? tr(...bought(id)) : tr('Handwerker', 'Builders')} (${euro(cost)})`, { action: 'build', value: `${id}:handwerker`, disabled: c.cash < cost })}${bought(id) ? '' : button(`${tr('Arbeitseinsatz', 'Work party')} (${euro(costE)}, ${buildWeeks(c, id, 'einsatz')} ${tr('Wo.', 'wks')})`, { action: 'build', value: `${id}:einsatz`, disabled: c.cash < costE })}`
               : block === 'building' && qb === null && f.queue.length < QUEUE_MAX
                 ? `${button(`${tr('Vormerken', 'Queue')} (${euro(cost)})`, { action: 'enqueue', value: `${id}:handwerker` })}`
                 : block === 'building'

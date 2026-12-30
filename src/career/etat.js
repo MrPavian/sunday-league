@@ -76,3 +76,6 @@ export function buildParts(c, id) {
 // Eigenleistung: höchstens so viel spart ein Arbeitseinsatz. HERGELEITET: rund 600 Stunden beim Umbau des Sportheims in Nusplingen
 // (schwaebische.de) zu 25 €.
 export const OWN_WORK = 15000;
+// Was man kauft oder vereinbart, kann niemand selbst bauen: nur ein Knopf, kein Arbeitseinsatz. [de, en] oder null.
+const BOUGHT = { vereinsbus: ['Kaufen', 'Buy'], ballmaschine: ['Kaufen', 'Buy'], schulkoop: ['Vereinbaren', 'Set up'] };
+export const bought = (id) => (ETAT.on ? BOUGHT[id] ?? null : null);
