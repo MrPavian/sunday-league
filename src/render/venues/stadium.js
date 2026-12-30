@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { toon } from '../materials.js';
+import { ballFence } from '../outfly.js';
 import { addLights, box, cylinder, ground, makeFence, makeFloodlight, makeGoalFrame, makeSideline } from '../props.js';
 import { crowdRow, makeSpectator } from '../spectators.js';
 import { groundTexels, makeLawnTexture, makeSignTextureWide } from '../textures.js';
@@ -9,7 +10,7 @@ import { bandBoards, SPONSORS } from './lawn.js';
 // Nur für diese Spiele (nicht im Menü). Statische Kulisse wird verschmolzen (mergeStatic), die Zuschauer laufen
 // über die gemeinsame Crowd – Draw-Call-Budget siehe BUDGET in scripts/e2e/modes.mjs.
 export function buildStadium(root, pitch, rng, scene) {
-  const { halfLength: hl, halfWidth: hw, goalHalfWidth: gw, goalHeight: gh } = pitch;
+  const { halfLength: hl, halfWidth: hw, goalHalfWidth: gw, goalHeight: gh } = pitch, { off, h, over } = ballFence(pitch);
   root.add(addLights(scene, { span: 70 }));
   const W = 2 * hl + 30;
   const D = 2 * hw + 24;
@@ -33,7 +34,7 @@ export function buildStadium(root, pitch, rng, scene) {
       root.add(board, box(6.5, 0.95, 0.08, 0x3a3a3a, x, 0.48, bz));
     });
     root.add(box(0.3, 0.95, 2 * hw + 4.8, 0x3a3a3a, s * (hl + 5), 0.48, 0));
-    root.add(makeFence(s * (hl + 4.2), -hw - 2, s * (hl + 4.2), hw + 2, 4, 0x3d6b4a));
+    root.add(makeFence(s * (hl + off), -hw - over, s * (hl + off), hw + over, h, 0x3d6b4a));
   }
 
   // Ränge: acht Stufen je Längsseite (mit Dach), sechs Stufen hinter den Toren.
