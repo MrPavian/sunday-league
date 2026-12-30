@@ -1410,6 +1410,17 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     c. **Entscheidungen mit Preis:** Gegenleistungen kosten Training, Ruhe oder Ansehen; manche Firma passt nicht zu den Fans; Konkurrenz am Ort.
     d. **Beziehung über Jahre:** Einladung zum Spiel, Sponsorenabend, Reaktion auf Ergebnisse, Empfehlung an andere Firmen.
     Einnahmen insgesamt wie heute (vorher und nachher je Liga messen), alle Zahlen Spielwerte.
+    **Stand 2026-12-30: a bis d gebaut, Schalter aus** (`TALK` in `sponsortalk.js`, `MEET` in `sponsormeet.js`, Oberfläche
+    `ui/clubhouse/sponsortalk.js`), wartet auf den Nutzerentscheid:
+    - Gespräch: zwei Argumente mit Belegen aus dem Verein (Stimmung, Platzierung, Zuschauer, gemeinsame Jahre), dann Vorschläge über Geld, Bonus,
+      Laufzeit, feste Zusage und Konkurrenzschutz. Geduld sichtbar; wer überzieht, hört das letzte Wort oder verliert ihn.
+    - Termine: drei vor dem ersten Spieltag, danach einer je Woche. Wege: Klinken putzen, Kneipe, ein Spieler mit passendem Beruf,
+      Vereinslegende, Empfehlung eines zufriedenen Sponsors; oder Besuch und Einladung zum Heimspiel. Für kleinere Flächen meldet sich nur
+      noch in 7 von 10 Fällen von selbst jemand.
+    - Preis: Autogrammstunde und Jugendcamp kosten einen Trainingsabend (Entwicklung), gebrochene Zusagen Geld und Wohlwollen, eine Firma, die
+      auch beim Rivalen wirbt, die Stimmung, ein zweiter Sponsor aus derselben Branche das Wohlwollen des ersten.
+    - Gemessen über 5 Jahre in 6 Ligen (früher einfach annehmen = 100 %): früher immer nachverhandeln 127 %; neu nur annehmen 89 %, annehmen und
+      suchen 97 %, gut verhandeln und suchen 129 %.
 84. **Präsident: mehr zu tun** (L, Nutzerfrage 2026-12-30). Stand heute (`president.js`, `pressure.js`): Trainer wählen und entlassen, Saisonziel,
     Sponsoren, Ausbau, Kasse; während der Saison bleibt fast nur Zuschauen.
     a. **Schreibtisch:** jede Woche ein bis drei Anliegen mit Folgen (Platz, Jugend, Nachbarn, Verband, Kabine), die Zeit reicht nicht für alle.

@@ -46,8 +46,10 @@ export function setPlan(c, { days, focus, keeper } = {}) {
   return c.trainingPlan;
 }
 
+// Für Sponsoren ausgefallene Trainingsabende (sponsors.js fulfillWish) als Anteil an allen Abenden der Saison (hergeleitet).
+export const eveningsLost = (c) => (c.missedEvenings ?? 0) / Math.max(1, plan(c).days * (c.fixtures?.length ?? 10));
 // Faktor auf den Saisonzuwachs (developPlayers): 1 bei der Liga-Norm.
-export const trainingGrowth = (c) => Math.max(0.4, 1 + PER_DAY * (plan(c).days - normDays(c)));
+export const trainingGrowth = (c) => Math.max(0.4, 1 + PER_DAY * (plan(c).days - normDays(c))) * (1 - eveningsLost(c));
 
 // Verteilung des Zuwachses auf die Werte (Mittel über alle Werte 1, damit die Summe gleich bleibt).
 export function focusWeight(c, attr, position) {

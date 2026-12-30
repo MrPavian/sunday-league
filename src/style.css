@@ -588,6 +588,27 @@ body.in-menu .edge { display: none; }
 .coach-note { border: 2px solid #000; background: #23231c; padding: 8px 10px; margin: 0 0 8px; }
 @media (max-width: 520px) { .cand, .office-coach { flex-direction: column; } .hire .say { max-width: 100%; } }
 
+/* Sponsorengespräch (clubhouse/sponsortalk.js) */
+.sponsor-talk { display: grid; gap: 10px; }
+.sponsor-talk h4, .sponsor-talk h5, .sponsor-talk p { margin: 0; }
+.talk-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 8px 10px; border: 2px solid #000; border-left: 8px solid var(--c); background: #23231c; }
+.talk-mood { display: grid; gap: 2px; align-content: start; }
+.pips i { display: inline-block; width: 10px; height: 10px; margin-left: 4px; border: 2px solid var(--accent); }
+.pips i.on { background: var(--accent); }
+.sponsor-talk .warn { color: #d9a04f; }
+.sponsor-talk.meet { margin-top: 12px; }
+.meet .ways button { flex: 1 1 200px; }
+.sponsor-talk .asks button { text-align: left; }
+.sponsor-talk .asks small { display: block; opacity: 0.75; font-size: 12px; }
+.deal { display: grid; gap: 8px; padding: 10px; border: 2px solid #000; background: rgba(255, 255, 255, 0.04); }
+.deal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.deal-row > span { flex: 1 1 180px; }
+.deal-row > small { flex-basis: 100%; opacity: 0.75; }
+.deal-row.wide > .asks { flex-basis: 100%; }
+.deal-step { display: flex; align-items: center; gap: 8px; }
+.deal-step b { min-width: 84px; text-align: center; }
+.deal-favour[aria-pressed='true'] { background: var(--accent); color: #111; text-shadow: none; }
+
 /* Stammkneipe */
 .pub { display: grid; gap: 10px; }
 .pub .heinz { margin: 0; padding: 8px 12px; border-left: 4px solid #b0762c; background: #2a241b; font-style: italic; }

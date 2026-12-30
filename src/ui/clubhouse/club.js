@@ -21,8 +21,10 @@ import { freeKitLeft, kitPrice, OUTFITTER_SEASONS, outfitterDef, outfitterOf, ou
 import { shareChooser } from './shared.js';
 import { buildBlock, buildCost, buildWeeks, capacity, facilities, FACILITIES, FACILITY_GROUPS, QUEUE_MAX } from '../../career/facilities.js';
 import { CARE, careBlock, HELPER_EFFECT, HELPER_SLOTS, LANGPACHT_FEE, LANGPACHT_SEASONS, MIN_TERM, PACHT_SEASONS, angebotText, platzInfo, platz } from '../../career/platz.js';
-import { arenaOf, BRANCHEN, bossOf, cancelCost, goalStatus, goalText, lineOf, relLabel, shirtSponsor, sponsorColor, sponsorDef, termChance, TERMS, termWeekly, TRAITS as SPONSOR_TRAITS, WISHES, wishCost, wishLabel } from '../../career/sponsors.js';
+import { arenaOf, BRANCHEN, bossOf, cancelCost, goalStatus, goalText, lineOf, onTable, relLabel, shirtSponsor, sponsorColor, sponsorDef, termChance, TERMS, termWeekly, TRAITS as SPONSOR_TRAITS, WISHES, wishCost, wishLabel } from '../../career/sponsors.js';
 import { newWish } from '../../career/sponsorwish.js';
+import { TALK } from '../../career/sponsortalk.js';
+import { MEET } from '../../career/sponsormeet.js';
 import { chronicleData, yearOf } from '../../career/sagas.js';
 import { coachPlaying, legacy, eraSummary } from '../../career/legacy.js';
 import { kidWord, childAge, coachName, coachPerk, familyText, isPresident, STYLES } from '../../career/personal.js';
@@ -676,24 +678,24 @@ export const clubScreens = {
     const club = humanClub(c);
     const termWord = (t) => (t === 1 ? tr('1 Saison', '1 season') : tr(`${t} Saisons`, `${t} seasons`));
     const willing = (p) => (p >= 0.7 ? tr('gern', 'gladly') : p >= 0.45 ? tr('vielleicht', 'maybe') : tr('eher nicht', 'unlikely'));
-    const offers = c.round === 0 && c.offers.length
-      ? c.offers
-          .map((o, i) => {
-            const wish = newWish(sponsorDef(o.id) ?? o, c.season);
-            const terms = TERMS.map((t) => {
-              const refused = (o.refused ?? []).includes(t);
-              const hint = t > 1 ? ` <small>(${willing(termChance(o, t))})</small>` : '';
-              return `<button class="${t === 1 ? 'primary' : ''}" data-action="sponsor" data-value="${i}:${t}" ${refused ? 'disabled' : ''}>${tr('Unterschreiben', 'Sign')} · ${termWord(t)} · ${euro(termWeekly(o, t))}${hint}</button>`;
-            }).join('');
-            return `<article class="rumor" style="--c:${o.renew ? '#5cc46a' : '#c9a227'}"><div class="who"><b>${o.name}</b> <em>${SLOTS[o.slot]}${o.renew ? tr(' · Verlängerung', ' · renewal') : ''}</em>
-              <small>${BRANCHEN[o.branche ?? sponsorDef(o.id)?.branche] ?? ''} · ${lineOf(o)} · ${bossOf(o)}, ${SPONSOR_TRAITS[o.trait]?.name ?? SPONSOR_TRAITS.treu.name}</small></div>
-              <p>${euro(o.weekly)} ${tr('pro Spieltag bei 1 Saison; länger gebunden gibt es weniger pro Woche, dafür ist der Vertrag sicher.', 'per matchday on 1 season; a longer commitment pays less per week but is secure.')}</p>
-              <p>${tr('Bonus', 'bonus')} ${euro(o.bonus)} ${tr('bei', 'for')}: ${goalText(o.goal)}</p>
-              <p class="wish">${tr('Wunsch', 'Wish')}: ${wishLabel(wish)}</p>
-              <div class="actions">${terms}${o.negotiated ? '' : `<button data-action="negotiate" data-value="${i}">${tr('Nachverhandeln', 'Negotiate')}</button>`}<button data-action="sponsorDecline" data-value="${i}">${tr('Ablehnen', 'Decline')}</button></div></article>`;
-          })
-          .join('')
-      : '';
+    const offers = c.offers
+      .map((o, i) => {
+        if (!onTable(c, o)) return '';
+        const wish = newWish(sponsorDef(o.id) ?? o, c.season);
+        const terms = TERMS.map((t) => {
+          const refused = (o.refused ?? []).includes(t);
+          const hint = t > 1 ? ` <small>(${willing(termChance(o, t))})</small>` : '';
+          return `<button class="${t === 1 ? 'primary' : ''}" data-action="sponsor" data-value="${i}:${t}" ${refused ? 'disabled' : ''}>${tr('Unterschreiben', 'Sign')} · ${termWord(t)} · ${euro(termWeekly(o, t))}${hint}</button>`;
+        }).join('');
+        return `<article class="rumor" style="--c:${o.renew ? '#5cc46a' : '#c9a227'}"><div class="who"><b>${o.name}</b> <em>${SLOTS[o.slot]}${o.renew ? tr(' · Verlängerung', ' · renewal') : ''}</em>
+          <small>${BRANCHEN[o.branche ?? sponsorDef(o.id)?.branche] ?? ''} · ${lineOf(o)} · ${bossOf(o)}, ${SPONSOR_TRAITS[o.trait]?.name ?? SPONSOR_TRAITS.treu.name}</small></div>
+          <p>${euro(o.weekly)} ${TALK.on ? tr('pro Spieltag', 'per matchday') : tr('pro Spieltag bei 1 Saison; länger gebunden gibt es weniger pro Woche, dafür ist der Vertrag sicher.', 'per matchday on 1 season; a longer commitment pays less per week but is secure.')}</p>
+          <p>${tr('Bonus', 'bonus')} ${euro(o.bonus)} ${tr('bei', 'for')}: ${goalText(o.goal)}</p>
+          <p class="wish">${tr('Wunsch', 'Wish')}: ${wishLabel(wish)}</p>
+          <div class="actions">${TALK.on ? `${button(o.talk ? tr('Weiterreden', 'Carry on talking') : tr('Gespräch führen', 'Hold talks'), { kind: 'primary', action: 'talkOpen', value: o.id })}${button(`${tr('Unterschreiben', 'Sign')} · ${euro(o.talk?.offer.weekly ?? o.weekly)}`, { action: 'talkQuick', value: o.id })}` : terms}${o.negotiated || TALK.on ? '' : `<button data-action="negotiate" data-value="${i}">${tr('Nachverhandeln', 'Negotiate')}</button>`}<button data-action="sponsorDecline" data-value="${i}">${tr('Ablehnen', 'Decline')}</button></div></article>`;
+      })
+      .join('');
+    const talkAt = this.talkOffer();
     const active = c.sponsors.length
       ? c.sponsors
           .map((s, i) => {
@@ -709,7 +711,7 @@ export const clubScreens = {
                 ? `<span class="ok">${tr('erfüllt', 'done')}</span>`
                 : w.kind === 'spiel'
                   ? `<small>${wish.count} / ${wish.n}</small>`
-                  : `<button data-action="sponsorWish" data-value="${i}">${w.act}${cost ? ` (${euro(cost)})` : ` (${tr('gratis', 'free')})`}</button>`;
+                  : `<button data-action="sponsorWish" data-value="${i}">${w.act}${cost ? ` (${euro(cost)})` : TALK.on && w.evening ? '' : ` (${tr('gratis', 'free')})`}${TALK.on && w.evening ? tr(' · ein Trainingsabend fällt aus', ' · one training evening is lost') : ''}</button>`;
             const penalty = cancelCost(c, s);
             const ask = this.cancelAsk === i;
             const tags = [BRANCHEN[s.branche ?? sponsorDef(s.id)?.branche] ?? '', s.exclusive ? tr('Konkurrenzschutz', 'exclusivity') : '', arenaOf(c) && c.arena.id === s.id ? c.arena.name : ''].filter(Boolean).join(' · ');
@@ -720,7 +722,7 @@ export const clubScreens = {
                 <span class="meter"><i class="${g.ok ? 'ok' : ''}" style="width:${g.pct}%"></i></span></div>
               ${wish ? `<div class="wish"><small>${tr('Wunsch', 'Wish')}: ${wishLabel(wish)}</small> ${wishState}</div>` : ''}
               <span class="rel"><i style="width:${s.rel ?? 50}%"></i></span><small>${bossOf(s)} ${tr('ist', 'is')} ${relLabel(s.rel ?? 50)} (${s.rel ?? 50}/100)</small>
-              <div class="actions"><button data-action="sponsorCancel" data-value="${i}">${ask ? tr(`Wirklich kündigen? Strafe ${euro(penalty)}`, `Really terminate? Penalty ${euro(penalty)}`) : tr('Kündigen', 'Terminate')}</button></div></li>`;
+              <div class="actions">${this.meetButtons(s, i)}<button data-action="sponsorCancel" data-value="${i}">${ask ? tr(`Wirklich kündigen? Strafe ${euro(penalty)}`, `Really terminate? Penalty ${euro(penalty)}`) : tr('Kündigen', 'Terminate')}</button></div></li>`;
           })
           .join('')
       : `<li><em>${tr('noch keine Sponsoren', 'no sponsors yet')}</em></li>`;
@@ -743,7 +745,7 @@ export const clubScreens = {
       ${this.outfitterBlock()}
       <div class="cash-grid">
         <section><h4>${tr('Sponsoren', 'Sponsors')}</h4><ul class="plain">${active}</ul>
-          ${c.sponsorNote && c.round === 0 ? `<p class="reply ok">${c.sponsorNote}</p>` : ''}${offers ? `<h4>${tr('Angebote für diese Saison', 'Offers for this season')}</h4><div class="rumors">${offers}</div>` : c.round === 0 ? '' : `<p class="empty">${tr('Neue Angebote gibt es vor der nächsten Saison.', 'New offers come before next season.')}</p>`}</section>
+          ${c.sponsorNote ? `<p class="reply ok">${c.sponsorNote}</p>` : ''}${talkAt != null ? this.sponsorTalk(talkAt) : offers ? `<h4>${c.round === 0 ? tr('Angebote für diese Saison', 'Offers for this season') : tr('Interessenten', 'Interested firms')}</h4><div class="rumors">${offers}</div>` : c.round === 0 || MEET.on ? '' : `<p class="empty">${tr('Neue Angebote gibt es vor der nächsten Saison.', 'New offers come before next season.')}</p>`}${talkAt != null ? '' : this.meetBlock()}</section>
         <section><h4>${tr('Sünderkartei', 'Hall of shame')}</h4><ol class="plain">${sinners || `<li><em>${tr('alle brav', 'all well behaved')}</em></li>`}</ol>
           <details class="fac-group cash-fold"><summary><h4 class="sub">${tr('Strafenkatalog', 'Fines list')}</h4></summary><ul class="plain fines">${FINES.map((f) => `<li>${f.strict && spielberichtStreng(c) ? f.strict : f.label} <b>${euro(f.amount)}</b></li>`).join('')}</ul></details></section>
         <section><details class="fac-group cash-fold"><summary><h4 class="sub">${tr('Kassenbuch', 'Ledger')} <small>${(c.ledger ?? []).length} ${tr('Buchungen', 'entries')}</small></h4></summary><ul class="plain ledger">${ledger || `<li><em>${tr('noch keine Buchungen', 'no entries yet')}</em></li>`}</ul></details></section>

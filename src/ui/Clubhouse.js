@@ -60,6 +60,7 @@ import { yearOf } from '../career/sagas.js';
 import { plan as trainPlanOf, setPlan as setTrainingPlan } from '../career/teamtraining.js';
 import { seasonScreens } from './clubhouse/season.js';
 import { festivalScreens } from './clubhouse/festival.js';
+import { sponsorTalkScreens } from './clubhouse/sponsortalk.js';
 import { teamScreens } from './clubhouse/team.js';
 import { transferScreens } from './clubhouse/transfers.js';
 import { oldBoysScreens } from './clubhouse/oldboys.js';
@@ -283,6 +284,12 @@ export class Clubhouse {
       } else if (action === 'sponsor') {
         const [i, term] = value.split(':');
         acceptSponsor(this.career, Number(i), Number(term) || 1);
+        this.h.onChange();
+      } else if (action === 'deal' || action.startsWith('talk')) {
+        this.talkAction(action, value); // Sponsorengespräch (clubhouse/sponsortalk.js)
+        this.h.onChange();
+      } else if (action.startsWith('meet')) {
+        this.meetAction(action, value); // Termine mit Sponsoren (clubhouse/sponsortalk.js)
         this.h.onChange();
       } else if (action === 'sponsorDecline') {
         declineOffer(this.career, Number(value));
@@ -991,4 +998,4 @@ export class Clubhouse {
 }
 
 // Bildschirme je Bereich (src/ui/clubhouse/*): Methoden mit demselben this wie oben.
-Object.assign(Clubhouse.prototype, homeScreens, teamScreens, transferScreens, oldBoysScreens, womenScreens, seasonScreens, clubScreens, officeScreens, phoneScreens, pubScreens, festivalScreens);
+Object.assign(Clubhouse.prototype, homeScreens, teamScreens, transferScreens, oldBoysScreens, womenScreens, seasonScreens, clubScreens, officeScreens, phoneScreens, pubScreens, festivalScreens, sponsorTalkScreens);
