@@ -12,7 +12,7 @@ const LOT_D = 40;
 
 // Parkplätze der Gegner (looks.js): Gebäude hinter dem rechten Tor, Schild, Boden. Ohne Eintrag der Getränkemarkt.
 const LOTS = {
-  supermarkt: { wall: 0xe8e8e4, roof: 0xc0392b, sign: [tr('FRISCHEMARKT KRAUSE', 'KRAUSE FOOD MARKET'), { bg: '#c0392b', fg: '#ffffff' }] },
+  supermarkt: { wall: 0xe8e8e4, roof: 0x8f8d86, awning: 0xb03a2e, sign: [tr('FRISCHEMARKT KRAUSE', 'KRAUSE FOOD MARKET'), { bg: '#c0392b', fg: '#ffffff' }] },
   werkhof: { wall: 0x8a4a3a, roof: 0x4a4a50, sign: [tr('SCHLOSSEREI BRANDT · TOR 2', 'BRANDT METALWORKS · GATE 2'), { bg: '#2a2620', fg: '#f2d23a' }], floor: { base: [112, 106, 98], paint: [214, 184, 70] } },
   parkdeck: { wall: 0xb8b4aa, roof: 0x5a6068, sign: [tr('PARKDECK · EBENE 3', 'CAR PARK · LEVEL 3'), { bg: '#2c4f8a', fg: '#ffffff' }], floor: { base: [132, 131, 127], paint: [226, 196, 70] } },
 };
@@ -25,6 +25,11 @@ const LOT_SIDE = {
     b.box(3.8, 0.12, 6.8, 0xc0392b, x, 0, 2.3);
     for (let i = 0; i < 9; i++) b.box(0.6, 0.5, 0.3, 0xb0b6bb, x - 0.8 + (i % 3) * 0.8, -2 + Math.floor(i / 3) * 1.6, 0.45);
     b.cyl(0.16, 9, 0x9aa0a6, x, -9); // Werbesäule
+    const roof = pitch.wallX + 4.4;
+    b.box(0.5, 0.5, 34.4, 0xb03a2e, pitch.wallX + 0.05, 0, 5.3); // roter Rand über der Fassade
+    for (const z of [-11, -4, 3, 10]) b.box(2.4, 0.35, 1.6, 0xbfd3dc, roof + 1.2, z, 5.45); // Lichtkuppeln
+    b.box(1.6, 1.1, 1.6, 0x9aa0a6, roof - 1.6, -7.5, 5.45); // Lüftung
+    b.box(1.6, 1.1, 1.6, 0x9aa0a6, roof - 1.6, 6.5, 5.45);
     b.box(4, 2, 0.4, 0xc0392b, x, -9, 7);
     b.pane(3.4, 0.5, 0xffffff, x, -8.8, 7.8);
     b.box(LOT_W, 1, 1, 0x3f6436, 0, -LOT_D / 2 - 1.2);
@@ -96,10 +101,11 @@ export function buildParkingLot(root, pitch, rng, scene) {
   sign.position.set(pitch.wallX - 0.02, 4.1, 0);
   root.add(sign);
   for (const z of [-9, 9]) root.add(box(0.1, 1.2, 3.2, 0x7ea2b8, pitch.wallX - 0.02, 2.2, z));
-  // Vordach über dem Rolltor (Farbe vom Dach des Marktes): hier stellen sich alle beim Gewitter unter.
+  // Vordach über dem Rolltor (Farbe wie das Dach oder eigene): hier stellen sich alle beim Gewitter unter.
   const L = GEO.lot;
-  root.add(box(L.depth, 0.12, L.halfWidth * 2, lot.roof, pitch.wallX - L.depth / 2, L.y, 0));
-  for (const z of [-1, 1]) root.add(box(0.12, L.y, 0.12, lot.roof, pitch.wallX - L.depth + 0.1, L.y / 2, z * (L.halfWidth - 0.2)));
+  const awning = lot.awning ?? lot.roof;
+  root.add(box(L.depth, 0.12, L.halfWidth * 2, awning, pitch.wallX - L.depth / 2, L.y, 0));
+  for (const z of [-1, 1]) root.add(box(0.12, L.y, 0.12, awning, pitch.wallX - L.depth + 0.1, L.y / 2, z * (L.halfWidth - 0.2)));
   root.add(makeCrates(pitch.wallX - 0.5, 4.2));
   root.add(makeCrates(pitch.wallX - 0.5, -6.4));
 
