@@ -623,8 +623,15 @@ body.in-menu .edge { display: none; }
 .desk .ui-seg button { padding: 0 6px; }
 .desk > *, .desk .deal > * { min-width: 0; }
 .club-panel .matter header { justify-content: flex-start; border-bottom: 0; padding-bottom: 0; }
-.matter { display: grid; gap: 8px; padding: 10px; border: 2px solid #000; border-left: 8px solid var(--c); background: rgba(255, 255, 255, 0.04); }
+.matter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; border: 2px solid #000; border-left: 8px solid var(--c); background: rgba(255, 255, 255, 0.04); }
+.matter > *, .matter .deal > * { min-width: 0; }
+.matter .ui-seg { max-width: 100%; }
 .matter header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.plan-steps { display: flex; gap: 6px; }
+.plan-steps i { flex: 0 1 40px; height: 14px; border: 2px solid #000; background: #2c2c24; }
+.plan-steps .ok { background: #5cc46a; }
+.plan-steps .miss { background: #a33; }
+.plan-steps .now { border-color: var(--accent); }
 .stand-asks { display: grid; gap: 6px; }
 .stand-asks button { text-align: left; }
 .stand-asks small { display: block; opacity: 0.75; }

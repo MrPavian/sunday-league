@@ -13,6 +13,7 @@ import { backing, grow, supporters } from './deskmatters.js';
 import { adjustMood } from './events.js';
 import { hasGround, platz } from './platz.js';
 import { board, weight } from './pressure.js';
+import { planVote, startPlan } from './futureplan.js';
 import { chronicle } from './sagas.js';
 
 export const ASSEMBLY = {
@@ -79,10 +80,10 @@ export function candidates(c, id) {
 export function mood(c, fee = 0) {
   const o = assembly(c).oath;
   const last = o && o.season === c.season - 1 ? o.kept : null;
-  return 50 + (weight(c) ? (board(c).trust - 50) * 0.6 : 8) + (c.mood ?? 0) * 14 + Math.min(6, clubLife(c).supporters) + (last === true ? ASSEMBLY.kept.pct : last === false ? ASSEMBLY.broken.pct : 0) + ASSEMBLY.fee[fee];
+  return 50 + (weight(c) ? (board(c).trust - 50) * 0.6 : 8) + (c.mood ?? 0) * 14 + Math.min(6, clubLife(c).supporters) + (last === true ? ASSEMBLY.kept.pct : last === false ? ASSEMBLY.broken.pct : 0) + ASSEMBLY.fee[fee] + planVote(c);
 }
 
-// Versammlung abhalten. pick = { fee: -1|0|1 (Änderung), oath, vize, jugend } – die Ämter mit der Art der Kandidatur.
+// Versammlung abhalten. pick = { fee: -1|0|1 (Änderung), oath, vize, jugend, plan, years } – die Ämter mit der Art der Kandidatur.
 export function holdAssembly(c, pick = {}) {
   if (!assemblyDue(c)) return null;
   const a = assembly(c);
@@ -102,6 +103,7 @@ export function holdAssembly(c, pick = {}) {
   }
   a.oath = pick.oath && oathsFor(c).includes(pick.oath) ? { id: pick.oath, season: c.season, base: OATHS[pick.oath].base(c), kept: null } : null;
   if (a.oath) lines.push(tr(`Versprochen: „${OATHS[a.oath.id].label(c)}.“`, `Promised: "${OATHS[a.oath.id].label(c)}."`));
+  lines.push(...[startPlan(c, pick.plan, Number(pick.years ?? 3))].filter(Boolean)); // Zukunftsplan (futureplan.js)
   for (const id of Object.keys(OFFICES)) {
     const who = candidates(c, id).find((k) => k.kind === pick[id]);
     if (!who) continue;

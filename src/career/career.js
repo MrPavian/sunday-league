@@ -949,13 +949,14 @@ function makeRumors(career, rng, count = 3, exclude = []) {
   return rumors;
 }
 
-// Ein zusätzliches Gerücht (z. B. vom Wirt): eher die Besseren, die keiner auf dem Zettel hat.
-export function addRumor(career, rng, source) {
+// Ein zusätzliches Gerücht (z. B. vom Wirt): eher die Besseren, die keiner auf dem Zettel hat. pos: nur für diese Position (Suchauftrag).
+export function addRumor(career, rng, source, pos = null) {
   const w = career.week;
   if (!w) return null;
   const pool = getPool();
   const taken = takenIndices(career);
-  const list = pool.byTier(weighted(rng, arrivalTiers(career, 'wirt'))).filter((p) => niveauFits(career, p.poolIndex, true));
+  const list = pool.byTier(weighted(rng, arrivalTiers(career, 'wirt'))).filter((p) => (!pos || p.position === pos) && niveauFits(career, p.poolIndex, true));
+  if (!list.length) return null;
   for (let attempt = 0; attempt < 40; attempt++) {
     const p = playerOf(career, rng.pick(list).poolIndex);
     if (taken.has(p.poolIndex) || w.rumors.some((r) => r.idx === p.poolIndex)) continue;

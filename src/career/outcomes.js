@@ -13,7 +13,7 @@ import { tr } from '../core/i18n.js';
 
 // outcome([{ w, if, run }]) → effect(c, ctx, rng) für eine Event-Option.
 export function outcome(list) {
-  return (c, ctx, rng) => {
+  const run = (c, ctx, rng) => {
     const entries = list
       .filter((o) => !o.if || o.if(c, ctx))
       .map((o) => ({ o, w: Math.max(0, typeof o.w === 'function' ? o.w(c, ctx) : o.w ?? 1) }))
@@ -23,6 +23,8 @@ export function outcome(list) {
     const hit = entries.find((e) => (r -= e.w) < 0) ?? entries[entries.length - 1];
     return hit.o.run(c, ctx, rng);
   };
+  run.odds = list; // für das Beraterteam (experts.js)
+  return run;
 }
 
 export const first = (c, idx) => playerOf(c, idx).name.split(' ')[0];

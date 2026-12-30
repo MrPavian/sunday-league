@@ -8,6 +8,7 @@
 import { tr } from '../core/i18n.js';
 import { clampN, clubLife } from './clublife.js';
 import { humanClub, playerOf } from './career.js';
+import { deskOn } from './desk.js';
 import { adjustMood } from './events.js';
 import { book, OPS_COST } from './finances.js';
 import { outcome } from './outcomes.js';
@@ -340,7 +341,7 @@ export const MATTERS = {
     ignore: (c) => (backing(c, -3), tr('Die Fanvertreter haben vergeblich gewartet und erzählen es der Presse.', 'The fan representatives waited in vain and are telling the press.')),
   },
   sicherheit: {
-    area: 'verband', from: 9, needs: ok,
+    area: 'verband', from: 9, needs: (c) => (deskOn(c, 'council') && deskOn(c, 'safety') ? null : {}), // sonst tagt die Sicherheitsrunde (councils.js)
     title: tr('Sicherheitsgespräch vor dem Heimspiel', 'Security briefing before the home game'),
     text: () => tr('Polizei, Feuerwehr, Ordnungsdienst und Verkehrsbetriebe sitzen im großen Raum. Alle schauen auf den Verein.', 'Police, fire service, stewards and transport company are in the big room. They are all looking at the club.'),
     options: [

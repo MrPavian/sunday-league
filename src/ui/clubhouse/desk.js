@@ -1,15 +1,19 @@
 // Der Arbeitsplatz des Präsidenten (ROADMAP 84): Schreibtisch (career/desk.js), Haushaltsplan (clubbudget.js), Gespräch mit dem Trainer
-// (coachtalk.js), Mitgliederversammlung (assembly.js), Gäste auf der Tribüne (stand.js). Methoden des Vereinsheims (this = Clubhouse).
+// (coachtalk.js), Mitgliederversammlung (assembly.js), Gäste auf der Tribüne (stand.js); Runden in councils.js, Plan und Beraterteam in
+// experts.js. Methoden des Vereinsheims (this = Clubhouse).
 import { tr } from '../../core/i18n.js';
 import { assembly, assemblyDue, candidates, holdAssembly, mood, OATHS, oathsFor, OFFICES, officeOf } from '../../career/assembly.js';
 import { canPlan, forecast, LEVELS, POTS, potsOf, setPot, weekCost } from '../../career/clubbudget.js';
 import { answerCoach, canTalk, coachTalk, contractEnd, demand, talkCoach, TOPICS, topicsFor } from '../../career/coachtalk.js';
 import { DESK, desk, deskOn, eveningsLeft, openItems, optionsOf, settle } from '../../career/desk.js';
 import { AREAS, MATTERS } from '../../career/deskmatters.js';
+import { expertFor, restOf } from '../../career/experts.js';
 import { FEE_NAMES, feeDelta } from '../../career/clublife.js';
 import { canSeat, GUESTS, guestsFor, seat, standOf } from '../../career/stand.js';
 import { button, chip, esc, segmented, sign } from '../ds.js';
 import { effectChips } from '../../career/consequences.js';
+import { councilScreens } from './councils.js';
+import { expertScreens } from './experts.js';
 import { euro } from './shared.js';
 
 const AREA_COLOR = { platz: '#5cc46a', jugend: '#5aa9e6', nachbarn: '#e0b020', verband: '#b48be0', kabine: '#e07a4f' };
@@ -18,15 +22,19 @@ const choice = (label, note, action, value, { off = false, pressed } = {}) => `<
 const evenings = (n) => tr(`${n} ${n === 1 ? 'Abend' : 'Abende'}`, `${n} ${n === 1 ? 'evening' : 'evenings'}`);
 
 export const deskScreens = {
+  ...councilScreens,
+  ...expertScreens,
   // Hinweis auf der Startseite: was heute auf dem Schreibtisch liegt.
   deskHint() {
     const c = this.career;
     if (!DESK.on) return '';
     const n = openItems(c).length;
     const left = eveningsLeft(c);
+    const rounds = this.councilCount();
     const parts = [
       assemblyDue(c) ? tr('Die Mitgliederversammlung steht an.', 'The annual meeting is due.') : '',
       n && left ? tr(`Auf deinem Schreibtisch ${n === 1 ? 'liegt ein Anliegen' : `liegen ${n} Anliegen`}, du hast noch ${evenings(left)}.`, `There ${n === 1 ? 'is one matter' : `are ${n} matters`} on your desk and you have ${evenings(left)} left.`) : '',
+      rounds ? tr(rounds === 1 ? 'Eine Runde wartet auf dich.' : `${rounds} Runden warten auf dich.`, rounds === 1 ? 'A meeting is waiting for you.' : `${rounds} meetings are waiting for you.`) : '',
     ].filter(Boolean);
     return parts.length ? `${parts.join(' ')} ${button(tr('Zum Schreibtisch', 'To your desk'), { action: 'tab', value: 'me' })}` : '';
   },
@@ -34,13 +42,13 @@ export const deskScreens = {
   // Zähler an der Leiste: offene Anliegen, für die noch Zeit ist, und die Versammlung.
   deskCount() {
     const c = this.career;
-    return DESK.on ? (eveningsLeft(c) ? openItems(c).length : 0) + (assemblyDue(c) ? 1 : 0) : 0;
+    return DESK.on ? (eveningsLeft(c) ? openItems(c).length : 0) + this.councilCount() + (assemblyDue(c) ? 1 : 0) : 0;
   },
 
   // Alles für den Reiter „Du“, über dem bisherigen Präsidium.
   deskBlock() {
     if (!DESK.on) return '';
-    return `${this.assemblyCard()}${this.deskItems()}${this.budgetCard()}`;
+    return `${this.assemblyCard()}${this.deskItems()}${this.councilCards()}${this.planCard()}${this.expertCard()}${this.budgetCard()}`;
   },
 
   deskItems() {
@@ -51,8 +59,10 @@ export const deskScreens = {
     const items = d.items.map((it, i) => {
       const m = MATTERS[it.id];
       if (!m) return '';
+      const expert = it.choice === null ? expertFor(c, m.area) : null;
+      const lend = expert && !restOf(c, expert) && (this.lend === i || !left); // das Beraterteam übernimmt
       const body = it.choice === null
-        ? `<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, o.cost ? `${tr('kostet', 'costs')} ${euro(o.cost)}` : '', 'deskPick', `${i}:${o.i}`, { off: o.off || !left })).join('')}</div>`
+        ? `${expert ? this.expertRow(expert, it, i, lend, left) : ''}<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, [o.cost ? `${tr('kostet', 'costs')} ${euro(o.cost)}` : '', this.adviceText(it, o.i)].filter(Boolean).join('<br>'), lend ? 'deskLend' : 'deskPick', `${i}:${o.i}`, { off: o.off || (!left && !lend) })).join('')}</div>`
         : `<p class="reply ok">${sign('arrow', '➜')} ${m.options[it.choice].label}: ${esc(it.text)}</p>${effectChips(it.effects)}`;
       return `<article class="matter" style="--c:${AREA_COLOR[m.area]}" data-testid="matter"><header>${chip(AREAS[m.area], { color: AREA_COLOR[m.area] })}<h5>${m.title}</h5></header><p>${esc(m.text(c, it.ctx))}</p>${body}</article>`;
     }).join('');
@@ -118,7 +128,7 @@ export const deskScreens = {
       return `<section class="hire desk" data-testid="assembly-result"><h4>${tr('Mitgliederversammlung', 'Annual meeting')}${r ? ` <span class="desk-time">${r.pct} %</span>` : ''}</h4>${fresh}
         ${jobs.map(([id, o]) => `<p class="t-2">${OFFICES[id].name}: <b>${esc(o.name)}</b> · ${OFFICES[id].kinds[o.kind].note}</p>`).join('')}</section>`;
     }
-    const d = (this.agenda ??= { fee: 0, oath: null, vize: null, jugend: null });
+    const d = (this.agenda ??= { fee: 0, oath: null, vize: null, jugend: null, plan: null, years: '3' });
     const last = a.oath && a.oath.season === c.season - 1 ? a.oath : null;
     const m = mood(c, d.fee);
     const lean = m >= 75 ? tr('Die Stimmung im Saal ist sehr gut.', 'The mood in the room is very good.') : m >= 55 ? tr('Die Stimmung im Saal ist freundlich.', 'The mood in the room is friendly.') : m >= 45 ? tr('Im Saal wird getuschelt.', 'There is whispering in the room.') : tr('Hinten stehen schon Leute mit verschränkten Armen.', 'There are already people at the back with folded arms.');
@@ -129,12 +139,13 @@ export const deskScreens = {
       return `<div class="deal-row wide"><span>${tr('Amt', 'Office')}: ${o.name}</span><div class="asks">${candidates(c, id).map((k) => choice(`${esc(k.name)}, ${o.kinds[k.kind].name}`, o.kinds[k.kind].note, 'deskAgenda', `${id}:${k.kind}`, { pressed: d[id] === k.kind })).join('')}</div></div>`;
     }).join('');
     return `<section class="hire desk" data-testid="assembly"><h4>${tr('Mitgliederversammlung', 'Annual meeting')}</h4>
-      <p class="t-2">${tr('Bis zum dritten Spieltag muss sie stattfinden. Vier Punkte stehen auf der Tagesordnung, danach wird abgestimmt.', 'It has to be held by the third matchday. There are four items on the agenda, then the vote.')}</p>
+      <p class="t-2">${tr(`Bis zum dritten Spieltag muss sie stattfinden. ${deskOn(c, 'plan') ? 'Fünf' : 'Vier'} Punkte stehen auf der Tagesordnung, danach wird abgestimmt.`, `It has to be held by the third matchday. There are ${deskOn(c, 'plan') ? 'five' : 'four'} items on the agenda, then the vote.`)}</p>
       <div class="deal">
         <div class="deal-row wide"><span>1. ${tr('Bericht', 'Report')}</span><p class="${last && !last.kept ? 'warn' : ''}">${last ? `${tr('Letztes Jahr versprochen', 'Promised last year')}: „${esc(OATHS[last.id].label(c))}“ – ${last.kept ? tr('gehalten', 'kept') : tr('nicht gehalten', 'not kept')}` : tr('Kein Versprechen vom letzten Jahr offen.', 'No promise open from last year.')}</p></div>
         <div class="deal-row"><span>2. ${tr('Beitrag', 'Fee')}<small>${tr('derzeit', 'currently')} ${FEE_NAMES[fee]}</small></span>${segmented('fee', [-1, 0, 1].map((v) => [`fee:${v}`, v < 0 ? tr('senken', 'cut') : v > 0 ? tr('erhöhen', 'raise') : tr('lassen', 'keep')]), `fee:${d.fee}`, { action: 'deskAgenda' })}</div>
         <div class="deal-row wide"><span>3. ${tr('Was versprichst du für diese Saison?', 'What do you promise for this season?')}<small>${tr('Nächstes Jahr wird nachgefragt.', 'They will ask about it next year.')}</small></span><div class="asks">${oathsFor(c).map((id) => choice(esc(OATHS[id].label(c)), '', 'deskAgenda', `oath:${id}`, { pressed: d.oath === id })).join('')}</div></div>
         <p>4. ${tr('Ämter', 'Offices')}</p>${offices}
+        ${this.planAgenda(d)}
       </div>
       <p>${lean}</p>
       <div class="actions">${button(tr('Abstimmen lassen', 'Call the vote'), { kind: 'primary', action: 'deskVote', 'data-testid': 'assembly-vote' })}</div></section>`;
@@ -150,6 +161,7 @@ export const deskScreens = {
 
   deskAction(action, value) {
     const c = this.career;
+    this.lend = action === 'deskTeam' && this.lend !== Number(value) ? Number(value) : null;
     if (action === 'deskPick') settle(c, ...value.split(':').map(Number));
     else if (action === 'deskPot') {
       const [id, v] = value.split(':');
@@ -159,11 +171,11 @@ export const deskScreens = {
     else if (action === 'deskSeat') seat(c, value);
     else if (action === 'deskAgenda') {
       const [k, v] = value.split(':');
-      const d = (this.agenda ??= { fee: 0, oath: null, vize: null, jugend: null });
-      d[k] = k === 'fee' ? Number(v) : d[k] === v ? null : v;
+      const d = (this.agenda ??= { fee: 0, oath: null, vize: null, jugend: null, plan: null, years: '3' });
+      d[k] = k === 'fee' ? Number(v) : k !== 'years' && d[k] === v ? null : v;
     } else if (action === 'deskVote') {
       holdAssembly(c, this.agenda ?? {});
       this.agenda = null;
-    }
+    } else if (!this.expertAction(action, value)) this.councilAction(action, value);
   },
 };
