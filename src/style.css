@@ -1298,7 +1298,8 @@ body.manager .venue { display: none; } /* steht jetzt im INFO-Blatt */
 #shoutbar.ended .hud-btn:not(.end-only), #shoutbar.ended .hud-chips { display: none; }
 @media (max-width: 720px) {
   #shoutbar .hud-dock { flex-direction: column; align-items: stretch; }
-  #shoutbar .hud-actions button.hud-btn { flex: 1 1 0; justify-content: center; padding: 0 var(--s2); }
+  #shoutbar .hud-actions button.hud-btn { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; padding: 2px var(--s1); }
+  #shoutbar .hud-actions .hud-btn .ui-icon { flex: none; } /* sonst drückt der Text das Symbol auf null Breite */
 }
 @media (max-height: 520px) and (orientation: landscape) { #shoutbar button.hud-btn { min-height: var(--touch-min); } }
 
