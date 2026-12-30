@@ -1394,7 +1394,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     d. **Sanitäter:** sitzen am Rand, laufen bei Verletzungen aufs Feld, Trage bei schweren (die Verletzungen selbst bleiben, wie sie sind).
     e. **Medien ab den Profiligen:** Kameras an der Mittellinie und hinter den Toren, Fotografen mit Leibchen hinter der Werbebande, Moderator mit
        Mikrofon vor dem Spiel, in der Pause und beim Interview danach, Kommentatoren am Tisch. Nur Figuren, keine neue Kameraperspektive.
-    f. **Technik:** wie der Betreuerstab als Teil der Zuschauer-Figuren (`crowd.js`, kein zusätzlicher Zeichenaufruf), Grafik-Budget je Platz bleibt,
+    f. **Technik:** wie der Betreuerstab als Teil der Zuschauer-Figuren (`crowd.js`, kein zusätzlicher Zeichenaufruf; im Stadion und auf dem
+       Tribünenplatz zwei, weil die Leute am Rand dort richtige Körper haben und das Publikum flach ist), Grafik-Budget je Platz bleibt,
        auf schwachen Handys weniger Leute. Niemand steht im Weg: Abstand zu Assistenten, Aufwärmbahnen, Bänken und Werbebanden prüfen.
     Nimmt die offenen Balljungen aus 57 (Teil 4) und 74 i auf.
     **2026-12-30 gebaut, Schalter `RIM` aus (Nutzer entscheidet)** – `src/render/rim.js` (wer, wo, was; ohne three.js), `rimGear.js` (Kamera,

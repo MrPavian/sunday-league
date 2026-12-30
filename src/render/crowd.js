@@ -210,7 +210,7 @@ function patch(shader) {
 // --- Aufbau ---------------------------------------------------------------------------
 // Sammelt alle Platzhalter unter root ein und baut daraus die Menge.
 // Volle Hütte: Stadion und Tribünenplatz des überregionalen Pokals zeigen mehr als MAX_TILES Leute (schlanke Figuren,
-// siehe oben). Die Menge bleibt eine instanzierte Gruppe (2 Draw Calls); Leute ab MAX_TILES teilen sich die Farbpaletten der ersten.
+// siehe oben). Die Menge bleibt eine instanzierte Gruppe (2 Draw Calls, Betreuer und Leute am Rand eine zweite); Leute ab MAX_TILES teilen sich die Farbpaletten der ersten.
 export const CROWD_CAP = { stadion: 1100, grossfeld_tribuene: 520 };
 // seats: Plätze des Betreuerstabs (bench.js). Er zählt nicht als Zuschauer und ist immer da.
 export function buildCrowd(root, venueId = '', cap = undefined, seats = []) {
@@ -276,7 +276,7 @@ export class Crowd {
     this.crew = crew.length;
     this.stay = 1; // Anteil, der nach der Pause noch da ist (Preisprotest)
     this.cueState = {}; // letzter Schuss für die Reaktionen (reactions.js crowdCues)
-    this.stats = { people: n - this.crew, shown: 0, active: 0, calls: n ? 2 : 0 };
+    this.stats = { people: n - this.crew, shown: 0, active: 0, calls: 0 };
     if (!n) return;
 
     this.canvas = document.createElement('canvas');
@@ -295,30 +295,41 @@ export class Crowd {
     depth.customProgramCacheKey = () => 'crowd-depth';
 
     this.lite = lite;
-    const body = lite ? bodyGeometryLite() : bodyGeometry();
-    const arm = lite ? armGeometryLite() : armGeometry();
     if (lite) this.material.side = THREE.DoubleSide; // flache Teile: auch von hinten sichtbar (Ränge gegenüber der Kamera)
     this.tile = new Float32Array(n * 2);
     this.armTile = new Float32Array(n * 4);
     this.sit = new Float32Array(n);
     this.armSit = new Float32Array(n * 2); // bleibt 0: Arme senkt die CPU beim Sitzen ab
-    body.setAttribute('iTile', new THREE.InstancedBufferAttribute(this.tile, 2));
-    body.setAttribute('iSit', new THREE.InstancedBufferAttribute(this.sit, 1));
-    arm.setAttribute('iTile', new THREE.InstancedBufferAttribute(this.armTile, 2));
-    arm.setAttribute('iSit', new THREE.InstancedBufferAttribute(this.armSit, 1));
-    this.body = new THREE.InstancedMesh(body, this.material, n);
-    this.arms = new THREE.InstancedMesh(arm, this.material, n * 2);
+    this.bodyAt = new Float32Array(n * 16);
+    this.armsAt = new Float32Array(n * 32);
+    // Eine Gruppe zeigt die Figuren von a bis b aus den gemeinsamen Listen oben (Körper und Arme, 2 Draw Calls).
+    const group = (a, b, flat) => {
+      const part = (geometry, k, tile, sit, at) => {
+        const cut = (list, size) => new THREE.InstancedBufferAttribute(list.subarray(a * k * size, b * k * size), size);
+        geometry.setAttribute('iTile', cut(tile, 2));
+        geometry.setAttribute('iSit', cut(sit, 1));
+        const m = new THREE.InstancedMesh(geometry, this.material, 0);
+        m.instanceMatrix = cut(at, 16).setUsage(THREE.DynamicDrawUsage);
+        m.count = (b - a) * k;
+        m.frustumCulled = false;
+        m.userData.crowd = true;
+        m.userData.people = k > 1 ? 0 : b - a;
+        m.castShadow = false; // Schatten der Arme sähe man nicht – spart einen Durchgang
+        root.add(m);
+        return m;
+      };
+      const body = part(flat ? bodyGeometryLite() : bodyGeometry(), 1, this.tile, this.sit, this.bodyAt);
+      const arms = part(flat ? armGeometryLite() : armGeometry(), 2, this.armTile, this.armSit, this.armsAt);
+      body.customDepthMaterial = depth;
+      return { body, arms };
+    };
+    // Volle Hütte: Betreuer und Leute am Spielfeldrand sind nah und laufen quer zur Kamera. Als flache Figuren wären sie dann nur ein
+    // Strich, deshalb haben sie eine eigene Gruppe mit richtigen Körpern.
+    this.near = lite && this.crew ? group(0, this.crew, false) : null;
+    this.from = this.near ? this.crew : 0;
+    Object.assign(this, group(this.from, n, lite));
     this.body.castShadow = !lite; // die volle Hütte wirft keine Einzelschatten (Dreiecksbudget)
-    this.body.customDepthMaterial = depth;
-    this.arms.castShadow = false; // Schatten der Arme sähe man nicht – spart einen Durchgang
-    for (const m of [this.body, this.arms]) {
-      m.frustumCulled = false;
-      m.userData.crowd = true;
-      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      root.add(m);
-    }
-    this.body.userData.people = n;
-    this.arms.userData.people = 0;
+    this.stats.calls = this.near ? 4 : 2;
 
     // Zustand je Zuschauer (Typed Arrays, keine Objekte pro Bild).
     this.type = new Uint8Array(n);
@@ -523,8 +534,8 @@ export class Crowd {
 
   setShown(k) {
     this.shown = this.crew + Math.max(0, Math.min(this.n - this.crew, k)); // k: Zuschauer, der Betreuerstab kommt dazu
-    this.body.count = this.shown;
-    this.arms.count = this.shown * 2;
+    this.body.count = this.shown - this.from;
+    this.arms.count = this.body.count * 2;
     this.stats.shown = this.shown - this.crew;
   }
 
@@ -641,10 +652,11 @@ export class Crowd {
     });
     if (!moved) return;
     // nur die Leute vorn im Puffer neu hochladen, nicht die ganze Menge
-    this.body.instanceMatrix.addUpdateRange(this.rimAt * 16, this.rim.length * 16);
-    this.arms.instanceMatrix.addUpdateRange(this.rimAt * 32, this.rim.length * 32);
-    this.body.geometry.attributes.iSit.addUpdateRange(this.rimAt, this.rim.length);
-    this.touch();
+    const g = this.near ?? this;
+    g.body.instanceMatrix.addUpdateRange(this.rimAt * 16, this.rim.length * 16);
+    g.arms.instanceMatrix.addUpdateRange(this.rimAt * 32, this.rim.length * 32);
+    g.body.geometry.attributes.iSit.addUpdateRange(this.rimAt, this.rim.length);
+    this.touch(g);
   }
 
   // Trainer auf den großen Plätzen (dort Teil der Menge): tut, was sein Typ tut, und geht in seiner Zone auf und ab.
@@ -681,19 +693,22 @@ export class Crowd {
   }
 
   commit() {
-    for (const a of [this.body.instanceMatrix, this.arms.instanceMatrix, this.body.geometry.attributes.iSit]) a.clearUpdateRanges(); // alles hochladen
-    this.touch();
+    for (const g of this.near ? [this.near, this] : [this]) {
+      for (const a of [g.body.instanceMatrix, g.arms.instanceMatrix, g.body.geometry.attributes.iSit]) a.clearUpdateRanges(); // alles hochladen
+      this.touch(g);
+    }
   }
 
-  touch() {
-    this.body.instanceMatrix.needsUpdate = true;
-    this.arms.instanceMatrix.needsUpdate = true;
-    this.body.geometry.attributes.iSit.needsUpdate = true;
+  touch({ body, arms }) {
+    body.instanceMatrix.needsUpdate = true;
+    arms.instanceMatrix.needsUpdate = true;
+    body.geometry.attributes.iSit.needsUpdate = true;
   }
 
   // Pose eines Zuschauers aus Typ und Zeit: Körpermatrix plus zwei Arme.
   pose(i) {
     const s = this.slots[i];
+    const flat = this.lite && i >= this.from;
     const t = this.time - this.delay[i];
     const running = this.until[i] > this.time && t > 0;
     const type = running ? this.type[i] : TYPE.idle;
@@ -813,7 +828,7 @@ export class Crowd {
       if (trip.phase !== 'warten' && trip.phase !== 'da') {
         // Gehen: Beine und Arme schwingen gegengleich, leichtes Wippen.
         const g = Math.sin(trip.u * 7);
-        if (!this.lite) stride = STRIDE * g; // die schlanke Figur hat nur eine Fläche für beide Beine
+        if (!flat) stride = STRIDE * g; // die schlanke Figur hat nur eine Fläche für beide Beine
         lx = 0.45 * g;
         rx = -0.45 * g;
         bob = 0.03 * Math.abs(g);
@@ -836,7 +851,7 @@ export class Crowd {
     if (watch && ball && !s.at) {
       const d = Math.atan2(ball.pos.x - s.x, ball.pos.z - s.z) - s.facing;
       want = Math.max(-YAW_MAX, Math.min(YAW_MAX, Math.atan2(Math.sin(d), Math.cos(d))));
-      if (this.lite && Math.abs(s.facing) < 1.2) want = Math.max(-EDGE_ON - s.facing, Math.min(EDGE_ON - s.facing, want));
+      if (flat && Math.abs(s.facing) < 1.2) want = Math.max(-EDGE_ON - s.facing, Math.min(EDGE_ON - s.facing, want));
     }
     this.yaw[i] += (want - this.yaw[i]) * YAW_EASE;
     turn += this.yaw[i];
@@ -847,12 +862,12 @@ export class Crowd {
     const fwd = trip || !s.sitting ? 0 : (s.fwd ?? 0) + (!sit && s.rise ? s.out : 0);
     const up = s.sitting && !sit ? SEAT - (s.rise ?? 0) : 0;
     // Körper
-    this.e.set(lean, (trip ? (this.lite ? offEdge(trip.facing) : trip.facing) : s.facing) + turn, roll, 'YXZ');
+    this.e.set(lean, (trip ? (flat ? offEdge(trip.facing) : trip.facing) : s.facing) + turn, roll, 'YXZ');
     this.q.setFromEuler(this.e);
     this.v.set((trip ? trip.x : s.x + (s.coach ? this.pace[i] : 0)) + sway + Math.sin(s.facing) * fwd, (trip ? 0 : s.y + up) + bob, (trip ? trip.z : s.z) + Math.cos(s.facing) * fwd);
     this.s.set(sc, sc, sc);
     this.m.compose(this.v, this.q, this.s);
-    this.body.setMatrixAt(i, this.m);
+    this.m.toArray(this.bodyAt, i * 16);
     // Arme an der Schulter (Körpermatrix × Schulter × Armdrehung)
     for (let k = 0; k < 2; k++) {
       const side = k ? 1 : -1;
@@ -861,7 +876,7 @@ export class Crowd {
       this.v.set(side * 0.245, 1.4 - drop, 0);
       this.s.set(1, 1, 1);
       this.m2.compose(this.v, this.q, this.s).premultiply(this.m);
-      this.arms.setMatrixAt(i * 2 + k, this.m2);
+      this.m2.toArray(this.armsAt, (i * 2 + k) * 16);
     }
   }
 }
