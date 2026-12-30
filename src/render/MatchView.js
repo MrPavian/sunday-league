@@ -69,6 +69,7 @@ const DIRT = {
 import { Effects } from './Effects.js';
 import { IncidentView } from './IncidentView.js';
 import { WAY_OUT } from '../sim/shelter.js';
+import { MASTS } from './lighting.js';
 import { WeatherFx } from './weather.js';
 
 // Wiederverwendete Animations-Optionen (keine Objekte pro Figur und Bild).
@@ -1039,12 +1040,14 @@ export class MatchView {
     };
     mat.customProgramCacheKey = () => 'blob';
     const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    this.blobs = new THREE.InstancedMesh(geo, mat, this.models.size + 8); // + Ball, Schiri, Tim, zwei Trainer, zwei Assistenten, vierter Offizieller
-    this.blobs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array((this.models.size + 5) * 3).fill(1), 3);
+    const n = (this.models.size + 8) * (MASTS.on ? 5 : 1); // + Ball, Schiri, Tim, zwei Trainer, zwei Assistenten, vierter Offizieller; dazu je vier Mastschatten
+    this.blobs = new THREE.InstancedMesh(geo, mat, n);
+    this.blobs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3);
     this.blobs.frustumCulled = false;
     this.blobs.renderOrder = -1;
     this.root.add(this.blobs);
     this.blobIndex = 0;
+    this.masts = [];
   }
 
   // model: Figur (Größe aus Sprunghöhe/Bodenlage) oder null mit fester Größe (Ball).
@@ -1057,6 +1060,21 @@ export class MatchView {
     const i = this.blobIndex++;
     this.blobs.setMatrixAt(i, m);
     this.blobs.instanceColor.setX(i, density);
+    if (model) for (const [mx, my, mz] of this.masts) this.mastShadow(x - mx, z - mz, my, x, z, h, model.grounded);
+  }
+
+  // Schatten von einem Flutlichtmast: flacher Streifen vom Fuß weg vom Mast, so lang, wie es Höhe und Entfernung der Lampe ergeben.
+  mastShadow(dx, dz, high, x, z, lift, lying) {
+    const d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d, L = Math.min(MASTS.max, ((lying ? 0.5 : MASTS.tall) * d) / high), at = (lift * d) / high + L / 2, w = MASTS.wide;
+    this._m.set(ux * L, 0, -uz * w, x + ux * at, 0, 1, 0, 0.011, uz * L, 0, ux * w, z + uz * at, 0, 0, 0, 1);
+    const i = this.blobIndex++;
+    this.blobs.setMatrixAt(i, this._m);
+    this.blobs.instanceColor.setX(i, MASTS.density);
+  }
+
+  // Flutlichtmasten des Spielorts (nur abends): lights = Lampenköpfe aus venues/*.js.
+  setMasts(L, lights) {
+    this.masts = MASTS.on && L.flood ? (lights?.heads ?? []).filter((h) => h[1] >= MASTS.min).slice(0, 4) : [];
   }
 
   endBlobs() {

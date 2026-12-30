@@ -395,6 +395,7 @@ function updateLighting() {
   setEmissiveLevel(L.emissive * pixel.quality.emissive);
   pixel.setLighting(L, venueInfo.lights);
   view?.weather?.setLighting(L);
+  view?.setMasts(L, venueInfo.lights);
   pixel.markShadowsDirty();
 }
 
