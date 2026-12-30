@@ -92,6 +92,23 @@ describe('Zuschauer 2.0', () => {
     expect(max).toBeLessThanOrEqual(Math.floor(c.shown * c.budget) + 2);
   });
 
+  it('volle Hütte: Betreuer und Leute am Rand haben richtige Körper, auch quer zur Kamera; dahinter bleiben alle flach', () => {
+    const seats = [{ x: -3, z: -32, facing: 0, sitting: true, team: 0 }, { x: 4, z: -32, facing: 0, rim: 'sani' }];
+    const c = buildCrowd(venue(40), 'stadion', undefined, seats);
+    const tris = (m) => m.geometry.attributes.position.count / 3, spot = (m, i) => { const M = new THREE.Matrix4(); m.getMatrixAt(i, M); return new THREE.Vector3().setFromMatrixPosition(M); };
+    expect([c.near.body.count, c.near.arms.count, c.stats.calls]).toEqual([2, 4, 4]);
+    expect(tris(c.near.body)).toBeGreaterThan(tris(c.body) * 10);
+    c.setMatch(match(10));
+    expect([c.near.body.count, c.body.count, c.arms.count]).toEqual([2, 10, 20]); // wenig Publikum: die Leute am Rand bleiben
+    expect(spot(c.near.body, 1).x).toBeCloseTo(4, 1);
+    expect(spot(c.body, 0).x).toBeCloseTo(c.slots[2].x, 1); // der erste Zuschauer, nicht noch einmal der Betreuer
+    Object.assign(c.slots[1], { at: { x: 4, z: -28, facing: Math.PI / 2, phase: 'lauf', u: 1 } });
+    c.pose(1);
+    const M = new THREE.Matrix4(), nose = new THREE.Vector3(); c.near.body.getMatrixAt(1, M);
+    expect(nose.set(0, 0, 1).transformDirection(M).x).toBeGreaterThan(0.95); // schaut dahin, wohin er läuft
+    expect(c.sit[1]).toBeLessThan(0); // und bewegt die Beine
+  });
+
   it('volle Hütte (Stadion): mehr als MAX_TILES Leute, schlanke Figuren, weiter zwei Meshes; Heim und Gast gemischt; Tor-Jubel wirkt', () => {
     const root = new THREE.Group();
     const rng = createRng(5);
