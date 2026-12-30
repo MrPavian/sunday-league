@@ -1272,6 +1272,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
        und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
+       Bildtakt gebaut 2026-12-30, Schalter `PACE` in `render/pace.js` aus, wartet auf den Nutzer: im Spiel höchstens jedes zweite Bild auf
+       120-Hz-Handys (60 Bilder, so viele Schritte rechnet die Simulation), im Menü und Vereinsheim 30, bei offener Wechseltafel 20. Im Browser
+       gezählt (60 Hz): Spiel 60 wie bisher, Menü 60 → 30, Spielzeit unverändert. Offen: Messung von Akku und Wärme auf dem Nutzer-Gerät.
     d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). Gebaut 2026-12-30, Schalter `PIXEL` in `ui/ds.js` aus, wartet auf den
        Nutzer: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
        Schiedsrichter, Verträgen, Sperren, Verletzungen und Fitness, dazu statt ★ ✓ ✗ ✕ ⇄ ✚ ⚠ ➜ und der Bildzeichen (Anstecknadel, Glühbirne, Ball). `sign()`

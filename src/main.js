@@ -22,6 +22,7 @@ import { MatchView } from './render/MatchView.js';
 import { MOTION } from './render/player/motion.js';
 import { PixelRenderer } from './render/PixelRenderer.js';
 import { DebugOverlay } from './render/DebugOverlay.js';
+import { createPace } from './render/pace.js';
 import { cameraViewHeight, setCameraRange, createGovernor, currentQuality, detectPlatform, gpuName, LADDER, pickInitialQuality, QUALITY, setCurrentQuality } from './render/quality.js';
 import { applyLighting } from './render/props.js';
 import { benchSeats } from './render/bench.js';
@@ -603,7 +604,10 @@ function followReplay(ball, dt) {
 
 let last = performance.now();
 let acc = 0;
+const pace = createPace(); // Akku: nicht mehr Bilder, als man sieht (render/pace.js)
+const panelOpen = () => subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen;
 function frame(now) {
+  if (pace.skip(now, regie?.state === 'ahead' ? 'free' : mode !== 'play' ? 'menu' : panelOpen() ? 'still' : 'play')) return void requestAnimationFrame(frame);
   if (DIAG) DIAG.frame++;
   const dt = Math.min(0.1, (now - last) / 1000);
   updateRegie();
