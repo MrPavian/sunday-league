@@ -1245,6 +1245,18 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Bildhöhe 250–500 Pixel), Licht, Wetter, Kantenzeichnung und Post-Effekte in einem Durchgang.
     a. **Bestandsaufnahme:** Bilder von jedem Platz bei Tag, Abend, Flutlicht, Regen und Schnee, aus jeder Kamera; je Platz Mängelliste
        (flache Flächen, leere Ränder, Tore und Netze, Linien, Bäume, Häuser, Zuschauer, Übergänge) und Rechenzeit.
+       **Gemacht 2026-12-30** (120 Bilder, alle zehn Plätze bei Tag, Abend, Regen, Schnee; Mitte, Tor, Ecke). Nach Wirkung je Aufwand:
+       1. **Tornetze fehlen** auf Rasen-, Sport- und Großfeld und im Stadion: Die Schnüre sind 2 cm dünn und aus der Entfernung schmaler als ein
+          Bildpunkt (`props.js` makeGoalFrame). In der Halle sieht man das Fangnetz, weil es eine durchscheinende Fläche mit Maschen ist. (S)
+       2. **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
+          sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. (S)
+       3. **Schnee: weiße Linien auf Weiß.** Echt: farbige oder freigeräumte Linien und ein farbiger Ball. (S)
+       4. **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
+          Schatten je Figur von den Masten, heller Platz, dunkles Drumherum. (M)
+       5. **Große leere Rasenflächen** (Großfeld, Stadion): außer vor den Toren keine Abnutzung; Mittelkreis, Elfmeterpunkt und Laufwege. (S)
+       6. **Dünne Linien reißen** auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt): Linien nie schmaler als ein Bildpunkt. (S)
+       7. **Kleine Plätze:** Parkplatz am Abend mit schwarzen Flecken, Asche sehr kräftig orange. (S)
+       Halle und Hinterhof sehen schon gut aus.
     b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
