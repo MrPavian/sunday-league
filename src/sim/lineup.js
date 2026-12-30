@@ -11,7 +11,7 @@
 import { clamp, dist2d } from '../core/math.js';
 import { attackDir } from './players.js';
 
-export const LINEUP = { on: false, walk: true, box: true, pace: 3.2, time: 2.4, top: 7.5, acc: 7, roll: 0.35, ball: 9, max: 9,
+export const LINEUP = { on: true, walk: true, box: true, pace: 3.2, time: 2.4, top: 7.5, acc: 7, roll: 0.35, ball: 9, max: 9,
   men: { 5: 1, 7: 2, 9: 3, 11: 5 }, backs: 2, z: [5, 9, -5, 12, -9], deep: 16.5, near: 6, pick: 0.7, ahead: 0.42, room: 0.8 };
 
 // So lange dauert es mindestens, wenn der Schütze Anlauf nimmt (s): Zeit, vom Ball zurückzugehen (render/player/runup.js).
