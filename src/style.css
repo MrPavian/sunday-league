@@ -627,6 +627,8 @@ body.in-menu .edge { display: none; }
 .matter > *, .matter .deal > * { min-width: 0; }
 .matter .ui-seg { max-width: 100%; }
 .matter header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.matter .plain { grid-template-columns: minmax(0, 1fr); }
+.matter .plain b { white-space: normal; }
 .plan-steps { display: flex; gap: 6px; }
 .plan-steps i { flex: 0 1 40px; height: 14px; border: 2px solid #000; background: #2c2c24; }
 .plan-steps .ok { background: #5cc46a; }

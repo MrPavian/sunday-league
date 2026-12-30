@@ -1,18 +1,18 @@
 // Beraterteam des Präsidenten (ROADMAP 86 e, Nutzerwunsch 2026-12-30): zwei bis vier Leute mit Fachwissen. Sie zeigen vor einer
 // Entscheidung am Schreibtisch, was dabei herauskommen kann, und übernehmen alle paar Wochen ein Anliegen aus ihrem Gebiet, ohne dass ein
-// Abend draufgeht. Bis zur Landesliga machen das Ehrenamtliche, darüber kostet es Geld. Alle Zahlen sind Spielwerte.
+// Abend draufgeht. Bis zur Landesliga machen das Ehrenamtliche, darüber kostet es Geld. Alle Zahlen sind Spielwerte, das Honorar steht in deskprices.js.
 //
 // Zustand: c.experts = { [Gebiet]: { name, used: Woche } }   Woche = Saison × 100 + Spieltag
 import { tr } from '../core/i18n.js';
 import { personIdentity } from '../data/origins.js';
 import { consequences, snapshot } from './consequences.js';
 import { desk, deskOn, deskRng, effects, marks, optionsOf, settle } from './desk.js';
-import { MATTERS, pay, price } from './deskmatters.js';
+import { MATTERS, price } from './deskmatters.js';
+import { book } from './finances.js';
 
 export const EXPERT = {
   seats: (level) => (level >= 9 ? 4 : level >= 5 ? 3 : 2),
   paidFrom: 7,
-  week: 0.12, // Honorar je Woche und Kopf (Einheiten, deskmatters.js price)
   rest: 3, // so viele Wochen Pause nach einem übernommenen Anliegen (und nach der Berufung)
 };
 // area = Gebiet am Schreibtisch (deskmatters.js AREAS)
@@ -27,7 +27,7 @@ const now = (c) => (c.season ?? 1) * 100 + (c.round ?? 0);
 export const experts = (c) => (deskOn(c, 'experts') ? (c.experts ??= {}) : {});
 export const seats = (c) => EXPERT.seats(c.level ?? 1);
 export const freeSeat = (c) => Object.keys(experts(c)).length < seats(c);
-export const fee = (c) => ((c.level ?? 1) >= EXPERT.paidFrom ? price(c, EXPERT.week) : 0);
+export const fee = (c) => ((c.level ?? 1) >= EXPERT.paidFrom ? price(c, 'honorar') : 0);
 export const candidateFor = (c, id) => personIdentity(deskRng({ seed: c.seed, season: c.season, round: 0 }, 953 + Object.keys(EXPERTS).indexOf(id)), 45).name;
 // Wochen, bis jemand wieder ein Anliegen übernehmen kann (0 = bereit).
 export function restOf(c, id) {
@@ -80,7 +80,7 @@ export function delegate(c, i, choice) {
 // --- Hooks (hooks.js) -------------------------------------------------------------------------------------------------
 export function finishRound(c) {
   const n = Object.keys(experts(c)).length;
-  if (n && fee(c)) pay(c, tr('Beraterteam', 'Advisers'), EXPERT.week * n);
+  if (n && fee(c)) book(c, tr('Beraterteam', 'Advisers'), -fee(c) * n);
 }
 export function nextSeason(c) {
   // Abgestiegen: weniger Plätze am Tisch, die zuletzt Berufenen gehen.

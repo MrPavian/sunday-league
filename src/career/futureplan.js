@@ -11,7 +11,7 @@ import { targetPos } from './board.js';
 import { humanClub } from './career.js';
 import { clubLife } from './clublife.js';
 import { deskOn } from './desk.js';
-import { backing, grow, neighbors, pay, supporters } from './deskmatters.js';
+import { backing, earn, grow, neighbors, supporters } from './deskmatters.js';
 import { adjustMood } from './events.js';
 import { platz } from './platz.js';
 import { chronicle } from './sagas.js';
@@ -53,7 +53,7 @@ export const VISIONS = {
   gelaende: {
     name: tr('Ein Gelände mit Zukunft', 'A ground with a future'), note: tr('Geschaffte Etappen bringen einen Zuschuss', 'Completed stages bring a grant'), focus: {},
     goal: () => tr('jede Saison wird etwas gebaut', 'build something every season'),
-    base: built, kept: (c, b) => built(c) > b, bonus: (c) => (pay(c, tr('Zuschuss für die Sportstätte', 'Grant for the sports ground'), -2), (platz(c).cond = Math.min(1, platz(c).cond + 0.05))),
+    base: built, kept: (c, b) => built(c) > b, bonus: (c) => (earn(c, tr('Zuschuss für die Sportstätte', 'Grant for the sports ground'), 'sportstaette'), (platz(c).cond = Math.min(1, platz(c).cond + 0.05))),
   },
 };
 

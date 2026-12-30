@@ -3,8 +3,8 @@
 // nächsten Mal geprüft wird. Wer fehlt, für den entscheiden die anderen. Vor großen Heimspielen tagt dazu die Sicherheitsrunde (Teil c).
 //
 // QUELLE für die Sicherheitsrunde: Örtlicher Ausschuss Sport und Sicherheit, z. B. Düsseldorf und Chemnitz (Stand 2012/13): Stadt,
-// Ordnungsamt, Polizei, Feuerwehr, Ordnerdienst, Fanbetreuung. Wie oft solche Runden tagen: keine belastbare Quelle; alle Abstände,
-// Kosten und Wirkungen sind Spielwerte (Einheiten wie in deskmatters.js price).
+// Ordnungsamt, Polizei, Feuerwehr, Ordnerdienst, Fanbetreuung. Wie oft solche Runden tagen: keine belastbare Quelle; alle Abstände
+// und Wirkungen sind Spielwerte. Beträge: deskprices.js.
 //
 // Zustand: c.councils = { trust: { id: 0–100 }, every: { id: Wochen, 0 = nie }, next: { id: Spieltag }, open: { id: { motion, base, n } },
 //   log: { id: { season, round, motion, lines, effects, away } }, due: [id], search: { pos, by, effort, until, found } | null, guard: { … } | null }
@@ -15,8 +15,9 @@ import { posName, weakSpot } from './coachtalk.js';
 import { consequences, snapshot } from './consequences.js';
 import { derbyThisWeek } from './derby.js';
 import { deskOn, deskRng, effects, eveningsLeft, marks, spendEvening } from './desk.js';
-import { backing, ground, grow, happy, neighbors, pay, price, supporters, team, youth } from './deskmatters.js';
+import { backing, earn, ground, grow, happy, neighbors, pay, price, supporters, team, youth } from './deskmatters.js';
 import { adjustMood } from './events.js';
+import { book } from './finances.js';
 import { conditionLabel, hasGround, platz, termLeft } from './platz.js';
 import { isRival } from './rivals.js';
 import { adjustRel, bossOf, relLabel } from './sponsors.js';
@@ -29,9 +30,9 @@ export const COUNCIL = {
   missed: { backing: -2, coach: -5 }, // wer fehlt: Rückhalt bei den Mitgliedern, beim Trainerstab auch die Laune des Trainers
   growth: 0.05, // Trainerstab: Entwicklung der Mannschaft über eine Saison bei vollem Vertrauen (bei keinem: minus so viel)
   points: 1.4, // Punkte je Spiel, die man dem Trainerstab als Ziel gibt
-  search: { cost: 1, chance: { 0: 0.25, 1: 0.5 }, scout: 0.15, weeks: 8, joy: 5 },
-  // Sicherheit: Wahrscheinlichkeit für Ärger am Spieltag ohne Vorbereitung, Strafe in Einheiten
-  guard: { risk: 0.45, fine: 1.5, from: 5, pro: 9, gap: 5 },
+  search: { chance: { 0: 0.25, 1: 0.5 }, scout: 0.15, weeks: 8, joy: 5 },
+  // Sicherheit: Wahrscheinlichkeit für Ärger am Spieltag ohne Vorbereitung
+  guard: { risk: 0.45, from: 5, pro: 9, gap: 5 },
 };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -61,7 +62,7 @@ export const CIRCLES = {
       ...(hasGround(c) ? [[tr('Platzwart', 'Groundsman'), tr(`„Der Platz? ${conditionLabel(platz(c).cond)}.“`, `"The pitch? ${conditionLabel(platz(c).cond)}."`)]] : []),
     ],
     motions: {
-      material: { label: tr('Neues Trainingsmaterial', 'New training gear'), cost: 0.9, like: 1, run: (c) => (team(c, 0.035), tr('Hütchen, Leibchen, neue Bälle. Der alte Medizinball kommt ins Museum.', 'Cones, bibs, new balls. The old medicine ball goes to the museum.')) },
+      material: { label: tr('Neues Trainingsmaterial', 'New training gear'), cost: 'leibchen', like: 1, run: (c) => (team(c, 0.035), tr('Hütchen, Leibchen, neue Bälle. Der alte Medizinball kommt ins Museum.', 'Cones, bibs, new balls. The old medicine ball goes to the museum.')) },
       punkte: {
         label: tr('Ein Punkteziel bis zur nächsten Runde', 'A points target until the next meeting'), like: -1, need: (c) => ahead(c, 'stab') >= 2,
         base: (c, n) => points(c) + Math.max(1, Math.round(n * COUNCIL.points)), goal: (c, b, n) => tr(`${b - points(c)} Punkte aus ${n} Spielen`, `${b - points(c)} points from ${n} matches`),
@@ -111,17 +112,17 @@ export const CIRCLES = {
       ruhe: {
         label: tr('Nach 22 Uhr ist Ruhe', 'Quiet after 10 pm'), like: 1, need: (c) => (c.clubLife?.neighbors ?? 0) < 3,
         base: (c) => Math.min(3, (c.clubLife?.neighbors ?? 0) + 1), goal: (c, b) => tr(`Nachbarschaft: „${neighborText(b)}“`, `Neighbourhood: "${neighborText(b)}"`),
-        kept: (c, b) => (c.clubLife?.neighbors ?? 0) >= b, good: (c) => grant(c, 0.6), bad: () => {},
+        kept: (c, b) => (c.clubLife?.neighbors ?? 0) >= b, good: (c) => grant(c, 'stadtRuhe'), bad: () => {},
         run: (c) => (neighbors(c, 1), adjustMood(c, -0.02), tr('Die Musikbox bekommt eine Zeitschaltuhr. In der Kabine wird gemurrt.', 'The jukebox gets a timer. There is grumbling in the dressing room.')),
       },
       kinder: {
-        label: tr('Ein offener Nachmittag für Kinder', 'An open afternoon for children'), cost: 0.5, like: 1,
+        label: tr('Ein offener Nachmittag für Kinder', 'An open afternoon for children'), cost: 'kinder', like: 1,
         run: (c) => (youth(c, 0.02), neighbors(c, 1), tr('Vierzig Kinder, ein Tor, kein Schiedsrichter. Das Sportamt macht Fotos.', 'Forty children, one goal, no referee. The sports office takes pictures.')),
       },
       platz: {
         label: tr('Zuschuss gegen einen gepflegten Platz', 'A grant in return for a well-kept pitch'), like: 0, need: hasGround,
         base: () => 0.65, goal: (c, b) => tr(`Zustand des Platzes „${conditionLabel(b)}“ oder besser`, `pitch condition "${conditionLabel(b)}" or better`),
-        kept: (c, b) => platz(c).cond >= b, good: (c) => grant(c, 1.1), bad: () => {},
+        kept: (c, b) => platz(c).cond >= b, good: (c) => grant(c, 'stadtPlatz'), bad: () => {},
         run: () => tr('Das Sportamt kommt nachsehen. Mit Gummistiefeln.', 'The sports office will come and check. In wellingtons.'),
       },
       parken: { label: tr('Neue Parkregeln am Spieltag', 'New matchday parking rules'), like: -1, run: (c) => (neighbors(c, 1), supporters(c, -1), tr('Die Nachbarn atmen auf, die Fans laufen weiter.', 'The neighbours breathe again, the fans walk further.')) },
@@ -133,28 +134,28 @@ export const CIRCLES = {
     report: (c) => [...c.sponsors].sort((a, b) => (a.rel ?? 50) - (b.rel ?? 50)).slice(0, 3)
       .map((s) => [bossOf(s) || s.name, tr(`${s.name}: ${relLabel(s.rel ?? 50)}`, `${s.name}: ${relLabel(s.rel ?? 50)}`)]),
     motions: {
-      buffet: { label: tr('Gutes Essen, ehrliche Zahlen', 'Good food, honest figures'), cost: 0.7, like: 1, run: (c) => (relAll(c, 5), tr('Die Zahlen waren lang, das Buffet war gut. Man bleibt länger als geplant.', 'The figures were long, the buffet was good. People stay longer than planned.')) },
+      buffet: { label: tr('Gutes Essen, ehrliche Zahlen', 'Good food, honest figures'), cost: 'buffet', like: 1, run: (c) => (relAll(c, 5), tr('Die Zahlen waren lang, das Buffet war gut. Man bleibt länger als geplant.', 'The figures were long, the buffet was good. People stay longer than planned.')) },
       siege: {
         label: tr('Siege versprechen', 'Promise wins'), like: 0, need: (c) => ahead(c, 'sponsoren') >= 2,
         base: (c, n) => wins(c) + Math.max(1, Math.round(n * 0.4)), goal: (c, b, n) => tr(`${b - wins(c)} ${b - wins(c) === 1 ? 'Sieg' : 'Siege'} aus ${n} Spielen`, `${b - wins(c)} ${b - wins(c) === 1 ? 'win' : 'wins'} from ${n} matches`),
         kept: (c, b) => wins(c) >= b, good: (c) => relAll(c, 8), bad: (c) => relAll(c, -6),
         run: () => tr('Ein Raunen geht durch den Raum. Jemand schreibt es auf.', 'A murmur goes through the room. Somebody writes it down.'),
       },
-      jugend: { label: tr('Geld für die Jugend sammeln', 'Collect money for the youth teams'), like: -1, run: (c) => (relAll(c, -3), youth(c, 0.03), pay(c, tr('Spenden der Sponsoren', 'Donations from the sponsors'), -0.5), tr('Der Hut geht herum. Beim zweiten Mal gehen manche rauchen.', 'The hat goes round. The second time, some go out for a smoke.')) },
+      jugend: { label: tr('Geld für die Jugend sammeln', 'Collect money for the youth teams'), like: -1, run: (c) => (relAll(c, -3), youth(c, 0.03), earn(c, tr('Spenden der Sponsoren', 'Donations from the sponsors'), 'spenden'), tr('Der Hut geht herum. Beim zweiten Mal gehen manche rauchen.', 'The hat goes round. The second time, some go out for a smoke.')) },
     },
   },
 };
 // Zuschuss der Stadt, höher bei gutem Verhältnis. Bei Profivereinen gibt es statt Geld Rückhalt.
 function grant(c, k) {
   if ((c.level ?? 1) > 8) return backing(c, 3);
-  return pay(c, tr('Zuschuss der Stadt', 'Grant from the town'), -k * (0.6 + councilTrust(c, 'stadt') / 125));
+  return book(c, tr('Zuschuss der Stadt', 'Grant from the town'), Math.round((price(c, k) * (0.6 + councilTrust(c, 'stadt') / 125)) / 10) * 10);
 }
 
 // --- Sicherheitsrunde (Teil c) -----------------------------------------------------------------------------------------
 // risk = Faktor auf das Risiko; run = wirkt sofort
 export const GUARD = {
-  ordner: { label: tr('Mehr Ordner einsetzen', 'Use more stewards'), cost: 1.2, risk: 0.3, note: tr('senkt das Risiko am stärksten', 'lowers the risk the most') },
-  anreise: { label: tr('Gäste mit Bussen bringen', 'Bus the away fans in'), cost: 0.6, risk: 0.55, note: tr('freut die Nachbarn', 'pleases the neighbours'), run: (c) => neighbors(c, 1) },
+  ordner: { label: tr('Mehr Ordner einsetzen', 'Use more stewards'), cost: 'ordner', risk: 0.3, note: tr('senkt das Risiko am stärksten', 'lowers the risk the most') },
+  anreise: { label: tr('Gäste mit Bussen bringen', 'Bus the away fans in'), cost: 'busse', risk: 0.55, note: tr('freut die Nachbarn', 'pleases the neighbours'), run: (c) => neighbors(c, 1) },
   dialog: { label: tr('Die Fanbetreuung redet mit beiden Seiten', 'Let the fan liaison talk to both sides'), risk: 0.75, note: tr('hebt die Stimmung', 'lifts the mood'), run: (c) => adjustMood(c, 0.02) },
 };
 // Großes Heimspiel: Derby oder Rivale; bei Profis dazu alle paar Wochen ein Spiel mit vielen Gästen.
@@ -178,7 +179,7 @@ export function holdGuard(c, id) {
 function guardAfter(c, g) {
   const rng = deskRng({ ...c, round: g.round }, 911);
   if (rng.chance(COUNCIL.guard.risk * (g.pick ? GUARD[g.pick].risk : 1))) {
-    pay(c, tr('Verbandsstrafe: Ordnungsdienst', 'Association fine: stewarding'), COUNCIL.guard.fine);
+    pay(c, tr('Verbandsstrafe: Ordnungsdienst', 'Association fine: stewarding'), 'pyro');
     neighbors(c, -1);
     backing(c, g.pick ? -1 : -4);
     return g.pick ? tr('Trotz aller Vorbereitung gab es Ärger am Einlass. Der Verband schickt eine Rechnung, aber niemand macht dir Vorwürfe.', 'For all the preparation there was trouble at the gate. The association sends a bill, but nobody blames you.')
@@ -243,13 +244,13 @@ export function holdCouncil(c, id, mid) {
   }) });
 }
 // Spielersuche: Position, Aufwand (0 klein, 1 gründlich) und wer am Ende entscheidet ('coach' | 'me').
-export const searchCost = (c, effort) => (effort ? price(c, COUNCIL.search.cost) : 0);
+export const searchCost = (c, effort) => (effort ? price(c, 'suche') : 0);
 export function holdSearch(c, { pos, effort = 0, by = 'me' } = {}) {
   if (!dueCouncils(c).includes('scouts') || !eveningsLeft(c) || !posName(pos) || c.cash < searchCost(c, effort) || (by === 'coach' && !c.hired)) return null;
   return close(c, 'scouts', { motion: 'suche', ...tracked(c, () => {
     spendEvening(c);
     bond(c, 'scouts', COUNCIL.trust.come);
-    if (effort) pay(c, tr('Spielersuche', 'Player search'), COUNCIL.search.cost);
+    if (effort) pay(c, tr('Spielersuche', 'Player search'), 'suche');
     if (by === 'coach') happy(c, COUNCIL.search.joy);
     councils(c).search = { pos, effort: effort ? 1 : 0, by, until: c.round + COUNCIL.search.weeks, found: 0 };
     return [tr(`Wir suchen ${posName(pos)}. ${by === 'coach' ? 'Der Trainer entscheidet, wer kommt.' : 'Du entscheidest, wer kommt.'}`, `Wanted: ${posName(pos)}. ${by === 'coach' ? 'The manager decides who joins.' : 'You decide who joins.'}`)];

@@ -13,7 +13,7 @@ import { createRng } from '../core/rng.js';
 import { officeOf } from './assembly.js';
 import { consequences, snapshot } from './consequences.js';
 import { board, weight } from './pressure.js';
-import { MATTERS, price } from './deskmatters.js';
+import { MATTERS, price, rest } from './deskmatters.js';
 import { book } from './finances.js';
 import { isPresident } from './personal.js';
 import { hasGround, platz } from './platz.js';
@@ -31,7 +31,7 @@ export const DESK = {
   experts: false, // Beraterteam (experts.js, 86 e)
   evenings: 2,
   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
-  pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder
+  pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder (yearly: einmal je Saison)
 };
 
 const hash = (...parts) => parts.reduce((h, p) => (Math.imul(h ^ (p | 0), 0x9e3779b1) + 0x7f4a7c15) >>> 0, 0x5bd1e995);
@@ -80,13 +80,13 @@ function roll(c) {
     let r = rng.next() * open.reduce((s, e) => s + (e.m.weight ?? 1), 0);
     const e = open.find((o) => (r -= o.m.weight ?? 1) < 0) ?? open[0];
     pool.splice(pool.indexOf(e), 1);
-    d.seen[e.id] = now;
+    d.seen[e.id] = e.m.yearly ? ((c.season ?? 1) + 1) * 100 - DESK.pause : now;
     d.items.push({ id: e.id, ctx: e.ctx, choice: null, text: null });
   }
 }
 
 export const openItems = (c) => (deskOn(c, 'matters') ? desk(c).items.filter((it) => it.choice === null) : []);
-export const optionsOf = (c, it) => MATTERS[it.id].options.map((o, i) => ({ i, label: o.label, cost: o.cost ? price(c, o.cost) : 0, off: (o.if && !o.if(c)) || (o.cost ? c.cash < price(c, o.cost) : false) }));
+export const optionsOf = (c, it) => MATTERS[it.id].options.map((o, i) => ({ i, label: o.label, cost: o.cost ? price(c, o.cost) : 0, lasts: o.lasts ?? 0, off: (o.if && !o.if(c)) || (o.cost ? c.cash < price(c, o.cost) : false) }));
 
 // Ein Anliegen erledigen: kostet einen Abend und vielleicht Geld. Liefert den Ergebnistext oder null.
 // free: Jemand aus dem Beraterteam übernimmt (experts.js), der Abend bleibt frei.
@@ -99,6 +99,7 @@ export function settle(c, i, choice, { free = false } = {}) {
   if (!free) spendEvening(c);
   it.choice = choice;
   if (o.cost) book(c, MATTERS[it.id].title, -price(c, o.cost));
+  if (o.lasts) rest(c, it.id, o.lasts);
   it.text = o.run(c, it.ctx, deskRng(c, 100 + i * 7 + choice));
   it.effects = [...consequences(c, before), ...effects(c, was)];
   return it.text;

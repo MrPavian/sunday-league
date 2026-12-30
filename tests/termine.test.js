@@ -16,7 +16,7 @@ const PARTS = ['council', 'safety', 'plan', 'experts'];
 function president(seed = 41, level = 1) {
   const c = createCareer({ seed, coach: { first: 'Erika', last: 'Test', age: 47, relation: 'single', profession: 'Koch', style: 'libero', children: [], mode: 'president' } });
   c.level = level;
-  c.cash = 200 * price(c, 1);
+  c.cash = Math.max(20000, 200 * price(c, 1)); // reicht in jeder Liga für alles (deskprices.js)
   if (!c.hired) expect(appointCoach(c, coachApplicants(c)[0]).ok).toBe(true);
   return c;
 }
@@ -259,7 +259,7 @@ describe('Termine des Präsidenten', () => {
       expect(freeSeat(c)).toBe(true);
       c.level = 10;
       expect(seats(c)).toBe(4);
-      expect(fee(c)).toBe(price(c, EXPERT.week));
+      expect(fee(c)).toBe(price(c, 'honorar'));
     });
 
     it('ein Gutachten zeigt jeden möglichen Ausgang, ohne etwas zu verändern', () => {

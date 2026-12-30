@@ -5,6 +5,7 @@ import { BUDGET, canPlan, forecast, POTS, potsOf, setPot, weekCost } from '../sr
 import { answerCoach, canTalk, contractEnd, demand, talkCoach, topicsFor } from '../src/career/coachtalk.js';
 import { DESK, desk, deskOn, eveningsLeft, growthOf, openItems, optionsOf, settle, startWeek } from '../src/career/desk.js';
 import { MATTERS, price } from '../src/career/deskmatters.js';
+import { PRICES } from '../src/career/deskprices.js';
 import { appointCoach, coachApplicants } from '../src/career/president.js';
 import { board } from '../src/career/pressure.js';
 import { canSeat, GUESTS, guestsFor, HALF, halfChoice, halfDue, halfOptions, seat } from '../src/career/stand.js';
@@ -17,7 +18,7 @@ const input = (mode = 'president') => ({ first: 'Erika', last: 'Test', age: 47, 
 function president(seed = 41, level = 1) {
   const c = createCareer({ seed, coach: input() });
   c.level = level;
-  c.cash = 200 * price(c, 1);
+  c.cash = Math.max(20000, 200 * price(c, 1)); // reicht in jeder Liga für alles (deskprices.js)
   if (!c.hired) expect(appointCoach(c, coachApplicants(c)[0]).ok).toBe(true);
   return c;
 }
@@ -109,6 +110,30 @@ describe('Schreibtisch des Präsidenten', () => {
     expect(optionsOf(c, desk(c).items[0])[0].off).toBe(true);
     expect(settle(c, 0, 0)).toBe(null);
     expect(c.cash).toBe(0);
+  });
+
+  it('echte Preise: Ein Mäher kostet überall gleich viel, ein Kuchen auch, und nichts wird in höheren Ligen billiger', () => {
+    const at = (level) => (key) => price({ level }, key);
+    for (let level = 1; level <= 12; level++) {
+      expect(at(level)('maeherNeu')).toBe(2500);
+      expect(at(level)('maeherAlt')).toBeLessThan(2500);
+      expect(at(level)('kuchen')).toBe(10);
+      if (level > 1) for (const key of Object.keys(PRICES)) expect(at(level)(key), key).toBeGreaterThanOrEqual(at(level - 1)(key));
+    }
+    for (const [id, m] of Object.entries(MATTERS)) for (const o of m.options) if (o.cost) expect(PRICES[o.cost], id).toBeTruthy();
+  });
+
+  it('wer einen neuen Mäher kauft, hat vier Saisons Ruhe', () => {
+    const c = president(9);
+    desk(c).items = [{ id: 'maeher', ctx: {}, choice: null, text: null }];
+    expect(settle(c, 0, 0)).toBeTruthy();
+    const year = c.season;
+    for (let k = 0; k < 30; k++) {
+      c.season = year + (k % 4);
+      c.round = k % 9;
+      startWeek(c);
+      expect(desk(c).items.some((it) => it.id === 'maeher')).toBe(false);
+    }
   });
 
   it('was liegen bleibt, hat Folgen und steht in der nächsten Woche da', () => {

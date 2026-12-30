@@ -13,7 +13,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank ✅ 2026-12-28, 79 Lebenswege.
 2. **Kleine Reste:** Abschnitte 2 und 3 dieser Datei (Geld-Punkte nur mit Quelle).
    **Eingeschoben (Nutzerentscheid 2026-12-30):** 83 Sponsoring ✅, 84 Präsident ✅ (2026-12-30); dann weiter mit 3.
-   Neu dazu: 86 Termine des Präsidenten (Nutzerwunsch 2026-12-30).
+   Neu dazu: 86 Termine des Präsidenten und 87 Echte Preise im ganzen Verein (Nutzerwünsche 2026-12-30).
 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 80 Leute am Spielfeldrand, 76 Tablet.
 4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen, 82 Bessere Stimmen (Nutzerentscheid: warten, bis der Punkt dran ist).
 5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
@@ -1468,6 +1468,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
       (0,25 → 0,05), Trainerlaune (−18) und Jugendentwicklung (−12 %). Großzügig: −20 bis −44 Trainer-Wochenlöhne im Jahr, Jugend +20 %,
       Mannschaft +10 %. Sparsam: +10 bis +27 Wochenlöhne, Stimmung −0,3, Mannschaft −8 %. Alle Beträge und Wirkungen sind Spielwerte.
     - Offen: Sponsoren als Gäste auf der Tribüne (heute lädt man sie in der Kasse ein, Punkt 83).
+    - **Echte Preise** (Nutzerwunsch 2026-12-30: „ein Aufsitzmäher kostet mehr als 30 Euro“): Vorher hingen alle Beträge am Trainerlohn der
+      Liga (Mäher in Liga 1 für 30 €, Kuchen für die Nachbarin in der 1. Liga 13.000 €). Jetzt steht jeder Betrag mit Quelle, Herleitung oder
+      als Spielwert in `career/deskprices.js`. Käufe halten (Mäher vier, Boiler drei, Trikots vier Saisons), dazu ein gebrauchter Mäher;
+      Geflicktes geht öfter schief. Schiedsrichter-Soll und Ferien-Camp kommen höchstens einmal je Saison.
+      Gemessen (8 Karrieren × 2 Jahre, gewürfelte Ergebnisse): In Liga 1 bringen nur kostenlose Wege rund 230 € je Saison, zufällige
+      Entscheidungen kosten rund 360 € (vorher 50 €); jeder vierte Bezahlweg ist dort zu teuer. Stimmung in Liga 8: kostenlos 0,10, gemischt 0,20.
 86. **Termine des Präsidenten** (L, Nutzerwunsch 2026-12-30: „Regelmäßige Meetings mit Trainerstab, Scouts, Sponsoren, Stadt, Ordnungsamt,
     Polizei … Jahreshauptversammlung, Zukunftsplanung, Expertenteam“). Baut auf dem Schreibtisch auf (84), nutzt dieselben freien Abende.
     Schon da: Mitgliederversammlung, Haushaltsplan, Gespräch mit dem Trainer (84), Sponsorentreffen (83), einzelne Anliegen zu Stadt, Lärm
@@ -1489,6 +1495,17 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        oberen Ligen bezahlt). Sie zeigen vor einer Entscheidung die Folgen genauer und nehmen einzelne Termine ab.
     Wie oft solche Runden tagen: keine belastbare Quelle gefunden (Suche 2026-12-30); die Abstände werden Spielwerte.
     Reihenfolge (Vorschlag): a mit b, dann d, c, e; jeder Teil mit eigenem Schalter, gemessen wie 84.
+    **Stand 2026-12-30: a bis e gebaut, Schalter aus** (`DESK.council`, `safety`, `plan`, `experts` in `career/desk.js`; `councils.js`,
+    `futureplan.js`, `experts.js`), wartet auf den Nutzer.
+    - Gemessen (5 Karrieren × 2 Jahre, Liga 1, 4, 8, 11): Kluge Beschlüsse heben die Entwicklung der Ersten um 4 bis 5 Prozentpunkte und den
+      Kader um gut einen Spieler; dafür bleiben am Schreibtisch 11 bis 23 Prozentpunkte mehr Anliegen liegen. Wer Runden ausfallen lässt,
+      verliert Rückhalt (−2 bis −9) und Trainerlaune (−4 bis −10). Geld nahezu gleich.
+    - Zukunftsplan: 70 bis 80 % der Etappen geschafft. Beraterteam: weniger bleibt liegen (Liga 4: 10 → 6 %), sonst neutral.
+87. **Echte Preise im ganzen Verein** (L, aus dem Nutzerwunsch 2026-12-30 „Die Preise müssen angeglichen werden“). Der Schreibtisch ist fertig
+    (84). Offen sind vor allem die Ausbauten in `career/facilities.js`: Kunstrasen 2.400 €, Kleine Tribüne 700 €, Flutlicht 500 €, Vereinsbus
+    900 €. In echt kostet ein Kunstrasen 350.000 bis 650.000 €, davon trägt der Verein nach Förderung oft 10 bis 40 %; ein Flutlicht rund
+    44.500 € (schwaebische.de, Landessportbund Rheinland-Pfalz, Bayernportal). Ein Verein der Liga 1 hat aber nur gut 600 € im Jahr übrig.
+    Echte Preise brauchen darum auch echte Einnahmen und Förderung. Entscheidung des Nutzers nötig.
 85. **Aufstellen bei Standards** (M, Nutzerfund 2026-12-30: „Gleitende Spieler beim Einwurf; Freistöße sollten nicht direkt geschossen werden,
     sondern die Teams stellen sich dafür bereit“). ✅ Eingeschaltet (Nutzer-OK 2026-12-30), Schalter `LINEUP` (`sim/lineup.js`).
     - Bei Einwurf, Freistoß, Ecke, Abstoß und Elfmeter läuft jeder an seinen Platz, der Ball rollt zum Punkt, der Einwerfer hebt ihn auf; erst

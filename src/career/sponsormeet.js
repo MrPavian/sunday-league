@@ -25,7 +25,7 @@ export const MEET = {
   unasked: 0.7, // so oft fragt für eine Fläche außer der Brust von selbst jemand an
   way: { klinken: 0.3, kneipe: 0.45, spieler: 0.6, ehemalige: 0.6, empfehlung: 0.8 }, // Aussicht je Weg
   lage: 0.3, // wie sehr zählt, wie der Verein dasteht (sponsors.js standing)
-  round: 5, // eine Runde in der Kneipe, € je Ligastufe
+  round: 35, // zwei Runden für den Tisch in der Kneipe: fünf Leute zu 3,50 € (Spielwert)
   stay: 2, // so viele Wochen steht ein Angebot während der Saison
   warm: 75, // ab so viel Zufriedenheit empfiehlt ein Sponsor den Verein weiter
   coffee: 5, // Besuch
@@ -88,7 +88,7 @@ export function waysFor(c, slot) {
   const fan = c.sponsors.find((s) => (s.rel ?? 50) >= MEET.warm);
   return [
     { id: 'klinken', label: tr('Klinken putzen', 'Go from door to door'), note: tr('Laden für Laden die Hauptstraße runter', 'shop by shop down the high street') },
-    { id: 'kneipe', label: tr('In der Kneipe umhören', 'Ask around in the pub'), note: tr('Der Wirt kennt jeden', 'the landlord knows everyone'), cost: MEET.round * (c.level ?? 1) },
+    { id: 'kneipe', label: tr('In der Kneipe umhören', 'Ask around in the pub'), note: tr('Der Wirt kennt jeden', 'the landlord knows everyone'), cost: MEET.round },
     mate && { id: 'spieler', label: tr(`${mate.name} fragen`, `Ask ${mate.name}`), note: `${mate.job} · ${tr('kennt jemanden', 'knows someone')}: ${BRANCHEN[mate.branche]}`, branche: mate.branche },
     legend && { id: 'ehemalige', label: tr(`${legend.name} fragen`, `Ask ${legend.name}`), note: tr('Vereinslegende, überall gern gesehen', 'club legend, welcome everywhere') },
     fan && { id: 'empfehlung', label: tr('Empfehlung holen', 'Get a recommendation'), note: tr(`${bossOf(fan)} (${fan.name}) hört sich um`, `${bossOf(fan)} (${fan.name}) asks around`), not: fan.branche },
