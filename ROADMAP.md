@@ -1250,6 +1250,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        **Gemacht 2026-12-30** (120 Bilder, alle zehn Plätze bei Tag, Abend, Regen, Schnee; Mitte, Tor, Ecke). Nach Wirkung je Aufwand:
        1. ✅ **Tornetze** (Nutzerwunsch 2026-12-30): an jedem richtigen Tor eine durchscheinende Fläche mit Maschen statt 2 cm dünner Schnüre, die
           aus der Entfernung niemand sah (`props.js` makeGoalFrame). Der Ball bleibt im Netz (`ball.js` catchInNet) statt bis zum Zaun zu fliegen.
+          ✅ **Fangzäune** (Nutzer-OK 2026-12-30, Schalter `OUTFLY` in render/outfly.js, an): Nach dem Toraus fiel der Ball an der Linie herunter und kam am
+          Zaun nie an. Der gezeigte Ball fliegt jetzt weiter, bleibt im Zaun hängen, fällt herunter und kommt außen am Tor vorbei zurück; höher als der
+          Zaun: im Bogen darüber. Nur Darstellung, die Simulation bleibt bitgleich. Gemessen (je 6 Spiele): 6 (Großfeld) bis 20 (Sportplatz) Bälle je Spiel
+          gehen in den Zaun, fast keiner darüber. Offen: dasselbe an der Seitenlinie (Einwurf), Klang des Zauns.
        2. ✅ **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
           sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. Klarerer Regen übernommen (`LOOKS.rain`, Nutzer-OK 2026-12-30).
        3. ✅ **Schnee: weiße Linien auf Weiß.** Eingeschaltet (Nutzer-OK 2026-12-30, Schalter `SNOW_PLAY` in `weather.js`): Linien und

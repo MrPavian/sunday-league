@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BALL_RADIUS } from '../sim/ball.js';
 import { BALL_VISUAL_RADIUS, createBallModel, rollBall } from './BallModel.js';
 import { keepAlpha } from './materials.js';
+import { createOutFly } from './outfly.js';
 import { STRIKE } from './player/strike.js';
 import { currentQuality } from './quality.js';
 
@@ -50,6 +51,8 @@ export class BallView {
     this.carryW = 0;
     this.at = null;
     this.rest = null; // liegt noch am Fuß (rest)
+    this.out = createOutFly((x, y, z) => effects.ballImpact(x, y, z, 4, 1)); // nach dem Toraus weiter in den Fangzaun
+    this.vel = { x: 0, y: 0, z: 0 }; // Ball der Simulation im letzten Schritt
 
     // Schweif: wenige Punkte hinter dem Ball, vorne 3 Pixel, hinten 1 – in Ballfarbe, halbtransparent.
     this.trailN = q.ballTrail ?? 0;
@@ -88,7 +91,9 @@ export class BallView {
     const b = match.ball;
     const speed = Math.hypot(b.vel.x, b.vel.y, b.vel.z);
     const fx = this.effects;
+    this.out.step(match);
     for (const e of match.events) {
+      if (e.type === 'out' && e.restart !== 'throwin') this.out.start(match, this.vel);
       if ((e.type === 'shot' || e.type === 'pass' || e.type === 'header') && e.playerId) this.contact(match, e);
       if (e.type === 'header') {
         fx.ballImpact(b.pos.x, b.pos.y, b.pos.z, 3, 0.8);
@@ -108,6 +113,7 @@ export class BallView {
         this.varGoal = e.type === 'var_check';
       } else if (e.type === 'offside') this.varGoal = false;
     }
+    Object.assign(this.vel, b.vel);
   }
 
   // Sichtbaren Kontaktpunkt merken: Fuß ≈ 0,42 m vor der Hüfte in Schussrichtung, Kopf in Kopfhöhe.
@@ -180,7 +186,8 @@ export class BallView {
   // blob(x, z, scale, density) setzt den Kontaktschatten (MatchView, gleicher Draw Call wie die Spieler).
   sync(match, dt, blob) {
     const b = match.ball;
-    const g = this.group;
+    const g = this.group, out = this.out.at;
+    if (out && !this.at) this.waitAt(out.x, out.y, out.z, out.vx, out.vz);
     g.visible = !match.ballHidden;
     const h = Math.max(0, (this.at ?? b.pos).y - BALL_RADIUS); // Höhe über dem Boden
     const air = h > 0.08;

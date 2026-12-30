@@ -1,6 +1,7 @@
 import { coachSpots } from '../coaches.js';
 import * as THREE from 'three';
 import { toon } from '../materials.js';
+import { ballFence } from '../outfly.js';
 import { addLights, box, cylinder, ground, makeBench, makeFence, makeFloodlight, makeGoalFrame, makeMatchdayStaff, makeTeamBenches, makeSideline, makeTree, STAFF_ASH } from '../props.js';
 import { crowdRow, makeSpectator } from '../spectators.js';
 import { GEO } from '../../sim/shelter.js';
@@ -21,7 +22,7 @@ export function buildAshPitch(root, pitch, rng, scene) {
   root.add(ground(W, D, toon(0xffffff, { map: makeAshTexture(rng, { width: W, depth: D, pitch, texelsPerMeter: groundTexels(W, D, 13) }) })));
   root.add(ground(200, 200, toon(0x5d7a42), -0.02));
 
-  const { halfLength: hl, goalHalfWidth: gw, goalHeight: gh } = pitch;
+  const { halfLength: hl, halfWidth: hw, goalHalfWidth: gw, goalHeight: gh } = pitch, { off, h, over } = ballFence(pitch);
   const right = makeGoalFrame(gw, gh, 1);
   right.position.x = hl;
   root.add(right);
@@ -36,7 +37,7 @@ export function buildAshPitch(root, pitch, rng, scene) {
   if (coachSpotsHere) root.add(makeTeamBenches(coachSpotsHere)); // Trainerbänke, die Trainer stehen davor (render/coaches.js)
 
   // Ballfangzäune hinter den Toren, niedriger Zaun hinten, Geländer vorne.
-  for (const s of [-1, 1]) root.add(makeFence(s * (hl + 3.5), -16, s * (hl + 3.5), 16, 5, 0x3d6b4a));
+  for (const s of [-1, 1]) root.add(makeFence(s * (hl + off), -hw - over, s * (hl + off), hw + over, h, 0x3d6b4a));
   root.add(makeFence(-hl - 3.5, -17, hl + 3.5, -17, 1.8, 0x3d6b4a));
   root.add(box(W - 6, 0.06, 0.06, 0x8a9096, 0, 0.9, 16.5));
   for (let x = -25; x <= 25; x += 5) root.add(box(0.06, 0.9, 0.06, 0x8a9096, x, 0.45, 16.5));

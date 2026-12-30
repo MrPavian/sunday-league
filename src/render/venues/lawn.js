@@ -2,6 +2,7 @@ import { coachSpots } from '../coaches.js';
 import * as THREE from 'three';
 import { tr } from '../../core/i18n.js';
 import { toon } from '../materials.js';
+import { ballFence } from '../outfly.js';
 import { addLights, box, cylinder, ground, makeBench, makeDog, makeFence, makeFloodlight, makeGoalFrame, makeMatchdayStaff, makeTeamBenches, makeSideline, makeTree } from '../props.js';
 import { crowdRow, makeSpectator } from '../spectators.js';
 import { GEO, bandeX, BANDE_W } from '../../sim/shelter.js';
@@ -41,7 +42,7 @@ const CLUBHOUSE = { wald: 0x7a5a3a, dorf: 0xe8dcc0, werk: 0x8f9aa4, deich: 0xf2e
 // Rasen, Tribüne mit drei Stufen, Banden, Vereinsheim aus Backstein.
 export function buildLawn(root, pitch, rng, scene) {
   // Maße aus dem Feld: beim 7er-Platz (26 × 17) genau wie bisher, beim 9er-Feld größer.
-  const { halfLength: hl, halfWidth: hw, goalHalfWidth: gw, goalHeight: gh } = pitch;
+  const { halfLength: hl, halfWidth: hw, goalHalfWidth: gw, goalHeight: gh } = pitch, { off, h, over } = ballFence(pitch);
   const k = hl / 26; // Abstände längs des Platzes
   const { look } = pitch; // Platz eines Gegners (looks.js)
   root.add(addLights(scene, { span: 40 * k }));
@@ -54,7 +55,7 @@ export function buildLawn(root, pitch, rng, scene) {
     const goal = makeGoalFrame(gw, gh, s);
     goal.position.x = s * hl;
     root.add(goal);
-    root.add(makeFence(s * (hl + 3.5), -hw - 2, s * (hl + 3.5), hw + 2, 5, 0x3d6b4a));
+    root.add(makeFence(s * (hl + off), -hw - over, s * (hl + off), hw + over, h, 0x3d6b4a));
   }
 
   root.add(makeSideline(pitch, rng));
