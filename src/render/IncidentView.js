@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { len } from '../core/math.js';
 import { SPRINKLER_SPOTS } from '../sim/incidents.js';
 import { keepAlpha, toon } from './materials.js';
 import { currentQuality } from './quality.js';
@@ -7,6 +6,7 @@ import { boardDoorPeople, boardDoorTarget, visitorLift } from './reactions.js';
 import { buildBoardDoor } from './venues/hall.js';
 import { WAY_OUT } from '../sim/shelter.js';
 import { animatePlayer, createPlayerModel, disposeKit } from './PlayerModel.js';
+import { shownSpeed, turnTo } from './player/heading.js';
 
 // Volle Wetterdichte; die Qualitätsstufe (quality.js: weather) nimmt davon einen Anteil.
 const RAIN_DROPS = 700;
@@ -326,8 +326,9 @@ export class IncidentView {
       }
       model.group.visible = true;
       model.group.position.set(v.pos.x, visitorLift(v), v.pos.z); // Fan: Höhe beim Sprung über die Bande
-      if (v.facing) model.group.rotation.y = Math.atan2(v.facing.x, v.facing.z);
-      animatePlayer(model, { speed: v.vel ? len(v.vel.x, v.vel.z) : 0, dt, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: v.gesture ?? null });
+      if (v.facing) model.group.rotation.y = turnTo(model, Math.atan2(v.facing.x, v.facing.z), dt);
+      animatePlayer(model, { speed: v.vel ? shownSpeed(model, v, dt) : 0, dt, // am Ziel steht er still, auch wenn das letzte Tempo noch gemerkt ist
+        kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: v.gesture ?? null });
     }
     for (const [id, model] of this.visitors) if (!seen.has(id)) model.group.visible = false;
   }

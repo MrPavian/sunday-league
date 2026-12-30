@@ -279,7 +279,8 @@ function beginIncident(m, type, info = {}) {
     m.visitors.push({ id: 'trainer', look: COACH_LOOK, kit: { shirt: coach?.shirt ?? 0x2a3a52, shorts: 0x1f2a44, socks: coach?.socks ?? 0x222222, trousers: true }, pos: { ...spot }, target: { ...spot }, speed: 1.5, reactNear: true });
     // Im Hinterhof ist die Haustür der einzige Zugang (Wände ringsum); sonst kommen sie am Rand herein. Weg und Abgang: derselbe Punkt.
     const door = pitch.id === 'hinterhof' ? { x: GEO.backyard.doorX, z: -pitch.halfWidth + 0.45 } : null;
-    for (const [i, dx, dz] of [[0, -1.2, 0.5], [1, -2.5, 1.4]]) m.visitors.push({ id: `polizei${i}`, look: { ...look(r, { bald: false, beard: false }), hat: POLICE_HAT }, kit: POLICE_KIT, pos: door ? { x: door.x + (i ? 0.45 : -0.45), z: door.z } : { x: x0, z: spot.z + 1.2 * (i ? 1 : -1) * 0.6 }, target: { x: spot.x + dx, z: spot.z + dz }, speed: 2.8, onArrive: i === 0 ? 'finger' : 'arme' });
+    const side = (inc.side = Math.sign((door?.x ?? x0) - spot.x) || -1); // sie bleiben auf der Seite stehen, von der sie kommen, und gehen nicht durch ihn hindurch
+    for (const [i, dx, dz] of [[0, 1.2 * side, 0.5], [1, 2.5 * side, 1.4]]) m.visitors.push({ id: `polizei${i}`, look: { ...look(r, { bald: false, beard: false }), hat: POLICE_HAT }, kit: POLICE_KIT, pos: door ? { x: door.x + (i ? 0.45 : -0.45), z: door.z } : { x: x0, z: spot.z + 1.2 * (i ? 1 : -1) * 0.6 }, target: { x: spot.x + dx, z: spot.z + dz }, speed: 2.8, onArrive: i === 0 ? 'finger' : 'arme' });
     if (walkObstacles(pitch).length) for (const v of m.visitors) if (v.id.startsWith('polizei')) v.home = { ...v.pos };
     text = tr('Die Nachbarin hat die Polizei gerufen. Zwei Beamte schauen vorbei …', 'The neighbour has called the police. Two officers wander over …');
   } else if (type === 'gewitter') {
@@ -743,7 +744,7 @@ function endIncident(m, r) {
   } else if (inc.type === 'polizei') {
     text = r.pick(tr(['„Aber nicht mehr so laut, Jungs." Weiter geht\'s.', 'Die Beamten gucken noch ein bisschen zu. Einer nickt anerkennend.'], ['"Keep it down a bit, lads." Play on.', 'The officers watch for a while. One of them nods approvingly.']));
     for (const v of m.visitors) {
-      v.target = v.id === 'trainer' ? { x: v.pos.x + 3, z: v.pos.z } : v.home ?? { x: -pitch.wallX - 2, z: v.pos.z };
+      v.target = v.id === 'trainer' ? { x: v.pos.x - 3 * inc.side, z: v.pos.z } : v.home ?? { x: -pitch.wallX - 2, z: v.pos.z };
       v.gesture = null;
       v.reactNear = false;
     }

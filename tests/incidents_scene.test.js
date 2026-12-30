@@ -1,9 +1,12 @@
 // Vorfälle als kleine Szenen: Gewitter (alle rennen raus), Polizei (gestikuliert), Herrchen, Taube.
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { CLIMB, coachSpot, incidentOnBall } from '../src/sim/incidents.js';
 import { climbLift, incidentPose, refereePose } from '../src/render/reactions.js';
+import { IncidentView } from '../src/render/IncidentView.js';
+import { createPlayerModel } from '../src/render/PlayerModel.js';
 
 const DT = 1 / 60;
 const start = (type, venue, seed = 3) => {
@@ -159,6 +162,38 @@ describe('Vorfälle als Szene', () => {
       expect(look, `${c.id} schaut zum Trainer`).toBeGreaterThan(0);
     }
     expect(trainer.gesture).toBe('schulter');
+  });
+
+  it('Polizei: die Beamten gehen nicht durch den Trainer hindurch, auch nicht auf dem Rückweg (Hinterhof und Parkplatz)', () => {
+    for (const venue of ['hinterhof', 'parkplatz']) {
+      const m = start('polizei', venue);
+      let near = Infinity;
+      for (let i = 0; i < 60 * 25 && m.visitors.length; i++) {
+        const t = m.visitors.find((v) => v.id === 'trainer');
+        for (const c of m.visitors) if (t && c !== t) near = Math.min(near, Math.hypot(c.pos.x - t.pos.x, c.pos.z - t.pos.z));
+        stepMatch(m, undefined, DT);
+      }
+      expect(near, venue).toBeGreaterThan(1); // vorher im Hinterhof 0,3 m
+      expect(m.visitors, venue).toHaveLength(0);
+    }
+  });
+
+  it('Polizei: beim Trainer angekommen stehen die Beamten still und laufen nicht auf der Stelle', () => {
+    const m = start('polizei', 'parkplatz');
+    const view = { visitors: new Map(m.visitors.map((v) => [v.id, createPlayerModel(v.look, v.kit, { textured: false })])), root: new THREE.Group() };
+    const legs = () => ['polizei0', 'polizei1'].map((id) => view.visitors.get(id).legs.map((b) => b.rotation.x));
+    const swing = (s) => {
+      const from = legs(), out = [0, 0];
+      run(m, s, () => {
+        IncidentView.prototype.syncVisitors.call(view, m.visitors, DT);
+        legs().forEach((l, i) => l.forEach((x, k) => (out[i] = Math.max(out[i], Math.abs(x - from[i][k])))));
+      });
+      return out;
+    };
+    for (const x of swing(2)) expect(x).toBeGreaterThan(0.3); // unterwegs
+    swing(4);
+    expect(m.visitors.filter((v) => ['finger', 'arme'].includes(v.gesture))).toHaveLength(2);
+    for (const x of swing(1.5)) expect(x).toBeLessThan(0.1); // im Gespräch (auf der Stelle laufend: 0,8)
   });
 
   it('Hund: Haken im Lauf, Spieler hechten nach dem Ball im Maul', () => {
