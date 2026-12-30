@@ -343,7 +343,7 @@ function wearPatches(p, pitch, k, colors, size) {
 // 6,26, Torraum 4,69, Strafraum 3,98, übriges Feld 6,20, Mitte 6,90 (Scientific Reports 2023, doi 10.1038/s41598-023-42562-8, Tabelle 5) –
 // daraus box und goal (hergeleitet: fehlender Anteil), übriges Feld und Mitte bleiben. arena: Anteil im Stadion, wo öfter nachgesät wird, core:
 // halbe Breite, bis zu der es am meisten trifft, als Anteil des Strafraums, clump m Größe der Flecken (Spielwerte).
-export const THIN = { on: false, box: 0.36, goal: 0.25, arena: 0.5, core: 0.6, clump: 1.7 };
+export const THIN = { on: true, box: 0.36, goal: 0.25, arena: 0.5, core: 0.6, clump: 1.7 };
 function thinBoxes(p, pitch, share) {
   const { halfLength: hl } = pitch, { box, depth, goal } = markings(pitch);
   const ga = goal ?? { depth: depth * 0.33, halfWidth: box * 0.45 }, r = pitchRng(4711), size = 64, grid = Array.from({ length: size * size }, r);

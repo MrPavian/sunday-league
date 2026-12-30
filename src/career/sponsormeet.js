@@ -19,7 +19,7 @@ import { adjustRel, bossOf, liveBans, makeOffer, SLOTS, slotsFor, sponsorsFor, s
 import { BRANCHEN } from './sponsorwish.js';
 
 export const MEET = {
-  on: false,
+  on: true,
   before: 3, // Termine vor dem ersten Spieltag
   week: 1, // … und danach je Woche
   unasked: 0.7, // so oft fragt für eine Fläche außer der Brust von selbst jemand an

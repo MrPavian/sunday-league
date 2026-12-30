@@ -1251,13 +1251,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
           aus der Entfernung niemand sah (`props.js` makeGoalFrame). Der Ball bleibt im Netz (`ball.js` catchInNet) statt bis zum Zaun zu fliegen.
        2. ✅ **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
           sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. Klarerer Regen übernommen (`LOOKS.rain`, Nutzer-OK 2026-12-30).
-       3. **Schnee: weiße Linien auf Weiß.** Gebaut 2026-12-30, Schalter `SNOW_PLAY` in `weather.js` aus, wartet auf den Nutzer: Linien und
+       3. ✅ **Schnee: weiße Linien auf Weiß.** Eingeschaltet (Nutzer-OK 2026-12-30, Schalter `SNOW_PLAY` in `weather.js`): Linien und
           Elfmeterpunkt sind freigeräumt (Streifen rund 0,8 m, Spielwert), der Ball ist orange. Quellen: „bei Schnee farbige Bälle“
           ([DFB-Durchführungsbestimmungen](https://www.dfb.de/fileadmin/_dfbdam/282942-Heft_05_Durchfuehrungsbestimmungen_20230201.pdf), § 36, gilt
           ab der 3. Liga, für untere Ligen übernommen), und die Linien müssen deutlich zu sehen sein (Regel 1). Mit Rasenheizung bleibt alles, wie es ist.
        4. ✅ **Mastschatten eingeschaltet** (Nutzer-OK 2026-12-30, Schalter `MASTS` in render/lighting.js). **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
           Schatten je Figur von den Masten, heller Platz, dunkles Drumherum. (M)
-       5. **Große leere Rasenflächen** (Großfeld, Stadion). Gebaut 2026-12-30, Schalter `THIN` in `textures.js` aus, wartet auf den Nutzer: dünnere,
+       5. ✅ **Große leere Rasenflächen** (Großfeld, Stadion). Eingeschaltet (Nutzer-OK 2026-12-30, Schalter `THIN` in `textures.js`): dünnere,
           stumpfe Flecken im Strafraum und weniger im Torraum, im Stadion halb so viele. Grundlage ist eine Messung über zehn Jahre
           ([Scientific Reports 2023](https://www.nature.com/articles/s41598-023-42562-8), Dichte im Herbst): Strafraum 3,98, Torraum 4,69,
           Vergleichsfläche 6,26, übriges Feld 6,20, Mitte 6,90. Mittelkreis und Laufwege bleiben deshalb, wie sie sind.
@@ -1421,8 +1421,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     c. **Entscheidungen mit Preis:** Gegenleistungen kosten Training, Ruhe oder Ansehen; manche Firma passt nicht zu den Fans; Konkurrenz am Ort.
     d. **Beziehung über Jahre:** Einladung zum Spiel, Sponsorenabend, Reaktion auf Ergebnisse, Empfehlung an andere Firmen.
     Einnahmen insgesamt wie heute (vorher und nachher je Liga messen), alle Zahlen Spielwerte.
-    **Stand 2026-12-30: a bis d gebaut, Schalter aus** (`TALK` in `sponsortalk.js`, `MEET` in `sponsormeet.js`, Oberfläche
-    `ui/clubhouse/sponsortalk.js`), wartet auf den Nutzerentscheid:
+    **Stand 2026-12-30: a bis d gebaut und eingeschaltet, Nutzer-OK** (`TALK` in `sponsortalk.js`, `MEET` in `sponsormeet.js`, Oberfläche
+    `ui/clubhouse/sponsortalk.js`):
     - Gespräch: zwei Argumente mit Belegen aus dem Verein (Stimmung, Platzierung, Zuschauer, gemeinsame Jahre), dann Vorschläge über Geld, Bonus,
       Laufzeit, feste Zusage und Konkurrenzschutz. Geduld sichtbar; wer überzieht, hört das letzte Wort oder verliert ihn.
     - Termine: drei vor dem ersten Spieltag, danach einer je Woche. Wege: Klinken putzen, Kneipe, ein Spieler mit passendem Beruf,
@@ -1439,7 +1439,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     c. **Gespräch mit dem Trainer:** Lage, Wünsche nach Spielern freigeben oder ablehnen, Vertrag verlängern, Rückendeckung vor der Presse.
     d. **Mitgliederversammlung** einmal im Jahr: Versprechen, Abstimmung, Vorstandsämter besetzen.
     e. **Spieltag auf der Tribüne:** Gäste und Sponsoren neben sich, kurze Entscheidungen in der Pause, kein Eingriff in die Taktik.
-    Stand 2026-12-30: a bis e gebaut, Schalter `DESK` (`career/desk.js`) aus, wartet auf den Nutzer.
+    Stand 2026-12-30: a bis e gebaut und eingeschaltet (Nutzer-OK, Schalter `DESK` in `career/desk.js`).
     - Zwei freie Abende je Woche (hergeleitet: Vorsitzende geben 40,4 Stunden im Monat an, Sportentwicklungsbericht), drei mit einem
       Organisationstalent als zweitem Vorsitz. 19 Anliegen, drei davon nur für Profivereine; liegen gebliebene haben Folgen.
     - Haushalt: vier Töpfe (Training, Mannschaft, Jugend, Gelände), ein Nachtrag je Saison. Trainervertrag läuft aus, wenn niemand redet.

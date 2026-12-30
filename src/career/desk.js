@@ -17,7 +17,7 @@ import { book } from './finances.js';
 import { isPresident } from './personal.js';
 
 export const DESK = {
-  on: false,
+  on: true,
   matters: true, // a
   budget: true, // b
   talk: true, // c

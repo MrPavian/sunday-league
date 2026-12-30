@@ -32,7 +32,7 @@ export const GROUND = {
 };
 // Spielen im Schnee: Die Linien sind freigeräumt (strip m halbe Breite, etwa eine Schneeschippe, Spielwert) und der Ball ist farbig. Der DFB
 // verlangt „bei Schnee farbige Bälle“ (Durchführungsbestimmungen § 36), und die Linien müssen deutlich zu sehen sein (Regel 1).
-export const SNOW_PLAY = { on: false, strip: 0.4, ball: [1, 0.4, 0.06] };
+export const SNOW_PLAY = { on: true, strip: 0.4, ball: [1, 0.4, 0.06] };
 const SNOW_PRINT = 0x7c8899; // festgetretener Schnee: grau-bläulich, dunkler als die Decke
 
 // Aufbau/Abbau je Sekunde (Anteil von 0…1).

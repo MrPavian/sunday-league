@@ -17,7 +17,7 @@ import { adjustRel, bossOf, goalText, onTable, signContract, standing, TERM_MUL,
 import { BRANCHE_WISHES, newWish, WISHES, wishKindFor, wishLabel } from './sponsorwish.js';
 
 export const TALK = {
-  on: false,
+  on: true,
   room: { treu: 0.07, ehrgeizig: 0.09, knauserig: 0.13, grosszuegig: 0.11 }, // so viel mehr als sein erstes Angebot ist höchstens drin
   luck: 0.05, // ± je Angebot
   standing: 0.1, // wie gut der Verein dasteht (sponsors.js standing)
