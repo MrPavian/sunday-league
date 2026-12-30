@@ -1,6 +1,7 @@
 import { hypot, hypot3 } from '../core/math.js';
 import { SURFACES } from './surfaces.js';
 import { endWallX } from './players.js';
+import { NET_DEPTH } from './pitch.js';
 import { gamePuddles, groundNoise, inPuddle, roughness, TURF } from './ground.js';
 export const WIND_ACCEL = 1.2;
 
@@ -187,6 +188,14 @@ export function stepBall(ball, pitch, dt) {
       event = { type: 'out', line: 'end', x: pos.x, z: pos.z };
   }
 
+  // Tornetz: Ein Ball, der über die Linie ins Tor geht, bleibt im Netz hängen und fällt herunter – vorher flog er hindurch bis zum
+  // Zaun (Nutzerfund 2026-12-30). In der Halle übernimmt das die Nische (unten). Die Vorausschau (flightPath, noNet) rechnet wie bisher
+  // ohne Netz: Nur so bleiben alle Spiele bitgleich.
+  if (lines && !ball.noNet && pitch.goalType === 'frame' && (event?.type === 'goal' || ball.inNet)) {
+    ball.inNet = Math.abs(pos.x) > hl;
+    if (ball.inNet) catchInNet(pos, vel, hl + NET_DEPTH - BALL_RADIUS, pitch.goalHalfWidth - BALL_RADIUS, pitch.goalHeight - BALL_RADIUS);
+  }
+
   // Begrenzung: bei 'walls' die Autos/Wände, bei 'lines' der Zaun ums Feld.
   const zMax = (lines ? (pitch.fenceZ ?? pitch.halfWidth + 3) : pitch.halfWidth) - BALL_RADIUS;
   if (Math.abs(pos.z) > zMax) {
@@ -263,6 +272,25 @@ export function rollStopTime(v0, surface) {
 export function rollSpeedFor(d, vEnd, surface) {
   const c = surface?.passDecel ? surface.passDecel / ROLL_DRAG : rollC(surface);
   return Math.sqrt((vEnd * vEnd + c) * Math.exp(2 * ROLL_DRAG * d) - c);
+}
+
+// Tornetz von innen: gibt nach, der Ball verliert fast alles Tempo (Rückprall wie am Fangnetz der Halle, Spielwerte).
+function catchInNet(pos, vel, x, z, y) {
+  if (Math.abs(pos.x) > x) {
+    pos.x = Math.sign(pos.x) * x;
+    vel.x *= -0.06;
+    vel.y *= 0.25;
+    vel.z *= 0.4;
+  }
+  if (Math.abs(pos.z) > z) {
+    pos.z = Math.sign(pos.z) * z;
+    vel.z *= -0.06;
+    vel.x *= 0.4;
+  }
+  if (pos.y > y) {
+    pos.y = y;
+    vel.y = Math.min(0, vel.y);
+  }
 }
 
 // Fangnetz hinter dem Tor (nur Hallen mit pitch.catchNet): x-Betrag der Netzfläche in der Höhe des Balls, sonst null.
@@ -350,7 +378,7 @@ export function flightPath(m, T = 2.5, dt = 1 / 30) {
   const b = m.ball;
   const memo = FLIGHT_MEMO.get(m);
   if (memo && memo.time === m.time && memo.vx === b.vel.x && memo.vy === b.vel.y && memo.vz === b.vel.z && memo.px === b.pos.x) return memo.path;
-  const c = { pos: { ...b.pos }, vel: { ...b.vel }, spin: b.spin ?? null, flutter: null, holder: null, lastVel: null, spinFresh: true, noBumps: true };
+  const c = { pos: { ...b.pos }, vel: { ...b.vel }, spin: b.spin ?? null, flutter: null, holder: null, lastVel: null, spinFresh: true, noBumps: true, noNet: true };
   const pts = [];
   const n = Math.floor(T / dt + 1e-9);
   const path = {

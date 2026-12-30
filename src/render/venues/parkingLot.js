@@ -19,12 +19,17 @@ export function buildParkingLot(root, pitch, rng, scene) {
     root.add(box(0.3, 0.14, LOT_D, 0xa8a59c, s * (LOT_W / 2), 0.07, 0));
   }
 
-  // Parkende Autos entlang der Längsseiten (Stoßstangen = Spielfeldrand)
+  // Randsteine vor den Parkbuchten: genau dort prallt der Ball ab (pitch.halfWidth). Vorher war zwischen den Autos nichts zu sehen, wogegen
+  // er stieß (Nutzerfund 2026-12-30). Steine von 1 m, abwechselnd etwas heller; Höhe 12 cm (Spielwert, üblicher Hochbord 10–15 cm).
+  for (const side of [-1, 1])
+    for (let i = 0, n = Math.round(pitch.wallX * 2), w = (pitch.wallX * 2) / n; i < n; i++)
+      root.add(box(w - 0.03, 0.12, 0.15, i % 2 ? 0xc4c1b6 : 0xaeaba1, -pitch.wallX + (i + 0.5) * w, 0.06, side * (pitch.halfWidth + 0.075)));
+
+  // Parkende Autos entlang der Längsseiten: jede Bucht besetzt, Stoßstange knapp hinter dem Randstein
   for (const side of [-1, 1]) {
     for (let x = -17.6; x <= 17.6; x += 3.2) {
-      if (rng.chance(0.18)) continue;
       const car = makeCar(rng);
-      car.position.set(x + rng.range(-0.15, 0.15), 0, side * (pitch.halfWidth + 2.1 + rng.range(0.1, 0.4)));
+      car.position.set(x + rng.range(-0.15, 0.15), 0, side * (pitch.halfWidth + 0.3 + car.userData.length / 2 + rng.range(0, 0.2)));
       car.rotation.y = (side > 0 ? Math.PI : 0) + rng.range(-0.05, 0.05);
       root.add(car);
     }

@@ -1246,8 +1246,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     a. **Bestandsaufnahme:** Bilder von jedem Platz bei Tag, Abend, Flutlicht, Regen und Schnee, aus jeder Kamera; je Platz Mängelliste
        (flache Flächen, leere Ränder, Tore und Netze, Linien, Bäume, Häuser, Zuschauer, Übergänge) und Rechenzeit.
        **Gemacht 2026-12-30** (120 Bilder, alle zehn Plätze bei Tag, Abend, Regen, Schnee; Mitte, Tor, Ecke). Nach Wirkung je Aufwand:
-       1. **Tornetze fehlen** auf Rasen-, Sport- und Großfeld und im Stadion: Die Schnüre sind 2 cm dünn und aus der Entfernung schmaler als ein
-          Bildpunkt (`props.js` makeGoalFrame). In der Halle sieht man das Fangnetz, weil es eine durchscheinende Fläche mit Maschen ist. (S)
+       1. ✅ **Tornetze** (Nutzerwunsch 2026-12-30): an jedem richtigen Tor eine durchscheinende Fläche mit Maschen statt 2 cm dünner Schnüre, die
+          aus der Entfernung niemand sah (`props.js` makeGoalFrame). Der Ball bleibt im Netz (`ball.js` catchInNet) statt bis zum Zaun zu fliegen.
        2. **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
           sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. (S)
        3. **Schnee: weiße Linien auf Weiß.** Echt: farbige oder freigeräumte Linien und ein farbiger Ball. (S)
@@ -1256,6 +1256,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        5. **Große leere Rasenflächen** (Großfeld, Stadion): außer vor den Toren keine Abnutzung; Mittelkreis, Elfmeterpunkt und Laufwege. (S)
        6. **Dünne Linien reißen** auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt): Linien nie schmaler als ein Bildpunkt. (S)
        7. **Kleine Plätze:** Parkplatz am Abend mit schwarzen Flecken, Asche sehr kräftig orange. (S)
+          ✅ Parkplatz: Randsteine vor den Parkbuchten, wo der Ball abprallt, und jede Bucht besetzt (Nutzerfund 2026-12-30).
        Halle und Hinterhof sehen schon gut aus.
     b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.

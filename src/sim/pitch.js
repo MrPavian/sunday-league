@@ -146,6 +146,7 @@ export const STADIUM = { ...BIG_PITCH, id: 'stadion', base: 'grossfeld', name: t
 export const BIG_PITCH_STANDS = { ...BIG_PITCH, id: 'grossfeld_tribuene', base: 'grossfeld', extraStand: true };
 export const BUND_PITCHES = { stadion: STADIUM, grossfeld_tribuene: BIG_PITCH_STANDS };
 
+export const NET_DEPTH = 1.2; // Tiefe der Tornetze auf den Plätzen mit Auslinie (m, Spielwert; Darstellung und Ball nehmen dasselbe Maß)
 const HALL_GOAL_DEPTH = 1.0;
 export const HALL = {
   goalDepth: HALL_GOAL_DEPTH,
