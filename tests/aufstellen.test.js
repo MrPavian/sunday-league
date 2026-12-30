@@ -130,6 +130,7 @@ describe('Aufstellen bei Standards', () => {
       expect(secs).toBeLessThan(2.5 + LINEUP.max);
       for (const p of m.players) expect(dist2d(p.pos, old.m.players.find((q) => q.id === p.id).pos), p.id).toBeLessThan(0.02);
       expect(dist2d(m.ball.pos, { x: 0, z: 0 })).toBeLessThan(0.02);
+      expect(m.log.poss).toEqual(old.m.log.poss); // Ballbesitz-Statistik wie ohne Zurücktraben (Anstoß beginnt in der Mitte, nicht am Tor)
     });
 
   it('Schalter aus: wie vorher, der Schütze steht sofort am Ball', () => {
