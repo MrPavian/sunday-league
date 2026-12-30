@@ -9,8 +9,8 @@ import { dist2d } from '../src/core/math.js';
 
 // Aufstellen bei Standards (sim/lineup.js, Nutzerfund 2026-12-30): Alle gehen an ihren Platz, erst dann beginnt die Pause vor der Ausführung.
 const DT = 1 / 60;
-const was = LINEUP.on;
-afterEach(() => (LINEUP.on = was));
+const was = LINEUP.on, wasGoal = LINEUP.goal;
+afterEach(() => ((LINEUP.on = was), (LINEUP.goal = wasGoal)));
 
 function match(venue, seed, secs = 12) {
   const m = createMatch({ seed, pitch: PITCHES[venue], human: false });
@@ -100,6 +100,37 @@ describe('Aufstellen bei Standards', () => {
     }
     expect(shot?.playerId).toBe(neu.id);
   });
+
+  // Tor schießen: Ball kurz vor die Linie legen und hineinrollen lassen, dann bis zum Anstoß spielen.
+  function toKickoff(venue) {
+    const m = match(venue, 5), s = attackDir(m, 0), p = m.players.find((q) => q.team === 0 && q.role === 'fwd') ?? m.players.find((q) => q.team === 0 && q.role !== 'gk');
+    Object.assign(m.ball, { holder: null, lastTouch: p.id });
+    Object.assign(m.ball.pos, { x: s * (m.pitch.halfLength - 0.3), y: 0.11, z: 0 });
+    Object.assign(m.ball.vel, { x: s * 12, y: 0, z: 0 });
+    (m.touchFrom = { id: p.id, x: s * (m.pitch.halfLength - 3), z: 0 }), (m.lastTouchTeam = 0);
+    let last = new Map(), jump = 0, n = 0;
+    while (!(m.phase === 'setpiece' && m.setPiece.type === 'kickoff' && (!m.setPiece.lineup || m.setPiece.lineup.done)) && n++ < 60 * 25) {
+      last = new Map(m.players.map((q) => [q.id, { ...q.pos }]));
+      stepMatch(m, undefined, DT);
+      for (const q of m.players) if (last.has(q.id)) jump = Math.max(jump, dist2d(q.pos, last.get(q.id)));
+    }
+    return { m, jump, secs: n * DT };
+  }
+  for (const venue of ['grossfeld', 'park'])
+    it(`${venue}, nach einem Tor: alle traben zurück, niemand springt, danach steht jeder wie beim Anstoß sonst auch`, () => {
+      LINEUP.on = true;
+      LINEUP.goal = false;
+      const old = toKickoff(venue);
+      expect(old.m.score).toEqual([1, 0]);
+      expect(old.jump).toBeGreaterThan(3); // so war es: mit einem Schlag an der Mittellinie
+      LINEUP.goal = true;
+      const { m, jump, secs } = toKickoff(venue);
+      expect(m.score).toEqual([1, 0]);
+      expect(jump).toBeLessThan(0.2);
+      expect(secs).toBeLessThan(2.5 + LINEUP.max);
+      for (const p of m.players) expect(dist2d(p.pos, old.m.players.find((q) => q.id === p.id).pos), p.id).toBeLessThan(0.02);
+      expect(dist2d(m.ball.pos, { x: 0, z: 0 })).toBeLessThan(0.02);
+    });
 
   it('Schalter aus: wie vorher, der Schütze steht sofort am Ball', () => {
     LINEUP.on = false;

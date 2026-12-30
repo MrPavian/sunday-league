@@ -3,15 +3,17 @@
 // Vorher standen Schütze, Einwerfer und Mauer mit dem Pfiff im selben Schritt an ihrem Platz (gemessen: Einwerfer im Mittel 8–10 m, Mauer 12 m
 // versetzt), alle anderen blieben mitten im Lauf stehen, und 1–1,3 s später ging es weiter.
 //   walk – jeder läuft an seinen Platz, der Ball rollt zum Punkt; erst wenn alle stehen, beginnt die Pause vor der Ausführung. Die Spieluhr
-//          steht dabei (match.js: Phase „setpiece“), das Spiel verliert also keine Zeit. Anstoß wie vorher.
+//          steht dabei (match.js: Phase „setpiece“), das Spiel verliert also keine Zeit.
+//   goal – dasselbe beim Anstoß nach einem Tor: Alle traben zurück, statt schlagartig an der Mittellinie zu stehen. Anstoß zu Beginn der
+//          Halbzeiten wie vorher.
 //   box  – Freistoß mit Mauer: Angreifer stellen sich auf der Höhe der letzten Linie auf, jedem steht ein Verteidiger gegenüber.
-// Alle Zahlen Spielwerte: pace m/s so schnell geht er mindestens, time s so lange soll es dauern, top m/s Höchsttempo für weite Wege, acc m/s²,
+// Alle Zahlen Spielwerte: pace m/s so schnell geht er mindestens, time s so lange soll es dauern, top m/s Höchsttempo für weite Wege, back wie time, aber nach einem Tor, acc m/s²,
 // roll s Auslaufen beim Pfiff, ball m/s so schnell rollt der Ball zurück, max s längste Dauer (der Torwart braucht bei der letzten Ecke 15 s bis nach vorn). men: Angreifer je Spielform, backs: so viele
 // davon sind die kopfballstärksten Verteidiger (Großfeld, wie bei der Ecke), pick s hebt der Einwerfer den Ball auf, der ahead m vor ihm liegt, room m Abstand unterwegs, z: m seitlich zur Mitte (+ = Seite, auf der der Ball nicht liegt).
 import { clamp, dist2d } from '../core/math.js';
 import { attackDir } from './players.js';
 
-export const LINEUP = { on: true, walk: true, box: true, pace: 3.2, time: 2.4, top: 7, acc: 7, roll: 0.35, ball: 9, max: 16,
+export const LINEUP = { on: true, walk: true, box: true, goal: false, pace: 3.2, time: 2.4, top: 7, back: 7, acc: 7, roll: 0.35, ball: 9, max: 16,
   men: { 5: 1, 7: 2, 9: 3, 11: 5 }, backs: 2, z: [5, 9, -5, 12, -9], deep: 16.5, near: 6, pick: 0.7, ahead: 0.42, room: 0.8 };
 
 // So lange dauert es mindestens, wenn der Schütze Anlauf nimmt (s): Zeit, vom Ball zurückzugehen (render/player/runup.js).
@@ -24,7 +26,7 @@ const inside = (pitch, p) => {
 
 // Vor dem Umstellen: merken, wo jeder und der Ball gerade ist; wer läuft, läuft noch aus.
 export function beforeLineup(m, type) {
-  if (!LINEUP.on || !LINEUP.walk || type === 'kickoff') return null;
+  if (!LINEUP.on || !LINEUP.walk || (type === 'kickoff' && !(LINEUP.goal && m.phase === 'goal'))) return null;
   const was = { ball: { ...m.ball.pos }, men: m.players.map((p) => ({ id: p.id, x: p.pos.x, z: p.pos.z, vx: p.vel.x, vz: p.vel.z })) };
   for (const p of m.players) {
     if (p.state !== 'normal') continue;
@@ -37,13 +39,13 @@ export function beforeLineup(m, type) {
 // Nach dem Umstellen: alle zurück an die alte Stelle, der neue Platz ist das Ziel.
 export function startLineup(m, was) {
   if (!was) return;
-  const { ball } = m, men = [];
+  const { ball } = m, men = [], time = m.setPiece.type === 'kickoff' ? LINEUP.back : LINEUP.time;
   for (const w of was.men) {
     const p = m.players.find((q) => q.id === w.id);
     if (!p) continue;
     const d = Math.hypot(p.pos.x - w.x, p.pos.z - w.z);
     if (d < 0.1) continue;
-    men.push({ id: p.id, x: p.pos.x, z: p.pos.z, fx: p.facing.x, fz: p.facing.z, d, v: Math.min(LINEUP.top, Math.max(LINEUP.pace, d / LINEUP.time)) });
+    men.push({ id: p.id, x: p.pos.x, z: p.pos.z, fx: p.facing.x, fz: p.facing.z, d, v: Math.min(LINEUP.top, Math.max(LINEUP.pace, d / time)) });
     (p.pos.x = w.x), (p.pos.z = w.z), (p.vel.x = w.vx), (p.vel.z = w.vz);
   }
   // Der Schütze geht gleich an den Anfang seines Anlaufs (Ansicht), der Einwerfer hebt den Ball auf (up 0 → 1): Der liegt so lange vor ihm.
