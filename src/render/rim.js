@@ -7,7 +7,7 @@
 import { bandeX } from '../sim/shelter.js';
 import { minute90 } from '../sim/minute.js';
 
-export const RIM = { on: false };
+export const RIM = { on: true };
 
 // Spiele ohne Karriere: Liga aus der Platzgröße geschätzt (wie sim/benchcrew.js), mit Ausbau und im Stadion höher.
 const LEVEL_OF = { 5: 2, 7: 4, 9: 6, 11: 9 };

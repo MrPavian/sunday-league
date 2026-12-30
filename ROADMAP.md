@@ -1276,11 +1276,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
        und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
-       Bildtakt gebaut 2026-12-30, Schalter `PACE` in `render/pace.js` aus, wartet auf den Nutzer: im Spiel höchstens jedes zweite Bild auf
+       Bildtakt ✅ gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `PACE` in `render/pace.js`: im Spiel höchstens jedes zweite Bild auf
        120-Hz-Handys (60 Bilder, so viele Schritte rechnet die Simulation), im Menü und Vereinsheim 30, bei offener Wechseltafel 20. Im Browser
        gezählt (60 Hz): Spiel 60 wie bisher, Menü 60 → 30, Spielzeit unverändert. Offen: Messung von Akku und Wärme auf dem Nutzer-Gerät.
-    d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). Gebaut 2026-12-30, Schalter `PIXEL` in `ui/ds.js` aus, wartet auf den
-       Nutzer: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
+    d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). ✅ Gebaut 2026-12-30,
+       eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `PIXEL` in `ui/ds.js`: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
        Schiedsrichter, Verträgen, Sperren, Verletzungen und Fitness, dazu statt ★ ✓ ✗ ✕ ⇄ ✚ ⚠ ➜ und der Bildzeichen (Anstecknadel, Glühbirne, Ball). `sign()`
        liefert ausgeschaltet das alte Zeichen; Sterne und Haken haben Text für Vorleseprogramme. Geprüft: Handy hoch und quer, kleines Handy,
        Desktop, ohne Überbreite. [game-icons.net](https://game-icons.net/) nicht übernommen (anderer Stil, Namensnennung nötig).
@@ -1298,7 +1298,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     a. **Kamera „nah / normal / weit“** ✅ 2026-12-30 als Einstellung (Spiel → Abstand der Kamera), für Handy und Tablet, Vorgabe überall normal.
        Weit zeigt auf dem Großfeld quer am Tablet (1280 × 800) 36,7 m statt 26,8 m Breite, so viel wie das Handy quer (gemessen im Browser);
        Zeichenaufrufe und Dreiecke bleiben gleich (108 Aufrufe, rund 51.000 Dreiecke). Weit als Vorgabe auf großen Bildschirmen quer:
-       Schalter `WIDE` in `ui/prefs.js`, aus, wartet auf den Nutzer.
+       ✅ eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `WIDE` in `ui/prefs.js`.
     b. **„Heute“** ✅ 2026-12-30: auf Tablets quer steht die Spielkarte neben dem Raum, der Anpfiff-Knopf verdeckt keine Angaben mehr.
     c. **Kleinigkeiten** ✅: Hinweis heißt „Quer halten“, der Titel auf dem Turnierplakat steht immer auf Blau; Tore und Punkte in der Tabelle
        (2026-12-25).
@@ -1370,7 +1370,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ausbalanciert werden muss: verschiedene Parks, Fußballkäfig im Sportpark (mit Bande), verschiedene Parkplätze (Supermarkt,
     Werksgelände, Parkdeck), verschiedene Sportplätze (Dorf, Stadtrand, Schule, Industriegebiet, am Deich, am Waldrand), Asche- und
     Kunstrasenplätze. Jeder Verein bekommt fest seinen Platz, passend zu Ort und Liga; Auswärtsspiele sehen dadurch verschieden aus.
-    **Gebaut 2026-12-30, Schalter `GROUNDS` in `render/venues/looks.js` aus, wartet auf den Nutzer.** 18 Umgebungen auf den vorhandenen Maßen
+    ✅ **Gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `GROUNDS` in `render/venues/looks.js`.** 18 Umgebungen auf den vorhandenen Maßen
     (Tore, Wände, Unterstände und Spielregeln unverändert, nur Darstellung): Hinterhof → Fußballkäfig, Klinkerhof, Plattenbau; Parkplatz →
     Supermarkt, Werkhof, Parkdeck; Park → Fluss, Spielplatz, Schlosspark; Asche → Zeche (schwarze Asche), Kleingärten, Bahndamm; Rasen-, Sport-
     und Großplatz → Wald, Dorf, Werk, Deich, Schule, Siedlung, dazu fünf Mähmuster und drei Farbtöne. Jeder Gegner hat fest seinen Platz, passend
@@ -1402,7 +1402,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Tribünenplatz zwei, weil die Leute am Rand dort richtige Körper haben und das Publikum flach ist), Grafik-Budget je Platz bleibt,
        auf schwachen Handys weniger Leute. Niemand steht im Weg: Abstand zu Assistenten, Aufwärmbahnen, Bänken und Werbebanden prüfen.
     Nimmt die offenen Balljungen aus 57 (Teil 4) und 74 i auf.
-    **2026-12-30 gebaut, Schalter `RIM` aus (Nutzer entscheidet)** – `src/render/rim.js` (wer, wo, was; ohne three.js), `rimGear.js` (Kamera,
+    ✅ **2026-12-30 gebaut, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `RIM`** – `src/render/rim.js` (wer, wo, was; ohne three.js), `rimGear.js` (Kamera,
     Hocker, Trage, Tisch), Figuren in `crowd.js`, `tests/rim.test.js`. Je Liga: ab Kreisklasse 2 Ordner, ab Oberliga 4 Ordner, 4 Balljungen,
     2 Sanitäter, ab Regionalliga 1 Kamera und 2 Fotografen, ab 3. Liga 8 Ordner, 8 Balljungen, 4 Sanitäter, 3 Kameras, 4 Fotografen (1. Liga 6),
     Moderator und 2 Kommentatoren; beim Derby 2 Ordner mehr, ab Regionalliga dazu 2 Polizisten. Nur 2 Ordner und 8 Balljungen sind belegt
@@ -1503,14 +1503,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        oberen Ligen bezahlt). Sie zeigen vor einer Entscheidung die Folgen genauer und nehmen einzelne Termine ab.
     Wie oft solche Runden tagen: keine belastbare Quelle gefunden (Suche 2026-12-30); die Abstände werden Spielwerte.
     Reihenfolge (Vorschlag): a mit b, dann d, c, e; jeder Teil mit eigenem Schalter, gemessen wie 84.
-    **Stand 2026-12-30: a bis e gebaut, Schalter aus** (`DESK.council`, `safety`, `plan`, `experts` in `career/desk.js`; `councils.js`,
-    `futureplan.js`, `experts.js`), wartet auf den Nutzer.
+    ✅ **a bis e gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“)** (`DESK.council`, `safety`, `plan`, `experts` in `career/desk.js`; `councils.js`,
+    `futureplan.js`, `experts.js`).
     - Gemessen (5 Karrieren × 2 Jahre, Liga 1, 4, 8, 11): Kluge Beschlüsse heben die Entwicklung der Ersten um 4 bis 5 Prozentpunkte und den
       Kader um gut einen Spieler; dafür bleiben am Schreibtisch 11 bis 23 Prozentpunkte mehr Anliegen liegen. Wer Runden ausfallen lässt,
       verliert Rückhalt (−2 bis −9) und Trainerlaune (−4 bis −10). Geld nahezu gleich.
     - Zukunftsplan: 70 bis 80 % der Etappen geschafft. Beraterteam: weniger bleibt liegen (Liga 4: 10 → 6 %), sonst neutral.
 87. **Echte Preise im ganzen Verein** (L, Nutzerwunsch 2026-12-30 „Die Preise müssen angeglichen werden“; Entscheidung: „Ja, echte Ausbau-Preise mit
-    Zuschüssen und höhere Einnahmen bauen“). ✅ Gebaut 2026-12-30, Schalter `ETAT` (`career/etat.js`) aus, wartet auf den Nutzer.
+    Zuschüssen und höhere Einnahmen bauen“). ✅ Gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“),
+    Schalter `ETAT` (`career/etat.js`).
     - **Ausbau:** Jeder Ausbau bis zur Oberliga hat seine echten Baukosten. Sportanlagen fördert der Landessportbund mit 30 % (höchstens
       100.000 €), den Rest trägt die Gemeinde, der Verein zahlt 25 % (große Anlagen 3 bis 20 %, Geräte 70 %). Theke, Bus, Büro und Laden zahlt er
       allein. Beispiele: Duschen 6.000 € (Verein 1.500 €), Flutlicht 44.500 € (11.125 €), Kunstrasen 650.000 € (65.000 €), Ausbau für die Regionalliga
@@ -1540,8 +1541,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     - Tests dafür angepasst (Nutzer-OK 2026-12-30), 20 Dateien: 12 warten das Aufstellen ab
       (`tests/aufgestellt.js`), 6 brauchen ein anderes Spiel, `abspiel` lässt weitergespielte Bälle weg, `gegendruck` nimmt zwei Spiele statt
       eins; dazu neue Vergleichsspiele (`golden`). Keine Schwelle gelockert, nur beim Hinlaufen zum Elfmeter gilt Sprinttempo (9 m/s).
-    - **Nach einem Tor** (Stand 2026-12-30): alle traben zurück, der Ball rollt zum Anstoßpunkt, Schalter `LINEUP.goal` aus, wartet auf den
-      Nutzer. Vorher stand jeder mit einem Schlag an der Mittellinie (Sprung bis 79 m). Dauert je Tor etwa 11 s auf dem Großfeld (Wege bis
+    - **Nach einem Tor** (Stand 2026-12-30): alle traben zurück, der Ball rollt zum Anstoßpunkt, ✅ eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“),
+      Schalter `LINEUP.goal`. Vorher stand jeder mit einem Schlag an der Mittellinie (Sprung bis 79 m). Dauert je Tor etwa 11 s auf dem Großfeld (Wege bis
       63 m, höchstens 7 m/s) und 6 s im Park; die Spieluhr steht dabei, am Ende steht jeder wie bisher.
 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben

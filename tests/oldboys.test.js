@@ -1,7 +1,7 @@
 // Alte Herren (src/career/oldboys.js): Gründung, Kader, Termine, Ergebnisse, Übergänge, alte Spielstände, Speichern/Laden.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createCareer, finishRound, getPool, humanClub, migrateCareer, nextSeason, playerOf, startWeek, takenIndices } from '../src/career/career.js';
-import { acceptOffer, AGE_MIN, candidates, declineOffer, found, foundCheck, FOUND_COST, moveFromFirst, nextGame, oh, ohTable, OH_ROUNDS, pendingGame, playDueSync, SIM, targetSize } from '../src/career/oldboys.js';
+import { acceptOffer, AGE_MIN, candidates, declineOffer, found, foundCheck, foundCost, moveFromFirst, nextGame, oh, ohTable, OH_ROUNDS, pendingGame, playDueSync, SIM, targetSize } from '../src/career/oldboys.js';
 import * as oldboys from '../src/career/oldboys.js';
 import { OLDBOYS_EVENTS } from '../src/career/oldboysevents.js';
 import { FEATURES } from '../src/career/hooks.js';
@@ -22,7 +22,7 @@ const olds = (c, n, from = 0) => {
 const withAlumni = (seed = 3, n = 5) => {
   const c = createCareer({ seed });
   for (const idx of olds(c, n)) c.alumni.push({ idx, name: playerOf(c, idx).name, age: playerOf(c, idx).age, apps: 30, goals: 5, season: 1, role: 'Ehrenmitglied' });
-  c.cash = 300;
+  c.cash = 600;
   return c;
 };
 const clone = (c) => migrateCareer(JSON.parse(JSON.stringify(c)));
@@ -47,7 +47,7 @@ describe('Alte Herren: Gründung', () => {
     const alumni = c.alumni.map((a) => a.idx);
     expect(found(c)).toBe(true);
     const o = oh(c);
-    expect(c.cash).toBe(cash - FOUND_COST);
+    expect(c.cash).toBe(cash - foundCost());
     expect(o.squad.length).toBe(targetSize(c));
     expect(alumni.every((i) => o.squad.includes(i))).toBe(true);
     expect(o.squad.every((i) => playerOf(c, i).age >= AGE_MIN)).toBe(true);
