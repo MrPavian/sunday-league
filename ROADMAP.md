@@ -1359,7 +1359,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ausbalanciert werden muss: verschiedene Parks, Fußballkäfig im Sportpark (mit Bande), verschiedene Parkplätze (Supermarkt,
     Werksgelände, Parkdeck), verschiedene Sportplätze (Dorf, Stadtrand, Schule, Industriegebiet, am Deich, am Waldrand), Asche- und
     Kunstrasenplätze. Jeder Verein bekommt fest seinen Platz, passend zu Ort und Liga; Auswärtsspiele sehen dadurch verschieden aus.
-    Zu klären: Anzahl der Varianten, ob der Käfig eigene Maße bekommt (dann neu eichen).
+    **Gebaut 2026-12-30, Schalter `GROUNDS` in `render/venues/looks.js` aus, wartet auf den Nutzer.** 18 Umgebungen auf den vorhandenen Maßen
+    (Tore, Wände, Unterstände und Spielregeln unverändert, nur Darstellung): Hinterhof → Fußballkäfig, Klinkerhof, Plattenbau; Parkplatz →
+    Supermarkt, Werkhof, Parkdeck; Park → Fluss, Spielplatz, Schlosspark; Asche → Zeche (schwarze Asche), Kleingärten, Bahndamm; Rasen-, Sport-
+    und Großplatz → Wald, Dorf, Werk, Deich, Schule, Siedlung, dazu fünf Mähmuster und drei Farbtöne. Jeder Gegner hat fest seinen Platz, passend
+    zum Namen (Hafen → Werk, Ufer → Deich), im Pokal denselben wie in der Liga; am Vereinsheim steht sein Name. Ab der Oberliga keine Dorf-, Deich-
+    und Schulplätze. Der eigene Platz und Testspiele bleiben, wie sie sind. Der Käfig nutzt die Maße des Hinterhofs, also keine neue Eichung.
+    Zuordnung, Maße und Farben: Spielwerte. Je Seite ein Mesh mit Farben in den Ecken, Draw Calls nicht mehr als vorher.
+    Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. Offen: Kunstrasen (rollt anders, bräuchte eigene Ballwerte mit Quelle und Messung),
+    eigene Platznamen in der Vorschau, Platz des eigenen Vereins wählbar.
 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
     Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.
     **Gibt es schon:** Ordner nur beim Fan in der Halle, Polizei nur nach der Lärmbeschwerde (`incidents.js`); Betreuerstab auf der Bank
