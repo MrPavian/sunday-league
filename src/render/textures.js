@@ -47,13 +47,14 @@ export function makeAsphaltTexture(rng, { width, depth, texelsPerMeter = 12 }) {
     data[i + 2] = data[i + 2] * (1 - a) + b * a;
   };
 
-  // Ausgebesserte Flicken (dunkler, rechteckig)
+  // Ausgebesserte Flicken (dunkler, rechteckig), so viel dunkler wie vor dem Aufhellen des Asphalts (62 zu 78, jetzt 79 zu 100);
+  // unter Laternenlicht waren sie sonst schwarze Rechtecke. Das Korn des Asphalts bleibt sichtbar.
   for (let k = 0; k < 14; k++) {
     const px = rng.int(0, W - 40);
     const py = rng.int(0, H - 30);
     const w = rng.int(12, 40);
     const h = rng.int(8, 28);
-    for (let y = py; y < py + h; y++) for (let x = px; x < px + w; x++) put(x, y, 58, 60, 64, 0.8);
+    for (let y = py; y < py + h; y++) for (let x = px; x < px + w; x++) put(x, y, 68, 70, 74, 0.65);
   }
   // Ölflecken
   for (let k = 0; k < 18; k++) {

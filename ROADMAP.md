@@ -1249,7 +1249,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        1. ✅ **Tornetze** (Nutzerwunsch 2026-12-30): an jedem richtigen Tor eine durchscheinende Fläche mit Maschen statt 2 cm dünner Schnüre, die
           aus der Entfernung niemand sah (`props.js` makeGoalFrame). Der Ball bleibt im Netz (`ball.js` catchInNet) statt bis zum Zaun zu fliegen.
        2. **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
-          sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. (S)
+          sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. (S) Klarerer Regen als Bild vorbereitet, Nutzer fragen.
        3. **Schnee: weiße Linien auf Weiß.** Echt wohl farbige oder
           freigeräumte Linien und ein farbiger Ball, aber dazu fand sich keine Regelquelle (Suche 2026-12-30) – offen. (S)
        4. 🔧 **Mastschatten gebaut, Schalter `MASTS` (render/lighting.js) aus, wartet auf den Nutzer.** **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
@@ -1257,7 +1257,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        5. **Große leere Rasenflächen** (Großfeld, Stadion): außer vor den Toren keine Abnutzung; Mittelkreis, Elfmeterpunkt und Laufwege. (S)
        6. ✅ **Dünne Linien rissen** auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt): in der Tiefe zwei
           Bodenpunkte stärker gezeichnet (`textures.js` painter, deep), 2026-12-30.
-       7. **Kleine Plätze:** Parkplatz am Abend mit schwarzen Flecken, Asche sehr kräftig orange. (S)
+       7. **Kleine Plätze:** ✅ Parkplatz am Abend mit schwarzen Flecken (Flicken an den 2026-11-04 aufgehellten Asphalt angepasst, 2026-12-30).
+          Offen: Asche sehr kräftig orange – matteres Rotbraun als Bild vorbereitet, Nutzer fragen. (S)
           ✅ Parkplatz: Randsteine vor den Parkbuchten, wo der Ball abprallt, und jede Bucht besetzt (Nutzerfund 2026-12-30).
        Halle und Hinterhof sehen schon gut aus.
     b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
