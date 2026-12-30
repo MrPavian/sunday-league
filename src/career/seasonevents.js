@@ -5,6 +5,7 @@
 // Wirkungsgrößen wie bei den vorhandenen Ereignissen: Stimmung ±0,03 … 0,15, Tagesform ±0,1 … 0,5,
 // Kasse ±15 … 150 €, Absage 1 Woche, „angefressen" 1–3 Wochen.
 import { tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { humanClub, playerOf, table } from './career.js';
 import { maxLevel } from './clubs.js';
 import { edges, zones } from './realleagues.js';
@@ -301,21 +302,21 @@ export const SEASON_EVENTS = {
       const list = squad(c).filter((i) => playerOf(c, i).age >= 20 && playerOf(c, i).age <= 40);
       return list.length ? { s: rng.pick(list) } : null;
     },
-    text: (c, ctx) => tr(`${first(c, ctx.s)} will den Trainerschein machen, die C-Lizenz. Der Lehrgang kostet 120 €. Er fragt, ob der Verein was dazugibt.`, `${first(c, ctx.s)} wants to take his coaching badge, the C licence. The course costs €120. He asks whether the club will chip in.`),
+    text: (c, ctx) => tr(`${first(c, ctx.s)} will den Trainerschein machen, die C-Lizenz. Der Lehrgang kostet ${real(120, 400)} €. Er fragt, ob der Verein was dazugibt.`, `${first(c, ctx.s)} wants to take his coaching badge, the C licence. The course costs €${real(120, 400)}. He asks whether the club will chip in.`),
     options: [
       {
-        label: tr('Lehrgang komplett zahlen (120 €)', 'Pay the whole course (€120)'),
+        label: tr(`Lehrgang komplett zahlen (${real(120, 400)} €)`, `Pay the whole course (€${real(120, 400)})`),
         effect: outcome([
-          { w: 3, run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -120), (c.players[ctx.s].loyal = true), adjustForm(c, ctx.s, 0.2), adjustMood(c, 0.04), tr(`${first(c, ctx.s)} kommt mit einem Ordner voller Übungen zurück. Zwei davon sind sogar brauchbar.`, `${first(c, ctx.s)} returns with a folder full of drills. Two of them are even usable.`)) },
-          { w: 1, run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -120), adjustMood(c, -0.03), tr(`${first(c, ctx.s)} erklärt jetzt jede Woche, wie man „das eigentlich richtig" macht. Die Kabine seufzt.`, `${first(c, ctx.s)} now explains every week how it should "really" be done. The dressing room sighs.`)) },
-          { w: (c) => (canLose(c) ? 0.4 : 0), run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -120), leaveTeam(c, ctx.s) ? tr(`Mit dem Schein in der Tasche bekommt ${first(c, ctx.s)} ein Angebot als Trainer beim Nachbarn. Er sagt zu. Ihr habt ihn ausgebildet.`, `With the badge in his pocket ${first(c, ctx.s)} gets an offer to coach next door. He accepts. You trained him.`) : tr('Er bleibt, vorerst.', 'He stays, for now.')) },
+          { w: 3, run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -real(120, 400)), (c.players[ctx.s].loyal = true), adjustForm(c, ctx.s, 0.2), adjustMood(c, 0.04), tr(`${first(c, ctx.s)} kommt mit einem Ordner voller Übungen zurück. Zwei davon sind sogar brauchbar.`, `${first(c, ctx.s)} returns with a folder full of drills. Two of them are even usable.`)) },
+          { w: 1, run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -real(120, 400)), adjustMood(c, -0.03), tr(`${first(c, ctx.s)} erklärt jetzt jede Woche, wie man „das eigentlich richtig" macht. Die Kabine seufzt.`, `${first(c, ctx.s)} now explains every week how it should "really" be done. The dressing room sighs.`)) },
+          { w: (c) => (canLose(c) ? 0.4 : 0), run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -real(120, 400)), leaveTeam(c, ctx.s) ? tr(`Mit dem Schein in der Tasche bekommt ${first(c, ctx.s)} ein Angebot als Trainer beim Nachbarn. Er sagt zu. Ihr habt ihn ausgebildet.`, `With the badge in his pocket ${first(c, ctx.s)} gets an offer to coach next door. He accepts. You trained him.`) : tr('Er bleibt, vorerst.', 'He stays, for now.')) },
         ]),
       },
       {
-        label: tr('Die Hälfte zahlen (60 €)', 'Pay half (€60)'),
+        label: tr(`Die Hälfte zahlen (${real(60, 200)} €)`, `Pay half (€${real(60, 200)})`),
         effect: outcome([
-          { w: 2, run: (c, ctx) => (book(c, tr('Trainerlehrgang (Zuschuss)', 'Coaching course (contribution)'), -60), adjustMood(c, 0.02), adjustForm(c, ctx.s, 0.1), tr(`${first(c, ctx.s)} nimmt es an und erzählt jedem, wie viel das gespart hat.`, `${first(c, ctx.s)} accepts and tells everyone how much it saved.`)) },
-          { w: 1, run: (c, ctx) => (book(c, tr('Trainerlehrgang (Zuschuss)', 'Coaching course (contribution)'), -60), (c.players[ctx.s].grumpy = 1), tr('„Die Hälfte? Dann lerne ich eben nur die Hälfte." Er lacht nicht ganz.', '"Half? Then I will just learn half." He does not quite laugh.')) },
+          { w: 2, run: (c, ctx) => (book(c, tr('Trainerlehrgang (Zuschuss)', 'Coaching course (contribution)'), -real(60, 200)), adjustMood(c, 0.02), adjustForm(c, ctx.s, 0.1), tr(`${first(c, ctx.s)} nimmt es an und erzählt jedem, wie viel das gespart hat.`, `${first(c, ctx.s)} accepts and tells everyone how much it saved.`)) },
+          { w: 1, run: (c, ctx) => (book(c, tr('Trainerlehrgang (Zuschuss)', 'Coaching course (contribution)'), -real(60, 200)), (c.players[ctx.s].grumpy = 1), tr('„Die Hälfte? Dann lerne ich eben nur die Hälfte." Er lacht nicht ganz.', '"Half? Then I will just learn half." He does not quite laugh.')) },
         ]),
       },
       {
@@ -334,10 +335,10 @@ export const SEASON_EVENTS = {
     text: () => tr('Es tropft in der Kabine. Auf Bank drei, genau auf die Tasche des Kapitäns. Der Eimer darunter ist seit September voll.', 'The dressing room leaks. On bench three, right onto the captain\'s bag. The bucket underneath has been full since September.'),
     options: [
       {
-        label: tr('Dachdecker holen (110 €)', 'Get a roofer in (€110)'),
+        label: tr(`Dachdecker holen (${real(110, 420)} €)`, `Get a roofer in (€${real(110, 420)})`),
         effect: outcome([
-          { w: 3, run: (c) => (book(c, tr('Dachdecker Kabine', 'Roofer for the dressing room'), -110), adjustMood(c, 0.04), tr('Zwei Ziegel, ein Eimer Teer. Es tropft nicht mehr. Der Eimer bleibt aus Gewohnheit.', 'Two tiles, a bucket of tar. It no longer drips. The bucket stays out of habit.')) },
-          { w: 1, run: (c) => (book(c, tr('Dachdecker Kabine', 'Roofer for the dressing room'), -150), adjustMood(c, 0.02), tr('Der Dachdecker findet noch zwei Löcher. 150 €, dafür bleibt der Boden endlich trocken.', 'The roofer finds two more holes. €150, but at least the floor stays dry.')) },
+          { w: 3, run: (c) => (book(c, tr('Dachdecker Kabine', 'Roofer for the dressing room'), -real(110, 420)), adjustMood(c, 0.04), tr('Zwei Ziegel, ein Eimer Teer. Es tropft nicht mehr. Der Eimer bleibt aus Gewohnheit.', 'Two tiles, a bucket of tar. It no longer drips. The bucket stays out of habit.')) },
+          { w: 1, run: (c) => (book(c, tr('Dachdecker Kabine', 'Roofer for the dressing room'), -real(150, 560)), adjustMood(c, 0.02), tr(`Der Dachdecker findet noch zwei Löcher. ${real(150, 560)} €, dafür bleibt der Boden endlich trocken.`, `The roofer finds two more holes. €${real(150, 560)}, but at least the floor stays dry.`)) },
         ]),
       },
       {
@@ -398,10 +399,10 @@ export const SEASON_EVENTS = {
     text: (c) => tr(`${level(c) >= 6 ? 'Der Verband' : 'Der Kreis'} erinnert: In der ${c.league} braucht der Trainer eine gültige Lizenz. Deine ist abgelaufen – oder war nie da. Im Frühjahr wird kontrolliert.`, `The league reminds you: in the ${c.league} the manager needs a valid licence. Yours has run out – or was never there. Checks come in spring.`),
     options: [
       {
-        label: tr('Lehrgang buchen (150 €, drei Abende)', 'Book a course (€150, three evenings)'),
+        label: tr(`Lehrgang buchen (${real(150, 400)} €, drei Abende)`, `Book a course (€${real(150, 400)}, three evenings)`),
         effect: outcome([
-          { w: 3, run: (c) => (book(c, tr('Trainerlizenz: Lehrgang', 'Coaching licence: course'), -150), adjustEnergy(c, -5), adjustMood(c, 0.04), tr('Bestanden, Note 2. Der Prüfer lobt deine Aufstellung, zweifelt aber an deiner Handschrift.', 'Passed, grade B. The examiner praises your line-up but doubts your handwriting.')) },
-          { w: 1, run: (c) => (book(c, tr('Trainerlizenz: Lehrgang und Wiederholung', 'Coaching licence: course and resit'), -200), adjustEnergy(c, -5), adjustPatience(c, -4), tr('Durchgefallen in Theorie. Die Wiederholung kostet 50 € – und zu Hause hängt der Haussegen schief.', 'Failed the theory paper. The resit costs €50 – and things are frosty at home.')) },
+          { w: 3, run: (c) => (book(c, tr('Trainerlizenz: Lehrgang', 'Coaching licence: course'), -real(150, 400)), adjustEnergy(c, -5), adjustMood(c, 0.04), tr('Bestanden, Note 2. Der Prüfer lobt deine Aufstellung, zweifelt aber an deiner Handschrift.', 'Passed, grade B. The examiner praises your line-up but doubts your handwriting.')) },
+          { w: 1, run: (c) => (book(c, tr('Trainerlizenz: Lehrgang und Wiederholung', 'Coaching licence: course and resit'), -real(200, 500)), adjustEnergy(c, -5), adjustPatience(c, -4), tr(`Durchgefallen in Theorie. Die Wiederholung kostet ${real(50, 100)} € – und zu Hause hängt der Haussegen schief.`, `Failed the theory paper. The resit costs €${real(50, 100)} – and things are frosty at home.`)) },
         ]),
       },
       {

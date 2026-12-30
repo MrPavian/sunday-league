@@ -9,6 +9,7 @@
 // Zustand: c.councils = { trust: { id: 0–100 }, every: { id: Wochen, 0 = nie }, next: { id: Spieltag }, open: { id: { motion, base, n } },
 //   log: { id: { season, round, motion, lines, effects, away } }, due: [id], search: { pos, by, effort, until, found } | null, guard: { … } | null }
 import { tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { addRumor, humanClub, humanFixture, maxSquad, playerOf, recruit, seasonOver, table } from './career.js';
 import { neighborText } from './clublife.js';
 import { posName, weakSpot } from './coachtalk.js';
@@ -106,7 +107,7 @@ export const CIRCLES = {
       [tr('Ordnungsamt', 'Public order office'), tr(`„Stand der Beschwerden: ${neighborText(c.clubLife?.neighbors ?? 0)}.“`, `"State of the complaints: ${neighborText(c.clubLife?.neighbors ?? 0)}."`)],
       [tr('Sportamt', 'Sports office'), !hasGround(c) ? tr('„Einen eigenen Platz habt ihr ja nicht. Noch nicht.“', '"You have no ground of your own. Not yet."')
         : Number.isFinite(termLeft(c)) ? tr(`„Der Pachtvertrag läuft noch ${termLeft(c)} ${termLeft(c) === 1 ? 'Saison' : 'Saisons'}.“`, `"The lease has ${termLeft(c)} ${termLeft(c) === 1 ? 'season' : 'seasons'} left."`)
-          : tr('„Der Platz gehört euch. Die Grundsteuer auch.“', '"The ground is yours. So is the property tax."')],
+          : real(tr('„Der Platz gehört euch. Die Grundsteuer auch.“', '"The ground is yours. So is the property tax."'), tr('„Der Platz gehört euch für 99 Jahre. Der Erbbauzins auch.“', '"The ground is yours for 99 years. So is the ground rent."'))],
     ],
     motions: {
       ruhe: {

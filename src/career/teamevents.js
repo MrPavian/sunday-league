@@ -3,6 +3,7 @@
 // ziehbaren Ereignisse nach Bedingung und Text. Gezogen werden sie nur, wenn es den Bereich gibt. Beträge und Wirkungen sind Spielwerte.
 // Eingetragen in events.js (eventPacks), hinten, damit der Zufall der bestehenden Pakete gleich bleibt.
 import { num, tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { humanClub, playerOf } from './career.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
@@ -72,7 +73,7 @@ export const TEAM_EVENTS = {
     text: () => tr('Der Trainer der Zweiten möchte einen festen Trainingsabend auf dem Hauptplatz. Bisher trainiert seine Mannschaft auf dem halben Nebenplatz.', 'The reserves\' coach wants a fixed training night on the main pitch. So far his side trains on half the side pitch.'),
     options: [
       { label: tr('Dienstag gehört der Zweiten', 'Tuesday belongs to the reserves'), effect: (c) => (adjustMood(c, -0.01), tr('Die Zweite ist dankbar. In der Ersten murmelt einer was von Rasenschonung.', 'The reserves are grateful. In the first team someone mutters about saving the grass.')) },
-      { label: tr('Flutlicht auf dem Nebenplatz reparieren (120 €)', 'Fix the side-pitch floodlight (€120)'), effect: (c) => (book(c, tr('Flutlicht Nebenplatz', 'Side-pitch floodlight'), -120), tr('Jetzt sieht die Zweite auch im November, wohin sie passt.', 'Now the reserves can see where they pass even in November.')) },
+      { label: tr(`Flutlicht auf dem Nebenplatz reparieren (${real(120, 350)} €)`, `Fix the side-pitch floodlight (€${real(120, 350)})`), effect: (c) => (book(c, tr('Flutlicht Nebenplatz', 'Side-pitch floodlight'), -real(120, 350)), tr('Jetzt sieht die Zweite auch im November, wohin sie passt.', 'Now the reserves can see where they pass even in November.')) },
       { label: tr('Geht nicht', 'Not possible'), effect: (c) => (adjustMood(c, -0.02), tr('Der Trainer der Zweiten legt auf. Am Wochenende stellt er sich nicht an den Grill.', 'The reserves\' coach hangs up. At the weekend he does not do the barbecue.')) },
     ],
   },

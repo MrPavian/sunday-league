@@ -4,6 +4,7 @@
 //
 // Zustand: c.assembly = { held: Saison, result: { pct, lines }, oath: { id, season, base, kept }, offices: { vize, jugend: { name, kind, until } } }
 import { tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { personIdentity } from '../data/origins.js';
 import { goalName } from './board.js';
 import { humanClub, seasonOver } from './career.js';
@@ -99,7 +100,7 @@ export function holdAssembly(c, pick = {}) {
   if (fee) {
     clubLife(c).fee = feeDelta(c) + fee;
     adjustMood(c, fee > 0 ? -0.05 : 0.05);
-    lines.push(fee > 0 ? tr('Der Beitrag steigt um 1 € je Spieler und Spieltag.', 'The fee goes up by €1 per player and matchday.') : tr('Der Beitrag sinkt um 1 € je Spieler und Spieltag.', 'The fee goes down by €1 per player and matchday.'));
+    lines.push(fee > 0 ? real(tr('Der Beitrag steigt um 1 € je Spieler und Spieltag.', 'The fee goes up by €1 per player and matchday.'), tr('Der Beitrag steigt um ein Fünftel.', 'The fee goes up by a fifth.')) : real(tr('Der Beitrag sinkt um 1 € je Spieler und Spieltag.', 'The fee goes down by €1 per player and matchday.'), tr('Der Beitrag sinkt um ein Fünftel.', 'The fee goes down by a fifth.')));
   }
   a.oath = pick.oath && oathsFor(c).includes(pick.oath) ? { id: pick.oath, season: c.season, base: OATHS[pick.oath].base(c), kept: null } : null;
   if (a.oath) lines.push(tr(`Versprochen: „${OATHS[a.oath.id].label(c)}.“`, `Promised: "${OATHS[a.oath.id].label(c)}."`));

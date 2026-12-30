@@ -5,6 +5,7 @@
 // rufen irgendwann das Ordnungsamt.
 import { deskOn } from './desk.js';
 import { tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { adjustForm, adjustMood } from './events.js';
 import { book } from './finances.js';
 import { hasFacility } from './facilities.js';
@@ -90,7 +91,7 @@ export const CLUBLIFE_EVENTS = {
     text: (c) => tr(`Jahreshauptversammlung im Vereinsheim. Punkt 4 der Tagesordnung: der Beitrag (derzeit ${FEE_NAMES[feeDelta(c)]}). Die Kasse zeigt ${Math.round(c.cash)} €.`, `Annual general meeting at the clubhouse. Item 4 on the agenda: membership fees (currently ${FEE_NAMES[feeDelta(c)]}). The kitty shows €${Math.round(c.cash)}.`),
     options: [
       {
-        label: tr('Beitrag erhöhen (+1 € pro Spieltag)', 'Raise the fee (+€1 per matchday)'),
+        label: real(tr('Beitrag erhöhen (+1 € pro Spieltag)', 'Raise the fee (+€1 per matchday)'), tr('Beitrag erhöhen (+20 %)', 'Raise the fee (+20 %)')),
         effect: outcome([
           { w: 3, run: (c) => (mark(c, 'jhv'), (clubLife(c).fee = Math.min(1, feeDelta(c) + 1)), adjustMood(c, -0.06), tr('Knappe Mehrheit, lange Gesichter. „Früher hat das Bier 1,50 gekostet."', 'A narrow majority, long faces. "Beer used to cost 1.50."')) },
           { w: 1.5, run: (c) => (mark(c, 'jhv'), (clubLife(c).fee = Math.min(1, feeDelta(c) + 1)), adjustMood(c, -0.02), supporters(c, 1), tr('Angenommen. Opa Heinz tritt aus Solidarität gleich dem Förderverein bei.', 'Passed. Grandpa Heinz joins the supporters\' club in solidarity.')) },
@@ -101,11 +102,11 @@ export const CLUBLIFE_EVENTS = {
         label: tr('Alles bleibt, wie es ist', 'Leave everything as it is'),
         effect: outcome([
           { w: 3, run: (c) => (mark(c, 'jhv'), adjustMood(c, 0.02), tr('Nach 40 Minuten ist alles durch. Rekord. Danach Schnitzel für alle.', 'Done in 40 minutes. A record. Schnitzel for everyone afterwards.')) },
-          { w: 1, run: (c) => (mark(c, 'jhv'), book(c, tr('Antrag: neue Tornetze', 'Motion: new goal nets'), -25), adjustMood(c, 0.04), tr('Unter „Verschiedenes" wird spontan ein Antrag auf neue Tornetze angenommen. 25 € weg, aber die Netze sind schön.', 'Under "any other business" a motion for new goal nets passes. €25 gone, but the nets are lovely.')) },
+          { w: 1, run: (c) => (mark(c, 'jhv'), book(c, tr('Antrag: neue Tornetze', 'Motion: new goal nets'), -real(25, 140)), adjustMood(c, 0.04), tr(`Unter „Verschiedenes" wird spontan ein Antrag auf neue Tornetze angenommen. ${real(25, 140)} € weg, aber die Netze sind schön.`, `Under "any other business" a motion for new goal nets passes. €${real(25, 140)} gone, but the nets are lovely.`)) },
         ]),
       },
       {
-        label: tr('Beitrag senken (−1 €)', 'Cut the fee (−€1)'),
+        label: real(tr('Beitrag senken (−1 €)', 'Cut the fee (−€1)'), tr('Beitrag senken (−20 %)', 'Cut the fee (−20 %)')),
         effect: outcome([
           { w: 3, run: (c) => (mark(c, 'jhv'), (clubLife(c).fee = Math.max(-1, feeDelta(c) - 1)), adjustMood(c, 0.08), tr('Einstimmig! Einer beantragt, dass du öfter Versammlungen leitest.', 'Unanimous! Someone moves that you chair more meetings.')) },
           { w: 1, run: (c) => (mark(c, 'jhv'), (clubLife(c).fee = Math.max(-1, feeDelta(c) - 1)), adjustMood(c, 0.05), tr('Beschlossen. Der Kassenwart schreibt eine sehr lange Mail an den Vorstand.', 'Passed. The treasurer writes a very long e-mail to the committee.')) },
@@ -318,7 +319,7 @@ export const CLUBLIFE_EVENTS = {
     needs: (c) => ((hasFacility(c, 'grill') || c.staff?.wirt) && !once(c, 'zapf') ? {} : null),
     text: (c) => tr(`Die Zapfanlage streikt. ${c.staff?.wirt ? `${c.staff.wirt.name.split(' ')[0]} hinter der Theke ist ratlos.` : 'Hinter der Theke herrscht Ratlosigkeit.'} Heimspiel am Sonntag.`, `The beer tap has packed up. ${c.staff?.wirt ? `${c.staff.wirt.name.split(' ')[0]} behind the bar is at a loss.` : 'Nobody behind the bar knows what to do.'} Home game on Sunday.`),
     options: [
-      { label: tr('Fachfirma rufen (90 €)', 'Call a technician (€90)'), effect: (c) => (mark(c, 'zapf'), book(c, tr('Reparatur Zapfanlage', 'Beer tap repair'), -90), tr('Läuft wieder. Der Techniker bleibt zum Probetrinken.', 'Working again. The technician stays for a test pint.')) },
+      { label: tr(`Fachfirma rufen (${real(90, 250)} €)`, `Call a technician (€${real(90, 250)})`), effect: (c) => (mark(c, 'zapf'), book(c, tr('Reparatur Zapfanlage', 'Beer tap repair'), -real(90, 250)), tr('Läuft wieder. Der Techniker bleibt zum Probetrinken.', 'Working again. The technician stays for a test pint.')) },
       { label: tr('Selbst reparieren', 'Fix it yourselves'), effect: outcome([
         { w: 2, run: (c, ctx, rng) => { mark(c, 'zapf'); const s = rng.pick(squad(c)); adjustMood(c, 0.04); return tr(`${first(c, s)} ist Hobbyschrauber. Nach einer Stunde zapft es wieder. Held der Woche.`, `${first(c, s)} is a keen tinkerer. An hour later it is pouring again. Hero of the week.`); } },
         { w: 1, run: (c) => (mark(c, 'zapf'), book(c, tr('Reparatur Zapfanlage (nach Selbstversuch)', 'Beer tap repair (after DIY attempt)'), -140), tr('Nach dem Selbstversuch steht die Theke unter Wasser. Die Fachfirma wird teurer.', 'After the DIY attempt the bar is flooded. The technician costs more now.')) },

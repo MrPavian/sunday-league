@@ -55,7 +55,7 @@ import { healthWeek, kneeBack } from './health.js';
 import { developYouth, expireYouth, initYouth, retirements, youthIntake } from './youth.js';
 import { eloScale, environmentChanged, rememberEnvironment, seasonGain } from './development.js';
 import { applyCards, banGames, banReason, isBanned, resetYellows, tickBans } from './suspensions.js';
-import { book, closeSeasonFinances, initFinances, KIT_COST, makeOffers, matchFinances, UPPER_FANS, weeklyFinances } from './finances.js';
+import { book, closeSeasonFinances, initFinances, makeOffers, matchFinances, UPPER_FANS, weeklyFinances } from './finances.js';
 
 import { nameEditionFor, nameLocaleOf } from '../data/names.js';
 import { tierById, tierWeightsFor } from '../data/tiers.js';
@@ -1151,7 +1151,7 @@ export function setVerband(career, id) {
 }
 
 // free: Gründung zu Karrierebeginn – der Förderverein zahlt die ersten Trikots.
-// awayKit: Auswärtstrikot; Heim- und Auswärtssatz zusammen kosten einmal KIT_COST.
+// awayKit: Auswärtstrikot; Heim- und Auswärtssatz zusammen kosten einmal kitCost().
 export function updateClub(career, { name, short, kit, awayKit }, { free = false } = {}) {
   if (!free && !kitEditable(career)) return false;
   const club = humanClub(career);

@@ -4,10 +4,11 @@
 // jeder Sponsor hat je Saison einen Wunsch (sponsorwish.js), der Verein kann ablehnen und kündigen.
 import { diff } from './difficulty.js';
 import { num, tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { createRng } from '../core/rng.js';
 import { humanClub, playerOf, table } from './career.js';
 import { adjustMood } from './events.js';
-import { book, KIT_COST, upperScale } from './finances.js';
+import { book, kitCost, upperScale } from './finances.js';
 import { first, outcome, sitOut } from './outcomes.js';
 import { lateOr } from './spielbericht.js';
 import { isCoach } from './personal.js';
@@ -178,7 +179,7 @@ export function adjustRel(s, d) {
 export function makeOffer(rng, sp, slot, level, extra = {}) {
   const goal = rng.pick(GOALS);
   const n = rng.int(goal.n[0], goal.n[1]);
-  const scale = level > 4 ? Math.round(6 * upperScale(level)) : level > 3 ? 4 : level > 2 ? 3 : level > 1 ? 2 : 1;
+  const scale = level > 4 ? Math.round(6 * upperScale(level)) : level > 3 ? 4 : level > 2 ? 3 : level > 1 ? 2 : real(1, 2); // Freizeitliga mit echten Preisen: Trikotwerbung bringt einem Verein im Schnitt 480 € im Jahr (Sportentwicklungsbericht, siehe etat.js)
   const [lo, hi] = SLOT_PAY[slot];
   const weekly = Math.max(1, Math.round(rng.int(lo, hi) * scale * TRAITS[sp.trait].pay));
   return { ...sp, slot, weekly, goal: { type: goal.type, n, text: GOAL_TEXT[goal.type](n) }, bonus: rng.int(4, 8) * 10 * scale, rel: 50, seasons: 0, ...extra };
@@ -925,7 +926,7 @@ export const SPONSOR_EVENTS = {
     weight: 0.7,
     needs: (c, rng) => {
       const s = pickSponsor(c, rng, (x) => x.slot === 'trikot' || x.slot === 'aermel');
-      return s && c.round >= 2 ? { id: s.id, name: s.name, boss: bossOf(s), cost: KIT_COST } : null;
+      return s && c.round >= 2 ? { id: s.id, name: s.name, boss: bossOf(s), cost: kitCost() } : null;
     },
     text: (c, ctx) => tr(`${ctx.boss} bietet an, einen kompletten neuen Trikotsatz zu stiften (Wert ${num(ctx.cost)} €). „Mit meinem Logo, versteht sich – ein bisschen größer."`, `${ctx.boss} offers to donate a complete new set of shirts (worth €${num(ctx.cost)}). "With my logo, of course – slightly bigger."`),
     options: [

@@ -14,6 +14,7 @@ import { awayKitOf, clubById, humanClub, KIT_COLLARS, KIT_COLORS, KIT_PATTERNS, 
 import { spielberichtStreng } from '../../career/spielbericht.js';
 import { leagueTitle, niveauText, VERBAND_CHOICES, verbandLeagues } from '../../career/verband.js';
 import { FINES, MEMBER_FEE, SLOTS } from '../../career/finances.js';
+import { buildParts, members, monthlyFee, real } from '../../career/etat.js';
 import { auftreten, auftretenText, donateAmount, GOODS, goodName, kindLabel, LUX, luxName, MOVE, moveCost, priceOf, privat, salaryFactor, seasonIncome, TRIP, tripOpen, typus, typusDesc, typusName, upkeep, weeklyIncome } from '../../career/privat.js';
 import { demandMul, priceRatio, prices, PROTEST, TICKETS, ticketsOn } from '../../career/tickets.js';
 import { travelCost } from '../../career/travel.js';
@@ -483,21 +484,21 @@ export const clubScreens = {
     const i = platzInfo(c);
     const bar = (label, v, text) => `<div class="me-bar ${v < 0.25 ? 'low' : v < 0.5 ? 'mid' : ''}"><span>${label}</span><i style="--v:${Math.round(v * 100)}%"></i><small>${text}</small></div>`;
     const v = i.vertrag;
-    const typ = v ? { pacht: tr('Pacht von der Gemeinde', 'leased from the council'), langpacht: tr('Langzeitpacht', 'long-term lease'), eigen: tr('Eigentum des Vereins', 'owned by the club') }[v.typ] : '';
+    const typ = v ? { pacht: tr('Pacht von der Gemeinde', 'leased from the council'), langpacht: tr('Langzeitpacht', 'long-term lease'), eigen: real(tr('Eigentum des Vereins', 'owned by the club'), tr('Erbbaurecht über 99 Jahre', '99-year building right')) }[v.typ] : '';
     const term = !v ? '' : v.typ === 'eigen' ? '' : tr(` · läuft noch ${i.left} ${plural(i.left, 'Saison', 'Saisons', 'season', 'seasons')}`, ` · ${i.left} ${plural(i.left, 'season', 'seasons', 'season', 'seasons')} left`);
     const buyDisabled = c.cash < i.price;
     const contract = !v
       ? `<p class="empty">${tr('Im Hinterhof gibt es keinen Pachtvertrag – den schließt du erst mit einem richtigen Sportplatz ab.', 'There is no lease in the backyard – you only sign one once you have a proper sports ground.')}</p>`
       : `<ul class="plain">
         <li><b>${tr('Platz', 'Ground')}:</b> ${typ}${term}</li>
-        <li><b>${tr('Kosten', 'Cost')}:</b> ${v.typ === 'eigen' ? tr('Grundsteuer und Unterhalt', 'property tax and upkeep') : `${euro(Math.round(i.perMatch * 10) / 10)} ${tr('je Heimspiel', 'per home game')} <small>(≈ ${euro(Math.round(i.perSeason))} ${tr('im Jahr', 'a year')}${c.staff?.platzwart ? tr(', Platzwart halbiert', ', halved by the groundsman') : ''})</small>`}</li>
-        <li><b>${tr('Bauen', 'Building')}:</b> ${i.left >= MIN_TERM ? tr('erlaubt', 'allowed') : `<span class="warn">${tr(`erst ab ${MIN_TERM} Saisons Restlaufzeit oder mit eigenem Grund`, `only with ${MIN_TERM}+ seasons left or owned land`)}</span>`}</li>
+        <li><b>${tr('Kosten', 'Cost')}:</b> ${v.typ === 'eigen' ? real(tr('Grundsteuer und Unterhalt', 'property tax and upkeep'), tr('Erbbauzins und Unterhalt', 'ground rent and upkeep')) : `${euro(Math.round(i.perMatch * 10) / 10)} ${tr('je Heimspiel', 'per home game')} <small>(≈ ${euro(Math.round(i.perSeason))} ${tr('im Jahr', 'a year')}${c.staff?.platzwart ? tr(', Platzwart halbiert', ', halved by the groundsman') : ''})</small>`}</li>
+        <li><b>${tr('Bauen', 'Building')}:</b> ${i.left >= MIN_TERM ? tr('erlaubt', 'allowed') : `<span class="warn">${real(tr(`erst ab ${MIN_TERM} Saisons Restlaufzeit oder mit eigenem Grund`, `only with ${MIN_TERM}+ seasons left or owned land`), tr(`erst ab ${MIN_TERM} Saisons Restlaufzeit oder mit Erbbaurecht`, `only with ${MIN_TERM}+ seasons left or a building right`))}</span>`}</li>
       </ul>
       ${i.angebot ? `<p class="reply ok">${angebotText(i.angebot)}</p><div class="ui-row">${button(`${tr('Verlängern', 'Renew')} (${PACHT_SEASONS} ${tr('Saisons', 'seasons')}, ${euro(Math.round(15 * i.angebot.mul * (c.staff?.platzwart ? 0.5 : 1) * 10) / 10)}/${tr('Spiel', 'game')})`, { action: 'pachtRenew' })}</div>` : ''}
       ${v.typ !== 'eigen' ? `<div class="ui-row">
         ${v.typ === 'pacht' || i.angebot ? button(`${tr('Langzeitpacht', 'Long-term lease')} (${LANGPACHT_SEASONS} ${tr('Saisons', 'seasons')}, −20 %, ${euro(LANGPACHT_FEE)})`, { action: 'pachtLong', disabled: c.cash < LANGPACHT_FEE }) : ''}
-        ${i.kind !== 'none' ? button(`${tr('Grundstück kaufen', 'Buy the land')} (${euro(i.price)})`, { action: 'pachtBuy', disabled: buyDisabled }) : ''}</div>
-        <p class="empty">${tr('Wer kauft, zahlt keine Pacht mehr (nur Grundsteuer), baut ohne Genehmigungsgebühr und kann nicht gekündigt werden.', 'If you buy, you no longer pay rent (only property tax), build without permit fees and cannot be given notice.')}</p>` : ''}`;
+        ${i.kind !== 'none' ? button(`${real(tr('Grundstück kaufen', 'Buy the land'), tr('Erbbaurecht über 99 Jahre', '99-year building right'))} (${euro(i.price)})`, { action: 'pachtBuy', disabled: buyDisabled }) : ''}</div>
+        <p class="empty">${real(tr('Wer kauft, zahlt keine Pacht mehr (nur Grundsteuer), baut ohne Genehmigungsgebühr und kann nicht gekündigt werden.', 'If you buy, you no longer pay rent (only property tax), build without permit fees and cannot be given notice.'), tr('Mit dem Erbbaurecht fällt die Pacht weg (nur ein kleiner Erbbauzins), ihr baut ohne Genehmigungsgebühr und könnt nicht gekündigt werden. Notar und Grundbuch zahlt der Verein.', 'With the building right you no longer pay rent (only a small ground rent), build without permit fees and cannot be given notice. The club pays the notary and the land register.'))}</p>` : ''}`;
     let care = '';
     if (i.kind === 'none') care = `<p class="empty">${tr('Hier gibt es keinen Rasen zu pflegen.', 'There is no grass to look after here.')}</p>`;
     else if (i.kind === 'kunst') care = `<p class="empty">${tr('Kunstrasen: kein Verschleiß, keine Platzsperre, nichts zu mähen.', 'Artificial turf: no wear, no closures, nothing to mow.')}</p>`;
@@ -582,7 +583,7 @@ export const clubScreens = {
                   ? `<small>${tr('erst die laufende Baustelle fertig machen', 'finish the current building work first')}</small>`
                   : (why[block] ?? (() => ''))(def);
       const extra = def.land && !built ? ` · ${tr('Genehmigung der Gemeinde', 'council permit')}` : '';
-      return `<li class="facility${built ? ' built' : ''}"><div><b>${def.name}</b> <small>${buildWeeks(c, id, 'handwerker')} ${plural(buildWeeks(c, id, 'handwerker'), 'Woche', 'Wochen', 'week', 'weeks')}${def.upkeep ? ` · ${euro(def.upkeep)}${tr('/Woche Nebenkosten', '/week running costs')}` : ''}${extra}</small><br><small>${def.desc}</small></div><div class="state">${state}</div></li>`;
+      return `<li class="facility${built ? ' built' : ''}"><div><b>${def.name}</b> <small>${buildWeeks(c, id, 'handwerker')} ${plural(buildWeeks(c, id, 'handwerker'), 'Woche', 'Wochen', 'week', 'weeks')}${def.upkeep ? ` · ${euro(def.upkeep)}${tr('/Woche Nebenkosten', '/week running costs')}` : ''}${extra}</small><br><small>${def.desc}</small>${built || building ? '' : this.grantLine(id)}</div><div class="state">${state}</div></li>`;
     };
     // Drei Themen statt zehn Gruppen untereinander (Menü flach, 2026-11-06).
     const THEMES = [
@@ -611,14 +612,25 @@ export const clubScreens = {
       ${lic}${f.note ? `<p class="reply ok">${f.note}</p>` : ''}${groups}</div>`;
   },
 
+  // Echte Baukosten (etat.js): was der Ausbau insgesamt kostet und wer ihn bezahlt.
+  grantLine(id) {
+    const c = this.career;
+    const p = buildParts(c, id);
+    if (!p) return '';
+    const club = buildCost(c, id, 'handwerker'); // mit Genehmigung und Handwerker-Vorteil
+    if (!p.lsb) return `<br><small class="grants">${tr('Kosten', 'Cost')} ${euro(club)}, ${tr('dafür gibt es keinen Zuschuss', 'no grants for this')}</small>`;
+    return `<br><small class="grants">${tr('Baukosten', 'Total cost')} ${euro(club + p.lsb + p.town)}: ${tr('Sportbund', 'sports federation')} ${euro(p.lsb)}${p.town ? ` · ${tr('Gemeinde', 'council')} ${euro(p.town)}` : ''} · <b>${tr('ihr', 'you')} ${euro(club)}</b></small>`;
+  },
+
   // Vereinsleben: was die Entscheidungen rund ums Vereinsheim dauerhaft verändert haben.
   clubLifeBlock() {
     const c = this.career;
     const l = clubLife(c);
     const t = l.treasurer && humanClub(c).squad.includes(l.treasurer.idx) ? this.p(l.treasurer.idx).name : c.coach?.flags?.kasse ? tr('du selbst', 'you') : tr('der zweite Vorsitzende', 'the vice-chairman');
-    const fee = MEMBER_FEE + l.fee;
+    const people = members(c);
+    const fee = real(`${euro(MEMBER_FEE + l.fee)} ${tr('pro Spieler und Spieltag', 'per player per matchday')}`, people ? tr(`${people} Mitglieder, ${euro(monthlyFee(c))} im Monat`, `${people} members, ${euro(monthlyFee(c))} a month`) : tr(`${euro(monthlyFee(c))} je Spieler im Monat`, `${euro(monthlyFee(c))} per player a month`));
     return `<div class="facilities clublife"><h4>${tr('Vereinsleben', 'Club life')}</h4><ul class="plain">
-      <li><b>${tr('Beitrag', 'Membership fee')}:</b> ${euro(fee)} ${tr('pro Spieler und Spieltag', 'per player per matchday')} <small>(${FEE_NAMES[l.fee]} · ${tr('beschließt die Jahreshauptversammlung', 'set at the annual general meeting')})</small></li>
+      <li><b>${tr('Beitrag', 'Membership fee')}:</b> ${fee} <small>(${FEE_NAMES[l.fee]} · ${tr('beschließt die Jahreshauptversammlung', 'set at the annual general meeting')})</small></li>
       <li><b>${tr('Förderverein', 'Supporters\' club')}:</b> ${l.supporters} ${plural(l.supporters, 'Mitglied', 'Mitglieder', 'member', 'members')} <small>(${euro(l.supporters)}${tr('/Woche', '/week')})</small></li>
       <li><b>${tr('Kassenwart', 'Treasurer')}:</b> ${t}</li>
       <li><b>${tr('Nachbarschaft', 'Neighbourhood')}:</b> ${neighborText(l.neighbors)}</li>

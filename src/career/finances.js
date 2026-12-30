@@ -11,10 +11,13 @@ import { BUND_GATE_SHARE, BUND_VENUES } from './bundespokal.js';
 import { starFans } from './bonuses.js';
 import { isPro, payroll } from './contracts.js';
 import { fanProtest, gateOf } from './tickets.js';
+import { ETAT, members, monthlyFee, PER_MEMBER, real } from './etat.js';
 export { bookTrip } from './trip.js';
 
 export const START_CASH = 100;
 export const KIT_COST = 60;
+// Heim- und Auswärtssatz, HERGELEITET: zwei Sätze zu 250 € (Garnituren und Nummern, siehe trikots in deskprices.js)
+export const kitCost = () => real(KIT_COST, 500);
 export const MEMBER_FEE = 3; // pro Spieler und Spieltag
 
 // Der Strafenkatalog – hängt laminiert in der Kabine.
@@ -211,11 +214,28 @@ export function awayTravel(career, fixture) {
   book(career, tr('Auswärtsfahrt (Sprit)', 'Away trip (fuel)'), -Math.round((level === 2 ? 10 : level === 3 ? 20 : level === 4 ? 25 : 35) * travelMul(career)));
 }
 
+// Beiträge, Zuschüsse, Spenden und Kosten des ganzen Vereins (etat.js), die Jahreswerte auf die Spieltage verteilt.
+function clubFees(career, human) {
+  const n = Math.max(1, career.fixtures?.length ?? 1);
+  if (career.week?.breakWeek === 'winter') return; // kein Spieltag
+  const all = members(career);
+  const people = all || human.squad.length;
+  const fee = monthlyFee(career);
+  book(career, tr(`Mitgliedsbeiträge (${people} Mitglieder, ${fee} € im Monat)`, `Membership fees (${people} members, €${fee} a month)`), Math.round((people * fee * 12) / n));
+  if (!all) return;
+  book(career, tr('Verein und Jugend (Übungsleiter, Geräte, Anlage)', 'Club and youth (coaches, equipment, grounds)'), -Math.round((all * PER_MEMBER.cost) / n));
+  if (career.round === 0) book(career, tr('Zuschüsse von Gemeinde und Sportbund', 'Grants from the council and the sports federation'), Math.round(all * PER_MEMBER.grant));
+  if (career.round === n >> 1) book(career, tr('Spenden an den Verein', 'Donations to the club'), Math.round(all * PER_MEMBER.gift));
+}
+
 // Jede Woche: Mitgliedsbeiträge und Sponsorengeld.
 export function weeklyFinances(career) {
   const human = career.clubs.find((c) => c.human);
-  const fee = MEMBER_FEE + (career.clubLife?.fee ?? 0); // Beschluss der Jahreshauptversammlung
-  book(career, tr(`Mitgliedsbeiträge (${human.squad.length} × ${fee} €)`, `Membership fees (${human.squad.length} × €${fee})`), human.squad.length * fee);
+  if (ETAT.on && (career.level ?? 1) <= 8) clubFees(career, human);
+  else {
+    const fee = MEMBER_FEE + (career.clubLife?.fee ?? 0); // Beschluss der Jahreshauptversammlung
+    book(career, tr(`Mitgliedsbeiträge (${human.squad.length} × ${fee} €)`, `Membership fees (${human.squad.length} × €${fee})`), human.squad.length * fee);
+  }
   paySponsors(career);
   const ops = OPS_COST[career.level ?? 1] ?? 0;
   if (ops) book(career, tr('Spielbetrieb (Verband, Versicherung, Trikotwäsche)', 'Running the team (league fees, insurance, kit washing)'), -ops);

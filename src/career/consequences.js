@@ -2,6 +2,7 @@
 // danach verglichen. Heraus kommen kurze Chips wie „Stimmung ↑", „Kasse −15 €",
 // „Kalle & Jens: jetzt Kumpels" – damit man sieht, dass die Wahl etwas bewirkt.
 import { num, tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { humanClub, playerOf } from './career.js';
 import { REL } from './relations.js';
 
@@ -73,7 +74,7 @@ export function consequences(c, before) {
   const dn = after.neighbors - before.neighbors;
   if (dn) add(dn > 0 ? tr('Nachbarn versöhnlicher', 'Neighbours calmer') : tr('Nachbarn verärgert', 'Neighbours annoyed'), dn > 0);
   if (after.tiger != null && before.tiger != null && Math.abs(after.tiger - before.tiger) >= 0.08) add(after.tiger > before.tiger ? tr('Tim „Der Tiger“ zufriedener', 'Tim "The Tiger" happier') : tr('Tim „Der Tiger“ sauer', 'Tim "The Tiger" annoyed'), after.tiger > before.tiger);
-  if (after.fee !== before.fee) add(after.fee > before.fee ? tr('Beitrag +1 € pro Spieltag', 'Fee +€1 per matchday') : tr('Beitrag −1 € pro Spieltag', 'Fee −€1 per matchday'), null);
+  if (after.fee !== before.fee) add(after.fee > before.fee ? real(tr('Beitrag +1 € pro Spieltag', 'Fee +€1 per matchday'), tr('Beitrag +20 %', 'Fee +20 %')) : real(tr('Beitrag −1 € pro Spieltag', 'Fee −€1 per matchday'), tr('Beitrag −20 %', 'Fee −20 %')), null);
   return out.slice(0, 7);
 }
 

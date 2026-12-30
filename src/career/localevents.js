@@ -9,6 +9,7 @@
 // (wird dort zu 'no') und die Texte über lateOr.
 // Je Saison höchstens einmal (Merker c.flags.lev); Ketten stehen in c.flags.chain und verfallen mit der Saison.
 import { tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { clubById, humanClub, playerOf } from './career.js';
 import { adjustForm, adjustMood } from './events.js';
 import { book } from './finances.js';
@@ -575,11 +576,11 @@ export const LOCAL_EVENTS = {
         ]),
       },
       {
-        label: tr('Max nehmen – Mähroboter (120 €)', 'Take Max – robot mower (€120)'),
+        label: tr(`Max nehmen – Mähroboter (${real(120, 900)} €)`, `Take Max – robot mower (€${real(120, 900)})`),
         effect: outcome([
-          { w: 2, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -120), adjustMood(c, 0.08), tr('Der Roboter schnurrt nachts über den Platz. Der Rasen ist so kurz wie nie, und Walter schaut misstrauisch.', 'The robot purrs across the pitch at night. The grass is shorter than ever, and Walter watches suspiciously.')) },
-          { w: 1.5, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -120), book(c, tr('Mähroboter: Teich-Bergung', 'Robot mower: pond rescue'), -30), tr('Der Roboter fährt in den Ententeich hinterm Tor. Das Bergen kostet 30 €, die Enten sind stinksauer.', 'The robot drives into the duck pond behind the goal. The rescue costs €30, and the ducks are furious.')) },
-          { w: 1, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -120), supporters(c, 2), tr('Max filmt das Training und stellt es ins Netz. Zwei neue Fördermitglieder: „Wir haben euch gesehen."', 'Max films training and puts it online. Two new supporters: "We saw you."')) },
+          { w: 2, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -real(120, 900)), adjustMood(c, 0.08), tr('Der Roboter schnurrt nachts über den Platz. Der Rasen ist so kurz wie nie, und Walter schaut misstrauisch.', 'The robot purrs across the pitch at night. The grass is shorter than ever, and Walter watches suspiciously.')) },
+          { w: 1.5, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -real(120, 900)), book(c, tr('Mähroboter: Teich-Bergung', 'Robot mower: pond rescue'), -30), tr('Der Roboter fährt in den Ententeich hinterm Tor. Das Bergen kostet 30 €, die Enten sind stinksauer.', 'The robot drives into the duck pond behind the goal. The rescue costs €30, and the ducks are furious.')) },
+          { w: 1, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -real(120, 900)), supporters(c, 2), tr('Max filmt das Training und stellt es ins Netz. Zwei neue Fördermitglieder: „Wir haben euch gesehen."', 'Max films training and puts it online. Two new supporters: "We saw you."')) },
         ]),
       },
       {
@@ -680,11 +681,11 @@ export const LOCAL_EVENTS = {
           : tr('Zwei Interessenten fürs Vereinsheim: ein Paar aus dem Nachbarort (Imbisserfahrung, will Schnitzel anbieten) und ein Ex-Torwart (will Fußballabende mit Leinwand). Wer?', 'Two applicants for the clubhouse: a couple from the next village (snack-bar experience, wants to serve schnitzel) and an ex-keeper (wants football evenings with a big screen). Who?'),
     options: [
       {
-        label: tr('Großzügig sein (50 €)', 'Be generous (€50)'),
+        label: tr(`Großzügig sein (${real(50, 300)} €)`, `Be generous (€${real(50, 300)})`),
         effect: outcome([
-          { w: 3, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -50), adjustMood(c, 0.1), tr('Neue Gläser, neuer Anstrich, die Theke blinkt. Am ersten Abend ist das Heim voll bis zur Tür.', 'New glasses, fresh paint, a blinking bar. On the first evening the clubhouse is full to the door.')) },
-          { w: 1.5, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -50), supporters(c, 1), adjustMood(c, 0.06), tr('Zur Eröffnung sind die Altherren eingeladen. Einer tritt am selben Abend in den Förderverein ein.', 'The veterans are invited to the opening. One joins the supporters\' club the same evening.')) },
-          { w: 1, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -50), adjustMood(c, 0.12), team(c, -0.1), tr('Die Eröffnung zieht sich bis drei Uhr. Am Sonntag riecht die Kabine nach Schnitzel.', 'The opening drags on until three. On Sunday the dressing room smells of schnitzel.')) },
+          { w: 3, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -real(50, 300)), adjustMood(c, 0.1), tr('Neue Gläser, neuer Anstrich, die Theke blinkt. Am ersten Abend ist das Heim voll bis zur Tür.', 'New glasses, fresh paint, a blinking bar. On the first evening the clubhouse is full to the door.')) },
+          { w: 1.5, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -real(50, 300)), supporters(c, 1), adjustMood(c, 0.06), tr('Zur Eröffnung sind die Altherren eingeladen. Einer tritt am selben Abend in den Förderverein ein.', 'The veterans are invited to the opening. One joins the supporters\' club the same evening.')) },
+          { w: 1, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -real(50, 300)), adjustMood(c, 0.12), team(c, -0.1), tr('Die Eröffnung zieht sich bis drei Uhr. Am Sonntag riecht die Kabine nach Schnitzel.', 'The opening drags on until three. On Sunday the dressing room smells of schnitzel.')) },
         ]),
       },
       {

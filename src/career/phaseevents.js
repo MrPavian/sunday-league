@@ -8,6 +8,7 @@
 // Gesperrte werden nie gezogen (some() filtert isBanned).
 // Je Saison höchstens einmal (Merker c.flags.lev); Ketten stehen in c.flags.chain und verfallen mit der Saison.
 import { tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { humanClub, playerOf, table } from './career.js';
 import { adjustForm, adjustMood } from './events.js';
 import { book } from './finances.js';
@@ -93,11 +94,11 @@ export const PHASE_EVENTS = {
         : tr('Um halb sechs ist es stockdunkel, und ihr habt kein Flutlicht. Der Kapitän trainiert im Schein der Autoscheinwerfer auf dem Parkplatz am Spielfeldrand. „Wie bei den Profis, nur ärmer."', 'By half past five it is pitch dark, and you have no floodlights. The captain is training in the glow of car headlights parked along the touchline. "Like the pros, only poorer."'),
     options: [
       {
-        label: tr('Stirnlampen und Leuchtbälle (25 €)', 'Head torches and glow balls (€25)'),
+        label: tr(`Stirnlampen und Leuchtbälle (${real(25, 120)} €)`, `Head torches and glow balls (€${real(25, 120)})`),
         effect: outcome([
-          { w: 3, run: (c) => (book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -25), adjustMood(c, 0.07), tr('Zwanzig Lichtpunkte tanzen über den Rasen. Der Nachbar filmt es für sein Wohnzimmer.', 'Twenty points of light dance across the grass. A neighbour films it for his living room.')) },
-          { w: 1.5, run: (c, ctx, rng) => { book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -25); const [a, b] = some(c, rng, 2); if (b != null) { adjustForm(c, a, -0.3); adjustForm(c, b, -0.3); } return tr('Zwei Stirnlampen prallen beim Kopfballduell aufeinander. Glas, Gelächter und Kopfschmerzen.', 'Two head torches collide in a heading duel. Glass, laughter and headaches.'); } },
-          { w: 1, run: (c) => (book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -25), team(c, 0.1), tr('Wer im Dunkeln den Ball trifft, trifft ihn am Sonntag erst recht. Das Training sitzt.', 'Anyone who hits the ball in the dark will certainly hit it on Sunday. The session pays off.')) },
+          { w: 3, run: (c) => (book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -real(25, 120)), adjustMood(c, 0.07), tr('Zwanzig Lichtpunkte tanzen über den Rasen. Der Nachbar filmt es für sein Wohnzimmer.', 'Twenty points of light dance across the grass. A neighbour films it for his living room.')) },
+          { w: 1.5, run: (c, ctx, rng) => { book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -real(25, 120)); const [a, b] = some(c, rng, 2); if (b != null) { adjustForm(c, a, -0.3); adjustForm(c, b, -0.3); } return tr('Zwei Stirnlampen prallen beim Kopfballduell aufeinander. Glas, Gelächter und Kopfschmerzen.', 'Two head torches collide in a heading duel. Glass, laughter and headaches.'); } },
+          { w: 1, run: (c) => (book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -real(25, 120)), team(c, 0.1), tr('Wer im Dunkeln den Ball trifft, trifft ihn am Sonntag erst recht. Das Training sitzt.', 'Anyone who hits the ball in the dark will certainly hit it on Sunday. The session pays off.')) },
         ]),
       },
       {
@@ -352,11 +353,11 @@ export const PHASE_EVENTS = {
         ]),
       },
       {
-        label: tr('Catering bestellen (90 €)', 'Order catering (€90)'),
+        label: tr(`Catering bestellen (${real(90, 300)} €)`, `Order catering (€${real(90, 300)})`),
         effect: outcome([
-          { w: 2.5, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -90), adjustMood(c, 0.06), tr('Der Caterer liefert Würstchen, Salate und eine Soße, die niemand identifizieren kann. Alle sind satt, niemand müde.', 'The caterer delivers sausages, salads and a sauce nobody can identify. Everyone is full, nobody tired.')) },
-          { w: 1.5, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -90), supporters(c, 1), tr('Ein Gast fragt, wer das alles bezahlt. Der Wirt sagt: „Der Verein." Er tritt auf der Stelle ein.', 'A guest asks who is paying for all this. The landlord says: "The club." He joins on the spot.')) },
-          { w: 1, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -90), adjustMood(c, -0.03), tr('Die Lieferung kommt zwei Stunden zu spät. Das Fest beginnt mit Chips und endet mit Nudeln.', 'The delivery arrives two hours late. The party starts with crisps and ends with pasta.')) },
+          { w: 2.5, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -real(90, 300)), adjustMood(c, 0.06), tr('Der Caterer liefert Würstchen, Salate und eine Soße, die niemand identifizieren kann. Alle sind satt, niemand müde.', 'The caterer delivers sausages, salads and a sauce nobody can identify. Everyone is full, nobody tired.')) },
+          { w: 1.5, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -real(90, 300)), supporters(c, 1), tr('Ein Gast fragt, wer das alles bezahlt. Der Wirt sagt: „Der Verein." Er tritt auf der Stelle ein.', 'A guest asks who is paying for all this. The landlord says: "The club." He joins on the spot.')) },
+          { w: 1, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -real(90, 300)), adjustMood(c, -0.03), tr('Die Lieferung kommt zwei Stunden zu spät. Das Fest beginnt mit Chips und endet mit Nudeln.', 'The delivery arrives two hours late. The party starts with crisps and ends with pasta.')) },
         ]),
       },
     ],
