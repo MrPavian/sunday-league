@@ -3,6 +3,7 @@
 // Flohmarkt und Weihnachtsfeier. Kleine Entscheidungen mit dauerhaften Folgen:
 // Der Beitrag läuft jede Woche mit, Fördermitglieder zahlen, verärgerte Nachbarn
 // rufen irgendwann das Ordnungsamt.
+import { deskOn } from './desk.js';
 import { tr } from '../core/i18n.js';
 import { adjustForm, adjustMood } from './events.js';
 import { book } from './finances.js';
@@ -85,7 +86,7 @@ export const CLUBLIFE_EVENTS = {
   mitgliederversammlung: {
     weight: 6,
     calendar: (c) => c.round >= 1, // fester Termin im Vereinskalender
-    needs: (c) => (c.round >= 1 && c.round <= 3 && !once(c, 'jhv') ? {} : null),
+    needs: (c) => (c.round >= 1 && c.round <= 3 && !once(c, 'jhv') && !deskOn(c, 'assembly') ? {} : null), // der Präsident hält sie selbst ab (assembly.js)
     text: (c) => tr(`Jahreshauptversammlung im Vereinsheim. Punkt 4 der Tagesordnung: der Beitrag (derzeit ${FEE_NAMES[feeDelta(c)]}). Die Kasse zeigt ${Math.round(c.cash)} €.`, `Annual general meeting at the clubhouse. Item 4 on the agenda: membership fees (currently ${FEE_NAMES[feeDelta(c)]}). The kitty shows €${Math.round(c.cash)}.`),
     options: [
       {

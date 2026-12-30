@@ -31,6 +31,7 @@ export class Ticker {
       else if (t.dataset.action === 'decide') this.decide(Number(t.dataset.value));
       else if (t.dataset.action === 'shout') this.call(t.dataset.value);
       else if (t.dataset.action === 'system') this.reshape(t.dataset.value);
+      else if (t.dataset.action === 'stand') this.sit(t.dataset.value);
       else if (t.dataset.action === 'subs') this.subs();
       else if (t.dataset.action === 'scene') this.browse(Number(t.dataset.value));
     });
@@ -54,7 +55,10 @@ export class Ticker {
 
   // prepared: { match, home, away } aus prepareMatch; onDone wird nach „Weiter" gerufen.
   // coachTeam: Index der eigenen Mannschaft – dann fragt der Ticker zwischendurch nach Entscheidungen.
-  show(prepared, { title = '', onDone, coachTeam = null }) {
+  // stand: Pause des Präsidenten (career/stand.js) – der Ticker hält zur Halbzeit kurz an.
+  show(prepared, { title = '', onDone, coachTeam = null, stand = null }) {
+    this.stand = stand;
+    this.pause = false;
     document.dispatchEvent(new Event('sl:match-start')); // offene Blätter wie „Was ist neu" schließen
     this.match = prepared.match;
     this.tl = coachTeam === null ? null : createTouchline(prepared.match, coachTeam);
@@ -89,6 +93,8 @@ export class Ticker {
   // Offene Entscheidungen bekommen die erste Antwort („so weiter").
   skip() {
     const m = this.match;
+    this.pause = false; // wer überspringt, bleibt in der Pause sitzen
+    this.stand = null;
     // Offene Wechselauswahl (selbst wechseln) wird abgebrochen, nicht mit der ersten Wahl ausgeführt.
     const first = () => (this.tl.open.id.startsWith('manual-sub') ? this.tl.open.options.length - 1 : 0);
     while (this.tl?.open) this.decide(first(), false);
@@ -138,6 +144,20 @@ export class Ticker {
     this.raf = requestAnimationFrame((t) => this.frame(t));
   }
 
+  // Präsident: Entscheidung in der Pause, danach läuft der Ticker weiter.
+  sit(id) {
+    if (!this.pause) return;
+    const line = this.stand.pick(id);
+    this.pause = false;
+    this.stand = null;
+    if (line) this.commentator.lines.push({ minute: tickerMinute(this.match), text: line, kind: 'coach' });
+    this.update();
+    this.updateControls();
+    this.last = performance.now();
+    cancelAnimationFrame(this.raf);
+    this.raf = requestAnimationFrame((t) => this.frame(t));
+  }
+
   finish() {
     if (this.match?.phase !== 'ended') return;
     const done = this.onDone;
@@ -165,6 +185,7 @@ export class Ticker {
     const tip = this.orderFb && feedOrderFeedback(this.orderFb, m.events);
     if (tip) this.commentator.lines.push({ minute: tickerMinute(m), text: `${tr('Taktik', 'Tactics')}: ${tip}`, kind: 'coach' });
     if (this.tl) checkDecision(this.tl, m.events);
+    if (this.stand && m.events.some((e) => e.type === 'halftime')) this.pause = true;
     m.events.length = 0;
   }
 
@@ -174,13 +195,13 @@ export class Ticker {
     this.last = now;
     // Ganzes Spiel in etwa 60 s bei 1×, 20 s bei 3×.
     this.acc += dt * (m.duration / 60) * SPEEDS[this.speed] * 60;
-    while (this.acc >= 1 && m.phase !== 'ended' && !this.tl?.open) {
+    while (this.acc >= 1 && m.phase !== 'ended' && !this.tl?.open && !this.pause) {
       this.step();
       this.acc -= 1;
     }
     this.update();
     // Entscheidung offen: Der Ticker wartet, bis du gewählt hast.
-    if (this.tl?.open) {
+    if (this.tl?.open || this.pause) {
       this.acc = 0;
       this.updateControls();
       return;
@@ -278,6 +299,14 @@ export class Ticker {
         <div class="decision">
           <p><b>${tr('Deine Entscheidung', 'Your call')}:</b> ${d.question}</p>
           <div class="options">${d.options.map((o, i) => `<button data-action="decide" data-value="${i}"><kbd>${i + 1}</kbd> ${o.label}</button>`).join('')}</div>
+        </div>`;
+      return;
+    }
+    if (this.pause) {
+      foot.innerHTML = `
+        <div class="decision">
+          <p><b>${tr('Halbzeit auf der Tribüne', 'Half-time in the stand')}:</b> ${tr('Was machst du in der Pause?', 'What do you do at half-time?')}</p>
+          <div class="options">${this.stand.options.map((o) => `<button data-action="stand" data-value="${o.id}" ${o.off ? 'disabled' : ''}>${esc(o.label)}${o.note ? ` (${esc(o.note)})` : ''}</button>`).join('')}</div>
         </div>`;
       return;
     }

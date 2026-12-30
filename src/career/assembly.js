@@ -1,0 +1,143 @@
+// Mitgliederversammlung des Präsidenten (ROADMAP 84 d): einmal je Saison bis zum dritten Spieltag. Tagesordnung: Bericht (Versprechen
+// vom letzten Jahr gehalten?), Beitrag, ein Versprechen für die neue Saison, zwei Ämter, dann die Abstimmung. Ersetzt für den Präsidenten
+// das kurze Ereignis „mitgliederversammlung“ (clublife.js). Wer sie nicht einberuft, verliert Rückhalt. Alle Zahlen sind Spielwerte.
+//
+// Zustand: c.assembly = { held: Saison, result: { pct, lines }, oath: { id, season, base, kept }, offices: { vize, jugend: { name, kind, until } } }
+import { tr } from '../core/i18n.js';
+import { personIdentity } from '../data/origins.js';
+import { goalName } from './board.js';
+import { humanClub, seasonOver } from './career.js';
+import { clubLife, feeDelta } from './clublife.js';
+import { deskOn, deskRng } from './desk.js';
+import { backing, grow, supporters } from './deskmatters.js';
+import { adjustMood } from './events.js';
+import { hasGround, platz } from './platz.js';
+import { board, weight } from './pressure.js';
+import { chronicle } from './sagas.js';
+
+export const ASSEMBLY = {
+  until: 3, // spätestens an diesem Spieltag
+  missed: { trust: -6, mood: -0.03 },
+  term: 2, // Amtszeit in Saisons
+  kept: { pct: 12, trust: 8, fans: 1 },
+  broken: { pct: -16, trust: -6 },
+  fee: { '-1': 7, 0: 0, 1: -9 }, // was der Beitrag bei der Abstimmung ausmacht
+  good: { from: 75, trust: 5, mood: 0.04 },
+  fair: { from: 50, trust: 3 },
+  poor: { trust: -7, mood: -0.03 },
+  youth: { lizenz: 0.06, herz: 0.03 },
+};
+
+const built = (c) => Object.keys(c.facilities?.built ?? {}).length;
+const talents = (c) => [...(c.youth?.prospects ?? [])];
+
+// Versprechen: need = passt es gerade?  base = Merker beim Versprechen  kept = gehalten? (nach dem Saisonwechsel, s = Saisonbilanz)
+export const OATHS = {
+  ziel: { label: (c) => tr(`Wir schaffen das Saisonziel: ${goalName(c, c.goal.type)}`, `We will reach the season target: ${goalName(c, c.goal.type)}`), need: (c) => c.goal?.season === c.season, base: (c) => c.goal.target, kept: (c, b, s) => s.pos <= b },
+  kasse: { label: () => tr('Am Saisonende ist mehr in der Kasse als heute', 'There will be more in the kitty at the end of the season than today'), base: (c) => c.cash, kept: (c, b) => c.cash > b },
+  platz: { label: () => tr('Der Platz ist das ganze Jahr in Ordnung', 'The pitch will be in good order all year'), need: hasGround, base: () => 0.6, kept: (c, b) => (platz(c).lastAvg ?? 1) >= b },
+  nachbarn: { label: () => tr('Am Saisonende grüßen uns die Nachbarn wieder', 'By the end of the season the neighbours will say hello again'), need: (c) => clubLife(c).neighbors < 2, base: (c) => Math.min(2, clubLife(c).neighbors + 1), kept: (c, b) => clubLife(c).neighbors >= b },
+  ausbau: { label: () => tr('Diese Saison wird gebaut', 'We will build something this season'), base: built, kept: (c, b) => built(c) > b },
+  jugend: { label: () => tr('Ein eigenes Talent schafft den Sprung in die Erste', 'One of our own talents will make the first team'), need: (c) => talents(c).length > 0, base: talents, kept: (c, b) => b.some((i) => humanClub(c).squad.includes(i)) },
+};
+
+// Ämter: je zwei Kandidaturen mit unterschiedlicher Stärke.
+export const OFFICES = {
+  vize: {
+    name: tr('Zweiter Vorsitz', 'Vice president'),
+    kinds: {
+      organisator: { name: tr('Organisationstalent', 'born organiser'), note: tr('ein Abend mehr je Woche', 'one more evening a week') },
+      kennt: { name: tr('kennt jeden im Ort', 'knows everyone in town'), note: tr('regelt manches nebenbei, das liegen bleibt', 'settles some of what is left undone') },
+    },
+  },
+  jugend: {
+    name: tr('Jugendleitung', 'Head of youth'),
+    kinds: {
+      lizenz: { name: tr('mit Trainerschein', 'with a coaching licence'), note: tr('Talente entwickeln sich spürbar besser', 'talents develop noticeably better') },
+      herz: { name: tr('mit großem Herz', 'with a big heart'), note: tr('Talente entwickeln sich etwas besser, die Eltern helfen mit', 'talents develop a little better, the parents lend a hand') },
+    },
+  },
+};
+
+export const assembly = (c) => (c.assembly ??= { held: 0, result: null, oath: null, offices: {} });
+// Wer ein Amt gerade innehat (null = unbesetzt oder abgelaufen).
+export const officeOf = (c, id) => {
+  const o = c.assembly?.offices?.[id];
+  return deskOn(c, 'assembly') && o && o.until >= c.season ? o : null;
+};
+export const assemblyDue = (c) => deskOn(c, 'assembly') && !seasonOver(c) && c.round <= ASSEMBLY.until && assembly(c).held !== c.season;
+export const oathsFor = (c) => Object.keys(OATHS).filter((id) => !OATHS[id].need || OATHS[id].need(c));
+const seasonRng = (c, salt) => deskRng({ seed: c.seed, season: c.season, round: 0 }, salt); // dieselben Leute an allen drei Spieltagen
+
+export function candidates(c, id) {
+  if (officeOf(c, id)) return [];
+  const rng = seasonRng(c, id === 'vize' ? 311 : 331);
+  return Object.keys(OFFICES[id].kinds).map((kind) => ({ kind, name: personIdentity(rng, Math.round(rng.range(34, 68))).name }));
+}
+
+// Zustimmung in Prozent, ohne den Rest Zufall: worauf sie beruht, zeigt die Oberfläche als Tendenz.
+export function mood(c, fee = 0) {
+  const o = assembly(c).oath;
+  const last = o && o.season === c.season - 1 ? o.kept : null;
+  return 50 + (weight(c) ? (board(c).trust - 50) * 0.6 : 8) + (c.mood ?? 0) * 14 + Math.min(6, clubLife(c).supporters) + (last === true ? ASSEMBLY.kept.pct : last === false ? ASSEMBLY.broken.pct : 0) + ASSEMBLY.fee[fee];
+}
+
+// Versammlung abhalten. pick = { fee: -1|0|1 (Änderung), oath, vize, jugend } – die Ämter mit der Art der Kandidatur.
+export function holdAssembly(c, pick = {}) {
+  if (!assemblyDue(c)) return null;
+  const a = assembly(c);
+  const lines = [];
+  const fee = Math.max(-1, Math.min(1, feeDelta(c) + (pick.fee ?? 0))) - feeDelta(c);
+  const pct = Math.round(Math.max(12, Math.min(98, mood(c, fee) + seasonRng(c, 353).range(-6, 6))));
+  const last = a.oath && a.oath.season === c.season - 1 ? a.oath : null;
+  if (last) {
+    backing(c, last.kept ? ASSEMBLY.kept.trust : ASSEMBLY.broken.trust);
+    if (last.kept) supporters(c, ASSEMBLY.kept.fans);
+    lines.push(last.kept ? tr('Das Versprechen vom letzten Jahr ist gehalten. Beifall.', 'Last year\'s promise was kept. Applause.') : tr('Das Versprechen vom letzten Jahr ist nicht gehalten. Es wird still im Saal.', 'Last year\'s promise was not kept. The room goes quiet.'));
+  }
+  if (fee) {
+    clubLife(c).fee = feeDelta(c) + fee;
+    adjustMood(c, fee > 0 ? -0.05 : 0.05);
+    lines.push(fee > 0 ? tr('Der Beitrag steigt um 1 € je Spieler und Spieltag.', 'The fee goes up by €1 per player and matchday.') : tr('Der Beitrag sinkt um 1 € je Spieler und Spieltag.', 'The fee goes down by €1 per player and matchday.'));
+  }
+  a.oath = pick.oath && oathsFor(c).includes(pick.oath) ? { id: pick.oath, season: c.season, base: OATHS[pick.oath].base(c), kept: null } : null;
+  if (a.oath) lines.push(tr(`Versprochen: „${OATHS[a.oath.id].label(c)}.“`, `Promised: "${OATHS[a.oath.id].label(c)}."`));
+  for (const id of Object.keys(OFFICES)) {
+    const who = candidates(c, id).find((k) => k.kind === pick[id]);
+    if (!who) continue;
+    a.offices[id] = { ...who, since: c.season, until: c.season + ASSEMBLY.term - 1 };
+    lines.push(tr(`${OFFICES[id].name}: ${who.name}, ${OFFICES[id].kinds[who.kind].name}.`, `${OFFICES[id].name}: ${who.name}, ${OFFICES[id].kinds[who.kind].name}.`));
+  }
+  a.held = c.season;
+  if (officeOf(c, 'jugend')) grow(c, 'youth', ASSEMBLY.youth[officeOf(c, 'jugend').kind]);
+  const v = pct >= ASSEMBLY.good.from ? ASSEMBLY.good : pct >= ASSEMBLY.fair.from ? ASSEMBLY.fair : ASSEMBLY.poor;
+  backing(c, v.trust);
+  if (v.mood) adjustMood(c, v.mood);
+  lines.push(v === ASSEMBLY.good
+    ? tr(`Entlastung mit ${pct} %. Danach Schnitzel für alle.`, `Approved with ${pct} %. Schnitzel for everyone afterwards.`)
+    : v === ASSEMBLY.fair ? tr(`Entlastung mit ${pct} %. Es gab Rückfragen, vor allem von hinten links.`, `Approved with ${pct} %. There were questions, mostly from the back left.`)
+      : tr(`Nur ${pct} % Zustimmung: ein Denkzettel. Im Amt bleibst du, denn niemand sonst wollte.`, `Only ${pct} % in favour: a warning shot. You stay in office, because nobody else wanted it.`));
+  a.result = { season: c.season, pct, lines };
+  chronicle(c, tr(`Mitgliederversammlung: ${pct} % für den Präsidenten.`, `Annual meeting: ${pct} % for the president.`));
+  return a.result;
+}
+
+const say = (c, text) => c.week?.chat?.push({ from: null, text, time: 'Mo 09:40' });
+
+export function startWeek(c) {
+  if (!deskOn(c, 'assembly') || c.round !== ASSEMBLY.until + 1 || assembly(c).held === c.season) return;
+  // Nicht einberufen: Die Mitglieder merken es.
+  assembly(c).held = c.season;
+  assembly(c).oath = null;
+  assembly(c).result = null;
+  backing(c, ASSEMBLY.missed.trust);
+  adjustMood(c, ASSEMBLY.missed.mood);
+  if (officeOf(c, 'jugend')) grow(c, 'youth', ASSEMBLY.youth[officeOf(c, 'jugend').kind]);
+  say(c, tr('Keine Mitgliederversammlung in diesem Jahr. Am Stammtisch wird gefragt, was der Präsident zu verbergen hat.', 'No annual meeting this year. At the regulars\' table they ask what the president has to hide.'));
+}
+
+export function nextSeason(c, summary) {
+  const o = c.assembly?.oath;
+  if (!o || o.kept !== null || o.season !== c.season - 1 || !OATHS[o.id]) return;
+  o.kept = !!OATHS[o.id].kept(c, o.base, summary);
+}

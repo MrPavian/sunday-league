@@ -109,7 +109,7 @@ export const clubScreens = {
 
   // Verein (Menü flach, 2026-11-06): jede frühere Unterseite ist ein eigener Reiter.
   tab_me() {
-    return `${this.profileCard()}${this.privatBlock()}${this.difficultyCard()}${isPresident(this.career) ? this.tab_office() : ''}`;
+    return `${isPresident(this.career) ? this.deskBlock() : ''}${this.profileCard()}${this.privatBlock()}${this.difficultyCard()}${isPresident(this.career) ? this.tab_office() : ''}`;
   },
   // Schwierigkeitsgrad (career/difficulty.js): jederzeit umstellbar.
   difficultyCard() {

@@ -177,6 +177,7 @@ export const homeScreens = {
       count('yes') < venue.format ? tr('Zu wenige Zusagen – es hilft jemand aus dem Bekanntenkreis aus.', 'Not enough players – someone from a mate\'s circle will help out.') : '',
       vacant(c) ? `${tr('Trainerstelle vakant – der Kapitän stellt auf.', 'Manager post vacant – the captain picks the team.')} ${button(tr('Trainer einstellen', 'Hire a manager'), { action: 'hireCoach' })}` : '',
       deepGround(w.weather, venue.surface.id) ? tr('Tiefer Boden: Der Ball bleibt im Matsch hängen, das Laufen kostet mehr Kraft.', 'Heavy pitch: the ball sticks in the mud, running costs more energy.') : '',
+      this.deskHint(),
       injuredNote(c, club),
       unfitNote(c, club),
       youthNote(c),
@@ -219,6 +220,7 @@ export const homeScreens = {
         ${notes.length ? `<ul class="hub-notes">${notes.map((n) => `<li>${n}</li>`).join('')}</ul>` : ''}
         ${stories.length ? `<ul class="stories">${stories.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
         <div class="hub-actions">${actions}</div>
+        ${this.standBlock()}
         ${this.adviceCard()}
         ${this.oppCheck(opp, venue.format)}
         ${this.meBars()}

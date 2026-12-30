@@ -61,6 +61,7 @@ import { plan as trainPlanOf, setPlan as setTrainingPlan } from '../career/teamt
 import { seasonScreens } from './clubhouse/season.js';
 import { festivalScreens } from './clubhouse/festival.js';
 import { sponsorTalkScreens } from './clubhouse/sponsortalk.js';
+import { deskScreens } from './clubhouse/desk.js';
 import { teamScreens } from './clubhouse/team.js';
 import { transferScreens } from './clubhouse/transfers.js';
 import { oldBoysScreens } from './clubhouse/oldboys.js';
@@ -408,6 +409,9 @@ export class Clubhouse {
         this.h.onChange();
       } else if (action === 'hireCoach') {
         return this.h.onHireCoach(false);
+      } else if (action.startsWith('desk')) {
+        this.deskAction(action, value); // Schreibtisch des Präsidenten (clubhouse/desk.js)
+        this.h.onChange();
       } else if (action === 'presidentGoal') {
         setPresidentGoal(this.career, value);
         this.h.onChange();
@@ -936,7 +940,7 @@ export class Clubhouse {
     this.lastTab[area.id] = this.tab;
     const w = c.week;
     // Offene Entscheidungen als Zähler: Gruppe (Handy), Aushang (Heute).
-    const badges = { team: !this.results && area.id !== 'team' ? transferNews(c).fresh : 0, phone: w?.event && w.event.choice === null && !this.results ? 1 : 0, home: w?.notice && w.notice.choice === null && !this.results && area.id !== 'home' ? 1 : 0 };
+    const badges = { team: !this.results && area.id !== 'team' ? transferNews(c).fresh : 0, phone: w?.event && w.event.choice === null && !this.results ? 1 : 0, home: w?.notice && w.notice.choice === null && !this.results && area.id !== 'home' ? 1 : 0, club: !this.results && area.id !== 'club' ? this.deskCount() : 0 };
     const rail = AREAS.map(
       (a) => `<button class="rail-btn" data-action="area" data-value="${a.id}" aria-current="${a.id === area.id ? 'page' : 'false'}">${icon(a.icon, 26)}${a.short ? `<span class="rail-long">${a.label()}</span><span class="rail-short">${a.short()}</span>` : `<span>${a.label()}</span>`}${badges[a.id] ? `<b class="ui-badge">${badges[a.id]}</b>` : ''}</button>`,
     ).join('');
@@ -998,4 +1002,4 @@ export class Clubhouse {
 }
 
 // Bildschirme je Bereich (src/ui/clubhouse/*): Methoden mit demselben this wie oben.
-Object.assign(Clubhouse.prototype, homeScreens, teamScreens, transferScreens, oldBoysScreens, womenScreens, seasonScreens, clubScreens, officeScreens, phoneScreens, pubScreens, festivalScreens, sponsorTalkScreens);
+Object.assign(Clubhouse.prototype, homeScreens, teamScreens, transferScreens, oldBoysScreens, womenScreens, seasonScreens, clubScreens, officeScreens, phoneScreens, pubScreens, festivalScreens, sponsorTalkScreens, deskScreens);

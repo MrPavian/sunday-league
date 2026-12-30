@@ -46,6 +46,7 @@ import { applyChemistry, pastLink, relationsAmong, setRelation } from './relatio
 import { applyFusion, chronicle, initSagas, sagaChat, sagaSeasonEnd, sagaWeek, yearOf } from './sagas.js';
 import { benchCrew, weeklyStaff } from './staff.js';
 import { crewAt } from '../sim/benchcrew.js';
+import { growthOf } from './desk.js'; // Schreibtisch des Präsidenten
 import { coachWeek, hiredGrowth, presidentSeasonEnd, weeklyHired } from './president.js'; // Präsidium nach dem Traineramt (ROADMAP 11.9)
 import { childrenGrowUp, coachAway, coachName, initCoach, isCoach, isPresident, personalWeek, seasonPersonal, weeklyPersonal } from './personal.js';
 import { absenceFactor, advanceArcs, applyForm, autoResolve, resultMood, rollNotice, rollWeekEvent, weeklyMood } from './events.js';
@@ -432,7 +433,7 @@ export function nextSeason(career) {
 
   // Entwicklung zuerst – die Einsätze dieser Saison zählen als Spielpraxis.
   const development = developPlayers(career);
-  developYouth(career, (idx) => youthFactor(career, idx, career.fixtures.length) * Math.max((career.players[idx]?.apps2 ?? 0) >= 5 ? 1.15 : 1, u19Growth(career, idx))); // A-Jugendliche mit Einsätzen in der Zweiten: +15 % (Spielwert); in der A-Jugend je nach Runde (u19.js) – das Bessere zählt
+  developYouth(career, (idx) => growthOf(career, 'youth') * youthFactor(career, idx, career.fixtures.length) * Math.max((career.players[idx]?.apps2 ?? 0) >= 5 ? 1.15 : 1, u19Growth(career, idx))); // A-Jugendliche mit Einsätzen in der Zweiten: +15 % (Spielwert); in der A-Jugend je nach Runde (u19.js) – das Bessere zählt
   const u19Note = career.u19 ? u19SeasonEnd(career, { playerOf, prospects: career.youth?.prospects ?? [] }) : null; // Rest der Runde, Endrunde, nächste Saison
   seasonBridge(career);
   const retired = retirements(career, youthDeps(), MIN_SQUAD);

@@ -211,7 +211,7 @@ const shot = installDebugKeys(ctx);
 const menus = createMenus(ctx);
 const flow = createMatchflow(ctx);
 const { openMenu } = menus;
-const { openHalftime, commitCareerMatch, finishCareerMatch } = flow;
+const { openHalftime, openStandBreak, commitCareerMatch, finishCareerMatch } = flow;
 Object.assign(ctx, { openMenu, openClubhouse: flow.openClubhouse, finishCareerMatch });
 
 let venueAdKey = null;
@@ -724,7 +724,7 @@ function frame(now) {
       const wait = setTimeout(show, Math.max(announcer ? 4600 : 1200, hands)); // mit Sprecher: Zeit für den Endstand
       if (hands) paper = { show, from: performance.now() + 600 };
     }
-    if (mode === 'play' && match.manager && match.events.some((e) => e.type === 'halftime')) openHalftime();
+    if (mode === 'play' && match.events.some((e) => e.type === 'halftime')) (match.manager ? openHalftime : openStandBreak)();
     match.events.length = 0;
     acc -= STEP;
     if (subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) acc = 0;

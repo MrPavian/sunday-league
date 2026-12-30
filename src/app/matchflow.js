@@ -20,10 +20,12 @@ import { PROTEST, protestDue } from '../career/tickets.js';
 import { advanceCup, CUPS, cupOf, currentCupMatches, humanCupMatch, prepareCupMatch, recordCupResult, skipTournament, startSummerCup, startTournament } from '../career/tournament.js';
 import { succeed } from '../career/legacy.js';
 import { appointCoach } from '../career/president.js';
+import { halfChoice, halfDue, halfOptions } from '../career/stand.js';
 import { coachAway, isPresident } from '../career/personal.js';
 import { finishFirstLeg, prepareRelegationMatch, recordRelegationLeg, startRelegation } from '../career/relegation.js';
 import { finishMidweek, humanTie, POKALE, pokalOf, pokalWhen, preparePokalMatch, recordPokalResult, roundName } from '../career/pokal.js';
 import { pendingGame, playDue, prepareOldBoysMatch, recordOldBoysResult } from '../career/oldboys.js';
+import { euro } from '../ui/clubhouse/shared.js';
 import { coachLevel } from '../ui/prefs.js';
 import { runFixtures, warmWorkers } from '../career/bgsim.js';
 import { playSample } from '../intel/sample.js';
@@ -51,6 +53,27 @@ export function createMatchflow(ctx) {
         if (ctx.match.phase === 'halftime') ctx.match.phaseTimer = Math.min(ctx.match.phaseTimer, 0.5); // die Pause war schon lang genug
       },
     });
+  }
+
+  // Präsident auf der Tribüne: in der Pause des Ligaspiels eine kleine Entscheidung (career/stand.js). null = heute nichts zu entscheiden.
+  function standBreak(prepared, fixture) {
+    const c = ctx.career;
+    if (!c || !fixture || fixture !== humanFixture(c) || !halfDue(c)) return null;
+    const m = prepared.match;
+    const team = Math.max(0, m.teams.findIndex((t) => t.name === humanClub(c).name));
+    return {
+      team,
+      options: halfOptions(c).map((o) => ({ ...o, note: o.cost ? euro(o.cost) : '' })),
+      pick: (id) => {
+        const text = halfChoice(c, id, [m.score[team], m.score[1 - team]]);
+        saveCareer(c);
+        return text;
+      },
+    };
+  }
+  function openStandBreak() {
+    const s = ctx.careerMatch && standBreak(ctx.careerMatch.prepared, ctx.careerMatch.fixture);
+    if (s) halfPanel.openStand(ctx.match, s.team, s);
   }
 
   function openClubhouse(results = null) {
@@ -156,6 +179,7 @@ export function createMatchflow(ctx) {
     ticker.show(prepared, {
       title: tickerTitle(prepared),
       coachTeam: coachTeamOf(prepared),
+      stand: standBreak(prepared, fixture),
       onDone() {
         recordResult(ctx.career, fixture, prepared);
         saveCareer(ctx.career);
@@ -412,5 +436,5 @@ export function createMatchflow(ctx) {
     },
   };
 
-  return { openHalftime, openClubhouse, commitCareerMatch, finishCareerMatch, clubhouseHandlers };
+  return { openHalftime, openStandBreak, openClubhouse, commitCareerMatch, finishCareerMatch, clubhouseHandlers };
 }

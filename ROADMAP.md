@@ -1428,6 +1428,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     c. **Gespräch mit dem Trainer:** Lage, Wünsche nach Spielern freigeben oder ablehnen, Vertrag verlängern, Rückendeckung vor der Presse.
     d. **Mitgliederversammlung** einmal im Jahr: Versprechen, Abstimmung, Vorstandsämter besetzen.
     e. **Spieltag auf der Tribüne:** Gäste und Sponsoren neben sich, kurze Entscheidungen in der Pause, kein Eingriff in die Taktik.
+    Stand 2026-12-30: a bis e gebaut, Schalter `DESK` (`career/desk.js`) aus, wartet auf den Nutzer.
+    - Zwei freie Abende je Woche (hergeleitet: Vorsitzende geben 40,4 Stunden im Monat an, Sportentwicklungsbericht), drei mit einem
+      Organisationstalent als zweitem Vorsitz. 19 Anliegen, drei davon nur für Profivereine; liegen gebliebene haben Folgen.
+    - Haushalt: vier Töpfe (Training, Mannschaft, Jugend, Gelände), ein Nachtrag je Saison. Trainervertrag läuft aus, wenn niemand redet.
+      Versammlung bis zum dritten Spieltag, das Versprechen wird im nächsten Jahr geprüft. Pause auf der Tribüne im 3D-Spiel und im Liveticker.
+    - Gemessen (9 Karrieren × 2 Jahre, Liga 1, 3 und 5, gewürfelte Ergebnisse, gegen „aus“): alles liegen lassen kostet Stimmung
+      (0,25 → 0,05), Trainerlaune (−18) und Jugendentwicklung (−12 %). Großzügig: −20 bis −44 Trainer-Wochenlöhne im Jahr, Jugend +20 %,
+      Mannschaft +10 %. Sparsam: +10 bis +27 Wochenlöhne, Stimmung −0,3, Mannschaft −8 %. Alle Beträge und Wirkungen sind Spielwerte.
+    - Offen: Sponsoren als Gäste auf der Tribüne (heute lädt man sie in der Kasse ein, Punkt 83).
 85. **Aufstellen bei Standards** (M, Nutzerfund 2026-12-30: „Gleitende Spieler beim Einwurf; Freistöße sollten nicht direkt geschossen werden,
     sondern die Teams stellen sich dafür bereit“). ✅ Eingeschaltet (Nutzer-OK 2026-12-30), Schalter `LINEUP` (`sim/lineup.js`).
     - Bei Einwurf, Freistoß, Ecke, Abstoß und Elfmeter läuft jeder an seinen Platz, der Ball rollt zum Punkt, der Einwerfer hebt ihn auf; erst
