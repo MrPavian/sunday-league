@@ -1,7 +1,7 @@
 From 4103fd71a6e78bc89bb5a922cb1f46ab8b69db73 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 17:13:03 +0000
-Subject: [PATCH 69/82] Einwurf-Test wartet das Aufstellen ab (Testzweig)
+Subject: [PATCH 69/83] Einwurf-Test wartet das Aufstellen ab (Testzweig)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
