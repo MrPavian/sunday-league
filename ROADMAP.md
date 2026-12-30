@@ -1416,6 +1416,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     c. **Gespräch mit dem Trainer:** Lage, Wünsche nach Spielern freigeben oder ablehnen, Vertrag verlängern, Rückendeckung vor der Presse.
     d. **Mitgliederversammlung** einmal im Jahr: Versprechen, Abstimmung, Vorstandsämter besetzen.
     e. **Spieltag auf der Tribüne:** Gäste und Sponsoren neben sich, kurze Entscheidungen in der Pause, kein Eingriff in die Taktik.
+85. **Aufstellen bei Standards** (M, Nutzerfund 2026-12-30: „Gleitende Spieler beim Einwurf; Freistöße sollten nicht direkt geschossen werden,
+    sondern die Teams stellen sich dafür bereit“). 🔧 Gebaut, Schalter `LINEUP` (`sim/lineup.js`) **aus**, wartet auf den Nutzer.
+    - Bei Einwurf, Freistoß, Ecke, Abstoß und Elfmeter läuft jeder an seinen Platz, der Ball rollt zum Punkt, der Einwerfer hebt ihn auf; erst
+      wenn alle stehen, geht es weiter. Freistoß mit Mauer: Angreifer und Gegenspieler vor dem Tor. Die Spieluhr steht dabei.
+    - Gemessen 2026-12-30, je 400 Spielpaare (Großfeld, Sportplatz, Park): Tore je Spiel −0,05 ± 0,06, gleiche Verteilung (0 bis 8+ Tore, Remis,
+      knappe Spiele). Dauer eines Aufstellens im Mittel 2,5 s (Abstoß) bis 4,2 s (Ecke); ein ganzes Spiel dauert etwa 1 bis 2 min länger.
+    - Beim Einschalten: Tests, die gleich nach dem Pfiff auf Plätze schauen, müssen das Aufstellen abwarten (nur mit OK des Nutzers).
+      Offen: Anstoß nach einem Tor stellt weiter alle sofort hin.
 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
     Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten
