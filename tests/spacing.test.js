@@ -4,6 +4,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
 import { startSetPiece } from '../src/sim/setpieces.js';
 import { GAP, Spacing } from '../src/render/spacing.js';
 import { PITCHES } from '../src/sim/pitch.js';
+import { aufgestellt } from './aufgestellt.js';
 
 const DT = 1 / 60;
 
@@ -12,9 +13,10 @@ describe('Abstand der Figuren', () => {
     const m = createMatch({ seed: 5, pitch: PITCHES.ascheplatz, human: false, duration: 240 });
     for (let i = 0; i < 1200 && (m.phase !== 'play' || m.time < 5); i++) stepMatch(m, undefined, DT);
     startSetPiece(m, { type: 'corner', team: 0, spot: { x: m.pitch.halfLength, z: m.pitch.halfWidth } });
+    const s = new Spacing(), shown = new Map();
+    aufgestellt(m, () => (stepMatch(m, undefined, DT), s.update(m, DT, DT)));
     const raw = Math.min(...pairs(m, () => ({ x: 0, z: 0 })));
     expect(raw).toBeLessThan(0.3); // so steht es in der Simulation
-    const s = new Spacing(), shown = new Map();
     let worst = 0;
     for (let i = 0; i < 180; i++) {
       stepMatch(m, undefined, DT);

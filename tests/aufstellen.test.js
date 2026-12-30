@@ -51,7 +51,7 @@ describe('Aufstellen bei Standards', () => {
       LINEUP.on = true;
       for (const type of types) {
         const m = match(venue, 5), { jump, ball, secs, clock } = line(m, type), L = m.setPiece.lineup;
-        expect(jump, type).toBeLessThan(0.2); // m je Schritt (7,5 m/s sind 0,125, dazu das Ausweichen)
+        expect(jump, type).toBeLessThan(0.2); // m je Schritt (7 m/s sind 0,117, dazu das Ausweichen)
         expect(ball, type).toBeLessThan(0.5); // Ball in die Hand
         expect(secs, type).toBeLessThan(LINEUP.max + 0.5);
         expect(clock, type).toBe(0);
@@ -60,6 +60,16 @@ describe('Aufstellen bei Standards', () => {
         expect(m.phaseTimer, type).toBeGreaterThan(0.5); // die Pause beginnt erst jetzt
       }
     }, 60000);
+
+  it('letzte Ecke bei Rückstand: Der Torwart läuft selbst nach vorn, er springt nicht dorthin', () => {
+    LINEUP.on = true;
+    const m = match('grossfeld', 5), gk = m.players.find((p) => p.team === 0 && p.role === 'gk');
+    (m.score = [0, 1]), (m.time = m.duration * 0.99);
+    const { jump, secs } = line(m, 'corner');
+    expect(gk.pos.x * attackDir(m, 0)).toBeGreaterThan(m.pitch.halfLength * 0.6);
+    expect(jump).toBeLessThan(0.2);
+    expect(secs).toBeLessThan(LINEUP.max - 0.5); // die Grenze greift nicht
+  });
 
   it('Freistoß vor dem Tor: Angreifer und Gegenspieler stehen im Strafraum', () => {
     LINEUP.on = true;

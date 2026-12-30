@@ -1,0 +1,1293 @@
+From b290cba984f33022bf37bb427f95fc6c4e294928 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 18:18:46 +0000
+Subject: [PATCH 73/74] =?UTF-8?q?Sponsoring=20als=20Verhandlung=20(ROADMAP?=
+ =?UTF-8?q?=2083):=20Gespr=C3=A4ch=20in=20Runden,=20Termine,=20Zusagen=20m?=
+ =?UTF-8?q?it=20Preis;=20Schalter=20aus?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                      |  11 ++
+ src/career/clubchange.js        |   2 +-
+ src/career/hooks.js             |   3 +-
+ src/career/sponsormeet.js       | 184 ++++++++++++++++++++++
+ src/career/sponsors.js          |  50 ++++--
+ src/career/sponsortalk.js       | 252 +++++++++++++++++++++++++++++++
+ src/career/sponsorwish.js       |  10 +-
+ src/career/teamtraining.js      |   4 +-
+ src/style.css                   |  21 +++
+ src/ui/Clubhouse.js             |   9 +-
+ src/ui/clubhouse/club.js        |  46 +++---
+ src/ui/clubhouse/sponsortalk.js | 148 ++++++++++++++++++
+ tests/sponsorgespraech.test.js  | 260 ++++++++++++++++++++++++++++++++
+ 13 files changed, 958 insertions(+), 42 deletions(-)
+ create mode 100644 src/career/sponsormeet.js
+ create mode 100644 src/career/sponsortalk.js
+ create mode 100644 src/ui/clubhouse/sponsortalk.js
+ create mode 100644 tests/sponsorgespraech.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 22b0e6a..a7025bd 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1410,6 +1410,17 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     c. **Entscheidungen mit Preis:** Gegenleistungen kosten Training, Ruhe oder Ansehen; manche Firma passt nicht zu den Fans; Konkurrenz am Ort.
+     d. **Beziehung über Jahre:** Einladung zum Spiel, Sponsorenabend, Reaktion auf Ergebnisse, Empfehlung an andere Firmen.
+     Einnahmen insgesamt wie heute (vorher und nachher je Liga messen), alle Zahlen Spielwerte.
++    **Stand 2026-12-30: a bis d gebaut, Schalter aus** (`TALK` in `sponsortalk.js`, `MEET` in `sponsormeet.js`, Oberfläche
++    `ui/clubhouse/sponsortalk.js`), wartet auf den Nutzerentscheid:
++    - Gespräch: zwei Argumente mit Belegen aus dem Verein (Stimmung, Platzierung, Zuschauer, gemeinsame Jahre), dann Vorschläge über Geld, Bonus,
++      Laufzeit, feste Zusage und Konkurrenzschutz. Geduld sichtbar; wer überzieht, hört das letzte Wort oder verliert ihn.
++    - Termine: drei vor dem ersten Spieltag, danach einer je Woche. Wege: Klinken putzen, Kneipe, ein Spieler mit passendem Beruf,
++      Vereinslegende, Empfehlung eines zufriedenen Sponsors; oder Besuch und Einladung zum Heimspiel. Für kleinere Flächen meldet sich nur
++      noch in 7 von 10 Fällen von selbst jemand.
++    - Preis: Autogrammstunde und Jugendcamp kosten einen Trainingsabend (Entwicklung), gebrochene Zusagen Geld und Wohlwollen, eine Firma, die
++      auch beim Rivalen wirbt, die Stimmung, ein zweiter Sponsor aus derselben Branche das Wohlwollen des ersten.
++    - Gemessen über 5 Jahre in 6 Ligen (früher einfach annehmen = 100 %): früher immer nachverhandeln 127 %; neu nur annehmen 89 %, annehmen und
++      suchen 97 %, gut verhandeln und suchen 129 %.
+ 84. **Präsident: mehr zu tun** (L, Nutzerfrage 2026-12-30). Stand heute (`president.js`, `pressure.js`): Trainer wählen und entlassen, Saisonziel,
+     Sponsoren, Ausbau, Kasse; während der Saison bleibt fast nur Zuschauen.
+     a. **Schreibtisch:** jede Woche ein bis drei Anliegen mit Folgen (Platz, Jugend, Nachbarn, Verband, Kabine), die Zeit reicht nicht für alle.
+diff --git a/src/career/clubchange.js b/src/career/clubchange.js
+index d43170d..cb720ea 100644
+--- a/src/career/clubchange.js
++++ b/src/career/clubchange.js
+@@ -25,7 +25,7 @@ import { clubChanged } from './privat.js';
+ import { quickScore, strength } from './pokal.js';
+ 
+ // Vereinsgebunden: wird beim Wechsel gelöscht und von migrateCareer frisch angelegt.
+-export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'later', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
++export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'sponsorNote', 'meets', 'missedEvenings', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'later', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
+ const CLUB_FLAGS = ['derbyRival', 'unrest', 'poached', 'chatFeud', 'summerfest', 'anniversary', 'talentScout', 'pressWeeks', 'fans', 'waiveUp', 'derbyFair'];
+ 
+ // Grundausstattung, die ein Verein dieser Liga schon hat (Spielwert): unten nichts, oben Stadion und Flutlicht.
+diff --git a/src/career/hooks.js b/src/career/hooks.js
+index 48a4026..7e32791 100644
+--- a/src/career/hooks.js
++++ b/src/career/hooks.js
+@@ -21,8 +21,9 @@ import * as tickets from './tickets.js'; // Dauerkarten zur neuen Saison (nach d
+ import * as coachrival from './coachrival.js'; // Trainer-Rivale (nach dem Vereinswechsel: Die neue Liga steht)
+ import * as numbers from './numbers.js'; // feste Rückennummern
+ import * as goalofmonth from './goalofmonth.js'; // Tor des Monats im Kreisblatt
++import * as sponsormeet from './sponsormeet.js'; // Termine mit Sponsoren
+ import * as investor from './investor.js'; // Retortenclub (nach dem Vereinswechsel: Die neue Liga steht)
+-export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor];
++export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet];
+ 
+ export function runHooks(name, career, ...args) {
+   for (const f of FEATURES) f[name]?.(career, ...args);
+diff --git a/src/career/sponsormeet.js b/src/career/sponsormeet.js
+new file mode 100644
+index 0000000..cc70ae2
+--- /dev/null
++++ b/src/career/sponsormeet.js
+@@ -0,0 +1,184 @@
++// Termine mit Sponsoren (ROADMAP 83 b und d, Nutzerwunsch 2026-12-30): Der Verein sucht selbst nach Firmen und pflegt die, die er hat.
++// Zeit ist knapp: drei Termine vor dem ersten Spieltag, danach einer je Woche – entweder jemanden ansprechen oder einen Sponsor besuchen
++// oder zum Heimspiel einladen. Dafür meldet sich für die kleineren Flächen nicht mehr jedes Jahr von selbst jemand.
++//
++// QUELLEN: Kontakte im eigenen Verein nutzen (Spieler, Eltern, Ehemalige), Kontakt halten mit Karte, Besuch und Feedbackgespräch:
++// Fußball-Verband Mittelrhein, EINSZUEINS 6-2019 (bonn.fvm.de, „Sponsoring: Tipps für Vereine“). Persönliche Bindung zählt mehr als
++// Werbung: Broeksteeg 2025, Radboud-Universität. Regelmäßige Treffen lohnen sich: Sachsen-Broschüre Sportsponsoring
++// (publikationen.sachsen.de, Artikel 13529). Alle Zahlen unten sind Spielwerte.
++// Eingemessen über 5 Jahre in 6 Ligen (Geld aller Sponsoren, 100 % = früher einfach annehmen): früher annehmen 100, früher immer
++// nachverhandeln 127; jetzt nur annehmen 89, annehmen und suchen 97, gut verhandeln und suchen 129.
++import { tr } from '../core/i18n.js';
++import { createRng } from '../core/rng.js';
++import { jobName } from '../data/names.js';
++import { humanClub, humanFixture, playerOf } from './career.js';
++import { book } from './finances.js';
++import { clubLegends } from './legends.js';
++import { isCoach } from './personal.js';
++import { adjustRel, bossOf, liveBans, makeOffer, SLOTS, slotsFor, sponsorsFor, standing } from './sponsors.js';
++import { BRANCHEN } from './sponsorwish.js';
++
++export const MEET = {
++  on: false,
++  before: 3, // Termine vor dem ersten Spieltag
++  week: 1, // … und danach je Woche
++  unasked: 0.7, // so oft fragt für eine Fläche außer der Brust von selbst jemand an
++  way: { klinken: 0.3, kneipe: 0.45, spieler: 0.6, ehemalige: 0.6, empfehlung: 0.8 }, // Aussicht je Weg
++  lage: 0.3, // wie sehr zählt, wie der Verein dasteht (sponsors.js standing)
++  round: 5, // eine Runde in der Kneipe, € je Ligastufe
++  stay: 2, // so viele Wochen steht ein Angebot während der Saison
++  warm: 75, // ab so viel Zufriedenheit empfiehlt ein Sponsor den Verein weiter
++  coffee: 5, // Besuch
++  guest: { win: 8, draw: 3, loss: -2 }, // als Gast beim Heimspiel
++};
++
++// Beruf eines Spielers → Branche, in der er jemanden kennt.
++const JOB_BRANCH = Object.fromEntries(
++  Object.entries({
++    lebensmittel: ['Bäcker', 'Metzger', 'Landwirt', 'Gemüsehändler', 'Konditor', 'Winzer'],
++    gastro: ['Barista', 'Kellner', 'Pizzabäcker', 'Pizzabote', 'Koch', 'Gastwirt'],
++    getraenke: ['Verkäufer im Getränkemarkt', 'Bierbrauer', 'DJ'],
++    auto: ['Azubi Kfz-Mechatroniker', 'Mechatroniker', 'Taxifahrer', 'Fahrlehrer', 'Autoverkäufer', 'Busfahrer', 'Lagerist', 'Gabelstaplerfahrer'],
++    gesundheit: ['Zahnarzt', 'Pflegekraft', 'Physiotherapeut', 'Ergotherapeut', 'Tierarzt', 'Orthopädietechniker', 'Optiker', 'Apotheker', 'Hausarzt', 'Rettungssanitäter'],
++    koerper: ['Friseur', 'Tätowierer', 'Influencer'],
++    freizeit: ['Fitnesstrainer', 'Sportlehrer', 'Tanzlehrer', 'Bademeister'],
++    handwerk: ['Dachdecker', 'Elektriker', 'Tischler', 'Fliesenleger', 'Schornsteinfeger', 'Zimmermann', 'Glaser', 'Stuckateur', 'Heizungsbauer', 'Maler', 'Schlosser', 'Gärtner', 'Landschaftsgärtner'],
++    bau: ['Maurer', 'Gerüstbauer', 'Kranführer', 'Baggerfahrer', 'Straßenbauer', 'Architekt', 'Bauingenieur'],
++    finanzen: ['Versicherungsmakler', 'Steuerberater', 'Bankkaufmann', 'Immobilienmakler', 'Buchhalter'],
++    handel: ['Kioskbesitzer', 'Handyladen-Betreiber', 'IT-Admin', 'Fahrradkurier', 'Paketbote'],
++    dienst: ['Bestatter', 'Gebäudereiniger', 'Softwareentwickler', 'Webdesigner', 'Möbelpacker'],
++  }).flatMap(([b, jobs]) => jobs.map((j) => [j, b])),
++);
++
++const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
++
++// Wie viele Termine diese Woche noch frei sind. Gezählt wird je Saison und Spieltag.
++const used = (c) => (c.meets?.season === c.season && c.meets.round === c.round ? c.meets.n : 0);
++export const meetLeft = (c) => Math.max(0, (c.round === 0 ? MEET.before : MEET.week) - used(c));
++const spend = (c) => (c.meets = { season: c.season, round: c.round, n: used(c) + 1 });
++
++// Werbeflächen ohne Vertrag und ohne selbst gefundenen Interessenten.
++export const freeSlots = (c) => slotsFor(c.level ?? 1).filter((slot) => !c.sponsors.some((s) => s.slot === slot) && !(c.offers ?? []).some((o) => o.slot === slot && o.hunted));
++
++// Firmen, die man noch ansprechen kann (nicht dabei, nicht gesperrt, kein Konkurrenzschutz dagegen).
++function firms(c, slot) {
++  const level = c.level ?? 1;
++  const taken = new Set([...c.sponsors, ...(c.offers ?? [])].map((s) => s.id));
++  const banned = new Set(liveBans(c).map((b) => b.id));
++  const shut = new Set(c.sponsors.filter((s) => s.exclusive).map((s) => s.branche));
++  const open = sponsorsFor(level).filter((s) => !taken.has(s.id) && !banned.has(s.id) && !shut.has(s.branche));
++  const big = open.filter((s) => (s.from ?? 1) >= 3);
++  return slot === 'trikot' && level >= 5 && big.length ? big : open;
++}
++
++// Der Spieler, der diese Woche jemanden kennt (reihum, fest je Spieltag).
++export function contactPlayer(c, slot) {
++  const open = new Set(firms(c, slot).map((s) => s.branche));
++  const list = humanClub(c).squad.filter((i) => !isCoach(c, i) && open.has(JOB_BRANCH[playerOf(c, i)?.profession]));
++  if (!list.length) return null;
++  const p = playerOf(c, list[(c.season * 7 + c.round) % list.length]);
++  return { name: p.name, job: jobName(p.profession), branche: JOB_BRANCH[p.profession] };
++}
++
++// Die Wege zu einer neuen Firma, die gerade offenstehen: { id, label, note, p, cost }.
++export function waysFor(c, slot) {
++  const p = (id) => clamp(MEET.way[id] + MEET.lage * standing(c, {}), 0.1, 0.95);
++  const mate = contactPlayer(c, slot);
++  const legend = clubLegends(c).find((l) => !(c.farewell?.dead ?? []).some((d) => d.idx === l.idx && d.name === l.name));
++  const fan = c.sponsors.find((s) => (s.rel ?? 50) >= MEET.warm);
++  return [
++    { id: 'klinken', label: tr('Klinken putzen', 'Go from door to door'), note: tr('Laden für Laden die Hauptstraße runter', 'shop by shop down the high street') },
++    { id: 'kneipe', label: tr('In der Kneipe umhören', 'Ask around in the pub'), note: tr('Der Wirt kennt jeden', 'the landlord knows everyone'), cost: MEET.round * (c.level ?? 1) },
++    mate && { id: 'spieler', label: tr(`${mate.name} fragen`, `Ask ${mate.name}`), note: `${mate.job} · ${tr('kennt jemanden', 'knows someone')}: ${BRANCHEN[mate.branche]}`, branche: mate.branche },
++    legend && { id: 'ehemalige', label: tr(`${legend.name} fragen`, `Ask ${legend.name}`), note: tr('Vereinslegende, überall gern gesehen', 'club legend, welcome everywhere') },
++    fan && { id: 'empfehlung', label: tr('Empfehlung holen', 'Get a recommendation'), note: tr(`${bossOf(fan)} (${fan.name}) hört sich um`, `${bossOf(fan)} (${fan.name}) asks around`), not: fan.branche },
++  ].filter(Boolean).map((w) => ({ ...w, p: p(w.id) }));
++}
++
++const FOUND = {
++  klinken: (n) => tr(`Im siebten Laden klappt es: ${n} will mit euch reden.`, `It works in the seventh shop: ${n} wants to talk to you.`),
++  kneipe: (n) => tr(`Nach der zweiten Runde rückt der Wirt mit einem Namen raus: ${n}.`, `After the second round the landlord comes up with a name: ${n}.`),
++  spieler: (n, w) => tr(`${w.label.replace(/ fragen$/, '')} hat angerufen: ${n} ist dabei, wenn die Zahlen stimmen.`, `${w.label.replace(/^Ask /, '')} made a call: ${n} is in if the numbers are right.`),
++  ehemalige: (n, w) => tr(`${w.label.replace(/ fragen$/, '')} musste nur einmal lächeln: ${n} will reden.`, `${w.label.replace(/^Ask /, '')} only had to smile once: ${n} wants to talk.`),
++  empfehlung: (n) => tr(`Ein gutes Wort zur rechten Zeit: ${n} möchte euch kennenlernen.`, `A good word at the right time: ${n} would like to meet you.`),
++};
++const MISSED = {
++  klinken: tr('Zwölf Läden, zwölfmal „Kommt nächstes Jahr wieder“.', 'Twelve shops, twelve times "come back next year".'),
++  kneipe: tr('Viel Bier, viele Versprechen, kein Name.', 'Plenty of beer, plenty of promises, no name.'),
++  spieler: tr('Der Chef hatte keine Zeit. Vielleicht ein andermal.', 'The boss had no time. Maybe another day.'),
++  ehemalige: tr('Alle wollten ein Foto, keiner einen Vertrag.', 'Everyone wanted a photo, nobody a contract.'),
++  empfehlung: tr('Diesmal hat keiner angebissen.', 'Nobody took the bait this time.'),
++};
++
++// Eine Firma ansprechen: kostet einen Termin. Klappt es, liegt ein Angebot auf dem Tisch (auch mitten in der Saison).
++export function hunt(c, wayId, slot) {
++  if (!MEET.on || meetLeft(c) <= 0 || !freeSlots(c).includes(slot)) return null;
++  const w = waysFor(c, slot).find((x) => x.id === wayId);
++  if (!w) return null;
++  if (w.cost && c.cash < w.cost) return 'nocash';
++  if (w.cost) book(c, tr('Runde in der Kneipe (Sponsorensuche)', 'Round in the pub (looking for sponsors)'), -w.cost);
++  const rng = createRng((c.seed * 59 + c.season * 23 + c.round * 71 + used(c) * 7 + wayId.length * 3 + slot.length) >>> 0);
++  spend(c);
++  const all = firms(c, slot);
++  const kind = (s) => s.trait === 'treu' || s.trait === 'grosszuegig'; // in der Kneipe sitzen die Geselligen
++  const pool = all.filter((s) => (w.branche ? s.branche === w.branche : wayId === 'kneipe' ? kind(s) : s.branche !== w.not));
++  if (rng.next() >= w.p || !(pool.length || all.length)) {
++    c.sponsorNote = MISSED[wayId];
++    return false;
++  }
++  const o = makeOffer(rng, rng.pick(pool.length ? pool : all), slot, c.level ?? 1, { hunted: true, until: c.round + MEET.stay, rel: wayId === 'empfehlung' ? 65 : wayId === 'klinken' ? 50 : 58 });
++  (c.offers ??= []).push(o);
++  c.sponsorNote = `${FOUND[wayId](o.name, w)} (${SLOTS[slot]})`;
++  return true;
++}
++
++// Auf einen Kaffee beim Sponsor: einmal je Halbserie. Er sagt offen, ob er verlängern würde.
++const half = (c) => c.season * 2 + (c.round >= (c.fixtures?.length ?? 10) / 2 ? 1 : 0);
++export const canVisit = (c, s) => MEET.on && meetLeft(c) > 0 && s.coffee !== half(c);
++export function visit(c, i) {
++  const s = c.sponsors[i];
++  if (!s || !canVisit(c, s)) return false;
++  spend(c);
++  s.coffee = half(c);
++  adjustRel(s, MEET.coffee);
++  const stays = (s.left ?? 1) > 1 || (s.rel ?? 50) + (s.trait === 'treu' ? 10 : 0) >= 55; // wie closeSponsors
++  c.sponsorNote = stays
++    ? tr(`Kaffee bei ${bossOf(s)}. „Wenn es so weitergeht, bleibe ich dabei.“`, `Coffee with ${bossOf(s)}. "If it goes on like this, I am staying."`)
++    : tr(`Kaffee bei ${bossOf(s)}. „Ehrlich? Im Moment würde ich nicht verlängern.“`, `Coffee with ${bossOf(s)}. "Honestly? Right now I would not renew."`);
++  return true;
++}
++
++// Als Gast zum Heimspiel: Das Ergebnis entscheidet, wie er nach Hause geht (finishRound).
++const homeGame = (c) => humanFixture(c)?.home === humanClub(c).id;
++export const canInvite = (c, s) => MEET.on && meetLeft(c) > 0 && homeGame(c) && s.guest !== c.season * 100 + c.round;
++export function invite(c, i) {
++  const s = c.sponsors[i];
++  if (!s || !canInvite(c, s)) return false;
++  spend(c);
++  s.guest = c.season * 100 + c.round;
++  c.sponsorNote = tr(`${bossOf(s)} kommt am Sonntag zum Heimspiel. Hoffentlich gibt es was zu sehen.`, `${bossOf(s)} is coming to the home game on Sunday. Let us hope there is something to see.`);
++  return true;
++}
++
++// Nach dem Spieltag (hooks.js, die Runde ist schon weitergezählt): der Gast geht nach Hause.
++export function finishRound(c) {
++  if (!MEET.on) return;
++  const r = c.fixtures?.[c.round - 1]?.find((f) => f.home === humanClub(c).id)?.result;
++  for (const s of c.sponsors ?? []) {
++    if (!r || s.guest !== c.season * 100 + c.round - 1) continue;
++    const kind = r.home > r.away ? 'win' : r.home < r.away ? 'loss' : 'draw';
++    adjustRel(s, MEET.guest[kind]);
++    c.sponsorNote = {
++      win: tr(`${bossOf(s)} stand beim ${r.home}:${r.away} am Geländer und hat mitgesungen.`, `${bossOf(s)} stood at the railing for the ${r.home}:${r.away} and sang along.`),
++      draw: tr(`${bossOf(s)} fand das ${r.home}:${r.away} „ganz ordentlich“. Die Bratwurst war besser.`, `${bossOf(s)} called the ${r.home}:${r.away} "quite decent". The bratwurst was better.`),
++      loss: tr(`${bossOf(s)} ging beim ${r.home}:${r.away} vor dem Abpfiff. „Der Verkehr, ihr wisst ja.“`, `${bossOf(s)} left before the end of the ${r.home}:${r.away}. "The traffic, you know."`),
++    }[kind];
++  }
++}
++
++// Neue Woche: Wer zu lange warten musste, hat sich anders entschieden; die Nachricht vom Gast steht auch in der Chatgruppe.
++export function startWeek(c) {
++  if (!MEET.on || c.round === 0) return;
++  c.offers = (c.offers ?? []).filter((o) => o.hunted && o.until >= c.round);
++  if (c.sponsorNote) c.week?.chat.push({ from: null, text: c.sponsorNote, time: 'Mo 08:15' });
++}
+diff --git a/src/career/sponsors.js b/src/career/sponsors.js
+index d273abf..84ab8f3 100644
+--- a/src/career/sponsors.js
++++ b/src/career/sponsors.js
+@@ -15,6 +15,8 @@ import { isBanned } from './suspensions.js';
+ import { chronicle } from './sagas.js';
+ import { GROUND_IDS, hasFacility, sponsorMul, standStage } from './facilities.js';
+ import { BRANCHEN, newWish, WISH_PENALTY, WISHES, wishCost, wishLabel } from './sponsorwish.js';
++import { MEET } from './sponsormeet.js';
++import { TALK } from './sponsortalk.js';
+ 
+ export { BRANCHEN, WISHES, wishCost, wishLabel };
+ 
+@@ -173,7 +175,7 @@ export function adjustRel(s, d) {
+   if (s) s.rel = Math.max(0, Math.min(100, Math.round((s.rel ?? 50) + d)));
+ }
+ 
+-function makeOffer(rng, sp, slot, level, extra = {}) {
++export function makeOffer(rng, sp, slot, level, extra = {}) {
+   const goal = rng.pick(GOALS);
+   const n = rng.int(goal.n[0], goal.n[1]);
+   const scale = level > 4 ? Math.round(6 * upperScale(level)) : level > 3 ? 4 : level > 2 ? 3 : level > 1 ? 2 : 1;
+@@ -237,6 +239,7 @@ export function termWilling(career, o, term, i = 0) {
+ export function makeOffers(career, level) {
+   const rng = createRng(career.seed + career.season * 31 + 5);
+   career.offersSeason = career.season;
++  career.missedEvenings = 0;
+   normalizeSponsors(career);
+   const taken = new Set(career.sponsors.map((s) => s.slot));
+   const renewals = (career.renewals ?? []).filter((r) => !taken.has(r.slot));
+@@ -248,7 +251,8 @@ export function makeOffers(career, level) {
+   const offers = [...renewals];
+   for (const slot of slotsFor(level)) {
+     if (taken.has(slot)) continue;
+-    const n = renewals.some((r) => r.slot === slot) ? 1 : 2;
++    let n = renewals.some((r) => r.slot === slot) ? 1 : 2;
++    if (MEET.on && slot !== 'trikot') n = rng.next() < MEET.unasked ? 1 : 0; // für die kleineren Flächen sucht der Verein selbst (sponsormeet.js)
+     for (let k = 0; k < n; k++) {
+       const open = sponsorsFor(level).filter((s) => !used.has(s.id) && !(shut.has(s.branche) && !career.sponsors.some((x) => x.id === s.id)));
+       // Reicht der Pool nicht (lange Karriere, viele Sperren), dürfen auch Gesperrte wieder fragen – Plätze bleiben besetzbar.
+@@ -276,9 +280,18 @@ export function acceptSponsor(career, i, term = 1) {
+     career.sponsorNote = tr(`${bossOf(o)} schüttelt den Kopf: ${term} Jahre Bindung – das ist ihm zu lang. Ein Jahr geht.`, `${bossOf(o)} shakes his head: ${term} years is too long for him. One year is fine.`);
+     return false;
+   }
++  return signContract(career, o, { weekly: termWeekly(o, term), term });
++}
++
++// Liegt dieses Angebot gerade auf dem Tisch? Vor dem ersten Spieltag jedes, danach nur selbst gefundene Firmen (sponsormeet.js).
++export const onTable = (career, o) => !!o && (career.round === 0 || (!!o.hunted && o.until >= career.round));
++
++// Vertrag schließen: aus dem Angebot wird ein Sponsor. deal: Wochengeld, Laufzeit, dazu alles, was im Gespräch anders vereinbart wurde.
++export function signContract(career, o, { term, ...deal }) {
++  if (!onTable(career, o) || career.sponsors.some((s) => s.slot === o.slot)) return false;
+   const def = sponsorDef(o.id) ?? o;
+-  const { refused, ...rest } = o;
+-  career.sponsors.push({ ...rest, weekly: termWeekly(o, term), term, left: term, branche: def.branche, wish: newWish(def, career.season), since: o.since ?? career.season });
++  const { refused, hunted, until, ...rest } = o;
++  career.sponsors.push({ ...rest, branche: def.branche, wish: newWish(def, career.season), since: o.since ?? career.season, ...deal, term, left: term });
+   career.offers = career.offers.filter((x) => x.slot !== o.slot);
+   career.sponsorNote = null;
+   if (o.renew) chronicle(career, tr(`${o.name} verlängert als ${SLOTS[o.slot]} – ${o.seasons + 1}. Saison zusammen.`, `${o.name} renews as ${SLOTS[o.slot]} – season ${o.seasons + 1} together.`));
+@@ -289,7 +302,7 @@ export function acceptSponsor(career, i, term = 1) {
+ // Angebot ablehnen: weg, und der Sponsor fragt nächste Saison nicht gleich wieder (eine Runde Pause).
+ export function declineOffer(career, i) {
+   const o = career.offers[i];
+-  if (!o || career.round !== 0) return false;
++  if (!onTable(career, o)) return false;
+   career.offers = career.offers.filter((x) => x !== o);
+   banSponsor(career, o.id, 2);
+   career.sponsorNote = o.renew
+@@ -346,20 +359,25 @@ export function fulfillWish(career, i) {
+   s.wish.done = true;
+   adjustRel(s, w.rel);
+   adjustMood(career, w.mood);
++  if (TALK.on && w.evening) career.missedEvenings = (career.missedEvenings ?? 0) + 1; // teamtraining.js
+   if (w.press) career.flags.pressWeeks = Math.max(career.flags.pressWeeks ?? 0, w.press);
+   career.sponsorNote = tr(`${bossOf(s)} freut sich über: ${w.label}.`, `${bossOf(s)} is pleased about: ${w.label}.`);
+   return true;
+ }
+ 
++// Wie gut der Verein dasteht: Stimmung, letzte Platzierung, Stammkunde (Verhandlung hier und im Gespräch, sponsortalk.js).
++export function standing(career, o) {
++  const last = career.history?.at(-1);
++  const n = last?.table?.length ?? 8; // oben: die ersten zwei (große Liga: drei), unten: ab der Tabellenhälfte
++  return 0.5 * (career.mood ?? 0) + (last ? (last.pos <= Math.max(2, Math.round(n / 6)) ? 0.2 : last.pos > Math.max(4, n / 2) ? -0.15 : 0) : 0) + (o.renew ? 0.15 : 0);
++}
++
+ // Nachverhandeln: Wer gut dasteht, bekommt mehr. Wer zu hoch pokert, verliert das Angebot.
+ export function negotiate(career, i) {
+   const o = career.offers[i];
+   if (!o || o.negotiated || career.round !== 0) return null;
+   const rng = createRng((career.seed * 41 + career.season * 17 + i * 7 + o.id.length) >>> 0);
+-  const last = career.history?.at(-1);
+-  const n = last?.table?.length ?? 8; // oben: die ersten zwei (große Liga: drei), unten: ab der Tabellenhälfte
+-  const standing = 0.5 * (career.mood ?? 0) + (last ? (last.pos <= Math.max(2, Math.round(n / 6)) ? 0.2 : last.pos > Math.max(4, n / 2) ? -0.15 : 0) : 0) + (o.renew ? 0.15 : 0);
+-  const p = Math.max(0.1, Math.min(0.85, TRAITS[o.trait].haggle + standing));
++  const p = Math.max(0.1, Math.min(0.85, TRAITS[o.trait].haggle + standing(career, o)));
+   const boss = bossOf(o);
+   o.negotiated = true;
+   const run = outcome([
+@@ -384,6 +402,7 @@ export function negotiate(career, i) {
+ // Jede Woche: Geld (wer verärgert ist, zahlt schleppend) und ein wachsames Auge aufs Ergebnis.
+ export function paySponsors(career) {
+   normalizeSponsors(career);
++  career.sponsorNote = null; // die Nachricht der Woche ist gelesen
+   const nagRound = Math.floor((career.fixtures?.length ?? 10) * 0.6);
+   for (const s of career.sponsors) {
+     // Mitten in der Saison erinnert er an seinen Wunsch – wer ihn weiter ignoriert, verliert Wohlwollen.
+@@ -482,6 +501,9 @@ export function goalStatus(career, goal) {
+   return { cur, n: goal.n, pct, ok, text: goalProgress(career, goal) };
+ }
+ 
++// Wunsch der nächsten Saison in einem laufenden Vertrag: Eine zugesagte Gegenleistung gilt jedes Jahr neu.
++const nextWish = (s, season) => (s.wish?.promised ? { ...newWish(s, season, s.wish.kind), promised: true, worth: s.wish.worth } : newWish(sponsorDef(s.id) ?? s, season));
++
+ // Saisonende: Bonus, Wunsch-Bilanz; Mehrjahresverträge laufen weiter, wer zufrieden ist, bietet sonst die Verlängerung an.
+ export function closeSponsors(career, summary) {
+   career.renewals = [];
+@@ -494,7 +516,13 @@ export function closeSponsors(career, summary) {
+       book(career, `${tr('Bonus', 'Bonus')} ${s.name}: ${goalText(s.goal)}`, s.bonus);
+       adjustRel(s, 15);
+     } else adjustRel(s, -10);
+-    if (s.wish && !s.wish.done) {
++    if (s.wish?.promised && !s.wish.done) {
++      // Im Vertrag zugesagt und nicht gehalten (sponsortalk.js): Er holt sich zurück, was er dafür draufgelegt hat.
++      const back = Math.round(s.wish.worth * (career.fixtures?.length ?? 10));
++      adjustRel(s, -2 * WISH_PENALTY);
++      if (back > 0) book(career, tr(`Rückzahlung an ${s.name}: ${wishLabel(s.wish)} zugesagt, nicht gehalten`, `Repayment to ${s.name}: ${wishLabel(s.wish)} promised, not delivered`), -back);
++      notes.push(tr(`${bossOf(s)} (${s.name}) ist sauer: ${wishLabel(s.wish)} – das stand im Vertrag. ${num(back)} € gehen zurück.`, `${bossOf(s)} (${s.name}) is angry: ${wishLabel(s.wish)} – that was in the contract. €${num(back)} go back.`));
++    } else if (s.wish && !s.wish.done) {
+       adjustRel(s, -WISH_PENALTY);
+       notes.push(tr(`${bossOf(s)} (${s.name}) hat nicht vergessen: ${wishLabel(s.wish)} – daraus wurde nichts.`, `${bossOf(s)} (${s.name}) has not forgotten: ${wishLabel(s.wish)} – nothing came of it.`));
+     }
+@@ -503,7 +531,7 @@ export function closeSponsors(career, summary) {
+       const rng = createRng((career.seed + career.season * 17 + s.id.length) >>> 0);
+       const fresh = makeOffer(rng, sponsorDef(s.id) ?? s, s.slot, career.level ?? 1);
+       const { nagged, ...rest } = s;
+-      keep.push({ ...rest, left: s.left - 1, seasons: (s.seasons ?? 0) + 1, goal: fresh.goal, bonus: fresh.bonus, wish: newWish(sponsorDef(s.id) ?? s, career.season + 1), pause: 0 });
++      keep.push({ ...rest, left: s.left - 1, seasons: (s.seasons ?? 0) + 1, goal: fresh.goal, bonus: fresh.bonus, wish: nextWish(s, career.season + 1), pause: 0 });
+       continue;
+     }
+     const loyal = s.trait === 'treu' ? 10 : 0;
+diff --git a/src/career/sponsortalk.js b/src/career/sponsortalk.js
+new file mode 100644
+index 0000000..2a7bf83
+--- /dev/null
++++ b/src/career/sponsortalk.js
+@@ -0,0 +1,252 @@
++// Sponsorengespräch (ROADMAP 83a, Nutzerwunsch 2026-12-30: „so ist es einfach nur Knöpfedrückerei“): Statt eines Würfelwurfs
++// („Nachverhandeln“) ein Gespräch in Runden über Geld, Laufzeit, Bonus und Gegenleistung. Schalter TALK, aus = wie vorher.
++//
++// Woran es sich anlehnt:
++// - Ablauf wie im Leitfaden des Fußball-Verbands Mittelrhein (EINSZUEINS 6-2019, „Sponsoring – Tipps für Vereine“): erst
++//   kennenlernen und den Verein vorstellen (Argumente), dann gemeinsame Punkte suchen, „Spielraum in Preisgestaltung einkalkulieren“,
++//   Prämien, Laufzeit und Gegenwert klar festlegen.
++// - Was zählt: Bei Dorfvereinen wiegen Heimat, persönliche Bindung und Verantwortung schwerer als Werbung (Broeksteeg 2025, Radboud
++//   Universität, Interviews in Groesbeek). Deshalb hat „Heimat“ bei zwei von vier Eigenarten das größte Gewicht.
++// Alle Zahlen sind Spielwerte. Kein Zufall beim Klicken: Was der Chef höchstens zahlt, steht je Saison und Angebot fest (Seed).
++import { num, tr } from '../core/i18n.js';
++import { createRng } from '../core/rng.js';
++import { capacity } from './facilities.js';
++import { adjustMood, moodText } from './events.js';
++import { RIVAL, rivalList } from './rivals.js';
++import { adjustRel, bossOf, goalText, onTable, signContract, standing, TERM_MUL, termChance, TERMS } from './sponsors.js';
++import { BRANCHE_WISHES, newWish, WISHES, wishKindFor, wishLabel } from './sponsorwish.js';
++
++export const TALK = {
++  on: false,
++  room: { treu: 0.07, ehrgeizig: 0.09, knauserig: 0.13, grosszuegig: 0.11 }, // so viel mehr als sein erstes Angebot ist höchstens drin
++  luck: 0.05, // ± je Angebot
++  standing: 0.1, // wie gut der Verein dasteht (sponsors.js standing)
++  renew: 0.16, // Verlängerung: Im Angebot steckt der Aufschlag schon drin (closeSponsors), er gibt nur noch wenig dazu
++  patience: { treu: 4, ehrgeizig: 3, knauserig: 2, grosszuegig: 4 },
++  leave: { treu: 0.1, ehrgeizig: 0.35, knauserig: 0.6, grosszuegig: 0.15 }, // steht er auf, wenn die Geduld aufgebraucht ist?
++  give: [0.4, 0.65, 0.85], // so viel von seinem Spielraum legt er je Runde offen
++  near: 0.08, far: 0.2, // Abstand zur Schmerzgrenze: knapp drüber, deutlich drüber, unverschämt
++  annoy: [0.01, 0.025, 0.05], // so viel Spielraum kostet ein Vorschlag, der knapp / deutlich / unverschämt drüber liegt
++  bonus: { treu: 0.5, ehrgeizig: 0.35, knauserig: 0.7, grosszuegig: 0.5 }, // so stark rechnet er den Bonus gegen das Wochengeld
++  term: 0.25, // wie sehr ihm eine lange Bindung gefällt (termChance über oder unter 50 %)
++  exclusive: 0.05, // Konkurrenzschutz („Größere Fläche und Exklusivität = höherer Wert“, IHK-Leitfaden Sponsoring)
++  wish: { base: 0.03, own: 0.05, sport: 0.03 }, // Zusage: Grundwert, Aufschlag für seinen eigenen Wunsch, sportliche Zusage beim Ehrgeizigen
++  args: 2, // so viele Argumente hört er sich an
++  derby: { share: 5, room: 0.06, mood: -0.05 }, // jede fünfte Firma wirbt auch beim Rivalen: Sie zahlt etwas mehr, die Fans murren
++  rival: -8, // Zufriedenheit eines Sponsors, wenn ein zweiter aus seiner Branche dazukommt
++};
++
++// Argumente: wie viel sie bei welcher Eigenart zählen.
++export const ARGS = {
++  heimat: { label: tr('Der Verein hält den Ort zusammen', 'The club holds the place together'), w: { treu: 1, ehrgeizig: 0.4, knauserig: 0.5, grosszuegig: 1.2 } },
++  sport: { label: tr('Sportlich geht hier was', 'We are going places on the pitch'), w: { treu: 0.4, ehrgeizig: 1.2, knauserig: 0.4, grosszuegig: 0.6 } },
++  zuschauer: { label: tr('Zu uns kommen Leute', 'People come to watch us'), w: { treu: 0.5, ehrgeizig: 0.9, knauserig: 1.1, grosszuegig: 0.4 } },
++  treue: { label: tr('Wir kennen uns doch', 'We go back a long way'), w: { treu: 1.2, ehrgeizig: 0.6, knauserig: 0.8, grosszuegig: 1 } },
++};
++
++const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
++const tenth = (v) => Math.max(1, Math.round(v * 10) / 10);
++const weeks = (c) => Math.max(1, c.fixtures?.length ?? 10);
++const lastSeason = (c) => c.history?.at(-1) ?? null;
++const lastGate = (c) => c.gate?.seasons?.at(-1)?.avg ?? (c.gate?.games ? Math.round(c.gate.total / c.gate.games) : null);
++
++// Wie gut ein Argument gerade zieht (0–1) und womit man es belegt. treue nur bei Verlängerungen (stark ab drei gemeinsamen Jahren).
++export function argFacts(c, o, id) {
++  if (id === 'heimat') return { v: ((c.mood ?? 0) + 1) / 2, text: tr(`Stimmung im Verein: ${moodText(c.mood ?? 0)}`, `Mood at the club: ${moodText(c.mood ?? 0)}`) };
++  if (id === 'sport') {
++    const last = lastSeason(c);
++    const n = last?.table?.length ?? 8;
++    return last ? { v: 1 - (last.pos - 1) / Math.max(1, n - 1), text: tr(`letzte Saison Platz ${last.pos} von ${n}`, `finished ${last.pos} of ${n} last season`) } : { v: 0.4, text: tr('noch keine Saison gespielt', 'no season played yet') };
++  }
++  if (id === 'zuschauer') {
++    const avg = lastGate(c);
++    return avg == null ? { v: 0.3, text: tr('noch keine Heimspiele', 'no home games yet') } : { v: clamp(avg / capacity(c), 0, 1), text: tr(`im Schnitt ${num(avg)} Zuschauer, Platz für ${num(capacity(c))}`, `${num(avg)} spectators on average, room for ${num(capacity(c))}`) };
++  }
++  return { v: Math.min(1, (o.seasons ?? 0) / 3), text: tr(`${o.seasons} ${o.seasons === 1 ? 'Saison' : 'Saisons'} zusammen`, `${o.seasons} ${o.seasons === 1 ? 'season' : 'seasons'} together`) };
++}
++export const argsFor = (o) => Object.keys(ARGS).filter((id) => id !== 'treue' || o.renew);
++
++// Gegenleistungen, die zu seiner Branche passen (sponsorwish.js); die erste ist sein eigener Wunsch.
++export function favoursFor(c, o) {
++  const own = wishKindFor(o, c.season);
++  return [own, ...(BRANCHE_WISHES[o.branche] ?? []).filter((k) => k !== own)];
++}
++// Was ihm eine Zusage wert ist (Anteil am Wochengeld): die Kosten auf die Saison verteilt plus ein Grundwert.
++export function favourValue(c, o, kind) {
++  const w = WISHES[kind];
++  if (!w) return 0;
++  return TALK.wish.base + (w.cost ?? 0) / weeks(c) + (kind === wishKindFor(o, c.season) ? TALK.wish.own : 0) + (w.kind === 'spiel' && o.trait === 'ehrgeizig' ? TALK.wish.sport : 0);
++}
++const termValue = (o, term) => (term > 1 ? (termChance(o, term) - 0.5) * TALK.term : 0);
++const bonusCost = (c, o, bonus) => ((TALK.bonus[o.trait] ?? 0.5) * (bonus - o.bonus)) / (o.weekly * weeks(c));
++
++const rngOf = (c, o, salt) => createRng((c.seed * 41 + c.season * 17 + [...o.id].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7) + salt) >>> 0);
++// Sein Spielraum über dem ersten Angebot – verdeckt, der Spieler sieht nur Laune und Antworten.
++export function roomOf(c, o) {
++  const luck = (rngOf(c, o, 3).next() * 2 - 1) * TALK.luck;
++  return Math.max(0, (TALK.room[o.trait] ?? 0.1) + luck + TALK.standing * standing(c, o) + (derbyBoard(c, o) ? TALK.derby.room : 0) - (o.renew ? TALK.renew : 0) + (o.talk?.shift ?? 0));
++}
++// Was er für dieses Paket pro Spieltag zahlt, wenn er den Anteil f seines Spielraums hergibt (1 = Schmerzgrenze).
++function pays(c, o, d, f) {
++  const extra = f * roomOf(c, o) + termValue(o, d.term) + favourValue(c, o, d.wish) + (d.exclusive ? TALK.exclusive : 0) - bonusCost(c, o, d.bonus);
++  return tenth(o.weekly * TERM_MUL[d.term] * (1 + extra));
++}
++export const limitFor = (c, o, d) => pays(c, o, d, 1);
++
++const TRAIT_OPEN = {
++  treu: tr('Schön, dass ihr da seid. Kaffee? Mir geht es um den Verein, nicht um die Bande.', 'Good to see you. Coffee? For me it is about the club, not the advertising board.'),
++  ehrgeizig: tr('Zeit ist Geld. Ich will bei Gewinnern auf der Brust stehen – was habt ihr zu bieten?', 'Time is money. I want my name on winners – what have you got?'),
++  knauserig: tr('Setzt euch. Aber eins vorweg: Zu verschenken hab ich nichts.', 'Sit down. But one thing first: I have nothing to give away.'),
++  grosszuegig: tr('Kommt rein, kommt rein! Für den Ort mach ich ja gern was.', 'Come in, come in! I am always happy to do something for the place.'),
++};
++
++// Gespräch beginnen (oder fortsetzen). Der Stand hängt am Angebot und wird mitgespeichert.
++export function openTalk(c, i) {
++  const o = c.offers?.[i];
++  if (!onTable(c, o)) return null;
++  if (!o.talk) {
++    const patience = (TALK.patience[o.trait] ?? 3) + (o.renew ? 1 : 0);
++    o.talk = { patience, max: patience, shift: 0, args: [], tries: 0, last: false, offer: { weekly: o.weekly, term: 1, bonus: o.bonus, wish: null, exclusive: false }, log: [] };
++    say(o, 'boss', TRAIT_OPEN[o.trait] ?? TRAIT_OPEN.treu);
++    say(o, 'boss', tr(`${num(o.weekly)} € pro Spieltag, ${num(o.bonus)} € extra bei: ${goalText(o.goal)}. Und was mir gefallen würde: ${wishLabel(newWish(o, c.season))}.`, `€${num(o.weekly)} per matchday, €${num(o.bonus)} on top for: ${goalText(o.goal)}. And something I would like: ${wishLabel(newWish(o, c.season))}.`));
++  }
++  return o.talk;
++}
++const say = (o, who, t, no = false) => o.talk.log.push({ who, t, ...(no ? { no } : {}) });
++
++const ARG_REPLY = {
++  good: tr('Das stimmt. Genau deshalb reden wir ja miteinander.', 'True. That is exactly why we are talking.'),
++  ok: tr('Mag sein. Aber davon allein wird keiner satt.', 'Maybe. But that alone feeds nobody.'),
++  cold: tr('Schön für euch. Aber darum geht es mir nicht.', 'Good for you. But that is not what this is about for me.'),
++  bad: tr('Na ja. Das würde ich an eurer Stelle nicht so laut sagen.', 'Well. In your place I would not say that too loudly.'),
++};
++// Ein Argument vorbringen: zieht es (Eigenart × Lage des Vereins), wächst der Spielraum, sonst schrumpft er.
++export function argue(c, i, id) {
++  const o = c.offers?.[i];
++  const t = o?.talk;
++  if (!t || t.last || !ARGS[id] || t.args.includes(id) || t.args.length >= TALK.args || !argsFor(o).includes(id)) return null;
++  const f = argFacts(c, o, id);
++  const effect = clamp(((ARGS[id].w[o.trait] ?? 0.5) * f.v - 0.35) * 0.15, -0.04, 0.08);
++  t.args.push(id);
++  t.shift += effect;
++  const kind = effect >= 0.03 ? 'good' : effect >= 0 ? 'ok' : f.v >= 0.5 ? 'cold' : 'bad';
++  say(o, 'you', `${ARGS[id].label} (${f.text}).`);
++  say(o, 'boss', ARG_REPLY[kind], effect < 0);
++  return kind;
++}
++
++// Laune zum Anzeigen: aus Argumenten und bisherigen Vorschlägen.
++export function talkMood(o) {
++  const s = o.talk?.shift ?? 0;
++  return s >= 0.03 ? tr('gut gelaunt', 'in a good mood') : s >= -0.02 ? tr('sachlich', 'businesslike') : tr('gereizt', 'irritated');
++}
++
++// Vorschlag auf erlaubte Werte bringen.
++export function cleanDeal(c, o, d) {
++  const term = TERMS.includes(d.term) ? d.term : 1;
++  return { weekly: tenth(d.weekly || o.weekly), term, bonus: clamp(Math.round((d.bonus ?? o.bonus) / 10) * 10, 10, o.bonus * 2), wish: favoursFor(c, o).includes(d.wish) ? d.wish : null, exclusive: !!d.exclusive && !rivals(c, o).length };
++}
++// Wirbt die Firma auch beim Rivalen (rivals.js)? Dann passt sie nicht zu den Fans. Name des Vereins oder null.
++export function derbyBoard(c, o) {
++  const r = rivalList(c).find((x) => x.here && x.pts >= RIVAL);
++  const h = [...o.id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) + c.season;
++  return r && !o.renew && h % TALK.derby.share === 0 ? r.name ?? null : null;
++}
++// Sponsoren aus derselben Branche, die schon Vertrag haben: dann geht kein Konkurrenzschutz.
++export const rivals = (c, o) => (c.sponsors ?? []).filter((s) => s.branche === o.branche);
++
++const YES = {
++  treu: tr('Abgemacht. Handschlag drauf – mehr brauch ich nicht.', 'Deal. Shake on it – that is all I need.'),
++  ehrgeizig: tr('Gut. So gefällt mir das. Und jetzt gewinnt.', 'Good. I like that. Now go and win.'),
++  knauserig: tr('Hm. Na schön. Aber keinen Cent mehr.', 'Hm. All right then. But not a cent more.'),
++  grosszuegig: tr('Einverstanden! Und die erste Runde nach dem Heimsieg geht auf mich.', 'Agreed! And the first round after a home win is on me.'),
++};
++const NEAR = {
++  treu: tr('Fast. So könnte ich es machen:', 'Nearly. This is how I could do it:'),
++  ehrgeizig: tr('Knapp daneben. Mein Vorschlag:', 'Just off. My proposal:'),
++  knauserig: tr('Zu viel. Aber gut, ich rechne noch mal:', 'Too much. But fine, let me do the sums again:'),
++  grosszuegig: tr('Ihr habt Mumm! Das hier geht:', 'You have got guts! This I can do:'),
++};
++const FAR = {
++  treu: tr('Das ist deutlich mehr, als ich dachte. Das hier wäre drin:', 'That is a lot more than I had in mind. This would be possible:'),
++  ehrgeizig: tr('Dafür müsstet ihr höher spielen. Ich biete:', 'You would have to play higher up for that. I offer:'),
++  knauserig: tr('Wollt ihr mich ruinieren? Das hier, und das ist schon viel:', 'Are you trying to ruin me? This, and that is plenty:'),
++  grosszuegig: tr('Oha. Bei aller Liebe, das hier ist realistisch:', 'Whoa. With all due love, this is realistic:'),
++};
++const RUDE = tr('Meint ihr das ernst? Bleiben wir auf dem Teppich:', 'Are you serious? Let us keep our feet on the ground:');
++const LAST = tr('Mein letztes Wort:', 'My final word:');
++const GONE = {
++  treu: tr('Schade. Ich dachte, wir kennen uns besser.', 'A pity. I thought we knew each other better.'),
++  ehrgeizig: tr('So kommen wir nicht zusammen. Es gibt noch andere Vereine.', 'We will not get anywhere like this. There are other clubs.'),
++  knauserig: tr('Dann eben nicht. Spart mir eine Menge Geld.', 'Suit yourselves. Saves me a lot of money.'),
++  grosszuegig: tr('Tut mir leid, da bin ich raus. Nichts für ungut.', 'Sorry, I am out. No hard feelings.'),
++};
++export const dealText = (c, o, d) => [
++  tr(`${num(d.weekly)} € pro Spieltag`, `€${num(d.weekly)} per matchday`),
++  d.term === 1 ? tr('1 Saison', '1 season') : tr(`${d.term} Saisons`, `${d.term} seasons`),
++  tr(`${num(d.bonus)} € Bonus`, `€${num(d.bonus)} bonus`),
++  ...(d.wish ? [wishLabel(newWish(o, c.season, d.wish))] : []),
++  ...(d.exclusive ? [tr('Konkurrenzschutz', 'exclusivity')] : []),
++].join(' · ');
++
++// Womit man ihm entgegenkommen könnte: der wertvollste Hebel, der im Vorschlag noch fehlt.
++function hint(c, o, d) {
++  const own = favoursFor(c, o)[0];
++  const levers = [
++    d.wish !== own && { v: favourValue(c, o, own) - favourValue(c, o, d.wish), t: tr(`Wenn ihr mir das fest zusagt, sieht es anders aus: ${wishLabel(newWish(o, c.season, own))}.`, `If you firmly promise me this, things look different: ${wishLabel(newWish(o, c.season, own))}.`) },
++    d.term === 1 && { v: termValue(o, 2), t: tr('Über zwei Jahre ließe sich eher reden.', 'Over two years we could talk more easily.') },
++    d.term > 1 && { v: -termValue(o, d.term), t: tr('So lange will ich mich nicht festlegen.', 'I do not want to commit for that long.') },
++    !d.exclusive && !rivals(c, o).length && { v: TALK.exclusive - 0.01, t: tr('Und die Konkurrenz neben mir auf dem Trikot? Das müsste nicht sein.', 'And my competitors next to me on the shirt? That need not be.') },
++    d.bonus > o.bonus && { v: bonusCost(c, o, d.bonus), t: tr('Beim Bonus habt ihr ganz schön zugelangt.', 'You have helped yourselves to quite a bonus there.') },
++    d.bonus <= o.bonus && o.trait === 'ehrgeizig' && { v: 0.045, t: tr('Beim Bonus lasse ich eher mit mir reden: Wer liefert, wird bezahlt.', 'I am more open on the bonus: those who deliver get paid.') },
++  ].filter((x) => x && x.v > 0.02);
++  return levers.sort((a, b) => b.v - a.v)[0]?.t ?? '';
++}
++
++// Ein Vorschlag des Vereins. Ergebnis: 'yes' (abgemacht, noch unterschreiben), 'counter', 'last' (letztes Wort) oder 'gone'.
++export function propose(c, i, deal) {
++  const o = c.offers?.[i];
++  const t = o?.talk;
++  if (!t || t.last || t.agreed || !onTable(c, o)) return null;
++  const d = cleanDeal(c, o, deal);
++  const gap = (d.weekly - limitFor(c, o, d)) / (o.weekly * TERM_MUL[d.term]);
++  say(o, 'you', dealText(c, o, d));
++  if (gap <= 0.0001) {
++    t.offer = d;
++    t.agreed = true;
++    say(o, 'boss', (YES[o.trait] ?? YES.treu) + (gap < -0.06 ? tr(' (Das ging schnell. Da wäre mehr drin gewesen.)', ' (That was quick. There was more in it.)') : ''));
++    return 'yes';
++  }
++  const step = gap <= TALK.near ? 0 : gap <= TALK.far ? 1 : 2;
++  t.shift -= TALK.annoy[step];
++  t.patience -= step === 2 ? 2 : 1;
++  const f = TALK.give[Math.min(TALK.give.length - 1, t.tries)];
++  t.tries++;
++  if (t.patience <= 0 && (step === 2 || rngOf(c, o, 11 + t.tries).next() < (TALK.leave[o.trait] ?? 0.3))) {
++    c.offers = c.offers.filter((x) => x !== o);
++    c.sponsorNote = tr(`${bossOf(o)} steht auf: „${GONE[o.trait] ?? GONE.treu}“ Das Angebot ist weg.`, `${bossOf(o)} gets up: "${GONE[o.trait] ?? GONE.treu}" The offer is gone.`);
++    return 'gone';
++  }
++  t.offer = { ...d, weekly: Math.min(d.weekly, pays(c, o, d, f)) };
++  t.last = t.patience <= 0;
++  const lead = t.last ? LAST : step === 2 ? RUDE : (step === 1 ? FAR : NEAR)[o.trait] ?? NEAR.treu;
++  say(o, 'boss', `${lead} ${dealText(c, o, t.offer)}.${t.last ? '' : ` ${hint(c, o, d)}`}`.trim(), step > 0);
++  return t.last ? 'last' : 'counter';
++}
++
++// Unterschreiben: das, was gerade auf dem Tisch liegt. Eine zugesagte Gegenleistung steht im Vertrag (promised); worth = was er
++// dafür pro Spieltag drauflegt – hält der Verein sie nicht, holt er sich das am Saisonende zurück (sponsors.js closeSponsors).
++export function signTalk(c, i) {
++  const o = c.offers?.[i];
++  const t = o?.talk;
++  if (!t || !onTable(c, o)) return false;
++  const d = t.offer;
++  const wish = d.wish ? { ...newWish(o, c.season, d.wish), promised: true, worth: Math.round(o.weekly * favourValue(c, o, d.wish) * 10) / 10 } : null;
++  const { talk, ...plain } = o;
++  const [others, derby] = [rivals(c, o), derbyBoard(c, o)];
++  if (!signContract(c, plain, { weekly: d.weekly, term: d.term, bonus: d.bonus, rel: clamp(Math.round((o.rel ?? 50) + t.shift * 100), 0, 100), exclusive: d.exclusive, ...(wish ? { wish } : {}) })) return false;
++  if (d.exclusive) c.offers = c.offers.filter((x) => x.branche !== o.branche);
++  for (const r of others) adjustRel(r, TALK.rival);
++  if (derby) adjustMood(c, TALK.derby.mood);
++  return true;
++}
+diff --git a/src/career/sponsorwish.js b/src/career/sponsorwish.js
+index 02b07d4..570a134 100644
+--- a/src/career/sponsorwish.js
++++ b/src/career/sponsorwish.js
+@@ -44,13 +44,14 @@ export const BRANCHE_WISHES = {
+ };
+ 
+ // kind 'tat': der Trainer erfüllt den Wunsch selbst (Knopf im Tab Kasse), kostet cost × Wochenzahlung.
++// evening: kostet einen Trainingsabend (teamtraining.js trainingGrowth, nur mit Sponsorengespräch).
+ // kind 'spiel': wird im Saisonverlauf gezählt (Heimsiege, Spiele ohne Gegentor, Spiele mit 3+ Toren), n = Zielzahl.
+ export const WISHES = {
+-  autogramm: { kind: 'tat', cost: 0, rel: 10, mood: 0.03, label: tr('Autogrammstunde im Laden', 'Autograph session in the shop'), act: tr('Autogrammstunde geben', 'Hold the autograph session') },
++  autogramm: { kind: 'tat', evening: true, cost: 0, rel: 10, mood: 0.03, label: tr('Autogrammstunde im Laden', 'Autograph session in the shop'), act: tr('Autogrammstunde geben', 'Hold the autograph session') },
+   foto: { kind: 'tat', cost: 0, rel: 8, mood: 0.02, press: 2, label: tr('Werbefoto der Mannschaft', 'Team advertising photo'), act: tr('Foto machen lassen', 'Pose for the photo') },
+   bus: { kind: 'tat', cost: 1, rel: 10, mood: 0.02, label: tr('Logo-Aufkleber am Vereinsbus', 'Logo sticker on the club bus'), act: tr('Aufkleber anbringen', 'Put the sticker on') },
+   wurst: { kind: 'tat', cost: 2, rel: 14, mood: 0.03, label: tr('Bratwurst-Rabatt für die Kundschaft am Vereinsgrill', 'Bratwurst discount at the club grill'), act: tr('Rabattaktion starten', 'Start the discount') },
+-  camp: { kind: 'tat', cost: 4, rel: 20, mood: 0.06, label: tr('Jugendcamp unter dem Namen des Sponsors', 'Youth camp under the sponsor\'s name'), act: tr('Jugendcamp ausrichten', 'Run the youth camp') },
++  camp: { kind: 'tat', evening: true, cost: 4, rel: 20, mood: 0.06, label: tr('Jugendcamp unter dem Namen des Sponsors', 'Youth camp under the sponsor\'s name'), act: tr('Jugendcamp ausrichten', 'Run the youth camp') },
+   heim: { kind: 'spiel', n: [2, 3], rel: 10, mood: 0.04, label: (n) => tr(`${n} Heimsiege – danach gibt es das Siegesessen`, `${n} home wins – the victory meal follows`) },
+   nullzu: { kind: 'spiel', n: [2, 3], rel: 10, mood: 0.03, label: (n) => tr(`${n} Spiele ohne Gegentor`, `${n} clean sheets`) },
+   tore3: { kind: 'spiel', n: [2, 3], rel: 10, mood: 0.03, label: (n) => tr(`${n} Spiele mit mindestens 3 eigenen Toren`, `${n} games with at least 3 goals`) },
+@@ -69,9 +70,8 @@ export function wishKindFor(def, season) {
+   return list[(hash(def?.id) + (season ?? 1)) % list.length];
+ }
+ 
+-// Ein frischer Wunsch für den Vertragsdatensatz: { kind, n, count, done }.
+-export function newWish(def, season) {
+-  const kind = wishKindFor(def, season);
++// Ein frischer Wunsch für den Vertragsdatensatz: { kind, n, count, done }. kind: ein bestimmter (zugesagte Gegenleistung, sponsortalk.js).
++export function newWish(def, season, kind = wishKindFor(def, season)) {
+   const w = WISHES[kind];
+   const n = w.n ? w.n[(hash(def?.id) + (season ?? 1) * 3) % w.n.length] : 0;
+   return { kind, n, count: 0, done: false };
+diff --git a/src/career/teamtraining.js b/src/career/teamtraining.js
+index 05e7266..0b30c03 100644
+--- a/src/career/teamtraining.js
++++ b/src/career/teamtraining.js
+@@ -46,8 +46,10 @@ export function setPlan(c, { days, focus, keeper } = {}) {
+   return c.trainingPlan;
+ }
+ 
++// Für Sponsoren ausgefallene Trainingsabende (sponsors.js fulfillWish) als Anteil an allen Abenden der Saison (hergeleitet).
++export const eveningsLost = (c) => (c.missedEvenings ?? 0) / Math.max(1, plan(c).days * (c.fixtures?.length ?? 10));
+ // Faktor auf den Saisonzuwachs (developPlayers): 1 bei der Liga-Norm.
+-export const trainingGrowth = (c) => Math.max(0.4, 1 + PER_DAY * (plan(c).days - normDays(c)));
++export const trainingGrowth = (c) => Math.max(0.4, 1 + PER_DAY * (plan(c).days - normDays(c))) * (1 - eveningsLost(c));
+ 
+ // Verteilung des Zuwachses auf die Werte (Mittel über alle Werte 1, damit die Summe gleich bleibt).
+ export function focusWeight(c, attr, position) {
+diff --git a/src/style.css b/src/style.css
+index 933e92f..63f8617 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -588,6 +588,27 @@ body.in-menu .edge { display: none; }
+ .coach-note { border: 2px solid #000; background: #23231c; padding: 8px 10px; margin: 0 0 8px; }
+ @media (max-width: 520px) { .cand, .office-coach { flex-direction: column; } .hire .say { max-width: 100%; } }
+ 
++/* Sponsorengespräch (clubhouse/sponsortalk.js) */
++.sponsor-talk { display: grid; gap: 10px; }
++.sponsor-talk h4, .sponsor-talk h5, .sponsor-talk p { margin: 0; }
++.talk-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 8px 10px; border: 2px solid #000; border-left: 8px solid var(--c); background: #23231c; }
++.talk-mood { display: grid; gap: 2px; align-content: start; }
++.pips i { display: inline-block; width: 10px; height: 10px; margin-left: 4px; border: 2px solid var(--accent); }
++.pips i.on { background: var(--accent); }
++.sponsor-talk .warn { color: #d9a04f; }
++.sponsor-talk.meet { margin-top: 12px; }
++.meet .ways button { flex: 1 1 200px; }
++.sponsor-talk .asks button { text-align: left; }
++.sponsor-talk .asks small { display: block; opacity: 0.75; font-size: 12px; }
++.deal { display: grid; gap: 8px; padding: 10px; border: 2px solid #000; background: rgba(255, 255, 255, 0.04); }
++.deal-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
++.deal-row > span { flex: 1 1 180px; }
++.deal-row > small { flex-basis: 100%; opacity: 0.75; }
++.deal-row.wide > .asks { flex-basis: 100%; }
++.deal-step { display: flex; align-items: center; gap: 8px; }
++.deal-step b { min-width: 84px; text-align: center; }
++.deal-favour[aria-pressed='true'] { background: var(--accent); color: #111; text-shadow: none; }
++
+ /* Stammkneipe */
+ .pub { display: grid; gap: 10px; }
+ .pub .heinz { margin: 0; padding: 8px 12px; border-left: 4px solid #b0762c; background: #2a241b; font-style: italic; }
+diff --git a/src/ui/Clubhouse.js b/src/ui/Clubhouse.js
+index 23fe69c..ed4f5f0 100644
+--- a/src/ui/Clubhouse.js
++++ b/src/ui/Clubhouse.js
+@@ -60,6 +60,7 @@ import { yearOf } from '../career/sagas.js';
+ import { plan as trainPlanOf, setPlan as setTrainingPlan } from '../career/teamtraining.js';
+ import { seasonScreens } from './clubhouse/season.js';
+ import { festivalScreens } from './clubhouse/festival.js';
++import { sponsorTalkScreens } from './clubhouse/sponsortalk.js';
+ import { teamScreens } from './clubhouse/team.js';
+ import { transferScreens } from './clubhouse/transfers.js';
+ import { oldBoysScreens } from './clubhouse/oldboys.js';
+@@ -284,6 +285,12 @@ export class Clubhouse {
+         const [i, term] = value.split(':');
+         acceptSponsor(this.career, Number(i), Number(term) || 1);
+         this.h.onChange();
++      } else if (action === 'deal' || action.startsWith('talk')) {
++        this.talkAction(action, value); // Sponsorengespräch (clubhouse/sponsortalk.js)
++        this.h.onChange();
++      } else if (action.startsWith('meet')) {
++        this.meetAction(action, value); // Termine mit Sponsoren (clubhouse/sponsortalk.js)
++        this.h.onChange();
+       } else if (action === 'sponsorDecline') {
+         declineOffer(this.career, Number(value));
+         this.h.onChange();
+@@ -991,4 +998,4 @@ export class Clubhouse {
+ }
+ 
+ // Bildschirme je Bereich (src/ui/clubhouse/*): Methoden mit demselben this wie oben.
+-Object.assign(Clubhouse.prototype, homeScreens, teamScreens, transferScreens, oldBoysScreens, womenScreens, seasonScreens, clubScreens, officeScreens, phoneScreens, pubScreens, festivalScreens);
++Object.assign(Clubhouse.prototype, homeScreens, teamScreens, transferScreens, oldBoysScreens, womenScreens, seasonScreens, clubScreens, officeScreens, phoneScreens, pubScreens, festivalScreens, sponsorTalkScreens);
+diff --git a/src/ui/clubhouse/club.js b/src/ui/clubhouse/club.js
+index aece2f3..f3cbf2d 100644
+--- a/src/ui/clubhouse/club.js
++++ b/src/ui/clubhouse/club.js
+@@ -21,8 +21,10 @@ import { freeKitLeft, kitPrice, OUTFITTER_SEASONS, outfitterDef, outfitterOf, ou
+ import { shareChooser } from './shared.js';
+ import { buildBlock, buildCost, buildWeeks, capacity, facilities, FACILITIES, FACILITY_GROUPS, QUEUE_MAX } from '../../career/facilities.js';
+ import { CARE, careBlock, HELPER_EFFECT, HELPER_SLOTS, LANGPACHT_FEE, LANGPACHT_SEASONS, MIN_TERM, PACHT_SEASONS, angebotText, platzInfo, platz } from '../../career/platz.js';
+-import { arenaOf, BRANCHEN, bossOf, cancelCost, goalStatus, goalText, lineOf, relLabel, shirtSponsor, sponsorColor, sponsorDef, termChance, TERMS, termWeekly, TRAITS as SPONSOR_TRAITS, WISHES, wishCost, wishLabel } from '../../career/sponsors.js';
++import { arenaOf, BRANCHEN, bossOf, cancelCost, goalStatus, goalText, lineOf, onTable, relLabel, shirtSponsor, sponsorColor, sponsorDef, termChance, TERMS, termWeekly, TRAITS as SPONSOR_TRAITS, WISHES, wishCost, wishLabel } from '../../career/sponsors.js';
+ import { newWish } from '../../career/sponsorwish.js';
++import { TALK } from '../../career/sponsortalk.js';
++import { MEET } from '../../career/sponsormeet.js';
+ import { chronicleData, yearOf } from '../../career/sagas.js';
+ import { coachPlaying, legacy, eraSummary } from '../../career/legacy.js';
+ import { kidWord, childAge, coachName, coachPerk, familyText, isPresident, STYLES } from '../../career/personal.js';
+@@ -676,24 +678,24 @@ export const clubScreens = {
+     const club = humanClub(c);
+     const termWord = (t) => (t === 1 ? tr('1 Saison', '1 season') : tr(`${t} Saisons`, `${t} seasons`));
+     const willing = (p) => (p >= 0.7 ? tr('gern', 'gladly') : p >= 0.45 ? tr('vielleicht', 'maybe') : tr('eher nicht', 'unlikely'));
+-    const offers = c.round === 0 && c.offers.length
+-      ? c.offers
+-          .map((o, i) => {
+-            const wish = newWish(sponsorDef(o.id) ?? o, c.season);
+-            const terms = TERMS.map((t) => {
+-              const refused = (o.refused ?? []).includes(t);
+-              const hint = t > 1 ? ` <small>(${willing(termChance(o, t))})</small>` : '';
+-              return `<button class="${t === 1 ? 'primary' : ''}" data-action="sponsor" data-value="${i}:${t}" ${refused ? 'disabled' : ''}>${tr('Unterschreiben', 'Sign')} · ${termWord(t)} · ${euro(termWeekly(o, t))}${hint}</button>`;
+-            }).join('');
+-            return `<article class="rumor" style="--c:${o.renew ? '#5cc46a' : '#c9a227'}"><div class="who"><b>${o.name}</b> <em>${SLOTS[o.slot]}${o.renew ? tr(' · Verlängerung', ' · renewal') : ''}</em>
+-              <small>${BRANCHEN[o.branche ?? sponsorDef(o.id)?.branche] ?? ''} · ${lineOf(o)} · ${bossOf(o)}, ${SPONSOR_TRAITS[o.trait]?.name ?? SPONSOR_TRAITS.treu.name}</small></div>
+-              <p>${euro(o.weekly)} ${tr('pro Spieltag bei 1 Saison; länger gebunden gibt es weniger pro Woche, dafür ist der Vertrag sicher.', 'per matchday on 1 season; a longer commitment pays less per week but is secure.')}</p>
+-              <p>${tr('Bonus', 'bonus')} ${euro(o.bonus)} ${tr('bei', 'for')}: ${goalText(o.goal)}</p>
+-              <p class="wish">${tr('Wunsch', 'Wish')}: ${wishLabel(wish)}</p>
+-              <div class="actions">${terms}${o.negotiated ? '' : `<button data-action="negotiate" data-value="${i}">${tr('Nachverhandeln', 'Negotiate')}</button>`}<button data-action="sponsorDecline" data-value="${i}">${tr('Ablehnen', 'Decline')}</button></div></article>`;
+-          })
+-          .join('')
+-      : '';
++    const offers = c.offers
++      .map((o, i) => {
++        if (!onTable(c, o)) return '';
++        const wish = newWish(sponsorDef(o.id) ?? o, c.season);
++        const terms = TERMS.map((t) => {
++          const refused = (o.refused ?? []).includes(t);
++          const hint = t > 1 ? ` <small>(${willing(termChance(o, t))})</small>` : '';
++          return `<button class="${t === 1 ? 'primary' : ''}" data-action="sponsor" data-value="${i}:${t}" ${refused ? 'disabled' : ''}>${tr('Unterschreiben', 'Sign')} · ${termWord(t)} · ${euro(termWeekly(o, t))}${hint}</button>`;
++        }).join('');
++        return `<article class="rumor" style="--c:${o.renew ? '#5cc46a' : '#c9a227'}"><div class="who"><b>${o.name}</b> <em>${SLOTS[o.slot]}${o.renew ? tr(' · Verlängerung', ' · renewal') : ''}</em>
++          <small>${BRANCHEN[o.branche ?? sponsorDef(o.id)?.branche] ?? ''} · ${lineOf(o)} · ${bossOf(o)}, ${SPONSOR_TRAITS[o.trait]?.name ?? SPONSOR_TRAITS.treu.name}</small></div>
++          <p>${euro(o.weekly)} ${TALK.on ? tr('pro Spieltag', 'per matchday') : tr('pro Spieltag bei 1 Saison; länger gebunden gibt es weniger pro Woche, dafür ist der Vertrag sicher.', 'per matchday on 1 season; a longer commitment pays less per week but is secure.')}</p>
++          <p>${tr('Bonus', 'bonus')} ${euro(o.bonus)} ${tr('bei', 'for')}: ${goalText(o.goal)}</p>
++          <p class="wish">${tr('Wunsch', 'Wish')}: ${wishLabel(wish)}</p>
++          <div class="actions">${TALK.on ? `${button(o.talk ? tr('Weiterreden', 'Carry on talking') : tr('Gespräch führen', 'Hold talks'), { kind: 'primary', action: 'talkOpen', value: o.id })}${button(`${tr('Unterschreiben', 'Sign')} · ${euro(o.talk?.offer.weekly ?? o.weekly)}`, { action: 'talkQuick', value: o.id })}` : terms}${o.negotiated || TALK.on ? '' : `<button data-action="negotiate" data-value="${i}">${tr('Nachverhandeln', 'Negotiate')}</button>`}<button data-action="sponsorDecline" data-value="${i}">${tr('Ablehnen', 'Decline')}</button></div></article>`;
++      })
++      .join('');
++    const talkAt = this.talkOffer();
+     const active = c.sponsors.length
+       ? c.sponsors
+           .map((s, i) => {
+@@ -709,7 +711,7 @@ export const clubScreens = {
+                 ? `<span class="ok">${tr('erfüllt', 'done')}</span>`
+                 : w.kind === 'spiel'
+                   ? `<small>${wish.count} / ${wish.n}</small>`
+-                  : `<button data-action="sponsorWish" data-value="${i}">${w.act}${cost ? ` (${euro(cost)})` : ` (${tr('gratis', 'free')})`}</button>`;
++                  : `<button data-action="sponsorWish" data-value="${i}">${w.act}${cost ? ` (${euro(cost)})` : TALK.on && w.evening ? '' : ` (${tr('gratis', 'free')})`}${TALK.on && w.evening ? tr(' · ein Trainingsabend fällt aus', ' · one training evening is lost') : ''}</button>`;
+             const penalty = cancelCost(c, s);
+             const ask = this.cancelAsk === i;
+             const tags = [BRANCHEN[s.branche ?? sponsorDef(s.id)?.branche] ?? '', s.exclusive ? tr('Konkurrenzschutz', 'exclusivity') : '', arenaOf(c) && c.arena.id === s.id ? c.arena.name : ''].filter(Boolean).join(' · ');
+@@ -720,7 +722,7 @@ export const clubScreens = {
+                 <span class="meter"><i class="${g.ok ? 'ok' : ''}" style="width:${g.pct}%"></i></span></div>
+               ${wish ? `<div class="wish"><small>${tr('Wunsch', 'Wish')}: ${wishLabel(wish)}</small> ${wishState}</div>` : ''}
+               <span class="rel"><i style="width:${s.rel ?? 50}%"></i></span><small>${bossOf(s)} ${tr('ist', 'is')} ${relLabel(s.rel ?? 50)} (${s.rel ?? 50}/100)</small>
+-              <div class="actions"><button data-action="sponsorCancel" data-value="${i}">${ask ? tr(`Wirklich kündigen? Strafe ${euro(penalty)}`, `Really terminate? Penalty ${euro(penalty)}`) : tr('Kündigen', 'Terminate')}</button></div></li>`;
++              <div class="actions">${this.meetButtons(s, i)}<button data-action="sponsorCancel" data-value="${i}">${ask ? tr(`Wirklich kündigen? Strafe ${euro(penalty)}`, `Really terminate? Penalty ${euro(penalty)}`) : tr('Kündigen', 'Terminate')}</button></div></li>`;
+           })
+           .join('')
+       : `<li><em>${tr('noch keine Sponsoren', 'no sponsors yet')}</em></li>`;
+@@ -743,7 +745,7 @@ export const clubScreens = {
+       ${this.outfitterBlock()}
+       <div class="cash-grid">
+         <section><h4>${tr('Sponsoren', 'Sponsors')}</h4><ul class="plain">${active}</ul>
+-          ${c.sponsorNote && c.round === 0 ? `<p class="reply ok">${c.sponsorNote}</p>` : ''}${offers ? `<h4>${tr('Angebote für diese Saison', 'Offers for this season')}</h4><div class="rumors">${offers}</div>` : c.round === 0 ? '' : `<p class="empty">${tr('Neue Angebote gibt es vor der nächsten Saison.', 'New offers come before next season.')}</p>`}</section>
++          ${c.sponsorNote ? `<p class="reply ok">${c.sponsorNote}</p>` : ''}${talkAt != null ? this.sponsorTalk(talkAt) : offers ? `<h4>${c.round === 0 ? tr('Angebote für diese Saison', 'Offers for this season') : tr('Interessenten', 'Interested firms')}</h4><div class="rumors">${offers}</div>` : c.round === 0 || MEET.on ? '' : `<p class="empty">${tr('Neue Angebote gibt es vor der nächsten Saison.', 'New offers come before next season.')}</p>`}${talkAt != null ? '' : this.meetBlock()}</section>
+         <section><h4>${tr('Sünderkartei', 'Hall of shame')}</h4><ol class="plain">${sinners || `<li><em>${tr('alle brav', 'all well behaved')}</em></li>`}</ol>
+           <details class="fac-group cash-fold"><summary><h4 class="sub">${tr('Strafenkatalog', 'Fines list')}</h4></summary><ul class="plain fines">${FINES.map((f) => `<li>${f.strict && spielberichtStreng(c) ? f.strict : f.label} <b>${euro(f.amount)}</b></li>`).join('')}</ul></details></section>
+         <section><details class="fac-group cash-fold"><summary><h4 class="sub">${tr('Kassenbuch', 'Ledger')} <small>${(c.ledger ?? []).length} ${tr('Buchungen', 'entries')}</small></h4></summary><ul class="plain ledger">${ledger || `<li><em>${tr('noch keine Buchungen', 'no entries yet')}</em></li>`}</ul></details></section>
+diff --git a/src/ui/clubhouse/sponsortalk.js b/src/ui/clubhouse/sponsortalk.js
+new file mode 100644
+index 0000000..06d4e3d
+--- /dev/null
++++ b/src/ui/clubhouse/sponsortalk.js
+@@ -0,0 +1,148 @@
++// Sponsoren in der Kasse: das Gespräch (career/sponsortalk.js) und die Termine (career/sponsormeet.js). Methoden des Vereinsheims
++// (this = Clubhouse).
++import { tr } from '../../core/i18n.js';
++import { bossOf, goalText, onTable, relLabel, SLOTS, sponsorColor, TERMS, TRAITS } from '../../career/sponsors.js';
++import { newWish, WISHES, wishCost, wishLabel } from '../../career/sponsorwish.js';
++import { argFacts, ARGS, argsFor, argue, cleanDeal, dealText, derbyBoard, favoursFor, openTalk, propose, rivals, signTalk, TALK, talkMood } from '../../career/sponsortalk.js';
++import { canInvite, canVisit, freeSlots, hunt, invite, MEET, meetLeft, visit, waysFor } from '../../career/sponsormeet.js';
++import { button, esc, segmented } from '../ds.js';
++import { euro, hex } from './shared.js';
++
++const same = (a, b) => ['weekly', 'term', 'bonus', 'wish', 'exclusive'].every((k) => a[k] === b[k]);
++// Schrittweite beim Geld: etwa 5 % des ersten Angebots, auf glatte Beträge.
++const stepOf = (o) => (o.weekly < 7 ? 0.2 : o.weekly < 20 ? 0.5 : Math.max(1, Math.round(o.weekly * 0.05)));
++// Geduld als Punkte: volle und leere Kästchen.
++const pips = (n, max) => `<span class="pips" role="img" aria-label="${n} ${tr('von', 'of')} ${max}">${Array.from({ length: max }, (_, k) => `<i${k < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
++const termWord = (t) => (t === 1 ? tr('1 Saison', '1 season') : tr(`${t} Saisons`, `${t} seasons`));
++
++// Was eine Gegenleistung kostet: Geld und/oder ein Trainingsabend.
++function priceOf(kind, cost) {
++  const parts = [cost ? euro(cost) : '', WISHES[kind].evening ? tr('einen Trainingsabend', 'a training evening') : ''].filter(Boolean);
++  return parts.length ? tr(`kostet ${parts.join(' und ')}`, `costs ${parts.join(' and ')}`) : tr('kostet nichts', 'costs nothing');
++}
++const outlook = (p) => (p >= 0.65 ? tr('gute Aussicht', 'good prospects') : p >= 0.4 ? tr('könnte klappen', 'might work') : tr('eher schwer', 'rather hard'));
++
++export const sponsorTalkScreens = {
++  // Welches Angebot gerade am Tisch sitzt (null = keins). Verschwindet es, ist das Gespräch vorbei.
++  talkOffer() {
++    const i = this.career.offers?.findIndex((o) => o.id === this.talkId) ?? -1;
++    return TALK.on && onTable(this.career, this.career.offers?.[i]) ? i : null;
++  },
++
++  sponsorTalk(i) {
++    const c = this.career;
++    const o = c.offers[i];
++    const t = openTalk(c, i);
++    const d = (this.dealDraft ??= { ...t.offer });
++    const changed = !same(d, t.offer);
++    const open = !t.last && !t.agreed;
++    const pct = Math.round((d.weekly / o.weekly - 1) * 100);
++    const row = (label, value, down, up, note = '') => `<div class="deal-row"><span>${label}</span><div class="deal-step">${button('−', { action: 'deal', value: down, 'aria-label': tr('weniger', 'less') })}<b>${value}</b>${button('+', { action: 'deal', value: up, 'aria-label': tr('mehr', 'more') })}</div>${note ? `<small>${note}</small>` : ''}</div>`;
++    const log = t.log.slice(-6).map((x) => `<div class="say ${x.who === 'you' ? 'you' : 'them'}${x.no ? ' no' : ''}">${esc(x.t)}</div>`).join('');
++    const left = TALK.args - t.args.length;
++    const args = open && left > 0 && t.tries === 0
++      ? `<h5>${tr(`Den Verein vorstellen (noch ${left})`, `Present the club (${left} left)`)}</h5><div class="asks">${argsFor(o).filter((id) => !t.args.includes(id)).map((id) => `<button type="button" data-action="talkArg" data-value="${id}">${ARGS[id].label}<small>${argFacts(c, o, id).text}</small></button>`).join('')}</div>`
++      : '';
++    const favour = (k) => {
++      const cost = wishCost({ kind: k }, d.weekly);
++      const w = newWish(o, c.season, k);
++      return `<button type="button" class="deal-favour" aria-pressed="${d.wish === k}" data-action="deal" data-value="wish:${k}">${wishLabel(w)}<small>${WISHES[k].kind === 'spiel' ? tr('müsst ihr auf dem Platz liefern', 'you have to deliver on the pitch') : priceOf(k, cost)}${k === favoursFor(c, o)[0] ? tr(' · sein Wunsch', ' · the sponsor\'s wish') : ''}</small></button>`;
++    };
++    const rival = rivals(c, o)[0];
++    const derby = derbyBoard(c, o);
++    const warn = [
++      rival && tr(`${rival.name} ist aus derselben Branche und wird das nicht gern sehen.`, `${rival.name} is in the same trade and will not like it.`),
++      derby && tr(`Wirbt auch bei ${derby}, eurem Rivalen. Die Fans werden murren.`, `Also advertises at ${derby}, your rivals. The fans will grumble.`),
++    ].filter(Boolean).map((x) => `<p class="warn">${esc(x)}</p>`).join('');
++    const form = open
++      ? `<div class="deal">
++          ${row(tr('Geld pro Spieltag', 'Money per matchday'), euro(d.weekly), 'weekly:-1', 'weekly:1', pct ? tr(`${pct > 0 ? '+' : ''}${pct} % zum ersten Angebot`, `${pct > 0 ? '+' : ''}${pct} % on the first offer`) : tr('wie das erste Angebot', 'as in the first offer'))}
++          ${row(tr(`Bonus bei: ${goalText(o.goal)}`, `Bonus for: ${goalText(o.goal)}`), euro(d.bonus), 'bonus:-1', 'bonus:1')}
++          <div class="deal-row"><span>${tr('Laufzeit', 'Length')}</span>${segmented('term', TERMS.map((x) => [`term:${x}`, termWord(x)]), `term:${d.term}`, { action: 'deal' })}</div>
++          <div class="deal-row wide"><span>${tr('Was wir fest zusagen', 'What we firmly promise')}</span><div class="asks">${favoursFor(c, o).map(favour).join('')}
++            <button type="button" class="deal-favour" aria-pressed="${d.exclusive}" data-action="deal" data-value="exclusive" ${rival ? 'disabled' : ''}>${tr('Konkurrenzschutz', 'Exclusivity')}<small>${rival ? tr(`geht nicht: ${rival.name} ist schon dabei`, `not possible: ${rival.name} is already on board`) : tr('kein zweiter Sponsor aus der Branche', 'no second sponsor from the same trade')}</small></button></div>
++            ${d.wish ? `<small>${tr('Versprochen heißt versprochen: Klappt es bis Saisonende nicht, geht Geld zurück und die Laune sinkt.', 'A promise is a promise: if it is not delivered by the end of the season, money goes back and the mood drops.')}</small>` : ''}</div>
++        </div>`
++      : '';
++    const risk = open && t.patience <= 1 ? `<p class="warn">${tr('Die Geduld ist fast aufgebraucht. Ein Vorschlag zu viel, und das Angebot kann weg sein.', 'Patience is nearly used up. One proposal too many and the offer may be gone.')}</p>` : '';
++    return `<section class="hire sponsor-talk" data-testid="sponsor-talk">
++      <div class="talk-head" style="--c:${hex(sponsorColor(o))}"><div><h4>${esc(o.name)}</h4><p class="t-2">${SLOTS[o.slot]} · ${esc(bossOf(o))}, ${TRAITS[o.trait]?.name ?? ''}${o.renew ? ` · ${relLabel(o.rel ?? 50)}` : ''}</p></div>
++        <div class="talk-mood"><span>${tr('Geduld', 'Patience')} ${pips(Math.max(0, t.patience), t.max)}</span><small>${talkMood(o)}</small></div></div>
++      ${warn}
++      <div class="dialog" aria-live="polite">${log}</div>
++      ${args}
++      ${form}
++      ${risk}
++      <p class="t-2">${t.agreed ? tr('Abgemacht', 'Agreed') : tr('Auf dem Tisch', 'On the table')}: <b>${dealText(c, o, t.offer)}</b></p>
++      <div class="actions">
++        ${open && changed ? button(tr('Vorschlagen', 'Propose'), { kind: 'primary', action: 'talkPropose', 'data-testid': 'talk-propose' }) : ''}
++        ${button(t.agreed ? tr('Unterschreiben', 'Sign') : tr('So unterschreiben', 'Sign as it stands'), { kind: open && changed ? '' : 'primary', action: 'talkSign', 'data-testid': 'talk-sign' })}
++        ${button(tr('Später weiterreden', 'Talk later'), { action: 'talkBack' })}
++      </div></section>`;
++  },
++
++  // Termine: selbst eine Firma ansprechen (Fläche wählen, dann den Weg).
++  meetBlock() {
++    const c = this.career;
++    if (!MEET.on) return '';
++    const left = meetLeft(c);
++    const slots = freeSlots(c);
++    const slot = slots.includes(this.meetSlot) ? this.meetSlot : slots[0];
++    const when = c.round === 0 ? tr('vor dem ersten Spieltag', 'before the first matchday') : tr('diese Woche', 'this week');
++    const head = `<h4>${tr('Termine', 'Appointments')}</h4><p class="t-2">${left ? tr(`Noch ${left} ${left === 1 ? 'Termin' : 'Termine'} ${when}: eine Firma ansprechen, einen Sponsor besuchen oder zum Heimspiel einladen.`, `${left} ${left === 1 ? 'appointment' : 'appointments'} left ${when}: approach a firm, visit a sponsor or invite one to a home game.`) : tr(`Keine Zeit mehr ${when}.`, `No time left ${when}.`)}</p>`;
++    const body = !slots.length
++      ? `<p class="empty">${tr('Alle Werbeflächen sind vergeben.', 'All advertising space is taken.')}</p>`
++      : left
++        ? `<p>${tr('Wofür sucht ihr?', 'What are you looking for?')}</p><div class="asks">${slots.map((s) => button(SLOTS[s], { kind: 'toggle', pressed: s === slot, action: 'meetSlot', value: s })).join('')}</div>
++          <div class="asks ways">${waysFor(c, slot).map((w) => `<button type="button" data-action="meetHunt" data-value="${w.id}:${slot}">${esc(w.label)}<small>${esc(w.note)}</small><small>${outlook(w.p)}${w.cost ? ` · ${euro(w.cost)}` : ''}</small></button>`).join('')}</div>`
++        : '';
++    return `<section class="hire sponsor-talk meet" data-testid="sponsor-meet">${head}${body}</section>`;
++  },
++  // Knöpfe am laufenden Vertrag: Besuch und Einladung.
++  meetButtons(s, i) {
++    const c = this.career;
++    if (!MEET.on) return '';
++    return `${canVisit(c, s) ? `<button data-action="meetVisit" data-value="${i}">${tr('Besuchen (1 Termin)', 'Visit (1 appointment)')}</button>` : ''}${canInvite(c, s) ? `<button data-action="meetInvite" data-value="${i}">${tr('Zum Heimspiel einladen (1 Termin)', 'Invite to the home game (1 appointment)')}</button>` : ''}`;
++  },
++  meetAction(action, value) {
++    const c = this.career;
++    if (action === 'meetSlot') this.meetSlot = value;
++    else if (action === 'meetVisit') visit(c, Number(value));
++    else if (action === 'meetInvite') invite(c, Number(value));
++    else if (hunt(c, ...value.split(':')) === 'nocash') c.sponsorNote = tr('Zu wenig in der Kasse für eine Runde.', 'Not enough in the kitty for a round.');
++  },
++
++  talkAction(action, value) {
++    const c = this.career;
++    if (action === 'talkOpen') {
++      this.talkId = value;
++      this.dealDraft = null;
++      return;
++    }
++    if (action === 'talkQuick') { // aus der Liste: unterschreiben, was gerade auf dem Tisch liegt
++      const k = c.offers.findIndex((x) => x.id === value);
++      if (openTalk(c, k)) signTalk(c, k);
++      return;
++    }
++    const i = this.talkOffer();
++    const o = c.offers[i];
++    if (action === 'talkBack' || !o) this.talkId = null;
++    else if (action === 'talkArg') argue(c, i, value);
++    else if (action === 'talkPropose') {
++      const r = propose(c, i, this.dealDraft);
++      this.dealDraft = null;
++      if (r === 'gone') this.talkId = null;
++    } else if (action === 'talkSign') {
++      if (signTalk(c, i)) this.talkId = null;
++    } else if (action === 'deal') {
++      const d = this.dealDraft ?? { ...o.talk.offer };
++      const [k, v] = value.split(':');
++      if (k === 'weekly') d.weekly = Math.round((d.weekly + Number(v) * stepOf(o)) * 10) / 10;
++      else if (k === 'bonus') d.bonus += Number(v) * Math.max(10, Math.round(o.bonus / 40) * 10);
++      else if (k === 'term') d.term = Number(v);
++      else if (k === 'wish') d.wish = d.wish === v ? null : v;
++      else if (k === 'exclusive') d.exclusive = !d.exclusive;
++      this.dealDraft = cleanDeal(c, o, d);
++    }
++  },
++};
+diff --git a/tests/sponsorgespraech.test.js b/tests/sponsorgespraech.test.js
+new file mode 100644
+index 0000000..426bcb8
+--- /dev/null
++++ b/tests/sponsorgespraech.test.js
+@@ -0,0 +1,260 @@
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { createCareer, humanFixture, migrateCareer } from '../src/career/career.js';
++import { addRivalry } from '../src/career/rivals.js';
++import { canInvite, canVisit, finishRound, freeSlots, hunt, invite, MEET, meetLeft, startWeek, visit, waysFor } from '../src/career/sponsormeet.js';
++import { acceptSponsor, closeSponsors, fulfillWish, makeOffers, onTable, paySponsors, SPONSORS } from '../src/career/sponsors.js';
++import { argsFor, argue, cleanDeal, derbyBoard, favoursFor, limitFor, openTalk, propose, rivals, signTalk, TALK } from '../src/career/sponsortalk.js';
++import { WISHES } from '../src/career/sponsorwish.js';
++import { eveningsLost, trainingGrowth } from '../src/career/teamtraining.js';
++import { Clubhouse } from '../src/ui/Clubhouse.js';
++
++// Sponsorengespräch in Runden und Termine mit Sponsoren (ROADMAP 83).
++const was = { talk: TALK.on, meet: MEET.on };
++beforeEach(() => ((TALK.on = true), (MEET.on = true)));
++afterEach(() => ((TALK.on = was.talk), (MEET.on = was.meet)));
++
++function club(seed = 3, offer = {}) {
++  const c = createCareer({ seed });
++  c.sponsors = [];
++  c.offers = [{ ...SPONSORS[0], slot: 'trikot', weekly: 100, bonus: 200, goal: { type: 'wins', n: 3 }, rel: 50, seasons: 0, ...offer }];
++  c.cash = 5000;
++  return c;
++}
++const base = (o) => ({ weekly: o.weekly, term: 1, bonus: o.bonus, wish: null, exclusive: false });
++
++describe('Sponsorengespräch', () => {
++  it('beginnt mit seinem Angebot, und das erste Angebot nimmt er immer an', () => {
++    for (const trait of ['treu', 'ehrgeizig', 'knauserig', 'grosszuegig']) {
++      const c = club(5, { trait });
++      const t = openTalk(c, 0);
++      expect(t.offer).toEqual(base(c.offers[0]));
++      expect(t.log).toHaveLength(2);
++      expect(propose(c, 0, base(c.offers[0]))).toBe('yes');
++      expect(signTalk(c, 0)).toBe(true);
++      expect(c.sponsors[0]).toMatchObject({ weekly: 100, term: 1, bonus: 200 });
++      expect(c.sponsors[0].talk).toBeUndefined();
++    }
++  });
++
++  it('passende, belegte Argumente bringen mehr als schwache; mehr als zwei hört er sich nicht an', () => {
++    const c = club(5, { trait: 'grosszuegig' });
++    c.mood = 0.8;
++    openTalk(c, 0);
++    const before = limitFor(c, c.offers[0], base(c.offers[0]));
++    expect(argue(c, 0, 'heimat')).toBe('good');
++    const good = limitFor(c, c.offers[0], base(c.offers[0]));
++    expect(good).toBeGreaterThan(before);
++    argue(c, 0, 'zuschauer'); // noch keine Heimspiele, und Zuschauer sind ihm egal
++    expect(limitFor(c, c.offers[0], base(c.offers[0]))).toBeLessThan(good);
++    expect(argue(c, 0, 'sport')).toBeNull();
++    expect(argsFor(c.offers[0])).not.toContain('treue');
++    expect(argsFor({ ...c.offers[0], renew: true })).toContain('treue');
++  });
++
++  it('wer überzieht, verbraucht die Geduld – am Ende steht das letzte Wort oder das Angebot ist weg', () => {
++    const ends = new Set();
++    for (let seed = 1; seed <= 12; seed++) for (const trait of ['treu', 'knauserig']) {
++      const c = club(seed, { trait });
++      const o = c.offers[0];
++      const weekly = trait === 'treu' ? 122 : 170; // etwas zu viel oder unverschämt
++      openTalk(c, 0);
++      let r = 'counter';
++      let n = 0;
++      while (r === 'counter' && n++ < 10) {
++        r = propose(c, 0, { ...base(o), weekly });
++        if (r !== 'gone') expect(o.talk.offer.weekly).toBeLessThan(weekly);
++      }
++      ends.add(r);
++      expect(n).toBeLessThanOrEqual(TALK.patience[trait]);
++      if (r === 'gone') expect(c.offers).toHaveLength(0);
++      else expect(signTalk(c, 0)).toBe(true);
++    }
++    expect([...ends].sort()).toEqual(['gone', 'last']);
++  });
++
++  it('lange Laufzeit, Zusage und Konkurrenzschutz sind Verhandlungsmasse, ein höherer Bonus kostet Wochengeld', () => {
++    const c = club(7, { trait: 'treu' });
++    const o = c.offers[0];
++    openTalk(c, 0);
++    const limit = (d) => limitFor(c, o, { ...base(o), ...d });
++    expect(limit({ wish: favoursFor(c, o)[0] })).toBeGreaterThan(limit({}));
++    expect(limit({ exclusive: true })).toBeGreaterThan(limit({}));
++    expect(limit({ bonus: 400 })).toBeLessThan(limit({}));
++    expect(limit({ term: 2 })).toBeGreaterThan(100 * 0.92); // zwei Jahre: Abschlag kleiner als beim direkten Unterschreiben
++    expect(cleanDeal(c, o, { weekly: 1e9, term: 7, bonus: 1e9, wish: 'quatsch', exclusive: 1 })).toMatchObject({ term: 1, bonus: 400, wish: null, exclusive: true });
++  });
++
++  it('Neuladen ändert nichts: gleicher Vorschlag, gleiche Antwort; der Stand des Gesprächs wird mitgespeichert', () => {
++    const c = club(9, { trait: 'ehrgeizig' });
++    openTalk(c, 0);
++    argue(c, 0, 'sport');
++    const copy = migrateCareer(JSON.parse(JSON.stringify(c)));
++    const d = { ...base(c.offers[0]), weekly: 125 };
++    expect(propose(copy, 0, d)).toBe(propose(c, 0, d));
++    expect(copy.offers[0].talk).toEqual(c.offers[0].talk);
++  });
++
++  it('zugesagte Gegenleistung: gehalten ist alles gut, gebrochen geht Geld zurück und er ist sauer', () => {
++    const run = (keep) => {
++      const c = club(11, { trait: 'treu', branche: 'auto' });
++      const o = c.offers[0];
++      openTalk(c, 0);
++      const wish = favoursFor(c, o).find((k) => WISHES[k].kind === 'tat');
++      expect(propose(c, 0, { ...base(o), wish })).toBe('yes');
++      signTalk(c, 0);
++      expect(c.sponsors[0].wish).toMatchObject({ kind: wish, promised: true, done: false });
++      if (keep) fulfillWish(c, 0);
++      const cash = c.cash;
++      const notes = closeSponsors(c, { wins: 0, goals: 0, rank: 8, cards: 30 });
++      return { diff: c.cash - cash, notes };
++    };
++    expect(run(true).diff).toBe(0);
++    const broken = run(false);
++    expect(broken.diff).toBeLessThan(0);
++    expect(broken.notes.join(' ')).toMatch(/zugesagt|Vertrag/);
++  });
++
++  it('Konkurrenz am Ort und Rivalen: ein zweiter aus der Branche ärgert den ersten, eine Firma vom Rivalen die Fans', () => {
++    const c = club(13);
++    c.sponsors = [{ ...SPONSORS.find((s) => s.branche === c.offers[0].branche && s.id !== c.offers[0].id), slot: 'bande', weekly: 10, bonus: 10, goal: { type: 'wins', n: 3 }, rel: 60 }];
++    expect(rivals(c, c.offers[0])).toHaveLength(1);
++    openTalk(c, 0);
++    expect(cleanDeal(c, c.offers[0], { ...base(c.offers[0]), exclusive: true }).exclusive).toBe(false);
++    signTalk(c, 0);
++    expect(c.sponsors[0].rel).toBe(60 + TALK.rival);
++    expect(derbyBoard(c, SPONSORS[3])).toBeNull(); // ohne Rivalen keine Bande beim Rivalen
++    const foe = c.clubs.find((x) => !x.human);
++    addRivalry(c, foe.id, 6, 'Test');
++    const both = SPONSORS.filter((s) => derbyBoard(c, s));
++    expect(both.length).toBeGreaterThan(3);
++    expect(both.length).toBeLessThan(SPONSORS.length / 2);
++    const mood = c.mood;
++    c.offers = [{ ...both[0], slot: 'ball', weekly: 10, bonus: 10, goal: { type: 'wins', n: 3 }, rel: 50, seasons: 0 }];
++    openTalk(c, 0);
++    signTalk(c, 0);
++    expect(c.mood).toBeLessThan(mood);
++  });
++});
++
++describe('Termine mit Sponsoren', () => {
++  it('für die Brust kommen Anfragen von selbst, die kleineren Flächen bleiben manchmal frei', () => {
++    let free = 0;
++    for (let seed = 1; seed <= 20; seed++) {
++      const c = createCareer({ seed });
++      c.sponsors = [];
++      makeOffers(c, 3);
++      expect(c.offers.filter((o) => o.slot === 'trikot')).toHaveLength(2);
++      free += ['aermel', 'bande', 'ball'].filter((s) => !c.offers.some((o) => o.slot === s)).length;
++    }
++    expect(free).toBeGreaterThan(6);
++    expect(free).toBeLessThan(35);
++  });
++
++  it('drei Termine vor der Saison, einer je Woche; gefundene Firmen kann man auch mitten in der Saison unterschreiben', () => {
++    const c = club(17);
++    c.offers = [];
++    expect(meetLeft(c)).toBe(3);
++    c.round = 4;
++    expect(meetLeft(c)).toBe(1);
++    let found = 0;
++    for (let r = 4; r < 9; r++) {
++      c.round = r;
++      startWeek(c);
++      const slot = freeSlots(c)[0];
++      if (!slot) break;
++      const way = waysFor(c, slot).sort((a, b) => b.p - a.p)[0];
++      const res = hunt(c, way.id, slot);
++      expect(typeof res).toBe('boolean');
++      expect(hunt(c, 'klinken', slot)).toBeNull(); // nur ein Termin je Woche
++      if (!res) continue;
++      found++;
++      const i = c.offers.findIndex((o) => o.slot === slot && o.hunted);
++      openTalk(c, i);
++      expect(signTalk(c, i)).toBe(true);
++    }
++    expect(found).toBeGreaterThan(0);
++    expect(c.sponsors).toHaveLength(found);
++    expect(c.sponsors[0].hunted).toBeUndefined();
++    const cash = c.cash;
++    paySponsors(c);
++    expect(c.cash).toBeGreaterThan(cash);
++  });
++
++  it('ein gefundenes Angebot wartet nicht ewig, alte Angebote von vor der Saison liegen nicht mehr auf dem Tisch', () => {
++    const c = club(19);
++    c.offers.push({ ...SPONSORS[4], slot: 'bande', weekly: 5, bonus: 10, goal: { type: 'wins', n: 3 }, hunted: true, until: 3 });
++    c.round = 2;
++    expect(onTable(c, c.offers[0])).toBe(false);
++    expect(acceptSponsor(c, 0)).toBe(false);
++    startWeek(c);
++    expect(c.offers).toHaveLength(1);
++    c.round = 4;
++    startWeek(c);
++    expect(c.offers).toHaveLength(0);
++  });
++
++  it('Besuch und Einladung: kosten einen Termin, das Heimspiel entscheidet über die Laune', () => {
++    const c = club(23);
++    acceptSponsor(c, 0);
++    const s = c.sponsors[0];
++    expect(visit(c, 0)).toBe(true);
++    expect(s.rel).toBe(50 + MEET.coffee);
++    expect(canVisit(c, s)).toBe(false); // einmal je Halbserie
++    const me = c.clubs.find((x) => x.human).id;
++    c.round = c.fixtures.findIndex((r) => r.some((f) => f.home === me));
++    c.meets = null;
++    expect(canInvite(c, s)).toBe(true);
++    expect(invite(c, 0)).toBe(true);
++    humanFixture(c).result = { home: 3, away: 1 };
++    c.round++;
++    finishRound(c);
++    expect(s.rel).toBe(50 + MEET.coffee + MEET.guest.win);
++    expect(c.sponsorNote).toContain('3:1');
++  });
++
++  it('eine Autogrammstunde kostet einen Trainingsabend – aber nur mit Sponsorengespräch', () => {
++    for (const on of [true, false]) {
++      TALK.on = on;
++      const c = club(29);
++      c.sponsors = [{ ...c.offers[0], wish: { kind: 'autogramm', n: 0, count: 0, done: false } }];
++      const before = trainingGrowth(c);
++      expect(fulfillWish(c, 0)).toBe(true);
++      expect(eveningsLost(c) > 0).toBe(on);
++      expect(trainingGrowth(c) < before).toBe(on);
++    }
++  });
++});
++
++describe('Oberfläche in der Kasse', () => {
++  const house = (c) => {
++    const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++    h.career = c;
++    return h;
++  };
++  it('Gespräch öffnen, vorschlagen, unterschreiben; Termine stehen darunter', () => {
++    const c = club(31, { trait: 'treu' });
++    const h = house(c);
++    const list = h.tab_cash();
++    expect(list).toContain('data-action="talkOpen"');
++    expect(list).toContain('data-testid="sponsor-meet"');
++    expect(list).not.toContain('data-action="negotiate"');
++    h.talkAction('talkOpen', c.offers[0].id);
++    const talk = h.tab_cash();
++    expect(talk).toContain('data-testid="sponsor-talk"');
++    expect(talk).not.toContain('talk-propose'); // erst etwas ändern
++    h.talkAction('deal', 'weekly:1');
++    h.talkAction('deal', `wish:${favoursFor(c, c.offers[0])[0]}`);
++    expect(h.tab_cash()).toContain('talk-propose');
++    h.talkAction('talkPropose');
++    h.talkAction('talkSign');
++    expect(c.sponsors).toHaveLength(1);
++    expect(h.tab_cash()).not.toContain('data-testid="sponsor-talk"');
++  });
++  it('ohne die Schalter bleibt alles beim Alten', () => {
++    TALK.on = MEET.on = false;
++    const html = house(club(31)).tab_cash();
++    expect(html).toContain('data-action="negotiate"');
++    expect(html).not.toContain('talkOpen');
++    expect(html).not.toContain('sponsor-meet');
++  });
++});
+-- 
+2.43.0
+

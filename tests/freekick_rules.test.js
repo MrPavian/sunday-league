@@ -7,6 +7,7 @@ import { FK_DISTANCE, WALL_GAP, setPieceDistance, startSetPiece, wallRange } fro
 import { FREE_KICK, freeKickChoice } from '../src/sim/ai.js';
 import { attackDir } from '../src/sim/players.js';
 import { dist2d } from '../src/core/math.js';
+import { aufgestellt } from './aufgestellt.js';
 
 const freekick = (venue, fromGoal, z = 0, seed = 7) => {
   const m = createMatch({ seed, pitch: PITCHES[venue], human: false });
@@ -18,6 +19,7 @@ const freekick = (venue, fromGoal, z = 0, seed = 7) => {
     p.pos.z = z + ((i % 3) - 1) * 1.5;
   });
   startSetPiece(m, { type: 'freekick', team: 0, spot });
+  aufgestellt(m);
   return { m, s, spot };
 };
 

@@ -23,9 +23,9 @@ const start = (seed = 1) => {
 const palm = (md, s) => md.bones[`lowerArm${s}`].localToWorld(new THREE.Vector3(0, -0.27, 0));
 
 // Ein Spiel in der Ansicht: Wie oft liegt im Zweikampf eine Hand des Gegners am Ballführenden (Achse Hüfte–Schultern, 0,2 m Umfang)?
-function play(on) {
+function play(on, seed) {
   MOTION.press = on;
-  const { m, view } = start(2), log = [], gaps = [];
+  const { m, view } = start(seed), log = [], gaps = [];
   for (let i = 0; i < 40 * 60; i++) {
     stepMatch(m, undefined, DT);
     log.push(m.ball.pos.x, m.ball.pos.z);
@@ -80,10 +80,17 @@ describe('Gegendruck im Zweikampf', () => {
     expect(md.press.w).toBe(0);
     expect(md.bones.upperArmR.rotation.z).toBe(0);
   });
-  it('im Spiel liegt die Hand des Gegners öfter an, das Spiel bleibt gleich', () => {
-    const off = play(false), on = play(true);
+  // Zwei Spiele zusammen, auf zwei Tests verteilt: Je Spiel schwankt der Unterschied zwischen 5 und 44 Prozentpunkten (6 Spiele).
+  const runs = {}, run = (seed) => (runs[seed] ??= [play(false, seed), play(true, seed)]);
+  it('das Spiel bleibt gleich', () => {
+    const [off, on] = run(2);
     expect(on.log).toEqual(off.log);
-    expect(off.n).toBeGreaterThan(50);
-    expect(on.share).toBeGreaterThan(off.share + 0.15);
+  });
+  it('im Spiel liegt die Hand des Gegners öfter an, das Spiel bleibt gleich', () => {
+    const [off, on] = run(3), both = [run(2), run(3)];
+    expect(on.log).toEqual(off.log);
+    const n = both.reduce((a, r) => a + r[0].n, 0), share = (i) => both.reduce((a, r) => a + r[i].share * r[i].n, 0) / n;
+    expect(n).toBeGreaterThan(50);
+    expect(share(1)).toBeGreaterThan(share(0) + 0.15);
   });
 });

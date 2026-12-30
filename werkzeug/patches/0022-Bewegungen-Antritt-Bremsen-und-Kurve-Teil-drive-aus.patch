@@ -1,7 +1,7 @@
 From 72acf102340922eae586c5110e7fb45b6b7eda10 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 18:26:12 +0000
-Subject: [PATCH 22/68] =?UTF-8?q?Bewegungen:=20Antritt,=20Bremsen=20und=20?=
+Subject: [PATCH 22/74] =?UTF-8?q?Bewegungen:=20Antritt,=20Bremsen=20und=20?=
  =?UTF-8?q?Kurve=20(Teil=20=E2=80=9Edrive=E2=80=9C,=20aus)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

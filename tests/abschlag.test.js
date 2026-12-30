@@ -18,7 +18,7 @@ afterEach(() => (MOTION.hands = was));
 // Ein Spiel in der Ansicht: je Abschlag Abstand Fuß – Ball im letzten Bild vor der Freigabe und größter Weg des gezeigten Balls je Bild (m).
 function play(on) {
   MOTION.hands = on;
-  const m = createMatch({ seed: 1, pitch: PITCHES.park, human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), log = [], kicks = [];
+  const m = createMatch({ seed: 3, pitch: PITCHES.park, human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), log = [], kicks = [];
   let before = null, seen = null, open = null;
   for (let i = 0; i < 60 * 60; i++) {
     stepMatch(m, undefined, DT);

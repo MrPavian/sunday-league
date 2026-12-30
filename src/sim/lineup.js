@@ -6,12 +6,12 @@
 //          steht dabei (match.js: Phase „setpiece“), das Spiel verliert also keine Zeit. Anstoß wie vorher.
 //   box  – Freistoß mit Mauer: Angreifer stellen sich auf der Höhe der letzten Linie auf, jedem steht ein Verteidiger gegenüber.
 // Alle Zahlen Spielwerte: pace m/s so schnell geht er mindestens, time s so lange soll es dauern, top m/s Höchsttempo für weite Wege, acc m/s²,
-// roll s Auslaufen beim Pfiff, ball m/s so schnell rollt der Ball zurück, max s längste Dauer. men: Angreifer je Spielform, backs: so viele
+// roll s Auslaufen beim Pfiff, ball m/s so schnell rollt der Ball zurück, max s längste Dauer (der Torwart braucht bei der letzten Ecke 15 s bis nach vorn). men: Angreifer je Spielform, backs: so viele
 // davon sind die kopfballstärksten Verteidiger (Großfeld, wie bei der Ecke), pick s hebt der Einwerfer den Ball auf, der ahead m vor ihm liegt, room m Abstand unterwegs, z: m seitlich zur Mitte (+ = Seite, auf der der Ball nicht liegt).
 import { clamp, dist2d } from '../core/math.js';
 import { attackDir } from './players.js';
 
-export const LINEUP = { on: false, walk: true, box: true, pace: 3.2, time: 2.4, top: 7.5, acc: 7, roll: 0.35, ball: 9, max: 9,
+export const LINEUP = { on: true, walk: true, box: true, pace: 3.2, time: 2.4, top: 7, acc: 7, roll: 0.35, ball: 9, max: 16,
   men: { 5: 1, 7: 2, 9: 3, 11: 5 }, backs: 2, z: [5, 9, -5, 12, -9], deep: 16.5, near: 6, pick: 0.7, ahead: 0.42, room: 0.8 };
 
 // So lange dauert es mindestens, wenn der Schütze Anlauf nimmt (s): Zeit, vom Ball zurückzugehen (render/player/runup.js).

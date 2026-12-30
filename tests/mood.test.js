@@ -5,6 +5,7 @@ import { crowdMood, lateDrama, MOOD, nearMiss, penaltyTaker } from '../src/rende
 import { createMatch, matchDuration, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { penaltySpot, startSetPiece } from '../src/sim/setpieces.js';
+import { aufgestellt } from './aufgestellt.js';
 
 const DT = 1 / 60;
 const kickoff = (seed, pitch = PITCHES.rasenplatz) => {
@@ -20,6 +21,7 @@ describe('Stimmung', () => {
     startSetPiece(m, { type: 'penalty', team: 0, spot: penaltySpot(m, 0) });
     const taker = penaltyTaker(m);
     expect(taker?.id).toBe(m.setPiece.takerId);
+    aufgestellt(m);
     const mood = crowdMood(m);
     expect(mood.hush).toBeLessThan(0.3);
     expect(mood.focus.zoom).toBeLessThan(1);

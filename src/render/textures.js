@@ -299,28 +299,30 @@ export function makeParkGrassTexture(rng, { width, depth, goalX, texelsPerMeter 
   return p.finish();
 }
 
-// Ascheplatz: rotbraun, gesprenkelt, Pfützen, verwaschene Kreidelinien.
+// Ascheplatz: rotbraun, gesprenkelt, Pfützen, verwaschene Kreidelinien. Matteres Rotbraun (Nutzer-OK 2026-12-30): nur die Asche
+// verliert Sättigung (auf das gezeigte Bild eingemessen), nicht das ganze Bild – Trikots und Rasen drumherum bleiben kräftig.
+const ash = (r, g, b) => { const l = 0.299 * r + 0.587 * g + 0.114 * b; return [r, g, b].map((v) => Math.round(1.06 * (l + 0.55 * (v - l)))); };
 export function makeAshTexture(rng, { width, depth, pitch, texelsPerMeter = 12 }) {
-  const p = painter(rng, { width, depth, texelsPerMeter, base: [150, 82, 58], noise: 26, deep: 2 });
-  p.tint(6, [138, 74, 52], [162, 92, 64], 0.5);
+  const p = painter(rng, { width, depth, texelsPerMeter, base: ash(150, 82, 58), noise: 26, deep: 2 });
+  p.tint(6, ash(138, 74, 52), ash(162, 92, 64), 0.5);
   // Rechenspuren vom Platzwart: feine, leicht geschwungene Bahnen.
   for (let z = -depth / 2; z < depth / 2; z += 0.5) {
     const drift = rng.range(-0.3, 0.3);
-    p.line(-width / 2, z, width / 2, z + drift, [164, 96, 70], 0.18, 0.05, 1);
+    p.line(-width / 2, z, width / 2, z + drift, ash(164, 96, 70), 0.18, 0.05, 1);
   }
-  for (let k = 0; k < 900; k++) p.blob(rng.range(-width / 2, width / 2), rng.range(-depth / 2, depth / 2), 0.05, rng.pick([[176, 104, 76], [120, 64, 46], [96, 88, 84]]), 0.9, 1);
+  for (let k = 0; k < 900; k++) p.blob(rng.range(-width / 2, width / 2), rng.range(-depth / 2, depth / 2), 0.05, rng.pick([ash(176, 104, 76), ash(120, 64, 46), [96, 88, 84]]), 0.9, 1);
   // Pfützen: dunkel, mit hellem Rand aus ausgewaschenem Sand.
   for (let k = 0; k < 7; k++) {
     const x = rng.range(-pitch.halfLength, pitch.halfLength);
     const z = rng.range(-pitch.halfWidth, pitch.halfWidth);
     const r = rng.range(0.35, 0.8);
-    p.blob(x, z, r + 0.15, [170, 104, 78], 0.35, 0.7);
-    p.blob(x, z, r, [112, 66, 52], 0.5, 0.9);
+    p.blob(x, z, r + 0.15, ash(170, 104, 78), 0.35, 0.7);
+    p.blob(x, z, r, ash(112, 66, 52), 0.5, 0.9);
     p.blob(x - r * 0.3, z - r * 0.3, r * 0.3, [140, 118, 116], 0.3, 0.7); // Himmel spiegelt
   }
-  if (pitch.worn) wearPatches(p, pitch, 1, [[120, 70, 52], [104, 62, 48]], 1.2);
-  drawPitchLines(p, pitch, [124, 70, 52]);
-  for (const s of [-1, 1]) p.blob(s * (pitch.halfLength - 1), 0, 1.8, [118, 64, 48], 0.35, 0.8); // feuchter Torraum
+  if (pitch.worn) wearPatches(p, pitch, 1, [ash(120, 70, 52), ash(104, 62, 48)], 1.2);
+  drawPitchLines(p, pitch, ash(124, 70, 52));
+  for (const s of [-1, 1]) p.blob(s * (pitch.halfLength - 1), 0, 1.8, ash(118, 64, 48), 0.35, 0.8); // feuchter Torraum
   return p.finish();
 }
 

@@ -12,7 +12,7 @@ export const LOOKS = {
   klar: { contrastPivot: 0.5, aoStrength: 0.35, bloom: 0.45, tint: [1.03, 1.0, 0.95], saturation: 1.1, contrast: 1.06, vignette: 0.3, fogColor: [0.62, 0.74, 0.85], fogAmount: 0.18, fogStart: 24, fogEnd: 60, dither: 0.02, snowCover: 0 },
   hitze: { tint: [1.09, 1.0, 0.86], saturation: 1.15, bloom: 0.8, fogColor: [0.95, 0.88, 0.7], fogAmount: 0.22 },
   overcast: { tint: [0.99, 1.0, 1.02], saturation: 0.92, contrast: 0.98, bloom: 0.25, fogColor: [0.72, 0.75, 0.78], fogAmount: 0.26, fogStart: 24, fogEnd: 56 },
-  rain: { tint: [0.88, 0.93, 1.0], saturation: 0.78, contrast: 0.98, bloom: 0.2, fogColor: [0.55, 0.6, 0.66], fogAmount: 0.4, fogStart: 22, fogEnd: 50 },
+  rain: { tint: [1.0, 1.03, 1.06], saturation: 0.88, contrast: 1.0, bloom: 0.2, fogColor: [0.55, 0.6, 0.66], fogAmount: 0.2, fogStart: 26, fogEnd: 60 },
   fog: { tint: [0.96, 0.98, 1.0], saturation: 0.72, contrast: 0.9, bloom: 0.15, fogColor: [0.78, 0.8, 0.8], fogAmount: 0.85, fogStart: 23, fogEnd: 46 },
   snow: { tint: [0.98, 1.0, 1.06], saturation: 0.72, contrast: 0.95, bloom: 0.6, fogColor: [0.88, 0.9, 0.95], fogAmount: 0.4, fogStart: 22, fogEnd: 48, snowCover: 0.72 },
   frost: { tint: [0.94, 0.98, 1.08], saturation: 0.84, contrast: 1.04, bloom: 0.5, fogColor: [0.8, 0.86, 0.94], fogAmount: 0.25, snowCover: 0.28 },
@@ -102,7 +102,7 @@ export const FLOOD_FIELD = { stadium: 0.45, street: 0.72, yard: 0.72, none: 0 };
 // Mastschatten: Unter Flutlicht wirft jede Figur von jedem Mast einen schwachen Schatten. Schalter on, aus = wie vorher. Alles Spielwerte:
 // tall m Größe der Figur, wide m Breite, max m längster Schatten, density Dichte im Raster, min m so hoch muss eine Lampe hängen
 // (Laternen an Park und Parkplatz zählen nicht).
-export const MASTS = { on: false, tall: 1.75, wide: 0.8, max: 2.6, density: 0.9, min: 10 };
+export const MASTS = { on: true, tall: 1.75, wide: 0.8, max: 2.6, density: 0.9, min: 10 };
 export const FLOOD = { color: [1.05, 1.0, 0.92], night: [0.42, 0.46, 0.6], halo: 14 }; // night vorher 0,36/0,40/0,55 (zu düster)
 
 const DEG = 180 / Math.PI;

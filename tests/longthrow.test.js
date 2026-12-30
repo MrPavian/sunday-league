@@ -7,6 +7,7 @@ import { startSetPiece } from '../src/sim/setpieces.js';
 import { LONG_THROW, longThrowPlan, longThrowSpots, longThrowTarget } from '../src/sim/ai.js';
 import { attackDir } from '../src/sim/players.js';
 import { dist2d } from '../src/core/math.js';
+import { aufgestellt } from './aufgestellt.js';
 
 const setup = (venue, strength, xFromLine = 8, seed = 4) => {
   const m = createMatch({ seed, pitch: PITCHES[venue], human: false });
@@ -16,6 +17,7 @@ const setup = (venue, strength, xFromLine = 8, seed = 4) => {
   startSetPiece(m, { type: 'throwin', team: 0, spot: { x: s * (m.pitch.halfLength - xFromLine), z: m.pitch.halfWidth } });
   const taker = m.players.find((p) => p.id === m.setPiece.takerId);
   taker.attrs.strength = strength;
+  aufgestellt(m);
   return { m, taker };
 };
 
