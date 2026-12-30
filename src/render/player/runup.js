@@ -6,6 +6,7 @@
 // Freistoß: meist 2–3 Schritte (Kellis & Katis 2007, J Sports Sci Med 6:154), beim direkten Freistoß zwei Schritte bei allen vier Schützen (Brown
 //   u. a., ISBS); im Profifußball auch zwei kurze und ein langer oder vier große (Presse). Häufigkeiten: Spielwerte.
 // Winkel 30,3° ± 15,2° (Scurr & Hall 2009, J Sports Sci Med 8:230), Tempo am Ball 3–4 m/s (Kellis & Katis). Schrittmaße: Spielwerte.
+import { smooth } from './poses.js';
 import { normal, uniform } from './style.js';
 
 const run = (n, d, v) => Array.from({ length: n }, (_, i) => [v * d * Math.min(1, 0.55 + (0.45 * i) / Math.max(1, Math.min(3, n - 1))), d]); // n Schritte zu d s, bis v m/s
@@ -56,14 +57,16 @@ export function nextKick(match) {
   if (match.phase === 'shootout') return so?.state === 'aim' ? { id: so.shooterId, key: so.kicks[0].length * 100 + so.kicks[1].length, left: LAG + 1.4 - so.timer, use: 'penalty' } : null;
   if (!sp || sp.taken || (sp.type !== 'freekick' && sp.type !== 'corner' && sp.type !== 'penalty')) return null;
   if (match.phase !== 'setpiece' && !(match.phase === 'play' && match.time - sp.time < 0.05)) return null;
-  return { id: sp.takerId, key: sp, left: (sp.type === 'penalty' ? 2 : 1) * LAG + (match.phase === 'play' ? Math.min(0, match.phaseTimer) + sp.time - match.time : match.phaseTimer), use: sp.type !== 'freekick' ? sp.type : match.wallIds ? 'shot' : 'pass' };
+  // Stellen sich die Teams noch auf (sim/lineup.js), geht der Schütze dabei gleich an den Anfang seines Anlaufs: at = sein Platz, k 0 → 1.
+  const L = sp.lineup && !sp.lineup.done ? sp.lineup : null, w = L?.men.find((q) => q.id === sp.takerId);
+  return { id: sp.takerId, key: sp, left: (sp.type === 'penalty' ? 2 : 1) * LAG + (match.phase === 'play' ? Math.min(0, match.phaseTimer) + sp.time - match.time : match.phaseTimer), use: sp.type !== 'freekick' ? sp.type : match.wallIds ? 'shot' : 'pass', at: w ? { pos: { x: w.x, z: w.z }, facing: { x: w.fx, z: w.fz } } : null, k: L ? smooth(0, L.least, L.t) : 1 };
 }
 
 // Frei hinter dem Schützen: im Feld oder bis an Bande, Zaun, 1 m neben die Linie (setpieces.js), kein Tor und niemand im Weg.
 function room(match, p, x, z) {
   const P = match.pitch, side = P.boundary === 'lines' ? P.halfWidth + 1 : P.halfWidth - 0.35;
   if (Math.abs(x) > P.wallX - 0.35 || Math.abs(z) > side || (Math.abs(z) < P.goalHalfWidth + 0.6 && Math.abs(x) > P.halfLength - 0.3)) return false;
-  const near = (q) => q && q !== p && Math.hypot(q.pos.x - x, q.pos.z - z) < 0.65;
+  const near = (q) => q && q.id !== p.id && Math.hypot(q.pos.x - x, q.pos.z - z) < 0.65;
   return !near(match.referee) && !match.players.some(near);
 }
 

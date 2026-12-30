@@ -127,6 +127,9 @@ export const IN_REL = [-2.8, -0.25, 0];
 export const IN_FOLLOW = [-1.15, -0.3, -0.95];
 export const IN_REL_AT = 0.22; // Loslassen (Anteil des Wurfs tinT)
 // Arme beim Anlauf: erst Ball vor dem Bauch, dann nach hinten über den Kopf (u 0 → 1).
+// Ball vom Boden aufheben (sim/lineup.js up 0 → 1): bis PICK.at bückt er sich, dann richtet er sich auf. dip m Hüfte tiefer.
+export const PICK = { arm: [-1.1, -0.25, -0.1], bend: 1.1, dip: 0.42, at: 0.5 };
+export const pickDown = (u) => (u < PICK.at ? smooth(0, PICK.at, u) : 1 - smooth(PICK.at, 1, u));
 export const inRunArm = (u) => (u < 0.35 ? IN_CARRY : mix3(IN_CARRY, IN_BACK, smooth(0.35, 0.75, u)));
 export const inRunLean = (u) => lerp(0.1, -0.15, smooth(0.35, 0.75, u));
 

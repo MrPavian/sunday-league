@@ -83,6 +83,7 @@ const HAND = new THREE.Vector3(), ARM_AT = new THREE.Vector3(), BALL_AT = new TH
 const HAND2 = new THREE.Vector3();
 const DIVE_REC = 0.8; // Abrollen und Aufstehen nach dem Hechtsprung (s, nur Darstellung)
 const riseT = (r) => DIVE_REC + 0.3 * Math.max(0, (r.far ?? 0) - 0.55); // nach weitem Flug (Parade mit Ziel) entsprechend länger (Spielwert)
+const IN_CATCH = 1.2; // Einwurf: So viel schneller (m/s) als die Simulation läuft er nach dem Wurf hinterher, Spielwert
 const IN_T = 0.42; // Einwurf: Wurf vom Loslassen der Haltung bis zum Durchschwung (s)
 const KICK_TAIL = 0.22; // Schuss/Pass: Ausklingen nach dem Durchschwung (s)
 // Hackenpass: so lange (s) hält die Figur ihre Richtung, danach dreht sie sich in HEEL_TURN s mit (Spielwerte fürs Aussehen).
@@ -1074,7 +1075,7 @@ export class MatchView {
     const mine = tin && tin.id === p.id ? tin : null;
     const sp = match.setPiece;
     const holds = match.ball.holder === p.id && p.role !== 'gk' && sp?.type === 'throwin' && sp.takerId === p.id;
-    if (m.heldIn && !holds && p.kickAnim > 0) m.inSince = 0; // Ball losgelassen: Wurf beginnt
+    if (m.heldIn && !holds && p.kickAnim > 0) (m.inSince = 0), (m.inAt = { x: p.pos.x, z: p.pos.z, a: Math.atan2(p.facing.x, p.facing.z) }); // Ball losgelassen: Wurf beginnt
     m.heldIn = holds;
     if (m.inSince != null && (m.inSince += dt) > IN_T) (m.inSince = null), (m.inU = 0);
     if (mine) (m.inDir = mine.dir), (m.inU = mine.u);
@@ -1084,11 +1085,21 @@ export class MatchView {
     m.inOff = target >= prev ? target : Math.max(target, prev - 6 * dt);
     m.inSpeed = dt > 0 ? Math.min(7, Math.max(0, (prev - m.inOff) / dt)) : 0;
     m.inTurn = mine ? mine.turn : 1;
+    m.inPick = sp?.lineup && sp.type === 'throwin' && sp.takerId === p.id && !sp.taken ? sp.lineup.up : m.inSince != null ? m.inPick : 0; // hebt den Ball auf (sim/lineup.js)
+    // Die Simulation lässt ihn nach dem Wurf sofort loslaufen: Er bleibt stehen, bis der Wurf zu Ende ist, und holt dann mit IN_CATCH m/s auf.
+    const A = m.inAt;
+    if (!A) return;
+    if (p.state !== 'normal' || Math.hypot(A.x - p.pos.x, A.z - p.pos.z) > 4) return void (m.inAt = null);
+    if (m.inSince != null) return void (A.v = 0);
+    const dx = A.x - p.pos.x, dz = A.z - p.pos.z, d = Math.hypot(dx, dz), v = Math.hypot(p.vel.x, p.vel.z) + IN_CATCH, step = Math.min(d, v * dt);
+    A.v = dt > 0 ? step / dt : 0;
+    if (d - step < 0.02) return void (m.inAt = null);
+    (A.x -= (dx / d) * step), (A.z -= (dz / d) * step);
   }
 
   // Der Ball liegt in beiden Händen (Mitte der Hände = Ballmitte), solange der Werfer anläuft und ausholt.
   throwInCarry(m, o) {
-    if (!(o.tinRun > 0 && !(o.tinT > IN_REL_AT))) return;
+    if (!(o.tinRun > 0 && !(o.tinT > IN_REL_AT)) && !(o.pick >= 0.5 && !(o.tinT > 0))) return;
     const bn = m.bones;
     m.group.updateMatrixWorld(true);
     bn.lowerArmL.localToWorld(HAND.set(0, -0.24, 0));
@@ -1279,14 +1290,16 @@ export class MatchView {
       this.throwInState(m, p, match, tin, dt);
       const gap = this.spacing.of(p.id); // nicht in einem anderen stehen (spacing.js)
       const mine = kick?.id === p.id ? kick : null;
-      if (mine && m.runKey !== mine.key) (m.runKey = mine.key), (m.runup = planRun(match, p, mine, m.hash ?? 0, m.footPref ?? 1, m.group.scale.x || 1));
+      if (mine && m.runKey !== mine.key) (m.runKey = mine.key), (m.runup = planRun(match, mine.at ? { ...p, ...mine.at } : p, mine, m.hash ?? 0, m.footPref ?? 1, m.group.scale.x || 1)), m.runup && ((m.runup.px = p.pos.x), (m.runup.pz = p.pos.z));
       if (m.runup) m.runup = stepRun(m.runup, p, mine, sdt);
-      const px = p.pos.x + gap.x + (m.runup?.x ?? 0) - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Schützen und des Einwerfers: hinter dem Punkt
-      const pz = p.pos.z + gap.z + (m.runup?.z ?? 0);
+      const rk = mine?.k ?? 1; // geht beim Aufstellen erst an den Anfang des Anlaufs
+      const px = (m.inAt ?? p.pos).x + gap.x + (m.runup?.x ?? 0) * rk - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Schützen und des Einwerfers: hinter dem Punkt
+      const pz = (m.inAt ?? p.pos).z + gap.z + (m.runup?.z ?? 0) * rk;
+      if (mine?.at && dt > 0) m.walkV = Math.min(7, Math.hypot(px - m.group.position.x, pz - m.group.position.z) / dt);
       m.group.position.set(px, 0, pz);
       // Torwart: Oberkörper zum Ball, auch wenn er seitlich an der Linie entlang schiebt – nur wenn
       // er den Ball selbst am Fuß hat, sich wirft oder weit läuft, zeigt er in Laufrichtung.
-      let angle = Math.atan2(p.facing.x, p.facing.z);
+      let angle = m.inAt && m.inSince != null ? m.inAt.a : Math.atan2(p.facing.x, p.facing.z);
       if (p.role === 'gk' && p.state === 'normal' && !(clk.diveAnim > 0) && match.ball.holder !== p.id) {
         const bx = match.ball.pos.x - p.pos.x;
         const bz = match.ball.pos.z - p.pos.z;
@@ -1305,7 +1318,7 @@ export class MatchView {
       if (m.inOff > 0.001) angle = lerpAngle(m.inDir * (Math.PI / 2), angle, m.inTurn);
       if (MOTION.strike) this.strike(p, m, match, px, pz, sdt);
       if (m.strike) m.bodyYaw = angle = m.strike.out ? stepAngle(m.group.rotation.y, angle, BACKSTEP.turn * sdt) : m.strike.yaw;
-      else if (m.runup && !m.runup.out) angle = lerpAngle(m.runup.a, angle, m.runup.turn);
+      else if (m.runup && !m.runup.out) angle = lerpAngle(m.runup.a, angle, Math.max(m.runup.turn, 1 - rk));
       else if (m.runup) m.bodyYaw = angle = stepAngle(m.group.rotation.y, angle, (m.runup.use === 'pass' ? BACKSTEP.quick : BACKSTEP.turn) * sdt); // Die Simulation dreht ihn beim Schuss sofort zum Ziel
       // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.
       if (clk.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
@@ -1372,7 +1385,7 @@ export class MatchView {
       if (m.faceTime > 0) m.faceTime -= dt;
       // Ein wiederverwendetes Optionsobjekt statt 22 neuer pro Bild (animatePlayer liest nur).
       const o = ANIM;
-      o.speed = m.inOff > 0.001 ? m.inSpeed : m.runup ? Math.max(m.runup.v, shownSpeed(m, p, dt)) : shownSpeed(m, p, dt);
+      o.speed = m.inOff > 0.001 ? m.inSpeed : m.inAt ? m.inAt.v : mine?.at && m.runup ? m.walkV ?? 0 : m.runup ? Math.max(m.runup.v, shownSpeed(m, p, dt)) : shownSpeed(m, p, dt);
       if (ovSpeed >= 0 && (fo.on ? fo.act !== 'sturzRueck' : true)) o.speed = Math.max(o.speed, ovSpeed);
       o.act = fo.on ? fo.act : null;
       o.actT = fo.on ? fo.actT : 0;
@@ -1412,6 +1425,7 @@ export class MatchView {
       o.tinT = 0;
       if (m.inSince != null) (o.tinT = Math.max(0.001, m.inSince / IN_T)), (o.tinRun = Math.max(0.001, m.inU ?? 1));
       else if (tin && tin.id === p.id) o.tinRun = Math.max(0.001, tin.u);
+      o.pick = o.tinRun > 0 && !(o.tinT > 0) && m.inPick ? 1 : m.inPick ?? 0;
       if (o.tinRun > 0) {
         o.holding = null;
         o.kickAnim = 0;

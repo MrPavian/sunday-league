@@ -543,6 +543,13 @@ function hiddenEvents(events) {
   const own = events.filter((e) => e.type === 'shout' || e.type === 'sub_requested');
   if (own.length) hud.handleEvents(Object.create(match, { events: { value: own } }));
 }
+// Wechselfenster der eigenen Mannschaft; ohne eigene Mannschaft passiert nichts.
+function openSubs() {
+  const team = match.manager ? match.coachTeam : match.humanTeam;
+  if (team == null) return false;
+  subPanel.open(match, team, () => (drainInput = true));
+  return true;
+}
 function runAhead(dt) {
   aheadFor += dt;
   const raw = input.poll();
@@ -636,7 +643,13 @@ function frame(now) {
   const before = !!view?.prelude && !view.prelude.ready;
   if (before) {
     acc = 0;
-    if (!drainInput && input.poll().restart) view.prelude.skip();
+    // Wechselfenster und Menü gehen sofort auf, die Szene läuft dahinter weiter; ein Zuruf gilt ab dem ersten Spielschritt.
+    const raw = input.poll();
+    uiKeys(raw);
+    if (raw.sub) openSubs();
+    else if (raw.menu && !careerMatch) openMenu();
+    else if (raw.restart || raw.shout != null) view?.prelude?.skip();
+    if (raw.shout != null) input.shoutNow(raw.shout);
   }
   const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open || !!silence || before;
   if (subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) regie?.touch(); // hier greift der Trainer ein
@@ -658,11 +671,7 @@ function frame(now) {
       m.events.length = 0;
       continue;
     }
-    const subTeam = match.manager ? match.coachTeam : match.humanTeam;
-    if (mode === 'play' && raw.sub && subTeam !== null && subTeam !== undefined && match.phase !== 'ended') {
-      raw = { ...raw, sub: false };
-      subPanel.open(match, subTeam, () => (drainInput = true));
-    }
+    if (mode === 'play' && raw.sub && match.phase !== 'ended' && openSubs()) raw = { ...raw, sub: false };
     const intent = mode === 'play' ? raw : undefined;
     if (mode === 'play') {
       uiKeys(intent);

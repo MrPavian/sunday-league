@@ -52,10 +52,16 @@ describe('Torwart: Grundstellung und Auftaktsprung', () => {
     expect(top - low).toBeLessThan(0.18);
   });
 
-  it('steht beim Schuss bereit und hüpft; Spiel und Schalter aus unverändert', () => {
-    const off = shots(false, 'rasenplatz', 1, 100), on = shots(true, 'rasenplatz', 1, 100), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
-    expect(on.sum).toBe(off.sum);
+  // Zwei Läufe, einzeln gerechnet: Zusammen liegen sie auf langsamen Rechnern zu nah am Zeitlimit.
+  let off = null;
+  it('Schalter aus: kein Auftaktsprung', () => {
+    off = shots(false, 'rasenplatz', 1, 100);
     expect(off.rise).toEqual([]);
+  });
+
+  it('steht beim Schuss bereit und hüpft; das Spiel bleibt gleich', () => {
+    const on = shots(true, 'rasenplatz', 1, 100), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    expect(on.sum).toBe(off.sum);
     expect(on.ready.length).toBeGreaterThan(3);
     expect(mean(on.ready)).toBeGreaterThan(mean(off.ready) + 0.3);
     expect(Math.max(...on.rise)).toBeGreaterThan(0.03);

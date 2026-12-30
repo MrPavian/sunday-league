@@ -8,6 +8,7 @@ import { deficit, LATE, styleOf } from './plan.js';
 import { cornerSpots, keeperZone, cornerStart } from './ai.js';
 import { CORNER_SET, cornerOn, cornerPoints } from './cornerset.js';
 import { penaltyBox } from './actions.js';
+import { beforeLineup, lineUpFree, startLineup } from './lineup.js';
 
 // Elfmeterpunkt: im Kleinfeld näher dran als auf dem großen Platz.
 export function penaltySpot(m, team) {
@@ -32,6 +33,7 @@ export function startSetPiece(m, { type, team, spot = { x: 0, z: 0 }, takerId = 
   const { ball, pitch } = m;
   const s = attackDir(m, team);
   processSubs(m); // Wechsel nur bei Unterbrechungen
+  const was = beforeLineup(m, type); // alle gehen an ihren Platz (lineup.js)
 
   if (type === 'kickoff') {
     for (const p of m.players) {
@@ -112,6 +114,8 @@ export function startSetPiece(m, { type, team, spot = { x: 0, z: 0 }, takerId = 
   m.wallIds = type === 'freekick' ? buildWall(m, team, spot) : null;
   if (m.wallIds && taker.setPieceAction == null) taker.setPieceAction = 'freekick'; // KI-Varianten: ai.js freeKickChoice
   if (type === 'corner') lineUpCorner(m, team, taker);
+  if (type === 'freekick') lineUpFree(m, team, taker, spot);
+  startLineup(m, was);
   m.events.push({ type: 'setpiece', kind: type, team, playerId: taker.id });
 }
 
