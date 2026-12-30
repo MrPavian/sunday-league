@@ -4,7 +4,8 @@ import { assembly, assemblyDue, ASSEMBLY, candidates, holdAssembly, OATHS, oaths
 import { BUDGET, canPlan, forecast, POTS, potsOf, setPot, weekCost } from '../src/career/clubbudget.js';
 import { answerCoach, canTalk, contractEnd, demand, talkCoach, topicsFor } from '../src/career/coachtalk.js';
 import { DESK, desk, deskOn, eveningsLeft, growthOf, openItems, optionsOf, settle, startWeek } from '../src/career/desk.js';
-import { MATTERS, price } from '../src/career/deskmatters.js';
+import { CASH_RULE, cashRule } from '../src/career/debt.js';
+import { MATTERS, pay, price } from '../src/career/deskmatters.js';
 import { PRICES } from '../src/career/deskprices.js';
 import { appointCoach, coachApplicants } from '../src/career/president.js';
 import { board } from '../src/career/pressure.js';
@@ -134,6 +135,29 @@ describe('Schreibtisch des Präsidenten', () => {
       startWeek(c);
       expect(desk(c).items.some((it) => it.id === 'maeher')).toBe(false);
     }
+  });
+
+  it('ein Ordnungsgeld drückt die Kasse nicht ins Minus: Der Vorstand gleicht aus, höchstens einmal je Woche gezählt; ohne Vorstand der Kassenwart', () => {
+    const c = president(9);
+    c.cash = 10;
+    const trust = board(c).trust;
+    pay(c, 'Ordnungsgeld', 'gefehlt');
+    pay(c, 'Mahngebühr', 'mahnung');
+    expect(c.cash).toBe(0);
+    expect(cashRule(c)).toBe('vorstand');
+    expect(c.debt.bailouts).toBe(1);
+    expect(board(c).trust).toBe(trust - CASH_RULE.trustHit);
+    const k = president(9);
+    delete k.pressure;
+    k.cash = 10;
+    expect(cashRule(k)).toBe('stilllegen');
+    pay(k, 'Ordnungsgeld', 'gefehlt');
+    expect(k.cash).toBe(0);
+    expect(k.week.chat.at(-1).text).toMatch(/Kassenwart/);
+    k.difficulty = 'hart';
+    expect(cashRule(k)).toBe('schulden');
+    pay(k, 'Ordnungsgeld', 'gefehlt');
+    expect(k.cash).toBe(-price(k, 'gefehlt'));
   });
 
   it('was liegen bleibt, hat Folgen und steht in der nächsten Woche da', () => {

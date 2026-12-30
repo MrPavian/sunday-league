@@ -3,6 +3,7 @@
 // Danach gilt der Plan; ein Nachtrag je Saison ist möglich, kostet aber Rückhalt bei den Mitgliedern. Alle Zahlen sind Spielwerte,
 // Beträge in Trainer-Wochenlöhnen der Liga (deskmatters.js price).
 import { tr } from '../core/i18n.js';
+import { balanceTill } from './debt.js';
 import { deskOn } from './desk.js';
 import { backing, ground, grow, happy, price } from './deskmatters.js';
 import { adjustMood } from './events.js';
@@ -51,6 +52,7 @@ export function finishRound(c) {
   const pots = potsOf(c);
   const cost = weekCost(c, pots);
   if (cost) book(c, cost > 0 ? tr('Haushaltsplan: mehr ausgegeben', 'Budget: extra spending') : tr('Haushaltsplan: gespart', 'Budget: savings'), -cost);
+  if (cost > 0) balanceTill(c);
   const n = Math.max(1, c.fixtures?.length ?? 1);
   if (pots.trainer) grow(c, 'team', (pots.trainer > 0 ? POTS.trainer.up : POTS.trainer.down) / n);
   if (pots.jugend) grow(c, 'youth', (pots.jugend > 0 ? POTS.jugend.up : POTS.jugend.down) / n);

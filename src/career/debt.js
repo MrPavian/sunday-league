@@ -12,6 +12,7 @@ import { difficultyOf } from './difficulty.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
 import { humanClub } from './career.js';
+import { isPresident } from './personal.js';
 import { board } from './pressure.js';
 import { chronicle } from './sagas.js';
 
@@ -46,6 +47,31 @@ export const deductionOf = (c, clubId, season = c.season) => c.deductions?.[seas
 // Stillgelegte Ausbauten (Regel „stilllegen“): wirken nicht und kosten nichts.
 export const isDormant = (c, id) => !!c.facilities?.dormant?.[id];
 
+// Kasse im Minus ausgleichen: mit Vorstand auf dessen Kosten (Vertrauen, ab dem free + 1. Zuschuss Punktabzug), ohne Vorstand legt der
+// Kassenwart den Rest aus. Bei „hart“ bleibt das Minus stehen (weeklyDebt). Auch für Strafen und Gebühren am Schreibtisch (deskmatters.js pay).
+export function balanceTill(c) {
+  const rule = cashRule(c);
+  if (c.cash >= 0 || rule === 'schulden' || rule === 'alt') return;
+  if (rule === 'stilllegen') {
+    book(c, tr('Der Kassenwart legt den Rest aus', 'The treasurer covers the rest'), -c.cash);
+    adjustMood(c, -CASH_RULE.debtMood);
+    say(c, tr('Der Kassenwart hat den Rest aus eigener Tasche bezahlt. Er schreibt es auf. Er schreibt alles auf.', 'The treasurer paid the rest out of their own pocket. They write it down. They write everything down.'));
+    return;
+  }
+  const s = seasonFin(c);
+  book(c, tr('Zuschuss vom Vorstand (leere Kasse)', 'Board subsidy (empty till)'), -c.cash);
+  const week = c.season * 100 + c.round;
+  if (s.week === week) return; // zählt höchstens einmal je Woche
+  s.week = week;
+  s.bailouts++;
+  const b = board(c);
+  b.trust = Math.max(0, b.trust - CASH_RULE.trustHit);
+  say(c, isPresident(c)
+    ? tr('Erwin hat die Kasse ausgeglichen. „Das ist kein Dauerzustand.“', 'Erwin balanced the books. "This can\'t go on."')
+    : tr('Erwin hat die Kasse ausgeglichen. „Das ist kein Dauerzustand, Trainer.“', 'Erwin balanced the books. "This can\'t go on, coach."'));
+  if (s.bailouts > CASH_RULE.free) deductPoints(c, CASH_RULE.bailoutPoints, tr('wiederholte Zuschüsse wegen leerer Kasse', 'repeated subsidies for an empty till'));
+}
+
 // Nebenkosten der Woche zahlen. upkeepOf(id) = Kosten eines Ausbaus, ids = gebaute Ausbauten. Gibt nichts zurück.
 export function payUpkeep(c, ids, upkeepOf, text, nameOf = (id) => id) {
   const rule = cashRule(c);
@@ -74,15 +100,7 @@ export function payUpkeep(c, ids, upkeepOf, text, nameOf = (id) => id) {
   }
   const cost = ids.reduce((s, id) => s + upkeepOf(id), 0);
   if (cost) book(c, text, -cost);
-  if (rule === 'vorstand' && c.cash < 0) {
-    const s = seasonFin(c);
-    book(c, tr('Zuschuss vom Vorstand (leere Kasse)', 'Board subsidy (empty till)'), -c.cash);
-    s.bailouts++;
-    const b = board(c);
-    b.trust = Math.max(0, b.trust - CASH_RULE.trustHit);
-    say(c, tr('Erwin hat die Kasse ausgeglichen. „Das ist kein Dauerzustand, Trainer.“', 'Erwin balanced the books. "This can\'t go on, coach."'));
-    if (s.bailouts > CASH_RULE.free) deductPoints(c, CASH_RULE.bailoutPoints, tr('wiederholte Zuschüsse wegen leerer Kasse', 'repeated subsidies for an empty till'));
-  }
+  if (rule === 'vorstand') balanceTill(c);
 }
 
 // Jede Woche: Folgen einer Kasse im Minus (Regel „schulden“).

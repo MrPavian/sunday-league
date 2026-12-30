@@ -1504,8 +1504,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 87. **Echte Preise im ganzen Verein** (L, aus dem Nutzerwunsch 2026-12-30 „Die Preise müssen angeglichen werden“). Der Schreibtisch ist fertig
     (84). Offen sind vor allem die Ausbauten in `career/facilities.js`: Kunstrasen 2.400 €, Kleine Tribüne 700 €, Flutlicht 500 €, Vereinsbus
     900 €. In echt kostet ein Kunstrasen 350.000 bis 650.000 €, davon trägt der Verein nach Förderung oft 10 bis 40 %; ein Flutlicht rund
-    44.500 € (schwaebische.de, Landessportbund Rheinland-Pfalz, Bayernportal). Ein Verein der Liga 1 hat aber nur gut 600 € im Jahr übrig.
+    44.500 € (schwaebische.de, Landessportbund Rheinland-Pfalz, Bayernportal). Ein Verein der Liga 1 hat aber nur rund 280 € im Jahr übrig, aktiv geführt 600 bis 700 €.
     Echte Preise brauchen darum auch echte Einnahmen und Förderung. Entscheidung des Nutzers nötig.
+    Gemessen (4 bis 6 Karrieren, 40 % Siege, ohne eigene Entscheidungen): Einnahmen je Saison Liga 1 rund 350 €, Liga 2 600 €, Liga 3 980 €,
+    Liga 4 1.340 €, Liga 5 2.150 €; Mitgliedsbeiträge überall rund 225 €. Echt: Sportvereine nehmen im Schnitt 20.650 € Beiträge ein (2022,
+    alle Sportarten, drweb.de/etat-amateurverein-einnahmen-ausgaben), ein Kreisligist im Breisgau hat einen Etat von unter 100.000 €
+    (drweb.de/kreisliga-champions-league-wirtschaft-vergleich), 3. Liga 16,8 Mio. € Aufwand je Klub (DFB-Saisonreport 2023/24).
 85. **Aufstellen bei Standards** (M, Nutzerfund 2026-12-30: „Gleitende Spieler beim Einwurf; Freistöße sollten nicht direkt geschossen werden,
     sondern die Teams stellen sich dafür bereit“). ✅ Eingeschaltet (Nutzer-OK 2026-12-30), Schalter `LINEUP` (`sim/lineup.js`).
     - Bei Einwurf, Freistoß, Ecke, Abstoß und Elfmeter läuft jeder an seinen Platz, der Ball rollt zum Punkt, der Einwerfer hebt ihn auf; erst

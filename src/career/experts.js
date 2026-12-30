@@ -7,6 +7,7 @@ import { tr } from '../core/i18n.js';
 import { personIdentity } from '../data/origins.js';
 import { consequences, snapshot } from './consequences.js';
 import { desk, deskOn, deskRng, effects, marks, optionsOf, settle } from './desk.js';
+import { balanceTill } from './debt.js';
 import { MATTERS, price } from './deskmatters.js';
 import { book } from './finances.js';
 
@@ -80,7 +81,9 @@ export function delegate(c, i, choice) {
 // --- Hooks (hooks.js) -------------------------------------------------------------------------------------------------
 export function finishRound(c) {
   const n = Object.keys(experts(c)).length;
-  if (n && fee(c)) book(c, tr('Beraterteam', 'Advisers'), -fee(c) * n);
+  if (!n || !fee(c)) return;
+  book(c, tr('Beraterteam', 'Advisers'), -fee(c) * n);
+  balanceTill(c);
 }
 export function nextSeason(c) {
   // Abgestiegen: weniger Plätze am Tisch, die zuletzt Berufenen gehen.
