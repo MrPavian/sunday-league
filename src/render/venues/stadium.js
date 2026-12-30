@@ -13,7 +13,7 @@ export function buildStadium(root, pitch, rng, scene) {
   root.add(addLights(scene, { span: 70 }));
   const W = 2 * hl + 30;
   const D = 2 * hw + 24;
-  root.add(ground(W, D, toon(0xffffff, { map: makeLawnTexture(rng, { width: W, depth: D, pitch, texelsPerMeter: groundTexels(W, D, 15) }) })));
+  root.add(ground(W, D, toon(0xffffff, { map: makeLawnTexture(rng, { width: W, depth: D, pitch, texelsPerMeter: groundTexels(W, D, 15), arena: true }) })));
   root.add(ground(260, 260, toon(0x6a6e72), -0.02));
   for (const s of [-1, 1]) {
     const goal = makeGoalFrame(gw, gh, s);

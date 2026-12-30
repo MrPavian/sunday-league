@@ -1255,7 +1255,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
           freigeräumte Linien und ein farbiger Ball, aber dazu fand sich keine Regelquelle (Suche 2026-12-30) – offen. (S)
        4. ✅ **Mastschatten eingeschaltet** (Nutzer-OK 2026-12-30, Schalter `MASTS` in render/lighting.js). **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
           Schatten je Figur von den Masten, heller Platz, dunkles Drumherum. (M)
-       5. **Große leere Rasenflächen** (Großfeld, Stadion): außer vor den Toren keine Abnutzung; Mittelkreis, Elfmeterpunkt und Laufwege. (S)
+       5. **Große leere Rasenflächen** (Großfeld, Stadion). Gebaut 2026-12-30, Schalter `THIN` in `textures.js` aus, wartet auf den Nutzer: dünnere,
+          stumpfe Flecken im Strafraum und weniger im Torraum, im Stadion halb so viele. Grundlage ist eine Messung über zehn Jahre
+          ([Scientific Reports 2023](https://www.nature.com/articles/s41598-023-42562-8), Dichte im Herbst): Strafraum 3,98, Torraum 4,69,
+          Vergleichsfläche 6,26, übriges Feld 6,20, Mitte 6,90. Mittelkreis und Laufwege bleiben deshalb, wie sie sind.
        6. ✅ **Dünne Linien rissen** auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt): in der Tiefe zwei
           Bodenpunkte stärker gezeichnet (`textures.js` painter, deep), 2026-12-30.
        7. **Kleine Plätze:** ✅ Parkplatz am Abend mit schwarzen Flecken (Flicken an den 2026-11-04 aufgehellten Asphalt angepasst, 2026-12-30).

@@ -339,6 +339,28 @@ function wearPatches(p, pitch, k, colors, size) {
     p.blob(x, z, (0.4 + r() * 0.9) * size * (0.5 + pitch.worn), colors[i % colors.length], 0.35 + 0.4 * pitch.worn, 0.7);
   }
 }
+// Strafraum und Torraum sind dünner bewachsen als der übrige Rasen. Dichte nach zehn Jahren Spielbetrieb (Note 1–9, Herbst): Vergleichsfläche
+// 6,26, Torraum 4,69, Strafraum 3,98, übriges Feld 6,20, Mitte 6,90 (Scientific Reports 2023, doi 10.1038/s41598-023-42562-8, Tabelle 5) –
+// daraus box und goal (hergeleitet: fehlender Anteil), übriges Feld und Mitte bleiben. arena: Anteil im Stadion, wo öfter nachgesät wird, core:
+// halbe Breite, bis zu der es am meisten trifft, als Anteil des Strafraums, clump m Größe der Flecken (Spielwerte).
+export const THIN = { on: false, box: 0.36, goal: 0.25, arena: 0.5, core: 0.6, clump: 1.7 };
+function thinBoxes(p, pitch, share) {
+  const { halfLength: hl } = pitch, box = pitch.penaltyBox?.halfWidth ?? Math.min(8, pitch.goalHalfWidth * 2.4 + 2), depth = pitch.penaltyBox?.depth ?? Math.min(8, hl * 0.3);
+  const ga = pitch.goalArea ?? { depth: depth * 0.33, halfWidth: box * 0.45 }, r = pitchRng(4711), size = 64, grid = Array.from({ length: size * size }, r);
+  const at = (i, j) => grid[(j % size) * size + (i % size)], ease = (t) => t * t * (3 - 2 * t);
+  const noise = (x, z) => {
+    const i = Math.floor(x), j = Math.floor(z), u = ease(x - i), v = ease(z - j);
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  };
+  for (const s of [-1, 1])
+    for (let d = 0; d < depth + 1.5; d += 1 / p.tpm)
+      for (let z = -box; z <= box; z += 1 / p.tpm) {
+        const inGoal = d < ga.depth && Math.abs(z) < ga.halfWidth, side = Math.max(0, (Math.abs(z) / box - THIN.core) / (1 - THIN.core)), far = Math.max(0, (d - depth + 2) / 3.5);
+        const gone = 2 * share * (inGoal ? THIN.goal : THIN.box) * (1 - side) * (1 - far) * ease(noise((s * d) / THIN.clump + 20, z / THIN.clump + 30)); // im Mittel der volle Anteil
+        const v = 0.35 * r() + 0.65 * noise((s * d) / 0.3 + 50, z / 0.3 + 50); // feine Büschel statt einzelner Punkte
+        if (v < gone) p.put(p.px(s * (hl - d)), p.py(z), v < gone - 0.22 ? [112, 112, 66] : [96, 126, 64], 0.6);
+      }
+}
 const pitchRng = (seed) => {
   let a = seed >>> 0;
   return () => ((a = (a + 0x6d2b79f5) >>> 0), ((((a ^ (a >>> 15)) * (1 | a)) >>> 0) / 4294967296));
@@ -380,7 +402,7 @@ function drawPitchLines(p, pitch, worn) {
 // Sportplatz Ringe um den Anstoßpunkt (4 m), Großfeld
 // breite Bahnen (5,25 m = 20 Bahnen auf 105 m). Halme und Büschel in der Texeldichte, außerhalb der
 // Linien längeres, dunkleres Gras mit Klee, Abnutzung vor den Toren und im Mittelkorridor.
-export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12 }) {
+export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12, arena = false }) {
   const t = texelsPerMeter;
   const k = (t / 12) ** 2; // Mengen in Texeln wachsen mit der Fläche in Texeln
   const p = painter(rng, { width, depth, texelsPerMeter: t, base: [78, 128, 60], noise: 16, deep: 2 });
@@ -421,6 +443,7 @@ export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12 
   for (let i = 0; i < 26; i++) p.blob(rng.range(-hl * 0.65, hl * 0.65), rng.range(-hw * 0.25, hw * 0.25), rng.range(0.6, 1.4), [102, 124, 66], 0.16, 0.6);
   // Trampelpfad des Linienrichters an der Seitenlinie.
   for (let x = -hl; x < hl; x += 0.4) p.blob(x, hw + 0.8, 0.35, [104, 118, 66], 0.4, 0.6);
+  if (THIN.on) thinBoxes(p, pitch, arena ? THIN.arena : 1);
   if (pitch.worn) wearPatches(p, pitch, k, [[118, 104, 66], [128, 108, 70]], 1.6);
   drawPitchLines(p, pitch, null);
   return p.finish();
