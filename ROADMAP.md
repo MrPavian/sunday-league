@@ -12,7 +12,8 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 **Reihenfolge (Nutzerentscheid 2026-12-28), nach dem Regen auf dem Großfeld und Version 175:**
 1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank ✅ 2026-12-28, 79 Lebenswege.
 2. **Kleine Reste:** Abschnitte 2 und 3 dieser Datei (Geld-Punkte nur mit Quelle).
-   **Eingeschoben (Nutzerentscheid 2026-12-30), als Nächstes:** 83 Sponsoring, danach 84 Präsident; dann weiter mit 3.
+   **Eingeschoben (Nutzerentscheid 2026-12-30):** 83 Sponsoring ✅, 84 Präsident ✅ (2026-12-30); dann weiter mit 3.
+   Neu dazu: 86 Termine des Präsidenten (Nutzerwunsch 2026-12-30).
 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 80 Leute am Spielfeldrand, 76 Tablet.
 4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen, 82 Bessere Stimmen (Nutzerentscheid: warten, bis der Punkt dran ist).
 5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
@@ -1287,14 +1288,17 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 76. **Tablet und große Bildschirme** (M, Nutzerwunsch 2026-12-25; zusammen mit 72): Keine eigene Version und kein Schalter
     Tablet/Smartphone – dieselbe APK, das Spiel richtet sich nach der Bildschirmgröße (auch bei Faltgeräten, die sie im Betrieb wechseln).
     Stand 2026-12-25 im Browser nachgestellt (1280 × 800, 800 × 1280, 960 × 600; nur Startmenü, „Heute“, Tabelle und Spiel).
-    a. **Kamera „nah / normal / weit“** als Einstellung, für Handy und Tablet; auf großen Bildschirmen weiter als Vorgabe. Heute ist auf dem
-       Großfeld quer am Tablet (16:10) rund 27 m Platz in der Breite zu sehen, am Handy (20:9) rund 37 m (hergeleitet aus `CameraRig.js`).
-       Zu klären: Figurengröße, Rechenzeit, Bodentexturen (`textures.js` rechnet mit der Bildhöhe).
-    b. **„Heute“:** Der Knopf „Anpfiff“ verdeckt auf Tablets quer die Angaben zum nächsten Spiel (960 × 600 fast ganz, 1280 × 800 teilweise).
-    c. **Kleinigkeiten:** „Handy quer halten“ passt am Tablet nicht; auf dem Turnierplakat läuft der weiße Titel in die helle Fläche.
-       ✅ 2026-12-25: Tore und Punkte waren in der Tabelle abgeschnitten (Tablet hoch, Handy quer); schwarzer Schatten auf dem Aushang.
-    d. **Übrige Seiten prüfen:** Mannschaft, Verein, Kneipe, Handy, Taktiktafel, Kreisblatt, Einstellungen in allen drei Größen; danach die
-       Tablet-Größen in die Browser-Prüfungen aufnehmen. Test auf einem echten Tablet durch den Nutzer.
+    a. **Kamera „nah / normal / weit“** ✅ 2026-12-30 als Einstellung (Spiel → Abstand der Kamera), für Handy und Tablet, Vorgabe überall normal.
+       Weit zeigt auf dem Großfeld quer am Tablet (1280 × 800) 36,7 m statt 26,8 m Breite, so viel wie das Handy quer (gemessen im Browser);
+       Zeichenaufrufe und Dreiecke bleiben gleich (108 Aufrufe, rund 51.000 Dreiecke). Weit als Vorgabe auf großen Bildschirmen quer:
+       Schalter `WIDE` in `ui/prefs.js`, aus, wartet auf den Nutzer.
+    b. **„Heute“** ✅ 2026-12-30: auf Tablets quer steht die Spielkarte neben dem Raum, der Anpfiff-Knopf verdeckt keine Angaben mehr.
+    c. **Kleinigkeiten** ✅: Hinweis heißt „Quer halten“, der Titel auf dem Turnierplakat steht immer auf Blau; Tore und Punkte in der Tabelle
+       (2026-12-25).
+    d. **Übrige Seiten** ✅ 2026-12-30 in allen drei Größen angesehen, behoben: Spielplan hochkant (Liste neben dem Kalender war abgeschnitten),
+       Sponsorenangebote nebeneinander statt in einem schmalen Turm (auch am Rechner), Finger vor den Nachrichten auf kleinen Tablets,
+       „Schattenverlauf“ lief aus dem Knopf. Die Tablet-Größen laufen in der Menüprüfung mit (`TABLETS` in `scripts/e2e/lib.mjs`).
+       Offen: Test auf einem echten Tablet durch den Nutzer.
 78. **Rolle zum Start wählen: Spielertrainer, Trainer oder Präsident** (M, Nutzerwunsch 2026-12-27): Alle drei Rollen stehen beim Anlegen
     einer neuen Karriere gleichberechtigt zur Wahl. Stand heute (`CoachCreator.js`, `president.js`): „Spielertrainer“ und „Nur Trainer“ sind
     schon wählbar; Präsident wird man erst später, wenn die Trainerzeit endet und man den Nachfolger selbst einstellt.
@@ -1464,6 +1468,27 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
       (0,25 → 0,05), Trainerlaune (−18) und Jugendentwicklung (−12 %). Großzügig: −20 bis −44 Trainer-Wochenlöhne im Jahr, Jugend +20 %,
       Mannschaft +10 %. Sparsam: +10 bis +27 Wochenlöhne, Stimmung −0,3, Mannschaft −8 %. Alle Beträge und Wirkungen sind Spielwerte.
     - Offen: Sponsoren als Gäste auf der Tribüne (heute lädt man sie in der Kasse ein, Punkt 83).
+86. **Termine des Präsidenten** (L, Nutzerwunsch 2026-12-30: „Regelmäßige Meetings mit Trainerstab, Scouts, Sponsoren, Stadt, Ordnungsamt,
+    Polizei … Jahreshauptversammlung, Zukunftsplanung, Expertenteam“). Baut auf dem Schreibtisch auf (84), nutzt dieselben freien Abende.
+    Schon da: Mitgliederversammlung, Haushaltsplan, Gespräch mit dem Trainer (84), Sponsorentreffen (83), einzelne Anliegen zu Stadt, Lärm
+    und Sicherheitsgespräch (`deskmatters.js`). Es fehlen feste Runden, ein Plan über Jahre und Berater.
+    a. **Terminkalender:** feste Runden statt Zufall, wählbar wie oft: Trainerstab, Scouts, Sponsoren, Stadt und Ordnungsamt, Polizei
+       (erst ab höheren Ligen). Jede Runde hat Tagesordnung, Teilnehmer mit eigener Haltung und einen Beschluss, der beim nächsten Treffen
+       geprüft wird. Wer absagt, verliert Vertrauen; wer zu viel tagt, hat keinen Abend mehr für den Schreibtisch.
+    b. **Trainerstab und Scouts:** Gemeinsam festlegen, welche Position gesucht wird, wie viel sie kosten darf und wer den Zuschlag gibt; der
+       Trainer und das Scouting suchen danach. Keine Eingriffe in die Taktik.
+    c. **Sicherheitsrunde vor großen Heimspielen:** Stadt, Ordnungsamt, Polizei, Feuerwehr, Ordnerdienst und Fanbetreuung. Entscheidungen
+       (mehr Ordner, Einlass, Anreise der Gäste) wirken auf Kosten, Stimmung und Vorfälle am Spieltag. In echt heißt das Gremium Örtlicher
+       Ausschuss Sport und Sicherheit; Mitglieder zum Beispiel in
+       [Düsseldorf](https://aachen.polizei.nrw/sites/default/files/2018-06/OeASS_NRW_Duesseldorf_20130724.pdf) und
+       [Chemnitz](https://dortmund.polizei.nrw/sites/default/files/2018-06/OeASS_SN_Chemnitz_20120221.pdf) (Stand 2012/13).
+    d. **Zukunftsplan** über drei bis fünf Jahre: Leitbild wählen (Jugend, Aufstieg, Dorfverein, solide Kasse), Etappen je Saison, jährlich in
+       der Mitgliederversammlung vorgelegt. Der DFB nennt Leitbild, Vereinsphilosophie, Strukturen und Sportstättenplanung als Teile
+       ([DFB](https://www.dfb.de/news/detail/vereinsfussball-2024-ein-leitbild-ist-noetig-198889/)).
+    e. **Expertenteam:** zwei bis vier Berater für Recht, Finanzen, Bau, Medizin oder Öffentlichkeitsarbeit (Ehemalige, Mitglieder, Sponsoren; in
+       oberen Ligen bezahlt). Sie zeigen vor einer Entscheidung die Folgen genauer und nehmen einzelne Termine ab.
+    Wie oft solche Runden tagen: keine belastbare Quelle gefunden (Suche 2026-12-30); die Abstände werden Spielwerte.
+    Reihenfolge (Vorschlag): a mit b, dann d, c, e; jeder Teil mit eigenem Schalter, gemessen wie 84.
 85. **Aufstellen bei Standards** (M, Nutzerfund 2026-12-30: „Gleitende Spieler beim Einwurf; Freistöße sollten nicht direkt geschossen werden,
     sondern die Teams stellen sich dafür bereit“). ✅ Eingeschaltet (Nutzer-OK 2026-12-30), Schalter `LINEUP` (`sim/lineup.js`).
     - Bei Einwurf, Freistoß, Ecke, Abstoß und Elfmeter läuft jeder an seinen Platz, der Ball rollt zum Punkt, der Einwerfer hebt ihn auf; erst

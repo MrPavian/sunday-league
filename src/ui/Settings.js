@@ -93,6 +93,9 @@ export class Settings {
         <h4>${tr('Tor-Wiederholung', 'Goal replays')}</h4>
         <div class="choice">${toggle('goalreplay', s.goalReplay, tr('An', 'On'), tr('Aus', 'Off'))}</div>
         <p class="hint">${tr('Nach jedem Tor die letzten Sekunden noch einmal in Zeitlupe aus einer zweiten Perspektive. Tippen oder eine Taste überspringt sie.', 'After every goal the last few seconds again in slow motion from a second angle. Tap or press a key to skip.')}</p>
+        <h4>${tr('Abstand der Kamera', 'Camera distance')}</h4>
+        <div class="choice">${[['nah', tr('Nah', 'Close')], ['normal', tr('Normal', 'Normal')], ['weit', tr('Weit', 'Wide')]].map(([id, label]) => `<button class="${s.cameraRange === id ? 'active' : ''}" data-action="camerarange" data-value="${id}">${label}</button>`).join('')}</div>
+        <p class="hint">${tr('Weit zeigt mehr vom Platz, die Spieler sind dafür kleiner – gut auf Tablets und großen Bildschirmen.', 'Wide shows more of the pitch with smaller players – good for tablets and large screens.')}</p>
         <h4>${tr('Kameraregie', 'Camera direction')}</h4>
         <div class="choice">${toggle('camerawork', s.cameraWork, tr('An', 'On'), tr('Aus', 'Off'))}</div>
         <p class="hint">${tr('Die Kamera zeigt den Torjubel, Ecken und Freistöße, Karten und Wechsel und geht bei Chancen näher heran. Aus: Sie folgt nur dem Ball.', 'The camera shows goal celebrations, corners and free kicks, cards and substitutions, and moves closer when there is a chance. Off: it just follows the ball.')}</p>

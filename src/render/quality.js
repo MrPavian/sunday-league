@@ -69,8 +69,14 @@ export const LADDER = {
 // pxPerMeter = internalHeight / viewHeight (bei 360 px und 12,5 m ≈ 29 px/m, Figur ≈ 50 px).
 export const DENSITY = { reference: 12.5, blend: 0.35 };
 
+// Abstand der Spielkamera (Einstellung „Kamera“, ROADMAP 76): Faktor auf die gezeigte Höhe. weit: Auf dem Großfeld sind quer am Tablet
+// (16:10) so rund 37 m Breite zu sehen statt 27, wie am Handy (20:9); hergeleitet aus CameraRig.resize. nah: Spielwert.
+export const CAMERA_RANGE = { nah: 0.8, normal: 1, weit: 1.37 };
+let range = 1;
+export const setCameraRange = (id) => (range = CAMERA_RANGE[id] ?? 1);
+
 export function cameraViewHeight(venueViewHeight = DENSITY.reference) {
-  return venueViewHeight + (DENSITY.reference - venueViewHeight) * DENSITY.blend;
+  return (venueViewHeight + (DENSITY.reference - venueViewHeight) * DENSITY.blend) * range;
 }
 
 // Ganzzahliges Raster: Gerätepixel → Pixelgröße → interne Auflösung. Das Canvas füllt

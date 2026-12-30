@@ -22,6 +22,12 @@ export const SIZES = {
   tiny: { width: 320, height: 568, touch: true },
   desk: { width: 1366, height: 768, touch: false },
 };
+// Tablets (ROADMAP 76): nur für die Vereinsheim-Bildschirme, sonst dauert die Menüprüfung fast doppelt so lang.
+export const TABLETS = {
+  tabq: { width: 1280, height: 800, touch: true },
+  tabh: { width: 800, height: 1280, touch: true },
+  tabk: { width: 960, height: 600, touch: true },
+};
 
 export async function launch() {
   return playwright().chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -30,7 +36,7 @@ export async function launch() {
 // Neue Seite mit leerem Speicher (Deutsch, Effekte aus); sammelt Seitenfehler. `init` läuft vor
 // jedem Seitenskript (z. B. Zähler an Browser-APIs).
 export async function page(browser, size = 'land', { query = '?notitle', store = {}, init = null } = {}) {
-  const s = SIZES[size];
+  const s = SIZES[size] ?? TABLETS[size];
   const ctx = await browser.newContext({ viewport: { width: s.width, height: s.height }, hasTouch: s.touch, isMobile: s.touch });
   if (init) await ctx.addInitScript(init);
   const p = await ctx.newPage();

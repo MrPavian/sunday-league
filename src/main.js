@@ -12,7 +12,7 @@ import { Sound } from './audio/Sound.js';
 import { Music } from './audio/Music.js';
 import { createAnnouncer, hasAnnouncer } from './sim/announcer.js';
 import { createOrderFeedback, feedOrderFeedback } from './sim/orderfeedback.js';
-import { announcerMode, cameraWork, goalReplay, viewMode } from './ui/prefs.js';
+import { announcerMode, cameraRange, cameraWork, goalReplay, viewMode } from './ui/prefs.js';
 import { applyAccess } from './ui/ds.js';
 import { loadCareer, saveCareer } from './career/career.js';
 import { createRng } from './core/rng.js';
@@ -22,7 +22,7 @@ import { MatchView } from './render/MatchView.js';
 import { MOTION } from './render/player/motion.js';
 import { PixelRenderer } from './render/PixelRenderer.js';
 import { DebugOverlay } from './render/DebugOverlay.js';
-import { cameraViewHeight, createGovernor, currentQuality, detectPlatform, gpuName, LADDER, pickInitialQuality, QUALITY, setCurrentQuality } from './render/quality.js';
+import { cameraViewHeight, setCameraRange, createGovernor, currentQuality, detectPlatform, gpuName, LADDER, pickInitialQuality, QUALITY, setCurrentQuality } from './render/quality.js';
 import { applyLighting } from './render/props.js';
 import { benchSeats } from './render/bench.js';
 import { buildCrowd } from './render/crowd.js';
@@ -184,7 +184,7 @@ const ticker = new Ticker(document.getElementById('ticker'));
 const ctx = {
   params, canvas, scene, rig, pixel, platform, governor, gfx, hud, sound, music, settings, saveSlots, title, endScreen,
   creator, hireScreen, ticker, subPanel, planPanel, halfPanel, testDuration, TEMPOS,
-  loadVenue, showMatch, startMatch, setMode,
+  loadVenue, frameVenue, showMatch, startMatch, setMode,
   get match() { return match; },
   get regie() { return regie; },
   get view() { return view; },
@@ -222,7 +222,7 @@ let venueAds = null; // Bandenwerbung und Platzname des Karriere-Heimplatzes (nu
 const TEST_LOOK = params.get('look')?.split(',');
 function loadVenue(id, ads = null, look = null) {
   if (TEST_LOOK) look = { name: 'SV Testplatz', scene: TEST_LOOK[0], mow: TEST_LOOK[1] ?? 'quer', gras: TEST_LOOK[2] };
-  const adKey = (ads ? JSON.stringify(ads) : '') + (look ? JSON.stringify(look) : '') + (RIM.on ? `|${career?.level ?? ''}` : ''); // je Liga andere Leute am Rand
+  const adKey = cameraRange() + (ads ? JSON.stringify(ads) : '') + (look ? JSON.stringify(look) : '') + (RIM.on ? `|${career?.level ?? ''}` : ''); // je Liga andere Leute am Rand
   if (venue?.id === id && (venueAdKey ?? '') === adKey) return;
   venueAdKey = adKey;
   venueAds = ads;
@@ -234,6 +234,7 @@ function loadVenue(id, ads = null, look = null) {
   // Testschalter: ?surface=grass|ash|… spielt den Platz mit anderer Physik.
   // Stadionausbau des eigenen Platzes (venueExtras.stage); Testschalter ?stage=arena zeigt eine Stufe ohne Karriere.
   pitch = { ...venue.pitch, ...(look && { look }), surface: SURFACES[params.get('surface')] ?? venue.pitch.surface, sponsorAds: venueAds, stage: venueAds?.stage ?? params.get('stage') ?? undefined, grounds: venueAds?.grounds ?? params.get('grounds')?.split(',') ?? undefined, extraStand: venue.pitch.extraStand || (!!venueAds?.extraStand && (venue.pitch.base ?? venue.id) === 'grossfeld') }; // Stahlrohrtribüne nur auf dem Großfeld (Grafik-Budget)
+  setCameraRange(cameraRange()); // vor dem Bauen: Die Bodentextur richtet sich nach dem Ausschnitt
   venueRoot = new THREE.Group();
   lightMood = null;
   venueInfo = venue.build(venueRoot, pitch, createRng(venue.id.length * 7919), scene);
@@ -250,6 +251,12 @@ function loadVenue(id, ads = null, look = null) {
   pixel.classifyShadowCasters(scene, venueRoot);
   pixel.markShadowsDirty();
   sound.setVenue(venueInfo.crowdCap ? 'stadion' : venue.id); // ausgebaute Plätze klingen wie ein Stadion
+  frameVenue();
+}
+
+// Ausschnitt der Spielkamera: Wunschhöhe des Spielorts mal eingestellter Abstand – auch sofort nach dem Umstellen.
+function frameVenue() {
+  setCameraRange(cameraRange());
   rig.viewHeight = cameraViewHeight(venueInfo.viewHeight);
   rig.viewHeightPortrait = venueInfo.viewHeightPortrait ? cameraViewHeight(venueInfo.viewHeightPortrait) : null; // Hochformat: Figuren lesbar halten
   rig.depth = pitch.halfWidth; // Hochformat: Platz an die Bedienleiste rücken (CameraRig.resize)
