@@ -62,7 +62,8 @@ describe('Ansehen nach dem Abpfiff', () => {
     return out;
   };
 
-  for (const [pitch, seed] of [['parkplatz', 9], ['grossfeld', 5]])
+  // Parkplatz 3 statt 9 (Aufstellen lineup.js): In 9 fallen jetzt zwei Tore in 5 s, die zweite Szene zeigt dann beide.
+  for (const [pitch, seed] of [['parkplatz', 3], ['grossfeld', 5]])
     it(`${pitch}: jedes Tor genau so, wie es fiel, und das Spiel bleibt unverändert`, () => {
       const plain = enableManager(createMatch({ seed, pitch: PITCHES[pitch], incidents: true }));
       while (plain.phase !== 'ended') {

@@ -4,6 +4,7 @@ import { enableManager, shout } from '../src/sim/coach.js';
 import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { copyMatch, createRecorder, STEP } from '../src/sim/replay.js';
+import { unterwegs } from './aufgestellt.js';
 
 const pose = (m) => JSON.stringify([m.time, m.phase, m.score, m.rng.state(), m.ball.pos, m.ball.vel, m.players.map((p) => [p.id, p.pos, p.vel, p.state, p.stamina]), m.referee?.pos]);
 const key = (m) => pose(m) + JSON.stringify(m.events);
@@ -39,7 +40,7 @@ function compare(m, when) {
 describe('Kopie eines laufenden Spiels', () => {
   // Kopiert wird in beiden Hälften, auch nach Auswechslungen: Dann haben sich die Mannschaften verändert, und alles, was sich die
   // Simulation neben dem Spielstand gemerkt hat (core/sidemap.js), muss mitkommen.
-  for (const [pitch, seed] of [['parkplatz', 3], ['halle', 3], ['park', 4]])
+  for (const [pitch, seed] of [['parkplatz', 3], ['halle', 9], ['park', 4]])
     it(`läuft auf ${pitch} bis zum Abpfiff bitgleich weiter, samt Ereignissen`, () => {
       const shares = [0.3, 0.7];
       const r = compare(game(pitch, seed), (m, n) => n < shares.length && m.time >= m.duration * shares[n]);
@@ -54,6 +55,13 @@ describe('Kopie eines laufenden Spiels', () => {
     let inside = 0;
     const r = compare(m, (x, n) => n === 0 && x.phase === 'incident' && ++inside === 90);
     expect(r.copies).toBe(1);
+    expect(r.off).toEqual([]);
+  }, 60000);
+
+  it('auch mitten im Aufstellen vor einem Standard', () => {
+    let inside = 0;
+    const r = compare(game('park', 4), (x, n) => n < 3 && unterwegs(x) && ++inside % 90 === 60);
+    expect(r.copies).toBe(3);
     expect(r.off).toEqual([]);
   }, 60000);
 

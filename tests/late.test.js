@@ -6,6 +6,7 @@ import { PITCHES } from '../src/sim/pitch.js';
 import { LATE } from '../src/sim/plan.js';
 import { attackDir } from '../src/sim/players.js';
 import { startSetPiece } from '../src/sim/setpieces.js';
+import { aufgestellt } from './aufgestellt.js';
 
 const DT = 1 / 60;
 
@@ -25,6 +26,7 @@ describe('Torwart geht bei der letzten Ecke mit', () => {
   it('ein Tor hinten, letzte Minute: im gegnerischen Strafraum, danach zurück', () => {
     const { m, gk, s, up } = corner([0, 1], 0.99);
     expect(up).toBe(true);
+    aufgestellt(m); // er läuft hin, die Uhr steht
     expect(gk.pos.x * s).toBeGreaterThan(m.pitch.halfLength * 0.6);
     let back = false;
     for (let i = 0; i < 60 * 30 && m.phase !== 'ended'; i++) {

@@ -5,6 +5,7 @@ import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 import { dist2d } from '../src/core/math.js';
 import { CORNER_SET, cornerChoice, cornerOn, cornerPoints } from '../src/sim/cornerset.js';
+import { unterwegs } from './aufgestellt.js';
 
 const before = CORNER_SET.on;
 afterEach(() => { CORNER_SET.on = before; });
@@ -16,7 +17,7 @@ function firstCorner(venue, seeds) {
     while (m.phase !== 'ended') {
       stepMatch(m, undefined, 1 / 60);
       m.events.length = 0;
-      if (m.setPiece?.type === 'corner' && !m.setPiece.taken) return m;
+      if (m.setPiece?.type === 'corner' && !m.setPiece.taken && !unterwegs(m)) return m;
     }
   }
   return null;

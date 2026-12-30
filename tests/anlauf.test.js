@@ -10,6 +10,7 @@ import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 import { penaltySpot, startSetPiece } from '../src/sim/setpieces.js';
 import { startShootout } from '../src/sim/shootout.js';
+import { unterwegs } from './aufgestellt.js';
 
 const before = { ...MOTION }, dt = 1 / 60, deg = 180 / Math.PI;
 beforeAll(() => {
@@ -33,21 +34,21 @@ function setup(on, seed = 4) {
 }
 // Schuss des Spielers id abwarten: weitester Abstand der Figur von ihrem Platz davor; Abstand und Fuß–Ball beim Schuss.
 function shoot({ m, view, step }, id) {
-  const ball = { ...m.ball.pos }, p = m.players.find((q) => q.id === id), r = { far: 0, jump: 0 };
+  const ball = { ...(m.setPiece?.lineup?.spot ?? m.ball.pos) }, p = m.players.find((q) => q.id === id), r = { far: 0, jump: 0, walk: 0 }; // walk: noch beim Aufstellen, jump: im Anlauf
   let last = null;
-  for (let i = 0; i < 200; i++) {
-    const at = { ...p.pos }; // Platz vor dem Schuss: Beim Elfmeterschießen rückt ihn die Simulation mit dem Schuss 10 cm vor
+  for (let i = 0; i < 200; i += unterwegs(m) ? 0 : 1) {
+    const part = unterwegs(m) ? 'walk' : 'jump', at = { ...p.pos }; // Platz vor dem Schuss: Beim Elfmeterschießen rückt ihn die Simulation mit dem Schuss 10 cm vor
     step();
     const md = view.models.get(id), off = Math.hypot(md.group.position.x - at.x, md.group.position.z - at.z);
     r.kind ??= md.runup?.kind;
-    if (last) r.jump = Math.max(r.jump, Math.hypot(md.group.position.x - last.x, md.group.position.z - last.z));
+    if (last) r[part] = Math.max(r[part], Math.hypot(md.group.position.x - last.x, md.group.position.z - last.z));
     if (p.kickAnim > 0) {
       md.group.updateMatrixWorld(true);
       const f = md.bones[md.kickSide > 0 ? 'footR' : 'footL'].localToWorld(new THREE.Vector3(0, -0.04, 0.09));
       return Object.assign(r, { off, foot: Math.hypot(f.x - ball.x, f.z - ball.z), high: f.y });
     }
-    if (off > 0.05) last = { x: md.group.position.x, z: md.group.position.z };
-    r.far = Math.max(r.far, off);
+    if (last || off > 0.05) last = { x: md.group.position.x, z: md.group.position.z };
+    if (part === 'jump') r.far = Math.max(r.far, off); // vorher geht er noch hin
   }
   return r;
 }
@@ -104,6 +105,7 @@ describe('Anlauf bei Standards und Schussstile (Roadmap 74 c)', () => {
       expect(r.far).toBeGreaterThan(0.5);
       expect(r.off).toBeLessThan(0.05);
       expect(r.jump).toBeLessThan(0.12); // m je Bild: höchstens 7 m/s
+      expect(r.walk).toBeLessThan(0.15); // zum Ball: höchstens 9 m/s (schnellster Lauf)
       expect(r.foot).toBeLessThan(0.22);
       expect(r.high).toBeLessThan(0.15);
     }

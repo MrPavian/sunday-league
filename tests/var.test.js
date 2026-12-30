@@ -12,6 +12,7 @@ import { assistantSpot } from '../src/sim/officials.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 import { VAR, screenSpot, varOn } from '../src/sim/var.js';
+import { aufgestellt } from './aufgestellt.js';
 
 const DT = 1 / 60, before = VAR.on, min = HIGHLIGHTS.replay.min;
 afterEach(() => ((VAR.on = before), (HIGHLIGHTS.replay.min = min)));
@@ -135,6 +136,7 @@ describe('Videoassistent: Foul', () => {
     const { events } = run(m);
     expect(events.find((e) => e.type === 'card')).toMatchObject({ playerId: o.id, color: 'red' });
     expect(m.setPiece).toMatchObject({ type: 'freekick', team: 0 });
+    aufgestellt(m);
     expect(Math.hypot(m.ball.pos.x - spot.x, m.ball.pos.z - spot.z)).toBeLessThan(1);
   });
   it('fiel danach schon das Tor, wird nichts mehr geprüft', () => {

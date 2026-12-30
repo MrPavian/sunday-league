@@ -20,7 +20,8 @@ afterEach(() => (MOTION.strike = on));
 const player = (yaw, surf = 'spann') => ({ facing: { x: Math.sin(yaw), z: Math.cos(yaw) }, vel: { x: 0, z: 0 }, kickSurf: surf });
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
-// Ein Spiel in der Ansicht: je Abspiel der kleinste Abstand Fuß–gezeigter Ball, dazu der Rückstand des gezeigten Balls 0,5 s danach.
+// Ein Spiel in der Ansicht: je Abspiel der kleinste Abstand Fuß–gezeigter Ball, dazu der Rückstand des gezeigten Balls 0,5 s danach (nur wenn ihn
+// bis dahin niemand weitergespielt hat: Dann holt er schon das nächste Abspiel ein, in 6 Spielen bis 1,4 m, sonst 0).
 function play(strike, seed = 1, secs = 40) {
   MOTION.strike = strike;
   const m = createMatch({ seed, pitch: PITCHES.rasenplatz, human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), P = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
@@ -40,7 +41,7 @@ function play(strike, seed = 1, secs = 40) {
       was.set(p.id, p.kickAnim);
     }
     for (const k of kicks) {
-      if (i - k.i === 30) lag.push(Math.hypot(P.x - m.ball.pos.x, P.z - m.ball.pos.z));
+      if (i - k.i === 30 && !kicks.some((q) => q.i > k.i)) lag.push(Math.hypot(P.x - m.ball.pos.x, P.z - m.ball.pos.z));
       if (i - k.i > 9 || k.gone) continue;
       k.gone = m.ball.lastTouch !== k.id;
       k.md.group.updateMatrixWorld(true);

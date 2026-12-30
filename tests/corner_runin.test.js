@@ -5,6 +5,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { cornerSpots, cornerStart, CORNER_RUN } from '../src/sim/ai.js';
 import { dist2d } from '../src/core/math.js';
+import { unterwegs } from './aufgestellt.js';
 
 describe('Einlaufen bei Ecken', () => {
   it('Startpunkt liegt CORNER_RUN.back Meter weiter vom Tor weg als die Zone', () => {
@@ -27,7 +28,7 @@ describe('Einlaufen bei Ecken', () => {
         m.events.length = 0; // wie im Spiel nach jedem Schritt geleert – sonst zählt jeder Schritt alle alten Ereignisse neu (86 statt 6 s je Spiel)
         const sp = m.setPiece;
         if (!sp || sp.type !== 'corner') continue;
-        if (!sp.taken && m.phase === 'setpiece' && !before) {
+        if (!sp.taken && m.phase === 'setpiece' && !before && !unterwegs(m)) {
           const zones = cornerSpots(m, sp.team);
           before = { sp, zones, d: (ps) => ps.map((p) => Math.min(...zones.map((z) => dist2d(p.pos, z)))) };
           before.att = m.players.filter((p) => p.team === sp.team && p.role !== 'gk' && p.id !== sp.takerId && Math.min(...zones.map((z) => dist2d(p.pos, z))) < 6);

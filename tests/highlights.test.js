@@ -84,7 +84,8 @@ it('der Kommentator wirft nie', () => {
 
 describe('Regie', () => {
   // Park Startwert 7 statt 4 (Nutzer-OK 2026-12-26, Körperkontakt contact.js): 4 endet jetzt 0:0, der Test braucht zwei Tore.
-  for (const [pitch, seed] of [['parkplatz', 9], ['park', 7]]) {
+  // 1 statt 7 (Aufstellen lineup.js): 7 endet 0:1, 1 endet 3:2.
+  for (const [pitch, seed] of [['parkplatz', 9], ['park', 1]]) {
     it(`${pitch}: Ergebnis und Statistik gleich, egal wie man schaut`, () => {
       const plain = game(pitch, seed);
       const events = [];

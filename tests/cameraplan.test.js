@@ -38,7 +38,8 @@ function film(pitch, seed, view, steps, seen) {
 }
 
 describe('Kameraregie', () => {
-  it.each([['grossfeld', 4, 19, 5000], ['park', 3, 12.5, 16000]])('%s: zeigt Schützen und Ecken, der Ball bleibt im Bild', (pitch, seed, view, steps) => {
+  // Startwert 6 statt 4 (Großfeld) und 3 (Park): Mit dem Aufstellen (lineup.js) braucht der Test ein Spiel, in dem Tor und Ecke früh fallen.
+  it.each([['grossfeld', 6, 19, 5000], ['park', 6, 12.5, 16000]])('%s: zeigt Schützen und Ecken, der Ball bleibt im Bild', (pitch, seed, view, steps) => {
     const kinds = new Set(), live = { quer: 0, hoch: 0 }, lost = { quer: 0, hoch: 0 }, wrong = [];
     film(pitch, seed, view, steps, (kind, m, rig, screen) => {
       if (kind) kinds.add(kind);

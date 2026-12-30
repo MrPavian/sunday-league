@@ -59,7 +59,7 @@ export function nextKick(match) {
   if (match.phase !== 'setpiece' && !(match.phase === 'play' && match.time - sp.time < 0.05)) return null;
   // Stellen sich die Teams noch auf (sim/lineup.js), geht der Schütze dabei gleich an den Anfang seines Anlaufs: at = sein Platz, k 0 → 1.
   const L = sp.lineup && !sp.lineup.done ? sp.lineup : null, w = L?.men.find((q) => q.id === sp.takerId);
-  return { id: sp.takerId, key: sp, left: (sp.type === 'penalty' ? 2 : 1) * LAG + (match.phase === 'play' ? Math.min(0, match.phaseTimer) + sp.time - match.time : match.phaseTimer), use: sp.type !== 'freekick' ? sp.type : match.wallIds ? 'shot' : 'pass', at: w ? { pos: { x: w.x, z: w.z }, facing: { x: w.fx, z: w.fz } } : null, k: L ? smooth(0, L.least, L.t) : 1 };
+  return { id: sp.takerId, key: sp, left: (sp.type === 'penalty' ? 2 : 1) * LAG + (match.phase === 'play' ? Math.min(0, match.phaseTimer) + sp.time - match.time : match.phaseTimer), use: sp.type !== 'freekick' ? sp.type : match.wallIds ? 'shot' : 'pass', at: w ? { pos: { x: w.x, z: w.z }, facing: { x: w.fx, z: w.fz } } : null, k: L ? smooth(0, L.least, L.t) : 1, ball: L ? L.spot : null }; // ball: Dorthin rollt er noch
 }
 
 // Frei hinter dem Schützen: im Feld oder bis an Bande, Zaun, 1 m neben die Linie (setpieces.js), kein Tor und niemand im Weg.
@@ -107,7 +107,7 @@ export function planRun(match, p, next, hash, foot, scale = 1) {
     way.push(way[i] + va + ((vb - va) * (t - ta)) / Math.max(1e-6, tb - ta));
   }
   const w = way.at(-1);
-  return { key: next.key, kind, use: next.use, plan: PLAN[next.use], steps, run, len, a: best.a, face: f, dx: best.dx, dz: best.dz, plant: foot > 0 ? 0 : Math.PI, way: way.map((x) => x / w), x: -best.dx * len, z: -best.dz * len, v: 0, px: p.pos.x, pz: p.pos.z, bx: match.ball.pos.x, bz: match.ball.pos.z, since: 0, out: false, left: T, f: 0, hop: 0, phase: null, turn: 0, prep: 0 };
+  return { key: next.key, kind, use: next.use, plan: PLAN[next.use], steps, run, len, a: best.a, face: f, dx: best.dx, dz: best.dz, plant: foot > 0 ? 0 : Math.PI, way: way.map((x) => x / w), x: -best.dx * len, z: -best.dz * len, v: 0, px: p.pos.x, pz: p.pos.z, bx: (next.ball ?? match.ball.pos).x, bz: (next.ball ?? match.ball.pos).z, since: 0, out: false, left: T, f: 0, hop: 0, phase: null, turn: 0, prep: 0 };
 }
 
 // Ein Bild weiter: R.x/R.z Versatz zum Platz in der Simulation, R.turn 0 → 1 von der Lauf- in die Schussrichtung, R.prep 0…1 holt aus, 1…2 schwingt

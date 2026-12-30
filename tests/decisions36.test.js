@@ -5,6 +5,7 @@ import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 import { penaltySpot, startSetPiece } from '../src/sim/setpieces.js';
 import { answer, checkDecision, createTouchline } from '../src/sim/touchline.js';
+import { aufgestellt } from './aufgestellt.js';
 
 const DT = 1 / 60;
 
@@ -40,6 +41,7 @@ describe('Entscheidungsmomente', () => {
     answer(tl, 1);
     const chosen = m.setPiece.takerId;
     expect(chosen).not.toBe(first);
+    aufgestellt(m);
     m.events.length = 0;
     const e = firstAction(m, chosen);
     expect(e?.type).toBe('shot');
@@ -54,6 +56,7 @@ describe('Entscheidungsmomente', () => {
       expect(d?.id).toBe('freekick');
       expect(d.options[0].apply).toBeUndefined(); // „soll selbst entscheiden“
       answer(tl, choice);
+      aufgestellt(m);
       m.events.length = 0;
       const e = firstAction(m, m.setPiece.takerId);
       expect(e?.type).toBe(type);

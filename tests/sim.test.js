@@ -8,6 +8,7 @@ import { createPlayerPool } from '../src/sim/generator.js';
 import { gradePlayers, headline } from '../src/sim/stats.js';
 import { keeperZone } from '../src/sim/ai.js';
 import { attackDir } from '../src/sim/players.js';
+import { aufgestellt } from './aufgestellt.js';
 
 const DT = 1 / 60;
 
@@ -274,6 +275,7 @@ describe('rules & set pieces', () => {
     const m = createMatch({ seed: 2, pitch: lines, kickoff: false, human: false });
     kick(m, '1-2', 'pass', { x: 3, y: 0.11, z: 10 }, { x: 0, y: 0, z: 8 });
     stepN(m, 30);
+    aufgestellt(m);
     expect(m.setPiece).toMatchObject({ type: 'throwin', team: 0 });
     const taker = getPlayer(m, m.setPiece.takerId);
     expect(m.ball.holder).toBe(taker.id);
@@ -292,6 +294,7 @@ describe('rules & set pieces', () => {
     kick(goalKick, '0-4', 'shoot', { x: 17, y: 0.11, z: 5 }, { x: 8, y: 0, z: 0 });
     stepN(goalKick, 30);
     expect(goalKick.setPiece).toMatchObject({ type: 'goalkick', team: 1 });
+    aufgestellt(goalKick);
     expect(getPlayer(goalKick, goalKick.ball.holder).role).toBe('gk');
   });
 
@@ -542,6 +545,7 @@ describe('keeper safe zone and ball control', () => {
     Object.assign(m.ball.vel, { x: 6, y: 0, z: 0 });
     for (let i = 0; i < 10 && m.phase === 'play'; i++) stepMatch(m, undefined, DT);
     expect(m.setPiece).toMatchObject({ type: 'goalkick', team: 1 });
+    aufgestellt(m);
     expect(near(m, gk)).toBeGreaterThanOrEqual(keeperZone(pitch) - 0.01);
   });
 
@@ -842,6 +846,7 @@ describe('free kicks and corners', () => {
     const m = createMatch({ seed: 2, pitch, kickoff: false });
     startSetPiece(m, { type: 'freekick', team: 0, spot: { x: pitch.halfLength - 12, z: 2 } });
     expect(m.wallIds?.length).toBe(3);
+    aufgestellt(m, () => stepMatch(m, NONE, DT));
     const wall = m.wallIds.map((id) => getPlayer(m, id));
     for (const w of wall) expect(Math.hypot(w.pos.x - m.ball.pos.x, w.pos.z - m.ball.pos.z)).toBeGreaterThan(3.2);
     const before = wall.map((w) => ({ ...w.pos }));
@@ -855,6 +860,7 @@ describe('free kicks and corners', () => {
     startSetPiece(m, { type: 'freekick', team: 0, spot: { x: 0, z: 0 } });
     const taker = getPlayer(m, m.setPiece.takerId);
     expect(taker.id).toBe(m.controlledId);
+    aufgestellt(m, () => stepMatch(m, NONE, DT));
     const start = { ...taker.pos };
     for (let i = 0; i < 120; i++) stepMatch(m, { ...NONE, move: { x: 0, z: 1 } }, DT);
     expect(Math.hypot(taker.pos.x - start.x, taker.pos.z - start.z)).toBeLessThan(0.2);
@@ -869,6 +875,7 @@ describe('free kicks and corners', () => {
       // Wie im Spiel: Vor einer Ecke steht die angreifende Mannschaft schon in der gegnerischen Hälfte.
       for (const q of m.players) if (q.team === 0 && q.role !== 'gk') q.pos.x = 12;
       startSetPiece(m, { type: 'corner', team: 0, spot: { x: pitch.halfLength - 0.3, z: pitch.halfWidth - 0.3 } });
+      aufgestellt(m, () => stepMatch(m, NONE, DT));
       for (let i = 0; i < 150; i++) stepMatch(m, NONE, DT); // Mitspieler laufen in den Strafraum
       let target = null;
       for (let i = 0; i < 40 && !target; i++) {
@@ -895,6 +902,7 @@ describe('penalties and corners', () => {
     const spot = penaltySpot(m, 0);
     startSetPiece(m, { type: 'penalty', team: 0, spot });
     expect(m.setPiece.type).toBe('penalty');
+    aufgestellt(m);
     expect(m.ball.pos.x).toBeCloseTo(spot.x);
     const goalX = attackDir(m, 0) * m.pitch.halfLength;
     const box = keeperBox(m.pitch);

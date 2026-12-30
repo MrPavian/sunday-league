@@ -1422,7 +1422,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
       wenn alle stehen, geht es weiter. Freistoß mit Mauer: Angreifer und Gegenspieler vor dem Tor. Die Spieluhr steht dabei.
     - Gemessen 2026-12-30, je 400 Spielpaare (Großfeld, Sportplatz, Park): Tore je Spiel −0,05 ± 0,06, gleiche Verteilung (0 bis 8+ Tore, Remis,
       knappe Spiele). Dauer eines Aufstellens im Mittel 2,5 s (Abstoß) bis 4,2 s (Ecke); ein ganzes Spiel dauert etwa 1 bis 2 min länger.
-    - Beim Einschalten: Tests, die gleich nach dem Pfiff auf Plätze schauen, müssen das Aufstellen abwarten (nur mit OK des Nutzers).
+    - Beim Durchgehen aller Tests mit eingeschaltetem Aufstellen gefunden und behoben: Der Torwart sprang bei der letzten Ecke die letzten 30 m
+      nach vorn (Grenze 9 s, er braucht 15 s; jetzt 16 s), und beim Schuss nach dem Anlauf zielte der Fuß auf die alte Ballposition (0,4 bis
+      1,4 m daneben; jetzt genau am Ball).
+    - Tests dafür angepasst (auf dem Testzweig, auf den Hauptzweig nur mit OK des Nutzers), 19 Dateien: 11 warten das Aufstellen ab
+      (`tests/aufgestellt.js`), 6 brauchen ein anderes Spiel, `abspiel` lässt weitergespielte Bälle weg, `gegendruck` nimmt zwei Spiele statt
+      eins; dazu neue Vergleichsspiele (`golden`). Keine Schwelle gelockert, nur beim Hinlaufen zum Elfmeter gilt Sprinttempo (9 m/s).
       Offen: Anstoß nach einem Tor stellt weiter alle sofort hin.
 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
