@@ -83,6 +83,8 @@ const postFragment = /* glsl */ `
   uniform vec3 snowShade;    // Schnee im Schatten
   uniform float frost;
   uniform float heated;      // Rasenheizung: Spielfeld ohne Schnee und Reif (0/1)
+  uniform vec4 lineBox;      // freigeräumte Linien im Schnee: Strafraum Tiefe und halbe Breite, Torraum Tiefe und halbe Breite (m)
+  uniform vec3 lineSwept;    // Mittelkreis (m), halbe Breite des Streifens (m, 0 = nicht geräumt), Elfmeterpunkt (m)
   uniform float mist;        // Bodennebel (0…1)
   uniform float heatHaze;    // Hitzeflimmern (0…1)
   uniform float rimLight;    // Lichtkante an Figuren (Stärke)
@@ -276,6 +278,16 @@ const postFragment = /* glsl */ `
     float up = smoothstep(0.72, 0.9, n.y) * step(d, cameraFar * 0.9);
     float bare = heated * onGround * step(length(max(abs(wp.xz) - field.xy, 0.0)), field.z);
     if (snowCover > 0.0 && !noCover && up > 0.0) {
+      if (lineSwept.y > 0.0) {
+        vec2 a = abs(wp.xz);
+        vec2 r = field.xy - a; // Abstand zur Tor- und Seitenlinie
+        float ld = min(min(abs(r.x), abs(r.y)), min(a.x, abs(length(a) - lineSwept.x)));
+        ld = min(ld, abs(max(r.x - lineBox.x, a.y - lineBox.y)));
+        ld = min(ld, length(vec2(r.x - lineSwept.z, a.y)));
+        if (lineBox.z > 0.0) ld = min(ld, abs(max(r.x - lineBox.z, a.y - lineBox.w)));
+        float wide = lineSwept.y * (0.75 + 0.5 * vnoise(wp.xz * 1.3));
+        bare = max(bare, onGround * step(ld, wide) * step(-lineSwept.y, min(r.x, r.y)));
+      }
       float amt = snowCover * mix(1.0, groundMisc.z, onGround) * (1.0 - bare);
       float cover = amt;
       #if WETFX == 1
@@ -550,6 +562,8 @@ export class PixelRenderer {
         floodAmount: { value: 0 },
         floodField: { value: 0 },
         field: { value: new THREE.Vector4(20, 12, 1.5, 7) },
+        lineBox: { value: new THREE.Vector4() },
+        lineSwept: { value: new THREE.Vector3() },
         floodColor: { value: new THREE.Vector3(...FLOOD.color) },
         floodNight: { value: new THREE.Vector3(...FLOOD.night) },
         pools: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector4()) },
@@ -691,6 +705,9 @@ export class PixelRenderer {
     u.snowCover.value = w.snow * 0.95;
     u.frost.value = w.frost;
     u.heated.value = w.heated ?? 0;
+    const l = w.lines;
+    u.lineSwept.value.set(l?.circle ?? 0, l?.strip ?? 0, l?.spot ?? 0);
+    if (l) u.lineBox.value.set(l.depth, l.box, l.goal?.depth ?? 0, l.goal?.halfWidth ?? 0);
     u.mist.value = w.fog;
     u.heatHaze.value = w.heat * (this.quality.heatHaze ?? 0);
     // Wolkenschatten: bei Sonne locker, bei Hitze wenige, bei Regen, Nebel, Schnee keine (bedeckt,

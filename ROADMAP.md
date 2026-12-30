@@ -1251,8 +1251,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
           aus der Entfernung niemand sah (`props.js` makeGoalFrame). Der Ball bleibt im Netz (`ball.js` catchInNet) statt bis zum Zaun zu fliegen.
        2. ✅ **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
           sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. Klarerer Regen übernommen (`LOOKS.rain`, Nutzer-OK 2026-12-30).
-       3. **Schnee: weiße Linien auf Weiß.** Echt wohl farbige oder
-          freigeräumte Linien und ein farbiger Ball, aber dazu fand sich keine Regelquelle (Suche 2026-12-30) – offen. (S)
+       3. **Schnee: weiße Linien auf Weiß.** Gebaut 2026-12-30, Schalter `SNOW_PLAY` in `weather.js` aus, wartet auf den Nutzer: Linien und
+          Elfmeterpunkt sind freigeräumt (Streifen rund 0,8 m, Spielwert), der Ball ist orange. Quellen: „bei Schnee farbige Bälle“
+          ([DFB-Durchführungsbestimmungen](https://www.dfb.de/fileadmin/_dfbdam/282942-Heft_05_Durchfuehrungsbestimmungen_20230201.pdf), § 36, gilt
+          ab der 3. Liga, für untere Ligen übernommen), und die Linien müssen deutlich zu sehen sein (Regel 1). Mit Rasenheizung bleibt alles, wie es ist.
        4. ✅ **Mastschatten eingeschaltet** (Nutzer-OK 2026-12-30, Schalter `MASTS` in render/lighting.js). **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
           Schatten je Figur von den Masten, heller Platz, dunkles Drumherum. (M)
        5. **Große leere Rasenflächen** (Großfeld, Stadion). Gebaut 2026-12-30, Schalter `THIN` in `textures.js` aus, wartet auf den Nutzer: dünnere,
@@ -1364,6 +1366,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     (Punkt 17), vierter Offizieller, Assistenten und Bildschirm des Videobeweises (Punkt 18).
     a. **Wer ab welcher Liga:** vorher recherchieren (Vorgaben der Verbände zu Ordnungsdienst, Sanitätsdienst und Medien), mit Quelle
        festhalten; wo es keine gibt, als Spielwert kennzeichnen.
+       **Quellen (2026-12-30):** mindestens acht Balljungen bei Bundesspielen ([DFB, § 36](https://www.dfb.de/fileadmin/_dfbdam/282942-Heft_05_Durchfuehrungsbestimmungen_20230201.pdf));
+       bei Verbandsspielen der Herren mindestens zwei Ordner mit Binde oder Leibchen ([Württemberg](https://www.wuerttfv.de/app/uploads/2023/10/2023-10-11-Sicherheit-im-Amateurfussball.pdf)),
+       darüber nach Zuschauern und Gefahr ([Oberliga Südwest](https://frv-suedwest.de/wp-content/uploads/2025/07/DUFUe-OL-2025-2026-Stand-07072025.pdf)); Fotografen
+       mit Leibchen hinter der ersten Bandenreihe ([Bundesliga-Medienrichtlinien 2026/27](https://www.scfreiburg.com/fileadmin/01_Content/02_PDFs/04_Verein/Presse/20260713_Durchfuehrungsbestimmungen-Medienrichtlinien-2026-2027-2026-07-01-Stand.pdf)).
+       Sanitätsdienst je nach Lage: Krankenwagen oder Sanitäter vor Ort, Zahl mit dem Rettungsdienst abgestimmt
+       ([FVM-Leitfaden 2025](https://www.fvm.de/fileadmin/FVM/XX_Downloads/Engagement/Soziales_Engagement/25_07_25_Leitfaden_Sicherheit_Amateurfussball.pdf), Abschnitt 9).
     b. **Ordner und Polizei:** Ordner mit Warnweste vor den Zuschauern, Blick zum Publikum; mehr davon bei Derbys und vollem Haus, Polizei nur bei
        brisanten Spielen in höheren Ligen. Greifen bei Vorfällen ein (Platzsturm, Pyrotechnik), wo es solche Vorfälle gibt.
     c. **Balljungen und Ballmädchen:** hinter den Toren und an den Linien, holen den Ball und reichen ihn beim Einwurf und Abstoß an. Erst nur

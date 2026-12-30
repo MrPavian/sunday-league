@@ -345,8 +345,8 @@ function wearPatches(p, pitch, k, colors, size) {
 // halbe Breite, bis zu der es am meisten trifft, als Anteil des Strafraums, clump m Größe der Flecken (Spielwerte).
 export const THIN = { on: false, box: 0.36, goal: 0.25, arena: 0.5, core: 0.6, clump: 1.7 };
 function thinBoxes(p, pitch, share) {
-  const { halfLength: hl } = pitch, box = pitch.penaltyBox?.halfWidth ?? Math.min(8, pitch.goalHalfWidth * 2.4 + 2), depth = pitch.penaltyBox?.depth ?? Math.min(8, hl * 0.3);
-  const ga = pitch.goalArea ?? { depth: depth * 0.33, halfWidth: box * 0.45 }, r = pitchRng(4711), size = 64, grid = Array.from({ length: size * size }, r);
+  const { halfLength: hl } = pitch, { box, depth, goal } = markings(pitch);
+  const ga = goal ?? { depth: depth * 0.33, halfWidth: box * 0.45 }, r = pitchRng(4711), size = 64, grid = Array.from({ length: size * size }, r);
   const at = (i, j) => grid[(j % size) * size + (i % size)], ease = (t) => t * t * (3 - 2 * t);
   const noise = (x, z) => {
     const i = Math.floor(x), j = Math.floor(z), u = ease(x - i), v = ease(z - j);
@@ -366,29 +366,32 @@ const pitchRng = (seed) => {
   return () => ((a = (a + 0x6d2b79f5) >>> 0), ((((a ^ (a >>> 15)) * (1 | a)) >>> 0) / 4294967296));
 };
 
+// Maße der gekreideten Linien: Strafraum, Torraum, Elfmeterpunkt, Mittelkreis. Plätze mit echten Maßen (Großfeld: pitch.penaltyBox, goalArea, centerCircle)
+// nehmen diese, sonst die Kleinfeld-Näherung.
+export function markings(pitch) {
+  const box = pitch.penaltyBox?.halfWidth ?? Math.min(8, pitch.goalHalfWidth * 2.4 + 2), depth = pitch.penaltyBox?.depth ?? Math.min(8, pitch.halfLength * 0.3);
+  return { box, depth, spot: pitch.penaltyBox ? pitch.penaltyDistance : depth + 1, circle: pitch.centerCircle ?? Math.min(5, pitch.halfWidth * 0.3), goal: pitch.goalArea ?? null };
+}
+
 // Kreidelinien eines Kleinfelds; worn = Farbe für den ausgetretenen Torraum.
 function drawPitchLines(p, pitch, worn) {
   const chalk = [236, 232, 222];
   const fade = 1 - 0.8 * (pitch.fade ?? 0); // Linien verblassen, wenn die Kreide lange nicht nachgezogen wurde (platz.js); 0 = wie immer
   const { halfLength: hl, halfWidth: hw } = pitch;
   const t = Math.max(2, Math.round(0.15 * p.tpm)); // ≈ 15 cm breit, mindestens 2 Texel (bei 12 Texel/m wie bisher 3)
-  // Plätze mit echten Maßen (Großfeld: pitch.penaltyBox, goalArea, centerCircle) zeichnen diese, sonst die Kleinfeld-Näherung.
-  const box = pitch.penaltyBox?.halfWidth ?? Math.min(8, pitch.goalHalfWidth * 2.4 + 2);
-  const depth = pitch.penaltyBox?.depth ?? Math.min(8, hl * 0.3);
-  const spot = pitch.penaltyBox ? pitch.penaltyDistance : depth + 1;
+  const { box, depth, spot, circle, goal: ga } = markings(pitch);
   p.line(-hl, -hw, hl, -hw, chalk, 0.8 * fade, 0.03, t);
   p.line(-hl, hw, hl, hw, chalk, 0.8 * fade, 0.03, t);
   p.line(-hl, -hw, -hl, hw, chalk, 0.8 * fade, 0.03, t);
   p.line(hl, -hw, hl, hw, chalk, 0.8 * fade, 0.03, t);
   p.line(0, -hw, 0, hw, chalk, 0.75 * fade, 0.03, t);
-  p.circle(0, 0, pitch.centerCircle ?? Math.min(5, hw * 0.3), chalk, 0.75 * fade);
+  p.circle(0, 0, circle, chalk, 0.75 * fade);
   for (const s of [-1, 1]) {
     const x = s * hl;
     p.line(x, -box, x - s * depth, -box, chalk, 0.75 * fade, 0.03, t);
     p.line(x, box, x - s * depth, box, chalk, 0.75 * fade, 0.03, t);
     p.line(x - s * depth, -box, x - s * depth, box, chalk, 0.75 * fade, 0.03, t);
     p.blob(x - s * spot, 0, 0.12, chalk, 0.9 * fade, 1);
-    const ga = pitch.goalArea;
     if (ga) {
       p.line(x, -ga.halfWidth, x - s * ga.depth, -ga.halfWidth, chalk, 0.75 * fade, 0.03, t);
       p.line(x, ga.halfWidth, x - s * ga.depth, ga.halfWidth, chalk, 0.75 * fade, 0.03, t);
