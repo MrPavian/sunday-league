@@ -1259,7 +1259,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        6. ✅ **Dünne Linien rissen** auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt): in der Tiefe zwei
           Bodenpunkte stärker gezeichnet (`textures.js` painter, deep), 2026-12-30.
        7. **Kleine Plätze:** ✅ Parkplatz am Abend mit schwarzen Flecken (Flicken an den 2026-11-04 aufgehellten Asphalt angepasst, 2026-12-30).
-          ✅ Asche war sehr kräftig orange, jetzt matteres Rotbraun (Nutzer-OK 2026-12-30).
+          ✅ Asche war sehr kräftig orange, jetzt matteres Rotbraun (Nutzer-OK 2026-12-30): nur die Asche (`textures.js` ash), nicht das ganze Bild.
           ✅ Parkplatz: Randsteine vor den Parkbuchten, wo der Ball abprallt, und jede Bucht besetzt (Nutzerfund 2026-12-30).
        Halle und Hinterhof sehen schon gut aus.
     b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
