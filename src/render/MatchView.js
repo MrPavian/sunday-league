@@ -70,7 +70,7 @@ import { Effects } from './Effects.js';
 import { IncidentView } from './IncidentView.js';
 import { WAY_OUT } from '../sim/shelter.js';
 import { MASTS } from './lighting.js';
-import { WeatherFx } from './weather.js';
+import { SNOW_PLAY, WeatherFx } from './weather.js';
 
 // Wiederverwendete Animations-Optionen (keine Objekte pro Figur und Bild).
 const ANIM = {};
@@ -998,13 +998,15 @@ export class MatchView {
   // klebende Stellen), dazu ein leichter Materialfaktor je Team-Atlas. Glanz an Kanten: Post-Shader.
   syncWetLook() {
     const w = Math.round(Math.min(1, this.weather.state.wet) * 20) / 20;
-    if (w === this.wetLook) return;
-    this.wetLook = w;
+    const snowy = this.weather.state.snow > 0.3;
+    if (w === this.wetLook && snowy === this.snowLook) return;
+    (this.wetLook = w), (this.snowLook = snowy);
     for (const a of this.atlases.values()) a.material?.color.setScalar(1 - 0.06 * w); // der Rest steckt im Atlas (setKitWet)
     this.referee?.mesh?.material.color.setScalar(1 - 0.12 * w);
-    // Ball: nass etwas dunkler, im Schnee etwas heller (hebt sich vom Weiß durch seine Kante ab).
-    const snow = this.weather.state.snow > 0.3 && !this.weather.state.heated ? 0.06 : 0;
-    this.ball.material.color.setScalar(1 - 0.12 * w + snow);
+    // Ball: nass etwas dunkler, im Schnee farbig (weather.js SNOW_PLAY), sonst etwas heller (hebt sich vom Weiß durch seine Kante ab).
+    const snow = snowy && !this.weather.state.heated;
+    if (snow && SNOW_PLAY.on) this.ball.material.color.setRGB(...SNOW_PLAY.ball);
+    else this.ball.material.color.setScalar(1 - 0.12 * w + (snow ? 0.06 : 0));
   }
 
   // Kontaktschatten: ein gerasterter Fleck unter jeder Figur, alle in einem Draw Call.

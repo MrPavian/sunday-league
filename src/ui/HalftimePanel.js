@@ -14,6 +14,11 @@ export class HalftimePanel {
       const b = e.target.closest('[data-action]');
       if (!b || !this.match || performance.now() - (this.openedAt ?? 0) < 350) return;
       const a = b.dataset.action;
+      if (a === 'stand') {
+        this.said = this.stand.pick(b.dataset.id);
+        this.render();
+        return;
+      }
       if (a === 'plan') this.h.onPlan?.();
       else if (a === 'sub') this.h.onSub?.();
       else if (a === 'go') this.close();
@@ -43,6 +48,14 @@ export class HalftimePanel {
     this.render();
   }
 
+  // Präsident auf der Tribüne: Pause mit einer kleinen Entscheidung (career/stand.js), ohne Eingriff ins Spiel.
+  // stand = { options: [{ id, label, note, off }], pick(id) → Satz }
+  openStand(match, team, stand) {
+    this.stand = stand;
+    this.said = null;
+    this.open(match, team, {});
+  }
+
   // Nach Plan-Blatt oder Wechseltafel wieder zeigen (mit aktuellem Stand).
   reopen() {
     if (!this.match) return;
@@ -60,6 +73,7 @@ export class HalftimePanel {
     const done = this.h?.onClose;
     this.match = null;
     this.h = null;
+    this.stand = null;
     done?.();
   }
 
@@ -77,11 +91,23 @@ export class HalftimePanel {
     return `<section class="talk"><h4>${tr('Kabinenansprache', 'Team talk')}</h4><p class="t-2">${tr('Nervöse brauchen Ruhe, Kämpfer eine laute Ansage, ein Lob tut jedem gut.', 'Nervy players need calm, battlers a loud word, praise does everyone good.')}</p><div class="ui-row"><button data-action="talk" data-kind="calm">${tr('Ruhig reden', 'Talk calmly')}</button><button data-action="talk" data-kind="loud">${tr('Laut werden', 'Raise your voice')}</button>${praise}</div></section>`;
   }
 
+  renderStand(a, b) {
+    const t = this.match.teams;
+    const team = this.team;
+    this.root.innerHTML = `
+      <div class="half-panel" role="dialog" aria-label="${tr('Halbzeit', 'Half-time')}">
+        <header><small>${tr('Halbzeit auf der Tribüne', 'Half-time in the stand')}</small><h2>${esc(t[team].short ?? t[team].name)} ${a}:${b} ${esc(t[1 - team].short ?? t[1 - team].name)}</h2></header>
+        ${this.said ? `<p class="hint-line">${esc(this.said)}</p>` : `<section class="talk"><h4>${tr('Was machst du in der Pause?', 'What do you do at half-time?')}</h4><div class="stand-asks">${this.stand.options.map((o) => `<button data-action="stand" data-id="${o.id}" ${o.off ? 'disabled' : ''}>${esc(o.label)}${o.note ? `<small>${esc(o.note)}</small>` : ''}</button>`).join('')}</div></section>`}
+        <footer><button class="primary" data-action="go">${tr('Zurück zum Spiel', 'Back to the game')}${kbd('Enter')}</button></footer>
+      </div>`;
+  }
+
   render() {
     const m = this.match;
     const team = this.team;
-    const r = report(m, team, 1);
     const [a, b] = [m.score[team], m.score[1 - team]];
+    if (this.stand) return this.renderStand(a, b);
+    const r = report(m, team, 1);
     const list = (items, cls, empty) => (items.length ? items.map((t) => `<li class="${cls}">${esc(t)}</li>`).join('') : `<li class="none">${empty}</li>`);
     const hint = matchupHint(m, team);
     const decisions = (m.feed?.followUps ?? []).filter((f) => f.label).map((f) => `<li class="${f.result === 'better' ? 'good' : f.result === 'worse' ? 'bad' : 'none'}">${matchMinute(m, f.decidedAt)}' ${quote(esc(f.label))} – ${f.result === 'better' ? tr('hat gewirkt', 'worked') : f.result === 'worse' ? tr('hat nicht gereicht', 'wasn\'t enough') : tr('noch offen', 'too early to tell')}</li>`).join('');

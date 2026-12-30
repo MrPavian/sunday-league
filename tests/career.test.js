@@ -318,7 +318,11 @@ describe('club finances', () => {
     const { FINES, START_CASH } = await import('../src/career/finances.js');
     const c = createCareer({ seed: 80 });
     expect(c.cash).toBe(START_CASH);
-    expect(c.offers.length).toBe(6); // je 2 für Trikot, Bande und Spielball
+    // Für die Brust melden sich zwei, für Bande und Spielball höchstens einer von selbst; den Rest sucht der Verein (sponsormeet.js).
+    const asks = (slot) => c.offers.filter((o) => o.slot === slot).length;
+    expect(asks('trikot')).toBe(2);
+    expect(asks('bande')).toBeLessThanOrEqual(1);
+    expect(asks('ball')).toBeLessThanOrEqual(1);
     expect(FINES.find((f) => f.id === 'whiff').amount).toBe(1);
   });
 

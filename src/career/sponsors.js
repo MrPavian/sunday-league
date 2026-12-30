@@ -15,6 +15,8 @@ import { isBanned } from './suspensions.js';
 import { chronicle } from './sagas.js';
 import { GROUND_IDS, hasFacility, sponsorMul, standStage } from './facilities.js';
 import { BRANCHEN, newWish, WISH_PENALTY, WISHES, wishCost, wishLabel } from './sponsorwish.js';
+import { MEET } from './sponsormeet.js';
+import { TALK } from './sponsortalk.js';
 
 export { BRANCHEN, WISHES, wishCost, wishLabel };
 
@@ -173,7 +175,7 @@ export function adjustRel(s, d) {
   if (s) s.rel = Math.max(0, Math.min(100, Math.round((s.rel ?? 50) + d)));
 }
 
-function makeOffer(rng, sp, slot, level, extra = {}) {
+export function makeOffer(rng, sp, slot, level, extra = {}) {
   const goal = rng.pick(GOALS);
   const n = rng.int(goal.n[0], goal.n[1]);
   const scale = level > 4 ? Math.round(6 * upperScale(level)) : level > 3 ? 4 : level > 2 ? 3 : level > 1 ? 2 : 1;
@@ -237,6 +239,7 @@ export function termWilling(career, o, term, i = 0) {
 export function makeOffers(career, level) {
   const rng = createRng(career.seed + career.season * 31 + 5);
   career.offersSeason = career.season;
+  career.missedEvenings = 0;
   normalizeSponsors(career);
   const taken = new Set(career.sponsors.map((s) => s.slot));
   const renewals = (career.renewals ?? []).filter((r) => !taken.has(r.slot));
@@ -248,7 +251,8 @@ export function makeOffers(career, level) {
   const offers = [...renewals];
   for (const slot of slotsFor(level)) {
     if (taken.has(slot)) continue;
-    const n = renewals.some((r) => r.slot === slot) ? 1 : 2;
+    let n = renewals.some((r) => r.slot === slot) ? 1 : 2;
+    if (MEET.on && slot !== 'trikot') n = rng.next() < MEET.unasked ? 1 : 0; // für die kleineren Flächen sucht der Verein selbst (sponsormeet.js)
     for (let k = 0; k < n; k++) {
       const open = sponsorsFor(level).filter((s) => !used.has(s.id) && !(shut.has(s.branche) && !career.sponsors.some((x) => x.id === s.id)));
       // Reicht der Pool nicht (lange Karriere, viele Sperren), dürfen auch Gesperrte wieder fragen – Plätze bleiben besetzbar.
@@ -276,9 +280,18 @@ export function acceptSponsor(career, i, term = 1) {
     career.sponsorNote = tr(`${bossOf(o)} schüttelt den Kopf: ${term} Jahre Bindung – das ist ihm zu lang. Ein Jahr geht.`, `${bossOf(o)} shakes his head: ${term} years is too long for him. One year is fine.`);
     return false;
   }
+  return signContract(career, o, { weekly: termWeekly(o, term), term });
+}
+
+// Liegt dieses Angebot gerade auf dem Tisch? Vor dem ersten Spieltag jedes, danach nur selbst gefundene Firmen (sponsormeet.js).
+export const onTable = (career, o) => !!o && (career.round === 0 || (!!o.hunted && o.until >= career.round));
+
+// Vertrag schließen: aus dem Angebot wird ein Sponsor. deal: Wochengeld, Laufzeit, dazu alles, was im Gespräch anders vereinbart wurde.
+export function signContract(career, o, { term, ...deal }) {
+  if (!onTable(career, o) || career.sponsors.some((s) => s.slot === o.slot)) return false;
   const def = sponsorDef(o.id) ?? o;
-  const { refused, ...rest } = o;
-  career.sponsors.push({ ...rest, weekly: termWeekly(o, term), term, left: term, branche: def.branche, wish: newWish(def, career.season), since: o.since ?? career.season });
+  const { refused, hunted, until, ...rest } = o;
+  career.sponsors.push({ ...rest, branche: def.branche, wish: newWish(def, career.season), since: o.since ?? career.season, ...deal, term, left: term });
   career.offers = career.offers.filter((x) => x.slot !== o.slot);
   career.sponsorNote = null;
   if (o.renew) chronicle(career, tr(`${o.name} verlängert als ${SLOTS[o.slot]} – ${o.seasons + 1}. Saison zusammen.`, `${o.name} renews as ${SLOTS[o.slot]} – season ${o.seasons + 1} together.`));
@@ -289,7 +302,7 @@ export function acceptSponsor(career, i, term = 1) {
 // Angebot ablehnen: weg, und der Sponsor fragt nächste Saison nicht gleich wieder (eine Runde Pause).
 export function declineOffer(career, i) {
   const o = career.offers[i];
-  if (!o || career.round !== 0) return false;
+  if (!onTable(career, o)) return false;
   career.offers = career.offers.filter((x) => x !== o);
   banSponsor(career, o.id, 2);
   career.sponsorNote = o.renew
@@ -346,9 +359,17 @@ export function fulfillWish(career, i) {
   s.wish.done = true;
   adjustRel(s, w.rel);
   adjustMood(career, w.mood);
+  if (TALK.on && w.evening) career.missedEvenings = (career.missedEvenings ?? 0) + 1; // teamtraining.js
   if (w.press) career.flags.pressWeeks = Math.max(career.flags.pressWeeks ?? 0, w.press);
   career.sponsorNote = tr(`${bossOf(s)} freut sich über: ${w.label}.`, `${bossOf(s)} is pleased about: ${w.label}.`);
   return true;
+}
+
+// Wie gut der Verein dasteht: Stimmung, letzte Platzierung, Stammkunde (Verhandlung hier und im Gespräch, sponsortalk.js).
+export function standing(career, o) {
+  const last = career.history?.at(-1);
+  const n = last?.table?.length ?? 8; // oben: die ersten zwei (große Liga: drei), unten: ab der Tabellenhälfte
+  return 0.5 * (career.mood ?? 0) + (last ? (last.pos <= Math.max(2, Math.round(n / 6)) ? 0.2 : last.pos > Math.max(4, n / 2) ? -0.15 : 0) : 0) + (o.renew ? 0.15 : 0);
 }
 
 // Nachverhandeln: Wer gut dasteht, bekommt mehr. Wer zu hoch pokert, verliert das Angebot.
@@ -356,10 +377,7 @@ export function negotiate(career, i) {
   const o = career.offers[i];
   if (!o || o.negotiated || career.round !== 0) return null;
   const rng = createRng((career.seed * 41 + career.season * 17 + i * 7 + o.id.length) >>> 0);
-  const last = career.history?.at(-1);
-  const n = last?.table?.length ?? 8; // oben: die ersten zwei (große Liga: drei), unten: ab der Tabellenhälfte
-  const standing = 0.5 * (career.mood ?? 0) + (last ? (last.pos <= Math.max(2, Math.round(n / 6)) ? 0.2 : last.pos > Math.max(4, n / 2) ? -0.15 : 0) : 0) + (o.renew ? 0.15 : 0);
-  const p = Math.max(0.1, Math.min(0.85, TRAITS[o.trait].haggle + standing));
+  const p = Math.max(0.1, Math.min(0.85, TRAITS[o.trait].haggle + standing(career, o)));
   const boss = bossOf(o);
   o.negotiated = true;
   const run = outcome([
@@ -384,6 +402,7 @@ export function negotiate(career, i) {
 // Jede Woche: Geld (wer verärgert ist, zahlt schleppend) und ein wachsames Auge aufs Ergebnis.
 export function paySponsors(career) {
   normalizeSponsors(career);
+  career.sponsorNote = null; // die Nachricht der Woche ist gelesen
   const nagRound = Math.floor((career.fixtures?.length ?? 10) * 0.6);
   for (const s of career.sponsors) {
     // Mitten in der Saison erinnert er an seinen Wunsch – wer ihn weiter ignoriert, verliert Wohlwollen.
@@ -482,6 +501,9 @@ export function goalStatus(career, goal) {
   return { cur, n: goal.n, pct, ok, text: goalProgress(career, goal) };
 }
 
+// Wunsch der nächsten Saison in einem laufenden Vertrag: Eine zugesagte Gegenleistung gilt jedes Jahr neu.
+const nextWish = (s, season) => (s.wish?.promised ? { ...newWish(s, season, s.wish.kind), promised: true, worth: s.wish.worth } : newWish(sponsorDef(s.id) ?? s, season));
+
 // Saisonende: Bonus, Wunsch-Bilanz; Mehrjahresverträge laufen weiter, wer zufrieden ist, bietet sonst die Verlängerung an.
 export function closeSponsors(career, summary) {
   career.renewals = [];
@@ -494,7 +516,13 @@ export function closeSponsors(career, summary) {
       book(career, `${tr('Bonus', 'Bonus')} ${s.name}: ${goalText(s.goal)}`, s.bonus);
       adjustRel(s, 15);
     } else adjustRel(s, -10);
-    if (s.wish && !s.wish.done) {
+    if (s.wish?.promised && !s.wish.done) {
+      // Im Vertrag zugesagt und nicht gehalten (sponsortalk.js): Er holt sich zurück, was er dafür draufgelegt hat.
+      const back = Math.round(s.wish.worth * (career.fixtures?.length ?? 10));
+      adjustRel(s, -2 * WISH_PENALTY);
+      if (back > 0) book(career, tr(`Rückzahlung an ${s.name}: ${wishLabel(s.wish)} zugesagt, nicht gehalten`, `Repayment to ${s.name}: ${wishLabel(s.wish)} promised, not delivered`), -back);
+      notes.push(tr(`${bossOf(s)} (${s.name}) ist sauer: ${wishLabel(s.wish)} – das stand im Vertrag. ${num(back)} € gehen zurück.`, `${bossOf(s)} (${s.name}) is angry: ${wishLabel(s.wish)} – that was in the contract. €${num(back)} go back.`));
+    } else if (s.wish && !s.wish.done) {
       adjustRel(s, -WISH_PENALTY);
       notes.push(tr(`${bossOf(s)} (${s.name}) hat nicht vergessen: ${wishLabel(s.wish)} – daraus wurde nichts.`, `${bossOf(s)} (${s.name}) has not forgotten: ${wishLabel(s.wish)} – nothing came of it.`));
     }
@@ -503,7 +531,7 @@ export function closeSponsors(career, summary) {
       const rng = createRng((career.seed + career.season * 17 + s.id.length) >>> 0);
       const fresh = makeOffer(rng, sponsorDef(s.id) ?? s, s.slot, career.level ?? 1);
       const { nagged, ...rest } = s;
-      keep.push({ ...rest, left: s.left - 1, seasons: (s.seasons ?? 0) + 1, goal: fresh.goal, bonus: fresh.bonus, wish: newWish(sponsorDef(s.id) ?? s, career.season + 1), pause: 0 });
+      keep.push({ ...rest, left: s.left - 1, seasons: (s.seasons ?? 0) + 1, goal: fresh.goal, bonus: fresh.bonus, wish: nextWish(s, career.season + 1), pause: 0 });
       continue;
     }
     const loyal = s.trait === 'treu' ? 10 : 0;

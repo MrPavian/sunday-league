@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCareer } from '../src/career/career.js';
+import { MEET } from '../src/career/sponsormeet.js';
 import { makeOffers, slotsFor, SPONSORS, sponsorsFor } from '../src/career/sponsors.js';
 
 describe('mehr Sponsoren', () => {
@@ -33,7 +34,10 @@ describe('mehr Sponsoren', () => {
     for (let seed = 1; seed <= 20; seed++) {
       const c = createCareer({ seed });
       c.level = 6;
+      const was = MEET.unasked;
+      MEET.unasked = 1; // hier fragt für jede Fläche sicher jemand von selbst an
       makeOffers(c, 6);
+      MEET.unasked = was;
       for (const slot of slotsFor(6)) expect(c.offers.some((o) => o.slot === slot), `${seed} ${slot}`).toBe(true);
       for (const o of c.offers.filter((x) => x.slot === 'trikot')) expect(o.from ?? 1, `${seed} ${o.id}`).toBeGreaterThanOrEqual(3);
     }

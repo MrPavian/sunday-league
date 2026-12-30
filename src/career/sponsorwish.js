@@ -44,13 +44,14 @@ export const BRANCHE_WISHES = {
 };
 
 // kind 'tat': der Trainer erfüllt den Wunsch selbst (Knopf im Tab Kasse), kostet cost × Wochenzahlung.
+// evening: kostet einen Trainingsabend (teamtraining.js trainingGrowth, nur mit Sponsorengespräch).
 // kind 'spiel': wird im Saisonverlauf gezählt (Heimsiege, Spiele ohne Gegentor, Spiele mit 3+ Toren), n = Zielzahl.
 export const WISHES = {
-  autogramm: { kind: 'tat', cost: 0, rel: 10, mood: 0.03, label: tr('Autogrammstunde im Laden', 'Autograph session in the shop'), act: tr('Autogrammstunde geben', 'Hold the autograph session') },
+  autogramm: { kind: 'tat', evening: true, cost: 0, rel: 10, mood: 0.03, label: tr('Autogrammstunde im Laden', 'Autograph session in the shop'), act: tr('Autogrammstunde geben', 'Hold the autograph session') },
   foto: { kind: 'tat', cost: 0, rel: 8, mood: 0.02, press: 2, label: tr('Werbefoto der Mannschaft', 'Team advertising photo'), act: tr('Foto machen lassen', 'Pose for the photo') },
   bus: { kind: 'tat', cost: 1, rel: 10, mood: 0.02, label: tr('Logo-Aufkleber am Vereinsbus', 'Logo sticker on the club bus'), act: tr('Aufkleber anbringen', 'Put the sticker on') },
   wurst: { kind: 'tat', cost: 2, rel: 14, mood: 0.03, label: tr('Bratwurst-Rabatt für die Kundschaft am Vereinsgrill', 'Bratwurst discount at the club grill'), act: tr('Rabattaktion starten', 'Start the discount') },
-  camp: { kind: 'tat', cost: 4, rel: 20, mood: 0.06, label: tr('Jugendcamp unter dem Namen des Sponsors', 'Youth camp under the sponsor\'s name'), act: tr('Jugendcamp ausrichten', 'Run the youth camp') },
+  camp: { kind: 'tat', evening: true, cost: 4, rel: 20, mood: 0.06, label: tr('Jugendcamp unter dem Namen des Sponsors', 'Youth camp under the sponsor\'s name'), act: tr('Jugendcamp ausrichten', 'Run the youth camp') },
   heim: { kind: 'spiel', n: [2, 3], rel: 10, mood: 0.04, label: (n) => tr(`${n} Heimsiege – danach gibt es das Siegesessen`, `${n} home wins – the victory meal follows`) },
   nullzu: { kind: 'spiel', n: [2, 3], rel: 10, mood: 0.03, label: (n) => tr(`${n} Spiele ohne Gegentor`, `${n} clean sheets`) },
   tore3: { kind: 'spiel', n: [2, 3], rel: 10, mood: 0.03, label: (n) => tr(`${n} Spiele mit mindestens 3 eigenen Toren`, `${n} games with at least 3 goals`) },
@@ -69,9 +70,8 @@ export function wishKindFor(def, season) {
   return list[(hash(def?.id) + (season ?? 1)) % list.length];
 }
 
-// Ein frischer Wunsch für den Vertragsdatensatz: { kind, n, count, done }.
-export function newWish(def, season) {
-  const kind = wishKindFor(def, season);
+// Ein frischer Wunsch für den Vertragsdatensatz: { kind, n, count, done }. kind: ein bestimmter (zugesagte Gegenleistung, sponsortalk.js).
+export function newWish(def, season, kind = wishKindFor(def, season)) {
   const w = WISHES[kind];
   const n = w.n ? w.n[(hash(def?.id) + (season ?? 1) * 3) % w.n.length] : 0;
   return { kind, n, count: 0, done: false };

@@ -40,8 +40,8 @@ export function startSetPiece(m, { type, team, spot = { x: 0, z: 0 }, takerId = 
       p.pos.x = p.home.x;
       p.pos.z = p.home.z;
       p.facing = { x: attackDir(m, p.team), z: 0 };
-      p.state = 'normal';
-      p.stateTimer = 0;
+      if (!was) p.state = 'normal'; // wer nach dem Jubel noch liegt, steht erst auf (lineup.js)
+      if (!was) p.stateTimer = 0;
       p.complainNext = null;
       p.mood = null;
     }

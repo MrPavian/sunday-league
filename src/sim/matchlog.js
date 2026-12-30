@@ -31,7 +31,7 @@ const zone = (m, team, pos) => {
 };
 
 function openPossession(m, log, team, how) {
-  const z = zone(m, team, m.ball.pos);
+  const L = m.setPiece?.lineup, z = zone(m, team, L && !L.done ? L.spot : m.ball.pos); // Standard: dort, wo ausgeführt wird, auch wenn der Ball noch hinrollt
   if (log.cur) log.cur.end = m.time;
   log.cur = { team, start: m.time, end: null, how, startThird: z.third, startLane: z.lane, passes: 0, maxAdv: z.adv, entryLane: null, box: false, shots: 0, goal: false, half: m.half };
   log.poss.push(log.cur);

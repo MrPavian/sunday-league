@@ -19,6 +19,7 @@ import { hairIndex, personIdentity, skinIndex } from '../data/origins.js';
 import { STYLE_IDS, STYLES, systemsFor } from '../sim/tactics.js';
 import { goalName, GOALS, targetPos } from './board.js';
 import { humanClub, maxSquad, nudge, playerOf, recruit, seasonOver } from './career.js';
+import { growthOf } from './desk.js'; // Haushalt und Schreibtisch
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
 import { coachPlaying, hangUpBoots, legacy } from './legacy.js';
@@ -30,7 +31,7 @@ import { promoteProspect } from './youth.js';
 export { isPresident };
 
 // Wochenlohn je Liga-Stufe (Spielwert), skaliert mit dem Ruf des Trainers.
-const SALARY_BASE = [0, 12, 20, 30, 42, 56, 87, 118, 148, 547, 3848, 11554, 15796]; // Stufen 6–12: 56 × upperScale (finances.js), hergeleitet
+export const SALARY_BASE = [0, 12, 20, 30, 42, 56, 87, 118, 148, 547, 3848, 11554, 15796]; // Stufen 6–12: 56 × upperScale (finances.js), hergeleitet
 export const SEVERANCE_WEEKS = 6; // Abfindung bei Entlassung: sechs Wochenlöhne (Spielwert)
 export const HIRE_FEE_WEEKS = 2; // Handgeld ab der zweiten Einstellung: zwei Wochenlöhne (Spielwert)
 const PERSONAS = ['stratege', 'oldschool', 'grossmaul', 'kumpeltyp', 'ballbesitz']; // wie bei den Trainern der Gegner (opponents.js)
@@ -252,7 +253,7 @@ export function appointCoach(c, cand) {
   return { ok: true, hired: c.hired, first };
 }
 
-function releaseHired(c, why) {
+export function releaseHired(c, why) {
   const h = c.hired;
   if (!h) return null;
   const L = legacy(c);
@@ -346,7 +347,7 @@ export function presidentSeasonEnd(c, pos) {
 }
 
 // Faktor auf die Entwicklung der Spieler (career.js, developPlayers): ein guter Trainer holt etwas mehr heraus.
-export const hiredGrowth = (c) => (isPresident(c) && c.hired ? 1 + (c.hired.quality - 0.5) * 0.3 : 1);
+export const hiredGrowth = (c) => (isPresident(c) && c.hired ? 1 + (c.hired.quality - 0.5) * 0.3 : 1) * growthOf(c, 'team');
 
 // Der Trainer macht seine Wochenarbeit (nach startWeek): Taktik, Zusagen, Neuzugänge, Talente aus der Jugend.
 // Nutzt dafür eigene Aktionen, die dem Präsidenten nichts wegnehmen.

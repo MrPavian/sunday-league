@@ -70,6 +70,7 @@ describe('Sponsoring auf Englisch', () => {
     const notes = [];
     for (let seed = 1; seed < 60; seed++) {
       const c = m.career.createCareer({ seed });
+      const spare = { ...c.offers.at(-1) }; // nach dem Unterschreiben ist vielleicht kein Angebot mehr da
       m.sponsors.acceptSponsor(c, 0, 3);
       notes.push(c.sponsorNote);
       if (c.sponsors.length) {
@@ -80,7 +81,7 @@ describe('Sponsoring auf Englisch', () => {
         notes.push(c.sponsorNote, c.saga.chronicle.at(-1)?.text);
       } else m.sponsors.declineOffer(c, 0), notes.push(c.sponsorNote);
       c.round = Math.floor(c.fixtures.length * 0.6);
-      c.sponsors.push({ ...c.offers[0], wish: { kind: 'bus', n: 0, count: 0, done: false }, rel: 50, left: 1, term: 1 });
+      c.sponsors.push({ ...spare, wish: { kind: 'bus', n: 0, count: 0, done: false }, rel: 50, left: 1, term: 1 });
       m.sponsors.paySponsors(c);
       notes.push(c.week.chat.at(-1)?.text);
       notes.push(...m.sponsors.closeSponsors(c, { wins: 0, goals: 0, rank: 9, cards: 99 }));

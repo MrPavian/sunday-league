@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { GROUND, puddleLayout, WeatherFx } from '../src/render/weather.js';
+import { GROUND, puddleLayout, SNOW_PLAY, WeatherFx } from '../src/render/weather.js';
 import { Effects, SPLASH_MAX } from '../src/render/Effects.js';
 import { VENUES } from '../src/render/lighting.js';
 import { QUALITY, setCurrentQuality } from '../src/render/quality.js';
@@ -20,6 +20,20 @@ const run = (fx, m, seconds) => {
 };
 
 describe('Wetter 2.0 – nur Darstellung', () => {
+  it('Schnee: Linien nur auf Plätzen mit Kreidelinien freigeräumt, nur mit Schalter', () => {
+    const lines = (venue) => new WeatherFx(new THREE.Group(), match(venue, 'snow')).state.lines, was = SNOW_PLAY.on;
+    try {
+      SNOW_PLAY.on = false;
+      expect(lines('grossfeld')).toBeNull();
+      SNOW_PLAY.on = true;
+      expect(lines('grossfeld')).toMatchObject({ depth: 16.5, box: 20.16, circle: 9.15, spot: 11, strip: SNOW_PLAY.strip });
+      expect(lines('ascheplatz').goal).toBeNull(); // Kleinfeld ohne Torraum
+      for (const v of ['park', 'parkplatz', 'hinterhof', 'halle']) expect(lines(v), v).toBeNull();
+    } finally {
+      SNOW_PLAY.on = was;
+    }
+  });
+
   it('jeder Spielort hat ein Wetterprofil und einen bekannten Untergrund; die Halle bleibt trocken', () => {
     for (const [id, v] of Object.entries(VENUES)) {
       expect(GROUND[v.surface], id).toBeTruthy();

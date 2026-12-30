@@ -21,8 +21,14 @@ import * as tickets from './tickets.js'; // Dauerkarten zur neuen Saison (nach d
 import * as coachrival from './coachrival.js'; // Trainer-Rivale (nach dem Vereinswechsel: Die neue Liga steht)
 import * as numbers from './numbers.js'; // feste Rückennummern
 import * as goalofmonth from './goalofmonth.js'; // Tor des Monats im Kreisblatt
+import * as sponsormeet from './sponsormeet.js'; // Termine mit Sponsoren
+import * as desk from './desk.js'; // Schreibtisch des Präsidenten
+import * as clubbudget from './clubbudget.js'; // Haushaltsplan
+import * as coachtalk from './coachtalk.js'; // Gespräch mit dem Trainer
+import * as assembly from './assembly.js'; // Mitgliederversammlung
+import * as stand from './stand.js'; // Gäste auf der Tribüne
 import * as investor from './investor.js'; // Retortenclub (nach dem Vereinswechsel: Die neue Liga steht)
-export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor];
+export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand];
 
 export function runHooks(name, career, ...args) {
   for (const f of FEATURES) f[name]?.(career, ...args);

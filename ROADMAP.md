@@ -1251,11 +1251,16 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
           aus der Entfernung niemand sah (`props.js` makeGoalFrame). Der Ball bleibt im Netz (`ball.js` catchInNet) statt bis zum Zaun zu fliegen.
        2. ✅ **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
           sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. Klarerer Regen übernommen (`LOOKS.rain`, Nutzer-OK 2026-12-30).
-       3. **Schnee: weiße Linien auf Weiß.** Echt wohl farbige oder
-          freigeräumte Linien und ein farbiger Ball, aber dazu fand sich keine Regelquelle (Suche 2026-12-30) – offen. (S)
+       3. ✅ **Schnee: weiße Linien auf Weiß.** Eingeschaltet (Nutzer-OK 2026-12-30, Schalter `SNOW_PLAY` in `weather.js`): Linien und
+          Elfmeterpunkt sind freigeräumt (Streifen rund 0,8 m, Spielwert), der Ball ist orange. Quellen: „bei Schnee farbige Bälle“
+          ([DFB-Durchführungsbestimmungen](https://www.dfb.de/fileadmin/_dfbdam/282942-Heft_05_Durchfuehrungsbestimmungen_20230201.pdf), § 36, gilt
+          ab der 3. Liga, für untere Ligen übernommen), und die Linien müssen deutlich zu sehen sein (Regel 1). Mit Rasenheizung bleibt alles, wie es ist.
        4. ✅ **Mastschatten eingeschaltet** (Nutzer-OK 2026-12-30, Schalter `MASTS` in render/lighting.js). **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
           Schatten je Figur von den Masten, heller Platz, dunkles Drumherum. (M)
-       5. **Große leere Rasenflächen** (Großfeld, Stadion): außer vor den Toren keine Abnutzung; Mittelkreis, Elfmeterpunkt und Laufwege. (S)
+       5. ✅ **Große leere Rasenflächen** (Großfeld, Stadion). Eingeschaltet (Nutzer-OK 2026-12-30, Schalter `THIN` in `textures.js`): dünnere,
+          stumpfe Flecken im Strafraum und weniger im Torraum, im Stadion halb so viele. Grundlage ist eine Messung über zehn Jahre
+          ([Scientific Reports 2023](https://www.nature.com/articles/s41598-023-42562-8), Dichte im Herbst): Strafraum 3,98, Torraum 4,69,
+          Vergleichsfläche 6,26, übriges Feld 6,20, Mitte 6,90. Mittelkreis und Laufwege bleiben deshalb, wie sie sind.
        6. ✅ **Dünne Linien rissen** auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt): in der Tiefe zwei
           Bodenpunkte stärker gezeichnet (`textures.js` painter, deep), 2026-12-30.
        7. **Kleine Plätze:** ✅ Parkplatz am Abend mit schwarzen Flecken (Flicken an den 2026-11-04 aufgehellten Asphalt angepasst, 2026-12-30).
@@ -1361,6 +1366,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     (Punkt 17), vierter Offizieller, Assistenten und Bildschirm des Videobeweises (Punkt 18).
     a. **Wer ab welcher Liga:** vorher recherchieren (Vorgaben der Verbände zu Ordnungsdienst, Sanitätsdienst und Medien), mit Quelle
        festhalten; wo es keine gibt, als Spielwert kennzeichnen.
+       **Quellen (2026-12-30):** mindestens acht Balljungen bei Bundesspielen ([DFB, § 36](https://www.dfb.de/fileadmin/_dfbdam/282942-Heft_05_Durchfuehrungsbestimmungen_20230201.pdf));
+       bei Verbandsspielen der Herren mindestens zwei Ordner mit Binde oder Leibchen ([Württemberg](https://www.wuerttfv.de/app/uploads/2023/10/2023-10-11-Sicherheit-im-Amateurfussball.pdf)),
+       darüber nach Zuschauern und Gefahr ([Oberliga Südwest](https://frv-suedwest.de/wp-content/uploads/2025/07/DUFUe-OL-2025-2026-Stand-07072025.pdf)); Fotografen
+       mit Leibchen hinter der ersten Bandenreihe ([Bundesliga-Medienrichtlinien 2026/27](https://www.scfreiburg.com/fileadmin/01_Content/02_PDFs/04_Verein/Presse/20260713_Durchfuehrungsbestimmungen-Medienrichtlinien-2026-2027-2026-07-01-Stand.pdf)).
+       Sanitätsdienst je nach Lage: Krankenwagen oder Sanitäter vor Ort, Zahl mit dem Rettungsdienst abgestimmt
+       ([FVM-Leitfaden 2025](https://www.fvm.de/fileadmin/FVM/XX_Downloads/Engagement/Soziales_Engagement/25_07_25_Leitfaden_Sicherheit_Amateurfussball.pdf), Abschnitt 9).
     b. **Ordner und Polizei:** Ordner mit Warnweste vor den Zuschauern, Blick zum Publikum; mehr davon bei Derbys und vollem Haus, Polizei nur bei
        brisanten Spielen in höheren Ligen. Greifen bei Vorfällen ein (Platzsturm, Pyrotechnik), wo es solche Vorfälle gibt.
     c. **Balljungen und Ballmädchen:** hinter den Toren und an den Linien, holen den Ball und reichen ihn beim Einwurf und Abstoß an. Erst nur
@@ -1410,6 +1421,17 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     c. **Entscheidungen mit Preis:** Gegenleistungen kosten Training, Ruhe oder Ansehen; manche Firma passt nicht zu den Fans; Konkurrenz am Ort.
     d. **Beziehung über Jahre:** Einladung zum Spiel, Sponsorenabend, Reaktion auf Ergebnisse, Empfehlung an andere Firmen.
     Einnahmen insgesamt wie heute (vorher und nachher je Liga messen), alle Zahlen Spielwerte.
+    **Stand 2026-12-30: a bis d gebaut und eingeschaltet, Nutzer-OK** (`TALK` in `sponsortalk.js`, `MEET` in `sponsormeet.js`, Oberfläche
+    `ui/clubhouse/sponsortalk.js`):
+    - Gespräch: zwei Argumente mit Belegen aus dem Verein (Stimmung, Platzierung, Zuschauer, gemeinsame Jahre), dann Vorschläge über Geld, Bonus,
+      Laufzeit, feste Zusage und Konkurrenzschutz. Geduld sichtbar; wer überzieht, hört das letzte Wort oder verliert ihn.
+    - Termine: drei vor dem ersten Spieltag, danach einer je Woche. Wege: Klinken putzen, Kneipe, ein Spieler mit passendem Beruf,
+      Vereinslegende, Empfehlung eines zufriedenen Sponsors; oder Besuch und Einladung zum Heimspiel. Für kleinere Flächen meldet sich nur
+      noch in 7 von 10 Fällen von selbst jemand.
+    - Preis: Autogrammstunde und Jugendcamp kosten einen Trainingsabend (Entwicklung), gebrochene Zusagen Geld und Wohlwollen, eine Firma, die
+      auch beim Rivalen wirbt, die Stimmung, ein zweiter Sponsor aus derselben Branche das Wohlwollen des ersten.
+    - Gemessen über 5 Jahre in 6 Ligen (früher einfach annehmen = 100 %): früher immer nachverhandeln 127 %; neu nur annehmen 89 %, annehmen und
+      suchen 97 %, gut verhandeln und suchen 129 %.
 84. **Präsident: mehr zu tun** (L, Nutzerfrage 2026-12-30). Stand heute (`president.js`, `pressure.js`): Trainer wählen und entlassen, Saisonziel,
     Sponsoren, Ausbau, Kasse; während der Saison bleibt fast nur Zuschauen.
     a. **Schreibtisch:** jede Woche ein bis drei Anliegen mit Folgen (Platz, Jugend, Nachbarn, Verband, Kabine), die Zeit reicht nicht für alle.
@@ -1417,6 +1439,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     c. **Gespräch mit dem Trainer:** Lage, Wünsche nach Spielern freigeben oder ablehnen, Vertrag verlängern, Rückendeckung vor der Presse.
     d. **Mitgliederversammlung** einmal im Jahr: Versprechen, Abstimmung, Vorstandsämter besetzen.
     e. **Spieltag auf der Tribüne:** Gäste und Sponsoren neben sich, kurze Entscheidungen in der Pause, kein Eingriff in die Taktik.
+    Stand 2026-12-30: a bis e gebaut und eingeschaltet (Nutzer-OK, Schalter `DESK` in `career/desk.js`).
+    - Zwei freie Abende je Woche (hergeleitet: Vorsitzende geben 40,4 Stunden im Monat an, Sportentwicklungsbericht), drei mit einem
+      Organisationstalent als zweitem Vorsitz. 19 Anliegen, drei davon nur für Profivereine; liegen gebliebene haben Folgen.
+    - Haushalt: vier Töpfe (Training, Mannschaft, Jugend, Gelände), ein Nachtrag je Saison. Trainervertrag läuft aus, wenn niemand redet.
+      Versammlung bis zum dritten Spieltag, das Versprechen wird im nächsten Jahr geprüft. Pause auf der Tribüne im 3D-Spiel und im Liveticker.
+    - Gemessen (9 Karrieren × 2 Jahre, Liga 1, 3 und 5, gewürfelte Ergebnisse, gegen „aus“): alles liegen lassen kostet Stimmung
+      (0,25 → 0,05), Trainerlaune (−18) und Jugendentwicklung (−12 %). Großzügig: −20 bis −44 Trainer-Wochenlöhne im Jahr, Jugend +20 %,
+      Mannschaft +10 %. Sparsam: +10 bis +27 Wochenlöhne, Stimmung −0,3, Mannschaft −8 %. Alle Beträge und Wirkungen sind Spielwerte.
+    - Offen: Sponsoren als Gäste auf der Tribüne (heute lädt man sie in der Kasse ein, Punkt 83).
 85. **Aufstellen bei Standards** (M, Nutzerfund 2026-12-30: „Gleitende Spieler beim Einwurf; Freistöße sollten nicht direkt geschossen werden,
     sondern die Teams stellen sich dafür bereit“). ✅ Eingeschaltet (Nutzer-OK 2026-12-30), Schalter `LINEUP` (`sim/lineup.js`).
     - Bei Einwurf, Freistoß, Ecke, Abstoß und Elfmeter läuft jeder an seinen Platz, der Ball rollt zum Punkt, der Einwerfer hebt ihn auf; erst
@@ -1429,7 +1460,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     - Tests dafür angepasst (Nutzer-OK 2026-12-30), 20 Dateien: 12 warten das Aufstellen ab
       (`tests/aufgestellt.js`), 6 brauchen ein anderes Spiel, `abspiel` lässt weitergespielte Bälle weg, `gegendruck` nimmt zwei Spiele statt
       eins; dazu neue Vergleichsspiele (`golden`). Keine Schwelle gelockert, nur beim Hinlaufen zum Elfmeter gilt Sprinttempo (9 m/s).
-      Offen: Anstoß nach einem Tor stellt weiter alle sofort hin.
+    - **Nach einem Tor** (Stand 2026-12-30): alle traben zurück, der Ball rollt zum Anstoßpunkt, Schalter `LINEUP.goal` aus, wartet auf den
+      Nutzer. Vorher stand jeder mit einem Schlag an der Mittellinie (Sprung bis 79 m). Dauert je Tor etwa 11 s auf dem Großfeld (Wege bis
+      63 m, höchstens 7 m/s) und 6 s im Park; die Spieluhr steht dabei, am Ende steht jeder wie bisher.
 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
     Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten

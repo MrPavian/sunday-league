@@ -49,11 +49,11 @@ export const officeScreens = {
          ${canSetGoal(c) ? `<div class="goal-row" role="group" aria-label="${tr('Saisonziel', 'Season target')}">${Object.keys(GOALS).map((id) => `<button type="button" class="${g.type === id ? 'on' : ''}" data-action="presidentGoal" data-value="${id}" aria-pressed="${g.type === id}">${goalName(c, id)}</button>`).join('')}</div><small>${tr('Ein Ziel, das der Trainer verfehlt, drückt seine Laune.', 'A target the manager misses dents his morale.')}</small>` : `<small>${tr('Das Ziel steht bis zum Zwischenzeugnis fest.', 'The target is fixed from the half-term report on.')}</small>`}`
       : `<p class="empty">${tr('Zurzeit läuft kein Saisonziel.', 'No season target at the moment.')}</p>`;
     const log = legacy(c).hiredLog ?? [];
-    const why = { fired: tr('entlassen', 'sacked'), quit: tr('hingeworfen', 'quit'), unpaid: tr('nicht bezahlt', 'unpaid'), poached: tr('abgeworben', 'poached') };
+    const why = { fired: tr('entlassen', 'sacked'), quit: tr('hingeworfen', 'quit'), unpaid: tr('nicht bezahlt', 'unpaid'), poached: tr('abgeworben', 'poached'), expired: tr('Vertrag ausgelaufen', 'contract ran out') };
     return `<div class="office ui-stack">
       <p class="lead">${tr(`Du bist Präsident von ${esc(club.name)}. Du entscheidest über Geld, Ausbau, Sponsoren und Saisonziele – der Trainer über Aufstellung und Taktik. Die Spiele schaust du von der Tribüne oder im Liveticker.`, `You are president of ${esc(club.name)}. You decide on money, expansion, sponsors and season targets – the manager decides on line-up and tactics. You watch the games from the stand or on the live ticker.`)}</p>
       <h4>${tr('Trainer', 'Manager')}</h4>
-      ${coach}
+      ${coach}${this.coachTalkBlock()}
       <h4>${tr('Saisonziel', 'Season target')}</h4>
       ${goals}
       <h4>${tr('Geld und Ausbau', 'Money and expansion')}</h4>

@@ -10,6 +10,7 @@ import {
   SPONSOR_EVENTS, SPONSORS, sponsorResult, TERM_MUL, termChance, termWeekly, termWilling, venueExtras,
 } from '../src/career/sponsors.js';
 import { BRANCHEN, BRANCHE_WISHES, newWish, WISHES, wishCost } from '../src/career/sponsorwish.js';
+import { MEET } from '../src/career/sponsormeet.js';
 import { bandBoards } from '../src/render/venues/lawn.js';
 import { slotsFor } from '../src/career/sponsors.js';
 
@@ -19,6 +20,16 @@ const BASE = new Map();
 const fresh = (seed = 5) => {
   if (!BASE.has(seed)) BASE.set(seed, JSON.stringify(createCareer({ seed })));
   return JSON.parse(BASE.get(seed));
+};
+// Diese Prüfungen gelten dem Vorrat an Firmen: Hier fragt für jede Fläche sicher jemand von selbst an (sonst sponsormeet.js MEET.unasked).
+const everyoneAsks = (run) => {
+  const was = MEET.unasked;
+  MEET.unasked = 1;
+  try {
+    run();
+  } finally {
+    MEET.unasked = was;
+  }
 };
 const signAll = (c) => { for (let i = c.offers.length - 1; i >= 0; i--) acceptSponsor(c, i); };
 
@@ -47,7 +58,7 @@ describe('Sperrliste verjährt (Fehler: Pool schrumpfte über lange Karrieren)',
     for (let k = 0; k < 40; k++) {
       c.season += 1;
       c.round = 0;
-      makeOffers(c, c.level);
+      everyoneAsks(() => makeOffers(c, c.level));
       for (const slot of slotsFor(c.level)) expect(c.offers.some((o) => o.slot === slot), `Saison ${c.season} ${slot}`).toBe(true);
       signAll(c);
       expect(c.sponsors.length).toBe(slotsFor(c.level).length);
@@ -66,7 +77,7 @@ describe('Sperrliste verjährt (Fehler: Pool schrumpfte über lange Karrieren)',
     c.round = 0;
     c.offers = [];
     c.sponsorBans = SPONSORS.map((s) => ({ id: s.id, until: c.season + 50 }));
-    makeOffers(c, c.level);
+    everyoneAsks(() => makeOffers(c, c.level));
     for (const slot of slotsFor(c.level)) expect(c.offers.some((o) => o.slot === slot)).toBe(true);
   });
 });

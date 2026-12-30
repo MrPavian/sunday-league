@@ -1,0 +1,11 @@
+// Auswärtsspiel der Karriere bei allen Gegnern der ersten Liga: E2E_BASE=… node auswaerts73.mjs <Repo> <Ordner> <Nummern,…>
+const [repo, out, nr] = process.argv.slice(2); const lib = await import(`file://${repo}/scripts/e2e/lib.mjs`); const b = await lib.launch();
+await Promise.all(nr.split(',').map(async (k) => { const p = await lib.page(b, 'land', { query: '?notitle&debug' }); await lib.newCareer(p); await p.waitForTimeout(800);
+  const gegner = await p.evaluate((n) => { const key = 'sunday-league:career'; const c = JSON.parse(localStorage.getItem(key)); const me = c.clubs.find((x) => x.human).id; const week = c.fixtures[0]; const mine = week.find((f) => f.home === me || f.away === me);
+    const opp = c.clubs.filter((x) => !x.human)[n % (c.clubs.length - 1)]; const other = week.find((f) => f !== mine && (f.home === opp.id || f.away === opp.id)); const old = mine.home === me ? mine.away : mine.home;
+    if (other) { if (other.home === opp.id) other.home = old; else other.away = old; } mine.home = opp.id; mine.away = me; localStorage.setItem(key, JSON.stringify(c)); return { name: opp.name, venue: opp.venue }; }, Number(k)).catch((e) => ({ fehler: e.message.slice(0, 200) }));
+  await p.evaluate(() => { window.onbeforeunload = null; Storage.prototype.setItem = () => {}; }); await p.reload(); await p.waitForTimeout(1200); await lib.click(p, '.career [data-c="continue"]'); await p.waitForTimeout(1500);
+  const text = await p.evaluate(() => document.querySelector('.hub-opp')?.textContent + ' | ' + document.querySelector('.hub-match .t-2')?.textContent);
+  await lib.click(p, '[data-action="onCoach"]'); await p.waitForTimeout(9000); await p.evaluate(() => document.querySelector('.tutorial:not([hidden]) [data-tut="stop"]')?.click());
+  const look = await p.evaluate(() => { const s = globalThis.__sl; return { look: s?.pitch?.look ?? s?.look ?? null, keys: Object.keys(s ?? {}).join(' ').slice(0, 200), match: !!s?.match }; });
+  await p.waitForTimeout(6000); await p.screenshot({ path: `${out}/a-${k}.png` }); console.log(k, JSON.stringify(gegner), text, JSON.stringify(look), 'Fehler', p.errors.length, p.errors[0]?.slice(0, 120) ?? ''); await p.context().close(); })); await b.close();

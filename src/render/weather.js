@@ -4,6 +4,7 @@ import { gamePuddles, puddleLayout } from '../sim/ground.js';
 import { MOODS, moodOf, VENUES } from './lighting.js';
 import { toon } from './materials.js';
 import { currentQuality } from './quality.js';
+import { markings } from './textures.js';
 
 // Wetter 2.0 – nur Darstellung, das Spiel wird ausschließlich gelesen:
 //
@@ -29,6 +30,9 @@ export const GROUND = {
   concrete: { wetDark: 0.26, wetSat: 1.05, glint: 0.03, streak: 0.42, spots: 0.18, sky: 0.1, snow: 0.6, snowShade: [0.6, 0.63, 0.72], print: 0x4a4946 },
   wood: { wetDark: 0.1, wetSat: 1.08, glint: 0.008, streak: 0.3, spots: 0, sky: 0, snow: 0, snowShade: [0.6, 0.6, 0.6], print: 0x8a6a40 },
 };
+// Spielen im Schnee: Die Linien sind freigeräumt (strip m halbe Breite, etwa eine Schneeschippe, Spielwert) und der Ball ist farbig. Der DFB
+// verlangt „bei Schnee farbige Bälle“ (Durchführungsbestimmungen § 36), und die Linien müssen deutlich zu sehen sein (Regel 1).
+export const SNOW_PLAY = { on: true, strip: 0.4, ball: [1, 0.4, 0.06] };
 const SNOW_PRINT = 0x7c8899; // festgetretener Schnee: grau-bläulich, dunkler als die Decke
 
 // Aufbau/Abbau je Sekunde (Anteil von 0…1).
@@ -180,6 +184,9 @@ export class WeatherFx {
     this.windSign = h & 1 ? 1 : -1;
     // Umgebungszustand – von PixelRenderer, Effects und IncidentView gelesen.
     this.state = { weather: match.weather ?? null, wet: 0, wetTarget: 0, rain: 0, snow: 0, frost: 0, fog: 0, heat: 0, leaves: 0, windX: 0, windZ: 0, time: 0, ground: this.ground, groundId: this.groundId, indoor: this.indoor, splash: (q.splash ?? 1) * (this.profile.splash ?? 1) };
+    // Freigeräumte Linien (Post-Shader): nur auf Rasen und Asche mit gekreideten Linien.
+    const chalk = SNOW_PLAY.on && (v.surface === 'grass' || v.surface === 'ash') && (match.pitch.base ?? match.pitch.id) !== 'park';
+    this.state.lines = chalk ? { ...markings(match.pitch), strip: SNOW_PLAY.strip } : null;
     this.stats = { puddles: 0, puddleMax: 0, footprints: 0, footprintMax: 0, leaves: 0, splashes: 0, splashRate: 0, heatHaze: 0 };
     this.tick = 1;
     this.shared = { uTime: { value: 0 }, uRain: { value: 0 }, uWater: { value: new THREE.Color(0x3a4656) }, uGlint: { value: new THREE.Color(0xc8d6e6) }, uRim: { value: new THREE.Color(0x2a2c2a) }, uLife: { value: PRINT_LIFE.wet } };
