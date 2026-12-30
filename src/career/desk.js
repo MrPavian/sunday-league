@@ -3,6 +3,7 @@
 //      hat Folgen.
 //   b  Haushaltsplan vor der Saison (clubbudget.js)     c  Gespräch mit dem Trainer (coachtalk.js)
 //   d  Mitgliederversammlung (assembly.js)              e  Spieltag auf der Tribüne (stand.js)
+// Dazu feste Runden mit Trainerstab, Spielersuche, Stadt, Sponsoren und Polizei (councils.js, ROADMAP 86).
 // Wie viele Abende: Vorsitzende geben 40,4 Stunden im Monat an (Quelle in deskmatters.js), also gut neun je Woche; zwei Abende zu gut
 // vier Stunden (hergeleitet). Alle anderen Zahlen sind Spielwerte.
 //
@@ -12,9 +13,10 @@ import { createRng } from '../core/rng.js';
 import { officeOf } from './assembly.js';
 import { consequences, snapshot } from './consequences.js';
 import { board, weight } from './pressure.js';
-import { MATTERS, price } from './deskmatters.js';
+import { MATTERS, price, rest } from './deskmatters.js';
 import { book } from './finances.js';
 import { isPresident } from './personal.js';
+import { hasGround, platz } from './platz.js';
 
 export const DESK = {
   on: true,
@@ -23,9 +25,13 @@ export const DESK = {
   talk: true, // c
   assembly: true, // d
   stand: true, // e
+  council: true, // feste Runden (councils.js, ROADMAP 86 a, b), wartet auf den Nutzer
+  safety: true, // Sicherheitsrunde vor großen Heimspielen (86 c), braucht council
+  plan: true, // Zukunftsplan über drei oder fünf Jahre (futureplan.js, 86 d)
+  experts: true, // Beraterteam (experts.js, 86 e)
   evenings: 2,
   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
-  pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder
+  pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder (yearly: einmal je Saison)
 };
 
 const hash = (...parts) => parts.reduce((h, p) => (Math.imul(h ^ (p | 0), 0x9e3779b1) + 0x7f4a7c15) >>> 0, 0x5bd1e995);
@@ -74,30 +80,32 @@ function roll(c) {
     let r = rng.next() * open.reduce((s, e) => s + (e.m.weight ?? 1), 0);
     const e = open.find((o) => (r -= o.m.weight ?? 1) < 0) ?? open[0];
     pool.splice(pool.indexOf(e), 1);
-    d.seen[e.id] = now;
+    d.seen[e.id] = e.m.yearly ? ((c.season ?? 1) + 1) * 100 - DESK.pause : now;
     d.items.push({ id: e.id, ctx: e.ctx, choice: null, text: null });
   }
 }
 
 export const openItems = (c) => (deskOn(c, 'matters') ? desk(c).items.filter((it) => it.choice === null) : []);
-export const optionsOf = (c, it) => MATTERS[it.id].options.map((o, i) => ({ i, label: o.label, cost: o.cost ? price(c, o.cost) : 0, off: (o.if && !o.if(c)) || (o.cost ? c.cash < price(c, o.cost) : false) }));
+export const optionsOf = (c, it) => MATTERS[it.id].options.map((o, i) => ({ i, label: o.label, cost: o.cost ? price(c, o.cost) : 0, lasts: o.lasts ?? 0, off: (o.if && !o.if(c)) || (o.cost ? c.cash < price(c, o.cost) : false) }));
 
 // Ein Anliegen erledigen: kostet einen Abend und vielleicht Geld. Liefert den Ergebnistext oder null.
-export function settle(c, i, choice) {
+// free: Jemand aus dem Beraterteam übernimmt (experts.js), der Abend bleibt frei.
+export function settle(c, i, choice, { free = false } = {}) {
   const it = desk(c).items[i];
   const o = it && MATTERS[it.id].options[choice];
-  if (!o || it.choice !== null || !eveningsLeft(c) || optionsOf(c, it)[choice].off) return null;
+  if (!o || it.choice !== null || (!free && !eveningsLeft(c)) || optionsOf(c, it)[choice].off) return null;
   const before = snapshot(c);
   const was = marks(c);
-  spendEvening(c);
+  if (!free) spendEvening(c);
   it.choice = choice;
   if (o.cost) book(c, MATTERS[it.id].title, -price(c, o.cost));
+  if (o.lasts) rest(c, it.id, o.lasts);
   it.text = o.run(c, it.ctx, deskRng(c, 100 + i * 7 + choice));
   it.effects = [...consequences(c, before), ...effects(c, was)];
   return it.text;
 }
-// Folgen, die nur den Präsidenten angehen: Rückhalt, Laune des Trainers, Entwicklung von Jugend und Mannschaft.
-export const marks = (c) => ({ trust: weight(c) ? board(c).trust : null, joy: c.hired?.happy ?? null, youth: desk(c).growth.youth, team: desk(c).growth.team });
+// Folgen, die nur den Präsidenten angehen: Rückhalt, Laune des Trainers, Zustand des Platzes, Entwicklung von Jugend und Mannschaft.
+export const marks = (c) => ({ trust: weight(c) ? board(c).trust : null, joy: c.hired?.happy ?? null, youth: desk(c).growth.youth, team: desk(c).growth.team, pitch: hasGround(c) ? platz(c).cond : null });
 export function effects(c, was) {
   const now = marks(c);
   const out = [];
@@ -107,6 +115,7 @@ export function effects(c, was) {
   };
   mark('trust', 1, tr('Rückhalt ↑', 'Backing ↑'), tr('Rückhalt ↓', 'Backing ↓'));
   mark('joy', 1, tr('Trainer zufriedener', 'Manager happier'), tr('Trainer verstimmt', 'Manager unhappy'));
+  mark('pitch', 0.01, tr('Platz besser', 'Pitch better'), tr('Platz schlechter', 'Pitch worse'));
   mark('youth', 1e-6, tr('Jugend lernt schneller', 'Youth learns faster'), tr('Jugend lernt langsamer', 'Youth learns slower'));
   mark('team', 1e-6, tr('Mannschaft lernt schneller', 'Team learns faster'), tr('Mannschaft lernt langsamer', 'Team learns slower'));
   return out;

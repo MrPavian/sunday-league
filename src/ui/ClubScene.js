@@ -15,7 +15,7 @@ import { leagueName } from './clubhouse/shared.js';
 import { WALL_LABEL } from './prefs.js';
 import { systemsFor, STYLES as PLAY_STYLES } from '../sim/tactics.js';
 import { crestExtras, crestOf, crestSVG } from './crest.js';
-import { esc, hex } from './ds.js';
+import { esc, hex, sign } from './ds.js';
 
 const ROLE = { gk: '#e8742a', def: '#4fa3e0', mid: '#6fbf73', fwd: '#d9534f' };
 const euro = (n) => tr(`${Math.round(n).toLocaleString('de-DE')} €`, `€${Math.round(n).toLocaleString('en-GB')}`);
@@ -172,7 +172,7 @@ export function clubScene(c, { results = null, classic = false, wall: wallKind =
   ].join('');
   if (classic) return `<section class="club-classic" aria-label="${tr('Vereinsheim', 'Clubhouse')}">${wall}${desk}</section>`;
   return `<section class="club-scene" aria-label="${tr('Vereinsheim', 'Clubhouse')}">
-    <div class="cs-wall wall-${wallKind}">${wall}<button class="cs-switch" data-action="wallView" data-value="${WALL_NEXT[wallKind]}" aria-label="${tr('Wand wechseln', 'Change wall')}: ${WALL_LABEL()[WALL_NEXT[wallKind]]}" title="${tr('Wand wechseln', 'Change wall')}: ${WALL_LABEL()[WALL_NEXT[wallKind]]}">⇄</button></div>
+    <div class="cs-wall wall-${wallKind}">${wall}<button class="cs-switch" data-action="wallView" data-value="${WALL_NEXT[wallKind]}" aria-label="${tr('Wand wechseln', 'Change wall')}: ${WALL_LABEL()[WALL_NEXT[wallKind]]}" title="${tr('Wand wechseln', 'Change wall')}: ${WALL_LABEL()[WALL_NEXT[wallKind]]}">${sign('swap', '⇄')}</button></div>
     <div class="cs-desk">${desk}</div>
   </section>`;
 }

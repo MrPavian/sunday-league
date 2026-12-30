@@ -1,2 +1,0 @@
-const R='/home/user/sunday-league/src/'; const { createMatch, stepMatch } = await import(R+'sim/match.js'); const { PITCHES } = await import(R+'sim/pitch.js'); const { Spacing } = await import(R+'render/spacing.js');
-const m = createMatch({ seed: 5, pitch: PITCHES.grossfeld, human: false, duration: 240 }), s = new Spacing(); let t = 0, n = 0; for (let i = 0; i < 60 * 60; i++) { stepMatch(m, undefined, 1 / 60); const a = performance.now(); s.update(m, 1 / 60, 1 / 60); t += performance.now() - a; n++; } console.log('ms je Bild', (t / n).toFixed(4));

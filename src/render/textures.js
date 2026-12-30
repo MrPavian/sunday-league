@@ -18,7 +18,7 @@ export function groundTexels(width, depth, viewHeight) {
 
 // Asphalt mit Flicken, Rissen, Ölflecken, Parkbuchten und einer
 // Kreide-Mittellinie, die Kinder draufgemalt haben.
-export function makeAsphaltTexture(rng, { width, depth, texelsPerMeter = 12 }) {
+export function makeAsphaltTexture(rng, { width, depth, texelsPerMeter = 12, base = [100, 102, 106], paint = [206, 204, 190] }) {
   const W = Math.round(width * texelsPerMeter);
   const H = Math.round(depth * texelsPerMeter);
   const canvas = document.createElement('canvas');
@@ -34,9 +34,9 @@ export function makeAsphaltTexture(rng, { width, depth, texelsPerMeter = 12 }) {
     const n = (rng.next() - 0.5) * 14;
     // Gealterter Asphalt (Albedo um 0,12–0,15, hergeleitet aus gängigen Werten 0,05–0,10 frisch, 0,10–0,15 gealtert);
     // vorher 78/80/84 ≈ 0,08 – wirkte schwarz (Nutzerbefund 2026-11-04).
-    data[i * 4] = 100 + n;
-    data[i * 4 + 1] = 102 + n;
-    data[i * 4 + 2] = 106 + n;
+    data[i * 4] = base[0] + n;
+    data[i * 4 + 1] = base[1] + n;
+    data[i * 4 + 2] = base[2] + n;
     data[i * 4 + 3] = 255;
   }
   const put = (px, py, r, g, b, a = 1) => {
@@ -91,8 +91,8 @@ export function makeAsphaltTexture(rng, { width, depth, texelsPerMeter = 12 }) {
     }
   };
   for (const side of [-1, 1]) {
-    for (let x = -19.2; x <= 19.2; x += 3.2) line(x, side * 11.3, x, side * 16, 206, 204, 190, 0.85);
-    line(-19.2, side * 11.3, 19.2, side * 11.3, 206, 204, 190, 0.35);
+    for (let x = -19.2; x <= 19.2; x += 3.2) line(x, side * 11.3, x, side * 16, ...paint, 0.85);
+    line(-19.2, side * 11.3, 19.2, side * 11.3, ...paint, 0.35);
   }
   // Kreide: Mittellinie, Mittelkreis, Torlinien
   line(0, -10, 0, 10, 235, 235, 240, 0.7, 0.08);
@@ -247,11 +247,21 @@ function painter(rng, { width, depth, texelsPerMeter = 12, base, noise = 14, dee
 }
 
 // Betonplatten im Hinterhof: Fugen, Unkraut, Kreide-Hüpfkästchen.
-export function makeConcreteTexture(rng, { width, depth }) {
-  const p = painter(rng, { width, depth, base: [128, 126, 120], noise: 12 });
-  const slab = 1.5;
-  for (let x = -width / 2; x <= width / 2; x += slab) p.line(x, -depth / 2, x, depth / 2, [92, 90, 86], 0.8, 0, 1);
-  for (let z = -depth / 2; z <= depth / 2; z += slab) p.line(-width / 2, z, width / 2, z, [92, 90, 86], 0.8, 0, 1);
+// scene (Gegnerplätze, venues/looks.js): Klinkerhof mit rotem Pflaster, Plattenbau mit Asphalt, Fußballkäfig mit Kunststoffbelag und Linien.
+const YARD_FLOOR = { klinker: [[132, 104, 90], [98, 76, 66], 0.75], platte: [[112, 113, 116], [94, 95, 98], 3], kaefig: [[70, 112, 98], [64, 104, 91], 3] };
+export function makeConcreteTexture(rng, { width, depth, scene, pitch }) {
+  const [base, joint, slab] = YARD_FLOOR[scene] ?? [[128, 126, 120], [92, 90, 86], 1.5];
+  const p = painter(rng, { width, depth, base, noise: 12 });
+  for (let x = -width / 2; x <= width / 2; x += slab) p.line(x, -depth / 2, x, depth / 2, joint, 0.8, 0, 1);
+  for (let z = -depth / 2; z <= depth / 2; z += slab) p.line(-width / 2, z, width / 2, z, joint, 0.8, 0, 1);
+  if (scene === 'kaefig') {
+    const { wallX: wx, halfWidth: hw } = pitch;
+    for (const s of [-1, 1]) for (let r = 0; r < 3.4; r += 0.07) p.circle(s * wx, 0, r, [150, 74, 62], 0.55, s > 0 ? Math.PI / 2 : -Math.PI / 2, s > 0 ? Math.PI * 1.5 : Math.PI / 2); // roter Torraum
+    for (const s of [-1, 1]) p.circle(s * wx, 0, 3.4, [236, 236, 230], 0.8, s > 0 ? Math.PI / 2 : -Math.PI / 2, s > 0 ? Math.PI * 1.5 : Math.PI / 2);
+    p.line(0, -hw, 0, hw, [236, 236, 230], 0.8);
+    p.circle(0, 0, 2, [236, 236, 230], 0.8);
+    return p.finish();
+  }
   for (let k = 0; k < 40; k++) {
     // Unkraut in den Fugen
     const x = Math.round(rng.range(-width / 2, width / 2) / slab) * slab;
@@ -303,26 +313,28 @@ export function makeParkGrassTexture(rng, { width, depth, goalX, texelsPerMeter 
 // verliert Sättigung (auf das gezeigte Bild eingemessen), nicht das ganze Bild – Trikots und Rasen drumherum bleiben kräftig.
 const ash = (r, g, b) => { const l = 0.299 * r + 0.587 * g + 0.114 * b; return [r, g, b].map((v) => Math.round(1.06 * (l + 0.55 * (v - l)))); };
 export function makeAshTexture(rng, { width, depth, pitch, texelsPerMeter = 12 }) {
-  const p = painter(rng, { width, depth, texelsPerMeter, base: ash(150, 82, 58), noise: 26, deep: 2 });
-  p.tint(6, ash(138, 74, 52), ash(162, 92, 64), 0.5);
+  // Zechensiedlung: graue bis schwarze Asche statt der roten.
+  const tone = pitch.look?.scene === 'zeche' ? (r, g, b) => { const l = 0.299 * r + 0.587 * g + 0.114 * b; return [l * 0.93, l * 0.92, l * 0.96]; } : ash;
+  const p = painter(rng, { width, depth, texelsPerMeter, base: tone(150, 82, 58), noise: 26, deep: 2 });
+  p.tint(6, tone(138, 74, 52), tone(162, 92, 64), 0.5);
   // Rechenspuren vom Platzwart: feine, leicht geschwungene Bahnen.
   for (let z = -depth / 2; z < depth / 2; z += 0.5) {
     const drift = rng.range(-0.3, 0.3);
-    p.line(-width / 2, z, width / 2, z + drift, ash(164, 96, 70), 0.18, 0.05, 1);
+    p.line(-width / 2, z, width / 2, z + drift, tone(164, 96, 70), 0.18, 0.05, 1);
   }
-  for (let k = 0; k < 900; k++) p.blob(rng.range(-width / 2, width / 2), rng.range(-depth / 2, depth / 2), 0.05, rng.pick([ash(176, 104, 76), ash(120, 64, 46), [96, 88, 84]]), 0.9, 1);
+  for (let k = 0; k < 900; k++) p.blob(rng.range(-width / 2, width / 2), rng.range(-depth / 2, depth / 2), 0.05, rng.pick([tone(176, 104, 76), tone(120, 64, 46), [96, 88, 84]]), 0.9, 1);
   // Pfützen: dunkel, mit hellem Rand aus ausgewaschenem Sand.
   for (let k = 0; k < 7; k++) {
     const x = rng.range(-pitch.halfLength, pitch.halfLength);
     const z = rng.range(-pitch.halfWidth, pitch.halfWidth);
     const r = rng.range(0.35, 0.8);
-    p.blob(x, z, r + 0.15, ash(170, 104, 78), 0.35, 0.7);
-    p.blob(x, z, r, ash(112, 66, 52), 0.5, 0.9);
+    p.blob(x, z, r + 0.15, tone(170, 104, 78), 0.35, 0.7);
+    p.blob(x, z, r, tone(112, 66, 52), 0.5, 0.9);
     p.blob(x - r * 0.3, z - r * 0.3, r * 0.3, [140, 118, 116], 0.3, 0.7); // Himmel spiegelt
   }
-  if (pitch.worn) wearPatches(p, pitch, 1, [ash(120, 70, 52), ash(104, 62, 48)], 1.2);
-  drawPitchLines(p, pitch, ash(124, 70, 52));
-  for (const s of [-1, 1]) p.blob(s * (pitch.halfLength - 1), 0, 1.8, ash(118, 64, 48), 0.35, 0.8); // feuchter Torraum
+  if (pitch.worn) wearPatches(p, pitch, 1, [tone(120, 70, 52), tone(104, 62, 48)], 1.2);
+  drawPitchLines(p, pitch, tone(124, 70, 52));
+  for (const s of [-1, 1]) p.blob(s * (pitch.halfLength - 1), 0, 1.8, tone(118, 64, 48), 0.35, 0.8); // feuchter Torraum
   return p.finish();
 }
 
@@ -405,28 +417,42 @@ function drawPitchLines(p, pitch, worn) {
 // Sportplatz Ringe um den Anstoßpunkt (4 m), Großfeld
 // breite Bahnen (5,25 m = 20 Bahnen auf 105 m). Halme und Büschel in der Texeldichte, außerhalb der
 // Linien längeres, dunkleres Gras mit Klee, Abnutzung vor den Toren und im Mittelkorridor.
+// Gegnerplätze (venues/looks.js): Mähmuster und Farbe des Rasens. Bahnbreiten und Farbstiche: Spielwerte.
+const MOW = {
+  quer: (x) => Math.floor(x / 3.5),
+  laengs: (x, z) => Math.floor(z / 3.5),
+  schach: (x, z) => Math.floor(x / 4) + Math.floor(z / 4),
+  schraeg: (x, z) => Math.floor((x + z) / 5),
+  ohne: () => 1,
+};
+const GRAS = { satt: [0.84, 0.97, 0.92], trocken: [1.3, 1.06, 0.95], moos: [0.98, 0.9, 1.08] };
+// Wiese rund um die Bodentextur, passend zum Farbstich (Mittel der Texturfarben neben dem Platz).
+export const meadow = (gras) => { const f = GRAS[gras] ?? [1, 1, 1]; return (Math.min(255, 74 * f[0]) << 16) | ((118 * f[1]) << 8) | (56 * f[2]); };
 export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12, arena = false }) {
+  const { look } = pitch;
+  const f = GRAS[look?.gras] ?? [1, 1, 1];
+  const green = (r, g, b) => [r * f[0], g * f[1], b * f[2]];
   const t = texelsPerMeter;
   const k = (t / 12) ** 2; // Mengen in Texeln wachsen mit der Fläche in Texeln
-  const p = painter(rng, { width, depth, texelsPerMeter: t, base: [78, 128, 60], noise: 16, deep: 2 });
+  const p = painter(rng, { width, depth, texelsPerMeter: t, base: green(78, 128, 60), noise: 16, deep: 2 });
   const { halfLength: hl, halfWidth: hw } = pitch;
-  p.tint(9, [72, 120, 56], [90, 140, 66], 0.45);
-  p.tint(2.5, [76, 124, 58], [88, 136, 64], 0.22);
-  const light = [90, 145, 70];
-  const mow = (pitch.base ?? pitch.id) === 'grossfeld' ? (x) => Math.floor((x + hl) / 5.25) % 2 === 0 : pitch.id === 'sportplatz' ? (x, z) => Math.floor(Math.hypot(x, z) / 4) % 2 === 0 : (x) => Math.floor((x + width / 2) / 3) % 2 === 0;
-  const rough = [66, 110, 50];
+  p.tint(9, green(72, 120, 56), green(90, 140, 66), 0.45);
+  p.tint(2.5, green(76, 124, 58), green(88, 136, 64), 0.22);
+  const light = green(90, 145, 70);
+  const mow = look ? (x, z) => MOW[look.mow](x, z) % 2 === 0 : (pitch.base ?? pitch.id) === 'grossfeld' ? (x) => Math.floor((x + hl) / 5.25) % 2 === 0 : pitch.id === 'sportplatz' ? (x, z) => Math.floor(Math.hypot(x, z) / 4) % 2 === 0 : (x) => Math.floor((x + width / 2) / 3) % 2 === 0;
+  const rough = green(66, 110, 50);
   p.field((x, z) => {
     const out = Math.max(Math.abs(x) - hl, Math.abs(z) - hw);
     if (out > 1.2) return [rough, 0.38]; // längeres Gras neben dem Platz
     return mow(x, z) ? [light, 0.5] : null;
   });
   // Halme: dunkle Büschel und helle Spitzen, außerhalb der Linien dichter.
-  p.tufts(Math.round(1500 * k), [62, 104, 48], 0.42);
-  p.tufts(Math.round(500 * k), [104, 154, 78], 0.3);
+  p.tufts(Math.round(1500 * k), green(62, 104, 48), 0.42);
+  p.tufts(Math.round(500 * k), green(104, 154, 78), 0.3);
   for (let i = 0; i < Math.round(1200 * k); i++) {
     const x = rng.range(-width / 2, width / 2);
     const z = rng.range(-depth / 2, depth / 2);
-    if (Math.max(Math.abs(x) - hl, Math.abs(z) - hw) > 1.2) p.blob(x, z, 0.06, [58, 98, 44], 0.5, 0.7);
+    if (Math.max(Math.abs(x) - hl, Math.abs(z) - hw) > 1.2) p.blob(x, z, 0.06, green(58, 98, 44), 0.5, 0.7);
   }
   for (let i = 0; i < 14; i++) {
     // Klee und Gänseblümchen im Randgras

@@ -949,13 +949,14 @@ function makeRumors(career, rng, count = 3, exclude = []) {
   return rumors;
 }
 
-// Ein zusätzliches Gerücht (z. B. vom Wirt): eher die Besseren, die keiner auf dem Zettel hat.
-export function addRumor(career, rng, source) {
+// Ein zusätzliches Gerücht (z. B. vom Wirt): eher die Besseren, die keiner auf dem Zettel hat. pos: nur für diese Position (Suchauftrag).
+export function addRumor(career, rng, source, pos = null) {
   const w = career.week;
   if (!w) return null;
   const pool = getPool();
   const taken = takenIndices(career);
-  const list = pool.byTier(weighted(rng, arrivalTiers(career, 'wirt'))).filter((p) => niveauFits(career, p.poolIndex, true));
+  const list = pool.byTier(weighted(rng, arrivalTiers(career, 'wirt'))).filter((p) => (!pos || p.position === pos) && niveauFits(career, p.poolIndex, true));
+  if (!list.length) return null;
   for (let attempt = 0; attempt < 40; attempt++) {
     const p = playerOf(career, rng.pick(list).poolIndex);
     if (taken.has(p.poolIndex) || w.rumors.some((r) => r.idx === p.poolIndex)) continue;
@@ -1122,7 +1123,7 @@ export const KIT_COLORS = [
 export const KIT_PATTERNS = tr(
   { uni: 'Uni', streifen: 'Längsstreifen', nadel: 'Nadelstreifen', ringel: 'Ringel', brustring: 'Brustring', haelften: 'Halb/halb', schaerpe: 'Schärpe', karo: 'Karo', chevron: 'Winkel', seiten: 'Seitenbahnen', schulter: 'Schulterpasse', diagonal: 'Diagonalstreifen', breit: 'Breite Querstreifen', verlauf: 'Farbverlauf', aermel: 'Ärmelfeld',
     zickzack: 'Zickzack', fluegel: 'Flügel', zacken: 'Zacken', halbton: 'Halbton', krakel: 'Krakel', regenbogen: 'Regenbogen', konfetti: 'Konfetti', linien: 'Linienbruch', welle: 'Welle', sterne: 'Sternschultern', brustband3: 'Brustband dreifarbig', keile: 'Keile', blitz: 'Blitz', kante: 'Streifen mit Kante',
-    tonstreifen: 'Ton-Streifen', tonringel: 'Ton-Ringel', tonkaro: 'Ton-Karo', tondiagonal: 'Ton-Diagonale', tonschatten: 'Schattenverlauf', tonpixel: 'Ton-Pixel', doppelstreifen: 'Doppelstreifen', mittelstreifen: 'Mittelstreifen', kreuz: 'Kreuz', vbrust: 'V-Brust', saum: 'Saumband', quadranten: 'Viertel', trikolore: 'Trikolore', dreiband: 'Drei Bänder', doppelring: 'Doppelring', streifenpaar: 'Streifenpaar', winkel3: 'Doppelwinkel', schulter3: 'Schulter mit Kante',
+    tonstreifen: 'Ton-Streifen', tonringel: 'Ton-Ringel', tonkaro: 'Ton-Karo', tondiagonal: 'Ton-Diagonale', tonschatten: 'Schatten\u00adverlauf', tonpixel: 'Ton-Pixel', doppelstreifen: 'Doppelstreifen', mittelstreifen: 'Mittelstreifen', kreuz: 'Kreuz', vbrust: 'V-Brust', saum: 'Saumband', quadranten: 'Viertel', trikolore: 'Trikolore', dreiband: 'Drei Bänder', doppelring: 'Doppelring', streifenpaar: 'Streifenpaar', winkel3: 'Doppelwinkel', schulter3: 'Schulter mit Kante',
     rahmen: 'Seitenrahmen', feinringel: 'Feine Ringel', blockkaro: 'Blockkaro', dreiringel: 'Dreifarb-Ringel', viertel3: 'Viertel dreifarbig', schaerpe3: 'Doppelschärpe', vwinkel3: 'Doppel-V', vierband: 'Vierfarb-Ringel', wuerfel: 'Würfelraster', saegewinkel4: 'Sägezahn mit Winkel', saege: 'Sägezahn', saege3: 'Sägezahn zweiseitig', saegepasse: 'Sägezahn mit Passe', saegepinsel: 'Sägezahn mit Pinsel', zickzackringel: 'Zickzack-Ringel', harlekin: 'Rauten', harlekin3: 'Harlekin', pinsel: 'Pinselstriche', stern: 'Stern', tonzickzack: 'Ton-Zickzack', tonraute: 'Ton-Rauten', tonsaege: 'Ton-Sägezahn', tonstern: 'Ton-Stern',
     schulternaht: 'Schulternaht', schulterdreieck: 'Schulterdreieck', raglan: 'Raglanpasse', passeband: 'Passe mit Brustband', seitenbalken: 'Seitenbalken', westennaht: 'Westennaht', ringelpasse: 'Passe mit Linien', bogenseiten: 'Bogenseiten', schulterbalken: 'Schulterbalken', pinselschulter: 'Pinselschultern', winkelbalken: 'Winkelbalken', verlaufsringel: 'Verlaufsringel', punktverlauf: 'Punktverlauf', faechersaum: 'Fächersaum', schulterband: 'Schulterband', tonquadrate: 'Ton-Quadrate', tonscherben: 'Ton-Scherben' },
   { uni: 'Plain', streifen: 'Stripes', nadel: 'Pinstripes', ringel: 'Hoops', brustring: 'Chest band', haelften: 'Halves', schaerpe: 'Sash', karo: 'Checks', chevron: 'Chevron', seiten: 'Side panels', schulter: 'Shoulder yoke', diagonal: 'Diagonal stripes', breit: 'Wide hoops', verlauf: 'Gradient', aermel: 'Sleeve panels',

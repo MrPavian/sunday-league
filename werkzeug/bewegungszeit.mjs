@@ -1,6 +1,0 @@
-// Rechenzeit der Bewegungen: 22 Figuren, gemischte Tempi, je Bild (Mittelwert aus 5 Läufen). node bewegungszeit.mjs <Repo>
-import { pathToFileURL } from 'node:url'; const R = process.argv[2]; const PM = await import(pathToFileURL(`${R}/src/render/PlayerModel.js`)), { MOTION } = await import(pathToFileURL(`${R}/src/render/player/motion.js`));
-const O = { dt: 1 / 60, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', speed: 0, alert: 0.5 };
-const run = () => { const M = Array.from({ length: 22 }, (_, i) => PM.createPlayerModel({ skin: 0xe0b090, hair: i, height: 1 }, { shirt: 1, shorts: 1, socks: 1, pattern: 'uni' }, { number: i })); const V = M.map((_, i) => [0, 0, 1.4, 2, 3, 4, 5.5, 7][i % 8]);
-  const t = performance.now(); for (let f = 0; f < 1800; f++) for (let i = 0; i < 22; i++) { M[i].group.position.z += V[i] / 60; O.speed = V[i]; PM.animatePlayer(M[i], O); } return (performance.now() - t) / 1800; };
-run(); for (const t of ['', 'run', 'run,kick,stand', 'run,kick,stand,smooth', '']) { for (const k in MOTION) MOTION[k] = t.split(',').includes(k); const a = [1, 2, 3, 4, 5].map(run).sort((x, y) => x - y); console.log((t || 'aus').padEnd(24), a[2].toFixed(3), 'ms je Bild'); }

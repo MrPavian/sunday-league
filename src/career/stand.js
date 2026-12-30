@@ -5,7 +5,7 @@
 import { tr } from '../core/i18n.js';
 import { humanClub, humanFixture } from './career.js';
 import { desk, deskOn, deskRng } from './desk.js';
-import { backing, happy, neighbors, pay, price, supporters, youth } from './deskmatters.js';
+import { backing, earn, happy, neighbors, pay, price, supporters, youth } from './deskmatters.js';
 import { adjustMood } from './events.js';
 
 export const STAND = { win: 0.75, draw: 0.5, loss: 0.3, round: 0.15, talk: 0.25 };
@@ -19,7 +19,7 @@ export const GUESTS = {
   },
   rathaus: {
     name: tr('Jemand aus dem Rathaus', 'Someone from the town hall'), note: tr('ein Zuschuss, wenn es gut läuft', 'a grant if things go well'), to: 8,
-    win: (c) => (pay(c, tr('Zuschuss der Gemeinde', 'Grant from the council'), -0.8), tr('Das Rathaus ist angetan: Es gibt einen kleinen Zuschuss.', 'The town hall is taken with it: there is a small grant.')),
+    win: (c) => (earn(c, tr('Zuschuss der Gemeinde', 'Grant from the council'), 'rathaus'), tr('Das Rathaus ist angetan: Es gibt einen kleinen Zuschuss.', 'The town hall is taken with it: there is a small grant.')),
     lose: () => tr('Das Rathaus nimmt eine Bratwurst und viele Grüße mit. Mehr nicht.', 'The town hall leaves with a sausage and best wishes. Nothing more.'),
   },
   verband: {
@@ -57,7 +57,7 @@ export function seat(c, id) {
 // --- Pause ------------------------------------------------------------------------------------------------------------
 const lead = (score) => Math.sign(score[0] - score[1]);
 export const HALF = {
-  runde: { label: tr('Eine Runde für den Block ausgeben', 'Buy the stand a round'), cost: 0.4, if: (c) => atHome(c), run: (c, s, rng) => ((s.bonus = STAND.round), rng.chance(0.25) && supporters(c, 1), tr('Applaus für den Präsidenten. Der Zapfer bekommt auch welchen.', 'Applause for the president. The barman gets some too.')) },
+  runde: { label: tr('Eine Runde für den Block ausgeben', 'Buy the stand a round'), cost: 'runde', if: (c) => atHome(c), run: (c, s, rng) => ((s.bonus = STAND.round), rng.chance(0.25) && supporters(c, 1), tr('Applaus für den Präsidenten. Der Zapfer bekommt auch welchen.', 'Applause for the president. The barman gets some too.')) },
   gast: { label: tr('In Ruhe mit dem Gast reden', 'Have a proper chat with the guest'), if: (c, s) => !!s?.guest && s.guest !== 'fans', run: (c, s) => ((s.bonus = STAND.talk), tr('Ihr redet über alles, nur nicht über Fußball. Das kommt gut an.', 'You talk about everything except football. It goes down well.')) },
   kabine: {
     label: tr('Kurz in die Kabine gehen', 'Pop into the dressing room'),

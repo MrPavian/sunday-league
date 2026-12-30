@@ -7,7 +7,7 @@ import { chanceStats } from '../sim/report.js';
 import { shootoutScore } from '../sim/shootout.js';
 import { coachReviewHtml } from './coachReview.js';
 import { matchVerdict } from '../sim/verdict.js';
-import { esc } from './ds.js';
+import { esc, sign } from './ds.js';
 import { matchNote, matchRows } from './analyticsView.js';
 
 const surname = (p) => p.name.split(' ').slice(1).join(' ');
@@ -44,7 +44,7 @@ export function newsPages(m, { scenes = 0 } = {}) {
       .map((p) => {
         const s = st.players[p.id];
         const tier = tierById(p.tier);
-        const marks = '⚽'.repeat(s.goals) + (s.assists ? ` +${s.assists}` : '') + (s.yellow ? ' <span class="yc"></span>' : '') + (s.red ? ' <span class="rc"></span>' : '');
+        const marks = sign('ball', '⚽').repeat(s.goals) + (s.assists ? ` +${s.assists}` : '') + (s.yellow ? ' <span class="yc"></span>' : '') + (s.red ? ' <span class="rc"></span>' : '');
         return `<li style="--c:${tier.color}"><span class="grade">${gradeText(grades[p.id])}</span> ${p.name} <small>${marks}</small></li>`;
       })
       .join('');

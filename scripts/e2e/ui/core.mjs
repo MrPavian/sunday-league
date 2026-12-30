@@ -1,10 +1,20 @@
 // Oberfläche: Hauptmenü, alle Bereiche/Tabs des Vereinsheims, „Was ist neu“, erster Start, Liveticker-Runde.
 import { CHANGELOG, NEWEST_ID } from '../../../src/data/changelog.js';
-import { BASE, checker, click, hScroll, launch, newCareer, page, settle, SIZES, smallTargets, visible } from '../lib.mjs';
+import { BASE, checker, click, hScroll, launch, newCareer, page, settle, SIZES, smallTargets, TABLETS, visible } from '../lib.mjs';
 
 const TABS = [['home'], ['team', 'squad'], ['team', 'lineup'], ['team', 'tactic'], ['team', 'training'], ['team', 'teams'], ['team', 'teams', 'youthTab:teams'], ['team', 'transfers'], ['season', 'table'], ['season', 'fixtures'], ['season', 'cup'], ['club', 'cash'], ['club', 'anlage'], ['club', 'leben'], ['club', 'kit'], ['club', 'me'], ['club', 'museum'], ['pub'], ['phone', 'chat']];
 // Bewusst schmal: Tageskästchen im Kalender (große Spieltag-Knöpfe darunter sind die Alternative).
 export const NARROW_OK = ['.cal-day'];
+
+// Angaben zum nächsten Spiel (Gegner, Wetter, Zusagen) auf „Heute“, die unter dem klebenden Anpfiff-Knopf liegen (Tablets, ROADMAP 76).
+const covered = (p) => p.evaluate(() => {
+  const k = document.querySelector('.hub-main .hub-actions')?.getBoundingClientRect();
+  if (!k) return ['kein Anpfiff-Knopf'];
+  return [...document.querySelectorAll('.hub-match > :is(.hub-vs, .hub-opp, .hub-facts, .weather)')].filter((e) => {
+    const r = e.getBoundingClientRect();
+    return r.height && r.top < k.bottom && r.bottom > k.top + 10; // 10: durchsichtiger Rand über dem Knopf
+  }).map((e) => e.textContent.trim().slice(0, 30));
+});
 
 export async function screens(b, size) {
   const ok = checker(`Vereinsheim-Bildschirme (${size})`);
@@ -22,7 +32,11 @@ export async function screens(b, size) {
     await settle(p);
     const label = sub ? `${tab}/${sub.split(':')[1]}` : tab ?? area;
     ok(!(await hScroll(p)), `${label}: seitliches Scrollen`);
-    if (SIZES[size].touch) {
+    if (TABLETS[size] && area === 'home') {
+      const under = await covered(p);
+      ok(!under.length, `Heute: Anpfiff-Knopf verdeckt „${under.join('“, „')}“`);
+    }
+    if ((SIZES[size] ?? TABLETS[size]).touch) {
       const small = await smallTargets(p, '#club button', NARROW_OK);
       ok(!small.length, `${label}: Schaltflächen < 44 px: ${small.slice(0, 3).join(', ')}`);
     }

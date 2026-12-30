@@ -1,6 +1,0 @@
-ROADMAP 79 b: Laufschrift erst nach der Schweigeminute, Museumskarten passen auf 320 px
-
-Texte im Vereinsleben und im Museum gekürzt. Alles weiter ausgeschaltet.
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD

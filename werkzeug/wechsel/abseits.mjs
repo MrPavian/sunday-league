@@ -1,4 +1,0 @@
-// abseits.mjs <0|1> <Startwert> <n>: Abseitspfiffe und übersehene je Spiel, wie tests/bezirksliga.test.js
-const [an, von, n] = process.argv.slice(2).map(Number); const R = '/home/user/sunday-league/src/';  await import(R + 'career/career.js'); const { createMatch, stepMatch } = await import(R + 'sim/match.js'), { PITCHES } = await import(R + 'sim/pitch.js'), S = await import(R + 'sim/squad.js'); S.SUB_LATE.on = !!an; const out = [];
-for (let s = von; s < von + n; s++) { const m = createMatch({ seed: s, pitch: PITCHES.grossfeld, human: false }); let k = 0, t = 0; while (m.phase !== 'ended') { stepMatch(m, undefined, 1 / 60); k += m.events.filter((e) => e.type === 'offside' || e.type === 'offside_missed').length; m.events.length = 0; } out.push(k); }
-console.log(an ? 'neu' : 'alt', von, 'im Mittel', (out.reduce((a, b) => a + b, 0) / n).toFixed(2), 'ohne Pfiff', out.filter((x) => !x).length, 'von', n, JSON.stringify(out.slice(0, 12)));

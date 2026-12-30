@@ -6,6 +6,7 @@ import { crowdRow, makeSpectator } from '../spectators.js';
 import { GEO } from '../../sim/shelter.js';
 import { groundTexels, makeAshTexture, makeSignTextureWide } from '../textures.js';
 import { protestBanner } from './stands.js';
+import { surroundings } from './scenery.js';
 
 // Ascheplatz vom SV Grün-Weiß: Jugendtore, Ballfangzaun, Flutlicht,
 // Vereinsheim im Container und die üblichen drei Zuschauer.
@@ -69,28 +70,32 @@ export function buildAshPitch(root, pitch, rng, scene) {
   }
 
   // Vereinsheim-Container mit Schild und Fahne.
+  const { look } = pitch; // Platz eines Gegners (looks.js)
   root.add(box(9, 2.8, 3, 0x3f7a4a, -10, 1.4, -21.5));
   root.add(box(9.4, 0.15, 3.4, 0x2f5a3a, -10, 2.87, -21.5));
   for (const x of [-13, -10, -7]) root.add(box(1.2, 0.9, 0.05, 0xd8e0e0, x, 1.7, -19.98));
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 0.8), toon(0xffffff, { map: makeSignTextureWide('SV GRÜN-WEISS AM KANAL 1921') }));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(7, 0.8), toon(0xffffff, { map: makeSignTextureWide(look ? look.name.toUpperCase() : 'SV GRÜN-WEISS AM KANAL 1921') }));
   sign.position.set(-10, 3.4, -20);
   root.add(sign);
   root.add(cylinder(0.05, 7, 0xd0d0d0, -3.5, 3.5, -20.5, 6), box(1.4, 0.9, 0.03, 0x2e8b57, -2.8, 6.4, -20.5));
   root.add(box(2.2, 0.08, 0.6, 0x7a5a3a, -4, 0.75, -19), box(2.2, 0.06, 0.3, 0x7a5a3a, -4, 0.45, -18.5));
 
-  // Pappeln am Kanal.
-  for (let x = -40; x <= 40; x += 4.5) {
-    const h = rng.range(8, 11);
-    const trunk = cylinder(0.2, 2, 0x5a3d26, x, 1, -27, 6);
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(1.3, h, 6), toon(rng.pick([0x3f6b35, 0x4e7a3a])));
-    crown.position.set(x, 1.8 + h / 2, -27);
-    crown.castShadow = true;
-    root.add(trunk, crown);
-  }
-  for (let i = 0; i < 6; i++) {
-    const t = makeTree(rng, 1.2);
-    t.position.set((i % 2 ? 1 : -1) * rng.range(27, 34), 0, rng.range(-16, 6));
-    root.add(t);
+  // Pappeln am Kanal, auf dem Platz eines Gegners seine Umgebung.
+  if (look) surroundings(root, pitch, rng, look.scene, -pitch.halfWidth - 15);
+  else {
+    for (let x = -40; x <= 40; x += 4.5) {
+      const h = rng.range(8, 11);
+      const trunk = cylinder(0.2, 2, 0x5a3d26, x, 1, -27, 6);
+      const crown = new THREE.Mesh(new THREE.ConeGeometry(1.3, h, 6), toon(rng.pick([0x3f6b35, 0x4e7a3a])));
+      crown.position.set(x, 1.8 + h / 2, -27);
+      crown.castShadow = true;
+      root.add(trunk, crown);
+    }
+    for (let i = 0; i < 6; i++) {
+      const t = makeTree(rng, 1.2);
+      t.position.set((i % 2 ? 1 : -1) * rng.range(27, 34), 0, rng.range(-16, 6));
+      root.add(t);
+    }
   }
 
   // Zuschauer am Zaun: der Ex-Trainer, der Opa mit Schiebermütze, ein Vater.

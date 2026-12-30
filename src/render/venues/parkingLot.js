@@ -5,14 +5,59 @@ import { addLights, box, cylinder, ground, group, lampHead, makeBackpack, makeCa
 import { crowdRow, makeSpectator } from '../spectators.js';
 import { GEO } from '../../sim/shelter.js';
 import { makeAsphaltTexture, makeShutterTexture, makeSignTexture } from '../textures.js';
+import { flats, scenery } from './scenery.js';
 
 const LOT_W = 56;
 const LOT_D = 40;
 
+// Parkplätze der Gegner (looks.js): Gebäude hinter dem rechten Tor, Schild, Boden. Ohne Eintrag der Getränkemarkt.
+const LOTS = {
+  supermarkt: { wall: 0xe8e8e4, roof: 0xc0392b, sign: [tr('FRISCHEMARKT KRAUSE', 'KRAUSE FOOD MARKET'), { bg: '#c0392b', fg: '#ffffff' }] },
+  werkhof: { wall: 0x8a4a3a, roof: 0x4a4a50, sign: [tr('SCHLOSSEREI BRANDT · TOR 2', 'BRANDT METALWORKS · GATE 2'), { bg: '#2a2620', fg: '#f2d23a' }], floor: { base: [112, 106, 98], paint: [214, 184, 70] } },
+  parkdeck: { wall: 0xb8b4aa, roof: 0x5a6068, sign: [tr('PARKDECK · EBENE 3', 'CAR PARK · LEVEL 3'), { bg: '#2c4f8a', fg: '#ffffff' }], floor: { base: [132, 131, 127], paint: [226, 196, 70] } },
+};
+
+// Was links hinter dem Zaun und hinten am Platz steht.
+const LOT_SIDE = {
+  supermarkt: (b, rng, pitch) => {
+    const x = -pitch.wallX - 4;
+    for (const dx of [-1.6, 1.6]) for (const dz of [-3, 3]) b.box(0.12, 2.3, 0.12, 0x9aa0a6, x + dx, dz); // Unterstand der Einkaufswagen
+    b.box(3.8, 0.12, 6.8, 0xc0392b, x, 0, 2.3);
+    for (let i = 0; i < 9; i++) b.box(0.6, 0.5, 0.3, 0xb0b6bb, x - 0.8 + (i % 3) * 0.8, -2 + Math.floor(i / 3) * 1.6, 0.45);
+    b.cyl(0.16, 9, 0x9aa0a6, x, -9); // Werbesäule
+    b.box(4, 2, 0.4, 0xc0392b, x, -9, 7);
+    b.pane(3.4, 0.5, 0xffffff, x, -8.8, 7.8);
+    b.box(LOT_W, 1, 1, 0x3f6436, 0, -LOT_D / 2 - 1.2);
+    for (let i = 0; i < 9; i++) b.tree(rng, -28 + i * 6 + rng.range(-1, 1), -LOT_D / 2 - 5, 1.1);
+  },
+  werkhof: (b, rng, pitch) => {
+    const x = -pitch.wallX - 5;
+    b.box(7, 5, 14, 0x9aa0a6, x - 3, -9); // Wellblechhalle mit Tor
+    b.ridge(7.4, 1.8, 14.4, 0x5a6068, x - 3, -9, 5, 'z');
+    b.pane(3.6, 3.6, 0x5a6068, x - 3, -2, 0);
+    for (let i = 0; i < 5; i++) b.cyl(0.42, 0.95, [0x2f6fb5, 0xc0392b, 0xd07a2a][i % 3], x - 1.5 + (i % 3), 1.5 + Math.floor(i / 3) * 1.1);
+    for (let i = 0; i < 4; i++) b.box(1.3, 0.14, 1.1, 0x8a5a3a, x, 5, i * 0.18);
+    b.plate(12, LOT_D, 0x6c6862, -LOT_W / 2 - 6, 0);
+    b.box(6, 2.4, 2.4, 0x2f6fb5, x + 0.6, 10); // Container
+    for (let k = -2; k <= 2; k++) b.box(9.5, 6, 7, k % 2 ? 0x8a4a3a : 0x8f9aa4, k * 11, -LOT_D / 2 - 7); // Hallen hinten
+    b.cyl(1, 14, 0xb5694a, 7, -LOT_D / 2 - 12, 0, 8, 0.7);
+  },
+  parkdeck: (b, rng, pitch) => {
+    for (const s of [-1, 1]) for (let x = -LOT_W / 2 + 2; x < LOT_W / 2; x += 4) if (s < 0) b.box(3.8, 1.1, 0.3, 0xb8b4aa, x, s * (LOT_D / 2)); // Brüstung, vorn frei für den Blick
+    b.box(0.3, 1.1, LOT_D, 0xb8b4aa, -LOT_W / 2, 0);
+    b.box(5, 3.4, 5, 0xb8b4aa, -pitch.wallX - 4, -10); // Treppenhaus
+    b.box(5.4, 0.3, 5.4, 0x5a6068, -pitch.wallX - 4, -10, 3.4);
+    b.pane(1.2, 2.2, 0x2f6fb5, -pitch.wallX - 4, -7.5, 0);
+    for (let i = 0; i < 6; i++) flats(b, rng, -27 + i * 10.8, -LOT_D / 2 - 9); // die Stadt dahinter
+  },
+};
+
 export function buildParkingLot(root, pitch, rng, scene) {
+  const place = pitch.look?.scene;
+  const lot = LOTS[place] ?? { wall: 0xd9c9a3, roof: 0x6e5a48, sign: [tr('GETRÄNKE HOFFMANN', 'HOFFMANN DRINKS')] };
   root.add(addLights(scene));
-  root.add(ground(160, 160, toon(0x5d7d3e), -0.02));
-  root.add(ground(LOT_W, LOT_D, toon(0xffffff, { map: makeAsphaltTexture(rng, { width: LOT_W, depth: LOT_D }) })));
+  root.add(ground(160, 160, toon(place === 'parkdeck' ? 0x5a5f66 : 0x5d7d3e), -0.02));
+  root.add(ground(LOT_W, LOT_D, toon(0xffffff, { map: makeAsphaltTexture(rng, { width: LOT_W, depth: LOT_D, ...lot.floor }) })));
 
   for (const s of [-1, 1]) {
     root.add(box(LOT_W, 0.14, 0.3, 0xa8a59c, 0, 0.07, s * (LOT_D / 2)));
@@ -37,8 +82,8 @@ export function buildParkingLot(root, pitch, rng, scene) {
 
   // Getränkemarkt hinter dem rechten Tor
   const bx = pitch.wallX + 4.4;
-  root.add(box(8.8, 5.2, 34, 0xd9c9a3, bx, 2.6, 0));
-  root.add(box(9.2, 0.3, 34.4, 0x6e5a48, bx, 5.3, 0));
+  root.add(box(8.8, 5.2, 34, lot.wall, bx, 2.6, 0));
+  root.add(box(9.2, 0.3, 34.4, lot.roof, bx, 5.3, 0));
   const shutterTex = makeShutterTexture();
   shutterTex.wrapS = shutterTex.wrapT = THREE.RepeatWrapping;
   shutterTex.repeat.set(4, 3);
@@ -46,33 +91,36 @@ export function buildParkingLot(root, pitch, rng, scene) {
   shutter.rotation.y = -Math.PI / 2;
   shutter.position.set(pitch.wallX - 0.01, 1.6, 0);
   root.add(shutter);
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.4), toon(0xffffff, { map: makeSignTexture(tr('GETRÄNKE HOFFMANN', 'HOFFMANN DRINKS')) }));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.4), toon(0xffffff, { map: makeSignTexture(...lot.sign) }));
   sign.rotation.y = -Math.PI / 2;
   sign.position.set(pitch.wallX - 0.02, 4.1, 0);
   root.add(sign);
   for (const z of [-9, 9]) root.add(box(0.1, 1.2, 3.2, 0x7ea2b8, pitch.wallX - 0.02, 2.2, z));
   // Vordach über dem Rolltor (Farbe vom Dach des Marktes): hier stellen sich alle beim Gewitter unter.
   const L = GEO.lot;
-  root.add(box(L.depth, 0.12, L.halfWidth * 2, 0x6e5a48, pitch.wallX - L.depth / 2, L.y, 0));
-  for (const z of [-1, 1]) root.add(box(0.12, L.y, 0.12, 0x6e5a48, pitch.wallX - L.depth + 0.1, L.y / 2, z * (L.halfWidth - 0.2)));
+  root.add(box(L.depth, 0.12, L.halfWidth * 2, lot.roof, pitch.wallX - L.depth / 2, L.y, 0));
+  for (const z of [-1, 1]) root.add(box(0.12, L.y, 0.12, lot.roof, pitch.wallX - L.depth + 0.1, L.y / 2, z * (L.halfWidth - 0.2)));
   root.add(makeCrates(pitch.wallX - 0.5, 4.2));
   root.add(makeCrates(pitch.wallX - 0.5, -6.4));
 
   // Maschendrahtzaun hinter dem linken Tor
   root.add(makeFence(-pitch.wallX - 0.2, -LOT_D / 2 + 1, -pitch.wallX - 0.2, LOT_D / 2 - 1));
 
-  // Bäume & Hecke nur hinten und an den Enden – vorne würden sie die Sicht verdecken.
-  for (let i = 0; i < 14; i++) {
-    const t = makeTree(rng);
-    t.position.set(rng.range(-34, -24), 0, rng.range(-22, 22));
-    root.add(t);
+  if (place) scenery(root, (b) => LOT_SIDE[place](b, rng, pitch));
+  else {
+    // Bäume & Hecke nur hinten und an den Enden – vorne würden sie die Sicht verdecken.
+    for (let i = 0; i < 14; i++) {
+      const t = makeTree(rng);
+      t.position.set(rng.range(-34, -24), 0, rng.range(-22, 22));
+      root.add(t);
+    }
+    for (let i = 0; i < 10; i++) {
+      const t = makeTree(rng);
+      t.position.set(rng.range(-26, 18), 0, -rng.range(22, 30));
+      root.add(t);
+    }
+    root.add(box(LOT_W - 8, 1.0, 1.0, 0x3f6436, -2, 0.5, -(LOT_D / 2 + 1.2)));
   }
-  for (let i = 0; i < 10; i++) {
-    const t = makeTree(rng);
-    t.position.set(rng.range(-26, 18), 0, -rng.range(22, 30));
-    root.add(t);
-  }
-  root.add(box(LOT_W - 8, 1.0, 1.0, 0x3f6436, -2, 0.5, -(LOT_D / 2 + 1.2)));
   const lamps = [-14, 0, 14];
   for (const x of lamps) root.add(makeLamp(x, -18.6));
 

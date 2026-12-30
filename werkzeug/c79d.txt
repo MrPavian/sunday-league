@@ -1,6 +1,0 @@
-ROADMAP 79: Zusammenbruch am Spielfeldrand (geht gut aus), Stand in der Roadmap
-
-Gibt Erste-Hilfe-Kurs und Defibrillator eine Folge im Spiel. Alles weiter ausgeschaltet.
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD

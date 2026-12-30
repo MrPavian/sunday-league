@@ -7,7 +7,7 @@ import { museum } from '../../career/museum.js';
 import { achievementList } from '../../career/achievements.js';
 import { clubLife, FEE_NAMES, neighborText } from '../../career/clublife.js';
 import { reviewHTML } from '../review.js';
-import { button, esc, tabs as uiTabs } from '../ds.js';
+import { button, esc, okSign, sign, tabs as uiTabs } from '../ds.js';
 import { teamPhoto } from '../ClubScene.js';
 import { CREST_BAND_TEXTS, CREST_COLORS, CREST_DIVISION_GROUPS, CREST_DIVISIONS, CREST_OVERLAYS, CREST_SHAPES, CREST_SYMBOL_GROUPS, CREST_SYMBOLS, crestExtras, crestOf, crestSVG, defaultCrest, THIRD_COLOR_DIVISIONS } from '../crest.js';
 import { awayKitOf, clubById, humanClub, KIT_COLLARS, KIT_COLORS, KIT_PATTERNS, KIT_SLEEVES, kitEditable, updateCrest, setFounded, clampFounded, foundedRange, playerOf, table } from '../../career/career.js';
@@ -136,7 +136,7 @@ export const clubScreens = {
       };
       return `<div class="priv-kind"><p class="t-cap">${kindLabel(kind)}: <b>${goodName(kind, cur)}</b>${GOODS[kind].tiers[cur].upkeep ? ` <small>(${tr('Unterhalt', 'upkeep')} ${euro(GOODS[kind].tiers[cur].upkeep)} ${tr('je Saison', 'per season')})</small>` : ''}</p><div class="ui-row priv-row">${opts.map(btn).join('')}</div></div>`;
     };
-    const lux = Object.keys(LUX).map((id) => (p.lux.includes(id) ? button(`${luxName(id)} ✓ · ${tr('verkaufen', 'sell')} +${euro(LUX[id].price / 2)}`, { kind: 'ghost', action: 'privLuxSell', value: id }) : button(`${luxName(id)} · ${euro(LUX[id].price)}`, { kind: 'ghost', action: 'privLux', value: id, disabled: minus || p.wallet < LUX[id].price, 'data-testid': `priv-lux-${id}` }))).join('');
+    const lux = Object.keys(LUX).map((id) => (p.lux.includes(id) ? button(`${luxName(id)} ${sign('check', '✓')} · ${tr('verkaufen', 'sell')} +${euro(LUX[id].price / 2)}`, { kind: 'ghost', action: 'privLuxSell', value: id }) : button(`${luxName(id)} · ${euro(LUX[id].price)}`, { kind: 'ghost', action: 'privLux', value: id, disabled: minus || p.wallet < LUX[id].price, 'data-testid': `priv-lux-${id}` }))).join('');
     const don = donateAmount(c);
     const partnerLine = k.relation !== 'single' && k.partnerName ? `<p class="t-2">${tr('An deiner Seite', 'By your side')}: <b>${esc(k.partnerName)}</b> <span class="ui-row priv-inline">${button(tr('Partnerin', 'Female partner'), { kind: k.partnerSex === 'm' ? 'ghost' : 'primary', action: 'privPartner', value: 'w' })}${button(tr('Partner', 'Male partner'), { kind: k.partnerSex === 'm' ? 'primary' : 'ghost', action: 'privPartner', value: 'm' })}</span></p>` : '';
     return `<div class="me-card priv-card" data-testid="privat"><h4>${tr('Privat', 'Private life')}</h4>
@@ -148,7 +148,7 @@ export const clubScreens = {
       <p class="t-2">${tr('Auftreten', 'Appearance')}: <b>${a.glanz}</b> <small>(${tr('üblich in dieser Liga', 'usual in this league')}: ${a.expect}–${a.expect + 2})</small> – ${auftretenText(c)}</p>
       ${partnerLine}
       ${tierRow('home')}${tierRow('car')}${tierRow('wear')}
-      <div class="priv-kind"><p class="t-cap">${tr('Luxus', 'Luxury')}</p><div class="ui-row priv-row">${lux}${button(p.tripSeason === c.season ? tr('Fernreise ✓ (diese Saison)', 'Long-haul trip ✓ (this season)') : `${tr('Fernreise mit der Familie', 'Long-haul trip with the family')} · ${euro(TRIP.price)}`, { kind: 'ghost', action: 'privTrip', disabled: !tripOpen(c), 'data-testid': 'priv-trip' })}</div></div>
+      <div class="priv-kind"><p class="t-cap">${tr('Luxus', 'Luxury')}</p><div class="ui-row priv-row">${lux}${button(p.tripSeason === c.season ? `${tr('Fernreise', 'Long-haul trip')} ${sign('check', '✓')} ${tr('(diese Saison)', '(this season)')}` : `${tr('Fernreise mit der Familie', 'Long-haul trip with the family')} · ${euro(TRIP.price)}`, { kind: 'ghost', action: 'privTrip', disabled: !tripOpen(c), 'data-testid': 'priv-trip' })}</div></div>
       <div class="priv-kind"><p class="t-cap">${tr('Zurückgeben', 'Giving back')}${p.donated ? ` · ${tr('bisher gespendet', 'donated so far')} ${euro(p.donated)}` : ''}</p><div class="ui-row priv-row">${button(don ? `${tr('An die Vereinskasse spenden', 'Donate to the club')} · ${euro(don)}` : tr('An die Vereinskasse spenden', 'Donate to the club'), { action: 'privDonate', disabled: !don, 'data-testid': 'priv-donate' })}</div></div>
       <div class="priv-kind"><p class="t-cap">${LIFEPATHS.on ? tr('Schwere Ereignisse im ganzen Verein (Krankheit, Trennung, Todesfall)', 'Heavy events for the whole club (illness, separation, death)') : tr('Schwere Ereignisse (Trennung, Trauerfall)', 'Heavy events (separation, bereavement)')}</p><div class="ui-row priv-row">${button(tr('Können vorkommen', 'May occur'), { kind: p.heavy ? 'primary' : 'ghost', action: 'privHeavy', value: 1 })}${button(tr('Aus', 'Off'), { kind: p.heavy ? 'ghost' : 'primary', action: 'privHeavy', value: 0, 'data-testid': 'priv-heavy-off' })}</div></div>
       <p class="empty">${tr('Dein Geld, nicht das des Vereins. Was du kaufst, wirkt: Ein Zuhause entspannt die Familie, ein Auto spart Kraft, und dein Auftreten sollte zur Liga passen – zu dick aufgetragen stört die Kabine, zu schlicht im Profifußball den Vorstand.', 'Your money, not the club\'s. What you buy has an effect: a home relaxes the family, a car saves energy, and your appearance should fit the league – too flashy bothers the dressing room, too plain in professional football bothers the board.')}</p>
@@ -606,7 +606,7 @@ export const clubScreens = {
     // Profiligen (license.js): Was die Zulassung für die Liga darüber verlangt – rechtzeitig bauen, ein Stadion dauert.
     const lv = c.level ?? 1;
     const needs = c.pro && lv >= 7 && lv < maxLevel(c) ? licenseNeeds(c, Math.max(9, lv + 1)) : [];
-    const lic = needs.length ? `<div class="license" data-testid="license"><p class="t-2"><b>${tr(`Zulassung ${leagueTitle(c, Math.max(9, lv + 1))}`, `Licence ${leagueTitle(c, Math.max(9, lv + 1))}`)}</b> – ${tr('wird am Saisonende geprüft', 'checked at the end of the season')}</p><ul class="plain">${needs.map((x) => `<li>${x.ok ? '✓' : '✗'} ${x.label}</li>`).join('')}</ul></div>` : '';
+    const lic = needs.length ? `<div class="license" data-testid="license"><p class="t-2"><b>${tr(`Zulassung ${leagueTitle(c, Math.max(9, lv + 1))}`, `Licence ${leagueTitle(c, Math.max(9, lv + 1))}`)}</b> – ${tr('wird am Saisonende geprüft', 'checked at the end of the season')}</p><ul class="plain">${needs.map((x) => `<li>${okSign(x.ok)} ${x.label}</li>`).join('')}</ul></div>` : '';
     return `<div class="facilities"><h4>${tr('Vereinsheim und Anlage ausbauen', 'Upgrade clubhouse and grounds')} <small>${tr('Kasse', 'Kitty')}: ${euro(c.cash)}</small></h4>
       ${lic}${f.note ? `<p class="reply ok">${f.note}</p>` : ''}${groups}</div>`;
   },
@@ -647,9 +647,9 @@ export const clubScreens = {
     const trophies = mu.trophies.length
       ? `<ul class="vitrine">${mu.trophies.map((t) => `<li><span class="cup"></span><b>${t.name}</b><small>${tr('Saison', 'Season')} ${t.season}</small></li>`).join('')}</ul>`
       : empty(tr('Die Vitrine ist noch leer. Der Staublappen liegt bereit.', 'The trophy cabinet is still empty. The duster is ready.'));
-    const awards = mu.awards.length ? `<ul class="plain">${mu.awards.map((a) => `<li>★ ${a.name} – ${a.kind === 'season' ? tr('Spieler der Saison', 'Player of the Season') : tr('Spieler des Monats', 'Player of the Month')} (S${a.season})</li>`).join('')}</ul>` : empty(tr('Noch keine Auszeichnung vom Kreisblatt.', 'No District Gazette award yet.'));
+    const awards = mu.awards.length ? `<ul class="plain">${mu.awards.map((a) => `<li>${sign('star', '★')} ${a.name} – ${a.kind === 'season' ? tr('Spieler der Saison', 'Player of the Season') : tr('Spieler des Monats', 'Player of the Month')} (S${a.season})</li>`).join('')}</ul>` : empty(tr('Noch keine Auszeichnung vom Kreisblatt.', 'No District Gazette award yet.'));
     const coachList = (c.coachAwards ?? []).filter((a) => a.human); // Trainer des Monats / der Saison (coachawards.js)
-    const coachAwards = coachList.length ? `<ul class="plain">${coachList.map((a) => `<li>★ ${a.name} – ${a.kind === 'season' ? tr('Trainer der Saison', 'Manager of the Season') : tr('Trainer des Monats', 'Manager of the Month')} (S${a.season})</li>`).join('')}</ul>` : '';
+    const coachAwards = coachList.length ? `<ul class="plain">${coachList.map((a) => `<li>${sign('star', '★')} ${a.name} – ${a.kind === 'season' ? tr('Trainer der Saison', 'Manager of the Season') : tr('Trainer des Monats', 'Manager of the Month')} (S${a.season})</li>`).join('')}</ul>` : '';
     const records = mu.records.length ? `<ul class="plain">${mu.records.map((r) => `<li><b>${r.label}:</b> ${r.text}</li>`).join('')}</ul>` : empty(tr('Rekorde entstehen mit der Zeit.', 'Records come with time.'));
     const legends = mu.legends.length ? `<ol class="plain">${mu.legends.map((l) => `<li><span>${l.name}${l.active ? '' : ` <small>(${tr('ehemalig', 'former')})</small>`}</span><b>${l.goals} ${plural(l.goals, 'Tor', 'Tore', 'goal', 'goals')} · ${l.apps} ${plural(l.apps, 'Spiel', 'Spiele', 'app', 'apps')}</b></li>`).join('')}</ol>` : empty(tr('Noch keine Legenden.', 'No legends yet.'));
     // Vereinslegenden (legends.js): verabschiedete Ehemalige mit ihrer Ehrung.
@@ -659,7 +659,7 @@ export const clubScreens = {
     const kits = `<div class="archive">${mu.kits.map((k) => `<figure><span class="kit-mini" style="background:url(${kitPreviewURL(k.kit)}) center/100% 100%"></span><figcaption>S${k.season}${k.now ? tr(' (aktuell)', ' (current)') : ''}</figcaption></figure>`).join('')}</div>`;
     const crests = mu.crests.length ? `<div class="archive">${mu.crests.map((k) => `<figure>${crestSVG(k.crest, { size: 40, short: club.short, year: crestExtras(c).year })}<figcaption>S${k.season}${k.now ? tr(' (aktuell)', ' (current)') : ''}</figcaption></figure>`).join('')}</div>` : '';
     const ach = achievementList(c);
-    const achievements = `<p class="ach-count">${ach.count} / ${ach.total}</p><ul class="achievements" data-testid="achievements">${ach.list.map((a) => `<li class="${a.got ? 'got' : 'open'}"><b>${a.got ? '★' : '☆'} ${esc(a.name)}</b><small>${esc(a.text)}${a.got ? ` · ${a.got.year}` : ''}</small></li>`).join('')}</ul>`;
+    const achievements = `<p class="ach-count">${ach.count} / ${ach.total}</p><ul class="achievements" data-testid="achievements">${ach.list.map((a) => `<li class="${a.got ? 'got' : 'open'}"><b>${a.got ? sign('star', '★') : sign('starOpen', '☆')} ${esc(a.name)}</b><small>${esc(a.text)}${a.got ? ` · ${a.got.year}` : ''}</small></li>`).join('')}</ul>`;
     return `<div class="museum">
       <section><h4>${tr('Vitrine', 'Trophy cabinet')}</h4>${trophies}</section>
       <section><h4>${tr('Erfolge', 'Achievements')}</h4>${achievements}</section>
@@ -718,7 +718,7 @@ export const clubScreens = {
             return `<li class="sponsor"><b>${s.name}</b> <small>${SLOTS[s.slot]}${s.seasons ? tr(` · ${s.seasons + 1}. Saison zusammen`, ` · season ${s.seasons + 1} together`) : ''}${tags ? ` · ${tags}` : ''}</small><br>
               <small>${tr('Vertrag', 'Contract')}: ${term > 1 ? tr(`Saison ${term - left + 1} von ${term}`, `season ${term - left + 1} of ${term}`) : tr('läuft bis Saisonende', 'runs to the end of the season')}</small><br>
               ${euro(s.weekly)}${tr('/Spieltag', '/matchday')}${s.pause > 0 ? tr(` <em>(setzt ${s.pause} Wochen aus)</em>`, ` <em>(pausing for ${s.pause} weeks)</em>`) : s.owed ? tr(` <em>(schuldet ${euro(s.owed)})</em>`, ` <em>(owes ${euro(s.owed)})</em>`) : ''}
-              <div class="goal"><small>${tr('Saisonziel', 'Season goal')}: ${goalText(s.goal)} · ${tr('Bonus', 'bonus')} ${euro(s.bonus)} · ${g.text}${g.ok ? ' ✓' : ''}</small>
+              <div class="goal"><small>${tr('Saisonziel', 'Season goal')}: ${goalText(s.goal)} · ${tr('Bonus', 'bonus')} ${euro(s.bonus)} · ${g.text}${g.ok ? ` ${sign('check', '✓')}` : ''}</small>
                 <span class="meter"><i class="${g.ok ? 'ok' : ''}" style="width:${g.pct}%"></i></span></div>
               ${wish ? `<div class="wish"><small>${tr('Wunsch', 'Wish')}: ${wishLabel(wish)}</small> ${wishState}</div>` : ''}
               <span class="rel"><i style="width:${s.rel ?? 50}%"></i></span><small>${bossOf(s)} ${tr('ist', 'is')} ${relLabel(s.rel ?? 50)} (${s.rel ?? 50}/100)</small>
@@ -744,7 +744,7 @@ export const clubScreens = {
       ${shareChooser(c)}
       ${this.outfitterBlock()}
       <div class="cash-grid">
-        <section><h4>${tr('Sponsoren', 'Sponsors')}</h4><ul class="plain">${active}</ul>
+        <section><h4>${sign('contract')}${tr('Sponsoren', 'Sponsors')}</h4><ul class="plain">${active}</ul>
           ${c.sponsorNote ? `<p class="reply ok">${c.sponsorNote}</p>` : ''}${talkAt != null ? this.sponsorTalk(talkAt) : offers ? `<h4>${c.round === 0 ? tr('Angebote für diese Saison', 'Offers for this season') : tr('Interessenten', 'Interested firms')}</h4><div class="rumors">${offers}</div>` : c.round === 0 || MEET.on ? '' : `<p class="empty">${tr('Neue Angebote gibt es vor der nächsten Saison.', 'New offers come before next season.')}</p>`}${talkAt != null ? '' : this.meetBlock()}</section>
         <section><h4>${tr('Sünderkartei', 'Hall of shame')}</h4><ol class="plain">${sinners || `<li><em>${tr('alle brav', 'all well behaved')}</em></li>`}</ol>
           <details class="fac-group cash-fold"><summary><h4 class="sub">${tr('Strafenkatalog', 'Fines list')}</h4></summary><ul class="plain fines">${FINES.map((f) => `<li>${f.strict && spielberichtStreng(c) ? f.strict : f.label} <b>${euro(f.amount)}</b></li>`).join('')}</ul></details></section>

@@ -1,6 +1,0 @@
-// Wie weit stehen Gegner beim Abpfiff auseinander? Paare nach Nähe, Verteilung der Abstände. node abpfiffabstand.mjs <Repo> <venue> <seeds,…>
-import { pathToFileURL } from 'node:url'; const [R, venue, S] = process.argv.slice(2), imp = (f) => import(pathToFileURL(`${R}/src/${f}`));
-const { createMatch, stepMatch } = await imp('sim/match.js'), { PITCHES } = await imp('sim/pitch.js'), all = [];
-for (const seed of S.split(',')) { const m = createMatch({ seed: +seed, pitch: PITCHES[venue], human: false, aiCoach: false, level: 9, duration: 60 }); while (m.phase !== 'ended') { stepMatch(m, undefined, 1 / 60); m.events.length = 0; }
-  const P = []; for (const a of m.players) for (const b of m.players) if (a.team === 0 && b.team === 1) P.push([Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z), a.id, b.id]); P.sort((x, y) => x[0] - y[0]); const used = new Set(); for (const [d, a, b] of P) if (!used.has(a) && !used.has(b)) used.add(a), used.add(b), all.push(d); }
-all.sort((a, b) => a - b); console.log(venue, all.length, 'Paare, Abstand (m) bei 25/50/75/90 %:', [0.25, 0.5, 0.75, 0.9].map((q) => all[Math.floor(all.length * q)].toFixed(1)).join(' / '), '· bis 10 m:', ((100 * all.filter((d) => d < 10).length) / all.length).toFixed(0) + ' %, bis 14 m:', ((100 * all.filter((d) => d < 14).length) / all.length).toFixed(0) + ' %');

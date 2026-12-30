@@ -27,8 +27,11 @@ import * as clubbudget from './clubbudget.js'; // Haushaltsplan
 import * as coachtalk from './coachtalk.js'; // Gespräch mit dem Trainer
 import * as assembly from './assembly.js'; // Mitgliederversammlung
 import * as stand from './stand.js'; // Gäste auf der Tribüne
+import * as councils from './councils.js'; // feste Runden des Präsidenten
+import * as futureplan from './futureplan.js'; // Zukunftsplan
+import * as experts from './experts.js'; // Beraterteam
 import * as investor from './investor.js'; // Retortenclub (nach dem Vereinswechsel: Die neue Liga steht)
-export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand];
+export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand, councils, futureplan, experts];
 
 export function runHooks(name, career, ...args) {
   for (const f of FEATURES) f[name]?.(career, ...args);

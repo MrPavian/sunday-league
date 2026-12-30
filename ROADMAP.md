@@ -12,7 +12,8 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 **Reihenfolge (Nutzerentscheid 2026-12-28), nach dem Regen auf dem Großfeld und Version 175:**
 1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank ✅ 2026-12-28, 79 Lebenswege.
 2. **Kleine Reste:** Abschnitte 2 und 3 dieser Datei (Geld-Punkte nur mit Quelle).
-   **Eingeschoben (Nutzerentscheid 2026-12-30), als Nächstes:** 83 Sponsoring, danach 84 Präsident; dann weiter mit 3.
+   **Eingeschoben (Nutzerentscheid 2026-12-30):** 83 Sponsoring ✅, 84 Präsident ✅ (2026-12-30); dann weiter mit 3.
+   Neu dazu: 86 Termine des Präsidenten und 87 Echte Preise im ganzen Verein (Nutzerwünsche 2026-12-30).
 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 80 Leute am Spielfeldrand, 76 Tablet.
 4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen, 82 Bessere Stimmen (Nutzerentscheid: warten, bis der Punkt dran ist).
 5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
@@ -1271,11 +1272,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
        und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
-    d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26): rund 25–30 neue Symbole im Stil der vorhandenen
-       (`ICONS` in `ui/ds.js`, 9 × 9 Pixel, Farbe = Textfarbe; heute 8): Geld, Vertrag, Verletzung, Gelbe und Rote Karte, Form, Kondition,
-       Training, Wetter (Sonne, Regen, Schnee), Pokal, Kalender, Zeitung, Schuh, Pfeife, Stadion, Transfer und Ähnliches. Alle selbst
-       gezeichnet; einsetzen, wo heute nur Text oder ein Schriftzeichen steht (★ ✓ ✕ ⚙ ⚠). [game-icons.net](https://game-icons.net/) nur als
-       Ideensammlung, nicht übernehmen: anderer Stil (glatte Schattenrisse), Fußball-Lücken, und CC BY 3.0 verlangt Namensnennung.
+    d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). Gebaut 2026-12-30, Schalter `PIXEL` in `ui/ds.js` aus, wartet auf den
+       Nutzer: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
+       Schiedsrichter, Verträgen, Sperren, Verletzungen und Fitness, dazu statt ★ ✓ ✗ ✕ ⇄ ✚ ⚠ ➜ und der Bildzeichen (Anstecknadel, Glühbirne, Ball). `sign()`
+       liefert ausgeschaltet das alte Zeichen; Sterne und Haken haben Text für Vorleseprogramme. Geprüft: Handy hoch und quer, kleines Handy,
+       Desktop, ohne Überbreite. [game-icons.net](https://game-icons.net/) nicht übernommen (anderer Stil, Namensnennung nötig).
     Reihenfolge: a zuerst, dann nach Wirkung je Aufwand. Gehört zusammen mit Punkt 70 (Bewegungen) und 73 (Plätze).
 77. **Kollisionen und Clipping** (M, Nutzerwunsch 2026-12-27) ✅ **2026-12-27**: alle Plätze, Ausbaustufen und Vorfälle vermessen
     (34 Läufe), Knochenpunkte jeder Figur gegen Boden, Bauten, Ball und andere Figuren. Behoben: Füße, Knie und Hände steckten bei
@@ -1287,14 +1288,17 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 76. **Tablet und große Bildschirme** (M, Nutzerwunsch 2026-12-25; zusammen mit 72): Keine eigene Version und kein Schalter
     Tablet/Smartphone – dieselbe APK, das Spiel richtet sich nach der Bildschirmgröße (auch bei Faltgeräten, die sie im Betrieb wechseln).
     Stand 2026-12-25 im Browser nachgestellt (1280 × 800, 800 × 1280, 960 × 600; nur Startmenü, „Heute“, Tabelle und Spiel).
-    a. **Kamera „nah / normal / weit“** als Einstellung, für Handy und Tablet; auf großen Bildschirmen weiter als Vorgabe. Heute ist auf dem
-       Großfeld quer am Tablet (16:10) rund 27 m Platz in der Breite zu sehen, am Handy (20:9) rund 37 m (hergeleitet aus `CameraRig.js`).
-       Zu klären: Figurengröße, Rechenzeit, Bodentexturen (`textures.js` rechnet mit der Bildhöhe).
-    b. **„Heute“:** Der Knopf „Anpfiff“ verdeckt auf Tablets quer die Angaben zum nächsten Spiel (960 × 600 fast ganz, 1280 × 800 teilweise).
-    c. **Kleinigkeiten:** „Handy quer halten“ passt am Tablet nicht; auf dem Turnierplakat läuft der weiße Titel in die helle Fläche.
-       ✅ 2026-12-25: Tore und Punkte waren in der Tabelle abgeschnitten (Tablet hoch, Handy quer); schwarzer Schatten auf dem Aushang.
-    d. **Übrige Seiten prüfen:** Mannschaft, Verein, Kneipe, Handy, Taktiktafel, Kreisblatt, Einstellungen in allen drei Größen; danach die
-       Tablet-Größen in die Browser-Prüfungen aufnehmen. Test auf einem echten Tablet durch den Nutzer.
+    a. **Kamera „nah / normal / weit“** ✅ 2026-12-30 als Einstellung (Spiel → Abstand der Kamera), für Handy und Tablet, Vorgabe überall normal.
+       Weit zeigt auf dem Großfeld quer am Tablet (1280 × 800) 36,7 m statt 26,8 m Breite, so viel wie das Handy quer (gemessen im Browser);
+       Zeichenaufrufe und Dreiecke bleiben gleich (108 Aufrufe, rund 51.000 Dreiecke). Weit als Vorgabe auf großen Bildschirmen quer:
+       Schalter `WIDE` in `ui/prefs.js`, aus, wartet auf den Nutzer.
+    b. **„Heute“** ✅ 2026-12-30: auf Tablets quer steht die Spielkarte neben dem Raum, der Anpfiff-Knopf verdeckt keine Angaben mehr.
+    c. **Kleinigkeiten** ✅: Hinweis heißt „Quer halten“, der Titel auf dem Turnierplakat steht immer auf Blau; Tore und Punkte in der Tabelle
+       (2026-12-25).
+    d. **Übrige Seiten** ✅ 2026-12-30 in allen drei Größen angesehen, behoben: Spielplan hochkant (Liste neben dem Kalender war abgeschnitten),
+       Sponsorenangebote nebeneinander statt in einem schmalen Turm (auch am Rechner), Finger vor den Nachrichten auf kleinen Tablets,
+       „Schattenverlauf“ lief aus dem Knopf. Die Tablet-Größen laufen in der Menüprüfung mit (`TABLETS` in `scripts/e2e/lib.mjs`).
+       Offen: Test auf einem echten Tablet durch den Nutzer.
 78. **Rolle zum Start wählen: Spielertrainer, Trainer oder Präsident** (M, Nutzerwunsch 2026-12-27): Alle drei Rollen stehen beim Anlegen
     einer neuen Karriere gleichberechtigt zur Wahl. Stand heute (`CoachCreator.js`, `president.js`): „Spielertrainer“ und „Nur Trainer“ sind
     schon wählbar; Präsident wird man erst später, wenn die Trainerzeit endet und man den Nachfolger selbst einstellt.
@@ -1359,7 +1363,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ausbalanciert werden muss: verschiedene Parks, Fußballkäfig im Sportpark (mit Bande), verschiedene Parkplätze (Supermarkt,
     Werksgelände, Parkdeck), verschiedene Sportplätze (Dorf, Stadtrand, Schule, Industriegebiet, am Deich, am Waldrand), Asche- und
     Kunstrasenplätze. Jeder Verein bekommt fest seinen Platz, passend zu Ort und Liga; Auswärtsspiele sehen dadurch verschieden aus.
-    Zu klären: Anzahl der Varianten, ob der Käfig eigene Maße bekommt (dann neu eichen).
+    **Gebaut 2026-12-30, Schalter `GROUNDS` in `render/venues/looks.js` aus, wartet auf den Nutzer.** 18 Umgebungen auf den vorhandenen Maßen
+    (Tore, Wände, Unterstände und Spielregeln unverändert, nur Darstellung): Hinterhof → Fußballkäfig, Klinkerhof, Plattenbau; Parkplatz →
+    Supermarkt, Werkhof, Parkdeck; Park → Fluss, Spielplatz, Schlosspark; Asche → Zeche (schwarze Asche), Kleingärten, Bahndamm; Rasen-, Sport-
+    und Großplatz → Wald, Dorf, Werk, Deich, Schule, Siedlung, dazu fünf Mähmuster und drei Farbtöne. Jeder Gegner hat fest seinen Platz, passend
+    zum Namen (Hafen → Werk, Ufer → Deich), im Pokal denselben wie in der Liga; am Vereinsheim steht sein Name. Ab der Oberliga keine Dorf-, Deich-
+    und Schulplätze. Der eigene Platz und Testspiele bleiben, wie sie sind. Der Käfig nutzt die Maße des Hinterhofs, also keine neue Eichung.
+    Zuordnung, Maße und Farben: Spielwerte. Je Seite ein Mesh mit Farben in den Ecken, Draw Calls nicht mehr als vorher.
+    Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. Offen: Kunstrasen (rollt anders, bräuchte eigene Ballwerte mit Quelle und Messung),
+    eigene Platznamen in der Vorschau, Platz des eigenen Vereins wählbar.
 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
     Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.
     **Gibt es schon:** Ordner nur beim Fan in der Halle, Polizei nur nach der Lärmbeschwerde (`incidents.js`); Betreuerstab auf der Bank
@@ -1382,6 +1394,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     f. **Technik:** wie der Betreuerstab als Teil der Zuschauer-Figuren (`crowd.js`, kein zusätzlicher Zeichenaufruf), Grafik-Budget je Platz bleibt,
        auf schwachen Handys weniger Leute. Niemand steht im Weg: Abstand zu Assistenten, Aufwärmbahnen, Bänken und Werbebanden prüfen.
     Nimmt die offenen Balljungen aus 57 (Teil 4) und 74 i auf.
+    **2026-12-30 gebaut, Schalter `RIM` aus (Nutzer entscheidet)** – `src/render/rim.js` (wer, wo, was; ohne three.js), `rimGear.js` (Kamera,
+    Hocker, Trage, Tisch), Figuren in `crowd.js`, `tests/rim.test.js`. Je Liga: ab Kreisklasse 2 Ordner, ab Oberliga 4 Ordner, 4 Balljungen,
+    2 Sanitäter, ab Regionalliga 1 Kamera und 2 Fotografen, ab 3. Liga 8 Ordner, 8 Balljungen, 4 Sanitäter, 3 Kameras, 4 Fotografen (1. Liga 6),
+    Moderator und 2 Kommentatoren; beim Derby 2 Ordner mehr, ab Regionalliga dazu 2 Polizisten. Nur 2 Ordner und 8 Balljungen sind belegt
+    (Quellen oben), der Rest sind Spielwerte. Der nächste Balljunge läuft zum Einwurf, zur Ecke oder zum Abstoß und reicht den Ball an, die
+    Sanitäter laufen zu dem, der nicht weiterspielen kann. Kein zusätzlicher Draw Call; auf Handys weniger Leute, und sie ersetzen dort
+    ebenso viele Zuschauer: Großfeld 53,9 statt 53,4 Tsd. Dreiecke (Grenze 55). Wer in der Menge geht, bewegt jetzt die Beine.
+    Offen: Trage aufs Feld, Eingreifen bei Platzsturm und Pyrotechnik, Interview nach dem Spiel.
 81. **Echte Ligagrößen und Ligavereine im Bundespokal** (L, Nutzerwunsch 2026-12-28) ✅ **2026-12-28**, Regeln, Vereine und Quellen in
     `src/career/realleagues.js`:
     a. **Vereine:** Freizeitliga 10, Kreisklasse C bis Verbandsliga 16, Oberliga und Regionalliga 18, 3. Liga 20, 2. und 1. Liga 18
@@ -1448,6 +1468,44 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
       (0,25 → 0,05), Trainerlaune (−18) und Jugendentwicklung (−12 %). Großzügig: −20 bis −44 Trainer-Wochenlöhne im Jahr, Jugend +20 %,
       Mannschaft +10 %. Sparsam: +10 bis +27 Wochenlöhne, Stimmung −0,3, Mannschaft −8 %. Alle Beträge und Wirkungen sind Spielwerte.
     - Offen: Sponsoren als Gäste auf der Tribüne (heute lädt man sie in der Kasse ein, Punkt 83).
+    - **Echte Preise** (Nutzerwunsch 2026-12-30: „ein Aufsitzmäher kostet mehr als 30 Euro“): Vorher hingen alle Beträge am Trainerlohn der
+      Liga (Mäher in Liga 1 für 30 €, Kuchen für die Nachbarin in der 1. Liga 13.000 €). Jetzt steht jeder Betrag mit Quelle, Herleitung oder
+      als Spielwert in `career/deskprices.js`. Käufe halten (Mäher vier, Boiler drei, Trikots vier Saisons), dazu ein gebrauchter Mäher;
+      Geflicktes geht öfter schief. Schiedsrichter-Soll und Ferien-Camp kommen höchstens einmal je Saison.
+      Gemessen (8 Karrieren × 2 Jahre, gewürfelte Ergebnisse): In Liga 1 bringen nur kostenlose Wege rund 230 € je Saison, zufällige
+      Entscheidungen kosten rund 360 € (vorher 50 €); jeder vierte Bezahlweg ist dort zu teuer. Stimmung in Liga 8: kostenlos 0,10, gemischt 0,20.
+86. **Termine des Präsidenten** (L, Nutzerwunsch 2026-12-30: „Regelmäßige Meetings mit Trainerstab, Scouts, Sponsoren, Stadt, Ordnungsamt,
+    Polizei … Jahreshauptversammlung, Zukunftsplanung, Expertenteam“). Baut auf dem Schreibtisch auf (84), nutzt dieselben freien Abende.
+    Schon da: Mitgliederversammlung, Haushaltsplan, Gespräch mit dem Trainer (84), Sponsorentreffen (83), einzelne Anliegen zu Stadt, Lärm
+    und Sicherheitsgespräch (`deskmatters.js`). Es fehlen feste Runden, ein Plan über Jahre und Berater.
+    a. **Terminkalender:** feste Runden statt Zufall, wählbar wie oft: Trainerstab, Scouts, Sponsoren, Stadt und Ordnungsamt, Polizei
+       (erst ab höheren Ligen). Jede Runde hat Tagesordnung, Teilnehmer mit eigener Haltung und einen Beschluss, der beim nächsten Treffen
+       geprüft wird. Wer absagt, verliert Vertrauen; wer zu viel tagt, hat keinen Abend mehr für den Schreibtisch.
+    b. **Trainerstab und Scouts:** Gemeinsam festlegen, welche Position gesucht wird, wie viel sie kosten darf und wer den Zuschlag gibt; der
+       Trainer und das Scouting suchen danach. Keine Eingriffe in die Taktik.
+    c. **Sicherheitsrunde vor großen Heimspielen:** Stadt, Ordnungsamt, Polizei, Feuerwehr, Ordnerdienst und Fanbetreuung. Entscheidungen
+       (mehr Ordner, Einlass, Anreise der Gäste) wirken auf Kosten, Stimmung und Vorfälle am Spieltag. In echt heißt das Gremium Örtlicher
+       Ausschuss Sport und Sicherheit; Mitglieder zum Beispiel in
+       [Düsseldorf](https://aachen.polizei.nrw/sites/default/files/2018-06/OeASS_NRW_Duesseldorf_20130724.pdf) und
+       [Chemnitz](https://dortmund.polizei.nrw/sites/default/files/2018-06/OeASS_SN_Chemnitz_20120221.pdf) (Stand 2012/13).
+    d. **Zukunftsplan** über drei bis fünf Jahre: Leitbild wählen (Jugend, Aufstieg, Dorfverein, solide Kasse), Etappen je Saison, jährlich in
+       der Mitgliederversammlung vorgelegt. Der DFB nennt Leitbild, Vereinsphilosophie, Strukturen und Sportstättenplanung als Teile
+       ([DFB](https://www.dfb.de/news/detail/vereinsfussball-2024-ein-leitbild-ist-noetig-198889/)).
+    e. **Expertenteam:** zwei bis vier Berater für Recht, Finanzen, Bau, Medizin oder Öffentlichkeitsarbeit (Ehemalige, Mitglieder, Sponsoren; in
+       oberen Ligen bezahlt). Sie zeigen vor einer Entscheidung die Folgen genauer und nehmen einzelne Termine ab.
+    Wie oft solche Runden tagen: keine belastbare Quelle gefunden (Suche 2026-12-30); die Abstände werden Spielwerte.
+    Reihenfolge (Vorschlag): a mit b, dann d, c, e; jeder Teil mit eigenem Schalter, gemessen wie 84.
+    **Stand 2026-12-30: a bis e gebaut, Schalter aus** (`DESK.council`, `safety`, `plan`, `experts` in `career/desk.js`; `councils.js`,
+    `futureplan.js`, `experts.js`), wartet auf den Nutzer.
+    - Gemessen (5 Karrieren × 2 Jahre, Liga 1, 4, 8, 11): Kluge Beschlüsse heben die Entwicklung der Ersten um 4 bis 5 Prozentpunkte und den
+      Kader um gut einen Spieler; dafür bleiben am Schreibtisch 11 bis 23 Prozentpunkte mehr Anliegen liegen. Wer Runden ausfallen lässt,
+      verliert Rückhalt (−2 bis −9) und Trainerlaune (−4 bis −10). Geld nahezu gleich.
+    - Zukunftsplan: 70 bis 80 % der Etappen geschafft. Beraterteam: weniger bleibt liegen (Liga 4: 10 → 6 %), sonst neutral.
+87. **Echte Preise im ganzen Verein** (L, aus dem Nutzerwunsch 2026-12-30 „Die Preise müssen angeglichen werden“). Der Schreibtisch ist fertig
+    (84). Offen sind vor allem die Ausbauten in `career/facilities.js`: Kunstrasen 2.400 €, Kleine Tribüne 700 €, Flutlicht 500 €, Vereinsbus
+    900 €. In echt kostet ein Kunstrasen 350.000 bis 650.000 €, davon trägt der Verein nach Förderung oft 10 bis 40 %; ein Flutlicht rund
+    44.500 € (schwaebische.de, Landessportbund Rheinland-Pfalz, Bayernportal). Ein Verein der Liga 1 hat aber nur gut 600 € im Jahr übrig.
+    Echte Preise brauchen darum auch echte Einnahmen und Förderung. Entscheidung des Nutzers nötig.
 85. **Aufstellen bei Standards** (M, Nutzerfund 2026-12-30: „Gleitende Spieler beim Einwurf; Freistöße sollten nicht direkt geschossen werden,
     sondern die Teams stellen sich dafür bereit“). ✅ Eingeschaltet (Nutzer-OK 2026-12-30), Schalter `LINEUP` (`sim/lineup.js`).
     - Bei Einwurf, Freistoß, Ecke, Abstoß und Elfmeter läuft jeder an seinen Platz, der Ball rollt zum Punkt, der Einwerfer hebt ihn auf; erst

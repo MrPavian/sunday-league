@@ -1,6 +1,0 @@
-// Prüfsumme der Kulissen (Bodentexturen und Geometrie) aller Spielorte. node kulissengleich.mjs <Repo> – zwei Stände müssen gleiche Zeilen liefern.
-import { createHash } from 'node:crypto'; const repo = process.argv[2]; let h;
-globalThis.document = { documentElement: {}, createElement: () => ({ width: 0, height: 0, getContext: () => ({ createImageData: (w, k) => ({ data: new Uint8ClampedArray(w * k * 4) }), putImageData: (i) => h.update(i.data), fillRect() {}, strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fill() {}, arc() {}, clearRect() {}, fillText: (t) => h.update(String(t)), measureText: () => ({ width: 10 }) }) }) };
-const THREE = await import(repo + '/node_modules/three/build/three.module.js'); const { VENUES } = await import(repo + '/src/render/venues/index.js'); const { createRng } = await import(repo + '/src/core/rng.js');
-for (const v of VENUES) { h = createHash('sha1'); const root = new THREE.Group(); let n = 0; v.build(root, v.pitch, createRng(v.id.length * 7919), new THREE.Scene()); root.updateMatrixWorld(true);
-  root.traverse((o) => { if (!o.geometry) return; n++; h.update(Buffer.from(o.geometry.attributes.position.array.buffer)); h.update(JSON.stringify(o.matrixWorld.elements)); h.update(String(o.material.color?.getHex())); }); console.log(v.id, n, h.digest('hex').slice(0, 16)); }

@@ -1,6 +1,0 @@
-// saisonende.mjs <Bildordner> <Repo> <Spielstand:Größe[:en],…>: Startseite (Saisonende) ganz abbilden und Text ausgeben
-import { readFileSync } from 'node:fs'; const [,, dir, repo, list] = process.argv; const L = await import(repo + '/scripts/e2e/lib.mjs'); const b = await L.launch();
-await Promise.all(list.split(',').map(async (x) => { const [f, size, lang] = x.split(':'); const p = await L.page(b, size, { store: { 'sunday-league:career': readFileSync(`${dir}/${f}.json`, 'utf8'), ...(lang ? { 'sunday-league:lang': lang } : {}) } });
-  await p.click('.career button'); await p.waitForTimeout(1200); const t = await p.evaluate(() => document.querySelector('.fixture-card')?.innerText.replace(/\n+/g, ' | ').slice(0, 900) ?? document.body.innerText.slice(0, 300)); console.log(f, size, lang ?? '', t);
-  const e = await p.$('.fixture-card ol.mini, ol.mini'); console.log('  Kurztabelle:', e ? await e.evaluate((o) => [...o.children].map((l) => `${getComputedStyle(l).counterSet}/${l.innerText.replace(/\n/g, ' ')}`).join(', ').slice(0, 400)) : 'keine', 'Fehler', p.errors.length); if (e) { await e.scrollIntoViewIfNeeded(); await e.screenshot({ path: `${dir}/${f}-${size}-mini.png` }); } await p.context().close(); }));
-await b.close();

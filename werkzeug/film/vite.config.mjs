@@ -1,1 +1,0 @@
-export default { root: '/home/user/sunday-league', base: './', cacheDir: '/tmp/claude-0/s/856900208832/scratchpad/film/.vite', optimizeDeps: { include: ['three'] }, server: { port: 4219, strictPort: true, hmr: false, watch: null } };

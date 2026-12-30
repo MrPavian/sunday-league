@@ -1,8 +1,0 @@
-ROADMAP 79 c/d/e: Krankheit, Rückkehr nach Verletzung und Psyche (ausgeschaltet)
-
-Grippewelle, lange Krankheit im Ehrenamt mit Vertretung, Herzprobleme, Erste-Hilfe-Kurs und
-Defibrillator, Angst nach dem Kreuzbandriss, zweiter Riss, Umschulung, Formtief und Depression
-mit Hilfe-Nummer. Zahlen aus RKI, WIdO, gesund.bund.de und Wiggins 2016. 13 neue Tests.
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD

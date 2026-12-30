@@ -1,7 +1,0 @@
-import { pathToFileURL } from 'node:url'; const [R, venue, seed, ...W] = process.argv.slice(2), imp = (f) => import(pathToFileURL(`${R}/src/${f}`));
-const { createMatch, stepMatch } = await imp('sim/match.js'), { PITCHES } = await imp('sim/pitch.js'), A = await imp('sim/actions.js');
-const at = W.map((w) => w.split(':')), m = createMatch({ seed: +seed, pitch: PITCHES[venue], human: false, aiCoach: false }), dt = 1 / 60; let n = 0;
-while (n++ < 60 * 700 && m.phase !== 'ended') { stepMatch(m, undefined, dt); m.events.length = 0;
-  for (const [f, id] of at) if (n >= f - 26 && n <= +f && (n - f) % 3 === 0) { const p = m.players.find((q) => q.id === id), b = m.ball, s = p.team === 0 ? 1 : -1, v = Math.hypot(b.vel.x, b.vel.z), rx = b.pos.x - p.pos.x, rz = b.pos.z - p.pos.z, near = -(rx * b.vel.x + rz * b.vel.z), T = near / v / v;
-    let gx = Math.sign(p.pos.x) * m.pitch.halfLength; const t = (gx - b.pos.x) / b.vel.x;
-    console.log(n - f, m.phase, b.lastAction, `v ${v.toFixed(1)} T ${T.toFixed(2)} vorbei ${(Math.abs(rx * b.vel.z - rz * b.vel.x) / v).toFixed(2)} Reichweite ${A.handReach(m, p).toFixed(2)} cd ${p.catchCooldown.toFixed(2)} Hand ${A.inHandZone(m.pitch, p.pos, gx, 0.2)} Linie z ${(b.pos.z + b.vel.z * t).toFixed(2)}/${m.pitch.goalHalfWidth} y ${(b.pos.y + b.vel.y * t - 4.905 * t * t).toFixed(2)}/${m.pitch.goalHeight} p.x ${p.pos.x.toFixed(1)} Tor ${gx} Ball ${b.pos.x.toFixed(1)},${b.pos.y.toFixed(2)} hold ${b.holder}`); } if (n > Math.max(...at.map((a) => +a[0]))) break; }

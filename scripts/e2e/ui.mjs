@@ -1,7 +1,7 @@
-// Oberfläche in vier Größen: jeder Bereich/Tab des Vereinsheims öffnet ohne Fehler, ohne seitliches
+// Oberfläche in vier Größen (Vereinsheim dazu in drei Tablet-Größen): jeder Bereich/Tab des Vereinsheims öffnet ohne Fehler, ohne seitliches
 // Scrollen, auf Touch ohne Schaltflächen unter 44 px; dazu die wichtigsten Interaktionen und eine
 // Karriere-Runde per Liveticker bis zur nächsten Woche. Die Prüfungen stehen je Bereich unter ui/.
-import { launch, SIZES } from './lib.mjs';
+import { launch, SIZES, TABLETS } from './lib.mjs';
 import { mainMenu, screens, tickerRound, whatsNew } from './ui/core.mjs';
 import { crestEditor } from './ui/crest.mjs';
 import { festivalAndSummer } from './ui/festival.mjs';
@@ -20,6 +20,7 @@ export async function run({ sizes = Object.keys(SIZES) } = {}) {
   let fails = 0;
   for (const s of sizes) fails += await mainMenu(b, s);
   for (const s of sizes) fails += await screens(b, s);
+  for (const s of Object.keys(TABLETS)) fails += await screens(b, s);
   for (const s of sizes) fails += await whatsNew(b, s, process.env.E2E_SHOTS);
   for (const s of sizes) fails += await festivalAndSummer(b, s, process.env.E2E_SHOTS);
   for (const s of sizes) fails += await crestEditor(b, s, process.env.E2E_SHOTS);

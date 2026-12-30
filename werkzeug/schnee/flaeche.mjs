@@ -1,1 +1,0 @@
-const N=process.argv[2]; for (const t of ['b4','b6']) { const I=(p)=>import(`file://${N}/regie/${t}/src/${p}`); await I('career/career.js'); const { applyWeather } = await I('career/weather.js'), { PITCHES } = await I('sim/pitch.js'); const b=applyWeather(PITCHES.grossfeld,{id:'regen',windDir:1,month:6}); console.log(t,JSON.stringify(b.surface), b.heavy, b.weather); }

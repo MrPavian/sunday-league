@@ -28,6 +28,7 @@ import { pendingGame, playDue, prepareOldBoysMatch, recordOldBoysResult } from '
 import { euro } from '../ui/clubhouse/shared.js';
 import { coachLevel } from '../ui/prefs.js';
 import { runFixtures, warmWorkers } from '../career/bgsim.js';
+import { groundLook } from '../render/venues/looks.js';
 import { playSample } from '../intel/sample.js';
 import { finishAll as finishNat, nextOwnMatch, prepareNatMatch, quickOwnMatch, recordNatMatch, stepLabel, tournamentName } from '../career/nationalteams.js';
 
@@ -118,7 +119,8 @@ export function createMatchflow(ctx) {
     const fixture = humanFixture(ctx.career);
     const prepared = prepareMatch(ctx.career, fixture, { human: handsOn(), duration: testDuration });
     ctx.careerMatch = { prepared, fixture };
-    loadVenue(clubById(ctx.career, fixture.home).venue, clubById(ctx.career, fixture.home).human ? homeExtras() : null);
+    const host = clubById(ctx.career, fixture.home);
+    loadVenue(host.venue, host.human ? homeExtras() : null, groundLook(host, host.venue, ctx.career.level));
     ctx.clubhouse.hide();
     setMode('play');
     showMatch(prepared.match);
@@ -243,7 +245,7 @@ export function createMatchflow(ctx) {
     const prepared = preparePokalMatch(ctx.career, kind, tie, { human: handsOn(), duration: testDuration });
     ctx.careerMatch = { prepared, pokal: true };
     const ownGround = prepared.home.human && (kind !== 'bund' || prepared.bund?.venue === 'own'); // Heimspiel auf dem eigenen Platz: Vereinsbande wie in der Liga (nicht im fremden Stadion)
-    loadVenue(prepared.pitch.id, ownGround ? homeExtras(!prepared.bund) : null);
+    loadVenue(prepared.pitch.id, ownGround ? homeExtras(!prepared.bund) : null, groundLook(prepared.home, prepared.pitch.id, prepared.home.level));
     ctx.clubhouse.hide();
     setMode('play');
     showMatch(prepared.match);
@@ -273,7 +275,7 @@ export function createMatchflow(ctx) {
     startRelegation(ctx.career);
     const prepared = prepareRelegationMatch(ctx.career, { human: handsOn(), duration: testDuration });
     ctx.careerMatch = { prepared, relegation: true };
-    loadVenue(prepared.pitch.id);
+    loadVenue(prepared.pitch.id, null, groundLook(prepared.home, prepared.pitch.id, ctx.career.level));
     ctx.clubhouse.hide();
     setMode('play');
     showMatch(prepared.match);

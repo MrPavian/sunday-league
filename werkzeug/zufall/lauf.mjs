@@ -1,6 +1,0 @@
-// lauf.mjs <src> <von> <n>: Abstand jedes Einläufers zu seinem eigenen Platz (sp.runs) bei der Ausführung und 0,5/1 s danach
-const [dir, von, n] = process.argv.slice(2); const I = (f) => import(`file://${dir}/${f}`); const { createMatch, stepMatch } = await I('sim/match.js'), { PITCHES } = await I('sim/pitch.js'), { cornerSpots } = await I('sim/ai.js'); const D = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-for (let seed = +von; seed < +von + +n; seed++) { const m = createMatch({ seed, pitch: PITCHES.grossfeld, human: false }); let b = null;
-  while (m.phase !== 'ended') { stepMatch(m, undefined, 1 / 60); m.events.length = 0; const sp = m.setPiece; if (!sp || sp.type !== 'corner' || !sp.runs) continue;
-    const d = (Z) => { const X = sp.runs.map((id, i) => [m.players.find((p) => p.id === id), Z[i]]).filter(([p, z]) => p && z).map(([p, z]) => D(p.pos, z)); return X.reduce((a, c) => a + c, 0) / X.length; };
-    if (!sp.taken) b = { sp, Z: cornerSpots(m, sp.team) }; else if (b?.sp === sp) { b.d0 ??= d(b.Z); const t = m.time - sp.takenAt; if (t > 0.5) b.d5 ??= d(b.Z); if (t > 1) { console.log(seed, b.d0.toFixed(2), b.d5.toFixed(2), d(b.Z).toFixed(2), sp.runs.length); b = null; } } } }

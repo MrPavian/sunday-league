@@ -1,3 +1,0 @@
-cd "$(dirname "$0")"; : > alle.log
-printf '%s\n' "ascheplatz 100" "rasenplatz 100" "sportplatz 100" "grossfeld 160" "grossfeld_tribuene 100" "stadion 100" "halle 100" "park 100" "hinterhof 100" "parkplatz 100" "grossfeld&stage=drittliga 60" "grossfeld&stage=sitzplatz8000 60" "grossfeld&stage=grossarena 60" "grossfeld&grounds=trainingsplatz,trainingszentrum,trainingshalle,athletik,videoraum,regeneration,kraftraum,medabteilung,physio,behandlungsraum,marketing,geschaeftsstelle,vereinsbuero,nlz,internat,jugendhaus,parkplatz,fanshop,vorplatz 60" | xargs -P 4 -L 1 sh -c 'n=$(echo "$0" | tr "&=," "___" | cut -c1-40); node clip.mjs "b_$n.json" "$0" "$1" >> alle.log 2>&1'
-cat alle.log | cut -c1-200

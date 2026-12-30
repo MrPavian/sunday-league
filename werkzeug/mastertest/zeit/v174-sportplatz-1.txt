@@ -1,1 +1,0 @@
-{"dir":"v174","platz":"sportplatz","schritte":192539,"mittel":57.6,"median":51.4,"p99":188.4,"max":5667,"heapMB":52.5}

@@ -1,7 +1,0 @@
-// eng.mjs <dir> <n>: Abstand gleichzeitig Eingewechselter in den ersten Sekunden, und wo der Neue beim Wechsel steht
-const [dir, n] = process.argv.slice(2); const I = (f) => import(`file://${dir}/src/${f}`); const { createMatch, stepMatch, MATCH } = await I('sim/match.js'), { PITCHES } = await I('sim/pitch.js'), { subRuleFor } = await I('sim/squad.js'); const art = { linie: 0, feld: 0 }, eng = []; let auf = 0, paare = 0;
-for (let i = 0; i < +n; i++) { const m = createMatch({ seed: 95000 + i, pitch: PITCHES.grossfeld, human: false, incidents: true }); m.subRule = subRuleFor(MATCH.subs, 10); const W = [];
-  while (m.phase !== 'ended') { stepMatch(m, undefined, 1 / 60); const S = m.events.filter((e) => e.type === 'sub').map((e) => m.players.find((p) => p.id === e.inId)).filter(Boolean); for (const p of S) art[Math.abs(p.pos.z) > m.pitch.halfWidth - 1.5 ? 'linie' : 'feld']++; for (let a = 0; a < S.length; a++) for (let b = a + 1; b < S.length; b++) if (Math.abs(S[a].pos.z) > m.pitch.halfWidth - 1.5) (paare++, W.push({ a: S[a], b: S[b], t: 0, u: 0 }));
-    for (const w of W) if (w.t < 240) { w.t++; if (Math.hypot(w.a.pos.x - w.b.pos.x, w.a.pos.z - w.b.pos.z) < 0.5) w.u++; } m.events.length = 0; }
-  for (const w of W) eng.push(w.u / 60); }
-eng.sort((a, b) => a - b); console.log(JSON.stringify({ art, paare, 'Sekunden ineinander (unter 0,5 m)': { mittel: +(eng.reduce((a, b) => a + b, 0) / Math.max(1, eng.length)).toFixed(2), max: eng.at(-1)?.toFixed(2) } }));

@@ -8,12 +8,11 @@ import { humanClub, table } from '../../career/career.js';
 import { legacy } from '../../career/legacy.js';
 import { isPresident } from '../../career/personal.js';
 import { canSetGoal, hiredAge, happyLabel, severance, weeklySalary } from '../../career/president.js';
-import { esc, meter } from '../ds.js';
+import { esc, meter, stars } from '../ds.js';
 import { portraitSVG } from '../portrait.js';
 import { agedLook } from '../../data/origins.js';
 import { euro } from './shared.js';
 
-const stars = (rep) => '★'.repeat(Math.max(1, Math.round(rep / 20))) + '☆'.repeat(5 - Math.max(1, Math.round(rep / 20)));
 
 export const officeScreens = {
   // Kurzer Hinweis über Taktik/Aufstellung: wer hier entscheidet.
@@ -34,7 +33,7 @@ export const officeScreens = {
           ${portraitSVG(agedLook(h.look, h.age, hiredAge(c), h.seed), { size: 72, shirt: club.kit.shirt, label: h.name })}
           <div class="cand-info">
             <h3>${esc(h.name)}</h3>
-            <p class="t-2">${hiredAge(c)}${tr(' J.', ' yrs')} · ${STYLES[h.style].label} · <span class="stars">${stars(h.reputation)}</span> · <b>${euro(weeklySalary(c))}</b> ${tr('pro Woche', 'a week')}</p>
+            <p class="t-2">${hiredAge(c)}${tr(' J.', ' yrs')} · ${STYLES[h.style].label} · <span class="stars">${stars(Math.max(1, Math.round(h.reputation / 20)))}</span> · <b>${euro(weeklySalary(c))}</b> ${tr('pro Woche', 'a week')}</p>
             ${meter(h.happy / 100, `${tr('Zufriedenheit', 'Morale')}: ${happyLabel(h.happy)}`)}
             <p class="t-2">${tr('Versprach', 'Promised')}: ${goalName(c, h.promise)}</p>
             ${this.confirmFire

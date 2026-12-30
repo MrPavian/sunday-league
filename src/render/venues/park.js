@@ -4,6 +4,7 @@ import { addLights, box, ground, lampHead, makeBackpack, makeBench, makeBin, mak
 import { crowdRow, makeSpectator } from '../spectators.js';
 import { GEO } from '../../sim/shelter.js';
 import { groundTexels, makeParkGrassTexture } from '../textures.js';
+import { parkEnds } from './scenery.js';
 
 // Stadtpark: Rucksäcke und Hütchen als Tore, die Seitenlinie denkt man sich.
 export function buildPark(root, pitch, rng, scene) {
@@ -33,7 +34,8 @@ export function buildPark(root, pitch, rng, scene) {
     t.position.set(rng.range(-32, 32), 0, -rng.range(17, 26));
     root.add(t);
   }
-  for (const s of [-1, 1]) {
+  if (pitch.look) parkEnds(root, rng, pitch.look.scene); // Park eines Gegners (looks.js)
+  else for (const s of [-1, 1]) {
     for (let i = 0; i < 5; i++) {
       const t = makeTree(rng, rng.range(1, 1.3));
       t.position.set(s * rng.range(24, 32), 0, rng.range(-14, 8));

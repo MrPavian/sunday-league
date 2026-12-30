@@ -150,6 +150,13 @@
 }
 .ui-chip::before { content: ''; width: 8px; height: 8px; background: var(--c, var(--accent)); border: 1px solid #000; }
 .ui-chip.plain::before { display: none; }
+/* Pixel-Symbole im Text (ds.js sign) */
+.sign { flex: none; vertical-align: -2px; }
+.lp-shirt .sign { padding: 2px; color: #c8322b; background: #fff; } /* rotes Kreuz, auf jeder Trikotfarbe zu sehen */
+.club-main > .ui-tabs:has(.sign) button { padding: 0 var(--s2); } /* mit Symbol schmaler, damit alle Reiter nebeneinander passen */
+.club-main > .ui-tabs:has(.sign) { justify-content: space-between; }
+@media (max-width: 560px) { .club-panel .club-main > .ui-tabs:has(.sign) button { padding: 0 var(--s1); font-size: var(--fs-secondary); } }
+@media (min-width: 900px) { .club-main > .ui-tabs:has(.sign) { justify-content: flex-start; gap: var(--s4); } }
 button.ui-chip { min-height: var(--touch-min); font: inherit; font-size: var(--fs-secondary); color: var(--ink); cursor: pointer; }
 
 /* ---------- Segment-Regler (diskrete Stufen, z. B. Pressing tief/mittel/hoch) ---------- */

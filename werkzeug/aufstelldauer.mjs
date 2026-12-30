@@ -1,6 +1,0 @@
-// Wie lange dauert das Aufstellen je Standard: node aufstelldauer.mjs <Repo> <venue> <Seeds>
-const [R, venue, n] = process.argv.slice(2), imp = (f) => import(`${R}/src/${f}`);
-const { createMatch, stepMatch } = await imp('sim/match.js'), { PITCHES } = await imp('sim/pitch.js'); const D = {};
-for (let seed = 1; seed <= +n; seed++) { const m = createMatch({ seed, pitch: PITCHES[venue], human: false, level: 8 }); let cur = null, i = 0;
-  for (; i < 60 * 3600 && m.phase !== 'ended'; i++) { stepMatch(m, undefined, 1 / 60); m.events.length = 0; const L = m.phase === 'setpiece' && m.setPiece?.lineup; if (L && !L.done) { if (cur !== L) (cur = L), (D[m.setPiece.type] ??= []).push(L); } } }
-for (const [k, a] of Object.entries(D)) { const t = a.map((L) => L.t).sort((x, y) => x - y), late = a.map((L) => { const w = [...L.men].sort((x, y) => y.d / y.v - x.d / x.v)[0]; return w ? w.d : 0; }); console.log(venue, k, 'je Spiel', (a.length / n).toFixed(1), 'Mittel', (t.reduce((x, y) => x + y, 0) / t.length).toFixed(1), 's · Median', t[t.length >> 1].toFixed(1), '· 90 %', t[Math.floor(t.length * 0.9)].toFixed(1), '· weitester Weg', (late.reduce((x, y) => x + y, 0) / late.length).toFixed(1), 'm · Summe je Spiel', (t.reduce((x, y) => x + y, 0) / n).toFixed(0), 's'); }

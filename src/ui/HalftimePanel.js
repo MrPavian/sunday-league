@@ -2,7 +2,7 @@ import { quote, tr } from '../core/i18n.js';
 import { orderLabel } from '../sim/commands.js';
 import { matchupHint, report } from '../sim/report.js';
 import { matchMinute } from './Hud.js';
-import { esc, kbd } from './ds.js';
+import { esc, kbd, sign } from './ds.js';
 import { halftimeTalk, praiseCandidates, talkLines } from '../sim/halftalk.js';
 
 // Halbzeit: der wichtigste Trainermoment. Das Spiel steht. Was sehe ich – was läuft,
@@ -120,7 +120,7 @@ export class HalftimePanel {
           <section><h4>${tr('Funktioniert nicht', 'Not working')}</h4><ul>${list(r.bad, 'bad', tr('Keine großen Baustellen.', 'No big problems.'))}</ul></section>
           <section><h4>${tr('Der Gegner macht', 'They are')}</h4><ul>${list(r.opp, 'opp', tr('Nichts Auffälliges.', 'Nothing unusual.'))}</ul></section>
         </div>
-        ${hint ? `<p class="hint-line">💡 ${esc(hint)}.</p>` : ''}
+        ${hint ? `<p class="hint-line">${sign('bulb', '💡')} ${esc(hint)}.</p>` : ''}
         ${decisions ? `<section><h4>${tr('Deine Entscheidungen', 'Your decisions')}</h4><ul>${decisions}</ul></section>` : ''}
         <p class="plan-line">${tr('Aktueller Plan', 'Current plan')}: <b>${orders.length ? esc(orders.join(' · ')) : tr('Grundstil ohne Zusatz', 'Base style, no extras')}</b></p>
         ${this.talkBlock()}

@@ -1,4 +1,0 @@
-globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };
-const d = process.argv[2]; const C = await import(`file://${d}/src/career/career.js`), A = await import(`file://${d}/src/career/afterwards.js`), I = await import(`file://${d}/src/core/i18n.js`), R = await import(`file://${d}/src/core/rng.js`);
-for (const l of ['de', 'en']) { I.setLang(l); for (const sum of [340, 2700, 640000]) { const c = C.createCareer({ seed: 5 }); const x = { name: 'Karl Test', female: false, sum }; const D = A.AFTER_EVENTS.nachlass_geld; console.log(D.text(c, x)); for (const o of D.options) console.log('  -', typeof o.label === 'function' ? o.label(c, x) : o.label, '→', o.effect(c, x)); } }
-const r = R.createRng(3); console.log(Array.from({ length: 40 }, () => A.estateSum(r)).join(' '));

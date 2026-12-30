@@ -1,3 +1,0 @@
-// faelle.mjs <dir>: Spiele mit VAR, nennt je Anlass Seed und Zeitpunkt (für Bilder und Tests)
-const [dir, von = '1', bis = '40'] = process.argv.slice(2); const { createMatch, stepMatch } = await import(`${dir}/src/sim/match.js`); const { PITCHES } = await import(`${dir}/src/sim/pitch.js`);
-for (let s = +von; s <= +bis; s++) { const m = createMatch({ pitch: PITCHES.grossfeld, seed: s, human: false, incidents: true }); m.officials = { assistants: true, fourth: true, var: true }; let n = 0; while (m.phase !== 'ended' && n < 60 * 1200) { stepMatch(m, undefined, 1 / 60); n++; for (const e of m.events) if (e.type.startsWith('var_')) console.log(s, n, m.time.toFixed(1), e.type, e.what, e.ok ?? '', m.var?.off ? 'abseits' : ''); m.events.length = 0; } }
