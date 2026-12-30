@@ -1,7 +1,7 @@
 From e97ca19ee3a15e9696fc4bc2463b1996eadc7428 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 07:24:08 +0000
-Subject: [PATCH 55/56] Torwart: Grundstellung in Schussweite und Auftaktsprung
+Subject: [PATCH 55/59] Torwart: Grundstellung in Schussweite und Auftaktsprung
  beim Schuss (Roadmap 74 f, Schalter aus)
 
 MOTION.alert, nur Darstellung. Neuer Test tests/auftakt.test.js.
