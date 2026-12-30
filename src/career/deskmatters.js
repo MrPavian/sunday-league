@@ -8,6 +8,7 @@
 import { tr } from '../core/i18n.js';
 import { clampN, clubLife } from './clublife.js';
 import { humanClub, playerOf } from './career.js';
+import { balanceTill } from './debt.js';
 import { deskOn } from './desk.js';
 import { euros } from './deskprices.js';
 import { adjustMood } from './events.js';
@@ -33,7 +34,7 @@ export function price(c, k, share = 0.02) {
   const step = v < 50 ? 1 : v < 500 ? 5 : 10 ** (Math.floor(Math.log10(v)) - 1);
   return Math.max(1, Math.round(v / step) * step);
 }
-export const pay = (c, text, k) => book(c, text, -price(c, k));
+export const pay = (c, text, k) => (book(c, text, -price(c, k)), balanceTill(c));
 export const earn = (c, text, k) => book(c, text, price(c, k));
 export const neighbors = (c, d) => (clubLife(c).neighbors = clampN(clubLife(c).neighbors + d));
 export const supporters = (c, d) => (clubLife(c).supporters = Math.max(0, clubLife(c).supporters + d));
