@@ -1250,7 +1250,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
           aus der Entfernung niemand sah (`props.js` makeGoalFrame). Der Ball bleibt im Netz (`ball.js` catchInNet) statt bis zum Zaun zu fliegen.
        2. **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
           sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. (S)
-       3. **Schnee: weiße Linien auf Weiß.** Echt: farbige oder freigeräumte Linien und ein farbiger Ball. (S)
+       3. **Schnee: weiße Linien auf Weiß.** Echt wohl farbige oder
+          freigeräumte Linien und ein farbiger Ball, aber dazu fand sich keine Regelquelle (Suche 2026-12-30) – offen. (S)
        4. **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
           Schatten je Figur von den Masten, heller Platz, dunkles Drumherum. (M)
        5. **Große leere Rasenflächen** (Großfeld, Stadion): außer vor den Toren keine Abnutzung; Mittelkreis, Elfmeterpunkt und Laufwege. (S)
