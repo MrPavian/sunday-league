@@ -1272,6 +1272,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
        und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
+       Bildtakt gebaut 2026-12-30, Schalter `PACE` in `render/pace.js` aus, wartet auf den Nutzer: im Spiel höchstens jedes zweite Bild auf
+       120-Hz-Handys (60 Bilder, so viele Schritte rechnet die Simulation), im Menü und Vereinsheim 30, bei offener Wechseltafel 20. Im Browser
+       gezählt (60 Hz): Spiel 60 wie bisher, Menü 60 → 30, Spielzeit unverändert. Offen: Messung von Akku und Wärme auf dem Nutzer-Gerät.
     d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). Gebaut 2026-12-30, Schalter `PIXEL` in `ui/ds.js` aus, wartet auf den
        Nutzer: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
        Schiedsrichter, Verträgen, Sperren, Verletzungen und Fitness, dazu statt ★ ✓ ✗ ✕ ⇄ ✚ ⚠ ➜ und der Bildzeichen (Anstecknadel, Glühbirne, Ball). `sign()`
@@ -1507,7 +1510,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
       100.000 €), den Rest trägt die Gemeinde, der Verein zahlt 25 % (große Anlagen 3 bis 20 %, Geräte 70 %). Theke, Bus, Büro und Laden zahlt er
       allein. Beispiele: Duschen 6.000 € (Verein 1.500 €), Flutlicht 44.500 € (11.125 €), Kunstrasen 650.000 € (65.000 €), Ausbau für die Regionalliga
       1,5 Mio. € (45.000 €). Gute Nachbarschaft senkt den Anteil um bis zu 15 %, schlechte hebt ihn. Arbeitseinsatz: halber Anteil, aber höchstens
-      15.000 € gespart (600 Stunden zu 25 €). Ein geförderter Bau beginnt eine Woche später, erst kommt der Bescheid.
+      15.000 € gespart (600 Stunden zu 25 €); Bus, Ballmaschine und Schulkooperation gibt es nur zum Kaufen. Ein geförderter Bau beginnt eine Woche später, erst kommt der Bescheid.
     - **Ganzer Verein:** Ab der Kreisklasse zahlen alle Mitglieder Beitrag (150 bis 600, Bezirksliga 335 wie im Schnitt aller Vereine), je 5 € im Monat;
       dazu Zuschüsse und Spenden, dagegen Übungsleiter, Geräte und Anlage. Freizeitliga: 10 € im Monat je Spieler, doppelt so viel von Sponsoren.
     - **Übrig je Saison** (2 Karrieren je Liga, aktiv geführt, ohne Ausbau, Beitrag normal), vorher → jetzt: Liga 1 880 → 1.500 €, Liga 2 710 → 4.600 €, Liga 3

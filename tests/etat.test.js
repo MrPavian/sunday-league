@@ -1,7 +1,7 @@
 // Echte Ausbau-Preise mit Zuschüssen und der Haushalt des ganzen Vereins (ROADMAP 87, career/etat.js).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, seasonOver } from '../src/career/career.js';
-import { buildParts, ETAT, GRANT, members, monthlyFee, OWN_WORK, PER_MEMBER } from '../src/career/etat.js';
+import { bought, buildParts, ETAT, GRANT, members, monthlyFee, OWN_WORK, PER_MEMBER } from '../src/career/etat.js';
 import { build, buildCost, buildWeeks, FACILITIES } from '../src/career/facilities.js';
 import { kitCost, weeklyFinances } from '../src/career/finances.js';
 import { clubLife } from '../src/career/clublife.js';
@@ -52,6 +52,23 @@ describe('Ausbau mit Zuschüssen', () => {
     c.platz.vertrag = { typ: 'eigen', von: 1, bis: 9999, mul: 1 }; // ohne Genehmigungsgebühr
     expect(buildCost(c, 'duschen', 'einsatz')).toBe(buildCost(c, 'duschen') / 2);
     expect(buildCost(c, 'stadion') - buildCost(c, 'stadion', 'einsatz')).toBe(OWN_WORK);
+  });
+
+  it('einen Bus kauft man: kein Arbeitseinsatz, ein Knopf, voller Preis', () => {
+    const c = at(3);
+    c.platz.vertrag = { typ: 'eigen', von: 1, bis: 9999, mul: 1 };
+    c.facilities = { built: { kabine: 1 }, building: null, queue: [], note: null };
+    const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
+    h.career = c;
+    const html = h.facilityBlock();
+    expect(html).toContain('vereinsbus:handwerker');
+    expect(html).not.toContain('vereinsbus:einsatz');
+    expect(html).toContain('flutlicht:einsatz');
+    expect(build(c, 'vereinsbus', 'einsatz')).toBeTruthy();
+    expect(1e6 - c.cash).toBe(buildParts(c, 'vereinsbus').club);
+    expect(c.facilities.building.mode).toBe('handwerker');
+    ETAT.on = false;
+    expect(bought('vereinsbus')).toBe(null);
   });
 
   it('gute Nachbarschaft hilft im Rat, schlechte schadet', () => {
