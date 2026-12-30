@@ -1,0 +1,157 @@
+From 5e1b0bd98f606ddf2aa84a2ad3695c8e33722e17 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 18:59:50 +0000
+Subject: [PATCH 75/76] =?UTF-8?q?Nach=20einem=20Tor=20traben=20alle=20zur?=
+ =?UTF-8?q?=C3=BCck=20(ROADMAP=2085),=20Schalter=20LINEUP.goal=20aus?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Beim Anstoß nach einem Tor stand jeder mit einem Schlag an seinem Platz.
+Mit dem Schalter gehen alle hin, der Ball rollt zum Anstoßpunkt.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md               |  4 +++-
+ src/sim/lineup.js        | 14 ++++++++------
+ src/sim/setpieces.js     |  4 ++--
+ tests/aufstellen.test.js | 35 +++++++++++++++++++++++++++++++++--
+ 4 files changed, 46 insertions(+), 11 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 5a6ab97..0da958d 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1449,7 +1449,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     - Tests dafür angepasst (Nutzer-OK 2026-12-30), 20 Dateien: 12 warten das Aufstellen ab
+       (`tests/aufgestellt.js`), 6 brauchen ein anderes Spiel, `abspiel` lässt weitergespielte Bälle weg, `gegendruck` nimmt zwei Spiele statt
+       eins; dazu neue Vergleichsspiele (`golden`). Keine Schwelle gelockert, nur beim Hinlaufen zum Elfmeter gilt Sprinttempo (9 m/s).
+-      Offen: Anstoß nach einem Tor stellt weiter alle sofort hin.
++    - **Nach einem Tor** (Stand 2026-12-30): alle traben zurück, der Ball rollt zum Anstoßpunkt, Schalter `LINEUP.goal` aus, wartet auf den
++      Nutzer. Vorher stand jeder mit einem Schlag an der Mittellinie (Sprung bis 79 m). Dauert je Tor etwa 11 s auf dem Großfeld (Wege bis
++      63 m, höchstens 7 m/s) und 6 s im Park; die Spieluhr steht dabei, am Ende steht jeder wie bisher.
+ 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
+     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
+     Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten
+diff --git a/src/sim/lineup.js b/src/sim/lineup.js
+index ce27013..7cb66c9 100644
+--- a/src/sim/lineup.js
++++ b/src/sim/lineup.js
+@@ -3,15 +3,17 @@
+ // Vorher standen Schütze, Einwerfer und Mauer mit dem Pfiff im selben Schritt an ihrem Platz (gemessen: Einwerfer im Mittel 8–10 m, Mauer 12 m
+ // versetzt), alle anderen blieben mitten im Lauf stehen, und 1–1,3 s später ging es weiter.
+ //   walk – jeder läuft an seinen Platz, der Ball rollt zum Punkt; erst wenn alle stehen, beginnt die Pause vor der Ausführung. Die Spieluhr
+-//          steht dabei (match.js: Phase „setpiece“), das Spiel verliert also keine Zeit. Anstoß wie vorher.
++//          steht dabei (match.js: Phase „setpiece“), das Spiel verliert also keine Zeit.
++//   goal – dasselbe beim Anstoß nach einem Tor: Alle traben zurück, statt schlagartig an der Mittellinie zu stehen. Anstoß zu Beginn der
++//          Halbzeiten wie vorher.
+ //   box  – Freistoß mit Mauer: Angreifer stellen sich auf der Höhe der letzten Linie auf, jedem steht ein Verteidiger gegenüber.
+-// Alle Zahlen Spielwerte: pace m/s so schnell geht er mindestens, time s so lange soll es dauern, top m/s Höchsttempo für weite Wege, acc m/s²,
++// Alle Zahlen Spielwerte: pace m/s so schnell geht er mindestens, time s so lange soll es dauern, top m/s Höchsttempo für weite Wege, back wie time, aber nach einem Tor, acc m/s²,
+ // roll s Auslaufen beim Pfiff, ball m/s so schnell rollt der Ball zurück, max s längste Dauer (der Torwart braucht bei der letzten Ecke 15 s bis nach vorn). men: Angreifer je Spielform, backs: so viele
+ // davon sind die kopfballstärksten Verteidiger (Großfeld, wie bei der Ecke), pick s hebt der Einwerfer den Ball auf, der ahead m vor ihm liegt, room m Abstand unterwegs, z: m seitlich zur Mitte (+ = Seite, auf der der Ball nicht liegt).
+ import { clamp, dist2d } from '../core/math.js';
+ import { attackDir } from './players.js';
+ 
+-export const LINEUP = { on: true, walk: true, box: true, pace: 3.2, time: 2.4, top: 7, acc: 7, roll: 0.35, ball: 9, max: 16,
++export const LINEUP = { on: true, walk: true, box: true, goal: false, pace: 3.2, time: 2.4, top: 7, back: 7, acc: 7, roll: 0.35, ball: 9, max: 16,
+   men: { 5: 1, 7: 2, 9: 3, 11: 5 }, backs: 2, z: [5, 9, -5, 12, -9], deep: 16.5, near: 6, pick: 0.7, ahead: 0.42, room: 0.8 };
+ 
+ // So lange dauert es mindestens, wenn der Schütze Anlauf nimmt (s): Zeit, vom Ball zurückzugehen (render/player/runup.js).
+@@ -24,7 +26,7 @@ const inside = (pitch, p) => {
+ 
+ // Vor dem Umstellen: merken, wo jeder und der Ball gerade ist; wer läuft, läuft noch aus.
+ export function beforeLineup(m, type) {
+-  if (!LINEUP.on || !LINEUP.walk || type === 'kickoff') return null;
++  if (!LINEUP.on || !LINEUP.walk || (type === 'kickoff' && !(LINEUP.goal && m.phase === 'goal'))) return null;
+   const was = { ball: { ...m.ball.pos }, men: m.players.map((p) => ({ id: p.id, x: p.pos.x, z: p.pos.z, vx: p.vel.x, vz: p.vel.z })) };
+   for (const p of m.players) {
+     if (p.state !== 'normal') continue;
+@@ -37,13 +39,13 @@ export function beforeLineup(m, type) {
+ // Nach dem Umstellen: alle zurück an die alte Stelle, der neue Platz ist das Ziel.
+ export function startLineup(m, was) {
+   if (!was) return;
+-  const { ball } = m, men = [];
++  const { ball } = m, men = [], time = m.setPiece.type === 'kickoff' ? LINEUP.back : LINEUP.time;
+   for (const w of was.men) {
+     const p = m.players.find((q) => q.id === w.id);
+     if (!p) continue;
+     const d = Math.hypot(p.pos.x - w.x, p.pos.z - w.z);
+     if (d < 0.1) continue;
+-    men.push({ id: p.id, x: p.pos.x, z: p.pos.z, fx: p.facing.x, fz: p.facing.z, d, v: Math.min(LINEUP.top, Math.max(LINEUP.pace, d / LINEUP.time)) });
++    men.push({ id: p.id, x: p.pos.x, z: p.pos.z, fx: p.facing.x, fz: p.facing.z, d, v: Math.min(LINEUP.top, Math.max(LINEUP.pace, d / time)) });
+     (p.pos.x = w.x), (p.pos.z = w.z), (p.vel.x = w.vx), (p.vel.z = w.vz);
+   }
+   // Der Schütze geht gleich an den Anfang seines Anlaufs (Ansicht), der Einwerfer hebt den Ball auf (up 0 → 1): Der liegt so lange vor ihm.
+diff --git a/src/sim/setpieces.js b/src/sim/setpieces.js
+index 74f5127..f91acf7 100644
+--- a/src/sim/setpieces.js
++++ b/src/sim/setpieces.js
+@@ -40,8 +40,8 @@ export function startSetPiece(m, { type, team, spot = { x: 0, z: 0 }, takerId =
+       p.pos.x = p.home.x;
+       p.pos.z = p.home.z;
+       p.facing = { x: attackDir(m, p.team), z: 0 };
+-      p.state = 'normal';
+-      p.stateTimer = 0;
++      if (!was) p.state = 'normal'; // wer nach dem Jubel noch liegt, steht erst auf (lineup.js)
++      if (!was) p.stateTimer = 0;
+       p.complainNext = null;
+       p.mood = null;
+     }
+diff --git a/tests/aufstellen.test.js b/tests/aufstellen.test.js
+index 240b895..d0bb772 100644
+--- a/tests/aufstellen.test.js
++++ b/tests/aufstellen.test.js
+@@ -9,8 +9,8 @@ import { dist2d } from '../src/core/math.js';
+ 
+ // Aufstellen bei Standards (sim/lineup.js, Nutzerfund 2026-12-30): Alle gehen an ihren Platz, erst dann beginnt die Pause vor der Ausführung.
+ const DT = 1 / 60;
+-const was = LINEUP.on;
+-afterEach(() => (LINEUP.on = was));
++const was = LINEUP.on, wasGoal = LINEUP.goal;
++afterEach(() => ((LINEUP.on = was), (LINEUP.goal = wasGoal)));
+ 
+ function match(venue, seed, secs = 12) {
+   const m = createMatch({ seed, pitch: PITCHES[venue], human: false });
+@@ -101,6 +101,37 @@ describe('Aufstellen bei Standards', () => {
+     expect(shot?.playerId).toBe(neu.id);
+   });
+ 
++  // Tor schießen: Ball kurz vor die Linie legen und hineinrollen lassen, dann bis zum Anstoß spielen.
++  function toKickoff(venue) {
++    const m = match(venue, 5), s = attackDir(m, 0), p = m.players.find((q) => q.team === 0 && q.role === 'fwd') ?? m.players.find((q) => q.team === 0 && q.role !== 'gk');
++    Object.assign(m.ball, { holder: null, lastTouch: p.id });
++    Object.assign(m.ball.pos, { x: s * (m.pitch.halfLength - 0.3), y: 0.11, z: 0 });
++    Object.assign(m.ball.vel, { x: s * 12, y: 0, z: 0 });
++    (m.touchFrom = { id: p.id, x: s * (m.pitch.halfLength - 3), z: 0 }), (m.lastTouchTeam = 0);
++    let last = new Map(), jump = 0, n = 0;
++    while (!(m.phase === 'setpiece' && m.setPiece.type === 'kickoff' && (!m.setPiece.lineup || m.setPiece.lineup.done)) && n++ < 60 * 25) {
++      last = new Map(m.players.map((q) => [q.id, { ...q.pos }]));
++      stepMatch(m, undefined, DT);
++      for (const q of m.players) if (last.has(q.id)) jump = Math.max(jump, dist2d(q.pos, last.get(q.id)));
++    }
++    return { m, jump, secs: n * DT };
++  }
++  for (const venue of ['grossfeld', 'park'])
++    it(`${venue}, nach einem Tor: alle traben zurück, niemand springt, danach steht jeder wie beim Anstoß sonst auch`, () => {
++      LINEUP.on = true;
++      LINEUP.goal = false;
++      const old = toKickoff(venue);
++      expect(old.m.score).toEqual([1, 0]);
++      expect(old.jump).toBeGreaterThan(3); // so war es: mit einem Schlag an der Mittellinie
++      LINEUP.goal = true;
++      const { m, jump, secs } = toKickoff(venue);
++      expect(m.score).toEqual([1, 0]);
++      expect(jump).toBeLessThan(0.2);
++      expect(secs).toBeLessThan(2.5 + LINEUP.max);
++      for (const p of m.players) expect(dist2d(p.pos, old.m.players.find((q) => q.id === p.id).pos), p.id).toBeLessThan(0.02);
++      expect(dist2d(m.ball.pos, { x: 0, z: 0 })).toBeLessThan(0.02);
++    });
++
+   it('Schalter aus: wie vorher, der Schütze steht sofort am Ball', () => {
+     LINEUP.on = false;
+     const m = match('grossfeld', 5);
+-- 
+2.43.0
+

@@ -1,7 +1,7 @@
 From 014f4f73dc62b3c424838fc7babaecab5e14fc1c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 07:15:57 +0000
-Subject: [PATCH 54/74] Torwart: Schritte in Bereitschaft, Abschlag und Abwurf
+Subject: [PATCH 54/76] Torwart: Schritte in Bereitschaft, Abschlag und Abwurf
  mit Vorlauf eingeschaltet (Roadmap 74 f, Nutzer-OK)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

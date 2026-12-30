@@ -16,6 +16,7 @@ const seat = p.locator('#club [data-action="deskSeat"]').first(); console.log('G
 await p.waitForTimeout(150);
 console.log('Knöpfe', await p.evaluate(() => [...document.querySelectorAll('.hub-actions button')].map((x) => `${x.dataset.action}:${x.textContent.trim()}`).join(' | ')));
 await p.locator(art === '3d' ? '.hub-actions button' : '.hub-actions [data-action="onSimulate"]').first().click(); await p.waitForTimeout(500);
+if (art !== '3d') await p.locator('#ticker [data-action="speed"]').click().catch(() => {});
 const sel = art === '3d' ? '.half-panel [data-action="stand"]' : '#ticker [data-action="stand"]';
 await p.waitForSelector(sel, { timeout: 60000 }).catch(() => console.log('keine Pause gesehen'));
 await p.waitForTimeout(500); await p.screenshot({ path: `${out}/pause-${art}-${size}-${lang}-1.png` });
@@ -23,5 +24,5 @@ console.log('Wahl', await p.evaluate((s) => [...document.querySelectorAll(s)].ma
 await p.locator(sel).first().click().catch((e) => console.log(e.message.slice(0, 100))); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/pause-${art}-${size}-${lang}-2.png` });
 console.log('Stand', await p.evaluate(() => JSON.stringify(__sl.career.desk.stand)));
 if (art === '3d') { await p.locator('.half-panel [data-action="go"]').click(); await p.waitForTimeout(800); console.log('Pause offen?', await p.evaluate(() => !!document.querySelector('.half-panel')?.offsetParent)); }
-else { await p.waitForFunction(() => document.querySelector('#ticker [data-action="done"]'), null, { timeout: 40000 }).catch(() => console.log('kein Ende')); console.log('Zeilen', await p.evaluate(() => [...document.querySelectorAll('#ticker .lines li')].map((x) => x.textContent.trim()).slice(0, 40).join(' | ').slice(0, 900))); }
+else { const clock = () => p.evaluate(() => document.querySelector('#ticker .clock')?.textContent); console.log('Uhr', await clock()); await p.waitForTimeout(3000); console.log('Uhr nach 3 s', await clock()); await p.waitForFunction(() => document.querySelector('#ticker [data-action="done"]'), null, { timeout: 25000 }).catch(() => console.log('kein Ende')); console.log('Zeilen', await p.evaluate(() => [...document.querySelectorAll('#ticker .lines li')].map((x) => x.textContent.trim()).slice(0, 40).join(' | ').slice(0, 900))); }
 console.log('Fehler', p.errors.length, p.errors[0] ?? ''); await b.close();

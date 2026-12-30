@@ -1,7 +1,7 @@
 From ae10ccdc7870fa167ce78413731b14387dc0a3dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 21:03:36 +0000
-Subject: [PATCH 36/74] Bewegungen zwischen den Szenen und Handschlag
+Subject: [PATCH 36/76] Bewegungen zwischen den Szenen und Handschlag
  eingeschaltet (Nutzer-OK)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

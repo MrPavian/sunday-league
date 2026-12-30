@@ -1,0 +1,159 @@
+From 01d6ef38631cf99ddb5dc9133e6925acc98fea8a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 19:04:16 +0000
+Subject: [PATCH 76/76] =?UTF-8?q?D=C3=BCnner=20Rasen=20im=20Strafraum=20(R?=
+ =?UTF-8?q?OADMAP=2072a),=20Schalter=20THIN=20aus?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Strafraum und Torraum sind dünner bewachsen als der übrige Rasen,
+Anteile aus einer Messung über zehn Jahre, im Stadion halb so stark.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |  5 +++-
+ src/render/textures.js       | 25 +++++++++++++++++-
+ src/render/venues/stadium.js |  2 +-
+ tests/strafraumrasen.test.js | 49 ++++++++++++++++++++++++++++++++++++
+ 4 files changed, 78 insertions(+), 3 deletions(-)
+ create mode 100644 tests/strafraumrasen.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 0da958d..9168725 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1255,7 +1255,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+           freigeräumte Linien und ein farbiger Ball, aber dazu fand sich keine Regelquelle (Suche 2026-12-30) – offen. (S)
+        4. ✅ **Mastschatten eingeschaltet** (Nutzer-OK 2026-12-30, Schalter `MASTS` in render/lighting.js). **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
+           Schatten je Figur von den Masten, heller Platz, dunkles Drumherum. (M)
+-       5. **Große leere Rasenflächen** (Großfeld, Stadion): außer vor den Toren keine Abnutzung; Mittelkreis, Elfmeterpunkt und Laufwege. (S)
++       5. **Große leere Rasenflächen** (Großfeld, Stadion). Gebaut 2026-12-30, Schalter `THIN` in `textures.js` aus, wartet auf den Nutzer: dünnere,
++          stumpfe Flecken im Strafraum und weniger im Torraum, im Stadion halb so viele. Grundlage ist eine Messung über zehn Jahre
++          ([Scientific Reports 2023](https://www.nature.com/articles/s41598-023-42562-8), Dichte im Herbst): Strafraum 3,98, Torraum 4,69,
++          Vergleichsfläche 6,26, übriges Feld 6,20, Mitte 6,90. Mittelkreis und Laufwege bleiben deshalb, wie sie sind.
+        6. ✅ **Dünne Linien rissen** auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt): in der Tiefe zwei
+           Bodenpunkte stärker gezeichnet (`textures.js` painter, deep), 2026-12-30.
+        7. **Kleine Plätze:** ✅ Parkplatz am Abend mit schwarzen Flecken (Flicken an den 2026-11-04 aufgehellten Asphalt angepasst, 2026-12-30).
+diff --git a/src/render/textures.js b/src/render/textures.js
+index 61a8789..d05922c 100644
+--- a/src/render/textures.js
++++ b/src/render/textures.js
+@@ -339,6 +339,28 @@ function wearPatches(p, pitch, k, colors, size) {
+     p.blob(x, z, (0.4 + r() * 0.9) * size * (0.5 + pitch.worn), colors[i % colors.length], 0.35 + 0.4 * pitch.worn, 0.7);
+   }
+ }
++// Strafraum und Torraum sind dünner bewachsen als der übrige Rasen. Dichte nach zehn Jahren Spielbetrieb (Note 1–9, Herbst): Vergleichsfläche
++// 6,26, Torraum 4,69, Strafraum 3,98, übriges Feld 6,20, Mitte 6,90 (Scientific Reports 2023, doi 10.1038/s41598-023-42562-8, Tabelle 5) –
++// daraus box und goal (hergeleitet: fehlender Anteil), übriges Feld und Mitte bleiben. arena: Anteil im Stadion, wo öfter nachgesät wird, core:
++// halbe Breite, bis zu der es am meisten trifft, als Anteil des Strafraums, clump m Größe der Flecken (Spielwerte).
++export const THIN = { on: false, box: 0.36, goal: 0.25, arena: 0.5, core: 0.6, clump: 1.7 };
++function thinBoxes(p, pitch, share) {
++  const { halfLength: hl } = pitch, box = pitch.penaltyBox?.halfWidth ?? Math.min(8, pitch.goalHalfWidth * 2.4 + 2), depth = pitch.penaltyBox?.depth ?? Math.min(8, hl * 0.3);
++  const ga = pitch.goalArea ?? { depth: depth * 0.33, halfWidth: box * 0.45 }, r = pitchRng(4711), size = 64, grid = Array.from({ length: size * size }, r);
++  const at = (i, j) => grid[(j % size) * size + (i % size)], ease = (t) => t * t * (3 - 2 * t);
++  const noise = (x, z) => {
++    const i = Math.floor(x), j = Math.floor(z), u = ease(x - i), v = ease(z - j);
++    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
++  };
++  for (const s of [-1, 1])
++    for (let d = 0; d < depth + 1.5; d += 1 / p.tpm)
++      for (let z = -box; z <= box; z += 1 / p.tpm) {
++        const inGoal = d < ga.depth && Math.abs(z) < ga.halfWidth, side = Math.max(0, (Math.abs(z) / box - THIN.core) / (1 - THIN.core)), far = Math.max(0, (d - depth + 2) / 3.5);
++        const gone = 2 * share * (inGoal ? THIN.goal : THIN.box) * (1 - side) * (1 - far) * ease(noise((s * d) / THIN.clump + 20, z / THIN.clump + 30)); // im Mittel der volle Anteil
++        const v = 0.35 * r() + 0.65 * noise((s * d) / 0.3 + 50, z / 0.3 + 50); // feine Büschel statt einzelner Punkte
++        if (v < gone) p.put(p.px(s * (hl - d)), p.py(z), v < gone - 0.22 ? [112, 112, 66] : [96, 126, 64], 0.6);
++      }
++}
+ const pitchRng = (seed) => {
+   let a = seed >>> 0;
+   return () => ((a = (a + 0x6d2b79f5) >>> 0), ((((a ^ (a >>> 15)) * (1 | a)) >>> 0) / 4294967296));
+@@ -380,7 +402,7 @@ function drawPitchLines(p, pitch, worn) {
+ // Sportplatz Ringe um den Anstoßpunkt (4 m), Großfeld
+ // breite Bahnen (5,25 m = 20 Bahnen auf 105 m). Halme und Büschel in der Texeldichte, außerhalb der
+ // Linien längeres, dunkleres Gras mit Klee, Abnutzung vor den Toren und im Mittelkorridor.
+-export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12 }) {
++export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12, arena = false }) {
+   const t = texelsPerMeter;
+   const k = (t / 12) ** 2; // Mengen in Texeln wachsen mit der Fläche in Texeln
+   const p = painter(rng, { width, depth, texelsPerMeter: t, base: [78, 128, 60], noise: 16, deep: 2 });
+@@ -421,6 +443,7 @@ export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12
+   for (let i = 0; i < 26; i++) p.blob(rng.range(-hl * 0.65, hl * 0.65), rng.range(-hw * 0.25, hw * 0.25), rng.range(0.6, 1.4), [102, 124, 66], 0.16, 0.6);
+   // Trampelpfad des Linienrichters an der Seitenlinie.
+   for (let x = -hl; x < hl; x += 0.4) p.blob(x, hw + 0.8, 0.35, [104, 118, 66], 0.4, 0.6);
++  if (THIN.on) thinBoxes(p, pitch, arena ? THIN.arena : 1);
+   if (pitch.worn) wearPatches(p, pitch, k, [[118, 104, 66], [128, 108, 70]], 1.6);
+   drawPitchLines(p, pitch, null);
+   return p.finish();
+diff --git a/src/render/venues/stadium.js b/src/render/venues/stadium.js
+index 5bcd4a4..a7ce654 100644
+--- a/src/render/venues/stadium.js
++++ b/src/render/venues/stadium.js
+@@ -13,7 +13,7 @@ export function buildStadium(root, pitch, rng, scene) {
+   root.add(addLights(scene, { span: 70 }));
+   const W = 2 * hl + 30;
+   const D = 2 * hw + 24;
+-  root.add(ground(W, D, toon(0xffffff, { map: makeLawnTexture(rng, { width: W, depth: D, pitch, texelsPerMeter: groundTexels(W, D, 15) }) })));
++  root.add(ground(W, D, toon(0xffffff, { map: makeLawnTexture(rng, { width: W, depth: D, pitch, texelsPerMeter: groundTexels(W, D, 15), arena: true }) })));
+   root.add(ground(260, 260, toon(0x6a6e72), -0.02));
+   for (const s of [-1, 1]) {
+     const goal = makeGoalFrame(gw, gh, s);
+diff --git a/tests/strafraumrasen.test.js b/tests/strafraumrasen.test.js
+new file mode 100644
+index 0000000..3312a4a
+--- /dev/null
++++ b/tests/strafraumrasen.test.js
+@@ -0,0 +1,49 @@
++// Dünner Rasen im Strafraum (render/textures.js, THIN): nur dort, wo die Studie ihn misst, der übrige Boden bleibt Pixel für Pixel gleich.
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { makeLawnTexture, THIN } from '../src/render/textures.js';
++import { createRng } from '../src/core/rng.js';
++import { PITCHES } from '../src/sim/pitch.js';
++
++const was = THIN.on;
++afterEach(() => ((THIN.on = was), vi.unstubAllGlobals()));
++
++const T = 12;
++function pixels(pitch, on, arena = false) {
++  let img;
++  const ctx = { createImageData: (w, h) => (img = { data: new Uint8ClampedArray(w * h * 4) }), putImageData() {} };
++  vi.stubGlobal('document', { createElement: () => ({ getContext: () => ctx }) });
++  THIN.on = on;
++  const width = 2 * pitch.halfLength + 20, depth = 2 * pitch.halfWidth + 16;
++  makeLawnTexture(createRng(5), { width, depth, pitch, texelsPerMeter: T, arena });
++  return { data: img.data, W: Math.round(width * T), H: Math.round(depth * T), width, depth };
++}
++// Anteil veränderter Bildpunkte in einem Rechteck (Weltkoordinaten)
++function changed(a, b, x0, x1, z0, z1) {
++  let n = 0, all = 0;
++  for (let y = Math.round((z0 + a.depth / 2) * T); y < (z1 + a.depth / 2) * T; y++)
++    for (let x = Math.round((x0 + a.width / 2) * T); x < (x1 + a.width / 2) * T; x++, all++) {
++      const i = (y * a.W + x) * 4;
++      if (a.data[i] !== b.data[i] || a.data[i + 1] !== b.data[i + 1]) n++;
++    }
++  return n / all;
++}
++
++describe('Dünner Rasen im Strafraum', () => {
++  it('Großfeld: Strafraum am dünnsten, Torraum weniger, das übrige Feld bleibt genau gleich', () => {
++    const p = PITCHES.grossfeld, hl = p.halfLength, a = pixels(p, false), b = pixels(p, true);
++    for (const s of [-1, 1]) {
++      const rect = (d0, d1, z) => changed(a, b, Math.min(s * (hl - d0), s * (hl - d1)), Math.max(s * (hl - d0), s * (hl - d1)), -z, z);
++      const box = rect(6.5, 14, 9), goal = rect(1, 5, 8);
++      expect(box).toBeGreaterThan(0.2);
++      expect(box).toBeLessThan(0.5);
++      expect(goal).toBeGreaterThan(0.05);
++      expect(goal).toBeLessThan(box);
++    }
++    expect(changed(a, b, -(hl - 19), hl - 19, -p.halfWidth - 6, p.halfWidth + 6)).toBe(0);
++    expect(changed(a, b, -hl, hl, 21, p.halfWidth + 6)).toBe(0);
++  });
++  it('Stadion: gepflegter, also weniger dünne Stellen', () => {
++    const p = PITCHES.grossfeld, hl = p.halfLength, a = pixels(p, false), at = (o) => changed(a, o, hl - 14, hl - 6.5, -9, 9);
++    expect(at(pixels(p, true, true))).toBeLessThan(0.6 * at(pixels(p, true)));
++  });
++});
+-- 
+2.43.0
+
