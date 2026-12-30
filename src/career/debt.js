@@ -49,7 +49,8 @@ export const isDormant = (c, id) => !!c.facilities?.dormant?.[id];
 
 // Kasse im Minus ausgleichen: mit Vorstand auf dessen Kosten (Vertrauen, ab dem free + 1. Zuschuss Punktabzug), ohne Vorstand legt der
 // Kassenwart den Rest aus. Bei „hart“ bleibt das Minus stehen (weeklyDebt). Auch für Strafen und Gebühren am Schreibtisch (deskmatters.js pay).
-export function balanceTill(c) {
+// weekly: die Abrechnung am Wochenende; alles andere zählt nur, wenn diese Woche noch kein Zuschuss gezählt hat.
+export function balanceTill(c, weekly = false) {
   const rule = cashRule(c);
   if (c.cash >= 0 || rule === 'schulden' || rule === 'alt') return;
   if (rule === 'stilllegen') {
@@ -61,8 +62,9 @@ export function balanceTill(c) {
   const s = seasonFin(c);
   book(c, tr('Zuschuss vom Vorstand (leere Kasse)', 'Board subsidy (empty till)'), -c.cash);
   const week = c.season * 100 + c.round;
-  if (s.week === week) return; // zählt höchstens einmal je Woche
+  if (s.week === week && (s.extra || !weekly)) return; // zählt höchstens einmal je Woche
   s.week = week;
+  s.extra = !weekly;
   s.bailouts++;
   const b = board(c);
   b.trust = Math.max(0, b.trust - CASH_RULE.trustHit);
@@ -100,7 +102,7 @@ export function payUpkeep(c, ids, upkeepOf, text, nameOf = (id) => id) {
   }
   const cost = ids.reduce((s, id) => s + upkeepOf(id), 0);
   if (cost) book(c, text, -cost);
-  if (rule === 'vorstand') balanceTill(c);
+  if (rule === 'vorstand') balanceTill(c, true);
 }
 
 // Jede Woche: Folgen einer Kasse im Minus (Regel „schulden“).

@@ -12,6 +12,7 @@ import { coachPerk, isCoach } from './personal.js';
 import { CLUB_PERKS } from '../data/jobs.js';
 import { chronicle } from './sagas.js';
 import { hasGround, landOk, landState } from './platz.js';
+import { buildParts, OWN_WORK, real } from './etat.js';
 
 export const FACILITIES = {
   duschen: { group: 'heim', name: tr('Warme Duschen', 'Hot showers'), cost: 180, weeks: 2, upkeep: 1, desc: tr('Weniger Absagen, und Neue kommen lieber.', 'Fewer drop-outs, and new players are keener to join.'), done: tr('Die erste warme Dusche seit 1987. Einer duscht 40 Minuten.', 'The first hot shower since 1987. Someone stays in for 40 minutes.') },
@@ -29,7 +30,7 @@ export const FACILITIES = {
   // ca. 580 000 €, davon Flutlicht ≈ 60 000 €, 2016, https://gruene-nord.de/userspace/HH/galnord/Bilder/Fraktion/antraege/160712_HA_AN_GRUENE__SPD_SportplatzMilchhalle.pdf)
   // – der Rasenersatz ist also der mit Abstand teuerste Posten, das Flutlicht rund ein Zehntel.
   // land: braucht Baurecht auf dem Grund (Pacht mit Restlaufzeit oder Eigentum, siehe platz.js landOk).
-  kunstrasen: { group: 'platz', land: true, ground: true, name: tr('Kunstrasen', 'Artificial turf'), cost: 2400, weeks: 8, upkeep: 3, desc: tr('Kein Verschleiß, keine Platzsperre, nichts zu mähen – und die Schule mietet ihn (+8 €/Woche).', 'No wear, no pitch closures, nothing to mow – and the school hires it (+€8/week).'), done: tr('Der Kunstrasen ist ausgerollt. Der Platzwart steht davor und weiß nicht, wohin mit seinen Händen.', 'The artificial turf is rolled out. The groundsman stands in front of it and does not know what to do with his hands.') },
+  kunstrasen: { group: 'platz', land: true, ground: true, name: tr('Kunstrasen', 'Artificial turf'), cost: 2400, weeks: 8, upkeep: 3, desc: tr(`Kein Verschleiß, keine Platzsperre, nichts zu mähen – und die Schule mietet ihn (+${real(8, 44)} €/Woche).`, `No wear, no pitch closures, nothing to mow – and the school hires it (+€${real(8, 44)}/week).`), done: tr('Der Kunstrasen ist ausgerollt. Der Platzwart steht davor und weiß nicht, wohin mit seinen Händen.', 'The artificial turf is rolled out. The groundsman stands in front of it and does not know what to do with his hands.') },
   trainingsplatz: { group: 'platz', land: true, ground: true, name: tr('Zweiter Platz (Trainingsplatz)', 'Second pitch (training ground)'), cost: 1100, weeks: 6, upkeep: 2, desc: tr('Training und Ausweichen: der Hauptplatz wird geschont (kaum Trainingsverschleiß), bei Regen wird auf den Nebenplatz verlegt statt abgesagt.', 'Training and fall-back: the main pitch is spared (hardly any training wear) and in rain matches move to the side pitch instead of being called off.'), done: tr('Der Nebenplatz ist eingesät. Drei Wochen darf keiner drauf, dann kommt der Platzwart mit dem Zollstock.', 'The side pitch is sown. Nobody may set foot on it for three weeks, then the groundsman comes with a folding ruler.') },
   stehstufen: { group: 'tribuene', name: tr('Stehstufen', 'Standing steps'), cost: 300, weeks: 2, upkeep: 0, desc: tr('Drei Betonstufen am Spielfeldrand: 12 % mehr Zuschauer, Platz für 400.', 'Three concrete steps at the touchline: 12 % more spectators, room for 400.'), done: tr('Stehstufen am Spielfeldrand. Die erste Reihe bringt Kissen mit.', 'Standing steps at the touchline. The front row brings cushions.') },
   sitzplaetze: { group: 'tribuene', land: true, name: tr('Sitzplätze', 'Seats'), cost: 1400, weeks: 6, upkeep: 3, needs: ['tribuene'], desc: tr('Schalensitze statt Holzbank: 55 % mehr Zuschauer als ohne Ausbau, Platz für 800.', 'Bucket seats instead of wooden benches: 55 % more spectators than without, room for 800.'), done: tr('Schalensitze in Vereinsfarben. Zwei Reihen sind schon vergeben – an Dauerkartenbesitzer mit Sitzkissen.', 'Bucket seats in club colours. Two rows are already taken – by season-ticket holders with cushions.') },
@@ -103,7 +104,8 @@ export function facilities(c) {
   if (c.pro && (c.level ?? 1) >= 11 && !c.facilities.built.nlz) c.facilities.built.nlz = c.season ?? 1;
   return c.facilities;
 }
-export const KUNST_HIRE = 8; // Spielwert €/Woche
+// €/Woche: Spielwert; mit echten Preisen HERGELEITET aus vier Stunden zu 11 € (Entgeltordnung Rostock, siehe platzzeit in deskprices.js)
+export const kunstHire = () => real(8, 44);
 export const hasFacility = (c, id) => !!c.facilities?.built?.[id] && !isDormant(c, id); // stillgelegt (debt.js): ohne Wirkung
 export const isBuilt = (c, id) => !!c.facilities?.built?.[id];
 // Ausbauten, die auf dem eigenen Platz in 3D zu sehen sind (render/venues/grounds.js).
@@ -172,11 +174,15 @@ export const trainingRelief = (c) => (hasFacility(c, 'flutlicht') ? 1 : 0);
 export function buildCost(c, id, mode = 'handwerker') {
   const def = FACILITIES[id];
   const permit = def.land && landState(c) !== 'eigen' ? 1.05 : 1;
-  return Math.round((mode === 'einsatz' ? def.cost / 2 : def.cost) * permit * (coachPerk(c) === 'handwerk' ? CLUB_PERKS.handwerk.mul : 1));
+  const parts = buildParts(c, id); // echte Preise: nur der Anteil des Vereins (etat.js)
+  const full = parts?.club ?? def.cost;
+  const own = parts ? Math.max(full / 2, full - OWN_WORK) : full / 2;
+  return Math.round((mode === 'einsatz' ? own : full) * permit * (coachPerk(c) === 'handwerk' ? CLUB_PERKS.handwerk.mul : 1));
 }
 export function buildWeeks(c, id, mode = 'handwerker') {
   const def = FACILITIES[id];
-  return (mode === 'einsatz' ? def.weeks * 2 : def.weeks) + (def.land && landState(c) !== 'eigen' ? 1 : 0);
+  const wait = buildParts(c, id)?.lsb ? 1 : 0; // erst der Bescheid, dann der Bagger: vorher begonnene Arbeiten fördert der Sportbund nicht
+  return (mode === 'einsatz' ? def.weeks * 2 : def.weeks) + (def.land && landState(c) !== 'eigen' ? 1 : 0) + wait;
 }
 
 // Warum nicht? null = baubar. Gründe: 'built' | 'building' | 'needs' | 'level' (Liga zu tief) | 'ground' (kein richtiger Platz) | 'land' (Pachtvertrag zu kurz).
@@ -298,6 +304,6 @@ export function weeklyFacilities(c) {
   payUpkeep(c, Object.keys(f.built), (id) => FACILITIES[id]?.upkeep ?? 0, tr('Nebenkosten Vereinsheim (Strom, Wasser)', 'Clubhouse running costs (power, water)'), (id) => FACILITIES[id]?.name ?? id);
   if (hasFacility(c, 'kabine')) adjustMood(c, 0.01);
   // Kunstrasen: Schulen und Firmen mieten ihn (Spielwert).
-  if (hasFacility(c, 'kunstrasen')) book(c, tr('Platzvermietung (Kunstrasen)', 'Pitch hire (artificial turf)'), KUNST_HIRE);
+  if (hasFacility(c, 'kunstrasen')) book(c, tr('Platzvermietung (Kunstrasen)', 'Pitch hire (artificial turf)'), kunstHire());
 }
 

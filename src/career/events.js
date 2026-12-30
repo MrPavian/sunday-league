@@ -1,6 +1,7 @@
 // Vereinsleben: Ereignisse in der Chatgruppe mit Entscheidungen und Folgen,
 // Teamstimmung, Tagesform und mehrwöchige Geschichten.
 import { tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { createRng } from '../core/rng.js';
 import { bonusAttr } from '../sim/skill.js';
 import { RIVAL_EVENTS } from './investor.js';
@@ -314,11 +315,11 @@ export const EVENTS = {
     text: () => tr('Der Nachbar vom Hinterhof hat drei Bälle einbehalten. „Die krieg ich erst wieder, wenn das Geballer aufhört!"', 'The neighbour by the backyard has kept three balls. "You\'re not getting them back until the banging stops!"'),
     options: [
       {
-        label: tr('Neue Bälle kaufen (30 €)', 'Buy new balls (€30)'),
+        label: tr(`Neue Bälle kaufen (${real(30, 110)} €)`, `Buy new balls (€${real(30, 110)})`),
         effect: outcome([
-          { w: 3, run: (c) => (book(c, tr('Neue Bälle', 'New balls'), -30), tr('Neue Bälle, gleicher Nachbar.', 'New balls, same neighbour.')) },
-          { w: 1, run: (c) => (book(c, tr('Neue Bälle (Sonderangebot)', 'New balls (special offer)'), -18), tr('Sonderangebot beim Sportgeschäft. Nur 18 €.', 'Special offer at the sports shop. Only €18.')) },
-          { w: 1, run: (c) => (book(c, tr('Neue Bälle', 'New balls'), -30), adjustMood(c, -0.04), tr('Die neuen Bälle sind steinhart. Alle meckern über das Material.', 'The new balls are rock hard. Everyone moans about the quality.')) },
+          { w: 3, run: (c) => (book(c, tr('Neue Bälle', 'New balls'), -real(30, 110)), tr('Neue Bälle, gleicher Nachbar.', 'New balls, same neighbour.')) },
+          { w: 1, run: (c) => (book(c, tr('Neue Bälle (Sonderangebot)', 'New balls (special offer)'), -real(18, 70)), tr(`Sonderangebot beim Sportgeschäft. Nur ${real(18, 70)} €.`, `Special offer at the sports shop. Only €${real(18, 70)}.`)) },
+          { w: 1, run: (c) => (book(c, tr('Neue Bälle', 'New balls'), -real(30, 110)), adjustMood(c, -0.04), tr('Die neuen Bälle sind steinhart. Alle meckern über das Material.', 'The new balls are rock hard. Everyone moans about the quality.')) },
         ]),
       },
       {
@@ -440,11 +441,11 @@ export const EVENTS = {
     text: () => tr('Katastrophe: Wer hat die Trikots auf 90 Grad gewaschen? Die passen jetzt der F-Jugend.', 'Disaster: who washed the shirts at 90 degrees? Now they fit the under-8s.'),
     options: [
       {
-        label: tr('Neuer Satz (60 €)', 'New set (€60)'),
+        label: tr(`Neuer Satz (${real(60, 250)} €)`, `New set (€${real(60, 250)})`),
         effect: outcome([
-          { w: 3, run: (c) => (book(c, tr('Neuer Trikotsatz nach Waschunfall', 'New kit after washing accident'), -60), tr('Neuer Satz bestellt. Waschzettel hängt jetzt in der Kabine.', 'New set ordered. Washing instructions now hang in the dressing room.')) },
-          { w: 1, run: (c) => (book(c, tr('Neuer Trikotsatz nach Waschunfall', 'New kit after washing accident'), -60), book(c, tr('Alte Trikots an die F-Jugend verkauft', 'Old shirts sold to the under-8s'), 20), tr('Die F-Jugend kauft die alten Trikots für 20 €. Passen perfekt.', 'The under-8s buy the old shirts for €20. Perfect fit.')) },
-          { w: 1, run: (c) => (book(c, tr('Neuer Trikotsatz (Expresslieferung)', 'New kit (express delivery)'), -85), tr('Nur noch mit Expresszuschlag lieferbar. 85 €.', 'Only available with an express surcharge. €85.')) },
+          { w: 3, run: (c) => (book(c, tr('Neuer Trikotsatz nach Waschunfall', 'New kit after washing accident'), -real(60, 250)), tr('Neuer Satz bestellt. Waschzettel hängt jetzt in der Kabine.', 'New set ordered. Washing instructions now hang in the dressing room.')) },
+          { w: 1, run: (c) => (book(c, tr('Neuer Trikotsatz nach Waschunfall', 'New kit after washing accident'), -real(60, 250)), book(c, tr('Alte Trikots an die F-Jugend verkauft', 'Old shirts sold to the under-8s'), 20), tr('Die F-Jugend kauft die alten Trikots für 20 €. Passen perfekt.', 'The under-8s buy the old shirts for €20. Perfect fit.')) },
+          { w: 1, run: (c) => (book(c, tr('Neuer Trikotsatz (Expresslieferung)', 'New kit (express delivery)'), -real(85, 290)), tr(`Nur noch mit Expresszuschlag lieferbar. ${real(85, 290)} €.`, `Only available with an express surcharge. €${real(85, 290)}.`)) },
         ]),
       },
       {
@@ -546,14 +547,14 @@ export const EVENTS = {
     text: () => tr('Sommerfest steht an! Wie groß soll es werden?', 'The summer party is coming up! How big should it be?'),
     options: [
       {
-        label: tr('Richtig groß: Hüpfburg, Grill, Tombola (50 €)', 'Really big: bouncy castle, barbecue, raffle (€50)'),
+        label: tr(`Richtig groß: Hüpfburg, Grill, Tombola (${real(50, 250)} €)`, `Really big: bouncy castle, barbecue, raffle (€${real(50, 250)})`),
         effect: outcome([
           {
             w: 3,
             run: (c, ctx, rng) => {
               c.flags.summerfest = true;
-              book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -50);
-              const income = rng.int(80, 170);
+              book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -real(50, 250));
+              const income = rng.int(real(80, 330), real(170, 700));
               book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), income);
               adjustMood(c, 0.15);
               return tr(`Tolles Fest, ${income} € eingenommen.`, `Great party, €${income} taken.`);
@@ -563,19 +564,19 @@ export const EVENTS = {
             w: 1,
             run: (c) => {
               c.flags.summerfest = true;
-              book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -50);
-              book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), 120);
+              book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -real(50, 250));
+              book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), real(120, 500));
               // Nur wer frei ist (auch nicht bei Nachbarn, Alten Herren, Jugend) und zum Niveau der Liga passt (vorher: jedes Niveau).
               const taken = takenIndices(c);
               const free = getPool().everyone().filter((q) => q.tier === 'gut' && !taken.has(q.poolIndex) && niveauFits(c, q.poolIndex));
               const p = free.length ? free[(c.round * 7 + c.season) % free.length] : null;
-              if (p && joinSquad(c, p.poolIndex, tr('War beim Sommerfest – ich will mitspielen!', 'I was at the summer party – I want to play!'))) return tr(`120 € eingenommen, und ${playerOf(c, p.poolIndex).name} will mitspielen!`, `€120 taken, and ${playerOf(c, p.poolIndex).name} wants to play!`);
-              return tr('120 € eingenommen. Und die Hüpfburg hat überlebt.', '€120 taken. And the bouncy castle survived.');
+              if (p && joinSquad(c, p.poolIndex, tr('War beim Sommerfest – ich will mitspielen!', 'I was at the summer party – I want to play!'))) return tr(`${real(120, 500)} € eingenommen, und ${playerOf(c, p.poolIndex).name} will mitspielen!`, `€${real(120, 500)} taken, and ${playerOf(c, p.poolIndex).name} wants to play!`);
+              return tr(`${real(120, 500)} € eingenommen. Und die Hüpfburg hat überlebt.`, `€${real(120, 500)} taken. And the bouncy castle survived.`);
             },
           },
-          { w: 1, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -50), book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), 40), adjustMood(c, 0.05), tr('Um drei kommt der Regen. 40 € eingenommen, die Hüpfburg schwimmt.', 'At three the rain comes. €40 taken, the bouncy castle is afloat.')) },
-          { w: 0.7, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -50), book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), 210), adjustMood(c, 0.2), tr('Das Fest des Jahres. 210 €, und der Bürgermeister hat ein Grußwort gehalten.', 'The party of the year. €210, and the mayor gave a speech.')) },
-          { w: 0.5, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -50), book(c, tr('Sommerfest: Schaden am Grill', 'Summer party: barbecue damage'), -30), adjustMood(c, 0.08), tr('Der Grill fängt Feuer. Die Feuerwehr kommt, isst mit und bleibt bis zum Schluss. 30 € Schaden.', 'The barbecue catches fire. The fire brigade comes, eats with you and stays until the end. €30 of damage.')) },
+          { w: 1, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -real(50, 250)), book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), real(40, 150)), adjustMood(c, 0.05), tr(`Um drei kommt der Regen. ${real(40, 150)} € eingenommen, die Hüpfburg schwimmt.`, `At three the rain comes. €${real(40, 150)} taken, the bouncy castle is afloat.`)) },
+          { w: 0.7, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -real(50, 250)), book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), real(210, 800)), adjustMood(c, 0.2), tr(`Das Fest des Jahres. ${real(210, 800)} €, und der Bürgermeister hat ein Grußwort gehalten.`, `The party of the year. €${real(210, 800)}, and the mayor gave a speech.`)) },
+          { w: 0.5, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -real(50, 250)), book(c, tr('Sommerfest: Schaden am Grill', 'Summer party: barbecue damage'), -30), adjustMood(c, 0.08), tr('Der Grill fängt Feuer. Die Feuerwehr kommt, isst mit und bleibt bis zum Schluss. 30 € Schaden.', 'The barbecue catches fire. The fire brigade comes, eats with you and stays until the end. €30 of damage.')) },
         ]),
       },
       { label: tr('Klein: Grill und Kasten Bier', 'Small: barbecue and a crate of beer'), effect: outcome([{ w: 3, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest (klein)', 'Summer party (small)'), 30), adjustMood(c, 0.06), tr('Gemütlich. 30 € übrig.', 'Cosy. €30 left over.')) }, { w: 1, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest (klein)', 'Summer party (small)'), 70), adjustMood(c, 0.1), tr('Klein, aber fein – und viel mehr Leute als gedacht. 70 € übrig.', 'Small but perfect – and many more people than expected. €70 left over.')) }, { w: 1, run: (c) => ((c.flags.summerfest = true), adjustMood(c, 0.02), tr('Nach zwei Stunden ist das Bier alle. Plus minus null.', 'After two hours the beer runs out. Breaks even.')) }]) },

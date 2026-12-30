@@ -4,6 +4,7 @@
 // Merker und Ketten wie localevents.js (c.flags.lev, c.flags.chain). Wirkungsgrößen wie dort: Stimmung ±0,02 … 0,12,
 // Kasse ±15 … 150 €, Förderverein/Nachbarn ±1 … 2 (Spielwerte).
 import { tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { addRumor } from './career.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
@@ -73,10 +74,10 @@ export const CLUB_ARCS = {
   arc_platz_sanierung: local('arc_platz_sanierung', {
     weight: 3,
     needs: (c) => (early(c) && !doneThisSeason(c, 'arc_platz_sanierung') ? {} : null),
-    text: () => tr('Der Platzwart kommt mit einer Handvoll Erde ins Vereinsheim: „Die Drainage ist hin. Noch ein nasser Monat, und im Strafraum steht ein See.“ Eine Firma will 150 € für die Sanierung.', 'The groundsman walks into the clubhouse with a handful of soil: "The drainage is gone. One more wet month and there will be a lake in the box." A firm wants €150 to fix it.'),
+    text: () => tr(`Der Platzwart kommt mit einer Handvoll Erde ins Vereinsheim: „Die Drainage ist hin. Noch ein nasser Monat, und im Strafraum steht ein See.“ Eine Firma will ${real(150, 900)} € für die Sanierung.`, `The groundsman walks into the clubhouse with a handful of soil: "The drainage is gone. One more wet month and there will be a lake in the box." A firm wants €${real(150, 900)} to fix it.`),
     options: [
-      { label: tr('Firma beauftragen (150 €)', 'Hire the firm (€150)'), effect: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -150), startChain(c, 'arc_platz_folge', DELAY, { how: 'firma' }), tr('Der Bagger kommt Dienstag. Training diese Woche auf dem Nebenplatz.', 'The digger comes on Tuesday. Training on the side pitch this week.')) },
-      { label: tr('Arbeitseinsatz mit der Mannschaft', 'Work party with the squad'), effect: (c) => (book(c, tr('Kies und Rohre', 'Gravel and pipes'), -40), startChain(c, 'arc_platz_folge', DELAY, { how: 'selbst' }), team(c, -0.1), tr('Samstag, 9 Uhr, Schaufeln mitbringen. Die Beine sind am Sonntag schwer.', 'Saturday, 9am, bring a shovel. Legs are heavy on Sunday.')) },
+      { label: tr(`Firma beauftragen (${real(150, 900)} €)`, `Hire the firm (€${real(150, 900)})`), effect: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -real(150, 900)), startChain(c, 'arc_platz_folge', DELAY, { how: 'firma' }), tr('Der Bagger kommt Dienstag. Training diese Woche auf dem Nebenplatz.', 'The digger comes on Tuesday. Training on the side pitch this week.')) },
+      { label: tr('Arbeitseinsatz mit der Mannschaft', 'Work party with the squad'), effect: (c) => (book(c, tr('Kies und Rohre', 'Gravel and pipes'), -real(40, 250)), startChain(c, 'arc_platz_folge', DELAY, { how: 'selbst' }), team(c, -0.1), tr('Samstag, 9 Uhr, Schaufeln mitbringen. Die Beine sind am Sonntag schwer.', 'Saturday, 9am, bring a shovel. Legs are heavy on Sunday.')) },
       { label: tr('Erst mal flicken', 'Patch it up for now'), effect: (c) => (startChain(c, 'arc_platz_folge', DELAY, { how: 'flicken' }), tr('Ein paar Eimer Sand in die Senke. Sieht fast aus wie vorher.', 'A few buckets of sand in the dip. Looks almost like before.')) },
     ],
   }),
@@ -101,10 +102,10 @@ export const CLUB_ARCS = {
         ]),
       },
       {
-        label: tr('Jetzt richtig sanieren lassen (120 €)', 'Have it properly fixed now (€120)'),
+        label: tr(`Jetzt richtig sanieren lassen (${real(120, 1100)} €)`, `Have it properly fixed now (€${real(120, 1100)})`),
         effect: outcome([
-          { w: 2, run: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -120), adjustMood(c, 0.03), tr('Jetzt hält es. Teurer als gedacht, aber endlich Ruhe.', 'Now it holds. Pricier than planned, but finally peace.')) },
-          { w: 1, run: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -120), neighbors(c, -1), tr('Der Bagger rollt durch den Vorgarten des Nachbarn. Saniert ist es, beliebt sind wir nicht.', 'The digger rolls through the neighbour\'s front garden. Fixed it is, popular we are not.')) },
+          { w: 2, run: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -real(120, 1100)), adjustMood(c, 0.03), tr('Jetzt hält es. Teurer als gedacht, aber endlich Ruhe.', 'Now it holds. Pricier than planned, but finally peace.')) },
+          { w: 1, run: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -real(120, 1100)), neighbors(c, -1), tr('Der Bagger rollt durch den Vorgarten des Nachbarn. Saniert ist es, beliebt sind wir nicht.', 'The digger rolls through the neighbour\'s front garden. Fixed it is, popular we are not.')) },
         ]),
       },
       {

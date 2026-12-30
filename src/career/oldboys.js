@@ -16,6 +16,7 @@
 // Training gibt es nicht, dafür Bierkasse und Grillen: etwas Geld und Laune. Alle Zufälle laufen über eigene, aus Saison und
 // Spieltag abgeleitete Ströme – nichts verschiebt die bestehenden Würfe.
 import { tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { createRng } from '../core/rng.js';
 import { createMatch, MATCH, stepMatch } from '../sim/match.js';
 import { PITCHES } from '../sim/pitch.js';
@@ -30,6 +31,7 @@ export const SIM = { duration: undefined }; // Spielzeit in Sekunden für Skript
 export const AGE_MIN = 32; // Ü32
 export const AGE_MAX = 45; // darüber ist Schluss (Spielwert)
 export const FOUND_COST = 60; // Anmeldung, Trikotsatz (Spielwert, wie KIT_COST)
+export const foundCost = () => real(FOUND_COST, 350); // ein Trikotsatz zu 250 €, Anmeldung und Bälle
 export const OH_ROUNDS = [1, 3, 5, 7, 9]; // Ligaspieltage, in deren Woche die Alten Herren Freitagabend spielen: alle zwei Wochen
 export const MIN_FOUNDERS = 4; // so viele Ü32 im Umfeld braucht es zur Gründung (Spielwert)
 const BEER_PER_HEAD = 0.75; // € Bierkasse je Spieler auf dem Platz bei Heimspielen (Spielwert)
@@ -103,8 +105,8 @@ export function foundCheck(c) {
   const n = cand.first.length + cand.alumni.length + cand.former.length;
   const reasons = [];
   if (n < MIN_FOUNDERS) reasons.push(tr(`Zu wenig Ü32 im Umfeld (${n} von ${MIN_FOUNDERS}).`, `Not enough over-32s around the club (${n} of ${MIN_FOUNDERS}).`));
-  if (c.cash < FOUND_COST) reasons.push(tr(`Die Kasse reicht nicht (${FOUND_COST} €).`, `Not enough in the kitty (€${FOUND_COST}).`));
-  return { ok: !reasons.length, cost: FOUND_COST, count: n, cand, reasons };
+  if (c.cash < foundCost()) reasons.push(tr(`Die Kasse reicht nicht (${foundCost()} €).`, `Not enough in the kitty (€${foundCost()}).`));
+  return { ok: !reasons.length, cost: foundCost(), count: n, cand, reasons };
 }
 
 // Wunschzusammensetzung (Torwart zuerst), damit der Kader spielbar bleibt.
@@ -208,7 +210,7 @@ export function found(c, { free = false } = {}) {
   if (c.coach?.oldBoys && c.coach.idx != null && !club.squad.includes(c.coach.idx)) addMember(c, c.coach.idx, 'coach');
   for (const idx of [...chk.cand.alumni, ...chk.cand.former]) if (o.squad.length < target - 2) addMember(c, idx, chk.cand.alumni.includes(idx) ? 'alumni' : 'former');
   topUp(c, target);
-  if (!free) book(c, tr('Gründung Alte Herren (Anmeldung, Trikots)', 'Old boys founded (registration, kit)'), -FOUND_COST);
+  if (!free) book(c, tr('Gründung Alte Herren (Anmeldung, Trikots)', 'Old boys founded (registration, kit)'), -foundCost());
   chronicle(c, tr(`Der Verein gründet eine Alte-Herren-Mannschaft (${o.squad.length} Mann).`, `The club founds an old boys side (${o.squad.length} men).`));
   c.week?.chat.push({ from: null, text: tr(`Alte Herren gegründet: ${o.squad.length} Mann, erstes Spiel Freitagabend, danach Grillen. Training gibt es nicht – „wir sind ja nicht mehr zwanzig“.`, `Old boys side founded: ${o.squad.length} men, first game on Friday night, barbecue afterwards. No training – "we are not twenty any more".`), time: 'Mo 08:20' });
   ensureLeague(c);

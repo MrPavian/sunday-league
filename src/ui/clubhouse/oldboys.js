@@ -3,7 +3,7 @@
 import { tr } from '../../core/i18n.js';
 import { button, chip, esc, tabs as uiTabs } from '../ds.js';
 import { humanClub, playerOf } from '../../career/career.js';
-import { acceptOffer, AGE_MIN, declineOffer, foundCheck, found, FOUND_COST, maxSize, moveFromFirst, nextGame, ohTable, oh, pendingGame, releaseMember, targetSize } from '../../career/oldboys.js';
+import { acceptOffer, AGE_MIN, declineOffer, foundCheck, found, foundCost, maxSize, moveFromFirst, nextGame, ohTable, oh, pendingGame, releaseMember, targetSize } from '../../career/oldboys.js';
 import { MIN_SQUAD } from '../../career/career.js';
 import { POSITIONS } from '../../sim/generator.js';
 
@@ -34,7 +34,7 @@ export const oldBoysScreens = {
     const need = chk.reasons.length ? `<ul class="oh-reasons">${chk.reasons.map((r) => `<li>${r}</li>`).join('')}</ul>` : '';
     return `<div class="oh" data-testid="oh"><h3 class="oh-title">${tr('Alte Herren', 'Old boys')}</h3>
       <p>${tr('Ein zweites Team für alle ab 32: freitagabends, alle zwei Wochen, in einer kleinen Ü32-Runde. Kein Training – dafür Bierkasse und Grillen danach. Die Erste bleibt, wie sie ist; wer will, wechselt später freiwillig herüber.', 'A second side for everyone aged 32 and over: Friday evenings, every two weeks, in a small over-32 league. No training – instead a beer kitty and a barbecue afterwards. The first team stays as it is; anyone who wants to can move across later.')}</p>
-      <p class="oh-facts">${chip(tr(`${chk.count} Ü32 im Umfeld`, `${chk.count} over-32s around`), { plain: true })} ${chip(tr(`Gründung ${euroTxt(FOUND_COST)}`, `Founding ${euroTxt(FOUND_COST)}`), { plain: true })}</p>
+      <p class="oh-facts">${chip(tr(`${chk.count} Ü32 im Umfeld`, `${chk.count} over-32s around`), { plain: true })} ${chip(tr(`Gründung ${euroTxt(foundCost())}`, `Founding ${euroTxt(foundCost())}`), { plain: true })}</p>
       ${need}
       ${a?.note ? `<p class="oh-note" role="status" data-testid="oh-note">${a.note}</p>` : ''}
       ${button(tr('Alte Herren gründen', 'Found the old boys'), { kind: 'primary block', action: 'ahFound', disabled: !chk.ok, 'data-testid': 'oh-found' })}

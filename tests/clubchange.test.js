@@ -69,6 +69,7 @@ describe('Anfragen im Sommer', () => {
     expect(c.clubs.some((x) => x.id === oldId)).toBe(false);
     consistent(c);
     expect(c.fixtures.flat().every((f) => c.clubs.some((x) => x.id === f.home) && c.clubs.some((x) => x.id === f.away))).toBe(true);
+    expect(c.offers.length).toBeGreaterThan(0); // auch beim neuen Verein melden sich vor der Saison Sponsoren
     playOn(c);
     nextSeason(c);
     consistent(c);

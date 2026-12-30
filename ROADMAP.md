@@ -1501,15 +1501,25 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
       Kader um gut einen Spieler; dafür bleiben am Schreibtisch 11 bis 23 Prozentpunkte mehr Anliegen liegen. Wer Runden ausfallen lässt,
       verliert Rückhalt (−2 bis −9) und Trainerlaune (−4 bis −10). Geld nahezu gleich.
     - Zukunftsplan: 70 bis 80 % der Etappen geschafft. Beraterteam: weniger bleibt liegen (Liga 4: 10 → 6 %), sonst neutral.
-87. **Echte Preise im ganzen Verein** (L, aus dem Nutzerwunsch 2026-12-30 „Die Preise müssen angeglichen werden“). Der Schreibtisch ist fertig
-    (84). Offen sind vor allem die Ausbauten in `career/facilities.js`: Kunstrasen 2.400 €, Kleine Tribüne 700 €, Flutlicht 500 €, Vereinsbus
-    900 €. In echt kostet ein Kunstrasen 350.000 bis 650.000 €, davon trägt der Verein nach Förderung oft 10 bis 40 %; ein Flutlicht rund
-    44.500 € (schwaebische.de, Landessportbund Rheinland-Pfalz, Bayernportal). Ein Verein der Liga 1 hat aber nur rund 280 € im Jahr übrig, aktiv geführt 600 bis 700 €.
-    Echte Preise brauchen darum auch echte Einnahmen und Förderung. Entscheidung des Nutzers nötig.
-    Gemessen (4 bis 6 Karrieren, 40 % Siege, ohne eigene Entscheidungen): Einnahmen je Saison Liga 1 rund 350 €, Liga 2 600 €, Liga 3 980 €,
-    Liga 4 1.340 €, Liga 5 2.150 €; Mitgliedsbeiträge überall rund 225 €. Echt: Sportvereine nehmen im Schnitt 20.650 € Beiträge ein (2022,
-    alle Sportarten, drweb.de/etat-amateurverein-einnahmen-ausgaben), ein Kreisligist im Breisgau hat einen Etat von unter 100.000 €
-    (drweb.de/kreisliga-champions-league-wirtschaft-vergleich), 3. Liga 16,8 Mio. € Aufwand je Klub (DFB-Saisonreport 2023/24).
+87. **Echte Preise im ganzen Verein** (L, Nutzerwunsch 2026-12-30 „Die Preise müssen angeglichen werden“; Entscheidung: „Ja, echte Ausbau-Preise mit
+    Zuschüssen und höhere Einnahmen bauen“). ✅ Gebaut 2026-12-30, Schalter `ETAT` (`career/etat.js`) aus, wartet auf den Nutzer.
+    - **Ausbau:** Jeder Ausbau bis zur Oberliga hat seine echten Baukosten. Sportanlagen fördert der Landessportbund mit 30 % (höchstens
+      100.000 €), den Rest trägt die Gemeinde, der Verein zahlt 25 % (große Anlagen 3 bis 20 %, Geräte 70 %). Theke, Bus, Büro und Laden zahlt er
+      allein. Beispiele: Duschen 6.000 € (Verein 1.500 €), Flutlicht 44.500 € (11.125 €), Kunstrasen 650.000 € (65.000 €), Ausbau für die Regionalliga
+      1,5 Mio. € (45.000 €). Gute Nachbarschaft senkt den Anteil um bis zu 15 %, schlechte hebt ihn. Arbeitseinsatz: halber Anteil, aber höchstens
+      15.000 € gespart (600 Stunden zu 25 €). Ein geförderter Bau beginnt eine Woche später, erst kommt der Bescheid.
+    - **Ganzer Verein:** Ab der Kreisklasse zahlen alle Mitglieder Beitrag (150 bis 600, Bezirksliga 335 wie im Schnitt aller Vereine), je 5 € im Monat;
+      dazu Zuschüsse und Spenden, dagegen Übungsleiter, Geräte und Anlage. Freizeitliga: 10 € im Monat je Spieler, doppelt so viel von Sponsoren.
+    - **Übrig je Saison** (2 Karrieren je Liga, aktiv geführt, ohne Ausbau, Beitrag normal), vorher → jetzt: Liga 1 880 → 1.500 €, Liga 2 710 → 4.600 €, Liga 3
+      1.520 → 7.700 €, Liga 4 1.470 → 9.200 €, Liga 5 6.500 → 16.100 €, Liga 6 12.600 → 26.300 €, Liga 7 20.100 → 34.500 €, Liga 8 32.000 → 50.400 €.
+    - **Dazu:** Trikots für heim und auswärts 500 € statt 60 €, Gründung der Alten Herren 350 € statt 60 €, 16 Ereignisse mit zu kleinen Beträgen
+      (Mähroboter 900 €, C-Lizenz 400 €, Festzelt 600 €, Platzsanierung 900 €), Miete für den Kunstrasen 44 € statt 8 € je Woche. Statt das Grundstück für 900 €
+      zu kaufen, bekommt der Verein ein Erbbaurecht über 99 Jahre (ab 3.000 € für Notar und Grundbuch).
+    - Alte Spielstände laden ohne Umrechnung: Gebautes und Angefangenes bleibt, die Kasse auch. Ab der Regionalliga ist alles wie bisher.
+    - Quellen: Sportentwicklungsbericht 2023–2025 (drweb.de/etat-amateurverein-einnahmen-ausgaben), DFB-Statistik 2025, Übersicht der
+      Landessportbünde (lsb-rlp.de/media/896), schwaebische.de (Kunstrasen, Eigenleistung in Nusplingen), nordkurier.de (Neustrelitz), Bayerischer
+      Landtag Drucksache 19/10792 (Kabinen). Ohne Quelle, also Spielwerte: Mitglieder je Liga außer der Bezirksliga, Tribünen, Jugendhaus, Internat.
+    - Offen: Gehälter der Trainer je Amateurliga und Kosten der Profi-Ausbauten (keine Quelle), Kredite, Nebenkosten der Ausbauten einzeln.
 85. **Aufstellen bei Standards** (M, Nutzerfund 2026-12-30: „Gleitende Spieler beim Einwurf; Freistöße sollten nicht direkt geschossen werden,
     sondern die Teams stellen sich dafür bereit“). ✅ Eingeschaltet (Nutzer-OK 2026-12-30), Schalter `LINEUP` (`sim/lineup.js`).
     - Bei Einwurf, Freistoß, Ecke, Abstoß und Elfmeter läuft jeder an seinen Platz, der Ball rollt zum Punkt, der Einwerfer hebt ihn auf; erst

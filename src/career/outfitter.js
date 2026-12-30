@@ -7,7 +7,7 @@
 //  - Freiware je nach Umsatz und Liga (https://www.ts-teamwear.de/Vereinsfoerderung)
 // Spielwerte: welche Marke welchen Rabatt gibt und ab welcher Liga es Freiware gibt (ein Trikotsatz je Saison gratis).
 import { tr } from '../core/i18n.js';
-import { KIT_COST } from './finances.js';
+import { kitCost } from './finances.js';
 import { chronicle } from './sagas.js';
 
 export const OUTFITTER_SEASONS = 3;
@@ -48,9 +48,9 @@ export const freeKitLeft = (c) => {
 // Preis eines neuen Trikotsatzes (Heim und Auswärts) mit Ausrüster; Freiware zuerst.
 export function kitPrice(c) {
   const o = outfitterOf(c);
-  if (!o) return KIT_COST;
+  if (!o) return kitCost();
   if (freeKitLeft(c)) return 0;
-  return Math.round(KIT_COST * (1 - outfitterDef(o.id).discount));
+  return Math.round(kitCost() * (1 - outfitterDef(o.id).discount));
 }
 // Beim Kauf: Freiware verbrauchen.
 export function useKitDeal(c) {

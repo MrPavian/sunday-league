@@ -20,6 +20,7 @@ import { humanClub } from './career.js';
 import { matchDate } from './calendar.js';
 import { chronicle } from './sagas.js';
 import { monthOf } from './weather.js';
+import { real } from './etat.js';
 
 // --- Untergrund -----------------------------------------------------------------------------------------------------
 // 'rasen' (Rasenplatz, Sportanlage, Großfeld), 'asche' (Ascheplatz, z. B. als Notlösung nach dem Platzverkauf),
@@ -159,7 +160,7 @@ export function weeklyPlatz(c) {
   p.helpers = 0;
   // Eigentum: Grundsteuer und Unterhalt wöchentlich.
   const v = p.vertrag;
-  if (v?.typ === 'eigen') book(c, tr('Grundsteuer und Unterhalt Sportplatz', 'Property tax and upkeep, sports ground'), -(c.staff?.platzwart ? EIGEN_WEEKLY / 2 : EIGEN_WEEKLY));
+  if (v?.typ === 'eigen') book(c, real(tr('Grundsteuer und Unterhalt Sportplatz', 'Property tax and upkeep, sports ground'), tr('Erbbauzins und Unterhalt Sportplatz', 'Ground rent and upkeep, sports ground')), -(c.staff?.platzwart ? EIGEN_WEEKLY / 2 : EIGEN_WEEKLY));
   if (kind !== 'none' && kind !== 'kunst') {
     if (p.cond < 0.4 && c.week) notes.push(tr('Der Platz ist ein Acker. Wer pflegt den eigentlich? Kümmert sich mal jemand um den Rasen?', 'The pitch is a ploughed field. Who actually looks after it? Will somebody see to the grass?'));
     else if (p.chalk < 0.25) notes.push(tr('Die Linien sind fast weg. Der Schiri hat schon gefragt, wo das Spielfeld aufhört.', 'The lines are nearly gone. The referee has already asked where the pitch ends.'));
@@ -231,8 +232,9 @@ export function rentPerMatch(c) {
 export const homeMatchesPerSeason = (c) => Math.floor((c.fixtures?.length ?? 10) / 2);
 export const rentPerSeason = (c) => rentPerMatch(c) * homeMatchesPerSeason(c);
 
-// Kaufpreis (Spielwert; wächst mit der Liga, weil der Platz größer wird).
-export const purchasePrice = (c) => 900 + 300 * Math.max(0, (c.level ?? 2) - 2);
+// Kaufpreis (Spielwert; wächst mit der Liga, weil der Platz größer wird). Mit echten Preisen (etat.js) kauft der Verein nicht – zwei Hektar
+// kosten sechsstellig –, sondern bekommt ein Erbbaurecht: kein Kaufpreis, nur Notar, Grundbuch und Vermessung (SPIELWERT).
+export const purchasePrice = (c) => real(900, 3000) + real(300, 1000) * Math.max(0, (c.level ?? 2) - 2);
 
 function makeAngebot(c) {
   const p = platz(c);
@@ -274,12 +276,12 @@ export function buyGround(c) {
   const v = p.vertrag;
   const price = purchasePrice(c);
   if (!v || v.typ === 'eigen' || !hasGround(c) || c.cash < price) return null;
-  book(c, tr('Kauf des Sportplatz-Grundstücks', 'Purchase of the sports ground'), -price);
+  book(c, real(tr('Kauf des Sportplatz-Grundstücks', 'Purchase of the sports ground'), tr('Erbbaurecht für den Sportplatz (Notar, Grundbuch)', 'Heritable building right for the ground (notary, land register)')), -price);
   p.vertrag = { typ: 'eigen', von: c.season, bis: 9999, mul: 1 };
   p.angebot = null;
   adjustMood(c, 0.06);
-  chronicle(c, tr('Der Verein kauft das Grundstück: Der Platz gehört jetzt uns.', 'The club buys the land: the pitch is ours now.'));
-  return tr('Gekauft! Der Platz gehört dem Verein.', 'Bought! The pitch belongs to the club.');
+  chronicle(c, real(tr('Der Verein kauft das Grundstück: Der Platz gehört jetzt uns.', 'The club buys the land: the pitch is ours now.'), tr('Erbbaurecht über 99 Jahre: Der Platz ist so gut wie unser.', 'A 99-year building right: the pitch is as good as ours.')));
+  return real(tr('Gekauft! Der Platz gehört dem Verein.', 'Bought! The pitch belongs to the club.'), tr('Unterschrieben! Der Platz gehört dem Verein für 99 Jahre.', 'Signed! The pitch is the club\'s for 99 years.'));
 }
 
 // --- Platzsperre ----------------------------------------------------------------------------------------------------

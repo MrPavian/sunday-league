@@ -3,6 +3,7 @@
 // und das Jugendtalent, das Profi wird – und irgendwann zurückkommt.
 import { createRng } from '../core/rng.js';
 import { num, tr } from '../core/i18n.js';
+import { real } from './etat.js';
 import { lastName } from '../data/origins.js';
 import { PITCHES } from '../sim/pitch.js';
 import { book } from './finances.js';
@@ -93,17 +94,17 @@ export const SAGA_EVENTS = {
     text: (c, ctx) => tr(`${ctx.age} Jahre ${humanClub(c).name}! Gegründet ${c.founded} am Stammtisch. Wie feiern wir?`, `${ctx.age} years of ${humanClub(c).name}! Founded ${c.founded} at the regulars' table. How do we celebrate?`),
     options: [
       {
-        label: tr('Große Feier mit Altherrenspiel (80 €)', 'Big party with an old boys’ match (€80)'),
+        label: tr(`Große Feier mit Altherrenspiel (${real(80, 600)} €)`, `Big party with an old boys’ match (€${real(80, 600)})`),
         effect: (c, ctx, rng) => {
           jubilee(c, ctx);
-          book(c, tr('Jubiläum: Festzelt & Grill', 'Anniversary: marquee & barbecue'), -80);
-          const income = rng.int(120, 240);
+          book(c, tr('Jubiläum: Festzelt & Grill', 'Anniversary: marquee & barbecue'), -real(80, 600));
+          const income = rng.int(real(120, 900), real(240, 1600));
           book(c, tr('Jubiläum: Einnahmen', 'Anniversary: takings'), income);
           adjustMood(c, 0.2);
           return tr(`Riesenfest! Die Ehemaligen spielen gegen die aktuelle Mannschaft. ${income} € eingenommen, die Festschrift liegt im Vereinsheim.`, `Huge party! The old boys play the current side. €${income} taken, and the commemorative booklet is out in the clubhouse.`);
         },
       },
-      { label: tr('Festschrift drucken lassen (40 €)', 'Have a commemorative booklet printed (€40)'), effect: (c, ctx) => (jubilee(c, ctx), book(c, tr('Festschrift gedruckt', 'Commemorative booklet printed'), -40), adjustMood(c, 0.08), tr('Die Festschrift ist da – mit allen Saisons, Rekorden und Geschichten. Im Verein-Tab nachzulesen.', 'The commemorative booklet is here – every season, every record, every story. You can read it under the Club tab.')) },
+      { label: tr(`Festschrift drucken lassen (${real(40, 250)} €)`, `Have a commemorative booklet printed (€${real(40, 250)})`), effect: (c, ctx) => (jubilee(c, ctx), book(c, tr('Festschrift gedruckt', 'Commemorative booklet printed'), -real(40, 250)), adjustMood(c, 0.08), tr('Die Festschrift ist da – mit allen Saisons, Rekorden und Geschichten. Im Verein-Tab nachzulesen.', 'The commemorative booklet is here – every season, every record, every story. You can read it under the Club tab.')) },
       { label: tr('Klein im Vereinsheim', 'A small do in the clubhouse'), effect: (c, ctx) => (jubilee(c, ctx), adjustMood(c, 0.04), tr('Ein Kasten, eine Rede, ein Foto. Die Chronik gibt es trotzdem.', 'A crate of beer, a speech, a photo. The chronicle still gets written.')) },
     ],
   },
@@ -139,10 +140,10 @@ export const SAGA_EVENTS = {
     text: () => tr('Beim Grillen nach dem Spiel: Ein paar Freundinnen und Schwestern der Spieler wollen selbst kicken. „Warum gibt es hier eigentlich kein Frauenteam?"', 'At the barbecue after the match: a few girlfriends and sisters of the players want to play too. "Why is there no women’s team here, actually?"'),
     options: [
       {
-        label: tr('Frauenteam gründen (Trikots 60 €)', 'Found a women’s team (kit €60)'),
+        label: tr(`Frauenteam gründen (Trikots ${real(60, 250)} €)`, `Found a women’s team (kit €${real(60, 250)})`),
         effect: (c, ctx, rng) => {
           const captain = `${rng.pick(WOMEN_NAMES)} ${lastName(rng)}`;
-          book(c, tr('Trikots fürs Frauenteam', 'Kit for the women’s team'), -60);
+          book(c, tr('Trikots fürs Frauenteam', 'Kit for the women’s team'), -real(60, 250));
           c.saga.frauen = { founded: c.season, captain, strength: 0.35, seasons: [] };
           adjustMood(c, 0.08);
           chronicle(c, tr(`Gründung der ersten Frauenmannschaft, Kapitänin ${captain}.`, `The first women's team is founded, captained by ${captain}.`));
