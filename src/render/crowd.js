@@ -23,6 +23,7 @@ import { crewsOf } from '../sim/benchcrew.js';
 import { coachKit, coachLook, coachOnTouchline } from './coaches.js';
 import { AS_CROWD, around, benchCue, coachHabit, coachTemper, WAVE, waveTime } from './edge.js';
 import { MOTION } from './player/motion.js';
+import { rimKit, rimLook, rimThere, stepRim } from './rim.js';
 import { findAnyPlayer } from '../sim/squad.js';
 import { minute90 } from '../sim/minute.js';
 
@@ -38,6 +39,7 @@ const EDGE = 0.24; // Hüfte so weit hinter der Stufenkante: Die Unterschenkel h
 const STEP_OUT = 0.37; // beim Aufstehen so weit nach vorn, auf die Stufe davor
 const SIT_CODE = 4; // iSit: 0 = steht, sonst SIT_CODE + Drehung des Oberkörpers (die Beine bleiben vorn)
 const SCARF_CODE = 10; // iSit: steht und hält den Schal hoch (Teil 3 der Geometrie)
+const WALK_CODE = -2; // iSit unter 0: geht, WALK_CODE + Schrittwinkel der Beine (rad)
 
 const TOPS = [0x5a6b7d, 0x8c3b3b, 0x3f5e45, 0xc9b27a, 0x2f2f3a, 0x9a6b4f, 0x6b4f8c, 0xd8d0c0, 0x2c4f7a, 0x7a7f86, 0xb5562e, 0x4a4a4a];
 const WARM_TOPS = [0xe8e4d8, 0xd9c35a, 0x7fb0d8, 0xe07a5a, 0x9ac27a, 0xf2f2f2];
@@ -192,6 +194,10 @@ function patch(shader) {
       float sits = step(1.0, iSit) * (1.0 - scarfUp);
       if (aPart > 3.5 && scarfUp > 0.5) transformed = vec3(transformed.x * ${(0.8 / SHIN.w).toFixed(3)}, 1.92 + (transformed.y - ${SHIN.y.toFixed(3)}) * ${(0.13 / SHIN.h).toFixed(3)}, 0.06);
       float keep = aPart < 0.5 ? 1.0 : (aPart < 1.5 ? 1.0 - sits : (aPart < 2.5 ? sits : (aPart < 3.5 ? scarfUp : max(sits, scarfUp))));
+      if (iSit < 0.0 && aPart > 0.5 && aPart < 1.5) {
+        float swing = (iSit - (${WALK_CODE.toFixed(1)})) * sign(position.x);
+        transformed.yz = vec2(0.84 + cos(swing) * (transformed.y - 0.84) - sin(swing) * transformed.z, sin(swing) * (transformed.y - 0.84) + cos(swing) * transformed.z);
+      }
       transformed *= keep;
       if (aPart < 0.5) transformed.y -= ${SIT_DROP.toFixed(2)} * sits;
       if (sits > 0.5 && aPart > 1.5) {
@@ -244,7 +250,9 @@ export const boothTrip = (dist) => 2 * (dist / BOOTH_WALK) + BOOTH_WAIT;
 
 // rise: bei einer Chance aufstehen und die Arme recken; shift: Gewicht von einem Bein aufs andere;
 // follow: dem Ball mit dem Kopf folgen.
-const TYPE = { idle: 0, clap: 1, cheer: 2, wave: 3, lean: 4, point: 5, head: 6, look: 7, booth: 8, rise: 9, shift: 10, follow: 11, sad: 12, scarf: 13, ola: 14, folded: 15, protest: 16 };
+const TYPE = { idle: 0, clap: 1, cheer: 2, wave: 3, lean: 4, point: 5, head: 6, look: 7, booth: 8, rise: 9, shift: 10, follow: 11, sad: 12, scarf: 13, ola: 14, folded: 15, protest: 16, photo: 17, film: 18, mic: 19, talk: 20, hand: 21, help: 22 };
+const RIM_ACT = { wacht: TYPE.folded, film: TYPE.film, foto: TYPE.photo, spricht: TYPE.mic, redet: TYPE.talk, reicht: TYPE.hand, hilft: TYPE.help }; // rim.js act
+const STRIDE = 0.55; // Ausschlag der Beine beim Gehen (rad), Spielwert
 const KIND = { clap: TYPE.clap, cheer: TYPE.cheer, lean: TYPE.lean, head: TYPE.head, point: TYPE.point, rise: TYPE.rise };
 const YAW_MAX = 0.8; // so weit dreht sich ein Zuschauer zum Ball (Bogenmaß)
 const SCARF = { start: 0.6, win: 0.5, time: 7 }; // Schals hoch: Anteil der Schalträger zum Anpfiff und nach dem Sieg, Dauer (s); Spielwerte
@@ -253,6 +261,8 @@ const OLA = WAVE.width / WAVE.speed; // so lange steht jeder in der Welle (s)
 const PACE = 1.1; // Trainer geht auf und ab (m/s)
 const EDGE_ON = 1; // weiter dreht sich eine schlanke (flache) Figur nicht von der Kamera weg (rad), sonst sähe man nur ihre Kante
 const YAW_EASE = 0.3; // Anteil der Restdrehung je Takt
+// Blickrichtung einer schlanken Figur, die unterwegs ist: nie quer zur Kamera (wie EDGE_ON, etwas früher).
+const AWAY = 0.7, offEdge = (f) => (Math.abs(Math.sin(f)) <= Math.sin(AWAY) ? f : Math.sign(Math.sin(f)) * (Math.cos(f) >= 0 ? AWAY : Math.PI - AWAY));
 
 export class Crowd {
   constructor(root, slots, venueId, lite = venueId in CROWD_CAP, crew = []) {
@@ -324,6 +334,8 @@ export class Crowd {
     this.pace = new Float32Array(this.crew); // Trainer am Rand: so weit steht er gerade seitlich (m)
     this.calm = new Float32Array(this.crew); // … und so lange gilt seine letzte Bewegung aus der Ruhe
     this.active = new Uint8Array(n);
+    this.rim = this.slots.slice(0, this.crew).filter((s) => s.rim); // Leute am Spielfeldrand (rim.js), hinter dem Betreuerstab
+    this.rimAt = this.rim.length ? this.slots.indexOf(this.rim[0]) : 0;
     this.slots.forEach((s, i) => {
       const r = hash(s.seed, s.i + 101);
       // Anhänger: links eher Heim, rechts gemischt – eine grobe Fankurve, kein Stadion.
@@ -368,9 +380,10 @@ export class Crowd {
       const oy = Math.floor(t / PER_ROW) * CELL;
       const look = s.look ?? {};
       const hair = look.bald ? look.skin : look.hair;
-      const kit = j < 0 ? coachKit((this.fan[i] === 0 ? home : away) ?? undefined) : null; // Betreuer: Trainingsanzug in der Trikotfarbe
+      const kit = j < 0 && !s.rim ? coachKit((this.fan[i] === 0 ? home : away) ?? undefined) : null; // Betreuer: Trainingsanzug in der Trikotfarbe
+      const job = s.rim ? rimKit(s.rim, home ?? undefined) : null;
       const medic = MEDICS.includes(s.person?.role); // dunkle Jacke, Kragen und Reißverschluss in der Vereinsfarbe
-      const top = kit ? (medic ? MEDIC_TOP : kit.shirt) : hot ? WARM_TOPS[Math.floor(r(1) * WARM_TOPS.length)] : s.top;
+      const top = kit ? (medic ? MEDIC_TOP : kit.shirt) : hot ? WARM_TOPS[Math.floor(r(1) * WARM_TOPS.length)] : s.top ?? 0;
       const fan = this.fan[i];
       const club = fan === 0 ? home : fan === 1 ? away : null;
       // Schal nur bei Fans (und nicht bei Hitze), sonst verschwindet er im Oberteil.
@@ -385,12 +398,12 @@ export class Crowd {
       };
       put(TEX.skin, look.skin ?? 0xe0b090);
       put(TEX.hair, hair ?? 0x3a2a1a);
-      put(TEX.top, top);
-      put(TEX.trim, trim);
-      put(TEX.bottom, kit ? kit.shorts : s.bottom);
+      put(TEX.top, job?.top ?? top);
+      put(TEX.trim, job?.trim ?? trim);
+      put(TEX.bottom, (job ?? s).bottom ?? kit?.shorts);
       put(TEX.shoes, 0x2a2a2a);
-      put(TEX.scarf, scarf);
-      put(TEX.hat, hat ?? 0x3a2a1a);
+      put(TEX.scarf, job?.scarf ?? scarf);
+      put(TEX.hat, (job ? job.hat ?? hair : hat) ?? 0x3a2a1a);
       put(TEX.eye, 0x1a1716);
     });
     for (let i = this.crew + MAX_TILES; i < this.n; i++) this.scarf[i] = this.scarf[this.crew + ((i - this.crew) % MAX_TILES)];
@@ -408,7 +421,10 @@ export class Crowd {
     const q = currentQuality();
     this.budget = q.crowdActive ?? 0.3;
     this.hz = q.crowdHz ?? 12;
-    this.setShown(Math.round(Math.min(this.n - this.crew, Math.max(2, match.crowd ?? this.n)) * (q.spectators ?? 1)));
+    // Auf Handys (volle Figuren) ersetzen die Leute am Spielfeldrand ebenso viele Zuschauer: gleich viele Dreiecke wie vorher.
+    const swap = !this.lite && (q.spectators ?? 1) < 1 ? this.rim.length : 0;
+    const guests = Math.round(Math.min(this.n - this.crew, Math.max(2, match.crowd ?? this.n)) * (q.spectators ?? 1));
+    this.setShown(swap ? Math.max(2, guests - swap) : guests);
     this.type.fill(TYPE.idle);
     this.until.fill(0);
     this.delay.fill(0);
@@ -423,11 +439,12 @@ export class Crowd {
     const crews = crewsOf(match).map((l) => [...l]);
     for (let i = 0; i < this.crew; i++) {
       const s = this.slots[i];
-      const p = s.coach ? { role: 'trainer', look: coachLook(match, s.team) } : crews[s.team]?.shift();
-      s.person = p ?? null;
+      const p = s.rim ? rimThere(s, match) && { role: s.rim, look: rimLook(s.rim, coachLook({ seed: match.seed }, i)) } : s.coach ? { role: 'trainer', look: coachLook(match, s.team) } : crews[s.team]?.shift();
+      s.at = null; // unterwegs (rim.js)
+      s.person = p || null;
       s.look = p ? p.look ?? crewLook(match, s.team, p) : null;
       this.scale[i] = p ? s.look.height ?? 1 : 0;
-      this.fan[i] = s.team === this.home ? 0 : 1;
+      this.fan[i] = s.rim ? -1 : s.team === this.home ? 0 : 1;
     }
   }
 
@@ -514,7 +531,7 @@ export class Crowd {
   // Reaktion für einen Anteil der Zuschauer, zeitversetzt von der Mitte nach außen.
   react(filter, type, share, dur) {
     for (let i = 0; i < this.shown; i++) {
-      if (!filter(i) || hash(this.slots[i].seed, i + this.time * 997) > share) continue;
+      if (this.slots[i].rim || !filter(i) || hash(this.slots[i].seed, i + this.time * 997) > share) continue; // Wer am Rand arbeitet, jubelt nicht mit
       if (this.type[i] === TYPE.booth && this.until[i] > this.time) continue; // läuft gerade zur Bude
       this.type[i] = type;
       this.delay[i] = Math.abs(this.slots[i].x) * 0.035 + hash(i, this.time * 31) * 0.25; // Welle, leicht chaotisch
@@ -566,6 +583,7 @@ export class Crowd {
     if (!this.n) return;
     this.time += dt;
     this.acc += dt;
+    if (this.rim.length && this.match) this.rimMove(dt);
     if (this.stay < 1 && !this.left && this.match?.half === 2 && this.match.phase !== 'halftime') this.setShown(Math.round((this.shown - this.crew) * this.stay)), (this.left = true); // Preisprotest: Sie gehen in der Pause
     const step = 1 / (this.hz ?? 12);
     if (this.acc < step) return;
@@ -588,7 +606,7 @@ export class Crowd {
     const cap = Math.floor(this.shown * (this.budget ?? 0.3));
     for (let k = 0; k < 2 && busy < cap; k++) {
       const i = Math.floor(hash(Math.floor(t * 3), k * 7919) * this.shown);
-      if (this.until[i] > t) continue;
+      if (this.until[i] > t || this.slots[i].rim) continue;
       const r = hash(i, Math.floor(t));
       // Meist wippt jemand von einem Bein aufs andere oder schaut dem Ball nach; seltener klatscht, winkt oder lehnt einer.
       this.type[i] = r < 0.3 ? TYPE.follow : r < 0.55 ? TYPE.shift : r < 0.7 ? TYPE.look : r < 0.82 ? TYPE.clap : r < 0.92 ? TYPE.lean : TYPE.wave;
@@ -607,6 +625,26 @@ export class Crowd {
     }
     this.stats.active = active;
     this.commit();
+  }
+
+  // Leute am Spielfeldrand (rim.js): Wer läuft, wird in jedem Bild gesetzt (sonst ruckelt er im Takt der Menge), alle anderen mit ihr.
+  rimMove(dt) {
+    const t = this.time, memo = (this.rimMemo ??= {});
+    let moved = false;
+    this.rim.forEach((s, k) => {
+      const i = this.rimAt + k;
+      if (!this.scale[i]) return;
+      const st = (s.st ??= {}), was = s.at, away = stepRim(this.rim, k, st, this.match, dt, memo);
+      s.at = away ? { x: st.x, z: st.z, facing: st.facing, phase: st.run ? 'lauf' : 'da', u: (s.way = (s.way ?? 0) + (st.run > 1 ? dt * 4.6 : st.run ? dt * 1.7 : 0)) } : null;
+      (this.type[i] = RIM_ACT[st.act] ?? TYPE.follow), (this.delay[i] = 0), (this.until[i] = t + 0.4);
+      if (away || was) this.pose(i), (moved = true);
+    });
+    if (!moved) return;
+    // nur die Leute vorn im Puffer neu hochladen, nicht die ganze Menge
+    this.body.instanceMatrix.addUpdateRange(this.rimAt * 16, this.rim.length * 16);
+    this.arms.instanceMatrix.addUpdateRange(this.rimAt * 32, this.rim.length * 32);
+    this.body.geometry.attributes.iSit.addUpdateRange(this.rimAt, this.rim.length);
+    this.touch();
   }
 
   // Trainer auf den großen Plätzen (dort Teil der Menge): tut, was sein Typ tut, und geht in seiner Zone auf und ab.
@@ -643,6 +681,11 @@ export class Crowd {
   }
 
   commit() {
+    for (const a of [this.body.instanceMatrix, this.arms.instanceMatrix, this.body.geometry.attributes.iSit]) a.clearUpdateRanges(); // alles hochladen
+    this.touch();
+  }
+
+  touch() {
     this.body.instanceMatrix.needsUpdate = true;
     this.arms.instanceMatrix.needsUpdate = true;
     this.body.geometry.attributes.iSit.needsUpdate = true;
@@ -741,11 +784,36 @@ export class Crowd {
       lean = 0.08;
       watch = true;
     }
-    const trip = type === TYPE.booth ? this.boothPose(i, this.time) : null;
+    if (type === TYPE.photo || type === TYPE.film) {
+      // Kamera vor dem Gesicht (Foto) oder am Griff des Stativs.
+      lx = rx = type === TYPE.photo ? -1.55 : -1.15;
+      lz = rz = -0.3;
+      lean = 0.06;
+      watch = type === TYPE.film;
+    } else if (type === TYPE.mic) {
+      rx = -2.1; // Mikrofon am Mund, die andere Hand redet mit
+      rz = -0.45;
+      lx = -0.7 + 0.3 * Math.sin(w * 2.3);
+    } else if (type === TYPE.talk) {
+      lx = rx = -0.75; // Hände auf dem Tisch, ab und zu zeigt eine aufs Feld
+      if (Math.sin(w * 0.7) > 0.8) rx = -1.35;
+      watch = true;
+    } else if (type === TYPE.hand) {
+      lx = rx = -1.35; // reicht den Ball an
+      lz = rz = -0.12;
+      lean = 0.12;
+    } else if (type === TYPE.help) {
+      lx = rx = -0.95 + 0.12 * Math.sin(w * 4);
+      lean = 0.3; // hockt beim Verletzten
+    }
+    const trip = s.at ?? (type === TYPE.booth ? this.boothPose(i, this.time) : null);
+    let stride = 0;
+    if (s.at) sit = type === TYPE.help ? 1 : 0;
     if (trip) {
-      if (trip.phase !== 'warten') {
-        // Gehen: Arme schwingen gegengleich, leichtes Wippen.
+      if (trip.phase !== 'warten' && trip.phase !== 'da') {
+        // Gehen: Beine und Arme schwingen gegengleich, leichtes Wippen.
         const g = Math.sin(trip.u * 7);
+        if (!this.lite) stride = STRIDE * g; // die schlanke Figur hat nur eine Fläche für beide Beine
         lx = 0.45 * g;
         rx = -0.45 * g;
         bob = 0.03 * Math.abs(g);
@@ -765,7 +833,7 @@ export class Crowd {
     // Drehung zum Ball (Winkel relativ zur Blickrichtung des Platzes, begrenzt), weich nachgeführt und wieder zurück.
     let want = 0;
     const ball = this.match?.ball;
-    if (watch && ball) {
+    if (watch && ball && !s.at) {
       const d = Math.atan2(ball.pos.x - s.x, ball.pos.z - s.z) - s.facing;
       want = Math.max(-YAW_MAX, Math.min(YAW_MAX, Math.atan2(Math.sin(d), Math.cos(d))));
       if (this.lite && Math.abs(s.facing) < 1.2) want = Math.max(-EDGE_ON - s.facing, Math.min(EDGE_ON - s.facing, want));
@@ -774,12 +842,12 @@ export class Crowd {
     turn += this.yaw[i];
     const drop = sit ? SIT_DROP : 0;
     const sc = this.scale[i];
-    this.sit[i] = sit ? SIT_CODE + turn : high ? SCARF_CODE : 0;
+    this.sit[i] = sit ? SIT_CODE + turn : high ? SCARF_CODE : stride ? WALK_CODE + stride : 0;
     // Sitzende an der Stufenkante; aufgesprungen stehen sie auf dem Boden davor (ohne rise: auf ihrer eigenen Fläche).
     const fwd = trip || !s.sitting ? 0 : (s.fwd ?? 0) + (!sit && s.rise ? s.out : 0);
     const up = s.sitting && !sit ? SEAT - (s.rise ?? 0) : 0;
     // Körper
-    this.e.set(lean, (trip ? trip.facing : s.facing) + turn, roll, 'YXZ');
+    this.e.set(lean, (trip ? (this.lite ? offEdge(trip.facing) : trip.facing) : s.facing) + turn, roll, 'YXZ');
     this.q.setFromEuler(this.e);
     this.v.set((trip ? trip.x : s.x + (s.coach ? this.pace[i] : 0)) + sway + Math.sin(s.facing) * fwd, (trip ? 0 : s.y + up) + bob, (trip ? trip.z : s.z) + Math.cos(s.facing) * fwd);
     this.s.set(sc, sc, sc);

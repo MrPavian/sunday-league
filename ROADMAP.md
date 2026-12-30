@@ -1382,6 +1382,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     f. **Technik:** wie der Betreuerstab als Teil der Zuschauer-Figuren (`crowd.js`, kein zusätzlicher Zeichenaufruf), Grafik-Budget je Platz bleibt,
        auf schwachen Handys weniger Leute. Niemand steht im Weg: Abstand zu Assistenten, Aufwärmbahnen, Bänken und Werbebanden prüfen.
     Nimmt die offenen Balljungen aus 57 (Teil 4) und 74 i auf.
+    **2026-12-30 gebaut, Schalter `RIM` aus (Nutzer entscheidet)** – `src/render/rim.js` (wer, wo, was; ohne three.js), `rimGear.js` (Kamera,
+    Hocker, Trage, Tisch), Figuren in `crowd.js`, `tests/rim.test.js`. Je Liga: ab Kreisklasse 2 Ordner, ab Oberliga 4 Ordner, 4 Balljungen,
+    2 Sanitäter, ab Regionalliga 1 Kamera und 2 Fotografen, ab 3. Liga 8 Ordner, 8 Balljungen, 4 Sanitäter, 3 Kameras, 4 Fotografen (1. Liga 6),
+    Moderator und 2 Kommentatoren; beim Derby 2 Ordner mehr, ab Regionalliga dazu 2 Polizisten. Nur 2 Ordner und 8 Balljungen sind belegt
+    (Quellen oben), der Rest sind Spielwerte. Der nächste Balljunge läuft zum Einwurf, zur Ecke oder zum Abstoß und reicht den Ball an, die
+    Sanitäter laufen zu dem, der nicht weiterspielen kann. Kein zusätzlicher Draw Call; auf Handys weniger Leute, und sie ersetzen dort
+    ebenso viele Zuschauer: Großfeld 53,9 statt 53,4 Tsd. Dreiecke (Grenze 55). Wer in der Menge geht, bewegt jetzt die Beine.
+    Offen: Trage aufs Feld, Eingreifen bei Platzsturm und Pyrotechnik, Interview nach dem Spiel.
 81. **Echte Ligagrößen und Ligavereine im Bundespokal** (L, Nutzerwunsch 2026-12-28) ✅ **2026-12-28**, Regeln, Vereine und Quellen in
     `src/career/realleagues.js`:
     a. **Vereine:** Freizeitliga 10, Kreisklasse C bis Verbandsliga 16, Oberliga und Regionalliga 18, 3. Liga 20, 2. und 1. Liga 18

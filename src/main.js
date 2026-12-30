@@ -22,10 +22,12 @@ import { MatchView } from './render/MatchView.js';
 import { MOTION } from './render/player/motion.js';
 import { PixelRenderer } from './render/PixelRenderer.js';
 import { DebugOverlay } from './render/DebugOverlay.js';
-import { cameraViewHeight, createGovernor, detectPlatform, gpuName, LADDER, pickInitialQuality, QUALITY, setCurrentQuality } from './render/quality.js';
+import { cameraViewHeight, createGovernor, currentQuality, detectPlatform, gpuName, LADDER, pickInitialQuality, QUALITY, setCurrentQuality } from './render/quality.js';
 import { applyLighting } from './render/props.js';
 import { benchSeats } from './render/bench.js';
 import { buildCrowd } from './render/crowd.js';
+import { RIM, rimSpots } from './render/rim.js';
+import { rimGear } from './render/rimGear.js';
 import { moodOf, pickTimeOfDay, PUB_LOOK, resolveLighting } from './render/lighting.js';
 import { setEmissiveLevel } from './render/materials.js';
 import { disposeTree, mergeStatic } from './render/merge.js';
@@ -217,7 +219,7 @@ Object.assign(ctx, { openMenu, openClubhouse: flow.openClubhouse, finishCareerMa
 let venueAdKey = null;
 let venueAds = null; // Bandenwerbung und Platzname des Karriere-Heimplatzes (null: Vorgabe des Spielorts)
 function loadVenue(id, ads = null) {
-  const adKey = ads ? JSON.stringify(ads) : '';
+  const adKey = (ads ? JSON.stringify(ads) : '') + (RIM.on ? `|${career?.level ?? ''}` : ''); // je Liga andere Leute am Rand
   if (venue?.id === id && (venueAdKey ?? '') === adKey) return;
   venueAdKey = adKey;
   venueAds = ads;
@@ -234,7 +236,10 @@ function loadVenue(id, ads = null) {
   venueInfo = venue.build(venueRoot, pitch, createRng(venue.id.length * 7919), scene);
   // Statische Kulisse zu wenigen Meshes verschmelzen (?nomerge zum Vergleichen).
   // Zuschauer-Plätze zur gemeinsamen Crowd (zwei Draw Calls), dann statische Kulisse verschmelzen.
-  crowd = buildCrowd(venueRoot, venue.id, venueInfo.crowdCap, benchSeats(pitch));
+  // Leute am Spielfeldrand (rim.js), auf schwachen Geräten weniger; ihre Ausrüstung gehört zur Kulisse.
+  const people = RIM.on ? rimSpots(pitch, career?.level, currentQuality().spectators ?? 1) : [];
+  if (people.length) venueRoot.add(rimGear(people));
+  crowd = buildCrowd(venueRoot, venue.id, venueInfo.crowdCap, [...benchSeats(pitch), ...people]);
   crowd.stay = venueAds?.protest ?? 1; // Preisprotest: nach der Pause fehlen einige
   if (!params.has('nomerge')) mergeStatic(venueRoot);
   scene.add(venueRoot);
