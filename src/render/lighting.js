@@ -99,6 +99,10 @@ export const VENUES = {
 // Wie hell das Spielfeld abends selbst ist (1 = ganz im Flutlicht), je Flutlichtart.
 // Stadion: Grundlicht auf dem Feld, hell wird es erst in den Lichtpools der Masten.
 export const FLOOD_FIELD = { stadium: 0.45, street: 0.72, yard: 0.72, none: 0 };
+// Mastschatten: Unter Flutlicht wirft jede Figur von jedem Mast einen schwachen Schatten. Schalter on, aus = wie vorher. Alles Spielwerte:
+// tall m Größe der Figur, wide m Breite, max m längster Schatten, density Dichte im Raster, min m so hoch muss eine Lampe hängen
+// (Laternen an Park und Parkplatz zählen nicht).
+export const MASTS = { on: false, tall: 1.75, wide: 0.8, max: 2.6, density: 0.9, min: 10 };
 export const FLOOD = { color: [1.05, 1.0, 0.92], night: [0.42, 0.46, 0.6], halo: 14 }; // night vorher 0,36/0,40/0,55 (zu düster)
 
 const DEG = 180 / Math.PI;

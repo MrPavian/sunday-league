@@ -53,6 +53,19 @@ export function startLineup(m, was) {
   ball.holder = null;
 }
 
+// Anderer Schütze gewählt (touchline.js setPenaltyTaker): Die beiden tauschen ihre Ziele und gehen hin, das Aufstellen läuft neu an.
+export function swapLineup(m, old, p) {
+  const L = m.setPiece.lineup;
+  const goal = (q) => L.men.find((w) => w.id === q.id) ?? { x: q.pos.x, z: q.pos.z, fx: q.facing.x, fz: q.facing.z };
+  const go = (q, { x, z, fx, fz }) => {
+    const d = Math.hypot(x - q.pos.x, z - q.pos.z);
+    return { id: q.id, x, z, fx, fz, d, v: Math.min(LINEUP.top, Math.max(LINEUP.pace, d / LINEUP.time)) };
+  };
+  const a = go(p, goal(old)), b = go(old, goal(p));
+  L.men = L.men.filter((w) => w.id !== p.id && w.id !== old.id).concat(a, b);
+  (L.t = 0), (L.least = Math.max(LEAST, a.d / a.v + 0.6)), (L.done = false);
+}
+
 // Ein Schritt: true, solange noch einer unterwegs ist (dann läuft auch die Pause vor der Ausführung noch nicht).
 export function stepLineup(m, dt) {
   const L = m.setPiece?.lineup;

@@ -47,13 +47,14 @@ export function makeAsphaltTexture(rng, { width, depth, texelsPerMeter = 12 }) {
     data[i + 2] = data[i + 2] * (1 - a) + b * a;
   };
 
-  // Ausgebesserte Flicken (dunkler, rechteckig)
+  // Ausgebesserte Flicken (dunkler, rechteckig), so viel dunkler wie vor dem Aufhellen des Asphalts (62 zu 78, jetzt 79 zu 100);
+  // unter Laternenlicht waren sie sonst schwarze Rechtecke. Das Korn des Asphalts bleibt sichtbar.
   for (let k = 0; k < 14; k++) {
     const px = rng.int(0, W - 40);
     const py = rng.int(0, H - 30);
     const w = rng.int(12, 40);
     const h = rng.int(8, 28);
-    for (let y = py; y < py + h; y++) for (let x = px; x < px + w; x++) put(x, y, 58, 60, 64, 0.8);
+    for (let y = py; y < py + h; y++) for (let x = px; x < px + w; x++) put(x, y, 68, 70, 74, 0.65);
   }
   // Ölflecken
   for (let k = 0; k < 18; k++) {
@@ -135,7 +136,9 @@ export function makeShutterTexture() {
 }
 
 // Gemeinsamer Pixel-Maler für Bodentexturen (Weltkoordinaten → Texel).
-function painter(rng, { width, depth, texelsPerMeter = 12, base, noise = 14 }) {
+// deep: Linien in der Tiefe so viele Texel stärker. Durch den schrägen Blick kommt dort auf drei bis vier Texel nur ein Bildpunkt – mit
+// zwei Texeln rissen die Linien auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt).
+function painter(rng, { width, depth, texelsPerMeter = 12, base, noise = 14, deep = 0 }) {
   const W = Math.round(width * texelsPerMeter);
   const H = Math.round(depth * texelsPerMeter);
   const canvas = document.createElement('canvas');
@@ -168,6 +171,7 @@ function painter(rng, { width, depth, texelsPerMeter = 12, base, noise = 14 }) {
       for (let xx = -r; xx <= r; xx++) if (xx * xx + y * y <= r * r && rng.next() < density) put(cx + xx, cy + y, color, a);
   };
   const line = (x0, z0, x1, z1, color, a = 0.85, wobble = 0, thick = 2) => {
+    const more = thick > 1 ? deep / 2 : 0;
     const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) * texelsPerMeter));
     for (let s = 0; s <= steps; s++) {
       const t = s / steps;
@@ -175,7 +179,7 @@ function painter(rng, { width, depth, texelsPerMeter = 12, base, noise = 14 }) {
       const X = px(x0 + (x1 - x0) * t + o);
       const Y = py(z0 + (z1 - z0) * t + o);
       if (rng.next() < 0.08) continue; // abgenutzt
-      for (let dy = 0; dy < thick; dy++) for (let dx = 0; dx < thick; dx++) put(X + dx, Y + dy, color, a);
+      for (let dy = -more; dy < thick + more; dy++) for (let dx = 0; dx < thick; dx++) put(X + dx, Y + dy, color, a);
     }
   };
   const circle = (x, z, r, color, a, from = 0, to = Math.PI * 2) => {
@@ -297,7 +301,7 @@ export function makeParkGrassTexture(rng, { width, depth, goalX, texelsPerMeter 
 
 // Ascheplatz: rotbraun, gesprenkelt, Pfützen, verwaschene Kreidelinien.
 export function makeAshTexture(rng, { width, depth, pitch, texelsPerMeter = 12 }) {
-  const p = painter(rng, { width, depth, texelsPerMeter, base: [150, 82, 58], noise: 26 });
+  const p = painter(rng, { width, depth, texelsPerMeter, base: [150, 82, 58], noise: 26, deep: 2 });
   p.tint(6, [138, 74, 52], [162, 92, 64], 0.5);
   // Rechenspuren vom Platzwart: feine, leicht geschwungene Bahnen.
   for (let z = -depth / 2; z < depth / 2; z += 0.5) {
@@ -377,7 +381,7 @@ function drawPitchLines(p, pitch, worn) {
 export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12 }) {
   const t = texelsPerMeter;
   const k = (t / 12) ** 2; // Mengen in Texeln wachsen mit der Fläche in Texeln
-  const p = painter(rng, { width, depth, texelsPerMeter: t, base: [78, 128, 60], noise: 16 });
+  const p = painter(rng, { width, depth, texelsPerMeter: t, base: [78, 128, 60], noise: 16, deep: 2 });
   const { halfLength: hl, halfWidth: hw } = pitch;
   p.tint(9, [72, 120, 56], [90, 140, 66], 0.45);
   p.tint(2.5, [76, 124, 58], [88, 136, 64], 0.22);
