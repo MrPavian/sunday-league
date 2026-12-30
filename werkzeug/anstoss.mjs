@@ -1,6 +1,6 @@
 // anstoss.mjs <Repo> <Spiele> [Platz]: Spiele mit und ohne Zurücktraben nach Toren (LINEUP.goal), gleiche Saat.
 import { pathToFileURL } from 'node:url';
-const [repo, N = '6', venue = 'grossfeld'] = process.argv.slice(2);
+const [repo, N = '6', venue = 'grossfeld', from = '900'] = process.argv.slice(2);
 const at = (p) => import(pathToFileURL(`${repo}/src/${p}`));
 const { createMatch, stepMatch } = await at('sim/match.js'), { PITCHES } = await at('sim/pitch.js'), { LINEUP } = await at('sim/lineup.js');
 const lateMen = [];
@@ -10,7 +10,7 @@ for (let k = 0; k < +N; k++) {
   const out = [];
   for (const on of [false, true]) {
     LINEUP.goal = on;
-    const m = createMatch({ seed: 900 + k, pitch: PITCHES[venue], human: false });
+    const m = createMatch({ seed: +from + k, pitch: PITCHES[venue], human: false });
     let n = 0, t = 0, last = null;
     while (m.phase !== 'ended' && n++ < 60 * 3000) {
       const was = m.phase;
@@ -32,3 +32,4 @@ console.log('nach 9,5 s noch unterwegs:', lateMen.slice(0, 12).join(' | '));
 const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, se = (a) => Math.sqrt(mean(a.map((x) => (x - mean(a)) ** 2)) / a.length);
 const share = (a, f) => `${Math.round((100 * a.filter(f).length) / a.length)} %`;
 console.log(`Tore ohne ${mean(sum[0]).toFixed(2)}, mit ${mean(sum[1]).toFixed(2)}, Unterschied ${mean(diff).toFixed(2)} ± ${se(diff).toFixed(2)}; torlos/1 Tor ${share(sum[0], (x) => x < 2)} → ${share(sum[1], (x) => x < 2)}, fünf und mehr ${share(sum[0], (x) => x > 4)} → ${share(sum[1], (x) => x > 4)}`);
+console.log('Paare', JSON.stringify(sum));

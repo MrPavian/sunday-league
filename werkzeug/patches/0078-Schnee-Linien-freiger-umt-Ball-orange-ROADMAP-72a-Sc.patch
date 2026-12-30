@@ -1,0 +1,259 @@
+From 18b197282215c9b3b10e02e4aea46ddf1b5329b0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 19:17:26 +0000
+Subject: [PATCH 78/78] =?UTF-8?q?Schnee:=20Linien=20freiger=C3=A4umt,=20Ba?=
+ =?UTF-8?q?ll=20orange=20(ROADMAP=2072a),=20Schalter=20SNOW=5FPLAY=20aus?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+DFB § 36 verlangt bei Schnee farbige Bälle, die Linien müssen deutlich
+zu sehen sein. Maße der Linien stehen jetzt an einer Stelle (markings).
+Quellen für die Leute am Spielfeldrand (ROADMAP 80) festgehalten.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                  | 12 ++++++++++--
+ src/render/MatchView.js     | 14 ++++++++------
+ src/render/PixelRenderer.js | 17 +++++++++++++++++
+ src/render/textures.js      | 19 +++++++++++--------
+ src/render/weather.js       |  7 +++++++
+ tests/weather.test.js       | 16 +++++++++++++++-
+ 6 files changed, 68 insertions(+), 17 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 9168725..9731ebd 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1251,8 +1251,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+           aus der Entfernung niemand sah (`props.js` makeGoalFrame). Der Ball bleibt im Netz (`ball.js` catchInNet) statt bis zum Zaun zu fliegen.
+        2. ✅ **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
+           sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. Klarerer Regen übernommen (`LOOKS.rain`, Nutzer-OK 2026-12-30).
+-       3. **Schnee: weiße Linien auf Weiß.** Echt wohl farbige oder
+-          freigeräumte Linien und ein farbiger Ball, aber dazu fand sich keine Regelquelle (Suche 2026-12-30) – offen. (S)
++       3. **Schnee: weiße Linien auf Weiß.** Gebaut 2026-12-30, Schalter `SNOW_PLAY` in `weather.js` aus, wartet auf den Nutzer: Linien und
++          Elfmeterpunkt sind freigeräumt (Streifen rund 0,8 m, Spielwert), der Ball ist orange. Quellen: „bei Schnee farbige Bälle“
++          ([DFB-Durchführungsbestimmungen](https://www.dfb.de/fileadmin/_dfbdam/282942-Heft_05_Durchfuehrungsbestimmungen_20230201.pdf), § 36, gilt
++          ab der 3. Liga, für untere Ligen übernommen), und die Linien müssen deutlich zu sehen sein (Regel 1). Mit Rasenheizung bleibt alles, wie es ist.
+        4. ✅ **Mastschatten eingeschaltet** (Nutzer-OK 2026-12-30, Schalter `MASTS` in render/lighting.js). **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
+           Schatten je Figur von den Masten, heller Platz, dunkles Drumherum. (M)
+        5. **Große leere Rasenflächen** (Großfeld, Stadion). Gebaut 2026-12-30, Schalter `THIN` in `textures.js` aus, wartet auf den Nutzer: dünnere,
+@@ -1364,6 +1366,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     (Punkt 17), vierter Offizieller, Assistenten und Bildschirm des Videobeweises (Punkt 18).
+     a. **Wer ab welcher Liga:** vorher recherchieren (Vorgaben der Verbände zu Ordnungsdienst, Sanitätsdienst und Medien), mit Quelle
+        festhalten; wo es keine gibt, als Spielwert kennzeichnen.
++       **Quellen (2026-12-30):** mindestens acht Balljungen bei Bundesspielen ([DFB, § 36](https://www.dfb.de/fileadmin/_dfbdam/282942-Heft_05_Durchfuehrungsbestimmungen_20230201.pdf));
++       bei Verbandsspielen der Herren mindestens zwei Ordner mit Binde oder Leibchen ([Württemberg](https://www.wuerttfv.de/app/uploads/2023/10/2023-10-11-Sicherheit-im-Amateurfussball.pdf)),
++       darüber nach Zuschauern und Gefahr ([Oberliga Südwest](https://frv-suedwest.de/wp-content/uploads/2025/07/DUFUe-OL-2025-2026-Stand-07072025.pdf)); Fotografen
++       mit Leibchen hinter der ersten Bandenreihe ([Bundesliga-Medienrichtlinien 2026/27](https://www.scfreiburg.com/fileadmin/01_Content/02_PDFs/04_Verein/Presse/20260713_Durchfuehrungsbestimmungen-Medienrichtlinien-2026-2027-2026-07-01-Stand.pdf)).
++       Sanitätsdienst je nach Lage: Krankenwagen oder Sanitäter vor Ort, Zahl mit dem Rettungsdienst abgestimmt
++       ([FVM-Leitfaden 2025](https://www.fvm.de/fileadmin/FVM/XX_Downloads/Engagement/Soziales_Engagement/25_07_25_Leitfaden_Sicherheit_Amateurfussball.pdf), Abschnitt 9).
+     b. **Ordner und Polizei:** Ordner mit Warnweste vor den Zuschauern, Blick zum Publikum; mehr davon bei Derbys und vollem Haus, Polizei nur bei
+        brisanten Spielen in höheren Ligen. Greifen bei Vorfällen ein (Platzsturm, Pyrotechnik), wo es solche Vorfälle gibt.
+     c. **Balljungen und Ballmädchen:** hinter den Toren und an den Linien, holen den Ball und reichen ihn beim Einwurf und Abstoß an. Erst nur
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 9cc94e7..45d360c 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -70,7 +70,7 @@ import { Effects } from './Effects.js';
+ import { IncidentView } from './IncidentView.js';
+ import { WAY_OUT } from '../sim/shelter.js';
+ import { MASTS } from './lighting.js';
+-import { WeatherFx } from './weather.js';
++import { SNOW_PLAY, WeatherFx } from './weather.js';
+ 
+ // Wiederverwendete Animations-Optionen (keine Objekte pro Figur und Bild).
+ const ANIM = {};
+@@ -998,13 +998,15 @@ export class MatchView {
+   // klebende Stellen), dazu ein leichter Materialfaktor je Team-Atlas. Glanz an Kanten: Post-Shader.
+   syncWetLook() {
+     const w = Math.round(Math.min(1, this.weather.state.wet) * 20) / 20;
+-    if (w === this.wetLook) return;
+-    this.wetLook = w;
++    const snowy = this.weather.state.snow > 0.3;
++    if (w === this.wetLook && snowy === this.snowLook) return;
++    (this.wetLook = w), (this.snowLook = snowy);
+     for (const a of this.atlases.values()) a.material?.color.setScalar(1 - 0.06 * w); // der Rest steckt im Atlas (setKitWet)
+     this.referee?.mesh?.material.color.setScalar(1 - 0.12 * w);
+-    // Ball: nass etwas dunkler, im Schnee etwas heller (hebt sich vom Weiß durch seine Kante ab).
+-    const snow = this.weather.state.snow > 0.3 && !this.weather.state.heated ? 0.06 : 0;
+-    this.ball.material.color.setScalar(1 - 0.12 * w + snow);
++    // Ball: nass etwas dunkler, im Schnee farbig (weather.js SNOW_PLAY), sonst etwas heller (hebt sich vom Weiß durch seine Kante ab).
++    const snow = snowy && !this.weather.state.heated;
++    if (snow && SNOW_PLAY.on) this.ball.material.color.setRGB(...SNOW_PLAY.ball);
++    else this.ball.material.color.setScalar(1 - 0.12 * w + (snow ? 0.06 : 0));
+   }
+ 
+   // Kontaktschatten: ein gerasterter Fleck unter jeder Figur, alle in einem Draw Call.
+diff --git a/src/render/PixelRenderer.js b/src/render/PixelRenderer.js
+index 9b89bfd..e7948c2 100644
+--- a/src/render/PixelRenderer.js
++++ b/src/render/PixelRenderer.js
+@@ -83,6 +83,8 @@ const postFragment = /* glsl */ `
+   uniform vec3 snowShade;    // Schnee im Schatten
+   uniform float frost;
+   uniform float heated;      // Rasenheizung: Spielfeld ohne Schnee und Reif (0/1)
++  uniform vec4 lineBox;      // freigeräumte Linien im Schnee: Strafraum Tiefe und halbe Breite, Torraum Tiefe und halbe Breite (m)
++  uniform vec3 lineSwept;    // Mittelkreis (m), halbe Breite des Streifens (m, 0 = nicht geräumt), Elfmeterpunkt (m)
+   uniform float mist;        // Bodennebel (0…1)
+   uniform float heatHaze;    // Hitzeflimmern (0…1)
+   uniform float rimLight;    // Lichtkante an Figuren (Stärke)
+@@ -276,6 +278,16 @@ const postFragment = /* glsl */ `
+     float up = smoothstep(0.72, 0.9, n.y) * step(d, cameraFar * 0.9);
+     float bare = heated * onGround * step(length(max(abs(wp.xz) - field.xy, 0.0)), field.z);
+     if (snowCover > 0.0 && !noCover && up > 0.0) {
++      if (lineSwept.y > 0.0) {
++        vec2 a = abs(wp.xz);
++        vec2 r = field.xy - a; // Abstand zur Tor- und Seitenlinie
++        float ld = min(min(abs(r.x), abs(r.y)), min(a.x, abs(length(a) - lineSwept.x)));
++        ld = min(ld, abs(max(r.x - lineBox.x, a.y - lineBox.y)));
++        ld = min(ld, length(vec2(r.x - lineSwept.z, a.y)));
++        if (lineBox.z > 0.0) ld = min(ld, abs(max(r.x - lineBox.z, a.y - lineBox.w)));
++        float wide = lineSwept.y * (0.75 + 0.5 * vnoise(wp.xz * 1.3));
++        bare = max(bare, onGround * step(ld, wide) * step(-lineSwept.y, min(r.x, r.y)));
++      }
+       float amt = snowCover * mix(1.0, groundMisc.z, onGround) * (1.0 - bare);
+       float cover = amt;
+       #if WETFX == 1
+@@ -550,6 +562,8 @@ export class PixelRenderer {
+         floodAmount: { value: 0 },
+         floodField: { value: 0 },
+         field: { value: new THREE.Vector4(20, 12, 1.5, 7) },
++        lineBox: { value: new THREE.Vector4() },
++        lineSwept: { value: new THREE.Vector3() },
+         floodColor: { value: new THREE.Vector3(...FLOOD.color) },
+         floodNight: { value: new THREE.Vector3(...FLOOD.night) },
+         pools: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector4()) },
+@@ -691,6 +705,9 @@ export class PixelRenderer {
+     u.snowCover.value = w.snow * 0.95;
+     u.frost.value = w.frost;
+     u.heated.value = w.heated ?? 0;
++    const l = w.lines;
++    u.lineSwept.value.set(l?.circle ?? 0, l?.strip ?? 0, l?.spot ?? 0);
++    if (l) u.lineBox.value.set(l.depth, l.box, l.goal?.depth ?? 0, l.goal?.halfWidth ?? 0);
+     u.mist.value = w.fog;
+     u.heatHaze.value = w.heat * (this.quality.heatHaze ?? 0);
+     // Wolkenschatten: bei Sonne locker, bei Hitze wenige, bei Regen, Nebel, Schnee keine (bedeckt,
+diff --git a/src/render/textures.js b/src/render/textures.js
+index d05922c..b320d86 100644
+--- a/src/render/textures.js
++++ b/src/render/textures.js
+@@ -345,8 +345,8 @@ function wearPatches(p, pitch, k, colors, size) {
+ // halbe Breite, bis zu der es am meisten trifft, als Anteil des Strafraums, clump m Größe der Flecken (Spielwerte).
+ export const THIN = { on: false, box: 0.36, goal: 0.25, arena: 0.5, core: 0.6, clump: 1.7 };
+ function thinBoxes(p, pitch, share) {
+-  const { halfLength: hl } = pitch, box = pitch.penaltyBox?.halfWidth ?? Math.min(8, pitch.goalHalfWidth * 2.4 + 2), depth = pitch.penaltyBox?.depth ?? Math.min(8, hl * 0.3);
+-  const ga = pitch.goalArea ?? { depth: depth * 0.33, halfWidth: box * 0.45 }, r = pitchRng(4711), size = 64, grid = Array.from({ length: size * size }, r);
++  const { halfLength: hl } = pitch, { box, depth, goal } = markings(pitch);
++  const ga = goal ?? { depth: depth * 0.33, halfWidth: box * 0.45 }, r = pitchRng(4711), size = 64, grid = Array.from({ length: size * size }, r);
+   const at = (i, j) => grid[(j % size) * size + (i % size)], ease = (t) => t * t * (3 - 2 * t);
+   const noise = (x, z) => {
+     const i = Math.floor(x), j = Math.floor(z), u = ease(x - i), v = ease(z - j);
+@@ -366,29 +366,32 @@ const pitchRng = (seed) => {
+   return () => ((a = (a + 0x6d2b79f5) >>> 0), ((((a ^ (a >>> 15)) * (1 | a)) >>> 0) / 4294967296));
+ };
+ 
++// Maße der gekreideten Linien: Strafraum, Torraum, Elfmeterpunkt, Mittelkreis. Plätze mit echten Maßen (Großfeld: pitch.penaltyBox, goalArea, centerCircle)
++// nehmen diese, sonst die Kleinfeld-Näherung.
++export function markings(pitch) {
++  const box = pitch.penaltyBox?.halfWidth ?? Math.min(8, pitch.goalHalfWidth * 2.4 + 2), depth = pitch.penaltyBox?.depth ?? Math.min(8, pitch.halfLength * 0.3);
++  return { box, depth, spot: pitch.penaltyBox ? pitch.penaltyDistance : depth + 1, circle: pitch.centerCircle ?? Math.min(5, pitch.halfWidth * 0.3), goal: pitch.goalArea ?? null };
++}
++
+ // Kreidelinien eines Kleinfelds; worn = Farbe für den ausgetretenen Torraum.
+ function drawPitchLines(p, pitch, worn) {
+   const chalk = [236, 232, 222];
+   const fade = 1 - 0.8 * (pitch.fade ?? 0); // Linien verblassen, wenn die Kreide lange nicht nachgezogen wurde (platz.js); 0 = wie immer
+   const { halfLength: hl, halfWidth: hw } = pitch;
+   const t = Math.max(2, Math.round(0.15 * p.tpm)); // ≈ 15 cm breit, mindestens 2 Texel (bei 12 Texel/m wie bisher 3)
+-  // Plätze mit echten Maßen (Großfeld: pitch.penaltyBox, goalArea, centerCircle) zeichnen diese, sonst die Kleinfeld-Näherung.
+-  const box = pitch.penaltyBox?.halfWidth ?? Math.min(8, pitch.goalHalfWidth * 2.4 + 2);
+-  const depth = pitch.penaltyBox?.depth ?? Math.min(8, hl * 0.3);
+-  const spot = pitch.penaltyBox ? pitch.penaltyDistance : depth + 1;
++  const { box, depth, spot, circle, goal: ga } = markings(pitch);
+   p.line(-hl, -hw, hl, -hw, chalk, 0.8 * fade, 0.03, t);
+   p.line(-hl, hw, hl, hw, chalk, 0.8 * fade, 0.03, t);
+   p.line(-hl, -hw, -hl, hw, chalk, 0.8 * fade, 0.03, t);
+   p.line(hl, -hw, hl, hw, chalk, 0.8 * fade, 0.03, t);
+   p.line(0, -hw, 0, hw, chalk, 0.75 * fade, 0.03, t);
+-  p.circle(0, 0, pitch.centerCircle ?? Math.min(5, hw * 0.3), chalk, 0.75 * fade);
++  p.circle(0, 0, circle, chalk, 0.75 * fade);
+   for (const s of [-1, 1]) {
+     const x = s * hl;
+     p.line(x, -box, x - s * depth, -box, chalk, 0.75 * fade, 0.03, t);
+     p.line(x, box, x - s * depth, box, chalk, 0.75 * fade, 0.03, t);
+     p.line(x - s * depth, -box, x - s * depth, box, chalk, 0.75 * fade, 0.03, t);
+     p.blob(x - s * spot, 0, 0.12, chalk, 0.9 * fade, 1);
+-    const ga = pitch.goalArea;
+     if (ga) {
+       p.line(x, -ga.halfWidth, x - s * ga.depth, -ga.halfWidth, chalk, 0.75 * fade, 0.03, t);
+       p.line(x, ga.halfWidth, x - s * ga.depth, ga.halfWidth, chalk, 0.75 * fade, 0.03, t);
+diff --git a/src/render/weather.js b/src/render/weather.js
+index 656145a..7b5ae0f 100644
+--- a/src/render/weather.js
++++ b/src/render/weather.js
+@@ -4,6 +4,7 @@ import { gamePuddles, puddleLayout } from '../sim/ground.js';
+ import { MOODS, moodOf, VENUES } from './lighting.js';
+ import { toon } from './materials.js';
+ import { currentQuality } from './quality.js';
++import { markings } from './textures.js';
+ 
+ // Wetter 2.0 – nur Darstellung, das Spiel wird ausschließlich gelesen:
+ //
+@@ -29,6 +30,9 @@ export const GROUND = {
+   concrete: { wetDark: 0.26, wetSat: 1.05, glint: 0.03, streak: 0.42, spots: 0.18, sky: 0.1, snow: 0.6, snowShade: [0.6, 0.63, 0.72], print: 0x4a4946 },
+   wood: { wetDark: 0.1, wetSat: 1.08, glint: 0.008, streak: 0.3, spots: 0, sky: 0, snow: 0, snowShade: [0.6, 0.6, 0.6], print: 0x8a6a40 },
+ };
++// Spielen im Schnee: Die Linien sind freigeräumt (strip m halbe Breite, etwa eine Schneeschippe, Spielwert) und der Ball ist farbig. Der DFB
++// verlangt „bei Schnee farbige Bälle“ (Durchführungsbestimmungen § 36), und die Linien müssen deutlich zu sehen sein (Regel 1).
++export const SNOW_PLAY = { on: false, strip: 0.4, ball: [1, 0.4, 0.06] };
+ const SNOW_PRINT = 0x7c8899; // festgetretener Schnee: grau-bläulich, dunkler als die Decke
+ 
+ // Aufbau/Abbau je Sekunde (Anteil von 0…1).
+@@ -180,6 +184,9 @@ export class WeatherFx {
+     this.windSign = h & 1 ? 1 : -1;
+     // Umgebungszustand – von PixelRenderer, Effects und IncidentView gelesen.
+     this.state = { weather: match.weather ?? null, wet: 0, wetTarget: 0, rain: 0, snow: 0, frost: 0, fog: 0, heat: 0, leaves: 0, windX: 0, windZ: 0, time: 0, ground: this.ground, groundId: this.groundId, indoor: this.indoor, splash: (q.splash ?? 1) * (this.profile.splash ?? 1) };
++    // Freigeräumte Linien (Post-Shader): nur auf Rasen und Asche mit gekreideten Linien.
++    const chalk = SNOW_PLAY.on && (v.surface === 'grass' || v.surface === 'ash') && (match.pitch.base ?? match.pitch.id) !== 'park';
++    this.state.lines = chalk ? { ...markings(match.pitch), strip: SNOW_PLAY.strip } : null;
+     this.stats = { puddles: 0, puddleMax: 0, footprints: 0, footprintMax: 0, leaves: 0, splashes: 0, splashRate: 0, heatHaze: 0 };
+     this.tick = 1;
+     this.shared = { uTime: { value: 0 }, uRain: { value: 0 }, uWater: { value: new THREE.Color(0x3a4656) }, uGlint: { value: new THREE.Color(0xc8d6e6) }, uRim: { value: new THREE.Color(0x2a2c2a) }, uLife: { value: PRINT_LIFE.wet } };
+diff --git a/tests/weather.test.js b/tests/weather.test.js
+index 3be04c6..884cc2d 100644
+--- a/tests/weather.test.js
++++ b/tests/weather.test.js
+@@ -1,6 +1,6 @@
+ import * as THREE from 'three';
+ import { beforeAll, describe, expect, it } from 'vitest';
+-import { GROUND, puddleLayout, WeatherFx } from '../src/render/weather.js';
++import { GROUND, puddleLayout, SNOW_PLAY, WeatherFx } from '../src/render/weather.js';
+ import { Effects, SPLASH_MAX } from '../src/render/Effects.js';
+ import { VENUES } from '../src/render/lighting.js';
+ import { QUALITY, setCurrentQuality } from '../src/render/quality.js';
+@@ -20,6 +20,20 @@ const run = (fx, m, seconds) => {
+ };
+ 
+ describe('Wetter 2.0 – nur Darstellung', () => {
++  it('Schnee: Linien nur auf Plätzen mit Kreidelinien freigeräumt, nur mit Schalter', () => {
++    const lines = (venue) => new WeatherFx(new THREE.Group(), match(venue, 'snow')).state.lines, was = SNOW_PLAY.on;
++    try {
++      SNOW_PLAY.on = false;
++      expect(lines('grossfeld')).toBeNull();
++      SNOW_PLAY.on = true;
++      expect(lines('grossfeld')).toMatchObject({ depth: 16.5, box: 20.16, circle: 9.15, spot: 11, strip: SNOW_PLAY.strip });
++      expect(lines('ascheplatz').goal).toBeNull(); // Kleinfeld ohne Torraum
++      for (const v of ['park', 'parkplatz', 'hinterhof', 'halle']) expect(lines(v), v).toBeNull();
++    } finally {
++      SNOW_PLAY.on = was;
++    }
++  });
++
+   it('jeder Spielort hat ein Wetterprofil und einen bekannten Untergrund; die Halle bleibt trocken', () => {
+     for (const [id, v] of Object.entries(VENUES)) {
+       expect(GROUND[v.surface], id).toBeTruthy();
+-- 
+2.43.0
+
