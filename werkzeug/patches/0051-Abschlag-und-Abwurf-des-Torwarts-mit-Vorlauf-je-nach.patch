@@ -1,7 +1,7 @@
 From 3c2bf92e19348d3552ebae2d9ae8c64b5af50947 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 22:39:48 +0000
-Subject: [PATCH 51/78] Abschlag und Abwurf des Torwarts mit Vorlauf, je nach
+Subject: [PATCH 51/82] Abschlag und Abwurf des Torwarts mit Vorlauf, je nach
  Typ (Roadmap 74 f, Schalter aus)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

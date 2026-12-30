@@ -1,9 +1,10 @@
-# Vergleichsbogen aus annahmefilm.mjs: je Szene zwei Zeilen (a = bisher, b = neu). python3 bogen.py <Ordner> <Bild.png> <Bildnummern,…>
+# Mehrere Bilder zu einem Bogen: bogen.py <out.png> <Spalten> <Bild>…
+import sys
 from PIL import Image
-import os, sys
-d, out, F = sys.argv[1] + '/', sys.argv[2], [int(x) for x in sys.argv[3].split(',')]
-n = min(4, len([f for f in os.listdir(d) if f[0] == 'a']) // 52); w = 1600 // len(F); s = Image.new('RGB', (len(F) * w, 2 * n * w))
-for h in range(n):
-    for i, f in enumerate(F):
-        for j, c in enumerate('ab'): s.paste(Image.open(f'{d}{c}{h*52+f:04d}.jpg').resize((w, w)), (i * w, (h * 2 + j) * w))
-s.save(out); print(n, s.size)
+out, cols, files = sys.argv[1], int(sys.argv[2]), sys.argv[3:]
+ims = [Image.open(f).convert('RGB') for f in files]
+w, h = ims[0].size
+rows = -(-len(ims) // cols)
+sheet = Image.new('RGB', (w * cols, h * rows))
+for i, im in enumerate(ims): sheet.paste(im.resize((w, h)), (i % cols * w, i // cols * h))
+sheet.save(out)
