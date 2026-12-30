@@ -2,7 +2,7 @@
 // Zettel, Stempel. Liefern HTML-Strings wie ds.js; Styles in src/world.css.
 // Die Grafik (Hand, Kartenrücken) ist eine austauschbare Schicht – die Bedienung hängt nicht daran.
 import { tr } from '../core/i18n.js';
-import { esc } from './ds.js';
+import { esc, sign } from './ds.js';
 
 const hex = (n) => (typeof n === 'number' ? `#${n.toString(16).padStart(6, '0')}` : n);
 // Helle Vereinsfarbe (Weiß, Gelb …)? Dann dunkle Schrift auf der Karte – sonst weiß auf weiß.
@@ -184,7 +184,7 @@ export function playerCard({ id, name, pos, rating, kit = 0x2f6f3a, art = '', ba
       </div>
     </div>
     ${open ? `<button class="m-card-open" data-action="${esc(open.action)}" data-value="${esc(open.value)}" aria-label="${esc(open.label)}"></button>` : ''}
-    <button class="ui-btn ghost icon m-flip-btn" data-flip="${esc(id)}" aria-pressed="${flipped}" aria-label="${tr('Karte umdrehen', 'Flip card')}">⟲</button>
+    <button class="ui-btn ghost icon m-flip-btn" data-flip="${esc(id)}" aria-pressed="${flipped}" aria-label="${tr('Karte umdrehen', 'Flip card')}">${sign('flip', '⟲')}</button>
   </div>`;
 }
 

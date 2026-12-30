@@ -8,7 +8,7 @@ import { shareReviewPage } from './reviewpage.js';
 import { GROUP_LABELS, SIMPLE } from '../sim/commands.js';
 import { adviceMode, coachLevel, homeView, setCoachLevel, setWallView } from './prefs.js';
 import { applyAdvice, weekAdvice } from '../intel/advice.js';
-import { button, haptic, icon, tabs as uiTabs } from './ds.js';
+import { button, haptic, icon, sign, tabs as uiTabs } from './ds.js';
 import { TacticBoard } from './TacticBoard.js';
 import { bindFlips, phone } from './world.js';
 import { crestExtras, crestOf, crestSVG } from './crest.js';
@@ -106,6 +106,9 @@ const TAB_LABELS = () => ({
   cash: tr('Kasse', 'Kitty'),
   fixtures: tr('Spielplan', 'Fixtures'),
 });
+// Symbole vor den Reitern (ds.js sign, ROADMAP 72 d)
+const TAB_SIGNS = { squad: 'team', transfers: 'transfer', lineup: 'board', tactic: 'whistle', training: 'cone', teams: 'shoe', table: 'table', fixtures: 'calendar', cup: 'cup', cash: 'money', anlage: 'stadium', leben: 'paper', museum: 'cup', kit: 'crest', me: 'person' };
+const tabSign = (t) => (TAB_SIGNS[t] ? sign(TAB_SIGNS[t]) : '');
 const visibleTabs = (area) => area.tabs;
 // Zusammengelegte Reiter: Ein Reiter zeigt mehrere Teile untereinander, jeder mit Überschrift. Die alten Namen (tactic, transfers,
 // anlage, museum) bleiben als Teile und als Sprungziel erhalten (resolveTab, part).
@@ -922,7 +925,7 @@ export class Clubhouse {
   tabBody(labels) {
     const parts = MERGED[this.tab];
     if (!parts) return this[`tab_${this.tab}`]();
-    return parts.map((t, i) => `<section class="tab-part" data-part="${t}">${i ? `<h3 class="teams-head">${labels[t]}</h3>` : ''}${this[`tab_${t}`]()}</section>`).join('');
+    return parts.map((t, i) => `<section class="tab-part" data-part="${t}">${i ? `<h3 class="teams-head">${tabSign(t)}${labels[t]}</h3>` : ''}${this[`tab_${t}`]()}</section>`).join('');
   }
 
   render() {
@@ -951,8 +954,8 @@ export class Clubhouse {
     const areaTabs = visibleTabs(area);
     const sub = areaTabs.length > 1
       ? folder
-        ? `<div class="m-tabs folder-tabs${areaTabs.length > 3 ? ` tabs-grid${areaTabs.length === 4 ? ' grid2' : ''}` : ''}" role="tablist">${areaTabs.map((t) => `<button role="tab" aria-selected="${t === this.tab}" data-action="tab" data-value="${t}">${labels[t]}</button>`).join('')}</div>`
-        : uiTabs(areaTabs.map((t) => [t, labels[t]]), this.tab, 'tab').replace('class="ui-tabs"', `class="ui-tabs${areaTabs.length > 3 ? ` tabs-grid${areaTabs.length === 4 ? ' grid2' : ''}` : ''}"`)
+        ? `<div class="m-tabs folder-tabs${areaTabs.length > 3 ? ` tabs-grid${areaTabs.length === 4 ? ' grid2' : ''}` : ''}" role="tablist">${areaTabs.map((t) => `<button role="tab" aria-selected="${t === this.tab}" data-action="tab" data-value="${t}">${tabSign(t)}${labels[t]}</button>`).join('')}</div>`
+        : uiTabs(areaTabs.map((t) => [t, `${tabSign(t)}${labels[t]}`]), this.tab, 'tab').replace('class="ui-tabs"', `class="ui-tabs${areaTabs.length > 3 ? ` tabs-grid${areaTabs.length === 4 ? ' grid2' : ''}` : ''}"`)
       : '';
     // Kneipe: Der 3D-Raum liegt hinter der Bühne, das Vereinsheim ist dort durchsichtig.
     this.root.classList.toggle('see-through', this.tab === 'pub' && homeView() !== 'klassisch');

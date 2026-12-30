@@ -7,7 +7,7 @@ import { footLabel, HABIT_INFO, habitsOf } from '../sim/habits.js';
 import { trickLine } from '../sim/tricks.js';
 import { planSubs, plannedSubs, requestSub, subsLeft, windowsLeft } from '../sim/squad.js';
 import { benchAdvice, outAdvice } from '../sim/subadvice.js';
-import { esc, kbd } from './ds.js';
+import { esc, kbd, sign } from './ds.js';
 
 const hex = (n) => (typeof n === 'number' ? `#${n.toString(16).padStart(6, '0')}` : '#2f6f3a');
 const bar = (v) => `<span class="sub-stamina" style="--v:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></span>`;
@@ -255,13 +255,13 @@ export class SubPanel {
       : tr('Beliebig oft wechseln · raus ist raus', 'Unlimited substitutions · once off, stays off');
     const swapOutRole = outs.find((p) => p.id === this.outId)?.role ?? null;
     const row = (p, kind, selected, tag = 'button') => {
-      const knock = p.knock ? ` <em class="sub-knock">✚ ${esc(MATCH_INJURIES[p.knock.kind]?.label ?? '')}</em>` : '';
+      const knock = p.knock ? ` <em class="sub-knock">${sign('medic', '✚')} ${esc(MATCH_INJURIES[p.knock.kind]?.label ?? '')}</em>` : '';
       const role = POSITIONS[kind === 'out' ? p.role : p.position] ?? '';
       const prof = [footLabel(p), ...profilesOf(p).map((id) => PROFILES[id].label), ...habitsOf(p).map((id) => HABIT_INFO[id].label), trickLine(p)].filter(Boolean).join(' · ');
       // Positionsfremd: draußen gilt die aktuelle Rolle, auf der Bank die Rolle des Ausgewählten.
       const target = kind === 'out' ? p.role : swapOutRole;
       const info = kind === 'out' ? p.oop : target ? oopInfo(p, target, p.posFam?.[target] ?? 0) : null;
-      const oop = info ? `<small class="sub-oop" title="${esc(oopText(info))}">⚠ ${esc(oopText(info))}</small>` : '';
+      const oop = info ? `<small class="sub-oop" title="${esc(oopText(info))}">${sign('warn', '⚠')} ${esc(oopText(info))}</small>` : '';
       const tips = (kind === 'out' ? this.outTips : this.inTips)?.get(p.id) ?? [];
       const tip = tips.length ? `<small class="sub-tip ${kind}">${kind === 'in' ? tr('Passt jetzt', 'Good call now') : tr('Raus?', 'Take off?')}: ${esc(tips.join(', '))}</small>` : '';
       // Als Spielerkarte: Kopf in Vereinsfarbe, Name, Position, Kraftbalken; gewählt = Stempel.
@@ -275,7 +275,7 @@ export class SubPanel {
     const noWindow = win <= 0 && m.phase !== 'halftime';
     const blocked = left <= 0 ? tr('Alle Wechsel aufgebraucht.', 'All substitutions used.') : noWindow ? tr('Alle Wechselgelegenheiten aufgebraucht – nur noch in der Halbzeit.', 'All substitution windows used – only at half-time now.') : !ins.length && !this.queue.length ? tr('Keiner mehr auf der Bank, der rein kann.', 'Nobody left on the bench who can come on.') : '';
     const byId = (id) => m.players.find((p) => p.id === id) ?? m.bench[this.team].find((p) => p.id === id);
-    const queueHtml = this.queue.length ? `<ul class="sub-queue" aria-live="polite">${this.queue.map((q, i) => `<li>⇄ <b>${esc(byId(q.outId)?.name ?? '')}</b> ${tr('raus', 'off')} · <b>${esc(byId(q.inId)?.name ?? '')}</b> ${tr('rein', 'on')} <button class="linkish" data-action="unqueue" data-value="${i}" aria-label="${tr('Entfernen', 'Remove')}">✕</button></li>`).join('')}</ul>` : '';
+    const queueHtml = this.queue.length ? `<ul class="sub-queue" aria-live="polite">${this.queue.map((q, i) => `<li>${sign('swap', '⇄')} <b>${esc(byId(q.outId)?.name ?? '')}</b> ${tr('raus', 'off')} · <b>${esc(byId(q.inId)?.name ?? '')}</b> ${tr('rein', 'on')} <button class="linkish" data-action="unqueue" data-value="${i}" aria-label="${tr('Entfernen', 'Remove')}">${sign('cross', '✕')}</button></li>`).join('')}</ul>` : '';
     // Wer auf dem Platz steht, an seiner Position (ROADMAP 2): Die Marken ziehen und tippen sich wie die Karten der Bank.
     const field = m.players.filter((p) => p.team === this.team && p.formationEntry);
     const token = (p) => {
@@ -286,7 +286,7 @@ export class SubPanel {
       const act = free ? `data-action="out" data-value="${p.id}" aria-pressed="${p.id === this.outId}"` : 'disabled';
       const cls = [p.id === this.outId && 'active', this.col === 'out' && 'col', free && tips && 'tip', !free && 'gone'].filter(Boolean).join(' ');
       const label = `${p.name}, ${POSITIONS[p.role] ?? ''}, ${tr('Kraft', 'energy')} ${Math.round(p.stamina * 100)} %`;
-      return `<button class="sub-token sub-card ${cls}" ${act} style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%" aria-label="${esc(label)}"><span class="lp-shirt">${p.knock || p.mustLeave ? '✚' : p.shirtNo ?? ''}</span><span class="lp-name">${esc(q ? `⇄ ${lastName(byId(q.inId))}` : lastName(p))}</span>${bar(p.stamina)}</button>`;
+      return `<button class="sub-token sub-card ${cls}" ${act} style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%" aria-label="${esc(label)}"><span class="lp-shirt">${p.knock || p.mustLeave ? sign('medic', '✚') : p.shirtNo ?? ''}</span><span class="lp-name">${q ? `${sign('swap', '⇄')} ${esc(lastName(byId(q.inId)))}` : esc(lastName(p))}</span>${bar(p.stamina)}</button>`;
     };
     const canAdd = !!(this.outId && this.inId) && this.room() > 1;
     const total = this.queue.length + (this.outId && this.inId && this.room() > 0 ? 1 : 0);
@@ -294,13 +294,13 @@ export class SubPanel {
     this.root.innerHTML = `
       <div class="sub-panel" role="dialog" aria-label="${tr('Auswechseln', 'Substitution')}">
         <header><h3>${tr('Auswechseln', 'Substitution')}</h3><small>${ruleText}</small></header>
-        ${hurt.map((p) => `<p class="sub-hurt">✚ ${tr(`${esc(p.name)} ist verletzt und geht beim nächsten Stopp runter.`, `${esc(p.name)} is injured and comes off at the next stoppage.`)}</p>`).join('')}
+        ${hurt.map((p) => `<p class="sub-hurt">${sign('medic', '✚')} ${tr(`${esc(p.name)} ist verletzt und geht beim nächsten Stopp runter.`, `${esc(p.name)} is injured and comes off at the next stoppage.`)}</p>`).join('')}
         ${blocked ? `<p class="sub-blocked">${blocked}</p>` : `
         <div class="sub-cols">
           <div><h4>${tr('Raus', 'Off')}</h4><div class="sub-pitch"><i class="lp-mid"></i>${field.map(token).join('')}</div>${swapOut ? row(swapOut, 'out', true, 'div') : ''}</div>
           <div><h4>${tr('Rein', 'On')}</h4>${ins.map((p) => row(p, 'in', p.id === this.inId)).join('')}</div>
         </div>
-        ${swap ? `<p class="sub-swap" aria-live="polite">⇄ <b>${esc(swap.out.name)}</b> ${tr('raus', 'off')} · <b>${esc(swap.in.name)}</b> ${tr('rein', 'on')}</p>` : ''}`}
+        ${swap ? `<p class="sub-swap" aria-live="polite">${sign('swap', '⇄')} <b>${esc(swap.out.name)}</b> ${tr('raus', 'off')} · <b>${esc(swap.in.name)}</b> ${tr('rein', 'on')}</p>` : ''}`}
         ${queueHtml}
         <footer>
           ${blocked ? '' : `<button class="primary" data-action="confirm" data-testid="sub-confirm" ${total ? '' : 'disabled'}>${total > 1 ? tr(`${total} Wechsel`, `${total} substitutions`) : tr('Wechseln', 'Substitute')}${kbd('Enter')}</button><button data-action="add" data-testid="sub-add" ${canAdd ? '' : 'disabled'}>${tr('+ Weiterer Wechsel', '+ Another change')}${kbd(tr('Leertaste', 'Space'))}</button><button data-action="auto">${tr('Automatisch: der Müdeste', 'Automatic: the most tired')}</button>`}

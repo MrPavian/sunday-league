@@ -1271,11 +1271,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
        und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
-    d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26): rund 25–30 neue Symbole im Stil der vorhandenen
-       (`ICONS` in `ui/ds.js`, 9 × 9 Pixel, Farbe = Textfarbe; heute 8): Geld, Vertrag, Verletzung, Gelbe und Rote Karte, Form, Kondition,
-       Training, Wetter (Sonne, Regen, Schnee), Pokal, Kalender, Zeitung, Schuh, Pfeife, Stadion, Transfer und Ähnliches. Alle selbst
-       gezeichnet; einsetzen, wo heute nur Text oder ein Schriftzeichen steht (★ ✓ ✕ ⚙ ⚠). [game-icons.net](https://game-icons.net/) nur als
-       Ideensammlung, nicht übernehmen: anderer Stil (glatte Schattenrisse), Fußball-Lücken, und CC BY 3.0 verlangt Namensnennung.
+    d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). Gebaut 2026-12-30, Schalter `PIXEL` in `ui/ds.js` aus, wartet auf den
+       Nutzer: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
+       Schiedsrichter, Verträgen, Sperren, Verletzungen und Fitness, dazu statt ★ ✓ ✗ ✕ ⇄ ✚ ⚠ ➜ und der Bildzeichen (Anstecknadel, Glühbirne, Ball). `sign()`
+       liefert ausgeschaltet das alte Zeichen; Sterne und Haken haben Text für Vorleseprogramme. Geprüft: Handy hoch und quer, kleines Handy,
+       Desktop, ohne Überbreite. [game-icons.net](https://game-icons.net/) nicht übernommen (anderer Stil, Namensnennung nötig).
     Reihenfolge: a zuerst, dann nach Wirkung je Aufwand. Gehört zusammen mit Punkt 70 (Bewegungen) und 73 (Plätze).
 77. **Kollisionen und Clipping** (M, Nutzerwunsch 2026-12-27) ✅ **2026-12-27**: alle Plätze, Ausbaustufen und Vorfälle vermessen
     (34 Läufe), Knochenpunkte jeder Figur gegen Boden, Bauten, Ball und andere Figuren. Behoben: Füße, Knie und Hände steckten bei

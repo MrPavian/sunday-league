@@ -2,7 +2,7 @@
 // Methoden des Vereinsheims (this = Clubhouse), aus Clubhouse.js herausgelöst – Verhalten unverändert.
 import { tr } from '../../core/i18n.js';
 import { effectChips } from '../../career/consequences.js';
-import { button, haptic, icon } from '../ds.js';
+import { button, haptic, icon, sign } from '../ds.js';
 import { lockScreen, phone } from '../world.js';
 import { crestExtras, crestOf, crestSVG } from '../crest.js';
 import { humanClub, nudge } from '../../career/career.js';
@@ -59,17 +59,17 @@ export const phoneScreens = {
     const eventCard = !ev || fold === 'hidden'
       ? ''
       : fold === 'mini'
-        ? `<div class="event-card mini"><button class="ev-bar" data-action="eventFold" data-value="open" aria-expanded="false"><span class="label">${label}</span><span>${ev.choice !== null ? `➜ ${view.options[ev.choice] ?? ''}` : view.text}</span></button>${button('×', { kind: 'ghost icon', action: 'eventFold', value: 'hidden', 'aria-label': tr('Ausblenden', 'Hide'), title: tr('Ausblenden', 'Hide') })}</div>`
+        ? `<div class="event-card mini"><button class="ev-bar" data-action="eventFold" data-value="open" aria-expanded="false"><span class="label">${label}</span><span>${ev.choice !== null ? `${sign('arrow', '➜')} ${view.options[ev.choice] ?? ''}` : view.text}</span></button>${button('×', { kind: 'ghost icon', action: 'eventFold', value: 'hidden', 'aria-label': tr('Ausblenden', 'Hide'), title: tr('Ausblenden', 'Hide') })}</div>`
         : `<div class="event-card">
           <p class="label">${label}${foldable ? foldBtns : ''}</p>
           <p>${view.text}</p>
           ${ev.choice !== null
-            ? `<p class="reply ok">➜ ${view.options[ev.choice] ?? ''}: ${ev.result ?? ''}</p>${effectChips(ev.effects)}`
+            ? `<p class="reply ok">${sign('arrow', '➜')} ${view.options[ev.choice] ?? ''}: ${ev.result ?? ''}</p>${effectChips(ev.effects)}`
             : this.results
               ? ''
               : `<div class="actions">${view.options.map((o, i) => `<button ${i === 0 ? 'class="primary"' : ''} data-action="event" data-value="${i}">${o}</button>`).join('')}</div>`}
         </div>`;
-    const pinChip = foldable && fold === 'hidden' ? button('📌', { kind: 'ghost icon', action: 'eventFold', value: 'mini', 'aria-label': tr('Entscheidung wieder anzeigen', 'Show the decision again'), title: tr('Entscheidung wieder anzeigen', 'Show the decision again') }) : '';
+    const pinChip = foldable && fold === 'hidden' ? button(sign('pin', '📌'), { kind: 'ghost icon', action: 'eventFold', value: 'mini', 'aria-label': tr('Entscheidung wieder anzeigen', 'Show the decision again'), title: tr('Entscheidung wieder anzeigen', 'Show the decision again') }) : '';
     // UI 3.0 Phase 6: Die Gruppe steckt im Handy (in der Hand des Trainers). Beim ersten Blick
     // in einer Woche zeigt es den Sperrbildschirm mit den neuesten Nachrichten – danach direkt den Chat.
     const pending = ev && ev.choice === null && !this.results;

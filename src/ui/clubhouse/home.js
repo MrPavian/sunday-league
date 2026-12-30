@@ -7,7 +7,7 @@ import { effectChips } from '../../career/consequences.js';
 import { seasonReview } from '../../career/review.js';
 import { reviewHTML } from '../review.js';
 import { goalName } from '../../career/board.js';
-import { button, esc, icon } from '../ds.js';
+import { button, esc, icon, okSign, sign } from '../ds.js';
 import { clubScene } from '../ClubScene.js';
 import { phone } from '../world.js';
 import { adviceMode, homeView, wallView } from '../prefs.js';
@@ -47,6 +47,9 @@ import { MATCH } from '../../sim/match.js';
 import { coachAway, coachMode, energyLabel, isPresident, patienceLabel, standInName, startedAsPresident } from '../../career/personal.js';
 import { PITCHES } from '../../sim/pitch.js';
 import { FIT_LOW, fitnessOf, fitnessPct } from '../../career/fitness.js';
+
+// Symbol zum Wetter am Spieltag (career/weather.js)
+const WEATHER_SIGN = { sonne: 'sun', hitze: 'sun', regen: 'rain', wind: 'wind', nebel: 'fog', frost: 'snow', schnee: 'snow' };
 
 // Zusagen, die nicht fit sind: eine echte Entscheidung (spielen lassen oder schonen?).
 function unfitNote(c, club) {
@@ -135,7 +138,7 @@ export const homeScreens = {
     const ev = c.week?.event;
     const pending = ev && ev.choice === null && !this.results;
     const side = `
-      <div class="ui-card"><p class="t-cap">${tr('Letzte Ergebnisse', 'Recent results')}</p>${last}</div>
+      <div class="ui-card"><p class="t-cap">${sign('form')}${tr('Letzte Ergebnisse', 'Recent results')}</p>${last}</div>
       ${pending ? `<button class="ui-card tap notify hub-pending" data-action="tab" data-value="chat"><p class="t-cap">${icon('phone', 16)} ${tr('Handy', 'Phone')}</p><p class="t-body">${tr('In der Gruppe wartet eine Entscheidung auf dich.', 'A decision is waiting for you in the group chat.')}</p></button>` : ''}
       ${over || this.results ? '' : this.transferCard()}
       ${over || this.results ? '' : this.qualiAside()}
@@ -154,7 +157,7 @@ export const homeScreens = {
     const w = n.window;
     const state = w.open ? tr('Wechselfrist offen', 'Transfer window open') : w.next ? tr(`Frist in ${w.next.weeks} Wo.`, `Window in ${w.next.weeks} wk`) : tr('Frist zu', 'Window closed');
     const bits = [state, `${n.rumors} ${tr(n.rumors === 1 ? 'Gerücht' : 'Gerüchte', n.rumors === 1 ? 'rumour' : 'rumours')}`, ...(n.offers ? [`${n.offers} ${tr(n.offers === 1 ? 'Angebot' : 'Angebote', n.offers === 1 ? 'offer' : 'offers')}`] : [])];
-    return `<button class="ui-card tap${n.fresh ? ' notify' : ''} hub-transfers" data-action="tab" data-value="transfers" data-testid="hub-transfers"><p class="t-cap">${tr('Transfermarkt', 'Transfer market')}${n.fresh ? ` <b class="ui-badge">${n.fresh}</b>` : ''}</p><p class="t-body">${bits.join(' · ')}</p></button>`;
+    return `<button class="ui-card tap${n.fresh ? ' notify' : ''} hub-transfers" data-action="tab" data-value="transfers" data-testid="hub-transfers"><p class="t-cap">${sign('transfer')}${tr('Transfermarkt', 'Transfer market')}${n.fresh ? ` <b class="ui-badge">${n.fresh}</b>` : ''}</p><p class="t-body">${bits.join(' · ')}</p></button>`;
   },
 
   nextMatch() {
@@ -208,8 +211,8 @@ export const homeScreens = {
         <p class="t-body hub-opp">${home ? tr('Heimspiel', 'Home') : tr('Auswärts', 'Away')} ${tr('gegen', 'against')} <b>${opp.name}</b>${isRival(c, opp.id) ? ` <b class="rival-tag" data-testid="rival-tag">${rivalLabel(rivalPoints(c, opp.id))}</b>` : ''}</p>
         <p class="t-2">${venue.name} · ${venue.surface.name} · ${venue.format} ${tr('gegen', 'v')} ${venue.format}</p>
         <p class="t-2 kit-line">${kitLine(hc, ac, home)}</p>
-        <p class="t-2 weather">${weatherLine(c.week?.weather)}</p>
-        ${refereeLine(c) ? `<p class="t-2 ref-line" data-testid="ref-line">${refereeLine(c)}</p>` : ''}
+        <p class="t-2 weather">${w.weather ? sign(WEATHER_SIGN[w.weather.id]) : ''}${weatherLine(c.week?.weather)}</p>
+        ${refereeLine(c) ? `<p class="t-2 ref-line" data-testid="ref-line">${sign('whistle')}${refereeLine(c)}</p>` : ''}
         <div class="ui-chips hub-facts">
           <span class="ui-chip" style="--c:#5cc46a" title="${tr('Zusagen', 'in')}">${count('yes')} ${tr('Zusagen', 'in')}</span>
           ${count('late') && !spielberichtStreng(c) ? `<span class="ui-chip" style="--c:#e0b020">${count('late')} ${tr('später', 'late')}</span>` : ''}
@@ -248,7 +251,7 @@ export const homeScreens = {
     // Gegenmittel in den Spielplan übernehmen (patterns.js: nur wo es gemessen hilft).
     const ctr = r.pattern?.counter;
     const has = ctr && humanClub(c).tactic?.orders?.[ctr.group] === ctr.value;
-    const counter = ctr ? (has ? `<p class="t-2">✓ ${tr('Gegenmittel im Spielplan', 'Counter in the game plan')}: <b>${esc(orderLabel(ctr.group, ctr.value))}</b></p>` : button(tr(`Gegenmittel übernehmen: ${orderLabel(ctr.group, ctr.value)}`, `Use the counter: ${orderLabel(ctr.group, ctr.value)}`), { action: 'oppCounter', value: `${ctr.group}:${ctr.value}` })) : '';
+    const counter = ctr ? (has ? `<p class="t-2">${sign('check', '✓')} ${tr('Gegenmittel im Spielplan', 'Counter in the game plan')}: <b>${esc(orderLabel(ctr.group, ctr.value))}</b></p>` : button(tr(`Gegenmittel übernehmen: ${orderLabel(ctr.group, ctr.value)}`, `Use the counter: ${orderLabel(ctr.group, ctr.value)}`), { action: 'oppCounter', value: `${ctr.group}:${ctr.value}` })) : '';
     const watch = canWatch(c, opp) ? button(tr('Gegner beobachten (1 Aktion)', 'Watch the opponent (1 action)'), { action: 'oppWatch', value: opp.id }) : '';
     return `<details class="opp-check" data-testid="opp-check"${this.oppNote ? ' open' : ''}><summary>${tr('Gegner-Check', 'Opponent check')} <small>${'●'.repeat(r.level)}${'○'.repeat(3 - r.level)}</small></summary>
       <div class="ui-chips">${tr('Form', 'Form')}: ${form}</div>
@@ -265,7 +268,7 @@ export const homeScreens = {
     const hint = weekAdvice(c, mode);
     if (!fu && !hint) return '';
     const taken = adviceTaken(c, hint);
-    const act = hint ? (taken ? `<p class="t-2">✓ ${tr('Im Spielplan', 'In the game plan')}: <b>${esc(orderLabel(hint.action.group, hint.action.value))}</b></p>` : button(tr(`Übernehmen: ${orderLabel(hint.action.group, hint.action.value)}`, `Take it: ${orderLabel(hint.action.group, hint.action.value)}`), { action: 'adviceApply', value: hint.action.key })) : '';
+    const act = hint ? (taken ? `<p class="t-2">${sign('check', '✓')} ${tr('Im Spielplan', 'In the game plan')}: <b>${esc(orderLabel(hint.action.group, hint.action.value))}</b></p>` : button(tr(`Übernehmen: ${orderLabel(hint.action.group, hint.action.value)}`, `Take it: ${orderLabel(hint.action.group, hint.action.value)}`), { action: 'adviceApply', value: hint.action.key })) : '';
     return `<div class="advice-card" data-testid="advice-card"><p class="label">${tr('Co-Trainer', 'Assistant')}</p>
       ${fu ? `<p class="t-2" data-testid="advice-follow">${esc(followText(fu))}</p>` : ''}
       ${hint ? `<p class="t-body">${esc(findingText(hint))} <small>(${esc(evidenceText(hint))})</small></p>${hurtsText(hint) ? `<p class="t-2">${esc(hurtsText(hint))}</p>` : ''}${act}` : ''}</div>`;
@@ -312,12 +315,12 @@ export const homeScreens = {
       .map((pos) => `<p class="t-cap">${POS[pos]}</p><div class="natcoach-pick">${all
         .filter((p) => p.position === pos)
         .sort((a, b) => b.rating - a.rating)
-        .map((p) => `<button class="${squad.has(p.poolIndex) ? 'active' : ''}" data-action="natCoachPick" data-value="${p.poolIndex}" title="${esc(p.name)}">${esc(p.name)}${p.own ? ' ★' : ''} <small>${Math.round(p.rating)}</small></button>`)
+        .map((p) => `<button class="${squad.has(p.poolIndex) ? 'active' : ''}" data-action="natCoachPick" data-value="${p.poolIndex}" title="${esc(p.name)}">${esc(p.name)}${p.own ? ` ${sign('star', '★')}` : ''} <small>${Math.round(p.rating)}</small></button>`)
         .join('')}</div>`)
       .join('');
     return `<div class="ui-card" data-testid="natcoach-card"><p class="label">${tr('Nationaltrainer', 'National team')}</p>
       <p class="t-body">${natCoachLine(c)}${natCoachGoal(c) ? `<br><small>${natCoachGoal(c)}</small>` : ''}</p>
-      <details class="natcoach-squad"${this.natSquadOpen ? ' open' : ''}><summary>${tr(`Kader (${squad.size} von ${NAT.squad}) – ★ aus deinem Verein`, `Squad (${squad.size} of ${NAT.squad}) – ★ from your club`)}</summary>${rows}
+      <details class="natcoach-squad"${this.natSquadOpen ? ' open' : ''}><summary>${tr(`Kader (${squad.size} von ${NAT.squad}) – ${sign('star', '★')} aus deinem Verein`, `Squad (${squad.size} of ${NAT.squad}) – ${sign('star', '★')} from your club`)}</summary>${rows}
         <div class="ui-row">${button(tr('Co-Trainer stellt auf', 'Assistant picks'), { kind: 'ghost', action: 'natCoachAuto' })}</div></details>
       <div class="ui-row">${button(tr('Amt niederlegen', 'Resign'), { kind: 'ghost', action: 'natCoachQuit' })}</div></div>`;
   },
@@ -526,7 +529,7 @@ export const homeScreens = {
     const offers = summerOffers(c);
     if (!offers.length) return '';
     const chosen = summerMove(c)?.id;
-    const list = offers.map((o) => `<button class="successor${chosen === o.id ? ' active' : ''}" data-action="summerMove" data-value="${o.id}" data-testid="summer-offer"><b>${chosen === o.id ? '✓ ' : ''}${o.name}</b><small>${leagueTitle(c, o.level)} · ${tr(`Startkasse ${startCash(o.level).toLocaleString('de-DE')} €`, `starting kitty €${startCash(o.level).toLocaleString('en-GB')}`)}</small></button>`).join('');
+    const list = offers.map((o) => `<button class="successor${chosen === o.id ? ' active' : ''}" data-action="summerMove" data-value="${o.id}" data-testid="summer-offer"><b>${chosen === o.id ? `${sign('check', '✓')} ` : ''}${o.name}</b><small>${leagueTitle(c, o.level)} · ${tr(`Startkasse ${startCash(o.level).toLocaleString('de-DE')} €`, `starting kitty €${startCash(o.level).toLocaleString('en-GB')}`)}</small></button>`).join('');
     return `<div class="ui-card" data-testid="summer-offers"><p class="label">${tr('Anfragen anderer Vereine', 'Offers from other clubs')}</p>
       <p class="t-2">${chosen ? tr('Zugesagt: Zur neuen Saison trainierst du dort. Noch einmal tippen, um doch zu bleiben.', 'Accepted: you will manage there from next season. Tap again to stay after all.') : tr('Deine Saison hat sich herumgesprochen. Wechselst du, fangen Kader, Kasse, Anlage und Sponsoren dort neu an; Familie, Auszeichnungen und deine eigene Figur kommen mit.', 'Word of your season has got around. If you move, squad, kitty, grounds and sponsors start afresh there; family, awards and your own player come with you.')}</p>
       <div class="ui-stack">${list}</div></div>`;
@@ -539,7 +542,7 @@ export const homeScreens = {
     const waived = c.flags?.waiveUp === c.season;
     if (!c.pro || !(up || waived) || level >= maxLevel(c)) return '';
     const needs = licenseNeeds(c, level + 1);
-    const list = needs.length ? `<ul class="license">${needs.map((x) => `<li>${x.ok ? '✓' : '✗'} ${x.label}</li>`).join('')}</ul>` : '';
+    const list = needs.length ? `<ul class="license">${needs.map((x) => `<li>${okSign(x.ok)} ${x.label}</li>`).join('')}</ul>` : '';
     return `<div class="ui-card" data-testid="waive"><p class="label">${tr(`Zulassung ${leagueTitle(c, level + 1)}`, `Licence ${leagueTitle(c, level + 1)}`)}</p>${list}
       ${button(waived ? tr('Doch aufsteigen', 'Go up after all') : tr('Auf den Aufstieg verzichten', 'Waive promotion'), { kind: 'ghost', action: 'waiveUp', value: waived ? 0 : 1, 'data-testid': 'waive-up' })}
       <p class="t-2">${waived ? tr('Ihr bleibt in der Liga. Das Geld reicht für ein weiteres Jahr hier.', 'You stay in this league. The money lasts another year here.') : tr('Verzichten kann jeder Verein – meist aus Geldgründen. Dann steigt der Nächste auf.', 'Any club can waive promotion – usually for money reasons. Then the next club goes up.')}</p></div>`;
@@ -651,10 +654,10 @@ export const homeScreens = {
     const nview = nt ? eventView(c, nt) : null;
     const noticeCard = nt
       ? `<div class="event-card board">
-          <p class="label">📌 ${tr('Schwarzes Brett im Vereinsheim', 'Clubhouse notice board')}</p>
+          <p class="label">${sign('pin', '📌')} ${tr('Schwarzes Brett im Vereinsheim', 'Clubhouse notice board')}</p>
           <p>${nview.text}</p>
           ${nt.choice !== null
-            ? `<p class="reply ok">➜ ${nview.options[nt.choice] ?? ''}: ${nt.result ?? ''}</p>${effectChips(nt.effects)}`
+            ? `<p class="reply ok">${sign('arrow', '➜')} ${nview.options[nt.choice] ?? ''}: ${nt.result ?? ''}</p>${effectChips(nt.effects)}`
             : this.results
               ? ''
               : `<div class="actions">${nview.options.map((o, i) => `<button ${i === 0 ? 'class="primary"' : ''} data-action="notice" data-value="${i}">${o}</button>`).join('')}</div>`}

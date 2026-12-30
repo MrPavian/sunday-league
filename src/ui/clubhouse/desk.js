@@ -8,7 +8,7 @@ import { DESK, desk, deskOn, eveningsLeft, openItems, optionsOf, settle } from '
 import { AREAS, MATTERS } from '../../career/deskmatters.js';
 import { FEE_NAMES, feeDelta } from '../../career/clublife.js';
 import { canSeat, GUESTS, guestsFor, seat, standOf } from '../../career/stand.js';
-import { button, chip, esc, segmented } from '../ds.js';
+import { button, chip, esc, segmented, sign } from '../ds.js';
 import { effectChips } from '../../career/consequences.js';
 import { euro } from './shared.js';
 
@@ -53,7 +53,7 @@ export const deskScreens = {
       if (!m) return '';
       const body = it.choice === null
         ? `<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, o.cost ? `${tr('kostet', 'costs')} ${euro(o.cost)}` : '', 'deskPick', `${i}:${o.i}`, { off: o.off || !left })).join('')}</div>`
-        : `<p class="reply ok">➜ ${m.options[it.choice].label}: ${esc(it.text)}</p>${effectChips(it.effects)}`;
+        : `<p class="reply ok">${sign('arrow', '➜')} ${m.options[it.choice].label}: ${esc(it.text)}</p>${effectChips(it.effects)}`;
       return `<article class="matter" style="--c:${AREA_COLOR[m.area]}" data-testid="matter"><header>${chip(AREAS[m.area], { color: AREA_COLOR[m.area] })}<h5>${m.title}</h5></header><p>${esc(m.text(c, it.ctx))}</p>${body}</article>`;
     }).join('');
     const open = openItems(c).length;

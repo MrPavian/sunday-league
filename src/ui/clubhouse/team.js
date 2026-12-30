@@ -12,7 +12,7 @@ import { STYLES as PLAY_STYLES, systemsFor } from '../../sim/tactics.js';
 import { jobFits, styleFit } from '../../sim/fit.js';
 import { GROUP_LABELS, ORDERS, packLines, SIMPLE, SIMPLE_IDS } from '../../sim/commands.js';
 import { coachLevel } from '../prefs.js';
-import { button, esc, haptic, icon, segmented, tabs as uiTabs } from '../ds.js';
+import { button, esc, haptic, icon, segmented, sign, stars, starText, tabs as uiTabs } from '../ds.js';
 import { LEAGUES, maxLevel } from '../../career/clubs.js';
 import { contractOf, extendOffer, isPro, releaseCost, yearsLeft } from '../../career/contracts.js';
 import { natBoostMul } from '../../career/natboost.js';
@@ -70,7 +70,7 @@ const contractBlock = (c, idx) => {
       ? `<p class="t-2">${tr('Er ist sauer und will gerade nicht über einen neuen Vertrag reden.', 'He is sulking and will not talk about a new contract right now.')}</p>`
       : `<p class="t-2">${tr(`Verlängern – er will ${eur(offer.salary)} € im Monat:`, `Extend – he wants €${eur(offer.salary)} a month:`)}</p><div class="ui-row">${[1, 2, 3].map((y) => button(tr(`${y} ${y === 1 ? 'Jahr' : 'Jahre'}`, `${y} ${y === 1 ? 'year' : 'years'}`), { kind: 'ghost', action: 'extendContract', value: `${idx}:${y}` })).join('')}</div>`
     : '';
-  return `<div class="contract" data-testid="contract"><p class="t-2"><b>${tr('Vertrag', 'Contract')}</b> ${tr(`bis Saison ${k.until}`, `until season ${k.until}`)} · ${eur(k.salary)} ${tr('€ im Monat', '€ a month')}${left <= 1 ? ` · <b>${tr('läuft aus', 'expiring')}</b>` : ''}</p>${ext}</div>`;
+  return `<div class="contract" data-testid="contract"><p class="t-2">${sign('contract')}<b>${tr('Vertrag', 'Contract')}</b> ${tr(`bis Saison ${k.until}`, `until season ${k.until}`)} · ${eur(k.salary)} ${tr('€ im Monat', '€ a month')}${left <= 1 ? ` · <b>${tr('läuft aus', 'expiring')}</b>` : ''}</p>${ext}</div>`;
 };
 // Nationalspieler (nationalteams.js): Land, Einsätze, Tore und der Turnier-Schub auf den Marktwert.
 const natBlock = (c, idx) => {
@@ -85,7 +85,7 @@ const bonusChips = (c, idx) => {
   if (!ids.length) return '';
   const names = BONUS_NAMES();
   const desc = BONUS_DESC();
-  return `<div class="ui-chips">${ids.map((id) => `<span class="ui-chip" title="${desc[id]}">★ ${names[id]}</span>`).join('')}</div>`;
+  return `<div class="ui-chips">${ids.map((id) => `<span class="ui-chip" title="${desc[id]}">${sign('star', '★')} ${names[id]}</span>`).join('')}</div>`;
 };
 
 export const teamScreens = {
@@ -111,8 +111,8 @@ export const teamScreens = {
   sundayChip(idx, withFit = true) {
     const c = this.career;
     const r = c.players[idx];
-    if (isBanned(c, idx)) return `<span class="ui-chip" style="--c:#d9534f" title="${banReason(r.ban.reason)}">${banLabel(c, idx)}</span>`;
-    if (r.injuryWeeks) return `<span class="ui-chip" style="--c:#d9534f" title="${r.injury?.label ?? tr('verletzt', 'injured')}">${r.injury ? `${r.injury.label} · ${r.injuryWeeks} ${tr('Wo.', 'wks')}` : tr('verletzt', 'injured')}</span>`;
+    if (isBanned(c, idx)) return `<span class="ui-chip" style="--c:#d9534f" title="${banReason(r.ban.reason)}">${sign('card')}${banLabel(c, idx)}</span>`;
+    if (r.injuryWeeks) return `<span class="ui-chip" style="--c:#d9534f" title="${r.injury?.label ?? tr('verletzt', 'injured')}">${sign('medic')}${r.injury ? `${r.injury.label} · ${r.injuryWeeks} ${tr('Wo.', 'wks')}` : tr('verletzt', 'injured')}</span>`;
     const st = c.week ? STATUS[statusFor(c, c.week.availability[idx])] : null;
     const color = st && { yes: '#5cc46a', no: '#d9534f', late: '#e0b020', bench: '#e0b020' }[st[1]];
     return `${st ? `<span class="ui-chip" style="--c:${color}">${st[0]}</span>` : ''}${withFit ? fitChip(c, idx) : ''}`;
@@ -121,7 +121,7 @@ export const teamScreens = {
   // Kleine Marker hinter dem Namen: Du, Auszeichnungen, Titel, Form, Launen.
   nameMarks(idx, p, r) {
     const c = this.career;
-    return `${r.awards?.length ? ` <span class="award" title="${r.awards.map(awardLabel).join(' · ')}">★${r.awards.length > 1 ? r.awards.length : ''}</span>` : ''}${isCoach(c, idx) ? ` <span class="me-tag">${tr('Du', 'You')}</span>` : ''}${idx === captainOf(c) ? ` <span class="me-tag captain-tag" title="${tr('Kapitän – trägt die Binde', 'Captain – wears the armband')}">${tr('K', 'C')}</span>` : ''}${idx === viceOf(c) && idx !== captainOf(c) ? ` <span class="me-tag captain-tag vice" title="${tr('Ersatzkapitän – trägt die Binde, wenn der Kapitän fehlt', 'Vice-captain – wears the armband when the captain is missing')}">${tr('EK', 'VC')}</span>` : ''}${p.title ? ` <em>${p.title}</em>` : ''}${formArrow(r.form)}${r.absenceMul > 1.2 ? tr(' <span class="grumpy" title="hat gerade wenig Zeit – sagt öfter ab">selten da</span>', ' <span class="grumpy" title="short of time at the moment – drops out more often">rarely around</span>') : ''}${r.grumpy ? tr(' <span class="grumpy" title="angefressen – sagt öfter ab">grummelt</span>', ' <span class="grumpy" title="sulking – drops out more often">sulking</span>') : ''}`;
+    return `${r.awards?.length ? ` <span class="award" title="${r.awards.map(awardLabel).join(' · ')}">${sign('star', '★')}${r.awards.length > 1 ? r.awards.length : ''}</span>` : ''}${isCoach(c, idx) ? ` <span class="me-tag">${tr('Du', 'You')}</span>` : ''}${idx === captainOf(c) ? ` <span class="me-tag captain-tag" title="${tr('Kapitän – trägt die Binde', 'Captain – wears the armband')}">${tr('K', 'C')}</span>` : ''}${idx === viceOf(c) && idx !== captainOf(c) ? ` <span class="me-tag captain-tag vice" title="${tr('Ersatzkapitän – trägt die Binde, wenn der Kapitän fehlt', 'Vice-captain – wears the armband when the captain is missing')}">${tr('EK', 'VC')}</span>` : ''}${p.title ? ` <em>${p.title}</em>` : ''}${formArrow(r.form)}${r.absenceMul > 1.2 ? tr(' <span class="grumpy" title="hat gerade wenig Zeit – sagt öfter ab">selten da</span>', ' <span class="grumpy" title="short of time at the moment – drops out more often">rarely around</span>') : ''}${r.grumpy ? tr(' <span class="grumpy" title="angefressen – sagt öfter ab">grummelt</span>', ' <span class="grumpy" title="sulking – drops out more often">sulking</span>') : ''}`;
   },
 
   tab_squad() {
@@ -229,7 +229,7 @@ export const teamScreens = {
           ${perk ? `<p class="t-2">${perk.label}</p>` : ''}
           ${numberBlock(c, idx)}
           ${rels ? `<p class="t-2 rel-line">${rels}</p>` : ''}
-          ${r.awards?.length ? `<p class="t-2">★ ${r.awards.map(awardLabel).join(' · ')}</p>` : ''}
+          ${r.awards?.length ? `<p class="t-2">${sign('star', '★')} ${r.awards.map(awardLabel).join(' · ')}</p>` : ''}
           ${contractBlock(c, idx)}
           ${natBlock(c, idx)}
           ${bonusChips(c, idx)}
@@ -291,7 +291,7 @@ export const teamScreens = {
   presetBlock() {
     const c = this.career;
     const list = presetsOf(c);
-    const chips = list.map((p) => `<span class="preset${presetActive(c, p) ? ' active' : ''}"><button data-action="presetApply" data-value="${p.id}" aria-pressed="${presetActive(c, p)}" title="${esc(`${PLAY_STYLES[p.style]?.label ?? ''}`)}">${esc(p.name)}</button><button class="linkish" data-action="presetDelete" data-value="${p.id}" aria-label="${tr(`Vorlage ${esc(p.name)} löschen`, `Delete preset ${esc(p.name)}`)}">✕</button></span>`).join('');
+    const chips = list.map((p) => `<span class="preset${presetActive(c, p) ? ' active' : ''}"><button data-action="presetApply" data-value="${p.id}" aria-pressed="${presetActive(c, p)}" title="${esc(`${PLAY_STYLES[p.style]?.label ?? ''}`)}">${esc(p.name)}</button><button class="linkish" data-action="presetDelete" data-value="${p.id}" aria-label="${tr(`Vorlage ${esc(p.name)} löschen`, `Delete preset ${esc(p.name)}`)}">${sign('cross', '✕')}</button></span>`).join('');
     const full = list.length >= PRESET_MAX;
     return `<div class="presets" data-testid="presets"><p class="ui-section-title">${tr('Meine Taktiken', 'My tactics')} <small>${list.length}/${PRESET_MAX}</small></p>
       ${chips ? `<div class="styles">${chips}</div>` : `<p class="hint">${tr('Noch keine gespeichert. Stell System, Stil und Spielplan ein und gib der Taktik einen Namen.', 'None saved yet. Set system, style and game plan and give the tactic a name.')}</p>`}
@@ -310,7 +310,7 @@ export const teamScreens = {
         <label>${tr('ab Minute', 'from minute')} <select data-switch="${i}" data-field="minute">${SWITCH_MINUTES.map((m) => opt(m, m ? String(m) : tr('Anpfiff', 'kick-off'), r.minute)).join('')}</select></label>
         <select data-switch="${i}" data-field="when" aria-label="${tr('Spielstand', 'Score')}">${SWITCH_WHEN.map((w) => opt(w, whenLabel(w), r.when)).join('')}</select>
         <label>→ <select data-switch="${i}" data-field="preset">${presets.map((p) => opt(p.id, p.name, r.preset)).join('')}</select></label>
-        <button class="linkish" data-action="switchRemove" data-value="${i}" aria-label="${tr('Regel löschen', 'Delete rule')}">✕</button></div>`)
+        <button class="linkish" data-action="switchRemove" data-value="${i}" aria-label="${tr('Regel löschen', 'Delete rule')}">${sign('cross', '✕')}</button></div>`)
       .join('');
     return `<p class="ui-section-title">${tr('Im Spiel umschalten', 'Switch during the match')} <small>${rules.length}/${SWITCH_MAX}</small></p>
       ${rows || `<p class="hint">${tr('Zum Beispiel: ab Minute 70, bei Führung, auf „Mauern“. Im Spiel kannst du jede Taktik auch per Tipp im Taktik-Blatt ausspielen.', 'For example: from minute 70, when leading, switch to "Park the bus". During the match you can also play any tactic with one tap on the tactics sheet.')}</p>`}
@@ -558,15 +558,14 @@ export const teamScreens = {
     const c = this.career;
     if (!teamOpen(c)) return (c.level ?? 1) >= TEAM_FROM - 1 ? `<p class="hint">${tr('Ab der Regionalliga kannst du ein Trainerteam einstellen: Torwarttrainer, Athletiktrainer, Physiotherapeut und Mannschaftsarzt.', 'From the Regionalliga you can hire coaching staff: goalkeeper coach, fitness coach, physiotherapist and team doctor.')}</p>` : '';
     const off = !c.week || this.results;
-    const stars = (q) => '★'.repeat(Math.max(1, Math.round(q * 5))) + '☆'.repeat(5 - Math.max(1, Math.round(q * 5)));
     const rows = TEAM_ROLE_IDS.map((role) => {
       const h = teamOf(c)[role];
       const r = TEAM_ROLES[role];
       if (h)
-        return `<li data-role="${role}"><b>${r.name}:</b> ${esc(h.name)} <span class="stars">${stars(h.quality)}</span> <small>${eur(currentSalary(c, role))} €${tr('/Monat', '/month')} – ${r.effect}</small>
+        return `<li data-role="${role}"><b>${r.name}:</b> ${esc(h.name)} <span class="stars">${stars(quality5(h.quality))}</span> <small>${eur(currentSalary(c, role))} €${tr('/Monat', '/month')} – ${r.effect}</small>
           <button class="tiny" data-action="teamRelease" data-value="${role}" ${off ? 'disabled' : ''}>${tr('Entlassen', 'Dismiss')}</button></li>`;
       const cands = teamCandidates(c, role)
-        .map((x) => `<button class="tiny" data-action="teamHire" data-value="${role}:${x.id}" ${off || (c.cash ?? 0) < x.salary ? 'disabled' : ''}>${esc(x.name)}, ${x.age} ${stars(x.quality)} · ${eur(x.salary)} €${tr('/Monat', '/month')}</button>`)
+        .map((x) => `<button class="tiny" data-action="teamHire" data-value="${role}:${x.id}" ${off || (c.cash ?? 0) < x.salary ? 'disabled' : ''}>${esc(x.name)}, ${x.age} ${stars(quality5(x.quality))} · ${eur(x.salary)} €${tr('/Monat', '/month')}</button>`)
         .join('');
       return `<li data-role="${role}"><b>${r.name}:</b> <em>${tr('unbesetzt', 'vacant')}</em><small> – ${r.effect}</small><div class="actions">${cands}</div></li>`;
     }).join('');
@@ -716,7 +715,6 @@ export const teamScreens = {
   staffBlock() {
     const c = this.career;
     const off = !c.week || this.results;
-    const stars = (q) => '★'.repeat(Math.max(1, Math.round(q * 5))) + '☆'.repeat(5 - Math.max(1, Math.round(q * 5)));
     const deps = { playerOf: (cc, idx) => this.p(idx), squad: humanClub(c).squad };
     const effect = { ...Object.fromEntries(Object.entries(STAFF_ROLES).map(([id, r]) => [id, r.effect])), jugendleiter: tr('Je besser, desto mehr und bessere Talente.', 'The better, the more and better talents.') };
     const rows = STAFF_ROLE_IDS.map((role) => {
@@ -724,16 +722,16 @@ export const teamScreens = {
       const coachRole = role === 'cotrainer' || role === 'jugendleiter';
       const how = h ? (h.outside ? tr(`per Aushang · ${feeOf(role)} € Pauschale im Monat`, `via notice · €${feeOf(role)} allowance a month`) : h.playing ? tr('aus dem Kader, macht es nebenher', 'from the squad, does it on the side') : role === 'jugendleiter' && h.from == null ? tr('seit Jahren dabei', 'here for years') : tr('Ehemaliger', 'former player')) : '';
       const holderLine = h
-        ? `<b>${h.name}</b>${role === 'jugendleiter' ? ` <span class="stars">${stars(h.quality)}</span>` : ''} <small>${how}</small>`
+        ? `<b>${h.name}</b>${role === 'jugendleiter' ? ` <span class="stars">${stars(quality5(h.quality))}</span>` : ''} <small>${how}</small>`
         : `<em>${tr('unbesetzt', 'vacant')}</em>`;
       const cands = squadCandidates(c, role, deps);
       const out = outsideCandidate(c, role);
       const pick = cands.length
-        ? `<select data-staff-pick="${role}" ${off ? 'disabled' : ''}>${cands.map((x) => `<option value="${x.idx}">${x.name}${coachRole ? ` ${stars(x.quality)}` : ''}</option>`).join('')}</select>
+        ? `<select data-staff-pick="${role}" ${off ? 'disabled' : ''}>${cands.map((x) => `<option value="${x.idx}">${x.name}${coachRole ? ` ${starText(quality5(x.quality))}` : ''}</option>`).join('')}</select>
            <button class="tiny" data-action="staffSquad" data-value="${role}" ${off ? 'disabled' : ''}>${tr('Aus dem Kader', 'From the squad')}</button>`
         : '';
       const broke = !canAffordOutside(c, role);
-      const outside = `<button class="tiny" data-action="staffOutside" data-value="${role}" ${off || broke ? 'disabled' : ''} title="${tr(`${role === 'cotrainer' ? 'Übungsleiterpauschale' : 'Ehrenamtspauschale'} (steuerfrei)`, `${role === 'cotrainer' ? 'Coaching allowance' : 'Volunteer allowance'} (tax-free)`)}">${tr('Aushang', 'Notice')}: ${out.name}, ${out.age}${role === 'jugendleiter' ? ` ${stars(out.quality)}` : ''} · ${feeOf(role)} €${tr('/Monat', '/month')}</button>${broke ? `<small class="warn">${tr(`Kasse reicht nicht für den ersten Monat (${feeOf(role)} €).`, `Not enough in the kitty for the first month (€${feeOf(role)}).`)}</small>` : ''}`;
+      const outside = `<button class="tiny" data-action="staffOutside" data-value="${role}" ${off || broke ? 'disabled' : ''} title="${tr(`${role === 'cotrainer' ? 'Übungsleiterpauschale' : 'Ehrenamtspauschale'} (steuerfrei)`, `${role === 'cotrainer' ? 'Coaching allowance' : 'Volunteer allowance'} (tax-free)`)}">${tr('Aushang', 'Notice')}: ${out.name}, ${out.age}${role === 'jugendleiter' ? ` ${stars(quality5(out.quality))}` : ''} · ${feeOf(role)} €${tr('/Monat', '/month')}</button>${broke ? `<small class="warn">${tr(`Kasse reicht nicht für den ersten Monat (${feeOf(role)} €).`, `Not enough in the kitty for the first month (€${feeOf(role)}).`)}</small>` : ''}`;
       const actions = h && role !== 'jugendleiter'
         ? `<button class="tiny" data-action="staffRelease" data-value="${role}" ${off ? 'disabled' : ''}>${tr('Amt abgeben', 'Release')}</button>`
         : `<div class="actions staff-pick">${pick}${h?.outside && role === 'jugendleiter' ? '' : outside}</div>`;
@@ -749,8 +747,6 @@ export const teamScreens = {
     const c = this.career;
     const kids = [...(c.youth.kids ?? []), ...ownKids(c)];
     const teamsState = initTeams(c);
-    const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
-    const qStars = (q) => stars(Math.max(1, Math.min(5, Math.round(q * 5))));
     const off = !c.week || this.results;
     const teams = TEAMS.map((t) => {
       const st = teamsState[t.id];
@@ -761,10 +757,10 @@ export const teamScreens = {
         .join('');
       const coach = st.coach;
       const coachLine = coach
-        ? `<p class="yt-coach"><b>${tr('Trainer', 'Coach')}:</b> ${coach.kind === 'du' ? tr('du selbst', 'you') : coach.name} <span class="stars">${qStars(coach.kind === 'du' ? selfQuality(c) : coach.quality)}</span> <small>${COACH_KINDS[coach.kind].label}${coach.licence ? ' · C-Lizenz' : ''}${coach.kind === 'du' ? tr(` · kostet dich ${SELF_ENERGY} Kraft pro Woche`, ` · costs you ${SELF_ENERGY} energy a week`) : ''}</small>
+        ? `<p class="yt-coach"><b>${tr('Trainer', 'Coach')}:</b> ${coach.kind === 'du' ? tr('du selbst', 'you') : coach.name} <span class="stars">${stars(quality5(coach.kind === 'du' ? selfQuality(c) : coach.quality))}</span> <small>${COACH_KINDS[coach.kind].label}${coach.licence ? ' · C-Lizenz' : ''}${coach.kind === 'du' ? tr(` · kostet dich ${SELF_ENERGY} Kraft pro Woche`, ` · costs you ${SELF_ENERGY} energy a week`) : ''}</small>
             ${st.course ? `<small class="course">${tr(`Lizenzkurs läuft – noch ${Math.max(1, st.course.until - c.round)} Wo.`, `Licence course running – ${Math.max(1, st.course.until - c.round)} wks left`)}</small>` : coach.kind !== 'du' && !coach.licence ? `<button class="tiny" data-action="youthCourse" data-value="${t.id}" ${off || c.cash < COURSE_COST ? 'disabled' : ''} title="${tr('Vier Wochen, danach deutlich besser', 'Four weeks, clearly better afterwards')}">${tr(`C-Lizenz-Kurs (${COURSE_COST} €)`, `C licence course (€${COURSE_COST})`)}</button>` : ''}</p>`
         : `<p class="yt-coach warn"><b>${tr('Kein Trainer!', 'No coach!')}</b> ${tr('Training fällt aus, die Kinder verlieren den Spaß. Ohne Trainer zum Saisonende wird das Team abgemeldet.', 'Training is cancelled, the kids lose interest. Still no coach at the end of the season and the team is withdrawn.')}</p>
-           <div class="actions">${coachCandidates(c, t.id).map((cand) => `<button class="tiny" data-action="youthCoach" data-value="${t.id}:${cand.kind}" ${off ? 'disabled' : ''}>${COACH_KINDS[cand.kind].label}${cand.kind === 'du' ? '' : `: ${cand.name ?? this.p(cand.idx).name}`} <span class="stars">${qStars(cand.quality)}</span></button>`).join('')}</div>`;
+           <div class="actions">${coachCandidates(c, t.id).map((cand) => `<button class="tiny" data-action="youthCoach" data-value="${t.id}:${cand.kind}" ${off ? 'disabled' : ''}>${COACH_KINDS[cand.kind].label}${cand.kind === 'du' ? '' : `: ${cand.name ?? this.p(cand.idx).name}`} <span class="stars">${stars(quality5(cand.quality))}</span></button>`).join('')}</div>`;
       const focusBtns = Object.entries(FOCUS)
         .map(([id, f]) => {
           const fit = FOCUS_FIT[t.id][id];
@@ -790,7 +786,6 @@ export const teamScreens = {
   // Talente anderer Vereine (eigener Unterreiter der Jugend).
   scoutBlock() {
     const c = this.career;
-    const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
     return `<h4>${tr('Talente bei anderen Vereinen', 'Talents at other clubs')}</h4>
       <p class="empty">${tr('Einmal pro Woche kannst du die Eltern eines Talents ansprechen. Kostet Kraft – und die anderen Vereine mögen das gar nicht.', 'Once a week you can approach a talent\'s parents. It costs energy – and the other clubs really don\'t like it.')}</p>
       <ul class="plain scout-kids">${scoutList(c)
@@ -836,11 +831,14 @@ function kidTags(c, k) {
   return tags.length ? `<span class="kid-tags">${tags.join('')}</span>` : '';
 }
 
+// Können (0–1) als ein bis fünf Sterne.
+const quality5 = (q) => Math.max(1, Math.min(5, Math.round(q * 5)));
+
 // Fitness-Chip: nur, wenn jemand nicht ganz fit ist (Farbe UND Text).
 function fitChip(c, idx) {
   const f = fitnessOf(c, idx);
   if (!fitnessShown(f)) return '';
-  return `<span class="ui-chip" style="--c:${f < FIT_LOW ? '#d9534f' : '#e0b020'}" title="${tr('Fitness – unter 70 % steigt das Verletzungsrisiko', 'Fitness – below 70 % the injury risk goes up')}">${tr('Fitness', 'Fitness')} ${fitnessPct(f)} %</span>`;
+  return `<span class="ui-chip" style="--c:${f < FIT_LOW ? '#d9534f' : '#e0b020'}" title="${tr('Fitness – unter 70 % steigt das Verletzungsrisiko', 'Fitness – below 70 % the injury risk goes up')}">${sign('heart')}${tr('Fitness', 'Fitness')} ${fitnessPct(f)} %</span>`;
 }
 
 // Kleine Plakette auf der Sammelkarte (Kopfzeile): Zahl + Farbe, Erklärung im Tooltip.
@@ -891,7 +889,7 @@ function playerCard(c, idx, p, r) {
       return `<tr><td>${x.now ? tr('jetzt', 'now') : `S${x.season}`}</td><td class="num">${x.rating}${delta}</td><td class="num">${x.apps}</td><td class="num">${x.goals}</td><td class="num">${xg != null ? xgShort(xg) : '–'}</td><td class="num">${x.assists}</td><td class="num">${x.avg != null ? gradeTxt(x.avg) : '–'}</td></tr>`;
     })
     .join('');
-  const awards = (r.awards ?? []).map((a) => `<li>★ ${awardLabel(a)}</li>`).join('');
+  const awards = (r.awards ?? []).map((a) => `<li>${sign('star', '★')} ${awardLabel(a)}</li>`).join('');
   const total = r.total ? tr(`Karriere bei uns: ${r.total.apps + r.apps} Spiele, ${r.total.goals + r.goals} Tore, ${r.total.assists + r.assists} Vorlagen.`, `Career with us: ${r.total.apps + r.apps} games, ${r.total.goals + r.goals} goals, ${r.total.assists + r.assists} assists.`) : '';
   return `<div class="card-grid">
     <div><h4>${tr('Formkurve', 'Form')} <small>${tr('letzte Noten', 'recent grades')}</small></h4>${bars}</div>

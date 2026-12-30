@@ -3,11 +3,10 @@
 import { quote, tr } from '../core/i18n.js';
 import { STYLES } from '../sim/tactics.js';
 import { canHire, coachApplicants, firstHire, haggle, hireFee, interviewAnswer, QUESTIONS, questionLabel } from '../career/president.js';
-import { esc } from './ds.js';
+import { esc, stars } from './ds.js';
 import { portraitSVG } from './portrait.js';
 import { humanClub } from '../career/career.js';
 
-const stars = (rep) => '★'.repeat(Math.max(1, Math.round(rep / 20))) + '☆'.repeat(5 - Math.max(1, Math.round(rep / 20)));
 const euro = (n) => `${n} €`;
 
 export class CoachHire {
@@ -78,7 +77,7 @@ export class CoachHire {
   }
 
   facts(cand) {
-    return `<p class="t-2">${cand.age}${tr(' J.', ' yrs')} · ${STYLES[cand.style].label} · <span title="${tr('Ruf', 'Reputation')}" class="stars">${stars(cand.reputation)}</span> · <b>${euro(cand.salary)}</b> ${tr('pro Woche', 'a week')}</p>`;
+    return `<p class="t-2">${cand.age}${tr(' J.', ' yrs')} · ${STYLES[cand.style].label} · <span title="${tr('Ruf', 'Reputation')}" class="stars">${stars(Math.max(1, Math.round(cand.reputation / 20)))}</span> · <b>${euro(cand.salary)}</b> ${tr('pro Woche', 'a week')}</p>`;
   }
 
   list(shirt) {
