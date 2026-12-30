@@ -6,6 +6,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { startSetPiece } from '../src/sim/setpieces.js';
 import { THROWIN, throwInOffers } from '../src/sim/ai.js';
+import { aufgestellt } from './aufgestellt.js';
 
 const measure = (venue, games, seed0) => {
   const pitch = PITCHES[venue];
@@ -44,6 +45,7 @@ describe('Einwurf mit Anspielstationen', () => {
   it('zwei Mitspieler bekommen Laufziele: einer kurz im Feld, einer die Linie entlang', () => {
     const m = createMatch({ seed: 3, pitch: PITCHES.sportplatz, human: false });
     startSetPiece(m, { type: 'throwin', team: 0, spot: { x: 5, z: m.pitch.halfWidth } });
+    aufgestellt(m);
     const mates = m.players.filter((p) => p.team === 0);
     const offers = throwInOffers(m, 0, mates);
     expect(offers.size).toBe(2);

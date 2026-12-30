@@ -1425,7 +1425,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     - Beim Durchgehen aller Tests mit eingeschaltetem Aufstellen gefunden und behoben: Der Torwart sprang bei der letzten Ecke die letzten 30 m
       nach vorn (Grenze 9 s, er braucht 15 s; jetzt 16 s), und beim Schuss nach dem Anlauf zielte der Fuß auf die alte Ballposition (0,4 bis
       1,4 m daneben; jetzt genau am Ball).
-    - Tests dafür angepasst (auf dem Testzweig, auf den Hauptzweig nur mit OK des Nutzers), 19 Dateien: 11 warten das Aufstellen ab
+    - Tests dafür angepasst (auf dem Testzweig, auf den Hauptzweig nur mit OK des Nutzers), 20 Dateien: 12 warten das Aufstellen ab
       (`tests/aufgestellt.js`), 6 brauchen ein anderes Spiel, `abspiel` lässt weitergespielte Bälle weg, `gegendruck` nimmt zwei Spiele statt
       eins; dazu neue Vergleichsspiele (`golden`). Keine Schwelle gelockert, nur beim Hinlaufen zum Elfmeter gilt Sprinttempo (9 m/s).
       Offen: Anstoß nach einem Tor stellt weiter alle sofort hin.
