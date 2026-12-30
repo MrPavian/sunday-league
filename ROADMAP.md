@@ -1254,7 +1254,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        4. **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
           Schatten je Figur von den Masten, heller Platz, dunkles Drumherum. (M)
        5. **Große leere Rasenflächen** (Großfeld, Stadion): außer vor den Toren keine Abnutzung; Mittelkreis, Elfmeterpunkt und Laufwege. (S)
-       6. **Dünne Linien reißen** auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt): Linien nie schmaler als ein Bildpunkt. (S)
+       6. ✅ **Dünne Linien rissen** auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt): in der Tiefe zwei
+          Bodenpunkte stärker gezeichnet (`textures.js` painter, deep), 2026-12-30.
        7. **Kleine Plätze:** Parkplatz am Abend mit schwarzen Flecken, Asche sehr kräftig orange. (S)
           ✅ Parkplatz: Randsteine vor den Parkbuchten, wo der Ball abprallt, und jede Bucht besetzt (Nutzerfund 2026-12-30).
        Halle und Hinterhof sehen schon gut aus.
