@@ -10,6 +10,7 @@ import { benchAdvice, outAdvice } from './subadvice.js';
 import { answerCard } from './coachfeed.js';
 import { profilesOf } from './profiles.js';
 import { halftimeTalk, praiseCandidates } from './halftalk.js';
+import { swapLineup } from './lineup.js';
 
 
 const surname = (p) => p.name.split(' ').slice(-1)[0];
@@ -111,10 +112,13 @@ export function setPenaltyTaker(m, p) {
   if (!sp || sp.type !== 'penalty' || sp.taken || !m.players.includes(p)) return false;
   const old = m.players.find((q) => q.id === sp.takerId);
   if (!old || old === p) return true;
-  const a = { ...old.pos };
-  old.pos = { ...p.pos };
-  p.pos = a;
-  p.facing = { ...old.facing };
+  if (sp.lineup) swapLineup(m, old, p); // beide gehen zu Fuß (lineup.js)
+  else {
+    const a = { ...old.pos };
+    old.pos = { ...p.pos };
+    p.pos = a;
+    p.facing = { ...old.facing };
+  }
   old.setPieceAction = null;
   p.setPieceAction = 'penalty';
   sp.takerId = p.id;
