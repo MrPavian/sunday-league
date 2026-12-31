@@ -1,0 +1,348 @@
+From 3957d7c6d56323b608404ffd37c9078617e1507f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:38:56 +0000
+Subject: [PATCH 146/146] Trainingsbeteiligung: Wer kommt unter der Woche?
+ (aus)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Schalter TURNOUT, bis zur Regionalliga. Wer öfter da ist, entwickelt sich
+schneller; der Zuwachs der Mannschaft bleibt gleich. Einmal je Woche kann der
+Trainer mit einem reden. Eigener Zufallsstrom, ausgeschaltet bleibt alles gleich.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                |  5 ++-
+ docs/FERTIGSTELLUNG.md    |  1 +
+ src/career/career.js      |  3 +-
+ src/career/hooks.js       |  3 +-
+ src/career/turnout.js     | 77 ++++++++++++++++++++++++++++++++++
+ src/style.css             |  1 +
+ src/ui/Clubhouse.js       |  4 ++
+ src/ui/clubhouse/team.js  | 13 ++++++
+ tests/beteiligung.test.js | 88 +++++++++++++++++++++++++++++++++++++++
+ 9 files changed, 192 insertions(+), 3 deletions(-)
+ create mode 100644 src/career/turnout.js
+ create mode 100644 tests/beteiligung.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 24d6ae7..d18e16b 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1667,7 +1667,10 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
+ - Vereinsgelände (11.17 Punkt 16): Stadion-Erweiterung in mehr Stufen, Mehrzweckhalle, Fan-Treff, Wohnheim; Ausbau auch auf
+   kleineren Plätzen als dem Rasenplatz; Wirkungen nach Rückmeldung nachjustieren.
+ - ~~Scouting (11.10): Scout als Ehrenamt~~ ✅ 2026-12-28 („Spielerbeobachter“, eine Beobachtung je Woche von selbst).
+-- Training (11.10): einzelne Einheiten im Wochenverlauf, Trainingsbeteiligung.
++- Training (11.10): **Trainingsbeteiligung** gebaut 2026-12-31, aus (`src/career/turnout.js` `TURNOUT`, `tests/beteiligung.test.js`), Entscheid offen: Wer kommt unter der Woche?
++  Im Mittel 70 % (hergeleitet aus den Absagen fürs Spiel mal zwei, keine Quelle gefunden), Schichtarbeiter seltener. Wer öfter da ist, entwickelt sich 10 bis 15 % schneller,
++  wer fehlt, langsamer; für die Mannschaft bleibt es gleich (Mittel 1,00, je 8 Karrieren auf Stufe 1, 4 und 7). Einmal je Woche mit einem reden, einer von vieren ist
++  beleidigt. Bis zur Regionalliga, Profis sind immer da. Einzelne Einheiten im Wochenverlauf: nicht gebaut, der Trainingsplan deckt es ab.
+ - ~~Rivalitäten (11.10): Retortenclub mit reichem Sponsor, Rivalitäten der Fans, Relegationsgegner~~ ✅ 2026-12-28 (`investor.js`: jeder achte Sommer,
+   Kreisklasse bis Verbandsliga; 5 bis 10 Punkte stärker, nach zwei bis vier Jahren ist das Geld weg; Fans klauen das Vereinsschild).
+ - ~~Schiedsrichter (11.10)~~ ✅ 2026-12-28: Er merkt sich, wie mit seiner Beschwerde umgegangen wurde; der feste Stamm pfeift auch Kreis- und
+diff --git a/docs/FERTIGSTELLUNG.md b/docs/FERTIGSTELLUNG.md
+index d5d243e..8d4e310 100644
+--- a/docs/FERTIGSTELLUNG.md
++++ b/docs/FERTIGSTELLUNG.md
+@@ -20,6 +20,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+ | 6 | ✅ Oberschenkel-Annahme im Lauf: Der Standfuß rutscht nur noch halb so weit (2026-12-31) | S |
+ | 7 | Plätze, Rest von 73: Umgebung und Mähmuster des eigenen Platzes wählbar (gebaut, ausgeschaltet, Entscheid offen; Kunstrasen und Platzname in der Vorschau ✅ 2026-12-31) | S |
+ | 8 | Neun Ersatzspieler ab der 3. Liga (gebaut, ausgeschaltet, Entscheid offen) | S |
++| 8a | Trainingsbeteiligung (gebaut, ausgeschaltet, Entscheid offen) | S |
+ | 9 | Nationalteam und Europapokal: kleine Reste | S |
+ | 10 | ✅ Geräusch, wenn der Ball in den Fangzaun fliegt (2026-12-31) | S |
+ | 11 | ✅ Wechsel im Liveticker zählen die Wechselfenster mit (2026-12-31) | S |
+diff --git a/src/career/career.js b/src/career/career.js
+index 006c982..3df7b5c 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -64,6 +64,7 @@ import { agedLook, setNameLocale, setNameRegion } from '../data/origins.js';
+ import { kitPrice, useKitDeal } from './outfitter.js';
+ import { monthlyCoachAward, seasonCoachAward } from './coachawards.js';
+ import { focusWeight, trainingGrowth } from './teamtraining.js';
++import { turnoutGrowth } from './turnout.js';
+ import { drillForMatch } from './playidea.js';
+ import { weeklyBanter } from './banter.js';
+ import { matchdaySurprise } from './matchday.js';
+@@ -224,7 +225,7 @@ export function developPlayers(career) {
+     const age = before.age;
+     const practice = rec.apps >= 5 ? 1.3 : rec.apps >= 2 || (rec.apps2 ?? 0) >= 5 ? 1 : 0.6; // Spielpraxis in der Zweiten (reserve.js) zählt wie ein Ergänzungsspieler
+     const coach = (career.staff?.cotrainer ? 1.15 : 1) * hiredGrowth(career);
+-    const mul = practice * coach * (age <= 23 ? youthGrowthMul(career) : 1) * trainingGrowth(career) * growthMul(career) * (before.position === 'gk' ? keeperGrowthMul(career) : 1); // Trainingsplan (teamtraining.js), Trainingsgelände, Torwarttrainer (coachteam.js)
++    const mul = practice * coach * (age <= 23 ? youthGrowthMul(career) : 1) * trainingGrowth(career) * turnoutGrowth(career, idx) * growthMul(career) * (before.position === 'gk' ? keeperGrowthMul(career) : 1); // Trainingsplan (teamtraining.js), Trainingsgelände, Torwarttrainer (coachteam.js)
+     const { gain, event, prof } = seasonGain(career, idx, before, mul, environmentChanged(career, idx, club));
+     const onset = 31 + prof.declineShift; // körperlicher Abbau ab hier, die zweite Stufe drei Jahre später
+     rec.delta ??= {};
+diff --git a/src/career/hooks.js b/src/career/hooks.js
+index a737c83..afbbc50 100644
+--- a/src/career/hooks.js
++++ b/src/career/hooks.js
+@@ -8,6 +8,7 @@ import * as oldboys from './oldboys.js'; // Alte Herren
+ import * as women from './women.js'; // Frauenteam
+ import * as scouting from './scouting.js'; // Scouting
+ import * as teamtraining from './teamtraining.js'; // Trainingsplan
++import * as turnout from './turnout.js'; // Trainingsbeteiligung
+ import * as playidea from './playidea.js'; // eingespielte Spielidee
+ import * as friendlies from './friendlies.js'; // Testspiele vor der Saison
+ import * as referees from './referees.js'; // Schiedsrichter mit Gesicht
+@@ -33,7 +34,7 @@ import * as councils from './councils.js'; // feste Runden des Präsidenten
+ import * as futureplan from './futureplan.js'; // Zukunftsplan
+ import * as experts from './experts.js'; // Beraterteam
+ import * as investor from './investor.js'; // Retortenclub (nach dem Vereinswechsel: Die neue Liga steht)
+-export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand, councils, futureplan, experts, playidea, friendlies];
++export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand, councils, futureplan, experts, playidea, friendlies, turnout];
+ 
+ export function runHooks(name, career, ...args) {
+   for (const f of FEATURES) f[name]?.(career, ...args);
+diff --git a/src/career/turnout.js b/src/career/turnout.js
+new file mode 100644
+index 0000000..6b67a7d
+--- /dev/null
++++ b/src/career/turnout.js
+@@ -0,0 +1,77 @@
++// Trainingsbeteiligung (ROADMAP „kleine Reste“, 11.10): Wer kommt unter der Woche wirklich? Gilt mit dem Schalter TURNOUT, bis zur Regionalliga;
++// Profis (chat.js fulltime) sind immer da. Wer oft kommt, entwickelt sich schneller, wer fehlt, langsamer – gemessen am Schnitt der
++// Mannschaft, damit der Zuwachs insgesamt gleich bleibt. Einmal je Woche kann der Trainer mit einem reden.
++//
++// Keine Zahl zur Beteiligung im Amateurfußball gefunden (gesucht 2026-12-31). HERGELEITET: dieselben Gründe wie bei den Absagen fürs Spiel
++// (Beruf, Stimmung, Ärger, chat.js absenceChance × events.js absenceFactor), unter der Woche more-mal so oft (Spielwert), höchstens most.
++// Spielwerte: grow und span (Wirkung auf die Entwicklung), least (ab so vielen Einheiten), talk (Gespräch).
++import { createRng } from '../core/rng.js';
++import { tr } from '../core/i18n.js';
++import { absenceChance, fulltime } from './chat.js';
++import { humanClub, playerOf } from './career.js';
++import { absenceFactor } from './events.js';
++import { isCoach, isPresident } from './personal.js';
++import { plan } from './teamtraining.js';
++
++export const TURNOUT = { on: false, more: 2, most: 0.85, grow: 0.5, span: [0.8, 1.2], least: 6, talk: { weeks: 4, less: 0.5, sulk: 0.25 } };
++
++const rngFor = (c, idx, salt) => createRng((Math.imul(c.seed + idx * 7919, 263) + c.season * 577 + c.round * 131 + salt) >>> 0);
++export const applies = (c) => TURNOUT.on && !fulltime(c);
++
++// Wie wahrscheinlich fehlt er bei einer Einheit?
++export function missChance(c, idx) {
++  const eased = c.players[idx]?.trainTalk > 0 ? TURNOUT.talk.less : 1;
++  return Math.min(TURNOUT.most, absenceChance(playerOf(c, idx).profession) * TURNOUT.more * absenceFactor(c, idx) * eased);
++}
++
++// Vor dem Spieltag: Wer war diese Woche da? Eigener Zufallsstrom je Spieler; Verletzte und Verreiste zählen nicht mit.
++export function startWeek(c) {
++  if (!applies(c)) return void delete c.turnout;
++  const at = `${c.season}:${c.round}`;
++  if (c.turnout?.at === at) return;
++  const { days } = plan(c);
++  let came = 0, of = 0;
++  for (const idx of humanClub(c).squad) {
++    const rec = c.players[idx];
++    if (isCoach(c, idx) || rec.injuryWeeks > 0 || rec.awayWeeks > 0) continue;
++    const rng = rngFor(c, idx, 71), miss = missChance(c, idx), t = (rec.train ??= { came: 0, of: 0 });
++    let there = 0;
++    for (let d = 0; d < days; d++) if (!rng.chance(miss)) there++;
++    (t.came += there), (t.of += days), (came += there), of++;
++    if (rec.trainTalk > 0) rec.trainTalk--;
++  }
++  c.turnout = { at, came: Math.round(came / days), of };
++}
++
++export const shareOf = (c, idx) => { const t = c.players[idx]?.train; return t?.of ? t.came / t.of : null; };
++// Alle mit Zahlen, die Fleißigsten zuerst; wer erst wenige Einheiten hatte, steht in der Mitte (als wäre er bei einer da gewesen und hätte eine gefehlt).
++const rank = (r) => (r.came + 1) / (r.of + 2);
++export const ranking = (c) =>
++  humanClub(c).squad.map((idx) => ({ idx, share: shareOf(c, idx), ...c.players[idx].train })).filter((r) => r.share != null).sort((a, b) => rank(b) - rank(a) || a.idx - b.idx);
++
++// Faktor auf seinen Saisonzuwachs (career.js developPlayers), im Mittel der Mannschaft 1.
++export function turnoutGrowth(c, idx) {
++  const t = c.players[idx]?.train;
++  if (!applies(c) || !(t?.of >= TURNOUT.least)) return 1;
++  const all = ranking(c).filter((r) => r.of >= TURNOUT.least), mean = all.reduce((s, r) => s + r.share, 0) / all.length;
++  return mean > 0 ? Math.max(TURNOUT.span[0], Math.min(TURNOUT.span[1], 1 + TURNOUT.grow * (t.came / t.of / mean - 1))) : 1;
++}
++
++// Gespräch unter vier Augen, einmal je Woche: Meist kommt er danach öfter, manche sind beleidigt (und sagen dann auch sonntags eher ab).
++export const canTalk = (c, idx) => applies(c) && !!c.week && !!c.turnout && c.turnout.talked == null && !isPresident(c) && !(c.players[idx]?.trainTalk > 0);
++export function talkTo(c, idx) {
++  if (!canTalk(c, idx) || !humanClub(c).squad.includes(idx)) return null;
++  const rec = c.players[idx], name = playerOf(c, idx).name.split(' ')[0], sulks = rngFor(c, idx, 72).chance(TURNOUT.talk.sulk);
++  if (sulks) rec.grumpy = Math.max(rec.grumpy ?? 0, 2);
++  else rec.trainTalk = TURNOUT.talk.weeks;
++  c.turnout.talked = idx;
++  return (c.turnout.reply = sulks
++    ? tr(`${name} ist beleidigt: „Ich mach das hier in meiner Freizeit.“`, `${name} takes offence: "I do this in my spare time."`)
++    : tr(`${name} nickt: „Hast recht. Ich komm wieder öfter.“`, `${name} nods: "Fair enough. I'll be there more often."`));
++}
++
++// Neue Saison (nach developPlayers): Die Zählung beginnt von vorn.
++export function nextSeason(c) {
++  for (const rec of Object.values(c.players)) if (rec.train) (delete rec.train, delete rec.trainTalk);
++  delete c.turnout;
++}
+diff --git a/src/style.css b/src/style.css
+index 72673e4..2536612 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -2222,6 +2222,7 @@ body.manager #end { padding-bottom: 84px; }
+ .tplan h4, .tplan p { margin: 0; }
+ .tplan .actions { display: flex; flex-wrap: wrap; gap: var(--s1); }
+ .tplan .actions button { min-height: var(--touch); }
++.turnout li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s2); }
+ .tplan-keeper { display: flex; align-items: center; gap: var(--s2); min-height: var(--touch); }
+ .tplan-keeper input { width: 22px; height: 22px; }
+ .ref-block { margin: 10px 0; }
+diff --git a/src/ui/Clubhouse.js b/src/ui/Clubhouse.js
+index 27282cc..a733c2d 100644
+--- a/src/ui/Clubhouse.js
++++ b/src/ui/Clubhouse.js
+@@ -58,6 +58,7 @@ import { pubCast, pubScreens } from './clubhouse/pub.js';
+ import { PubView } from '../render/pub/PubView.js';
+ import { yearOf } from '../career/sagas.js';
+ import { toggleIdea } from '../career/playidea.js';
++import { talkTo } from '../career/turnout.js';
+ import { setOwnGround } from '../render/venues/looks.js';
+ import { plan as trainPlanOf, setPlan as setTrainingPlan } from '../career/teamtraining.js';
+ import { seasonScreens } from './clubhouse/season.js';
+@@ -318,6 +319,9 @@ export class Clubhouse {
+       } else if (action === 'tplanIdea') {
+         toggleIdea(this.career, value); // einstudierte Spielideen (career/playidea.js)
+         this.h.onChange();
++      } else if (action === 'turnoutTalk') {
++        talkTo(this.career, Number(value)); // Trainingsbeteiligung (career/turnout.js)
++        this.h.onChange();
+       } else if (action === 'tplanDays' || action === 'tplanFocus' || action === 'tplanKeeper') {
+         // Trainingsplan (career/teamtraining.js)
+         setTrainingPlan(this.career, action === 'tplanDays' ? { days: Number(value) } : action === 'tplanFocus' ? { focus: value } : { keeper: !trainPlanOf(this.career).keeper });
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index bcc8e52..1e18d05 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -57,6 +57,7 @@ import { tierById } from '../../data/tiers.js';
+ import { POSITIONS } from '../../sim/generator.js';
+ import { STATUS, first, formArrow } from './shared.js';
+ import { banGames, banLabel, banReason, isBanned, yellowCount, YELLOW_LIMIT } from '../../career/suspensions.js';
++import { applies as turnoutCounts, canTalk, ranking } from '../../career/turnout.js';
+ import { FOCUS as TRAIN_FOCUS, focusList, MAX_DAYS, MIN_DAYS, normDays, plan as trainPlan, planSummary } from '../../career/teamtraining.js';
+ 
+ const roleLabelCap = (role) => (role === 'jugendleiter' ? tr('Jugendleiter', 'Youth director') : STAFF_ROLES[role].name);
+@@ -571,10 +572,22 @@ export const teamScreens = {
+       <div class="actions tplan-focus">${focus}</div>
+       <p class="t-2">${TRAIN_FOCUS[pl.focus].desc} ${more}</p>
+       ${DRILL.on ? this.ideaBlock() : ''}
++      ${turnoutCounts(c) && c.turnout ? this.turnoutBlock() : ''}
+       <label class="tplan-keeper"><input type="checkbox" data-action="tplanKeeper" ${pl.keeper ? 'checked' : ''}> ${tr('Extra-Torwarttraining (kostet etwas Kraft, Torhüter entwickeln sich schneller)', 'Extra keeper training (costs a little energy, keepers develop faster)')}</label>
+       <p class="t-2">${tr('Wirkt auf die Entwicklung zum Saisonende.', 'Takes effect on development at the end of the season.')}</p></section>`;
+   },
+ 
++  // Trainingsbeteiligung (career/turnout.js): die drei Fleißigsten und die drei, die am seltensten kommen; mit einem je Woche reden.
++  turnoutBlock() {
++    const c = this.career, t = c.turnout, all = ranking(c), few = Math.min(3, Math.floor(all.length / 2)), row = (r, ask) =>
++      `<li><span>${esc(this.p(r.idx).name)} <small>${tr(`${r.came} von ${r.of} Mal`, `${r.came} of ${r.of} times`)}</small></span>${ask && canTalk(c, r.idx) ? ` <button class="tiny" data-action="turnoutTalk" data-value="${r.idx}">${tr('Ansprechen', 'Have a word')}</button>` : c.players[r.idx].trainTalk > 0 ? ` <em>${tr('hat es versprochen', 'has promised')}</em>` : ''}</li>`;
++    return `<details class="fac-group turnout" data-testid="turnout" data-keep="turnout"${this.keepOpen?.turnout ? ' open' : ''}><summary><h4 class="sub">${tr('Trainingsbeteiligung', 'Training attendance')} <small>${tr(`diese Woche ${t.came} von ${t.of}`, `this week ${t.came} of ${t.of}`)}</small></h4></summary>
++      <p class="t-cap">${tr('Fast immer da', 'Nearly always there')}</p><ul class="plain">${all.slice(0, few).map((r) => row(r)).join('')}</ul>
++      <p class="t-cap">${tr('Selten da', 'Rarely there')}</p><ul class="plain">${all.slice(all.length - few).reverse().map((r) => row(r, true)).join('')}</ul>
++      ${t.reply ? `<p class="t-2">${t.reply}</p>` : ''}
++      <p class="t-2">${tr('Wer öfter da ist als die anderen, entwickelt sich schneller, wer fehlt, langsamer. Gute Stimmung hilft.', 'Those who turn up more than the rest develop faster, those who skip develop more slowly. Good morale helps.')}</p></details>`;
++  },
++
+   // Einstudierte Spielideen (career/playidea.js): die eingestellte immer, dazu bis zu zwei weitere.
+   ideaBlock() {
+     const c = this.career, list = ideasOf(c), now = styleNow(c), most = IDEA.top.length;
+diff --git a/tests/beteiligung.test.js b/tests/beteiligung.test.js
+new file mode 100644
+index 0000000..870edf0
+--- /dev/null
++++ b/tests/beteiligung.test.js
+@@ -0,0 +1,88 @@
++// Trainingsbeteiligung (career/turnout.js): wer kommt, wächst schneller; ausgeschaltet ändert sich nichts.
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { createCareer, humanClub, nextSeason, playerOf, startWeek } from '../src/career/career.js';
++import { moveTo } from '../src/career/clubchange.js';
++import { ensureLeagues } from '../src/career/pyramid.js';
++import { missChance, ranking, talkTo, TURNOUT, turnoutGrowth } from '../src/career/turnout.js';
++import { Clubhouse } from '../src/ui/Clubhouse.js';
++
++const was = TURNOUT.on;
++beforeEach(() => void (TURNOUT.on = true));
++afterEach(() => void (TURNOUT.on = was));
++
++const weeks = (n, seed = 5) => {
++  const c = createCareer({ seed });
++  for (let i = 0; i < n; i++) (c.round = i), (c.week = null), startWeek(c);
++  return c;
++};
++
++describe('Trainingsbeteiligung', () => {
++  it('zählt je Woche, wer da war, und je Woche nur einmal', () => {
++    const c = weeks(8), all = ranking(c), before = JSON.stringify(all);
++    expect(c.turnout.came).toBeLessThanOrEqual(c.turnout.of);
++    expect(all.length).toBeGreaterThan(5);
++    expect(all[0].share).toBeGreaterThan(all.at(-1).share);
++    c.week = null;
++    startWeek(c);
++    expect(JSON.stringify(ranking(c))).toBe(before);
++  });
++
++  it('die Mannschaft wächst insgesamt gleich, die Fleißigen mehr als die anderen', () => {
++    const c = weeks(9), all = ranking(c).filter((r) => r.of >= TURNOUT.least), f = all.map((r) => turnoutGrowth(c, r.idx));
++    expect(ranking(c)[0].idx).toBe(all[0].idx); // ein Neuer mit „1 von 1“ steht nicht oben
++    expect(f[0]).toBeGreaterThan(1);
++    expect(f.at(-1)).toBeLessThan(1);
++    expect(Math.abs(f.reduce((s, x) => s + x, 0) / f.length - 1)).toBeLessThan(0.03);
++  });
++
++  it('ein Gespräch je Woche: danach fehlt er seltener oder ist beleidigt', () => {
++    let nods = 0, sulks = 0;
++    for (let seed = 1; seed <= 24; seed++) {
++      const c = weeks(3, seed), idx = ranking(c).at(-1).idx, before = missChance(c, idx);
++      expect(talkTo(c, idx)).toBeTruthy();
++      if (c.players[idx].trainTalk > 0) nods++, expect(missChance(c, idx)).toBeLessThan(before);
++      else sulks++, expect(c.players[idx].grumpy).toBeGreaterThan(0);
++      expect(talkTo(c, ranking(c)[0].idx)).toBeNull();
++    }
++    expect(nods).toBeGreaterThan(sulks);
++    expect(sulks).toBeGreaterThan(0);
++  });
++
++  it('Profis kommen immer, dort gibt es keine Liste; eine neue Saison zählt von vorn', () => {
++    const pro = createCareer({ seed: 5 });
++    moveTo(pro, ensureLeagues(pro)[11][3].id, 11);
++    startWeek(pro);
++    expect(pro.turnout).toBeUndefined();
++    const c = weeks(8);
++    c.round = c.fixtures.length;
++    c.week = null;
++    nextSeason(c);
++    expect(Object.values(c.players).some((r) => r.train?.of > 0)).toBe(false);
++  });
++
++  it('ausgeschaltet bleibt alles wie vorher', () => {
++    const run = (on) => {
++      TURNOUT.on = on;
++      const c = weeks(8);
++      const chat = JSON.stringify(c.week.chat);
++      TURNOUT.on = false;
++      return { c, chat };
++    };
++    const off = run(false), on = run(true);
++    expect(off.c.turnout).toBeUndefined();
++    expect(Object.values(off.c.players).some((r) => r.train)).toBe(false);
++    expect(on.chat).toBe(off.chat); // eigener Zufallsstrom
++    expect(turnoutGrowth(off.c, humanClub(off.c).squad[0])).toBe(1);
++  });
++
++  it('auf der Trainingsseite stehen die Namen und der Knopf', () => {
++    const c = weeks(5), h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++    h.career = c;
++    const html = h.tab_training(), last = ranking(c).at(-1);
++    expect(html).toContain('data-testid="turnout"');
++    expect(html).toContain(playerOf(c, last.idx).name);
++    expect(html).toContain(`data-action="turnoutTalk" data-value="${last.idx}"`);
++    TURNOUT.on = false;
++    expect(h.tab_training()).not.toContain('data-testid="turnout"');
++  });
++});
+-- 
+2.43.0
+

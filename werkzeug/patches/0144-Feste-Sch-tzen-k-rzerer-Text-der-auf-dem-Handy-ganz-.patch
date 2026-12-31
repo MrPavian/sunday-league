@@ -1,0 +1,31 @@
+From 818fec6d450546bdcdff8f5ba5dad32d14b32929 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:33:46 +0000
+Subject: [PATCH 144/146] =?UTF-8?q?Feste=20Sch=C3=BCtzen:=20k=C3=BCrzerer?=
+ =?UTF-8?q?=20Text,=20der=20auf=20dem=20Handy=20ganz=20zu=20lesen=20ist?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/ui/clubhouse/team.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index ee61dfa..bcc8e52 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -299,7 +299,7 @@ export const teamScreens = {
+     const men = club.squad.filter((idx) => this.p(idx).position !== 'gk');
+     const pick = (kind) => {
+       const cur = club.tactic?.takers?.[kind] ?? null;
+-      return `<label>${names[kind]}: <select data-taker="${kind}"><option value="">${tr('entscheidet die Mannschaft', 'the team decides')}</option>${men.map((idx) => `<option value="${idx}" ${idx === cur ? 'selected' : ''}>${esc(this.p(idx).name)}</option>`).join('')}</select></label>`;
++      return `<label>${names[kind]}: <select data-taker="${kind}"><option value="">${tr('die Mannschaft', 'the team')}</option>${men.map((idx) => `<option value="${idx}" ${idx === cur ? 'selected' : ''}>${esc(this.p(idx).name)}</option>`).join('')}</select></label>`;
+     };
+     return `<div class="plan-row takers" data-testid="takers"><small>${tr('Feste Schützen', 'Set-piece takers')}</small>${TAKER_KINDS.map(pick).join('')}</div>`;
+   },
+-- 
+2.43.0
+

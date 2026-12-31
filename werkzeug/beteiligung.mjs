@@ -1,0 +1,7 @@
+// Trainingsbeteiligung über ganze Saisons: Anteil je Beruf, Spanne, Faktor aufs Wachstum. node beteiligung.mjs <Repo> [Karrieren]
+globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} }; const [R, n = 12] = process.argv.slice(2), I = (f) => import(`${R}/src/career/${f}`);
+const { createCareer, startWeek } = await I('career.js'), { TURNOUT, ranking, turnoutGrowth } = await I('turnout.js'), { moveTo } = await I('clubchange.js'), { ensureLeagues } = await I('pyramid.js'); TURNOUT.on = true;
+for (const level of [1, 4, 7]) { const sh = [], fac = [], spread = [], mean = [], week = [];
+  for (let s = 1; s <= +n; s++) { const c = createCareer({ seed: s }); if (level > 1) moveTo(c, ensureLeagues(c)[level][3].id, level); for (let i = 0; i < c.fixtures.length; i++) { c.round = i; c.week = null; startWeek(c); if (c.turnout) week.push(c.turnout.came / c.turnout.of); } const all = ranking(c).filter((r) => r.of >= TURNOUT.least), f = all.map((r) => turnoutGrowth(c, r.idx)); sh.push(...all.map((r) => r.share)); fac.push(...f); spread.push(Math.max(...f) - Math.min(...f)); mean.push(f.reduce((a, b) => a + b, 0) / f.length); }
+  const q = (a, w) => { const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(b.length * w))].toFixed(2); };
+  console.log('Stufe', level, '· Anteil 10/50/90 %', q(sh, 0.1), q(sh, 0.5), q(sh, 0.9), '· je Woche da 10/50/90 %', q(week, 0.1), q(week, 0.5), q(week, 0.9), '· Faktor 10/50/90 %', q(fac, 0.1), q(fac, 0.5), q(fac, 0.9), '· Mittel', q(mean, 0.05), q(mean, 0.5), q(mean, 0.95)); }

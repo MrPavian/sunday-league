@@ -1,0 +1,147 @@
+From f56ef1f6d83671354d2fa05298f0d3db8e7dc999 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:30:06 +0000
+Subject: [PATCH 142/146] Ballannahme mit der Sohle in der Halle und auf hartem
+ Boden (aus)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Nur Darstellung, Schalter MOTION.sole. Anteil in der Halle 77 % nach
+Yiannaki u. a. 2020, draußen Spielwert, auf Rasen und Asche nie.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |  5 ++++-
+ src/render/MatchView.js      |  8 +++++++-
+ src/render/player/animate.js |  5 +++--
+ src/render/player/motion.js  |  3 ++-
+ src/render/player/stride.js  |  5 +++++
+ tests/duels27.test.js        | 13 +++++++++++++
+ 6 files changed, 34 insertions(+), 5 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 3d05d8f..bd6505e 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1192,7 +1192,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        holt seine Bahn in 0,25 s ein. Der Schuss klingt 0,09 s später: Mehr als 45 ms zu früher Ton fällt auf ([ITU-R BT.1359-1](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf)).
+        Zeiten, Weiten und Winkel: Spielwerte. Gemessen am gezeichneten Ball (Radius 20 cm; 52 flache Direktpässe, Rasenplatz / Großfeld): Fuß höchstens 5 cm am Ball 73 → 100 % / 53 → 97 %; der Schuh steckt dabei meist 6 bis 10 cm im Ball, weil die Beine mit dem echten Radius (11 cm) rechnen;
+        größter Gelenksprung je Bild (Mitte) 59 → 40° / 67 → 41°. Beim nächsten Ballkontakt sitzt der Ball in 9 von 10 Fällen wie bisher, außer ein
+-       Gegner geht sofort dazwischen. Offen: Annahme mit der Sohle, Mitnahme.
++       Gegner geht sofort dazwischen.
++       **Annahme mit der Sohle** (gebaut 2026-12-31, aus: `MOTION.sole`, `MatchView.js` SOLE; nur Darstellung, Entscheid offen): In der Halle 77 % der ruhigen Annahmen
++       von vorn ([Futsal-Nationalmannschaft, 1.279 Annahmen](https://pmc.ncbi.nlm.nih.gov/articles/PMC7249802)), auf Hinterhof und Parkplatz 40 % (Spielwert), auf Rasen nie.
++       Fuß höchstens 5 cm am Ball wie vorher (Halle 97 %, Hinterhof 83 %). Offen: Mitnahme.
+        **Ballführen** 2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.lead`, `render/player/lead.js`; nur Darstellung, Spiel bitgleich): der häufigste Ballkontakt,
+        470 bis 790 Berührungen je Spiel (gezählt). Bisher lief der Spieler neben dem Ball her, jetzt geht das Bein, das gerade nach vorn schwingt, zur
+        Berührung mit der Spitze an den Ball; auf dem ruhenden Ball steht die Sohle. Zeiten, Weiten, Winkel: Spielwerte. Gemessen am gezeichneten Ball
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index dafa49a..c9b16ed 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -112,6 +112,10 @@ const WALL_T = 0.6;
+ //   foot – flache Annahme (Ereignis touch, Ball unter CTRL_LOW, vorher von einem anderen gespielt): Fuß dem Ball entgegen (FOOT_T s).
+ export const BODY_SIM = { lean: true, leanK: 0.5, leanRate: 5, leanDz: 2, misc: true, foot: true }; // eingeschaltet (Nutzerentscheid 2026-12-16)
+ const MISC_T = 0.45;
++// Annahme mit der Sohle (MOTION.sole): share – Anteil je Platz: Halle 77 % (Futsal-Nationalmannschaft im Turnier, Yiannaki u. a. 2020,
++// https://pmc.ncbi.nlm.nih.gov/articles/PMC7249802), harte Böden draußen Spielwert, Rasen und Asche nie. Nur bis speed m/s Lauftempo und wenn der Ball
++// mindestens front m vor ihm ist (Spielwerte).
++const SOLE = { share: { halle: 0.77, hinterhof: 0.4, parkplatz: 0.4 }, speed: 2.5, front: 0.1 };
+ const RECV_T = 0.14, RECV_D = 0.55; // flache Annahme: Vorlauf (Spielwert) und Abstand des Balls bei der Berührung
+ const FOOT_T = 0.3;
+ const GRAV = 9.81;
+@@ -907,8 +911,10 @@ export class MatchView {
+       if (t < RECV_T) (want = 1 - Math.max(0, t) / RECV_T), (x += vx * Math.max(0, t)), (z += vz * Math.max(0, t));
+     }
+     if (p.state !== 'normal') want = 0;
+-    if (want > 0 && r.w <= 0) r.side = c ? c.side : kickFoot(p, b, m.footPref);
++    const fresh = want > 0 && r.w <= 0;
++    if (fresh) r.side = c ? c.side : kickFoot(p, b, m.footPref);
+     if (want > 0) (r.x = x * Math.cos(angle) - z * Math.sin(angle)), (r.z = x * Math.sin(angle) + z * Math.cos(angle));
++    if (fresh) r.sole = MOTION.sole && !c && r.z > SOLE.front && Math.hypot(p.vel.x, p.vel.z) < SOLE.speed && variation(p.id, match.time) < (SOLE.share[match.pitch.base ?? match.pitch.id] ?? 0);
+     r.w += Math.max(-dt / 0.12, Math.min(dt / 0.06, want - r.w));
+     if (r.w < 0.001) r.w = 0;
+     return r;
+diff --git a/src/render/player/animate.js b/src/render/player/animate.js
+index a3df649..23d325e 100644
+--- a/src/render/player/animate.js
++++ b/src/render/player/animate.js
+@@ -12,7 +12,7 @@ import { MOTION } from './motion.js';
+ import { releaseLayer, releaseLean } from './release.js';
+ import { RUNUP } from './runup.js';
+ import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_CARRY, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, PICK, pickDown, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
+-import { GUARD, leadBall, plantKick, reachFoot } from './stride.js';
++import { GUARD, leadBall, plantKick, reachFoot, soleFoot } from './stride.js';
+ import { shotStyle } from './style.js';
+ import { pressArm, savePose } from './save.js';
+ import { STRIKE } from './strike.js';
+@@ -286,7 +286,8 @@ function controlLayer(st) {
+   if (MOTION.touch && reach?.w > 0 && st.state === 'normal') {
+     // Innenseite des Fußes an den Ball, Oberkörper darüber, Blick zum Ball (MatchView receive).
+     const s = reach.side > 0 ? 'R' : 'L', w = reach.w;
+-    if (st.speed <= TAKE_RUN || !model.fp[s].on) reachFoot(model, s, reach.x, reach.z, w);
++    if (reach.sole) soleFoot(model, s, reach.x, reach.z, w);
++    else if (st.speed <= TAKE_RUN || !model.fp[s].on) reachFoot(model, s, reach.x, reach.z, w);
+     armTo(bn, 'L', -0.15, 0.55, -0.4, w);
+     armTo(bn, 'R', -0.15, 0.55, -0.4, w);
+     bn.spine.rotation.x += 0.12 * w;
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 46680f3..9fd7d77 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -26,8 +26,9 @@
+ //   hands – Torwart: Abschlag und Abwurf beginnen so früh, dass Fuß oder Hand den Ball im richtigen Moment freigibt, jeder auf seine Art (release.js).
+ //   alert – Torwart: Grundstellung, sobald ein Gegner in Schussweite am Ball ist, und kurzer Auftaktsprung beim Schuss (keeper.js ALERT, splitStep).
+ //   prelude – vor dem Anpfiff: Mannschaftskreis, Seitenwahl, dann laufen alle an ihre Plätze (render/prelude.js).
++//   sole – Halle und harter Boden: Wer langsam ist und den Ball von vorn bekommt, stoppt ihn oft mit der Sohle (SOLE).
+ //   strike – Pass und Schuss aus dem Spiel: sichtbar ausholen, der Fuß trifft den Ball, der Ball springt nicht mehr (strike.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, room: true, press: true, keeper: true, hands: true, alert: true, prelude: true };
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, room: true, press: true, keeper: true, hands: true, alert: true, prelude: true, sole: false };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/src/render/player/stride.js b/src/render/player/stride.js
+index 766a08a..a91c604 100644
+--- a/src/render/player/stride.js
++++ b/src/render/player/stride.js
+@@ -374,6 +374,11 @@ export function reachFoot(m, side, x, z, w) {
+   const tx = out * Math.max(SIDE_IN, Math.min(SIDE_OUT, (out * x) / sc - 0.07 * sn + 0.16 * cs)), tz = Math.max(-0.1, Math.min(FAR, z / sc - 0.07 * cs - 0.16 * sn));
+   footAt(m, side, tx, tz, out * OPEN, LIFT, w);
+ }
++// Annahme mit der Sohle (motion.js sole): Ballen vorn oben auf dem Ball.
++export function soleFoot(m, side, x, z, w) {
++  const out = Math.sign(m.rest[`upperLeg${side}`][0]), sc = m.group.scale.x || 1;
++  footAt(m, side, out * Math.max(SIDE_IN, Math.min(SIDE_OUT, (out * x) / sc)), Math.min(FAR, z / sc - 0.12), 0, (2 * BALL_VISUAL_RADIUS) / sc - 0.02, w);
++}
+ // Ballführen (lead.js): Fuß im Schwung an den Ball bzw. Sohle auf den ruhenden Ball (Ballen vorn oben auf dem Ball, Ferse etwas tiefer).
+ export function leadBall(m, R) {
+   const side = R.side > 0 ? 'R' : 'L', sc = m.group.scale.x || 1, hip = m.rest[`upperLeg${side}`][0];
+diff --git a/tests/duels27.test.js b/tests/duels27.test.js
+index 3b7df47..3473c1d 100644
+--- a/tests/duels27.test.js
++++ b/tests/duels27.test.js
+@@ -42,6 +42,19 @@ describe('Neue Bewegungen', () => {
+     expect([thighSide(m, 1), thighSide(m, -1)]).toEqual([1, -1]);
+   });
+ 
++  it('Annahme mit der Sohle: Der Fuß steht oben auf dem Ball, mit der Innenseite daneben', () => {
++    const at = (sole) => {
++      const m = createPlayerModel(look, kit);
++      for (let i = 0; i < 30; i++) animatePlayer(m, { ...base, reach: { side: 1, x: 0.15, z: 0.5, w: Math.min(1, i / 8), sole } });
++      m.group.updateMatrixWorld(true);
++      return m.bones.footR.getWorldPosition(m.bones.footR.position.clone());
++    };
++    const on = at(true), beside = at(false);
++    expect(on.y).toBeGreaterThan(0.36); // Ball 40 cm hoch gezeichnet
++    expect(beside.y).toBeLessThan(0.2);
++    expect(Math.abs(on.x - 0.15)).toBeLessThan(0.05);
++  });
++
+   it('Mauer springt hoch und dreht sich weg; Schuh binden geht in die Knie', () => {
+     const w = pose({ wallJump: 0.4 });
+     expect(w.m.hips.position.y).toBeGreaterThan(w.r.hips.position.y + 0.15);
+-- 
+2.43.0
+

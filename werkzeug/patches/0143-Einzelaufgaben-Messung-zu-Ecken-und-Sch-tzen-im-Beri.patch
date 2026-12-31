@@ -1,0 +1,66 @@
+From e818f549f61ee46a361fded12dc0d366128fceb3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:31:00 +0000
+Subject: [PATCH 143/146] =?UTF-8?q?Einzelaufgaben:=20Messung=20zu=20Ecken?=
+ =?UTF-8?q?=20und=20Sch=C3=BCtzen=20im=20Bericht,=20Wirkung=20im=20Taktik-?=
+ =?UTF-8?q?Blatt?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+200 Spielpaare je Platz: Ecken und feste Schützen ändern das Ergebnis nicht
+messbar; kurze Ecken führen öfter zum Schuss.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ docs/TAKTIK-KERN-35-AUFGABEN.md | 21 ++++++++++++++++++++-
+ src/sim/commands.js             |  3 +++
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/docs/TAKTIK-KERN-35-AUFGABEN.md b/docs/TAKTIK-KERN-35-AUFGABEN.md
+index 236862c..6426029 100644
+--- a/docs/TAKTIK-KERN-35-AUFGABEN.md
++++ b/docs/TAKTIK-KERN-35-AUFGABEN.md
+@@ -16,4 +16,23 @@ Ein erster Versuch mit der vorhandenen Schicht `READ_OPP` (Doku 24) taugte nicht
+ 
+ ## 2. Messung
+ 
+-(steht noch aus)
++KI gegen KI, je Platz 200 Spielpaare mit demselben Startwert, einmal mit und einmal ohne die Vorgabe für eine Mannschaft (2026-12-31).
++Tordifferenz mit Standardfehler.
++
++| Vorgabe | Großfeld | Rasenplatz (7) | Sportplatz (9) |
++|---|---|---|---|
++| Ecke erster Pfosten | +0,07 ± 0,10 | +0,15 ± 0,12 | +0,07 ± 0,12 |
++| Ecke langer Pfosten | +0,03 ± 0,11 | −0,03 ± 0,09 | −0,05 ± 0,11 |
++| Ecke kurz | 0,00 ± 0,11 | +0,01 ± 0,15 | +0,10 ± 0,14 |
++| Feste Schützen (der Beste) | −0,04 ± 0,10 | −0,07 ± 0,13 | −0,01 ± 0,12 |
++
++**Ecken:** Auf das Ergebnis wirkt keine Vorgabe messbar, die Verteilung der Tore bleibt gleich. Was nach der Ecke passiert, ändert sich:
++Kurz gespielt führt häufiger zum Schuss (Großfeld 12 → 16 %, Rasenplatz 34 → 44 %, Sportplatz 23 → 35 %) und auf den kleineren Plätzen häufiger zum Tor
++(7,4 → 12,4 % und 6,2 → 10,3 % der Ecken). Auf den langen Pfosten kommt seltener ein Schuss zustande (Rasenplatz 34 → 22 %, Sportplatz 23 → 18 %).
++
++**Schützen:** Ohne Wahl nimmt die Mannschaft den Besten schon selbst; wer denselben wählt, ändert nichts. Der Regler wirkt nur, wenn der Trainer
++jemand anderen will (Lauf, Torjägerkanone, Ersatz schonen).
++
++### Ihren Besten zustellen
++
++(wird noch gemessen)
+diff --git a/src/sim/commands.js b/src/sim/commands.js
+index 18ca9b7..2e62b18 100644
+--- a/src/sim/commands.js
++++ b/src/sim/commands.js
+@@ -78,6 +78,9 @@ export const ORDER_EFFECT = {
+   'tempo:schnell': { shots: 1 },
+   'risk:sicher': { against: -1, oppShots: -1, poss: 1 },
+   'risk:aggressiv': { shots: 1, poss: -1, tire: 1 },
++  'corner:near': {},
++  'corner:far': {},
++  'corner:short': {},
+ };
+ const EFFECT_LABELS = { goals: tr('Tore', 'Goals'), against: tr('Gegentore', 'Goals against'), shots: tr('Schüsse', 'Shots'), oppShots: tr('Schüsse Gegner', 'Shots against'), poss: tr('Ballbesitz', 'Possession'), tire: tr('Kraftverbrauch', 'Energy use') };
+ const EFFECT_GOOD = { goals: 1, against: -1, shots: 1, oppShots: -1, poss: 1, tire: -1 };
+-- 
+2.43.0
+
