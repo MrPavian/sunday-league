@@ -1,7 +1,7 @@
 # Taktik-Kern 36: Drei neue Spielweisen (ROADMAP 63)
 
 Nutzerentscheid 2026-12-21: Gegenpressing, Langer Ball auf den Zielspieler, Positionsspiel. Zielbild in Doku 01, Quellen in Doku 02
-(Abschnitte 3, 5, 6) und Doku 06. Schalter `NEW_STYLES` (`src/sim/newstyles.js`), aus = es gibt sie nicht, bitgleich wie vorher.
+(Abschnitte 3, 5, 6) und Doku 06. Schalter `NEW_STYLES` (`src/sim/newstyles.js`), an seit dem 2026-12-31 (Nutzer-OK), aus = es gibt sie nicht, bitgleich wie vorher.
 Nur auf dem Großfeld (11 gegen 11). Auf kleineren Plätzen gilt die nächstliegende alte Spielweise, und die Taktiktafel zeigt dort keine
 Knöpfe dafür. Die KI-Trainer benutzen sie zunächst nicht. Alle Zahlen sind Spielwerte, wo keine Quelle steht.
 

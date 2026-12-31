@@ -1001,11 +1001,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ✅ **Trainerbefehl „Über links/rechts“ repariert, 2026-12-27** (Großfeld, `src/sim/sidefocus.js` `SIDE_FOCUS`,
     `docs/TAKTIK-KERN-25-ANGRIFFSSEITE.md`, `tests/angriffsseite.test.js`): Der Befehl kostete 0,19 Tore je Spiel, jetzt schadet er nicht mehr
     und lenkt weiter 42 statt 19 % der Angriffe auf die Seite. Offen: Gegen eine schwache Gegnerseite ist noch kein Vorteil gesichert.
-    🟡 **Drei neue Spielweisen, 2026-12-31 gebaut, ausgeschaltet** (nur Großfeld, `src/sim/newstyles.js` `NEW_STYLES`,
+    ✅ **Drei neue Spielweisen, 2026-12-31 gebaut und eingeschaltet (Nutzer-OK)** (nur Großfeld, `src/sim/newstyles.js` `NEW_STYLES`,
     `tests/neuespielweisen.test.js`, `docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md`): Gegenpressing (3,1 statt 0,6 Mann jagen den Ball nach dem
     Verlust), Langer Ball (14 statt 7 lange Bälle, 75 % auf den Zielspieler), Positionsspiel (alle fünf Bahnen besetzt in 41 statt 16 % der
     Momente). Gegen die sieben alten in je 420 Spielen +0,12 (Positionsspiel), −0,11 (Langer Ball), +0,04 (Gegenpressing) Tore je Spiel.
-    KI-Trainer nutzen sie nicht. Entscheid offen.
+    KI-Trainer nutzen sie nicht.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
@@ -1090,7 +1090,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     (`career/teamtraining.js`), ein Stilwechsel kostet im Spiel nichts. Schalter aus, messen, Nutzerentscheid; Werte sind Spielwerte.
     Gebaut 2026-12-31 (`src/sim/drilled.js` Schalter `DRILL`, `src/career/playidea.js`, `docs/TAKTIK-KERN-34-SPIELIDEE.md`). Gemessen (1.200 Spiele): Eine ganz neue
     Spielweise kostet am Anfang 0,28 ± 0,07 Tore je Spiel, 2 bis 4 von 100 Pässen kommen weniger an. Bis zu
-    drei Spielideen lassen sich nebeneinander einstudieren, je mehr, desto weniger sitzt jede (100/85/70 %, Nutzerwunsch 2026-12-31). Entscheid offen.
+    drei Spielideen lassen sich nebeneinander einstudieren, je mehr, desto weniger sitzt jede (100/85/70 %, Nutzerwunsch 2026-12-31). ✅ Eingeschaltet (Nutzer-OK 2026-12-31).
 67. **Vorbereitung mit Testspielen** (M, Nutzerentscheid 2026-12-22; gehört zu 66): im Sommer Spiele ohne Punkte, um eine Spielweise
     oder Jugendspieler auszuprobieren. Heute kommen Testspiele nur in Texten vor.
     Gebaut 2026-12-31 (`src/career/friendlies.js` Schalter `FRIENDLY`, ebenda Abschnitt 4), ✅ eingeschaltet (Nutzer-OK 2026-12-31).
@@ -1410,8 +1410,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     zum Namen (Hafen → Werk, Ufer → Deich), im Pokal denselben wie in der Liga; am Vereinsheim steht sein Name. Ab der Oberliga keine Dorf-, Deich-
     und Schulplätze. Der eigene Platz und Testspiele bleiben, wie sie sind. Der Käfig nutzt die Maße des Hinterhofs, also keine neue Eichung.
     Zuordnung, Maße und Farben: Spielwerte. Je Seite ein Mesh mit Farben in den Ecken, Draw Calls nicht mehr als vorher.
-    Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. **Kunstrasen** 2026-12-31 gebaut, **aus** (Schalter `ARTIFICIAL`,
-    `career/kunstrasen.js`; Nutzerentscheid offen; anfangs fielen 0,57 ± 0,14 Tore weniger als auf Rasen, weil der Ball fast doppelt so weit rollte; mit dem
+    Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. **Kunstrasen** ✅ 2026-12-31 gebaut und eingeschaltet (Nutzer-OK; Schalter `ARTIFICIAL`,
+    `career/kunstrasen.js`; anfangs fielen 0,57 ± 0,14 Tore weniger als auf Rasen, weil der Ball fast doppelt so weit rollte; mit dem
     neuen Rollwert 0,00 ± 0,11, 408 Spielpaare): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
     Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt etwas weiter und verspringt kaum, keine Pfützen. Offen:
     Platz des eigenen Vereins wählbar. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).

@@ -12,7 +12,7 @@ Auftrag: Was die Mannschaft über Wochen übt, sitzt. Ein plötzlicher Wechsel d
 
 Wie viele Fehlpässe eine ungewohnte Spielweise mehr bringt, hat niemand gemessen. Die Stärke der Wirkung ist deshalb ein Spielwert.
 
-## 2. So ist es gebaut (Schalter `DRILL`, aus)
+## 2. So ist es gebaut (Schalter `DRILL`, an seit dem 2026-12-31, Nutzer-OK)
 
 - Jede Spielweise hat beim eigenen Verein einen Stand von 0 bis 1. Was am Anfang oder in einem alten Spielstand eingestellt ist, sitzt schon (1).
 - Eine neue Spielweise beginnt bei 0,3, „Ausgewogen“ bei 0,6. Mit dem üblichen Training sitzt sie nach etwa acht Wochen. Mehr Trainingstage und der
