@@ -220,6 +220,7 @@ export class BallView {
     let bx = b.pos.x + o.x * w;
     let bz = b.pos.z + o.z * w;
     let by = b.pos.y + o.y * w;
+    if (this.aside) this.at ? (this.aside.x = this.aside.z = 0) : ((bx += this.aside.x), (bz += this.aside.z)); // Platz für die Beine (player/lead.js)
     const c = this.carry;
     this.carryW += ((c.on ? 1 : 0) - this.carryW) * Math.min(1, dt * (c.on ? 40 : 14));
     if (this.carryW > 0.002) {

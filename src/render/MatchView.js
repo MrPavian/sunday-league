@@ -17,7 +17,7 @@ import { startStrike, stepStrike } from './player/strike.js';
 import { browHeight, newHeader, planHeader } from './player/header.js';
 import { MOTION } from './player/motion.js';
 import { dropBall, kickAnimAt, kickPrepAt, KICKS, planRelease } from './player/release.js';
-import { newLead, stepLead } from './player/lead.js';
+import { LEAD, newLead, newRoom, stepLead, stepRoom } from './player/lead.js';
 import { ALERT, SPLIT_T, splitStep } from './player/keeper.js';
 import { newSave, planSave } from './player/save.js';
 import { DRIVE } from './player/drive.js';
@@ -269,6 +269,8 @@ export class MatchView {
     // Ball 2.0: Modell, Drehung, Schatten, Akzente (BallView.js).
     this.ballView = new BallView(this.root, scene, this.effects);
     this.ball = this.ballView.mesh;
+    this.room = newRoom();
+    this.roomFor = null; // wer den Ball gerade führt (player/lead.js)
     this.spacing = new Spacing();
     this.ballBlob = (x, z, size, density) => this.blob(null, x, z, size, density);
 
@@ -915,8 +917,10 @@ export class MatchView {
   leading(p, m, match, angle, dt) {
     const b = match.ball, c = Math.cos(angle), n = Math.sin(angle), x = b.pos.x - p.pos.x, z = b.pos.z - p.pos.z, vx = b.vel.x - p.vel.x, vz = b.vel.z - p.vel.z;
     const own = b.lastTouch === p.id && b.lastAction === 'dribble' && !b.holder && b.pos.y < 0.35 && p.role !== 'gk' && p.state === 'normal' && !(m.reach?.w > 0) && !(m.kickPrep > 0) && !(p.kickAnim > 0) && !m.strike && !m.misc && x * x + z * z < 1.5;
+    const speed = Math.hypot(p.vel.x, p.vel.z), room = MOTION.room && own && speed > LEAD.run;
+    if (room) this.roomFor = { x: x * c - z * n, z: x * n + z * c, angle };
     if (!own && !m.lead) return null;
-    return stepLead((m.lead ??= newLead()), { own, cool: p.kickCooldown, x: x * c - z * n, z: x * n + z * c, vx: vx * c - vz * n, vz: vx * n + vz * c, speed: Math.hypot(p.vel.x, p.vel.z), phase: m.phase ?? 0 }, dt);
+    return stepLead((m.lead ??= newLead()), { own, room: room ? this.room : null, cool: p.kickCooldown, x: x * c - z * n, z: x * n + z * c, vx: vx * c - vz * n, vz: vx * n + vz * c, speed, phase: m.phase ?? 0 }, dt);
   }
 
   // Ausholen: Die Simulation plant Schuss oder Pass (p.pending) und der Spieler ist am Ball –
@@ -1710,6 +1714,8 @@ export class MatchView {
     this.prevBall.x = match.ball.pos.x;
     this.prevBall.y = match.ball.pos.y;
     this.prevBall.z = match.ball.pos.z;
+    this.ballView.aside = MOTION.room ? stepRoom(this.room, this.roomFor, this.roomFor?.angle, dt) : null;
+    this.roomFor = null;
     this.ballView.sync(this.hands.roll(match, dt), dt, this.ballBlob);
     this.endBlobs();
     this.weather.update(match, dt);
