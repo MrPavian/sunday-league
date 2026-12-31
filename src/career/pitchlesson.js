@@ -8,7 +8,7 @@ import { PITCHES } from '../sim/pitch.js';
 import { STYLES, stylesFor } from '../sim/tactics.js';
 import { LEAGUES } from './clubs.js';
 
-export const PITCH_LESSON = { on: false };
+export const PITCH_LESSON = { on: true };
 
 const FREE_LEAGUE = 5; // Freizeitliga ohne festes Format: 4 oder 5 gegen 5 je nach Platz (pitch.js)
 const formatOf = (level) => LEAGUES[level]?.format ?? FREE_LEAGUE;

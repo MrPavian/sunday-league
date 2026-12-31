@@ -6,7 +6,7 @@
 // Beides Spielwerte.
 import { STYLES } from './tactics.js';
 
-export const DRILL = { on: false, pull: 0.5, err: 0.3 };
+export const DRILL = { on: true, pull: 0.5, err: 0.3 };
 
 export function drilled(m, team, base) {
   const known = DRILL.on ? m.teams?.[team]?.drill?.[m.plan?.[team]?.style] ?? 1 : 1;

@@ -97,7 +97,7 @@ export const STYLE_IDS = Object.keys(STYLES);
 
 // Spielweisen, die ein Platz nicht hergibt (ROADMAP 75 c, gemessen in docs/TAKTIK-KERN-33-JE-PLATZ.md): Zwischen Mauern gibt es keine Flügel,
 // Flügelspiel verliert dort 0,35 (Hinterhof) und 0,22 Tore je Spiel (Halle). Wer es eingestellt hat, spielt dort Ausgewogen.
-export const STYLE_SITES = { on: false, without: { hinterhof: ['fluegel'], halle: ['fluegel'] } };
+export const STYLE_SITES = { on: true, without: { hinterhof: ['fluegel'], halle: ['fluegel'] } };
 export const stylesFor = (pitch) => STYLE_IDS.filter((id) => !(STYLE_SITES.on && STYLE_SITES.without[pitch?.base ?? pitch?.id]?.includes(id)));
 export const styleOn = (style, pitch) => (stylesFor(pitch).includes(style) ? style : 'ausgewogen');
 

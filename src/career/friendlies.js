@@ -20,7 +20,7 @@ import { membersOf } from './pyramid.js';
 import { summerCupRunning } from './tournament.js';
 import { applyWeather } from './weather.js';
 
-export const FRIENDLY = { on: false, young: 2 }; // young: so viele Wochen Reife bringt ein Spiel mit der Ersten
+export const FRIENDLY = { on: true, young: 2 }; // young: so viele Wochen Reife bringt ein Spiel mit der Ersten
 
 const fresh = () => ({ apps: 0, goals: 0, assists: 0, gradeSum: 0, graded: 0, injuryWeeks: 0 });
 const rngFor = (c, salt) => createRng((c.seed * 263 + c.season * 577 + salt * 7919) >>> 0);

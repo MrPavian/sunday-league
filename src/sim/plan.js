@@ -39,7 +39,7 @@ export const NEUTRAL = { focus: 0, channel: null, through: 0, risk: 0, tempo: 1,
 //   guard:mann     – Mann gegen Mann auf dem ganzen Platz (manmark.js), einer sichert ab; kostet Kraft wie „Hoch pressen“ (tire)
 //   shape:torwart  – der Torwart spielt bei Ballbesitz mit und steht als Anspielstation an der Mittellinie (ai/keeper.js)
 // Werte ohne Quelle: Spielwerte.
-export const SMALL_ORDERS = { on: false, maxFormat: 5, shoot: 3, rate: 0.85, tire: 1.18, only: ['route:bande', 'route:distanz', 'guard:mann', 'shape:torwart'] };
+export const SMALL_ORDERS = { on: true, maxFormat: 5, shoot: 3, rate: 0.85, tire: 1.18, only: ['route:bande', 'route:distanz', 'guard:mann', 'shape:torwart'] };
 
 // Befehlsgruppen – je Gruppe gilt höchstens ein Befehl, Gruppen lassen sich kombinieren.
 // Wirkung: Funktion (aktuelle Werte → Änderungen). Echte Stellgrößen, keine Torbonusse.
