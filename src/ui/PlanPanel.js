@@ -3,6 +3,7 @@ import { applySimple, GROUP_LABELS, orderEffect, orderEffectText, ORDERS, packLi
 import { activeShouts, shout, SHOUTS } from '../sim/coach.js';
 import { execution, ORDER_GROUPS, orderFits, orderOf, planTarget, setOrder, setStyle, setSystem } from '../sim/plan.js';
 import { STYLES, stylesFor, systemsFor } from '../sim/tactics.js';
+import { pctText } from '../career/playidea.js';
 import { applyTactic, cancelSwitch, whenLabel } from '../sim/switches.js';
 import { button, esc, haptic, kbd, sign } from './ds.js';
 import { setCoachLevel } from './prefs.js';
@@ -150,7 +151,8 @@ export class PlanPanel {
     }).join('');
     const system = m.plan?.[team]?.system;
     const systems = Object.entries(systemsFor(m.pitch.format)).map(([id, s]) => `<button data-action="system" data-value="${id}" aria-pressed="${system === id}" class="${system === id ? 'active' : ''}">${s.label}</button>`).join('');
-    const styles = stylesFor(m.pitch).map((id) => [id, STYLES[id]]).map(([id, s]) => `<button data-action="style" data-value="${id}" aria-pressed="${style === id}" class="${style === id ? 'active' : ''}" title="${esc(s.desc)}">${s.label}</button>`).join('');
+    const drill = m.teams?.[team]?.drill; // wie gut jede Spielweise sitzt (career/playidea.js)
+    const styles = stylesFor(m.pitch).map((id) => [id, STYLES[id]]).map(([id, s]) => `<button data-action="style" data-value="${id}" aria-pressed="${style === id}" class="${style === id ? 'active' : ''}" title="${esc(s.desc)}">${s.label}${drill?.[id] < 1 ? ` <small>${pctText(drill[id])}</small>` : ''}</button>`).join('');
     this.root.querySelector('.tp-controls').innerHTML = `
       <p class="ui-section-title">${tr('Aktiv', 'Active')}</p>
       <div class="ui-chips">${active.length ? active.map((a) => `<span class="ui-chip">${a}</span>`).join('') : `<span class="ui-chip plain">${tr('nur der Grundstil', 'base style only')} · ${STYLES[style].label}</span>`}</div>

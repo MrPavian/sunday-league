@@ -17,10 +17,22 @@ Wie viele Fehlpässe eine ungewohnte Spielweise mehr bringt, hat niemand gemesse
 - Jede Spielweise hat beim eigenen Verein einen Stand von 0 bis 1. Was am Anfang oder in einem alten Spielstand eingestellt ist, sitzt schon (1).
 - Eine neue Spielweise beginnt bei 0,3, „Ausgewogen“ bei 0,6. Mit dem üblichen Training sitzt sie nach etwa acht Wochen. Mehr Trainingstage und der
   neue Schwerpunkt „Spielidee“ (anderthalbmal so schnell, dafür 10 % weniger Entwicklung) gehen schneller, die Sommerpause zählt wie vier Wochen.
-- Was nicht mehr gespielt wird, verblasst langsam.
+- Was nicht mehr geübt wird, verblasst langsam.
+- **Bis zu drei Spielideen nebeneinander** (Nutzerwunsch 2026-12-31): Auf der Trainingsseite lassen sich zur eingestellten Spielweise bis zu zwei
+  weitere einstudieren. Je mehr es sind, desto weniger sitzt jede einzelne, und jede wächst langsamer:
+
+  | Spielideen | jede sitzt höchstens zu | Zuwachs je Woche und Spielidee | Kosten je Spiel gegenüber 100 % (hergeleitet aus Abschnitt 3, linear) |
+  |---|---|---|---|
+  | 1 | 100 % | 100 % | keine |
+  | 2 | 85 % | 70 % | rund 0,06 Tore |
+  | 3 | 70 % | 50 % | rund 0,12 Tore |
+
+  Dafür kostet ein Wechsel zwischen ihnen nichts; eine ungeübte Spielweise (30 %) kostet 0,28 Tore. Eine Quelle zur Größe wurde nicht gefunden, die
+  Zahlen sind Spielwerte. Kommt eine weitere Idee dazu, sinken die alten nach und nach auf die neue Grenze. Mit nur einer Idee bleibt alles wie bisher.
 - Im Spiel (`sim/drilled.js`): Die Werte der Spielweise liegen näher an „Ausgewogen“, und die Pässe streuen mehr. Beides nur beim eigenen Verein;
   Gegner beherrschen ihre feste Spielweise.
-- Anzeige: Taktiktafel („Zu 45 % eingespielt … noch etwa 5 Trainingswochen“), eine Nachricht in der Gruppe, wenn sie sitzt.
+- Anzeige: Taktiktafel („Zu 45 % eingespielt … noch etwa 5 Trainingswochen“), Trainingsseite (Stand jeder Spielweise), Spielplan-Tafel im Spiel (Stand
+  am Knopf), eine Nachricht in der Gruppe, wenn eine sitzt.
 - Tests: `tests/spielidee.test.js`.
 
 ## 3. Messung
