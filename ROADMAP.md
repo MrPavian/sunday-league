@@ -1097,7 +1097,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 68. **Einzelaufgaben und Standards** (M, Nutzerentscheid 2026-12-22): wenige klare Entscheidungen – einen Gegenspieler zustellen
     („Nimm ihren Zehner raus“), feste Schützen, zwei bis drei einstudierte Ecken. Heute bestimmt die Simulation Schützen und
     Eckenvariante selbst. Kein Regler je Spieler.
-    Gebaut 2026-12-31 (`src/sim/tasks.js` Schalter `TASKS`, `docs/TAKTIK-KERN-35-AUFGABEN.md`), wird gemessen.
+    Gebaut 2026-12-31 (`src/sim/tasks.js` Schalter `TASKS`, `docs/TAKTIK-KERN-35-AUFGABEN.md`), gemessen: neutral für das Ergebnis,
+    kurze Ecken führen öfter zum Schuss. Zugestellt wird ihr stärkster Stürmer; einem Mittelfeldspieler nachzulaufen kostete Gegentore. Entscheid offen.
 70. **Bewegungen überarbeiten** (XL, Nutzerwunsch 2026-12-23): alle Bewegungen und Bewegungsmuster der 3D-Figuren natürlich und
     realistisch. Schritte: (a) alles Vorhandene durchsehen und messen (Laufzyklus, Antritt, Bremsen, Richtungswechsel, Schuss, Pass,
     Annahme, Dribbling, Kopfball, Zweikampf, Grätsche, Sturz und Aufstehen, Torwart, Jubel, Gesten, Schiri, Trainer) – mit Bildfolgen

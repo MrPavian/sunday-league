@@ -78,6 +78,7 @@ export const ORDER_EFFECT = {
   'tempo:schnell': { shots: 1 },
   'risk:sicher': { against: -1, oppShots: -1, poss: 1 },
   'risk:aggressiv': { shots: 1, poss: -1, tire: 1 },
+  'watch:star': {},
   'corner:near': {},
   'corner:far': {},
   'corner:short': {},

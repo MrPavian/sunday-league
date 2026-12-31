@@ -7,7 +7,7 @@ Vorgaben (Doku 33). Kein Regler je Spieler, nur wenige klare Entscheidungen. All
 
 | Teil | Wo | Was passiert |
 |---|---|---|
-| Ihren Besten zustellen (`watch:star`) | Spielplan, auch während des Spiels | Unser bester Zweikämpfer mit Tempo aus Abwehr oder Mittelfeld nimmt ihren stärksten Mann in Mittelfeld oder Sturm, 1,2 m torseitig, das ganze Spiel. Fällt er aus, übernimmt der nächste. |
+| Stürmer zustellen (`watch:star`) | Spielplan, auch während des Spiels | Unser Verteidiger mit dem besten Zweikampf und Tempo nimmt ihren stärksten Stürmer, 1,2 m torseitig, das ganze Spiel. Fällt er aus, übernimmt der nächste. |
 | Einstudierte Ecke (`corner:near/far/short`) | Spielplan, auch während des Spiels | Drei von vier Ecken gehen auf den ersten Pfosten, den langen Pfosten oder kurz; die übrigen entscheidet der Schütze wie bisher. |
 | Feste Schützen (`club.tactic.takers`) | Taktiktafel im Vereinsheim | Elfmeter, Freistöße in Tornähe, Ecken. Steht der Gewählte nicht auf dem Platz oder liegt er am Boden, entscheidet die Mannschaft wie bisher: beim Elfmeter der Beste, sonst der Nächste. |
 
@@ -33,6 +33,22 @@ Kurz gespielt führt häufiger zum Schuss (Großfeld 12 → 16 %, Rasenplatz 34 
 **Schützen:** Ohne Wahl nimmt die Mannschaft den Besten schon selbst; wer denselben wählt, ändert nichts. Der Regler wirkt nur, wenn der Trainer
 jemand anderen will (Lauf, Torjägerkanone, Ersatz schonen).
 
-### Ihren Besten zustellen
+### Stürmer zustellen
 
-(wird noch gemessen)
+Sechs Fassungen, je Platz 120 bis 200 Spielpaare. Tordifferenz mit Standardfehler:
+
+| Fassung | Großfeld | Rasenplatz (7) | Sportplatz (9) |
+|---|---|---|---|
+| Ihr Bester aus Mittelfeld oder Sturm, unser bester Zweikämpfer (erster Bau) | −0,02 ± 0,15 | −0,14 ± 0,16 | −0,27 ± 0,18 |
+| Dazu passt der Bewacher zur Rolle (120 Paare) | −0,07 ± 0,19 | −0,05 ± 0,20 | +0,06 ± 0,24 |
+| Erster Bau, aber nur in der eigenen Hälfte | −0,20 ± 0,13 | −0,13 ± 0,16 | −0,05 ± 0,16 |
+| Beides zusammen | −0,26 ± 0,13 | +0,09 ± 0,16 | +0,03 ± 0,18 |
+| Mittelfeldspieler erst nahe am eigenen Tor | +0,08 ± 0,13 | −0,02 ± 0,15 | −0,23 ± 0,17 |
+| **Nur Stürmer, Verteidiger zuerst (gebaut)** | +0,01 ± 0,13 | +0,04 ± 0,16 | −0,12 ± 0,18 |
+
+**Ursache:** Einen Stürmer zu begleiten schadet nicht, einem Mittelfeldspieler nachzulaufen schon, vermutlich weil der Bewacher dann seinen Raum
+verlässt. Auf dem Großfeld kosteten drei der ersten vier Fassungen gesichert 0,22 bis 0,24 Gegentore je Spiel, die gebaute nicht (+0,08 ± 0,09).
+
+**Ergebnis der gebauten Fassung:** Kein messbarer Einfluss auf Sieg oder Niederlage, die Verteilung der Tore bleibt (Großfeld 0–1 Tore 31 → 28 %, fünf und
+mehr 7 → 10 %; Rasenplatz 14 → 16 und 27 → 30 %; Sportplatz 11 → 10 und 34 → 33 %). Der Gegner schießt auf dem Rasenplatz seltener (−1,5 ± 0,3 je Spiel),
+auf dem Sportplatz öfter (+1,1 ± 0,4), ohne dass mehr Tore fallen.
