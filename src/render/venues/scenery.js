@@ -180,7 +180,7 @@ const TILE = {
   },
   zeche: (b, rng, x, z, i) => {
     if (i % 4 === 1) return headframe(b, x - 2, z);
-    house(b, rng, x, z, { wall: 0x8a4a3a, roof: 0x3a3a40 });
+    house(b, rng, x, z, { wall: 0x8a4a3a, roof: 0x565659 });
     b.box(7.5, 0.9, 0.2, 0x8a8a84, x, z + 4.6);
   },
   bahn: (b, rng, x, z, i) => {
