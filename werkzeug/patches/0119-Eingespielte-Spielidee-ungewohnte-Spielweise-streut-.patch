@@ -1,0 +1,60 @@
+From 483c8569c5dcf401e18b720a9b5ee8038e974315 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:28:08 +0000
+Subject: [PATCH 119/120] =?UTF-8?q?Eingespielte=20Spielidee:=20ungewohnte?=
+ =?UTF-8?q?=20Spielweise=20streut=20die=20P=C3=A4sse=20sp=C3=BCrbar=20(err?=
+ =?UTF-8?q?=200,3=20=E2=86=92=201),=20Messung=20in=20Doku=2034?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ docs/TAKTIK-KERN-34-SPIELIDEE.md | 16 +++++++++++++++-
+ src/sim/drilled.js               |  2 +-
+ 2 files changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/docs/TAKTIK-KERN-34-SPIELIDEE.md b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+index d891113..746eb1c 100644
+--- a/docs/TAKTIK-KERN-34-SPIELIDEE.md
++++ b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+@@ -25,7 +25,21 @@ Wie viele Fehlpässe eine ungewohnte Spielweise mehr bringt, hat niemand gemesse
+ 
+ ## 3. Messung
+ 
+-(läuft)
++Beide Mannschaften spielen dieselbe Spielweise, eine beherrscht sie nur zu 30 %. Dieselben Startwerte mit und ohne.
++
++**Erste Fassung** (`err` 0,3): 1.200 Spiele (Park, Rasenplatz, Großfeld; Kurzpassspiel und Hohes Pressing) – Tordifferenz −0,05 ± 0,07, die Pässe
++kommen höchstens einen Prozentpunkt seltener an. Man merkt nichts, obwohl die Taktiktafel mehr Fehlpässe ankündigt.
++
++**Regler** (Kurzpassspiel zu 30 %, 40 Spiele Rasenplatz und 20 Großfeld je Wert):
++
++| `err` | Pässe an, Rasenplatz (sonst 64 %) | Pässe an, Großfeld (sonst 70 %) | Tordifferenz Rasenplatz / Großfeld |
++|---|---|---|---|
++| 0,3 | 63 % | 70 % | +0,42 ± 0,48 / +0,05 ± 0,47 |
++| **1 (gewählt)** | **61 %** | **68 %** | **−0,30 ± 0,45 / −0,50 ± 0,44** |
++| 2 | 58 % | 64 % | −0,57 ± 0,41 / −0,65 ± 0,38 |
++
++Gewählt ist 1: Man merkt den Wechsel in den ersten Wochen, aber er entscheidet kein Spiel allein. Eine Quelle für die Stärke gibt es nicht, der Wert
++bleibt ein Spielwert. Bestätigung mit 1.200 Spielen: läuft.
+ 
+ ## 4. Testspiele vor der Saison (ROADMAP 67, Schalter `FRIENDLY` in `src/career/friendlies.js`, aus)
+ 
+diff --git a/src/sim/drilled.js b/src/sim/drilled.js
+index 834a55e..e8eac73 100644
+--- a/src/sim/drilled.js
++++ b/src/sim/drilled.js
+@@ -6,7 +6,7 @@
+ // Beides Spielwerte.
+ import { STYLES } from './tactics.js';
+ 
+-export const DRILL = { on: true, pull: 0.5, err: 0.3 };
++export const DRILL = { on: true, pull: 0.5, err: 1 };
+ 
+ export function drilled(m, team, base) {
+   const known = DRILL.on ? m.teams?.[team]?.drill?.[m.plan?.[team]?.style] ?? 1 : 1;
+-- 
+2.43.0
+

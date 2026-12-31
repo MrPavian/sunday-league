@@ -1,0 +1,10 @@
+// Belegte Bahnen bei eigenem Ball in der gegnerischen Hälfte: node bahnen63.mjs <Repo> <Spielweise> <Spiele>
+const [repo, style, n] = process.argv.slice(2);
+const { createMatch, stepMatch, matchDuration } = await import(repo + '/src/sim/match.js'), { PITCHES } = await import(repo + '/src/sim/pitch.js'), { setStyle } = await import(repo + '/src/sim/plan.js'), { attackDir } = await import(repo + '/src/sim/players.js'), { NEW_STYLES, laneZ } = await import(repo + '/src/sim/newstyles.js'); NEW_STYLES.on = true;
+const pitch = PITCHES.grossfeld; let k = 0, lanes = 0, five = 0, wide = 0, close = 0, off = 0, offN = 0, ahead = 0;
+for (let g = 0; g < +n; g++) { const m = createMatch({ seed: 700 + g, pitch, human: false, duration: matchDuration(pitch) }); setStyle(m, 0, style); let i = 0, since = 0;
+  while (m.phase !== 'ended') { stepMatch(m, undefined, 1 / 60); m.events.length = 0; const s = attackDir(m, 0); const mine = m.phase === 'play' && m.lastTouchTeam === 0 && m.ball.pos.x * s > 0; since = mine ? since + 1 : 0; if (++i % 30 || since < 180) continue;
+    const men = m.players.filter((p) => p.team === 0 && p.role !== 'gk' && p.pos.x * s > m.ball.pos.x * s - 25), L = new Set(men.map((p) => Math.min(4, Math.floor(((p.pos.z / pitch.halfWidth + 1) / 2) * 5)))); k++; lanes += L.size; five += L.size === 5; const z = men.map((p) => p.pos.z); wide += Math.max(...z) - Math.min(...z);
+    let c = 0; for (const p of men) if (men.some((q) => q !== p && Math.hypot(q.pos.x - p.pos.x, q.pos.z - p.pos.z) < 6)) c++; close += c / men.length; ahead += men.filter((p) => p.pos.x * s > m.ball.pos.x * s + 2).length;
+    for (const p of men) { const lz = laneZ(m, p); if (lz != null) { off += Math.abs(p.pos.z - lz); offN++; } } } }
+console.log(style, 'Momente', k, '| belegte Bahnen', (lanes / k).toFixed(2), '| alle fünf', (100 * five / k).toFixed(0) + ' %', '| Breite', (wide / k).toFixed(1), 'm | enger als 6 m am Mitspieler', (100 * close / k).toFixed(0) + ' %', '| vor dem Ball', (ahead / k).toFixed(1), offN ? `| Abstand zur eigenen Bahn ${(off / offN).toFixed(1)} m` : '');

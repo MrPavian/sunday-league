@@ -1,7 +1,7 @@
 From d9898bb57a099e88b43fa96cba2fa53d7cc7ddd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 12:51:51 +0000
-Subject: [PATCH 109/110] Drei neue Spielweisen gebaut, Schalter aus:
+Subject: [PATCH 109/120] Drei neue Spielweisen gebaut, Schalter aus:
  Gegenpressing, Langer Ball, Positionsspiel (ROADMAP 63)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

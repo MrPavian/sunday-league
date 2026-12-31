@@ -1,0 +1,45 @@
+From badc7dade9ab5b9eaf5c5634b6413e66dd6fadaa Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:13:25 +0000
+Subject: [PATCH 117/120] =?UTF-8?q?Test=20Spielweisen=20je=20Platz:=20z?=
+ =?UTF-8?q?=C3=A4hlt=20die=20sieben=20alten=20Spielweisen,=20die=20neuen?=
+ =?UTF-8?q?=20sind=20in=20diesem=20Fall=20aus?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ tests/taktikplatz.test.js | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/tests/taktikplatz.test.js b/tests/taktikplatz.test.js
+index c9fb55a..222d84f 100644
+--- a/tests/taktikplatz.test.js
++++ b/tests/taktikplatz.test.js
+@@ -3,17 +3,19 @@ import { afterEach, describe, expect, it } from 'vitest';
+ import { createCareer, humanClub, startWeek } from '../src/career/career.js';
+ import { scoutReport } from '../src/career/opponentscout.js';
+ import { createMatch } from '../src/sim/match.js';
++import { NEW_STYLES } from '../src/sim/newstyles.js';
+ import { PITCHES } from '../src/sim/pitch.js';
+ import { setStyle } from '../src/sim/plan.js';
+ import { STYLE_IDS, STYLES, STYLE_SITES, styleOn, stylesFor } from '../src/sim/tactics.js';
+ import { Clubhouse } from '../src/ui/Clubhouse.js';
+ 
+-const was = STYLE_SITES.on;
+-afterEach(() => (STYLE_SITES.on = was));
++const was = STYLE_SITES.on, wasNew = NEW_STYLES.on;
++afterEach(() => ((STYLE_SITES.on = was), (NEW_STYLES.on = wasNew)));
+ const CLOSED = ['hinterhof', 'halle'];
+ 
+ describe('Spielweisen je Platz', () => {
+   it('Flügelspiel fehlt nur im Hinterhof und in der Halle; aus: überall alles', () => {
++    NEW_STYLES.on = false; // hier nur die sieben alten; die drei neuen prüft neuespielweisen.test.js
+     STYLE_SITES.on = true;
+     for (const [id, pitch] of Object.entries(PITCHES)) expect(stylesFor(pitch), id).toEqual(STYLE_IDS.filter((s) => s !== 'fluegel' || !CLOSED.includes(pitch.base ?? pitch.id)));
+     expect([styleOn('fluegel', PITCHES.halle), styleOn('konter', PITCHES.halle), styleOn('fluegel', undefined)]).toEqual(['ausgewogen', 'konter', 'fluegel']);
+-- 
+2.43.0
+

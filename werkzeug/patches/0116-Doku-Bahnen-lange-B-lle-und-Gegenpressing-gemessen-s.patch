@@ -1,0 +1,45 @@
+From 943cfed0d7f5b2208e853bd6b04e24c6a1467bd6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:07:13 +0000
+Subject: [PATCH 116/120] =?UTF-8?q?Doku:=20Bahnen,=20lange=20B=C3=A4lle=20?=
+ =?UTF-8?q?und=20Gegenpressing=20gemessen=20[skip=20ci]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md b/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
+index 70a2b7c..80813eb 100644
+--- a/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
++++ b/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
+@@ -21,4 +21,21 @@ gewinnt dort, Gegenpressing leidet bei Hitze.
+ 
+ ## 2. Messung
+ 
+-(läuft)
++**Bahnen im Positionsspiel** (je 5 Spiele Großfeld, eigener Ball seit 3 s in der gegnerischen Hälfte; Spieler ab 25 m hinter dem Ball):
++
++| | belegte Bahnen | alle fünf besetzt | enger als 6 m am Mitspieler |
++|---|---|---|---|
++| Ausgewogen | 3,98 | 15 % | 33 % |
++| Kurzpassspiel | 3,91 | 16 % | 37 % |
++| Positionsspiel, erste Fassung | 4,03 | 26 % | 30 % |
++| Positionsspiel, `keep` 0,15 | 4,15 | 32 % | 28 % |
++| **Positionsspiel, `keep` 0,4 (gebaut)** | **4,28** | **41 %** | **26 %** |
++
++In der ersten Fassung zog das Freilaufen die Spieler wieder aus ihrer Bahn. Jetzt kommen sie dem Ball in ihrer Bahn entgegen.
++
++**Langer Ball** (je 4 Spiele): 14,0 statt 7,3 lange Bälle je Spiel bei Ausgewogen, davon 75 % auf den Zielspieler.
++
++**Gegenpressing** (6 Spiele): 3 s nach dem Ballverlust sind 3,6 Mann auf den Ball oder in die Passwege geschickt, bei Ausgewogen 0,6. Im Umkreis von
++8 m um den Ball stehen 2,2 statt 1,5 eigene Feldspieler.
++
++**Stärke gegen die sieben alten Spielweisen:** läuft (420 Spiele je neue Spielweise).
+-- 
+2.43.0
+

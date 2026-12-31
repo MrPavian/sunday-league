@@ -1,0 +1,74 @@
+From ab0216d32aa7412234e676e5eccccd3693bad588 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:00:29 +0000
+Subject: [PATCH 111/120] =?UTF-8?q?Testspiele:=20Gastvereine=20auch=20ab?=
+ =?UTF-8?q?=20der=20zweiten=20Saison,=20vorher=20st=C3=BCrzte=20die=20Star?=
+ =?UTF-8?q?tseite=20ab?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/friendlies.js |  7 ++++++-
+ tests/testspiele.test.js | 27 +++++++++++++++++++++++++++
+ 2 files changed, 33 insertions(+), 1 deletion(-)
+
+diff --git a/src/career/friendlies.js b/src/career/friendlies.js
+index 654c8ce..aa98f29 100644
+--- a/src/career/friendlies.js
++++ b/src/career/friendlies.js
+@@ -65,7 +65,12 @@ function cleanup(c) {
+ }
+ export const startWeek = (c) => void (FRIENDLY.on && open(c) && friendlyGames(c));
+ export const finishRound = cleanup;
+-export const nextSeason = cleanup;
++// Der Haken läuft nach dem ersten startWeek der neuen Saison: Gäste neu ziehen, falls sich dazwischen Liga oder Verein geändert haben.
++export const nextSeason = (c) => {
++  cleanup(c);
++  if (c.friendlies) c.friendlies.key = null;
++  startWeek(c);
++};
+ 
+ // Unsere Elf: wie eingestellt, dazu die Mittrainierenden aus der A-Jugend auf ihrer Position (nie zwei auf demselben Platz).
+ function ownLineup(c, club, format, availability, young) {
+diff --git a/tests/testspiele.test.js b/tests/testspiele.test.js
+index a92bbd6..fcaf255 100644
+--- a/tests/testspiele.test.js
++++ b/tests/testspiele.test.js
+@@ -119,4 +119,31 @@ describe('Testspiele und Gerüchteküche', () => {
+       FRIENDLY.on = was;
+     }
+   });
++
++  it('auch in der zweiten Saison stehen alle Gegner bereit, die Startseite lässt sich zeigen', async () => {
++    const { FRIENDLY, friendlyClub, friendlyDue, friendlyGames } = await import('../src/career/friendlies.js');
++    const { createCareer, nextSeason } = await import('../src/career/career.js');
++    const { Clubhouse } = await import('../src/ui/Clubhouse.js');
++    const was = FRIENDLY.on;
++    FRIENDLY.on = true;
++    try {
++      for (const seed of [41, 42, 43]) {
++        const c = createCareer({ seed });
++        for (let s = 0; s < 2; s++) {
++          c.round = c.fixtures.length;
++          c.week = null;
++          nextSeason(c);
++          expect(friendlyDue(c)).toBe(true);
++          const games = friendlyGames(c);
++          expect(games.length).toBeGreaterThan(1);
++          for (const g of games) expect(friendlyClub(c, g)?.squad.length, g.id).toBeGreaterThan(4);
++          const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++          h.career = c;
++          expect(h.nextMatch()).toContain('data-testid="friendlies"');
++        }
++      }
++    } finally {
++      FRIENDLY.on = was;
++    }
++  });
+ });
+-- 
+2.43.0
+

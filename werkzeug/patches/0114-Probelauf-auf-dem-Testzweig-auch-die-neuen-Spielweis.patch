@@ -1,0 +1,28 @@
+From e5b24e441cd8c43a9bc5383dcef2167177f55a1a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:01:05 +0000
+Subject: [PATCH 114/120] Probelauf auf dem Testzweig: auch die neuen
+ Spielweisen eingeschaltet
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/sim/newstyles.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/sim/newstyles.js b/src/sim/newstyles.js
+index 563d03a..a2fe9b6 100644
+--- a/src/sim/newstyles.js
++++ b/src/sim/newstyles.js
+@@ -13,7 +13,7 @@ import { dist2d, norm } from '../core/math.js';
+ import { attackDir, clampToPitch } from './players.js';
+ import { phaseOf } from './phases.js';
+ 
+-export const NEW_STYLES = { on: false, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
++export const NEW_STYLES = { on: true, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
+   hunt: { n: 4, time: 5, reach: 26, behind: 3, near: 22, gap: 1.2 },
+   target: { n: 3, ring: 7, ahead: 8 },
+   lanes: { z: [-0.82, -0.4, 0, 0.4, 0.82], from: -0.25 } };
+-- 
+2.43.0
+

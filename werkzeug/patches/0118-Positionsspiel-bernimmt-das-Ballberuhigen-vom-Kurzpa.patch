@@ -1,0 +1,38 @@
+From e935a4e4560429376d561b6f4711f7c68e6fa17f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:18:27 +0000
+Subject: [PATCH 118/120] =?UTF-8?q?Positionsspiel=20=C3=BCbernimmt=20das?=
+ =?UTF-8?q?=20Ballberuhigen=20vom=20Kurzpassspiel,=20die=20Tabelle=20bleib?=
+ =?UTF-8?q?t=20unver=C3=A4ndert?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/sim/settle.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/sim/settle.js b/src/sim/settle.js
+index 0e17928..b704b50 100644
+--- a/src/sim/settle.js
++++ b/src/sim/settle.js
+@@ -12,11 +12,12 @@ import { dist2d } from '../core/math.js';
+ import { passRisk } from './actions.js';
+ import { attackDir } from './players.js';
+ 
+-export const SETTLE = { on: true, styles: { kurzpass: 6, positionsspiel: 6 }, T: 3, slack: 2, k: 0.6, press: 5, free: 4, risk: 0.1, reach: 28, fwd: 0.15 };
++export const SETTLE = { on: true, styles: { kurzpass: 6 }, T: 3, slack: 2, k: 0.6, press: 5, free: 4, risk: 0.1, reach: 28, fwd: 0.15 };
+ 
+ // Beruhigt team gerade? Einmal je Zeitpunkt berechnet.
+ export function settling(m, team) {
+-  const need = SETTLE.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld' ? SETTLE.styles[m.plan?.[team]?.style] : null;
++  const style = m.plan?.[team]?.style;
++  const need = SETTLE.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld' ? SETTLE.styles[style === 'positionsspiel' ? 'kurzpass' : style] : null; // Positionsspiel (newstyles.js) beruhigt wie Kurzpass
+   if (need == null) return false;
+   const c = ((m.settle ??= [null, null])[team] ??= { t: -1, at: -99, on: false, v: false });
+   if (c.t === m.time) return c.v;
+-- 
+2.43.0
+

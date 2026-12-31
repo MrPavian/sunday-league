@@ -1,0 +1,2 @@
+const R = process.argv[2]; const { createMatch } = await import(R + '/src/sim/match.js'), { PITCHES } = await import(R + '/src/sim/pitch.js'), { systemsFor, systemFormation } = await import(R + '/src/sim/tactics.js');
+const m = createMatch({ seed: 1, pitch: PITCHES.grossfeld, human: false }); for (const p of m.players.filter((q) => q.team === 0)) console.log(p.role, JSON.stringify(p.formationEntry), p.home.x.toFixed(1), p.home.z.toFixed(1));

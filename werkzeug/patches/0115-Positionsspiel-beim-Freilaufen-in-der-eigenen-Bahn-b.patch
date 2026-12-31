@@ -1,0 +1,63 @@
+From 6c144c5a6701bdc0fb33c9ff36afb6d15fd3bb42 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:06:23 +0000
+Subject: [PATCH 115/120] =?UTF-8?q?Positionsspiel:=20beim=20Freilaufen=20i?=
+ =?UTF-8?q?n=20der=20eigenen=20Bahn=20bleiben=20(alle=20f=C3=BCnf=20Bahnen?=
+ =?UTF-8?q?=20besetzt=20in=2041=20statt=2026=20%=20der=20Momente)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/sim/ai/support.js | 3 +++
+ src/sim/newstyles.js  | 4 ++--
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/sim/ai/support.js b/src/sim/ai/support.js
+index 2b2b011..ecf26d8 100644
+--- a/src/sim/ai/support.js
++++ b/src/sim/ai/support.js
+@@ -400,6 +400,8 @@ export function supportSpot(m, p, dt) {
+     const db = dist2d(base, ball.pos);
+     if (db > PHIL.offerDist) base = clampToPitch(pitch, ball.pos.x + (base.x - ball.pos.x) * PHIL.offerDist / db, ball.pos.z + (base.z - ball.pos.z) * PHIL.offerDist / db, margin);
+   }
++  const lane = NEW_STYLES.on ? laneZ(m, p) : null; // Positionsspiel: entgegenkommen ja, aber in der eigenen Bahn (newstyles.js)
++  if (lane != null && !a.box) base = clampToPitch(pitch, base.x, lane, margin);
+   const offK = offer ? PHIL.offerK : 1;
+   const drops = p.role === 'fwd' && dropK(st) >= 0.5;
+   const deep = p.role === 'fwd' ? (drops ? [[-2.5, 0], [-2.5, 2.5], [-2.5, -2.5]] : [[4, 0], [4, 2.5], [4, -2.5]]) : [];
+@@ -416,6 +418,7 @@ export function supportSpot(m, p, dt) {
+     if (!back && (st.focus || st.channel)) score += laneScore(m, p, st, c, WIDE_ROUTE.on && WIDE_ROUTE.fwdBox && p.role === 'fwd') * 0.9;
+     // Nicht auf den Ballführenden drauflaufen: Anspielstation heißt Abstand (Spielwert), sonst Gewühle am Ball.
+     if (SUPPORT_FREE.on && !back) score -= Math.max(0, SUPPORT_FREE.near - dist2d(c, ball.pos)) * 0.5;
++    if (lane != null && !a.box) score -= Math.abs(c.z - lane) * NEW_STYLES.lanes.keep;
+     if (demands) for (const o of m.players) if (o.team !== p.team && dist2d(o.pos, c) < 3) score -= 0.4; // Spielmacher sucht sich freie Räume
+     const nearK = ATTACK_SET.on && ATTACK_SET.ahead && p.role === 'fwd' && ball.pos.x * s > 0 ? ATTACK_SET.nearK : 1;
+     for (const o of m.players) {
+diff --git a/src/sim/newstyles.js b/src/sim/newstyles.js
+index a2fe9b6..fc945ab 100644
+--- a/src/sim/newstyles.js
++++ b/src/sim/newstyles.js
+@@ -7,7 +7,7 @@
+ //   zielspieler    – target: Lange Bälle gehen auf den kopfball- und körperlich stärksten Stürmer, auch wenn er gedeckt ist. Solange der Ball fliegt,
+ //                    laufen n Mitspieler auf den Ring (m) um den Treffpunkt: zwei dahinter, einer davor.
+ //   positionsspiel – lanes: Die fünf Vordersten halten bei eigenem Ball je eine der fünf Bahnen (z = Anteil der halben Breite), sobald der Ball
+-//                    über from (Anteil der halben Länge) hinaus ist.
++//                    über from (Anteil der halben Länge) hinaus ist. keep: Abzug je Meter neben der Bahn beim Freilaufen.
+ // Alle Zahlen sind Spielwerte.
+ import { dist2d, norm } from '../core/math.js';
+ import { attackDir, clampToPitch } from './players.js';
+@@ -16,7 +16,7 @@ import { phaseOf } from './phases.js';
+ export const NEW_STYLES = { on: true, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
+   hunt: { n: 4, time: 5, reach: 26, behind: 3, near: 22, gap: 1.2 },
+   target: { n: 3, ring: 7, ahead: 8 },
+-  lanes: { z: [-0.82, -0.4, 0, 0.4, 0.82], from: -0.25 } };
++  lanes: { z: [-0.82, -0.4, 0, 0.4, 0.82], from: -0.25, keep: 0.4 } };
+ 
+ const plays = (m, team, style) => NEW_STYLES.on && m.plan?.[team]?.style === style;
+ 
+-- 
+2.43.0
+

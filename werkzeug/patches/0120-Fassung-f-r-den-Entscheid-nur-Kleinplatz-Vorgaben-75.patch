@@ -1,0 +1,61 @@
+From 5230994c9fecdc1b2b19014165986cdaaae1e7f4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 13:55:56 +0000
+Subject: [PATCH 120/120] =?UTF-8?q?Fassung=20f=C3=BCr=20den=20Entscheid:?=
+ =?UTF-8?q?=20nur=20Kleinplatz-Vorgaben=20(75)=20und=20Testspiele=20(67)?=
+ =?UTF-8?q?=20an,=20neue=20Spielweisen,=20Spielidee=20und=20Einzelaufgaben?=
+ =?UTF-8?q?=20aus?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/sim/drilled.js   | 2 +-
+ src/sim/newstyles.js | 2 +-
+ src/sim/tasks.js     | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/sim/drilled.js b/src/sim/drilled.js
+index e8eac73..d2ef28f 100644
+--- a/src/sim/drilled.js
++++ b/src/sim/drilled.js
+@@ -6,7 +6,7 @@
+ // Beides Spielwerte.
+ import { STYLES } from './tactics.js';
+ 
+-export const DRILL = { on: true, pull: 0.5, err: 1 };
++export const DRILL = { on: false, pull: 0.5, err: 1 };
+ 
+ export function drilled(m, team, base) {
+   const known = DRILL.on ? m.teams?.[team]?.drill?.[m.plan?.[team]?.style] ?? 1 : 1;
+diff --git a/src/sim/newstyles.js b/src/sim/newstyles.js
+index fc945ab..8495075 100644
+--- a/src/sim/newstyles.js
++++ b/src/sim/newstyles.js
+@@ -13,7 +13,7 @@ import { dist2d, norm } from '../core/math.js';
+ import { attackDir, clampToPitch } from './players.js';
+ import { phaseOf } from './phases.js';
+ 
+-export const NEW_STYLES = { on: true, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
++export const NEW_STYLES = { on: false, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
+   hunt: { n: 4, time: 5, reach: 26, behind: 3, near: 22, gap: 1.2 },
+   target: { n: 3, ring: 7, ahead: 8 },
+   lanes: { z: [-0.82, -0.4, 0, 0.4, 0.82], from: -0.25, keep: 0.4 } };
+diff --git a/src/sim/tasks.js b/src/sim/tasks.js
+index 04d2d83..fba883d 100644
+--- a/src/sim/tasks.js
++++ b/src/sim/tasks.js
+@@ -8,7 +8,7 @@
+ import { dist2d, norm } from '../core/math.js';
+ import { attackDir, clampToPitch } from './players.js';
+ 
+-export const TASKS = { on: true, minFormat: 7, groups: ['watch', 'corner'], share: 0.75, free: 0.65, gap: 1.2, sprint: 2.5 };
++export const TASKS = { on: false, minFormat: 7, groups: ['watch', 'corner'], share: 0.75, free: 0.65, gap: 1.2, sprint: 2.5 };
+ export const TAKER_KINDS = ['penalty', 'freekick', 'corner'];
+ export const tasksFit = (format) => TASKS.on && format >= TASKS.minFormat;
+ 
+-- 
+2.43.0
+
