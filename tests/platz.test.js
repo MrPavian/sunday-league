@@ -331,10 +331,10 @@ describe('Platzmiete und Pachtvertrag', () => {
 
   it('Langzeitpacht: Gebühr, 10 Saisons, 20 % billiger; Kauf: keine Pacht mehr, Grundsteuer, kein Zweifel am Bauen', () => {
     const c = rasen(53);
-    c.cash = 10000;
+    c.cash = 3000;
     const left0 = termLeft(c);
     expect(longLease(c)).toBeTruthy();
-    expect(c.cash).toBe(10000 - 150);
+    expect(c.cash).toBe(3000 - 150);
     expect(termLeft(c)).toBe(10);
     expect(termLeft(c)).toBeGreaterThan(left0);
     expect(rentPerMatch(c)).toBeCloseTo(12, 5);
@@ -376,32 +376,32 @@ describe('Ausbau: Kosten, Bauzeit, Warteschlange, Wirkung', () => {
 
   it('Genehmigung auf Pachtgrund: +5 % und +1 Woche; im Eigentum nicht', () => {
     const c = rasen(61);
-    expect(buildCost(c, 'kunstrasen')).toBe(Math.round(65000 * 1.05)); // Anteil des Vereins (etat.js)
-    expect(buildWeeks(c, 'kunstrasen')).toBe(10); // dazu eine Woche bis zum Bescheid
-    expect(buildCost(c, 'kunstrasen', 'einsatz')).toBe(Math.round(50000 * 1.05));
-    expect(buildWeeks(c, 'kunstrasen', 'einsatz')).toBe(18);
-    expect(buildCost(c, 'stehstufen')).toBe(3000); // ohne land
-    platz(c).vertrag = { typ: 'eigen', von: 1, bis: 9999, mul: 1 };
-    expect(buildCost(c, 'kunstrasen')).toBe(65000);
+    expect(buildCost(c, 'kunstrasen')).toBe(Math.round(2400 * 1.05));
     expect(buildWeeks(c, 'kunstrasen')).toBe(9);
+    expect(buildCost(c, 'kunstrasen', 'einsatz')).toBe(Math.round(1200 * 1.05));
+    expect(buildWeeks(c, 'kunstrasen', 'einsatz')).toBe(17);
+    expect(buildCost(c, 'stehstufen')).toBe(300); // ohne land
+    platz(c).vertrag = { typ: 'eigen', von: 1, bis: 9999, mul: 1 };
+    expect(buildCost(c, 'kunstrasen')).toBe(2400);
+    expect(buildWeeks(c, 'kunstrasen')).toBe(8);
   });
 
   it('Bauschlange: vormerken, bezahlt wird erst beim Start, danach baut es von selbst weiter; Streichen nimmt Abhängige mit', () => {
     const c = rasen(62);
-    c.cash = 10000;
+    c.cash = 1000;
     expect(enqueue(c, 'stehstufen')).toBe(false); // nichts im Bau: einfach bauen
     expect(build(c, 'bratwurststand')).toBeTruthy();
-    expect(c.cash).toBe(9550);
+    expect(c.cash).toBe(880);
     expect(enqueue(c, 'stehstufen')).toBe(true);
     expect(enqueue(c, 'stehstufen')).toBe(false); // schon vorgemerkt
     expect(enqueue(c, 'grill')).toBe(true);
     expect(enqueue(c, 'biergarten')).toBe(true); // braucht Grill: der steht in der Schlange
     expect(enqueue(c, 'duschen')).toBe(false); // höchstens drei
-    expect(c.cash).toBe(9550); // noch nichts bezahlt
+    expect(c.cash).toBe(880); // noch nichts bezahlt
     weeklyFacilities(c); // Bratwurststand: 1 Woche -> fertig, Stehstufen starten
     expect(hasFacility(c, 'bratwurststand')).toBe(true);
     expect(facilities(c).building.id).toBe('stehstufen');
-    expect(c.cash).toBeLessThan(9550 - 3000 + 1);
+    expect(c.cash).toBeLessThan(880 - 300 + 1);
     expect(dequeue(c, 'grill')).toBe(true);
     expect(facilities(c).queue.map((q) => q.id)).toEqual([]); // Biergarten fiel mit
   });
@@ -409,7 +409,7 @@ describe('Ausbau: Kosten, Bauzeit, Warteschlange, Wirkung', () => {
   it('Warteschlange wartet, wenn die Kasse zum Baustart nicht reicht, und verwirft Unbaubares', () => {
     const c = rasen(63);
     c.cash = 500;
-    build(c, 'bratwurststand'); // 450
+    build(c, 'bratwurststand'); // 120
     enqueue(c, 'sitzplaetze'); // braucht tribuene -> nicht vormerkbar
     expect(facilities(c).queue).toHaveLength(0);
     expect(enqueue(c, 'grill')).toBe(true);
@@ -460,9 +460,9 @@ describe('Ausbau: Kosten, Bauzeit, Warteschlange, Wirkung', () => {
 
   it('Kunstrasen bringt Mieteinnahmen und kostet Unterhalt', () => {
     const c = rasen(66);
-    c.cash = 70000;
+    c.cash = 3000;
     build(c, 'kunstrasen');
-    for (let i = 0; i < 10; i++) weeklyFacilities(c);
+    for (let i = 0; i < 9; i++) weeklyFacilities(c);
     expect(hasFacility(c, 'kunstrasen')).toBe(true);
     expect(groundKind(c)).toBe('kunst');
     const rows = c.ledger.filter((l) => /Kunstrasen|artificial/.test(l.text));

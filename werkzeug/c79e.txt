@@ -1,0 +1,4 @@
+ROADMAP 79: drei Sätze geglättet (weiter ausgeschaltet)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD

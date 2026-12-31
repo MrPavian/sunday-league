@@ -1,0 +1,4 @@
+// wechsel.mjs <dir> <Teil> <n>: Minute (auf 90) und Anlass der Wechsel, Großfeld, Wechselregel wie Stufe 10
+const [dir, teil, n] = process.argv.slice(2); const I = (f) => import(`file://${dir}/src/${f}`); const { createMatch, stepMatch, MATCH } = await I('sim/match.js'), { PITCHES } = await I('sim/pitch.js'), { subRuleFor } = await I('sim/squad.js'), { minute90 } = await I('sim/minute.js'); const out = [];
+for (let i = 0; i < +n; i++) { const m = createMatch({ seed: 80000 + +teil * 100 + i, pitch: PITCHES.grossfeld, human: false, incidents: true }); m.subRule = subRuleFor(MATCH.subs, 10); while (m.phase !== 'ended') { stepMatch(m, undefined, 1 / 60); for (const e of m.events) if (e.type === 'sub') out.push([minute90(m), e.forced ? 'verletzt' : 'frei', m.phase]); else if (e.type === 'goal') out.push([minute90(m), 'tor']); m.events.length = 0; } }
+console.log(JSON.stringify(out));

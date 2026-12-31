@@ -1,0 +1,132 @@
+From 9751fd07051a6e0ee8acbba124b4b6103e599fcd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:49:14 +0000
+Subject: [PATCH 95/96] =?UTF-8?q?Polizei=20nach=20der=20L=C3=A4rmbeschwerd?=
+ =?UTF-8?q?e:=20Die=20Beamten=20laufen=20nicht=20mehr=20auf=20der=20Stelle?=
+ =?UTF-8?q?=20und=20nicht=20mehr=20durch=20den=20Trainer=20(Nutzermeldung)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Besucher zeigen wie Spieler und Schiri nur das Tempo, mit dem sie wirklich vorankommen, und drehen sich weich (gilt auch für Autobesitzer, Hundehalter und Ordner). Im Hinterhof bleiben die Beamten auf der Türseite stehen: Abstand zum Trainer 1,3 statt 0,3 m.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/render/IncidentView.js    |  7 ++++---
+ src/sim/incidents.js          |  5 +++--
+ tests/incidents_scene.test.js | 35 +++++++++++++++++++++++++++++++++++
+ 3 files changed, 42 insertions(+), 5 deletions(-)
+
+diff --git a/src/render/IncidentView.js b/src/render/IncidentView.js
+index ada4b01..7fe629d 100644
+--- a/src/render/IncidentView.js
++++ b/src/render/IncidentView.js
+@@ -1,5 +1,4 @@
+ import * as THREE from 'three';
+-import { len } from '../core/math.js';
+ import { SPRINKLER_SPOTS } from '../sim/incidents.js';
+ import { keepAlpha, toon } from './materials.js';
+ import { currentQuality } from './quality.js';
+@@ -7,6 +6,7 @@ import { boardDoorPeople, boardDoorTarget, visitorLift } from './reactions.js';
+ import { buildBoardDoor } from './venues/hall.js';
+ import { WAY_OUT } from '../sim/shelter.js';
+ import { animatePlayer, createPlayerModel, disposeKit } from './PlayerModel.js';
++import { shownSpeed, turnTo } from './player/heading.js';
+ 
+ // Volle Wetterdichte; die Qualitätsstufe (quality.js: weather) nimmt davon einen Anteil.
+ const RAIN_DROPS = 700;
+@@ -326,8 +326,9 @@ export class IncidentView {
+       }
+       model.group.visible = true;
+       model.group.position.set(v.pos.x, visitorLift(v), v.pos.z); // Fan: Höhe beim Sprung über die Bande
+-      if (v.facing) model.group.rotation.y = Math.atan2(v.facing.x, v.facing.z);
+-      animatePlayer(model, { speed: v.vel ? len(v.vel.x, v.vel.z) : 0, dt, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: v.gesture ?? null });
++      if (v.facing) model.group.rotation.y = turnTo(model, Math.atan2(v.facing.x, v.facing.z), dt);
++      animatePlayer(model, { speed: v.vel ? shownSpeed(model, v, dt) : 0, dt, // am Ziel steht er still, auch wenn das letzte Tempo noch gemerkt ist
++        kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: v.gesture ?? null });
+     }
+     for (const [id, model] of this.visitors) if (!seen.has(id)) model.group.visible = false;
+   }
+diff --git a/src/sim/incidents.js b/src/sim/incidents.js
+index 1d974ea..21f2df3 100644
+--- a/src/sim/incidents.js
++++ b/src/sim/incidents.js
+@@ -279,7 +279,8 @@ function beginIncident(m, type, info = {}) {
+     m.visitors.push({ id: 'trainer', look: COACH_LOOK, kit: { shirt: coach?.shirt ?? 0x2a3a52, shorts: 0x1f2a44, socks: coach?.socks ?? 0x222222, trousers: true }, pos: { ...spot }, target: { ...spot }, speed: 1.5, reactNear: true });
+     // Im Hinterhof ist die Haustür der einzige Zugang (Wände ringsum); sonst kommen sie am Rand herein. Weg und Abgang: derselbe Punkt.
+     const door = pitch.id === 'hinterhof' ? { x: GEO.backyard.doorX, z: -pitch.halfWidth + 0.45 } : null;
+-    for (const [i, dx, dz] of [[0, -1.2, 0.5], [1, -2.5, 1.4]]) m.visitors.push({ id: `polizei${i}`, look: { ...look(r, { bald: false, beard: false }), hat: POLICE_HAT }, kit: POLICE_KIT, pos: door ? { x: door.x + (i ? 0.45 : -0.45), z: door.z } : { x: x0, z: spot.z + 1.2 * (i ? 1 : -1) * 0.6 }, target: { x: spot.x + dx, z: spot.z + dz }, speed: 2.8, onArrive: i === 0 ? 'finger' : 'arme' });
++    const side = (inc.side = Math.sign((door?.x ?? x0) - spot.x) || -1); // sie bleiben auf der Seite stehen, von der sie kommen, und gehen nicht durch ihn hindurch
++    for (const [i, dx, dz] of [[0, 1.2 * side, 0.5], [1, 2.5 * side, 1.4]]) m.visitors.push({ id: `polizei${i}`, look: { ...look(r, { bald: false, beard: false }), hat: POLICE_HAT }, kit: POLICE_KIT, pos: door ? { x: door.x + (i ? 0.45 : -0.45), z: door.z } : { x: x0, z: spot.z + 1.2 * (i ? 1 : -1) * 0.6 }, target: { x: spot.x + dx, z: spot.z + dz }, speed: 2.8, onArrive: i === 0 ? 'finger' : 'arme' });
+     if (walkObstacles(pitch).length) for (const v of m.visitors) if (v.id.startsWith('polizei')) v.home = { ...v.pos };
+     text = tr('Die Nachbarin hat die Polizei gerufen. Zwei Beamte schauen vorbei …', 'The neighbour has called the police. Two officers wander over …');
+   } else if (type === 'gewitter') {
+@@ -743,7 +744,7 @@ function endIncident(m, r) {
+   } else if (inc.type === 'polizei') {
+     text = r.pick(tr(['„Aber nicht mehr so laut, Jungs." Weiter geht\'s.', 'Die Beamten gucken noch ein bisschen zu. Einer nickt anerkennend.'], ['"Keep it down a bit, lads." Play on.', 'The officers watch for a while. One of them nods approvingly.']));
+     for (const v of m.visitors) {
+-      v.target = v.id === 'trainer' ? { x: v.pos.x + 3, z: v.pos.z } : v.home ?? { x: -pitch.wallX - 2, z: v.pos.z };
++      v.target = v.id === 'trainer' ? { x: v.pos.x - 3 * inc.side, z: v.pos.z } : v.home ?? { x: -pitch.wallX - 2, z: v.pos.z };
+       v.gesture = null;
+       v.reactNear = false;
+     }
+diff --git a/tests/incidents_scene.test.js b/tests/incidents_scene.test.js
+index 355b044..ea3376e 100644
+--- a/tests/incidents_scene.test.js
++++ b/tests/incidents_scene.test.js
+@@ -1,9 +1,12 @@
+ // Vorfälle als kleine Szenen: Gewitter (alle rennen raus), Polizei (gestikuliert), Herrchen, Taube.
++import * as THREE from 'three';
+ import { describe, expect, it } from 'vitest';
+ import { createMatch, stepMatch } from '../src/sim/match.js';
+ import { PITCHES } from '../src/sim/pitch.js';
+ import { CLIMB, coachSpot, incidentOnBall } from '../src/sim/incidents.js';
+ import { climbLift, incidentPose, refereePose } from '../src/render/reactions.js';
++import { IncidentView } from '../src/render/IncidentView.js';
++import { createPlayerModel } from '../src/render/PlayerModel.js';
+ 
+ const DT = 1 / 60;
+ const start = (type, venue, seed = 3) => {
+@@ -161,6 +164,38 @@ describe('Vorfälle als Szene', () => {
+     expect(trainer.gesture).toBe('schulter');
+   });
+ 
++  it('Polizei: die Beamten gehen nicht durch den Trainer hindurch, auch nicht auf dem Rückweg (Hinterhof und Parkplatz)', () => {
++    for (const venue of ['hinterhof', 'parkplatz']) {
++      const m = start('polizei', venue);
++      let near = Infinity;
++      for (let i = 0; i < 60 * 25 && m.visitors.length; i++) {
++        const t = m.visitors.find((v) => v.id === 'trainer');
++        for (const c of m.visitors) if (t && c !== t) near = Math.min(near, Math.hypot(c.pos.x - t.pos.x, c.pos.z - t.pos.z));
++        stepMatch(m, undefined, DT);
++      }
++      expect(near, venue).toBeGreaterThan(1); // vorher im Hinterhof 0,3 m
++      expect(m.visitors, venue).toHaveLength(0);
++    }
++  });
++
++  it('Polizei: beim Trainer angekommen stehen die Beamten still und laufen nicht auf der Stelle', () => {
++    const m = start('polizei', 'parkplatz');
++    const view = { visitors: new Map(m.visitors.map((v) => [v.id, createPlayerModel(v.look, v.kit, { textured: false })])), root: new THREE.Group() };
++    const legs = () => ['polizei0', 'polizei1'].map((id) => view.visitors.get(id).legs.map((b) => b.rotation.x));
++    const swing = (s) => {
++      const from = legs(), out = [0, 0];
++      run(m, s, () => {
++        IncidentView.prototype.syncVisitors.call(view, m.visitors, DT);
++        legs().forEach((l, i) => l.forEach((x, k) => (out[i] = Math.max(out[i], Math.abs(x - from[i][k])))));
++      });
++      return out;
++    };
++    for (const x of swing(2)) expect(x).toBeGreaterThan(0.3); // unterwegs
++    swing(4);
++    expect(m.visitors.filter((v) => ['finger', 'arme'].includes(v.gesture))).toHaveLength(2);
++    for (const x of swing(1.5)) expect(x).toBeLessThan(0.1); // im Gespräch (auf der Stelle laufend: 0,8)
++  });
++
+   it('Hund: Haken im Lauf, Spieler hechten nach dem Ball im Maul', () => {
+     const m = start('hund', 'park');
+     let lunges = 0;
+-- 
+2.43.0
+

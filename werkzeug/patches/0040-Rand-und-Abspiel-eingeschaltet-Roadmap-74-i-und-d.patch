@@ -1,0 +1,92 @@
+From 7a8ee84c6adae3d24c6603a339e0ca40cf617f7d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 21:39:25 +0000
+Subject: [PATCH 40/96] Rand und Abspiel eingeschaltet (Roadmap 74 i und d)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Trainer je Typ, Bank, Schals, Enttäuschung und Welle; bei Pass und Schuss
+trifft der Fuß den Ball. Nur Darstellung. Nutzer-OK.
+
+Test abspiel: wieder 40 Spielsekunden, auf zwei Tests verteilt.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                  |  4 ++--
+ src/render/player/motion.js |  2 +-
+ tests/abspiel.test.js       | 14 +++++++++-----
+ 3 files changed, 12 insertions(+), 8 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 7c31052..9c3c758 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1159,7 +1159,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        der Halle) kein Anlauf. Offen: Die Pause vor dem Elfmeter ist 1,8 s kurz, längere Rituale bräuchten mehr (ändert die Spielzeit, Nutzerentscheid).
+     d. **Ballkontakte:** Annahme mit Brust, Oberschenkel, Sohle und Innenseite, Mitnahme in den Lauf, Abschirmen, Hacke, Direktpass,
+        Flugkopfball, Seitfallzieher; der Fuß trifft den Ball wirklich (Kontaktpunkt wie beim Standfuß berechnet).
+-       **Abspiel** gebaut 2026-12-28, Schalter `MOTION.strike` aus (`render/player/strike.js`; nur Darstellung, Spiel bitgleich): Die Simulation
++       **Abspiel** 2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.strike`, `render/player/strike.js`; nur Darstellung, Spiel bitgleich): Die Simulation
+        spielt den Ball meist sofort und dreht den Spieler im selben Bild zum Ziel; man sah den Fuß neben dem Ball und die Figur sprang herum.
+        Jetzt dreht sie sich, holt mit gebeugtem Knie aus und schwingt durch (0,07 bis 0,12 s), der gezeigte Ball wartet so lange am Fuß und
+        holt seine Bahn in 0,25 s ein. Der Schuss klingt 0,09 s später: Mehr als 45 ms zu früher Ton fällt auf ([ITU-R BT.1359-1](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf)).
+@@ -1195,7 +1195,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Schalter: Der Ball rollt nach dem Abpfiff aus, statt mitten im Rollen stehen zu bleiben (vorher in 23 von 24 Spielen).
+        Offen: Trinken und Wasser über den Kopf, Einlaufen, Seitenwahl, Mannschaftskreis.
+     i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Zuschauer mit Wellen, Schals und Enttäuschung (Balljungen: Punkt 80).
+-       Gebaut 2026-12-28, Schalter `MOTION.edge` aus (render/edge.js, crowd.js). **Trainer:** vier Typen, fest je Verein (ruhig 30 %, dirigent 30 %,
++       2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.edge`, render/edge.js, crowd.js). **Trainer:** vier Typen, fest je Verein (ruhig 30 %, dirigent 30 %,
+        antreiber 25 %, tobend 15 %); meist sehen sie zu, dazwischen Anweisungen (Smith & Cushion 2006, PubMed 16492600), sie gehen bis 1 m auf und
+        ab und reagieren je Typ. **Bank:** eigenes Tor – alle springen auf, Gegentor – ein Teil sinkt zusammen, dazu Chancen und Pfiffe.
+        **Zuschauer:** Schals hoch zum Anpfiff und nach dem Sieg (nur wer einen trägt), nach Gegentor und Niederlage Hände an den Kopf, dann
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 943b86e..7145f9b 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -21,7 +21,7 @@
+ //   quiet – zwischen den Szenen: Stutzen, Trikot, Schweiß, Hände auf den Knien (render/quiet.js); Handschlag nach dem Abpfiff (render/handshake.js).
+ //   edge – Rand: Trainer je Typ, Bank springt auf, Welle, Schals, Enttäuschung (render/edge.js, crowd.js).
+ //   strike – Pass und Schuss aus dem Spiel: sichtbar ausholen, der Fuß trifft den Ball, der Ball springt nicht mehr (strike.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: false, strike: false };
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/tests/abspiel.test.js b/tests/abspiel.test.js
+index 625ebb6..d1b4fc8 100644
+--- a/tests/abspiel.test.js
++++ b/tests/abspiel.test.js
+@@ -21,7 +21,7 @@ const player = (yaw, surf = 'spann') => ({ facing: { x: Math.sin(yaw), z: Math.c
+ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+ 
+ // Ein Spiel in der Ansicht: je Abspiel der kleinste Abstand Fuß–gezeigter Ball, dazu der Rückstand des gezeigten Balls 0,5 s danach.
+-function play(strike, seed = 1, secs = 25) {
++function play(strike, seed = 1, secs = 40) {
+   MOTION.strike = strike;
+   const m = createMatch({ seed, pitch: PITCHES.rasenplatz, human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), P = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
+   const kicks = [], lag = [], log = [], was = new Map();
+@@ -100,11 +100,15 @@ describe('Abspiel', () => {
+     expect(stepStrike(S, 0, 0, DT, true).out).toBe(true);
+   });
+ 
+-  it('im Spiel: Der Fuß ist am gezeigten Ball, nach einer halben Sekunde rollt er auf der echten Bahn; die Simulation bleibt gleich', () => {
+-    const a = play(false), b = play(true), near = (r) => r.gaps.filter((g) => g < 0.06).length / r.gaps.length;
++  // Dasselbe Spiel mit Schalter aus und an, auf zwei Tests verteilt (je rund 4 s).
++  const runs = {}, run = (strike) => (runs[strike] ??= play(strike)), near = (r) => r.gaps.filter((g) => g < 0.06).length / r.gaps.length;
++  it('im Spiel: Der Fuß ist am gezeigten Ball', () => {
++    expect(run(true).gaps.length).toBeGreaterThan(8);
++    expect(near(run(true))).toBeGreaterThan(0.8);
++  });
++  it('ohne Schalter trifft er seltener; nach einer halben Sekunde rollt der Ball auf der echten Bahn, die Simulation bleibt gleich', () => {
++    const a = run(false), b = run(true);
+     expect(b.log).toEqual(a.log);
+-    expect(b.gaps.length).toBeGreaterThan(6);
+-    expect(near(b)).toBeGreaterThan(0.8);
+     expect(near(b)).toBeGreaterThan(near(a) + 0.2);
+     expect(Math.max(...b.lag)).toBeLessThan(Math.max(...a.lag) + 0.05);
+   });
+-- 
+2.43.0
+

@@ -100,7 +100,7 @@ describe('Saison-Ereignisse: Ausgänge wirken', () => {
       }
     });
 
-  it('Zahlen: Aufstiegsfeier kostet 60 €, Trainerlehrgang 400 €, Platzmiete 60 €', () => {
+  it('Zahlen: Aufstiegsfeier kostet 60 €, Trainerlehrgang 120 €, Platzmiete 60 €', () => {
     const cash = (id, option, k = 0) => {
       const { c, ctx } = scene(id, 1 + k * 3);
       const before = c.cash;
@@ -112,7 +112,7 @@ describe('Saison-Ereignisse: Ausgänge wirken', () => {
     expect([...seen].every((d) => d === -60 || d === -30), [...seen].join()).toBe(true);
     seen = new Set();
     for (let k = 0; k < 30; k++) seen.add(cash('trainerschein', 0, k));
-    expect([...seen]).toEqual([-400]);
+    expect([...seen]).toEqual([-120]);
     seen = new Set();
     for (let k = 0; k < 30; k++) seen.add(cash('platzsperre', 0, k));
     expect([...seen]).toEqual([-60]);

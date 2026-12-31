@@ -1,0 +1,1 @@
+{"dir":"v174","platz":"grossfeld","schritte":183323,"mittel":99.4,"median":86.7,"p99":310.3,"max":6208,"heapMB":50.5}

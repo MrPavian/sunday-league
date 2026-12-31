@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, playerOf, updateClub } from '../src/career/career.js';
 import { appointStaff, EHRENAMT_MONTH, holderOf, outsideCandidate, releaseStaff, squadCandidates, STAFF_MIN_AGE, UEBUNGSLEITER_MONTH, weeklyFee, weeklyStaff } from '../src/career/staff.js';
-import { kitCost } from '../src/career/finances.js';
+import { KIT_COST } from '../src/career/finances.js';
 
 const deps = (c) => ({ playerOf, squad: humanClub(c).squad });
 
@@ -95,13 +95,12 @@ describe('Ehrenamt und Kasse: keine Schulden', () => {
 describe('Gründung zu Karrierebeginn', () => {
   it('Erstausstattung ist frei, ein neuer Satz später kostet', () => {
     const c = createCareer({ seed: 10 });
-    c.cash = 1000;
     const cash0 = c.cash;
     updateClub(c, { name: 'FC Testhausen', short: 'fct', kit: { shirt: 0x1c1c1c } }, { free: true });
     expect(c.cash).toBe(cash0);
     expect(humanClub(c)).toMatchObject({ name: 'FC Testhausen', short: 'FCT' });
     expect(humanClub(c).kitHistory ?? []).toHaveLength(0);
     updateClub(c, { kit: { shirt: 0xf2efe6 } });
-    expect(cash0 - c.cash).toBe(kitCost());
+    expect(cash0 - c.cash).toBe(KIT_COST);
   });
 });

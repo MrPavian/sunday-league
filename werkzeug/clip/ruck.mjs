@@ -1,0 +1,7 @@
+// ruck.mjs <dir>: größte Drehsprünge je Bild in Grätsche + Aufstehen (Szene wie tests/player.test.js), dazu Hüfthöhe und Eindringen
+import { pathToFileURL } from 'node:url'; const dir = process.argv[2]; const { createPlayerModel, animatePlayer } = await import(pathToFileURL(`${dir}/src/render/PlayerModel.js`).href);
+const look = { skin: 0xe6b894, hair: 0x2a1d14 }, kit = { shirt: 0xcc0000, shorts: 0xffffff, socks: 0xcc0000 }, base = { speed: 0, dt: 1 / 60, kickAnim: 0, headAnim: 0, holding: null, state: 'normal' };
+const m = createPlayerModel(look, kit), frames = []; for (let i = 0; i < 20; i++) frames.push({ speed: 6 }); for (let i = 0; i < 27; i++) frames.push({ speed: 6, state: 'tackle', slideT: i / 26 }); for (let i = 0; i < 33; i++) frames.push({ speed: 0, state: 'recover', getUp: { from: 'tackle', k: 1 - i / 32 } }); for (let i = 0; i < 10; i++) frames.push({ speed: 0 });
+const names = ['hips', 'spine', 'head', 'upperLegL', 'upperLegR', 'lowerLegL', 'lowerLegR', 'footL', 'footR', 'upperArmL', 'upperArmR', 'lowerArmL', 'lowerArmR'].filter((n) => m.bones[n]); let prev = null; const rows = [];
+frames.forEach((o, i) => { animatePlayer(m, { ...base, ...o }); const cur = names.map((n) => m.bones[n].quaternion.clone()); if (prev) names.forEach((n, k) => { const a = prev[k].angleTo(cur[k]); if (i >= 20 && a > 0.45) rows.push([a.toFixed(2), i, n, 'Hüfte ' + m.bones.hips.position.y.toFixed(3), o.state ?? '']); }); prev = cur; });
+console.log(rows.sort((a, b) => b[0] - a[0]).slice(0, 14).map((r) => r.join('  ')).join('\n') || 'keine');

@@ -1,0 +1,1 @@
+{"dir":"v173","platz":"park","schritte":88659,"mittel":33.3,"median":26.8,"p99":133.7,"max":5720,"heapMB":83.2}

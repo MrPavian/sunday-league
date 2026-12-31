@@ -1,0 +1,27 @@
+
+ RUN  v5.0.1 /tmp/claude-0/s/856900208832/scratchpad/take
+
+ ❯ tests/wideroute.test.js (2 tests | 1 failed) 340060ms
+   ❯ Über außen (2)
+     × kaum noch Flanken ins leere Zentrum, geflankt wird weiter 340056ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/wideroute.test.js > Über außen > kaum noch Flanken ins leere Zentrum, geflankt wird weiter
+AssertionError: expected 9 to be less than 9
+ ❯ tests/wideroute.test.js:58:22
+     56|     }
+     57|     expect(off.empty).toBeGreaterThan(6);
+     58|     expect(on.empty).toBeLessThan(off.empty * 0.5);
+       |                      ^
+     59|     expect(on.all).toBeGreaterThan(20);
+     60|   }, 1440000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 34 passed (35)
+      Tests  1 failed | 164 passed (165)
+   Start at  22:22:45
+   Duration  765.41s (tests 99%)
+

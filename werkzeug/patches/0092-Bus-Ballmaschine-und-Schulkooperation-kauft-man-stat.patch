@@ -1,0 +1,132 @@
+From 4d41993dcc130e5ba323ffa04e6399fd685cdb91 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:19:16 +0000
+Subject: [PATCH 92/96] Bus, Ballmaschine und Schulkooperation kauft man, statt
+ sie selbst zu bauen (ROADMAP 87, Schalter aus)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md               |  2 +-
+ src/career/etat.js       |  3 +++
+ src/career/facilities.js |  7 +++++--
+ src/ui/clubhouse/club.js |  4 ++--
+ tests/etat.test.js       | 19 ++++++++++++++++++-
+ 5 files changed, 29 insertions(+), 6 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index da840d1..bbfa04f 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1507,7 +1507,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+       100.000 €), den Rest trägt die Gemeinde, der Verein zahlt 25 % (große Anlagen 3 bis 20 %, Geräte 70 %). Theke, Bus, Büro und Laden zahlt er
+       allein. Beispiele: Duschen 6.000 € (Verein 1.500 €), Flutlicht 44.500 € (11.125 €), Kunstrasen 650.000 € (65.000 €), Ausbau für die Regionalliga
+       1,5 Mio. € (45.000 €). Gute Nachbarschaft senkt den Anteil um bis zu 15 %, schlechte hebt ihn. Arbeitseinsatz: halber Anteil, aber höchstens
+-      15.000 € gespart (600 Stunden zu 25 €). Ein geförderter Bau beginnt eine Woche später, erst kommt der Bescheid.
++      15.000 € gespart (600 Stunden zu 25 €); Bus, Ballmaschine und Schulkooperation gibt es nur zum Kaufen. Ein geförderter Bau beginnt eine Woche später, erst kommt der Bescheid.
+     - **Ganzer Verein:** Ab der Kreisklasse zahlen alle Mitglieder Beitrag (150 bis 600, Bezirksliga 335 wie im Schnitt aller Vereine), je 5 € im Monat;
+       dazu Zuschüsse und Spenden, dagegen Übungsleiter, Geräte und Anlage. Freizeitliga: 10 € im Monat je Spieler, doppelt so viel von Sponsoren.
+     - **Übrig je Saison** (2 Karrieren je Liga, aktiv geführt, ohne Ausbau, Beitrag normal), vorher → jetzt: Liga 1 880 → 1.500 €, Liga 2 710 → 4.600 €, Liga 3
+diff --git a/src/career/etat.js b/src/career/etat.js
+index 31964cd..6aa1af2 100644
+--- a/src/career/etat.js
++++ b/src/career/etat.js
+@@ -76,3 +76,6 @@ export function buildParts(c, id) {
+ // Eigenleistung: höchstens so viel spart ein Arbeitseinsatz. HERGELEITET: rund 600 Stunden beim Umbau des Sportheims in Nusplingen
+ // (schwaebische.de) zu 25 €.
+ export const OWN_WORK = 15000;
++// Was man kauft oder vereinbart, kann niemand selbst bauen: nur ein Knopf, kein Arbeitseinsatz. [de, en] oder null.
++const BOUGHT = { vereinsbus: ['Kaufen', 'Buy'], ballmaschine: ['Kaufen', 'Buy'], schulkoop: ['Vereinbaren', 'Set up'] };
++export const bought = (id) => (ETAT.on ? BOUGHT[id] ?? null : null);
+diff --git a/src/career/facilities.js b/src/career/facilities.js
+index 2f4288e..a9c3b52 100644
+--- a/src/career/facilities.js
++++ b/src/career/facilities.js
+@@ -12,7 +12,7 @@ import { coachPerk, isCoach } from './personal.js';
+ import { CLUB_PERKS } from '../data/jobs.js';
+ import { chronicle } from './sagas.js';
+ import { hasGround, landOk, landState } from './platz.js';
+-import { buildParts, OWN_WORK, real } from './etat.js';
++import { bought, buildParts, OWN_WORK, real } from './etat.js';
+ 
+ export const FACILITIES = {
+   duschen: { group: 'heim', name: tr('Warme Duschen', 'Hot showers'), cost: 180, weeks: 2, upkeep: 1, desc: tr('Weniger Absagen, und Neue kommen lieber.', 'Fewer drop-outs, and new players are keener to join.'), done: tr('Die erste warme Dusche seit 1987. Einer duscht 40 Minuten.', 'The first hot shower since 1987. Someone stays in for 40 minutes.') },
+@@ -206,12 +206,15 @@ export const canBuild = (c, id) => buildBlock(c, id) === null;
+ export function build(c, id, mode = 'handwerker') {
+   if (!canBuild(c, id)) return null;
+   const def = FACILITIES[id];
++  const buy = bought(id);
++  if (buy) mode = 'handwerker';
+   const cost = buildCost(c, id, mode);
+   if (c.cash < cost) return null;
+-  book(c, `${def.name}: ${mode === 'einsatz' ? tr('Material für den Arbeitseinsatz', 'materials for the work party') : tr('Handwerker', 'builders')}`, -cost);
++  book(c, `${def.name}: ${mode === 'einsatz' ? tr('Material für den Arbeitseinsatz', 'materials for the work party') : buy ? tr('Rechnung', 'invoice') : tr('Handwerker', 'builders')}`, -cost);
+   facilities(c).building = { id, weeks: buildWeeks(c, id, mode), mode };
+   let text = mode === 'einsatz' ? tr('Samstag, 9 Uhr, Arbeitseinsatz. Wer Werkzeug hat, bringt es mit.', 'Saturday, 9am, work party. Bring tools if you have them.') : tr('Die Handwerker kommen. Irgendwann. Diese Woche vielleicht.', 'The builders are coming. At some point. Maybe this week.');
+   if (mode === 'einsatz') text = workParty(c, id);
++  if (buy) text = tr(`${def.name}: Alles unterschrieben. Jetzt heißt es warten.`, `${def.name}: all signed. Now we wait.`);
+   facilities(c).note = text;
+   return text;
+ }
+diff --git a/src/ui/clubhouse/club.js b/src/ui/clubhouse/club.js
+index 9337df4..1b2a879 100644
+--- a/src/ui/clubhouse/club.js
++++ b/src/ui/clubhouse/club.js
+@@ -14,7 +14,7 @@ import { awayKitOf, clubById, humanClub, KIT_COLLARS, KIT_COLORS, KIT_PATTERNS,
+ import { spielberichtStreng } from '../../career/spielbericht.js';
+ import { leagueTitle, niveauText, VERBAND_CHOICES, verbandLeagues } from '../../career/verband.js';
+ import { FINES, MEMBER_FEE, SLOTS } from '../../career/finances.js';
+-import { buildParts, members, monthlyFee, real } from '../../career/etat.js';
++import { bought, buildParts, members, monthlyFee, real } from '../../career/etat.js';
+ import { auftreten, auftretenText, donateAmount, GOODS, goodName, kindLabel, LUX, luxName, MOVE, moveCost, priceOf, privat, salaryFactor, seasonIncome, TRIP, tripOpen, typus, typusDesc, typusName, upkeep, weeklyIncome } from '../../career/privat.js';
+ import { demandMul, priceRatio, prices, PROTEST, TICKETS, ticketsOn } from '../../career/tickets.js';
+ import { travelCost } from '../../career/travel.js';
+@@ -576,7 +576,7 @@ export const clubScreens = {
+           : queueIdx(id) >= 0
+             ? `<span class="warn">${tr('vorgemerkt', 'queued')} (${queueIdx(id) + 1})</span>${button(tr('Streichen', 'Remove'), { action: 'dequeue', value: id })}`
+             : block === null
+-              ? `${button(`${tr('Handwerker', 'Builders')} (${euro(cost)})`, { action: 'build', value: `${id}:handwerker`, disabled: c.cash < cost })}${button(`${tr('Arbeitseinsatz', 'Work party')} (${euro(costE)}, ${buildWeeks(c, id, 'einsatz')} ${tr('Wo.', 'wks')})`, { action: 'build', value: `${id}:einsatz`, disabled: c.cash < costE })}`
++              ? `${button(`${bought(id) ? tr(...bought(id)) : tr('Handwerker', 'Builders')} (${euro(cost)})`, { action: 'build', value: `${id}:handwerker`, disabled: c.cash < cost })}${bought(id) ? '' : button(`${tr('Arbeitseinsatz', 'Work party')} (${euro(costE)}, ${buildWeeks(c, id, 'einsatz')} ${tr('Wo.', 'wks')})`, { action: 'build', value: `${id}:einsatz`, disabled: c.cash < costE })}`
+               : block === 'building' && qb === null && f.queue.length < QUEUE_MAX
+                 ? `${button(`${tr('Vormerken', 'Queue')} (${euro(cost)})`, { action: 'enqueue', value: `${id}:handwerker` })}`
+                 : block === 'building'
+diff --git a/tests/etat.test.js b/tests/etat.test.js
+index 2f7295b..9134dc8 100644
+--- a/tests/etat.test.js
++++ b/tests/etat.test.js
+@@ -1,7 +1,7 @@
+ // Echte Ausbau-Preise mit Zuschüssen und der Haushalt des ganzen Vereins (ROADMAP 87, career/etat.js).
+ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+ import { createCareer, finishRound, humanClub, seasonOver } from '../src/career/career.js';
+-import { buildParts, ETAT, GRANT, members, monthlyFee, OWN_WORK, PER_MEMBER } from '../src/career/etat.js';
++import { bought, buildParts, ETAT, GRANT, members, monthlyFee, OWN_WORK, PER_MEMBER } from '../src/career/etat.js';
+ import { build, buildCost, buildWeeks, FACILITIES } from '../src/career/facilities.js';
+ import { kitCost, weeklyFinances } from '../src/career/finances.js';
+ import { clubLife } from '../src/career/clublife.js';
+@@ -54,6 +54,23 @@ describe('Ausbau mit Zuschüssen', () => {
+     expect(buildCost(c, 'stadion') - buildCost(c, 'stadion', 'einsatz')).toBe(OWN_WORK);
+   });
+ 
++  it('einen Bus kauft man: kein Arbeitseinsatz, ein Knopf, voller Preis', () => {
++    const c = at(3);
++    c.platz.vertrag = { typ: 'eigen', von: 1, bis: 9999, mul: 1 };
++    c.facilities = { built: { kabine: 1 }, building: null, queue: [], note: null };
++    const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++    h.career = c;
++    const html = h.facilityBlock();
++    expect(html).toContain('vereinsbus:handwerker');
++    expect(html).not.toContain('vereinsbus:einsatz');
++    expect(html).toContain('flutlicht:einsatz');
++    expect(build(c, 'vereinsbus', 'einsatz')).toBeTruthy();
++    expect(1e6 - c.cash).toBe(buildParts(c, 'vereinsbus').club);
++    expect(c.facilities.building.mode).toBe('handwerker');
++    ETAT.on = false;
++    expect(bought('vereinsbus')).toBe(null);
++  });
++
+   it('gute Nachbarschaft hilft im Rat, schlechte schadet', () => {
+     const c = at(4);
+     const share = (n) => ((clubLife(c).neighbors = n), buildParts(c, 'flutlicht').club);
+-- 
+2.43.0
+

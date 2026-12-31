@@ -1,0 +1,48 @@
+From 4103fd71a6e78bc89bb5a922cb1f46ab8b69db73 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 17:13:03 +0000
+Subject: [PATCH 69/96] Einwurf-Test wartet das Aufstellen ab (Testzweig)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                  | 2 +-
+ tests/throwin_offer.test.js | 2 ++
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index cd05f37..539e359 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1425,7 +1425,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     - Beim Durchgehen aller Tests mit eingeschaltetem Aufstellen gefunden und behoben: Der Torwart sprang bei der letzten Ecke die letzten 30 m
+       nach vorn (Grenze 9 s, er braucht 15 s; jetzt 16 s), und beim Schuss nach dem Anlauf zielte der Fuß auf die alte Ballposition (0,4 bis
+       1,4 m daneben; jetzt genau am Ball).
+-    - Tests dafür angepasst (auf dem Testzweig, auf den Hauptzweig nur mit OK des Nutzers), 19 Dateien: 11 warten das Aufstellen ab
++    - Tests dafür angepasst (auf dem Testzweig, auf den Hauptzweig nur mit OK des Nutzers), 20 Dateien: 12 warten das Aufstellen ab
+       (`tests/aufgestellt.js`), 6 brauchen ein anderes Spiel, `abspiel` lässt weitergespielte Bälle weg, `gegendruck` nimmt zwei Spiele statt
+       eins; dazu neue Vergleichsspiele (`golden`). Keine Schwelle gelockert, nur beim Hinlaufen zum Elfmeter gilt Sprinttempo (9 m/s).
+       Offen: Anstoß nach einem Tor stellt weiter alle sofort hin.
+diff --git a/tests/throwin_offer.test.js b/tests/throwin_offer.test.js
+index 7ef19d1..769b305 100644
+--- a/tests/throwin_offer.test.js
++++ b/tests/throwin_offer.test.js
+@@ -6,6 +6,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
+ import { PITCHES } from '../src/sim/pitch.js';
+ import { startSetPiece } from '../src/sim/setpieces.js';
+ import { THROWIN, throwInOffers } from '../src/sim/ai.js';
++import { aufgestellt } from './aufgestellt.js';
+ 
+ const measure = (venue, games, seed0) => {
+   const pitch = PITCHES[venue];
+@@ -44,6 +45,7 @@ describe('Einwurf mit Anspielstationen', () => {
+   it('zwei Mitspieler bekommen Laufziele: einer kurz im Feld, einer die Linie entlang', () => {
+     const m = createMatch({ seed: 3, pitch: PITCHES.sportplatz, human: false });
+     startSetPiece(m, { type: 'throwin', team: 0, spot: { x: 5, z: m.pitch.halfWidth } });
++    aufgestellt(m);
+     const mates = m.players.filter((p) => p.team === 0);
+     const offers = throwInOffers(m, 0, mates);
+     expect(offers.size).toBe(2);
+-- 
+2.43.0
+

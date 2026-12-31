@@ -1,0 +1,3 @@
+// bild.mjs <Ausgabe> <Name=Abfrage>…: ein Bild vom laufenden Spiel je Abfrage. Server: E2E_BASE.
+const [aus, ...f] = process.argv.slice(2), { launch, page } = await import(`file://${process.env.REPO}/scripts/e2e/lib.mjs`); (await import('node:fs')).mkdirSync(aus, { recursive: true });
+const b = await launch(); for (const x of f) { const i = x.indexOf('='), p = await page(b, 'land', { query: `?notitle&trainer&debug&seed=3&dauer=120&${x.slice(i + 1)}`, store: { 'sunday-league:lang': 'de', 'sunday-league:coachlevel': 'profi' } }); await p.waitForTimeout(6000); await p.screenshot({ path: `${aus}/${x.slice(0, i)}.png` }); console.log(x, p.errors.join(' | ') || 'ohne Fehler'); await p.context().close(); } await b.close();

@@ -1,0 +1,5961 @@
+From 90ba7da6b82114774ae17169de9e750ae10edf48 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 17:35:47 +0000
+Subject: [PATCH 18/96] =?UTF-8?q?Neue=20Bewegungen=20eingeschaltet:=20Lauf?=
+ =?UTF-8?q?en,=20Standfu=C3=9F,=20Stand,=20flie=C3=9Fend,=20Annahme/Zweika?=
+ =?UTF-8?q?mpf,=20Kopfball?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Nur Darstellung, das Spiel bleibt bitgleich. Dazu behoben: Im eigenen Stand stand die Spitze des vorderen Fußes bis 3 cm hoch, die Hüfte
+senkt sich jetzt genau so weit, dass beide Sohlen flach stehen; Stürze und Paraden beginnen und enden auf dieser Höhe.
+
+Tests (Nutzer-OK): Posen-Schnappschuss erneuert (182 von 192 Bewegungsabläufen, Figuren unverändert); „Drehen auf der Stelle“ prüft die
+Richtung beider Füße zusammen, weil jede Figur die Füße etwas nach außen dreht. Verschärft: Im Stand müssen Ferse und Spitze unter 6 mm liegen.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                      |    5 +-
+ src/render/player/animate.js    |    2 +-
+ src/render/player/motion.js     |    2 +-
+ src/render/player/stride.js     |   25 +-
+ tests/bewegung.test.js          |    2 +-
+ tests/fixtures/playermodel.json | 2578 +++++++++++++++----------------
+ tests/standfuss.test.js         |   12 +-
+ 7 files changed, 1323 insertions(+), 1303 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 1e258fe..d8a74ac 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1079,14 +1079,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     bleibt bitgleich. Zu klären: ob der gerasterte Laufzyklus (acht Posen je Schrittpaar, gewollter Pixel-Look) bleibt.
+     ✅ Erster Baustein 2026-12-23: fester Standfuß (Audit P0-4, `render/player/stride.js`). Aufgefallen: Füße im Rasen bei der Torwart-
+     Grundstellung, steif gestreckte Unterarme im Lauf, Kreuzschritt statt Seitschritt beim Verschieben.
+-    **Zweiter Baustein 2026-12-28 – gebaut, aus (`MOTION` in `render/player/motion.js`), Nutzerentscheid offen.** Mängelliste, gemessen:
++    ✅ **Zweiter Baustein 2026-12-28 – eingeschaltet (`MOTION` in `render/player/motion.js`, Nutzer-OK „Ja weiter“)**: `run`, `kick`, `stand`, `smooth`,
++    `touch`, `head`. `tackle` ist gebaut, aber noch aus (Nutzerentscheid offen). Mängelliste, gemessen:
+ 
+     | Mangel | vorher | neu | Teil |
+     |---|---|---|---|
+     | Körper federt im Lauf verkehrt herum (tiefster Punkt beim Aufsetzen statt in der Mitte der Standphase) | 2,6 cm Hub bei 3,5 m/s | 4,9–7,1 cm Hub, Mitte am tiefsten | `run` |
+     | Ellbogen im Trab zu gestreckt, im Gehen zu gebeugt, in jedem Schritt gleich | 49° / 32° | 63–97° / 11–24° | `run` |
+     | Standfuß rutscht bei Schuss und Pass mit (Stand / 2,5 / 5 m/s) | 0,5 / 1,8 / 2,5 m | 0 / 0,3–0,45 / 0,35–0,5 m (Landen und Abrollen) | `kick` |
+-    | Alle stehen gleich, Füße zusammen, linker Fuß 2 cm über dem Boden | – | eigener Stand je Figur, höchstens 0,9 cm | `stand` |
++    | Alle stehen gleich, Füße zusammen, linker Fuß 2 cm über dem Boden | – | eigener Stand je Figur, beide Sohlen flach (200 Figuren, 0 cm) | `stand` |
+     | Laufbewegung ruckt in acht Posen, Arme springen bis 39° | 67–86 % der Bilder unbewegt | fließend | `smooth` |
+     | Knie im Sprint zu wenig gebeugt, Abdruck zu kurz | 114° / −21° (echt 148° / −29°) | offen | – |
+     | Füße rutschen im Zweikampf mit (2,5 / 5 m/s), auch bei Rempler und Kurvenlage | 39 / 97 cm | 0 | `touch` |
+diff --git a/src/render/player/animate.js b/src/render/player/animate.js
+index d40990e..bbd415f 100644
+--- a/src/render/player/animate.js
++++ b/src/render/player/animate.js
+@@ -557,7 +557,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
+   st.model = model;
+   st.bn = bn;
+   st.s = s;
+-  st.hipY = model.rest.hips[1];
++  st.hipY = model.rest.hips[1] - (model.fp?.sink ?? 0); // Standhöhe dieser Figur (stride.js): Stürze und Paraden beginnen und enden dort
+   st.face = s > 0.85 ? 'effort' : 'neutral';
+   st.actGround = false;
+   st.speed = speed;
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 5c14403..392e779 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -10,7 +10,7 @@
+ //   die Hüfte vor dem Aufsetzen der Füße, sie rutschen nicht mehr mit.
+ //   head – Kopfball mit Ziel (header.js): Sprung passend zur Höhe des Balls, die Stirn trifft ihn.
+ //   tackle – Grätsche und Stochern mit Ziel, sichtbarer Sturz (tackle.js).
+-export const MOTION = { run: false, kick: false, stand: false, smooth: false, touch: false, head: false, tackle: false };
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: false };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/src/render/player/stride.js b/src/render/player/stride.js
+index 62443ec..82aaf2b 100644
+--- a/src/render/player/stride.js
++++ b/src/render/player/stride.js
+@@ -34,6 +34,7 @@ function gait(speed) {
+ // Stand: Die Füße bleiben stehen, auch wenn sich der Körper dreht oder verlagert. Weicht ein Fuß mehr als slack m oder turn rad vom Platz
+ // unter der Hüfte ab, setzt er mit einem kleinen Schritt (time s) nach, immer nur einer. Spielwerte.
+ const IDLE = { from: 0.4, to: 0.2, slack: 0.14, turn: 0.5, time: 0.22 };
++const SINK = 0.06, RISE = 0.15;
+ 
+ // Haltung eines Beins: Oberschenkel t (vor −) und s (seitlich), Knie k, Fuß f/y/z.
+ const PARTS = ['t', 's', 'k', 'f', 'y', 'z'];
+@@ -112,6 +113,13 @@ function solve(m, side, tx, tz, yaw, roll, side1) {
+   return OUT;
+ }
+ 
++// So viel m steht die Hüfte zu hoch, damit der Fuß flach auf (tx, tz) stehen kann (wie solve ohne Abrollen).
++function tooHigh(m, side, tx, tz) {
++  const { hips } = m.bones, { rotation: r, position: p } = hips, h = m.rest[`upperLeg${side}`][0], leg = -(m.rest[`lowerLeg${side}`][1] + m.rest[`foot${side}`][1]) * 0.9998;
++  const dx = tx - p.x - h * Math.cos(r.z) * Math.cos(r.y), dz = tz - p.z + h * Math.cos(r.z) * Math.sin(r.y);
++  return Math.max(0, p.y + h * Math.sin(r.z) - ANKLE - Math.sqrt(Math.max(0, leg * leg - dx * dx - dz * dz)));
++}
++
+ function bend(bn, side, o) {
+   bn[`upperLeg${side}`].rotation.set(o.t, 0, o.s);
+   bn[`lowerLeg${side}`].rotation.x = o.k;
+@@ -147,7 +155,7 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+ 
+ // Beine der Laufbewegung (letzter Schritt von poses.js locomotion, Hüfte und Oberkörper stehen schon). s = Tempo 0…1, cr = Ball am Fuß 0…1, ph = gerasterte Phase.
+ export function plantFeet(m, speed, dt, s, cr, ph) {
+-  const fp = (m.fp ??= { L: newLeg(), R: newLeg(), x: NaN, z: NaN, vx: 0, vz: 1, still: 0, idle: true });
++  const fp = (m.fp ??= { L: newLeg(), R: newLeg(), x: NaN, z: NaN, vx: 0, vz: 1, still: 0, sink: 0, idle: true });
+   const g = m.group, gx = g.position.x, gz = g.position.z, yaw = g.rotation.y, sc = g.scale.x || 1;
+   const c = Math.cos(yaw), n = Math.sin(yaw);
+   // Laufrichtung in Figur-Koordinaten aus der gezeigten Bewegung (auch seitwärts und rückwärts); steht die Figur trotz Tempo: Laufband.
+@@ -166,13 +174,17 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+   fp.idle = speed < (fp.idle ? IDLE.from : IDLE.to);
+   if (fp.idle) {
+     const H = MOTION.stand && m.calm ? (m.habit ??= habit(m.hash ?? 0)) : null, bw = H ? H.wide + 0.07 * m.low : 0; // eigene Fußstellung, sprungbereit breiter
+-    // Hüfte so weit tiefer, dass auch das versetzte Bein flach steht (Bogenhöhe Abstand² / 2 · Beinlänge).
+-    let away = fresh && H ? Math.hypot(bw, H.ahead) : 0;
++    // Hüfte so weit tiefer, dass auch das versetzte Bein flach steht (Bogenhöhe Abstand² / 2 · Beinlänge; mit eigenem Stand genau aus der
++    // Beinlänge, sonst stünde die Spitze des vorderen Fußes bis 3 cm hoch). Tiefer sofort, hoch mit RISE m/s.
++    let away = 0, need = 0;
+     for (const side of ['L', 'R']) {
+-      const L = fp[side], h = m.rest[`upperLeg${side}`][0];
+-      if (L.on && !fresh) away = Math.max(away, Math.hypot(((L.x - gx) * c - (L.z - gz) * n) / sc - h, ((L.x - gx) * n + (L.z - gz) * c) / sc));
++      const L = fp[side], h = m.rest[`upperLeg${side}`][0], on = L.on && !fresh;
++      const lx = on ? ((L.x - gx) * c - (L.z - gz) * n) / sc : h + Math.sign(h) * bw, lz = on ? ((L.x - gx) * n + (L.z - gz) * c) / sc : H && H.foot === side ? H.ahead : 0;
++      if (on) away = Math.max(away, Math.hypot(lx - h, lz));
++      if (MOTION.stand) need = Math.max(need, tooHigh(m, side, lx, lz) * (on || fresh ? 1 : Math.max(0, L.step)));
+     }
+-    m.bones.hips.position.y -= Math.min(0.03, away * away * 0.7);
++    if (MOTION.stand) fp.sink = Math.min(SINK, Math.max(need, stood ? fp.sink - RISE * dt : 0));
++    m.bones.hips.position.y -= MOTION.stand ? fp.sink : Math.min(0.03, away * away * 0.7);
+     for (const side of ['L', 'R']) {
+       const L = fp[side], O = fp[side === 'L' ? 'R' : 'L'], out = Math.sign(m.rest[`upperLeg${side}`][0]), h = m.rest[`upperLeg${side}`][0] + out * bw;
+       const fz = H && H.foot === side ? H.ahead : 0, fy = H ? out * H.toe : 0, sx = (h * c + fz * n) * sc, sz = (fz * c - h * n) * sc; // Platz des Fußes
+@@ -191,6 +203,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+     }
+     return;
+   }
++  fp.sink = 0;
+   const treadmill = fp.still > 0.2;
+   const vl = Math.hypot(fp.vx, fp.vz) || 1, vx = treadmill ? 0 : fp.vx / vl, vz = treadmill ? 1 : fp.vz / vl;
+   const { f, duty: d0 } = gait(speed), k = short(fp, cr);
+diff --git a/tests/bewegung.test.js b/tests/bewegung.test.js
+index 2712039..ea7bed0 100644
+--- a/tests/bewegung.test.js
++++ b/tests/bewegung.test.js
+@@ -87,7 +87,7 @@ describe('Natürlichere Bewegungen', () => {
+       const m = createPlayerModel(look, kit, { number });
+       for (let i = 0; i < 240; i++) step(m, { speed: 0, ...o });
+       const f = ['L', 'R'].map((s) => point(m, s, 0));
+-      if (!o.act) for (const p of f) expect(Math.abs(p.y)).toBeLessThan(0.01); // Grundstellung: linker Fuß 2 cm zu hoch
++      if (!o.act) for (const s of ['L', 'R']) for (const z of [-0.085, 0.21]) expect(Math.abs(point(m, s, z).y)).toBeLessThan(0.006); // Ferse und Spitze (Grundstellung: linker Fuß 2 cm zu hoch)
+       return [f[0].x, f[0].z, f[1].x, f[1].z, m.bones.upperArmL.rotation.x, m.bones.upperArmR.rotation.x].map((x) => +x.toFixed(4));
+     };
+     const all = [1, 2, 3, 4, 5, 6].map((n) => pose(n));
+diff --git a/tests/fixtures/playermodel.json b/tests/fixtures/playermodel.json
+index 30c8914..ba4afff 100644
+--- a/tests/fixtures/playermodel.json
++++ b/tests/fixtures/playermodel.json
+@@ -2112,432 +2112,432 @@
+  "anims": {
+   "lauf-0": {
+    "frames": 70,
+-   "hash": "1eebe51c3a5fca60",
++   "hash": "fc3ac2670ce8d675",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2335,
+-    0.1304
++    -0.1552,
++    0.1179,
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.02,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2311,
+-    0.1456
++    -0.1552,
++    0.1179,
++    -0.105,
++    0.04
+    ]
+   },
+   "lauf-0.5": {
+    "frames": 70,
+-   "hash": "38ff10ab861cb61f",
++   "hash": "b34771e61708440c",
+    "faces": "neutral",
+    "first": [
+-    0.844,
++    0.8446,
+     0,
+     0.0541,
+     -0.0298,
+-    0.0183,
+-    0.1512,
+-    -0.1145,
+-    0.4895
++    -0.1248,
++    0.1243,
++    -0.1222,
++    0.3867
+    ],
+    "last": [
+-    0.842,
++    0.8414,
+     0,
+     0.0264,
+     -0.0298,
+-    -0.0407,
+-    0.1512,
+-    -0.2937,
+-    0.8651
++    -0.1338,
++    0.1243,
++    -0.3316,
++    0.8497
+    ]
+   },
+   "lauf-1.5": {
+    "frames": 70,
+-   "hash": "c44dbf69d1b28876",
++   "hash": "4d4a5297f3494caa",
+    "faces": "neutral",
+    "first": [
+-    0.8402,
++    0.8439,
+     0,
+     0.08,
+     -0.056,
+-    0.135,
++    0.0439,
+     0.108,
+-    0.0198,
+-    0.2641
++    0.0487,
++    0.3458
+    ],
+    "last": [
+-    0.8263,
++    0.82,
+     0,
+     0.08,
+     -0.056,
+-    0.3006,
++    0.3178,
+     0.108,
+-    0.3672,
+-    0.04
++    0.3326,
++    0.2445
+    ]
+   },
+   "lauf-3": {
+    "frames": 70,
+-   "hash": "164f27eaa4521a52",
++   "hash": "a8e2e561da958d8e",
+    "faces": "neutral",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     0.12,
+     -0.084,
+-    0.194,
++    0.0778,
+     0.116,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8385,
++    0.8378,
+     0,
+     0.12,
+     -0.084,
+-    -0.194,
++    -0.2457,
+     0.116,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "lauf-5": {
+    "frames": 70,
+-   "hash": "4f768dde6160af56",
++   "hash": "3e582b2448c2a3a4",
+    "faces": "neutral",
+    "first": [
+-    0.8362,
++    0.8363,
+     0,
+     0.1733,
+     -0.1213,
+-    0.2727,
++    0.126,
+     0.1267,
+-    -0.5246,
+-    0.4466
++    -0.4479,
++    0.5664
+    ],
+    "last": [
+-    0.8144,
++    0.7769,
+     0,
+     0.1733,
+     -0.1213,
+-    -0.5863,
++    -0.4405,
+     0.1267,
+-    0.2174,
+-    1.4979
++    0.0213,
++    1.6618
+    ]
+   },
+   "lauf-7.5": {
+    "frames": 70,
+-   "hash": "078a789c4a5d11bc",
++   "hash": "67fa39a68c05b2d8",
+    "faces": "effort",
+    "first": [
+-    0.8333,
++    0.8197,
+     0,
+     0.24,
+     -0.168,
+-    0.3712,
++    0.223,
+     0.14,
+-    -0.6985,
+-    0.577
++    -0.6415,
++    0.7313
+    ],
+    "last": [
+-    0.8333,
++    0.8206,
+     0,
+     0.24,
+     -0.168,
+-    -0.3712,
++    -0.2772,
+     0.14,
+-    -0.9873,
+-    1.3306
++    -1.0621,
++    1.1398
+    ]
+   },
+   "lauf-9": {
+    "frames": 70,
+-   "hash": "b4e920f77faf3880",
++   "hash": "6b261ea553f6e220",
+    "faces": "effort",
+    "first": [
+-    0.8333,
++    0.819,
+     0,
+     0.24,
+     -0.168,
+-    0.3712,
++    0.2501,
+     0.14,
+-    -0.6985,
+-    0.577
++    -0.6574,
++    0.7455
+    ],
+    "last": [
+-    0.8401,
++    0.7944,
+     0,
+     0.24,
+     -0.168,
+-    -0.3018,
++    -0.4819,
+     0.14,
+-    0.3028,
+-    1.4725
++    0.2616,
++    1.8198
+    ]
+   },
+   "lauf-ball": {
+    "frames": 70,
+-   "hash": "726357b83e846751",
++   "hash": "e399c7b7b1ab5e87",
+    "faces": "neutral",
+    "first": [
+-    0.8373,
++    0.8287,
+     0,
+     0.1467,
+     -0.1027,
+-    0.2334,
++    0.1007,
+     0.1213,
+-    -0.455,
+-    0.3945
++    -0.3954,
++    0.5045
+    ],
+    "last": [
+-    0.8117,
++    0.7689,
+     0,
+     0.2467,
+     0.2473,
+-    -0.1044,
++    -0.0768,
+     0.3213,
+-    -0.0086,
+-    1.1632
++    -0.1064,
++    1.428
+    ]
+   },
+   "lauf-wechselnd": {
+    "frames": 120,
+-   "hash": "012a2eac1fea5799",
++   "hash": "9bf22af1a6f11b71",
+    "faces": "neutral,effort",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2335,
+-    0.1304
++    -0.1552,
++    0.1179,
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.7971,
++    0.8037,
+     0,
+     0.24,
+     -0.168,
+-    0.8266,
++    0.7935,
+     0.14,
+-    -0.3931,
+-    0.4775
++    -0.3679,
++    0.3825
+    ]
+   },
+   "verletzt": {
+    "frames": 40,
+-   "hash": "d0261cccadfcb567",
++   "hash": "345c6b83d642aed4",
+    "faces": "pain,neutral",
+    "first": [
+-    0.835,
++    0.8336,
+     0,
+     0.2,
+     -0.14,
+-    0.3121,
++    0.1573,
+     0.132,
+-    -0.5942,
+-    0.4988
++    -0.5144,
++    0.6238
+    ],
+    "last": [
+-    0.8044,
++    0.8068,
+     0,
+     0.2,
+     -0.14,
+-    0.6951,
++    0.6916,
+     0.132,
+-    -0.0323,
+-    0.5722
++    -0.055,
++    0.524
+    ]
+   },
+   "muede": {
+    "frames": 30,
+-   "hash": "03632afa58257a06",
++   "hash": "ec0db9a0b326c38e",
+    "faces": "exhausted",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2335,
+-    0.1304
++    -0.1552,
++    0.1179,
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8397,
++    0.8351,
+     0,
+     0.0933,
+     -0.0653,
+-    -0.1546,
++    -0.0201,
+     0.1107,
+-    -0.6457,
+-    0.4337
++    -0.5976,
++    0.04
+    ]
+   },
+   "gesicht": {
+    "frames": 10,
+-   "hash": "def474803fefdc10",
++   "hash": "e474172407f13a1e",
+    "faces": "happy,sad,neutral,angry,pain,happy,sad,neutral,angry,pain",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2335,
+-    0.1304
++    -0.1552,
++    0.1179,
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8409,
+     0,
+     0.0493,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2327,
+-    0.1361
++    -0.1552,
++    0.1179,
++    -0.1116,
++    0.04
+    ]
+   },
+   "schuss-shot-1": {
+    "frames": 76,
+-   "hash": "6650e6efbeedcb99",
++   "hash": "57988cd418b0f7a7",
+    "faces": "neutral,effort,neutral",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     0.12,
+     -0.084,
+-    0.194,
++    0.0778,
+     0.116,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.819,
++    0.837,
+     0,
+     0.12,
+     -0.084,
+-    -0.4321,
++    0.2382,
+     0.116,
+-    -0.4344,
+-    0.8128
++    0.4092,
++    0.5227
+    ]
+   },
+   "schuss-pass-1": {
+    "frames": 76,
+-   "hash": "2db581a13c8a1e20",
++   "hash": "5be321659177553c",
+    "faces": "neutral,effort,neutral",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     0.12,
+     -0.084,
+-    0.194,
++    0.0778,
+     0.116,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.819,
++    0.837,
+     0,
+     0.12,
+     -0.084,
+-    -0.4321,
++    0.2382,
+     0.116,
+-    -0.4344,
+-    0.8128
++    0.4092,
++    0.5227
+    ]
+   },
+   "schuss-shot--1": {
+    "frames": 76,
+-   "hash": "9a09cc63b03c718d",
++   "hash": "44796206b9e481f9",
+    "faces": "neutral,effort,neutral",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     0.12,
+     -0.084,
+-    0.194,
++    0.0778,
+     0.116,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.819,
++    0.837,
+     0,
+     0.12,
+     -0.084,
+-    -0.4321,
++    -0.2382,
+     0.116,
+-    -0.4344,
+-    0.8128
++    -0.6275,
++    0.3457
+    ]
+   },
+   "schuss-pass--1": {
+    "frames": 76,
+-   "hash": "65dda69780f76d76",
++   "hash": "5718ac7ba8201a2a",
+    "faces": "neutral,effort,neutral",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     0.12,
+     -0.084,
+-    0.194,
++    0.0778,
+     0.116,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.819,
++    0.837,
+     0,
+     0.12,
+     -0.084,
+-    -0.4321,
++    -0.2382,
+     0.116,
+-    -0.4344,
+-    0.8128
++    -0.6275,
++    0.3457
+    ]
+   },
+   "schuss-sofort": {
+    "frames": 24,
+-   "hash": "ca6b23392fa2f9d6",
++   "hash": "4e6561f96bee7710",
+    "faces": "effort,neutral",
+    "first": [
+-    0.8446,
++    0.8418,
+     0,
+     0.0362,
+     0.0413,
+     -0.15,
+     0.2233,
+-    -0.1592,
+-    0.1803
++    -0.0266,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8431,
+     0,
+     0.0398,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2316,
+-    0.1427
++    -0.0862,
++    0.1366,
++    -0.0462,
++    0.04
+    ]
+   },
+   "schuss-im-fall": {
+    "frames": 12,
+-   "hash": "00f7b2dbc13f2511",
++   "hash": "f6b0834d0db4aeb5",
+    "faces": "effort",
+    "first": [
+     0.4634,
+@@ -2562,20 +2562,20 @@
+   },
+   "tw-bereit": {
+    "frames": 50,
+-   "hash": "4188bb769b8318a7",
++   "hash": "1949bf6b1ace8a08",
+    "faces": "neutral,effort",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2335,
+-    0.1304
++    -0.1552,
++    0.1179,
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.7451,
++    0.7464,
+     0,
+     0.4313,
+     -0.306,
+@@ -2587,110 +2587,110 @@
+   },
+   "tw-breit": {
+    "frames": 30,
+-   "hash": "706c7a379552f8a1",
++   "hash": "810663dde2adc3e3",
+    "faces": "effort",
+    "first": [
+-    0.7156,
++    0.7184,
+     0,
+     0.3973,
+     -0.2805,
+     -0.429,
+     1.0963,
+-    -0.5723,
+-    1.0031
++    -0.5727,
++    1.001
+    ],
+    "last": [
+-    0.6327,
++    0.6305,
+     0,
+     0.3928,
+     -0.2805,
+     -0.02,
+     1.5765,
+-    -0.715,
+-    1.2079
++    -0.7225,
++    1.198
+    ]
+   },
+   "tw-bereit-haelt": {
+    "frames": 10,
+-   "hash": "eb7bb04157a9eec6",
++   "hash": "e2c1536ab8b1efa1",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8409,
+     0,
+     0.0493,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.2327,
+-    0.1361
++    -0.1116,
++    0.04
+    ]
+   },
+   "tw-abwurf": {
+    "frames": 45,
+-   "hash": "3706c436ef918e76",
++   "hash": "f0afa7dbb8fa3136",
+    "faces": "neutral,effort",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8431,
+     0,
+     0.3065,
+     -0.028,
+     -1.2,
+     0.05,
+-    0.1786,
++    0.2,
+     0.3
+    ]
+   },
+   "tw-abschlag": {
+    "frames": 36,
+-   "hash": "4b8764859db6fd6a",
++   "hash": "39ca7051a63fcf47",
+    "faces": "effort",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.7646,
++    0.7613,
+     0,
+     0.1991,
+     0.18,
+     -0.75,
+     0.9,
+     -1.2419,
+-    0.25
++    0.9441
+    ]
+   },
+   "tw-sprung": {
+    "frames": 40,
+-   "hash": "60fab38ef1e68004",
++   "hash": "249b9aa51de1c362",
+    "faces": "effort",
+    "first": [
+-    0.8458,
++    0.8424,
+     0,
+     0.0539,
+     -0.0289,
+@@ -2700,7 +2700,7 @@
+     0.0047
+    ],
+    "last": [
+-    0.8434,
++    0.84,
+     0,
+     0.0296,
+     -0.0271,
+@@ -2712,10 +2712,10 @@
+   },
+   "tw-sprung-haelt": {
+    "frames": 40,
+-   "hash": "8b2f907bf0175608",
++   "hash": "85626b55869efb47",
+    "faces": "effort",
+    "first": [
+-    0.8458,
++    0.8424,
+     0,
+     0.0539,
+     -0.0289,
+@@ -2725,7 +2725,7 @@
+     0.0047
+    ],
+    "last": [
+-    0.8434,
++    0.84,
+     0,
+     0.0296,
+     -0.0271,
+@@ -2737,10 +2737,10 @@
+   },
+   "tw-sprung-faust": {
+    "frames": 40,
+-   "hash": "6ea4ec5ecde14222",
++   "hash": "ded5b4779c3e2773",
+    "faces": "effort",
+    "first": [
+-    0.8458,
++    0.8424,
+     0,
+     -0.046,
+     -0.029,
+@@ -2750,97 +2750,97 @@
+     0.0047
+    ],
+    "last": [
+-    0.8434,
++    0.84,
+     0,
+     0.0296,
+     -0.0271,
+-    -0.0025,
+-    0.1595,
++    -0.1576,
++    0.1175,
+     -0.0005,
+     -0.0047
+    ]
+   },
+   "tw-faust-beide": {
+    "frames": 30,
+-   "hash": "fae1230f1deb1afd",
++   "hash": "dd0676233a6f5d1d",
+    "faces": "effort",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     -0.0457,
+     -0.028,
+     -2.45,
+     -0.35,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.0357,
+     -0.028,
+-    -0.0025,
+-    0.1595,
+-    -0.2313,
+-    0.1446
++    -0.1576,
++    0.1175,
++    -0.1057,
++    0.04
+    ]
+   },
+   "tw-faust-links": {
+    "frames": 30,
+-   "hash": "e23b628ad0bd9b4e",
++   "hash": "a1f20a07207f34c3",
+    "faces": "effort",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     -0.0457,
+     -0.028,
+     -2.45,
+     1,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.0357,
+     -0.028,
+-    -0.0026,
+-    0.1608,
+-    -0.2313,
+-    0.1446
++    -0.1577,
++    0.1188,
++    -0.1057,
++    0.04
+    ]
+   },
+   "tw-faust-rechts": {
+    "frames": 30,
+-   "hash": "5ccc0333d365ddb2",
++   "hash": "248b92ee3eb8aa76",
+    "faces": "effort",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     -0.0457,
+     -0.028,
+     -0.3,
+     -0.35,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.0357,
+     -0.028,
+-    -0.0003,
+-    0.1598,
+-    -0.2313,
+-    0.1446
++    -0.1554,
++    0.1178,
++    -0.1057,
++    0.04
+    ]
+   },
+   "tw-hecht-0-false-1": {
+    "frames": 84,
+-   "hash": "facc8266e3cffb17",
++   "hash": "510e6362932506ce",
+    "faces": "effort,neutral",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0,
+     -0.028,
+@@ -2850,22 +2850,22 @@
+     0
+    ],
+    "last": [
+-    0.8446,
++    0.8442,
+     0,
+     0.0228,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2319,
+-    0.1409
++    -0.0517,
++    0.146,
++    -0.017,
++    0.0702
+    ]
+   },
+   "tw-hecht-1-true--1": {
+    "frames": 84,
+-   "hash": "66202ac9165fbfac",
++   "hash": "34d9547f6a567292",
+    "faces": "effort,neutral",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0,
+     -0.028,
+@@ -2875,22 +2875,22 @@
+     0
+    ],
+    "last": [
+-    0.8446,
++    0.8442,
+     0,
+     0.0228,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2319,
+-    0.1409
++    -0.0517,
++    0.146,
++    -0.017,
++    0.0702
+    ]
+   },
+   "tw-hecht-0.5-false--1": {
+    "frames": 84,
+-   "hash": "1c29b74564939176",
++   "hash": "a52ef665123c9095",
+    "faces": "effort,neutral",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0,
+     -0.028,
+@@ -2900,22 +2900,22 @@
+     0
+    ],
+    "last": [
+-    0.8446,
++    0.8442,
+     0,
+     0.0228,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2319,
+-    0.1409
++    -0.0517,
++    0.146,
++    -0.017,
++    0.0702
+    ]
+   },
+   "tw-hecht-0-true-1": {
+    "frames": 84,
+-   "hash": "eecb0784b1cfa998",
++   "hash": "76d3c6d163955aec",
+    "faces": "effort,neutral",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0,
+     -0.028,
+@@ -2925,22 +2925,22 @@
+     0
+    ],
+    "last": [
+-    0.8446,
++    0.8442,
+     0,
+     0.0228,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2319,
+-    0.1409
++    -0.0517,
++    0.146,
++    -0.017,
++    0.0702
+    ]
+   },
+   "tw-hecht-ohne-high": {
+    "frames": 30,
+-   "hash": "d2b40783306fee73",
++   "hash": "cea495237729aa63",
+    "faces": "effort",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0,
+     -0.028,
+@@ -2962,10 +2962,10 @@
+   },
+   "tw-hecht-abpraller": {
+    "frames": 60,
+-   "hash": "1a45cbb82a1bbe7e",
++   "hash": "c7c6352e91d830a3",
+    "faces": "effort,surprised",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0,
+     -0.028,
+@@ -2975,7 +2975,7 @@
+     0
+    ],
+    "last": [
+-    0.8446,
++    0.8424,
+     0,
+     0,
+     0,
+@@ -2987,35 +2987,35 @@
+   },
+   "tw-abpraller": {
+    "frames": 30,
+-   "hash": "69aded0d4ccfc3af",
++   "hash": "5b71895f539cb5bd",
+    "faces": "surprised",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+-    -0.0001,
+-    0.1601,
+-    -0.2335,
+-    0.1304
++    -0.1554,
++    0.1181,
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.0357,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2313,
+-    0.1446
++    -0.1552,
++    0.1179,
++    -0.1057,
++    0.04
+    ]
+   },
+   "tw-ducken": {
+    "frames": 30,
+-   "hash": "d0cb3cb7bb2dc53d",
++   "hash": "fee422128262a48c",
+    "faces": "surprised",
+    "first": [
+-    0.8441,
++    0.8407,
+     0,
+     0.0562,
+     -0.0266,
+@@ -3025,7 +3025,7 @@
+     0.0031
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.0357,
+     -0.028,
+@@ -3037,85 +3037,85 @@
+   },
+   "tw-ducken-haelt": {
+    "frames": 10,
+-   "hash": "eb7bb04157a9eec6",
++   "hash": "e2c1536ab8b1efa1",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8409,
+     0,
+     0.0493,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.2327,
+-    0.1361
++    -0.1116,
++    0.04
+    ]
+   },
+   "tw-fangen-brust": {
+    "frames": 36,
+-   "hash": "1007f14b0111a52c",
++   "hash": "76e98cc0790aeae2",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.0317,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.231,
+-    0.1461
++    -0.1046,
++    0.04
+    ]
+   },
+   "tw-fangen-kopf": {
+    "frames": 36,
+-   "hash": "7603eb13e5360a50",
++   "hash": "51c39e8c7acd0fab",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.0317,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.231,
+-    0.1461
++    -0.1046,
++    0.04
+    ]
+   },
+   "tw-fangen-tief": {
+    "frames": 36,
+-   "hash": "7180776b2d451029",
++   "hash": "f8fa1b3d5a16afc6",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+@@ -3125,82 +3125,82 @@
+     0
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.0317,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.231,
+-    0.1461
++    -0.1046,
++    0.04
+    ]
+   },
+   "tw-fangen-keiner": {
+    "frames": 4,
+-   "hash": "cb04934eb38e6d28",
++   "hash": "d2ebc3ebae0b8432",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.0528,
+     -0.028,
+     -1.05,
+     -0.28,
+-    -0.2332,
+-    0.1325
++    -0.1086,
++    0.04
+    ]
+   },
+   "tw-ball-ueberkopf": {
+    "frames": 10,
+-   "hash": "4a1a84103346af74",
++   "hash": "2ce375ff84926f4e",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+     -2.85,
+     0.12,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8409,
+     0,
+     0.0493,
+     -0.028,
+     -2.85,
+     0.12,
+-    -0.2327,
+-    0.1361
++    -0.1116,
++    0.04
+    ]
+   },
+   "einwurf": {
+    "frames": 80,
+-   "hash": "13f9a2dad8bf3565",
++   "hash": "83341634e5f8327e",
+    "faces": "effort",
+    "first": [
+-    0.8397,
++    0.8346,
+     0,
+     0.0933,
+     0,
+-    0.1545,
++    0.0563,
+     0.1104,
+-    0.1608,
+-    0.2901
++    0.1191,
++    0.3764
+    ],
+    "last": [
+-    0.7945,
++    0.7906,
+     0,
+     0.35,
+     -0.1,
+@@ -3212,85 +3212,85 @@
+   },
+   "einwurf-sofort": {
+    "frames": 30,
+-   "hash": "409110b4bdd67627",
++   "hash": "b6aadc060506c0b5",
+    "faces": "effort",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     0,
+-    0,
+-    0.16,
+-    -0.2335,
+-    0.1305
++    -0.1552,
++    0.1179,
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.7946,
++    0.7911,
+     0,
+     0.0357,
+     -0.1,
+-    0,
+-    0.16,
++    -0.1552,
++    0.1179,
+     0.4,
+     0.35
+    ]
+   },
+   "einwurf-ueberkopf": {
+    "frames": 6,
+-   "hash": "17fbd76ae5a44391",
++   "hash": "75e052792fbf12f4",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+     -2.85,
+     0.12,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.841,
+     0,
+     0.0516,
+     -0.028,
+     -2.85,
+     0.12,
+-    -0.233,
+-    0.1337
++    -0.1099,
++    0.04
+    ]
+   },
+   "kopfball-anlauf": {
+    "frames": 50,
+-   "hash": "eda2c8ef95fe96fc",
++   "hash": "e7a1958f2cc56392",
+    "faces": "effort",
+    "first": [
+-    0.8424,
++    0.8275,
+     0,
+     -0.0005,
+     -0.0005,
+     -0.7012,
+     0.5506,
+     0.0998,
+-    0.8458
++    0.8005
+    ],
+    "last": [
+-    0.8446,
++    0.8432,
+     0,
+     0.0712,
+     0.0812,
+     -0.7,
+     0.55,
+     0.0997,
+-    0.8663
++    0.8524
+    ]
+   },
+   "kopfball-hoch": {
+    "frames": 24,
+-   "hash": "1ce1dae6b6a40473",
++   "hash": "508f5e9be43ee11a",
+    "faces": "effort",
+    "first": [
+-    1.1646,
++    1.1612,
+     0,
+     0.1373,
+     0.1569,
+@@ -3300,32 +3300,32 @@
+     1.1
+    ],
+    "last": [
+-    0.8445,
++    0.8431,
+     0,
+     0.0712,
+     0.0812,
+     -0.7,
+     0.55,
+     0.0997,
+-    0.866
++    0.8517
+    ]
+   },
+   "kopfball-anlauf-nur": {
+    "frames": 26,
+-   "hash": "a1984381b8d13da9",
++   "hash": "0a68e23662fe17b8",
+    "faces": "effort",
+    "first": [
+-    0.8451,
++    0.8434,
+     0,
+     -0.0005,
+     -0.0005,
+     -0.7012,
+     0.5506,
+     0.0998,
+-    0.866
++    0.8541
+    ],
+    "last": [
+-    1.1646,
++    1.1611,
+     0,
+     0.1441,
+     0.1647,
+@@ -3337,145 +3337,145 @@
+   },
+   "trick-uebersteiger-1": {
+    "frames": 30,
+-   "hash": "d07a980e4e831979",
++   "hash": "6fe44ed486577dbf",
+    "faces": "effort",
+    "first": [
+-    0.8434,
++    0.8444,
+     0,
+     0.0637,
+     0.25,
+     -0.2,
+     0.7,
+-    0,
+-    0.45
++    -0.0238,
++    0.4636
+    ],
+    "last": [
+-    0.8441,
++    0.844,
+     0,
+     0.0592,
+     0.25,
+     -0.2,
+     0.7,
+-    -0.0046,
++    -0.0022,
+     0
+    ]
+   },
+   "trick-uebersteiger--1": {
+    "frames": 30,
+-   "hash": "05cd69bbc758c5b9",
++   "hash": "beceed3cb24084d2",
+    "faces": "effort",
+    "first": [
+-    0.8434,
++    0.8444,
+     0,
+     0.0637,
+     0.25,
+     -0.2,
+     0.7,
+-    0.05,
+-    0
++    0.0437,
++    0.0475
+    ],
+    "last": [
+-    0.8441,
++    0.844,
+     0,
+     0.0592,
+     0.25,
+     -0.2,
+     0.7,
+     0,
+-    0.3094
++    0.3046
+    ]
+   },
+   "trick-hacke-1": {
+    "frames": 30,
+-   "hash": "fe37fd5cab8bf4b0",
++   "hash": "2c887c1b6375e6e7",
+    "faces": "effort",
+    "first": [
+-    0.8435,
++    0.8444,
+     0,
+     0,
+     0.3,
+     0.2,
+     0.5,
+-    0.4519,
++    0.4435,
+     0.3
+    ],
+    "last": [
+-    0.8441,
++    0.844,
+     0,
+     0,
+     0.3,
+     0.2,
+     0.5,
+-    0.4549,
++    0.4487,
+     0.3
+    ]
+   },
+   "trick-hacke--1": {
+    "frames": 30,
+-   "hash": "4d6a5825f49481de",
++   "hash": "bd16ea69eef0225b",
+    "faces": "effort",
+    "first": [
+-    0.8435,
++    0.8444,
+     0,
+     0,
+     0.3,
+     0.2,
+     0.5,
+     -0.1,
+-    0.2039
++    0.1949
+    ],
+    "last": [
+-    0.8441,
++    0.844,
+     0,
+     0,
+     0.3,
+     0.2,
+     0.5,
+     -0.1,
+-    0.2169
++    0.2028
+    ]
+   },
+   "trick-jayjay-1": {
+    "frames": 30,
+-   "hash": "4634b15a8cd9beea",
++   "hash": "c71d20a60c84a610",
+    "faces": "effort",
+    "first": [
+-    0.8422,
++    0.8444,
+     0,
+     0,
+     0.1,
+     -0.3,
+     0,
+     0.45,
+-    0.0322
++    0.0492
+    ],
+    "last": [
+-    0.8439,
++    0.8434,
+     0,
+     0,
+     0.1,
+     -0.3,
+     0,
+     0.45,
+-    0.1774
++    0
+    ]
+   },
+   "trick-jayjay--1": {
+    "frames": 30,
+-   "hash": "0352596b46926f0c",
++   "hash": "dd3d830eff98cc1e",
+    "faces": "effort",
+    "first": [
+-    0.8422,
++    0.8444,
+     0,
+     0,
+     0.1,
+     -0.3,
+     0,
+-    0,
++    -0.0227,
+     0.7
+    ],
+    "last": [
+-    0.8439,
++    0.8434,
+     0,
+     0,
+     0.1,
+@@ -3487,267 +3487,267 @@
+   },
+   "trick-zidane-1": {
+    "frames": 30,
+-   "hash": "d0d6e26f7f5969f2",
++   "hash": "044e9af8e3475bf0",
+    "faces": "effort",
+    "first": [
+-    0.8425,
++    0.8444,
+     0,
+     0.0637,
+     0.3,
+     -0.1,
+     0,
+-    0,
++    -0.0394,
+     0
+    ],
+    "last": [
+-    0.8441,
++    0.8438,
+     0,
+     0.0592,
+     0.3,
+     -0.1,
+     0,
+-    -0.0233,
++    0,
+     0
+    ]
+   },
+   "trick-zidane--1": {
+    "frames": 30,
+-   "hash": "cf175738968f3ac1",
++   "hash": "c29039462254ac87",
+    "faces": "effort",
+    "first": [
+-    0.8425,
++    0.8444,
+     0,
+     0.0637,
+     0.3,
+     -0.1,
+     0,
+     0,
+-    0
++    0.0852
+    ],
+    "last": [
+-    0.8441,
++    0.8438,
+     0,
+     0.0592,
+     0.3,
+     -0.1,
+     0,
+     0,
+-    0.0355
++    0.077
+    ]
+   },
+   "trick-im-schuss": {
+    "frames": 10,
+-   "hash": "d621b9b7d463ce66",
++   "hash": "028ba0bc2e5c130b",
+    "faces": "effort",
+    "first": [
+-    0.8248,
++    0.8305,
+     0,
+     0.0172,
+     0.0413,
+     -0.15,
+     0.2233,
+-    0.1459,
+-    0.1729
++    0.2753,
++    0.493
+    ],
+    "last": [
+-    0.7853,
++    0.7823,
+     0,
+     -0.0571,
+     0.18,
+     -0.45,
+     0.35,
+     0.9048,
+-    0.2578
++    0.8135
+    ]
+   },
+   "ausgetrickst": {
+    "frames": 30,
+-   "hash": "1df5553ea66a97ef",
++   "hash": "b72928c9d355d76b",
+    "faces": "surprised",
+    "first": [
+-    0.8446,
++    0.8413,
+     0,
+     0.0537,
+     -0.028,
+-    0,
+-    0.1619,
+-    -0.2335,
+-    0.0335
++    -0.1552,
++    0.1198,
++    -0.1066,
++    0.0322
+    ],
+    "last": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0357,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2313,
+-    0.0336
++    -0.1552,
++    0.1179,
++    -0.1057,
++    0
+    ]
+   },
+   "zweikampf-0.5-0-0": {
+    "frames": 30,
+-   "hash": "466b6856734f0926",
++   "hash": "0cec2694f098916e",
+    "faces": "neutral,effort",
+    "first": [
+-    0.8397,
++    0.8346,
+     0,
+     0.0933,
+     -0.0653,
+-    0.1546,
++    0.0564,
+     0.1107,
+-    0.1608,
+-    0.2901
++    0.1191,
++    0.3764
+    ],
+    "last": [
+-    0.7826,
++    0.7709,
+     0,
+     0.2933,
+     -0.1853,
+     0.75,
+     1.35,
+-    -0.6608,
+-    0.821
++    -0.903,
++    0.9678
+    ]
+   },
+   "zweikampf--1.2-0-1": {
+    "frames": 30,
+-   "hash": "2cbaf91987011d27",
++   "hash": "a145f670bda481a0",
+    "faces": "neutral,effort",
+    "first": [
+-    0.8397,
++    0.8346,
+     0,
+     0.0933,
+     -0.0653,
+-    0.1546,
++    0.0564,
+     0.1107,
+-    0.1608,
+-    0.2901
++    0.1191,
++    0.3764
+    ],
+    "last": [
+-    0.7555,
++    0.7409,
+     0,
+     0.4433,
+     -0.1853,
+     -1.3,
+     1.1,
+-    -0.6608,
+-    0.821
++    -1.0237,
++    1.1715
+    ]
+   },
+   "zweikampf-2.8-1-0": {
+    "frames": 30,
+-   "hash": "c2a2bbfda6693714",
++   "hash": "1fb55ad3a9d1f260",
+    "faces": "neutral,effort",
+    "first": [
+-    0.8397,
++    0.8346,
+     0,
+     0.0933,
+     -0.0653,
+-    0.1546,
++    0.0564,
+     0.1107,
+-    0.1608,
+-    0.2901
++    0.1191,
++    0.3764
+    ],
+    "last": [
+-    0.7826,
++    0.7709,
+     0,
+     0.3933,
+     -0.1853,
+     0.6,
+     0.6,
+-    -0.6608,
+-    0.821
++    -0.9119,
++    1.0476
+    ]
+   },
+   "zweikampf--0.1-0.5-0.5": {
+    "frames": 30,
+-   "hash": "52dadad3460cd513",
++   "hash": "07fa8a961ff96276",
+    "faces": "neutral,effort",
+    "first": [
+-    0.8397,
++    0.8346,
+     0,
+     0.0933,
+     -0.0653,
+-    0.1546,
++    0.0564,
+     0.1107,
+-    0.1608,
+-    0.2901
++    0.1191,
++    0.3764
+    ],
+    "last": [
+-    0.7696,
++    0.7559,
+     0,
+     0.3808,
+     -0.1853,
+     -0.2625,
+     0.85,
+-    -0.6608,
+-    0.821
++    -0.9665,
++    1.1194
+    ]
+   },
+   "kontakt-1": {
+    "frames": 24,
+-   "hash": "6089e41166459d63",
++   "hash": "242335d2be80b315",
+    "faces": "pain",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     0.12,
+     -0.084,
+-    0.194,
++    0.0778,
+     0.116,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8385,
++    0.8249,
+     0,
+     0.12,
+     -0.084,
+-    -0.194,
++    -0.1364,
+     0.116,
+-    -0.666,
+-    0.877
++    -0.7009,
++    0.954
+    ]
+   },
+   "kontakt--1": {
+    "frames": 24,
+-   "hash": "44c2b0368a7a27c7",
++   "hash": "668bd5942f04401e",
+    "faces": "pain",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     0.12,
+     -0.084,
+-    0.194,
++    0.0778,
+     0.116,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8385,
++    0.8249,
+     0,
+     0.12,
+     -0.084,
+-    -0.194,
++    -0.1364,
+     0.116,
+-    -0.666,
+-    0.877
++    -0.7042,
++    0.954
+    ]
+   },
+   "graetsche": {
+    "frames": 32,
+-   "hash": "2db84d0dfbe4d391",
++   "hash": "7a60b12c65dfd604",
+    "faces": "effort",
+    "first": [
+-    0.8362,
++    0.8363,
+     0,
+     0.1733,
+     -0.1213,
+-    0.2727,
++    0.126,
+     0.1267,
+-    -0.5246,
+-    0.4466
++    -0.4479,
++    0.5664
+    ],
+    "last": [
+     0.4634,
+@@ -3756,13 +3756,13 @@
+     0.35,
+     -0.4,
+     0.35,
+-    -0.4679,
++    -0.468,
+     0.02
+    ]
+   },
+   "graetsche-ohne-slide": {
+    "frames": 6,
+-   "hash": "06867d286cb3e4a6",
++   "hash": "91bcf3569fa8fbdd",
+    "faces": "effort",
+    "first": [
+     0.4634,
+@@ -3771,7 +3771,7 @@
+     0.35,
+     -0.4,
+     0.35,
+-    -0.473,
++    -0.4735,
+     0.02
+    ],
+    "last": [
+@@ -3781,38 +3781,38 @@
+     0.35,
+     -0.4,
+     0.35,
+-    -0.4706,
++    -0.4715,
+     0.02
+    ]
+   },
+   "meckern": {
+    "frames": 40,
+-   "hash": "15c77166fca48ff6",
++   "hash": "1df90730fcdd9656",
+    "faces": "angry",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0.0543,
+     -0.15,
+     -2.2529,
+     0.3,
+-    -0.2335,
+-    0.1304
++    -0.02,
++    0.1888
+    ],
+    "last": [
+-    0.8446,
++    0.8424,
+     0,
+     0.0292,
+     -0.15,
+     -2.219,
+     0.3,
+-    -0.2309,
+-    0.1469
++    -0.02,
++    0.2116
+    ]
+   },
+   "gefoult": {
+    "frames": 8,
+-   "hash": "f88713786830bc5f",
++   "hash": "8972c382ce77298d",
+    "faces": "pain",
+    "first": [
+     0.2,
+@@ -3837,20 +3837,20 @@
+   },
+   "sim-poke": {
+    "frames": 10,
+-   "hash": "8c00cd1dd1894db1",
++   "hash": "a56c1cdb76c4bd23",
+    "faces": "neutral,effort",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0.0543,
+     -0.028,
+     0,
+     0.16,
+-    -0.2335,
+-    0.1304
++    -0.02,
++    0.1888
+    ],
+    "last": [
+-    0.7819,
++    0.7799,
+     0,
+     -0.06,
+     0.18,
+@@ -3862,7 +3862,7 @@
+   },
+   "aufstehen-tackle-1": {
+    "frames": 30,
+-   "hash": "c8796443c8e87d45",
++   "hash": "e6851c67d2aaa213",
+    "faces": "effort",
+    "first": [
+     0.4634,
+@@ -3871,23 +3871,23 @@
+     0.35,
+     -0.4,
+     0.35,
+-    -0.471,
++    -0.425,
+     0.02
+    ],
+    "last": [
+-    0.8446,
++    0.842,
+     0,
+     0,
+     0,
+     0,
+     0.35,
+-    -0.0487,
+-    0.0975
++    0,
++    0
+    ]
+   },
+   "aufstehen-tackle--1": {
+    "frames": 30,
+-   "hash": "c8796443c8e87d45",
++   "hash": "e6851c67d2aaa213",
+    "faces": "effort",
+    "first": [
+     0.4634,
+@@ -3896,23 +3896,23 @@
+     0.35,
+     -0.4,
+     0.35,
+-    -0.471,
++    -0.425,
+     0.02
+    ],
+    "last": [
+-    0.8446,
++    0.842,
+     0,
+     0,
+     0,
+     0,
+     0.35,
+-    -0.0487,
+-    0.0975
++    0,
++    0
+    ]
+   },
+   "aufstehen-down-1": {
+    "frames": 30,
+-   "hash": "521e329c8c80ef17",
++   "hash": "44674a75598dabd0",
+    "faces": "pain",
+    "first": [
+     0.2,
+@@ -3920,24 +3920,24 @@
+     0.05,
+     -0.45,
+     -2.5,
+-    0.5,
++    0.494,
+     0.1,
+     0.35
+    ],
+    "last": [
+-    0.8446,
++    0.842,
+     0,
+     0,
+     0,
+     0,
+     0.35,
+-    -0.0487,
+-    0.0975
++    0,
++    0
+    ]
+   },
+   "aufstehen-down--1": {
+    "frames": 30,
+-   "hash": "521e329c8c80ef17",
++   "hash": "44674a75598dabd0",
+    "faces": "pain",
+    "first": [
+     0.2,
+@@ -3945,124 +3945,124 @@
+     0.05,
+     -0.45,
+     -2.5,
+-    0.5,
++    0.494,
+     0.1,
+     0.35
+    ],
+    "last": [
+-    0.8446,
++    0.842,
+     0,
+     0,
+     0,
+     0,
+     0.35,
+-    -0.0487,
+-    0.0975
++    0,
++    0
+    ]
+   },
+   "aufstehen-back-1": {
+    "frames": 30,
+-   "hash": "bd9900ed4dfc46b9",
++   "hash": "dbd4447c78045906",
+    "faces": "effort",
+    "first": [
+-    0.235,
++    0.2334,
+     -1.45,
+     -0.1,
+     0.4,
+     0.55,
+     1.1,
+-    -0.5737,
+-    1.2269
++    -0.5593,
++    1.2333
+    ],
+    "last": [
+-    0.8446,
++    0.842,
+     0,
+     0,
+     0,
+     0,
+     0.35,
+-    -0.0487,
+-    0.0975
++    0,
++    0
+    ]
+   },
+   "aufstehen-back--1": {
+    "frames": 30,
+-   "hash": "bd9900ed4dfc46b9",
++   "hash": "dbd4447c78045906",
+    "faces": "effort",
+    "first": [
+-    0.235,
++    0.2334,
+     -1.45,
+     -0.1,
+     0.4,
+     0.55,
+     1.1,
+-    -0.5737,
+-    1.2269
++    -0.5593,
++    1.2333
+    ],
+    "last": [
+-    0.8446,
++    0.842,
+     0,
+     0,
+     0,
+     0,
+     0.35,
+-    -0.0487,
+-    0.0975
++    0,
++    0
+    ]
+   },
+   "aufstehen-side-1": {
+    "frames": 30,
+-   "hash": "e25fb0af39e68912",
++   "hash": "2b5473277cfc75d4",
+    "faces": "effort",
+    "first": [
+-    0.25,
++    0.2635,
+     0,
+     0.15,
+     0.1,
+     -0.6,
+-    -0.1612,
+-    -0.5,
++    -0.0408,
++    -0.5092,
+     0.75
+    ],
+    "last": [
+-    0.8446,
++    0.842,
+     0,
+     0,
+     0,
+     0,
+     0.35,
+-    -0.0487,
+-    0.0975
++    0,
++    0
+    ]
+   },
+   "aufstehen-side--1": {
+    "frames": 30,
+-   "hash": "e25fb0af39e68912",
++   "hash": "2b5473277cfc75d4",
+    "faces": "effort",
+    "first": [
+-    0.25,
++    0.2635,
+     0,
+     0.15,
+     0.1,
+     -0.6,
+-    -0.1612,
+-    -0.5,
++    -0.0408,
++    -0.5092,
+     0.75
+    ],
+    "last": [
+-    0.8446,
++    0.842,
+     0,
+     0,
+     0,
+     0,
+     0.35,
+-    -0.0487,
+-    0.0975
++    0,
++    0
+    ]
+   },
+   "aufstehen-crouch-1": {
+    "frames": 30,
+-   "hash": "2c8031a234c4a554",
++   "hash": "eab11b79cf07fb5e",
+    "faces": "effort",
+    "first": [
+     0.4634,
+@@ -4071,23 +4071,23 @@
+     0.2,
+     -0.4,
+     0.35,
+-    -1.2133,
+-    2.349
++    -1.198,
++    2.3487
+    ],
+    "last": [
+-    0.8446,
++    0.842,
+     0,
+     0,
+     0,
+     0,
+     0.35,
+-    -0.0487,
+-    0.0975
++    0,
++    0
+    ]
+   },
+   "aufstehen-crouch--1": {
+    "frames": 30,
+-   "hash": "2c8031a234c4a554",
++   "hash": "eab11b79cf07fb5e",
+    "faces": "effort",
+    "first": [
+     0.4634,
+@@ -4096,26 +4096,26 @@
+     0.2,
+     -0.4,
+     0.35,
+-    -1.2133,
+-    2.349
++    -1.198,
++    2.3487
+    ],
+    "last": [
+-    0.8446,
++    0.842,
+     0,
+     0,
+     0,
+     0,
+     0.35,
+-    -0.0487,
+-    0.0975
++    0,
++    0
+    ]
+   },
+   "akrobatik-fallrueck": {
+    "frames": 40,
+-   "hash": "8b94178ed25da3af",
++   "hash": "b3ece66ce302ae5e",
+    "faces": "effort,neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0,
+     0.55,
+@@ -4125,22 +4125,22 @@
+     0.6
+    ],
+    "last": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0292,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2309,
+-    0.1469
++    -0.1552,
++    0.1179,
++    -0.1041,
++    0.04
+    ]
+   },
+   "akrobatik-seitfall": {
+    "frames": 40,
+-   "hash": "a1a3038c176b085e",
++   "hash": "64770ab63b4027eb",
+    "faces": "effort,neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0,
+     -0.028,
+@@ -4150,22 +4150,22 @@
+     0.3
+    ],
+    "last": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0292,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2309,
+-    0.1469
++    -0.1552,
++    0.1179,
++    -0.1041,
++    0.04
+    ]
+   },
+   "akrobatik-state": {
+    "frames": 20,
+-   "hash": "178bd9b804cde453",
++   "hash": "f9ef054c489701a6",
+    "faces": "effort",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0,
+     0.55,
+@@ -4187,32 +4187,32 @@
+   },
+   "akrobatik-fertig": {
+    "frames": 6,
+-   "hash": "f4f8fc93fdd02379",
++   "hash": "93395ceac3433ffe",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.2335,
+-    0.1304
++    -0.1552,
++    0.1179,
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.841,
+     0,
+     0.0516,
+     -0.028,
+-    0,
+-    0.16,
+-    -0.233,
+-    0.1337
++    -0.1552,
++    0.1179,
++    -0.1099,
++    0.04
+    ]
+   },
+   "foul-sturzRueck-1-0.2-1": {
+    "frames": 100,
+-   "hash": "ad07f34f7a57bae3",
++   "hash": "0c5c89b2791d85d3",
+    "faces": "pain",
+    "first": [
+     0.8446,
+@@ -4237,7 +4237,7 @@
+   },
+   "foul-sturzRueck--1-0.8-1": {
+    "frames": 100,
+-   "hash": "e93b2ff9e3bd0b73",
++   "hash": "0551edc1d698b269",
+    "faces": "pain",
+    "first": [
+     0.8446,
+@@ -4262,107 +4262,107 @@
+   },
+   "foul-sturzRueck-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "fbcf211ee41d259e",
++   "hash": "57d22717c379ece2",
+    "faces": "pain",
+    "first": [
+-    0.8435,
++    0.8444,
+     0,
+     0.0255,
+     -0.0169,
+-    0.035,
++    0.0099,
+     0.0479,
+-    -0.0199,
+-    0.1774
++    -0.0132,
++    0.1658
+    ],
+    "last": [
+-    0.8444,
++    0.8445,
+     0,
+     0.0232,
+     -0.0169,
+-    0.0284,
++    0.016,
+     0.2579,
+-    -0.0404,
+-    0.0366
++    -0.0797,
++    0.1951
+    ]
+   },
+   "foul-taumelRueck-1-0.2-1": {
+    "frames": 100,
+-   "hash": "76765c32d04aa2af",
++   "hash": "61608112e41c4773",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8422,
++    0.8444,
+     0,
+     0.0637,
+     -0.0422,
+     0,
+     0,
+     0,
+-    0.0322
++    0.0475
+    ],
+    "last": [
+-    0.8439,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+     0,
+     0,
+     0,
+-    0.1764
++    0.0448
+    ]
+   },
+   "foul-taumelRueck--1-0.8-1": {
+    "frames": 100,
+-   "hash": "128ac0a4cdbeea9b",
++   "hash": "27740c1a5063217c",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8422,
++    0.8444,
+     0,
+     0.0637,
+     -0.0422,
+     0,
+     0,
+     0,
+-    0.0322
++    0.0475
+    ],
+    "last": [
+-    0.8439,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+     0,
+     0,
+     0,
+-    0.1764
++    0.0448
+    ]
+   },
+   "foul-taumelRueck-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "d5963cf12e32c06f",
++   "hash": "b0b10245cfac3d9e",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.035,
++    0.0099,
+     0.0479,
+-    -0.0199,
+-    0.1774
++    -0.0132,
++    0.1658
+    ],
+    "last": [
+-    0.8441,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+-    0.0284,
++    0.016,
+     0.0479,
+-    -0.0226,
+-    0.016
++    -0.0654,
++    0.1832
+    ]
+   },
+   "foul-sturzSeite-1-0.2-1": {
+    "frames": 100,
+-   "hash": "f0092d30322b2265",
++   "hash": "6b634ff491e33c47",
+    "faces": "pain",
+    "first": [
+     0.8446,
+@@ -4387,7 +4387,7 @@
+   },
+   "foul-sturzSeite--1-0.8-1": {
+    "frames": 100,
+-   "hash": "123da36498b9fd0b",
++   "hash": "2389e86a1c1d2b0f",
+    "faces": "pain",
+    "first": [
+     0.8446,
+@@ -4412,107 +4412,107 @@
+   },
+   "foul-sturzSeite-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "6c3701f6e8899c66",
++   "hash": "c4d59fa267a54e9d",
+    "faces": "pain",
+    "first": [
+-    0.8435,
++    0.8444,
+     0,
+     0.0255,
+     -0.0169,
+-    0.035,
++    0.0099,
+     0.0479,
+-    -0.0199,
+-    0.1774
++    -0.0132,
++    0.1658
+    ],
+    "last": [
+-    0.8444,
++    0.8445,
+     0,
+     0.0232,
+     -0.0169,
+-    0.0284,
++    0.016,
+     0.2579,
+-    -0.0404,
+-    0.0366
++    -0.0797,
++    0.1951
+    ]
+   },
+   "foul-taumelSeite-1-0.2-1": {
+    "frames": 100,
+-   "hash": "d1c2d809c8fbab50",
++   "hash": "1d591033326a18c5",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8418,
++    0.8443,
+     0,
+     0.0637,
+     -0.0422,
+     -0.2,
+     0,
+-    -0.0496,
++    -0.0331,
+     0
+    ],
+    "last": [
+-    0.8436,
++    0.8443,
+     0,
+     0.058,
+     -0.0422,
+     -0.2,
+     0,
+-    -0.049,
++    -0.1569,
+     0
+    ]
+   },
+   "foul-taumelSeite--1-0.8-1": {
+    "frames": 100,
+-   "hash": "7778a8b25048a317",
++   "hash": "75b5a028f4b5fec2",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8418,
++    0.8443,
+     0,
+     0.0637,
+     -0.0422,
+     -0.2,
+     0,
+     0,
+-    0.4434
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8443,
+     0,
+     0.058,
+     -0.0422,
+     -0.2,
+     0,
+     0,
+-    0.04
++    0.4538
+    ]
+   },
+   "foul-taumelSeite-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "14ca9828f60b1908",
++   "hash": "baaf17b4d1d5723d",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    -0.085,
++    -0.1101,
+     0.0479,
+-    -0.0496,
+-    0.1774
++    -0.0331,
++    0.1658
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    -0.0916,
++    -0.104,
+     0.0479,
+-    -0.049,
+-    0.016
++    -0.1569,
++    0.1815
+    ]
+   },
+   "foul-sturzVorn-1-0.2-1": {
+    "frames": 100,
+-   "hash": "be629585d94d59bf",
++   "hash": "f53a908eb7a1748a",
+    "faces": "pain",
+    "first": [
+     0.8446,
+@@ -4521,8 +4521,8 @@
+     0,
+     -1.7136,
+     0.45,
+-    -0.0486,
+-    0.0693
++    -0.0485,
++    0.0694
+    ],
+    "last": [
+     0.8446,
+@@ -4537,7 +4537,7 @@
+   },
+   "foul-sturzVorn--1-0.8-1": {
+    "frames": 100,
+-   "hash": "b29e8c77e4495bf6",
++   "hash": "5459f76c9cc9acee",
+    "faces": "pain",
+    "first": [
+     0.8446,
+@@ -4562,107 +4562,107 @@
+   },
+   "foul-sturzVorn-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "c3588cedaa86a4ae",
++   "hash": "c4efa00401c2f1a2",
+    "faces": "pain",
+    "first": [
+-    0.8435,
++    0.8444,
+     0,
+     0.0255,
+     -0.0169,
+-    0.035,
++    0.0099,
+     0.0479,
+-    -0.0199,
+-    0.1774
++    -0.0132,
++    0.1658
+    ],
+    "last": [
+-    0.8444,
++    0.8445,
+     0,
+     0.0232,
+     -0.0169,
+-    0.0284,
++    0.016,
+     0.2579,
+-    -0.0404,
+-    0.0366
++    -0.0797,
++    0.1951
+    ]
+   },
+   "foul-taumelVorn-1-0.2-1": {
+    "frames": 100,
+-   "hash": "9436436d3c042789",
++   "hash": "dd5c5e849dd7971f",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8425,
++    0.8444,
+     0,
+     0.0637,
+     -0.0422,
+     0,
+     0,
+-    0,
++    -0.041,
+     0
+    ],
+    "last": [
+-    0.8441,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+     0,
+     0,
+-    -0.0231,
++    -0.0419,
+     0
+    ]
+   },
+   "foul-taumelVorn--1-0.8-1": {
+    "frames": 100,
+-   "hash": "596d6aca954e75b4",
++   "hash": "0e85a234448f7f49",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8425,
++    0.8444,
+     0,
+     0.0637,
+     -0.0422,
+     0,
+     0,
+     0,
+-    0
++    0.0822
+    ],
+    "last": [
+-    0.8441,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+     0,
+     0,
+     0,
+-    0.036
++    0.0789
+    ]
+   },
+   "foul-taumelVorn-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "3c179d2e07650809",
++   "hash": "abee1ee0c1209549",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8423,
++    0.8444,
+     0,
+     0.0637,
+     -0.0422,
+-    0.035,
++    0.0099,
+     0.0479,
+-    -0.0199,
+-    0.1774
++    -0.0192,
++    0.1658
+    ],
+    "last": [
+-    0.8441,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+-    0.0284,
++    0.016,
+     0.0479,
+-    -0.0379,
+-    0.016
++    -0.0789,
++    0.1815
+    ]
+   },
+   "foul-sturzLuft-1-0.2-1": {
+    "frames": 100,
+-   "hash": "03c970e48decfa8a",
++   "hash": "38b31caddf6f68ee",
+    "faces": "pain",
+    "first": [
+     0.8446,
+@@ -4687,7 +4687,7 @@
+   },
+   "foul-sturzLuft--1-0.8-1": {
+    "frames": 100,
+-   "hash": "a94cf64b005642e1",
++   "hash": "7c1bec826c1fbcb8",
+    "faces": "pain",
+    "first": [
+     0.8446,
+@@ -4712,810 +4712,810 @@
+   },
+   "foul-sturzLuft-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "a04bf6c60dcdeed8",
++   "hash": "84bfdb4d7d18034b",
+    "faces": "pain",
+    "first": [
+-    0.8435,
++    0.8444,
+     0,
+     0.0255,
+     -0.0169,
+-    0.035,
++    0.0099,
+     0.0479,
+-    -0.0199,
+-    0.1774
++    -0.0132,
++    0.1658
+    ],
+    "last": [
+-    0.8444,
++    0.8445,
+     0,
+     0.0232,
+     -0.0169,
+-    0.0284,
++    0.016,
+     0.2579,
+-    -0.0404,
+-    0.0366
++    -0.0797,
++    0.1951
+    ]
+   },
+   "foul-taumelLuft-1-0.2-1": {
+    "frames": 100,
+-   "hash": "965a6a227399d5dd",
++   "hash": "3898633ff1fbc461",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8422,
++    0.8444,
+     0,
+     0.0637,
+     -0.0422,
+     0,
+     0,
+     0,
+-    0.0322
++    0.0475
+    ],
+    "last": [
+-    0.8439,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+     0,
+     0,
+     0,
+-    0.1653
++    0.0448
+    ]
+   },
+   "foul-taumelLuft--1-0.8-1": {
+    "frames": 100,
+-   "hash": "fee9373789ea3858",
++   "hash": "796578d1026265a8",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8422,
++    0.8444,
+     0,
+     0.0637,
+     -0.0422,
+     0,
+     0,
+     0,
+-    0.0322
++    0.0475
+    ],
+    "last": [
+-    0.8439,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+     0,
+     0,
+     0,
+-    0.1653
++    0.0448
+    ]
+   },
+   "foul-taumelLuft-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "924f21998d756283",
++   "hash": "62ee1da5530a65a0",
+    "faces": "surprised,pain",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.035,
++    0.0099,
+     0.0479,
+-    -0.0199,
+-    0.1774
++    -0.0132,
++    0.1658
+    ],
+    "last": [
+-    0.8441,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+-    0.0284,
++    0.016,
+     0.0479,
+-    -0.0226,
+-    0.016
++    -0.0654,
++    0.1832
+    ]
+   },
+   "foul-ziehen-1-0.2-1": {
+    "frames": 100,
+-   "hash": "f8a903f5147c13a2",
++   "hash": "86ec19dfcb4beca5",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-ziehen--1-0.8-1": {
+    "frames": 100,
+-   "hash": "4ae75b4b6d2fdfd9",
++   "hash": "327927cf7f69be87",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-ziehen-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "662336b86d25d655",
++   "hash": "12d7ec9c9b5f9d4d",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-festhalten-1-0.2-1": {
+    "frames": 100,
+-   "hash": "fdc9f6954e4e465e",
++   "hash": "ba6bed838ea55171",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-festhalten--1-0.8-1": {
+    "frames": 100,
+-   "hash": "fdc9f6954e4e465e",
++   "hash": "ba6bed838ea55171",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-festhalten-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "b04d6fccac1c9660",
++   "hash": "1bc6f16db0c1ebcc",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-schubsen-1-0.2-1": {
+    "frames": 100,
+-   "hash": "205b7d2bc3e44297",
++   "hash": "69b1f9d9da41130d",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-schubsen--1-0.8-1": {
+    "frames": 100,
+-   "hash": "40c093a38a4206ed",
++   "hash": "3f10e235257d15f1",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-schubsen-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "18dc7cc9575c969e",
++   "hash": "5e74d9f840c9d1e1",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-schubsenLuft-1-0.2-1": {
+    "frames": 100,
+-   "hash": "28f829342138c44b",
++   "hash": "5b6d0931ec3580ad",
+    "faces": "effort",
+    "first": [
+-    0.8425,
++    0.8444,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    0,
+-    0
++    -0.041,
++    0.0822
+    ],
+    "last": [
+-    0.8441,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.0231,
+-    0.036
++    -0.0419,
++    0.0789
+    ]
+   },
+   "foul-schubsenLuft--1-0.8-1": {
+    "frames": 100,
+-   "hash": "8bc790d865a86086",
++   "hash": "1dbae7946460d5d5",
+    "faces": "effort",
+    "first": [
+-    0.8425,
++    0.8444,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    0,
+-    0
++    -0.041,
++    0.0822
+    ],
+    "last": [
+-    0.8441,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.0231,
+-    0.036
++    -0.0419,
++    0.0789
+    ]
+   },
+   "foul-schubsenLuft-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "92c55c13b42f4251",
++   "hash": "febef64517c27c02",
+    "faces": "effort",
+    "first": [
+-    0.8423,
++    0.8444,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0199,
+-    0.1774
++    -0.0192,
++    0.1658
+    ],
+    "last": [
+-    0.8441,
++    0.8444,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.0379,
+-    0.016
++    -0.0789,
++    0.1908
+    ]
+   },
+   "foul-beinstellen-1-0.2-1": {
+    "frames": 100,
+-   "hash": "d1c0fb3d5d870fbf",
++   "hash": "ab51c40cae353aa7",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-beinstellen--1-0.8-1": {
+    "frames": 100,
+-   "hash": "e70c9529c7a3748a",
++   "hash": "d1fbdf46115d8922",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-beinstellen-1-0.9-0.6": {
+    "frames": 100,
+-   "hash": "63350902d5f863c3",
++   "hash": "af531823da003182",
+    "faces": "effort",
+    "first": [
+-    0.8417,
++    0.8442,
+     0,
+     0.0637,
+     -0.0422,
+-    0.0874,
++    0.0247,
+     0.1198,
+-    -0.0496,
+-    0.4434
++    -0.0331,
++    0.4146
+    ],
+    "last": [
+-    0.8435,
++    0.8442,
+     0,
+     0.058,
+     -0.0422,
+-    0.0711,
++    0.04,
+     0.1198,
+-    -0.049,
+-    0.04
++    -0.1569,
++    0.4538
+    ]
+   },
+   "foul-wirkungslos": {
+    "frames": 46,
+-   "hash": "deeda4a395e2ead5",
++   "hash": "5bbf914a92074d5f",
+    "faces": "neutral,effort,neutral",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0.0543,
+     -0.028,
+     0,
+     0.16,
+-    -0.2335,
+-    0.1304
++    -0.02,
++    0.1888
+    ],
+    "last": [
+-    0.8446,
++    0.8424,
+     0,
+     0.026,
+     -0.028,
+     0,
+     0.16,
+-    -0.2308,
+-    0.1476
++    -0.02,
++    0.2125
+    ]
+   },
+   "geste-finger": {
+    "frames": 170,
+-   "hash": "c9fa7112e22ac671",
++   "hash": "2399b4cffdf46715",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0543,
+     -0.028,
+     -0.15,
+     0.15,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.0584,
+     -0.028,
+     -0.15,
+     0.15,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-arme": {
+    "frames": 170,
+-   "hash": "15e36f8405c6d2dc",
++   "hash": "978eb8519889a805",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     -0.0057,
+     -0.028,
+     -0.95,
+     -0.4,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     -0.0016,
+     -0.028,
+     -0.95,
+     -0.4,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-scheuchen": {
+    "frames": 170,
+-   "hash": "049d7901635a08c2",
++   "hash": "d8f3df7158ebf05a",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.2043,
+     -0.028,
+     -1.1997,
+     0.8,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.2084,
+     -0.028,
+     -1.4357,
+     0.8,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-call": {
+    "frames": 170,
+-   "hash": "025e6db6ae1d53c0",
++   "hash": "09474bf741ab927a",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0543,
+     -0.028,
+     0,
+     0.3465,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.0584,
+     -0.028,
+     0,
+     0.0811,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-haende": {
+    "frames": 170,
+-   "hash": "de9c8ab72e811d5b",
++   "hash": "5738fa822cda06d2",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     -0.0257,
+     -0.328,
+     -2.5,
+     -0.4,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     -0.0216,
+     -0.328,
+     -2.5,
+     -0.4,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-abwinken": {
+    "frames": 170,
+-   "hash": "0df84e19b726fd63",
++   "hash": "d98f1327ded4f115",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0591,
+     -0.028,
+     0,
+     0.35,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.1584,
+     -0.028,
+     0,
+     0.35,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-abklatschen": {
+    "frames": 170,
+-   "hash": "802a7cc2fc49d707",
++   "hash": "802f9acb0a4668c3",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0543,
+     -0.028,
+     0,
+     0.2,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.0584,
+     -0.028,
+     0,
+     0.2,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-zeigen": {
+    "frames": 170,
+-   "hash": "0ca3c5140b36360d",
++   "hash": "d284ea57b94605e1",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.84,
+     0,
+     0.0543,
+     -0.028,
+     0.05,
+     0.05,
+-    -0.2335,
+-    0.1304
++    -0.0903,
++    0.2353
+    ],
+    "last": [
+-    0.8446,
++    0.8416,
+     0,
+     0.0584,
+     -0.028,
+     0.05,
+     0.05,
+-    -0.02,
+-    0.04
++    -0.0903,
++    0.1452
+    ]
+   },
+   "geste-geballt": {
+    "frames": 170,
+-   "hash": "bee7ae886e76399f",
++   "hash": "559a244b9291bbe7",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0543,
+     -0.028,
+     0,
+     0.2,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.0584,
+     -0.028,
+     0,
+     0.2,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-schulter": {
+    "frames": 170,
+-   "hash": "a41f100633d39731",
++   "hash": "b0b271fe09ce38c4",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0543,
+     -0.028,
+     -0.15,
+     0.774,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.0584,
+     -0.028,
+     -0.15,
+     0.7134,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-schimpfen": {
+    "frames": 170,
+-   "hash": "710ed8fee0c42102",
++   "hash": "fca2a6ee8b2232b6",
+    "faces": "angry",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.1343,
+     -0.028,
+     0.55,
+     0.1027,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.1384,
+     -0.028,
+     0.55,
+     0.1199,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-wade": {
+    "frames": 170,
+-   "hash": "9cc4466e132d3660",
++   "hash": "6e7e1c9a20745455",
+    "faces": "pain",
+    "first": [
+-    0.8126,
++    0.8267,
+     0,
+     0.7543,
+     -0.378,
+     -0.1,
+     -0.2,
+-    -0.2335,
++    -0.0394,
+     1.2
+    ],
+    "last": [
+-    0.8229,
++    0.8224,
+     0,
+     0.7584,
+     -0.378,
+     -0.1,
+     -0.2,
+-    -0.1318,
++    -0.1449,
+     1.2
+    ]
+   },
+   "geste-klettern": {
+    "frames": 170,
+-   "hash": "c22c2327253961a1",
++   "hash": "c3bf14a7a4d5607d",
+    "faces": "effort",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0543,
+     -0.328,
+@@ -5525,7 +5525,7 @@
+     0.5958
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.0584,
+     -0.328,
+@@ -5537,110 +5537,110 @@
+   },
+   "geste-dehnenL": {
+    "frames": 170,
+-   "hash": "3678664577128846",
++   "hash": "6fd7d4dfbbed8be8",
+    "faces": "neutral",
+    "first": [
+-    0.8247,
++    0.8267,
+     0,
+     0.1043,
+     -0.028,
+     0.7,
+     0.6,
+-    -0.2335,
++    -0.0394,
+     2.5
+    ],
+    "last": [
+-    0.8295,
++    0.8283,
+     0,
+     0.1084,
+     -0.028,
+     0.7,
+     0.6,
+-    -0.02,
++    -0.0394,
+     2.5
+    ]
+   },
+   "geste-dehnenR": {
+    "frames": 170,
+-   "hash": "35f1b89a10a8e167",
++   "hash": "7c13cb8e9b6e081d",
+    "faces": "neutral",
+    "first": [
+-    0.8296,
++    0.8267,
+     0,
+     0.1043,
+     -0.028,
+     -0.4,
+     -0.36,
+     0.7,
+-    0.1304
++    0.1926
+    ],
+    "last": [
+-    0.8294,
++    0.8283,
+     0,
+     0.1084,
+     -0.028,
+     -0.4,
+     -0.36,
+     0.7,
+-    0.04
++    0.0536
+    ]
+   },
+   "geste-kreisen": {
+    "frames": 170,
+-   "hash": "444d8c57c0118015",
++   "hash": "bf88a67ec7169787",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0628,
+     -0.0312,
+     0.1,
+     0.55,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.1145,
+     -0.049,
+     0.1,
+     0.55,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-armkreisen": {
+    "frames": 170,
+-   "hash": "00fb3c6e8be81adc",
++   "hash": "3905c4247cfcfd5d",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0243,
+     -0.028,
+     -0.0833,
+     0.12,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.0284,
+     -0.028,
+     -14.1667,
+     0.12,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-hopser": {
+    "frames": 170,
+-   "hash": "f2ed47564eb73392",
++   "hash": "669b5b51d1533d46",
+    "faces": "neutral",
+    "first": [
+-    0.9009,
++    0.8959,
+     0,
+     0.0533,
+     -0.0653,
+@@ -5650,7 +5650,7 @@
+     0.25
+    ],
+    "last": [
+-    0.9125,
++    0.9055,
+     0,
+     0.0533,
+     -0.0653,
+@@ -5662,457 +5662,457 @@
+   },
+   "geste-zaun": {
+    "frames": 170,
+-   "hash": "0635b31d25e10dc6",
++   "hash": "11a753adaf46a03c",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.1343,
+     -0.028,
+     -1.05,
+     0.05,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.1384,
+     -0.028,
+     -1.05,
+     0.05,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-unschuld": {
+    "frames": 170,
+-   "hash": "dce4b7182d929f17",
++   "hash": "474d8bda261599d4",
+    "faces": "surprised",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0531,
+     -0.028,
+     -0.0252,
+     0.1694,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.0084,
+     -0.028,
+     -1.1077,
+     0.55,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-reklamieren": {
+    "frames": 170,
+-   "hash": "be00a71ec7aed291",
++   "hash": "97f1f4de5557da0c",
+    "faces": "angry",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0555,
+     -0.0279,
+     -0.0067,
+     0.1814,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.1184,
+     0.0136,
+     -0.2834,
+     1.25,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-troesten": {
+    "frames": 170,
+-   "hash": "0a4f793698ba5dec",
++   "hash": "126ecf8027e4d988",
+    "faces": "sad",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0543,
+     -0.0258,
+     -0.0085,
+     0.1635,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.0584,
+     0.222,
+     0.1,
+     -0.625,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-kopfschuetteln": {
+    "frames": 170,
+-   "hash": "27b6522d0fb42135",
++   "hash": "a68df87fa90e17c2",
+    "faces": "sad",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0558,
+     -0.0242,
+     0.0013,
+     0.1529,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.1784,
+     0.272,
+     0.1,
+     -0.4,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-abgang": {
+    "frames": 170,
+-   "hash": "35c3d629c8945eb2",
++   "hash": "a471ff64b19d7398",
+    "faces": "sad",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0553,
+     -0.026,
+     0.0006,
+     0.1599,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.2584,
+     0.372,
+     0.12,
+     0.14,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-vorteil": {
+    "frames": 170,
+-   "hash": "91178163d1545d95",
++   "hash": "0018827fce162045",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.84,
+     0,
+     0.0526,
+     -0.028,
+     -0.0513,
+     0.1631,
+-    -0.2335,
+-    0.1304
++    -0.0903,
++    0.2353
+    ],
+    "last": [
+-    0.8446,
++    0.8416,
+     0,
+     0.0084,
+     -0.028,
+     -1.566,
+     0.25,
+-    -0.02,
+-    0.04
++    -0.0903,
++    0.1452
+    ]
+   },
+   "geste-karteGelb": {
+    "frames": 170,
+-   "hash": "96c2e96e5b4dbdea",
++   "hash": "d5067a7d8f29f59d",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.84,
+     0,
+     0.0534,
+     -0.0293,
+     0.0013,
+     0.1595,
+-    -0.2335,
+-    0.1304
++    -0.0903,
++    0.2353
+    ],
+    "last": [
+-    0.8446,
++    0.8416,
+     0,
+     -0.0116,
+     -0.128,
+     0.1,
+     0.12,
+-    -0.02,
+-    0.04
++    -0.0903,
++    0.1452
+    ]
+   },
+   "geste-karteRot": {
+    "frames": 170,
+-   "hash": "a3f4afdaf138243a",
++   "hash": "08c26866dd0c51fa",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.84,
+     0,
+     0.0534,
+     -0.0293,
+     0.0013,
+     0.1595,
+-    -0.2335,
+-    0.1304
++    -0.0903,
++    0.2353
+    ],
+    "last": [
+-    0.8446,
++    0.8416,
+     0,
+     -0.0116,
+     -0.128,
+     0.1,
+     0.12,
+-    -0.02,
+-    0.04
++    -0.0903,
++    0.1452
+    ]
+   },
+   "geste-notizbuch": {
+    "frames": 170,
+-   "hash": "76f52b9978aab0a2",
++   "hash": "379f016efa89224a",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.84,
+     0,
+     0.0552,
+     -0.0246,
+     -0.0045,
+     0.15,
+-    -0.2335,
+-    0.1304
++    -0.0903,
++    0.2353
+    ],
+    "last": [
+-    0.8446,
++    0.8416,
+     0,
+     0.1584,
+     0.352,
+     -0.5,
+     -0.96,
+-    -0.02,
+-    0.04
++    -0.0903,
++    0.1452
+    ]
+   },
+   "geste-dose": {
+    "frames": 170,
+-   "hash": "470e106b12a3462d",
++   "hash": "2df31478c6dd924b",
+    "faces": "neutral",
+    "first": [
+-    0.8447,
++    0.8418,
+     0,
+     0.0543,
+     -0.028,
+     -0.008,
+     0.1635,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8423,
++    0.841,
+     0,
+     0.0584,
+     -0.028,
+     -0.9,
+     0.55,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-bier": {
+    "frames": 170,
+-   "hash": "1b5f271811668407",
++   "hash": "b8105f10ea4b3195",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0541,
+     -0.0293,
+     -0.9013,
+     0.55,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.0584,
+     -0.028,
+     -0.9,
+     0.55,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-dosejubel": {
+    "frames": 170,
+-   "hash": "cd2031b8bcace5e2",
++   "hash": "ea8daedc481880ae",
+    "faces": "happy",
+    "first": [
+-    0.8449,
++    0.842,
+     0,
+     0.0516,
+     -0.0366,
+     -0.0995,
+     0.1664,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.9215,
++    0.9203,
+     0,
+     -0.0216,
+     -0.278,
+     -2.9,
+     0.0811,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-punkt": {
+    "frames": 170,
+-   "hash": "dd265520495641fb",
++   "hash": "5962f7af173de2e0",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.84,
+     0,
+     0.0563,
+     -0.028,
+     0.002,
+     0.1588,
+-    -0.2335,
+-    0.1304
++    -0.0903,
++    0.2353
+    ],
+    "last": [
+-    0.8446,
++    0.8416,
+     0,
+     0.1584,
+     -0.028,
+     0.1,
+     0.1,
+-    -0.02,
+-    0.04
++    -0.0903,
++    0.1452
+    ]
+   },
+   "geste-unbekannt": {
+    "frames": 170,
+-   "hash": "fec97fccd37f4543",
++   "hash": "5504b1fa869f1c42",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0543,
+     -0.028,
+     0,
+     0.16,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8433,
+     0,
+     0.0584,
+     -0.028,
+     0,
+     0.16,
+-    -0.02,
+-    0.04
++    -0.0394,
++    0.0536
+    ]
+   },
+   "geste-reklamieren-erholen": {
+    "frames": 40,
+-   "hash": "4e9f1c5c9d7e77ad",
++   "hash": "75675c547f72f5cf",
+    "faces": "angry",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0.0555,
+     -0.0279,
+     -0.0067,
+     0.1814,
+-    -0.2335,
+-    0.1304
++    -0.02,
++    0.1888
+    ],
+    "last": [
+-    0.8446,
++    0.8424,
+     0,
+     0.0892,
+     -0.0779,
+     -0.4299,
+     1.25,
+-    -0.2309,
+-    0.1469
++    -0.02,
++    0.2116
+    ]
+   },
+   "geste-andere-erholen": {
+    "frames": 10,
+-   "hash": "56e68bce0bff36b6",
++   "hash": "79abdb17550200ac",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0.0543,
+     -0.028,
+     0,
+     0.16,
+-    -0.2335,
+-    0.1304
++    -0.02,
++    0.1888
+    ],
+    "last": [
+-    0.8446,
++    0.8427,
+     0,
+     0.0493,
+     -0.028,
+     0,
+     0.16,
+-    -0.2327,
+-    0.1361
++    -0.02,
++    0.1967
+    ]
+   },
+   "geste-wechsel": {
+    "frames": 80,
+-   "hash": "6b105db224e14505",
++   "hash": "50e2a0390e47cbf2",
+    "faces": "neutral",
+    "first": [
+-    0.8446,
++    0.8417,
+     0,
+     0.0543,
+     -0.028,
+     -0.15,
+     0.15,
+-    -0.2335,
+-    0.1304
++    -0.0394,
++    0.1926
+    ],
+    "last": [
+-    0.8446,
++    0.8414,
+     0,
+     0.1016,
+     -0.028,
+     -1.05,
+     0.05,
+-    -0.2316,
+-    0.1425
++    -0.0394,
++    0.209
+    ]
+   },
+   "geste-im-hecht": {
+    "frames": 10,
+-   "hash": "1415d4824317d4c6",
++   "hash": "5b9c1ebd0ccc72ff",
+    "faces": "effort",
+    "first": [
+     0.3858,
+@@ -6137,191 +6137,191 @@
+   },
+   "jubel-flugzeug-0": {
+    "frames": 70,
+-   "hash": "60bc0d5fb523fed6",
++   "hash": "d1107a786084ab10",
+    "faces": "happy",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.1,
+     -0.25,
+     0,
+     1.45,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.1,
+     -0.25,
+     0,
+     1.45,
+-    -0.2311,
+-    0.1456
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-flugzeug-3": {
+    "frames": 70,
+-   "hash": "d6a07bbe6b631b93",
++   "hash": "0cc8e29cd8e76212",
+    "faces": "happy",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     0.1,
+     -0.25,
+     0,
+     1.45,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8385,
++    0.8378,
+     0,
+     0.1,
+     -0.25,
+     0,
+     1.45,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "jubel-faust-0": {
+    "frames": 70,
+-   "hash": "33ae04863cc3d893",
++   "hash": "2a02bf390a2c82b2",
+    "faces": "happy",
+    "first": [
+-    0.8634,
++    0.86,
+     0,
+     0.0543,
+     -0.25,
+     -0.2,
+     0.15,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.9042,
++    0.9008,
+     0,
+     0.02,
+     -0.25,
+     -0.2,
+     0.15,
+-    -0.2311,
+-    0.1456
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-faust-3": {
+    "frames": 70,
+-   "hash": "ec5538f98f766c7f",
++   "hash": "cde528a277db8ecb",
+    "faces": "happy",
+    "first": [
+-    0.8392,
++    0.8177,
+     0,
+     0.12,
+     -0.25,
+     -0.2,
+     0.15,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8937,
++    0.893,
+     0,
+     0.12,
+     -0.25,
+     -0.2,
+     0.15,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "jubel-tanz-0": {
+    "frames": 70,
+-   "hash": "300f0fc1c00b876d",
++   "hash": "38805b8cf8dc332b",
+    "faces": "happy",
+    "first": [
+-    0.964,
++    0.9606,
+     0,
+     -0.12,
+     -0.25,
+     -1.7035,
+     0.35,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8619,
++    0.8585,
+     0,
+     -0.12,
+     -0.25,
+     -2.2989,
+     0.35,
+-    -0.2311,
+-    0.1456
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-tanz-3": {
+    "frames": 70,
+-   "hash": "32412ac101e7057a",
++   "hash": "4d4f27408a8f5d1b",
+    "faces": "happy",
+    "first": [
+-    0.9433,
++    0.9218,
+     0,
+     -0.12,
+     -0.25,
+     -1.7887,
+     0.35,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8973,
++    0.8966,
+     0,
+     -0.12,
+     -0.25,
+     -2.743,
+     0.35,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "jubel-rutscher-0": {
+    "frames": 70,
+-   "hash": "d4cc69b1300fac16",
++   "hash": "2023d1e1eec0fd4e",
+    "faces": "happy",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.25,
+     -2.8,
+     0.3,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.02,
+     -0.25,
+     -2.8,
+     0.3,
+-    -0.2311,
+-    0.1456
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-rutscher-3": {
+    "frames": 70,
+-   "hash": "3f13945583f724ca",
++   "hash": "e59e80d2d8b26dac",
+    "faces": "happy",
+    "first": [
+-    0.5572,
++    0.5573,
+     0,
+     -0.35,
+     -0.35,
+     -2.8,
+     0.3,
+-    -0.0509,
++    -0.0508,
+     1.5081
+    ],
+    "last": [
+@@ -6331,538 +6331,538 @@
+     -0.35,
+     -2.8,
+     0.3,
+-    -0.0509,
+-    1.508
++    -0.0508,
++    1.5081
+    ]
+   },
+   "jubel-trikot-0": {
+    "frames": 70,
+-   "hash": "e88354620e05bf6f",
++   "hash": "2de5f4c9f120b0b8",
+    "faces": "happy",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     -0.12,
+     -0.25,
+     -2.75,
+     0.2,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     -0.12,
+     -0.25,
+     -2.75,
+     0.2,
+-    -0.2311,
+-    0.1456
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-trikot-3": {
+    "frames": 70,
+-   "hash": "c7d0d6a957408a1c",
++   "hash": "71339927793ad91c",
+    "faces": "happy",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     -0.12,
+     -0.25,
+     -2.75,
+     0.2,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8385,
++    0.8378,
+     0,
+     -0.12,
+     -0.25,
+     -2.75,
+     0.2,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "jubel-ohr-0": {
+    "frames": 70,
+-   "hash": "66cc53634712dafd",
++   "hash": "497fb69ab87ad31b",
+    "faces": "happy",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.25,
+     -0.35,
+     -0.4,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.02,
+     -0.25,
+     -0.35,
+     -0.4,
+-    -0.2311,
+-    0.1456
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-ohr-3": {
+    "frames": 70,
+-   "hash": "1d4bbe60c2ae65a9",
++   "hash": "ba9460a2627c9113",
+    "faces": "happy",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     0.12,
+     -0.25,
+     -0.35,
+     -0.4,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8385,
++    0.8378,
+     0,
+     0.12,
+     -0.25,
+     -0.35,
+     -0.4,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "jubel-ruecken-0": {
+    "frames": 70,
+-   "hash": "75e200b64f80f15e",
++   "hash": "6cdaa8f838690d63",
+    "faces": "happy",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     -0.18,
+     -0.35,
+     -2.6,
+     -1.2,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     -0.18,
+     -0.35,
+     -2.6,
+     -1.2,
+-    -0.2311,
+-    0.1456
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-ruecken-3": {
+    "frames": 70,
+-   "hash": "68a3821903e12066",
++   "hash": "ba2133d04f663c39",
+    "faces": "happy",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     -0.18,
+     -0.35,
+     -2.6,
+     -1.2,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8385,
++    0.8378,
+     0,
+     -0.18,
+     -0.35,
+     -2.6,
+     -1.2,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "jubel-brust-0": {
+    "frames": 70,
+-   "hash": "e9ee3b56f2266bad",
++   "hash": "fd3d125266c92670",
+    "faces": "happy",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     -0.1,
+     -0.3,
+     -1.2984,
+     0.55,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     -0.1,
+     -0.3,
+     -1.4451,
+     0.55,
+-    -0.2311,
+-    0.1456
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-brust-3": {
+    "frames": 70,
+-   "hash": "019415e94b65b366",
++   "hash": "ef1c5468ce4fa564",
+    "faces": "happy",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     -0.1,
+     -0.3,
+     -1.407,
+     0.55,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8385,
++    0.8378,
+     0,
+     -0.1,
+     -0.3,
+     -1.15,
+     0.55,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "jubel-umarmen-0": {
+    "frames": 70,
+-   "hash": "e61301313f947bb4",
++   "hash": "ed16a9b7ab695638",
+    "faces": "happy",
+    "first": [
+-    0.8981,
++    0.8947,
+     0,
+     0.12,
+     -0.25,
+     -1.7,
+     0.75,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.864,
++    0.8605,
+     0,
+     0.12,
+     -0.25,
+     -1.7,
+     0.75,
+-    -0.2311,
+-    0.1456
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-umarmen-3": {
+    "frames": 70,
+-   "hash": "db95bbdf7d318cc9",
++   "hash": "31227eaed6769d7c",
+    "faces": "happy",
+    "first": [
+-    0.8405,
++    0.819,
+     0,
+     0.12,
+     -0.25,
+     -1.7,
+     0.75,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.9032,
++    0.9025,
+     0,
+     0.12,
+     -0.25,
+     -1.7,
+     0.75,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "jubel-hinterher-0": {
+    "frames": 70,
+-   "hash": "69ade5960ba244de",
++   "hash": "025bc76cd4a2c5de",
+    "faces": "happy",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.25,
+-    0,
++    -0.1552,
+     0.25,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.02,
+     -0.25,
+-    0,
++    -0.1552,
+     0.25,
+-    -0.2311,
+-    0.1456
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-hinterher-3": {
+    "frames": 70,
+-   "hash": "1d2d1801ca5dbfcf",
++   "hash": "7aeae488772de92e",
+    "faces": "happy",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     0.12,
+     -0.25,
+-    0.194,
++    0.0778,
+     0.25,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8385,
++    0.8378,
+     0,
+     0.12,
+     -0.25,
+-    -0.194,
++    -0.2457,
+     0.25,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "jubel-schrei-0": {
+    "frames": 70,
+-   "hash": "1abd7a744358807c",
++   "hash": "bbbc6653f0afbb9c",
+    "faces": "happy",
+    "first": [
+-    0.8792,
++    0.8759,
+     0,
+     -0.2,
+     -0.5,
+     -0.5975,
+     0.45,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.9135,
++    0.91,
+     0,
+     -0.2,
+     -0.5,
+     -0.5673,
+     0.45,
+-    -0.2311,
+-    0.1456
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-schrei-3": {
+    "frames": 70,
+-   "hash": "aaa52cc056526fe7",
++   "hash": "b41a7950070fca0c",
+    "faces": "happy",
+    "first": [
+-    0.8985,
++    0.877,
+     0,
+     -0.2,
+     -0.5,
+     -0.5518,
+     0.45,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8486,
++    0.8479,
+     0,
+     -0.2,
+     -0.5,
+     -0.4925,
+     0.45,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "jubel-unbekannt-0": {
+    "frames": 70,
+-   "hash": "12a2120fe994b95e",
++   "hash": "524ecbb100e98675",
+    "faces": "happy",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0543,
+     -0.25,
+-    0,
+-    0.16,
+-    -0.2335,
+-    0.1304
++    -0.1552,
++    0.1179,
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8411,
+     0,
+     0.02,
+     -0.25,
+-    0,
+-    0.16,
+-    -0.2311,
+-    0.1456
++    -0.1552,
++    0.1179,
++    -0.105,
++    0.04
+    ]
+   },
+   "jubel-unbekannt-3": {
+    "frames": 70,
+-   "hash": "9bb765319a37a6db",
++   "hash": "9c1da0617e217698",
+    "faces": "happy",
+    "first": [
+-    0.8385,
++    0.817,
+     0,
+     0.12,
+     -0.25,
+-    0.194,
++    0.0778,
+     0.116,
+-    0.2465,
+-    0.3423
++    0.2857,
++    0.5619
+    ],
+    "last": [
+-    0.8385,
++    0.8378,
+     0,
+     0.12,
+     -0.25,
+-    -0.194,
++    -0.2457,
+     0.116,
+-    -0.6329,
+-    0.266
++    -0.6208,
++    0.2797
+    ]
+   },
+   "gegentor": {
+    "frames": 10,
+-   "hash": "8bf12b725a245415",
++   "hash": "d0db2a67ff854587",
+    "faces": "sad",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.16,
+     0.4,
+     0.1,
+     0.55,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.8409,
+     0,
+     0.16,
+     0.4,
+     0.1,
+     0.55,
+-    -0.2327,
+-    0.1361
++    -0.1116,
++    0.04
+    ]
+   },
+   "gegentor-jubel": {
+    "frames": 10,
+-   "hash": "5420b2761415ccbf",
++   "hash": "dffc8e42d6389f9a",
+    "faces": "happy",
+    "first": [
+-    0.8634,
++    0.86,
+     0,
+     0.0543,
+     -0.25,
+     -0.2,
+     0.15,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.886,
++    0.8823,
+     0,
+     0.0493,
+     -0.25,
+     -0.2,
+     0.15,
+-    -0.2327,
+-    0.1361
++    -0.1116,
++    0.04
+    ]
+   },
+   "gewitter": {
+    "frames": 20,
+-   "hash": "339b45c4331d5024",
++   "hash": "e1df466e62d651b6",
+    "faces": "effort",
+    "first": [
+-    0.8446,
++    0.8412,
+     0,
+     0.0546,
+     -0.0278,
+     -0.0025,
+     0.0005,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.8446,
++    0.841,
+     0,
+     0.3229,
+     0.1722,
+     -2.5025,
+     0.4505,
+-    -0.2319,
+-    0.1411
++    -0.1083,
++    0.04
+    ]
+   },
+   "jubel-gesichtswunsch": {
+    "frames": 6,
+-   "hash": "15f6314a4b094e0d",
++   "hash": "28b7b62ba3d20072",
+    "faces": "happy",
+    "first": [
+-    0.964,
++    0.9606,
+     0,
+     -0.12,
+     -0.25,
+     -1.7035,
+     0.35,
+-    -0.2335,
+-    0.1304
++    -0.1066,
++    0.04
+    ],
+    "last": [
+-    0.9192,
++    0.9156,
+     0,
+     -0.12,
+     -0.25,
+     -1.9647,
+     0.35,
+-    -0.233,
+-    0.1337
++    -0.1099,
++    0.04
+    ]
+   },
+   "mix-feld": {
+    "frames": 400,
+-   "hash": "46dab6e34761943c",
++   "hash": "f0c5b80a74c0bb7e",
+    "faces": "sad,pain,effort,pain,surprised,effort,pain,surprised,neutral,sad,effort,happy,effort,pain,neutral,pain,effort,happy,effort,neutral,pain,effort,surprised,neutral,effort,pain,effort,neutral,happy,pain,effort,happy,angry,neutral,pain,effort,angry,sad,surprised,sad,neutral,effort,neutral,surprised,effort,surprised,effort,angry,pain,sad,effort,angry,effort,angry,neutral,happy,sad,effort,angry,sad,effort,pain,effort,neutral,effort,happy,neutral,effort,sad,happy,effort,sad,effort,sad,pain,effort,happy,effort,sad,neutral,effort,pain,effort,neutral,effort,angry,pain,effort,neutral,angry,effort,pain,effort,pain,neutral,angry,effort,happy,effort,sad,effort,surprised,pain,happy,effort,happy,effort,pain,effort,happy,surprised,effort,happy,effort,pain,angry,neutral,pain,effort,pain,effort,sad,effort,sad,angry,effort,pain,effort,pain,neutral,happy,effort,sad,effort,neutral,effort,sad,effort,neutral,effort,happy,effort,neutral,surprised,effort,sad,neutral,happy,effort,happy,surprised,happy,effort,surprised,effort,sad,neutral,pain,effort,sad,effort,surprised,effort,happy,angry,effort,angry,effort,happy,effort,sad,neutral,effort,pain,angry,effort,neutral,pain,effort,happy,effort,pain,surprised,effort,happy,sad,pain,sad,effort,neutral,pain,effort,pain,surprised,effort,sad,effort,pain,sad,effort,pain,sad,effort,sad,effort,angry,effort,surprised,effort,surprised,neutral,effort,pain,effort,angry,effort,surprised,effort,angry,effort,sad,pain,effort,pain,surprised,pain,effort,happy,neutral,effort,happy,effort,happy,effort,neutral,effort,happy,effort,surprised,effort,pain,surprised,effort,neutral,angry,surprised,effort,pain,effort,surprised,sad,effort,surprised,effort,pain,neutral,sad,neutral,effort,neutral,angry,effort,angry,effort,happy,effort,neutral,pain,effort,angry,surprised,effort,pain,happy,effort,happy,sad,effort,neutral,sad,exhausted,effort,angry,sad,effort,happy,effort",
+    "first": [
+-    0.8446,
++    0.8428,
+     0,
+     0.16,
+     0.4,
+     0.1,
+     0.55,
+-    -0.2335,
+-    0.1304
++    -0.02,
++    0.1888
+    ],
+    "last": [
+-    0.8107,
++    0.8111,
+     0,
+     0.2574,
+     -0.0507,
+     -0.8789,
+     0.1582,
+-    -0.2253,
++    -0.225,
+     0.3908
+    ]
+   },
+   "mix-keeper": {
+    "frames": 400,
+-   "hash": "3cedd6d71ba95399",
++   "hash": "4038533fa6d09c8f",
+    "faces": "effort,angry,effort,sad,effort,sad,effort,pain,happy,surprised,effort,happy,neutral,sad,pain,effort,angry,pain,effort,angry,effort,neutral,effort,sad,pain,effort,pain,effort,surprised,pain,effort,neutral,sad,pain,happy,effort,pain,surprised,effort,sad,effort,surprised,pain,sad,pain,happy,surprised,sad,neutral,effort,pain,angry,surprised,effort,sad,pain,effort,pain,sad,surprised,effort,neutral,happy,sad,effort,sad,effort,sad,effort,surprised,angry,pain,effort,sad,effort,angry,pain,effort,happy,pain,effort,surprised,angry,effort,pain,sad,pain,effort,happy,surprised,sad,effort,surprised,effort,neutral,effort,happy,angry,happy,sad,pain,effort,pain,angry,pain,sad,effort,sad,effort,pain,happy,effort,pain,effort,happy,sad,pain,neutral,effort,neutral,sad,angry,effort,sad,pain,effort,pain,neutral,happy,effort,surprised,sad,effort,neutral,effort,pain,effort,sad,exhausted,effort,sad,surprised,angry,pain,neutral,effort,sad,effort,surprised,pain,effort,surprised,effort,surprised,effort,surprised,pain,effort,neutral,surprised,sad,happy,surprised,effort,angry,effort,pain,effort,happy,effort,sad,pain,neutral,effort,neutral,pain,happy,sad,angry,effort,happy,pain,sad,surprised,sad,pain,effort,sad,effort,pain,happy,effort,happy,sad,effort,surprised,effort,pain,sad,pain,neutral,effort,pain,sad,angry,effort,neutral,effort,pain,effort,surprised,effort,angry,pain,effort,sad,effort,neutral,effort,pain,effort,sad,neutral,happy,effort,happy,effort,sad,pain,neutral,angry,effort,sad,effort,angry,pain,happy,effort,pain,surprised,pain,sad,effort,angry,neutral,sad,effort,happy,surprised,sad,effort,pain,neutral,effort,pain,happy,effort,neutral,pain,sad,effort,happy,angry,pain,neutral,effort,pain,effort,pain,angry,surprised,effort,pain,neutral,pain,effort,happy,effort,angry,sad,effort,surprised,neutral,effort,pain,neutral,pain,effort,pain,sad,effort,surprised,effort",
+    "first": [
+     0.2816,
+@@ -6887,17 +6887,17 @@
+   },
+   "mix-schiri": {
+    "frames": 400,
+-   "hash": "d83724d47fb1979b",
++   "hash": "3d8b25a7e5c40724",
+    "faces": "pain,effort,angry,happy,pain,happy,effort,pain,effort,neutral,effort,happy,pain,effort,angry,pain,effort,pain,effort,exhausted,effort,happy,angry,effort,happy,effort,angry,happy,angry,effort,angry,surprised,happy,neutral,angry,effort,pain,effort,sad,effort,neutral,exhausted,effort,sad,pain,effort,happy,effort,pain,effort,pain,effort,sad,neutral,effort,happy,neutral,sad,effort,surprised,pain,effort,angry,effort,neutral,surprised,effort,happy,effort,happy,neutral,effort,neutral,pain,effort,happy,effort,surprised,effort,pain,surprised,effort,pain,effort,neutral,surprised,effort,neutral,happy,pain,neutral,effort,surprised,angry,pain,surprised,pain,surprised,pain,effort,pain,effort,happy,effort,angry,pain,effort,neutral,effort,pain,surprised,effort,pain,effort,sad,happy,effort,pain,effort,sad,effort,pain,effort,pain,happy,effort,happy,surprised,happy,effort,surprised,neutral,effort,pain,effort,pain,sad,pain,angry,sad,effort,sad,effort,happy,neutral,effort,neutral,effort,surprised,effort,neutral,effort,sad,effort,pain,effort,sad,happy,effort,pain,happy,neutral,exhausted,effort,sad,pain,effort,sad,effort,happy,angry,sad,effort,pain,effort,neutral,effort,happy,surprised,happy,effort,happy,effort,happy,effort,happy,angry,pain,effort,angry,pain,effort,happy,pain,neutral,surprised,pain,effort,happy,neutral,effort,happy,angry,effort,neutral,effort,angry,effort,pain,effort,pain,neutral,effort,angry,exhausted,effort,happy,surprised,effort,angry,pain,neutral,happy,effort,happy,pain,effort,pain,effort,happy,effort,surprised,effort,surprised,happy,sad,effort,angry,effort,angry,pain,effort,pain,effort,surprised,happy,effort,angry,neutral,happy,surprised,effort,pain,neutral,effort,neutral,surprised,effort,sad,effort,neutral,pain,happy,effort,pain,effort,angry,effort,sad,pain,happy,effort,surprised,pain,effort,neutral,angry,effort,pain,effort,pain,effort,pain,surprised,sad,angry,sad,angry,effort,happy,effort,pain,sad",
+    "first": [
+-    0.2473,
++    0.2477,
+     -1.45,
+     -0.1,
+     0.4884,
+     0.55,
+     1.1,
+     -0.55,
+-    1.2076
++    1.2089
+    ],
+    "last": [
+     0.8663,
+diff --git a/tests/standfuss.test.js b/tests/standfuss.test.js
+index 2107d5b..ee0ffb0 100644
+--- a/tests/standfuss.test.js
++++ b/tests/standfuss.test.js
+@@ -62,10 +62,16 @@ describe('Fester Standfuß', () => {
+     expect(sole(m, 'L').toe.distanceTo(before)).toBeLessThan(0.01);
+     m.group.rotation.y = 1.2;
+     for (let i = 0; i < 60; i++) animatePlayer(m, { ...base, speed: 0 });
+-    for (const s of ['L', 'R']) {
+-      const f = sole(m, s), yaw = Math.atan2(f.toe.x - f.heel.x, f.toe.z - f.heel.z);
+-      expect(Math.abs(yaw - 1.2)).toBeLessThan(0.05);
++    // Beide Füße zusammen zeigen in die neue Richtung; jeder ist wie im eigenen Stand (motion.js habit) höchstens 0,35 rad nach außen gedreht.
++    const [l, r] = ['L', 'R'].map((s) => {
++      const f = sole(m, s);
+       expect(Math.abs(f.toe.y)).toBeLessThan(0.006);
++      return Math.atan2(f.toe.x - f.heel.x, f.toe.z - f.heel.z) - 1.2;
++    });
++    expect(Math.abs((l + r) / 2)).toBeLessThan(0.05);
++    for (const out of [-l, r]) {
++      expect(out).toBeGreaterThan(-0.05);
++      expect(out).toBeLessThan(0.4);
+     }
+   });
+ });
+-- 
+2.43.0
+

@@ -139,7 +139,7 @@ describe('Phasen-Ereignisse: Ausgänge wirken', () => {
     };
     expect(deltas('platz_unter_wasser', 0).every((d) => d === -30)).toBe(true); // Turnhalle 30 €
     expect(deltas('platzwart_krank', 2).every((d) => d <= -50 && d >= -70)).toBe(true); // Lohnmäher 50 €, evtl. Reparatur 20 €
-    expect(deltas('helfer_abschluss', 2).every((d) => d === -300)).toBe(true); // Catering 300 €
+    expect(deltas('helfer_abschluss', 2).every((d) => d === -90)).toBe(true); // Catering 90 €
     expect(deltas('dorf_schiri', 0).every((d) => d === -10)).toBe(true); // Fahrtkosten 10 €
     expect(deltas('kreis_schiri', 0).every((d) => d === -15)).toBe(true); // Kaffee 15 €
     expect(deltas('jugendleiter_ueberlastet', 2).every((d) => d === -40)).toBe(true); // Aufwandsentschädigung 40 €

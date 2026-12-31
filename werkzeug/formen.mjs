@@ -1,0 +1,11 @@
+// formen.mjs <Repo>: Welche Geometrien kommen beim Ansehen der besten Szenen dazu, und wachsen sie bei jedem Mal? (E2E_BASE = Dev-Server)
+const [repo] = process.argv.slice(2); const { launch, page, click } = await import(`file://${repo}/scripts/e2e/lib.mjs`);
+const b = await launch(); const p = await page(b, 'port', { query: '?venue=grossfeld&notitle&debug&dauer=300&seed=8&quality=ANDROID_LOW' });
+await p.setViewportSize({ width: 200, height: 420 });
+const list = () => p.evaluate(() => { const o = {}; const sc = __sl.scene ?? __sl.view?.scene; let n = 0; sc?.traverse((x) => { if (x.geometry) { const k = []; for (let y = x; y && y !== sc; y = y.parent) k.unshift(y.name || y.type); let v = true; for (let y = x; y; y = y.parent) v &&= y.visible; o[x.geometry.uuid] = `${k.join('/')} ${x.geometry.type} ${x.geometry.attributes.position?.count} ${v ? 'sichtbar' : 'versteckt'}`; n++; } }); return { o, geo: __sl.renderer?.info.memory.geometries ?? __sl.pixel?.renderer.info.memory.geometries, keys: Object.keys(__sl).join(',') }; });
+await p.evaluate(() => { const { match: m, regie: r } = __sl; while (m.time < m.duration * 0.95 && m.phase !== 'ended') r.next().events.length = 0; });
+for (let i = 0; i < 60 && (await p.evaluate(() => document.getElementById('end').hidden)); i++) { await p.evaluate(() => document.querySelector('.half-panel [data-action="go"]')?.click()); await p.waitForTimeout(700); }
+let a = await list(); console.log(a.keys); console.log('Kreisblatt', a.geo); const st = a;
+for (let r = 0; r < 4; r++) { await p.evaluate(() => document.querySelector('#end [data-scenes]').click()); await p.waitForTimeout(2500); for (let i = 0; i < 9 && !(await p.evaluate(() => document.getElementById('replay').hidden)); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(700); }
+  const z = await list(); const vis = (l, id) => l.o[id]?.endsWith('sichtbar'); console.log('Runde', r + 1, 'Formen', z.geo, 'neu im Bild:', Object.keys(z.o).filter((k) => !a.o[k]).map((k) => z.o[k]).slice(0, 6).join(' | ') || '-', '· jetzt sichtbar:', Object.keys(z.o).filter((k) => a.o[k] && !vis(a, k) && vis(z, k)).map((k) => z.o[k]).slice(0, 6).join(' | ') || '-'); a = z; }
+await b.close();

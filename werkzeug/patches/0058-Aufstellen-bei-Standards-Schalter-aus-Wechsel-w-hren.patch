@@ -1,0 +1,547 @@
+From e1175a963405e03dd9167a8b93373cc8388d4910 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 14:17:02 +0000
+Subject: [PATCH 58/96] =?UTF-8?q?Aufstellen=20bei=20Standards=20(Schalter?=
+ =?UTF-8?q?=20aus),=20Wechsel=20w=C3=A4hrend=20der=20Szene=20vor=20dem=20A?=
+ =?UTF-8?q?npfiff,=20Einwerfer=20gleitet=20nicht=20mehr?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- sim/lineup.js: Spieler laufen an ihre Plätze, Einwerfer hebt den Ball auf, Angreifer und Gegenspieler vor dem Tor
+- Einwerfer bleibt stehen, bis der Wurf zu Ende ist
+- Wechselfenster, Menü und Zurufe gehen auch während der Szene vor dem Anpfiff
+- ROADMAP 83 Sponsoring, 84 Präsident
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |  15 ++++
+ src/main.js                  |  21 ++++--
+ src/render/MatchView.js      |  30 +++++---
+ src/render/player/animate.js |  19 ++++--
+ src/render/player/poses.js   |   3 +
+ src/render/player/runup.js   |   7 +-
+ src/render/reactions.js      |   4 +-
+ src/sim/lineup.js            | 128 +++++++++++++++++++++++++++++++++++
+ src/sim/match.js             |   2 +
+ src/sim/setpieces.js         |   4 ++
+ tests/auftakt.test.js        |  12 +++-
+ 11 files changed, 219 insertions(+), 26 deletions(-)
+ create mode 100644 src/sim/lineup.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index d6de2c7..f457132 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1385,6 +1385,21 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        (tief, kräftig, jung, hektisch, meckernd, ruhig, zwei Spielerinnen …) und vier Sprechern (älterer Herr, Stimmungsmacher, seriös, Sprecherin): Grundton
+        138 bis 343 Hz. Passend zu Alter und Typ des Spielers, Sprecher je Verein und Liga.
+     Hörprobe vom 2026-12-28 (acht Zurufe, fünf Durchsagen): Nutzer „Stimmen sind so besser“.
++83. **Sponsoring als Verhandlung** (L, Nutzerwunsch 2026-12-30: „so ist es einfach nur Knöpfedrückerei“). Stand heute (`sponsors.js`,
++    `sponsorwish.js`): Angebote nur vor dem ersten Spieltag; „Nachverhandeln“ ist ein einziger Würfelwurf, ein Wunsch ein einziger Klick.
++    a. **Gespräch in Runden:** über Geld, Laufzeit, Bonus und Gegenleistung, die Laune des Chefs ist zu sehen; seine Eigenart (treu, ehrgeizig,
++       knauserig, großzügig) bestimmt, womit man ihn bekommt. Wer überzieht, verliert ihn.
++    b. **Selbst suchen:** Firmen ansprechen, begrenzte Zeit je Woche; Kontakte über Kneipe, Berufe der Spieler und Ehemalige. Auch in der Saison.
++    c. **Entscheidungen mit Preis:** Gegenleistungen kosten Training, Ruhe oder Ansehen; manche Firma passt nicht zu den Fans; Konkurrenz am Ort.
++    d. **Beziehung über Jahre:** Einladung zum Spiel, Sponsorenabend, Reaktion auf Ergebnisse, Empfehlung an andere Firmen.
++    Einnahmen insgesamt wie heute (vorher und nachher je Liga messen), alle Zahlen Spielwerte.
++84. **Präsident: mehr zu tun** (L, Nutzerfrage 2026-12-30). Stand heute (`president.js`, `pressure.js`): Trainer wählen und entlassen, Saisonziel,
++    Sponsoren, Ausbau, Kasse; während der Saison bleibt fast nur Zuschauen.
++    a. **Schreibtisch:** jede Woche ein bis drei Anliegen mit Folgen (Platz, Jugend, Nachbarn, Verband, Kabine), die Zeit reicht nicht für alle.
++    b. **Haushaltsplan** vor der Saison: Geld auf Trainer, Kader, Jugend, Gelände verteilen; Kassenwart warnt.
++    c. **Gespräch mit dem Trainer:** Lage, Wünsche nach Spielern freigeben oder ablehnen, Vertrag verlängern, Rückendeckung vor der Presse.
++    d. **Mitgliederversammlung** einmal im Jahr: Versprechen, Abstimmung, Vorstandsämter besetzen.
++    e. **Spieltag auf der Tribüne:** Gäste und Sponsoren neben sich, kurze Entscheidungen in der Pause, kein Eingriff in die Taktik.
+ 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
+     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
+     Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten
+diff --git a/src/main.js b/src/main.js
+index 5dd1e45..6f7ccf8 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -543,6 +543,13 @@ function hiddenEvents(events) {
+   const own = events.filter((e) => e.type === 'shout' || e.type === 'sub_requested');
+   if (own.length) hud.handleEvents(Object.create(match, { events: { value: own } }));
+ }
++// Wechselfenster der eigenen Mannschaft; ohne eigene Mannschaft passiert nichts.
++function openSubs() {
++  const team = match.manager ? match.coachTeam : match.humanTeam;
++  if (team == null) return false;
++  subPanel.open(match, team, () => (drainInput = true));
++  return true;
++}
+ function runAhead(dt) {
+   aheadFor += dt;
+   const raw = input.poll();
+@@ -636,7 +643,13 @@ function frame(now) {
+   const before = !!view?.prelude && !view.prelude.ready;
+   if (before) {
+     acc = 0;
+-    if (!drainInput && input.poll().restart) view.prelude.skip();
++    // Wechselfenster und Menü gehen sofort auf, die Szene läuft dahinter weiter; ein Zuruf gilt ab dem ersten Spielschritt.
++    const raw = input.poll();
++    uiKeys(raw);
++    if (raw.sub) openSubs();
++    else if (raw.menu && !careerMatch) openMenu();
++    else if (raw.restart || raw.shout != null) view?.prelude?.skip();
++    if (raw.shout != null) input.shoutNow(raw.shout);
+   }
+   const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open || !!silence || before;
+   if (subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) regie?.touch(); // hier greift der Trainer ein
+@@ -658,11 +671,7 @@ function frame(now) {
+       m.events.length = 0;
+       continue;
+     }
+-    const subTeam = match.manager ? match.coachTeam : match.humanTeam;
+-    if (mode === 'play' && raw.sub && subTeam !== null && subTeam !== undefined && match.phase !== 'ended') {
+-      raw = { ...raw, sub: false };
+-      subPanel.open(match, subTeam, () => (drainInput = true));
+-    }
++    if (mode === 'play' && raw.sub && match.phase !== 'ended' && openSubs()) raw = { ...raw, sub: false };
+     const intent = mode === 'play' ? raw : undefined;
+     if (mode === 'play') {
+       uiKeys(intent);
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 690b7b3..88c7d0c 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -83,6 +83,7 @@ const HAND = new THREE.Vector3(), ARM_AT = new THREE.Vector3(), BALL_AT = new TH
+ const HAND2 = new THREE.Vector3();
+ const DIVE_REC = 0.8; // Abrollen und Aufstehen nach dem Hechtsprung (s, nur Darstellung)
+ const riseT = (r) => DIVE_REC + 0.3 * Math.max(0, (r.far ?? 0) - 0.55); // nach weitem Flug (Parade mit Ziel) entsprechend länger (Spielwert)
++const IN_CATCH = 1.2; // Einwurf: So viel schneller (m/s) als die Simulation läuft er nach dem Wurf hinterher, Spielwert
+ const IN_T = 0.42; // Einwurf: Wurf vom Loslassen der Haltung bis zum Durchschwung (s)
+ const KICK_TAIL = 0.22; // Schuss/Pass: Ausklingen nach dem Durchschwung (s)
+ // Hackenpass: so lange (s) hält die Figur ihre Richtung, danach dreht sie sich in HEEL_TURN s mit (Spielwerte fürs Aussehen).
+@@ -1074,7 +1075,7 @@ export class MatchView {
+     const mine = tin && tin.id === p.id ? tin : null;
+     const sp = match.setPiece;
+     const holds = match.ball.holder === p.id && p.role !== 'gk' && sp?.type === 'throwin' && sp.takerId === p.id;
+-    if (m.heldIn && !holds && p.kickAnim > 0) m.inSince = 0; // Ball losgelassen: Wurf beginnt
++    if (m.heldIn && !holds && p.kickAnim > 0) (m.inSince = 0), (m.inAt = { x: p.pos.x, z: p.pos.z, a: Math.atan2(p.facing.x, p.facing.z) }); // Ball losgelassen: Wurf beginnt
+     m.heldIn = holds;
+     if (m.inSince != null && (m.inSince += dt) > IN_T) (m.inSince = null), (m.inU = 0);
+     if (mine) (m.inDir = mine.dir), (m.inU = mine.u);
+@@ -1084,11 +1085,21 @@ export class MatchView {
+     m.inOff = target >= prev ? target : Math.max(target, prev - 6 * dt);
+     m.inSpeed = dt > 0 ? Math.min(7, Math.max(0, (prev - m.inOff) / dt)) : 0;
+     m.inTurn = mine ? mine.turn : 1;
++    m.inPick = sp?.lineup && sp.type === 'throwin' && sp.takerId === p.id && !sp.taken ? sp.lineup.up : m.inSince != null ? m.inPick : 0; // hebt den Ball auf (sim/lineup.js)
++    // Die Simulation lässt ihn nach dem Wurf sofort loslaufen: Er bleibt stehen, bis der Wurf zu Ende ist, und holt dann mit IN_CATCH m/s auf.
++    const A = m.inAt;
++    if (!A) return;
++    if (p.state !== 'normal' || Math.hypot(A.x - p.pos.x, A.z - p.pos.z) > 4) return void (m.inAt = null);
++    if (m.inSince != null) return void (A.v = 0);
++    const dx = A.x - p.pos.x, dz = A.z - p.pos.z, d = Math.hypot(dx, dz), v = Math.hypot(p.vel.x, p.vel.z) + IN_CATCH, step = Math.min(d, v * dt);
++    A.v = dt > 0 ? step / dt : 0;
++    if (d - step < 0.02) return void (m.inAt = null);
++    (A.x -= (dx / d) * step), (A.z -= (dz / d) * step);
+   }
+ 
+   // Der Ball liegt in beiden Händen (Mitte der Hände = Ballmitte), solange der Werfer anläuft und ausholt.
+   throwInCarry(m, o) {
+-    if (!(o.tinRun > 0 && !(o.tinT > IN_REL_AT))) return;
++    if (!(o.tinRun > 0 && !(o.tinT > IN_REL_AT)) && !(o.pick >= 0.5 && !(o.tinT > 0))) return;
+     const bn = m.bones;
+     m.group.updateMatrixWorld(true);
+     bn.lowerArmL.localToWorld(HAND.set(0, -0.24, 0));
+@@ -1279,14 +1290,16 @@ export class MatchView {
+       this.throwInState(m, p, match, tin, dt);
+       const gap = this.spacing.of(p.id); // nicht in einem anderen stehen (spacing.js)
+       const mine = kick?.id === p.id ? kick : null;
+-      if (mine && m.runKey !== mine.key) (m.runKey = mine.key), (m.runup = planRun(match, p, mine, m.hash ?? 0, m.footPref ?? 1, m.group.scale.x || 1));
++      if (mine && m.runKey !== mine.key) (m.runKey = mine.key), (m.runup = planRun(match, mine.at ? { ...p, ...mine.at } : p, mine, m.hash ?? 0, m.footPref ?? 1, m.group.scale.x || 1)), m.runup && ((m.runup.px = p.pos.x), (m.runup.pz = p.pos.z));
+       if (m.runup) m.runup = stepRun(m.runup, p, mine, sdt);
+-      const px = p.pos.x + gap.x + (m.runup?.x ?? 0) - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Schützen und des Einwerfers: hinter dem Punkt
+-      const pz = p.pos.z + gap.z + (m.runup?.z ?? 0);
++      const rk = mine?.k ?? 1; // geht beim Aufstellen erst an den Anfang des Anlaufs
++      const px = (m.inAt ?? p.pos).x + gap.x + (m.runup?.x ?? 0) * rk - (m.inOff > 0.001 ? m.inDir * m.inOff : 0); // Anlauf des Schützen und des Einwerfers: hinter dem Punkt
++      const pz = (m.inAt ?? p.pos).z + gap.z + (m.runup?.z ?? 0) * rk;
++      if (mine?.at && dt > 0) m.walkV = Math.min(7, Math.hypot(px - m.group.position.x, pz - m.group.position.z) / dt);
+       m.group.position.set(px, 0, pz);
+       // Torwart: Oberkörper zum Ball, auch wenn er seitlich an der Linie entlang schiebt – nur wenn
+       // er den Ball selbst am Fuß hat, sich wirft oder weit läuft, zeigt er in Laufrichtung.
+-      let angle = Math.atan2(p.facing.x, p.facing.z);
++      let angle = m.inAt && m.inSince != null ? m.inAt.a : Math.atan2(p.facing.x, p.facing.z);
+       if (p.role === 'gk' && p.state === 'normal' && !(clk.diveAnim > 0) && match.ball.holder !== p.id) {
+         const bx = match.ball.pos.x - p.pos.x;
+         const bz = match.ball.pos.z - p.pos.z;
+@@ -1305,7 +1318,7 @@ export class MatchView {
+       if (m.inOff > 0.001) angle = lerpAngle(m.inDir * (Math.PI / 2), angle, m.inTurn);
+       if (MOTION.strike) this.strike(p, m, match, px, pz, sdt);
+       if (m.strike) m.bodyYaw = angle = m.strike.out ? stepAngle(m.group.rotation.y, angle, BACKSTEP.turn * sdt) : m.strike.yaw;
+-      else if (m.runup && !m.runup.out) angle = lerpAngle(m.runup.a, angle, m.runup.turn);
++      else if (m.runup && !m.runup.out) angle = lerpAngle(m.runup.a, angle, Math.max(m.runup.turn, 1 - rk));
+       else if (m.runup) m.bodyYaw = angle = stepAngle(m.group.rotation.y, angle, (m.runup.use === 'pass' ? BACKSTEP.quick : BACKSTEP.turn) * sdt); // Die Simulation dreht ihn beim Schuss sofort zum Ziel
+       // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.
+       if (clk.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
+@@ -1372,7 +1385,7 @@ export class MatchView {
+       if (m.faceTime > 0) m.faceTime -= dt;
+       // Ein wiederverwendetes Optionsobjekt statt 22 neuer pro Bild (animatePlayer liest nur).
+       const o = ANIM;
+-      o.speed = m.inOff > 0.001 ? m.inSpeed : m.runup ? Math.max(m.runup.v, shownSpeed(m, p, dt)) : shownSpeed(m, p, dt);
++      o.speed = m.inOff > 0.001 ? m.inSpeed : m.inAt ? m.inAt.v : mine?.at && m.runup ? m.walkV ?? 0 : m.runup ? Math.max(m.runup.v, shownSpeed(m, p, dt)) : shownSpeed(m, p, dt);
+       if (ovSpeed >= 0 && (fo.on ? fo.act !== 'sturzRueck' : true)) o.speed = Math.max(o.speed, ovSpeed);
+       o.act = fo.on ? fo.act : null;
+       o.actT = fo.on ? fo.actT : 0;
+@@ -1412,6 +1425,7 @@ export class MatchView {
+       o.tinT = 0;
+       if (m.inSince != null) (o.tinT = Math.max(0.001, m.inSince / IN_T)), (o.tinRun = Math.max(0.001, m.inU ?? 1));
+       else if (tin && tin.id === p.id) o.tinRun = Math.max(0.001, tin.u);
++      o.pick = o.tinRun > 0 && !(o.tinT > 0) && m.inPick ? 1 : m.inPick ?? 0;
+       if (o.tinRun > 0) {
+         o.holding = null;
+         o.kickAnim = 0;
+diff --git a/src/render/player/animate.js b/src/render/player/animate.js
+index 18a5270..9dfd1c9 100644
+--- a/src/render/player/animate.js
++++ b/src/render/player/animate.js
+@@ -11,7 +11,7 @@ import { setFace } from './model.js';
+ import { MOTION } from './motion.js';
+ import { releaseLayer, releaseLean } from './release.js';
+ import { RUNUP } from './runup.js';
+-import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
++import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_CARRY, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, PICK, pickDown, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
+ import { GUARD, leadBall, plantKick, reachFoot } from './stride.js';
+ import { shotStyle } from './style.js';
+ import { pressArm, savePose } from './save.js';
+@@ -178,11 +178,17 @@ function kickLayer(st) {
+ }
+ 
+ function holdLayer(st) {
+-  const { bn, s, state, dive, holding, tinRun, tinT, catchKind, catchT } = st;
++  const { bn, s, state, dive, holding, tinRun, tinT, catchKind, catchT, pick } = st;
+   // Einwurf mit Anlauf: Ball erst vor dem Bauch, dann hinter dem Kopf (tinRun), beide Arme werfen über
+   // den Kopf nach vorn (tinT, Loslassen bei IN_REL_AT), der Schwung zieht den Oberkörper nach, ein Fuß
+   // steigt vor, das andere Bein schleift nach.
+-  if ((tinRun > 0 || tinT > 0) && state === 'normal' && !dive) {
++  if (pick > 0 && !(tinRun > 0 || tinT > 0) && state === 'normal' && !dive) {
++    // Einwurf nach dem Aufstellen: bückt sich nach dem Ball und nimmt ihn vor den Bauch.
++    const a = mix3(IN_CARRY, PICK.arm, pickDown(pick)), w = smooth(0, 0.3, pick);
++    for (const S of ['L', 'R']) armTo(bn, S, a[0], a[1], a[2], w);
++    bn.spine.rotation.x = lerp(bn.spine.rotation.x, lerp(0.1, PICK.bend, pickDown(pick)), w);
++    bn.head.rotation.x = -0.25 * pickDown(pick);
++  } else if ((tinRun > 0 || tinT > 0) && state === 'normal' && !dive) {
+     let a = inRunArm(tinRun);
+     let lean = inRunLean(tinRun);
+     let g = 0;
+@@ -195,7 +201,7 @@ function holdLayer(st) {
+       lean = lerp(lean, leanTo, into);
+       g = toRel;
+     }
+-    const w = smooth(0, 0.1, tinRun); // die ersten Bilder aus der Laufbewegung heraus
++    const w = pick > 0 ? 1 : smooth(0, 0.1, tinRun); // die ersten Bilder aus der Laufbewegung heraus
+     armTo(bn, 'L', a[0], a[1], a[2], w);
+     armTo(bn, 'R', a[0], a[1], a[2], w);
+     bn.spine.rotation.x = lerp(bn.spine.rotation.x, lean + 0.12 * s, w);
+@@ -405,6 +411,7 @@ function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head,
+   if (save) (model.hipX += save.sx), (model.hipZ += save.sz), (model.hipY += save.dip);
+   if (tackle?.w) (model.hipX += tackle.sx), (model.hipZ += tackle.sz), (model.hipY += tackle.dip);
+   if (MOTION.joy && model.joy.y < 0) model.hipY -= model.joy.y; // Hüpfen: in die Knie
++  if (model.pick > 0) model.hipY += PICK.dip * pickDown(model.pick); // Ball vom Boden aufheben
+   if (head) (model.hipY += headerDip(head)), (model.hipTurn += headerTurn(head));
+   if (MOTION.keeper) {
+     const up = state === 'normal' && !dive ? crouch(clamp01(speed / 7.5)) : 0; // Torwart in Bereitschaft (keeper.js keeperReadyLayer)
+@@ -655,7 +662,7 @@ const st = {};
+ // nach rechts), duelShield 0…1 (Ball abschirmen: Rücken zum Gegner) und duelPush 0…1 (Kontakt: kurzer Stoß).
+ // Fouls: act (Name der Pose, ACTS), actT (Sekunden seit dem Foul), actS (Seite ±1), actVr (Variation 0…1, nie Zufall), actW (Überblendung 0…1);
+ // carry 0…1 – Ballführung (kurze Schritte, Blick zum Ball); slideT 0…1 – Fortschritt der Grätsche (weich hineinrutschen).
+-export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, split = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, lead = null, duelAt = null, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, tackle = null, save = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, ax = 0, az = 0, misc = null }) {
++export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, state, injured, dive, celebrate, sad, kick = 'shot', headPrep = 0, headJump = 1, hit = null, duck = 0, face: faceHint = null, tired = false, kickPrep = 0, trick = null, trickT = 0, trickSide = 1, acro = null, acroT = 0, fooled = 0, ready = 0, split = 0, throwT = 0, jump = 0, punch = 0, getUp = null, cover = 0, gesture = null, catchKind = null, catchT = 0, punchStyle = 'beide', wide = 0, fumble = 0, drop = 0, kickTail = 0, kickFoot = 1, kickSurf = null, tinRun = 0, tinT = 0, pick = 0, duel = 0, duelDir = 0, duelShield = 0, duelPush = 0, duelHold = 0, duelHeld = 0, act = null, actT = 0, actS = 1, actVr = 0, actW = 1, carry = 0, lead = null, duelAt = null, alert = 0, slideT = -1, ctrl = null, reach = null, head = null, tackle = null, save = null, wallJump = 0, hop = 0, blockT = -1, blockX = 0, blockZ = 0, lean = 0, roll = 0, ax = 0, az = 0, misc = null }) {
+   const bn = model.bones;
+   if (MOTION.joy) celebrate = joyNow(model, { celebrate, sad, gesture: dive || state !== 'normal' ? null : gesture, busy: dive || save || state !== 'normal', speed, dt });
+   resetPose(model);
+@@ -664,6 +671,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
+   model.calm = state === 'normal' && !act && !dive && !(slideT >= 0) ? Math.min(1, (model.calm ?? 1) + dt / 0.3) : 0;
+   const busy = gesture || kickPrep > 0 || kickAnim > 0; // Geste oder Schuss: Gewicht wieder in die Mitte, nur die Füße bleiben stehen
+   model.own = Math.max(0, Math.min(1, (model.own ?? (busy ? 0 : 1)) + (busy ? -dt / 0.12 : dt / 0.3)));
++  model.pick = state === 'normal' && !dive ? pick : 0;
+   hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az, speed, holding ? 0 : ready, holding ? 0 : wide, split);
+   const s = locomotion(model, speed, dt, carry, alert);
+   st.model = model;
+@@ -727,6 +735,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
+   st.kickFoot = kickFoot;
+   st.kickSurf = kickSurf;
+   st.tinRun = tinRun;
++  st.pick = pick;
+   st.tinT = tinT;
+   st.duel = duel;
+   st.duelDir = duelDir;
+diff --git a/src/render/player/poses.js b/src/render/player/poses.js
+index 77c623c..bebfe34 100644
+--- a/src/render/player/poses.js
++++ b/src/render/player/poses.js
+@@ -127,6 +127,9 @@ export const IN_REL = [-2.8, -0.25, 0];
+ export const IN_FOLLOW = [-1.15, -0.3, -0.95];
+ export const IN_REL_AT = 0.22; // Loslassen (Anteil des Wurfs tinT)
+ // Arme beim Anlauf: erst Ball vor dem Bauch, dann nach hinten über den Kopf (u 0 → 1).
++// Ball vom Boden aufheben (sim/lineup.js up 0 → 1): bis PICK.at bückt er sich, dann richtet er sich auf. dip m Hüfte tiefer.
++export const PICK = { arm: [-1.1, -0.25, -0.1], bend: 1.1, dip: 0.42, at: 0.5 };
++export const pickDown = (u) => (u < PICK.at ? smooth(0, PICK.at, u) : 1 - smooth(PICK.at, 1, u));
+ export const inRunArm = (u) => (u < 0.35 ? IN_CARRY : mix3(IN_CARRY, IN_BACK, smooth(0.35, 0.75, u)));
+ export const inRunLean = (u) => lerp(0.1, -0.15, smooth(0.35, 0.75, u));
+ 
+diff --git a/src/render/player/runup.js b/src/render/player/runup.js
+index 3450387..37f241d 100644
+--- a/src/render/player/runup.js
++++ b/src/render/player/runup.js
+@@ -6,6 +6,7 @@
+ // Freistoß: meist 2–3 Schritte (Kellis & Katis 2007, J Sports Sci Med 6:154), beim direkten Freistoß zwei Schritte bei allen vier Schützen (Brown
+ //   u. a., ISBS); im Profifußball auch zwei kurze und ein langer oder vier große (Presse). Häufigkeiten: Spielwerte.
+ // Winkel 30,3° ± 15,2° (Scurr & Hall 2009, J Sports Sci Med 8:230), Tempo am Ball 3–4 m/s (Kellis & Katis). Schrittmaße: Spielwerte.
++import { smooth } from './poses.js';
+ import { normal, uniform } from './style.js';
+ 
+ const run = (n, d, v) => Array.from({ length: n }, (_, i) => [v * d * Math.min(1, 0.55 + (0.45 * i) / Math.max(1, Math.min(3, n - 1))), d]); // n Schritte zu d s, bis v m/s
+@@ -56,14 +57,16 @@ export function nextKick(match) {
+   if (match.phase === 'shootout') return so?.state === 'aim' ? { id: so.shooterId, key: so.kicks[0].length * 100 + so.kicks[1].length, left: LAG + 1.4 - so.timer, use: 'penalty' } : null;
+   if (!sp || sp.taken || (sp.type !== 'freekick' && sp.type !== 'corner' && sp.type !== 'penalty')) return null;
+   if (match.phase !== 'setpiece' && !(match.phase === 'play' && match.time - sp.time < 0.05)) return null;
+-  return { id: sp.takerId, key: sp, left: (sp.type === 'penalty' ? 2 : 1) * LAG + (match.phase === 'play' ? Math.min(0, match.phaseTimer) + sp.time - match.time : match.phaseTimer), use: sp.type !== 'freekick' ? sp.type : match.wallIds ? 'shot' : 'pass' };
++  // Stellen sich die Teams noch auf (sim/lineup.js), geht der Schütze dabei gleich an den Anfang seines Anlaufs: at = sein Platz, k 0 → 1.
++  const L = sp.lineup && !sp.lineup.done ? sp.lineup : null, w = L?.men.find((q) => q.id === sp.takerId);
++  return { id: sp.takerId, key: sp, left: (sp.type === 'penalty' ? 2 : 1) * LAG + (match.phase === 'play' ? Math.min(0, match.phaseTimer) + sp.time - match.time : match.phaseTimer), use: sp.type !== 'freekick' ? sp.type : match.wallIds ? 'shot' : 'pass', at: w ? { pos: { x: w.x, z: w.z }, facing: { x: w.fx, z: w.fz } } : null, k: L ? smooth(0, L.least, L.t) : 1 };
+ }
+ 
+ // Frei hinter dem Schützen: im Feld oder bis an Bande, Zaun, 1 m neben die Linie (setpieces.js), kein Tor und niemand im Weg.
+ function room(match, p, x, z) {
+   const P = match.pitch, side = P.boundary === 'lines' ? P.halfWidth + 1 : P.halfWidth - 0.35;
+   if (Math.abs(x) > P.wallX - 0.35 || Math.abs(z) > side || (Math.abs(z) < P.goalHalfWidth + 0.6 && Math.abs(x) > P.halfLength - 0.3)) return false;
+-  const near = (q) => q && q !== p && Math.hypot(q.pos.x - x, q.pos.z - z) < 0.65;
++  const near = (q) => q && q.id !== p.id && Math.hypot(q.pos.x - x, q.pos.z - z) < 0.65;
+   return !near(match.referee) && !match.players.some(near);
+ }
+ 
+diff --git a/src/render/reactions.js b/src/render/reactions.js
+index c25d93f..e241d5d 100644
+--- a/src/render/reactions.js
++++ b/src/render/reactions.js
+@@ -449,7 +449,7 @@ export function throwInRun(match) {
+   // Die Spielzeit steht in der Pause vor dem Wurf (Simulation: 1 s); danach läuft sie weiter.
+   const since = match.phase === 'setpiece' ? THROW_PAUSE - match.phaseTimer : THROW_PAUSE + match.time - sp.time;
+   const u = clamp01(since / THROW_RUN);
+-  const back = Math.max(0, Math.min(THROW_STEPS, match.pitch.halfLength - 0.3 + dir * p.pos.x));
++  const back = sp.lineup ? 0 : Math.max(0, Math.min(THROW_STEPS, match.pitch.halfLength - 0.3 + dir * p.pos.x));
+   return { id: p.id, u, dir, off: back * (1 - u) ** 1.5, speed: ((back * 1.5) / THROW_RUN) * (1 - u) ** 0.5, turn: smoothstep(0.6, 1, u) };
+ }
+ 
+@@ -851,7 +851,7 @@ export const SP_GESTURE = { cornerLead: 1.1, cornerAfter: 0.4, callDist: 22, cal
+ const NO_GESTURES = new Map();
+ export function setPieceGestures(match) {
+   const sp = match.setPiece;
+-  if (!sp || sp.taken) return NO_GESTURES;
++  if (!sp || sp.taken || (sp.lineup && !sp.lineup.done)) return NO_GESTURES; // erst, wenn alle stehen (sim/lineup.js)
+   if (sp.type === 'corner') {
+     // Die Spieluhr steht, solange der Ball ruht (phaseTimer läuft herunter): Arm hoch in den letzten cornerLead Sekunden der
+     // Pause und noch kurz in den Anlauf hinein.
+diff --git a/src/sim/lineup.js b/src/sim/lineup.js
+new file mode 100644
+index 0000000..2a7da91
+--- /dev/null
++++ b/src/sim/lineup.js
+@@ -0,0 +1,128 @@
++// Aufstellen bei Standards (vom Nutzer gemeldet 2026-12-30: „Freistöße sollten nicht direkt geschossen werden, sondern die Teams stellen sich
++// dafür bereit“). Schalter LINEUP, aus = wie vorher (bitgleich).
++// Vorher standen Schütze, Einwerfer und Mauer mit dem Pfiff im selben Schritt an ihrem Platz (gemessen: Einwerfer im Mittel 8–10 m, Mauer 12 m
++// versetzt), alle anderen blieben mitten im Lauf stehen, und 1–1,3 s später ging es weiter.
++//   walk – jeder läuft an seinen Platz, der Ball rollt zum Punkt; erst wenn alle stehen, beginnt die Pause vor der Ausführung. Die Spieluhr
++//          steht dabei (match.js: Phase „setpiece“), das Spiel verliert also keine Zeit. Anstoß wie vorher.
++//   box  – Freistoß mit Mauer: Angreifer stellen sich auf der Höhe der letzten Linie auf, jedem steht ein Verteidiger gegenüber.
++// Alle Zahlen Spielwerte: pace m/s so schnell geht er mindestens, time s so lange soll es dauern, top m/s Höchsttempo für weite Wege, acc m/s²,
++// roll s Auslaufen beim Pfiff, ball m/s so schnell rollt der Ball zurück, max s längste Dauer. men: Angreifer je Spielform, backs: so viele
++// davon sind die kopfballstärksten Verteidiger (Großfeld, wie bei der Ecke), pick s hebt der Einwerfer den Ball auf, der ahead m vor ihm liegt, room m Abstand unterwegs, z: m seitlich zur Mitte (+ = Seite, auf der der Ball nicht liegt).
++import { clamp, dist2d } from '../core/math.js';
++import { attackDir } from './players.js';
++
++export const LINEUP = { on: false, walk: true, box: true, pace: 3.2, time: 2.4, top: 7.5, acc: 7, roll: 0.35, ball: 9, max: 9,
++  men: { 5: 1, 7: 2, 9: 3, 11: 5 }, backs: 2, z: [5, 9, -5, 12, -9], deep: 16.5, near: 6, pick: 0.7, ahead: 0.42, room: 0.8 };
++
++// So lange dauert es mindestens, wenn der Schütze Anlauf nimmt (s): Zeit, vom Ball zurückzugehen (render/player/runup.js).
++export const LEAST = 1.6;
++
++const inside = (pitch, p) => {
++  p.pos.x = clamp(p.pos.x, -pitch.halfLength + 0.3, pitch.halfLength - 0.3);
++  p.pos.z = clamp(p.pos.z, -pitch.halfWidth + 0.3, pitch.halfWidth - 0.3);
++};
++
++// Vor dem Umstellen: merken, wo jeder und der Ball gerade ist; wer läuft, läuft noch aus.
++export function beforeLineup(m, type) {
++  if (!LINEUP.on || !LINEUP.walk || type === 'kickoff') return null;
++  const was = { ball: { ...m.ball.pos }, men: m.players.map((p) => ({ id: p.id, x: p.pos.x, z: p.pos.z, vx: p.vel.x, vz: p.vel.z })) };
++  for (const p of m.players) {
++    if (p.state !== 'normal') continue;
++    (p.pos.x += p.vel.x * LINEUP.roll), (p.pos.z += p.vel.z * LINEUP.roll);
++    inside(m.pitch, p);
++  }
++  return was;
++}
++
++// Nach dem Umstellen: alle zurück an die alte Stelle, der neue Platz ist das Ziel.
++export function startLineup(m, was) {
++  if (!was) return;
++  const { ball } = m, men = [];
++  for (const w of was.men) {
++    const p = m.players.find((q) => q.id === w.id);
++    if (!p) continue;
++    const d = Math.hypot(p.pos.x - w.x, p.pos.z - w.z);
++    if (d < 0.1) continue;
++    men.push({ id: p.id, x: p.pos.x, z: p.pos.z, fx: p.facing.x, fz: p.facing.z, d, v: Math.min(LINEUP.top, Math.max(LINEUP.pace, d / LINEUP.time)) });
++    (p.pos.x = w.x), (p.pos.z = w.z), (p.vel.x = w.vx), (p.vel.z = w.vz);
++  }
++  // Der Schütze geht gleich an den Anfang seines Anlaufs (Ansicht), der Einwerfer hebt den Ball auf (up 0 → 1): Der liegt so lange vor ihm.
++  const taker = m.players.find((p) => p.id === m.setPiece.takerId), way = men.find((w) => w.id === taker?.id), hand = ball.holder != null, k = hand && taker ? LINEUP.ahead : 0;
++  m.setPiece.lineup = { t: 0, men, holder: ball.holder, spot: { x: ball.pos.x, z: ball.pos.z }, ball: { x: ball.pos.x + (taker?.facing.x ?? 0) * k, z: ball.pos.z + (taker?.facing.z ?? 0) * k }, vy: 0, up: hand ? 0 : 1, least: hand ? 0 : Math.max(LEAST, way ? way.d / way.v + 0.6 : 0) };
++  Object.assign(ball.pos, was.ball);
++  ball.holder = null;
++}
++
++// Ein Schritt: true, solange noch einer unterwegs ist (dann läuft auch die Pause vor der Ausführung noch nicht).
++export function stepLineup(m, dt) {
++  const L = m.setPiece?.lineup;
++  if (!L || L.done) return false;
++  const { ball } = m, late = (L.t += dt) > LINEUP.max;
++  let busy = L.t < L.least;
++  for (const w of L.men) {
++    if (w.there) continue;
++    const p = m.players.find((q) => q.id === w.id);
++    if (!p) continue;
++    if (p.state !== 'normal' && !late) {
++      (p.vel.x = p.vel.z = 0), (busy = true); // liegt noch
++      continue;
++    }
++    const dx = w.x - p.pos.x, dz = w.z - p.pos.z, d = Math.hypot(dx, dz);
++    if (d < 0.07 || late) {
++      (p.pos.x = w.x), (p.pos.z = w.z), (p.vel.x = p.vel.z = 0), (p.facing = { x: w.fx, z: w.fz }), (w.there = true);
++      continue;
++    }
++    busy = true;
++    // Zum Ziel hin beschleunigen und rechtzeitig bremsen.
++    const v = Math.min(w.v, Math.sqrt(LINEUP.acc * d)), ax = (dx / d) * v - p.vel.x, az = (dz / d) * v - p.vel.z, a = Math.hypot(ax, az), k = a > 0 ? Math.min(1, (LINEUP.acc * 1.5 * dt) / a) : 0;
++    (p.vel.x += ax * k), (p.vel.z += az * k);
++    (p.pos.x += p.vel.x * dt), (p.pos.z += p.vel.z * dt);
++    // Unterwegs geht niemand durch einen anderen hindurch; kurz vor dem Ziel darf es eng werden (Mauer).
++    if (d > 1.2) for (const q of m.players) {
++      const qx = p.pos.x - q.pos.x, qz = p.pos.z - q.pos.z, g = Math.hypot(qx, qz);
++      if (q === p || g > LINEUP.room || g < 1e-3) continue;
++      const side = qx * dz - qz * dx >= 0 ? 1 : -1, push = (LINEUP.room - g) * Math.min(1, 6 * dt); // weg von ihm und seitlich vorbei
++      (p.pos.x += (qx / g + (side * dz) / d) * push), (p.pos.z += (qz / g - (side * dx) / d) * push);
++    }
++    const s = Math.hypot(p.vel.x, p.vel.z);
++    if (s > 0.5) p.facing = { x: p.vel.x / s, z: p.vel.z / s };
++  }
++  // Der Ball fällt herunter und rollt zum Punkt.
++  const bx = L.ball.x - ball.pos.x, bz = L.ball.z - ball.pos.z, bd = Math.hypot(bx, bz), step = Math.min(bd, Math.max(1.5, Math.min(LINEUP.ball, bd * 2.5)) * dt);
++  if (bd > 0.01) (ball.pos.x += (bx / bd) * step), (ball.pos.z += (bz / bd) * step);
++  L.vy -= 9.81 * dt;
++  ball.pos.y += L.vy * dt;
++  if (ball.pos.y <= 0.11) (ball.pos.y = 0.11), (L.vy = L.vy < -1 ? -0.45 * L.vy : 0);
++  const hand = L.men.find((w) => w.id === m.setPiece.takerId);
++  if (L.up < 1 && bd < 0.05 && (!hand || hand.there)) L.up = Math.min(1, L.up + dt / LINEUP.pick);
++  if (!late && (busy || bd > 0.05 || L.up < 1)) return true;
++  (ball.pos.x = L.spot.x), (ball.pos.z = L.spot.z), (L.up = 1), (ball.pos.y = 0.11), (ball.holder = L.holder), (L.done = true);
++  return false;
++}
++
++// Freistoß mit Mauer: Angreifer und Gegenspieler vor dem Tor.
++export function lineUpFree(m, team, taker, spot) {
++  const { pitch } = m;
++  if (!LINEUP.on || !LINEUP.box || !m.wallIds) return;
++  const s = attackDir(m, team), k = Math.min(1, pitch.halfWidth / 34), wall = m.players.filter((p) => m.wallIds.includes(p.id));
++  const free = (p) => p.state === 'normal' && p.role !== 'gk' && p.id !== taker.id && !m.wallIds.includes(p.id);
++  // Letzte Linie: auf Höhe der Mauer, aber nie näher als near und nie weiter weg als der Strafraum.
++  const deep = clamp(Math.min(...wall.map((p) => pitch.halfLength - s * p.pos.x)), LINEUP.near * k, LINEUP.deep * Math.min(1, pitch.halfLength / 52.5));
++  const far = -Math.sign(spot.z) || 1, n = LINEUP.men[pitch.format] ?? 0;
++  const spots = LINEUP.z.map((z) => ({ x: s * (pitch.halfLength - deep - 0.7), z: far * z * k })).filter((q) => Math.abs(q.z) < pitch.halfWidth - 1 && wall.every((p) => dist2d(p.pos, q) > 1.8)).slice(0, n);
++  const backs = pitch.format >= 11 ? m.players.filter((p) => p.team === team && free(p) && p.role === 'def').sort((a, b) => b.attrs.heading - a.attrs.heading).slice(0, LINEUP.backs) : [];
++  const men = backs.concat(m.players.filter((p) => p.team === team && free(p) && p.role !== 'def').sort((a, b) => b.pos.x * s - a.pos.x * s)).slice(0, spots.length);
++  const taken = new Set();
++  const nearest = (list, q) => list.filter((p) => !taken.has(p.id)).sort((a, b) => dist2d(a.pos, q) - dist2d(b.pos, q))[0];
++  for (const q of spots) {
++    const p = nearest(men, q), d = nearest(m.players.filter((o) => o.team !== team && free(o)), q);
++    if (!p) break;
++    taken.add(p.id);
++    Object.assign(p.pos, q);
++    p.facing = { x: s, z: 0 };
++    if (!d) continue;
++    taken.add(d.id);
++    (d.pos.x = q.x + s * 0.9), (d.pos.z = q.z - far * 0.3);
++    d.facing = { x: -s, z: 0 };
++  }
++}
+diff --git a/src/sim/match.js b/src/sim/match.js
+index eb712a0..8b4bb93 100644
+--- a/src/sim/match.js
++++ b/src/sim/match.js
+@@ -25,6 +25,7 @@ import { shout } from './coach.js';
+ import { createStats, trackStep } from './stats.js';
+ import { createReferee, stepReferee } from './referee.js';
+ import { carRule, keepOffThrower, restartFromOut, startSetPiece } from './setpieces.js';
++import { stepLineup } from './lineup.js';
+ import { checkOffside, offsideVision } from './offside.js';
+ import { stepBoard } from './officials.js';
+ import { foulCheck, goalCheck, stepVar } from './var.js';
+@@ -237,6 +238,7 @@ function step(m, input, dt) {
+     // Sie stehen auf, statt bis zum Anpfiff in der Grätsche zu liegen.
+     for (const p of m.players) if (p.state !== 'normal') stateMove(m, p, dt);
+     stepLeftovers(m, dt); // Hund, Taube, Besucher gehen weiter vom Platz, statt in der Luft zu hängen
++    if (stepLineup(m, dt)) return; // die Teams stellen sich noch auf (lineup.js)
+     if ((m.phaseTimer -= dt) <= 0) m.phase = 'play';
+     return;
+   }
+diff --git a/src/sim/setpieces.js b/src/sim/setpieces.js
+index 3457ddc..74f5127 100644
+--- a/src/sim/setpieces.js
++++ b/src/sim/setpieces.js
+@@ -8,6 +8,7 @@ import { deficit, LATE, styleOf } from './plan.js';
+ import { cornerSpots, keeperZone, cornerStart } from './ai.js';
+ import { CORNER_SET, cornerOn, cornerPoints } from './cornerset.js';
+ import { penaltyBox } from './actions.js';
++import { beforeLineup, lineUpFree, startLineup } from './lineup.js';
+ 
+ // Elfmeterpunkt: im Kleinfeld näher dran als auf dem großen Platz.
+ export function penaltySpot(m, team) {
+@@ -32,6 +33,7 @@ export function startSetPiece(m, { type, team, spot = { x: 0, z: 0 }, takerId =
+   const { ball, pitch } = m;
+   const s = attackDir(m, team);
+   processSubs(m); // Wechsel nur bei Unterbrechungen
++  const was = beforeLineup(m, type); // alle gehen an ihren Platz (lineup.js)
+ 
+   if (type === 'kickoff') {
+     for (const p of m.players) {
+@@ -112,6 +114,8 @@ export function startSetPiece(m, { type, team, spot = { x: 0, z: 0 }, takerId =
+   m.wallIds = type === 'freekick' ? buildWall(m, team, spot) : null;
+   if (m.wallIds && taker.setPieceAction == null) taker.setPieceAction = 'freekick'; // KI-Varianten: ai.js freeKickChoice
+   if (type === 'corner') lineUpCorner(m, team, taker);
++  if (type === 'freekick') lineUpFree(m, team, taker, spot);
++  startLineup(m, was);
+   m.events.push({ type: 'setpiece', kind: type, team, playerId: taker.id });
+ }
+ 
+diff --git a/tests/auftakt.test.js b/tests/auftakt.test.js
+index f5f6ff5..aacde0e 100644
+--- a/tests/auftakt.test.js
++++ b/tests/auftakt.test.js
+@@ -52,10 +52,16 @@ describe('Torwart: Grundstellung und Auftaktsprung', () => {
+     expect(top - low).toBeLessThan(0.18);
+   });
+ 
+-  it('steht beim Schuss bereit und hüpft; Spiel und Schalter aus unverändert', () => {
+-    const off = shots(false, 'rasenplatz', 1, 100), on = shots(true, 'rasenplatz', 1, 100), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+-    expect(on.sum).toBe(off.sum);
++  // Zwei Läufe, einzeln gerechnet: Zusammen liegen sie auf langsamen Rechnern zu nah am Zeitlimit.
++  let off = null;
++  it('Schalter aus: kein Auftaktsprung', () => {
++    off = shots(false, 'rasenplatz', 1, 100);
+     expect(off.rise).toEqual([]);
++  });
++
++  it('steht beim Schuss bereit und hüpft; das Spiel bleibt gleich', () => {
++    const on = shots(true, 'rasenplatz', 1, 100), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
++    expect(on.sum).toBe(off.sum);
+     expect(on.ready.length).toBeGreaterThan(3);
+     expect(mean(on.ready)).toBeGreaterThan(mean(off.ready) + 0.3);
+     expect(Math.max(...on.rise)).toBeGreaterThan(0.03);
+-- 
+2.43.0
+

@@ -1,0 +1,84 @@
+From dbc96e34ddc4c9a8cb06d44ae8aea08a240dc32d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 22:39:48 +0000
+Subject: [PATCH 50/96] Torwart: Beine nach der Bereitschaft nicht mehr steif
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |  2 ++
+ src/render/MatchView.js      |  3 +++
+ tests/torwartschritt.test.js | 10 ++++++++--
+ 3 files changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index ec0cd40..657d457 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1183,6 +1183,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        **Schritte in Bereitschaft (2026-12-28), gebaut, Schalter `MOTION.keeper` noch aus** (`stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
+        Haltung in der Hocke überschrieb die Beine, er glitt über den Rasen. Jetzt steht er tief und breit und setzt mit kurzen, schnellen Schritten nach, ohne
+        zu kreuzen. Beide Füße gleiten beim Verschieben (bis 2 m/s) noch in 6 % der Bilder auf dem Rasenplatz (vorher 99 %), im Park 18 % (vorher 97 %).
++       **Anzeigefehler behoben (2026-12-28):** Nach dem ersten Angriff blieb ein winziger Rest der Bereitschaft stehen und hielt die Beine steif. Er glitt auch
++       beim normalen Gehen (Rasenplatz 61 → 18 % der Bilder), und beim Abschlag schwang kein Bein.
+     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
+        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
+        2026-12-28 **eingeschaltet** (Nutzer-OK; Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 26b1ace..3208095 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -1414,6 +1414,9 @@ export class MatchView {
+         m.readyK = (m.readyK ?? 0) + (threat - (m.readyK ?? 0)) * Math.min(1, dt * 8);
+         // Breitmachen, wenn ein Gegner mit dem Ball allein auf ihn zukommt (weich ein- und ausgeblendet).
+         m.wideK = (m.wideK ?? 0) + (wideStance(match, p) - (m.wideK ?? 0)) * Math.min(1, dt * 6);
++        // Ganz ausklingen lassen: Ein winziger Rest hielt die Beine sonst steif, er glitt beim Laufen, und beim Abschlag schwang kein Bein.
++        if (!threat && m.readyK < 0.01) m.readyK = 0;
++        if (m.wideK < 0.01) m.wideK = 0;
+         const busy = o.jump > 0 || o.punch > 0 || (own && !o.save.up);
+         o.ready = busy ? 0 : m.readyK;
+         o.wide = busy ? 0 : m.wideK;
+diff --git a/tests/torwartschritt.test.js b/tests/torwartschritt.test.js
+index 9f61150..87aaf3b 100644
+--- a/tests/torwartschritt.test.js
++++ b/tests/torwartschritt.test.js
+@@ -18,7 +18,8 @@ afterEach(() => (MOTION.keeper = was));
+ function play(on) {
+   MOTION.keeper = on;
+   const m = createMatch({ seed: 1, pitch: PITCHES.park, human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), last = new Map();
+-  const log = [], slide = [], deep = [];
++  const log = [], slide = [], deep = [], was = new Set();
++  let stiff = 0, free = 0;
+   for (let i = 0; i < 45 * 60; i++) {
+     stepMatch(m, undefined, DT);
+     log.push(m.ball.pos.x, m.ball.pos.z);
+@@ -28,6 +29,8 @@ function play(on) {
+     for (const p of m.players) {
+       if (p.role !== 'gk') continue;
+       const md = view.models.get(p.id), v = Math.hypot(p.vel.x, p.vel.z), old = last.get(p.id);
++      if (md.readyK > 0.7) was.add(p.id);
++      else if (was.has(p.id)) (stiff += md.readyK > 0 && md.readyK < 0.01), (free += md.readyK === 0);
+       md.group.updateMatrixWorld(true);
+       const f = ['L', 'R'].map((s) => md.bones[`foot${s}`].getWorldPosition(new THREE.Vector3()));
+       last.set(p.id, { i, f });
+@@ -36,7 +39,7 @@ function play(on) {
+       if (v > 0.3 && v < 2) slide.push(Math.min(...f.map((x, k) => Math.hypot(x.x - old.f[k].x, x.z - old.f[k].z))) / DT > 0.25);
+     }
+   }
+-  return { log, n: slide.length, share: slide.filter(Boolean).length / slide.length, deep: deep.reduce((a, b) => a + b, 0) / deep.length };
++  return { log, stiff, free, n: slide.length, share: slide.filter(Boolean).length / slide.length, deep: deep.reduce((a, b) => a + b, 0) / deep.length };
+ }
+ 
+ describe('Torwart in Bereitschaft', () => {
+@@ -47,5 +50,8 @@ describe('Torwart in Bereitschaft', () => {
+     expect(off.share).toBeGreaterThan(0.8);
+     expect(on.share).toBeLessThan(0.35);
+     expect(on.deep).toBeGreaterThan(off.deep - 0.05);
++    // Danach klingt die Haltung ganz aus: Ein winziger Rest hielt die Beine sonst für den Rest des Spiels steif.
++    expect(off.stiff).toBe(0);
++    expect(off.free).toBeGreaterThan(300);
+   });
+ });
+-- 
+2.43.0
+

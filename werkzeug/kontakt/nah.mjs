@@ -1,0 +1,17 @@
+// nah.mjs <dir> <Start> <n>: dieselbe Zählung im Spiel (Großfeld, ausgewogen), 60 → 25-Hz-ähnlich je Schritt
+import path from 'node:path'; const [dir, a, n] = process.argv.slice(2), I = (p) => import(`file://${path.resolve(dir)}/src/${p}`);
+const { createRng } = await I('core/rng.js'), { TEAM_PRESETS } = await I('data/teams.js'), { generateTeam } = await I('sim/generator.js'), { createMatch, stepMatch } = await I('sim/match.js'), { lifted } = await I('sim/niveau.js'), { PITCHES } = await I('sim/pitch.js'), { normalizeTactic, systemFormation } = await I('sim/tactics.js');
+const S = [0.4, 0.6, 0.8, 1, 1.5, 2], ST = ['ausgewogen', 'offensiv', 'konter', 'fluegel', 'kurzpass', 'pressing', 'mauern'], pitch = PITCHES.grossfeld, t = normalizeTactic(TEAM_PRESETS[0].tactic, 11), roles = systemFormation(11, t.system).map((f) => f.role), C = S.map(() => [0, 0]), K = S.map(() => [0, 0, 0, 0]), V = S.map(() => []); let fr = 0, ps = 0, bumps = 0, stagT = 0, tore = 0;
+for (let i = +a; i < +a + +n; i++) {
+  const ks = [0, 1].map((k) => generateTeam(createRng(500000 + 2 * i + k), TEAM_PRESETS[(i + 3 * k) % 7], roles).players.map((p) => lifted(p, 5)));
+  const m = createMatch({ seed: 520000 + i, pitch, human: false, aiCoach: false, teams: [0, 1].map((k) => ({ ...TEAM_PRESETS[(i + 3 * k) % 7], players: ks[k], tactic: { system: t.system, style: ST[(i + 2 * k) % 7] } })) }), last = new Map(); let hist = [];
+  while (m.phase !== 'ended') {
+    stepMatch(m, undefined, 1 / 60); for (const e of m.events) if (e.type === 'bump') bumps++; m.events.length = 0; if (m.phase !== 'play' || (m.setPiece && !m.setPiece.taken)) { hist = []; continue; }
+    const P = m.players.filter((p) => p.role !== 'gk'), b = m.ball.pos; fr++; ps += P.length; for (const p of P) if (p.stagUntil > m.time) stagT++; hist.push(new Map(P.map((p) => [p.id, [p.pos.x, p.pos.z]]))); if (hist.length > 13) hist.shift(); if (hist.length < 13) continue; const q = hist[0];
+    for (let x = 0; x < P.length; x++) for (let y = x + 1; y < P.length; y++) { const A = P[x], B = P[y], dx = B.pos.x - A.pos.x, dz = B.pos.z - A.pos.z; if (Math.abs(dx) > 2 || Math.abs(dz) > 2) continue; const d = Math.hypot(dx, dz), tm = +(A.team === B.team);
+      S.forEach((s, z) => { if (d >= s) return; const k = A.id + '|' + B.id + s, l = last.get(k) ?? -9; last.set(k, m.time); if (m.time - l < 0.7) return; C[z][tm]++; if (tm) return; const db = Math.min(Math.hypot(A.pos.x - b.x, A.pos.z - b.z), Math.hypot(B.pos.x - b.x, B.pos.z - b.z)); K[z][db < 2.5 ? 0 : db < 8 ? 1 : db < 20 ? 2 : 3]++; const u = q.get(A.id), w = q.get(B.id); if (u && w) V[z].push((Math.hypot(u[0] - w[0], u[1] - w[1]) - d) / 0.2); }); }
+  }
+  tore += m.score[0] + m.score[1];
+}
+const hr = ps / 60 / 3600; console.log(`Spiel ${dir.split('/').pop()} ${process.env.CT ?? ''}: ${n} Spiele, ${(fr / 3600 / n).toFixed(1)} min je Spiel, Tore ${(tore / n).toFixed(2)}, Zusammenstöße ${(bumps / n).toFixed(0)}, aus dem Tritt ${(100 * stagT / ps).toFixed(1)} % der Zeit`);
+S.forEach((s, z) => { const v = V[z].sort((x, y) => x - y), n0 = K[z].reduce((x, y) => x + y, 0) || 1; console.log(`  unter ${s} m: Gegner ${(2 * C[z][0] / hr).toFixed(1).padStart(6)} je Spieler-Stunde, Mitspieler ${(2 * C[z][1] / hr).toFixed(1).padStart(5)} | Gegner nach Abstand zum Ball 0–2,5/–8/–20/mehr: ${K[z].map((x) => (100 * x / n0).toFixed(0)).join('/')} % | Annäherung Median ${(v[v.length >> 1] ?? 0).toFixed(1)}, 90 % unter ${(v[Math.floor(0.9 * v.length)] ?? 0).toFixed(1)} m/s`); });

@@ -162,14 +162,14 @@ async function coachOnly(b) {
   }
   const s1 = await st();
   ok(s1.controlled == null && s1.orders === s0.orders, `Spieltasten steuern oder ändern etwas: ${JSON.stringify(s1)}`);
-  await p.keyboard.press('Digit1'); // Zuruf „Geht drauf!" – gilt nach der Szene vor dem Anpfiff
-  await p.waitForFunction(() => __sl.match.orders?.[0]?.press === 'hoch', null, { timeout: 8000 }).catch(() => {});
+  await p.keyboard.press('Digit1'); // Zuruf „Geht drauf!"
+  await p.waitForTimeout(400);
   ok((await p.evaluate(() => __sl.match.orders?.[0]?.press)) === 'hoch', 'Taste 1 (Zuruf) wirkt nicht');
   await p.keyboard.press('KeyC');
   await p.waitForTimeout(300);
   ok((await p.evaluate(() => localStorage.getItem('sunday-league:tempo'))) === 'normal', 'Taste C schaltet das Tempo nicht weiter');
   ok(await toEnd(p, 90), 'kein Abpfiff');
-  await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 15000 }).catch(() => {}); // erst der Handschlag
+  await p.waitForTimeout(1600);
   ok(await visible(p, 'end'), 'Endbildschirm fehlt');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(800);
@@ -710,9 +710,7 @@ export async function presidentFlow(b, shots = process.env.E2E_SHOTS) {
       ok(await p.evaluate(() => !globalThis.__sl.match.manager && globalThis.__sl.match.humanTeam === null), `${size}: Tribünenspiel ist ein Trainer-Spiel`);
       ok(await p.evaluate(() => document.getElementById('shoutbar').hidden), `${size}: Zuruf-Leiste sichtbar`);
       if (shots) await p.screenshot({ path: `${shots}/stand-${size}.png` });
-      ok(await toEnd(p, 600), `${size}: kein Abpfiff`); // drückt in der Halbzeit „Zurück zum Spiel“
-      await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 15000 }).catch(() => {}); // erst der Handschlag
-      ok(await visible(p, 'end'), `${size}: Endbildschirm fehlt`);
+      await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 300000 });
       await p.waitForTimeout(800);
       await p.keyboard.press('Enter');
       await p.waitForFunction(() => !document.getElementById('club').hidden, null, { timeout: 30000 });
@@ -1234,6 +1232,7 @@ export async function bestScenes(b) {
     ok(s.end, `${at}: Kreisblatt erscheint nicht`);
     ok(s.button === min > 0, `${at}: Knopf „Beste Szenen“ ${s.button ? 'ohne Szenen da' : 'fehlt'}`);
     if (s.button) {
+      const geo = s.geo;
       await click(p, '#end [data-scenes]');
       await p.waitForTimeout(1500);
       s = await state(p);
@@ -1250,7 +1249,6 @@ export async function bestScenes(b) {
       await p.waitForTimeout(500);
       s = await state(p);
       ok(s.end && !s.scene, `${at}: „Zum Kreisblatt“ führt nicht zurück`);
-      const geo = s.geo; // erst nach dem ersten Ansehen: Manche Formen zeigt das Spiel dort zum ersten Mal
       await click(p, '#end [data-scenes]');
       await p.waitForTimeout(500);
       for (let i = 0; i < n && (await state(p)).scene; i++) {

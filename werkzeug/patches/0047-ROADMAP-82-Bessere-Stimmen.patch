@@ -1,0 +1,38 @@
+From 15077790c96767dd30aa8623e18c18a7a65238e2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 22:17:17 +0000
+Subject: [PATCH 47/96] ROADMAP 82: Bessere Stimmen
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index d72db9a..30d2eed 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1344,6 +1344,19 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     e. **Was am Tabellenplatz hängt:** Saisonziele, Rückhalt im Vorstand (über die Saison so stark wie bisher), Duelle oben und unten,
+        Sponsoren, Saisonende, Relegation; Tabelle mit farbigen Auf- und Abstiegsplätzen.
+     f. **Behoben:** Nach einem Vereinswechsel hatte eine Liga einen Verein zu wenig.
++82. **Bessere Stimmen** (M, Nutzerwunsch 2026-12-28: „Die digitalen Stimmen finde ich nicht so gut“): fertige Aufnahmen statt künstlicher Töne, erzeugt
++    mit [tiny-voca-de](https://github.com/marselnenaj/tiny-voca-de) (Modell und Code Apache-2.0, eine Männer- und eine Frauenstimme, entworfen, keine echten Personen).
++    **Heute:** Zurufe baut der Browser aus einem Sägezahnton (`audio/Sound.js` call); der Stadionsprecher nutzt die Sprachausgabe des Geräts, je
++    nach Gerät mal gut, mal blechern. In der App bleibt er stumm: Die Android-WebView hat keine ([MDN](https://github.com/mdn/browser-compat-data/blob/main/api/SpeechSynthesis.json)).
++    a. **Vorab erzeugen, nicht im Spiel rechnen:** Das Modell wiegt 19,7 MB und braucht dazu eSpeak NG (GPL-3.0). Beides bleibt draußen, ins Spiel kommen
++       nur kurze Tondateien (Opus, gemessen 3,6 KB je Sekunde). Werkzeug und Textliste liegen im Repo, damit sich alles neu erzeugen lässt.
++    b. **Zurufe:** alle Rufe aus `calls.js` in mehreren Stimmlagen, gerufen statt gesprochen (höher, gepresst, Nachhall im Freien); Ort und Hall wie bisher.
++    c. **Stadionsprecher:** feste Sätze ganz, dazu Bausteine für Zahlen, Vereine und Namen (rund 1.100 Vor- und Nachnamen ohne die der Profis, geschätzt 3 bis 4 MB); mit
++       Lautsprecher-Klang, damit die Nahtstellen nicht auffallen. Selbst eingegebene Namen kennt er nicht: dann „unsere Nummer neun“.
++    d. **Englisch:** gleiches Verfahren mit dem englischen Vorbild [tiny-voca](https://github.com/n4ze3m/tiny-voca) (Apache-2.0, Datensatz CC BY 4.0: Namensnennung).
++    e. **Laden:** erst bei Bedarf, nicht beim Start; Größe der App (heute 6,2 MB) im Blick. Abschaltbar wie bisher, fehlt eine Datei, bleibt die Einblendung.
++    f. **Kennzeichnung:** Hinweis „Stimmen KI-erzeugt“ und Lizenzangaben bei den Mitwirkenden; das unhörbare Wasserzeichen des Modells bleibt drin.
++    Vor dem Bau: Hörprobe vom 2026-12-28 (acht Zurufe, fünf Durchsagen) vom Nutzer beurteilen lassen – besonders, ob die Rufe wirklich gerufen klingen.
+ 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
+     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
+     Werten vom Hinterhof (4 gegen 4) bis zum Großfeld (11 gegen 11); nur Systeme, Abseits, Banden und die Großfeld-Schichten
+-- 
+2.43.0
+

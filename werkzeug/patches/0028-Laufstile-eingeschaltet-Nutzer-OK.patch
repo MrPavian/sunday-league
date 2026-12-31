@@ -1,0 +1,46 @@
+From ab34fe0cfe9bc2215866c5f11b22eab41aad57c3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 19:05:26 +0000
+Subject: [PATCH 28/96] Laufstile eingeschaltet (Nutzer-OK)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+MOTION.style an, nur Darstellung. Kein bestehender Test und kein Vergleichswert geändert.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                  | 2 +-
+ src/render/player/motion.js | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index dc43972..577a20a 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1134,7 +1134,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     a. **Laufstile** als wenige Regler (Schrittlänge, Kniehub, Oberkörperneigung, Armhaltung, Federn, Schulterrolle): Sprinter, Trabender,
+        Dauerläufer, Schwerer Typ, Techniker mit kurzen Schritten, Dorfkicker mit hängenden Armen. Kraft wirkt sichtbar: müde Spieler
+        schleppen, stützen die Hände in die Hüften, nach Verletzung hinken sie.
+-       🔧 2026-12-28 gebaut, noch aus (`MOTION.style`, `render/player/style.js`, Nutzerentscheid offen): Schrittfrequenz ±5 % und Bodenkontakt ±7,5 %
++       ✅ 2026-12-28 eingeschaltet (Nutzer-OK „Ja“; `MOTION.style`, `render/player/style.js`): Schrittfrequenz ±5 % und Bodenkontakt ±7,5 %
+        je Person ([Patoz u. a. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9760857), 115 Läufer), Rumpfneigung ±3,6° ([Teng & Powers 2014](https://pubmed.ncbi.nlm.nih.gov/25155651/)),
+        Hub daraus berechnet; Arme, Schultern, Knie, Fersen, Fußstellung, Einfluss von Tempo, Technik und Bauch: Spielwerte. Gemessen: Die
+        richtige von 22 Figuren am Bewegungsbild (Gelenkwinkel, anderes Tempo) wiedererkannt 3 → 95 %. Dazu gefunden: Im Traben (2,5–3,6 m/s)
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 66345fc..53fabb7 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -15,7 +15,7 @@
+ //   taumelt, läuft weiter, statt mit starren Beinen zu gleiten.
+ //   joy – Torjubel, Gegentor und Gesten mit weichen Übergängen, Hüpfen aus den Knien, Knierutscher mit Hinfallen und Aufstehen (joy.js).
+ //   style – eigener Laufstil je Spieler, schwere Beine, Humpeln (style.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: false };
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+-- 
+2.43.0
+

@@ -1,0 +1,47 @@
+From 7d40e69d04d8bfc6e87138e8f63535c1c51a41ba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:00:40 +0000
+Subject: [PATCH 89/96] Nach einem Vereinswechsel im Sommer melden sich wieder
+ Sponsoren
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Der Vermerk „Angebote dieser Saison schon gemacht“ wanderte mit zum neuen Verein, deshalb kam dort bis zum
+nächsten Sommer kein einziges Angebot. Er bleibt jetzt beim alten Verein. Test ergänzt.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/clubchange.js | 2 +-
+ tests/clubchange.test.js | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/career/clubchange.js b/src/career/clubchange.js
+index 409829f..1b396fc 100644
+--- a/src/career/clubchange.js
++++ b/src/career/clubchange.js
+@@ -25,7 +25,7 @@ import { clubChanged } from './privat.js';
+ import { quickScore, strength } from './pokal.js';
+ 
+ // Vereinsgebunden: wird beim Wechsel gelöscht und von migrateCareer frisch angelegt.
+-export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'sponsorNote', 'meets', 'missedEvenings', 'desk', 'councils', 'plan', 'experts', 'budget', 'budgetPace', 'assembly', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'later', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
++export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'offersSeason', 'sponsorNote', 'meets', 'missedEvenings', 'desk', 'councils', 'plan', 'experts', 'budget', 'budgetPace', 'assembly', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'later', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
+ const CLUB_FLAGS = ['derbyRival', 'unrest', 'poached', 'chatFeud', 'summerfest', 'anniversary', 'talentScout', 'pressWeeks', 'fans', 'waiveUp', 'derbyFair'];
+ 
+ // Grundausstattung, die ein Verein dieser Liga schon hat (Spielwert): unten nichts, oben Stadion und Flutlicht.
+diff --git a/tests/clubchange.test.js b/tests/clubchange.test.js
+index 8ef07e9..9c6a8f7 100644
+--- a/tests/clubchange.test.js
++++ b/tests/clubchange.test.js
+@@ -69,6 +69,7 @@ describe('Anfragen im Sommer', () => {
+     expect(c.clubs.some((x) => x.id === oldId)).toBe(false);
+     consistent(c);
+     expect(c.fixtures.flat().every((f) => c.clubs.some((x) => x.id === f.home) && c.clubs.some((x) => x.id === f.away))).toBe(true);
++    expect(c.offers.length).toBeGreaterThan(0); // auch beim neuen Verein melden sich vor der Saison Sponsoren
+     playOn(c);
+     nextSeason(c);
+     consistent(c);
+-- 
+2.43.0
+

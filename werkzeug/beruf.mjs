@@ -1,0 +1,17 @@
+import { launch, page, click, declineTutorial } from './r78/scripts/e2e/lib.mjs';
+const [, , size, lang = 'de', job = 'Ergotherapeut', mode = 'coachOnly'] = process.argv; const O = new URL('./bberuf/', import.meta.url).pathname;
+const b = await launch(); const p = await page(b, size, { query: `?notitle&debug&lang=${lang}` });
+const shot = (x) => p.screenshot({ path: `${O}${size}-${lang}-${x}.png` });
+const info = () => p.evaluate(() => document.querySelector('#cc-job-info').textContent);
+await p.click('.career button'); await p.waitForTimeout(600);
+const r = { leer: await info(), vorschlaege: await p.evaluate(() => [...document.querySelectorAll('#cc-jobs option')].map((o) => o.value)) };
+r.anzahl = r.vorschlaege.length; r.doppelt = r.anzahl - new Set(r.vorschlaege).size; r.vorschlaege = r.vorschlaege.slice(0, 12).join(', ');
+await p.fill('#cc-job', job); r.spieler = await info();
+await p.click(`#creator [data-value="${mode}"]`); await p.waitForTimeout(200); r.nur = await info();
+await p.fill('#cc-job', 'Quatschmacher'); r.unbekannt = await info(); await p.fill('#cc-job', job);
+await p.locator('#cc-job-info').scrollIntoViewIfNeeded(); await p.waitForTimeout(200); await shot('1-feld');
+r.quer = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1 || [...document.querySelectorAll('.club-panel')].some((e) => e.scrollWidth > e.clientWidth + 1));
+await p.fill('#cc-first', 'Erika'); await p.fill('#cc-last', 'Test'); await p.click('#creator [data-action="done"]'); await p.waitForTimeout(1200);
+await click(p, '[data-action="foundClub"]'); await p.waitForTimeout(900); await declineTutorial(p); await p.waitForTimeout(300);
+r.beruf = await p.evaluate(() => { const c = JSON.parse(localStorage.getItem('sunday-league:career')); return { idx: c.coach.idx, custom: c.coach.custom }; });
+r.fehler = p.errors; console.log(JSON.stringify(r, null, 1)); await b.close();

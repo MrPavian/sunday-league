@@ -1,0 +1,265 @@
+From bca709b296fd8540c5d83b6968fde3ed897b9ce2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 22:27:49 +0000
+Subject: [PATCH 49/96] Torwart in Bereitschaft: kleine breite Schritte statt
+ Gleiten (Roadmap 74 f, Schalter aus)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |  3 +++
+ src/render/player/animate.js | 13 ++++++---
+ src/render/player/keeper.js  | 16 ++++++-----
+ src/render/player/motion.js  |  3 ++-
+ src/render/player/stride.js  | 19 +++++++++-----
+ tests/torwartschritt.test.js | 51 ++++++++++++++++++++++++++++++++++++
+ 6 files changed, 87 insertions(+), 18 deletions(-)
+ create mode 100644 tests/torwartschritt.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 3e23dd6..ec0cd40 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1180,6 +1180,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        ausgefahren, die Hand liegt an ihm. Hand höchstens 5 cm am Gegner: Rasenplatz 20 → 48 % der Zweikampf-Bilder, Großfeld 42 → 54 % und 36 → 51 %;
+        größter Armsprung je Bild (95 %) 9–10 → 15–18°. Bei Abschirmen und Festhalten des Ballführenden bleibt es wie bisher.
+     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
++       **Schritte in Bereitschaft (2026-12-28), gebaut, Schalter `MOTION.keeper` noch aus** (`stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
++       Haltung in der Hocke überschrieb die Beine, er glitt über den Rasen. Jetzt steht er tief und breit und setzt mit kurzen, schnellen Schritten nach, ohne
++       zu kreuzen. Beide Füße gleiten beim Verschieben (bis 2 m/s) noch in 6 % der Bilder auf dem Rasenplatz (vorher 99 %), im Park 18 % (vorher 97 %).
+     g. **Gesten und Charakter:** Anweisungen (nach vorn, ruhig, Mann!), Ball fordern, Ärger, Entschuldigen, Applaus, Diskussion mit dem
+        Schiedsrichter – häufiger bei passenden Typen (Kapitän dirigiert, Meckerer beschwert sich, Nervöse zupfen am Trikot).
+        2026-12-28 **eingeschaltet** (Nutzer-OK; Schalter `MOTION.talk`, `render/talk.js`; nur Darstellung, Spiel bitgleich): Ball fordern, auf Mann oder
+diff --git a/src/render/player/animate.js b/src/render/player/animate.js
+index bd8f65d..64af5c6 100644
+--- a/src/render/player/animate.js
++++ b/src/render/player/animate.js
+@@ -5,13 +5,13 @@ import { DRIVE, planDrive } from './drive.js';
+ import { gestureLayer, celebrateLayer } from './gestures.js';
+ import { groundLayer } from './ground.js';
+ import { headerAim, headerDip, headerTurn } from './header.js';
+-import { catchPose, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDuckLayer, keeperFumbleLayer, keeperJumpLayer, keeperPunchLayer, keeperReadyLayer, keeperThrowLayer } from './keeper.js';
++import { catchPose, crouch, HOLD_ARM, keeperDiveLayer, keeperDropLayer, keeperDuckLayer, keeperFumbleLayer, keeperJumpLayer, keeperPunchLayer, keeperReadyLayer, keeperThrowLayer } from './keeper.js';
+ import { joyNow } from './joy.js';
+ import { setFace } from './model.js';
+ import { MOTION } from './motion.js';
+ import { RUNUP } from './runup.js';
+ import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
+-import { leadBall, plantKick, reachFoot } from './stride.js';
++import { GUARD, leadBall, plantKick, reachFoot } from './stride.js';
+ import { shotStyle } from './style.js';
+ import { pressArm, savePose } from './save.js';
+ import { STRIKE } from './strike.js';
+@@ -389,7 +389,7 @@ function fooledLayer(st) {
+ const duelTurn = (dir) => Math.max(-0.7, Math.min(0.7, dir - (dir >= 0 ? 1.5708 : -1.5708)));
+ 
+ // Hüfte verstellen, bevor die Füße aufsetzen (MOTION.touch, poses.js locomotion): Zweikampf, Rempler und Kurvenlage wie in den Schichten.
+-function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az) {
++function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az, speed, ready, wide) {
+   const d = duel > 0 && !dive ? duel : 0, h = hit && !dive ? Math.sin(Math.min(1, hit.t) * Math.PI) : 0, on = MOTION.touch && state === 'normal';
+   model.hipY = on ? (0.06 + 0.03 * duelPush) * d + 0.03 * h : 0;
+   model.hipTurn = on ? -0.3 * duelTurn(duelDir) * d - (h ? 0.12 * h * hit.side : 0) : 0;
+@@ -404,6 +404,11 @@ function hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head,
+   if (tackle?.w) (model.hipX += tackle.sx), (model.hipZ += tackle.sz), (model.hipY += tackle.dip);
+   if (MOTION.joy && model.joy.y < 0) model.hipY -= model.joy.y; // Hüpfen: in die Knie
+   if (head) (model.hipY += headerDip(head)), (model.hipTurn += headerTurn(head));
++  if (MOTION.keeper) {
++    const up = state === 'normal' && !dive ? crouch(clamp01(speed / 7.5)) : 0; // Torwart in Bereitschaft (keeper.js keeperReadyLayer)
++    (model.guard = Math.max(ready, wide) * up), (model.broad = wide * up);
++    model.hipY += GUARD.dip[0] * model.guard + GUARD.dip[1] * model.broad;
++  } else model.guard = model.broad = 0;
+ }
+ 
+ function duelLayer(st) {
+@@ -655,7 +660,7 @@ export function animatePlayer(model, { speed, dt, kickAnim, headAnim, holding, s
+   model.calm = state === 'normal' && !act && !dive && !(slideT >= 0) ? Math.min(1, (model.calm ?? 1) + dt / 0.3) : 0;
+   const busy = gesture || kickPrep > 0 || kickAnim > 0; // Geste oder Schuss: Gewicht wieder in die Mitte, nur die Füße bleiben stehen
+   model.own = Math.max(0, Math.min(1, (model.own ?? (busy ? 0 : 1)) + (busy ? -dt / 0.12 : dt / 0.3)));
+-  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az);
++  hipsFirst(model, state, dive, duel, duelDir, duelPush, hit, roll, head, tackle, save, ax, az, speed, holding ? 0 : ready, holding ? 0 : wide);
+   const s = locomotion(model, speed, dt, carry, alert);
+   st.model = model;
+   st.bn = bn;
+diff --git a/src/render/player/keeper.js b/src/render/player/keeper.js
+index 296e86e..e852630 100644
+--- a/src/render/player/keeper.js
++++ b/src/render/player/keeper.js
+@@ -1,3 +1,4 @@
++import { MOTION } from './motion.js';
+ import { arm, armTo, clamp01, leg, lerp, mix3, smooth } from './poses.js';
+ 
+ // --- Torwart ------------------------------------------------------------------------
+@@ -35,22 +36,25 @@ export function catchPose(bn, kind, t) {
+   }
+ }
+ 
++export const crouch = (s) => 1 - Math.min(0.5, s * 0.35); // beim Seitwärtsschieben etwas weniger tief (s: Tempo 0…1)
+ export function keeperReadyLayer(st) {
+   const { bn, s, ready, wide, holding, dive, state } = st;
+   // Torwart in Bereitschaft: in die Knie, Oberkörper vor, Arme seitlich offen (0…1 eingeblendet).
+   // Breitmachen (wide): noch tiefer, Beine weit auseinander, Arme waagerecht – macht sich groß vor dem Stürmer.
+   if ((ready > 0 || wide > 0) && !holding && !dive && state === 'normal') {
+     // Breitbeinig und Arme weit zur Seite – das liest man aus jeder Blickrichtung.
+-    const sl = 1 - Math.min(0.5, s * 0.35); // beim Seitwärtsschieben etwas weniger tief
++    const sl = crouch(s);
+     const k = Math.max(ready, wide) * sl;
+     const w = wide * sl;
+-    bn.hips.position.y -= 0.17 * k + 0.07 * w;
+     bn.spine.rotation.x += 0.35 * k;
+     bn.head.rotation.x -= 0.25 * k;
+-    leg(bn, 'L', -0.6 * k - 0.15 * w, 1.05 * k + 0.2 * w, -0.45 * k);
+-    leg(bn, 'R', -0.6 * k - 0.15 * w, 1.05 * k + 0.2 * w, -0.45 * k);
+-    bn.upperLegL.rotation.z = -0.28 * k - 0.3 * w;
+-    bn.upperLegR.rotation.z = 0.28 * k + 0.3 * w;
++    if (!MOTION.keeper) { // sonst stehen Hüfte und Füße schon richtig (animate.js hipsFirst, stride.js GUARD)
++      bn.hips.position.y -= 0.17 * k + 0.07 * w;
++      leg(bn, 'L', -0.6 * k - 0.15 * w, 1.05 * k + 0.2 * w, -0.45 * k);
++      leg(bn, 'R', -0.6 * k - 0.15 * w, 1.05 * k + 0.2 * w, -0.45 * k);
++      bn.upperLegL.rotation.z = -0.28 * k - 0.3 * w;
++      bn.upperLegR.rotation.z = 0.28 * k + 0.3 * w;
++    }
+     // Gitter-Suche: bei w = 1 liegen die Hände waagerecht 0,78 m neben der Mitte (Schulterhöhe).
+     arm(bn, 'L', lerp(-0.45 * k, 0, w), lerp(1.15 * k, 1.6, w), lerp(-0.55 * k, 0, w));
+     arm(bn, 'R', lerp(-0.45 * k, 0, w), lerp(1.15 * k, 1.6, w), lerp(-0.55 * k, 0, w));
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index ee546eb..027f1c8 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -22,8 +22,9 @@
+ //   edge – Rand: Trainer je Typ, Bank springt auf, Welle, Schals, Enttäuschung (render/edge.js, crowd.js).
+ //   lead – Ballführen: Das schwingende Bein geht an den Ball, bei ruhendem Ball steht die Sohle darauf (lead.js).
+ //   press – Zweikampf Schulter an Schulter: Arm ausgefahren, die Hand liegt am Gegner (save.js pressArm).
++//   keeper – Torwart in Bereitschaft: tief und breit, aber mit kleinen schnellen Schritten statt über den Rasen zu gleiten (stride.js GUARD).
+ //   strike – Pass und Schuss aus dem Spiel: sichtbar ausholen, der Fuß trifft den Ball, der Ball springt nicht mehr (strike.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, press: true };
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, press: true, keeper: false };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/src/render/player/stride.js b/src/render/player/stride.js
+index 4a436f1..47ecf6a 100644
+--- a/src/render/player/stride.js
++++ b/src/render/player/stride.js
+@@ -47,6 +47,11 @@ function gait(speed, D = null, S = null, tired = 0) {
+ // unter der Hüfte ab, setzt er mit einem kleinen Schritt (time s) nach, immer nur einer. Spielwerte.
+ const IDLE = { from: 0.4, to: 0.2, slack: 0.14, turn: 0.5, time: 0.22 };
+ const SINK = 0.06, RISE = 0.15;
++// Torwart in Bereitschaft (m.guard 0…1) und breit vor dem Stürmer (m.broad 0…1; MOTION.keeper, animate.js hipsFirst): Hüfte tiefer (dip m), Füße
++// weiter auseinander (still im Stand, go in der Bewegung, m je Fuß), seitwärts bleiben gap m mehr dazwischen, damit er nachsetzt statt zu
++// kreuzen, Schritte kürzer und schneller (quick). Spielwerte.
++export const GUARD = { dip: [0.17, 0.07], still: [0.12, 0.12], go: [0.12, 0.08], gap: 0.18, quick: 0.4 };
++const guard = (m, [k, w]) => k * (m.guard ?? 0) + w * (m.broad ?? 0);
+ 
+ // Haltung eines Beins: Oberschenkel t (vor −) und s (seitlich), Knie k, Fuß f/y/z.
+ const PARTS = ['t', 's', 'k', 'f', 'y', 'z'];
+@@ -55,11 +60,11 @@ const pose = () => ({ t: 0, s: 0, k: 0.08, f: 0, y: 0, z: 0 });
+ // Ausgleichsschritts (< 0 keiner); cur/from: gezeigte Haltung und die beim Abheben.
+ // Kürzere, dafür schnellere Schritte mit Ball am Fuß (cr 0…1) und seitwärts (Seitschritt statt Kreuzschritt). Spielwerte.
+ // Rückwärts 9 % mehr Schritte je s (Rasica u. a. 2020, PMC7557486).
+-const short = (fp, cr) => ((1 - 0.22 * cr) * (1 - 0.4 * Math.abs(fp?.vx ?? 0))) / (1 + 0.09 * backness(fp));
++const short = (m, cr) => ((1 - 0.22 * cr) * (1 - 0.4 * Math.abs(m.fp?.vx ?? 0)) * (1 - GUARD.quick * (m.guard ?? 0))) / (1 + 0.09 * backness(m.fp));
+ const driven = (m) => (MOTION.drive ? m.drive : null);
+ // Schritte je s der Figur (poses.js: Takt der Laufbewegung).
+ const own = (m, speed) => { const g = gait(speed, driven(m), styled(m), m.worn ?? 0); if (m.runup?.f) g.f = m.runup.f; return g; }; // im Anlauf eigene Schrittzahl (runup.js)
+-export const stepRate = (m, speed, cr) => own(m, speed).f / short(m.fp, cr);
++export const stepRate = (m, speed, cr) => own(m, speed).f / short(m, cr);
+ export const hub = (m, speed) => { const { f, duty } = own(m, speed); return riseOf(f / LEG_FIT, duty); }; // Hub des Körpers je Schritt (m), wie motion.js RISE für einen Menschen
+ // Ende der Standphase (rad im Schrittpaar), ohne Ball und vorwärts.
+ export const stanceEnd = (m, speed) => { const { f, duty } = own(m, speed); return Math.min(duty, (Math.min((speed * duty * 2) / f, REACH) * f) / (2 * Math.max(0.1, speed))) * TAU; };
+@@ -190,7 +195,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+   const stood = fp.idle && !fresh;
+   fp.idle = speed < (fp.idle ? IDLE.from : IDLE.to);
+   if (fp.idle) {
+-    const H = MOTION.stand && m.calm ? (m.habit ??= habit(m.hash ?? 0)) : null, bw = H ? H.wide + 0.07 * m.low : 0; // eigene Fußstellung, sprungbereit breiter
++    const H = MOTION.stand && m.calm ? (m.habit ??= habit(m.hash ?? 0)) : null, bw = (H ? H.wide + 0.07 * m.low : 0) + guard(m, GUARD.still); // eigene Fußstellung, sprungbereit breiter
+     // Hüfte so weit tiefer, dass auch das versetzte Bein flach steht (Bogenhöhe Abstand² / 2 · Beinlänge; mit eigenem Stand genau aus der
+     // Beinlänge, sonst stünde die Spitze des vorderen Fußes bis 3 cm hoch). Tiefer sofort, hoch mit RISE m/s.
+     let away = 0, need = 0;
+@@ -223,15 +228,15 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+   fp.sink = 0;
+   const treadmill = fp.still > 0.2;
+   const vl = Math.hypot(fp.vx, fp.vz) || 1, vx = treadmill ? 0 : fp.vx / vl, vz = treadmill ? 1 : fp.vz / vl;
+-  const D = driven(m), px = (D?.x ?? 0) * (1 - DRIVE.hip), pz = (D?.z ?? 0) * (1 - DRIVE.hip), S = styled(m), { f, duty: d0 } = own(m, speed), k = short(fp, cr); // px, pz: Füße gegen die Richtung versetzt (drive.js)
++  const D = driven(m), px = (D?.x ?? 0) * (1 - DRIVE.hip), pz = (D?.z ?? 0) * (1 - DRIVE.hip), S = styled(m), { f, duty: d0 } = own(m, speed), k = short(m, cr), wide = guard(m, GUARD.go); // px, pz: Füße gegen die Richtung versetzt (drive.js)
+   // Seitschritt statt Kreuzschritt (heading.js): Das vordere Bein setzt weiter außen auf, das hintere zieht nur nach – so weit, dass die
+   // Füße beim Aufsetzen des hinteren noch GAP m auseinander sind (hergeleitet aus Weg je Schritt und Hüftbreite). Der Körper bleibt mittig,
+   // kein Fuß steht weiter als SIDE m außerhalb der Hüfte (sonst kürzerer Bodenkontakt). Schräg nach vorn bleibt es beim normalen Lauf.
+   const hip = Math.abs(m.rest.upperLegL[0]) * 2;
+-  const spread = BACKSTEP.on && !treadmill ? Math.min(SPREAD, Math.max(0, ((speed * k) / f / sc) * Math.abs(vx) - hip + GAP) / 2) * (1 - smooth(0.2, 0.7, vz)) : 0;
++  const spread = BACKSTEP.on && !treadmill ? Math.min(SPREAD, Math.max(0, ((speed * k) / f / sc) * Math.abs(vx) - hip - 2 * wide + GAP + GUARD.gap * (m.guard ?? 0)) / 2) * (1 - smooth(0.2, 0.7, vz)) : 0;
+   let front = spread > 0 ? FRONT + (0.5 - FRONT) * Math.abs(vx) : FRONT;
+   let way = Math.min((speed * d0 * 2) / f, REACH) * k; // Weg des Körpers über den stehenden Fuß
+-  if (spread > 0) way = Math.min(way, (2 * (SIDE - spread) * sc) / Math.max(0.3, Math.abs(vx)));
++  if (spread > 0) way = Math.min(way, (2 * (SIDE - spread - wide) * sc) / Math.max(0.3, Math.abs(vx)));
+   // Versetzt (drive.js) reicht das Bein nach dieser Seite weniger weit: Der Weg am Boden liegt mehr auf der anderen.
+   const shove = D ? D.x * vx + D.z * vz : 0;
+   if (shove) front = Math.min(Math.max(0, DRIVE.reach - shove) / (way / sc), Math.max(front, 1 - (DRIVE.trail + shove) / (way / sc)));
+@@ -243,7 +248,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+     ph = Math.round(m.phase / STEP) * STEP;
+   }
+   for (const side of ['L', 'R']) {
+-    const L = fp[side], off = side === 'L' ? 0 : Math.PI, h = m.rest[`upperLeg${side}`][0], out = spread * Math.sign(vx) * (h * vx > 0 ? 1 : -1);
++    const L = fp[side], off = side === 'L' ? 0 : Math.PI, h = m.rest[`upperLeg${side}`][0], out = spread * Math.sign(vx) * (h * vx > 0 ? 1 : -1) + Math.sign(h) * wide;
+     const sore = S && m.sore === side ? LIMP : 1, toe = S ? Math.sign(h) * S.toe * Math.max(0, vz) : 0; // Humpeln: kurz auf dem wunden Bein
+     const p = (((m.phase + off) % TAU) + TAU) % TAU;
+     L.step = -1;
+diff --git a/tests/torwartschritt.test.js b/tests/torwartschritt.test.js
+new file mode 100644
+index 0000000..9f61150
+--- /dev/null
++++ b/tests/torwartschritt.test.js
+@@ -0,0 +1,51 @@
++// Torwart in Bereitschaft (render/player/stride.js GUARD, Roadmap 74 f): kleine Schritte statt über den Rasen zu gleiten. Nur Darstellung.
++import * as THREE from 'three';
++import { afterEach, describe, expect, it } from 'vitest';
++import { createMatch, stepMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { MOTION } from '../src/render/player/motion.js';
++
++const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 256 : k === 'data' ? new Uint8ClampedArray(4 * 256 * 256) : el()), apply: () => el(), set: () => true });
++globalThis.document ??= { createElement: () => el(), createElementNS: () => el(), documentElement: {}, addEventListener() {} };
++globalThis.window ??= { addEventListener() {} };
++globalThis.localStorage ??= { getItem: () => null, setItem() {} };
++const { MatchView } = await import('../src/render/MatchView.js');
++
++const DT = 1 / 60, was = MOTION.keeper;
++afterEach(() => (MOTION.keeper = was));
++
++// Ein Spiel in der Ansicht: Wie oft gleiten beide Füße des bereiten Torwarts (Tempo 0,3 bis 2 m/s) mit mehr als 0,25 m/s, wie tief steht er?
++function play(on) {
++  MOTION.keeper = on;
++  const m = createMatch({ seed: 1, pitch: PITCHES.park, human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), last = new Map();
++  const log = [], slide = [], deep = [];
++  for (let i = 0; i < 45 * 60; i++) {
++    stepMatch(m, undefined, DT);
++    log.push(m.ball.pos.x, m.ball.pos.z);
++    view.handleEvents(m);
++    m.events.length = 0;
++    view.sync(m, DT);
++    for (const p of m.players) {
++      if (p.role !== 'gk') continue;
++      const md = view.models.get(p.id), v = Math.hypot(p.vel.x, p.vel.z), old = last.get(p.id);
++      md.group.updateMatrixWorld(true);
++      const f = ['L', 'R'].map((s) => md.bones[`foot${s}`].getWorldPosition(new THREE.Vector3()));
++      last.set(p.id, { i, f });
++      if (old?.i !== i - 1 || !(md.readyK > 0.7) || p.state !== 'normal' || md.save?.up || m.ball.holder === p.id) continue;
++      deep.push(md.rest.hips[1] - md.bones.hips.position.y);
++      if (v > 0.3 && v < 2) slide.push(Math.min(...f.map((x, k) => Math.hypot(x.x - old.f[k].x, x.z - old.f[k].z))) / DT > 0.25);
++    }
++  }
++  return { log, n: slide.length, share: slide.filter(Boolean).length / slide.length, deep: deep.reduce((a, b) => a + b, 0) / deep.length };
++}
++
++describe('Torwart in Bereitschaft', () => {
++  it('ein Fuß steht, statt dass beide gleiten; er bleibt so tief wie bisher, das Spiel bleibt gleich', () => {
++    const off = play(false), on = play(true);
++    expect(on.log).toEqual(off.log);
++    expect(off.n).toBeGreaterThan(60);
++    expect(off.share).toBeGreaterThan(0.8);
++    expect(on.share).toBeLessThan(0.35);
++    expect(on.deep).toBeGreaterThan(off.deep - 0.05);
++  });
++});
+-- 
+2.43.0
+

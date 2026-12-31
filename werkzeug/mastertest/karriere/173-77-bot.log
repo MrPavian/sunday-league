@@ -1,0 +1,37 @@
+┌─────────┬────────┬─────┬───────┬──────┬───────────┬─────────┬────────┬─────────┬──────────────────┬─────┬──────────┬────────┬──────┬─────────┬────────┬─────┬─────┬────┬───────┬────────┬──────────────────┬─────┬───────┬───────┐
+│ (index) │ season │ pos │ squad │ gpg  │ chronicle │ formers │ nemMax │ feud    │ otherSquads      │ kb  │ goal     │ alumni │ cash │ minCash │ energy │ fee │ sup │ nb │ mood  │ avgRat │ oppRat           │ lvl │ heirs │ melee │
+├─────────┼────────┼─────┼───────┼──────┼───────────┼─────────┼────────┼─────────┼──────────────────┼─────┼──────────┼────────┼──────┼─────────┼────────┼─────┼─────┼────┼───────┼────────┼──────────────────┼─────┼───────┼───────┤
+│ 0       │ 1      │ 6   │ 12    │ 4.09 │ 10        │ 1       │ 10     │ '1..2'  │ '9,9,9,9,9'      │ 98  │ 'erhalt' │ 0      │ 262  │ 76      │ 67     │ -1  │ 0   │ 0  │ -0.48 │ 43     │ '45/46/47/50/53' │ 1   │ 0     │ 0     │
+│ 1       │ 2      │ 6   │ 11    │ 3.61 │ 19        │ 1       │ 10     │ '1..2'  │ '9,9,9,9,9'      │ 104 │ 'erhalt' │ 1      │ 480  │ 98      │ 54     │ -1  │ 1   │ -1 │ -0.44 │ 44     │ '48/49/47/51/45' │ 1   │ 0     │ 0     │
+│ 2       │ 3      │ 6   │ 11    │ 4.33 │ 34        │ 2       │ 12     │ '-2..3' │ '9,9,9,9,9'      │ 142 │ 'erhalt' │ 1      │ 481  │ 193     │ 51     │ -1  │ 2   │ -2 │ -0.48 │ 44     │ '49/44/51/48/48' │ 1   │ 0     │ 3     │
+│ 3       │ 4      │ 6   │ 10    │ 3.48 │ 42        │ 5       │ 12     │ '-3..3' │ '9,9,9,9,9'      │ 127 │ 'erhalt' │ 3      │ 535  │ 386     │ 51     │ -1  │ 2   │ 0  │ -0.37 │ 45     │ '52/42/52/54/46' │ 1   │ 0     │ 6     │
+│ 4       │ 5      │ 5   │ 11    │ 4.36 │ 49        │ 5       │ 19     │ '-3..3' │ '9,9,9,9,9'      │ 134 │ 'erhalt' │ 4      │ 752  │ 463     │ 61     │ -1  │ 2   │ -1 │ -0.25 │ 44     │ '52/44/54/46/52' │ 1   │ 0     │ 8     │
+│ 5       │ 6      │ 5   │ 10    │ 3.52 │ 57        │ 5       │ 19     │ '-3..3' │ '9,9,9,9,9'      │ 141 │ 'erhalt' │ 6      │ 1796 │ 800     │ 81     │ -1  │ 4   │ 0  │ 0.18  │ 42     │ '48/53/45/50/51' │ 1   │ 1     │ 9     │
+│ 6       │ 7      │ 2   │ 11    │ 2.94 │ 66        │ 5       │ 19     │ '-3..3' │ '13,13,13,13,13' │ 205 │ 'erhalt' │ 7      │ 1567 │ 672     │ 100    │ -1  │ 4   │ 0  │ 0.73  │ 43     │ '56/53/47/50/51' │ 2   │ 1     │ 11    │
+│ 7       │ 8      │ 6   │ 15    │ 3.15 │ 75        │ 5       │ 19     │ '-3..3' │ '9,9,9,9,9'      │ 177 │ 'erhalt' │ 8      │ 658  │ 346     │ 100    │ -1  │ 4   │ -1 │ -0.06 │ 45     │ '51/53/48/52/48' │ 1   │ 1     │ 15    │
+│ 8       │ 9      │ 6   │ 12    │ 3    │ 87        │ 5       │ 19     │ '-3..3' │ '9,9,9,9,9'      │ 187 │ 'erhalt' │ 11     │ 1470 │ 788     │ 100    │ -1  │ 7   │ -2 │ -0.18 │ 45     │ '47/49/50/51/47' │ 1   │ 1     │ 19    │
+│ 9       │ 10     │ 5   │ 10    │ 4.55 │ 95        │ 5       │ 19     │ '-3..3' │ '9,9,9,9,9'      │ 196 │ 'erhalt' │ 13     │ 2236 │ 1534    │ 100    │ -1  │ 8   │ -1 │ 0.06  │ 45     │ '46/49/50/46/43' │ 1   │ 2     │ 19    │
+└─────────┴────────┴─────┴───────┴──────┴───────────┴─────────┴────────┴─────────┴──────────────────┴─────┴──────────┴────────┴──────┴─────────┴────────┴─────┴─────┴────┴───────┴────────┴──────────────────┴─────┴───────┴───────┘
+bot: {"recruited":19,"promoted":1,"built":["bratwurststand@S1","ballmaschine@S1","duschen@S1","grill@S2","stehstufen@S2","kabine@S3","flutlicht@S3","tribuene@S4","vereinsbus@S5","jugendhaus@S7","trainingsplatz@S8","biergarten@S8"],"sponsors":31}
+L1 {"strafen":798,"getraenke":2339,"beitraege":2413,"sonstiges":510,"sponsoren":1485,"nebenkosten":-738,"ae":-40,"schiri+platz":-329}
+L2 {"strafen":55,"getraenke":780,"schiri+platz":-324,"beitraege":340,"sonstiges":73,"sponsoren":539,"spielbetrieb":-440,"fahrgeld":-44,"nebenkosten":-148,"auswaerts":-30}
+chatMax/week 58 errors 0
+duplicate within week: 0
+most repeated texts:
+  20 Winterpause, Wechselperiode II läuft (Januar): Wechsel sind jetzt möglich – Reiter Transfers.
+  12 Dabei, aber um sechs muss ich zum Fußballgucken daheim sein.
+  12 Dabei! Letzte Woche war ja nix.
+  12 Komme. Die Ausrede vom letzten Mal ist verbraucht.
+  12 Passt. Das Auto springt hoffentlich an.
+  12 Dabei! Ich hab sogar einen neuen Ball dabei. Also fast neu.
+  12 Muss mit dem Hund zum Tierarzt.
+  11 Mach ich. Hab die Trikots schon in der Tasche.
+  11 Dabei. Wehe, es regnet wieder quer.
+  11 Dabei, ich nehm den Bus und hoffe aufs Beste.
+  11 Passt. Ich bring Pflaster mit, für alle Fälle.
+  11 Familienfeier. Ich hab's versucht, wirklich.
+  11 Bin krank. Wirklich!
+  11 Bin am Start. Die neuen Schuhe wollen eingelaufen werden.
+  11 Logo, Sonntag ist heilig. Zumindest bis zum Abpfiff.
+distinct texts 1145 total 2683 time 191.493s
+ENDE 0

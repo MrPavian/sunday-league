@@ -1,0 +1,95 @@
+From d0ffb48caca82802425845decc6d839abf339917 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 21:27:26 +0000
+Subject: [PATCH 38/96] =?UTF-8?q?Rand:=20Schal=20ohne=20zus=C3=A4tzliche?=
+ =?UTF-8?q?=20Dreiecke?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+In der vollen Hütte zeigen ihn die beim Stehen freien Unterschenkel, sonst
+kostet er vier statt zwölf Dreiecke. Die Bank reagiert nur, wenn es eine gibt.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/render/crowd.js | 17 ++++++++++-------
+ tests/rand.test.js  |  2 +-
+ 2 files changed, 11 insertions(+), 8 deletions(-)
+
+diff --git a/src/render/crowd.js b/src/render/crowd.js
+index 98ed28e..d9559b1 100644
+--- a/src/render/crowd.js
++++ b/src/render/crowd.js
+@@ -81,7 +81,8 @@ const hash = (a, b = 0) => {
+ };
+ 
+ // --- Geometrie ------------------------------------------------------------------------
+-// Teile: part 0 = immer, 1 = nur stehend, 2 = nur sitzend, 3 = Schal über dem Kopf. UV zeigt auf ein Texel des
++// Teile: part 0 = immer, 1 = nur stehend, 2 = nur sitzend, 3 = Schal über dem Kopf, 4 = Unterschenkel der schlanken Figur, die beim Stehen
++// frei sind und den Schal zeigen (so kostet er in der vollen Hütte kein Dreieck). UV zeigt auf ein Texel des
+ // ersten Farbfelds; der Shader verschiebt je Instanz auf ihr eigenes Feld.
+ function texUV(name) {
+   const [cx, cy] = TEX[name];
+@@ -150,7 +151,8 @@ function assemblePlanes(parts) {
+ }
+ // Rumpf, Kopf, Haare (immer), Beine stehend, Oberschenkel (liegend) und Unterschenkel sitzend – 6 Flächen; Arm: eine Fläche.
+ // Ohne Oberschenkel hingen die Unterschenkel von schräg vorn gesehen seitlich verschoben unter dem Rumpf.
+-const bodyGeometryLite = () => assemblePlanes([[0.4, 0.52, 0, 1.18, 'top'], [0.24, 0.26, 0, 1.62, 'skin'], [0.26, 0.1, 0, 1.78, 'hair'], [0.26, 0.78, 0, 0.45, 'bottom', 1], [0.3, 0.36, 0, 0.52, 'bottom', 2, 0.16, true], [0.3, 0.5, 0, 0.27, 'bottom', 2, 0.34], ...(MOTION.edge ? [[0.8, 0.13, 0, 1.92, 'scarf', 3, 0.06]] : [])]);
++const SHIN = { w: 0.3, h: 0.5, y: 0.27 };
++const bodyGeometryLite = () => assemblePlanes([[0.4, 0.52, 0, 1.18, 'top'], [0.24, 0.26, 0, 1.62, 'skin'], [0.26, 0.1, 0, 1.78, 'hair'], [0.26, 0.78, 0, 0.45, 'bottom', 1], [0.3, 0.36, 0, 0.52, 'bottom', 2, 0.16, true], [SHIN.w, SHIN.h, 0, SHIN.y, 'bottom', 4, 0.34]]);
+ const armGeometryLite = () => assemblePlanes([[0.11, 0.46, 0, -0.22, 'top']]);
+ 
+ // Körper: Füße bei y = 0, Blick nach +z. Maße wie ein Spieler von der Stange – bewusst schlicht.
+@@ -172,7 +174,7 @@ function bodyGeometry() {
+     [0.26, 0.07, 0.26, 0, 1.765, 0, 'hair', 0, 'o'], [0.26, 0.14, 0.05, 0, 1.68, -0.115, 'hair', 0, 'ov'],
+     [0.27, 0.07, 0.27, 0, 1.815, -0.005, 'hat', 0, 'u'],
+     [0.04, 0.04, 0.01, -0.055, 1.64, 0.121, 'eye', 0, 'rlouh'], [0.04, 0.04, 0.01, 0.055, 1.64, 0.121, 'eye', 0, 'rlouh'],
+-    ...(MOTION.edge ? [[0.8, 0.13, 0.03, 0, 1.92, 0.06, 'scarf', 3]] : []),
++    ...(MOTION.edge ? [[0.8, 0.13, 0.03, 0, 1.92, 0.06, 'scarf', 3, 'rlou']] : []),
+   ]);
+ }
+ // Arm: Drehpunkt an der Schulter, hängt nach unten.
+@@ -188,14 +190,15 @@ function patch(shader) {
+     .replace('#include <begin_vertex>', `#include <begin_vertex>
+       float scarfUp = step(9.0, iSit);
+       float sits = step(1.0, iSit) * (1.0 - scarfUp);
+-      float keep = aPart < 0.5 ? 1.0 : (aPart < 1.5 ? 1.0 - sits : (aPart < 2.5 ? sits : scarfUp));
++      if (aPart > 3.5 && scarfUp > 0.5) transformed = vec3(transformed.x * ${(0.8 / SHIN.w).toFixed(3)}, 1.92 + (transformed.y - ${SHIN.y.toFixed(3)}) * ${(0.13 / SHIN.h).toFixed(3)}, 0.06);
++      float keep = aPart < 0.5 ? 1.0 : (aPart < 1.5 ? 1.0 - sits : (aPart < 2.5 ? sits : (aPart < 3.5 ? scarfUp : max(sits, scarfUp))));
+       transformed *= keep;
+       if (aPart < 0.5) transformed.y -= ${SIT_DROP.toFixed(2)} * sits;
+-      if (aPart > 1.5 && aPart < 2.5) {
++      if (sits > 0.5 && aPart > 1.5) {
+         float back = iSit - ${SIT_CODE.toFixed(1)};
+         transformed.xz = vec2(cos(back) * transformed.x - sin(back) * transformed.z, sin(back) * transformed.x + cos(back) * transformed.z);
+       }`)
+-    .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv += iTile;\n#endif');
++    .replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv += iTile;\nif (aPart > 3.5 && iSit > 9.0) vMapUv.x += ${((TEX.scarf[0] - TEX.bottom[0]) / ATLAS).toFixed(5)};\n#endif`);
+ }
+ 
+ // --- Aufbau ---------------------------------------------------------------------------
+@@ -534,7 +537,7 @@ export class Crowd {
+     if (!this.n) return;
+     const edge = MOTION.edge, fans = (i) => !edge || i >= this.crew;
+     for (const e of match.events) {
+-      if (edge) this.benchReact(match, e);
++      if (edge && this.crew) this.benchReact(match, e);
+       if (e.type === 'goal' || e.type === 'end') this.wave = null;
+       if (e.type === 'end') {
+         const [a, b] = match.score;
+diff --git a/tests/rand.test.js b/tests/rand.test.js
+index 54e6814..6cad597 100644
+--- a/tests/rand.test.js
++++ b/tests/rand.test.js
+@@ -110,6 +110,6 @@ describe('Rand', () => {
+     Object.assign(m, { half: 2, time: 460, score: [3, 0], events: [{ type: 'goal', team: 0 }] });
+     c.handleEvents(m);
+     for (let k = 0; k < 60; k++) c.update(0.1), Array.from(c.type).forEach((x) => expect(x).toBeLessThan(12));
+-    expect(ring(true).body.geometry.attributes.position.count - n).toBe(6); // der Schal: zwei Dreiecke
++    expect(ring(true).body.geometry.attributes.position.count).toBe(n); // volle Hütte: Den Schal zeigen die freien Unterschenkel, er kostet kein Dreieck
+   });
+ });
+-- 
+2.43.0
+

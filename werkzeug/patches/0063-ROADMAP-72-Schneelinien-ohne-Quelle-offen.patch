@@ -1,0 +1,28 @@
+From db4a7e5d15b7850262171eccb13505ac54f747d7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 14:41:21 +0000
+Subject: [PATCH 63/96] ROADMAP 72: Schneelinien ohne Quelle, offen
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index a6512d4..9ffcd7e 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1250,7 +1250,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+           aus der Entfernung niemand sah (`props.js` makeGoalFrame). Der Ball bleibt im Netz (`ball.js` catchInNet) statt bis zum Zaun zu fliegen.
+        2. **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
+           sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. (S)
+-       3. **Schnee: weiße Linien auf Weiß.** Echt: farbige oder freigeräumte Linien und ein farbiger Ball. (S)
++       3. **Schnee: weiße Linien auf Weiß.** Echt wohl farbige oder
++          freigeräumte Linien und ein farbiger Ball, aber dazu fand sich keine Regelquelle (Suche 2026-12-30) – offen. (S)
+        4. **Abendspiel ohne Flutlichtgefühl:** Spieler werfen kaum Schatten, das Stadion sieht aus wie ein dunkler Tag. Echt: mehrere schwache
+           Schatten je Figur von den Masten, heller Platz, dunkles Drumherum. (M)
+        5. **Große leere Rasenflächen** (Großfeld, Stadion): außer vor den Toren keine Abnutzung; Mittelkreis, Elfmeterpunkt und Laufwege. (S)
+-- 
+2.43.0
+

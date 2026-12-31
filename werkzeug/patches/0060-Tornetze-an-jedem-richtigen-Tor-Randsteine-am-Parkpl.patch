@@ -1,0 +1,355 @@
+From 944434bd10df457a911c5dc7f08928c9b0c4dfda Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 14:33:25 +0000
+Subject: [PATCH 60/96] Tornetze an jedem richtigen Tor, Randsteine am
+ Parkplatz
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Netz als durchscheinende Fläche mit Maschen statt dünner Schnüre
+- Der Ball bleibt im Netz hängen, statt bis zum Zaun zu fliegen; Spiele bitgleich
+- Parkplatz: Randsteine genau dort, wo der Ball abprallt, jede Bucht besetzt
+- Elfmeterkamera zielt beim Aufstellen auf den Punkt (Schalter weiter aus)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                      |  5 ++-
+ src/render/mood.js              |  2 +-
+ src/render/props.js             | 78 ++++++++++++++++++++++-----------
+ src/render/venues/parkingLot.js | 11 +++--
+ src/sim/ball.js                 | 30 ++++++++++++-
+ src/sim/pitch.js                |  1 +
+ tests/tornetz.test.js           | 59 +++++++++++++++++++++++++
+ 7 files changed, 154 insertions(+), 32 deletions(-)
+ create mode 100644 tests/tornetz.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index c351198..a2a5b5a 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1246,8 +1246,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     a. **Bestandsaufnahme:** Bilder von jedem Platz bei Tag, Abend, Flutlicht, Regen und Schnee, aus jeder Kamera; je Platz Mängelliste
+        (flache Flächen, leere Ränder, Tore und Netze, Linien, Bäume, Häuser, Zuschauer, Übergänge) und Rechenzeit.
+        **Gemacht 2026-12-30** (120 Bilder, alle zehn Plätze bei Tag, Abend, Regen, Schnee; Mitte, Tor, Ecke). Nach Wirkung je Aufwand:
+-       1. **Tornetze fehlen** auf Rasen-, Sport- und Großfeld und im Stadion: Die Schnüre sind 2 cm dünn und aus der Entfernung schmaler als ein
+-          Bildpunkt (`props.js` makeGoalFrame). In der Halle sieht man das Fangnetz, weil es eine durchscheinende Fläche mit Maschen ist. (S)
++       1. ✅ **Tornetze** (Nutzerwunsch 2026-12-30): an jedem richtigen Tor eine durchscheinende Fläche mit Maschen statt 2 cm dünner Schnüre, die
++          aus der Entfernung niemand sah (`props.js` makeGoalFrame). Der Ball bleibt im Netz (`ball.js` catchInNet) statt bis zum Zaun zu fliegen.
+        2. **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
+           sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. (S)
+        3. **Schnee: weiße Linien auf Weiß.** Echt: farbige oder freigeräumte Linien und ein farbiger Ball. (S)
+@@ -1256,6 +1256,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        5. **Große leere Rasenflächen** (Großfeld, Stadion): außer vor den Toren keine Abnutzung; Mittelkreis, Elfmeterpunkt und Laufwege. (S)
+        6. **Dünne Linien reißen** auf dem Großfeld und im Stadion (Mittelkreis und Strafraum gestrichelt): Linien nie schmaler als ein Bildpunkt. (S)
+        7. **Kleine Plätze:** Parkplatz am Abend mit schwarzen Flecken, Asche sehr kräftig orange. (S)
++          ✅ Parkplatz: Randsteine vor den Parkbuchten, wo der Ball abprallt, und jede Bucht besetzt (Nutzerfund 2026-12-30).
+        Halle und Hinterhof sehen schon gut aus.
+     b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
+        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
+diff --git a/src/render/mood.js b/src/render/mood.js
+index 2f7be31..c9ee2d1 100644
+--- a/src/render/mood.js
++++ b/src/render/mood.js
+@@ -39,7 +39,7 @@ export function crowdMood(m) {
+   const taker = penaltyTaker(m);
+   if (taker) {
+     // Bildmitte ein Stück vor dem Ball zum Tor hin (focusAhead): Schütze, Ball und Torwart gemeinsam im Bild.
+-    const b = m.ball.pos;
++    const b = m.setPiece.lineup?.spot ?? m.ball.pos; // beim Aufstellen (lineup.js) rollt der Ball noch zum Punkt
+     return { tension: 0, hush: MOOD.hush, focus: { x: b.x + Math.sign(b.x || 1) * MOOD.focusAhead, z: (taker.pos.z + b.z) / 2, zoom: MOOD.zoom } };
+   }
+   return { tension: MOOD.lateTension * lateDrama(m), hush: 1, focus: null };
+diff --git a/src/render/props.js b/src/render/props.js
+index 2bee297..0ad89ab 100644
+--- a/src/render/props.js
++++ b/src/render/props.js
+@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { emissiveToon, toon, vertexToon } from './materials.js';
+ import { shadowBias } from './lighting.js';
+ import { currentQuality } from './quality.js';
++import { NET_DEPTH } from '../sim/pitch.js';
+ 
+ export const CAR_COLORS = [0x8c2f2f, 0x2f4f7f, 0xd8d4c8, 0x3b3b3b, 0x6a7d4a, 0xb8962e, 0x7a7f86, 0x4a2f5c];
+ export const JACKET_COLORS = [0x2b3a55, 0x6b1e1e, 0x2e5d3a, 0x444444, 0xc27a1a];
+@@ -54,6 +55,7 @@ export function makeCar(rng) {
+       g.add(w);
+     }
+   g.add(box(1.5, 0.12, 0.05, 0xe8e2c0, 0, 0.62, long / 2));
++  g.userData.length = long;
+   return g;
+ }
+ 
+@@ -243,10 +245,9 @@ export function makeMatchdayStaff(pitch, c = STAFF_LAWN) {
+   return group(linesFig);
+ }
+ 
+-// Echtes Tor mit Pfosten, Latte und angedeutetem Netz (dünne Schnüre).
+-// Mit Netzreaktion (Qualitätsstufe netFx) werden die Schnüre zu einem eigenen Mesh je Tor
+-// zusammengefasst, das sich beim Tor ausbeulen kann (Ball 2.0, BallView) – sonst bleiben es
+-// Einzelboxen, die mergeStatic mit der übrigen Kulisse verschmilzt.
++// Echtes Tor mit Pfosten, Latte und Netz: hinten, seitlich und oben durchscheinende Flächen mit Maschen. Vorher Schnüre von 2 cm als
++// Einzelboxen – aus der Kameraentfernung schmaler als ein Bildpunkt, auf den Rasenplätzen sah man kein Netz (Nutzerfund 2026-12-30).
++// Das Netz ist ein eigenes Mesh je Tor; mit Netzreaktion (Qualitätsstufe netFx) beult es sich beim Tor aus (Ball 2.0, BallView).
+ // bands (Farbe): Handballtor in der Halle, Pfosten und Latte in zwei Farben gestreift – an den Ecken 28 cm, sonst 20 cm
+ // (IHF Spielregeln, Erläuterungen zum Tor: https://www2.handball.ee/est/info/rules_ofthe_game_01.08.05.pdf). Vor der weißen
+ // Bande verschwand ein weißes Tor; so sieht man, wo die Torlinie ist (vom Nutzer gemeldet: Spieler wirkten wie hinter der Bande).
+@@ -259,10 +260,9 @@ const bandsAlong = (len) => {
+   }
+   return out;
+ };
+-export function makeGoalFrame(halfWidth, height, sign, depth = 1.2, { bands = null } = {}) {
++export function makeGoalFrame(halfWidth, height, sign, depth = NET_DEPTH, { bands = null } = {}) {
+   const g = new THREE.Group();
+   const white = 0xf2f2ee;
+-  const net = 0xd8d8d0;
+   const t = 0.12;
+   if (bands != null) {
+     const col = [bands, white];
+@@ -275,31 +275,59 @@ export function makeGoalFrame(halfWidth, height, sign, depth = 1.2, { bands = nu
+     g.add(box(t, height, t, white, 0, height / 2, halfWidth));
+     g.add(box(t, t, halfWidth * 2 + t, white, 0, height, 0));
+   }
+-  const back = sign * depth;
+-  const strings = [];
+-  for (const z of [-halfWidth, halfWidth]) strings.push(box(depth, 0.04, 0.04, net, back / 2, height * 0.9, z));
+-  for (let y = 0.3; y < height; y += 0.35) strings.push(box(0.02, 0.02, halfWidth * 2, net, back, y, 0));
+-  for (let z = -halfWidth; z <= halfWidth + 0.01; z += 0.5) strings.push(box(0.02, height * 0.9, 0.02, net, back, height * 0.45, z));
+-  for (let x = 0.3; x < depth; x += 0.35) strings.push(box(0.02, 0.02, halfWidth * 2, net, sign * x, height * 0.9, 0));
+-  if (!(currentQuality().netFx > 0)) {
+-    for (const m of strings) g.add(m);
+-    return g;
+-  }
+-  const geo = mergeGeometries(strings.map((m) => m.geometry.clone().translate(m.position.x, m.position.y, m.position.z)), false);
+-  for (const m of strings) m.geometry.dispose();
+-  const mesh = new THREE.Mesh(geo, netMaterial(net, sign, depth));
+-  mesh.castShadow = true;
+-  mesh.receiveShadow = true;
++  const mesh = new THREE.Mesh(netGeometry(halfWidth, height, sign, depth), netMaterial(sign, depth));
++  mesh.renderOrder = 1;
+   mesh.userData.keep = true; // nicht mit der Kulisse verschmelzen
+-  mesh.userData.net = { sign, halfWidth, height, depth };
++  if (currentQuality().netFx > 0) mesh.userData.net = { sign, halfWidth, height, depth };
+   g.add(mesh);
++  for (const z of [-halfWidth, halfWidth]) g.add(box(depth, 0.04, 0.04, 0xd8d8d0, (sign * depth) / 2, height, z)); // Netzbügel oben
+   return g;
+ }
+ 
+-// Netz-Material: Die Schnüre werden hinten am stärksten und rund um den Einschlagpunkt
++// Netzflächen eines Tores: Rückseite, Dach und beide Seiten, fein genug unterteilt zum Ausbeulen; uv in Maschen.
++const NET_MESH = 0.24; // Maschenweite (m, Spielwert: echt 10–12 cm, das wäre aus der Kameraentfernung feiner als ein Bildpunkt)
++function netGeometry(halfWidth, height, sign, depth) {
++  const part = (w, h, place) => {
++    const geo = new THREE.PlaneGeometry(w, h, Math.ceil(w / 0.5), Math.ceil(h / 0.5));
++    const uv = geo.attributes.uv;
++    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * w) / NET_MESH, (uv.getY(i) * h) / NET_MESH);
++    return geo.applyMatrix4(place);
++  };
++  const m = () => new THREE.Matrix4();
++  const x = sign * depth;
++  const wide = halfWidth * 2;
++  return mergeGeometries([
++    part(wide, height, m().makeRotationY(Math.PI / 2).setPosition(x, height / 2, 0)),
++    part(wide, depth, m().makeRotationY(Math.PI / 2).multiply(m().makeRotationX(Math.PI / 2)).setPosition(x / 2, height, 0)),
++    ...[-halfWidth, halfWidth].map((z) => part(depth, height, m().setPosition(x / 2, height / 2, z))),
++  ]);
++}
++
++// Eine Masche als kleine Textur: helle Schnur am Rand, dazwischen ein Hauch Weiß, damit das Netz auch weit weg als Schleier zu sehen ist.
++let netTexture = null;
++function netMap() {
++  if (netTexture) return netTexture;
++  const n = 16;
++  const data = new Uint8Array(n * n * 4);
++  for (let i = 0; i < n * n; i++) data.set([236, 236, 228, i % n < 3 || i < 3 * n ? 215 : 26], i * 4);
++  netTexture = new THREE.DataTexture(data, n, n);
++  netTexture.wrapS = netTexture.wrapT = THREE.RepeatWrapping;
++  netTexture.colorSpace = THREE.SRGBColorSpace;
++  netTexture.magFilter = THREE.LinearFilter;
++  netTexture.minFilter = THREE.LinearMipmapLinearFilter;
++  netTexture.generateMipmaps = true;
++  netTexture.anisotropy = 4;
++  netTexture.needsUpdate = true;
++  return netTexture;
++}
++
++// Netz-Material: Das Netz wird hinten am stärksten und rund um den Einschlagpunkt
+ // (hit = Höhe, Breite) nach außen gedrückt; amount kommt aus einer gedämpften Feder.
+-function netMaterial(color, sign, depth) {
+-  const mat = toon(color).clone();
++function netMaterial(sign, depth) {
++  const mat = toon(0xffffff, { map: netMap() });
++  mat.transparent = true;
++  mat.depthWrite = false;
++  mat.side = THREE.DoubleSide;
+   const amount = { value: 0 };
+   const hit = { value: new THREE.Vector2(1, 0) };
+   mat.userData.amount = amount;
+diff --git a/src/render/venues/parkingLot.js b/src/render/venues/parkingLot.js
+index 38368fb..bed66cf 100644
+--- a/src/render/venues/parkingLot.js
++++ b/src/render/venues/parkingLot.js
+@@ -19,12 +19,17 @@ export function buildParkingLot(root, pitch, rng, scene) {
+     root.add(box(0.3, 0.14, LOT_D, 0xa8a59c, s * (LOT_W / 2), 0.07, 0));
+   }
+ 
+-  // Parkende Autos entlang der Längsseiten (Stoßstangen = Spielfeldrand)
++  // Randsteine vor den Parkbuchten: genau dort prallt der Ball ab (pitch.halfWidth). Vorher war zwischen den Autos nichts zu sehen, wogegen
++  // er stieß (Nutzerfund 2026-12-30). Steine von 1 m, abwechselnd etwas heller; Höhe 12 cm (Spielwert, üblicher Hochbord 10–15 cm).
++  for (const side of [-1, 1])
++    for (let i = 0, n = Math.round(pitch.wallX * 2), w = (pitch.wallX * 2) / n; i < n; i++)
++      root.add(box(w - 0.03, 0.12, 0.15, i % 2 ? 0xc4c1b6 : 0xaeaba1, -pitch.wallX + (i + 0.5) * w, 0.06, side * (pitch.halfWidth + 0.075)));
++
++  // Parkende Autos entlang der Längsseiten: jede Bucht besetzt, Stoßstange knapp hinter dem Randstein
+   for (const side of [-1, 1]) {
+     for (let x = -17.6; x <= 17.6; x += 3.2) {
+-      if (rng.chance(0.18)) continue;
+       const car = makeCar(rng);
+-      car.position.set(x + rng.range(-0.15, 0.15), 0, side * (pitch.halfWidth + 2.1 + rng.range(0.1, 0.4)));
++      car.position.set(x + rng.range(-0.15, 0.15), 0, side * (pitch.halfWidth + 0.3 + car.userData.length / 2 + rng.range(0, 0.2)));
+       car.rotation.y = (side > 0 ? Math.PI : 0) + rng.range(-0.05, 0.05);
+       root.add(car);
+     }
+diff --git a/src/sim/ball.js b/src/sim/ball.js
+index 860707b..95a770f 100644
+--- a/src/sim/ball.js
++++ b/src/sim/ball.js
+@@ -1,6 +1,7 @@
+ import { hypot, hypot3 } from '../core/math.js';
+ import { SURFACES } from './surfaces.js';
+ import { endWallX } from './players.js';
++import { NET_DEPTH } from './pitch.js';
+ import { gamePuddles, groundNoise, inPuddle, roughness, TURF } from './ground.js';
+ export const WIND_ACCEL = 1.2;
+ 
+@@ -187,6 +188,14 @@ export function stepBall(ball, pitch, dt) {
+       event = { type: 'out', line: 'end', x: pos.x, z: pos.z };
+   }
+ 
++  // Tornetz: Ein Ball, der über die Linie ins Tor geht, bleibt im Netz hängen und fällt herunter – vorher flog er hindurch bis zum
++  // Zaun (Nutzerfund 2026-12-30). In der Halle übernimmt das die Nische (unten). Die Vorausschau (flightPath, noNet) rechnet wie bisher
++  // ohne Netz: Nur so bleiben alle Spiele bitgleich.
++  if (lines && !ball.noNet && pitch.goalType === 'frame' && (event?.type === 'goal' || ball.inNet)) {
++    ball.inNet = Math.abs(pos.x) > hl;
++    if (ball.inNet) catchInNet(pos, vel, hl + NET_DEPTH - BALL_RADIUS, pitch.goalHalfWidth - BALL_RADIUS, pitch.goalHeight - BALL_RADIUS);
++  }
++
+   // Begrenzung: bei 'walls' die Autos/Wände, bei 'lines' der Zaun ums Feld.
+   const zMax = (lines ? (pitch.fenceZ ?? pitch.halfWidth + 3) : pitch.halfWidth) - BALL_RADIUS;
+   if (Math.abs(pos.z) > zMax) {
+@@ -265,6 +274,25 @@ export function rollSpeedFor(d, vEnd, surface) {
+   return Math.sqrt((vEnd * vEnd + c) * Math.exp(2 * ROLL_DRAG * d) - c);
+ }
+ 
++// Tornetz von innen: gibt nach, der Ball verliert fast alles Tempo (Rückprall wie am Fangnetz der Halle, Spielwerte).
++function catchInNet(pos, vel, x, z, y) {
++  if (Math.abs(pos.x) > x) {
++    pos.x = Math.sign(pos.x) * x;
++    vel.x *= -0.06;
++    vel.y *= 0.25;
++    vel.z *= 0.4;
++  }
++  if (Math.abs(pos.z) > z) {
++    pos.z = Math.sign(pos.z) * z;
++    vel.z *= -0.06;
++    vel.x *= 0.4;
++  }
++  if (pos.y > y) {
++    pos.y = y;
++    vel.y = Math.min(0, vel.y);
++  }
++}
++
+ // Fangnetz hinter dem Tor (nur Hallen mit pitch.catchNet): x-Betrag der Netzfläche in der Höhe des Balls, sonst null.
+ // Das Netz steht über der Bande bis zur Netzhöhe, quer über Tor plus Rand, und lehnt oben zum Feld. Darüber und
+ // daneben gilt weiter die Wand. Die Darstellung (render/venues/hall.js) liest dieselben Maße.
+@@ -350,7 +378,7 @@ export function flightPath(m, T = 2.5, dt = 1 / 30) {
+   const b = m.ball;
+   const memo = FLIGHT_MEMO.get(m);
+   if (memo && memo.time === m.time && memo.vx === b.vel.x && memo.vy === b.vel.y && memo.vz === b.vel.z && memo.px === b.pos.x) return memo.path;
+-  const c = { pos: { ...b.pos }, vel: { ...b.vel }, spin: b.spin ?? null, flutter: null, holder: null, lastVel: null, spinFresh: true, noBumps: true };
++  const c = { pos: { ...b.pos }, vel: { ...b.vel }, spin: b.spin ?? null, flutter: null, holder: null, lastVel: null, spinFresh: true, noBumps: true, noNet: true };
+   const pts = [];
+   const n = Math.floor(T / dt + 1e-9);
+   const path = {
+diff --git a/src/sim/pitch.js b/src/sim/pitch.js
+index bdfdac3..e7c3f25 100644
+--- a/src/sim/pitch.js
++++ b/src/sim/pitch.js
+@@ -146,6 +146,7 @@ export const STADIUM = { ...BIG_PITCH, id: 'stadion', base: 'grossfeld', name: t
+ export const BIG_PITCH_STANDS = { ...BIG_PITCH, id: 'grossfeld_tribuene', base: 'grossfeld', extraStand: true };
+ export const BUND_PITCHES = { stadion: STADIUM, grossfeld_tribuene: BIG_PITCH_STANDS };
+ 
++export const NET_DEPTH = 1.2; // Tiefe der Tornetze auf den Plätzen mit Auslinie (m, Spielwert; Darstellung und Ball nehmen dasselbe Maß)
+ const HALL_GOAL_DEPTH = 1.0;
+ export const HALL = {
+   goalDepth: HALL_GOAL_DEPTH,
+diff --git a/tests/tornetz.test.js b/tests/tornetz.test.js
+new file mode 100644
+index 0000000..1bf2720
+--- /dev/null
++++ b/tests/tornetz.test.js
+@@ -0,0 +1,59 @@
++import { describe, expect, it } from 'vitest';
++import { BALL_RADIUS, createBall, stepBall } from '../src/sim/ball.js';
++import { NET_DEPTH, PITCHES } from '../src/sim/pitch.js';
++import { makeGoalFrame } from '../src/render/props.js';
++
++// Nutzerfund 2026-12-30: Auf den Rasenplätzen sah man kein Netz, und der Ball flog durchs Tor hindurch bis zum Zaun.
++const FRAMES = Object.values(PITCHES).filter((p) => p.goalType === 'frame' && p.boundary === 'lines');
++
++function fly(pitch, side, { y, z, v }) {
++  const ball = createBall();
++  Object.assign(ball.pos, { x: side * (pitch.halfLength - 1), y, z });
++  Object.assign(ball.vel, v);
++  const events = [];
++  let far = 0;
++  for (let i = 0; i < 180; i++) {
++    const e = stepBall(ball, pitch, 1 / 60);
++    if (e) events.push(e.type);
++    far = Math.max(far, Math.abs(ball.pos.x) - pitch.halfLength);
++  }
++  return { ball, events, far };
++}
++
++describe('Tornetz', () => {
++  it('gilt für alle Plätze mit richtigen Toren und Auslinie', () => {
++    expect(FRAMES.map((p) => p.id).sort()).toEqual(['ascheplatz', 'grossfeld', 'rasenplatz', 'sportplatz']);
++  });
++
++  it('der Ball bleibt im Tor: hinten, seitlich und oben, bei jedem Tempo', () => {
++    for (const pitch of FRAMES)
++      for (const side of [-1, 1])
++        for (const speed of [8, 20, 34])
++          for (const [y, z, vy, vz] of [[0.3, 0, 0, 0], [1, pitch.goalHalfWidth - 0.5, 0, 6], [1.2, 0, 4, -3]]) {
++            const { ball, events, far } = fly(pitch, side, { y, z, v: { x: side * speed, y: vy, z: vz } });
++            if (!events.includes('goal')) continue; // langsam und hoch: über die Latte oder ans Gestänge
++            expect(far).toBeLessThanOrEqual(NET_DEPTH - BALL_RADIUS + 1e-9);
++            expect(Math.abs(ball.pos.z)).toBeLessThanOrEqual(pitch.goalHalfWidth);
++            expect(ball.pos.y).toBeLessThan(0.3); // heruntergefallen
++          }
++  });
++
++  it('drüber und daneben hält das Netz nicht', () => {
++    for (const pitch of FRAMES) {
++      for (const at of [{ y: pitch.goalHeight + 0.8, z: 0 }, { y: 0.4, z: pitch.goalHalfWidth + 1 }]) {
++        const { events, far } = fly(pitch, 1, { ...at, v: { x: 20, y: 0, z: 0 } });
++        expect(events).not.toContain('goal');
++        expect(far).toBeGreaterThan(NET_DEPTH);
++      }
++    }
++  });
++
++  it('jedes richtige Tor hat ein Netz, das so tief ist wie der Ballfang', () => {
++    const goal = makeGoalFrame(3.66, 2.44, 1);
++    const net = goal.children.find((o) => o.material.transparent);
++    net.geometry.computeBoundingBox();
++    expect(net.geometry.boundingBox.max.x).toBeCloseTo(NET_DEPTH);
++    expect(net.geometry.boundingBox.max.y).toBeCloseTo(2.44);
++    expect(net.geometry.boundingBox.max.z).toBeCloseTo(3.66);
++  });
++});
+-- 
+2.43.0
+

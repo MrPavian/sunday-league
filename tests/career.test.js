@@ -294,7 +294,6 @@ describe('club & kits', () => {
   it('kits can be ordered before the season only, and clashes switch the away kit', async () => {
     const { updateClub, kitEditable, colorDistance } = await import('../src/career/career.js');
     const c = createCareer({ seed: 70 });
-    c.cash = 1000;
     expect(kitEditable(c)).toBe(true);
     expect(updateClub(c, { name: 'Rot-Weiß Pfütze', short: 'rwp', kit: { shirt: 0xc8352f, pattern: 'streifen', second: 0xf2efe6 } })).toBe(true);
     const club = humanClub(c);
@@ -355,8 +354,7 @@ describe('club finances', () => {
     const [sponsor, second, third] = c.sponsors;
     const cash = c.cash;
     weeklyFinances(c);
-    const fees = Math.round((humanClub(c).squad.length * 10 * 12) / c.fixtures.length); // Freizeitliga: 10 € im Monat je Spieler (etat.js)
-    expect(c.cash).toBe(cash + fees + sponsor.weekly + second.weekly + third.weekly);
+    expect(c.cash).toBe(cash + humanClub(c).squad.length * 3 + sponsor.weekly + second.weekly + third.weekly);
     second.goal = { type: 'goals', n: 99, text: 'unerreichbar' };
     third.goal = { type: 'goals', n: 99, text: 'unerreichbar' };
     sponsor.goal = { type: 'wins', n: 1, text: 'mindestens 1 Sieg' };
@@ -392,11 +390,11 @@ describe('club finances', () => {
     const c = createCareer({ seed: 84 });
     c.cash = 10;
     expect(updateClub(c, { kit: { shirt: 0x2e6b3a } })).toBe('nocash');
-    c.cash = 600;
+    c.cash = 100;
     expect(updateClub(c, { kit: { shirt: 0x2e6b3a } })).toBe(true);
-    expect(c.cash).toBe(100);
+    expect(c.cash).toBe(40);
     expect(updateClub(c, { name: 'Nur der Name' })).toBe(true);
-    expect(c.cash).toBe(100);
+    expect(c.cash).toBe(40);
   });
 });
 

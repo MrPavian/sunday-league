@@ -1,0 +1,34 @@
+From 7651a37c73162235ac2fcb9b57050974bae558a6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 19:48:58 +0000
+Subject: [PATCH 80/96] Knopfleiste im Spiel: Symbole auf schmalen Handys
+ wieder sichtbar
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Der Text drückte sie auf null Breite. Jetzt stehen sie über dem Text.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/style.css | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/style.css b/src/style.css
+index c3f2a04..551ca7b 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -1298,7 +1298,8 @@ body.manager .venue { display: none; } /* steht jetzt im INFO-Blatt */
+ #shoutbar.ended .hud-btn:not(.end-only), #shoutbar.ended .hud-chips { display: none; }
+ @media (max-width: 720px) {
+   #shoutbar .hud-dock { flex-direction: column; align-items: stretch; }
+-  #shoutbar .hud-actions button.hud-btn { flex: 1 1 0; justify-content: center; padding: 0 var(--s2); }
++  #shoutbar .hud-actions button.hud-btn { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; padding: 2px var(--s1); }
++  #shoutbar .hud-actions .hud-btn .ui-icon { flex: none; } /* sonst drückt der Text das Symbol auf null Breite */
+ }
+ @media (max-height: 520px) and (orientation: landscape) { #shoutbar button.hud-btn { min-height: var(--touch-min); } }
+ 
+-- 
+2.43.0
+

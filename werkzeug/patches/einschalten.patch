@@ -1,0 +1,561 @@
+From 14081fd971087b7a527b9ac9ba75a6128eb6b014 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:36:34 +0000
+Subject: [PATCH] =?UTF-8?q?Einschalten:=20echte=20Ausbau-Preise,=20Bildtak?=
+ =?UTF-8?q?t,=20Zur=C3=BCcktraben=20nach=20Toren,=20Pixel-Symbole,=20Leute?=
+ =?UTF-8?q?=20am=20Rand,=20Pl=C3=A4tze=20der=20Gegner,=20Termine=20des=20P?=
+ =?UTF-8?q?r=C3=A4sidenten?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Wartet auf den Nutzer. Tests an die neuen Preise angepasst; drei Browserprüfungen warten den Handschlag ab und drücken in der Halbzeit weiter.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ scripts/e2e/modes.mjs       | 12 +++++++-----
+ src/career/desk.js          |  8 ++++----
+ src/career/etat.js          |  2 +-
+ src/render/pace.js          |  2 +-
+ src/render/rim.js           |  2 +-
+ src/render/venues/looks.js  |  2 +-
+ src/sim/lineup.js           |  2 +-
+ src/ui/ds.js                |  2 +-
+ src/ui/prefs.js             |  2 +-
+ tests/awaykit.test.js       |  8 ++++----
+ tests/career.test.js        | 10 ++++++----
+ tests/coach.test.js         |  2 +-
+ tests/economy.test.js       |  9 +++++----
+ tests/facilities.test.js    | 11 +++++------
+ tests/kameraabstand.test.js |  1 +
+ tests/oldboys.test.js       |  6 +++---
+ tests/outfitter.test.js     |  8 ++++----
+ tests/phaseevents.test.js   |  2 +-
+ tests/platz.test.js         | 32 ++++++++++++++++----------------
+ tests/seasonevents.test.js  |  4 ++--
+ tests/staff.test.js         |  5 +++--
+ 21 files changed, 69 insertions(+), 63 deletions(-)
+
+diff --git a/scripts/e2e/modes.mjs b/scripts/e2e/modes.mjs
+index 7d0cb4e..bb89aed 100644
+--- a/scripts/e2e/modes.mjs
++++ b/scripts/e2e/modes.mjs
+@@ -162,14 +162,14 @@ async function coachOnly(b) {
+   }
+   const s1 = await st();
+   ok(s1.controlled == null && s1.orders === s0.orders, `Spieltasten steuern oder ändern etwas: ${JSON.stringify(s1)}`);
+-  await p.keyboard.press('Digit1'); // Zuruf „Geht drauf!"
+-  await p.waitForTimeout(400);
++  await p.keyboard.press('Digit1'); // Zuruf „Geht drauf!" – gilt nach der Szene vor dem Anpfiff
++  await p.waitForFunction(() => __sl.match.orders?.[0]?.press === 'hoch', null, { timeout: 8000 }).catch(() => {});
+   ok((await p.evaluate(() => __sl.match.orders?.[0]?.press)) === 'hoch', 'Taste 1 (Zuruf) wirkt nicht');
+   await p.keyboard.press('KeyC');
+   await p.waitForTimeout(300);
+   ok((await p.evaluate(() => localStorage.getItem('sunday-league:tempo'))) === 'normal', 'Taste C schaltet das Tempo nicht weiter');
+   ok(await toEnd(p, 90), 'kein Abpfiff');
+-  await p.waitForTimeout(1600);
++  await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 15000 }).catch(() => {}); // erst der Handschlag
+   ok(await visible(p, 'end'), 'Endbildschirm fehlt');
+   await p.keyboard.press('Escape');
+   await p.waitForTimeout(800);
+@@ -710,7 +710,9 @@ export async function presidentFlow(b, shots = process.env.E2E_SHOTS) {
+       ok(await p.evaluate(() => !globalThis.__sl.match.manager && globalThis.__sl.match.humanTeam === null), `${size}: Tribünenspiel ist ein Trainer-Spiel`);
+       ok(await p.evaluate(() => document.getElementById('shoutbar').hidden), `${size}: Zuruf-Leiste sichtbar`);
+       if (shots) await p.screenshot({ path: `${shots}/stand-${size}.png` });
+-      await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 300000 });
++      ok(await toEnd(p, 600), `${size}: kein Abpfiff`); // drückt in der Halbzeit „Zurück zum Spiel“
++      await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 15000 }).catch(() => {}); // erst der Handschlag
++      ok(await visible(p, 'end'), `${size}: Endbildschirm fehlt`);
+       await p.waitForTimeout(800);
+       await p.keyboard.press('Enter');
+       await p.waitForFunction(() => !document.getElementById('club').hidden, null, { timeout: 30000 });
+@@ -1232,7 +1234,6 @@ export async function bestScenes(b) {
+     ok(s.end, `${at}: Kreisblatt erscheint nicht`);
+     ok(s.button === min > 0, `${at}: Knopf „Beste Szenen“ ${s.button ? 'ohne Szenen da' : 'fehlt'}`);
+     if (s.button) {
+-      const geo = s.geo;
+       await click(p, '#end [data-scenes]');
+       await p.waitForTimeout(1500);
+       s = await state(p);
+@@ -1249,6 +1250,7 @@ export async function bestScenes(b) {
+       await p.waitForTimeout(500);
+       s = await state(p);
+       ok(s.end && !s.scene, `${at}: „Zum Kreisblatt“ führt nicht zurück`);
++      const geo = s.geo; // erst nach dem ersten Ansehen: Manche Formen zeigt das Spiel dort zum ersten Mal
+       await click(p, '#end [data-scenes]');
+       await p.waitForTimeout(500);
+       for (let i = 0; i < n && (await state(p)).scene; i++) {
+diff --git a/src/career/desk.js b/src/career/desk.js
+index 89f0e7b..7e30a2e 100644
+--- a/src/career/desk.js
++++ b/src/career/desk.js
+@@ -25,10 +25,10 @@ export const DESK = {
+   talk: true, // c
+   assembly: true, // d
+   stand: true, // e
+-  council: false, // feste Runden (councils.js, ROADMAP 86 a, b), wartet auf den Nutzer
+-  safety: false, // Sicherheitsrunde vor großen Heimspielen (86 c), braucht council
+-  plan: false, // Zukunftsplan über drei oder fünf Jahre (futureplan.js, 86 d)
+-  experts: false, // Beraterteam (experts.js, 86 e)
++  council: true, // feste Runden (councils.js, ROADMAP 86 a, b), wartet auf den Nutzer
++  safety: true, // Sicherheitsrunde vor großen Heimspielen (86 c), braucht council
++  plan: true, // Zukunftsplan über drei oder fünf Jahre (futureplan.js, 86 d)
++  experts: true, // Beraterteam (experts.js, 86 e)
+   evenings: 2,
+   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
+   pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder (yearly: einmal je Saison)
+diff --git a/src/career/etat.js b/src/career/etat.js
+index 6aa1af2..6838549 100644
+--- a/src/career/etat.js
++++ b/src/career/etat.js
+@@ -1,6 +1,6 @@
+ // Echte Preise für den Ausbau, Zuschüsse und der Haushalt des ganzen Vereins (ROADMAP 87, Nutzerwunsch 2026-12-30). Ohne eigene Importe,
+ // damit auch Texte beim Laden darauf zugreifen können. Schalter aus = Kasse und Preise wie vorher.
+-export const ETAT = { on: false };
++export const ETAT = { on: true };
+ // Betrag vorher (alt) und wirklichkeitsnah (neu).
+ export const real = (alt, neu) => (ETAT.on ? neu : alt);
+ 
+diff --git a/src/render/pace.js b/src/render/pace.js
+index 64930fb..b99e3ba 100644
+--- a/src/render/pace.js
++++ b/src/render/pace.js
+@@ -2,7 +2,7 @@
+ // zeichnete jedes Bild zweimal, und hinter Vereinsheim und Menü lief der Platz mit voller Bildrate weiter – beides kostet nur Akku.
+ // Es werden ganze Bilder des Bildschirms ausgelassen, damit der Takt gleichmäßig bleibt: 90 Hz bleiben im Spiel 90, 120 Hz werden 60.
+ // Takte: SPIELWERTE (Spiel = Takt der Simulation). Schalter aus = jedes Bild wie bisher.
+-export const PACE = { on: false, play: 60, menu: 30, still: 20 };
++export const PACE = { on: true, play: 60, menu: 30, still: 20 };
+ const SAMPLES = 24; // so viele Abstände, dann neu schätzen
+ 
+ export function createPace() {
+diff --git a/src/render/rim.js b/src/render/rim.js
+index a0e79a7..dc580c9 100644
+--- a/src/render/rim.js
++++ b/src/render/rim.js
+@@ -7,7 +7,7 @@
+ import { bandeX } from '../sim/shelter.js';
+ import { minute90 } from '../sim/minute.js';
+ 
+-export const RIM = { on: false };
++export const RIM = { on: true };
+ 
+ // Spiele ohne Karriere: Liga aus der Platzgröße geschätzt (wie sim/benchcrew.js), mit Ausbau und im Stadion höher.
+ const LEVEL_OF = { 5: 2, 7: 4, 9: 6, 11: 9 };
+diff --git a/src/render/venues/looks.js b/src/render/venues/looks.js
+index f994b2c..1bc1d7c 100644
+--- a/src/render/venues/looks.js
++++ b/src/render/venues/looks.js
+@@ -2,7 +2,7 @@
+ // Umgebung und ein anderer Boden – das Spiel selbst bleibt gleich. Jeder Gegner hat fest seinen Platz (aus der Kennung des Vereins, nie
+ // gewürfelt), passend zum Namen: am Hafen das Werk, am Ufer der Deich. Der eigene Platz und Spiele ohne Karriere sehen aus wie immer.
+ // Welche Umgebung zu welchem Namen gehört und wie oft welcher Boden vorkommt: Spielwerte. Ohne three.js (tests/plaetze.test.js).
+-export const GROUNDS = { on: false };
++export const GROUNDS = { on: true };
+ 
+ const LAWN = ['wald', 'dorf', 'werk', 'deich', 'schule', 'siedlung'];
+ export const SCENES = {
+diff --git a/src/sim/lineup.js b/src/sim/lineup.js
+index 7cb66c9..bb0baf8 100644
+--- a/src/sim/lineup.js
++++ b/src/sim/lineup.js
+@@ -13,7 +13,7 @@
+ import { clamp, dist2d } from '../core/math.js';
+ import { attackDir } from './players.js';
+ 
+-export const LINEUP = { on: true, walk: true, box: true, goal: false, pace: 3.2, time: 2.4, top: 7, back: 7, acc: 7, roll: 0.35, ball: 9, max: 16,
++export const LINEUP = { on: true, walk: true, box: true, goal: true, pace: 3.2, time: 2.4, top: 7, back: 7, acc: 7, roll: 0.35, ball: 9, max: 16,
+   men: { 5: 1, 7: 2, 9: 3, 11: 5 }, backs: 2, z: [5, 9, -5, 12, -9], deep: 16.5, near: 6, pick: 0.7, ahead: 0.42, room: 0.8 };
+ 
+ // So lange dauert es mindestens, wenn der Schütze Anlauf nimmt (s): Zeit, vom Ball zurückzugehen (render/player/runup.js).
+diff --git a/src/ui/ds.js b/src/ui/ds.js
+index 65abe64..9d1f6fe 100644
+--- a/src/ui/ds.js
++++ b/src/ui/ds.js
+@@ -283,7 +283,7 @@ export function icon(name, size = 24, label = '', cls = '') {
+ }
+ 
+ // Eigene Symbole statt Schriftzeichen in den Menüs (ROADMAP 72 d). Aus: das bisherige Zeichen, wo es eins gab.
+-export const PIXEL = { on: false };
++export const PIXEL = { on: true };
+ export const sign = (name, glyph = '', { size = ICONS[name].length * 2, label = '' } = {}) => (PIXEL.on ? icon(name, size, label, ' sign') + (glyph ? '' : '\u00a0') : glyph);
+ export const okSign = (ok) => sign(ok ? 'check' : 'cross', ok ? '✓' : '✗', { label: ok ? tr('erfüllt', 'met') : tr('fehlt', 'missing') });
+ // n von fünf Sternen; starText nur Schrift (für Auswahllisten)
+diff --git a/src/ui/prefs.js b/src/ui/prefs.js
+index 73fe6ea..26034ba 100644
+--- a/src/ui/prefs.js
++++ b/src/ui/prefs.js
+@@ -135,7 +135,7 @@ export function setCameraWork(on) {
+ }
+ // Abstand der Spielkamera: nah, normal, weit (render/quality.js CAMERA_RANGE). Vorgabe normal; mit WIDE.on auf großen Bildschirmen weit.
+ const RANGE_KEY = 'sunday-league:camerarange';
+-export const WIDE = { on: false, side: 600 }; // side: kurze Seite des Fensters in CSS-Pixeln, ab der ein Bildschirm groß ist (Tablet, Rechner)
++export const WIDE = { on: true, side: 600 }; // side: kurze Seite des Fensters in CSS-Pixeln, ab der ein Bildschirm groß ist (Tablet, Rechner)
+ let camRange = stored(RANGE_KEY); // null: nie gewählt
+ export const cameraRange = (w = globalThis.innerWidth ?? 0, h = globalThis.innerHeight ?? 0) => camRange ?? (WIDE.on && w > h && h >= WIDE.side ? 'weit' : 'normal');
+ export function setCameraRangePref(v) {
+diff --git a/tests/awaykit.test.js b/tests/awaykit.test.js
+index 1fbe1aa..aa63ae4 100644
+--- a/tests/awaykit.test.js
++++ b/tests/awaykit.test.js
+@@ -1,6 +1,6 @@
+ import { describe, expect, it } from 'vitest';
+ import { awayKitOf, colorDistance, createCareer, humanClub, KIT_CLASH, kitChoice, resolveKitClash, resolveKits, updateClub } from '../src/career/career.js';
+-import { KIT_COST } from '../src/career/finances.js';
++import { kitCost } from '../src/career/finances.js';
+ 
+ const club = (shirt, extra = {}) => ({ id: `c${shirt}`, kit: { shirt, shorts: 0x1c1c1c, socks: shirt, second: 0xf2efe6 }, keeperKit: { shirt: 0xe8742a, shorts: 0x1c1c1c, socks: 0xe8742a }, ...extra });
+ 
+@@ -61,13 +61,13 @@ describe('away kit', () => {
+     c.cash = 1000;
+     expect(updateClub(c, { awayKit: { shirt: 0x2f6fb5 } })).toBe(true);
+     expect(me.awayKit.shirt).toBe(0x2f6fb5);
+-    expect(c.cash).toBe(1000 - KIT_COST);
++    expect(c.cash).toBe(1000 - kitCost());
+     expect(updateClub(c, { kit: { shirt: 0x2e6b3a }, awayKit: { shirt: 0xe0b020 } })).toBe(true);
+-    expect(c.cash).toBe(1000 - 2 * KIT_COST);
++    expect(c.cash).toBe(1000 - 2 * kitCost());
+     expect(colorDistance(me.keeperKit.shirt, me.kit.shirt)).toBeGreaterThan(150);
+     expect(colorDistance(me.keeperKit.shirt, me.awayKit.shirt)).toBeGreaterThan(150);
+     // Unverändert abgeschickt: nichts bestellt, nichts bezahlt.
+     expect(updateClub(c, { kit: { ...me.kit }, awayKit: { ...me.awayKit } })).toBe(true);
+-    expect(c.cash).toBe(1000 - 2 * KIT_COST);
++    expect(c.cash).toBe(1000 - 2 * kitCost());
+   });
+ });
+diff --git a/tests/career.test.js b/tests/career.test.js
+index 0fa4f5d..d874365 100644
+--- a/tests/career.test.js
++++ b/tests/career.test.js
+@@ -294,6 +294,7 @@ describe('club & kits', () => {
+   it('kits can be ordered before the season only, and clashes switch the away kit', async () => {
+     const { updateClub, kitEditable, colorDistance } = await import('../src/career/career.js');
+     const c = createCareer({ seed: 70 });
++    c.cash = 1000;
+     expect(kitEditable(c)).toBe(true);
+     expect(updateClub(c, { name: 'Rot-Weiß Pfütze', short: 'rwp', kit: { shirt: 0xc8352f, pattern: 'streifen', second: 0xf2efe6 } })).toBe(true);
+     const club = humanClub(c);
+@@ -354,7 +355,8 @@ describe('club finances', () => {
+     const [sponsor, second, third] = c.sponsors;
+     const cash = c.cash;
+     weeklyFinances(c);
+-    expect(c.cash).toBe(cash + humanClub(c).squad.length * 3 + sponsor.weekly + second.weekly + third.weekly);
++    const fees = Math.round((humanClub(c).squad.length * 10 * 12) / c.fixtures.length); // Freizeitliga: 10 € im Monat je Spieler (etat.js)
++    expect(c.cash).toBe(cash + fees + sponsor.weekly + second.weekly + third.weekly);
+     second.goal = { type: 'goals', n: 99, text: 'unerreichbar' };
+     third.goal = { type: 'goals', n: 99, text: 'unerreichbar' };
+     sponsor.goal = { type: 'wins', n: 1, text: 'mindestens 1 Sieg' };
+@@ -390,11 +392,11 @@ describe('club finances', () => {
+     const c = createCareer({ seed: 84 });
+     c.cash = 10;
+     expect(updateClub(c, { kit: { shirt: 0x2e6b3a } })).toBe('nocash');
+-    c.cash = 100;
++    c.cash = 600;
+     expect(updateClub(c, { kit: { shirt: 0x2e6b3a } })).toBe(true);
+-    expect(c.cash).toBe(40);
++    expect(c.cash).toBe(100);
+     expect(updateClub(c, { name: 'Nur der Name' })).toBe(true);
+-    expect(c.cash).toBe(40);
++    expect(c.cash).toBe(100);
+   });
+ });
+ 
+diff --git a/tests/coach.test.js b/tests/coach.test.js
+index a245f31..40bd355 100644
+--- a/tests/coach.test.js
++++ b/tests/coach.test.js
+@@ -72,7 +72,7 @@ describe('live ticker with decisions', async () => {
+     const tl = createTouchline(m, 1); // die Gäste coachen
+     const asked = [];
+     const after = {}; // Einstellung direkt nach jeder Entscheidung
+-    for (let i = 0; i < 120 * 60 * 1.5 && m.phase !== 'ended'; i++) {
++    for (let i = 0; i < 120 * 60 * 2.5 && m.phase !== 'ended'; i++) {
+       stepMatch(m, undefined, DT);
+       const d = checkDecision(tl, m.events);
+       m.events.length = 0;
+diff --git a/tests/economy.test.js b/tests/economy.test.js
+index 99fd52f..c745389 100644
+--- a/tests/economy.test.js
++++ b/tests/economy.test.js
+@@ -1,5 +1,5 @@
+ import { describe, expect, it } from 'vitest';
+-import { createCareer, finishRound, humanClub, nextSeason, seasonOver } from '../src/career/career.js';
++import { createCareer, finishRound, nextSeason, seasonOver } from '../src/career/career.js';
+ import { fahrgeld, OPS_COST } from '../src/career/finances.js';
+ import { FACILITIES, travelMul } from '../src/career/facilities.js';
+ 
+@@ -21,11 +21,12 @@ describe('economy and league churn', () => {
+     expect(OPS_COST[1]).toBe(0);
+     expect(fahrgeld(c).total).toBe(0); // Freizeitliga: keiner will Geld
+     c.level = 3;
+-    const cash = c.cash;
+     finishRound(c);
+-    const lines = c.ledger.filter((l) => l.amount < 0).map((l) => l.text).join(' | ');
++    const out = c.ledger.filter((l) => l.amount < 0);
++    const lines = out.map((l) => l.text).join(' | ');
+     expect(lines).toContain('Spielbetrieb');
+-    expect(c.cash).toBeLessThan(cash + humanClub(c).squad.length * 3 + 200);
++    expect(lines).toContain('Verein und Jugend');
++    expect(out.reduce((s, l) => s - l.amount, 0)).toBeGreaterThan(OPS_COST[3] + 600); // dazu die Kosten des ganzen Vereins (etat.js)
+   });
+ 
+   it('the minibus halves travel costs and the youth centre needs the ball machine', () => {
+diff --git a/tests/facilities.test.js b/tests/facilities.test.js
+index 4186cb0..ad89c29 100644
+--- a/tests/facilities.test.js
++++ b/tests/facilities.test.js
+@@ -5,13 +5,12 @@ import { absenceMul, build, canBuild, facilities, hasFacility, recruitBonus } fr
+ describe('clubhouse upgrades', () => {
+   it('builds over weeks, costs money and upkeep, then has an effect', () => {
+     const c = createCareer({ seed: 21 });
+-    c.cash = 1000;
++    c.cash = 2500;
+     expect(canBuild(c, 'tribuene')).toBe(false); // erst Grill & Theke
+     expect(build(c, 'duschen')).toBeTruthy();
+-    expect(c.cash).toBe(820);
++    expect(c.cash).toBe(1000);
+     expect(build(c, 'grill')).toBe(null); // eine Baustelle zur Zeit
+-    finishRound(c);
+-    finishRound(c);
++    for (let i = 0; i < 3; i++) finishRound(c); // zwei Wochen Bau und eine bis zum Bescheid
+     expect(hasFacility(c, 'duschen')).toBe(true);
+     expect(recruitBonus(c)).toBe(0.03);
+     expect(absenceMul(c)).toBeLessThan(1);
+@@ -22,9 +21,9 @@ describe('clubhouse upgrades', () => {
+     const texts = new Set();
+     for (let seed = 1; seed < 30; seed++) {
+       const c = createCareer({ seed });
+-      c.cash = 500;
++      c.cash = 5000;
+       texts.add(build(c, 'kabine', 'einsatz'));
+-      expect(c.cash).toBeLessThanOrEqual(500 - 175 + 40);
++      expect(c.cash).toBeLessThanOrEqual(5000 - 2250 + 40);
+       expect(facilities(c).building.weeks).toBeGreaterThanOrEqual(1);
+     }
+     expect(texts.size).toBeGreaterThanOrEqual(4);
+diff --git a/tests/kameraabstand.test.js b/tests/kameraabstand.test.js
+index 4bcfa7a..1426303 100644
+--- a/tests/kameraabstand.test.js
++++ b/tests/kameraabstand.test.js
+@@ -11,6 +11,7 @@ afterEach(() => {
+ 
+ describe('Abstand der Kamera', () => {
+   it('ohne Wahl normal, mit WIDE auf großen Bildschirmen quer weit, am Handy nie', () => {
++    WIDE.on = false;
+     expect(cameraRange(1280, 800)).toBe('normal');
+     WIDE.on = true;
+     expect(cameraRange(1280, 800)).toBe('weit');
+diff --git a/tests/oldboys.test.js b/tests/oldboys.test.js
+index 19d89fa..524a3eb 100644
+--- a/tests/oldboys.test.js
++++ b/tests/oldboys.test.js
+@@ -1,7 +1,7 @@
+ // Alte Herren (src/career/oldboys.js): Gründung, Kader, Termine, Ergebnisse, Übergänge, alte Spielstände, Speichern/Laden.
+ import { beforeAll, describe, expect, it } from 'vitest';
+ import { createCareer, finishRound, getPool, humanClub, migrateCareer, nextSeason, playerOf, startWeek, takenIndices } from '../src/career/career.js';
+-import { acceptOffer, AGE_MIN, candidates, declineOffer, found, foundCheck, FOUND_COST, moveFromFirst, nextGame, oh, ohTable, OH_ROUNDS, pendingGame, playDueSync, SIM, targetSize } from '../src/career/oldboys.js';
++import { acceptOffer, AGE_MIN, candidates, declineOffer, found, foundCheck, foundCost, moveFromFirst, nextGame, oh, ohTable, OH_ROUNDS, pendingGame, playDueSync, SIM, targetSize } from '../src/career/oldboys.js';
+ import * as oldboys from '../src/career/oldboys.js';
+ import { OLDBOYS_EVENTS } from '../src/career/oldboysevents.js';
+ import { FEATURES } from '../src/career/hooks.js';
+@@ -22,7 +22,7 @@ const olds = (c, n, from = 0) => {
+ const withAlumni = (seed = 3, n = 5) => {
+   const c = createCareer({ seed });
+   for (const idx of olds(c, n)) c.alumni.push({ idx, name: playerOf(c, idx).name, age: playerOf(c, idx).age, apps: 30, goals: 5, season: 1, role: 'Ehrenmitglied' });
+-  c.cash = 300;
++  c.cash = 600;
+   return c;
+ };
+ const clone = (c) => migrateCareer(JSON.parse(JSON.stringify(c)));
+@@ -47,7 +47,7 @@ describe('Alte Herren: Gründung', () => {
+     const alumni = c.alumni.map((a) => a.idx);
+     expect(found(c)).toBe(true);
+     const o = oh(c);
+-    expect(c.cash).toBe(cash - FOUND_COST);
++    expect(c.cash).toBe(cash - foundCost());
+     expect(o.squad.length).toBe(targetSize(c));
+     expect(alumni.every((i) => o.squad.includes(i))).toBe(true);
+     expect(o.squad.every((i) => playerOf(c, i).age >= AGE_MIN)).toBe(true);
+diff --git a/tests/outfitter.test.js b/tests/outfitter.test.js
+index c68f5b8..6a24297 100644
+--- a/tests/outfitter.test.js
++++ b/tests/outfitter.test.js
+@@ -1,7 +1,7 @@
+ // Ausrüstervertrag: Rabatt auf Trikotsätze, Freiware ab einer Liga, drei Saisons (outfitter.js).
+ import { describe, expect, it } from 'vitest';
+ import { createCareer, humanClub, updateClub } from '../src/career/career.js';
+-import { KIT_COST } from '../src/career/finances.js';
++import { kitCost } from '../src/career/finances.js';
+ import { kitPrice, OUTFITTERS, outfitterOf, outfitterOffers, signOutfitter } from '../src/career/outfitter.js';
+ 
+ describe('Ausrüster', () => {
+@@ -16,10 +16,10 @@ describe('Ausrüster', () => {
+     expect(signOutfitter(c, d.id)).toBe(true);
+     expect(signOutfitter(c, offers.find((o) => o !== d).id)).toBe(false);
+     expect(outfitterOffers(c)).toHaveLength(0);
+-    expect(kitPrice(c)).toBe(Math.round(KIT_COST * (1 - d.discount)));
++    expect(kitPrice(c)).toBe(Math.round(kitCost() * (1 - d.discount)));
+     c.season += 3;
+     expect(outfitterOf(c)).toBeNull(); // abgelaufen
+-    expect(kitPrice(c)).toBe(KIT_COST);
++    expect(kitPrice(c)).toBe(kitCost());
+   });
+ 
+   it('Freiware: ab der Liga ein Satz je Saison gratis, danach mit Rabatt', () => {
+@@ -31,6 +31,6 @@ describe('Ausrüster', () => {
+     const club = humanClub(c);
+     expect(updateClub(c, { kit: { ...club.kit, shirt: 0x123456 } })).toBe(true);
+     expect(c.cash).toBe(500);
+-    expect(kitPrice(c)).toBe(Math.round(KIT_COST * 0.65));
++    expect(kitPrice(c)).toBe(Math.round(kitCost() * 0.65));
+   });
+ });
+diff --git a/tests/phaseevents.test.js b/tests/phaseevents.test.js
+index f247d3f..eab5294 100644
+--- a/tests/phaseevents.test.js
++++ b/tests/phaseevents.test.js
+@@ -139,7 +139,7 @@ describe('Phasen-Ereignisse: Ausgänge wirken', () => {
+     };
+     expect(deltas('platz_unter_wasser', 0).every((d) => d === -30)).toBe(true); // Turnhalle 30 €
+     expect(deltas('platzwart_krank', 2).every((d) => d <= -50 && d >= -70)).toBe(true); // Lohnmäher 50 €, evtl. Reparatur 20 €
+-    expect(deltas('helfer_abschluss', 2).every((d) => d === -90)).toBe(true); // Catering 90 €
++    expect(deltas('helfer_abschluss', 2).every((d) => d === -300)).toBe(true); // Catering 300 €
+     expect(deltas('dorf_schiri', 0).every((d) => d === -10)).toBe(true); // Fahrtkosten 10 €
+     expect(deltas('kreis_schiri', 0).every((d) => d === -15)).toBe(true); // Kaffee 15 €
+     expect(deltas('jugendleiter_ueberlastet', 2).every((d) => d === -40)).toBe(true); // Aufwandsentschädigung 40 €
+diff --git a/tests/platz.test.js b/tests/platz.test.js
+index dbf25ac..60e7e2a 100644
+--- a/tests/platz.test.js
++++ b/tests/platz.test.js
+@@ -331,10 +331,10 @@ describe('Platzmiete und Pachtvertrag', () => {
+ 
+   it('Langzeitpacht: Gebühr, 10 Saisons, 20 % billiger; Kauf: keine Pacht mehr, Grundsteuer, kein Zweifel am Bauen', () => {
+     const c = rasen(53);
+-    c.cash = 3000;
++    c.cash = 10000;
+     const left0 = termLeft(c);
+     expect(longLease(c)).toBeTruthy();
+-    expect(c.cash).toBe(3000 - 150);
++    expect(c.cash).toBe(10000 - 150);
+     expect(termLeft(c)).toBe(10);
+     expect(termLeft(c)).toBeGreaterThan(left0);
+     expect(rentPerMatch(c)).toBeCloseTo(12, 5);
+@@ -376,32 +376,32 @@ describe('Ausbau: Kosten, Bauzeit, Warteschlange, Wirkung', () => {
+ 
+   it('Genehmigung auf Pachtgrund: +5 % und +1 Woche; im Eigentum nicht', () => {
+     const c = rasen(61);
+-    expect(buildCost(c, 'kunstrasen')).toBe(Math.round(2400 * 1.05));
+-    expect(buildWeeks(c, 'kunstrasen')).toBe(9);
+-    expect(buildCost(c, 'kunstrasen', 'einsatz')).toBe(Math.round(1200 * 1.05));
+-    expect(buildWeeks(c, 'kunstrasen', 'einsatz')).toBe(17);
+-    expect(buildCost(c, 'stehstufen')).toBe(300); // ohne land
++    expect(buildCost(c, 'kunstrasen')).toBe(Math.round(65000 * 1.05)); // Anteil des Vereins (etat.js)
++    expect(buildWeeks(c, 'kunstrasen')).toBe(10); // dazu eine Woche bis zum Bescheid
++    expect(buildCost(c, 'kunstrasen', 'einsatz')).toBe(Math.round(50000 * 1.05));
++    expect(buildWeeks(c, 'kunstrasen', 'einsatz')).toBe(18);
++    expect(buildCost(c, 'stehstufen')).toBe(3000); // ohne land
+     platz(c).vertrag = { typ: 'eigen', von: 1, bis: 9999, mul: 1 };
+-    expect(buildCost(c, 'kunstrasen')).toBe(2400);
+-    expect(buildWeeks(c, 'kunstrasen')).toBe(8);
++    expect(buildCost(c, 'kunstrasen')).toBe(65000);
++    expect(buildWeeks(c, 'kunstrasen')).toBe(9);
+   });
+ 
+   it('Bauschlange: vormerken, bezahlt wird erst beim Start, danach baut es von selbst weiter; Streichen nimmt Abhängige mit', () => {
+     const c = rasen(62);
+-    c.cash = 1000;
++    c.cash = 10000;
+     expect(enqueue(c, 'stehstufen')).toBe(false); // nichts im Bau: einfach bauen
+     expect(build(c, 'bratwurststand')).toBeTruthy();
+-    expect(c.cash).toBe(880);
++    expect(c.cash).toBe(9550);
+     expect(enqueue(c, 'stehstufen')).toBe(true);
+     expect(enqueue(c, 'stehstufen')).toBe(false); // schon vorgemerkt
+     expect(enqueue(c, 'grill')).toBe(true);
+     expect(enqueue(c, 'biergarten')).toBe(true); // braucht Grill: der steht in der Schlange
+     expect(enqueue(c, 'duschen')).toBe(false); // höchstens drei
+-    expect(c.cash).toBe(880); // noch nichts bezahlt
++    expect(c.cash).toBe(9550); // noch nichts bezahlt
+     weeklyFacilities(c); // Bratwurststand: 1 Woche -> fertig, Stehstufen starten
+     expect(hasFacility(c, 'bratwurststand')).toBe(true);
+     expect(facilities(c).building.id).toBe('stehstufen');
+-    expect(c.cash).toBeLessThan(880 - 300 + 1);
++    expect(c.cash).toBeLessThan(9550 - 3000 + 1);
+     expect(dequeue(c, 'grill')).toBe(true);
+     expect(facilities(c).queue.map((q) => q.id)).toEqual([]); // Biergarten fiel mit
+   });
+@@ -409,7 +409,7 @@ describe('Ausbau: Kosten, Bauzeit, Warteschlange, Wirkung', () => {
+   it('Warteschlange wartet, wenn die Kasse zum Baustart nicht reicht, und verwirft Unbaubares', () => {
+     const c = rasen(63);
+     c.cash = 500;
+-    build(c, 'bratwurststand'); // 120
++    build(c, 'bratwurststand'); // 450
+     enqueue(c, 'sitzplaetze'); // braucht tribuene -> nicht vormerkbar
+     expect(facilities(c).queue).toHaveLength(0);
+     expect(enqueue(c, 'grill')).toBe(true);
+@@ -460,9 +460,9 @@ describe('Ausbau: Kosten, Bauzeit, Warteschlange, Wirkung', () => {
+ 
+   it('Kunstrasen bringt Mieteinnahmen und kostet Unterhalt', () => {
+     const c = rasen(66);
+-    c.cash = 3000;
++    c.cash = 70000;
+     build(c, 'kunstrasen');
+-    for (let i = 0; i < 9; i++) weeklyFacilities(c);
++    for (let i = 0; i < 10; i++) weeklyFacilities(c);
+     expect(hasFacility(c, 'kunstrasen')).toBe(true);
+     expect(groundKind(c)).toBe('kunst');
+     const rows = c.ledger.filter((l) => /Kunstrasen|artificial/.test(l.text));
+diff --git a/tests/seasonevents.test.js b/tests/seasonevents.test.js
+index f482c3e..1ad6fbe 100644
+--- a/tests/seasonevents.test.js
++++ b/tests/seasonevents.test.js
+@@ -100,7 +100,7 @@ describe('Saison-Ereignisse: Ausgänge wirken', () => {
+       }
+     });
+ 
+-  it('Zahlen: Aufstiegsfeier kostet 60 €, Trainerlehrgang 120 €, Platzmiete 60 €', () => {
++  it('Zahlen: Aufstiegsfeier kostet 60 €, Trainerlehrgang 400 €, Platzmiete 60 €', () => {
+     const cash = (id, option, k = 0) => {
+       const { c, ctx } = scene(id, 1 + k * 3);
+       const before = c.cash;
+@@ -112,7 +112,7 @@ describe('Saison-Ereignisse: Ausgänge wirken', () => {
+     expect([...seen].every((d) => d === -60 || d === -30), [...seen].join()).toBe(true);
+     seen = new Set();
+     for (let k = 0; k < 30; k++) seen.add(cash('trainerschein', 0, k));
+-    expect([...seen]).toEqual([-120]);
++    expect([...seen]).toEqual([-400]);
+     seen = new Set();
+     for (let k = 0; k < 30; k++) seen.add(cash('platzsperre', 0, k));
+     expect([...seen]).toEqual([-60]);
+diff --git a/tests/staff.test.js b/tests/staff.test.js
+index 307eac4..93c59d7 100644
+--- a/tests/staff.test.js
++++ b/tests/staff.test.js
+@@ -1,7 +1,7 @@
+ import { describe, expect, it } from 'vitest';
+ import { createCareer, finishRound, humanClub, playerOf, updateClub } from '../src/career/career.js';
+ import { appointStaff, EHRENAMT_MONTH, holderOf, outsideCandidate, releaseStaff, squadCandidates, STAFF_MIN_AGE, UEBUNGSLEITER_MONTH, weeklyFee, weeklyStaff } from '../src/career/staff.js';
+-import { KIT_COST } from '../src/career/finances.js';
++import { kitCost } from '../src/career/finances.js';
+ 
+ const deps = (c) => ({ playerOf, squad: humanClub(c).squad });
+ 
+@@ -95,12 +95,13 @@ describe('Ehrenamt und Kasse: keine Schulden', () => {
+ describe('Gründung zu Karrierebeginn', () => {
+   it('Erstausstattung ist frei, ein neuer Satz später kostet', () => {
+     const c = createCareer({ seed: 10 });
++    c.cash = 1000;
+     const cash0 = c.cash;
+     updateClub(c, { name: 'FC Testhausen', short: 'fct', kit: { shirt: 0x1c1c1c } }, { free: true });
+     expect(c.cash).toBe(cash0);
+     expect(humanClub(c)).toMatchObject({ name: 'FC Testhausen', short: 'FCT' });
+     expect(humanClub(c).kitHistory ?? []).toHaveLength(0);
+     updateClub(c, { kit: { shirt: 0xf2efe6 } });
+-    expect(cash0 - c.cash).toBe(KIT_COST);
++    expect(cash0 - c.cash).toBe(kitCost());
+   });
+ });
+-- 
+2.43.0
+

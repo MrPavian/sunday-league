@@ -1,0 +1,75 @@
+From a2b634c152c4f0924209003a2c417739db88c260 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 22:45:37 +0000
+Subject: [PATCH 52/96] =?UTF-8?q?Torwart:=20beim=20Breitmachen=20im=20Stan?=
+ =?UTF-8?q?d=20die=20F=C3=BC=C3=9Fe=20nachsetzen=20(Roadmap=2074=20f,=20Sc?=
+ =?UTF-8?q?halter=20aus)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/render/player/stride.js  |  6 +++---
+ tests/torwartschritt.test.js | 15 +++++++++++++++
+ 2 files changed, 18 insertions(+), 3 deletions(-)
+
+diff --git a/src/render/player/stride.js b/src/render/player/stride.js
+index 47ecf6a..766a08a 100644
+--- a/src/render/player/stride.js
++++ b/src/render/player/stride.js
+@@ -49,8 +49,8 @@ const IDLE = { from: 0.4, to: 0.2, slack: 0.14, turn: 0.5, time: 0.22 };
+ const SINK = 0.06, RISE = 0.15;
+ // Torwart in Bereitschaft (m.guard 0…1) und breit vor dem Stürmer (m.broad 0…1; MOTION.keeper, animate.js hipsFirst): Hüfte tiefer (dip m), Füße
+ // weiter auseinander (still im Stand, go in der Bewegung, m je Fuß), seitwärts bleiben gap m mehr dazwischen, damit er nachsetzt statt zu
+-// kreuzen, Schritte kürzer und schneller (quick). Spielwerte.
+-export const GUARD = { dip: [0.17, 0.07], still: [0.12, 0.12], go: [0.12, 0.08], gap: 0.18, quick: 0.4 };
++// kreuzen, Schritte kürzer und schneller (quick); im Stand setzt er schon ab slack m nach. Spielwerte.
++export const GUARD = { dip: [0.17, 0.07], still: [0.12, 0.12], go: [0.12, 0.08], gap: 0.18, quick: 0.4, slack: 0.05 };
+ const guard = (m, [k, w]) => k * (m.guard ?? 0) + w * (m.broad ?? 0);
+ 
+ // Haltung eines Beins: Oberschenkel t (vor −) und s (seitlich), Knie k, Fuß f/y/z.
+@@ -213,7 +213,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+       if (fresh) (L.on = true), (L.x = gx + sx), (L.z = gz + sz), (L.yaw = yaw + fy);
+       if (!L.on && L.step < 0) lift(L, 0), (L.step = 0); // kommt aus dem Lauf: Schritt zu Ende führen
+       const lx = ((L.x - gx) * c - (L.z - gz) * n) / sc, lz = ((L.x - gx) * n + (L.z - gz) * c) / sc, ty = wrap(L.yaw - yaw);
+-      if (L.on && O.step < 0 && (Math.hypot(lx - h, lz - fz) > IDLE.slack || Math.abs(wrap(ty - fy)) > IDLE.turn)) lift(L, 0), (L.step = 0);
++      if (L.on && O.step < 0 && (Math.hypot(lx - h, lz - fz) > IDLE.slack + (GUARD.slack - IDLE.slack) * (m.guard ?? 0) || Math.abs(wrap(ty - fy)) > IDLE.turn)) lift(L, 0), (L.step = 0);
+       if (L.on) show(m.bones, side, L, solve(m, side, lx, lz, ty, 0, false));
+       else {
+         L.step += dt / IDLE.time;
+diff --git a/tests/torwartschritt.test.js b/tests/torwartschritt.test.js
+index 87aaf3b..ec3155d 100644
+--- a/tests/torwartschritt.test.js
++++ b/tests/torwartschritt.test.js
+@@ -10,6 +10,7 @@ globalThis.document ??= { createElement: () => el(), createElementNS: () => el()
+ globalThis.window ??= { addEventListener() {} };
+ globalThis.localStorage ??= { getItem: () => null, setItem() {} };
+ const { MatchView } = await import('../src/render/MatchView.js');
++const { animatePlayer, createPlayerModel } = await import('../src/render/PlayerModel.js');
+ 
+ const DT = 1 / 60, was = MOTION.keeper;
+ afterEach(() => (MOTION.keeper = was));
+@@ -54,4 +55,18 @@ describe('Torwart in Bereitschaft', () => {
+     expect(off.stiff).toBe(0);
+     expect(off.free).toBeGreaterThan(300);
+   });
++
++  it('macht er sich im Stand breit, setzt er beide Füße nach außen und danach wieder zurück', () => {
++    MOTION.keeper = true;
++    const m = createPlayerModel({ skin: 0xe0b090, hair: 0x3a2a1a, height: 1, belly: 0 }, { shirt: 1, shorts: 1, socks: 1, pattern: 'uni' }, { keeper: true });
++    const stand = (o) => {
++      for (let i = 0; i < 45; i++) animatePlayer(m, { dt: DT, speed: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', ...o });
++      m.mesh.updateMatrixWorld(true);
++      const [l, r] = ['L', 'R'].map((s) => m.bones[`foot${s}`].getWorldPosition(new THREE.Vector3()));
++      return Math.hypot(l.x - r.x, l.z - r.z);
++    };
++    const ready = stand({ ready: 1 }), wide = stand({ ready: 1, wide: 1 }), back = stand({ ready: 1 });
++    expect(wide).toBeGreaterThan(ready + 0.15);
++    expect(Math.abs(back - ready)).toBeLessThan(0.11);
++  });
+ });
+-- 
+2.43.0
+

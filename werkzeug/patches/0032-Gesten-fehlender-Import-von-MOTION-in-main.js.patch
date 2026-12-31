@@ -1,0 +1,64 @@
+From d56d704053dba74073ab1fba1d338437c42eb78a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 20:28:00 +0000
+Subject: [PATCH 32/96] Gesten: fehlender Import von MOTION in main.js
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Ohne ihn blieb das Spiel beim ersten Zuruf stehen, auch mit ausgeschalteten Gesten (Browserprüfung). Neuer Test
+tests/importe.test.js: Jede Konstante muss dort importiert oder angelegt sein, wo sie benutzt wird.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/main.js           |  1 +
+ tests/importe.test.js | 24 ++++++++++++++++++++++++
+ 2 files changed, 25 insertions(+)
+ create mode 100644 tests/importe.test.js
+
+diff --git a/src/main.js b/src/main.js
+index 3f996e4..ec8c204 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -19,6 +19,7 @@ import { createRng } from './core/rng.js';
+ import { Input } from './input/Input.js';
+ import { CameraRig } from './render/CameraRig.js';
+ import { MatchView } from './render/MatchView.js';
++import { MOTION } from './render/player/motion.js';
+ import { PixelRenderer } from './render/PixelRenderer.js';
+ import { DebugOverlay } from './render/DebugOverlay.js';
+ import { cameraViewHeight, createGovernor, detectPlatform, gpuName, LADDER, pickInitialQuality, QUALITY, setCurrentQuality } from './render/quality.js';
+diff --git a/tests/importe.test.js b/tests/importe.test.js
+new file mode 100644
+index 0000000..6b3b60c
+--- /dev/null
++++ b/tests/importe.test.js
+@@ -0,0 +1,24 @@
++// Jede Großbuchstaben-Konstante (Schalter wie MOTION, Tabellen) muss dort importiert oder angelegt sein, wo sie benutzt wird.
++// Anlass: main.js benutzte MOTION ohne Import; das Spiel blieb beim ersten Zuruf stehen, und kein Test führt main.js aus.
++import { readdirSync, readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++
++const files = readdirSync('src', { recursive: true }).map((f) => `src/${f}`.replaceAll('\\', '/')).filter((f) => f.endsWith('.js'));
++// Kommentare und Texte weg; Einsätze in `…${NAME}…` bleiben stehen.
++const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/g, "''").replace(/(^|[^:\\])\/\/.*$/gm, '$1');
++const missing = (code, names) => names.filter((n) => new RegExp(`(?<![.\\w$'-])${n}\\s*[.[(]`).test(code) && !new RegExp(`import[^;]*\\b${n}\\b[^;]*from|(?:const|let|var|function|class)\\s+(?:[^;=]*[,{\\s])?${n}\\b|,\\s*${n}\\s*=`).test(code));
++
++describe('Importe', () => {
++  const code = new Map(files.map((f) => [f, strip(readFileSync(f, 'utf8'))]));
++  const names = [...new Set([...code.values()].flatMap((c) => [...c.matchAll(/export const ([A-Z][A-Z0-9_]{2,})\b/g)].map((m) => m[1])))];
++
++  it('findet einen fehlenden Import', () => {
++    expect(missing('if (call) a(), MOTION.talk && b();', ['MOTION'])).toEqual(['MOTION']);
++    expect(missing("import { MOTION } from ''; MOTION.talk;", ['MOTION'])).toEqual([]);
++  });
++
++  it('keine Datei benutzt eine Konstante, die sie nicht kennt', () => {
++    expect(names.length).toBeGreaterThan(100);
++    expect([...code].flatMap(([f, c]) => missing(c, names).map((n) => `${f}: ${n}`))).toEqual([]);
++  });
++});
+-- 
+2.43.0
+

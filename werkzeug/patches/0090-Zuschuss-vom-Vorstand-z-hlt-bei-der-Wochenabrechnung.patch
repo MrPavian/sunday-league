@@ -1,0 +1,55 @@
+From 82629b7861782e74be62f5d69aa0b79e27a00e05 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:02:13 +0000
+Subject: [PATCH 90/96] =?UTF-8?q?Zuschuss=20vom=20Vorstand=20z=C3=A4hlt=20?=
+ =?UTF-8?q?bei=20der=20Wochenabrechnung=20wieder=20wie=20vorher?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Seit den Strafen am Schreibtisch (c77494d) zählte auch die Wochenabrechnung nur noch einmal je Spieltag, der Test für
+leere Kassen schlug fehl. Jetzt gilt das nur noch zwischen Schreibtisch und Wochenabrechnung: zusammen höchstens einmal.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/debt.js | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/src/career/debt.js b/src/career/debt.js
+index a97d945..a65ec18 100644
+--- a/src/career/debt.js
++++ b/src/career/debt.js
+@@ -49,7 +49,8 @@ export const isDormant = (c, id) => !!c.facilities?.dormant?.[id];
+ 
+ // Kasse im Minus ausgleichen: mit Vorstand auf dessen Kosten (Vertrauen, ab dem free + 1. Zuschuss Punktabzug), ohne Vorstand legt der
+ // Kassenwart den Rest aus. Bei „hart“ bleibt das Minus stehen (weeklyDebt). Auch für Strafen und Gebühren am Schreibtisch (deskmatters.js pay).
+-export function balanceTill(c) {
++// weekly: die Abrechnung am Wochenende; alles andere zählt nur, wenn diese Woche noch kein Zuschuss gezählt hat.
++export function balanceTill(c, weekly = false) {
+   const rule = cashRule(c);
+   if (c.cash >= 0 || rule === 'schulden' || rule === 'alt') return;
+   if (rule === 'stilllegen') {
+@@ -61,8 +62,9 @@ export function balanceTill(c) {
+   const s = seasonFin(c);
+   book(c, tr('Zuschuss vom Vorstand (leere Kasse)', 'Board subsidy (empty till)'), -c.cash);
+   const week = c.season * 100 + c.round;
+-  if (s.week === week) return; // zählt höchstens einmal je Woche
++  if (s.week === week && (s.extra || !weekly)) return; // zählt höchstens einmal je Woche
+   s.week = week;
++  s.extra = !weekly;
+   s.bailouts++;
+   const b = board(c);
+   b.trust = Math.max(0, b.trust - CASH_RULE.trustHit);
+@@ -100,7 +102,7 @@ export function payUpkeep(c, ids, upkeepOf, text, nameOf = (id) => id) {
+   }
+   const cost = ids.reduce((s, id) => s + upkeepOf(id), 0);
+   if (cost) book(c, text, -cost);
+-  if (rule === 'vorstand') balanceTill(c);
++  if (rule === 'vorstand') balanceTill(c, true);
+ }
+ 
+ // Jede Woche: Folgen einer Kasse im Minus (Regel „schulden“).
+-- 
+2.43.0
+

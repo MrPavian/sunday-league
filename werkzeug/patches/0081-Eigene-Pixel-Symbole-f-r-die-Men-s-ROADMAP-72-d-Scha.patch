@@ -1,0 +1,895 @@
+From 1eac5a54d3af0f7cd449ef509d8f56c316b57aba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 19:48:58 +0000
+Subject: [PATCH 81/96] =?UTF-8?q?Eigene=20Pixel-Symbole=20f=C3=BCr=20die?=
+ =?UTF-8?q?=20Men=C3=BCs=20(ROADMAP=2072=20d),=20Schalter=20PIXEL=20aus?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+33 neue Symbole in ds.js, sign() ersetzt die Schriftzeichen, die sechs
+Kopien der Sterne-Zeile sind eine Funktion.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                 | 10 +++----
+ src/ds.css                 |  7 +++++
+ src/ui/ClubScene.js        |  4 +--
+ src/ui/Clubhouse.js        | 11 +++++---
+ src/ui/CoachHire.js        |  5 ++--
+ src/ui/EndScreen.js        |  4 +--
+ src/ui/HalftimePanel.js    |  4 +--
+ src/ui/PlanPanel.js        |  4 +--
+ src/ui/SubPanel.js         | 14 +++++-----
+ src/ui/clubhouse/club.js   | 18 ++++++-------
+ src/ui/clubhouse/desk.js   |  4 +--
+ src/ui/clubhouse/home.js   | 29 +++++++++++---------
+ src/ui/clubhouse/office.js |  5 ++--
+ src/ui/clubhouse/phone.js  |  8 +++---
+ src/ui/clubhouse/team.js   | 44 +++++++++++++++----------------
+ src/ui/ds.js               | 54 +++++++++++++++++++++++++++++++++++---
+ src/ui/world.js            |  4 +--
+ tests/symbole.test.js      | 36 +++++++++++++++++++++++++
+ 18 files changed, 179 insertions(+), 86 deletions(-)
+ create mode 100644 tests/symbole.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index e799951..73403bf 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1271,11 +1271,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
+     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
+        und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
+-    d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26): rund 25–30 neue Symbole im Stil der vorhandenen
+-       (`ICONS` in `ui/ds.js`, 9 × 9 Pixel, Farbe = Textfarbe; heute 8): Geld, Vertrag, Verletzung, Gelbe und Rote Karte, Form, Kondition,
+-       Training, Wetter (Sonne, Regen, Schnee), Pokal, Kalender, Zeitung, Schuh, Pfeife, Stadion, Transfer und Ähnliches. Alle selbst
+-       gezeichnet; einsetzen, wo heute nur Text oder ein Schriftzeichen steht (★ ✓ ✕ ⚙ ⚠). [game-icons.net](https://game-icons.net/) nur als
+-       Ideensammlung, nicht übernehmen: anderer Stil (glatte Schattenrisse), Fußball-Lücken, und CC BY 3.0 verlangt Namensnennung.
++    d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). Gebaut 2026-12-30, Schalter `PIXEL` in `ui/ds.js` aus, wartet auf den
++       Nutzer: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
++       Schiedsrichter, Verträgen, Sperren, Verletzungen und Fitness, dazu statt ★ ✓ ✗ ✕ ⇄ ✚ ⚠ ➜ und der Bildzeichen (Anstecknadel, Glühbirne, Ball). `sign()`
++       liefert ausgeschaltet das alte Zeichen; Sterne und Haken haben Text für Vorleseprogramme. Geprüft: Handy hoch und quer, kleines Handy,
++       Desktop, ohne Überbreite. [game-icons.net](https://game-icons.net/) nicht übernommen (anderer Stil, Namensnennung nötig).
+     Reihenfolge: a zuerst, dann nach Wirkung je Aufwand. Gehört zusammen mit Punkt 70 (Bewegungen) und 73 (Plätze).
+ 77. **Kollisionen und Clipping** (M, Nutzerwunsch 2026-12-27) ✅ **2026-12-27**: alle Plätze, Ausbaustufen und Vorfälle vermessen
+     (34 Läufe), Knochenpunkte jeder Figur gegen Boden, Bauten, Ball und andere Figuren. Behoben: Füße, Knie und Hände steckten bei
+diff --git a/src/ds.css b/src/ds.css
+index af07532..9cb098b 100644
+--- a/src/ds.css
++++ b/src/ds.css
+@@ -150,6 +150,13 @@
+ }
+ .ui-chip::before { content: ''; width: 8px; height: 8px; background: var(--c, var(--accent)); border: 1px solid #000; }
+ .ui-chip.plain::before { display: none; }
++/* Pixel-Symbole im Text (ds.js sign) */
++.sign { flex: none; vertical-align: -2px; }
++.lp-shirt .sign { padding: 2px; color: #c8322b; background: #fff; } /* rotes Kreuz, auf jeder Trikotfarbe zu sehen */
++.club-main > .ui-tabs:has(.sign) button { padding: 0 var(--s2); } /* mit Symbol schmaler, damit alle Reiter nebeneinander passen */
++.club-main > .ui-tabs:has(.sign) { justify-content: space-between; }
++@media (max-width: 560px) { .club-panel .club-main > .ui-tabs:has(.sign) button { padding: 0 var(--s1); font-size: var(--fs-secondary); } }
++@media (min-width: 900px) { .club-main > .ui-tabs:has(.sign) { justify-content: flex-start; gap: var(--s4); } }
+ button.ui-chip { min-height: var(--touch-min); font: inherit; font-size: var(--fs-secondary); color: var(--ink); cursor: pointer; }
+ 
+ /* ---------- Segment-Regler (diskrete Stufen, z. B. Pressing tief/mittel/hoch) ---------- */
+diff --git a/src/ui/ClubScene.js b/src/ui/ClubScene.js
+index 8c9589c..869b8d1 100644
+--- a/src/ui/ClubScene.js
++++ b/src/ui/ClubScene.js
+@@ -15,7 +15,7 @@ import { leagueName } from './clubhouse/shared.js';
+ import { WALL_LABEL } from './prefs.js';
+ import { systemsFor, STYLES as PLAY_STYLES } from '../sim/tactics.js';
+ import { crestExtras, crestOf, crestSVG } from './crest.js';
+-import { esc, hex } from './ds.js';
++import { esc, hex, sign } from './ds.js';
+ 
+ const ROLE = { gk: '#e8742a', def: '#4fa3e0', mid: '#6fbf73', fwd: '#d9534f' };
+ const euro = (n) => tr(`${Math.round(n).toLocaleString('de-DE')} €`, `€${Math.round(n).toLocaleString('en-GB')}`);
+@@ -172,7 +172,7 @@ export function clubScene(c, { results = null, classic = false, wall: wallKind =
+   ].join('');
+   if (classic) return `<section class="club-classic" aria-label="${tr('Vereinsheim', 'Clubhouse')}">${wall}${desk}</section>`;
+   return `<section class="club-scene" aria-label="${tr('Vereinsheim', 'Clubhouse')}">
+-    <div class="cs-wall wall-${wallKind}">${wall}<button class="cs-switch" data-action="wallView" data-value="${WALL_NEXT[wallKind]}" aria-label="${tr('Wand wechseln', 'Change wall')}: ${WALL_LABEL()[WALL_NEXT[wallKind]]}" title="${tr('Wand wechseln', 'Change wall')}: ${WALL_LABEL()[WALL_NEXT[wallKind]]}">⇄</button></div>
++    <div class="cs-wall wall-${wallKind}">${wall}<button class="cs-switch" data-action="wallView" data-value="${WALL_NEXT[wallKind]}" aria-label="${tr('Wand wechseln', 'Change wall')}: ${WALL_LABEL()[WALL_NEXT[wallKind]]}" title="${tr('Wand wechseln', 'Change wall')}: ${WALL_LABEL()[WALL_NEXT[wallKind]]}">${sign('swap', '⇄')}</button></div>
+     <div class="cs-desk">${desk}</div>
+   </section>`;
+ }
+diff --git a/src/ui/Clubhouse.js b/src/ui/Clubhouse.js
+index 51a9744..ed7a43d 100644
+--- a/src/ui/Clubhouse.js
++++ b/src/ui/Clubhouse.js
+@@ -8,7 +8,7 @@ import { shareReviewPage } from './reviewpage.js';
+ import { GROUP_LABELS, SIMPLE } from '../sim/commands.js';
+ import { adviceMode, coachLevel, homeView, setCoachLevel, setWallView } from './prefs.js';
+ import { applyAdvice, weekAdvice } from '../intel/advice.js';
+-import { button, haptic, icon, tabs as uiTabs } from './ds.js';
++import { button, haptic, icon, sign, tabs as uiTabs } from './ds.js';
+ import { TacticBoard } from './TacticBoard.js';
+ import { bindFlips, phone } from './world.js';
+ import { crestExtras, crestOf, crestSVG } from './crest.js';
+@@ -106,6 +106,9 @@ const TAB_LABELS = () => ({
+   cash: tr('Kasse', 'Kitty'),
+   fixtures: tr('Spielplan', 'Fixtures'),
+ });
++// Symbole vor den Reitern (ds.js sign, ROADMAP 72 d)
++const TAB_SIGNS = { squad: 'team', transfers: 'transfer', lineup: 'board', tactic: 'whistle', training: 'cone', teams: 'shoe', table: 'table', fixtures: 'calendar', cup: 'cup', cash: 'money', anlage: 'stadium', leben: 'paper', museum: 'cup', kit: 'crest', me: 'person' };
++const tabSign = (t) => (TAB_SIGNS[t] ? sign(TAB_SIGNS[t]) : '');
+ const visibleTabs = (area) => area.tabs;
+ // Zusammengelegte Reiter: Ein Reiter zeigt mehrere Teile untereinander, jeder mit Überschrift. Die alten Namen (tactic, transfers,
+ // anlage, museum) bleiben als Teile und als Sprungziel erhalten (resolveTab, part).
+@@ -922,7 +925,7 @@ export class Clubhouse {
+   tabBody(labels) {
+     const parts = MERGED[this.tab];
+     if (!parts) return this[`tab_${this.tab}`]();
+-    return parts.map((t, i) => `<section class="tab-part" data-part="${t}">${i ? `<h3 class="teams-head">${labels[t]}</h3>` : ''}${this[`tab_${t}`]()}</section>`).join('');
++    return parts.map((t, i) => `<section class="tab-part" data-part="${t}">${i ? `<h3 class="teams-head">${tabSign(t)}${labels[t]}</h3>` : ''}${this[`tab_${t}`]()}</section>`).join('');
+   }
+ 
+   render() {
+@@ -951,8 +954,8 @@ export class Clubhouse {
+     const areaTabs = visibleTabs(area);
+     const sub = areaTabs.length > 1
+       ? folder
+-        ? `<div class="m-tabs folder-tabs${areaTabs.length > 3 ? ` tabs-grid${areaTabs.length === 4 ? ' grid2' : ''}` : ''}" role="tablist">${areaTabs.map((t) => `<button role="tab" aria-selected="${t === this.tab}" data-action="tab" data-value="${t}">${labels[t]}</button>`).join('')}</div>`
+-        : uiTabs(areaTabs.map((t) => [t, labels[t]]), this.tab, 'tab').replace('class="ui-tabs"', `class="ui-tabs${areaTabs.length > 3 ? ` tabs-grid${areaTabs.length === 4 ? ' grid2' : ''}` : ''}"`)
++        ? `<div class="m-tabs folder-tabs${areaTabs.length > 3 ? ` tabs-grid${areaTabs.length === 4 ? ' grid2' : ''}` : ''}" role="tablist">${areaTabs.map((t) => `<button role="tab" aria-selected="${t === this.tab}" data-action="tab" data-value="${t}">${tabSign(t)}${labels[t]}</button>`).join('')}</div>`
++        : uiTabs(areaTabs.map((t) => [t, `${tabSign(t)}${labels[t]}`]), this.tab, 'tab').replace('class="ui-tabs"', `class="ui-tabs${areaTabs.length > 3 ? ` tabs-grid${areaTabs.length === 4 ? ' grid2' : ''}` : ''}"`)
+       : '';
+     // Kneipe: Der 3D-Raum liegt hinter der Bühne, das Vereinsheim ist dort durchsichtig.
+     this.root.classList.toggle('see-through', this.tab === 'pub' && homeView() !== 'klassisch');
+diff --git a/src/ui/CoachHire.js b/src/ui/CoachHire.js
+index c2410d8..0db0181 100644
+--- a/src/ui/CoachHire.js
++++ b/src/ui/CoachHire.js
+@@ -3,11 +3,10 @@
+ import { quote, tr } from '../core/i18n.js';
+ import { STYLES } from '../sim/tactics.js';
+ import { canHire, coachApplicants, firstHire, haggle, hireFee, interviewAnswer, QUESTIONS, questionLabel } from '../career/president.js';
+-import { esc } from './ds.js';
++import { esc, stars } from './ds.js';
+ import { portraitSVG } from './portrait.js';
+ import { humanClub } from '../career/career.js';
+ 
+-const stars = (rep) => '★'.repeat(Math.max(1, Math.round(rep / 20))) + '☆'.repeat(5 - Math.max(1, Math.round(rep / 20)));
+ const euro = (n) => `${n} €`;
+ 
+ export class CoachHire {
+@@ -78,7 +77,7 @@ export class CoachHire {
+   }
+ 
+   facts(cand) {
+-    return `<p class="t-2">${cand.age}${tr(' J.', ' yrs')} · ${STYLES[cand.style].label} · <span title="${tr('Ruf', 'Reputation')}" class="stars">${stars(cand.reputation)}</span> · <b>${euro(cand.salary)}</b> ${tr('pro Woche', 'a week')}</p>`;
++    return `<p class="t-2">${cand.age}${tr(' J.', ' yrs')} · ${STYLES[cand.style].label} · <span title="${tr('Ruf', 'Reputation')}" class="stars">${stars(Math.max(1, Math.round(cand.reputation / 20)))}</span> · <b>${euro(cand.salary)}</b> ${tr('pro Woche', 'a week')}</p>`;
+   }
+ 
+   list(shirt) {
+diff --git a/src/ui/EndScreen.js b/src/ui/EndScreen.js
+index 6c12270..5018578 100644
+--- a/src/ui/EndScreen.js
++++ b/src/ui/EndScreen.js
+@@ -7,7 +7,7 @@ import { chanceStats } from '../sim/report.js';
+ import { shootoutScore } from '../sim/shootout.js';
+ import { coachReviewHtml } from './coachReview.js';
+ import { matchVerdict } from '../sim/verdict.js';
+-import { esc } from './ds.js';
++import { esc, sign } from './ds.js';
+ import { matchNote, matchRows } from './analyticsView.js';
+ 
+ const surname = (p) => p.name.split(' ').slice(1).join(' ');
+@@ -44,7 +44,7 @@ export function newsPages(m, { scenes = 0 } = {}) {
+       .map((p) => {
+         const s = st.players[p.id];
+         const tier = tierById(p.tier);
+-        const marks = '⚽'.repeat(s.goals) + (s.assists ? ` +${s.assists}` : '') + (s.yellow ? ' <span class="yc"></span>' : '') + (s.red ? ' <span class="rc"></span>' : '');
++        const marks = sign('ball', '⚽').repeat(s.goals) + (s.assists ? ` +${s.assists}` : '') + (s.yellow ? ' <span class="yc"></span>' : '') + (s.red ? ' <span class="rc"></span>' : '');
+         return `<li style="--c:${tier.color}"><span class="grade">${gradeText(grades[p.id])}</span> ${p.name} <small>${marks}</small></li>`;
+       })
+       .join('');
+diff --git a/src/ui/HalftimePanel.js b/src/ui/HalftimePanel.js
+index 3aacf3f..6327d84 100644
+--- a/src/ui/HalftimePanel.js
++++ b/src/ui/HalftimePanel.js
+@@ -2,7 +2,7 @@ import { quote, tr } from '../core/i18n.js';
+ import { orderLabel } from '../sim/commands.js';
+ import { matchupHint, report } from '../sim/report.js';
+ import { matchMinute } from './Hud.js';
+-import { esc, kbd } from './ds.js';
++import { esc, kbd, sign } from './ds.js';
+ import { halftimeTalk, praiseCandidates, talkLines } from '../sim/halftalk.js';
+ 
+ // Halbzeit: der wichtigste Trainermoment. Das Spiel steht. Was sehe ich – was läuft,
+@@ -120,7 +120,7 @@ export class HalftimePanel {
+           <section><h4>${tr('Funktioniert nicht', 'Not working')}</h4><ul>${list(r.bad, 'bad', tr('Keine großen Baustellen.', 'No big problems.'))}</ul></section>
+           <section><h4>${tr('Der Gegner macht', 'They are')}</h4><ul>${list(r.opp, 'opp', tr('Nichts Auffälliges.', 'Nothing unusual.'))}</ul></section>
+         </div>
+-        ${hint ? `<p class="hint-line">💡 ${esc(hint)}.</p>` : ''}
++        ${hint ? `<p class="hint-line">${sign('bulb', '💡')} ${esc(hint)}.</p>` : ''}
+         ${decisions ? `<section><h4>${tr('Deine Entscheidungen', 'Your decisions')}</h4><ul>${decisions}</ul></section>` : ''}
+         <p class="plan-line">${tr('Aktueller Plan', 'Current plan')}: <b>${orders.length ? esc(orders.join(' · ')) : tr('Grundstil ohne Zusatz', 'Base style, no extras')}</b></p>
+         ${this.talkBlock()}
+diff --git a/src/ui/PlanPanel.js b/src/ui/PlanPanel.js
+index 7ba105b..77e6926 100644
+--- a/src/ui/PlanPanel.js
++++ b/src/ui/PlanPanel.js
+@@ -4,7 +4,7 @@ import { activeShouts, shout, SHOUTS } from '../sim/coach.js';
+ import { execution, ORDER_GROUPS, orderFits, orderOf, planTarget, setOrder, setStyle, setSystem } from '../sim/plan.js';
+ import { STYLES, systemsFor } from '../sim/tactics.js';
+ import { applyTactic, cancelSwitch, whenLabel } from '../sim/switches.js';
+-import { button, esc, haptic, kbd } from './ds.js';
++import { button, esc, haptic, kbd, sign } from './ds.js';
+ import { setCoachLevel } from './prefs.js';
+ import { TacticBoard } from './TacticBoard.js';
+ import { trainerCard } from './world.js';
+@@ -95,7 +95,7 @@ export class PlanPanel {
+     this.root.innerHTML = `
+       <div class="plan-panel tp" role="dialog" aria-label="${tr('Taktik', 'Tactics')}">
+         <header class="tp-head"><div><h3>${tr('Taktik', 'Tactics')}</h3><small>${tr('Das Spiel steht. Befehle gelten, bis du sie änderst.', 'The match is paused. Orders stay until you change them.')}</small></div>
+-          ${button('✕', { kind: 'ghost icon', action: 'close', 'aria-label': tr('Weiter', 'Resume') })}</header>
++          ${button(sign('cross', '✕'), { kind: 'ghost icon', action: 'close', 'aria-label': tr('Weiter', 'Resume') })}</header>
+         <div class="tp-body"><div class="tp-board m-board"><span class="tray" aria-hidden="true"></span></div><div class="tp-controls"></div></div>
+         <footer><button data-action="reset">${tr('Alles zurück auf den Grundstil', 'Back to the base style')}</button><button class="primary" data-action="close">${tr('Weiter', 'Resume')}${kbd('Enter')}</button></footer>
+       </div>`;
+diff --git a/src/ui/SubPanel.js b/src/ui/SubPanel.js
+index 607b5dd..77c313f 100644
+--- a/src/ui/SubPanel.js
++++ b/src/ui/SubPanel.js
+@@ -7,7 +7,7 @@ import { footLabel, HABIT_INFO, habitsOf } from '../sim/habits.js';
+ import { trickLine } from '../sim/tricks.js';
+ import { planSubs, plannedSubs, requestSub, subsLeft, windowsLeft } from '../sim/squad.js';
+ import { benchAdvice, outAdvice } from '../sim/subadvice.js';
+-import { esc, kbd } from './ds.js';
++import { esc, kbd, sign } from './ds.js';
+ 
+ const hex = (n) => (typeof n === 'number' ? `#${n.toString(16).padStart(6, '0')}` : '#2f6f3a');
+ const bar = (v) => `<span class="sub-stamina" style="--v:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></span>`;
+@@ -255,13 +255,13 @@ export class SubPanel {
+       : tr('Beliebig oft wechseln · raus ist raus', 'Unlimited substitutions · once off, stays off');
+     const swapOutRole = outs.find((p) => p.id === this.outId)?.role ?? null;
+     const row = (p, kind, selected, tag = 'button') => {
+-      const knock = p.knock ? ` <em class="sub-knock">✚ ${esc(MATCH_INJURIES[p.knock.kind]?.label ?? '')}</em>` : '';
++      const knock = p.knock ? ` <em class="sub-knock">${sign('medic', '✚')} ${esc(MATCH_INJURIES[p.knock.kind]?.label ?? '')}</em>` : '';
+       const role = POSITIONS[kind === 'out' ? p.role : p.position] ?? '';
+       const prof = [footLabel(p), ...profilesOf(p).map((id) => PROFILES[id].label), ...habitsOf(p).map((id) => HABIT_INFO[id].label), trickLine(p)].filter(Boolean).join(' · ');
+       // Positionsfremd: draußen gilt die aktuelle Rolle, auf der Bank die Rolle des Ausgewählten.
+       const target = kind === 'out' ? p.role : swapOutRole;
+       const info = kind === 'out' ? p.oop : target ? oopInfo(p, target, p.posFam?.[target] ?? 0) : null;
+-      const oop = info ? `<small class="sub-oop" title="${esc(oopText(info))}">⚠ ${esc(oopText(info))}</small>` : '';
++      const oop = info ? `<small class="sub-oop" title="${esc(oopText(info))}">${sign('warn', '⚠')} ${esc(oopText(info))}</small>` : '';
+       const tips = (kind === 'out' ? this.outTips : this.inTips)?.get(p.id) ?? [];
+       const tip = tips.length ? `<small class="sub-tip ${kind}">${kind === 'in' ? tr('Passt jetzt', 'Good call now') : tr('Raus?', 'Take off?')}: ${esc(tips.join(', '))}</small>` : '';
+       // Als Spielerkarte: Kopf in Vereinsfarbe, Name, Position, Kraftbalken; gewählt = Stempel.
+@@ -275,7 +275,7 @@ export class SubPanel {
+     const noWindow = win <= 0 && m.phase !== 'halftime';
+     const blocked = left <= 0 ? tr('Alle Wechsel aufgebraucht.', 'All substitutions used.') : noWindow ? tr('Alle Wechselgelegenheiten aufgebraucht – nur noch in der Halbzeit.', 'All substitution windows used – only at half-time now.') : !ins.length && !this.queue.length ? tr('Keiner mehr auf der Bank, der rein kann.', 'Nobody left on the bench who can come on.') : '';
+     const byId = (id) => m.players.find((p) => p.id === id) ?? m.bench[this.team].find((p) => p.id === id);
+-    const queueHtml = this.queue.length ? `<ul class="sub-queue" aria-live="polite">${this.queue.map((q, i) => `<li>⇄ <b>${esc(byId(q.outId)?.name ?? '')}</b> ${tr('raus', 'off')} · <b>${esc(byId(q.inId)?.name ?? '')}</b> ${tr('rein', 'on')} <button class="linkish" data-action="unqueue" data-value="${i}" aria-label="${tr('Entfernen', 'Remove')}">✕</button></li>`).join('')}</ul>` : '';
++    const queueHtml = this.queue.length ? `<ul class="sub-queue" aria-live="polite">${this.queue.map((q, i) => `<li>${sign('swap', '⇄')} <b>${esc(byId(q.outId)?.name ?? '')}</b> ${tr('raus', 'off')} · <b>${esc(byId(q.inId)?.name ?? '')}</b> ${tr('rein', 'on')} <button class="linkish" data-action="unqueue" data-value="${i}" aria-label="${tr('Entfernen', 'Remove')}">${sign('cross', '✕')}</button></li>`).join('')}</ul>` : '';
+     // Wer auf dem Platz steht, an seiner Position (ROADMAP 2): Die Marken ziehen und tippen sich wie die Karten der Bank.
+     const field = m.players.filter((p) => p.team === this.team && p.formationEntry);
+     const token = (p) => {
+@@ -286,7 +286,7 @@ export class SubPanel {
+       const act = free ? `data-action="out" data-value="${p.id}" aria-pressed="${p.id === this.outId}"` : 'disabled';
+       const cls = [p.id === this.outId && 'active', this.col === 'out' && 'col', free && tips && 'tip', !free && 'gone'].filter(Boolean).join(' ');
+       const label = `${p.name}, ${POSITIONS[p.role] ?? ''}, ${tr('Kraft', 'energy')} ${Math.round(p.stamina * 100)} %`;
+-      return `<button class="sub-token sub-card ${cls}" ${act} style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%" aria-label="${esc(label)}"><span class="lp-shirt">${p.knock || p.mustLeave ? '✚' : p.shirtNo ?? ''}</span><span class="lp-name">${esc(q ? `⇄ ${lastName(byId(q.inId))}` : lastName(p))}</span>${bar(p.stamina)}</button>`;
++      return `<button class="sub-token sub-card ${cls}" ${act} style="--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%" aria-label="${esc(label)}"><span class="lp-shirt">${p.knock || p.mustLeave ? sign('medic', '✚') : p.shirtNo ?? ''}</span><span class="lp-name">${q ? `${sign('swap', '⇄')} ${esc(lastName(byId(q.inId)))}` : esc(lastName(p))}</span>${bar(p.stamina)}</button>`;
+     };
+     const canAdd = !!(this.outId && this.inId) && this.room() > 1;
+     const total = this.queue.length + (this.outId && this.inId && this.room() > 0 ? 1 : 0);
+@@ -294,13 +294,13 @@ export class SubPanel {
+     this.root.innerHTML = `
+       <div class="sub-panel" role="dialog" aria-label="${tr('Auswechseln', 'Substitution')}">
+         <header><h3>${tr('Auswechseln', 'Substitution')}</h3><small>${ruleText}</small></header>
+-        ${hurt.map((p) => `<p class="sub-hurt">✚ ${tr(`${esc(p.name)} ist verletzt und geht beim nächsten Stopp runter.`, `${esc(p.name)} is injured and comes off at the next stoppage.`)}</p>`).join('')}
++        ${hurt.map((p) => `<p class="sub-hurt">${sign('medic', '✚')} ${tr(`${esc(p.name)} ist verletzt und geht beim nächsten Stopp runter.`, `${esc(p.name)} is injured and comes off at the next stoppage.`)}</p>`).join('')}
+         ${blocked ? `<p class="sub-blocked">${blocked}</p>` : `
+         <div class="sub-cols">
+           <div><h4>${tr('Raus', 'Off')}</h4><div class="sub-pitch"><i class="lp-mid"></i>${field.map(token).join('')}</div>${swapOut ? row(swapOut, 'out', true, 'div') : ''}</div>
+           <div><h4>${tr('Rein', 'On')}</h4>${ins.map((p) => row(p, 'in', p.id === this.inId)).join('')}</div>
+         </div>
+-        ${swap ? `<p class="sub-swap" aria-live="polite">⇄ <b>${esc(swap.out.name)}</b> ${tr('raus', 'off')} · <b>${esc(swap.in.name)}</b> ${tr('rein', 'on')}</p>` : ''}`}
++        ${swap ? `<p class="sub-swap" aria-live="polite">${sign('swap', '⇄')} <b>${esc(swap.out.name)}</b> ${tr('raus', 'off')} · <b>${esc(swap.in.name)}</b> ${tr('rein', 'on')}</p>` : ''}`}
+         ${queueHtml}
+         <footer>
+           ${blocked ? '' : `<button class="primary" data-action="confirm" data-testid="sub-confirm" ${total ? '' : 'disabled'}>${total > 1 ? tr(`${total} Wechsel`, `${total} substitutions`) : tr('Wechseln', 'Substitute')}${kbd('Enter')}</button><button data-action="add" data-testid="sub-add" ${canAdd ? '' : 'disabled'}>${tr('+ Weiterer Wechsel', '+ Another change')}${kbd(tr('Leertaste', 'Space'))}</button><button data-action="auto">${tr('Automatisch: der Müdeste', 'Automatic: the most tired')}</button>`}
+diff --git a/src/ui/clubhouse/club.js b/src/ui/clubhouse/club.js
+index 6bb65e6..6f5d3b3 100644
+--- a/src/ui/clubhouse/club.js
++++ b/src/ui/clubhouse/club.js
+@@ -7,7 +7,7 @@ import { museum } from '../../career/museum.js';
+ import { achievementList } from '../../career/achievements.js';
+ import { clubLife, FEE_NAMES, neighborText } from '../../career/clublife.js';
+ import { reviewHTML } from '../review.js';
+-import { button, esc, tabs as uiTabs } from '../ds.js';
++import { button, esc, okSign, sign, tabs as uiTabs } from '../ds.js';
+ import { teamPhoto } from '../ClubScene.js';
+ import { CREST_BAND_TEXTS, CREST_COLORS, CREST_DIVISION_GROUPS, CREST_DIVISIONS, CREST_OVERLAYS, CREST_SHAPES, CREST_SYMBOL_GROUPS, CREST_SYMBOLS, crestExtras, crestOf, crestSVG, defaultCrest, THIRD_COLOR_DIVISIONS } from '../crest.js';
+ import { awayKitOf, clubById, humanClub, KIT_COLLARS, KIT_COLORS, KIT_PATTERNS, KIT_SLEEVES, kitEditable, updateCrest, setFounded, clampFounded, foundedRange, playerOf, table } from '../../career/career.js';
+@@ -136,7 +136,7 @@ export const clubScreens = {
+       };
+       return `<div class="priv-kind"><p class="t-cap">${kindLabel(kind)}: <b>${goodName(kind, cur)}</b>${GOODS[kind].tiers[cur].upkeep ? ` <small>(${tr('Unterhalt', 'upkeep')} ${euro(GOODS[kind].tiers[cur].upkeep)} ${tr('je Saison', 'per season')})</small>` : ''}</p><div class="ui-row priv-row">${opts.map(btn).join('')}</div></div>`;
+     };
+-    const lux = Object.keys(LUX).map((id) => (p.lux.includes(id) ? button(`${luxName(id)} ✓ · ${tr('verkaufen', 'sell')} +${euro(LUX[id].price / 2)}`, { kind: 'ghost', action: 'privLuxSell', value: id }) : button(`${luxName(id)} · ${euro(LUX[id].price)}`, { kind: 'ghost', action: 'privLux', value: id, disabled: minus || p.wallet < LUX[id].price, 'data-testid': `priv-lux-${id}` }))).join('');
++    const lux = Object.keys(LUX).map((id) => (p.lux.includes(id) ? button(`${luxName(id)} ${sign('check', '✓')} · ${tr('verkaufen', 'sell')} +${euro(LUX[id].price / 2)}`, { kind: 'ghost', action: 'privLuxSell', value: id }) : button(`${luxName(id)} · ${euro(LUX[id].price)}`, { kind: 'ghost', action: 'privLux', value: id, disabled: minus || p.wallet < LUX[id].price, 'data-testid': `priv-lux-${id}` }))).join('');
+     const don = donateAmount(c);
+     const partnerLine = k.relation !== 'single' && k.partnerName ? `<p class="t-2">${tr('An deiner Seite', 'By your side')}: <b>${esc(k.partnerName)}</b> <span class="ui-row priv-inline">${button(tr('Partnerin', 'Female partner'), { kind: k.partnerSex === 'm' ? 'ghost' : 'primary', action: 'privPartner', value: 'w' })}${button(tr('Partner', 'Male partner'), { kind: k.partnerSex === 'm' ? 'primary' : 'ghost', action: 'privPartner', value: 'm' })}</span></p>` : '';
+     return `<div class="me-card priv-card" data-testid="privat"><h4>${tr('Privat', 'Private life')}</h4>
+@@ -148,7 +148,7 @@ export const clubScreens = {
+       <p class="t-2">${tr('Auftreten', 'Appearance')}: <b>${a.glanz}</b> <small>(${tr('üblich in dieser Liga', 'usual in this league')}: ${a.expect}–${a.expect + 2})</small> – ${auftretenText(c)}</p>
+       ${partnerLine}
+       ${tierRow('home')}${tierRow('car')}${tierRow('wear')}
+-      <div class="priv-kind"><p class="t-cap">${tr('Luxus', 'Luxury')}</p><div class="ui-row priv-row">${lux}${button(p.tripSeason === c.season ? tr('Fernreise ✓ (diese Saison)', 'Long-haul trip ✓ (this season)') : `${tr('Fernreise mit der Familie', 'Long-haul trip with the family')} · ${euro(TRIP.price)}`, { kind: 'ghost', action: 'privTrip', disabled: !tripOpen(c), 'data-testid': 'priv-trip' })}</div></div>
++      <div class="priv-kind"><p class="t-cap">${tr('Luxus', 'Luxury')}</p><div class="ui-row priv-row">${lux}${button(p.tripSeason === c.season ? `${tr('Fernreise', 'Long-haul trip')} ${sign('check', '✓')} ${tr('(diese Saison)', '(this season)')}` : `${tr('Fernreise mit der Familie', 'Long-haul trip with the family')} · ${euro(TRIP.price)}`, { kind: 'ghost', action: 'privTrip', disabled: !tripOpen(c), 'data-testid': 'priv-trip' })}</div></div>
+       <div class="priv-kind"><p class="t-cap">${tr('Zurückgeben', 'Giving back')}${p.donated ? ` · ${tr('bisher gespendet', 'donated so far')} ${euro(p.donated)}` : ''}</p><div class="ui-row priv-row">${button(don ? `${tr('An die Vereinskasse spenden', 'Donate to the club')} · ${euro(don)}` : tr('An die Vereinskasse spenden', 'Donate to the club'), { action: 'privDonate', disabled: !don, 'data-testid': 'priv-donate' })}</div></div>
+       <div class="priv-kind"><p class="t-cap">${LIFEPATHS.on ? tr('Schwere Ereignisse im ganzen Verein (Krankheit, Trennung, Todesfall)', 'Heavy events for the whole club (illness, separation, death)') : tr('Schwere Ereignisse (Trennung, Trauerfall)', 'Heavy events (separation, bereavement)')}</p><div class="ui-row priv-row">${button(tr('Können vorkommen', 'May occur'), { kind: p.heavy ? 'primary' : 'ghost', action: 'privHeavy', value: 1 })}${button(tr('Aus', 'Off'), { kind: p.heavy ? 'ghost' : 'primary', action: 'privHeavy', value: 0, 'data-testid': 'priv-heavy-off' })}</div></div>
+       <p class="empty">${tr('Dein Geld, nicht das des Vereins. Was du kaufst, wirkt: Ein Zuhause entspannt die Familie, ein Auto spart Kraft, und dein Auftreten sollte zur Liga passen – zu dick aufgetragen stört die Kabine, zu schlicht im Profifußball den Vorstand.', 'Your money, not the club\'s. What you buy has an effect: a home relaxes the family, a car saves energy, and your appearance should fit the league – too flashy bothers the dressing room, too plain in professional football bothers the board.')}</p>
+@@ -606,7 +606,7 @@ export const clubScreens = {
+     // Profiligen (license.js): Was die Zulassung für die Liga darüber verlangt – rechtzeitig bauen, ein Stadion dauert.
+     const lv = c.level ?? 1;
+     const needs = c.pro && lv >= 7 && lv < maxLevel(c) ? licenseNeeds(c, Math.max(9, lv + 1)) : [];
+-    const lic = needs.length ? `<div class="license" data-testid="license"><p class="t-2"><b>${tr(`Zulassung ${leagueTitle(c, Math.max(9, lv + 1))}`, `Licence ${leagueTitle(c, Math.max(9, lv + 1))}`)}</b> – ${tr('wird am Saisonende geprüft', 'checked at the end of the season')}</p><ul class="plain">${needs.map((x) => `<li>${x.ok ? '✓' : '✗'} ${x.label}</li>`).join('')}</ul></div>` : '';
++    const lic = needs.length ? `<div class="license" data-testid="license"><p class="t-2"><b>${tr(`Zulassung ${leagueTitle(c, Math.max(9, lv + 1))}`, `Licence ${leagueTitle(c, Math.max(9, lv + 1))}`)}</b> – ${tr('wird am Saisonende geprüft', 'checked at the end of the season')}</p><ul class="plain">${needs.map((x) => `<li>${okSign(x.ok)} ${x.label}</li>`).join('')}</ul></div>` : '';
+     return `<div class="facilities"><h4>${tr('Vereinsheim und Anlage ausbauen', 'Upgrade clubhouse and grounds')} <small>${tr('Kasse', 'Kitty')}: ${euro(c.cash)}</small></h4>
+       ${lic}${f.note ? `<p class="reply ok">${f.note}</p>` : ''}${groups}</div>`;
+   },
+@@ -647,9 +647,9 @@ export const clubScreens = {
+     const trophies = mu.trophies.length
+       ? `<ul class="vitrine">${mu.trophies.map((t) => `<li><span class="cup"></span><b>${t.name}</b><small>${tr('Saison', 'Season')} ${t.season}</small></li>`).join('')}</ul>`
+       : empty(tr('Die Vitrine ist noch leer. Der Staublappen liegt bereit.', 'The trophy cabinet is still empty. The duster is ready.'));
+-    const awards = mu.awards.length ? `<ul class="plain">${mu.awards.map((a) => `<li>★ ${a.name} – ${a.kind === 'season' ? tr('Spieler der Saison', 'Player of the Season') : tr('Spieler des Monats', 'Player of the Month')} (S${a.season})</li>`).join('')}</ul>` : empty(tr('Noch keine Auszeichnung vom Kreisblatt.', 'No District Gazette award yet.'));
++    const awards = mu.awards.length ? `<ul class="plain">${mu.awards.map((a) => `<li>${sign('star', '★')} ${a.name} – ${a.kind === 'season' ? tr('Spieler der Saison', 'Player of the Season') : tr('Spieler des Monats', 'Player of the Month')} (S${a.season})</li>`).join('')}</ul>` : empty(tr('Noch keine Auszeichnung vom Kreisblatt.', 'No District Gazette award yet.'));
+     const coachList = (c.coachAwards ?? []).filter((a) => a.human); // Trainer des Monats / der Saison (coachawards.js)
+-    const coachAwards = coachList.length ? `<ul class="plain">${coachList.map((a) => `<li>★ ${a.name} – ${a.kind === 'season' ? tr('Trainer der Saison', 'Manager of the Season') : tr('Trainer des Monats', 'Manager of the Month')} (S${a.season})</li>`).join('')}</ul>` : '';
++    const coachAwards = coachList.length ? `<ul class="plain">${coachList.map((a) => `<li>${sign('star', '★')} ${a.name} – ${a.kind === 'season' ? tr('Trainer der Saison', 'Manager of the Season') : tr('Trainer des Monats', 'Manager of the Month')} (S${a.season})</li>`).join('')}</ul>` : '';
+     const records = mu.records.length ? `<ul class="plain">${mu.records.map((r) => `<li><b>${r.label}:</b> ${r.text}</li>`).join('')}</ul>` : empty(tr('Rekorde entstehen mit der Zeit.', 'Records come with time.'));
+     const legends = mu.legends.length ? `<ol class="plain">${mu.legends.map((l) => `<li><span>${l.name}${l.active ? '' : ` <small>(${tr('ehemalig', 'former')})</small>`}</span><b>${l.goals} ${plural(l.goals, 'Tor', 'Tore', 'goal', 'goals')} · ${l.apps} ${plural(l.apps, 'Spiel', 'Spiele', 'app', 'apps')}</b></li>`).join('')}</ol>` : empty(tr('Noch keine Legenden.', 'No legends yet.'));
+     // Vereinslegenden (legends.js): verabschiedete Ehemalige mit ihrer Ehrung.
+@@ -659,7 +659,7 @@ export const clubScreens = {
+     const kits = `<div class="archive">${mu.kits.map((k) => `<figure><span class="kit-mini" style="background:url(${kitPreviewURL(k.kit)}) center/100% 100%"></span><figcaption>S${k.season}${k.now ? tr(' (aktuell)', ' (current)') : ''}</figcaption></figure>`).join('')}</div>`;
+     const crests = mu.crests.length ? `<div class="archive">${mu.crests.map((k) => `<figure>${crestSVG(k.crest, { size: 40, short: club.short, year: crestExtras(c).year })}<figcaption>S${k.season}${k.now ? tr(' (aktuell)', ' (current)') : ''}</figcaption></figure>`).join('')}</div>` : '';
+     const ach = achievementList(c);
+-    const achievements = `<p class="ach-count">${ach.count} / ${ach.total}</p><ul class="achievements" data-testid="achievements">${ach.list.map((a) => `<li class="${a.got ? 'got' : 'open'}"><b>${a.got ? '★' : '☆'} ${esc(a.name)}</b><small>${esc(a.text)}${a.got ? ` · ${a.got.year}` : ''}</small></li>`).join('')}</ul>`;
++    const achievements = `<p class="ach-count">${ach.count} / ${ach.total}</p><ul class="achievements" data-testid="achievements">${ach.list.map((a) => `<li class="${a.got ? 'got' : 'open'}"><b>${a.got ? sign('star', '★') : sign('starOpen', '☆')} ${esc(a.name)}</b><small>${esc(a.text)}${a.got ? ` · ${a.got.year}` : ''}</small></li>`).join('')}</ul>`;
+     return `<div class="museum">
+       <section><h4>${tr('Vitrine', 'Trophy cabinet')}</h4>${trophies}</section>
+       <section><h4>${tr('Erfolge', 'Achievements')}</h4>${achievements}</section>
+@@ -718,7 +718,7 @@ export const clubScreens = {
+             return `<li class="sponsor"><b>${s.name}</b> <small>${SLOTS[s.slot]}${s.seasons ? tr(` · ${s.seasons + 1}. Saison zusammen`, ` · season ${s.seasons + 1} together`) : ''}${tags ? ` · ${tags}` : ''}</small><br>
+               <small>${tr('Vertrag', 'Contract')}: ${term > 1 ? tr(`Saison ${term - left + 1} von ${term}`, `season ${term - left + 1} of ${term}`) : tr('läuft bis Saisonende', 'runs to the end of the season')}</small><br>
+               ${euro(s.weekly)}${tr('/Spieltag', '/matchday')}${s.pause > 0 ? tr(` <em>(setzt ${s.pause} Wochen aus)</em>`, ` <em>(pausing for ${s.pause} weeks)</em>`) : s.owed ? tr(` <em>(schuldet ${euro(s.owed)})</em>`, ` <em>(owes ${euro(s.owed)})</em>`) : ''}
+-              <div class="goal"><small>${tr('Saisonziel', 'Season goal')}: ${goalText(s.goal)} · ${tr('Bonus', 'bonus')} ${euro(s.bonus)} · ${g.text}${g.ok ? ' ✓' : ''}</small>
++              <div class="goal"><small>${tr('Saisonziel', 'Season goal')}: ${goalText(s.goal)} · ${tr('Bonus', 'bonus')} ${euro(s.bonus)} · ${g.text}${g.ok ? ` ${sign('check', '✓')}` : ''}</small>
+                 <span class="meter"><i class="${g.ok ? 'ok' : ''}" style="width:${g.pct}%"></i></span></div>
+               ${wish ? `<div class="wish"><small>${tr('Wunsch', 'Wish')}: ${wishLabel(wish)}</small> ${wishState}</div>` : ''}
+               <span class="rel"><i style="width:${s.rel ?? 50}%"></i></span><small>${bossOf(s)} ${tr('ist', 'is')} ${relLabel(s.rel ?? 50)} (${s.rel ?? 50}/100)</small>
+@@ -744,7 +744,7 @@ export const clubScreens = {
+       ${shareChooser(c)}
+       ${this.outfitterBlock()}
+       <div class="cash-grid">
+-        <section><h4>${tr('Sponsoren', 'Sponsors')}</h4><ul class="plain">${active}</ul>
++        <section><h4>${sign('contract')}${tr('Sponsoren', 'Sponsors')}</h4><ul class="plain">${active}</ul>
+           ${c.sponsorNote ? `<p class="reply ok">${c.sponsorNote}</p>` : ''}${talkAt != null ? this.sponsorTalk(talkAt) : offers ? `<h4>${c.round === 0 ? tr('Angebote für diese Saison', 'Offers for this season') : tr('Interessenten', 'Interested firms')}</h4><div class="rumors">${offers}</div>` : c.round === 0 || MEET.on ? '' : `<p class="empty">${tr('Neue Angebote gibt es vor der nächsten Saison.', 'New offers come before next season.')}</p>`}${talkAt != null ? '' : this.meetBlock()}</section>
+         <section><h4>${tr('Sünderkartei', 'Hall of shame')}</h4><ol class="plain">${sinners || `<li><em>${tr('alle brav', 'all well behaved')}</em></li>`}</ol>
+           <details class="fac-group cash-fold"><summary><h4 class="sub">${tr('Strafenkatalog', 'Fines list')}</h4></summary><ul class="plain fines">${FINES.map((f) => `<li>${f.strict && spielberichtStreng(c) ? f.strict : f.label} <b>${euro(f.amount)}</b></li>`).join('')}</ul></details></section>
+diff --git a/src/ui/clubhouse/desk.js b/src/ui/clubhouse/desk.js
+index b6bec19..49a4c55 100644
+--- a/src/ui/clubhouse/desk.js
++++ b/src/ui/clubhouse/desk.js
+@@ -8,7 +8,7 @@ import { DESK, desk, deskOn, eveningsLeft, openItems, optionsOf, settle } from '
+ import { AREAS, MATTERS } from '../../career/deskmatters.js';
+ import { FEE_NAMES, feeDelta } from '../../career/clublife.js';
+ import { canSeat, GUESTS, guestsFor, seat, standOf } from '../../career/stand.js';
+-import { button, chip, esc, segmented } from '../ds.js';
++import { button, chip, esc, segmented, sign } from '../ds.js';
+ import { effectChips } from '../../career/consequences.js';
+ import { euro } from './shared.js';
+ 
+@@ -53,7 +53,7 @@ export const deskScreens = {
+       if (!m) return '';
+       const body = it.choice === null
+         ? `<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, o.cost ? `${tr('kostet', 'costs')} ${euro(o.cost)}` : '', 'deskPick', `${i}:${o.i}`, { off: o.off || !left })).join('')}</div>`
+-        : `<p class="reply ok">➜ ${m.options[it.choice].label}: ${esc(it.text)}</p>${effectChips(it.effects)}`;
++        : `<p class="reply ok">${sign('arrow', '➜')} ${m.options[it.choice].label}: ${esc(it.text)}</p>${effectChips(it.effects)}`;
+       return `<article class="matter" style="--c:${AREA_COLOR[m.area]}" data-testid="matter"><header>${chip(AREAS[m.area], { color: AREA_COLOR[m.area] })}<h5>${m.title}</h5></header><p>${esc(m.text(c, it.ctx))}</p>${body}</article>`;
+     }).join('');
+     const open = openItems(c).length;
+diff --git a/src/ui/clubhouse/home.js b/src/ui/clubhouse/home.js
+index f410fdb..e406154 100644
+--- a/src/ui/clubhouse/home.js
++++ b/src/ui/clubhouse/home.js
+@@ -7,7 +7,7 @@ import { effectChips } from '../../career/consequences.js';
+ import { seasonReview } from '../../career/review.js';
+ import { reviewHTML } from '../review.js';
+ import { goalName } from '../../career/board.js';
+-import { button, esc, icon } from '../ds.js';
++import { button, esc, icon, okSign, sign } from '../ds.js';
+ import { clubScene } from '../ClubScene.js';
+ import { phone } from '../world.js';
+ import { adviceMode, homeView, wallView } from '../prefs.js';
+@@ -48,6 +48,9 @@ import { coachAway, coachMode, energyLabel, isPresident, patienceLabel, standInN
+ import { PITCHES } from '../../sim/pitch.js';
+ import { FIT_LOW, fitnessOf, fitnessPct } from '../../career/fitness.js';
+ 
++// Symbol zum Wetter am Spieltag (career/weather.js)
++const WEATHER_SIGN = { sonne: 'sun', hitze: 'sun', regen: 'rain', wind: 'wind', nebel: 'fog', frost: 'snow', schnee: 'snow' };
++
+ // Zusagen, die nicht fit sind: eine echte Entscheidung (spielen lassen oder schonen?).
+ function unfitNote(c, club) {
+   const low = club.squad.filter((idx) => c.week.availability[idx] !== 'no' && fitnessOf(c, idx) < FIT_LOW);
+@@ -135,7 +138,7 @@ export const homeScreens = {
+     const ev = c.week?.event;
+     const pending = ev && ev.choice === null && !this.results;
+     const side = `
+-      <div class="ui-card"><p class="t-cap">${tr('Letzte Ergebnisse', 'Recent results')}</p>${last}</div>
++      <div class="ui-card"><p class="t-cap">${sign('form')}${tr('Letzte Ergebnisse', 'Recent results')}</p>${last}</div>
+       ${pending ? `<button class="ui-card tap notify hub-pending" data-action="tab" data-value="chat"><p class="t-cap">${icon('phone', 16)} ${tr('Handy', 'Phone')}</p><p class="t-body">${tr('In der Gruppe wartet eine Entscheidung auf dich.', 'A decision is waiting for you in the group chat.')}</p></button>` : ''}
+       ${over || this.results ? '' : this.transferCard()}
+       ${over || this.results ? '' : this.qualiAside()}
+@@ -154,7 +157,7 @@ export const homeScreens = {
+     const w = n.window;
+     const state = w.open ? tr('Wechselfrist offen', 'Transfer window open') : w.next ? tr(`Frist in ${w.next.weeks} Wo.`, `Window in ${w.next.weeks} wk`) : tr('Frist zu', 'Window closed');
+     const bits = [state, `${n.rumors} ${tr(n.rumors === 1 ? 'Gerücht' : 'Gerüchte', n.rumors === 1 ? 'rumour' : 'rumours')}`, ...(n.offers ? [`${n.offers} ${tr(n.offers === 1 ? 'Angebot' : 'Angebote', n.offers === 1 ? 'offer' : 'offers')}`] : [])];
+-    return `<button class="ui-card tap${n.fresh ? ' notify' : ''} hub-transfers" data-action="tab" data-value="transfers" data-testid="hub-transfers"><p class="t-cap">${tr('Transfermarkt', 'Transfer market')}${n.fresh ? ` <b class="ui-badge">${n.fresh}</b>` : ''}</p><p class="t-body">${bits.join(' · ')}</p></button>`;
++    return `<button class="ui-card tap${n.fresh ? ' notify' : ''} hub-transfers" data-action="tab" data-value="transfers" data-testid="hub-transfers"><p class="t-cap">${sign('transfer')}${tr('Transfermarkt', 'Transfer market')}${n.fresh ? ` <b class="ui-badge">${n.fresh}</b>` : ''}</p><p class="t-body">${bits.join(' · ')}</p></button>`;
+   },
+ 
+   nextMatch() {
+@@ -208,8 +211,8 @@ export const homeScreens = {
+         <p class="t-body hub-opp">${home ? tr('Heimspiel', 'Home') : tr('Auswärts', 'Away')} ${tr('gegen', 'against')} <b>${opp.name}</b>${isRival(c, opp.id) ? ` <b class="rival-tag" data-testid="rival-tag">${rivalLabel(rivalPoints(c, opp.id))}</b>` : ''}</p>
+         <p class="t-2">${venue.name} · ${venue.surface.name} · ${venue.format} ${tr('gegen', 'v')} ${venue.format}</p>
+         <p class="t-2 kit-line">${kitLine(hc, ac, home)}</p>
+-        <p class="t-2 weather">${weatherLine(c.week?.weather)}</p>
+-        ${refereeLine(c) ? `<p class="t-2 ref-line" data-testid="ref-line">${refereeLine(c)}</p>` : ''}
++        <p class="t-2 weather">${w.weather ? sign(WEATHER_SIGN[w.weather.id]) : ''}${weatherLine(c.week?.weather)}</p>
++        ${refereeLine(c) ? `<p class="t-2 ref-line" data-testid="ref-line">${sign('whistle')}${refereeLine(c)}</p>` : ''}
+         <div class="ui-chips hub-facts">
+           <span class="ui-chip" style="--c:#5cc46a" title="${tr('Zusagen', 'in')}">${count('yes')} ${tr('Zusagen', 'in')}</span>
+           ${count('late') && !spielberichtStreng(c) ? `<span class="ui-chip" style="--c:#e0b020">${count('late')} ${tr('später', 'late')}</span>` : ''}
+@@ -248,7 +251,7 @@ export const homeScreens = {
+     // Gegenmittel in den Spielplan übernehmen (patterns.js: nur wo es gemessen hilft).
+     const ctr = r.pattern?.counter;
+     const has = ctr && humanClub(c).tactic?.orders?.[ctr.group] === ctr.value;
+-    const counter = ctr ? (has ? `<p class="t-2">✓ ${tr('Gegenmittel im Spielplan', 'Counter in the game plan')}: <b>${esc(orderLabel(ctr.group, ctr.value))}</b></p>` : button(tr(`Gegenmittel übernehmen: ${orderLabel(ctr.group, ctr.value)}`, `Use the counter: ${orderLabel(ctr.group, ctr.value)}`), { action: 'oppCounter', value: `${ctr.group}:${ctr.value}` })) : '';
++    const counter = ctr ? (has ? `<p class="t-2">${sign('check', '✓')} ${tr('Gegenmittel im Spielplan', 'Counter in the game plan')}: <b>${esc(orderLabel(ctr.group, ctr.value))}</b></p>` : button(tr(`Gegenmittel übernehmen: ${orderLabel(ctr.group, ctr.value)}`, `Use the counter: ${orderLabel(ctr.group, ctr.value)}`), { action: 'oppCounter', value: `${ctr.group}:${ctr.value}` })) : '';
+     const watch = canWatch(c, opp) ? button(tr('Gegner beobachten (1 Aktion)', 'Watch the opponent (1 action)'), { action: 'oppWatch', value: opp.id }) : '';
+     return `<details class="opp-check" data-testid="opp-check"${this.oppNote ? ' open' : ''}><summary>${tr('Gegner-Check', 'Opponent check')} <small>${'●'.repeat(r.level)}${'○'.repeat(3 - r.level)}</small></summary>
+       <div class="ui-chips">${tr('Form', 'Form')}: ${form}</div>
+@@ -265,7 +268,7 @@ export const homeScreens = {
+     const hint = weekAdvice(c, mode);
+     if (!fu && !hint) return '';
+     const taken = adviceTaken(c, hint);
+-    const act = hint ? (taken ? `<p class="t-2">✓ ${tr('Im Spielplan', 'In the game plan')}: <b>${esc(orderLabel(hint.action.group, hint.action.value))}</b></p>` : button(tr(`Übernehmen: ${orderLabel(hint.action.group, hint.action.value)}`, `Take it: ${orderLabel(hint.action.group, hint.action.value)}`), { action: 'adviceApply', value: hint.action.key })) : '';
++    const act = hint ? (taken ? `<p class="t-2">${sign('check', '✓')} ${tr('Im Spielplan', 'In the game plan')}: <b>${esc(orderLabel(hint.action.group, hint.action.value))}</b></p>` : button(tr(`Übernehmen: ${orderLabel(hint.action.group, hint.action.value)}`, `Take it: ${orderLabel(hint.action.group, hint.action.value)}`), { action: 'adviceApply', value: hint.action.key })) : '';
+     return `<div class="advice-card" data-testid="advice-card"><p class="label">${tr('Co-Trainer', 'Assistant')}</p>
+       ${fu ? `<p class="t-2" data-testid="advice-follow">${esc(followText(fu))}</p>` : ''}
+       ${hint ? `<p class="t-body">${esc(findingText(hint))} <small>(${esc(evidenceText(hint))})</small></p>${hurtsText(hint) ? `<p class="t-2">${esc(hurtsText(hint))}</p>` : ''}${act}` : ''}</div>`;
+@@ -312,12 +315,12 @@ export const homeScreens = {
+       .map((pos) => `<p class="t-cap">${POS[pos]}</p><div class="natcoach-pick">${all
+         .filter((p) => p.position === pos)
+         .sort((a, b) => b.rating - a.rating)
+-        .map((p) => `<button class="${squad.has(p.poolIndex) ? 'active' : ''}" data-action="natCoachPick" data-value="${p.poolIndex}" title="${esc(p.name)}">${esc(p.name)}${p.own ? ' ★' : ''} <small>${Math.round(p.rating)}</small></button>`)
++        .map((p) => `<button class="${squad.has(p.poolIndex) ? 'active' : ''}" data-action="natCoachPick" data-value="${p.poolIndex}" title="${esc(p.name)}">${esc(p.name)}${p.own ? ` ${sign('star', '★')}` : ''} <small>${Math.round(p.rating)}</small></button>`)
+         .join('')}</div>`)
+       .join('');
+     return `<div class="ui-card" data-testid="natcoach-card"><p class="label">${tr('Nationaltrainer', 'National team')}</p>
+       <p class="t-body">${natCoachLine(c)}${natCoachGoal(c) ? `<br><small>${natCoachGoal(c)}</small>` : ''}</p>
+-      <details class="natcoach-squad"${this.natSquadOpen ? ' open' : ''}><summary>${tr(`Kader (${squad.size} von ${NAT.squad}) – ★ aus deinem Verein`, `Squad (${squad.size} of ${NAT.squad}) – ★ from your club`)}</summary>${rows}
++      <details class="natcoach-squad"${this.natSquadOpen ? ' open' : ''}><summary>${tr(`Kader (${squad.size} von ${NAT.squad}) – ${sign('star', '★')} aus deinem Verein`, `Squad (${squad.size} of ${NAT.squad}) – ${sign('star', '★')} from your club`)}</summary>${rows}
+         <div class="ui-row">${button(tr('Co-Trainer stellt auf', 'Assistant picks'), { kind: 'ghost', action: 'natCoachAuto' })}</div></details>
+       <div class="ui-row">${button(tr('Amt niederlegen', 'Resign'), { kind: 'ghost', action: 'natCoachQuit' })}</div></div>`;
+   },
+@@ -526,7 +529,7 @@ export const homeScreens = {
+     const offers = summerOffers(c);
+     if (!offers.length) return '';
+     const chosen = summerMove(c)?.id;
+-    const list = offers.map((o) => `<button class="successor${chosen === o.id ? ' active' : ''}" data-action="summerMove" data-value="${o.id}" data-testid="summer-offer"><b>${chosen === o.id ? '✓ ' : ''}${o.name}</b><small>${leagueTitle(c, o.level)} · ${tr(`Startkasse ${startCash(o.level).toLocaleString('de-DE')} €`, `starting kitty €${startCash(o.level).toLocaleString('en-GB')}`)}</small></button>`).join('');
++    const list = offers.map((o) => `<button class="successor${chosen === o.id ? ' active' : ''}" data-action="summerMove" data-value="${o.id}" data-testid="summer-offer"><b>${chosen === o.id ? `${sign('check', '✓')} ` : ''}${o.name}</b><small>${leagueTitle(c, o.level)} · ${tr(`Startkasse ${startCash(o.level).toLocaleString('de-DE')} €`, `starting kitty €${startCash(o.level).toLocaleString('en-GB')}`)}</small></button>`).join('');
+     return `<div class="ui-card" data-testid="summer-offers"><p class="label">${tr('Anfragen anderer Vereine', 'Offers from other clubs')}</p>
+       <p class="t-2">${chosen ? tr('Zugesagt: Zur neuen Saison trainierst du dort. Noch einmal tippen, um doch zu bleiben.', 'Accepted: you will manage there from next season. Tap again to stay after all.') : tr('Deine Saison hat sich herumgesprochen. Wechselst du, fangen Kader, Kasse, Anlage und Sponsoren dort neu an; Familie, Auszeichnungen und deine eigene Figur kommen mit.', 'Word of your season has got around. If you move, squad, kitty, grounds and sponsors start afresh there; family, awards and your own player come with you.')}</p>
+       <div class="ui-stack">${list}</div></div>`;
+@@ -539,7 +542,7 @@ export const homeScreens = {
+     const waived = c.flags?.waiveUp === c.season;
+     if (!c.pro || !(up || waived) || level >= maxLevel(c)) return '';
+     const needs = licenseNeeds(c, level + 1);
+-    const list = needs.length ? `<ul class="license">${needs.map((x) => `<li>${x.ok ? '✓' : '✗'} ${x.label}</li>`).join('')}</ul>` : '';
++    const list = needs.length ? `<ul class="license">${needs.map((x) => `<li>${okSign(x.ok)} ${x.label}</li>`).join('')}</ul>` : '';
+     return `<div class="ui-card" data-testid="waive"><p class="label">${tr(`Zulassung ${leagueTitle(c, level + 1)}`, `Licence ${leagueTitle(c, level + 1)}`)}</p>${list}
+       ${button(waived ? tr('Doch aufsteigen', 'Go up after all') : tr('Auf den Aufstieg verzichten', 'Waive promotion'), { kind: 'ghost', action: 'waiveUp', value: waived ? 0 : 1, 'data-testid': 'waive-up' })}
+       <p class="t-2">${waived ? tr('Ihr bleibt in der Liga. Das Geld reicht für ein weiteres Jahr hier.', 'You stay in this league. The money lasts another year here.') : tr('Verzichten kann jeder Verein – meist aus Geldgründen. Dann steigt der Nächste auf.', 'Any club can waive promotion – usually for money reasons. Then the next club goes up.')}</p></div>`;
+@@ -651,10 +654,10 @@ export const homeScreens = {
+     const nview = nt ? eventView(c, nt) : null;
+     const noticeCard = nt
+       ? `<div class="event-card board">
+-          <p class="label">📌 ${tr('Schwarzes Brett im Vereinsheim', 'Clubhouse notice board')}</p>
++          <p class="label">${sign('pin', '📌')} ${tr('Schwarzes Brett im Vereinsheim', 'Clubhouse notice board')}</p>
+           <p>${nview.text}</p>
+           ${nt.choice !== null
+-            ? `<p class="reply ok">➜ ${nview.options[nt.choice] ?? ''}: ${nt.result ?? ''}</p>${effectChips(nt.effects)}`
++            ? `<p class="reply ok">${sign('arrow', '➜')} ${nview.options[nt.choice] ?? ''}: ${nt.result ?? ''}</p>${effectChips(nt.effects)}`
+             : this.results
+               ? ''
+               : `<div class="actions">${nview.options.map((o, i) => `<button ${i === 0 ? 'class="primary"' : ''} data-action="notice" data-value="${i}">${o}</button>`).join('')}</div>`}
+diff --git a/src/ui/clubhouse/office.js b/src/ui/clubhouse/office.js
+index a752679..af2485e 100644
+--- a/src/ui/clubhouse/office.js
++++ b/src/ui/clubhouse/office.js
+@@ -8,12 +8,11 @@ import { humanClub, table } from '../../career/career.js';
+ import { legacy } from '../../career/legacy.js';
+ import { isPresident } from '../../career/personal.js';
+ import { canSetGoal, hiredAge, happyLabel, severance, weeklySalary } from '../../career/president.js';
+-import { esc, meter } from '../ds.js';
++import { esc, meter, stars } from '../ds.js';
+ import { portraitSVG } from '../portrait.js';
+ import { agedLook } from '../../data/origins.js';
+ import { euro } from './shared.js';
+ 
+-const stars = (rep) => '★'.repeat(Math.max(1, Math.round(rep / 20))) + '☆'.repeat(5 - Math.max(1, Math.round(rep / 20)));
+ 
+ export const officeScreens = {
+   // Kurzer Hinweis über Taktik/Aufstellung: wer hier entscheidet.
+@@ -34,7 +33,7 @@ export const officeScreens = {
+           ${portraitSVG(agedLook(h.look, h.age, hiredAge(c), h.seed), { size: 72, shirt: club.kit.shirt, label: h.name })}
+           <div class="cand-info">
+             <h3>${esc(h.name)}</h3>
+-            <p class="t-2">${hiredAge(c)}${tr(' J.', ' yrs')} · ${STYLES[h.style].label} · <span class="stars">${stars(h.reputation)}</span> · <b>${euro(weeklySalary(c))}</b> ${tr('pro Woche', 'a week')}</p>
++            <p class="t-2">${hiredAge(c)}${tr(' J.', ' yrs')} · ${STYLES[h.style].label} · <span class="stars">${stars(Math.max(1, Math.round(h.reputation / 20)))}</span> · <b>${euro(weeklySalary(c))}</b> ${tr('pro Woche', 'a week')}</p>
+             ${meter(h.happy / 100, `${tr('Zufriedenheit', 'Morale')}: ${happyLabel(h.happy)}`)}
+             <p class="t-2">${tr('Versprach', 'Promised')}: ${goalName(c, h.promise)}</p>
+             ${this.confirmFire
+diff --git a/src/ui/clubhouse/phone.js b/src/ui/clubhouse/phone.js
+index e152030..50b0b17 100644
+--- a/src/ui/clubhouse/phone.js
++++ b/src/ui/clubhouse/phone.js
+@@ -2,7 +2,7 @@
+ // Methoden des Vereinsheims (this = Clubhouse), aus Clubhouse.js herausgelöst – Verhalten unverändert.
+ import { tr } from '../../core/i18n.js';
+ import { effectChips } from '../../career/consequences.js';
+-import { button, haptic, icon } from '../ds.js';
++import { button, haptic, icon, sign } from '../ds.js';
+ import { lockScreen, phone } from '../world.js';
+ import { crestExtras, crestOf, crestSVG } from '../crest.js';
+ import { humanClub, nudge } from '../../career/career.js';
+@@ -59,17 +59,17 @@ export const phoneScreens = {
+     const eventCard = !ev || fold === 'hidden'
+       ? ''
+       : fold === 'mini'
+-        ? `<div class="event-card mini"><button class="ev-bar" data-action="eventFold" data-value="open" aria-expanded="false"><span class="label">${label}</span><span>${ev.choice !== null ? `➜ ${view.options[ev.choice] ?? ''}` : view.text}</span></button>${button('×', { kind: 'ghost icon', action: 'eventFold', value: 'hidden', 'aria-label': tr('Ausblenden', 'Hide'), title: tr('Ausblenden', 'Hide') })}</div>`
++        ? `<div class="event-card mini"><button class="ev-bar" data-action="eventFold" data-value="open" aria-expanded="false"><span class="label">${label}</span><span>${ev.choice !== null ? `${sign('arrow', '➜')} ${view.options[ev.choice] ?? ''}` : view.text}</span></button>${button('×', { kind: 'ghost icon', action: 'eventFold', value: 'hidden', 'aria-label': tr('Ausblenden', 'Hide'), title: tr('Ausblenden', 'Hide') })}</div>`
+         : `<div class="event-card">
+           <p class="label">${label}${foldable ? foldBtns : ''}</p>
+           <p>${view.text}</p>
+           ${ev.choice !== null
+-            ? `<p class="reply ok">➜ ${view.options[ev.choice] ?? ''}: ${ev.result ?? ''}</p>${effectChips(ev.effects)}`
++            ? `<p class="reply ok">${sign('arrow', '➜')} ${view.options[ev.choice] ?? ''}: ${ev.result ?? ''}</p>${effectChips(ev.effects)}`
+             : this.results
+               ? ''
+               : `<div class="actions">${view.options.map((o, i) => `<button ${i === 0 ? 'class="primary"' : ''} data-action="event" data-value="${i}">${o}</button>`).join('')}</div>`}
+         </div>`;
+-    const pinChip = foldable && fold === 'hidden' ? button('📌', { kind: 'ghost icon', action: 'eventFold', value: 'mini', 'aria-label': tr('Entscheidung wieder anzeigen', 'Show the decision again'), title: tr('Entscheidung wieder anzeigen', 'Show the decision again') }) : '';
++    const pinChip = foldable && fold === 'hidden' ? button(sign('pin', '📌'), { kind: 'ghost icon', action: 'eventFold', value: 'mini', 'aria-label': tr('Entscheidung wieder anzeigen', 'Show the decision again'), title: tr('Entscheidung wieder anzeigen', 'Show the decision again') }) : '';
+     // UI 3.0 Phase 6: Die Gruppe steckt im Handy (in der Hand des Trainers). Beim ersten Blick
+     // in einer Woche zeigt es den Sperrbildschirm mit den neuesten Nachrichten – danach direkt den Chat.
+     const pending = ev && ev.choice === null && !this.results;
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index b10e94e..2ef1490 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -12,7 +12,7 @@ import { STYLES as PLAY_STYLES, systemsFor } from '../../sim/tactics.js';
+ import { jobFits, styleFit } from '../../sim/fit.js';
+ import { GROUP_LABELS, ORDERS, packLines, SIMPLE, SIMPLE_IDS } from '../../sim/commands.js';
+ import { coachLevel } from '../prefs.js';
+-import { button, esc, haptic, icon, segmented, tabs as uiTabs } from '../ds.js';
++import { button, esc, haptic, icon, segmented, sign, stars, starText, tabs as uiTabs } from '../ds.js';
+ import { LEAGUES, maxLevel } from '../../career/clubs.js';
+ import { contractOf, extendOffer, isPro, releaseCost, yearsLeft } from '../../career/contracts.js';
+ import { natBoostMul } from '../../career/natboost.js';
+@@ -70,7 +70,7 @@ const contractBlock = (c, idx) => {
+       ? `<p class="t-2">${tr('Er ist sauer und will gerade nicht über einen neuen Vertrag reden.', 'He is sulking and will not talk about a new contract right now.')}</p>`
+       : `<p class="t-2">${tr(`Verlängern – er will ${eur(offer.salary)} € im Monat:`, `Extend – he wants €${eur(offer.salary)} a month:`)}</p><div class="ui-row">${[1, 2, 3].map((y) => button(tr(`${y} ${y === 1 ? 'Jahr' : 'Jahre'}`, `${y} ${y === 1 ? 'year' : 'years'}`), { kind: 'ghost', action: 'extendContract', value: `${idx}:${y}` })).join('')}</div>`
+     : '';
+-  return `<div class="contract" data-testid="contract"><p class="t-2"><b>${tr('Vertrag', 'Contract')}</b> ${tr(`bis Saison ${k.until}`, `until season ${k.until}`)} · ${eur(k.salary)} ${tr('€ im Monat', '€ a month')}${left <= 1 ? ` · <b>${tr('läuft aus', 'expiring')}</b>` : ''}</p>${ext}</div>`;
++  return `<div class="contract" data-testid="contract"><p class="t-2">${sign('contract')}<b>${tr('Vertrag', 'Contract')}</b> ${tr(`bis Saison ${k.until}`, `until season ${k.until}`)} · ${eur(k.salary)} ${tr('€ im Monat', '€ a month')}${left <= 1 ? ` · <b>${tr('läuft aus', 'expiring')}</b>` : ''}</p>${ext}</div>`;
+ };
+ // Nationalspieler (nationalteams.js): Land, Einsätze, Tore und der Turnier-Schub auf den Marktwert.
+ const natBlock = (c, idx) => {
+@@ -85,7 +85,7 @@ const bonusChips = (c, idx) => {
+   if (!ids.length) return '';
+   const names = BONUS_NAMES();
+   const desc = BONUS_DESC();
+-  return `<div class="ui-chips">${ids.map((id) => `<span class="ui-chip" title="${desc[id]}">★ ${names[id]}</span>`).join('')}</div>`;
++  return `<div class="ui-chips">${ids.map((id) => `<span class="ui-chip" title="${desc[id]}">${sign('star', '★')} ${names[id]}</span>`).join('')}</div>`;
+ };
+ 
+ export const teamScreens = {
+@@ -111,8 +111,8 @@ export const teamScreens = {
+   sundayChip(idx, withFit = true) {
+     const c = this.career;
+     const r = c.players[idx];
+-    if (isBanned(c, idx)) return `<span class="ui-chip" style="--c:#d9534f" title="${banReason(r.ban.reason)}">${banLabel(c, idx)}</span>`;
+-    if (r.injuryWeeks) return `<span class="ui-chip" style="--c:#d9534f" title="${r.injury?.label ?? tr('verletzt', 'injured')}">${r.injury ? `${r.injury.label} · ${r.injuryWeeks} ${tr('Wo.', 'wks')}` : tr('verletzt', 'injured')}</span>`;
++    if (isBanned(c, idx)) return `<span class="ui-chip" style="--c:#d9534f" title="${banReason(r.ban.reason)}">${sign('card')}${banLabel(c, idx)}</span>`;
++    if (r.injuryWeeks) return `<span class="ui-chip" style="--c:#d9534f" title="${r.injury?.label ?? tr('verletzt', 'injured')}">${sign('medic')}${r.injury ? `${r.injury.label} · ${r.injuryWeeks} ${tr('Wo.', 'wks')}` : tr('verletzt', 'injured')}</span>`;
+     const st = c.week ? STATUS[statusFor(c, c.week.availability[idx])] : null;
+     const color = st && { yes: '#5cc46a', no: '#d9534f', late: '#e0b020', bench: '#e0b020' }[st[1]];
+     return `${st ? `<span class="ui-chip" style="--c:${color}">${st[0]}</span>` : ''}${withFit ? fitChip(c, idx) : ''}`;
+@@ -121,7 +121,7 @@ export const teamScreens = {
+   // Kleine Marker hinter dem Namen: Du, Auszeichnungen, Titel, Form, Launen.
+   nameMarks(idx, p, r) {
+     const c = this.career;
+-    return `${r.awards?.length ? ` <span class="award" title="${r.awards.map(awardLabel).join(' · ')}">★${r.awards.length > 1 ? r.awards.length : ''}</span>` : ''}${isCoach(c, idx) ? ` <span class="me-tag">${tr('Du', 'You')}</span>` : ''}${idx === captainOf(c) ? ` <span class="me-tag captain-tag" title="${tr('Kapitän – trägt die Binde', 'Captain – wears the armband')}">${tr('K', 'C')}</span>` : ''}${idx === viceOf(c) && idx !== captainOf(c) ? ` <span class="me-tag captain-tag vice" title="${tr('Ersatzkapitän – trägt die Binde, wenn der Kapitän fehlt', 'Vice-captain – wears the armband when the captain is missing')}">${tr('EK', 'VC')}</span>` : ''}${p.title ? ` <em>${p.title}</em>` : ''}${formArrow(r.form)}${r.absenceMul > 1.2 ? tr(' <span class="grumpy" title="hat gerade wenig Zeit – sagt öfter ab">selten da</span>', ' <span class="grumpy" title="short of time at the moment – drops out more often">rarely around</span>') : ''}${r.grumpy ? tr(' <span class="grumpy" title="angefressen – sagt öfter ab">grummelt</span>', ' <span class="grumpy" title="sulking – drops out more often">sulking</span>') : ''}`;
++    return `${r.awards?.length ? ` <span class="award" title="${r.awards.map(awardLabel).join(' · ')}">${sign('star', '★')}${r.awards.length > 1 ? r.awards.length : ''}</span>` : ''}${isCoach(c, idx) ? ` <span class="me-tag">${tr('Du', 'You')}</span>` : ''}${idx === captainOf(c) ? ` <span class="me-tag captain-tag" title="${tr('Kapitän – trägt die Binde', 'Captain – wears the armband')}">${tr('K', 'C')}</span>` : ''}${idx === viceOf(c) && idx !== captainOf(c) ? ` <span class="me-tag captain-tag vice" title="${tr('Ersatzkapitän – trägt die Binde, wenn der Kapitän fehlt', 'Vice-captain – wears the armband when the captain is missing')}">${tr('EK', 'VC')}</span>` : ''}${p.title ? ` <em>${p.title}</em>` : ''}${formArrow(r.form)}${r.absenceMul > 1.2 ? tr(' <span class="grumpy" title="hat gerade wenig Zeit – sagt öfter ab">selten da</span>', ' <span class="grumpy" title="short of time at the moment – drops out more often">rarely around</span>') : ''}${r.grumpy ? tr(' <span class="grumpy" title="angefressen – sagt öfter ab">grummelt</span>', ' <span class="grumpy" title="sulking – drops out more often">sulking</span>') : ''}`;
+   },
+ 
+   tab_squad() {
+@@ -229,7 +229,7 @@ export const teamScreens = {
+           ${perk ? `<p class="t-2">${perk.label}</p>` : ''}
+           ${numberBlock(c, idx)}
+           ${rels ? `<p class="t-2 rel-line">${rels}</p>` : ''}
+-          ${r.awards?.length ? `<p class="t-2">★ ${r.awards.map(awardLabel).join(' · ')}</p>` : ''}
++          ${r.awards?.length ? `<p class="t-2">${sign('star', '★')} ${r.awards.map(awardLabel).join(' · ')}</p>` : ''}
+           ${contractBlock(c, idx)}
+           ${natBlock(c, idx)}
+           ${bonusChips(c, idx)}
+@@ -291,7 +291,7 @@ export const teamScreens = {
+   presetBlock() {
+     const c = this.career;
+     const list = presetsOf(c);
+-    const chips = list.map((p) => `<span class="preset${presetActive(c, p) ? ' active' : ''}"><button data-action="presetApply" data-value="${p.id}" aria-pressed="${presetActive(c, p)}" title="${esc(`${PLAY_STYLES[p.style]?.label ?? ''}`)}">${esc(p.name)}</button><button class="linkish" data-action="presetDelete" data-value="${p.id}" aria-label="${tr(`Vorlage ${esc(p.name)} löschen`, `Delete preset ${esc(p.name)}`)}">✕</button></span>`).join('');
++    const chips = list.map((p) => `<span class="preset${presetActive(c, p) ? ' active' : ''}"><button data-action="presetApply" data-value="${p.id}" aria-pressed="${presetActive(c, p)}" title="${esc(`${PLAY_STYLES[p.style]?.label ?? ''}`)}">${esc(p.name)}</button><button class="linkish" data-action="presetDelete" data-value="${p.id}" aria-label="${tr(`Vorlage ${esc(p.name)} löschen`, `Delete preset ${esc(p.name)}`)}">${sign('cross', '✕')}</button></span>`).join('');
+     const full = list.length >= PRESET_MAX;
+     return `<div class="presets" data-testid="presets"><p class="ui-section-title">${tr('Meine Taktiken', 'My tactics')} <small>${list.length}/${PRESET_MAX}</small></p>
+       ${chips ? `<div class="styles">${chips}</div>` : `<p class="hint">${tr('Noch keine gespeichert. Stell System, Stil und Spielplan ein und gib der Taktik einen Namen.', 'None saved yet. Set system, style and game plan and give the tactic a name.')}</p>`}
+@@ -310,7 +310,7 @@ export const teamScreens = {
+         <label>${tr('ab Minute', 'from minute')} <select data-switch="${i}" data-field="minute">${SWITCH_MINUTES.map((m) => opt(m, m ? String(m) : tr('Anpfiff', 'kick-off'), r.minute)).join('')}</select></label>
+         <select data-switch="${i}" data-field="when" aria-label="${tr('Spielstand', 'Score')}">${SWITCH_WHEN.map((w) => opt(w, whenLabel(w), r.when)).join('')}</select>
+         <label>→ <select data-switch="${i}" data-field="preset">${presets.map((p) => opt(p.id, p.name, r.preset)).join('')}</select></label>
+-        <button class="linkish" data-action="switchRemove" data-value="${i}" aria-label="${tr('Regel löschen', 'Delete rule')}">✕</button></div>`)
++        <button class="linkish" data-action="switchRemove" data-value="${i}" aria-label="${tr('Regel löschen', 'Delete rule')}">${sign('cross', '✕')}</button></div>`)
+       .join('');
+     return `<p class="ui-section-title">${tr('Im Spiel umschalten', 'Switch during the match')} <small>${rules.length}/${SWITCH_MAX}</small></p>
+       ${rows || `<p class="hint">${tr('Zum Beispiel: ab Minute 70, bei Führung, auf „Mauern“. Im Spiel kannst du jede Taktik auch per Tipp im Taktik-Blatt ausspielen.', 'For example: from minute 70, when leading, switch to "Park the bus". During the match you can also play any tactic with one tap on the tactics sheet.')}</p>`}
+@@ -558,15 +558,14 @@ export const teamScreens = {
+     const c = this.career;
+     if (!teamOpen(c)) return (c.level ?? 1) >= TEAM_FROM - 1 ? `<p class="hint">${tr('Ab der Regionalliga kannst du ein Trainerteam einstellen: Torwarttrainer, Athletiktrainer, Physiotherapeut und Mannschaftsarzt.', 'From the Regionalliga you can hire coaching staff: goalkeeper coach, fitness coach, physiotherapist and team doctor.')}</p>` : '';
+     const off = !c.week || this.results;
+-    const stars = (q) => '★'.repeat(Math.max(1, Math.round(q * 5))) + '☆'.repeat(5 - Math.max(1, Math.round(q * 5)));
+     const rows = TEAM_ROLE_IDS.map((role) => {
+       const h = teamOf(c)[role];
+       const r = TEAM_ROLES[role];
+       if (h)
+-        return `<li data-role="${role}"><b>${r.name}:</b> ${esc(h.name)} <span class="stars">${stars(h.quality)}</span> <small>${eur(currentSalary(c, role))} €${tr('/Monat', '/month')} – ${r.effect}</small>
++        return `<li data-role="${role}"><b>${r.name}:</b> ${esc(h.name)} <span class="stars">${stars(quality5(h.quality))}</span> <small>${eur(currentSalary(c, role))} €${tr('/Monat', '/month')} – ${r.effect}</small>
+           <button class="tiny" data-action="teamRelease" data-value="${role}" ${off ? 'disabled' : ''}>${tr('Entlassen', 'Dismiss')}</button></li>`;
+       const cands = teamCandidates(c, role)
+-        .map((x) => `<button class="tiny" data-action="teamHire" data-value="${role}:${x.id}" ${off || (c.cash ?? 0) < x.salary ? 'disabled' : ''}>${esc(x.name)}, ${x.age} ${stars(x.quality)} · ${eur(x.salary)} €${tr('/Monat', '/month')}</button>`)
++        .map((x) => `<button class="tiny" data-action="teamHire" data-value="${role}:${x.id}" ${off || (c.cash ?? 0) < x.salary ? 'disabled' : ''}>${esc(x.name)}, ${x.age} ${stars(quality5(x.quality))} · ${eur(x.salary)} €${tr('/Monat', '/month')}</button>`)
+         .join('');
+       return `<li data-role="${role}"><b>${r.name}:</b> <em>${tr('unbesetzt', 'vacant')}</em><small> – ${r.effect}</small><div class="actions">${cands}</div></li>`;
+     }).join('');
+@@ -716,7 +715,6 @@ export const teamScreens = {
+   staffBlock() {
+     const c = this.career;
+     const off = !c.week || this.results;
+-    const stars = (q) => '★'.repeat(Math.max(1, Math.round(q * 5))) + '☆'.repeat(5 - Math.max(1, Math.round(q * 5)));
+     const deps = { playerOf: (cc, idx) => this.p(idx), squad: humanClub(c).squad };
+     const effect = { ...Object.fromEntries(Object.entries(STAFF_ROLES).map(([id, r]) => [id, r.effect])), jugendleiter: tr('Je besser, desto mehr und bessere Talente.', 'The better, the more and better talents.') };
+     const rows = STAFF_ROLE_IDS.map((role) => {
+@@ -724,16 +722,16 @@ export const teamScreens = {
+       const coachRole = role === 'cotrainer' || role === 'jugendleiter';
+       const how = h ? (h.outside ? tr(`per Aushang · ${feeOf(role)} € Pauschale im Monat`, `via notice · €${feeOf(role)} allowance a month`) : h.playing ? tr('aus dem Kader, macht es nebenher', 'from the squad, does it on the side') : role === 'jugendleiter' && h.from == null ? tr('seit Jahren dabei', 'here for years') : tr('Ehemaliger', 'former player')) : '';
+       const holderLine = h
+-        ? `<b>${h.name}</b>${role === 'jugendleiter' ? ` <span class="stars">${stars(h.quality)}</span>` : ''} <small>${how}</small>`
++        ? `<b>${h.name}</b>${role === 'jugendleiter' ? ` <span class="stars">${stars(quality5(h.quality))}</span>` : ''} <small>${how}</small>`
+         : `<em>${tr('unbesetzt', 'vacant')}</em>`;
+       const cands = squadCandidates(c, role, deps);
+       const out = outsideCandidate(c, role);
+       const pick = cands.length
+-        ? `<select data-staff-pick="${role}" ${off ? 'disabled' : ''}>${cands.map((x) => `<option value="${x.idx}">${x.name}${coachRole ? ` ${stars(x.quality)}` : ''}</option>`).join('')}</select>
++        ? `<select data-staff-pick="${role}" ${off ? 'disabled' : ''}>${cands.map((x) => `<option value="${x.idx}">${x.name}${coachRole ? ` ${starText(quality5(x.quality))}` : ''}</option>`).join('')}</select>
+            <button class="tiny" data-action="staffSquad" data-value="${role}" ${off ? 'disabled' : ''}>${tr('Aus dem Kader', 'From the squad')}</button>`
+         : '';
+       const broke = !canAffordOutside(c, role);
+-      const outside = `<button class="tiny" data-action="staffOutside" data-value="${role}" ${off || broke ? 'disabled' : ''} title="${tr(`${role === 'cotrainer' ? 'Übungsleiterpauschale' : 'Ehrenamtspauschale'} (steuerfrei)`, `${role === 'cotrainer' ? 'Coaching allowance' : 'Volunteer allowance'} (tax-free)`)}">${tr('Aushang', 'Notice')}: ${out.name}, ${out.age}${role === 'jugendleiter' ? ` ${stars(out.quality)}` : ''} · ${feeOf(role)} €${tr('/Monat', '/month')}</button>${broke ? `<small class="warn">${tr(`Kasse reicht nicht für den ersten Monat (${feeOf(role)} €).`, `Not enough in the kitty for the first month (€${feeOf(role)}).`)}</small>` : ''}`;
++      const outside = `<button class="tiny" data-action="staffOutside" data-value="${role}" ${off || broke ? 'disabled' : ''} title="${tr(`${role === 'cotrainer' ? 'Übungsleiterpauschale' : 'Ehrenamtspauschale'} (steuerfrei)`, `${role === 'cotrainer' ? 'Coaching allowance' : 'Volunteer allowance'} (tax-free)`)}">${tr('Aushang', 'Notice')}: ${out.name}, ${out.age}${role === 'jugendleiter' ? ` ${stars(quality5(out.quality))}` : ''} · ${feeOf(role)} €${tr('/Monat', '/month')}</button>${broke ? `<small class="warn">${tr(`Kasse reicht nicht für den ersten Monat (${feeOf(role)} €).`, `Not enough in the kitty for the first month (€${feeOf(role)}).`)}</small>` : ''}`;
+       const actions = h && role !== 'jugendleiter'
+         ? `<button class="tiny" data-action="staffRelease" data-value="${role}" ${off ? 'disabled' : ''}>${tr('Amt abgeben', 'Release')}</button>`
+         : `<div class="actions staff-pick">${pick}${h?.outside && role === 'jugendleiter' ? '' : outside}</div>`;
+@@ -749,8 +747,6 @@ export const teamScreens = {
+     const c = this.career;
+     const kids = [...(c.youth.kids ?? []), ...ownKids(c)];
+     const teamsState = initTeams(c);
+-    const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+-    const qStars = (q) => stars(Math.max(1, Math.min(5, Math.round(q * 5))));
+     const off = !c.week || this.results;
+     const teams = TEAMS.map((t) => {
+       const st = teamsState[t.id];
+@@ -761,10 +757,10 @@ export const teamScreens = {
+         .join('');
+       const coach = st.coach;
+       const coachLine = coach
+-        ? `<p class="yt-coach"><b>${tr('Trainer', 'Coach')}:</b> ${coach.kind === 'du' ? tr('du selbst', 'you') : coach.name} <span class="stars">${qStars(coach.kind === 'du' ? selfQuality(c) : coach.quality)}</span> <small>${COACH_KINDS[coach.kind].label}${coach.licence ? ' · C-Lizenz' : ''}${coach.kind === 'du' ? tr(` · kostet dich ${SELF_ENERGY} Kraft pro Woche`, ` · costs you ${SELF_ENERGY} energy a week`) : ''}</small>
++        ? `<p class="yt-coach"><b>${tr('Trainer', 'Coach')}:</b> ${coach.kind === 'du' ? tr('du selbst', 'you') : coach.name} <span class="stars">${stars(quality5(coach.kind === 'du' ? selfQuality(c) : coach.quality))}</span> <small>${COACH_KINDS[coach.kind].label}${coach.licence ? ' · C-Lizenz' : ''}${coach.kind === 'du' ? tr(` · kostet dich ${SELF_ENERGY} Kraft pro Woche`, ` · costs you ${SELF_ENERGY} energy a week`) : ''}</small>
+             ${st.course ? `<small class="course">${tr(`Lizenzkurs läuft – noch ${Math.max(1, st.course.until - c.round)} Wo.`, `Licence course running – ${Math.max(1, st.course.until - c.round)} wks left`)}</small>` : coach.kind !== 'du' && !coach.licence ? `<button class="tiny" data-action="youthCourse" data-value="${t.id}" ${off || c.cash < COURSE_COST ? 'disabled' : ''} title="${tr('Vier Wochen, danach deutlich besser', 'Four weeks, clearly better afterwards')}">${tr(`C-Lizenz-Kurs (${COURSE_COST} €)`, `C licence course (€${COURSE_COST})`)}</button>` : ''}</p>`
+         : `<p class="yt-coach warn"><b>${tr('Kein Trainer!', 'No coach!')}</b> ${tr('Training fällt aus, die Kinder verlieren den Spaß. Ohne Trainer zum Saisonende wird das Team abgemeldet.', 'Training is cancelled, the kids lose interest. Still no coach at the end of the season and the team is withdrawn.')}</p>
+-           <div class="actions">${coachCandidates(c, t.id).map((cand) => `<button class="tiny" data-action="youthCoach" data-value="${t.id}:${cand.kind}" ${off ? 'disabled' : ''}>${COACH_KINDS[cand.kind].label}${cand.kind === 'du' ? '' : `: ${cand.name ?? this.p(cand.idx).name}`} <span class="stars">${qStars(cand.quality)}</span></button>`).join('')}</div>`;
++           <div class="actions">${coachCandidates(c, t.id).map((cand) => `<button class="tiny" data-action="youthCoach" data-value="${t.id}:${cand.kind}" ${off ? 'disabled' : ''}>${COACH_KINDS[cand.kind].label}${cand.kind === 'du' ? '' : `: ${cand.name ?? this.p(cand.idx).name}`} <span class="stars">${stars(quality5(cand.quality))}</span></button>`).join('')}</div>`;
+       const focusBtns = Object.entries(FOCUS)
+         .map(([id, f]) => {
+           const fit = FOCUS_FIT[t.id][id];
+@@ -790,7 +786,6 @@ export const teamScreens = {
+   // Talente anderer Vereine (eigener Unterreiter der Jugend).
+   scoutBlock() {
+     const c = this.career;
+-    const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+     return `<h4>${tr('Talente bei anderen Vereinen', 'Talents at other clubs')}</h4>
+       <p class="empty">${tr('Einmal pro Woche kannst du die Eltern eines Talents ansprechen. Kostet Kraft – und die anderen Vereine mögen das gar nicht.', 'Once a week you can approach a talent\'s parents. It costs energy – and the other clubs really don\'t like it.')}</p>
+       <ul class="plain scout-kids">${scoutList(c)
+@@ -836,11 +831,14 @@ function kidTags(c, k) {
+   return tags.length ? `<span class="kid-tags">${tags.join('')}</span>` : '';
+ }
+ 
++// Können (0–1) als ein bis fünf Sterne.
++const quality5 = (q) => Math.max(1, Math.min(5, Math.round(q * 5)));
++
+ // Fitness-Chip: nur, wenn jemand nicht ganz fit ist (Farbe UND Text).
+ function fitChip(c, idx) {
+   const f = fitnessOf(c, idx);
+   if (!fitnessShown(f)) return '';
+-  return `<span class="ui-chip" style="--c:${f < FIT_LOW ? '#d9534f' : '#e0b020'}" title="${tr('Fitness – unter 70 % steigt das Verletzungsrisiko', 'Fitness – below 70 % the injury risk goes up')}">${tr('Fitness', 'Fitness')} ${fitnessPct(f)} %</span>`;
++  return `<span class="ui-chip" style="--c:${f < FIT_LOW ? '#d9534f' : '#e0b020'}" title="${tr('Fitness – unter 70 % steigt das Verletzungsrisiko', 'Fitness – below 70 % the injury risk goes up')}">${sign('heart')}${tr('Fitness', 'Fitness')} ${fitnessPct(f)} %</span>`;
+ }
+ 
+ // Kleine Plakette auf der Sammelkarte (Kopfzeile): Zahl + Farbe, Erklärung im Tooltip.
+@@ -891,7 +889,7 @@ function playerCard(c, idx, p, r) {
+       return `<tr><td>${x.now ? tr('jetzt', 'now') : `S${x.season}`}</td><td class="num">${x.rating}${delta}</td><td class="num">${x.apps}</td><td class="num">${x.goals}</td><td class="num">${xg != null ? xgShort(xg) : '–'}</td><td class="num">${x.assists}</td><td class="num">${x.avg != null ? gradeTxt(x.avg) : '–'}</td></tr>`;
+     })
+     .join('');
+-  const awards = (r.awards ?? []).map((a) => `<li>★ ${awardLabel(a)}</li>`).join('');
++  const awards = (r.awards ?? []).map((a) => `<li>${sign('star', '★')} ${awardLabel(a)}</li>`).join('');
+   const total = r.total ? tr(`Karriere bei uns: ${r.total.apps + r.apps} Spiele, ${r.total.goals + r.goals} Tore, ${r.total.assists + r.assists} Vorlagen.`, `Career with us: ${r.total.apps + r.apps} games, ${r.total.goals + r.goals} goals, ${r.total.assists + r.assists} assists.`) : '';
+   return `<div class="card-grid">
+     <div><h4>${tr('Formkurve', 'Form')} <small>${tr('letzte Noten', 'recent grades')}</small></h4>${bars}</div>
+diff --git a/src/ui/ds.js b/src/ui/ds.js
+index 749131c..65abe64 100644
+--- a/src/ui/ds.js
++++ b/src/ui/ds.js
+@@ -166,7 +166,7 @@ export class Sheet {
+   // html: { title, body, footer } – Strings. Titel ist Pflicht (Barrierefreiheit).
+   open({ title, body = '', footer = '' }) {
+     this.el.innerHTML = `<div class="grip" aria-hidden="true"></div>
+-      <header><h3 class="t-h3">${title}</h3>${button('✕', { kind: 'ghost icon', action: 'sheet-close', 'aria-label': tr('Schließen', 'Close') })}</header>
++      <header><h3 class="t-h3">${title}</h3>${button(sign('cross', '✕'), { kind: 'ghost icon', action: 'sheet-close', 'aria-label': tr('Schließen', 'Close') })}</header>
+       <div class="body">${body}</div>${footer ? `<footer>${footer}</footer>` : ''}`;
+     this.el.setAttribute('aria-label', String(title).replace(/<[^>]+>/g, ''));
+     this.scrim.hidden = false;
+@@ -235,12 +235,60 @@ const ICONS = {
+   phone: ['..#####..', '..#...#..', '..#...#..', '..#...#..', '..#...#..', '..#...#..', '..#####..', '..##.##..', '..#####..'],
+   gear: ['....#....', '.#.###.#.', '..#####..', '.##...##.', '###...###', '.##...##.', '..#####..', '.#.###.#.', '....#....'],
+   exit: ['######...', '#....#...', '#....#.#.', '#.#..####', '#....#.#.', '#....#...', '#....#...', '#....#...', '######...'],
++  money: ['..#####..', '.#######.', '####...##', '##..#####', '#....####', '##..#####', '####...##', '.#######.', '..#####..'],
++  contract: ['######...', '#....##..', '#.##.###.', '#......#.', '#.####.#.', '#......#.', '#.#.##.#.', '#..#...#.', '########.'],
++  board: ['..#####..', '#########', '#.......#', '#.##...##', '#.##..#.#', '#....#..#', '#..##...#', '#.......#', '#########'],
++  cone: ['....#....', '...###...', '...###...', '.........', '..#####..', '..#####..', '.........', '.#######.', '#########'],
++  transfer: ['......#..', '.#######.', '########.', '......#..', '.........', '..#......', '.########', '.#######.', '..#......'],
++  table: ['...###...', '...###...', '...###...', '######...', '######...', '######...', '#########', '#########', '#########'],
++  calendar: ['..#...#..', '#########', '#########', '#.......#', '#.#.#.#.#', '#.......#', '#.#.#...#', '#.......#', '#########'],
++  cup: ['.#######.', '#.#####.#', '#.#####.#', '.#.###.#.', '...###...', '....#....', '....#....', '..#####..', '..#####..'],
++  paper: ['########.', '#......#.', '#.####.##', '#......##', '#.##.#.##', '#.##...##', '#.##.#.##', '#......##', '#########'],
++  crest: ['#########', '#...#...#', '#...#...#', '#...#...#', '#########', '#...#...#', '.#..#..#.', '..#.#.#..', '...###...'],
++  person: ['...###...', '..#####..', '..#####..', '..#####..', '...###...', '.........', '.#######.', '#########', '#########'],
++  shoe: ['.........', '.####....', '.#####...', '.######..', '.########', '#########', '#########', '#.#..#.#.', '.........'],
++  whistle: ['.....#...', '.....#...', '..#######', '.########', '##...####', '#..#..#..', '#.....#..', '##...##..', '.#####...'],
++  stadium: ['##.....##', '##.....##', '#.......#', '#.#####.#', '#########', '#.#.#.#.#', '#########', '#.#.#.#.#', '#########'],
++  ball: ['..#####..', '.#..#..#.', '#..###..#', '#.#####.#', '##.###.##', '#..#.#..#', '#.#...#.#', '.##...##.', '..#####..'],
++  form: ['.....####', '.......##', '......#.#', '.#...#..#', '#.#.#....', '...#.....', '.........', '#########', '#########'],
++  heart: ['.##...##.', '####.####', '#########', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'],
++  card: ['..#####..', '..#####..', '..#####..', '..#####..', '..#####..', '..#####..', '..#####..', '..#####..', '..#####..'],
++  sun: ['....#....', '.#.....#.', '...###...', '..#####..', '#.#####.#', '..#####..', '...###...', '.#.....#.', '....#....'],
++  wind: ['.....##..', '....#..#.', '.......#.', '#######..', '.........', '########.', '........#', '.....#..#', '......##.'],
++  fog: ['.........', '.#######.', '.........', '#########', '.........', '..######.', '.........', '#######..', '.........'],
++  rain: ['...###...', '..#####..', '#########', '#########', '.#######.', '.........', '..#..#..#', '.#..#..#.', '#..#..#..'],
++  snow: ['....#....', '.#..#..#.', '..#.#.#..', '...###...', '#########', '...###...', '..#.#.#..', '.#..#..#.', '....#....'],
++  bulb: ['..#####..', '.#.....#.', '.#..#..#.', '.#.###.#.', '.#..#..#.', '..#.#.#..', '...###...', '.........', '...###...'],
++  pin: ['..#####..', '...###...', '...###...', '...###...', '..#####..', '.#######.', '....#....', '....#....', '....#....'],
++  flip: ['..####...', '.#....#..', '......#..', '....#####', '#....###.', '#.....#..', '#.....#..', '.#...#...', '..###....'],
++  // Kleine Zeichen im Text (7 × 7, bei 14 px genau zwei Bildpunkte je Kästchen)
++  star: ['...#...', '...#...', '#######', '.#####.', '..###..', '.##.##.', '.#...#.'],
++  starOpen: ['...#...', '...#...', '###.###', '.#...#.', '..#.#..', '.##.##.', '.#...#.'],
++  check: ['.......', '......#', '.....##', '#...##.', '##.##..', '.###...', '..#....'],
++  cross: ['#.....#', '##...##', '.##.##.', '..###..', '.##.##.', '##...##', '#.....#'],
++  arrow: ['...#...', '...##..', '######.', '#######', '######.', '...##..', '...#...'],
++  swap: ['.....#.', '#######', '.....#.', '.......', '.#.....', '#######', '.#.....'],
++  medic: ['..###..', '..###..', '#######', '#######', '#######', '..###..', '..###..'],
++  warn: ['...#...', '..###..', '..#.#..', '.##.##.', '.#####.', '###.###', '#######'],
+ };
+ export const ICON_NAMES = Object.keys(ICONS);
+ 
+-export function icon(name, size = 24) {
++// label nennen, wenn das Symbol allein etwas sagt (Vorleseprogramme); sonst bleibt es still.
++export function icon(name, size = 24, label = '', cls = '') {
+   const rows = ICONS[name];
+   if (!rows) return '';
++  const n = rows.length;
+   const rects = rows.flatMap((row, y) => [...row].map((ch, x) => (ch === '#' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : ''))).join('');
+-  return `<svg class="ui-icon" viewBox="0 0 9 9" width="${size}" height="${size}" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
++  return `<svg class="ui-icon${cls}" viewBox="0 0 ${n} ${n}" width="${size}" height="${size}" fill="currentColor" shape-rendering="crispEdges" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${rects}</svg>`;
++}
++
++// Eigene Symbole statt Schriftzeichen in den Menüs (ROADMAP 72 d). Aus: das bisherige Zeichen, wo es eins gab.
++export const PIXEL = { on: false };
++export const sign = (name, glyph = '', { size = ICONS[name].length * 2, label = '' } = {}) => (PIXEL.on ? icon(name, size, label, ' sign') + (glyph ? '' : '\u00a0') : glyph);
++export const okSign = (ok) => sign(ok ? 'check' : 'cross', ok ? '✓' : '✗', { label: ok ? tr('erfüllt', 'met') : tr('fehlt', 'missing') });
++// n von fünf Sternen; starText nur Schrift (für Auswahllisten)
++export const starText = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
++export function stars(n) {
++  const text = starText(n);
++  return PIXEL.on ? `<span role="img" aria-label="${tr(`${n} von 5 Sternen`, `${n} out of 5 stars`)}">${[...text].map((ch) => icon(ch === '★' ? 'star' : 'starOpen', 14, '', ' sign')).join('')}</span>` : text;
+ }
+diff --git a/src/ui/world.js b/src/ui/world.js
+index bb0ea2b..0427b47 100644
+--- a/src/ui/world.js
++++ b/src/ui/world.js
+@@ -2,7 +2,7 @@
+ // Zettel, Stempel. Liefern HTML-Strings wie ds.js; Styles in src/world.css.
+ // Die Grafik (Hand, Kartenrücken) ist eine austauschbare Schicht – die Bedienung hängt nicht daran.
+ import { tr } from '../core/i18n.js';
+-import { esc } from './ds.js';
++import { esc, sign } from './ds.js';
+ 
+ const hex = (n) => (typeof n === 'number' ? `#${n.toString(16).padStart(6, '0')}` : n);
+ // Helle Vereinsfarbe (Weiß, Gelb …)? Dann dunkle Schrift auf der Karte – sonst weiß auf weiß.
+@@ -184,7 +184,7 @@ export function playerCard({ id, name, pos, rating, kit = 0x2f6f3a, art = '', ba
+       </div>
+     </div>
+     ${open ? `<button class="m-card-open" data-action="${esc(open.action)}" data-value="${esc(open.value)}" aria-label="${esc(open.label)}"></button>` : ''}
+-    <button class="ui-btn ghost icon m-flip-btn" data-flip="${esc(id)}" aria-pressed="${flipped}" aria-label="${tr('Karte umdrehen', 'Flip card')}">⟲</button>
++    <button class="ui-btn ghost icon m-flip-btn" data-flip="${esc(id)}" aria-pressed="${flipped}" aria-label="${tr('Karte umdrehen', 'Flip card')}">${sign('flip', '⟲')}</button>
+   </div>`;
+ }
+ 
+diff --git a/tests/symbole.test.js b/tests/symbole.test.js
+new file mode 100644
+index 0000000..d2d6b2e
+--- /dev/null
++++ b/tests/symbole.test.js
+@@ -0,0 +1,36 @@
++// Pixel-Symbole in den Menüs (ui/ds.js, ROADMAP 72 d)
++import { readdirSync, readFileSync, statSync } from 'node:fs';
++import { afterEach, describe, expect, it } from 'vitest';
++import { icon, ICON_NAMES, okSign, PIXEL, sign, starText, stars } from '../src/ui/ds.js';
++
++const was = PIXEL.on;
++afterEach(() => {
++  PIXEL.on = was;
++});
++const files = (dir) => readdirSync(dir).flatMap((f) => (statSync(`${dir}/${f}`).isDirectory() ? files(`${dir}/${f}`) : f.endsWith('.js') ? [`${dir}/${f}`] : []));
++
++describe('Pixel-Symbole', () => {
++  it('jedes Symbol ist gezeichnet, passt in sein Raster und wird irgendwo gebraucht', () => {
++    const code = files('src/ui').filter((f) => !f.endsWith('StyleGuide.js')).map((f) => readFileSync(f, 'utf8').replace(/^const ICONS = \{[\s\S]*?^\};/m, '')).join('\n');
++    for (const name of ICON_NAMES) {
++      const svg = icon(name);
++      const n = Number(svg.match(/viewBox="0 0 (\d+) \1"/)[1]);
++      const cells = [...svg.matchAll(/<rect x="(\d+)" y="(\d+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
++      expect(cells.length, name).toBeGreaterThan(5);
++      expect(Math.max(...cells.flat()), name).toBeLessThan(n);
++      expect(code.includes(`'${name}'`), name).toBe(true);
++    }
++  });
++
++  it('ausgeschaltet steht das alte Zeichen da, eingeschaltet das Symbol mit Text für Vorleseprogramme', () => {
++    PIXEL.on = false;
++    expect([sign('check', '✓'), sign('sun'), okSign(false), stars(3)]).toEqual(['✓', '', '✗', '★★★☆☆']);
++    PIXEL.on = true;
++    expect(sign('check', '✓')).toMatch(/^<svg .*aria-hidden="true"/);
++    expect(okSign(true)).toContain('aria-label="erfüllt"');
++    expect(okSign(false)).toContain('aria-label="fehlt"');
++    expect(stars(3)).toContain('aria-label="3 von 5 Sternen"');
++    expect(stars(3).match(/<svg/g)).toHaveLength(5);
++    expect(starText(3)).toBe('★★★☆☆'); // Auswahllisten können nur Schrift
++  });
++});
+-- 
+2.43.0
+

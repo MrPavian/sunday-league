@@ -1,0 +1,47 @@
+From 376dec65d1be8970b3444738760fda547f5972f9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 22:04:51 +0000
+Subject: [PATCH 44/96] =?UTF-8?q?Ballf=C3=BChren=20eingeschaltet=20(Roadma?=
+ =?UTF-8?q?p=2074=20d)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Der Fuß geht zur Berührung an den Ball. Nur Darstellung. Nutzer-OK.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                  | 2 +-
+ src/render/player/motion.js | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index f9639c2..388b725 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1166,7 +1166,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Zeiten, Weiten und Winkel: Spielwerte. Gemessen am gezeichneten Ball (Radius 20 cm; 52 flache Direktpässe, Rasenplatz / Großfeld): Fuß höchstens 5 cm am Ball 73 → 100 % / 53 → 97 %; der Schuh steckt dabei meist 6 bis 10 cm im Ball, weil die Beine mit dem echten Radius (11 cm) rechnen;
+        größter Gelenksprung je Bild (Mitte) 59 → 40° / 67 → 41°. Beim nächsten Ballkontakt sitzt der Ball in 9 von 10 Fällen wie bisher, außer ein
+        Gegner geht sofort dazwischen. Offen: hohe Bälle über 0,7 m, Annahme mit der Sohle, Mitnahme, Hacke, Flugkopfball.
+-       **Ballführen** gebaut 2026-12-28, Schalter `MOTION.lead` aus (`render/player/lead.js`; nur Darstellung, Spiel bitgleich): der häufigste Ballkontakt,
++       **Ballführen** 2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.lead`, `render/player/lead.js`; nur Darstellung, Spiel bitgleich): der häufigste Ballkontakt,
+        470 bis 790 Berührungen je Spiel (gezählt). Bisher lief der Spieler neben dem Ball her, jetzt geht das Bein, das gerade nach vorn schwingt, zur
+        Berührung mit der Spitze an den Ball; auf dem ruhenden Ball steht die Sohle. Zeiten, Weiten, Winkel: Spielwerte. Gemessen am gezeichneten Ball
+        (Großfeld 126 / Rasenplatz 96 Berührungen): Fuß höchstens 5 cm am Ball 76 → 93 % / 72 → 82 %; größte Gelenkdrehung je Bild (95 %) 20 → 25°.
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index d30aed4..259e172 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -22,7 +22,7 @@
+ //   edge – Rand: Trainer je Typ, Bank springt auf, Welle, Schals, Enttäuschung (render/edge.js, crowd.js).
+ //   lead – Ballführen: Das schwingende Bein geht an den Ball, bei ruhendem Ball steht die Sohle darauf (lead.js).
+ //   strike – Pass und Schuss aus dem Spiel: sichtbar ausholen, der Fuß trifft den Ball, der Ball springt nicht mehr (strike.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: false };
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+-- 
+2.43.0
+

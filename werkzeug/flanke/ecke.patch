@@ -1,0 +1,66 @@
+diff -ru /home/user/sunday-league/src/sim/actions.js /tmp/claude-0/s/856900208832/scratchpad/te/src/sim/actions.js
+--- /home/user/sunday-league/src/sim/actions.js	2026-12-26 06:10:27.652919201 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/te/src/sim/actions.js	2026-12-26 11:24:56.020809312 +0000
+@@ -36,7 +36,7 @@
+ import { choosePassTarget } from './options.js';
+ import { perceptionFor } from './perception.js';
+ import { TAKE, mustTurn } from './takeball.js';
+-import { KEEP, goalChance, keepOn, noteKeeper } from './keepreal.js';
++import { KEEP, goalChance, keepOn, noteKeeper, staysOnLine } from './keepreal.js';
+ import { walkObstacles } from './shelter.js';
+ 
+ export const REACH = 0.75;
+@@ -769,7 +769,7 @@
+     const reach = hands ? (0.85 + 0.75 * cap1(p.attrs.keeping)) * clamp(pitch.goalHalfWidth / 1.6, 0.85, 1.3) * Math.max(1, pitch.goalHalfWidth / KEEPER_REACH_GW) * (spotKick(m) ? 0.62 : 1) : 0.55 + 0.35 * cap1(p.attrs.keeping); // Reichweite wächst über 1 nicht weiter (gemessen: sonst halten Profi-Torhüter fast alles)
+     // Gegnerische Flanke: Er fängt sie auch, wenn sie nicht aufs Tor fliegt (Ecken kommen von der Grundlinie weg), und streckt
+     // sich höher (ai.js KEEPER_CLAIM). Vorher sprang er nur für Bälle Richtung Tor und bis 2,3 m.
+-    const oppCross = hands && !!m.pass?.cross && m.pass.team !== p.team && ball.pos.y > 1;
++    const oppCross = hands && !!m.pass?.cross && m.pass.team !== p.team && ball.pos.y > 1 && !staysOnLine(m, p);
+     if (dist2d(p.pos, ball.pos) > reach || ball.pos.y > (hands ? (oppCross ? KEEPER_CLAIM_Y : 2.3) : 1)) continue;
+ 
+     const bs = ballSpeed(ball);
+diff -ru /home/user/sunday-league/src/sim/ai/keeper.js /tmp/claude-0/s/856900208832/scratchpad/te/src/sim/ai/keeper.js
+--- /home/user/sunday-league/src/sim/ai/keeper.js	2026-12-26 06:10:27.650905477 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/te/src/sim/ai/keeper.js	2026-12-26 11:24:56.019813031 +0000
+@@ -10,7 +10,7 @@
+ import { ROLE_PLAY } from '../roleplay.js';
+ import { BUILD_SAFE } from '../buildsafe.js';
+ import { leadHold } from '../leadplay.js';
+-import { keepOn, keeperSpot } from '../keepreal.js';
++import { keepOn, keeperSpot, staysOnLine } from '../keepreal.js';
+ 
+ // Mitspieler in Wurfweite, um den im Umkreis von 4 m kein Gegner steht.
+ function openMate(m, gk) {
+@@ -157,7 +157,7 @@
+   // Flanke in den Fünfmeterraum, wo er die Hände nehmen darf (Großfeld: im ganzen Strafraum): rausgehen und abfangen.
+   // Vorher blieb er auf der Linie und hatte bei 1 % der Ecken den ersten Kontakt; Eckentore Großfeld 14,5 % (real 2,6–4,6 %,
+   // WM 2022 / Copa América 2021). Mit KEEPER_CLAIM 8 % – dafür weniger Kopfballtore (vom Nutzer so entschieden, 2026-10-29).
+-  if (crossing && sweep?.handsInBox) {
++  if (crossing && sweep?.handsInBox && !staysOnLine(m, p)) {
+     const g = 9.81;
+     const path = BALL_AIR.on ? flightPath(m) : null; // Bahn mit Luftwiderstand und Effet (Punkt 23)
+     for (let i = 0, t = 0.05; path ? i < path.n : t <= 2.5; i++, t += 0.05) {
+diff -ru /home/user/sunday-league/src/sim/keepreal.js /tmp/claude-0/s/856900208832/scratchpad/te/src/sim/keepreal.js
+--- /home/user/sunday-league/src/sim/keepreal.js	2026-12-26 06:10:12.760794376 +0000
++++ /tmp/claude-0/s/856900208832/scratchpad/te/src/sim/keepreal.js	2026-12-26 11:24:56.019674841 +0000
+@@ -16,7 +16,9 @@
+   stand: true, out: 2, outK: 0.5, near: 0.4, nearAt: 20,
+   judge: true, base: -0.321, gap: 2.01, way: -0.253, high: 0.997, highAt: 1.7, head: -0.7, skill: 1.5, wide: 0.4,
+   aim: 0.7, miss: 1.3,
++  corner: 1,
+ };
++if (globalThis.process?.env?.KC) KEEP.corner = +process.env.KC; // nur Messkopie
+ const AVG = 0.61; // Torwartspiel heutiger Torhüter im Schnitt (actions.js keeperSaves)
+ export const keepOn = (m, part) => KEEP.on && KEEP[part] && !!m.pitch.keeperSweep;
+ 
+@@ -45,3 +47,10 @@
+   const x = KEEP.base + KEEP.gap * gap + KEEP.way * way + (lineY > KEEP.highAt ? KEEP.high : 0) + (m.ball.lastAction === 'header' ? KEEP.head : 0) - KEEP.skill * (cap1(p.attrs.keeping) - AVG + edge) + extra;
+   return 1 / (1 + Math.exp(-x));
+ }
++
++// Hohe Ecke des Gegners: Bleibt der Torwart p auf der Linie (statt sie abzufangen)? Einmal je Ecke entschieden.
++export function staysOnLine(m, p) {
++  const sp = m.setPiece, ps = m.pass;
++  if (!(KEEP.corner < 1) || !keepOn(m, 'stand') || sp?.type !== 'corner' || sp.team === p.team || !ps?.cross || ps.team === p.team || m.ball.lastTouch !== sp.takerId) return false;
++  return (ps.stay ??= !m.rng.chance(KEEP.corner));
++}

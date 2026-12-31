@@ -1,0 +1,82 @@
+9:27:39 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.3.1  ready in 174 ms
+
+  ➜  Local:   http://localhost:4322/
+  ➜  Network: use --host to expose
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+
+- /tmp/claude-0/s/856900208832/scratchpad/regie/r79
+- /home/user/sunday-league/node_modules/vite/dist/client
+
+Refer to docs https://vite.dev/config/server-options.html#server-fs-allow for configurations and more details.
+
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+9:28:39 AM [vite] (client) page reload src/render/silence.js
+9:28:39 AM [vite] (client) page reload src/main.js
+9:28:39 AM [vite] (client) hmr update /src/style.css
+9:28:49 AM [vite] (client) page reload src/main.js
+9:28:49 AM [vite] (client) hmr update /src/style.css
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff" is outside of Vite serving allow list.
+The request id "/home/user/sunday-league/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff" is outside of Vite serving allow list.
+9:29:23 AM [vite] (client) hmr update /src/style.css
+9:29:52 AM [vite] (client) page reload src/main.js
+9:35:25 AM [vite] (client) page reload src/ui/clubhouse/club.js
+9:36:43 AM [vite] (client) hmr update /src/style.css
+9:36:43 AM [vite] (client) page reload src/ui/clubhouse/club.js
+9:38:33 AM [vite] (client) page reload src/ui/Hud.js
+9:38:33 AM [vite] (client) page reload src/main.js
+9:38:33 AM [vite] (client) page reload src/career/storylines.js
+9:48:00 AM [vite] (client) page reload src/career/life.js
+9:48:00 AM [vite] (client) page reload src/career/farewell.js
+9:48:00 AM [vite] (client) page reload src/career/events.js
+9:48:00 AM [vite] (client) page reload src/career/career.js
+9:48:00 AM [vite] (client) page reload src/career/injuries.js
+9:48:00 AM [vite] (client) page reload src/career/youth.js
+9:48:09 AM [vite] (client) page reload src/career/eventfit.js
+9:48:09 AM [vite] (client) page reload src/career/injuries.js
+9:59:13 AM [vite] (client) page reload src/career/eventfit.js

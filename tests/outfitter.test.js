@@ -1,7 +1,7 @@
 // Ausrüstervertrag: Rabatt auf Trikotsätze, Freiware ab einer Liga, drei Saisons (outfitter.js).
 import { describe, expect, it } from 'vitest';
 import { createCareer, humanClub, updateClub } from '../src/career/career.js';
-import { kitCost } from '../src/career/finances.js';
+import { KIT_COST } from '../src/career/finances.js';
 import { kitPrice, OUTFITTERS, outfitterOf, outfitterOffers, signOutfitter } from '../src/career/outfitter.js';
 
 describe('Ausrüster', () => {
@@ -16,10 +16,10 @@ describe('Ausrüster', () => {
     expect(signOutfitter(c, d.id)).toBe(true);
     expect(signOutfitter(c, offers.find((o) => o !== d).id)).toBe(false);
     expect(outfitterOffers(c)).toHaveLength(0);
-    expect(kitPrice(c)).toBe(Math.round(kitCost() * (1 - d.discount)));
+    expect(kitPrice(c)).toBe(Math.round(KIT_COST * (1 - d.discount)));
     c.season += 3;
     expect(outfitterOf(c)).toBeNull(); // abgelaufen
-    expect(kitPrice(c)).toBe(kitCost());
+    expect(kitPrice(c)).toBe(KIT_COST);
   });
 
   it('Freiware: ab der Liga ein Satz je Saison gratis, danach mit Rabatt', () => {
@@ -31,6 +31,6 @@ describe('Ausrüster', () => {
     const club = humanClub(c);
     expect(updateClub(c, { kit: { ...club.kit, shirt: 0x123456 } })).toBe(true);
     expect(c.cash).toBe(500);
-    expect(kitPrice(c)).toBe(Math.round(kitCost() * 0.65));
+    expect(kitPrice(c)).toBe(Math.round(KIT_COST * 0.65));
   });
 });

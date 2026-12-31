@@ -1,0 +1,466 @@
+From 976e4f8294d1787958241559585148c559095109 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 20:44:57 +0000
+Subject: [PATCH 34/96] Zwischen den Szenen: kleine Bewegungen und Reaktion auf
+ den Abpfiff (gebaut, aus)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Wer weit weg vom Ball steht oder geht, zieht die Stutzen hoch, steckt das Trikot in die Hose, wischt sich den Schweiß ab, reibt sich
+die Hände oder stützt sich auf die Knie, je nach Wetter, Kraft und Typ. Nach dem Abpfiff jubeln die Sieger, die Verlierer trauern.
+Nur Darstellung (render/quiet.js, Schalter MOTION.quiet), das Spiel bleibt gleich. ROADMAP 74 h, erster Teil.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                    |   8 +++
+ src/render/MatchView.js       |   9 +++
+ src/render/player/gestures.js |  68 ++++++++++++++++++
+ src/render/player/joy.js      |   6 +-
+ src/render/player/motion.js   |   3 +-
+ src/render/quiet.js           | 103 +++++++++++++++++++++++++++
+ tests/ruhe.test.js            | 130 ++++++++++++++++++++++++++++++++++
+ 7 files changed, 325 insertions(+), 2 deletions(-)
+ create mode 100644 src/render/quiet.js
+ create mode 100644 tests/ruhe.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index f087540..f2373ce 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1174,6 +1174,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        kaum. Offen: am Trikot zupfen (kommt mit h).
+     h. **Zwischen den Szenen:** Stutzen hochziehen, Schuh binden, trinken, dehnen, Trikot in die Hose, bei Kälte reiben, bei Hitze Wasser
+        über den Kopf; Mauer springt und schützt sich; Einlaufen, Seitenwahl, Mannschaftskreis, Handschlag nach dem Spiel.
++       2026-12-28 erster Teil gebaut, **aus** (Schalter `MOTION.quiet`, `render/quiet.js`; nur Darstellung, Spiel bitgleich): Wer weit weg
++       vom Ball steht oder geht, zieht die Stutzen hoch, steckt das Trikot in die Hose, zupft am Kragen, wischt sich den Schweiß ab, reibt sich
++       die Hände, lockert den Nacken, dehnt sich, bindet den Schuh oder stützt sich auf die Knie – je nach Hitze, Frost, Kraft, Position und
++       Typ. Nach dem Abpfiff jubeln und klatschen die Sieger, die Verlierer greifen sich an den Kopf (vorher standen alle still da).
++       Häufigkeiten: keine Zählungen gefunden, alles Spielwerte. Gemessen (Großfeld): Unterbrechungen dauern nur rund 1 s, dafür steht oder
++       geht jeder 1,2-mal je Minute mindestens 2 s lang mehr als 18 m vom Ball entfernt; rund eine Bewegung je Spieler und Minute, drei von
++       vier werden fertig, der Rest bricht weich ab, weil er loslaufen muss. Die Mauer springt und schützt sich schon länger (Punkt 27).
++       Offen: Trinken und Wasser über den Kopf, Einlaufen, Seitenwahl, Mannschaftskreis, Handschlag (bis zur Ergebnisseite sind es nur 1,2 s).
+     i. **Rand:** Bank springt auf, Trainer je Typ (ruhig, tobend), Balljungen, Zuschauer mit Wellen, Schals und Enttäuschung.
+     Vorher klären: Rechenzeit am Handy je Baustein messen (Punkt 72c); ein Bewegungs-Prüfstand (alle Figuren und Bewegungen auf einer Seite, mit
+     Zeitlupe) erleichtert Beurteilung durch den Nutzer.
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 4ae167b..000f682 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -25,6 +25,7 @@ import { Spacing } from './spacing.js';
+ import { box, group } from './props.js';
+ import { mergeStatic } from './merge.js';
+ import { silencePose } from './silence.js';
++import { createQuiet } from './quiet.js';
+ import { createTalk } from './talk.js';
+ import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
+ import { COACH, coachCue, coachIdle, coachKit, coachLook, coachOnTouchline, coachSpots, coachTarget } from './coaches.js';
+@@ -183,6 +184,7 @@ export class MatchView {
+     scene.add(this.root);
+     this.models = new Map();
+     this.talk = createTalk(); // Gesten im laufenden Spiel
++    this.quiet = createQuiet(); // zwischen den Szenen
+     this.shotState = {}; // letzter Schuss (für die Reaktion danach)
+     this.leaving = []; // Ausgewechselte auf dem Weg vom Platz (nur Darstellung)
+     // Fouls, Pfiff, Karten (reactions.js): Szenen der Beteiligten, Gesten der anderen, Ausgeschlossene auf dem Weg vom Platz.
+@@ -547,6 +549,7 @@ export class MatchView {
+     }
+     this.reactions(match);
+     if (MOTION.talk) this.talk.feed(match, (p) => this.models.get(p.id)?.hash ?? 0);
++    if (MOTION.quiet) this.quiet.feed(match);
+   }
+ 
+   // Kurze sichtbare Reaktionen auf Kontakte – nur aus Ereignissen, die die Simulation ohnehin
+@@ -1459,6 +1462,12 @@ export class MatchView {
+       // Gesten im laufenden Spiel (talk.js); beim Zeigen geht der Arm zum Ziel, seitlich aus Sicht der Figur.
+       const say = MOTION.talk && !o.gesture && !celebrate && !o.sad && !m.runup ? this.talk.of(p.id) : null;
+       if (say) (o.gesture = say.g), (m.aim = say.at ? Math.atan2(say.at.pos.x - m.group.position.x, say.at.pos.z - m.group.position.z) - m.group.rotation.y : 0);
++      if (MOTION.quiet && !o.gesture && !celebrate && !o.sad && !m.runup) {
++        const g = this.quiet.of(p.id);
++        if (g === 'jubel') o.celebrate = 'faust';
++        else if (g === 'sad') o.sad = true;
++        else o.gesture = g;
++      }
+       if (o.fumble > 0) o.gesture = null; // erst die Hände zurück, dann erst die Faust
+       // Schuss und Pass: Schussbein nach der Ballseite (beim Ausholen festgelegt), danach klingt die
+       // Bewegung aus, statt in die Laufbewegung zu springen.
+diff --git a/src/render/player/gestures.js b/src/render/player/gestures.js
+index f668136..4255212 100644
+--- a/src/render/player/gestures.js
++++ b/src/render/player/gestures.js
+@@ -4,6 +4,12 @@ import { joyBlend, joyTime } from './joy.js';
+ import { MOTION } from './motion.js';
+ 
+ // --- Gesten und Torjubel --------------------------------------------------------------
++// Armwinkel (vor, außen, Ellbogen) für quiet.js; SOCK: low und high – Hand am Stutzen, knee – die andere stützt sich auf ihr Knie.
++const SOCK = { lean: 1.4, turn: 0.25, low: [-1, 0.15, -0.06], high: [-0.5, 0.2, -1.44], knee: [-1.08, -0.3, -0.36] };
++const WAIST = [0, -0.4, -0.72], WAIST_IN = [-0.24, -0.34, -0.12], COLLAR = [0.1, -0.95, -1.85], COLLAR_OUT = [-0.18, -0.82, -1.62];
++const BROW = [-1.80, -0.82, -1.26], BROW_OUT = [-2.10, -0.28, -1.38], RUB = [-0.3, -0.7, -1.08], BLOW = [-0.66, -1, -1.74], NECK = [-1.86, -1, -2.34];
++const KNEES = { lean: 1.15, arm: [-0.96, -0.16, -0.06] };
++
+ // Tabellen nach Name: jede Geste bzw. jeder Jubel ist eine kleine Funktion (st, Zeit) und setzt nur Knochen und Gesicht.
+ // Aufgerufen von gestureLayer/celebrateLayer (feste Stellen in animate.js).
+ const table = (o) => Object.assign(Object.create(null), o);
+@@ -145,6 +151,68 @@ const GESTEN = table({
+     armTo(bn, 'R', -0.55 + tie, 0.08, -0.55, k);
+     armTo(bn, 'L', -0.55 - tie, -0.05, -0.55, k);
+   },
++  // Zwischen den Szenen (quiet.js), Armwinkel per Gitter-Suche: Hand am Stutzen, am Hosenbund, am Kragen, an der Stirn, am Nacken, auf dem Knie.
++  stutzen(st, g) {
++    const { bn } = st;
++    // Bückt sich, zieht erst den einen, dann den anderen Stutzen hoch (die Hüfte geht über joy.js DIP mit).
++    const k = smooth(0, 0.35, g) - smooth(1.7, 2, g), right = g < 1, u = smooth(0.35, 0.85, right ? g : g - 0.8);
++    bn.spine.rotation.x += SOCK.lean * k;
++    bn.spine.rotation.y += SOCK.turn * (2 * smooth(0.85, 1.15, g) - 1) * k;
++    bn.head.rotation.x -= 0.1 * k;
++    const pull = mix3(SOCK.low, SOCK.high, u), w = smooth(0.95, 1.15, g); // Wechsel der Seiten
++    armTo(bn, 'R', ...(right ? pull : mix3(SOCK.high, SOCK.knee, w)), k);
++    armTo(bn, 'L', ...(right ? SOCK.knee : mix3(SOCK.knee, pull, w)), k);
++  },
++  trikot(st, g) {
++    const { bn } = st;
++    // Trikot in die Hose: beide Hände vorn am Bund, stopfen im Wechsel, der Kopf schaut runter.
++    for (const [s, ph] of [['L', 0], ['R', Math.PI]]) {
++      const a = mix3(WAIST, WAIST_IN, 0.5 + 0.5 * Math.sin(g * 9 + ph));
++      arm(bn, s, a[0], a[1], a[2]);
++    }
++    bn.head.rotation.x += 0.35;
++  },
++  zupfen(st, g) {
++    const { bn } = st;
++    // Luft ans Trikot: rechte Hand am Kragen, zieht dreimal nach vorn.
++    const a = mix3(COLLAR, COLLAR_OUT, 0.5 - 0.5 * Math.cos(g * 13));
++    arm(bn, 'R', a[0], a[1], a[2]);
++    bn.head.rotation.x -= 0.1;
++  },
++  schweiss(st, g) {
++    const { bn } = st;
++    // Mit dem Unterarm über die Stirn, von innen nach außen.
++    const a = mix3(BROW, BROW_OUT, smooth(0.3, 1, g));
++    arm(bn, 'R', a[0], a[1], a[2]);
++    bn.head.rotation.x += 0.12;
++  },
++  reiben(st, g) {
++    const { bn } = st;
++    // Kalt: Hände vor der Brust reiben, dann hineinhauchen.
++    const k = smooth(1, 1.25, g), r = 0.09 * Math.sin(g * 22) * (1 - k);
++    const a = mix3(RUB, BLOW, k);
++    arm(bn, 'L', a[0] + r, a[1], a[2]);
++    arm(bn, 'R', a[0] - r, a[1], a[2]);
++    bn.head.rotation.x += 0.2 * k;
++    bn.spine.rotation.x += 0.06;
++  },
++  nacken(st, g) {
++    const { bn } = st;
++    // Nacken lockern: eine Hand am Hals, der Kopf rollt.
++    arm(bn, 'R', ...NECK);
++    bn.head.rotation.z += 0.32 * Math.sin(g * 3.5);
++    bn.head.rotation.x += 0.18 * Math.cos(g * 3.5);
++  },
++  puste(st, g) {
++    const { bn } = st;
++    // Ausgepumpt: Hände auf die Knie, der Rücken hebt und senkt sich mit dem Atem.
++    const k = smooth(0, 0.4, g);
++    bn.spine.rotation.x += (KNEES.lean + 0.05 * Math.sin(g * 6)) * k;
++    bn.head.rotation.x -= 0.25 * k;
++    armTo(bn, 'L', ...KNEES.arm, k);
++    armTo(bn, 'R', ...KNEES.arm, k);
++    st.face = 'exhausted';
++  },
+   dehnenL(st, g) {
+     const { bn, gesture } = st;
+     // Aufwärmen, Oberschenkel dehnen: Standbein trägt, das andere Knie ist angewinkelt, die Hand der Seite hält
+diff --git a/src/render/player/joy.js b/src/render/player/joy.js
+index bd1097e..c26f7bf 100644
+--- a/src/render/player/joy.js
++++ b/src/render/player/joy.js
+@@ -11,6 +11,8 @@ export const JOY = { blend: 0.3, sad: 0.6, wait: 0.35, down: 0.3, up: 0.6 };
+ // Hüpfen: Höhe (m, wie bisher) und Takt der Arme (Hüpfer je halber Schwingung, gestures.js). Bodenkontakt CONTACT s (Spielwert), Flugzeit
+ // und Kniebeuge hergeleitet (freier Fall; die Hüfte federt so tief, dass sie mit der Absprunggeschwindigkeit abhebt).
+ const HOP = { faust: [0.06, 3], tanz: [0.12, 4], umarmen: [0.09, 6], schrei: [0.07, 6] }, CONTACT = 0.25, G = 9.81;
++// Bücken mit festen Füßen (quiet.js): so tief geht die Hüfte (m, Spielwert).
++const DIP = { stutzen: 0.24, puste: 0.12 };
+ const UPPER = ['spine', 'head', 'upperArmL', 'lowerArmL', 'upperArmR', 'lowerArmR'];
+ const LEGS = new Set(['wade', 'klettern', 'schuh', 'dehnenL', 'dehnenR', 'kreisen', 'hopser']); // Gesten mit den Beinen: ganze Figur überblenden
+ // Armkreisen zählt über die volle Drehung hinaus: eine Runde abziehen, sonst dreht der Übergang sie zurück.
+@@ -20,7 +22,7 @@ const turn = (a) => (a < -3.5 ? a + 2 * Math.PI : a > 3.5 ? a - 2 * Math.PI : a)
+ // kein Übergang. → welcher Jubel gezeigt wird (null = noch keiner).
+ export function joyNow(m, { celebrate, sad, gesture, busy, speed, dt }) {
+   const fresh = !m.joy; // neue Figur: keine Haltung davor, sie steht sofort in der Geste
+-  const J = (m.joy ??= { name: null, on: false, s: 9, T: JOY.blend, t: 0, wait: 0, hop: 0, y: 0, knee: 0, legs: false, from: null });
++  const J = (m.joy ??= { name: null, on: false, s: 9, T: JOY.blend, t: 0, wait: 0, hop: 0, dip: 0, y: 0, knee: 0, legs: false, from: null });
+   J.wait = celebrate ? J.wait + dt : 0;
+   const show = celebrate && (fresh || J.on || J.wait > JOY.wait * habit(m.hash ?? 0).out * 4) ? celebrate : null;
+   const name = show ?? (sad && !celebrate ? 'sad' : (gesture ?? null));
+@@ -42,6 +44,8 @@ export function joyNow(m, { celebrate, sad, gesture, busy, speed, dt }) {
+     const v = Math.sqrt(2 * G * h), T = CONTACT + (2 * v) / G, c = J.t % T, k = J.hop / h;
+     J.y = k * (c < CONTACT ? -((v * CONTACT) / Math.PI) * Math.sin((Math.PI * c) / CONTACT) : v * (c - CONTACT) - (G / 2) * (c - CONTACT) ** 2);
+   }
++  J.dip += ((m.fp?.idle ? (DIP[name] ?? 0) : 0) - J.dip) * Math.min(1, dt * 7);
++  if (J.dip > 0.002) J.y -= J.dip;
+   return show;
+ }
+ 
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 2d47750..b390bcb 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -18,7 +18,8 @@
+ //   runup – Anlauf bei Freistoß, Ecke und Elfmeter (runup.js).
+ //   shot – eigener Schussstil je Spieler (style.js kickStyle).
+ //   talk – Gesten im laufenden Spiel, je nach Typ (render/talk.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true };
++//   quiet – zwischen den Szenen: Stutzen, Trikot, Schweiß, Hände auf den Knien (render/quiet.js).
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: false };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/src/render/quiet.js b/src/render/quiet.js
+new file mode 100644
+index 0000000..0ecedec
+--- /dev/null
++++ b/src/render/quiet.js
+@@ -0,0 +1,103 @@
++// Zwischen den Szenen (Roadmap 74 h; Schalter MOTION.quiet): Wer weit weg vom Ball steht oder geht, zieht die Stutzen hoch, steckt das
++// Trikot in die Hose, wischt sich den Schweiß ab, stützt sich auf die Knie, reibt sich die Hände; nach dem Abpfiff jubelt oder trauert er. Nur Darstellung: liest den Spielstand und
++// verändert ihn nicht, nichts wird gewürfelt.
++//
++// Für diese Bewegungen gibt es keine Zählungen (gesucht 2026-12-28), alles hier sind Spielwerte. Gemessen im Spiel: Unterbrechungen dauern nur
++// rund 1 s, aber auf dem Großfeld steht oder geht jeder 1,2-mal je Minute mindestens 2 s lang mehr als 18 m vom Ball entfernt.
++import { hasTrait } from '../data/traits.js';
++import { shootoutScore } from '../sim/shootout.js';
++import { SIM_STEP, variation } from './reactions.js';
++
++// far – so weit weg vom Ball muss er sein (m), near – so nah bricht er ab, slow/fast – Tempo zum Beginnen und zum Abbrechen (m/s), calm – so lange
++// schon ruhig (s), stood – so lange steht er schon, bevor er sich bückt oder dehnt (s); das ist selten,
++// darum tut er es dann still-mal so gern, gap – mittlerer Abstand zwischen zwei Bewegungen (s), long – für lange Bewegungen (ab 2 s) so weit weg vom Ball (m).
++export const QUIET = { far: 18, near: 9, slow: 1.6, fast: 4, calm: 0.8, stood: 1, still: 5, gap: 42, long: 26, tired: 0.5 };
++// Dauer (s); still: nur im Stand (Hände an den Beinen oder ein Bein in der Luft).
++export const HABITS = {
++  stutzen: { last: 2, still: true },
++  trikot: { last: 1.6 },
++  zupfen: { last: 1.4 },
++  schweiss: { last: 1.3 },
++  reiben: { last: 2 },
++  nacken: { last: 1.8 },
++  puste: { last: 3, still: true },
++  dehnenL: { last: 3, still: true },
++  dehnenR: { last: 3, still: true },
++  schuh: { last: 3, still: true },
++  armkreisen: { last: 2.4 },
++};
++
++// Was macht er am ehesten? Gewichte nach Wetter, Kraft, Position und Eigenschaften.
++export function wishes(p, pitch) {
++  const id = pitch.weatherId, heat = id === 'hitze', ice = id === 'frost' || id === 'schnee', cold = ice || (id && (pitch.month >= 11 || pitch.month <= 2)), wet = id === 'regen';
++  const spent = Math.max(0, Math.min(1, (QUIET.tired - p.stamina) / 0.3)), gk = p.role === 'gk', old = (p.age ?? 25) >= 33;
++  return {
++    stutzen: gk ? 0.5 : 1,
++    trikot: hasTrait(p, 'ex_profi') ? 0.4 : 0.7,
++    zupfen: (heat ? 2.5 : 0.7) * (hasTrait(p, 'meckerer') ? 1.6 : 1),
++    schweiss: ice ? 0.1 : (heat ? 3 : wet ? 1.5 : 0.5) + 1.5 * spent,
++    reiben: ice ? 2.5 : cold ? 1.5 : gk ? 0.5 : 0,
++    nacken: 0.6 + (old ? 0.6 : 0),
++    puste: gk ? 0 : 5 * spent * (hasTrait(p, 'raucher') ? 1.6 : 1) * (heat ? 1.4 : 1),
++    dehnenL: 0.25 + (old ? 0.25 : 0),
++    dehnenR: 0.25 + (old ? 0.25 : 0),
++    schuh: 0.25,
++    armkreisen: gk ? 1.2 : cold ? 0.4 : 0,
++  };
++}
++
++// Abpfiff: Was macht er mit dem Ergebnis? won 1 gewonnen, −1 verloren, 0 unentschieden. 'jubel' und 'sad' sind Jubel und Trauer der Figur
++// (MatchView), das andere Gesten; null = steht einfach da. Anteile in Hundert, Spielwerte.
++const FINAL = {
++  1: [['jubel', 45], ['klatschen', 30], ['geballt', 15], ['puste', 10]],
++  0: [['klatschen', 25], ['puste', 25], ['schweiss', 15], ['schulter', 10], [null, 25]],
++  '-1': [['sad', 35], ['puste', 25], ['haende', 20], ['abwinken', 5], [null, 15]],
++};
++export function final(won, u, p) {
++  if (won < 0 && hasTrait(p, 'meckerer')) return 'abwinken';
++  let r = u * 100;
++  return FINAL[won].find(([, w]) => (r -= w) < 0)[0];
++}
++// Wer hat gewonnen? Mit Hinspiel zählt das Gesamtergebnis, nach Elfmeterschießen dieses.
++export function result(m, team) {
++  const [a, b] = m.shootout?.done ? shootoutScore(m.shootout) : m.score.map((g, i) => g + (m.aggregate?.[i] ?? 0));
++  return Math.sign(a - b) * (team === 0 ? 1 : -1) || 0;
++}
++
++export function createQuiet() {
++  let match = null, n = 0, men = new Map();
++  const ok = (m, p, v, d, begin) =>
++    p.state === 'normal' && !p.mood && !p.injury && !p.pending && !(p.kickAnim > 0) && !(p.headAnim > 0) && !(p.diveAnim > 0) && !p.shielding && p.holdingId == null && m.ball.holder !== p.id && m.setPiece?.takerId !== p.id && !m.incident &&
++    d > (begin ? QUIET.far : QUIET.near) && v < (begin ? QUIET.slow : QUIET.fast);
++  return {
++    // Nach jedem Schritt der Simulation.
++    feed(m) {
++      if (match !== m) (match = m), (men = new Map());
++      n++;
++      for (const p of m.players) {
++        let s = men.get(p.id);
++        const wait = () => n + (-Math.log(1 - variation('ruhe', p.id, s.count++)) * QUIET.gap) / SIM_STEP;
++        if (!s) men.set(p.id, (s = { count: 0, calm: 0, stood: 0, next: 0, now: null, to: 0 })), (s.next = wait());
++        if (m.phase === 'ended') {
++          if (s.end == null) (s.end = n + (0.1 + 0.6 * variation('ende', p.id)) / SIM_STEP), (s.now = null);
++          if (n >= s.end && s.end) (s.now = p.state === 'normal' && !p.injury ? final(result(m, p.team), variation('schluss', p.id, m.score.join()), p) : null), (s.end = 0);
++          continue;
++        }
++        const v = Math.hypot(p.vel.x, p.vel.z), d = Math.hypot(p.pos.x - m.ball.pos.x, p.pos.z - m.ball.pos.z);
++        s.stood = v < 0.3 ? s.stood + SIM_STEP : 0;
++        if (s.now) {
++          if (n >= s.to || !ok(m, p, v, d, false) || (HABITS[s.now].still && v > 1)) (s.now = null), (s.next = wait());
++          continue;
++        }
++        s.calm = ok(m, p, v, d, true) ? s.calm + SIM_STEP : 0;
++        if (n < s.next || s.calm < QUIET.calm) continue;
++        const list = Object.entries(wishes(p, m.pitch)).filter(([g]) => (!HABITS[g].still || s.stood > QUIET.stood) && (HABITS[g].last <= 2 || d > QUIET.long)).map(([g, w]) => [g, HABITS[g].still ? w * QUIET.still : w]);
++        let r = variation('was', p.id, s.count) * list.reduce((a, [, w]) => a + w, 0);
++        const g = list.find(([, w]) => (r -= w) < 0)?.[0];
++        if (g) (s.now = g), (s.to = n + HABITS[g].last / SIM_STEP);
++      }
++    },
++    // Bewegung, die Spieler id gerade zeigt, oder null.
++    of: (id) => men.get(id)?.now ?? null,
++  };
++}
+diff --git a/tests/ruhe.test.js b/tests/ruhe.test.js
+new file mode 100644
+index 0000000..c18009c
+--- /dev/null
++++ b/tests/ruhe.test.js
+@@ -0,0 +1,130 @@
++// Zwischen den Szenen (Roadmap 74 h, render/quiet.js): kleine Bewegungen weit weg vom Ball, je nach Wetter und Kraft, nur Darstellung.
++import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
++import * as THREE from 'three';
++import { createMatch, stepMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { MatchView } from '../src/render/MatchView.js';
++import { MOTION } from '../src/render/player/motion.js';
++import { animatePlayer } from '../src/render/player/animate.js';
++import { createPlayerModel } from '../src/render/player/model.js';
++import { createQuiet, final, HABITS, QUIET, result, wishes } from '../src/render/quiet.js';
++
++const dt = 1 / 60, was = MOTION.quiet;
++beforeAll(() => {
++  const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 64 : k === 'data' ? new Uint8ClampedArray(4 * 64 * 64) : el()), apply: () => el(), set: () => true });
++  vi.stubGlobal('document', { createElement: () => el() });
++});
++afterEach(() => void (MOTION.quiet = was));
++const start = (seed) => createMatch({ seed, pitch: PITCHES.grossfeld, human: false, aiCoach: false, level: 9 });
++
++describe('Zwischen den Szenen (Roadmap 74 h)', () => {
++  it('weit weg vom Ball, nie am Ball, beim Schuss oder im Sprint; die meisten Bewegungen werden fertig', () => {
++    const m = start(3), q = createQuiet(), now = new Map(), log = [];
++    let done = 0, count = 0;
++    for (let i = 0; i < 180 * 60; i++) {
++      stepMatch(m, undefined, dt);
++      q.feed(m);
++      m.events.length = 0;
++      for (const p of m.players) {
++        const g = q.of(p.id), a = now.get(p.id);
++        if (g) {
++          expect(p.state).toBe('normal');
++          expect(m.ball.holder === p.id || p.kickAnim > 0).toBe(false);
++          expect(Math.hypot(p.pos.x - m.ball.pos.x, p.pos.z - m.ball.pos.z)).toBeGreaterThan(QUIET.near);
++          expect(Math.hypot(p.vel.x, p.vel.z)).toBeLessThan(HABITS[g].still ? 1.01 : QUIET.fast);
++        }
++        if (g && a?.g !== g) count++, now.set(p.id, { g, i }), log.push(`${i} ${p.id} ${g}`);
++        else if (!g && a) (done += (i - a.i) * dt > HABITS[a.g].last - 0.05), now.delete(p.id);
++      }
++    }
++    const rate = count / (3 * m.players.length);
++    expect(rate).toBeGreaterThan(0.5); // Spielwert: rund eine je Spieler und Minute
++    expect(rate).toBeLessThan(1.5);
++    expect(done / count).toBeGreaterThan(0.6);
++    // Gleiches Spiel, gleiche Bewegungen.
++    const m2 = start(3), q2 = createQuiet(), log2 = [], g2 = new Map();
++    for (let i = 0; i < 60 * 60; i++) {
++      stepMatch(m2, undefined, dt);
++      q2.feed(m2);
++      m2.events.length = 0;
++      for (const p of m2.players) {
++        const g = q2.of(p.id);
++        if (g && g2.get(p.id) !== g) log2.push(`${i} ${p.id} ${g}`);
++        g2.set(p.id, g);
++      }
++    }
++    expect(log2.length).toBeGreaterThan(5);
++    expect(log.slice(0, log2.length)).toEqual(log2);
++  });
++
++  it('Hitze: Schweiß und Luft ans Trikot; Frost: Hände reiben; ausgepumpt: Hände auf die Knie, frisch nie', () => {
++    const p = { role: 'mid', traits: [], stamina: 1 }, w = (o, id, month = 9) => wishes({ ...p, ...o }, { weatherId: id, month });
++    expect(w({}, 'hitze', 7).schweiss).toBeGreaterThan(3 * w({}, 'sonne').schweiss);
++    expect(w({}, 'hitze', 7).zupfen).toBeGreaterThan(3 * w({}, 'sonne').zupfen);
++    expect(w({}, 'frost', 1).reiben).toBeGreaterThan(w({}, 'frost', 1).trikot);
++    expect(w({}, 'sonne').reiben).toBe(0);
++    expect(w({}, 'sonne').puste).toBe(0);
++    expect(w({ stamina: 0.25 }, 'sonne').puste).toBeGreaterThan(3);
++    expect(w({ stamina: 0.25, traits: ['raucher'] }, 'sonne').puste).toBeGreaterThan(w({ stamina: 0.25 }, 'sonne').puste);
++  });
++
++  it('Abpfiff: Sieger jubeln, Verlierer nicht; Hinspiel und Elfmeterschießen zählen', () => {
++    const all = (won) => new Set(Array.from({ length: 200 }, (_, i) => final(won, i / 200, { traits: [] })));
++    expect(all(1).has('jubel') && !all(1).has('sad') && !all(1).has('haende')).toBe(true);
++    expect(all(-1).has('sad') && !all(-1).has('jubel') && !all(-1).has('klatschen')).toBe(true);
++    expect(all(0).has('jubel') || all(0).has('sad')).toBe(false);
++    expect(final(-1, 0, { traits: ['meckerer'] })).toBe('abwinken');
++    expect([0, 1].map((t) => result({ score: [2, 1] }, t))).toEqual([1, -1]);
++    expect([0, 1].map((t) => result({ score: [2, 1], aggregate: [0, 1] }, t))).toEqual([0, 0]);
++    expect([0, 1].map((t) => result({ score: [1, 1], shootout: { done: true, kicks: [[true], [false]] } }, t))).toEqual([1, -1]);
++    const m = start(3), q = createQuiet();
++    q.feed(m);
++    (m.phase = 'ended'), (m.score = [3, 0]);
++    for (let i = 0; i < 60; i++) q.feed(m);
++    const of = (t) => m.players.filter((p) => p.team === t).map((p) => q.of(p.id));
++    expect(of(0)).toContain('jubel');
++    expect(of(1)).not.toContain('jubel');
++  });
++
++  it('die Hände sind da, wo sie hingehören, und beim Bücken bleiben die Füße stehen', () => {
++    const at = (gesture, t, bone, x, y, z, side = 'R') => {
++      const m = createPlayerModel(start(1).players[2].look, { shirt: 1, shorts: 2, socks: 3 }, { textured: false }), v = () => new THREE.Vector3(), step = (g) => animatePlayer(m, { speed: 0, dt, state: 'normal', gesture: g });
++      for (let i = 0; i < 60; i++) step(null);
++      const foot = (s) => (m.group.updateMatrixWorld(true), m.bones[`foot${s}`].getWorldPosition(v())), before = { L: foot('L'), R: foot('R') };
++      let slip = 0;
++      for (let i = 0; i < t * 60; i++) {
++        step(gesture);
++        for (const s of ['L', 'R']) slip = Math.max(slip, foot(s).distanceTo(before[s]));
++      }
++      const hand = m.bones[`lowerArm${side}`].localToWorld(v().set(0, -0.25, 0)), to = m.bones[bone].localToWorld(v().set(x, y, z));
++      return { off: hand.distanceTo(to), slip };
++    };
++    for (const [g, ...rest] of [['stutzen', 0.4, 'lowerLegR', 0.06, -0.24, 0.09], ['stutzen', 1.6, 'lowerLegL', -0.06, -0.06, 0.1, 'L'], ['puste', 1, 'lowerLegR', 0.02, 0.02, 0.1]]) {
++      const r = at(g, ...rest);
++      expect(r.off).toBeLessThan(0.16);
++      expect(r.slip).toBeLessThan(0.05);
++    }
++    expect(at('schweiss', 1.1, 'head', 0.18, 0.27, 0.12).off).toBeLessThan(0.08);
++    expect(at('nacken', 1, 'head', 0.17, 0, 0).off).toBeLessThan(0.12);
++  });
++
++  it('im Bild zu sehen, das Spiel bleibt gleich', () => {
++    const play = (on) => {
++      MOTION.quiet = on;
++      const m = start(3), view = new MatchView(new THREE.Scene(), m), names = new Set();
++      view.handleEvents(m);
++      for (let i = 0; i < 50 * 60; i++) {
++        stepMatch(m, undefined, dt);
++        view.handleEvents(m);
++        m.events.length = 0;
++        view.sync(m, dt);
++        for (const p of m.players) if (view.models.get(p.id).gestName in HABITS) names.add(view.models.get(p.id).gestName);
++      }
++      return { names, end: JSON.stringify([m.time, m.score, m.ball.pos, m.players.map((p) => [p.pos, p.vel, p.facing])]) };
++    };
++    const a = play(true), b = play(false);
++    expect(a.end).toBe(b.end);
++    expect(a.names.size).toBeGreaterThan(2);
++    expect(b.names.has('trikot') || b.names.has('nacken')).toBe(false);
++  });
++});
+-- 
+2.43.0
+

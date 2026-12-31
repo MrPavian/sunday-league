@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { awayKitOf, colorDistance, createCareer, humanClub, KIT_CLASH, kitChoice, resolveKitClash, resolveKits, updateClub } from '../src/career/career.js';
-import { kitCost } from '../src/career/finances.js';
+import { KIT_COST } from '../src/career/finances.js';
 
 const club = (shirt, extra = {}) => ({ id: `c${shirt}`, kit: { shirt, shorts: 0x1c1c1c, socks: shirt, second: 0xf2efe6 }, keeperKit: { shirt: 0xe8742a, shorts: 0x1c1c1c, socks: 0xe8742a }, ...extra });
 
@@ -61,13 +61,13 @@ describe('away kit', () => {
     c.cash = 1000;
     expect(updateClub(c, { awayKit: { shirt: 0x2f6fb5 } })).toBe(true);
     expect(me.awayKit.shirt).toBe(0x2f6fb5);
-    expect(c.cash).toBe(1000 - kitCost());
+    expect(c.cash).toBe(1000 - KIT_COST);
     expect(updateClub(c, { kit: { shirt: 0x2e6b3a }, awayKit: { shirt: 0xe0b020 } })).toBe(true);
-    expect(c.cash).toBe(1000 - 2 * kitCost());
+    expect(c.cash).toBe(1000 - 2 * KIT_COST);
     expect(colorDistance(me.keeperKit.shirt, me.kit.shirt)).toBeGreaterThan(150);
     expect(colorDistance(me.keeperKit.shirt, me.awayKit.shirt)).toBeGreaterThan(150);
     // Unverändert abgeschickt: nichts bestellt, nichts bezahlt.
     expect(updateClub(c, { kit: { ...me.kit }, awayKit: { ...me.awayKit } })).toBe(true);
-    expect(c.cash).toBe(1000 - 2 * kitCost());
+    expect(c.cash).toBe(1000 - 2 * KIT_COST);
   });
 });

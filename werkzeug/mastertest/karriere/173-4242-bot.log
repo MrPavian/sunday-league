@@ -1,0 +1,38 @@
+┌─────────┬────────┬─────┬───────┬──────┬───────────┬─────────┬────────┬─────────┬──────────────────┬─────┬────────────┬────────┬──────┬─────────┬────────┬─────┬─────┬────┬──────┬────────┬──────────────────┬─────┬───────┬───────┐
+│ (index) │ season │ pos │ squad │ gpg  │ chronicle │ formers │ nemMax │ feud    │ otherSquads      │ kb  │ goal       │ alumni │ cash │ minCash │ energy │ fee │ sup │ nb │ mood │ avgRat │ oppRat           │ lvl │ heirs │ melee │
+├─────────┼────────┼─────┼───────┼──────┼───────────┼─────────┼────────┼─────────┼──────────────────┼─────┼────────────┼────────┼──────┼─────────┼────────┼─────┼─────┼────┼──────┼────────┼──────────────────┼─────┼───────┼───────┤
+│ 0       │ 1      │ 1   │ 10    │ 3.55 │ 8         │ 1       │ 5      │ '1..2'  │ '13,13,13,13,13' │ 114 │ 'erhalt'   │ 2      │ 459  │ 66      │ 67     │ -1  │ 0   │ 0  │ 0.76 │ 49     │ '47/52/51/48/60' │ 2   │ 0     │ 0     │
+│ 1       │ 2      │ 2   │ 14    │ 3.48 │ 21        │ 1       │ 5      │ '-2..2' │ '13,13,13,13,13' │ 127 │ 'erhalt'   │ 4      │ 1048 │ 176     │ 54     │ -1  │ 2   │ -1 │ 1    │ 50     │ '67/55/58/59/63' │ 3   │ 0     │ 4     │
+│ 2       │ 3      │ 5   │ 14    │ 2.36 │ 31        │ 2       │ 5      │ '-2..2' │ '13,13,13,13,13' │ 170 │ 'erhalt'   │ 6      │ 524  │ 58      │ 41     │ -1  │ 2   │ -1 │ 0.51 │ 51     │ '51/59/53/55/55' │ 2   │ 0     │ 9     │
+│ 3       │ 4      │ 5   │ 14    │ 3.21 │ 41        │ 2       │ 5      │ '-3..3' │ '13,13,13,13,13' │ 166 │ 'erhalt'   │ 8      │ 1009 │ 436     │ 41     │ -1  │ 4   │ -1 │ 0.7  │ 51     │ '51/54/55/51/57' │ 2   │ 0     │ 13    │
+│ 4       │ 5      │ 5   │ 14    │ 3.36 │ 53        │ 3       │ 5      │ '-3..3' │ '9,9,9,9,9'      │ 152 │ 'aufstieg' │ 10     │ 1502 │ 514     │ 45     │ -1  │ 4   │ 0  │ 0.38 │ 53     │ '47/43/43/47/49' │ 1   │ 0     │ 19    │
+│ 5       │ 6      │ 1   │ 13    │ 2.91 │ 64        │ 3       │ 5      │ '-3..3' │ '13,13,13,13,13' │ 173 │ 'obere'    │ 11     │ 1399 │ 588     │ 65     │ -1  │ 4   │ -1 │ 1    │ 53     │ '52/58/55/47/52' │ 2   │ 0     │ 20    │
+│ 6       │ 7      │ 1   │ 16    │ 3.12 │ 78        │ 3       │ 5      │ '-3..3' │ '13,13,13,13,13' │ 217 │ 'erhalt'   │ 11     │ 1116 │ 479     │ 75     │ -1  │ 4   │ -2 │ 0.96 │ 54     │ '61/62/59/59/56' │ 3   │ 0     │ 27    │
+│ 7       │ 8      │ 5   │ 14    │ 2.7  │ 95        │ 4       │ 5      │ '-3..3' │ '13,13,13,13,13' │ 197 │ 'aufstieg' │ 13     │ 2413 │ 1560    │ 85     │ -1  │ 4   │ 0  │ 0.54 │ 55     │ '55/53/53/50/57' │ 2   │ 0     │ 35    │
+│ 8       │ 9      │ 1   │ 15    │ 3.3  │ 111       │ 5       │ 5      │ '-3..3' │ '13,13,13,13,13' │ 206 │ 'erhalt'   │ 14     │ 4732 │ 2645    │ 93     │ -1  │ 7   │ -1 │ 1    │ 54     │ '60/60/66/59/68' │ 3   │ 0     │ 42    │
+│ 9       │ 10     │ 5   │ 14    │ 2.67 │ 127       │ 6       │ 5      │ '-3..3' │ '13,13,13,13,13' │ 213 │ 'erhalt'   │ 15     │ 6065 │ 2642    │ 94     │ -1  │ 8   │ -1 │ 0.61 │ 56     │ '51/61/56/46/56' │ 2   │ 1     │ 51    │
+└─────────┴────────┴─────┴───────┴──────┴───────────┴─────────┴────────┴─────────┴──────────────────┴─────┴────────────┴────────┴──────┴─────────┴────────┴─────┴─────┴────┴──────┴────────┴──────────────────┴─────┴───────┴───────┘
+bot: {"recruited":21,"promoted":5,"built":["bratwurststand@S1","ballmaschine@S1","duschen@S1","grill@S1","kabine@S2","stehstufen@S2","athletik@S2","flutlicht@S3","biergarten@S3","kraftraum@S3","behandlungsraum@S3","tribuene@S4","vereinsbus@S5","jugendhaus@S6","trainingsplatz@S7","sitzplaetze@S7","tribdach@S8","kunstrasen@S10","vereinsbuero@S10"],"sponsors":38}
+L1 {"strafen":123,"getraenke":540,"beitraege":576,"sonstiges":86,"sponsoren":382,"nebenkosten":-169}
+L2 {"strafen":324,"getraenke":5501,"schiri+platz":-930,"beitraege":1744,"sonstiges":518,"sponsoren":2420,"spielbetrieb":-2200,"nebenkosten":-721,"auswaerts":-215,"fahrgeld":-132}
+L3 {"strafen":239,"getraenke":5825,"schiri+platz":-545,"beitraege":1048,"sonstiges":348,"sponsoren":2486,"spielbetrieb":-2310,"nebenkosten":-555,"auswaerts":-240,"fahrgeld":-132,"ausbau":16}
+chatMax/week 57 errors 0
+duplicate within week: 0
+most repeated texts:
+  20 Winterpause, Wechselperiode II läuft (Januar): Wechsel sind jetzt möglich – Reiter Transfers.
+  18 Schiri ist Sven Winkler. Netter Kerl, bleibt nach dem Spiel immer auf ’ne Wurst.
+  17 Schiri ist Sven Rösner. Wer um 10:29 nicht auf dem Platz steht, ist nicht dabei – der pfeift auf die
+  15 Bin dabei. Hab extra den Wecker zweimal gestellt.
+  15 Komme. Der Wecker ist gestellt, zweimal sogar.
+  14 Bin dabei, wenn jemand die Getränkekiste schleppt.
+  14 Bin dabei. Und diesmal nehm ich die Elfmeter.
+  13 Dabei! Diesmal nehme ich den Elfer. Spaß. Oder?
+  13 Zusage. Der Rücken meldet sich ab, ich nicht.
+  13 Dabei. Der Nachbar leiht mir seinen Anhänger für die Tore.
+  12 Bin da. Wer hat noch Tape? Mein Knöchel braucht moralische Unterstützung.
+  12 Komme. Wenn's regnet, erst recht.
+  12 Bin am Start. Die neuen Schuhe wollen eingelaufen werden.
+  12 Läuft. Bin dabei.
+  12 Dabei, mein Bruder fährt, ich muss nur früh aufstehen.
+distinct texts 1154 total 3034 time 270.044s
+ENDE 0

@@ -1,0 +1,1150 @@
+From 8e5af0f567db760f1add915bb2840c30ab5f86a5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:15:26 +0000
+Subject: [PATCH 91/96] =?UTF-8?q?Echte=20Ausbau-Preise=20mit=20Zusch=C3=BC?=
+ =?UTF-8?q?ssen=20und=20Haushalt=20des=20ganzen=20Vereins=20(ROADMAP=2087)?=
+ =?UTF-8?q?,=20Schalter=20aus?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Jeder Ausbau bis zur Oberliga hat echte Baukosten; Landessportbund und Gemeinde zahlen mit, der Verein seinen Anteil.
+- Ab der Kreisklasse zahlen alle Mitglieder Beitrag, dazu Zuschüsse, Spenden und die Kosten der Jugend; Freizeitliga 10 € im Monat.
+- Trikots, Gründung der Alten Herren, Erbbaurecht statt Grundstückskauf und 16 Ereignisse mit wirklichkeitsnahen Beträgen.
+- Schalter ETAT.on (career/etat.js) aus: alles wie vorher. Neue Tests in tests/etat.test.js.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                  |  28 +++++---
+ src/career/assembly.js      |   3 +-
+ src/career/career.js        |   4 +-
+ src/career/clubarcs.js      |  13 ++--
+ src/career/clublife.js      |   9 +--
+ src/career/consequences.js  |   3 +-
+ src/career/councils.js      |   3 +-
+ src/career/etat.js          |  78 +++++++++++++++++++++
+ src/career/events.js        |  37 +++++-----
+ src/career/facilities.js    |  16 +++--
+ src/career/finances.js      |  24 ++++++-
+ src/career/localevents.js   |  17 ++---
+ src/career/oldboys.js       |   8 ++-
+ src/career/outfitter.js     |   6 +-
+ src/career/phaseevents.js   |  17 ++---
+ src/career/platz.js         |  14 ++--
+ src/career/sagas.js         |  13 ++--
+ src/career/seasonevents.js  |  29 ++++----
+ src/career/sponsors.js      |   7 +-
+ src/career/teamevents.js    |   3 +-
+ src/ui/clubhouse/club.js    |  28 +++++---
+ src/ui/clubhouse/oldboys.js |   4 +-
+ tests/etat.test.js          | 136 ++++++++++++++++++++++++++++++++++++
+ 23 files changed, 389 insertions(+), 111 deletions(-)
+ create mode 100644 src/career/etat.js
+ create mode 100644 tests/etat.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index e703206..da840d1 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1501,15 +1501,25 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+       Kader um gut einen Spieler; dafür bleiben am Schreibtisch 11 bis 23 Prozentpunkte mehr Anliegen liegen. Wer Runden ausfallen lässt,
+       verliert Rückhalt (−2 bis −9) und Trainerlaune (−4 bis −10). Geld nahezu gleich.
+     - Zukunftsplan: 70 bis 80 % der Etappen geschafft. Beraterteam: weniger bleibt liegen (Liga 4: 10 → 6 %), sonst neutral.
+-87. **Echte Preise im ganzen Verein** (L, aus dem Nutzerwunsch 2026-12-30 „Die Preise müssen angeglichen werden“). Der Schreibtisch ist fertig
+-    (84). Offen sind vor allem die Ausbauten in `career/facilities.js`: Kunstrasen 2.400 €, Kleine Tribüne 700 €, Flutlicht 500 €, Vereinsbus
+-    900 €. In echt kostet ein Kunstrasen 350.000 bis 650.000 €, davon trägt der Verein nach Förderung oft 10 bis 40 %; ein Flutlicht rund
+-    44.500 € (schwaebische.de, Landessportbund Rheinland-Pfalz, Bayernportal). Ein Verein der Liga 1 hat aber nur rund 280 € im Jahr übrig, aktiv geführt 600 bis 700 €.
+-    Echte Preise brauchen darum auch echte Einnahmen und Förderung. Entscheidung des Nutzers nötig.
+-    Gemessen (4 bis 6 Karrieren, 40 % Siege, ohne eigene Entscheidungen): Einnahmen je Saison Liga 1 rund 350 €, Liga 2 600 €, Liga 3 980 €,
+-    Liga 4 1.340 €, Liga 5 2.150 €; Mitgliedsbeiträge überall rund 225 €. Echt: Sportvereine nehmen im Schnitt 20.650 € Beiträge ein (2022,
+-    alle Sportarten, drweb.de/etat-amateurverein-einnahmen-ausgaben), ein Kreisligist im Breisgau hat einen Etat von unter 100.000 €
+-    (drweb.de/kreisliga-champions-league-wirtschaft-vergleich), 3. Liga 16,8 Mio. € Aufwand je Klub (DFB-Saisonreport 2023/24).
++87. **Echte Preise im ganzen Verein** (L, Nutzerwunsch 2026-12-30 „Die Preise müssen angeglichen werden“; Entscheidung: „Ja, echte Ausbau-Preise mit
++    Zuschüssen und höhere Einnahmen bauen“). ✅ Gebaut 2026-12-30, Schalter `ETAT` (`career/etat.js`) aus, wartet auf den Nutzer.
++    - **Ausbau:** Jeder Ausbau bis zur Oberliga hat seine echten Baukosten. Sportanlagen fördert der Landessportbund mit 30 % (höchstens
++      100.000 €), den Rest trägt die Gemeinde, der Verein zahlt 25 % (große Anlagen 3 bis 20 %, Geräte 70 %). Theke, Bus, Büro und Laden zahlt er
++      allein. Beispiele: Duschen 6.000 € (Verein 1.500 €), Flutlicht 44.500 € (11.125 €), Kunstrasen 650.000 € (65.000 €), Ausbau für die Regionalliga
++      1,5 Mio. € (45.000 €). Gute Nachbarschaft senkt den Anteil um bis zu 15 %, schlechte hebt ihn. Arbeitseinsatz: halber Anteil, aber höchstens
++      15.000 € gespart (600 Stunden zu 25 €). Ein geförderter Bau beginnt eine Woche später, erst kommt der Bescheid.
++    - **Ganzer Verein:** Ab der Kreisklasse zahlen alle Mitglieder Beitrag (150 bis 600, Bezirksliga 335 wie im Schnitt aller Vereine), je 5 € im Monat;
++      dazu Zuschüsse und Spenden, dagegen Übungsleiter, Geräte und Anlage. Freizeitliga: 10 € im Monat je Spieler, doppelt so viel von Sponsoren.
++    - **Übrig je Saison** (2 Karrieren je Liga, aktiv geführt, ohne Ausbau, Beitrag normal), vorher → jetzt: Liga 1 880 → 1.500 €, Liga 2 710 → 4.600 €, Liga 3
++      1.520 → 7.700 €, Liga 4 1.470 → 9.200 €, Liga 5 6.500 → 16.100 €, Liga 6 12.600 → 26.300 €, Liga 7 20.100 → 34.500 €, Liga 8 32.000 → 50.400 €.
++    - **Dazu:** Trikots für heim und auswärts 500 € statt 60 €, Gründung der Alten Herren 350 € statt 60 €, 16 Ereignisse mit zu kleinen Beträgen
++      (Mähroboter 900 €, C-Lizenz 400 €, Festzelt 600 €, Platzsanierung 900 €), Miete für den Kunstrasen 44 € statt 8 € je Woche. Statt das Grundstück für 900 €
++      zu kaufen, bekommt der Verein ein Erbbaurecht über 99 Jahre (ab 3.000 € für Notar und Grundbuch).
++    - Alte Spielstände laden ohne Umrechnung: Gebautes und Angefangenes bleibt, die Kasse auch. Ab der Regionalliga ist alles wie bisher.
++    - Quellen: Sportentwicklungsbericht 2023–2025 (drweb.de/etat-amateurverein-einnahmen-ausgaben), DFB-Statistik 2025, Übersicht der
++      Landessportbünde (lsb-rlp.de/media/896), schwaebische.de (Kunstrasen, Eigenleistung in Nusplingen), nordkurier.de (Neustrelitz), Bayerischer
++      Landtag Drucksache 19/10792 (Kabinen). Ohne Quelle, also Spielwerte: Mitglieder je Liga außer der Bezirksliga, Tribünen, Jugendhaus, Internat.
++    - Offen: Gehälter der Trainer je Amateurliga und Kosten der Profi-Ausbauten (keine Quelle), Kredite, Nebenkosten der Ausbauten einzeln.
+ 85. **Aufstellen bei Standards** (M, Nutzerfund 2026-12-30: „Gleitende Spieler beim Einwurf; Freistöße sollten nicht direkt geschossen werden,
+     sondern die Teams stellen sich dafür bereit“). ✅ Eingeschaltet (Nutzer-OK 2026-12-30), Schalter `LINEUP` (`sim/lineup.js`).
+     - Bei Einwurf, Freistoß, Ecke, Abstoß und Elfmeter läuft jeder an seinen Platz, der Ball rollt zum Punkt, der Einwerfer hebt ihn auf; erst
+diff --git a/src/career/assembly.js b/src/career/assembly.js
+index ea83c45..30dd3f0 100644
+--- a/src/career/assembly.js
++++ b/src/career/assembly.js
+@@ -4,6 +4,7 @@
+ //
+ // Zustand: c.assembly = { held: Saison, result: { pct, lines }, oath: { id, season, base, kept }, offices: { vize, jugend: { name, kind, until } } }
+ import { tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { personIdentity } from '../data/origins.js';
+ import { goalName } from './board.js';
+ import { humanClub, seasonOver } from './career.js';
+@@ -99,7 +100,7 @@ export function holdAssembly(c, pick = {}) {
+   if (fee) {
+     clubLife(c).fee = feeDelta(c) + fee;
+     adjustMood(c, fee > 0 ? -0.05 : 0.05);
+-    lines.push(fee > 0 ? tr('Der Beitrag steigt um 1 € je Spieler und Spieltag.', 'The fee goes up by €1 per player and matchday.') : tr('Der Beitrag sinkt um 1 € je Spieler und Spieltag.', 'The fee goes down by €1 per player and matchday.'));
++    lines.push(fee > 0 ? real(tr('Der Beitrag steigt um 1 € je Spieler und Spieltag.', 'The fee goes up by €1 per player and matchday.'), tr('Der Beitrag steigt um ein Fünftel.', 'The fee goes up by a fifth.')) : real(tr('Der Beitrag sinkt um 1 € je Spieler und Spieltag.', 'The fee goes down by €1 per player and matchday.'), tr('Der Beitrag sinkt um ein Fünftel.', 'The fee goes down by a fifth.')));
+   }
+   a.oath = pick.oath && oathsFor(c).includes(pick.oath) ? { id: pick.oath, season: c.season, base: OATHS[pick.oath].base(c), kept: null } : null;
+   if (a.oath) lines.push(tr(`Versprochen: „${OATHS[a.oath.id].label(c)}.“`, `Promised: "${OATHS[a.oath.id].label(c)}."`));
+diff --git a/src/career/career.js b/src/career/career.js
+index 8e18286..724f1b4 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -55,7 +55,7 @@ import { healthWeek, kneeBack } from './health.js';
+ import { developYouth, expireYouth, initYouth, retirements, youthIntake } from './youth.js';
+ import { eloScale, environmentChanged, rememberEnvironment, seasonGain } from './development.js';
+ import { applyCards, banGames, banReason, isBanned, resetYellows, tickBans } from './suspensions.js';
+-import { book, closeSeasonFinances, initFinances, KIT_COST, makeOffers, matchFinances, UPPER_FANS, weeklyFinances } from './finances.js';
++import { book, closeSeasonFinances, initFinances, makeOffers, matchFinances, UPPER_FANS, weeklyFinances } from './finances.js';
+ 
+ import { nameEditionFor, nameLocaleOf } from '../data/names.js';
+ import { tierById, tierWeightsFor } from '../data/tiers.js';
+@@ -1151,7 +1151,7 @@ export function setVerband(career, id) {
+ }
+ 
+ // free: Gründung zu Karrierebeginn – der Förderverein zahlt die ersten Trikots.
+-// awayKit: Auswärtstrikot; Heim- und Auswärtssatz zusammen kosten einmal KIT_COST.
++// awayKit: Auswärtstrikot; Heim- und Auswärtssatz zusammen kosten einmal kitCost().
+ export function updateClub(career, { name, short, kit, awayKit }, { free = false } = {}) {
+   if (!free && !kitEditable(career)) return false;
+   const club = humanClub(career);
+diff --git a/src/career/clubarcs.js b/src/career/clubarcs.js
+index bf04a65..f36e83c 100644
+--- a/src/career/clubarcs.js
++++ b/src/career/clubarcs.js
+@@ -4,6 +4,7 @@
+ // Merker und Ketten wie localevents.js (c.flags.lev, c.flags.chain). Wirkungsgrößen wie dort: Stimmung ±0,02 … 0,12,
+ // Kasse ±15 … 150 €, Förderverein/Nachbarn ±1 … 2 (Spielwerte).
+ import { tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { addRumor } from './career.js';
+ import { adjustMood } from './events.js';
+ import { book } from './finances.js';
+@@ -73,10 +74,10 @@ export const CLUB_ARCS = {
+   arc_platz_sanierung: local('arc_platz_sanierung', {
+     weight: 3,
+     needs: (c) => (early(c) && !doneThisSeason(c, 'arc_platz_sanierung') ? {} : null),
+-    text: () => tr('Der Platzwart kommt mit einer Handvoll Erde ins Vereinsheim: „Die Drainage ist hin. Noch ein nasser Monat, und im Strafraum steht ein See.“ Eine Firma will 150 € für die Sanierung.', 'The groundsman walks into the clubhouse with a handful of soil: "The drainage is gone. One more wet month and there will be a lake in the box." A firm wants €150 to fix it.'),
++    text: () => tr(`Der Platzwart kommt mit einer Handvoll Erde ins Vereinsheim: „Die Drainage ist hin. Noch ein nasser Monat, und im Strafraum steht ein See.“ Eine Firma will ${real(150, 900)} € für die Sanierung.`, `The groundsman walks into the clubhouse with a handful of soil: "The drainage is gone. One more wet month and there will be a lake in the box." A firm wants €${real(150, 900)} to fix it.`),
+     options: [
+-      { label: tr('Firma beauftragen (150 €)', 'Hire the firm (€150)'), effect: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -150), startChain(c, 'arc_platz_folge', DELAY, { how: 'firma' }), tr('Der Bagger kommt Dienstag. Training diese Woche auf dem Nebenplatz.', 'The digger comes on Tuesday. Training on the side pitch this week.')) },
+-      { label: tr('Arbeitseinsatz mit der Mannschaft', 'Work party with the squad'), effect: (c) => (book(c, tr('Kies und Rohre', 'Gravel and pipes'), -40), startChain(c, 'arc_platz_folge', DELAY, { how: 'selbst' }), team(c, -0.1), tr('Samstag, 9 Uhr, Schaufeln mitbringen. Die Beine sind am Sonntag schwer.', 'Saturday, 9am, bring a shovel. Legs are heavy on Sunday.')) },
++      { label: tr(`Firma beauftragen (${real(150, 900)} €)`, `Hire the firm (€${real(150, 900)})`), effect: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -real(150, 900)), startChain(c, 'arc_platz_folge', DELAY, { how: 'firma' }), tr('Der Bagger kommt Dienstag. Training diese Woche auf dem Nebenplatz.', 'The digger comes on Tuesday. Training on the side pitch this week.')) },
++      { label: tr('Arbeitseinsatz mit der Mannschaft', 'Work party with the squad'), effect: (c) => (book(c, tr('Kies und Rohre', 'Gravel and pipes'), -real(40, 250)), startChain(c, 'arc_platz_folge', DELAY, { how: 'selbst' }), team(c, -0.1), tr('Samstag, 9 Uhr, Schaufeln mitbringen. Die Beine sind am Sonntag schwer.', 'Saturday, 9am, bring a shovel. Legs are heavy on Sunday.')) },
+       { label: tr('Erst mal flicken', 'Patch it up for now'), effect: (c) => (startChain(c, 'arc_platz_folge', DELAY, { how: 'flicken' }), tr('Ein paar Eimer Sand in die Senke. Sieht fast aus wie vorher.', 'A few buckets of sand in the dip. Looks almost like before.')) },
+     ],
+   }),
+@@ -101,10 +102,10 @@ export const CLUB_ARCS = {
+         ]),
+       },
+       {
+-        label: tr('Jetzt richtig sanieren lassen (120 €)', 'Have it properly fixed now (€120)'),
++        label: tr(`Jetzt richtig sanieren lassen (${real(120, 1100)} €)`, `Have it properly fixed now (€${real(120, 1100)})`),
+         effect: outcome([
+-          { w: 2, run: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -120), adjustMood(c, 0.03), tr('Jetzt hält es. Teurer als gedacht, aber endlich Ruhe.', 'Now it holds. Pricier than planned, but finally peace.')) },
+-          { w: 1, run: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -120), neighbors(c, -1), tr('Der Bagger rollt durch den Vorgarten des Nachbarn. Saniert ist es, beliebt sind wir nicht.', 'The digger rolls through the neighbour\'s front garden. Fixed it is, popular we are not.')) },
++          { w: 2, run: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -real(120, 1100)), adjustMood(c, 0.03), tr('Jetzt hält es. Teurer als gedacht, aber endlich Ruhe.', 'Now it holds. Pricier than planned, but finally peace.')) },
++          { w: 1, run: (c) => (book(c, tr('Platzsanierung', 'Pitch repair'), -real(120, 1100)), neighbors(c, -1), tr('Der Bagger rollt durch den Vorgarten des Nachbarn. Saniert ist es, beliebt sind wir nicht.', 'The digger rolls through the neighbour\'s front garden. Fixed it is, popular we are not.')) },
+         ]),
+       },
+       {
+diff --git a/src/career/clublife.js b/src/career/clublife.js
+index 4daae62..435355d 100644
+--- a/src/career/clublife.js
++++ b/src/career/clublife.js
+@@ -5,6 +5,7 @@
+ // rufen irgendwann das Ordnungsamt.
+ import { deskOn } from './desk.js';
+ import { tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { adjustForm, adjustMood } from './events.js';
+ import { book } from './finances.js';
+ import { hasFacility } from './facilities.js';
+@@ -90,7 +91,7 @@ export const CLUBLIFE_EVENTS = {
+     text: (c) => tr(`Jahreshauptversammlung im Vereinsheim. Punkt 4 der Tagesordnung: der Beitrag (derzeit ${FEE_NAMES[feeDelta(c)]}). Die Kasse zeigt ${Math.round(c.cash)} €.`, `Annual general meeting at the clubhouse. Item 4 on the agenda: membership fees (currently ${FEE_NAMES[feeDelta(c)]}). The kitty shows €${Math.round(c.cash)}.`),
+     options: [
+       {
+-        label: tr('Beitrag erhöhen (+1 € pro Spieltag)', 'Raise the fee (+€1 per matchday)'),
++        label: real(tr('Beitrag erhöhen (+1 € pro Spieltag)', 'Raise the fee (+€1 per matchday)'), tr('Beitrag erhöhen (+20 %)', 'Raise the fee (+20 %)')),
+         effect: outcome([
+           { w: 3, run: (c) => (mark(c, 'jhv'), (clubLife(c).fee = Math.min(1, feeDelta(c) + 1)), adjustMood(c, -0.06), tr('Knappe Mehrheit, lange Gesichter. „Früher hat das Bier 1,50 gekostet."', 'A narrow majority, long faces. "Beer used to cost 1.50."')) },
+           { w: 1.5, run: (c) => (mark(c, 'jhv'), (clubLife(c).fee = Math.min(1, feeDelta(c) + 1)), adjustMood(c, -0.02), supporters(c, 1), tr('Angenommen. Opa Heinz tritt aus Solidarität gleich dem Förderverein bei.', 'Passed. Grandpa Heinz joins the supporters\' club in solidarity.')) },
+@@ -101,11 +102,11 @@ export const CLUBLIFE_EVENTS = {
+         label: tr('Alles bleibt, wie es ist', 'Leave everything as it is'),
+         effect: outcome([
+           { w: 3, run: (c) => (mark(c, 'jhv'), adjustMood(c, 0.02), tr('Nach 40 Minuten ist alles durch. Rekord. Danach Schnitzel für alle.', 'Done in 40 minutes. A record. Schnitzel for everyone afterwards.')) },
+-          { w: 1, run: (c) => (mark(c, 'jhv'), book(c, tr('Antrag: neue Tornetze', 'Motion: new goal nets'), -25), adjustMood(c, 0.04), tr('Unter „Verschiedenes" wird spontan ein Antrag auf neue Tornetze angenommen. 25 € weg, aber die Netze sind schön.', 'Under "any other business" a motion for new goal nets passes. €25 gone, but the nets are lovely.')) },
++          { w: 1, run: (c) => (mark(c, 'jhv'), book(c, tr('Antrag: neue Tornetze', 'Motion: new goal nets'), -real(25, 140)), adjustMood(c, 0.04), tr(`Unter „Verschiedenes" wird spontan ein Antrag auf neue Tornetze angenommen. ${real(25, 140)} € weg, aber die Netze sind schön.`, `Under "any other business" a motion for new goal nets passes. €${real(25, 140)} gone, but the nets are lovely.`)) },
+         ]),
+       },
+       {
+-        label: tr('Beitrag senken (−1 €)', 'Cut the fee (−€1)'),
++        label: real(tr('Beitrag senken (−1 €)', 'Cut the fee (−€1)'), tr('Beitrag senken (−20 %)', 'Cut the fee (−20 %)')),
+         effect: outcome([
+           { w: 3, run: (c) => (mark(c, 'jhv'), (clubLife(c).fee = Math.max(-1, feeDelta(c) - 1)), adjustMood(c, 0.08), tr('Einstimmig! Einer beantragt, dass du öfter Versammlungen leitest.', 'Unanimous! Someone moves that you chair more meetings.')) },
+           { w: 1, run: (c) => (mark(c, 'jhv'), (clubLife(c).fee = Math.max(-1, feeDelta(c) - 1)), adjustMood(c, 0.05), tr('Beschlossen. Der Kassenwart schreibt eine sehr lange Mail an den Vorstand.', 'Passed. The treasurer writes a very long e-mail to the committee.')) },
+@@ -318,7 +319,7 @@ export const CLUBLIFE_EVENTS = {
+     needs: (c) => ((hasFacility(c, 'grill') || c.staff?.wirt) && !once(c, 'zapf') ? {} : null),
+     text: (c) => tr(`Die Zapfanlage streikt. ${c.staff?.wirt ? `${c.staff.wirt.name.split(' ')[0]} hinter der Theke ist ratlos.` : 'Hinter der Theke herrscht Ratlosigkeit.'} Heimspiel am Sonntag.`, `The beer tap has packed up. ${c.staff?.wirt ? `${c.staff.wirt.name.split(' ')[0]} behind the bar is at a loss.` : 'Nobody behind the bar knows what to do.'} Home game on Sunday.`),
+     options: [
+-      { label: tr('Fachfirma rufen (90 €)', 'Call a technician (€90)'), effect: (c) => (mark(c, 'zapf'), book(c, tr('Reparatur Zapfanlage', 'Beer tap repair'), -90), tr('Läuft wieder. Der Techniker bleibt zum Probetrinken.', 'Working again. The technician stays for a test pint.')) },
++      { label: tr(`Fachfirma rufen (${real(90, 250)} €)`, `Call a technician (€${real(90, 250)})`), effect: (c) => (mark(c, 'zapf'), book(c, tr('Reparatur Zapfanlage', 'Beer tap repair'), -real(90, 250)), tr('Läuft wieder. Der Techniker bleibt zum Probetrinken.', 'Working again. The technician stays for a test pint.')) },
+       { label: tr('Selbst reparieren', 'Fix it yourselves'), effect: outcome([
+         { w: 2, run: (c, ctx, rng) => { mark(c, 'zapf'); const s = rng.pick(squad(c)); adjustMood(c, 0.04); return tr(`${first(c, s)} ist Hobbyschrauber. Nach einer Stunde zapft es wieder. Held der Woche.`, `${first(c, s)} is a keen tinkerer. An hour later it is pouring again. Hero of the week.`); } },
+         { w: 1, run: (c) => (mark(c, 'zapf'), book(c, tr('Reparatur Zapfanlage (nach Selbstversuch)', 'Beer tap repair (after DIY attempt)'), -140), tr('Nach dem Selbstversuch steht die Theke unter Wasser. Die Fachfirma wird teurer.', 'After the DIY attempt the bar is flooded. The technician costs more now.')) },
+diff --git a/src/career/consequences.js b/src/career/consequences.js
+index 1a21499..73d7fbc 100644
+--- a/src/career/consequences.js
++++ b/src/career/consequences.js
+@@ -2,6 +2,7 @@
+ // danach verglichen. Heraus kommen kurze Chips wie „Stimmung ↑", „Kasse −15 €",
+ // „Kalle & Jens: jetzt Kumpels" – damit man sieht, dass die Wahl etwas bewirkt.
+ import { num, tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { humanClub, playerOf } from './career.js';
+ import { REL } from './relations.js';
+ 
+@@ -73,7 +74,7 @@ export function consequences(c, before) {
+   const dn = after.neighbors - before.neighbors;
+   if (dn) add(dn > 0 ? tr('Nachbarn versöhnlicher', 'Neighbours calmer') : tr('Nachbarn verärgert', 'Neighbours annoyed'), dn > 0);
+   if (after.tiger != null && before.tiger != null && Math.abs(after.tiger - before.tiger) >= 0.08) add(after.tiger > before.tiger ? tr('Tim „Der Tiger“ zufriedener', 'Tim "The Tiger" happier') : tr('Tim „Der Tiger“ sauer', 'Tim "The Tiger" annoyed'), after.tiger > before.tiger);
+-  if (after.fee !== before.fee) add(after.fee > before.fee ? tr('Beitrag +1 € pro Spieltag', 'Fee +€1 per matchday') : tr('Beitrag −1 € pro Spieltag', 'Fee −€1 per matchday'), null);
++  if (after.fee !== before.fee) add(after.fee > before.fee ? real(tr('Beitrag +1 € pro Spieltag', 'Fee +€1 per matchday'), tr('Beitrag +20 %', 'Fee +20 %')) : real(tr('Beitrag −1 € pro Spieltag', 'Fee −€1 per matchday'), tr('Beitrag −20 %', 'Fee −20 %')), null);
+   return out.slice(0, 7);
+ }
+ 
+diff --git a/src/career/councils.js b/src/career/councils.js
+index c4bfb54..3b709e1 100644
+--- a/src/career/councils.js
++++ b/src/career/councils.js
+@@ -9,6 +9,7 @@
+ // Zustand: c.councils = { trust: { id: 0–100 }, every: { id: Wochen, 0 = nie }, next: { id: Spieltag }, open: { id: { motion, base, n } },
+ //   log: { id: { season, round, motion, lines, effects, away } }, due: [id], search: { pos, by, effort, until, found } | null, guard: { … } | null }
+ import { tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { addRumor, humanClub, humanFixture, maxSquad, playerOf, recruit, seasonOver, table } from './career.js';
+ import { neighborText } from './clublife.js';
+ import { posName, weakSpot } from './coachtalk.js';
+@@ -106,7 +107,7 @@ export const CIRCLES = {
+       [tr('Ordnungsamt', 'Public order office'), tr(`„Stand der Beschwerden: ${neighborText(c.clubLife?.neighbors ?? 0)}.“`, `"State of the complaints: ${neighborText(c.clubLife?.neighbors ?? 0)}."`)],
+       [tr('Sportamt', 'Sports office'), !hasGround(c) ? tr('„Einen eigenen Platz habt ihr ja nicht. Noch nicht.“', '"You have no ground of your own. Not yet."')
+         : Number.isFinite(termLeft(c)) ? tr(`„Der Pachtvertrag läuft noch ${termLeft(c)} ${termLeft(c) === 1 ? 'Saison' : 'Saisons'}.“`, `"The lease has ${termLeft(c)} ${termLeft(c) === 1 ? 'season' : 'seasons'} left."`)
+-          : tr('„Der Platz gehört euch. Die Grundsteuer auch.“', '"The ground is yours. So is the property tax."')],
++          : real(tr('„Der Platz gehört euch. Die Grundsteuer auch.“', '"The ground is yours. So is the property tax."'), tr('„Der Platz gehört euch für 99 Jahre. Der Erbbauzins auch.“', '"The ground is yours for 99 years. So is the ground rent."'))],
+     ],
+     motions: {
+       ruhe: {
+diff --git a/src/career/etat.js b/src/career/etat.js
+new file mode 100644
+index 0000000..31964cd
+--- /dev/null
++++ b/src/career/etat.js
+@@ -0,0 +1,78 @@
++// Echte Preise für den Ausbau, Zuschüsse und der Haushalt des ganzen Vereins (ROADMAP 87, Nutzerwunsch 2026-12-30). Ohne eigene Importe,
++// damit auch Texte beim Laden darauf zugreifen können. Schalter aus = Kasse und Preise wie vorher.
++export const ETAT = { on: false };
++// Betrag vorher (alt) und wirklichkeitsnah (neu).
++export const real = (alt, neu) => (ETAT.on ? neu : alt);
++
++// --- Der ganze Verein (Kreisklasse bis Oberliga) ----------------------------------------------------------------------
++// Bisher zahlte nur der Kader der ersten Mannschaft Beitrag. Jetzt zahlen alle Mitglieder, dafür stehen auch die Kosten der übrigen
++// Mannschaften in den Büchern. Mitglieder je Liga: Der Schnitt aller deutschen Fußballvereine ist 335 (8.005.050 Mitglieder in 23.868
++// Vereinen, DFB-Statistik 2025, https://assets.dfb.de/uploads/000/322/167/original_DFB-Statistik_2025.pdf) und steht bei der
++// Bezirksliga; die Werte darüber und darunter sind SPIELWERTE.
++const MEMBERS = { 2: 150, 3: 220, 4: 280, 5: 335, 6: 400, 7: 480, 8: 600 };
++export const members = (c) => (ETAT.on ? MEMBERS[c.level ?? 1] ?? 0 : 0); // 0: Freizeitliga und Profiligen
++// Euro je Mitglied und Jahr, HERGELEITET aus dem Sportentwicklungsbericht 2023–2025 (Durchschnitt aller Sportvereine,
++// https://www.drweb.de/etat-amateurverein-einnahmen-ausgaben/) ÷ 335 Mitglieder: Zuschüsse von Gemeinde, Kreis und Sportbünden
++// (2.676 + 2.213 €), Spenden (4.257 €) und Kosten für Übungsleiter, Geräte und Kleidung und die eigenen Anlagen (9.156 + 3.165 + 5.712 €).
++// Verband, Versicherung und Platzwart fehlen hier, die bucht das Spiel schon einzeln (OPS_COST, Betreuer).
++export const PER_MEMBER = { grant: 14.6, gift: 12.7, cost: 53.8 };
++// Beitrag im Monat: im ganzen Verein im Schnitt 5 € (20.650 € ÷ 335 ÷ 12, ebenda), in der Freizeitmannschaft 10 € (die Hälfte der Vereine
++// nimmt von Erwachsenen höchstens 10 €, ebenda). Ein Beschluss der Jahreshauptversammlung hebt oder senkt ihn um ein Fünftel.
++export const monthlyFee = (c) => ((c.level ?? 1) === 1 ? 10 + 2 * (c.clubLife?.fee ?? 0) : 5 + (c.clubLife?.fee ?? 0));
++
++// --- Ausbauten --------------------------------------------------------------------------------------------------------
++// [Gesamtkosten, Anteil des Vereins]. QUELLE = belegt, HERGELEITET = daraus gerechnet, sonst SPIELWERT. Ab der Regionalliga bleiben die
++// Preise in facilities.js.
++const BUILD = {
++  bratwurststand: [450, 1],
++  ballmaschine: [1500, 0.7],
++  duschen: [6000, 0.25],
++  grill: [3500, 1],
++  // QUELLE: Sanierung der Betriebsräume beim TSV Emmering 18.034 €, davon 7.000 € Zuschuss des Landes (Bayerischer Landtag, Drucksache 19/10792)
++  kabine: [18000, 0.25],
++  stehstufen: [12000, 0.25],
++  // QUELLE: Flutlichtanlage 44.500 € (Landessportbund Rheinland-Pfalz)
++  flutlicht: [44500, 0.25],
++  // QUELLE: gebrauchte Neunsitzer 9.900 bis 28.990 € (Angebote bei autoscout24.de)
++  vereinsbus: [15000, 1],
++  jugendhaus: [90000, 0.25],
++  trainingsplatz: [180000, 0.2],
++  // QUELLE: Kunstrasen ab rund 650.000 € (DFB 2021); Vereine zahlen meist 10 bis 40 % (schwaebische.de)
++  kunstrasen: [650000, 0.1],
++  tribuene: [60000, 0.25],
++  sitzplaetze: [40000, 0.25],
++  tribdach: [70000, 0.25],
++  biergarten: [12000, 1],
++  athletik: [2500, 0.7],
++  behandlungsraum: [1500, 1],
++  kraftraum: [8000, 0.7],
++  vereinsbuero: [2500, 1],
++  parkplatz: [40000, 0.25],
++  schulkoop: [2500, 1],
++  fanshop: [8000, 1],
++  // QUELLE: Ausbau für die Regionalliga in Neustrelitz rund 1,5 Mio. €, bezahlt von Land und Stadt (nordkurier.de)
++  stadion: [1500000, 0.03],
++  trainingshalle: [450000, 0.1],
++  regeneration: [15000, 1],
++  physio: [20000, 1],
++  geschaeftsstelle: [30000, 1],
++  videoraum: [12000, 1],
++  internat: [800000, 0.1],
++};
++// Landessportbund: 30 % der Kosten, höchstens 100.000 € (Rheinland-Pfalz bis 40 %, Niedersachsen bis 30 %, je höchstens 100.000 €; Übersicht
++// der Landessportbünde, https://www.lsb-rlp.de/media/896/download). Den Rest trägt die Gemeinde; gute Nachbarschaft hilft im Rat, schlechte
++// schadet (±5 % des eigenen Anteils je Stufe, SPIELWERT). Für Theke, Büro, Laden und Bus gibt es nichts.
++export const GRANT = { lsb: 0.3, max: 100000, town: 0.05 };
++// Aufteilung der Baukosten oder null (Schalter aus, Profi-Ausbauten): { total, lsb, town, club }.
++export function buildParts(c, id) {
++  if (!ETAT.on || !BUILD[id]) return null;
++  const [total, share] = BUILD[id];
++  const rest = 1 - share;
++  const viaTown = rest > GRANT.lsb;
++  const club = Math.round(total * share * (viaTown ? 1 - GRANT.town * (c.clubLife?.neighbors ?? 0) : 1));
++  const lsb = Math.min(total - club, Math.round(total * GRANT.lsb), GRANT.max);
++  return { total, lsb: share < 1 ? lsb : 0, town: viaTown ? total - club - lsb : 0, club };
++}
++// Eigenleistung: höchstens so viel spart ein Arbeitseinsatz. HERGELEITET: rund 600 Stunden beim Umbau des Sportheims in Nusplingen
++// (schwaebische.de) zu 25 €.
++export const OWN_WORK = 15000;
+diff --git a/src/career/events.js b/src/career/events.js
+index 3b3af9a..9483084 100644
+--- a/src/career/events.js
++++ b/src/career/events.js
+@@ -1,6 +1,7 @@
+ // Vereinsleben: Ereignisse in der Chatgruppe mit Entscheidungen und Folgen,
+ // Teamstimmung, Tagesform und mehrwöchige Geschichten.
+ import { tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { createRng } from '../core/rng.js';
+ import { bonusAttr } from '../sim/skill.js';
+ import { RIVAL_EVENTS } from './investor.js';
+@@ -314,11 +315,11 @@ export const EVENTS = {
+     text: () => tr('Der Nachbar vom Hinterhof hat drei Bälle einbehalten. „Die krieg ich erst wieder, wenn das Geballer aufhört!"', 'The neighbour by the backyard has kept three balls. "You\'re not getting them back until the banging stops!"'),
+     options: [
+       {
+-        label: tr('Neue Bälle kaufen (30 €)', 'Buy new balls (€30)'),
++        label: tr(`Neue Bälle kaufen (${real(30, 110)} €)`, `Buy new balls (€${real(30, 110)})`),
+         effect: outcome([
+-          { w: 3, run: (c) => (book(c, tr('Neue Bälle', 'New balls'), -30), tr('Neue Bälle, gleicher Nachbar.', 'New balls, same neighbour.')) },
+-          { w: 1, run: (c) => (book(c, tr('Neue Bälle (Sonderangebot)', 'New balls (special offer)'), -18), tr('Sonderangebot beim Sportgeschäft. Nur 18 €.', 'Special offer at the sports shop. Only €18.')) },
+-          { w: 1, run: (c) => (book(c, tr('Neue Bälle', 'New balls'), -30), adjustMood(c, -0.04), tr('Die neuen Bälle sind steinhart. Alle meckern über das Material.', 'The new balls are rock hard. Everyone moans about the quality.')) },
++          { w: 3, run: (c) => (book(c, tr('Neue Bälle', 'New balls'), -real(30, 110)), tr('Neue Bälle, gleicher Nachbar.', 'New balls, same neighbour.')) },
++          { w: 1, run: (c) => (book(c, tr('Neue Bälle (Sonderangebot)', 'New balls (special offer)'), -real(18, 70)), tr(`Sonderangebot beim Sportgeschäft. Nur ${real(18, 70)} €.`, `Special offer at the sports shop. Only €${real(18, 70)}.`)) },
++          { w: 1, run: (c) => (book(c, tr('Neue Bälle', 'New balls'), -real(30, 110)), adjustMood(c, -0.04), tr('Die neuen Bälle sind steinhart. Alle meckern über das Material.', 'The new balls are rock hard. Everyone moans about the quality.')) },
+         ]),
+       },
+       {
+@@ -440,11 +441,11 @@ export const EVENTS = {
+     text: () => tr('Katastrophe: Wer hat die Trikots auf 90 Grad gewaschen? Die passen jetzt der F-Jugend.', 'Disaster: who washed the shirts at 90 degrees? Now they fit the under-8s.'),
+     options: [
+       {
+-        label: tr('Neuer Satz (60 €)', 'New set (€60)'),
++        label: tr(`Neuer Satz (${real(60, 250)} €)`, `New set (€${real(60, 250)})`),
+         effect: outcome([
+-          { w: 3, run: (c) => (book(c, tr('Neuer Trikotsatz nach Waschunfall', 'New kit after washing accident'), -60), tr('Neuer Satz bestellt. Waschzettel hängt jetzt in der Kabine.', 'New set ordered. Washing instructions now hang in the dressing room.')) },
+-          { w: 1, run: (c) => (book(c, tr('Neuer Trikotsatz nach Waschunfall', 'New kit after washing accident'), -60), book(c, tr('Alte Trikots an die F-Jugend verkauft', 'Old shirts sold to the under-8s'), 20), tr('Die F-Jugend kauft die alten Trikots für 20 €. Passen perfekt.', 'The under-8s buy the old shirts for €20. Perfect fit.')) },
+-          { w: 1, run: (c) => (book(c, tr('Neuer Trikotsatz (Expresslieferung)', 'New kit (express delivery)'), -85), tr('Nur noch mit Expresszuschlag lieferbar. 85 €.', 'Only available with an express surcharge. €85.')) },
++          { w: 3, run: (c) => (book(c, tr('Neuer Trikotsatz nach Waschunfall', 'New kit after washing accident'), -real(60, 250)), tr('Neuer Satz bestellt. Waschzettel hängt jetzt in der Kabine.', 'New set ordered. Washing instructions now hang in the dressing room.')) },
++          { w: 1, run: (c) => (book(c, tr('Neuer Trikotsatz nach Waschunfall', 'New kit after washing accident'), -real(60, 250)), book(c, tr('Alte Trikots an die F-Jugend verkauft', 'Old shirts sold to the under-8s'), 20), tr('Die F-Jugend kauft die alten Trikots für 20 €. Passen perfekt.', 'The under-8s buy the old shirts for €20. Perfect fit.')) },
++          { w: 1, run: (c) => (book(c, tr('Neuer Trikotsatz (Expresslieferung)', 'New kit (express delivery)'), -real(85, 290)), tr(`Nur noch mit Expresszuschlag lieferbar. ${real(85, 290)} €.`, `Only available with an express surcharge. €${real(85, 290)}.`)) },
+         ]),
+       },
+       {
+@@ -546,14 +547,14 @@ export const EVENTS = {
+     text: () => tr('Sommerfest steht an! Wie groß soll es werden?', 'The summer party is coming up! How big should it be?'),
+     options: [
+       {
+-        label: tr('Richtig groß: Hüpfburg, Grill, Tombola (50 €)', 'Really big: bouncy castle, barbecue, raffle (€50)'),
++        label: tr(`Richtig groß: Hüpfburg, Grill, Tombola (${real(50, 250)} €)`, `Really big: bouncy castle, barbecue, raffle (€${real(50, 250)})`),
+         effect: outcome([
+           {
+             w: 3,
+             run: (c, ctx, rng) => {
+               c.flags.summerfest = true;
+-              book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -50);
+-              const income = rng.int(80, 170);
++              book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -real(50, 250));
++              const income = rng.int(real(80, 330), real(170, 700));
+               book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), income);
+               adjustMood(c, 0.15);
+               return tr(`Tolles Fest, ${income} € eingenommen.`, `Great party, €${income} taken.`);
+@@ -563,19 +564,19 @@ export const EVENTS = {
+             w: 1,
+             run: (c) => {
+               c.flags.summerfest = true;
+-              book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -50);
+-              book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), 120);
++              book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -real(50, 250));
++              book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), real(120, 500));
+               // Nur wer frei ist (auch nicht bei Nachbarn, Alten Herren, Jugend) und zum Niveau der Liga passt (vorher: jedes Niveau).
+               const taken = takenIndices(c);
+               const free = getPool().everyone().filter((q) => q.tier === 'gut' && !taken.has(q.poolIndex) && niveauFits(c, q.poolIndex));
+               const p = free.length ? free[(c.round * 7 + c.season) % free.length] : null;
+-              if (p && joinSquad(c, p.poolIndex, tr('War beim Sommerfest – ich will mitspielen!', 'I was at the summer party – I want to play!'))) return tr(`120 € eingenommen, und ${playerOf(c, p.poolIndex).name} will mitspielen!`, `€120 taken, and ${playerOf(c, p.poolIndex).name} wants to play!`);
+-              return tr('120 € eingenommen. Und die Hüpfburg hat überlebt.', '€120 taken. And the bouncy castle survived.');
++              if (p && joinSquad(c, p.poolIndex, tr('War beim Sommerfest – ich will mitspielen!', 'I was at the summer party – I want to play!'))) return tr(`${real(120, 500)} € eingenommen, und ${playerOf(c, p.poolIndex).name} will mitspielen!`, `€${real(120, 500)} taken, and ${playerOf(c, p.poolIndex).name} wants to play!`);
++              return tr(`${real(120, 500)} € eingenommen. Und die Hüpfburg hat überlebt.`, `€${real(120, 500)} taken. And the bouncy castle survived.`);
+             },
+           },
+-          { w: 1, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -50), book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), 40), adjustMood(c, 0.05), tr('Um drei kommt der Regen. 40 € eingenommen, die Hüpfburg schwimmt.', 'At three the rain comes. €40 taken, the bouncy castle is afloat.')) },
+-          { w: 0.7, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -50), book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), 210), adjustMood(c, 0.2), tr('Das Fest des Jahres. 210 €, und der Bürgermeister hat ein Grußwort gehalten.', 'The party of the year. €210, and the mayor gave a speech.')) },
+-          { w: 0.5, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -50), book(c, tr('Sommerfest: Schaden am Grill', 'Summer party: barbecue damage'), -30), adjustMood(c, 0.08), tr('Der Grill fängt Feuer. Die Feuerwehr kommt, isst mit und bleibt bis zum Schluss. 30 € Schaden.', 'The barbecue catches fire. The fire brigade comes, eats with you and stays until the end. €30 of damage.')) },
++          { w: 1, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -real(50, 250)), book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), real(40, 150)), adjustMood(c, 0.05), tr(`Um drei kommt der Regen. ${real(40, 150)} € eingenommen, die Hüpfburg schwimmt.`, `At three the rain comes. €${real(40, 150)} taken, the bouncy castle is afloat.`)) },
++          { w: 0.7, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -real(50, 250)), book(c, tr('Sommerfest: Einnahmen', 'Summer party: takings'), real(210, 800)), adjustMood(c, 0.2), tr(`Das Fest des Jahres. ${real(210, 800)} €, und der Bürgermeister hat ein Grußwort gehalten.`, `The party of the year. €${real(210, 800)}, and the mayor gave a speech.`)) },
++          { w: 0.5, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest: Hüpfburg & Grill', 'Summer party: bouncy castle & barbecue'), -real(50, 250)), book(c, tr('Sommerfest: Schaden am Grill', 'Summer party: barbecue damage'), -30), adjustMood(c, 0.08), tr('Der Grill fängt Feuer. Die Feuerwehr kommt, isst mit und bleibt bis zum Schluss. 30 € Schaden.', 'The barbecue catches fire. The fire brigade comes, eats with you and stays until the end. €30 of damage.')) },
+         ]),
+       },
+       { label: tr('Klein: Grill und Kasten Bier', 'Small: barbecue and a crate of beer'), effect: outcome([{ w: 3, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest (klein)', 'Summer party (small)'), 30), adjustMood(c, 0.06), tr('Gemütlich. 30 € übrig.', 'Cosy. €30 left over.')) }, { w: 1, run: (c) => ((c.flags.summerfest = true), book(c, tr('Sommerfest (klein)', 'Summer party (small)'), 70), adjustMood(c, 0.1), tr('Klein, aber fein – und viel mehr Leute als gedacht. 70 € übrig.', 'Small but perfect – and many more people than expected. €70 left over.')) }, { w: 1, run: (c) => ((c.flags.summerfest = true), adjustMood(c, 0.02), tr('Nach zwei Stunden ist das Bier alle. Plus minus null.', 'After two hours the beer runs out. Breaks even.')) }]) },
+diff --git a/src/career/facilities.js b/src/career/facilities.js
+index cf1f57c..2f4288e 100644
+--- a/src/career/facilities.js
++++ b/src/career/facilities.js
+@@ -12,6 +12,7 @@ import { coachPerk, isCoach } from './personal.js';
+ import { CLUB_PERKS } from '../data/jobs.js';
+ import { chronicle } from './sagas.js';
+ import { hasGround, landOk, landState } from './platz.js';
++import { buildParts, OWN_WORK, real } from './etat.js';
+ 
+ export const FACILITIES = {
+   duschen: { group: 'heim', name: tr('Warme Duschen', 'Hot showers'), cost: 180, weeks: 2, upkeep: 1, desc: tr('Weniger Absagen, und Neue kommen lieber.', 'Fewer drop-outs, and new players are keener to join.'), done: tr('Die erste warme Dusche seit 1987. Einer duscht 40 Minuten.', 'The first hot shower since 1987. Someone stays in for 40 minutes.') },
+@@ -29,7 +30,7 @@ export const FACILITIES = {
+   // ca. 580 000 €, davon Flutlicht ≈ 60 000 €, 2016, https://gruene-nord.de/userspace/HH/galnord/Bilder/Fraktion/antraege/160712_HA_AN_GRUENE__SPD_SportplatzMilchhalle.pdf)
+   // – der Rasenersatz ist also der mit Abstand teuerste Posten, das Flutlicht rund ein Zehntel.
+   // land: braucht Baurecht auf dem Grund (Pacht mit Restlaufzeit oder Eigentum, siehe platz.js landOk).
+-  kunstrasen: { group: 'platz', land: true, ground: true, name: tr('Kunstrasen', 'Artificial turf'), cost: 2400, weeks: 8, upkeep: 3, desc: tr('Kein Verschleiß, keine Platzsperre, nichts zu mähen – und die Schule mietet ihn (+8 €/Woche).', 'No wear, no pitch closures, nothing to mow – and the school hires it (+€8/week).'), done: tr('Der Kunstrasen ist ausgerollt. Der Platzwart steht davor und weiß nicht, wohin mit seinen Händen.', 'The artificial turf is rolled out. The groundsman stands in front of it and does not know what to do with his hands.') },
++  kunstrasen: { group: 'platz', land: true, ground: true, name: tr('Kunstrasen', 'Artificial turf'), cost: 2400, weeks: 8, upkeep: 3, desc: tr(`Kein Verschleiß, keine Platzsperre, nichts zu mähen – und die Schule mietet ihn (+${real(8, 44)} €/Woche).`, `No wear, no pitch closures, nothing to mow – and the school hires it (+€${real(8, 44)}/week).`), done: tr('Der Kunstrasen ist ausgerollt. Der Platzwart steht davor und weiß nicht, wohin mit seinen Händen.', 'The artificial turf is rolled out. The groundsman stands in front of it and does not know what to do with his hands.') },
+   trainingsplatz: { group: 'platz', land: true, ground: true, name: tr('Zweiter Platz (Trainingsplatz)', 'Second pitch (training ground)'), cost: 1100, weeks: 6, upkeep: 2, desc: tr('Training und Ausweichen: der Hauptplatz wird geschont (kaum Trainingsverschleiß), bei Regen wird auf den Nebenplatz verlegt statt abgesagt.', 'Training and fall-back: the main pitch is spared (hardly any training wear) and in rain matches move to the side pitch instead of being called off.'), done: tr('Der Nebenplatz ist eingesät. Drei Wochen darf keiner drauf, dann kommt der Platzwart mit dem Zollstock.', 'The side pitch is sown. Nobody may set foot on it for three weeks, then the groundsman comes with a folding ruler.') },
+   stehstufen: { group: 'tribuene', name: tr('Stehstufen', 'Standing steps'), cost: 300, weeks: 2, upkeep: 0, desc: tr('Drei Betonstufen am Spielfeldrand: 12 % mehr Zuschauer, Platz für 400.', 'Three concrete steps at the touchline: 12 % more spectators, room for 400.'), done: tr('Stehstufen am Spielfeldrand. Die erste Reihe bringt Kissen mit.', 'Standing steps at the touchline. The front row brings cushions.') },
+   sitzplaetze: { group: 'tribuene', land: true, name: tr('Sitzplätze', 'Seats'), cost: 1400, weeks: 6, upkeep: 3, needs: ['tribuene'], desc: tr('Schalensitze statt Holzbank: 55 % mehr Zuschauer als ohne Ausbau, Platz für 800.', 'Bucket seats instead of wooden benches: 55 % more spectators than without, room for 800.'), done: tr('Schalensitze in Vereinsfarben. Zwei Reihen sind schon vergeben – an Dauerkartenbesitzer mit Sitzkissen.', 'Bucket seats in club colours. Two rows are already taken – by season-ticket holders with cushions.') },
+@@ -103,7 +104,8 @@ export function facilities(c) {
+   if (c.pro && (c.level ?? 1) >= 11 && !c.facilities.built.nlz) c.facilities.built.nlz = c.season ?? 1;
+   return c.facilities;
+ }
+-export const KUNST_HIRE = 8; // Spielwert €/Woche
++// €/Woche: Spielwert; mit echten Preisen HERGELEITET aus vier Stunden zu 11 € (Entgeltordnung Rostock, siehe platzzeit in deskprices.js)
++export const kunstHire = () => real(8, 44);
+ export const hasFacility = (c, id) => !!c.facilities?.built?.[id] && !isDormant(c, id); // stillgelegt (debt.js): ohne Wirkung
+ export const isBuilt = (c, id) => !!c.facilities?.built?.[id];
+ // Ausbauten, die auf dem eigenen Platz in 3D zu sehen sind (render/venues/grounds.js).
+@@ -172,11 +174,15 @@ export const trainingRelief = (c) => (hasFacility(c, 'flutlicht') ? 1 : 0);
+ export function buildCost(c, id, mode = 'handwerker') {
+   const def = FACILITIES[id];
+   const permit = def.land && landState(c) !== 'eigen' ? 1.05 : 1;
+-  return Math.round((mode === 'einsatz' ? def.cost / 2 : def.cost) * permit * (coachPerk(c) === 'handwerk' ? CLUB_PERKS.handwerk.mul : 1));
++  const parts = buildParts(c, id); // echte Preise: nur der Anteil des Vereins (etat.js)
++  const full = parts?.club ?? def.cost;
++  const own = parts ? Math.max(full / 2, full - OWN_WORK) : full / 2;
++  return Math.round((mode === 'einsatz' ? own : full) * permit * (coachPerk(c) === 'handwerk' ? CLUB_PERKS.handwerk.mul : 1));
+ }
+ export function buildWeeks(c, id, mode = 'handwerker') {
+   const def = FACILITIES[id];
+-  return (mode === 'einsatz' ? def.weeks * 2 : def.weeks) + (def.land && landState(c) !== 'eigen' ? 1 : 0);
++  const wait = buildParts(c, id)?.lsb ? 1 : 0; // erst der Bescheid, dann der Bagger: vorher begonnene Arbeiten fördert der Sportbund nicht
++  return (mode === 'einsatz' ? def.weeks * 2 : def.weeks) + (def.land && landState(c) !== 'eigen' ? 1 : 0) + wait;
+ }
+ 
+ // Warum nicht? null = baubar. Gründe: 'built' | 'building' | 'needs' | 'level' (Liga zu tief) | 'ground' (kein richtiger Platz) | 'land' (Pachtvertrag zu kurz).
+@@ -298,6 +304,6 @@ export function weeklyFacilities(c) {
+   payUpkeep(c, Object.keys(f.built), (id) => FACILITIES[id]?.upkeep ?? 0, tr('Nebenkosten Vereinsheim (Strom, Wasser)', 'Clubhouse running costs (power, water)'), (id) => FACILITIES[id]?.name ?? id);
+   if (hasFacility(c, 'kabine')) adjustMood(c, 0.01);
+   // Kunstrasen: Schulen und Firmen mieten ihn (Spielwert).
+-  if (hasFacility(c, 'kunstrasen')) book(c, tr('Platzvermietung (Kunstrasen)', 'Pitch hire (artificial turf)'), KUNST_HIRE);
++  if (hasFacility(c, 'kunstrasen')) book(c, tr('Platzvermietung (Kunstrasen)', 'Pitch hire (artificial turf)'), kunstHire());
+ }
+ 
+diff --git a/src/career/finances.js b/src/career/finances.js
+index bde15a5..1b546f3 100644
+--- a/src/career/finances.js
++++ b/src/career/finances.js
+@@ -11,10 +11,13 @@ import { BUND_GATE_SHARE, BUND_VENUES } from './bundespokal.js';
+ import { starFans } from './bonuses.js';
+ import { isPro, payroll } from './contracts.js';
+ import { fanProtest, gateOf } from './tickets.js';
++import { ETAT, members, monthlyFee, PER_MEMBER, real } from './etat.js';
+ export { bookTrip } from './trip.js';
+ 
+ export const START_CASH = 100;
+ export const KIT_COST = 60;
++// Heim- und Auswärtssatz, HERGELEITET: zwei Sätze zu 250 € (Garnituren und Nummern, siehe trikots in deskprices.js)
++export const kitCost = () => real(KIT_COST, 500);
+ export const MEMBER_FEE = 3; // pro Spieler und Spieltag
+ 
+ // Der Strafenkatalog – hängt laminiert in der Kabine.
+@@ -211,11 +214,28 @@ export function awayTravel(career, fixture) {
+   book(career, tr('Auswärtsfahrt (Sprit)', 'Away trip (fuel)'), -Math.round((level === 2 ? 10 : level === 3 ? 20 : level === 4 ? 25 : 35) * travelMul(career)));
+ }
+ 
++// Beiträge, Zuschüsse, Spenden und Kosten des ganzen Vereins (etat.js), die Jahreswerte auf die Spieltage verteilt.
++function clubFees(career, human) {
++  const n = Math.max(1, career.fixtures?.length ?? 1);
++  if (career.week?.breakWeek === 'winter') return; // kein Spieltag
++  const all = members(career);
++  const people = all || human.squad.length;
++  const fee = monthlyFee(career);
++  book(career, tr(`Mitgliedsbeiträge (${people} Mitglieder, ${fee} € im Monat)`, `Membership fees (${people} members, €${fee} a month)`), Math.round((people * fee * 12) / n));
++  if (!all) return;
++  book(career, tr('Verein und Jugend (Übungsleiter, Geräte, Anlage)', 'Club and youth (coaches, equipment, grounds)'), -Math.round((all * PER_MEMBER.cost) / n));
++  if (career.round === 0) book(career, tr('Zuschüsse von Gemeinde und Sportbund', 'Grants from the council and the sports federation'), Math.round(all * PER_MEMBER.grant));
++  if (career.round === n >> 1) book(career, tr('Spenden an den Verein', 'Donations to the club'), Math.round(all * PER_MEMBER.gift));
++}
++
+ // Jede Woche: Mitgliedsbeiträge und Sponsorengeld.
+ export function weeklyFinances(career) {
+   const human = career.clubs.find((c) => c.human);
+-  const fee = MEMBER_FEE + (career.clubLife?.fee ?? 0); // Beschluss der Jahreshauptversammlung
+-  book(career, tr(`Mitgliedsbeiträge (${human.squad.length} × ${fee} €)`, `Membership fees (${human.squad.length} × €${fee})`), human.squad.length * fee);
++  if (ETAT.on && (career.level ?? 1) <= 8) clubFees(career, human);
++  else {
++    const fee = MEMBER_FEE + (career.clubLife?.fee ?? 0); // Beschluss der Jahreshauptversammlung
++    book(career, tr(`Mitgliedsbeiträge (${human.squad.length} × ${fee} €)`, `Membership fees (${human.squad.length} × €${fee})`), human.squad.length * fee);
++  }
+   paySponsors(career);
+   const ops = OPS_COST[career.level ?? 1] ?? 0;
+   if (ops) book(career, tr('Spielbetrieb (Verband, Versicherung, Trikotwäsche)', 'Running the team (league fees, insurance, kit washing)'), -ops);
+diff --git a/src/career/localevents.js b/src/career/localevents.js
+index 26e8f8a..d60c50d 100644
+--- a/src/career/localevents.js
++++ b/src/career/localevents.js
+@@ -9,6 +9,7 @@
+ // (wird dort zu 'no') und die Texte über lateOr.
+ // Je Saison höchstens einmal (Merker c.flags.lev); Ketten stehen in c.flags.chain und verfallen mit der Saison.
+ import { tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { clubById, humanClub, playerOf } from './career.js';
+ import { adjustForm, adjustMood } from './events.js';
+ import { book } from './finances.js';
+@@ -575,11 +576,11 @@ export const LOCAL_EVENTS = {
+         ]),
+       },
+       {
+-        label: tr('Max nehmen – Mähroboter (120 €)', 'Take Max – robot mower (€120)'),
++        label: tr(`Max nehmen – Mähroboter (${real(120, 900)} €)`, `Take Max – robot mower (€${real(120, 900)})`),
+         effect: outcome([
+-          { w: 2, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -120), adjustMood(c, 0.08), tr('Der Roboter schnurrt nachts über den Platz. Der Rasen ist so kurz wie nie, und Walter schaut misstrauisch.', 'The robot purrs across the pitch at night. The grass is shorter than ever, and Walter watches suspiciously.')) },
+-          { w: 1.5, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -120), book(c, tr('Mähroboter: Teich-Bergung', 'Robot mower: pond rescue'), -30), tr('Der Roboter fährt in den Ententeich hinterm Tor. Das Bergen kostet 30 €, die Enten sind stinksauer.', 'The robot drives into the duck pond behind the goal. The rescue costs €30, and the ducks are furious.')) },
+-          { w: 1, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -120), supporters(c, 2), tr('Max filmt das Training und stellt es ins Netz. Zwei neue Fördermitglieder: „Wir haben euch gesehen."', 'Max films training and puts it online. Two new supporters: "We saw you."')) },
++          { w: 2, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -real(120, 900)), adjustMood(c, 0.08), tr('Der Roboter schnurrt nachts über den Platz. Der Rasen ist so kurz wie nie, und Walter schaut misstrauisch.', 'The robot purrs across the pitch at night. The grass is shorter than ever, and Walter watches suspiciously.')) },
++          { w: 1.5, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -real(120, 900)), book(c, tr('Mähroboter: Teich-Bergung', 'Robot mower: pond rescue'), -30), tr('Der Roboter fährt in den Ententeich hinterm Tor. Das Bergen kostet 30 €, die Enten sind stinksauer.', 'The robot drives into the duck pond behind the goal. The rescue costs €30, and the ducks are furious.')) },
++          { w: 1, run: (c) => (book(c, tr('Mähroboter', 'Robot mower'), -real(120, 900)), supporters(c, 2), tr('Max filmt das Training und stellt es ins Netz. Zwei neue Fördermitglieder: „Wir haben euch gesehen."', 'Max films training and puts it online. Two new supporters: "We saw you."')) },
+         ]),
+       },
+       {
+@@ -680,11 +681,11 @@ export const LOCAL_EVENTS = {
+           : tr('Zwei Interessenten fürs Vereinsheim: ein Paar aus dem Nachbarort (Imbisserfahrung, will Schnitzel anbieten) und ein Ex-Torwart (will Fußballabende mit Leinwand). Wer?', 'Two applicants for the clubhouse: a couple from the next village (snack-bar experience, wants to serve schnitzel) and an ex-keeper (wants football evenings with a big screen). Who?'),
+     options: [
+       {
+-        label: tr('Großzügig sein (50 €)', 'Be generous (€50)'),
++        label: tr(`Großzügig sein (${real(50, 300)} €)`, `Be generous (€${real(50, 300)})`),
+         effect: outcome([
+-          { w: 3, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -50), adjustMood(c, 0.1), tr('Neue Gläser, neuer Anstrich, die Theke blinkt. Am ersten Abend ist das Heim voll bis zur Tür.', 'New glasses, fresh paint, a blinking bar. On the first evening the clubhouse is full to the door.')) },
+-          { w: 1.5, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -50), supporters(c, 1), adjustMood(c, 0.06), tr('Zur Eröffnung sind die Altherren eingeladen. Einer tritt am selben Abend in den Förderverein ein.', 'The veterans are invited to the opening. One joins the supporters\' club the same evening.')) },
+-          { w: 1, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -50), adjustMood(c, 0.12), team(c, -0.1), tr('Die Eröffnung zieht sich bis drei Uhr. Am Sonntag riecht die Kabine nach Schnitzel.', 'The opening drags on until three. On Sunday the dressing room smells of schnitzel.')) },
++          { w: 3, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -real(50, 300)), adjustMood(c, 0.1), tr('Neue Gläser, neuer Anstrich, die Theke blinkt. Am ersten Abend ist das Heim voll bis zur Tür.', 'New glasses, fresh paint, a blinking bar. On the first evening the clubhouse is full to the door.')) },
++          { w: 1.5, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -real(50, 300)), supporters(c, 1), adjustMood(c, 0.06), tr('Zur Eröffnung sind die Altherren eingeladen. Einer tritt am selben Abend in den Förderverein ein.', 'The veterans are invited to the opening. One joins the supporters\' club the same evening.')) },
++          { w: 1, run: (c) => (book(c, tr('Vereinsheim: Renovierung', 'Clubhouse: refit'), -real(50, 300)), adjustMood(c, 0.12), team(c, -0.1), tr('Die Eröffnung zieht sich bis drei Uhr. Am Sonntag riecht die Kabine nach Schnitzel.', 'The opening drags on until three. On Sunday the dressing room smells of schnitzel.')) },
+         ]),
+       },
+       {
+diff --git a/src/career/oldboys.js b/src/career/oldboys.js
+index f423cf6..857e6fc 100644
+--- a/src/career/oldboys.js
++++ b/src/career/oldboys.js
+@@ -16,6 +16,7 @@
+ // Training gibt es nicht, dafür Bierkasse und Grillen: etwas Geld und Laune. Alle Zufälle laufen über eigene, aus Saison und
+ // Spieltag abgeleitete Ströme – nichts verschiebt die bestehenden Würfe.
+ import { tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { createRng } from '../core/rng.js';
+ import { createMatch, MATCH, stepMatch } from '../sim/match.js';
+ import { PITCHES } from '../sim/pitch.js';
+@@ -30,6 +31,7 @@ export const SIM = { duration: undefined }; // Spielzeit in Sekunden für Skript
+ export const AGE_MIN = 32; // Ü32
+ export const AGE_MAX = 45; // darüber ist Schluss (Spielwert)
+ export const FOUND_COST = 60; // Anmeldung, Trikotsatz (Spielwert, wie KIT_COST)
++export const foundCost = () => real(FOUND_COST, 350); // ein Trikotsatz zu 250 €, Anmeldung und Bälle
+ export const OH_ROUNDS = [1, 3, 5, 7, 9]; // Ligaspieltage, in deren Woche die Alten Herren Freitagabend spielen: alle zwei Wochen
+ export const MIN_FOUNDERS = 4; // so viele Ü32 im Umfeld braucht es zur Gründung (Spielwert)
+ const BEER_PER_HEAD = 0.75; // € Bierkasse je Spieler auf dem Platz bei Heimspielen (Spielwert)
+@@ -103,8 +105,8 @@ export function foundCheck(c) {
+   const n = cand.first.length + cand.alumni.length + cand.former.length;
+   const reasons = [];
+   if (n < MIN_FOUNDERS) reasons.push(tr(`Zu wenig Ü32 im Umfeld (${n} von ${MIN_FOUNDERS}).`, `Not enough over-32s around the club (${n} of ${MIN_FOUNDERS}).`));
+-  if (c.cash < FOUND_COST) reasons.push(tr(`Die Kasse reicht nicht (${FOUND_COST} €).`, `Not enough in the kitty (€${FOUND_COST}).`));
+-  return { ok: !reasons.length, cost: FOUND_COST, count: n, cand, reasons };
++  if (c.cash < foundCost()) reasons.push(tr(`Die Kasse reicht nicht (${foundCost()} €).`, `Not enough in the kitty (€${foundCost()}).`));
++  return { ok: !reasons.length, cost: foundCost(), count: n, cand, reasons };
+ }
+ 
+ // Wunschzusammensetzung (Torwart zuerst), damit der Kader spielbar bleibt.
+@@ -208,7 +210,7 @@ export function found(c, { free = false } = {}) {
+   if (c.coach?.oldBoys && c.coach.idx != null && !club.squad.includes(c.coach.idx)) addMember(c, c.coach.idx, 'coach');
+   for (const idx of [...chk.cand.alumni, ...chk.cand.former]) if (o.squad.length < target - 2) addMember(c, idx, chk.cand.alumni.includes(idx) ? 'alumni' : 'former');
+   topUp(c, target);
+-  if (!free) book(c, tr('Gründung Alte Herren (Anmeldung, Trikots)', 'Old boys founded (registration, kit)'), -FOUND_COST);
++  if (!free) book(c, tr('Gründung Alte Herren (Anmeldung, Trikots)', 'Old boys founded (registration, kit)'), -foundCost());
+   chronicle(c, tr(`Der Verein gründet eine Alte-Herren-Mannschaft (${o.squad.length} Mann).`, `The club founds an old boys side (${o.squad.length} men).`));
+   c.week?.chat.push({ from: null, text: tr(`Alte Herren gegründet: ${o.squad.length} Mann, erstes Spiel Freitagabend, danach Grillen. Training gibt es nicht – „wir sind ja nicht mehr zwanzig“.`, `Old boys side founded: ${o.squad.length} men, first game on Friday night, barbecue afterwards. No training – "we are not twenty any more".`), time: 'Mo 08:20' });
+   ensureLeague(c);
+diff --git a/src/career/outfitter.js b/src/career/outfitter.js
+index 8beadaa..5237367 100644
+--- a/src/career/outfitter.js
++++ b/src/career/outfitter.js
+@@ -7,7 +7,7 @@
+ //  - Freiware je nach Umsatz und Liga (https://www.ts-teamwear.de/Vereinsfoerderung)
+ // Spielwerte: welche Marke welchen Rabatt gibt und ab welcher Liga es Freiware gibt (ein Trikotsatz je Saison gratis).
+ import { tr } from '../core/i18n.js';
+-import { KIT_COST } from './finances.js';
++import { kitCost } from './finances.js';
+ import { chronicle } from './sagas.js';
+ 
+ export const OUTFITTER_SEASONS = 3;
+@@ -48,9 +48,9 @@ export const freeKitLeft = (c) => {
+ // Preis eines neuen Trikotsatzes (Heim und Auswärts) mit Ausrüster; Freiware zuerst.
+ export function kitPrice(c) {
+   const o = outfitterOf(c);
+-  if (!o) return KIT_COST;
++  if (!o) return kitCost();
+   if (freeKitLeft(c)) return 0;
+-  return Math.round(KIT_COST * (1 - outfitterDef(o.id).discount));
++  return Math.round(kitCost() * (1 - outfitterDef(o.id).discount));
+ }
+ // Beim Kauf: Freiware verbrauchen.
+ export function useKitDeal(c) {
+diff --git a/src/career/phaseevents.js b/src/career/phaseevents.js
+index cee291e..0d010b0 100644
+--- a/src/career/phaseevents.js
++++ b/src/career/phaseevents.js
+@@ -8,6 +8,7 @@
+ // Gesperrte werden nie gezogen (some() filtert isBanned).
+ // Je Saison höchstens einmal (Merker c.flags.lev); Ketten stehen in c.flags.chain und verfallen mit der Saison.
+ import { tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { humanClub, playerOf, table } from './career.js';
+ import { adjustForm, adjustMood } from './events.js';
+ import { book } from './finances.js';
+@@ -93,11 +94,11 @@ export const PHASE_EVENTS = {
+         : tr('Um halb sechs ist es stockdunkel, und ihr habt kein Flutlicht. Der Kapitän trainiert im Schein der Autoscheinwerfer auf dem Parkplatz am Spielfeldrand. „Wie bei den Profis, nur ärmer."', 'By half past five it is pitch dark, and you have no floodlights. The captain is training in the glow of car headlights parked along the touchline. "Like the pros, only poorer."'),
+     options: [
+       {
+-        label: tr('Stirnlampen und Leuchtbälle (25 €)', 'Head torches and glow balls (€25)'),
++        label: tr(`Stirnlampen und Leuchtbälle (${real(25, 120)} €)`, `Head torches and glow balls (€${real(25, 120)})`),
+         effect: outcome([
+-          { w: 3, run: (c) => (book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -25), adjustMood(c, 0.07), tr('Zwanzig Lichtpunkte tanzen über den Rasen. Der Nachbar filmt es für sein Wohnzimmer.', 'Twenty points of light dance across the grass. A neighbour films it for his living room.')) },
+-          { w: 1.5, run: (c, ctx, rng) => { book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -25); const [a, b] = some(c, rng, 2); if (b != null) { adjustForm(c, a, -0.3); adjustForm(c, b, -0.3); } return tr('Zwei Stirnlampen prallen beim Kopfballduell aufeinander. Glas, Gelächter und Kopfschmerzen.', 'Two head torches collide in a heading duel. Glass, laughter and headaches.'); } },
+-          { w: 1, run: (c) => (book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -25), team(c, 0.1), tr('Wer im Dunkeln den Ball trifft, trifft ihn am Sonntag erst recht. Das Training sitzt.', 'Anyone who hits the ball in the dark will certainly hit it on Sunday. The session pays off.')) },
++          { w: 3, run: (c) => (book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -real(25, 120)), adjustMood(c, 0.07), tr('Zwanzig Lichtpunkte tanzen über den Rasen. Der Nachbar filmt es für sein Wohnzimmer.', 'Twenty points of light dance across the grass. A neighbour films it for his living room.')) },
++          { w: 1.5, run: (c, ctx, rng) => { book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -real(25, 120)); const [a, b] = some(c, rng, 2); if (b != null) { adjustForm(c, a, -0.3); adjustForm(c, b, -0.3); } return tr('Zwei Stirnlampen prallen beim Kopfballduell aufeinander. Glas, Gelächter und Kopfschmerzen.', 'Two head torches collide in a heading duel. Glass, laughter and headaches.'); } },
++          { w: 1, run: (c) => (book(c, tr('Stirnlampen und Leuchtbälle', 'Head torches and glow balls'), -real(25, 120)), team(c, 0.1), tr('Wer im Dunkeln den Ball trifft, trifft ihn am Sonntag erst recht. Das Training sitzt.', 'Anyone who hits the ball in the dark will certainly hit it on Sunday. The session pays off.')) },
+         ]),
+       },
+       {
+@@ -352,11 +353,11 @@ export const PHASE_EVENTS = {
+         ]),
+       },
+       {
+-        label: tr('Catering bestellen (90 €)', 'Order catering (€90)'),
++        label: tr(`Catering bestellen (${real(90, 300)} €)`, `Order catering (€${real(90, 300)})`),
+         effect: outcome([
+-          { w: 2.5, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -90), adjustMood(c, 0.06), tr('Der Caterer liefert Würstchen, Salate und eine Soße, die niemand identifizieren kann. Alle sind satt, niemand müde.', 'The caterer delivers sausages, salads and a sauce nobody can identify. Everyone is full, nobody tired.')) },
+-          { w: 1.5, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -90), supporters(c, 1), tr('Ein Gast fragt, wer das alles bezahlt. Der Wirt sagt: „Der Verein." Er tritt auf der Stelle ein.', 'A guest asks who is paying for all this. The landlord says: "The club." He joins on the spot.')) },
+-          { w: 1, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -90), adjustMood(c, -0.03), tr('Die Lieferung kommt zwei Stunden zu spät. Das Fest beginnt mit Chips und endet mit Nudeln.', 'The delivery arrives two hours late. The party starts with crisps and ends with pasta.')) },
++          { w: 2.5, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -real(90, 300)), adjustMood(c, 0.06), tr('Der Caterer liefert Würstchen, Salate und eine Soße, die niemand identifizieren kann. Alle sind satt, niemand müde.', 'The caterer delivers sausages, salads and a sauce nobody can identify. Everyone is full, nobody tired.')) },
++          { w: 1.5, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -real(90, 300)), supporters(c, 1), tr('Ein Gast fragt, wer das alles bezahlt. Der Wirt sagt: „Der Verein." Er tritt auf der Stelle ein.', 'A guest asks who is paying for all this. The landlord says: "The club." He joins on the spot.')) },
++          { w: 1, run: (c) => (book(c, tr('Catering Saisonabschluss', 'Season-end catering'), -real(90, 300)), adjustMood(c, -0.03), tr('Die Lieferung kommt zwei Stunden zu spät. Das Fest beginnt mit Chips und endet mit Nudeln.', 'The delivery arrives two hours late. The party starts with crisps and ends with pasta.')) },
+         ]),
+       },
+     ],
+diff --git a/src/career/platz.js b/src/career/platz.js
+index 6f03266..959f37d 100644
+--- a/src/career/platz.js
++++ b/src/career/platz.js
+@@ -20,6 +20,7 @@ import { humanClub } from './career.js';
+ import { matchDate } from './calendar.js';
+ import { chronicle } from './sagas.js';
+ import { monthOf } from './weather.js';
++import { real } from './etat.js';
+ 
+ // --- Untergrund -----------------------------------------------------------------------------------------------------
+ // 'rasen' (Rasenplatz, Sportanlage, Großfeld), 'asche' (Ascheplatz, z. B. als Notlösung nach dem Platzverkauf),
+@@ -159,7 +160,7 @@ export function weeklyPlatz(c) {
+   p.helpers = 0;
+   // Eigentum: Grundsteuer und Unterhalt wöchentlich.
+   const v = p.vertrag;
+-  if (v?.typ === 'eigen') book(c, tr('Grundsteuer und Unterhalt Sportplatz', 'Property tax and upkeep, sports ground'), -(c.staff?.platzwart ? EIGEN_WEEKLY / 2 : EIGEN_WEEKLY));
++  if (v?.typ === 'eigen') book(c, real(tr('Grundsteuer und Unterhalt Sportplatz', 'Property tax and upkeep, sports ground'), tr('Erbbauzins und Unterhalt Sportplatz', 'Ground rent and upkeep, sports ground')), -(c.staff?.platzwart ? EIGEN_WEEKLY / 2 : EIGEN_WEEKLY));
+   if (kind !== 'none' && kind !== 'kunst') {
+     if (p.cond < 0.4 && c.week) notes.push(tr('Der Platz ist ein Acker. Wer pflegt den eigentlich? Kümmert sich mal jemand um den Rasen?', 'The pitch is a ploughed field. Who actually looks after it? Will somebody see to the grass?'));
+     else if (p.chalk < 0.25) notes.push(tr('Die Linien sind fast weg. Der Schiri hat schon gefragt, wo das Spielfeld aufhört.', 'The lines are nearly gone. The referee has already asked where the pitch ends.'));
+@@ -231,8 +232,9 @@ export function rentPerMatch(c) {
+ export const homeMatchesPerSeason = (c) => Math.floor((c.fixtures?.length ?? 10) / 2);
+ export const rentPerSeason = (c) => rentPerMatch(c) * homeMatchesPerSeason(c);
+ 
+-// Kaufpreis (Spielwert; wächst mit der Liga, weil der Platz größer wird).
+-export const purchasePrice = (c) => 900 + 300 * Math.max(0, (c.level ?? 2) - 2);
++// Kaufpreis (Spielwert; wächst mit der Liga, weil der Platz größer wird). Mit echten Preisen (etat.js) kauft der Verein nicht – zwei Hektar
++// kosten sechsstellig –, sondern bekommt ein Erbbaurecht: kein Kaufpreis, nur Notar, Grundbuch und Vermessung (SPIELWERT).
++export const purchasePrice = (c) => real(900, 3000) + real(300, 1000) * Math.max(0, (c.level ?? 2) - 2);
+ 
+ function makeAngebot(c) {
+   const p = platz(c);
+@@ -274,12 +276,12 @@ export function buyGround(c) {
+   const v = p.vertrag;
+   const price = purchasePrice(c);
+   if (!v || v.typ === 'eigen' || !hasGround(c) || c.cash < price) return null;
+-  book(c, tr('Kauf des Sportplatz-Grundstücks', 'Purchase of the sports ground'), -price);
++  book(c, real(tr('Kauf des Sportplatz-Grundstücks', 'Purchase of the sports ground'), tr('Erbbaurecht für den Sportplatz (Notar, Grundbuch)', 'Heritable building right for the ground (notary, land register)')), -price);
+   p.vertrag = { typ: 'eigen', von: c.season, bis: 9999, mul: 1 };
+   p.angebot = null;
+   adjustMood(c, 0.06);
+-  chronicle(c, tr('Der Verein kauft das Grundstück: Der Platz gehört jetzt uns.', 'The club buys the land: the pitch is ours now.'));
+-  return tr('Gekauft! Der Platz gehört dem Verein.', 'Bought! The pitch belongs to the club.');
++  chronicle(c, real(tr('Der Verein kauft das Grundstück: Der Platz gehört jetzt uns.', 'The club buys the land: the pitch is ours now.'), tr('Erbbaurecht über 99 Jahre: Der Platz ist so gut wie unser.', 'A 99-year building right: the pitch is as good as ours.')));
++  return real(tr('Gekauft! Der Platz gehört dem Verein.', 'Bought! The pitch belongs to the club.'), tr('Unterschrieben! Der Platz gehört dem Verein für 99 Jahre.', 'Signed! The pitch is the club\'s for 99 years.'));
+ }
+ 
+ // --- Platzsperre ----------------------------------------------------------------------------------------------------
+diff --git a/src/career/sagas.js b/src/career/sagas.js
+index c3a4275..6dd0089 100644
+--- a/src/career/sagas.js
++++ b/src/career/sagas.js
+@@ -3,6 +3,7 @@
+ // und das Jugendtalent, das Profi wird – und irgendwann zurückkommt.
+ import { createRng } from '../core/rng.js';
+ import { num, tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { lastName } from '../data/origins.js';
+ import { PITCHES } from '../sim/pitch.js';
+ import { book } from './finances.js';
+@@ -93,17 +94,17 @@ export const SAGA_EVENTS = {
+     text: (c, ctx) => tr(`${ctx.age} Jahre ${humanClub(c).name}! Gegründet ${c.founded} am Stammtisch. Wie feiern wir?`, `${ctx.age} years of ${humanClub(c).name}! Founded ${c.founded} at the regulars' table. How do we celebrate?`),
+     options: [
+       {
+-        label: tr('Große Feier mit Altherrenspiel (80 €)', 'Big party with an old boys’ match (€80)'),
++        label: tr(`Große Feier mit Altherrenspiel (${real(80, 600)} €)`, `Big party with an old boys’ match (€${real(80, 600)})`),
+         effect: (c, ctx, rng) => {
+           jubilee(c, ctx);
+-          book(c, tr('Jubiläum: Festzelt & Grill', 'Anniversary: marquee & barbecue'), -80);
+-          const income = rng.int(120, 240);
++          book(c, tr('Jubiläum: Festzelt & Grill', 'Anniversary: marquee & barbecue'), -real(80, 600));
++          const income = rng.int(real(120, 900), real(240, 1600));
+           book(c, tr('Jubiläum: Einnahmen', 'Anniversary: takings'), income);
+           adjustMood(c, 0.2);
+           return tr(`Riesenfest! Die Ehemaligen spielen gegen die aktuelle Mannschaft. ${income} € eingenommen, die Festschrift liegt im Vereinsheim.`, `Huge party! The old boys play the current side. €${income} taken, and the commemorative booklet is out in the clubhouse.`);
+         },
+       },
+-      { label: tr('Festschrift drucken lassen (40 €)', 'Have a commemorative booklet printed (€40)'), effect: (c, ctx) => (jubilee(c, ctx), book(c, tr('Festschrift gedruckt', 'Commemorative booklet printed'), -40), adjustMood(c, 0.08), tr('Die Festschrift ist da – mit allen Saisons, Rekorden und Geschichten. Im Verein-Tab nachzulesen.', 'The commemorative booklet is here – every season, every record, every story. You can read it under the Club tab.')) },
++      { label: tr(`Festschrift drucken lassen (${real(40, 250)} €)`, `Have a commemorative booklet printed (€${real(40, 250)})`), effect: (c, ctx) => (jubilee(c, ctx), book(c, tr('Festschrift gedruckt', 'Commemorative booklet printed'), -real(40, 250)), adjustMood(c, 0.08), tr('Die Festschrift ist da – mit allen Saisons, Rekorden und Geschichten. Im Verein-Tab nachzulesen.', 'The commemorative booklet is here – every season, every record, every story. You can read it under the Club tab.')) },
+       { label: tr('Klein im Vereinsheim', 'A small do in the clubhouse'), effect: (c, ctx) => (jubilee(c, ctx), adjustMood(c, 0.04), tr('Ein Kasten, eine Rede, ein Foto. Die Chronik gibt es trotzdem.', 'A crate of beer, a speech, a photo. The chronicle still gets written.')) },
+     ],
+   },
+@@ -139,10 +140,10 @@ export const SAGA_EVENTS = {
+     text: () => tr('Beim Grillen nach dem Spiel: Ein paar Freundinnen und Schwestern der Spieler wollen selbst kicken. „Warum gibt es hier eigentlich kein Frauenteam?"', 'At the barbecue after the match: a few girlfriends and sisters of the players want to play too. "Why is there no women’s team here, actually?"'),
+     options: [
+       {
+-        label: tr('Frauenteam gründen (Trikots 60 €)', 'Found a women’s team (kit €60)'),
++        label: tr(`Frauenteam gründen (Trikots ${real(60, 250)} €)`, `Found a women’s team (kit €${real(60, 250)})`),
+         effect: (c, ctx, rng) => {
+           const captain = `${rng.pick(WOMEN_NAMES)} ${lastName(rng)}`;
+-          book(c, tr('Trikots fürs Frauenteam', 'Kit for the women’s team'), -60);
++          book(c, tr('Trikots fürs Frauenteam', 'Kit for the women’s team'), -real(60, 250));
+           c.saga.frauen = { founded: c.season, captain, strength: 0.35, seasons: [] };
+           adjustMood(c, 0.08);
+           chronicle(c, tr(`Gründung der ersten Frauenmannschaft, Kapitänin ${captain}.`, `The first women's team is founded, captained by ${captain}.`));
+diff --git a/src/career/seasonevents.js b/src/career/seasonevents.js
+index 60d7d15..4f56d00 100644
+--- a/src/career/seasonevents.js
++++ b/src/career/seasonevents.js
+@@ -5,6 +5,7 @@
+ // Wirkungsgrößen wie bei den vorhandenen Ereignissen: Stimmung ±0,03 … 0,15, Tagesform ±0,1 … 0,5,
+ // Kasse ±15 … 150 €, Absage 1 Woche, „angefressen" 1–3 Wochen.
+ import { tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { humanClub, playerOf, table } from './career.js';
+ import { maxLevel } from './clubs.js';
+ import { edges, zones } from './realleagues.js';
+@@ -301,21 +302,21 @@ export const SEASON_EVENTS = {
+       const list = squad(c).filter((i) => playerOf(c, i).age >= 20 && playerOf(c, i).age <= 40);
+       return list.length ? { s: rng.pick(list) } : null;
+     },
+-    text: (c, ctx) => tr(`${first(c, ctx.s)} will den Trainerschein machen, die C-Lizenz. Der Lehrgang kostet 120 €. Er fragt, ob der Verein was dazugibt.`, `${first(c, ctx.s)} wants to take his coaching badge, the C licence. The course costs €120. He asks whether the club will chip in.`),
++    text: (c, ctx) => tr(`${first(c, ctx.s)} will den Trainerschein machen, die C-Lizenz. Der Lehrgang kostet ${real(120, 400)} €. Er fragt, ob der Verein was dazugibt.`, `${first(c, ctx.s)} wants to take his coaching badge, the C licence. The course costs €${real(120, 400)}. He asks whether the club will chip in.`),
+     options: [
+       {
+-        label: tr('Lehrgang komplett zahlen (120 €)', 'Pay the whole course (€120)'),
++        label: tr(`Lehrgang komplett zahlen (${real(120, 400)} €)`, `Pay the whole course (€${real(120, 400)})`),
+         effect: outcome([
+-          { w: 3, run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -120), (c.players[ctx.s].loyal = true), adjustForm(c, ctx.s, 0.2), adjustMood(c, 0.04), tr(`${first(c, ctx.s)} kommt mit einem Ordner voller Übungen zurück. Zwei davon sind sogar brauchbar.`, `${first(c, ctx.s)} returns with a folder full of drills. Two of them are even usable.`)) },
+-          { w: 1, run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -120), adjustMood(c, -0.03), tr(`${first(c, ctx.s)} erklärt jetzt jede Woche, wie man „das eigentlich richtig" macht. Die Kabine seufzt.`, `${first(c, ctx.s)} now explains every week how it should "really" be done. The dressing room sighs.`)) },
+-          { w: (c) => (canLose(c) ? 0.4 : 0), run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -120), leaveTeam(c, ctx.s) ? tr(`Mit dem Schein in der Tasche bekommt ${first(c, ctx.s)} ein Angebot als Trainer beim Nachbarn. Er sagt zu. Ihr habt ihn ausgebildet.`, `With the badge in his pocket ${first(c, ctx.s)} gets an offer to coach next door. He accepts. You trained him.`) : tr('Er bleibt, vorerst.', 'He stays, for now.')) },
++          { w: 3, run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -real(120, 400)), (c.players[ctx.s].loyal = true), adjustForm(c, ctx.s, 0.2), adjustMood(c, 0.04), tr(`${first(c, ctx.s)} kommt mit einem Ordner voller Übungen zurück. Zwei davon sind sogar brauchbar.`, `${first(c, ctx.s)} returns with a folder full of drills. Two of them are even usable.`)) },
++          { w: 1, run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -real(120, 400)), adjustMood(c, -0.03), tr(`${first(c, ctx.s)} erklärt jetzt jede Woche, wie man „das eigentlich richtig" macht. Die Kabine seufzt.`, `${first(c, ctx.s)} now explains every week how it should "really" be done. The dressing room sighs.`)) },
++          { w: (c) => (canLose(c) ? 0.4 : 0), run: (c, ctx) => (book(c, tr('Trainerlehrgang', 'Coaching course'), -real(120, 400)), leaveTeam(c, ctx.s) ? tr(`Mit dem Schein in der Tasche bekommt ${first(c, ctx.s)} ein Angebot als Trainer beim Nachbarn. Er sagt zu. Ihr habt ihn ausgebildet.`, `With the badge in his pocket ${first(c, ctx.s)} gets an offer to coach next door. He accepts. You trained him.`) : tr('Er bleibt, vorerst.', 'He stays, for now.')) },
+         ]),
+       },
+       {
+-        label: tr('Die Hälfte zahlen (60 €)', 'Pay half (€60)'),
++        label: tr(`Die Hälfte zahlen (${real(60, 200)} €)`, `Pay half (€${real(60, 200)})`),
+         effect: outcome([
+-          { w: 2, run: (c, ctx) => (book(c, tr('Trainerlehrgang (Zuschuss)', 'Coaching course (contribution)'), -60), adjustMood(c, 0.02), adjustForm(c, ctx.s, 0.1), tr(`${first(c, ctx.s)} nimmt es an und erzählt jedem, wie viel das gespart hat.`, `${first(c, ctx.s)} accepts and tells everyone how much it saved.`)) },
+-          { w: 1, run: (c, ctx) => (book(c, tr('Trainerlehrgang (Zuschuss)', 'Coaching course (contribution)'), -60), (c.players[ctx.s].grumpy = 1), tr('„Die Hälfte? Dann lerne ich eben nur die Hälfte." Er lacht nicht ganz.', '"Half? Then I will just learn half." He does not quite laugh.')) },
++          { w: 2, run: (c, ctx) => (book(c, tr('Trainerlehrgang (Zuschuss)', 'Coaching course (contribution)'), -real(60, 200)), adjustMood(c, 0.02), adjustForm(c, ctx.s, 0.1), tr(`${first(c, ctx.s)} nimmt es an und erzählt jedem, wie viel das gespart hat.`, `${first(c, ctx.s)} accepts and tells everyone how much it saved.`)) },
++          { w: 1, run: (c, ctx) => (book(c, tr('Trainerlehrgang (Zuschuss)', 'Coaching course (contribution)'), -real(60, 200)), (c.players[ctx.s].grumpy = 1), tr('„Die Hälfte? Dann lerne ich eben nur die Hälfte." Er lacht nicht ganz.', '"Half? Then I will just learn half." He does not quite laugh.')) },
+         ]),
+       },
+       {
+@@ -334,10 +335,10 @@ export const SEASON_EVENTS = {
+     text: () => tr('Es tropft in der Kabine. Auf Bank drei, genau auf die Tasche des Kapitäns. Der Eimer darunter ist seit September voll.', 'The dressing room leaks. On bench three, right onto the captain\'s bag. The bucket underneath has been full since September.'),
+     options: [
+       {
+-        label: tr('Dachdecker holen (110 €)', 'Get a roofer in (€110)'),
++        label: tr(`Dachdecker holen (${real(110, 420)} €)`, `Get a roofer in (€${real(110, 420)})`),
+         effect: outcome([
+-          { w: 3, run: (c) => (book(c, tr('Dachdecker Kabine', 'Roofer for the dressing room'), -110), adjustMood(c, 0.04), tr('Zwei Ziegel, ein Eimer Teer. Es tropft nicht mehr. Der Eimer bleibt aus Gewohnheit.', 'Two tiles, a bucket of tar. It no longer drips. The bucket stays out of habit.')) },
+-          { w: 1, run: (c) => (book(c, tr('Dachdecker Kabine', 'Roofer for the dressing room'), -150), adjustMood(c, 0.02), tr('Der Dachdecker findet noch zwei Löcher. 150 €, dafür bleibt der Boden endlich trocken.', 'The roofer finds two more holes. €150, but at least the floor stays dry.')) },
++          { w: 3, run: (c) => (book(c, tr('Dachdecker Kabine', 'Roofer for the dressing room'), -real(110, 420)), adjustMood(c, 0.04), tr('Zwei Ziegel, ein Eimer Teer. Es tropft nicht mehr. Der Eimer bleibt aus Gewohnheit.', 'Two tiles, a bucket of tar. It no longer drips. The bucket stays out of habit.')) },
++          { w: 1, run: (c) => (book(c, tr('Dachdecker Kabine', 'Roofer for the dressing room'), -real(150, 560)), adjustMood(c, 0.02), tr(`Der Dachdecker findet noch zwei Löcher. ${real(150, 560)} €, dafür bleibt der Boden endlich trocken.`, `The roofer finds two more holes. €${real(150, 560)}, but at least the floor stays dry.`)) },
+         ]),
+       },
+       {
+@@ -398,10 +399,10 @@ export const SEASON_EVENTS = {
+     text: (c) => tr(`${level(c) >= 6 ? 'Der Verband' : 'Der Kreis'} erinnert: In der ${c.league} braucht der Trainer eine gültige Lizenz. Deine ist abgelaufen – oder war nie da. Im Frühjahr wird kontrolliert.`, `The league reminds you: in the ${c.league} the manager needs a valid licence. Yours has run out – or was never there. Checks come in spring.`),
+     options: [
+       {
+-        label: tr('Lehrgang buchen (150 €, drei Abende)', 'Book a course (€150, three evenings)'),
++        label: tr(`Lehrgang buchen (${real(150, 400)} €, drei Abende)`, `Book a course (€${real(150, 400)}, three evenings)`),
+         effect: outcome([
+-          { w: 3, run: (c) => (book(c, tr('Trainerlizenz: Lehrgang', 'Coaching licence: course'), -150), adjustEnergy(c, -5), adjustMood(c, 0.04), tr('Bestanden, Note 2. Der Prüfer lobt deine Aufstellung, zweifelt aber an deiner Handschrift.', 'Passed, grade B. The examiner praises your line-up but doubts your handwriting.')) },
+-          { w: 1, run: (c) => (book(c, tr('Trainerlizenz: Lehrgang und Wiederholung', 'Coaching licence: course and resit'), -200), adjustEnergy(c, -5), adjustPatience(c, -4), tr('Durchgefallen in Theorie. Die Wiederholung kostet 50 € – und zu Hause hängt der Haussegen schief.', 'Failed the theory paper. The resit costs €50 – and things are frosty at home.')) },
++          { w: 3, run: (c) => (book(c, tr('Trainerlizenz: Lehrgang', 'Coaching licence: course'), -real(150, 400)), adjustEnergy(c, -5), adjustMood(c, 0.04), tr('Bestanden, Note 2. Der Prüfer lobt deine Aufstellung, zweifelt aber an deiner Handschrift.', 'Passed, grade B. The examiner praises your line-up but doubts your handwriting.')) },
++          { w: 1, run: (c) => (book(c, tr('Trainerlizenz: Lehrgang und Wiederholung', 'Coaching licence: course and resit'), -real(200, 500)), adjustEnergy(c, -5), adjustPatience(c, -4), tr(`Durchgefallen in Theorie. Die Wiederholung kostet ${real(50, 100)} € – und zu Hause hängt der Haussegen schief.`, `Failed the theory paper. The resit costs €${real(50, 100)} – and things are frosty at home.`)) },
+         ]),
+       },
+       {
+diff --git a/src/career/sponsors.js b/src/career/sponsors.js
+index 84ab8f3..0204eac 100644
+--- a/src/career/sponsors.js
++++ b/src/career/sponsors.js
+@@ -4,10 +4,11 @@
+ // jeder Sponsor hat je Saison einen Wunsch (sponsorwish.js), der Verein kann ablehnen und kündigen.
+ import { diff } from './difficulty.js';
+ import { num, tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { createRng } from '../core/rng.js';
+ import { humanClub, playerOf, table } from './career.js';
+ import { adjustMood } from './events.js';
+-import { book, KIT_COST, upperScale } from './finances.js';
++import { book, kitCost, upperScale } from './finances.js';
+ import { first, outcome, sitOut } from './outcomes.js';
+ import { lateOr } from './spielbericht.js';
+ import { isCoach } from './personal.js';
+@@ -178,7 +179,7 @@ export function adjustRel(s, d) {
+ export function makeOffer(rng, sp, slot, level, extra = {}) {
+   const goal = rng.pick(GOALS);
+   const n = rng.int(goal.n[0], goal.n[1]);
+-  const scale = level > 4 ? Math.round(6 * upperScale(level)) : level > 3 ? 4 : level > 2 ? 3 : level > 1 ? 2 : 1;
++  const scale = level > 4 ? Math.round(6 * upperScale(level)) : level > 3 ? 4 : level > 2 ? 3 : level > 1 ? 2 : real(1, 2); // Freizeitliga mit echten Preisen: Trikotwerbung bringt einem Verein im Schnitt 480 € im Jahr (Sportentwicklungsbericht, siehe etat.js)
+   const [lo, hi] = SLOT_PAY[slot];
+   const weekly = Math.max(1, Math.round(rng.int(lo, hi) * scale * TRAITS[sp.trait].pay));
+   return { ...sp, slot, weekly, goal: { type: goal.type, n, text: GOAL_TEXT[goal.type](n) }, bonus: rng.int(4, 8) * 10 * scale, rel: 50, seasons: 0, ...extra };
+@@ -925,7 +926,7 @@ export const SPONSOR_EVENTS = {
+     weight: 0.7,
+     needs: (c, rng) => {
+       const s = pickSponsor(c, rng, (x) => x.slot === 'trikot' || x.slot === 'aermel');
+-      return s && c.round >= 2 ? { id: s.id, name: s.name, boss: bossOf(s), cost: KIT_COST } : null;
++      return s && c.round >= 2 ? { id: s.id, name: s.name, boss: bossOf(s), cost: kitCost() } : null;
+     },
+     text: (c, ctx) => tr(`${ctx.boss} bietet an, einen kompletten neuen Trikotsatz zu stiften (Wert ${num(ctx.cost)} €). „Mit meinem Logo, versteht sich – ein bisschen größer."`, `${ctx.boss} offers to donate a complete new set of shirts (worth €${num(ctx.cost)}). "With my logo, of course – slightly bigger."`),
+     options: [
+diff --git a/src/career/teamevents.js b/src/career/teamevents.js
+index 7b97d94..fa50384 100644
+--- a/src/career/teamevents.js
++++ b/src/career/teamevents.js
+@@ -3,6 +3,7 @@
+ // ziehbaren Ereignisse nach Bedingung und Text. Gezogen werden sie nur, wenn es den Bereich gibt. Beträge und Wirkungen sind Spielwerte.
+ // Eingetragen in events.js (eventPacks), hinten, damit der Zufall der bestehenden Pakete gleich bleibt.
+ import { num, tr } from '../core/i18n.js';
++import { real } from './etat.js';
+ import { humanClub, playerOf } from './career.js';
+ import { adjustMood } from './events.js';
+ import { book } from './finances.js';
+@@ -72,7 +73,7 @@ export const TEAM_EVENTS = {
+     text: () => tr('Der Trainer der Zweiten möchte einen festen Trainingsabend auf dem Hauptplatz. Bisher trainiert seine Mannschaft auf dem halben Nebenplatz.', 'The reserves\' coach wants a fixed training night on the main pitch. So far his side trains on half the side pitch.'),
+     options: [
+       { label: tr('Dienstag gehört der Zweiten', 'Tuesday belongs to the reserves'), effect: (c) => (adjustMood(c, -0.01), tr('Die Zweite ist dankbar. In der Ersten murmelt einer was von Rasenschonung.', 'The reserves are grateful. In the first team someone mutters about saving the grass.')) },
+-      { label: tr('Flutlicht auf dem Nebenplatz reparieren (120 €)', 'Fix the side-pitch floodlight (€120)'), effect: (c) => (book(c, tr('Flutlicht Nebenplatz', 'Side-pitch floodlight'), -120), tr('Jetzt sieht die Zweite auch im November, wohin sie passt.', 'Now the reserves can see where they pass even in November.')) },
++      { label: tr(`Flutlicht auf dem Nebenplatz reparieren (${real(120, 350)} €)`, `Fix the side-pitch floodlight (€${real(120, 350)})`), effect: (c) => (book(c, tr('Flutlicht Nebenplatz', 'Side-pitch floodlight'), -real(120, 350)), tr('Jetzt sieht die Zweite auch im November, wohin sie passt.', 'Now the reserves can see where they pass even in November.')) },
+       { label: tr('Geht nicht', 'Not possible'), effect: (c) => (adjustMood(c, -0.02), tr('Der Trainer der Zweiten legt auf. Am Wochenende stellt er sich nicht an den Grill.', 'The reserves\' coach hangs up. At the weekend he does not do the barbecue.')) },
+     ],
+   },
+diff --git a/src/ui/clubhouse/club.js b/src/ui/clubhouse/club.js
+index 6f5d3b3..9337df4 100644
+--- a/src/ui/clubhouse/club.js
++++ b/src/ui/clubhouse/club.js
+@@ -14,6 +14,7 @@ import { awayKitOf, clubById, humanClub, KIT_COLLARS, KIT_COLORS, KIT_PATTERNS,
+ import { spielberichtStreng } from '../../career/spielbericht.js';
+ import { leagueTitle, niveauText, VERBAND_CHOICES, verbandLeagues } from '../../career/verband.js';
+ import { FINES, MEMBER_FEE, SLOTS } from '../../career/finances.js';
++import { buildParts, members, monthlyFee, real } from '../../career/etat.js';
+ import { auftreten, auftretenText, donateAmount, GOODS, goodName, kindLabel, LUX, luxName, MOVE, moveCost, priceOf, privat, salaryFactor, seasonIncome, TRIP, tripOpen, typus, typusDesc, typusName, upkeep, weeklyIncome } from '../../career/privat.js';
+ import { demandMul, priceRatio, prices, PROTEST, TICKETS, ticketsOn } from '../../career/tickets.js';
+ import { travelCost } from '../../career/travel.js';
+@@ -483,21 +484,21 @@ export const clubScreens = {
+     const i = platzInfo(c);
+     const bar = (label, v, text) => `<div class="me-bar ${v < 0.25 ? 'low' : v < 0.5 ? 'mid' : ''}"><span>${label}</span><i style="--v:${Math.round(v * 100)}%"></i><small>${text}</small></div>`;
+     const v = i.vertrag;
+-    const typ = v ? { pacht: tr('Pacht von der Gemeinde', 'leased from the council'), langpacht: tr('Langzeitpacht', 'long-term lease'), eigen: tr('Eigentum des Vereins', 'owned by the club') }[v.typ] : '';
++    const typ = v ? { pacht: tr('Pacht von der Gemeinde', 'leased from the council'), langpacht: tr('Langzeitpacht', 'long-term lease'), eigen: real(tr('Eigentum des Vereins', 'owned by the club'), tr('Erbbaurecht über 99 Jahre', '99-year building right')) }[v.typ] : '';
+     const term = !v ? '' : v.typ === 'eigen' ? '' : tr(` · läuft noch ${i.left} ${plural(i.left, 'Saison', 'Saisons', 'season', 'seasons')}`, ` · ${i.left} ${plural(i.left, 'season', 'seasons', 'season', 'seasons')} left`);
+     const buyDisabled = c.cash < i.price;
+     const contract = !v
+       ? `<p class="empty">${tr('Im Hinterhof gibt es keinen Pachtvertrag – den schließt du erst mit einem richtigen Sportplatz ab.', 'There is no lease in the backyard – you only sign one once you have a proper sports ground.')}</p>`
+       : `<ul class="plain">
+         <li><b>${tr('Platz', 'Ground')}:</b> ${typ}${term}</li>
+-        <li><b>${tr('Kosten', 'Cost')}:</b> ${v.typ === 'eigen' ? tr('Grundsteuer und Unterhalt', 'property tax and upkeep') : `${euro(Math.round(i.perMatch * 10) / 10)} ${tr('je Heimspiel', 'per home game')} <small>(≈ ${euro(Math.round(i.perSeason))} ${tr('im Jahr', 'a year')}${c.staff?.platzwart ? tr(', Platzwart halbiert', ', halved by the groundsman') : ''})</small>`}</li>
+-        <li><b>${tr('Bauen', 'Building')}:</b> ${i.left >= MIN_TERM ? tr('erlaubt', 'allowed') : `<span class="warn">${tr(`erst ab ${MIN_TERM} Saisons Restlaufzeit oder mit eigenem Grund`, `only with ${MIN_TERM}+ seasons left or owned land`)}</span>`}</li>
++        <li><b>${tr('Kosten', 'Cost')}:</b> ${v.typ === 'eigen' ? real(tr('Grundsteuer und Unterhalt', 'property tax and upkeep'), tr('Erbbauzins und Unterhalt', 'ground rent and upkeep')) : `${euro(Math.round(i.perMatch * 10) / 10)} ${tr('je Heimspiel', 'per home game')} <small>(≈ ${euro(Math.round(i.perSeason))} ${tr('im Jahr', 'a year')}${c.staff?.platzwart ? tr(', Platzwart halbiert', ', halved by the groundsman') : ''})</small>`}</li>
++        <li><b>${tr('Bauen', 'Building')}:</b> ${i.left >= MIN_TERM ? tr('erlaubt', 'allowed') : `<span class="warn">${real(tr(`erst ab ${MIN_TERM} Saisons Restlaufzeit oder mit eigenem Grund`, `only with ${MIN_TERM}+ seasons left or owned land`), tr(`erst ab ${MIN_TERM} Saisons Restlaufzeit oder mit Erbbaurecht`, `only with ${MIN_TERM}+ seasons left or a building right`))}</span>`}</li>
+       </ul>
+       ${i.angebot ? `<p class="reply ok">${angebotText(i.angebot)}</p><div class="ui-row">${button(`${tr('Verlängern', 'Renew')} (${PACHT_SEASONS} ${tr('Saisons', 'seasons')}, ${euro(Math.round(15 * i.angebot.mul * (c.staff?.platzwart ? 0.5 : 1) * 10) / 10)}/${tr('Spiel', 'game')})`, { action: 'pachtRenew' })}</div>` : ''}
+       ${v.typ !== 'eigen' ? `<div class="ui-row">
+         ${v.typ === 'pacht' || i.angebot ? button(`${tr('Langzeitpacht', 'Long-term lease')} (${LANGPACHT_SEASONS} ${tr('Saisons', 'seasons')}, −20 %, ${euro(LANGPACHT_FEE)})`, { action: 'pachtLong', disabled: c.cash < LANGPACHT_FEE }) : ''}
+-        ${i.kind !== 'none' ? button(`${tr('Grundstück kaufen', 'Buy the land')} (${euro(i.price)})`, { action: 'pachtBuy', disabled: buyDisabled }) : ''}</div>
+-        <p class="empty">${tr('Wer kauft, zahlt keine Pacht mehr (nur Grundsteuer), baut ohne Genehmigungsgebühr und kann nicht gekündigt werden.', 'If you buy, you no longer pay rent (only property tax), build without permit fees and cannot be given notice.')}</p>` : ''}`;
++        ${i.kind !== 'none' ? button(`${real(tr('Grundstück kaufen', 'Buy the land'), tr('Erbbaurecht über 99 Jahre', '99-year building right'))} (${euro(i.price)})`, { action: 'pachtBuy', disabled: buyDisabled }) : ''}</div>
++        <p class="empty">${real(tr('Wer kauft, zahlt keine Pacht mehr (nur Grundsteuer), baut ohne Genehmigungsgebühr und kann nicht gekündigt werden.', 'If you buy, you no longer pay rent (only property tax), build without permit fees and cannot be given notice.'), tr('Mit dem Erbbaurecht fällt die Pacht weg (nur ein kleiner Erbbauzins), ihr baut ohne Genehmigungsgebühr und könnt nicht gekündigt werden. Notar und Grundbuch zahlt der Verein.', 'With the building right you no longer pay rent (only a small ground rent), build without permit fees and cannot be given notice. The club pays the notary and the land register.'))}</p>` : ''}`;
+     let care = '';
+     if (i.kind === 'none') care = `<p class="empty">${tr('Hier gibt es keinen Rasen zu pflegen.', 'There is no grass to look after here.')}</p>`;
+     else if (i.kind === 'kunst') care = `<p class="empty">${tr('Kunstrasen: kein Verschleiß, keine Platzsperre, nichts zu mähen.', 'Artificial turf: no wear, no closures, nothing to mow.')}</p>`;
+@@ -582,7 +583,7 @@ export const clubScreens = {
+                   ? `<small>${tr('erst die laufende Baustelle fertig machen', 'finish the current building work first')}</small>`
+                   : (why[block] ?? (() => ''))(def);
+       const extra = def.land && !built ? ` · ${tr('Genehmigung der Gemeinde', 'council permit')}` : '';
+-      return `<li class="facility${built ? ' built' : ''}"><div><b>${def.name}</b> <small>${buildWeeks(c, id, 'handwerker')} ${plural(buildWeeks(c, id, 'handwerker'), 'Woche', 'Wochen', 'week', 'weeks')}${def.upkeep ? ` · ${euro(def.upkeep)}${tr('/Woche Nebenkosten', '/week running costs')}` : ''}${extra}</small><br><small>${def.desc}</small></div><div class="state">${state}</div></li>`;
++      return `<li class="facility${built ? ' built' : ''}"><div><b>${def.name}</b> <small>${buildWeeks(c, id, 'handwerker')} ${plural(buildWeeks(c, id, 'handwerker'), 'Woche', 'Wochen', 'week', 'weeks')}${def.upkeep ? ` · ${euro(def.upkeep)}${tr('/Woche Nebenkosten', '/week running costs')}` : ''}${extra}</small><br><small>${def.desc}</small>${built || building ? '' : this.grantLine(id)}</div><div class="state">${state}</div></li>`;
+     };
+     // Drei Themen statt zehn Gruppen untereinander (Menü flach, 2026-11-06).
+     const THEMES = [
+@@ -611,14 +612,25 @@ export const clubScreens = {
+       ${lic}${f.note ? `<p class="reply ok">${f.note}</p>` : ''}${groups}</div>`;
+   },
+ 
++  // Echte Baukosten (etat.js): was der Ausbau insgesamt kostet und wer ihn bezahlt.
++  grantLine(id) {
++    const c = this.career;
++    const p = buildParts(c, id);
++    if (!p) return '';
++    const club = buildCost(c, id, 'handwerker'); // mit Genehmigung und Handwerker-Vorteil
++    if (!p.lsb) return `<br><small class="grants">${tr('Kosten', 'Cost')} ${euro(club)}, ${tr('dafür gibt es keinen Zuschuss', 'no grants for this')}</small>`;
++    return `<br><small class="grants">${tr('Baukosten', 'Total cost')} ${euro(club + p.lsb + p.town)}: ${tr('Sportbund', 'sports federation')} ${euro(p.lsb)}${p.town ? ` · ${tr('Gemeinde', 'council')} ${euro(p.town)}` : ''} · <b>${tr('ihr', 'you')} ${euro(club)}</b></small>`;
++  },
++
+   // Vereinsleben: was die Entscheidungen rund ums Vereinsheim dauerhaft verändert haben.
+   clubLifeBlock() {
+     const c = this.career;
+     const l = clubLife(c);
+     const t = l.treasurer && humanClub(c).squad.includes(l.treasurer.idx) ? this.p(l.treasurer.idx).name : c.coach?.flags?.kasse ? tr('du selbst', 'you') : tr('der zweite Vorsitzende', 'the vice-chairman');
+-    const fee = MEMBER_FEE + l.fee;
++    const people = members(c);
++    const fee = real(`${euro(MEMBER_FEE + l.fee)} ${tr('pro Spieler und Spieltag', 'per player per matchday')}`, people ? tr(`${people} Mitglieder, ${euro(monthlyFee(c))} im Monat`, `${people} members, ${euro(monthlyFee(c))} a month`) : tr(`${euro(monthlyFee(c))} je Spieler im Monat`, `${euro(monthlyFee(c))} per player a month`));
+     return `<div class="facilities clublife"><h4>${tr('Vereinsleben', 'Club life')}</h4><ul class="plain">
+-      <li><b>${tr('Beitrag', 'Membership fee')}:</b> ${euro(fee)} ${tr('pro Spieler und Spieltag', 'per player per matchday')} <small>(${FEE_NAMES[l.fee]} · ${tr('beschließt die Jahreshauptversammlung', 'set at the annual general meeting')})</small></li>
++      <li><b>${tr('Beitrag', 'Membership fee')}:</b> ${fee} <small>(${FEE_NAMES[l.fee]} · ${tr('beschließt die Jahreshauptversammlung', 'set at the annual general meeting')})</small></li>
+       <li><b>${tr('Förderverein', 'Supporters\' club')}:</b> ${l.supporters} ${plural(l.supporters, 'Mitglied', 'Mitglieder', 'member', 'members')} <small>(${euro(l.supporters)}${tr('/Woche', '/week')})</small></li>
+       <li><b>${tr('Kassenwart', 'Treasurer')}:</b> ${t}</li>
+       <li><b>${tr('Nachbarschaft', 'Neighbourhood')}:</b> ${neighborText(l.neighbors)}</li>
+diff --git a/src/ui/clubhouse/oldboys.js b/src/ui/clubhouse/oldboys.js
+index c2887cd..7bbb787 100644
+--- a/src/ui/clubhouse/oldboys.js
++++ b/src/ui/clubhouse/oldboys.js
+@@ -3,7 +3,7 @@
+ import { tr } from '../../core/i18n.js';
+ import { button, chip, esc, tabs as uiTabs } from '../ds.js';
+ import { humanClub, playerOf } from '../../career/career.js';
+-import { acceptOffer, AGE_MIN, declineOffer, foundCheck, found, FOUND_COST, maxSize, moveFromFirst, nextGame, ohTable, oh, pendingGame, releaseMember, targetSize } from '../../career/oldboys.js';
++import { acceptOffer, AGE_MIN, declineOffer, foundCheck, found, foundCost, maxSize, moveFromFirst, nextGame, ohTable, oh, pendingGame, releaseMember, targetSize } from '../../career/oldboys.js';
+ import { MIN_SQUAD } from '../../career/career.js';
+ import { POSITIONS } from '../../sim/generator.js';
+ 
+@@ -34,7 +34,7 @@ export const oldBoysScreens = {
+     const need = chk.reasons.length ? `<ul class="oh-reasons">${chk.reasons.map((r) => `<li>${r}</li>`).join('')}</ul>` : '';
+     return `<div class="oh" data-testid="oh"><h3 class="oh-title">${tr('Alte Herren', 'Old boys')}</h3>
+       <p>${tr('Ein zweites Team für alle ab 32: freitagabends, alle zwei Wochen, in einer kleinen Ü32-Runde. Kein Training – dafür Bierkasse und Grillen danach. Die Erste bleibt, wie sie ist; wer will, wechselt später freiwillig herüber.', 'A second side for everyone aged 32 and over: Friday evenings, every two weeks, in a small over-32 league. No training – instead a beer kitty and a barbecue afterwards. The first team stays as it is; anyone who wants to can move across later.')}</p>
+-      <p class="oh-facts">${chip(tr(`${chk.count} Ü32 im Umfeld`, `${chk.count} over-32s around`), { plain: true })} ${chip(tr(`Gründung ${euroTxt(FOUND_COST)}`, `Founding ${euroTxt(FOUND_COST)}`), { plain: true })}</p>
++      <p class="oh-facts">${chip(tr(`${chk.count} Ü32 im Umfeld`, `${chk.count} over-32s around`), { plain: true })} ${chip(tr(`Gründung ${euroTxt(foundCost())}`, `Founding ${euroTxt(foundCost())}`), { plain: true })}</p>
+       ${need}
+       ${a?.note ? `<p class="oh-note" role="status" data-testid="oh-note">${a.note}</p>` : ''}
+       ${button(tr('Alte Herren gründen', 'Found the old boys'), { kind: 'primary block', action: 'ahFound', disabled: !chk.ok, 'data-testid': 'oh-found' })}
+diff --git a/tests/etat.test.js b/tests/etat.test.js
+new file mode 100644
+index 0000000..2f7295b
+--- /dev/null
++++ b/tests/etat.test.js
+@@ -0,0 +1,136 @@
++// Echte Ausbau-Preise mit Zuschüssen und der Haushalt des ganzen Vereins (ROADMAP 87, career/etat.js).
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { createCareer, finishRound, humanClub, seasonOver } from '../src/career/career.js';
++import { buildParts, ETAT, GRANT, members, monthlyFee, OWN_WORK, PER_MEMBER } from '../src/career/etat.js';
++import { build, buildCost, buildWeeks, FACILITIES } from '../src/career/facilities.js';
++import { kitCost, weeklyFinances } from '../src/career/finances.js';
++import { clubLife } from '../src/career/clublife.js';
++import { licenseNeeds } from '../src/career/license.js';
++import { Clubhouse } from '../src/ui/Clubhouse.js';
++
++const SAVED = ETAT.on;
++beforeEach(() => { ETAT.on = true; });
++afterEach(() => { ETAT.on = SAVED; });
++const at = (level) => Object.assign(createCareer({ seed: 5 }), { level, cash: 1e6, platz: {} });
++const AMATEUR = Object.keys(FACILITIES).filter((id) => (FACILITIES[id].minLevel ?? 1) <= 8);
++const sum = (c, re) => c.ledger.filter((e) => re.test(e.text)).reduce((s, e) => s + e.amount, 0);
++
++describe('Ausbau mit Zuschüssen', () => {
++  it('Schalter aus: Preise und Bauzeiten wie vorher', () => {
++    ETAT.on = false;
++    const c = at(1);
++    expect(buildParts(c, 'flutlicht')).toBe(null);
++    expect(buildCost(c, 'flutlicht')).toBe(500);
++    expect(buildCost(c, 'flutlicht', 'einsatz')).toBe(250);
++    expect(kitCost()).toBe(60);
++  });
++
++  it('jeder Ausbau bis zur Oberliga hat echte Baukosten; Zuschüsse und eigener Anteil ergeben zusammen die Summe', () => {
++    const c = at(8);
++    for (const id of AMATEUR) {
++      const p = buildParts(c, id);
++      expect(p, id).toBeTruthy();
++      expect(p.club + p.lsb + p.town, id).toBe(p.total);
++      expect(p.lsb, id).toBeLessThanOrEqual(GRANT.max);
++      expect(Math.min(p.club, p.lsb, p.town), id).toBeGreaterThanOrEqual(0);
++    }
++    for (const id of ['grill', 'vereinsbus', 'fanshop', 'geschaeftsstelle']) expect(buildParts(c, id).club, id).toBe(buildParts(c, id).total);
++    expect(buildParts(c, 'kunstrasen')).toMatchObject({ total: 650000, lsb: 100000 });
++    expect(buildParts(c, 'arena')).toBe(null); // Profi-Ausbauten wie bisher
++  });
++
++  it('gebucht wird nur der eigene Anteil; ein geförderter Bau wartet eine Woche auf den Bescheid', () => {
++    const c = at(1);
++    expect(build(c, 'flutlicht')).toBeTruthy();
++    expect(1e6 - c.cash).toBe(buildParts(c, 'flutlicht').club);
++    expect(buildWeeks(c, 'flutlicht')).toBe(FACILITIES.flutlicht.weeks + 1);
++    expect(buildWeeks(c, 'grill')).toBe(FACILITIES.grill.weeks);
++  });
++
++  it('Arbeitseinsatz: halber Anteil, bei großen Bauten höchstens so viel, wie Ehrenamtliche leisten können', () => {
++    const c = at(8);
++    c.platz.vertrag = { typ: 'eigen', von: 1, bis: 9999, mul: 1 }; // ohne Genehmigungsgebühr
++    expect(buildCost(c, 'duschen', 'einsatz')).toBe(buildCost(c, 'duschen') / 2);
++    expect(buildCost(c, 'stadion') - buildCost(c, 'stadion', 'einsatz')).toBe(OWN_WORK);
++  });
++
++  it('gute Nachbarschaft hilft im Rat, schlechte schadet', () => {
++    const c = at(4);
++    const share = (n) => ((clubLife(c).neighbors = n), buildParts(c, 'flutlicht').club);
++    expect(share(3)).toBeLessThan(share(0));
++    expect(share(-3)).toBeGreaterThan(share(0));
++    const van = (n) => ((clubLife(c).neighbors = n), buildParts(c, 'vereinsbus').club);
++    expect(van(3)).toBe(van(-3));
++  });
++
++  it('der Weg in die Regionalliga bleibt bezahlbar: alle Pflichtbauten kosten zusammen weniger, als Bezirks- bis Oberliga abwerfen', () => {
++    const c = at(8);
++    expect(licenseNeeds({ ...c, pro: true }, 9).length).toBeGreaterThan(0);
++    const path = ['grill', 'flutlicht', 'tribuene', 'sitzplaetze', 'tribdach', 'stadion'];
++    expect(path.reduce((s, id) => s + buildParts(c, id).club, 0)).toBeLessThan(16000 + 26000 + 34000 + 50000); // Überschuss je Saison, gemessen
++  });
++});
++
++describe('Haushalt des ganzen Vereins', () => {
++  const season = (level) => {
++    const c = at(level);
++    c.ledger = [];
++    let paid = 0, cost = 0, given = 0;
++    while (!seasonOver(c)) {
++      clubLife(c).fee = 0;
++      c.ledger = [];
++      weeklyFinances(c);
++      paid += sum(c, /Mitgliedsbeiträge/);
++      cost += sum(c, /Verein und Jugend/);
++      given += sum(c, /Zuschüsse von Gemeinde|Spenden an den Verein/);
++      for (const f of c.fixtures[c.round]) f.result ??= { home: 1, away: 1 };
++      c.round++;
++    }
++    return { c, paid, cost, given };
++  };
++
++  it('Bezirksliga: 335 Mitglieder zahlen im Jahr je 60 €, dazu Zuschüsse und Spenden, dagegen die Kosten der Jugend', () => {
++    const { c, paid, cost, given } = season(5);
++    expect(members(c)).toBe(335);
++    expect(Math.abs(paid - 335 * 60)).toBeLessThan(c.fixtures.length);
++    expect(Math.abs(cost + 335 * PER_MEMBER.cost)).toBeLessThan(c.fixtures.length);
++    expect(given).toBe(Math.round(335 * PER_MEMBER.grant) + Math.round(335 * PER_MEMBER.gift));
++  });
++
++  it('Freizeitliga: nur der Kader zahlt, 10 € im Monat', () => {
++    const { c, paid, cost } = season(1);
++    expect(Math.abs(paid - humanClub(c).squad.length * 120)).toBeLessThan(c.fixtures.length);
++    expect(cost).toBe(0);
++  });
++
++  it('der Beschluss der Versammlung hebt oder senkt den Beitrag um ein Fünftel', () => {
++    for (const level of [1, 5]) {
++      const c = at(level);
++      const fee = (d) => ((clubLife(c).fee = d), monthlyFee(c));
++      expect(fee(1) / fee(0)).toBeCloseTo(1.2);
++      expect(fee(-1) / fee(0)).toBeCloseTo(0.8);
++    }
++  });
++
++  it('Profiligen rechnen wie bisher', () => {
++    const c = at(10);
++    c.ledger = [];
++    weeklyFinances(c);
++    expect(sum(c, /Verein und Jugend/)).toBe(0);
++    expect(c.ledger.some((e) => /Mitgliedsbeiträge \(\d+ × 3 €\)/.test(e.text))).toBe(true);
++  });
++
++  it('läuft eine Woche im Spiel mit und steht verständlich im Vereinsheim', () => {
++    const c = at(3);
++    finishRound(c);
++    const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++    h.career = c;
++    expect(h.clubLifeBlock()).toContain('220 Mitglieder');
++    const html = h.facilityBlock();
++    expect(html).toContain('Baukosten');
++    expect(html).toContain('Sportbund');
++    ETAT.on = false;
++    expect(h.facilityBlock()).not.toContain('Baukosten');
++    expect(h.clubLifeBlock()).toContain('pro Spieler und Spieltag');
++  });
++});
+-- 
+2.43.0
+

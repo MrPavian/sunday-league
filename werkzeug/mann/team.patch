@@ -1,0 +1,20 @@
+diff --git a/src/sim/ai/team.js b/src/sim/ai/team.js
+index 68c2f36..dcf924f 100644
+--- a/src/sim/ai/team.js
++++ b/src/sim/ai/team.js
+@@ -24,6 +24,7 @@ import { HIPRESS, highPress } from '../hipress.js';
+ import { mfatPull } from '../mentalfatigue.js';
+ import { TACTIC_CORE, aerialOn, squeezeLine, stayOn, stepOn } from '../tacticcore.js';
+ import { WING_REBUILD, wingFullbackUp } from '../wing.js';
++import { MAN_MARK, manMark } from '../manmark.js';
+ 
+ // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
+ // Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
+@@ -403,6 +404,7 @@ export function updateTactics(m, dt) {
+         const t = m.tactics[p.id], cap = (t?.type === 'zone' || t?.type === 'mark') && p !== chaser && p !== cover && !pressers.has(p.id) ? dropX(m, p, s) : null;
+         if (cap != null && t.x * s > cap) (t.x = cap * s), (t.trap = p.pos.x * s - cap > (p.role === 'def' ? BOX_PLAY.sprint : BOX_PLAY.midSprint));
+       }
++      if (MAN_MARK.on) manMark(m, team, ownGoal, cover ? [...order, cover] : order, reactPos); // Gegenspieler aufnehmen (manmark.js): im eigenen Strafraum, vorn je Spielweise
+       // Schussbahn zustellen (BOX_PLAY.lane): der Nächste neben dem Absicherer geht auch in die Bahn.
+       if (lane && BOX_PLAY.laneTwo) {
+         let q = null, qd = BOX_PLAY.laneTwo;

@@ -1,0 +1,13 @@
+// ursache.mjs <dir> <out> <Start> <n> <Teil>: Wer rennt (über 20 km/h) und wer kehrt um – nach Auftrag, Weg zum Ziel, Abstand zum Ball, Sprung des Ziels
+import fs from 'node:fs'; const [dir, out, a, n, part] = process.argv.slice(2), I = (p) => import(`file://${dir}/src/${p}`);
+const { createRng } = await I('core/rng.js'), { TEAM_PRESETS } = await I('data/teams.js'), { generateTeam } = await I('sim/generator.js'), { createMatch, stepMatch } = await I('sim/match.js'), { lifted } = await I('sim/niveau.js'), { PITCHES } = await I('sim/pitch.js'), { normalizeTactic, systemFormation } = await I('sim/tactics.js'), { phaseOf } = await I('sim/phases.js');
+const ST = ['ausgewogen', 'offensiv', 'konter', 'fluegel', 'kurzpass', 'pressing', 'mauern'], t = normalizeTactic(TEAM_PRESETS[0].tactic, 11), roles = [...systemFormation(11, t.system).map((f) => f.role), 'gk', 'def', 'def', 'mid', 'mid', 'fwd', 'fwd'], Z = {};
+const add = (k, w = 1) => (Z[k] = (Z[k] ?? 0) + w);
+for (let i = +a + +part; i < +a + +n; i += 4) { const rng = createRng(830000 + i), pre = [0, 1].map(() => TEAM_PRESETS[Math.floor(rng.next() * TEAM_PRESETS.length)]), st = [ST[i % 7], ST[(i + 1 + (Math.floor(i / 7) % 6)) % 7]];
+  const m = createMatch({ seed: 840000 + i, pitch: PITCHES.grossfeld, human: false, aiCoach: false, teams: [0, 1].map((k) => ({ ...pre[k], players: generateTeam(createRng(850000 + 2 * i + k), pre[k], roles).players.map((p) => lifted(p, 5)), tactic: { system: t.system, style: st[k] } })) });
+  const H = new Map(); let step = 0;
+  while (m.phase !== 'ended') { stepMatch(m, undefined, 1 / 60); m.events.length = 0; if (step++ % 12) continue; const live = m.phase === 'play' && !(m.setPiece && !m.setPiece.taken); if (!live) {  continue; } const cur = m.log?.cur?.team;
+    const c = m.players.find((p) => p.id === m.ball.lastTouch); if (c && c.role !== 'gk' && Math.hypot(c.pos.x - m.ball.pos.x, c.pos.z - m.ball.pos.z) < 1.5) { add('b'); if (H.c !== c.id) { H.vor = H.c; H.c = c.id; H.t = m.time; } const alt = m.time - (m.log?.cur?.start ?? 0) >= 5;
+      const L = m.players.filter((q) => q.team === c.team && q !== c && q.role !== 'gk' && Math.hypot(q.pos.x - c.pos.x, q.pos.z - c.pos.z) < 5); if (L.length) add('bn'); for (const q of L) { const t = m.tactics[q.id], w = H.vor === q.id && m.time - H.t < 2 ? 'gab eben den Ball ab' : (t?.type ?? '-') + (q.supportSpot?.box ? ' Strafraumlauf' : ''), z = t ? Math.hypot(t.x - c.pos.x, t.z - c.pos.z) : 99; add('bw|' + w + '|' + q.role); if (t?.type === 'support') add('bz|' + (z < 5 ? 'Ziel <5 m' : z < 8 ? 'Ziel 5-8 m' : z < 12 ? 'Ziel 8-12 m' : 'Ziel weiter weg')); add('bt|' + (alt ? 'nach 5 s Besitz' : 'früh')); } }
+} }
+fs.writeFileSync(out, JSON.stringify(Z));

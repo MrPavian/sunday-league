@@ -1,0 +1,194 @@
+From c77494d88382860611b3c25cef37262a9ab75b5f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:36:34 +0000
+Subject: [PATCH 88/96] =?UTF-8?q?Ordnungsgelder=20am=20Schreibtisch=20dr?=
+ =?UTF-8?q?=C3=BCcken=20die=20Kasse=20nicht=20mehr=20ins=20Minus?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Reicht das Geld nicht, gleicht der Vorstand aus und verliert dafür Vertrauen (höchstens einmal je Woche gezählt); ohne Vorstand legt
+der Kassenwart den Rest aus. Bei „hart“ bleibt das Minus wie bisher stehen. Gilt auch für Haushaltsplan und Beraterteam.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/clubbudget.js   |  2 ++
+ src/career/debt.js         | 36 +++++++++++++++++++++++++++---------
+ src/career/deskmatters.js  |  3 ++-
+ src/career/experts.js      |  5 ++++-
+ tests/schreibtisch.test.js | 26 +++++++++++++++++++++++++-
+ 5 files changed, 60 insertions(+), 12 deletions(-)
+
+diff --git a/src/career/clubbudget.js b/src/career/clubbudget.js
+index d7365f9..6566e08 100644
+--- a/src/career/clubbudget.js
++++ b/src/career/clubbudget.js
+@@ -3,6 +3,7 @@
+ // Danach gilt der Plan; ein Nachtrag je Saison ist möglich, kostet aber Rückhalt bei den Mitgliedern. Alle Zahlen sind Spielwerte,
+ // Beträge in Trainer-Wochenlöhnen der Liga (deskmatters.js price).
+ import { tr } from '../core/i18n.js';
++import { balanceTill } from './debt.js';
+ import { deskOn } from './desk.js';
+ import { backing, ground, grow, happy, price } from './deskmatters.js';
+ import { adjustMood } from './events.js';
+@@ -51,6 +52,7 @@ export function finishRound(c) {
+   const pots = potsOf(c);
+   const cost = weekCost(c, pots);
+   if (cost) book(c, cost > 0 ? tr('Haushaltsplan: mehr ausgegeben', 'Budget: extra spending') : tr('Haushaltsplan: gespart', 'Budget: savings'), -cost);
++  if (cost > 0) balanceTill(c);
+   const n = Math.max(1, c.fixtures?.length ?? 1);
+   if (pots.trainer) grow(c, 'team', (pots.trainer > 0 ? POTS.trainer.up : POTS.trainer.down) / n);
+   if (pots.jugend) grow(c, 'youth', (pots.jugend > 0 ? POTS.jugend.up : POTS.jugend.down) / n);
+diff --git a/src/career/debt.js b/src/career/debt.js
+index 1d1bd15..a97d945 100644
+--- a/src/career/debt.js
++++ b/src/career/debt.js
+@@ -12,6 +12,7 @@ import { difficultyOf } from './difficulty.js';
+ import { adjustMood } from './events.js';
+ import { book } from './finances.js';
+ import { humanClub } from './career.js';
++import { isPresident } from './personal.js';
+ import { board } from './pressure.js';
+ import { chronicle } from './sagas.js';
+ 
+@@ -46,6 +47,31 @@ export const deductionOf = (c, clubId, season = c.season) => c.deductions?.[seas
+ // Stillgelegte Ausbauten (Regel „stilllegen“): wirken nicht und kosten nichts.
+ export const isDormant = (c, id) => !!c.facilities?.dormant?.[id];
+ 
++// Kasse im Minus ausgleichen: mit Vorstand auf dessen Kosten (Vertrauen, ab dem free + 1. Zuschuss Punktabzug), ohne Vorstand legt der
++// Kassenwart den Rest aus. Bei „hart“ bleibt das Minus stehen (weeklyDebt). Auch für Strafen und Gebühren am Schreibtisch (deskmatters.js pay).
++export function balanceTill(c) {
++  const rule = cashRule(c);
++  if (c.cash >= 0 || rule === 'schulden' || rule === 'alt') return;
++  if (rule === 'stilllegen') {
++    book(c, tr('Der Kassenwart legt den Rest aus', 'The treasurer covers the rest'), -c.cash);
++    adjustMood(c, -CASH_RULE.debtMood);
++    say(c, tr('Der Kassenwart hat den Rest aus eigener Tasche bezahlt. Er schreibt es auf. Er schreibt alles auf.', 'The treasurer paid the rest out of their own pocket. They write it down. They write everything down.'));
++    return;
++  }
++  const s = seasonFin(c);
++  book(c, tr('Zuschuss vom Vorstand (leere Kasse)', 'Board subsidy (empty till)'), -c.cash);
++  const week = c.season * 100 + c.round;
++  if (s.week === week) return; // zählt höchstens einmal je Woche
++  s.week = week;
++  s.bailouts++;
++  const b = board(c);
++  b.trust = Math.max(0, b.trust - CASH_RULE.trustHit);
++  say(c, isPresident(c)
++    ? tr('Erwin hat die Kasse ausgeglichen. „Das ist kein Dauerzustand.“', 'Erwin balanced the books. "This can\'t go on."')
++    : tr('Erwin hat die Kasse ausgeglichen. „Das ist kein Dauerzustand, Trainer.“', 'Erwin balanced the books. "This can\'t go on, coach."'));
++  if (s.bailouts > CASH_RULE.free) deductPoints(c, CASH_RULE.bailoutPoints, tr('wiederholte Zuschüsse wegen leerer Kasse', 'repeated subsidies for an empty till'));
++}
++
+ // Nebenkosten der Woche zahlen. upkeepOf(id) = Kosten eines Ausbaus, ids = gebaute Ausbauten. Gibt nichts zurück.
+ export function payUpkeep(c, ids, upkeepOf, text, nameOf = (id) => id) {
+   const rule = cashRule(c);
+@@ -74,15 +100,7 @@ export function payUpkeep(c, ids, upkeepOf, text, nameOf = (id) => id) {
+   }
+   const cost = ids.reduce((s, id) => s + upkeepOf(id), 0);
+   if (cost) book(c, text, -cost);
+-  if (rule === 'vorstand' && c.cash < 0) {
+-    const s = seasonFin(c);
+-    book(c, tr('Zuschuss vom Vorstand (leere Kasse)', 'Board subsidy (empty till)'), -c.cash);
+-    s.bailouts++;
+-    const b = board(c);
+-    b.trust = Math.max(0, b.trust - CASH_RULE.trustHit);
+-    say(c, tr('Erwin hat die Kasse ausgeglichen. „Das ist kein Dauerzustand, Trainer.“', 'Erwin balanced the books. "This can\'t go on, coach."'));
+-    if (s.bailouts > CASH_RULE.free) deductPoints(c, CASH_RULE.bailoutPoints, tr('wiederholte Zuschüsse wegen leerer Kasse', 'repeated subsidies for an empty till'));
+-  }
++  if (rule === 'vorstand') balanceTill(c);
+ }
+ 
+ // Jede Woche: Folgen einer Kasse im Minus (Regel „schulden“).
+diff --git a/src/career/deskmatters.js b/src/career/deskmatters.js
+index 0fd07bf..7f01269 100644
+--- a/src/career/deskmatters.js
++++ b/src/career/deskmatters.js
+@@ -8,6 +8,7 @@
+ import { tr } from '../core/i18n.js';
+ import { clampN, clubLife } from './clublife.js';
+ import { humanClub, playerOf } from './career.js';
++import { balanceTill } from './debt.js';
+ import { deskOn } from './desk.js';
+ import { euros } from './deskprices.js';
+ import { adjustMood } from './events.js';
+@@ -33,7 +34,7 @@ export function price(c, k, share = 0.02) {
+   const step = v < 50 ? 1 : v < 500 ? 5 : 10 ** (Math.floor(Math.log10(v)) - 1);
+   return Math.max(1, Math.round(v / step) * step);
+ }
+-export const pay = (c, text, k) => book(c, text, -price(c, k));
++export const pay = (c, text, k) => (book(c, text, -price(c, k)), balanceTill(c));
+ export const earn = (c, text, k) => book(c, text, price(c, k));
+ export const neighbors = (c, d) => (clubLife(c).neighbors = clampN(clubLife(c).neighbors + d));
+ export const supporters = (c, d) => (clubLife(c).supporters = Math.max(0, clubLife(c).supporters + d));
+diff --git a/src/career/experts.js b/src/career/experts.js
+index e4697f9..59923ab 100644
+--- a/src/career/experts.js
++++ b/src/career/experts.js
+@@ -7,6 +7,7 @@ import { tr } from '../core/i18n.js';
+ import { personIdentity } from '../data/origins.js';
+ import { consequences, snapshot } from './consequences.js';
+ import { desk, deskOn, deskRng, effects, marks, optionsOf, settle } from './desk.js';
++import { balanceTill } from './debt.js';
+ import { MATTERS, price } from './deskmatters.js';
+ import { book } from './finances.js';
+ 
+@@ -80,7 +81,9 @@ export function delegate(c, i, choice) {
+ // --- Hooks (hooks.js) -------------------------------------------------------------------------------------------------
+ export function finishRound(c) {
+   const n = Object.keys(experts(c)).length;
+-  if (n && fee(c)) book(c, tr('Beraterteam', 'Advisers'), -fee(c) * n);
++  if (!n || !fee(c)) return;
++  book(c, tr('Beraterteam', 'Advisers'), -fee(c) * n);
++  balanceTill(c);
+ }
+ export function nextSeason(c) {
+   // Abgestiegen: weniger Plätze am Tisch, die zuletzt Berufenen gehen.
+diff --git a/tests/schreibtisch.test.js b/tests/schreibtisch.test.js
+index 39d4b21..621e61c 100644
+--- a/tests/schreibtisch.test.js
++++ b/tests/schreibtisch.test.js
+@@ -4,7 +4,8 @@ import { assembly, assemblyDue, ASSEMBLY, candidates, holdAssembly, OATHS, oaths
+ import { BUDGET, canPlan, forecast, POTS, potsOf, setPot, weekCost } from '../src/career/clubbudget.js';
+ import { answerCoach, canTalk, contractEnd, demand, talkCoach, topicsFor } from '../src/career/coachtalk.js';
+ import { DESK, desk, deskOn, eveningsLeft, growthOf, openItems, optionsOf, settle, startWeek } from '../src/career/desk.js';
+-import { MATTERS, price } from '../src/career/deskmatters.js';
++import { CASH_RULE, cashRule } from '../src/career/debt.js';
++import { MATTERS, pay, price } from '../src/career/deskmatters.js';
+ import { PRICES } from '../src/career/deskprices.js';
+ import { appointCoach, coachApplicants } from '../src/career/president.js';
+ import { board } from '../src/career/pressure.js';
+@@ -136,6 +137,29 @@ describe('Schreibtisch des Präsidenten', () => {
+     }
+   });
+ 
++  it('ein Ordnungsgeld drückt die Kasse nicht ins Minus: Der Vorstand gleicht aus, höchstens einmal je Woche gezählt; ohne Vorstand der Kassenwart', () => {
++    const c = president(9);
++    c.cash = 10;
++    const trust = board(c).trust;
++    pay(c, 'Ordnungsgeld', 'gefehlt');
++    pay(c, 'Mahngebühr', 'mahnung');
++    expect(c.cash).toBe(0);
++    expect(cashRule(c)).toBe('vorstand');
++    expect(c.debt.bailouts).toBe(1);
++    expect(board(c).trust).toBe(trust - CASH_RULE.trustHit);
++    const k = president(9);
++    delete k.pressure;
++    k.cash = 10;
++    expect(cashRule(k)).toBe('stilllegen');
++    pay(k, 'Ordnungsgeld', 'gefehlt');
++    expect(k.cash).toBe(0);
++    expect(k.week.chat.at(-1).text).toMatch(/Kassenwart/);
++    k.difficulty = 'hart';
++    expect(cashRule(k)).toBe('schulden');
++    pay(k, 'Ordnungsgeld', 'gefehlt');
++    expect(k.cash).toBe(-price(k, 'gefehlt'));
++  });
++
+   it('was liegen bleibt, hat Folgen und steht in der nächsten Woche da', () => {
+     const c = president(11);
+     desk(c).items = [{ id: 'eltern', ctx: {}, choice: null, text: null }];
+-- 
+2.43.0
+

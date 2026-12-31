@@ -1,0 +1,1 @@
+k3     192 | Chancenwert -0.03 ± 0.06 | Schüsse -0.30 ± 0.39 | Kopfbälle -0.09 ± 0.12 | Kopftore +0.05 ± 0.03 | Tore +0.01 ± 0.17 | Ecken +0.03 ± 0.19 | Ballbes. -1.47 ± 0.69

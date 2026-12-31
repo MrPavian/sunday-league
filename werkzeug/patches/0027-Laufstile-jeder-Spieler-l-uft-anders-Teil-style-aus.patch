@@ -1,0 +1,422 @@
+From ce0d0e91efcf44d15d2a32fa5bdb2ff2a4e9352d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 19:03:42 +0000
+Subject: [PATCH 27/96] =?UTF-8?q?Laufstile:=20jeder=20Spieler=20l=C3=A4uft?=
+ =?UTF-8?q?=20anders=20(Teil=20=E2=80=9Estyle=E2=80=9C,=20aus)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Schrittfrequenz, Bodenkontakt und Rumpfneigung streuen je Person wie bei echten Läufern (Patoz u. a. 2022, Teng & Powers 2014), dazu Arme,
+Schultern, Knie, Fersen und Fußstellung (Spielwerte), fest aus Aussehen, Nummer und Eigenschaften. Traben mit gemessenem Bodenkontakt.
+Müde Spieler schleppen, mit Schürfwunde humpelt man. Nur Darstellung; ausgeschaltet bleibt das Bild gleich. Neu: tests/laufstil.test.js.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                  |  6 +++
+ src/render/MatchView.js     |  6 +++
+ src/render/player/motion.js |  3 +-
+ src/render/player/poses.js  | 24 ++++++----
+ src/render/player/stride.js | 37 ++++++++++------
+ src/render/player/style.js  | 48 ++++++++++++++++++++
+ tests/laufstil.test.js      | 88 +++++++++++++++++++++++++++++++++++++
+ 7 files changed, 188 insertions(+), 24 deletions(-)
+ create mode 100644 src/render/player/style.js
+ create mode 100644 tests/laufstil.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 8208422..dc43972 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1134,6 +1134,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     a. **Laufstile** als wenige Regler (Schrittlänge, Kniehub, Oberkörperneigung, Armhaltung, Federn, Schulterrolle): Sprinter, Trabender,
+        Dauerläufer, Schwerer Typ, Techniker mit kurzen Schritten, Dorfkicker mit hängenden Armen. Kraft wirkt sichtbar: müde Spieler
+        schleppen, stützen die Hände in die Hüften, nach Verletzung hinken sie.
++       🔧 2026-12-28 gebaut, noch aus (`MOTION.style`, `render/player/style.js`, Nutzerentscheid offen): Schrittfrequenz ±5 % und Bodenkontakt ±7,5 %
++       je Person ([Patoz u. a. 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9760857), 115 Läufer), Rumpfneigung ±3,6° ([Teng & Powers 2014](https://pubmed.ncbi.nlm.nih.gov/25155651/)),
++       Hub daraus berechnet; Arme, Schultern, Knie, Fersen, Fußstellung, Einfluss von Tempo, Technik und Bauch: Spielwerte. Gemessen: Die
++       richtige von 22 Figuren am Bewegungsbild (Gelenkwinkel, anderes Tempo) wiedererkannt 3 → 95 %. Dazu gefunden: Im Traben (2,5–3,6 m/s)
++       sollte der Fuß 40–47 % der Zeit am Boden sein, echt 33–38 %; mit dem Teil 38/35/33 %. Müde: Arme hängen, Knie und Fersen tiefer,
++       Hände in die Hüften; Schürfwunde: kurzer Tritt auf dem wunden Bein.
+     b. **Richtungswechsel und Tempo:** Antritt mit Vorlage, Bremsschritt, Abstoppen und Drehen über den Außenfuß, Seitschritt statt
+        Kreuzschritt, Rückwärtslauf, Kopf und Schultern drehen vor dem Körper zum Ball.
+        ✅ Rückwärtslauf und Seitschritt 2026-12-26 eingeschaltet (vorgezogen, Nutzerwunsch; `render/player/heading.js`, Schalter `BACKSTEP`, nur
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 4b613ca..fd6e624 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -15,6 +15,7 @@ import { browHeight, newHeader, planHeader } from './player/header.js';
+ import { MOTION } from './player/motion.js';
+ import { newSave, planSave } from './player/save.js';
+ import { DRIVE } from './player/drive.js';
++import { runStyle, worn } from './player/style.js';
+ import { newTackle, planTackle } from './player/tackle.js';
+ import { assistantsOn, fourthOn } from '../sim/officials.js';
+ import { screenSpot, varOn } from '../sim/var.js';
+@@ -277,6 +278,7 @@ export class MatchView {
+     if (this.referee) this.root.remove(this.referee.group);
+     if (this.referee) disposeKit(this.referee);
+     this.referee = createPlayerModel(r.look, r.kit ?? { shirt: 0x1c1c1c, shorts: 0x1c1c1c, socks: 0x1c1c1c }, { edge: 'neutral', referee: true });
++    this.referee.style = runStyle(this.referee.hash);
+     this.refereeName = r.name;
+     this.wetLook = -1; // Nässe auch auf den neuen Schiri
+     this.root.add(this.referee.group);
+@@ -324,6 +326,7 @@ export class MatchView {
+     if (!match.referee || !assistantsOn(match)) return;
+     for (const i of [0, 1]) {
+       const model = createPlayerModel(assistantLook(match, i), ASSIST_KIT, { edge: 'neutral' });
++      model.style = runStyle(model.hash);
+       model.mesh.castShadow = false;
+       this.root.add(model.group);
+       this.assistants.push({ model, st: {} });
+@@ -1132,6 +1135,7 @@ export class MatchView {
+     model.armband = !!p.captain; // Binde wandert bei der Auswechslung (sim/squad.js) – dann neu einkleiden
+     model.celebration = celebrationFor(p.id);
+     model.footPref = legPref(p); // Bein des starken Fußes, fest je Spieler (sim/habits.js)
++    model.style = runStyle(model.hash, p.attrs, p.look?.belly); // eigener Laufstil (player/style.js)
+     if (p.hot) {
+       // In Form: eine kleine Pixelflamme über dem Kopf.
+       model.flame = new THREE.Sprite(keepAlpha(new THREE.SpriteMaterial({ map: flameTexture(), transparent: true, depthWrite: false })));
+@@ -1289,6 +1293,8 @@ export class MatchView {
+       o.face = m.faceTime > 0 ? m.faceHint : null;
+       m.tired = tiredFace(p, m.tired);
+       o.tired = m.tired;
++      m.worn = worn(p.stamina); // schwere Beine (player/style.js)
++      m.sore = p.injury ? (m.footPref > 0 ? 'L' : 'R') : null; // humpelt auf dem Standbein
+       setKitWet(m, this.wetLook);
+       // Ausgeholt wird vorher (kickPrep, solange die Simulation den Schuss plant); der Ball fliegt
+       // im ersten Schritt los – die Beinbewegung steht dann im Durchschwung: Treffpunkt ≈ Abflug.
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 37af0b9..66345fc 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -14,7 +14,8 @@
+ //   drive – Antritt, Bremsen und Kurve (drive.js): Die Füße stützen sich gegen die Richtung ab, kurze schnelle Schritte; wer im Lauf
+ //   taumelt, läuft weiter, statt mit starren Beinen zu gleiten.
+ //   joy – Torjubel, Gegentor und Gesten mit weichen Übergängen, Hüpfen aus den Knien, Knierutscher mit Hinfallen und Aufstehen (joy.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true };
++//   style – eigener Laufstil je Spieler, schwere Beine, Humpeln (style.js).
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: false };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/src/render/player/poses.js b/src/render/player/poses.js
+index 078665d..4cb4dbc 100644
+--- a/src/render/player/poses.js
++++ b/src/render/player/poses.js
+@@ -2,7 +2,8 @@ import { FALL } from '../reactions.js';
+ import { BONES, HIDDEN, REF_BONES } from './bones.js';
+ import { backness } from './heading.js';
+ import { ELBOW, habit, MOTION, rise, WAIT } from './motion.js';
+-import { plantFeet, stanceEnd, stepRate } from './stride.js';
++import { hub, plantFeet, stanceEnd, stepRate } from './stride.js';
++import { styled, WORN } from './style.js';
+ 
+ // --- Posen --------------------------------------------------------------------------
+ // Prozedural, ohne Zuteilungen pro Bild. Der Laufzyklus wird bewusst auf acht Posen
+@@ -146,9 +147,10 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
+   // Arme: Gegenbewegung zum Bein, beim Sprint weiter und stärker angewinkelt.
+   const lag = 0.35;
+   const D = MOTION.drive ? m.drive : null, go = D?.go ?? 0; // Antritt: Arme und Knie schon bei wenig Tempo wie im Sprint
+-  const aa = (0.18 + 0.7 * Math.max(s, 0.8 * go)) * move * (1 - 0.45 * cr);
+-  const elbow = MOTION.run ? -lerp(0.12, lerp(ELBOW.walk, ELBOW.run, jog), move) - 0.1 * cr : -(0.25 + 1.05 * s) * move - 0.12 - 0.25 * cr;
+-  const aOut = 0.1 + 0.04 * s + 0.2 * cr + 0.25 * ((D?.w ?? 0) - go); // Arme etwas vom Körper weg: Balance beim Führen des Balls
++  const S = styled(m), w = S ? m.worn ?? 0 : 0; // eigener Laufstil, schwere Beine (style.js)
++  const aa = (0.18 + 0.7 * Math.max(s, 0.8 * go)) * move * (1 - 0.45 * cr) * (S ? S.swing * (1 - WORN.swing * w) : 1);
++  const elbow = MOTION.run ? -lerp(0.12, lerp(ELBOW.walk, ELBOW.run - (S ? S.elbow + WORN.elbow * w : 0), jog), move) - 0.1 * cr : -(0.25 + 1.05 * s) * move - 0.12 - 0.25 * cr;
++  const aOut = 0.1 + 0.04 * s + 0.2 * cr + 0.25 * ((D?.w ?? 0) - go) + (S ? S.out * move : 0); // Arme etwas vom Körper weg: Balance beim Führen des Balls
+   // Rückwärts und seitwärts (heading.js): tiefer Stand, Brust über den Knien, Arme angewinkelt vom Körper weg, wenig Armschwung. Spielwerte.
+   // Ändert sich nur mit der gerasterten Phase wie die Schwungbeine (sonst steckte der Fuß beim Absenken der Hüfte im Rasen).
+   if (MOTION.stand && m.fp?.idle) (m.low = (m.low ?? 0) + (alert - (m.low ?? 0)) * Math.min(1, dt * 4)), (m.lowPh = ph); // im Stand sprungbereit, wenn der Ball nah ist
+@@ -162,15 +164,17 @@ export function locomotion(m, speed, dt, carry = 0, alert = 0) {
+   if (MOTION.run) {
+     // Mitte der Standphase: im Lauf am tiefsten, im Gehen am höchsten (umgekehrtes Pendel); dazwischen flacht der Hub ab (motion.js RISE).
+     const up = Math.cos(2 * ph - stanceEnd(m, speed)) * (1 - 2 * smooth(1.8, 2.3, speed));
+-    bn.hips.position.y += rise(speed) * move * 0.5 * (up - 1) - 0.025 * smooth(5, 8, speed); // im Sprint setzt das Knie gebeugt auf
++    const own = S && speed > 2.1 ? smooth(2.1, 2.6, speed) : 0, lift = own ? lerp(rise(speed), hub(m, speed), own) : rise(speed);
++    bn.hips.position.y += lift * move * 0.5 * (up - 1) - 0.025 * smooth(5, 8, speed); // im Sprint setzt das Knie gebeugt auf
+   } else bn.hips.position.y += -(0.012 + 0.04 * s) * move * (0.5 + 0.5 * Math.cos(2 * ph - 0.6));
+   bn.hips.rotation.z = 0.045 * s * move * sp;
+   bn.hips.rotation.y = 0.14 * s * move * cp;
+-  bn.spine.rotation.y = -0.22 * s * move * cp;
++  bn.spine.rotation.y = -0.22 * s * move * cp * (S ? S.twist : 1);
+   bn.spine.rotation.z = -0.03 * s * move * sp;
+   bn.spine.rotation.x = 0.04 + 0.2 * s * move + 0.1 * cr;
+   bn.spine.rotation.x += (0.2 - bn.spine.rotation.x) * low;
+-  bn.head.rotation.x = -bn.spine.rotation.x * 0.7 + 0.42 * cr; // der Blick geht zum Ball
++  if (S) bn.spine.rotation.x += (S.lean * jog + WORN.lean * w) * move;
++  bn.head.rotation.x = -bn.spine.rotation.x * 0.7 + 0.42 * cr + (S ? (S.chin + WORN.chin * w) * move : 0); // der Blick geht zum Ball
+   bn.hips.position.y -= 0.03 * cr + 0.055 * low;
+   bn.head.rotation.y = -bn.spine.rotation.y * 0.5 - bn.hips.rotation.y * 0.5;
+   // Stand: atmen, Gewicht verlagern, Arme locker.
+@@ -197,16 +201,18 @@ const HIP_Y = 1.1;
+ function stand(m, w, dt) {
+   const bn = m.bones, H = (m.habit ??= habit(m.hash ?? 0));
+   m.stood = w > 0.95 ? (m.stood ?? 0) + dt : 0;
++  if (!m.stood) m.spent = !!styled(m) && m.worn > 0.5; // ausgepumpt: beide Hände in die Hüften
++  const arms = m.spent ? 3 : H.arms;
+   const t = m.idle * 0.45 * H.slow, side = H.load * Math.max(-1, Math.min(1, 2.5 * Math.sin(t))) * w;
+   bn.hips.position.x += 0.028 * side;
+   bn.hips.rotation.z += 0.05 * side;
+   bn.spine.rotation.z -= 0.065 * side;
+   bn.hips.rotation.y += 0.06 * side;
+   bn.head.rotation.y += 0.22 * Math.sin(t * 0.7 + H.toe * 20) * w; // schaut sich um
+-  const hip = H.arms ? smooth(WAIT, WAIT + 0.5, m.stood) : 0;
++  const hip = arms ? smooth(WAIT, WAIT + 0.5, m.stood) : 0;
+   for (const s of ['L', 'R']) {
+     armTo(bn, s, -0.12 - 0.2 * H.bend, H.out, -H.bend - 0.1, w);
+-    if (hip && s !== m.full && (H.arms > 2 || (s === 'L') === H.load > 0)) armTo(bn, s, ...HIP_ARM, hip * w), (bn[`upperArm${s}`].rotation.y = (s === 'L' ? HIP_Y : -HIP_Y) * hip * w);
++    if (hip && s !== m.full && (arms > 2 || (s === 'L') === H.load > 0)) armTo(bn, s, ...HIP_ARM, hip * w), (bn[`upperArm${s}`].rotation.y = (s === 'L' ? HIP_Y : -HIP_Y) * hip * w);
+   }
+ }
+ 
+diff --git a/src/render/player/stride.js b/src/render/player/stride.js
+index da7af35..5c5e89b 100644
+--- a/src/render/player/stride.js
++++ b/src/render/player/stride.js
+@@ -6,12 +6,16 @@ import { DRIVE } from './drive.js';
+ import { BACKSTEP, backness } from './heading.js';
+ import { habit, MOTION } from './motion.js';
+ import { clearGround, smooth, STEP } from './poses.js';
++import { LIMP, riseOf, styled, WORN } from './style.js';
+ 
+ // Schrittfolge je Tempo: [m/s, Schritte je s, Anteil des Schrittpaars mit Bodenkontakt]. Quellen: Gehen 0,94/1,32/1,77 m/s (Schrittlänge ×
+ // Kadenz, J NeuroEng Rehab 6:9) mit ~60 % Kontakt; Übergang Gehen/Laufen 2,1 m/s bei ~140 Schritten/min (Kontakt 50 % = keine
+ // Flugphase, Definition); 5,66 m/s 3,16 Schritte/s, 0,170 s (5000-m-Rennen, PMC8473258); 8,32 und 9,33 m/s 4,49/4,73 Schritte/s, 0,117/
+ // 0,104 s (Fußballer im Sprint, PMC12047830). Stand: 0,76 (bisheriger Takt der Figur). Dazwischen linear.
+ const GAIT = [[0, 0.764, 0.62], [0.94, 1.6, 0.6], [1.32, 1.87, 0.6], [1.77, 2.11, 0.6], [2.1, 2.33, 0.5], [5.66, 3.16, 0.269], [8.32, 4.49, 0.263], [9.33, 4.73, 0.246]];
++// Mit eigenem Laufstil (MOTION.style) auch das Traben nach Messwerten: 2,5/3,06/3,61 m/s mit 37,7/34,7/32,6 % Bodenkontakt und 0,80/0,82/0,84 ×
++// √(g/Beinlänge) Schritten je s (115 Läufer, Patoz u. a. 2022, PMC9760857, hier für 0,94 m Beinlänge). Vorher schlichen sie (47/44/40 %).
++const JOG = [...GAIT.slice(0, 5), [2.5, 2.58, 0.377], [3.06, 2.65, 0.347], [3.61, 2.71, 0.326], ...GAIT.slice(5)];
+ // Die Figur hat kürzere Beine (0,815 m statt ~0,94 m): schnellere Schritte (Wurzel des Längenverhältnisses, hergeleitet).
+ const LEG_FIT = 1.07;
+ const REACH = 0.88; // m: weiter kann der Körper über einen stehenden Fuß nicht hinweg (Beinlänge der Figur, hergeleitet)
+@@ -23,12 +27,14 @@ const GAP = 0.1, SPREAD = 0.2, SIDE = 0.4; // m: Seitschritt (GAP, SPREAD Spielw
+ const TAU = Math.PI * 2;
+ 
+ const G = { f: 0, duty: 0 };
+-function gait(speed, D = null) {
++function gait(speed, D = null, S = null, tired = 0) {
++  const T = S ? JOG : GAIT;
+   let i = 1;
+-  while (i < GAIT.length - 1 && speed > GAIT[i][0]) i++;
+-  const a = GAIT[i - 1], b = GAIT[i], t = Math.min(1, Math.max(0, (speed - a[0]) / (b[0] - a[0])));
++  while (i < T.length - 1 && speed > T[i][0]) i++;
++  const a = T[i - 1], b = T[i], t = Math.min(1, Math.max(0, (speed - a[0]) / (b[0] - a[0])));
+   G.f = (a[1] + (b[1] - a[1]) * t) * (speed > 0.94 ? LEG_FIT : 1 + (LEG_FIT - 1) * (speed / 0.94));
+   G.duty = a[2] + (b[2] - a[2]) * t;
++  if (S) (G.f *= S.f), (G.duty *= 1 + (S.duty * (1 + WORN.duty * tired) - 1) * smooth(1.9, 2.5, speed)); // im Gehen bleibt der Kontakt gleich
+   if (D?.w) (G.f += Math.max(0, DRIVE.steps * LEG_FIT - G.f) * D.w), (G.duty += Math.min(0, DRIVE.duty - G.duty) * D.go); // Antritt, Bremsen
+   return G;
+ }
+@@ -48,9 +54,11 @@ const pose = () => ({ t: 0, s: 0, k: 0.08, f: 0, y: 0, z: 0 });
+ const short = (fp, cr) => ((1 - 0.22 * cr) * (1 - 0.4 * Math.abs(fp?.vx ?? 0))) / (1 + 0.09 * backness(fp));
+ const driven = (m) => (MOTION.drive ? m.drive : null);
+ // Schritte je s der Figur (poses.js: Takt der Laufbewegung).
+-export const stepRate = (m, speed, cr) => gait(speed, driven(m)).f / short(m.fp, cr);
++const own = (m, speed) => gait(speed, driven(m), styled(m), m.worn ?? 0);
++export const stepRate = (m, speed, cr) => own(m, speed).f / short(m.fp, cr);
++export const hub = (m, speed) => { const { f, duty } = own(m, speed); return riseOf(f / LEG_FIT, duty); }; // Hub des Körpers je Schritt (m), wie motion.js RISE für einen Menschen
+ // Ende der Standphase (rad im Schrittpaar), ohne Ball und vorwärts.
+-export const stanceEnd = (m, speed) => { const { f, duty } = gait(speed, driven(m)); return Math.min(duty, (Math.min((speed * duty * 2) / f, REACH) * f) / (2 * Math.max(0.1, speed))) * TAU; };
++export const stanceEnd = (m, speed) => { const { f, duty } = own(m, speed); return Math.min(duty, (Math.min((speed * duty * 2) / f, REACH) * f) / (2 * Math.max(0.1, speed))) * TAU; };
+ const newLeg = () => ({ on: false, early: false, x: 0, z: 0, yaw: 0, p0: 0, pr: -1, step: -1, cur: pose(), from: pose() });
+ const OUT = { ...pose(), ok: true };
+ const copy = (a, b) => { for (const n of PARTS) a[n] = b[n]; };
+@@ -211,7 +219,7 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+   fp.sink = 0;
+   const treadmill = fp.still > 0.2;
+   const vl = Math.hypot(fp.vx, fp.vz) || 1, vx = treadmill ? 0 : fp.vx / vl, vz = treadmill ? 1 : fp.vz / vl;
+-  const D = driven(m), px = (D?.x ?? 0) * (1 - DRIVE.hip), pz = (D?.z ?? 0) * (1 - DRIVE.hip), { f, duty: d0 } = gait(speed, D), k = short(fp, cr); // px, pz: Füße gegen die Richtung versetzt (drive.js)
++  const D = driven(m), px = (D?.x ?? 0) * (1 - DRIVE.hip), pz = (D?.z ?? 0) * (1 - DRIVE.hip), S = styled(m), { f, duty: d0 } = own(m, speed), k = short(fp, cr); // px, pz: Füße gegen die Richtung versetzt (drive.js)
+   // Seitschritt statt Kreuzschritt (heading.js): Das vordere Bein setzt weiter außen auf, das hintere zieht nur nach – so weit, dass die
+   // Füße beim Aufsetzen des hinteren noch GAP m auseinander sind (hergeleitet aus Weg je Schritt und Hüftbreite). Der Körper bleibt mittig,
+   // kein Fuß steht weiter als SIDE m außerhalb der Hüfte (sonst kürzerer Bodenkontakt). Schräg nach vorn bleibt es beim normalen Lauf.
+@@ -232,16 +240,17 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+   }
+   for (const side of ['L', 'R']) {
+     const L = fp[side], off = side === 'L' ? 0 : Math.PI, h = m.rest[`upperLeg${side}`][0], out = spread * Math.sign(vx) * (h * vx > 0 ? 1 : -1);
++    const sore = S && m.sore === side ? LIMP : 1, toe = S ? Math.sign(h) * S.toe * Math.max(0, vz) : 0; // Humpeln: kurz auf dem wunden Bein
+     const p = (((m.phase + off) % TAU) + TAU) % TAU;
+     L.step = -1;
+-    if (p >= end) L.early = false;
+-    if (p < end && !L.early) {
+-      const u = p / end;
++    if (p >= end * sore) L.early = false;
++    if (p < end * sore && !L.early) {
++      const u = p / (end * sore);
+       if (!L.on) {
+-        const a = len * (front - u), lx = (h + vx * a + out + px) * sc, lz = (vz * a + pz) * sc;
++        const a = len * sore * (front - u), lx = (h + vx * a + out + px) * sc, lz = (vz * a + pz) * sc;
+         L.x = gx + lx * c + lz * n;
+         L.z = gz - lx * n + lz * c;
+-        L.yaw = yaw;
++        L.yaw = yaw + toe;
+         L.on = true;
+       } else if (treadmill) (L.x -= n * speed * dt), (L.z -= c * speed * dt);
+       const wx = (L.x - gx) / sc, wz = (L.z - gz) / sc;
+@@ -262,9 +271,9 @@ export function plantFeet(m, speed, dt, s, cr, ph) {
+       continue;
+     }
+     L.pr = pr;
+-    const q = Math.max(0, Math.min(1, (pr - L.p0) / (TAU - L.p0))), a = len * front;
+-    const o = solve(m, side, h + vx * a + out + px, vz * a + pz, 0, vz > 0.5 ? -0.25 : 0, across);
+-    swing(m, side, L, o, q, (0.1 + 0.85 * s) * (1 - 0.3 * cr), (0.45 + 1.25 * s) * (1 - 0.3 * cr), 0.35 * cr);
++    const q = Math.max(0, Math.min(1, (pr - L.p0) / (TAU - L.p0))), a = len * sore * front, high = S ? 1 - WORN.lift * (m.worn ?? 0) : 1;
++    const o = solve(m, side, h + vx * a + out + px, vz * a + pz, toe, vz > 0.5 ? -0.25 : 0, across);
++    swing(m, side, L, o, q, (0.1 + 0.85 * s) * (1 - 0.3 * cr) * (S ? S.knee * high : 1), (0.45 + 1.25 * s) * (1 - 0.3 * cr) * (S ? S.heel * high : 1), 0.35 * cr);
+   }
+ }
+ 
+diff --git a/src/render/player/style.js b/src/render/player/style.js
+new file mode 100644
+index 0000000..3987bf9
+--- /dev/null
++++ b/src/render/player/style.js
+@@ -0,0 +1,48 @@
++// Eigener Laufstil je Spieler (Roadmap 74 a; Schalter MOTION.style). Nur Darstellung, fest aus Aussehen, Nummer und Eigenschaften abgeleitet,
++// nie gewürfelt: Man erkennt einen Spieler am Gang wieder. Dazu schwere Beine bei Müdigkeit und Humpeln mit Schürfwunde.
++// Streuung zwischen Läufern: Schrittfrequenz ±5 %, Bodenkontakt ±7,5 % (115 Läufer, 9–13 km/h: Patoz u. a. 2022, PMC9760857, Tabelle 1),
++// Rumpfneigung ±3,6° (24 Läufer, 3,4 m/s: Teng & Powers 2014, J Orthop Sports Phys Ther 44:785). Der Hub des Körpers folgt daraus (poses.js).
++// Arme, Schulterdrehung, Knie, Fersen, Fußstellung, Müdigkeit, Humpeln und der Einfluss der Eigenschaften: Spielwerte.
++import { MOTION } from './motion.js';
++
++const SD = { f: 0.05, duty: 0.075, lean: 0.063, elbow: 0.2, swing: 0.22, out: 0.07, twist: 0.35, knee: 0.15, heel: 0.2, toe: 0.09, chin: 0.05 };
++export const WORN = { from: 0.55, to: 0.3, duty: 0.08, elbow: 0.45, lean: 0.09, chin: 0.16, lift: 0.3, swing: 0.25 };
++export const LIMP = 0.72; // Bodenkontakt des wunden Beins gegenüber dem gesunden
++
++// Normalverteilte feste Zahl je Merkmal, höchstens zwei Streuungen.
++function normal(h, k) {
++  const r = (n) => ((Math.imul((h ^ (n * 0x9e3779b1)) | 1, 0x85ebca6b) >>> 8) + 1) / 0x1000001;
++  return Math.max(-2, Math.min(2, Math.sqrt(-2 * Math.log(r(k + 20))) * Math.cos(2 * Math.PI * r(k + 40))));
++}
++const clamp = (x) => Math.max(-1, Math.min(1, x)), clamp2 = (x) => Math.max(-2, Math.min(2, x));
++
++// a = Eigenschaften (0…1) oder nichts, belly = Bauch 0…0,9.
++export function runStyle(h, a = null, belly = 0.2) {
++  const z = (k) => normal(h, k);
++  const fast = a ? clamp((a.pace - 0.5) * 3) : 0, neat = a ? clamp((a.technique - 0.5) * 3) : 0, heavy = clamp((belly - 0.25) * 2);
++  const f = z(1);
++  return {
++    f: 1 + SD.f * clamp2(f + 0.4 * neat - 0.4 * heavy), // Techniker: kurze schnelle Schritte
++    duty: 1 + SD.duty * clamp2(0.32 * f + 0.95 * z(2) - 0.4 * fast + 0.6 * heavy), // schnelle Leute federn, schwere bleiben länger am Boden (r = 0,32: dieselbe Studie)
++    lean: SD.lean * z(3),
++    elbow: SD.elbow * z(4) + 0.55 * Math.max(0, -neat), // Dorfkicker lassen die Arme hängen
++    swing: 1 + SD.swing * z(5),
++    out: Math.max(-0.05, SD.out * z(6) + 0.1 * Math.max(0, heavy)),
++    twist: 1 + SD.twist * z(7),
++    knee: 1 + SD.knee * clamp2(z(8) + 0.5 * fast),
++    heel: 1 + SD.heel * clamp2(z(9) + 0.5 * fast - 0.5 * heavy),
++    toe: Math.max(-0.05, 0.1 + SD.toe * z(10)), // nach außen gedreht, wenige nach innen
++    chin: SD.chin * z(11),
++  };
++}
++
++// Schwere Beine 0…1 aus der Ausdauer (sim: 1 frisch, die Müdesten am Ende etwa 0,3).
++export const worn = (stamina) => Math.max(0, Math.min(1, (WORN.from - stamina) / (WORN.from - WORN.to)));
++// Laufstil dieser Figur (MatchView vergibt ihn) oder nichts: Standardfigur.
++export const styled = (m) => (MOTION.style && m.style) || null;
++
++// Hub des Körpers je Schritt (m) aus Schritten je s und Anteil am Boden, wie motion.js RISE (Sinusmodell der Bodenkraft, Morin u. a. 2005).
++export function riseOf(f, duty) {
++  const tk = (2 * duty) / f, tf = Math.max(0, 1 / f - tk), g = 9.81;
++  return g * (((tf / tk + 1) * tk * tk) / (2 * Math.PI) - (tk * tk) / 8 + (tf * tf) / 8);
++}
+diff --git a/tests/laufstil.test.js b/tests/laufstil.test.js
+new file mode 100644
+index 0000000..856d83b
+--- /dev/null
++++ b/tests/laufstil.test.js
+@@ -0,0 +1,88 @@
++import { afterEach, describe, expect, it } from 'vitest';
++import * as THREE from 'three';
++import { animatePlayer, createPlayerModel } from '../src/render/PlayerModel.js';
++import { MOTION } from '../src/render/player/motion.js';
++import { LIMP, runStyle, worn } from '../src/render/player/style.js';
++
++const look = { skin: 0xe0b090, hair: 0x3a2a1a, height: 1 }, kit = { shirt: 0xc0392b, shorts: 0xffffff, socks: 0xc0392b, pattern: 'uni' };
++const before = { ...MOTION };
++afterEach(() => Object.assign(MOTION, before));
++
++// Zwölf ganze Schrittpaare geradeaus: Schritte je s, Anteil am Boden je Bein (%), Rutschen (m/s), Schuh unter dem Rasen (m), höchste Ferse (m), Ellbogen im Mittel.
++function run(speed, set = {}) {
++  const m = createPlayerModel(look, kit), dt = 1 / 60, down = { L: 0, R: 0 }, last = {}, r = { slip: 0, deep: 0, heel: 0, elbow: 0, poses: [] };
++  Object.assign(m, set);
++  let p0 = 0, n = 0;
++  for (let i = 0; !p0 || m.phase - p0 < 24 * Math.PI; i++) {
++    m.group.position.z += speed * dt;
++    animatePlayer(m, { dt, speed, kickAnim: 0, headAnim: 0, holding: null, state: 'normal' });
++    if (i === 119) p0 = m.phase;
++    if (i < 120) continue;
++    n++;
++    m.group.updateMatrixWorld(true);
++    r.elbow -= m.bones.lowerArmL.rotation.x;
++    r.poses.push(m.bones.upperLegL.rotation.x, m.bones.spine.rotation.x, m.bones.lowerArmR.rotation.x);
++    for (const s of ['L', 'R']) {
++      const a = m.bones[`foot${s}`].localToWorld(new THREE.Vector3(0, -0.075, -0.085)), b = m.bones[`foot${s}`].localToWorld(new THREE.Vector3(0, -0.075, 0.21));
++      r.deep = Math.max(r.deep, -a.y, -b.y);
++      r.heel = Math.max(r.heel, a.y);
++      const F = m.fp[s];
++      if (F.on) down[s]++;
++      if (F.on && last[s]) r.slip = Math.max(r.slip, Math.hypot(F.x - last[s].x, F.z - last[s].z) / dt);
++      last[s] = F.on ? { x: F.x, z: F.z } : null;
++    }
++  }
++  return { ...r, elbow: r.elbow / n, f: (m.phase - p0) / Math.PI / (n * dt), L: (100 * down.L) / n, R: (100 * down.R) / n };
++}
++const hash = (i) => Math.imul(i + 1, 0x9e3779b1) ^ 0x51f15e;
++const sd = (a) => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length); };
++
++describe('Laufstile (Roadmap 74 a)', () => {
++  it('Ohne Laufstil und bei ausgeschaltetem Teil bleibt die Standardfigur', () => {
++    MOTION.style = false;
++    const plain = run(4).poses;
++    expect(run(4, { style: runStyle(hash(3)), worn: 1, sore: 'L' }).poses).toEqual(plain);
++    MOTION.style = true;
++    expect(run(4).poses).toEqual(plain);
++  });
++
++  it('Fest je Spieler; Schrittfrequenz, Bodenkontakt und Rumpf streuen wie bei echten Läufern', () => {
++    expect(runStyle(hash(5))).toEqual(runStyle(hash(5)));
++    const all = Array.from({ length: 600 }, (_, i) => runStyle(hash(i)));
++    expect(sd(all.map((s) => s.f))).toBeGreaterThan(0.04); // echt 5 %
++    expect(sd(all.map((s) => s.f))).toBeLessThan(0.055);
++    expect(sd(all.map((s) => s.duty))).toBeGreaterThan(0.06); // echt 7–8 %
++    expect(sd(all.map((s) => s.duty))).toBeLessThan(0.085);
++    expect((sd(all.map((s) => s.lean)) * 180) / Math.PI).toBeGreaterThan(2.9); // echt 3,6°
++    expect((sd(all.map((s) => s.lean)) * 180) / Math.PI).toBeLessThan(4);
++  });
++
++  it('Traben wie gemessen: 32–39 % Bodenkontakt, kein Fuß rutscht oder steckt im Rasen, auch bei ausgeprägten Laufstilen', () => {
++    MOTION.style = true;
++    for (const [v, real] of [[2.5, 37.7], [3.06, 34.7], [3.61, 32.6]]) {
++      const a = Array.from({ length: 12 }, (_, i) => run(v, { style: runStyle(hash(i)) }));
++      expect(Math.abs(a.reduce((x, r) => x + (r.L + r.R) / 2, 0) / a.length - real), `${v} m/s`).toBeLessThan(2.5);
++      for (const r of a) expect(r.slip).toBeLessThan(0.01), expect(r.deep).toBeLessThan(0.01);
++    }
++  });
++
++  it('Eigenschaften sind zu sehen: Schnelle federn, Schwere bleiben am Boden, Dorfkicker lassen die Arme hängen', () => {
++    MOTION.style = true;
++    const mean = (a, belly, get) => Array.from({ length: 12 }, (_, i) => get(run(4, { style: runStyle(hash(i), a, belly) }))).reduce((x, y) => x + y, 0) / 12;
++    const quick = { pace: 0.95, technique: 0.6 }, slow = { pace: 0.25, technique: 0.6 };
++    expect(mean(quick, 0.1, (r) => r.L + r.R)).toBeLessThan(mean(slow, 0.8, (r) => r.L + r.R) - 3);
++    expect(mean(quick, 0.2, (r) => r.elbow)).toBeGreaterThan(mean({ pace: 0.5, technique: 0.15 }, 0.2, (r) => r.elbow) + 0.3);
++  });
++
++  it('Müde Spieler schleppen, mit Schürfwunde humpelt man kurz auf dem wunden Bein', () => {
++    MOTION.style = true;
++    expect(worn(1)).toBe(0);
++    expect(worn(0.3)).toBeCloseTo(1, 6);
++    const style = runStyle(hash(2)), fresh = run(3.5, { style }), tired = run(3.5, { style, worn: 1 }), sore = run(3.5, { style, sore: 'L' });
++    expect(tired.heel).toBeLessThan(fresh.heel - 0.05);
++    expect(tired.elbow).toBeLessThan(fresh.elbow - 0.2);
++    expect(sore.L / sore.R).toBeGreaterThan(LIMP - 0.08);
++    expect(sore.L / sore.R).toBeLessThan(LIMP + 0.08);
++    expect(sore.slip).toBeLessThan(0.01);
++  });
++});
+-- 
+2.43.0
+

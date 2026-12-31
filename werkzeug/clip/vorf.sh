@@ -1,0 +1,2 @@
+cd "$(dirname "$0")"; : > vorf.log
+printf '%s\n' "park hund" "grossfeld hund" "rasenplatz zaun" "sportplatz zaun" "parkplatz autoalarm" "parkplatz polizei" "hinterhof polizei" "grossfeld gewitter" "sportplatz gewitter" "park gewitter" "ascheplatz gewitter" "grossfeld sprenger" "rasenplatz ersatzschiri" "halle ersatzschiri" "grossfeld taube" "park taube" "halle fan" "park kraehe" "rasenplatz kraehe" "stadion gewitter" | xargs -P 4 -L 1 sh -c 'node clip.mjs "v_$0_$1.json" "$0" 60 "$1" >> vorf.log 2>&1'

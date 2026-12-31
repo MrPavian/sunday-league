@@ -1,0 +1,593 @@
+From 3cc0759b44dc7da0f8e944f27b82e406309659ba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 21:37:09 +0000
+Subject: [PATCH 39/96] =?UTF-8?q?Abspiel=20(Roadmap=2074=20d):=20Figur=20h?=
+ =?UTF-8?q?olt=20aus,=20der=20Fu=C3=9F=20trifft=20den=20gezeigten=20Ball?=
+ =?UTF-8?q?=20=E2=80=93=20Schalter=20MOTION.strike,=20aus?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Dreht sich gleichmäßig zum Ziel statt in einem Bild, der gezeigte Ball
+wartet am Fuß und holt seine Bahn ein, der Schuss klingt beim Treffer.
+Nur Darstellung.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |   9 ++-
+ src/audio/Sound.js           |   9 ++-
+ src/render/BallView.js       |  26 ++++++--
+ src/render/MatchView.js      |  27 +++++++-
+ src/render/player/animate.js |  33 ++++++---
+ src/render/player/motion.js  |   3 +-
+ src/render/player/stride.js  |  14 +++-
+ src/render/player/strike.js  |  57 ++++++++++++++++
+ tests/abspiel.test.js        | 126 +++++++++++++++++++++++++++++++++++
+ 9 files changed, 281 insertions(+), 23 deletions(-)
+ create mode 100644 src/render/player/strike.js
+ create mode 100644 tests/abspiel.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 2e47a6e..7c31052 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1159,6 +1159,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        der Halle) kein Anlauf. Offen: Die Pause vor dem Elfmeter ist 1,8 s kurz, längere Rituale bräuchten mehr (ändert die Spielzeit, Nutzerentscheid).
+     d. **Ballkontakte:** Annahme mit Brust, Oberschenkel, Sohle und Innenseite, Mitnahme in den Lauf, Abschirmen, Hacke, Direktpass,
+        Flugkopfball, Seitfallzieher; der Fuß trifft den Ball wirklich (Kontaktpunkt wie beim Standfuß berechnet).
++       **Abspiel** gebaut 2026-12-28, Schalter `MOTION.strike` aus (`render/player/strike.js`; nur Darstellung, Spiel bitgleich): Die Simulation
++       spielt den Ball meist sofort und dreht den Spieler im selben Bild zum Ziel; man sah den Fuß neben dem Ball und die Figur sprang herum.
++       Jetzt dreht sie sich, holt mit gebeugtem Knie aus und schwingt durch (0,07 bis 0,12 s), der gezeigte Ball wartet so lange am Fuß und
++       holt seine Bahn in 0,25 s ein. Der Schuss klingt 0,09 s später: Mehr als 45 ms zu früher Ton fällt auf ([ITU-R BT.1359-1](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf)).
++       Zeiten, Weiten und Winkel: Spielwerte. Gemessen (Rasenplatz / Großfeld, flacher Direktpass): Fuß höchstens 5 cm am Ball 36 → 98 % / 33 → 90 %,
++       größter Gelenksprung je Bild (Mitte) 59 → 40° / 67 → 41°. Beim nächsten Ballkontakt sitzt der Ball in 9 von 10 Fällen wie bisher, außer ein
++       Gegner geht sofort dazwischen. Offen: hohe Bälle über 0,7 m, Annahme mit Sohle und Innenseite, Mitnahme, Hacke, Flugkopfball.
+     e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,
+        verschiedene Stürze und Arten aufzustehen.
+     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
+@@ -1194,7 +1201,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        **Zuschauer:** Schals hoch zum Anpfiff und nach dem Sieg (nur wer einen trägt), nach Gegentor und Niederlage Hände an den Kopf, dann
+        hängende Schultern. **Welle** nur in Stadion und Großfeld mit Tribüne: 12 m/s, 9 m breit (Farkas, Helbing & Vicsek 2002, Nature 419, 131),
+        höchstens eine je Spiel, ab Minute 55 bei zwei Toren Abstand und gut besetzten Rängen. Anteile, Zeiten und Auslöser sind Spielwerte.
+-       Gemessen: höchstens 0,05 ms je Takt bei 1.116 Leuten, zwei Dreiecke je Figur mehr, Trainer nie näher als 0,96 m an anderen.
++       Gemessen: höchstens 0,05 ms je Takt bei 1.116 Leuten, in der vollen Hütte kein Dreieck mehr (sonst vier je Figur), Trainer nie näher als 0,96 m an anderen.
+     Vorher klären: Rechenzeit am Handy je Baustein messen (Punkt 72c); ein Bewegungs-Prüfstand (alle Figuren und Bewegungen auf einer Seite, mit
+     Zeitlupe) erleichtert Beurteilung durch den Nutzer.
+ 72. **Grafik ausreizen** (XL, Nutzerwunsch 2026-12-23): Die Spielgrafik polieren, ohne den Pixel-Charme zu verlieren – alles prüfen, vom
+diff --git a/src/audio/Sound.js b/src/audio/Sound.js
+index c1fa1bc..f0d20bd 100644
+--- a/src/audio/Sound.js
++++ b/src/audio/Sound.js
+@@ -10,6 +10,8 @@ const LEVELS_KEY = 'sunday-league:levels'; // getrennte Regler (Barrierefreiheit
+ export const LEVEL_KINDS = ['fx', 'music', 'speech'];
+ 
+ import { crowdMood, nearMiss } from '../render/mood.js';
++import { MOTION } from '../render/player/motion.js';
++import { STRIKE } from '../render/player/strike.js';
+ import { placeSound, PLACE, syllables, VOICE } from './place.js';
+ 
+ export class Sound {
+@@ -184,10 +186,11 @@ export class Sound {
+ 
+   // --- Effekte ---------------------------------------------------------------
+ 
++  // Abspiel (render/player/strike.js): Der Fuß trifft den gezeigten Ball STRIKE.sound s später. Mehr als 45 ms zu früher Ton fällt auf (ITU-R BT.1359-1).
+   kick(power = 0.5, pan = 0) {
+-    const d = this.out(pan);
+-    this.tone('sine', 110 + power * 40, 45, 0.12, 0.35 + power * 0.5, d);
+-    this.noise('bandpass', 900, 1.2, 0.05, 0.2 + power * 0.3, d);
++    const d = this.out(pan), t = this.ctx.currentTime + (MOTION.strike ? STRIKE.sound : 0);
++    this.tone('sine', 110 + power * 40, 45, 0.12, 0.35 + power * 0.5, d, t);
++    this.noise('bandpass', 900, 1.2, 0.05, 0.2 + power * 0.3, d, t);
+   }
+ 
+   touch(pan = 0) {
+diff --git a/src/render/BallView.js b/src/render/BallView.js
+index 94e2cb7..56e64e5 100644
+--- a/src/render/BallView.js
++++ b/src/render/BallView.js
+@@ -2,6 +2,7 @@ import * as THREE from 'three';
+ import { BALL_RADIUS } from '../sim/ball.js';
+ import { BALL_VISUAL_RADIUS, createBallModel, rollBall } from './BallModel.js';
+ import { keepAlpha } from './materials.js';
++import { STRIKE } from './player/strike.js';
+ import { currentQuality } from './quality.js';
+ 
+ // Ball 2.0 – Darstellung des Balls. Die Simulation wird nur gelesen (Position, Geschwindigkeit,
+@@ -41,12 +42,14 @@ export class BallView {
+     this.stats = { trail: 0, net: 0, shadow: 0, height: 0, impacts: 0 };
+     // Kontakt-Versatz: Die Simulation schießt aus bis zu 0,75–1 m Abstand. Fürs Auge startet
+     // der Ball am Fuß (bzw. Kopf) und holt seine echte Bahn in KICK_BLEND Sekunden ein.
+-    this.off = { x: 0, y: 0, z: 0, t: 1 };
++    this.off = { x: 0, y: 0, z: 0, t: 1, rest: false };
++    this.was = { x: 0, y: 0, z: 0 }; // Ball der Simulation im letzten Bild
+     // In der Hand des Torwarts (Fangen, Wurf, Abschlag): MatchView meldet je Bild die Handposition, der
+     // Ball folgt ihr und löst sich weich, wenn keine Meldung mehr kommt (carryW 0…1).
+     this.carry = { x: 0, y: 0, z: 0, on: false };
+     this.carryW = 0;
+     this.at = null;
++    this.rest = null; // liegt noch am Fuß (rest)
+ 
+     // Schweif: wenige Punkte hinter dem Ball, vorne 3 Pixel, hinten 1 – in Ballfarbe, halbtransparent.
+     this.trailN = q.ballTrail ?? 0;
+@@ -124,6 +127,7 @@ export class BallView {
+     this.off.y = head ? fy - b.y : 0;
+     this.off.z = dz;
+     this.off.t = 0;
++    this.off.rest = false;
+   }
+ 
+   // Tor: das Netz beult sich dort aus, wo der Ball einschlägt, ein paar Netz-Pixel fliegen,
+@@ -167,6 +171,11 @@ export class BallView {
+     this.at = { x, y, z, held };
+   }
+ 
++  // Ball für dieses Bild noch am Fuß (Abspiel, player/strike.js), v = so schnell bewegt er sich dabei.
++  waitAt(x, y, z, vx, vz) {
++    this.at = { x, y, z, rest: { x, y, z, vel: { x: vx, y: 0, z: vz } } };
++  }
++
+   // Jedes Bild: Ball an die Simulationsposition, Drehung, Stauchen, Schweif, Netze.
+   // blob(x, z, scale, density) setzt den Kontaktschatten (MatchView, gleicher Draw Call wie die Spieler).
+   sync(match, dt, blob) {
+@@ -185,9 +194,13 @@ export class BallView {
+       this.squash = Math.max(0, this.squash - dt);
+     }
+     g.scale.set(1 + (1 - sy) * 0.5, sy, 1 + (1 - sy) * 0.5);
+-    const o = this.off;
++    const o = this.off, last = this.rest;
+     let w = 0;
+-    if (o.t < KICK_BLEND) {
++    this.rest = this.at?.rest ?? null;
++    if (last && !this.at) (o.x = last.x - this.was.x), (o.y = last.y - this.was.y), (o.z = last.z - this.was.z), (o.t = 0), (o.rest = true); // gespielt: Rückstand gleichmäßig aufholen
++    else if (this.rest) o.t = KICK_BLEND;
++    if (o.rest && o.t < STRIKE.catch) (o.t += dt), (w = Math.max(0, 1 - o.t / STRIKE.catch));
++    else if (o.t < KICK_BLEND) {
+       o.t += dt;
+       w = Math.max(0, 1 - o.t / KICK_BLEND);
+       w *= w;
+@@ -206,7 +219,7 @@ export class BallView {
+     const at = this.at;
+     if (at) (bx = at.x), (by = at.y), (bz = at.z), (this.carryW = at.held ? 1 : 0), (this.at = null);
+     g.position.set(bx, by - BALL_RADIUS + BALL_VISUAL_RADIUS * sy, bz);
+-    rollBall(this.mesh, b.vel, dt, air);
++    rollBall(this.mesh, this.rest?.vel ?? b.vel, dt, air);
+ 
+     // Kontaktschatten: am Boden klein und satt, je höher desto größer und lichter (gerastert).
+     const k = Math.min(1, h / 3);
+@@ -215,7 +228,8 @@ export class BallView {
+     this.stats.shadow = density;
+     this.stats.height = h;
+ 
+-    this.syncTrail(b, dt, at ?? b.pos);
++    (this.was.x = b.pos.x), (this.was.y = b.pos.y), (this.was.z = b.pos.z);
++    this.syncTrail(b, dt, o.rest && w ? { x: bx, y: by, z: bz } : at ?? b.pos);
+     this.syncNets(dt);
+   }
+ 
+@@ -223,7 +237,7 @@ export class BallView {
+     if (!this.trail) return;
+     this.accent = Math.max(0, this.accent - dt);
+     const speed = Math.hypot(b.vel.x, b.vel.y, b.vel.z);
+-    const on = (speed > TRAIL_SPEED || (this.accent > 0 && speed > 6)) && this.group.visible;
++    const on = (speed > TRAIL_SPEED || (this.accent > 0 && speed > 6)) && this.group.visible && !this.rest;
+     this.trail.visible = on;
+     this.stats.trail = on ? this.trailN : 0;
+     if (!on) return;
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 2ae19f8..bee68a1 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -12,6 +12,7 @@ import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
+ import { KEEP, keepOn } from '../sim/keepreal.js';
+ import { BACKSTEP, bodyYaw, shownSpeed, turnTo } from './player/heading.js';
+ import { nextKick, planRun, RUNUP, stepRun } from './player/runup.js';
++import { startStrike, stepStrike } from './player/strike.js';
+ import { browHeight, newHeader, planHeader } from './player/header.js';
+ import { MOTION } from './player/motion.js';
+ import { newSave, planSave } from './player/save.js';
+@@ -73,7 +74,7 @@ const CATCH_T = 0.5; // Fangen: so lange dauert es, bis der Ball an der Brust li
+ // Linienrichter aus dem Verein (staffFrame): Tempo in m/s, Spielwert.
+ const STAFF_MOVE = { lines: 4.5 };
+ const MAST_SHADE = 0.45; // Halbdunkel auf der Hälfte mit dem ausgefallenen Flutlichtmast (Deckkraft, Spielwert)
+-const HAND = new THREE.Vector3();
++const HAND = new THREE.Vector3(), BALL_AT = new THREE.Vector3();
+ const HAND2 = new THREE.Vector3();
+ const DIVE_REC = 0.8; // Abrollen und Aufstehen nach dem Hechtsprung (s, nur Darstellung)
+ const riseT = (r) => DIVE_REC + 0.3 * Math.max(0, (r.far ?? 0) - 0.55); // nach weitem Flug (Parade mit Ziel) entsprechend länger (Spielwert)
+@@ -504,6 +505,7 @@ export class MatchView {
+   // Einmalige Effekte zu den Ereignissen dieses Schritts (vor dem Leeren der Liste).
+   handleEvents(match) {
+     this.steps++;
++    if (MOTION.strike) for (const e of match.events) if (e.type === 'shot' || e.type === 'pass') this.played = e.playerId;
+     this.effects.handle(match);
+     this.ballView.handle(match);
+     this.foulFx(match);
+@@ -907,6 +909,22 @@ export class MatchView {
+     m.kickPrep = on ? Math.min(1, (m.kickPrep ?? 0) + dt / 0.14) : Math.max(0, Math.min(1, m.kickPrep ?? 0) - dt / 0.1);
+   }
+ 
++  // Abspiel (player/strike.js): Gerade gespielt – er holt noch aus, der gezeigte Ball wartet am Fuß. Nicht bei Einwurf, Abwurf, Hacke und nach dem Anlauf.
++  strike(p, m, match, x, z, dt) {
++    if (this.played === p.id) {
++      this.played = null;
++      const at = this.ball.getWorldPosition(BALL_AT), foot = m.kickOn ? m.kickSide : p.kickSide ? -p.kickSide : kickFoot(p, BALL_AT, m.footPref), rel = match.keeperRelease;
++      const ok = m.clock.kickAnim > 0 && p.kickSurf && p.kickSurf !== 'hacke' && p.state === 'normal' && !(rel?.id === p.id && match.time - rel.time < 0.5) && m.inSince == null && m.runup?.surf === undefined && !p.acro;
++      m.strike = ok ? startStrike(p, at, m.kickPrep ?? 0, foot, x, z, m.group.rotation.y) : null;
++      if (m.strike) (m.strike.kick = match.ball.lastAction === 'shoot' ? 'shot' : 'pass'), (m.kickSide = foot), (m.kickOn = true), (m.strike.thigh = m.bones[foot > 0 ? 'upperLegR' : 'upperLegL'].rotation.x);
++    }
++    const S = m.strike;
++    if (!S) return;
++    stepStrike(S, x, z, dt, match.ball.lastTouch !== p.id || match.phase !== 'play');
++    if (p.state !== 'normal' || S.after >= 0.3) m.strike = null;
++    else if (!S.out) this.ballView.waitAt(S.bx, S.by, S.bz, S.bvx, S.bvz);
++  }
++
+   // Torwart duckt sich weg: harter Ball in Kopfhöhe knapp an ihm vorbei (vorausberechnet).
+   keeperDuck(p, m, ball, dt) {
+     m.duck = Math.max(0, (m.duck ?? 0) - dt / 0.45);
+@@ -1229,7 +1247,9 @@ export class MatchView {
+       } else if (BACKSTEP.on) angle = bodyYaw(m, p, match, angle, dt, this.bodyBusy(m, p, match));
+       // Einwerfer: im Anlauf läuft er längs der Linie, dreht erst am Punkt in die Wurfrichtung.
+       if (m.inOff > 0.001) angle = lerpAngle(m.inDir * (Math.PI / 2), angle, m.inTurn);
+-      if (m.runup && !m.runup.out) angle = lerpAngle(m.runup.a, angle, m.runup.turn);
++      if (MOTION.strike) this.strike(p, m, match, px, pz, sdt);
++      if (m.strike) m.bodyYaw = angle = m.strike.out ? stepAngle(m.group.rotation.y, angle, BACKSTEP.turn * sdt) : m.strike.yaw;
++      else if (m.runup && !m.runup.out) angle = lerpAngle(m.runup.a, angle, m.runup.turn);
+       else if (m.runup) m.bodyYaw = angle = stepAngle(m.group.rotation.y, angle, (m.runup.use === 'pass' ? BACKSTEP.quick : BACKSTEP.turn) * sdt); // Die Simulation dreht ihn beim Schuss sofort zum Ziel
+       // Hacke: Die Simulation dreht den Blick sofort in die Passrichtung – die Figur spielt nach hinten und dreht sich erst danach.
+       if (clk.kickAnim > 0 && !(m.kickSeen > 0) && p.kickSurf === 'hacke') (m.heelYaw = m.group.rotation.y), (m.heelT = 0);
+@@ -1479,6 +1499,7 @@ export class MatchView {
+         else o.gesture = g;
+       }
+       if (o.fumble > 0) o.gesture = null; // erst die Hände zurück, dann erst die Faust
++      if (m.strike) (o.kick = m.strike.kick), (o.kickPrep = m.strike.prep), (o.kickAnim = m.strike.out ? (0.3 - m.strike.after) * 0.53 : 0);
+       // Schuss und Pass: Schussbein nach der Ballseite (beim Ausholen festgelegt), danach klingt die
+       // Bewegung aus, statt in die Laufbewegung zu springen.
+       if (o.kickAnim > 0 || o.kickPrep > 0) {
+@@ -1486,7 +1507,7 @@ export class MatchView {
+         if (!m.kickOn) m.kickSide = o.kickAnim > 0 && p.kickSide ? -p.kickSide : kickFoot(p, match.ball, m.footPref);
+         m.kickOn = true;
+         // Fläche des Fußes (sim/footwork.js): beim Ausholen die geplante, ab dem Kontakt die gespielte.
+-        m.kickSurf = o.kickAnim > 0 ? p.kickSurf ?? null : p.pending || m.runup?.prep ? plannedSurface(p.pending ?? m.runup.plan, Math.hypot(attackDir(match, p.team) * match.pitch.halfLength - p.pos.x, p.pos.z)) : m.kickSurf;
++        m.kickSurf = o.kickAnim > 0 || m.strike ? p.kickSurf ?? null : p.pending || m.runup?.prep ? plannedSurface(p.pending ?? m.runup.plan, Math.hypot(attackDir(match, p.team) * match.pitch.halfLength - p.pos.x, p.pos.z)) : m.kickSurf;
+       } else m.kickOn = false;
+       if (o.kickAnim > 0) (m.kickTail = 0), (m.kickWas = true), (m.kickKind = o.kick);
+       else if (m.kickWas) (m.kickWas = false), (m.kickTail = 1);
+diff --git a/src/render/player/animate.js b/src/render/player/animate.js
+index 471b22e..fde986e 100644
+--- a/src/render/player/animate.js
++++ b/src/render/player/animate.js
+@@ -14,6 +14,7 @@ import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose
+ import { plantKick, reachFoot } from './stride.js';
+ import { shotStyle } from './style.js';
+ import { savePose } from './save.js';
++import { STRIKE } from './strike.js';
+ import { downPose, lie, pokePose, slidePose } from './tackle.js';
+ import { FALL } from '../reactions.js';
+ 
+@@ -78,10 +79,10 @@ const HIP = new Vector3(), KNEE = new Vector3(), FOOT = new Vector3(), AIM = new
+ const REACH_BALL = 0.16, BALL_UP = 0.08, STEP = 0.02;
+ function toBall(m, foot, R, w) {
+   if (!(w > 0)) return;
+-  const side = foot > 0 ? 'R' : 'L', leg = m.bones[`upperLeg${side}`], shin = m.bones[`lowerLeg${side}`], up = leg.rotation, knee = shin.rotation, yaw = m.group.rotation.y;
++  const side = foot > 0 ? 'R' : 'L', leg = m.bones[`upperLeg${side}`], shin = m.bones[`lowerLeg${side}`], up = leg.rotation, knee = shin.rotation, yaw = R.to ?? m.group.rotation.y;
+   const x0 = up.x, z0 = up.z, k0 = knee.x, mid = (out) => (leg.updateWorldMatrix(false, true), m.bones[`foot${side}`].localToWorld(out.set(0, -0.04, 0.09)));
+   m.group.updateMatrixWorld(true);
+-  AIM.set(R.bx - Math.sin(yaw) * REACH_BALL, BALL_UP, R.bz - Math.cos(yaw) * REACH_BALL);
++  AIM.set(R.bx - Math.sin(yaw) * REACH_BALL, Math.max(BALL_UP, (R.by ?? 0) - 0.03), R.bz - Math.cos(yaw) * REACH_BALL);
+   leg.getWorldPosition(HIP);
+   knee.x = Math.max(0.5, k0); // eindeutig gebeugt
+   for (let i = 0; i < 3; i++) {
+@@ -100,6 +101,17 @@ function toBall(m, foot, R, w) {
+   knee.x = lerp(k0, knee.x, w);
+ }
+ const cap = (x, a) => Math.max(-a, Math.min(a, x));
++// Schussbein beim Abspiel (strike.js), u 0…1 vom Ausholen bis zum Treffer: Das Knie bleibt erst gebeugt (der Fuß kommt unter dem Körper durch), der
++// Oberschenkel zieht vor, dann schnellt der Unterschenkel nach. Ausgangslage ist die Haltung beim Treffer, so passt der Weg danach dazu.
++function swingLeg(m, foot, S, u) {
++  const side = foot > 0 ? 'R' : 'L', up = m.bones[`upperLeg${side}`].rotation, knee = m.bones[`lowerLeg${side}`].rotation;
++  if (u <= 0) return void ((knee.x = lerp(knee.x, Math.max(knee.x, STRIKE.knee), S.prep)), (S.thigh = up.x));
++  toBall(m, foot, S, 1);
++  up.x = lerp(S.thigh, up.x, u);
++  up.z *= u;
++  knee.x = lerp(STRIKE.knee, knee.x, u * u);
++  clearGround(m.bones, side);
++}
+ const KICK_A = new Float32Array(KICK_BONES.length * 3 + 1);
+ // Zwischen zwei Schusshaltungen a und b (je Zeit, Kraft, Fläche), w 0…1, Oberschenkel des Schussbeins thigh.
+ function kickBetween(bn, foot, a, b, w, Z, thigh = w) {
+@@ -115,12 +127,14 @@ function kickBetween(bn, foot, a, b, w, Z, thigh = w) {
+ }
+ // Schuss nach dem Anlauf (runup.js): Der Zeitpunkt ist bekannt, das Bein schwingt vor dem Kontakt durch (kickPrep 1…2). Mit welcher Fläche er
+ // trifft, steht erst beim Schuss fest: aus der erwarteten weich hinüber.
+-function runupKick({ bn, dt, kickAnim, kickPrep, kickFoot, kickSurf }, R, kt, P, Z) {
++function runupKick({ bn, model, dt, kickAnim, kickPrep, kickFoot, kickSurf }, R, kt, P, Z) {
+   if (kickAnim <= 0 && R.prep > 0) {
+     (R.surf = kickSurf), (R.power = P);
+-    if (kickPrep > 1) kickBetween(bn, kickFoot, [0.35, P, kickSurf], [0.5, P, kickSurf], (kickPrep - 1) ** 2, Z, Math.sin(((kickPrep - 1) * Math.PI) / 2)); // erst der Oberschenkel, dann schnellt der Unterschenkel nach vorn (Kellis & Katis 2007)
++    const u = kickPrep - 1, own = R === model.strike; // Abspiel (strike.js)
++    if (own) kickBetween(bn, kickFoot, [0.35, P, kickSurf], [0.5, P, kickSurf], Math.max(0, u) ** 2, Z, u > 0 ? 1 : 0); // kickW blendet das Ausholen ein, das Schussbein führt swingLeg
++    else if (u > 0) kickBetween(bn, kickFoot, [0.35, P, kickSurf], [0.5, P, kickSurf], u ** 2, Z, Math.sin((u * Math.PI) / 2)); // erst der Oberschenkel, dann schnellt der Unterschenkel nach vorn (Kellis & Katis 2007)
+     else kickPose(bn, kt, P, kickFoot, kickSurf, Z);
+-    return void (R.reach = kickPrep - 1);
++    return void (R.reach = u);
+   }
+   R.blend = R.surf === undefined ? 1 : Math.min(1, (R.blend ?? 0) + dt / RUNUP.blend);
+   const t = Math.max(0.5, kt);
+@@ -137,16 +151,17 @@ function kickLayer(st) {
+   // Ausholen blendet in ~3 Bildern ein.
+   const kTarget = kickAnim > 0 ? 1 : kickTail > 0 ? smooth(0, 1, kickTail) : smooth(0, 1, kickPrep);
+   const kPrev = model.kickW ?? 0;
+-  model.kickW = kTarget > kPrev && dt > 0 ? Math.min(kTarget, kPrev + dt / 0.05) : kTarget;
++  model.kickW = model.strike && !model.strike.hit ? Math.max(kPrev, Math.min(1, model.strike.prep)) : kTarget > kPrev && dt > 0 ? Math.min(kTarget, kPrev + dt / 0.05) : kTarget;
+   const poke = st.tackle?.kind === 'poke' ? st.tackle : null;
+   if (model.kickW > 0 && !poke && (state === 'normal' || state === 'poke')) {
+     const t0 = 1 - kickAnim / 0.3;
+     // Nach dem Kontakt (0,47) läuft der Durchschwung etwas langsamer, das Ausklingen hängt sich bei 0,8 an.
+     const kt = kickAnim > 0 ? (t0 < 0.47 ? t0 : 0.47 + (t0 - 0.47) * 0.62) : kickTail > 0 ? 0.8 + 0.2 * (1 - kickTail) : 0.35 * Math.min(1, kickPrep);
+     const base = snapPose(model);
+-    const P = kick === 'pass' ? 0.55 : 1, R = model.runup, Z = shotStyle(model);
++    const P = kick === 'pass' ? 0.55 : 1, R = model.strike ?? model.runup, Z = shotStyle(model);
+     if (R) runupKick(st, R, kt, P, Z);
+     else kickPose(bn, kt, P, kickFoot, kickSurf, Z);
++    if (R && R === model.strike) bn[kickFoot > 0 ? 'upperLegR' : 'upperLegL'].rotation.y *= R.leg; // Körper steht schräg zum Ziel
+     if (MOTION.stand) bn[kickFoot > 0 ? 'footR' : 'footL'].rotation.y = 0; // Fußspitze nicht mehr wie im Stand nach außen: Die Fläche zeigt zum Ball
+     mixPose(model, base, model.kickW);
+     st.face = 'effort';
+@@ -155,7 +170,9 @@ function kickLayer(st) {
+   if (poke) return void (plantKick(model, poke.side === 'L' ? 'R' : 'L', dt, state === 'poke', st.speed), pokePose(model, poke), (st.face = 'effort'));
+   const on = MOTION.kick && model.kickW > 0 && state === 'normal' && kickSurf !== 'hacke', side = on ? kickFoot : takeSide(st);
+   plantKick(model, side > 0 ? 'L' : 'R', dt, side !== 0, st.speed);
+-  if (on && model.runup?.reach > 0) toBall(model, kickFoot, model.runup, model.runup.reach);
++  const R = model.strike ?? model.runup;
++  if (on && R && R === model.strike && !R.out) swingLeg(model, kickFoot, R, Math.max(0, R.reach));
++  else if (on && R?.reach > 0) toBall(model, kickFoot, R, R.reach);
+ }
+ 
+ function holdLayer(st) {
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 5224dba..943b86e 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -20,7 +20,8 @@
+ //   talk – Gesten im laufenden Spiel, je nach Typ (render/talk.js).
+ //   quiet – zwischen den Szenen: Stutzen, Trikot, Schweiß, Hände auf den Knien (render/quiet.js); Handschlag nach dem Abpfiff (render/handshake.js).
+ //   edge – Rand: Trainer je Typ, Bank springt auf, Welle, Schals, Enttäuschung (render/edge.js, crowd.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: false };
++//   strike – Pass und Schuss aus dem Spiel: sichtbar ausholen, der Fuß trifft den Ball, der Ball springt nicht mehr (strike.js).
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: false, strike: false };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/src/render/player/stride.js b/src/render/player/stride.js
+index a9b6a3e..a7d8776 100644
+--- a/src/render/player/stride.js
++++ b/src/render/player/stride.js
+@@ -7,6 +7,7 @@ import { BACKSTEP, backness } from './heading.js';
+ import { habit, MOTION } from './motion.js';
+ import { clearGround, smooth, STEP } from './poses.js';
+ import { RUNUP } from './runup.js';
++import { toHit } from './strike.js';
+ import { LIMP, riseOf, styled, WORN } from './style.js';
+ 
+ // Schrittfolge je Tempo: [m/s, Schritte je s, Anteil des Schrittpaars mit Bodenkontakt]. Quellen: Gehen 0,94/1,32/1,77 m/s (Schrittlänge ×
+@@ -295,7 +296,18 @@ export function plantKick(m, side, dt, on, speed) {
+     K.done = false;
+     copy(K.from, L.cur);
+     K.land = LAND;
+-    if (R) {
++    const T = toHit(m.strike);
++    if (T > 0) {
++      // Abspiel (strike.js): Der Fuß steht, wenn der andere am Ball ist – dort, wo er dann ist, in Schussrichtung. Liegt er schon passend, bleibt er liegen.
++      const { end: a, vx, vz } = m.strike, x = g.position.x + vx * T, z = g.position.z + vz * T, late = ((L.x - x) * Math.sin(a) + (L.z - z) * Math.cos(a)) / sc;
++      if (L.on && late > UNDER[0] && late < UNDER[1]) (K.t = 1), (K.x = L.x), (K.z = L.z), (K.yaw = L.yaw);
++      else {
++        const h = m.rest[`upperLeg${side}`][0] * 1.25 * sc;
++        (K.t = 0), (K.up = Math.max(0, 1 - L.cur.k / 1.2)), (K.yaw = a), (K.land = T);
++        K.x = x + h * Math.cos(a) + AHEAD * sc * Math.sin(a);
++        K.z = z - h * Math.sin(a) + AHEAD * sc * Math.cos(a);
++      }
++    } else if (R) {
+       // Anlauf (runup.js): Der Platz beim Schuss steht fest, der Fuß setzt kurz vorher daneben auf.
+       const a = R.face, h = m.rest[`upperLeg${side}`][0], x = (h * 1.25 + Math.sign(h) * RUNUP.beside) * sc, z = RUNUP.ahead * sc;
+       (K.t = 0), (K.up = 1), (K.yaw = a), (K.land = Math.max(LAND, R.left - RUNUP.stand));
+diff --git a/src/render/player/strike.js b/src/render/player/strike.js
+new file mode 100644
+index 0000000..4cd315d
+--- /dev/null
++++ b/src/render/player/strike.js
+@@ -0,0 +1,57 @@
++import { BALL_RADIUS } from '../../sim/ball.js';
++import { KICK_SURF } from './poses.js';
++
++// Abspiel aus dem Spiel heraus (Roadmap 74 d), nur Darstellung. Die Simulation spielt den Ball meist sofort, die Figur hätte keine Zeit auszuholen.
++// Deshalb holt sie sichtbar aus und schwingt durch; so lange bleibt der gezeigte Ball bei ihr und rollt an die Stelle, an der der Fuß ihn trifft.
++// Danach holt er seine echte Bahn ein (BallView.js). Bein und Fuß wie nach dem Anlauf (animate.js runupKick, toBall).
++//   back, swing – s zum Ausholen (entfällt, soweit er schon ausgeholt hat) und bis der Fuß am Ball ist; catch – s, bis der Ball aufgeholt hat;
++//   far, side – hier trifft er ihn: so weit vor der Hüfte und zur Seite des Schussbeins (m); high – höhere Bälle nimmt er wie bisher;
++//   open – so weit (rad) steht er bei der Innenseite schräg zum Ziel (den Rest dreht das Bein) und so weit muss er sich bei großen Drehungen nicht
++//   ganz herumdrehen; turn – höchstens so weit dreht er sich bis zum Treffer, den Rest danach; aim – so schräg zum Körper kann das Bein treffen;
++//   knee – Knie beim Ausholen (rad); follow – so schnell folgt der Fuß dem Ball nach dem Treffer noch (m/s);
++//   sound – so viel später klingt der Schuss (s, zwischen swing und back + swing). Alles Spielwerte.
++export const STRIKE = { back: 0.05, swing: 0.066, catch: 0.25, far: [0.44, 0.58], side: [0.02, 0.2], high: 0.7, open: 0.5, turn: 1.6, aim: 0.7, knee: 1.25, follow: 3, sound: 0.09 };
++const cap = (x, [a, b]) => Math.max(a, Math.min(b, x));
++const ease = (u) => u * u * (3 - 2 * u);
++const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
++
++// p hat gerade gespielt; ball = wo der Ball zuletzt zu sehen war, prep 0…1 = so weit hat er schon ausgeholt, foot ±1 wie kickFoot, x/z und yaw = wo
++// die Figur steht und wohin sie schaut (die Simulation dreht den Blick beim Abspiel sofort zum Ziel).
++export function startStrike(p, ball, prep, foot, x, z, yaw) {
++  if (ball.y > STRIKE.high || Math.hypot(ball.x - x, ball.z - z) > 1.4) return null;
++  // Blick beim Treffer: schräg zum Ziel, so weit es die Fläche des Fußes verlangt; das Bein dreht den Rest (leg, gegenüber KICK_SURF).
++  const kick = Math.atan2(p.facing.x, p.facing.z), out = KICK_SURF[p.kickSurf]?.turn ?? 0, d = wrap(kick + foot * cap(out / 2, [-STRIKE.open, STRIKE.open]) - yaw);
++  const turn = cap(Math.sign(d) * Math.max(0, Math.abs(d) - (Math.abs(d) > 1 ? STRIKE.open : 0)), [-STRIKE.turn, STRIKE.turn]), to = wrap(kick - yaw - turn);
++  const leg = out ? cap((to * foot + out) / out, [0.2, 1.1]) : 1, sin = Math.sin(yaw), cos = Math.cos(yaw), dx = ball.x - x, dz = ball.z - z;
++  const f0 = dx * sin + dz * cos, s0 = dx * cos - dz * sin, from = Math.min(1, prep) * STRIKE.back;
++  return {
++    t: from, from, prep, hit: false, out: false, since: 0, reach: 0,
++    way: kick, leg, yaw0: yaw, turn, yaw, end: yaw + turn, to: yaw + turn + cap(to, [-STRIKE.aim, STRIKE.aim]), vx: p.vel.x, vz: p.vel.z, // Blick und Lauf
++    f0, s0, f1: cap(f0, STRIKE.far), s1: foot * cap(foot * s0, STRIKE.side), y0: ball.y, y1: Math.max(BALL_RADIUS, ball.y - 0.05), // Ball vor (f) und neben (s) der Figur
++    bx: ball.x, by: ball.y, bz: ball.z, bvx: 0, bvz: 0,
++  };
++}
++
++export const toHit = (S) => (S && !S.hit ? STRIKE.back + STRIKE.swing - S.t : 0); // s bis zum Treffer
++
++// Ein Bild weiter: S.prep 0…1 holt aus, 1…2 schwingt zum Ball; S.yaw = Blick, S.bx/by/bz = gezeigter Ball. hit: Der Fuß ist am Ball. out: Der Ball
++// ist weg, S.after = s seit dem Treffer. gone: Ein anderer hat ihn schon oder er ist im Tor – sofort freigeben.
++export function stepStrike(S, x, z, dt, gone = false) {
++  const all = STRIKE.back + STRIKE.swing;
++  S.t += dt;
++  if (gone && !S.out) (S.t = all), (S.out = S.hit = true);
++  if (S.hit && dt > 0) S.out = true;
++  if (S.out) {
++    (S.prep = 0), (S.after = S.t - all);
++    (S.bx += (S.vx + STRIKE.follow * Math.sin(S.way)) * dt), (S.bz += (S.vz + STRIKE.follow * Math.cos(S.way)) * dt);
++    return S;
++  }
++  if (S.t >= all) (S.t = all), (S.hit = true); // dieses Bild zeigt den Treffer
++  const e = ease((S.t - S.from) / (all - S.from)), f = S.f0 + (S.f1 - S.f0) * e, s = S.s0 + (S.s1 - S.s0) * e;
++  S.prep = S.t < STRIKE.back ? S.t / STRIKE.back : 1 + (S.t - STRIKE.back) / STRIKE.swing;
++  S.yaw = S.yaw0 + S.turn * e;
++  const sin = Math.sin(S.yaw), cos = Math.cos(S.yaw), bx = x + f * sin + s * cos, bz = z + f * cos - s * sin; // der Ball dreht sich mit
++  if (dt > 0) (S.bvx = (bx - S.bx) / dt), (S.bvz = (bz - S.bz) / dt);
++  (S.bx = bx), (S.by = S.y0 + (S.y1 - S.y0) * e), (S.bz = bz);
++  return S;
++}
+diff --git a/tests/abspiel.test.js b/tests/abspiel.test.js
+new file mode 100644
+index 0000000..625ebb6
+--- /dev/null
++++ b/tests/abspiel.test.js
+@@ -0,0 +1,126 @@
++// Abspiel aus dem Spiel heraus (render/player/strike.js, Roadmap 74 d): Die Figur holt sichtbar aus, der Fuß trifft den gezeigten Ball, der Ball holt
++// seine echte Bahn ein. Nur Darstellung.
++import * as THREE from 'three';
++import { afterEach, describe, expect, it } from 'vitest';
++import { BALL_RADIUS } from '../src/sim/ball.js';
++import { createMatch, stepMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { MOTION } from '../src/render/player/motion.js';
++import { startStrike, stepStrike, STRIKE, toHit } from '../src/render/player/strike.js';
++
++const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 256 : k === 'data' ? new Uint8ClampedArray(4 * 256 * 256) : el()), apply: () => el(), set: () => true });
++globalThis.document ??= { createElement: () => el(), createElementNS: () => el(), documentElement: {}, addEventListener() {} };
++globalThis.window ??= { addEventListener() {} };
++globalThis.localStorage ??= { getItem: () => null, setItem() {} };
++const { MatchView } = await import('../src/render/MatchView.js');
++const { Sound } = await import('../src/audio/Sound.js');
++
++const DT = 1 / 60, on = MOTION.strike;
++afterEach(() => (MOTION.strike = on));
++const player = (yaw, surf = 'spann') => ({ facing: { x: Math.sin(yaw), z: Math.cos(yaw) }, vel: { x: 0, z: 0 }, kickSurf: surf });
++const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
++
++// Ein Spiel in der Ansicht: je Abspiel der kleinste Abstand Fuß–gezeigter Ball, dazu der Rückstand des gezeigten Balls 0,5 s danach.
++function play(strike, seed = 1, secs = 25) {
++  MOTION.strike = strike;
++  const m = createMatch({ seed, pitch: PITCHES.rasenplatz, human: false, aiCoach: false, level: 8 }), view = new MatchView(new THREE.Scene(), m), P = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
++  const kicks = [], lag = [], log = [], was = new Map();
++  view.handleEvents(m);
++  m.events.length = 0;
++  for (let i = 0; i < secs * 60; i++) {
++    stepMatch(m, undefined, DT);
++    log.push(m.ball.pos.x, m.ball.pos.z);
++    view.handleEvents(m);
++    m.events.length = 0;
++    view.sync(m, DT);
++    view.ball.getWorldPosition(P);
++    for (const p of m.players) {
++      const md = view.models.get(p.id);
++      if (p.kickAnim > (was.get(p.id) ?? 0) + 0.05 && p.state === 'normal' && p.role !== 'gk' && p.kickSurf && p.kickSurf !== 'hacke' && !md.runup && m.ball.pos.y < 0.4) kicks.push({ i, id: p.id, md, gap: 9 });
++      was.set(p.id, p.kickAnim);
++    }
++    for (const k of kicks) {
++      if (i - k.i === 30) lag.push(Math.hypot(P.x - m.ball.pos.x, P.z - m.ball.pos.z));
++      if (i - k.i > 9 || k.gone) continue;
++      k.gone = m.ball.lastTouch !== k.id;
++      k.md.group.updateMatrixWorld(true);
++      const foot = k.md.bones[k.md.kickSide > 0 ? 'footR' : 'footL'];
++      foot.localToWorld(A.set(0, -0.035, -0.085));
++      foot.localToWorld(B.set(0, -0.035, 0.21)).sub(A);
++      P.y = Math.max(BALL_RADIUS, P.y);
++      const u = Math.max(0, Math.min(1, P.clone().sub(A).dot(B) / B.lengthSq()));
++      k.gap = Math.min(k.gap, Math.max(0, A.addScaledVector(B, u).distanceTo(P) - BALL_RADIUS - 0.05));
++    }
++  }
++  return { gaps: kicks.filter((k) => !k.gone).map((k) => k.gap), lag, log };
++}
++
++describe('Abspiel', () => {
++  it('holt aus, trifft nach back + swing und gibt den Ball im Bild danach frei', () => {
++    const S = startStrike(player(0), { x: 0.1, y: BALL_RADIUS, z: 0.5 }, 0, 1, 0, 0, 0);
++    let t = 0, prep = 0;
++    while (!S.hit) {
++      stepStrike(S, 0, 0, DT), (t += DT);
++      expect(S.prep).toBeGreaterThan(prep);
++      prep = S.prep;
++      expect(S.out).toBe(false);
++    }
++    expect(prep).toBe(2);
++    expect(t).toBeLessThan(STRIKE.back + STRIKE.swing + DT);
++    expect(toHit(S)).toBe(0);
++    expect(S.bz).toBeGreaterThanOrEqual(STRIKE.far[0]);
++    expect(stepStrike(S, 0, 0, DT).out).toBe(true);
++    const ready = startStrike(player(0), { x: 0.1, y: BALL_RADIUS, z: 0.5 }, 1, 1, 0, 0, 0); // schon ausgeholt: nur noch der Schwung
++    expect(toHit(ready)).toBeCloseTo(STRIKE.swing, 5);
++  });
++
++  it('hohe und zu weit entfernte Bälle bleiben wie bisher', () => {
++    expect(startStrike(player(0), { x: 0, y: STRIKE.high + 0.1, z: 0.5 }, 0, 1, 0, 0, 0)).toBeNull();
++    expect(startStrike(player(0), { x: 0, y: 0.1, z: 2 }, 0, 1, 0, 0, 0)).toBeNull();
++  });
++
++  it('dreht sich gleichmäßig zum Ziel, höchstens um STRIKE.turn; der Ball dreht sich vor dem Körper mit', () => {
++    for (const aim of [-3, -1.5, -0.4, 0.4, 1.5, 3]) {
++      const S = startStrike(player(aim), { x: 0, y: BALL_RADIUS, z: 0.5 }, 0, 1, 0, 0, 0);
++      let last = 0;
++      while (!S.hit) {
++        stepStrike(S, 0, 0, DT);
++        expect(Math.abs(S.yaw - last)).toBeLessThan(STRIKE.turn / 3);
++        last = S.yaw;
++        expect(S.bx * Math.sin(S.yaw) + S.bz * Math.cos(S.yaw)).toBeGreaterThan(0.4); // nie durch die Beine
++      }
++      expect(Math.abs(S.yaw)).toBeLessThanOrEqual(STRIKE.turn);
++      expect(Math.abs(wrap(aim - S.yaw))).toBeLessThan(Math.abs(aim) + 0.01);
++    }
++  });
++
++  it('hat ihn schon ein anderer, ist der Ball sofort frei', () => {
++    const S = startStrike(player(0), { x: 0, y: BALL_RADIUS, z: 0.5 }, 0, 1, 0, 0, 0);
++    stepStrike(S, 0, 0, DT);
++    expect(stepStrike(S, 0, 0, DT, true).out).toBe(true);
++  });
++
++  it('im Spiel: Der Fuß ist am gezeigten Ball, nach einer halben Sekunde rollt er auf der echten Bahn; die Simulation bleibt gleich', () => {
++    const a = play(false), b = play(true), near = (r) => r.gaps.filter((g) => g < 0.06).length / r.gaps.length;
++    expect(b.log).toEqual(a.log);
++    expect(b.gaps.length).toBeGreaterThan(6);
++    expect(near(b)).toBeGreaterThan(0.8);
++    expect(near(b)).toBeGreaterThan(near(a) + 0.2);
++    expect(Math.max(...b.lag)).toBeLessThan(Math.max(...a.lag) + 0.05);
++  });
++
++  it('der Schuss klingt erst beim Treffer', () => {
++    const s = new Sound(), at = [];
++    s.ctx = { currentTime: 5 };
++    s.out = () => ({});
++    s.tone = (...a) => at.push(a[6]);
++    s.noise = (...a) => at.push(a[6]);
++    MOTION.strike = false;
++    s.kick(0.5);
++    MOTION.strike = true;
++    s.kick(0.5);
++    expect(at).toEqual([5, 5, 5 + STRIKE.sound, 5 + STRIKE.sound]);
++    expect(STRIKE.sound).toBeGreaterThanOrEqual(STRIKE.swing);
++    expect(STRIKE.sound).toBeLessThanOrEqual(STRIKE.back + STRIKE.swing);
++  });
++});
+-- 
+2.43.0
+

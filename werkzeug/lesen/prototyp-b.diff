@@ -1,0 +1,20 @@
+diff -ru /home/user/sunday-league/src/sim/ai/team.js src/sim/ai/team.js
+--- /home/user/sunday-league/src/sim/ai/team.js	2026-12-27 01:05:46.765074801 +0000
++++ src/sim/ai/team.js	2026-12-27 06:26:05.742973874 +0000
+@@ -25,6 +25,7 @@
+ import { TACTIC_CORE, aerialOn, squeezeLine, stayOn, stepOn } from '../tacticcore.js';
+ import { WING_REBUILD, wingFullbackUp } from '../wing.js';
+ import { MAN_MARK, manMark } from '../manmark.js';
++import { READ_OPP, readOpp } from '../readopp.js';
+ 
+ // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
+ // Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
+@@ -405,6 +406,7 @@
+         if (cap != null && t.x * s > cap) (t.x = cap * s), (t.trap = p.pos.x * s - cap > (p.role === 'def' ? BOX_PLAY.sprint : BOX_PLAY.midSprint));
+       }
+       if (MAN_MARK.on) manMark(m, team, ownGoal, cover ? [...order, cover] : order, reactPos); // Gegenspieler aufnehmen (manmark.js): im eigenen Strafraum, vorn je Spielweise
++      if (READ_OPP.on) readOpp(m, team, ownGoal, cover ? order.filter((q) => q !== chaser && !pressers.has(q.id)) : order, reactPos); // Gegner lesen (readopp.js)
+       // Schussbahn zustellen (BOX_PLAY.lane): der Nächste neben dem Absicherer geht auch in die Bahn.
+       if (lane && BOX_PLAY.laneTwo) {
+         let q = null, qd = BOX_PLAY.laneTwo;
+Only in src/sim: readopp.js

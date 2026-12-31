@@ -1,0 +1,57 @@
+┌─────────┬────────┬─────┬───────┬──────┬───────────┬─────────┬────────┬─────────┬──────────────────┬─────┬────────────┬────────┬──────┬─────────┬────────┬─────┬─────┬────┬──────┬────────┬──────────────────┬─────┬───────┬─────────────┬──────────┬───────┐
+│ (index) │ season │ pos │ squad │ gpg  │ chronicle │ formers │ nemMax │ feud    │ otherSquads      │ kb  │ goal       │ alumni │ cash │ minCash │ energy │ fee │ sup │ nb │ mood │ avgRat │ oppRat           │ lvl │ heirs │ tf          │ tfPaid   │ melee │
+├─────────┼────────┼─────┼───────┼──────┼───────────┼─────────┼────────┼─────────┼──────────────────┼─────┼────────────┼────────┼──────┼─────────┼────────┼─────┼─────┼────┼──────┼────────┼──────────────────┼─────┼───────┼─────────────┼──────────┼───────┤
+│ 0       │ 1      │ 3   │ 12    │ 3.24 │ 17        │ 1       │ 6      │ '0..0'  │ '9,9,9,9,9'      │ 103 │ 'obere'    │ 0      │ 415  │ 79      │ 67     │ -1  │ 1   │ 0  │ 0.67 │ 46     │ '45/48/43/54/54' │ 1   │ 0     │ '1/0/5/0'   │ '0/0'    │ 1     │
+│ 1       │ 2      │ 4   │ 11    │ 3.36 │ 29        │ 1       │ 9      │ '-1..1' │ '9,9,9,9,9'      │ 107 │ 'aufstieg' │ 1      │ 329  │ 193     │ 48     │ -1  │ 4   │ -1 │ 0.35 │ 47     │ '49/44/55/47/45' │ 1   │ 0     │ '1/0/10/0'  │ '0/0'    │ 2     │
+│ 2       │ 3      │ 2   │ 12    │ 3.61 │ 44        │ 2       │ 11     │ '-1..1' │ '9,9,9,9,9'      │ 149 │ 'aufstieg' │ 1      │ 726  │ 242     │ 42     │ -1  │ 5   │ -2 │ 0.91 │ 48     │ '48/42/49/48/46' │ 1   │ 0     │ '3/1/15/0'  │ '40/0'   │ 3     │
+│ 3       │ 4      │ 1   │ 10    │ 3.45 │ 59        │ 2       │ 11     │ '-3..1' │ '13,13,13,13,13' │ 150 │ 'erhalt'   │ 3      │ 1098 │ 361     │ 42     │ -1  │ 6   │ -1 │ 1    │ 51     │ '57/52/56/50/61' │ 2   │ 0     │ '3/1/21/0'  │ '40/0'   │ 7     │
+│ 4       │ 5      │ 2   │ 15    │ 3.45 │ 71        │ 2       │ 11     │ '-3..1' │ '13,13,13,13,13' │ 171 │ 'aufstieg' │ 3      │ 1156 │ 321     │ 57     │ -1  │ 9   │ 0  │ 0.67 │ 53     │ '58/54/50/46/55' │ 2   │ 1     │ '4/1/28/1'  │ '380/0'  │ 8     │
+│ 5       │ 6      │ 3   │ 13    │ 3.76 │ 85        │ 2       │ 11     │ '-3..2' │ '13,13,13,13,13' │ 180 │ 'aufstieg' │ 6      │ 1704 │ 484     │ 67     │ -1  │ 12  │ 0  │ 0.54 │ 56     │ '59/55/47/53/52' │ 2   │ 1     │ '5/1/35/1'  │ '670/0'  │ 10    │
+│ 6       │ 7      │ 2   │ 15    │ 3    │ 102       │ 2       │ 11     │ '-3..2' │ '13,13,13,13,13' │ 213 │ 'aufstieg' │ 7      │ 2129 │ 398     │ 77     │ -1  │ 17  │ 1  │ 0.88 │ 56     │ '62/56/64/56/64' │ 3   │ 1     │ '7/1/42/1'  │ '1250/0' │ 15    │
+│ 7       │ 8      │ 3   │ 15    │ 2.64 │ 120       │ 2       │ 11     │ '-3..1' │ '13,13,13,13,13' │ 206 │ 'aufstieg' │ 8      │ 2508 │ 1623    │ 84     │ -1  │ 20  │ 1  │ 0.89 │ 61     │ '64/64/56/57/65' │ 3   │ 1     │ '8/1/49/1'  │ '1540/0' │ 20    │
+│ 8       │ 9      │ 1   │ 12    │ 2.58 │ 133       │ 2       │ 11     │ '-3..2' │ '15,15,15,15,15' │ 205 │ 'erhalt'   │ 12     │ 2777 │ 835     │ 91     │ -1  │ 24  │ 1  │ 1    │ 57     │ '70/59/72/70/70' │ 4   │ 1     │ '9/1/56/1'  │ '1830/0' │ 24    │
+│ 9       │ 10     │ 6   │ 13    │ 1.55 │ 146       │ 2       │ 11     │ '-3..3' │ '13,13,13,13,13' │ 222 │ 'aufstieg' │ 16     │ 4003 │ 2844    │ 96     │ -1  │ 28  │ 1  │ 0.29 │ 60     │ '66/60/61/55/66' │ 3   │ 2     │ '10/1/63/2' │ '2295/0' │ 29    │
+└─────────┴────────┴─────┴───────┴──────┴───────────┴─────────┴────────┴─────────┴──────────────────┴─────┴────────────┴────────┴──────┴─────────┴────────┴─────┴─────┴────┴──────┴────────┴──────────────────┴─────┴───────┴─────────────┴──────────┴───────┘
+┌─────────┬────────┬──────────┬──────┬─────────┬─────────┐
+│ (index) │ season │ visitors │ net  │ members │ weather │
+├─────────┼────────┼──────────┼──────┼─────────┼─────────┤
+│ 0       │ 1      │ 37       │ 14   │ 1       │ 'hitze' │
+│ 1       │ 2      │ 27       │ -69  │ 1       │ 'regen' │
+│ 2       │ 3      │ 30       │ -61  │ 1       │ 'regen' │
+│ 3       │ 4      │ 44       │ -34  │ 1       │ 'wind'  │
+│ 4       │ 5      │ 67       │ -20  │ 3       │ 'wind'  │
+│ 5       │ 6      │ 47       │ -59  │ 1       │ 'regen' │
+│ 6       │ 7      │ 87       │ 266  │ 3       │ 'sonne' │
+│ 7       │ 8      │ 98       │ 267  │ 3       │ 'sonne' │
+│ 8       │ 9      │ 110      │ 321  │ 4       │ 'sonne' │
+│ 9       │ 10     │ 66       │ -122 │ 2       │ 'regen' │
+└─────────┴────────┴──────────┴──────┴─────────┴─────────┘
+bot: {"recruited":10,"promoted":2,"built":["bratwurststand@S1","duschen@S1","ballmaschine@S1","grill@S2","stehstufen@S2","kabine@S2","flutlicht@S3","tribuene@S4","athletik@S5","behandlungsraum@S5","biergarten@S5","vereinsbus@S6","trainingsplatz@S7","jugendhaus@S8","kraftraum@S8","vereinsbuero@S8","sitzplaetze@S9","kunstrasen@S9","tribdach@S10"],"sponsors":36}
+transfermarkt: {"asked":19,"ja":11,"nein":8,"signed":10,"sold":1,"loans":2} {"in":10,"out":1,"cpu":63,"paid":2295,"received":0,"loans":2}
+L1 {"turnier":80,"transfer":-70,"strafen":235,"getraenke":799,"beitraege":1061,"sonstiges":127,"sponsoren":627,"nebenkosten":-97,"fest":-150}
+L2 {"turnier":86,"transfer":-1240,"strafen":147,"getraenke":3957,"schiri+platz":-510,"beitraege":1048,"sonstiges":584,"sponsoren":1342,"spielbetrieb":-1320,"fahrgeld":-792,"nebenkosten":-348,"auswaerts":-140,"fest":187}
+L3 {"turnier":273,"transfer":-580,"strafen":138,"getraenke":5468,"schiri+platz":-340,"beitraege":704,"sonstiges":437,"sponsoren":1705,"spielbetrieb":-1540,"fahrgeld":-990,"nebenkosten":-425,"auswaerts":-120,"fest":588}
+L4 {"turnier":310,"transfer":-465,"strafen":37,"getraenke":2073,"schiri+platz":-170,"beitraege":376,"sonstiges":365,"sponsoren":1125,"spielbetrieb":-1100,"fahrgeld":-605,"nebenkosten":-275,"auswaerts":-78,"ausbau":40,"fest":-122}
+chatMax/week 58 errors 0
+duplicate within week: 3
+  5/5: Moritz W. ist angefressen: Sein Kumpel Florent S. durfte spielen, er s
+  6/5: Das Grüppchen um Edin P., Marcel B., Luis W. wurde getrennt – in der K
+  9/5: Das Grüppchen um Felix K., Marcel B., Thilo K. wurde getrennt – in der
+most repeated texts:
+  20 Winterpause, Wechselperiode II läuft (Januar): Wechsel sind jetzt möglich – Reiter Transfers.
+  16 Dabei! Letzte Woche war ja nix.
+  15 Dabei, aber um sechs muss ich zum Fußballgucken daheim sein.
+  15 Das Grüppchen um Edin P., Marcel B., Luis W. wurde getrennt – in der Kabine ist es ruhiger als sonst
+  14 Das Grüppchen um Felix K., Marcel B., Thilo K. wurde getrennt – in der Kabine ist es ruhiger als son
+  13 Zusage, aber ich geh früh duschen.
+  13 Zusage. Der Rücken meldet sich ab, ich nicht.
+  13 Zusage. Hab sogar die Schienbeinschoner gefunden.
+  13 Läuft. Bin dabei.
+  13 Klappt. Hab die Gartenarbeit auf nächste Woche verschoben.
+  12 Dabei, ich nehm den Bus und hoffe aufs Beste.
+  12 Passt. Ich bring Pflaster mit, für alle Fälle.
+  12 Dabei, aber ich muss um vier die Schwiegermutter abholen.
+  12 Bin da, bringe Kaffee in der Thermoskanne mit.
+  12 Komme. Bitte nicht wieder auf die Zehn stellen.
+distinct texts 1118 total 2939 time 312.438s
+ENDE 0

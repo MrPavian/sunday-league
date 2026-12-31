@@ -1,0 +1,1465 @@
+From 1986c17259bb5795c65cdfa3015a5ba833dad67d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 20:57:26 +0000
+Subject: [PATCH 85/96] =?UTF-8?q?ROADMAP=2086:=20Termine=20des=20Pr=C3=A4s?=
+ =?UTF-8?q?identen=20(Schalter=20aus)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Feste Runden mit Trainerstab, Scouts, Stadt und Sponsoren, Spielersuche, Sicherheitsrunde vor großen Heimspielen, Zukunftsplan
+über drei oder fünf Jahre, Beraterteam. council, safety, plan und experts sind aus; sichtbar ist nur der Hinweis „Platz besser“.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/assembly.js       |   6 +-
+ src/career/career.js         |   7 +-
+ src/career/clubchange.js     |   2 +-
+ src/career/councils.js       | 346 ++++++++++++++++++++++++++++++++++
+ src/career/desk.js           |  18 +-
+ src/career/deskmatters.js    |   3 +-
+ src/career/experts.js        |  89 +++++++++
+ src/career/futureplan.js     | 109 +++++++++++
+ src/career/hooks.js          |   5 +-
+ src/career/outcomes.js       |   4 +-
+ src/style.css                |   9 +-
+ src/ui/clubhouse/councils.js |  82 ++++++++
+ src/ui/clubhouse/desk.js     |  30 ++-
+ src/ui/clubhouse/experts.js  |  75 ++++++++
+ tests/termine.test.js        | 351 +++++++++++++++++++++++++++++++++++
+ 15 files changed, 1112 insertions(+), 24 deletions(-)
+ create mode 100644 src/career/councils.js
+ create mode 100644 src/career/experts.js
+ create mode 100644 src/career/futureplan.js
+ create mode 100644 src/ui/clubhouse/councils.js
+ create mode 100644 src/ui/clubhouse/experts.js
+ create mode 100644 tests/termine.test.js
+
+diff --git a/src/career/assembly.js b/src/career/assembly.js
+index dee8f3f..ea83c45 100644
+--- a/src/career/assembly.js
++++ b/src/career/assembly.js
+@@ -13,6 +13,7 @@ import { backing, grow, supporters } from './deskmatters.js';
+ import { adjustMood } from './events.js';
+ import { hasGround, platz } from './platz.js';
+ import { board, weight } from './pressure.js';
++import { planVote, startPlan } from './futureplan.js';
+ import { chronicle } from './sagas.js';
+ 
+ export const ASSEMBLY = {
+@@ -79,10 +80,10 @@ export function candidates(c, id) {
+ export function mood(c, fee = 0) {
+   const o = assembly(c).oath;
+   const last = o && o.season === c.season - 1 ? o.kept : null;
+-  return 50 + (weight(c) ? (board(c).trust - 50) * 0.6 : 8) + (c.mood ?? 0) * 14 + Math.min(6, clubLife(c).supporters) + (last === true ? ASSEMBLY.kept.pct : last === false ? ASSEMBLY.broken.pct : 0) + ASSEMBLY.fee[fee];
++  return 50 + (weight(c) ? (board(c).trust - 50) * 0.6 : 8) + (c.mood ?? 0) * 14 + Math.min(6, clubLife(c).supporters) + (last === true ? ASSEMBLY.kept.pct : last === false ? ASSEMBLY.broken.pct : 0) + ASSEMBLY.fee[fee] + planVote(c);
+ }
+ 
+-// Versammlung abhalten. pick = { fee: -1|0|1 (Änderung), oath, vize, jugend } – die Ämter mit der Art der Kandidatur.
++// Versammlung abhalten. pick = { fee: -1|0|1 (Änderung), oath, vize, jugend, plan, years } – die Ämter mit der Art der Kandidatur.
+ export function holdAssembly(c, pick = {}) {
+   if (!assemblyDue(c)) return null;
+   const a = assembly(c);
+@@ -102,6 +103,7 @@ export function holdAssembly(c, pick = {}) {
+   }
+   a.oath = pick.oath && oathsFor(c).includes(pick.oath) ? { id: pick.oath, season: c.season, base: OATHS[pick.oath].base(c), kept: null } : null;
+   if (a.oath) lines.push(tr(`Versprochen: „${OATHS[a.oath.id].label(c)}.“`, `Promised: "${OATHS[a.oath.id].label(c)}."`));
++  lines.push(...[startPlan(c, pick.plan, Number(pick.years ?? 3))].filter(Boolean)); // Zukunftsplan (futureplan.js)
+   for (const id of Object.keys(OFFICES)) {
+     const who = candidates(c, id).find((k) => k.kind === pick[id]);
+     if (!who) continue;
+diff --git a/src/career/career.js b/src/career/career.js
+index 1cd48e3..8e18286 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -949,13 +949,14 @@ function makeRumors(career, rng, count = 3, exclude = []) {
+   return rumors;
+ }
+ 
+-// Ein zusätzliches Gerücht (z. B. vom Wirt): eher die Besseren, die keiner auf dem Zettel hat.
+-export function addRumor(career, rng, source) {
++// Ein zusätzliches Gerücht (z. B. vom Wirt): eher die Besseren, die keiner auf dem Zettel hat. pos: nur für diese Position (Suchauftrag).
++export function addRumor(career, rng, source, pos = null) {
+   const w = career.week;
+   if (!w) return null;
+   const pool = getPool();
+   const taken = takenIndices(career);
+-  const list = pool.byTier(weighted(rng, arrivalTiers(career, 'wirt'))).filter((p) => niveauFits(career, p.poolIndex, true));
++  const list = pool.byTier(weighted(rng, arrivalTiers(career, 'wirt'))).filter((p) => (!pos || p.position === pos) && niveauFits(career, p.poolIndex, true));
++  if (!list.length) return null;
+   for (let attempt = 0; attempt < 40; attempt++) {
+     const p = playerOf(career, rng.pick(list).poolIndex);
+     if (taken.has(p.poolIndex) || w.rumors.some((r) => r.idx === p.poolIndex)) continue;
+diff --git a/src/career/clubchange.js b/src/career/clubchange.js
+index 9b6283f..409829f 100644
+--- a/src/career/clubchange.js
++++ b/src/career/clubchange.js
+@@ -25,7 +25,7 @@ import { clubChanged } from './privat.js';
+ import { quickScore, strength } from './pokal.js';
+ 
+ // Vereinsgebunden: wird beim Wechsel gelöscht und von migrateCareer frisch angelegt.
+-export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'sponsorNote', 'meets', 'missedEvenings', 'desk', 'budget', 'budgetPace', 'assembly', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'later', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
++export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'sponsorNote', 'meets', 'missedEvenings', 'desk', 'councils', 'plan', 'experts', 'budget', 'budgetPace', 'assembly', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'later', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
+ const CLUB_FLAGS = ['derbyRival', 'unrest', 'poached', 'chatFeud', 'summerfest', 'anniversary', 'talentScout', 'pressWeeks', 'fans', 'waiveUp', 'derbyFair'];
+ 
+ // Grundausstattung, die ein Verein dieser Liga schon hat (Spielwert): unten nichts, oben Stadion und Flutlicht.
+diff --git a/src/career/councils.js b/src/career/councils.js
+new file mode 100644
+index 0000000..6281a78
+--- /dev/null
++++ b/src/career/councils.js
+@@ -0,0 +1,346 @@
++// Feste Runden des Präsidenten (ROADMAP 86 a–c, Nutzerwunsch 2026-12-30): Trainerstab, Spielersuche, Sponsoren, Stadt und Ordnungsamt
++// tagen regelmäßig; wie oft, wählt man selbst. Jede Runde kostet einen Abend (desk.js), berichtet und fasst einen Beschluss, der beim
++// nächsten Mal geprüft wird. Wer fehlt, für den entscheiden die anderen. Vor großen Heimspielen tagt dazu die Sicherheitsrunde (Teil c).
++//
++// QUELLE für die Sicherheitsrunde: Örtlicher Ausschuss Sport und Sicherheit, z. B. Düsseldorf und Chemnitz (Stand 2012/13): Stadt,
++// Ordnungsamt, Polizei, Feuerwehr, Ordnerdienst, Fanbetreuung. Wie oft solche Runden tagen: keine belastbare Quelle; alle Abstände,
++// Kosten und Wirkungen sind Spielwerte (Einheiten wie in deskmatters.js price).
++//
++// Zustand: c.councils = { trust: { id: 0–100 }, every: { id: Wochen, 0 = nie }, next: { id: Spieltag }, open: { id: { motion, base, n } },
++//   log: { id: { season, round, motion, lines, effects, away } }, due: [id], search: { pos, by, effort, until, found } | null, guard: { … } | null }
++import { tr } from '../core/i18n.js';
++import { addRumor, humanClub, humanFixture, maxSquad, playerOf, recruit, seasonOver, table } from './career.js';
++import { neighborText } from './clublife.js';
++import { posName, weakSpot } from './coachtalk.js';
++import { consequences, snapshot } from './consequences.js';
++import { derbyThisWeek } from './derby.js';
++import { deskOn, deskRng, effects, eveningsLeft, marks, spendEvening } from './desk.js';
++import { backing, ground, grow, happy, neighbors, pay, price, supporters, team, youth } from './deskmatters.js';
++import { adjustMood } from './events.js';
++import { conditionLabel, hasGround, platz, termLeft } from './platz.js';
++import { isRival } from './rivals.js';
++import { adjustRel, bossOf, relLabel } from './sponsors.js';
++
++export const COUNCIL = {
++  steps: [0, 6, 3], // nie, selten, oft (Wochen)
++  start: { stab: 2, scouts: 3, stadt: 4, sponsoren: 5 }, // erste Runde der Saison
++  perWeek: 2, // mehr Runden kommen nicht in eine Woche
++  trust: { start: 50, come: 3, kept: 10, broken: -12, away: -9, never: -1, floor: 20 },
++  missed: { backing: -2, coach: -5 }, // wer fehlt: Rückhalt bei den Mitgliedern, beim Trainerstab auch die Laune des Trainers
++  growth: 0.05, // Trainerstab: Entwicklung der Mannschaft über eine Saison bei vollem Vertrauen (bei keinem: minus so viel)
++  points: 1.4, // Punkte je Spiel, die man dem Trainerstab als Ziel gibt
++  search: { cost: 1, chance: { 0: 0.25, 1: 0.5 }, scout: 0.15, weeks: 8, joy: 5 },
++  // Sicherheit: Wahrscheinlichkeit für Ärger am Spieltag ohne Vorbereitung, Strafe in Einheiten
++  guard: { risk: 0.45, fine: 1.5, from: 5, pro: 9, gap: 5 },
++};
++const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
++
++export const councils = (c) => (c.councils ??= { trust: {}, every: {}, next: { ...COUNCIL.start }, open: {}, log: {}, due: [], search: null, guard: null });
++export const councilTrust = (c, id) => councils(c).trust[id] ?? COUNCIL.trust.start;
++const bond = (c, id, d) => (councils(c).trust[id] = clamp(councilTrust(c, id) + d, 0, 100));
++export const councilEvery = (c, id) => councils(c).every[id] ?? COUNCIL.steps[1];
++export const councilLabel = (v) => (v >= 70 ? tr('vertrauensvoll', 'full of trust') : v >= 45 ? tr('sachlich', 'businesslike') : v >= 25 ? tr('kühl', 'cool') : tr('zerrüttet', 'broken down'));
++
++const points = (c) => table(c).find((r) => r.club.human)?.pts ?? 0;
++const wins = (c) => table(c).find((r) => r.club.human)?.w ?? 0;
++const injured = (c) => humanClub(c).squad.filter((i) => c.players[i]?.injuryWeeks > 0).length;
++// Spiele bis zur nächsten Runde (am Saisonende weniger).
++const ahead = (c, id) => Math.min(councilEvery(c, id) || COUNCIL.steps[1], Math.max(0, (c.fixtures?.length ?? 0) - (c.round ?? 0)));
++const relAll = (c, d) => c.sponsors.forEach((s) => adjustRel(s, d));
++
++// needs = tagt gerade?  report = Berichte der Teilnehmer [wer, was]  motions = Beschlüsse
++// Beschluss: like 1/0/−1 (kommt an / neutral / umstritten), run = wirkt sofort, base/kept = was bis zur nächsten Runde stimmen muss,
++// goal = dieses Ziel in Worten, good/bad = Folge beim nächsten Mal
++export const CIRCLES = {
++  stab: {
++    name: tr('Trainerstab', 'Coaching staff'), color: '#5cc46a', gives: tr('Vertrauen hilft der Entwicklung der Mannschaft', 'Trust helps the team develop'),
++    needs: (c) => !!c.hired,
++    report: (c) => [
++      [c.hired.name, tr(`„Am nötigsten brauchen wir ${posName(weakSpot(c))}.“`, `"What we need most is ${posName(weakSpot(c))}."`)],
++      [tr('Betreuung', 'Medical'), injured(c) ? tr(`„${injured(c)} ${injured(c) === 1 ? 'ist' : 'sind'} verletzt, der Eisschrank ist leer.“`, `"${injured(c)} injured, and the freezer is empty."`) : tr('„Alle gesund. Ich klopfe auf Holz.“', '"Everyone is fit. Touch wood."')],
++      ...(hasGround(c) ? [[tr('Platzwart', 'Groundsman'), tr(`„Der Platz? ${conditionLabel(platz(c).cond)}.“`, `"The pitch? ${conditionLabel(platz(c).cond)}."`)]] : []),
++    ],
++    motions: {
++      material: { label: tr('Neues Trainingsmaterial', 'New training gear'), cost: 0.9, like: 1, run: (c) => (team(c, 0.035), tr('Hütchen, Leibchen, neue Bälle. Der alte Medizinball kommt ins Museum.', 'Cones, bibs, new balls. The old medicine ball goes to the museum.')) },
++      punkte: {
++        label: tr('Ein Punkteziel bis zur nächsten Runde', 'A points target until the next meeting'), like: -1, need: (c) => ahead(c, 'stab') >= 2,
++        base: (c, n) => points(c) + Math.max(1, Math.round(n * COUNCIL.points)), goal: (c, b, n) => tr(`${b - points(c)} Punkte aus ${n} Spielen`, `${b - points(c)} points from ${n} matches`),
++        kept: (c, b) => points(c) >= b, good: (c) => (backing(c, 4), adjustMood(c, 0.04)), bad: (c) => happy(c, -6),
++        run: () => tr('Der Trainer nickt langsam. Das kann alles heißen.', 'The manager nods slowly. That could mean anything.'),
++      },
++      kader: {
++        label: tr('Der Kader wird größer', 'The squad gets bigger'), like: 1, need: (c) => humanClub(c).squad.length < maxSquad(c),
++        base: (c) => humanClub(c).squad.length + 1, goal: (c, b) => tr(`mindestens ${b} Leute im Kader`, `at least ${b} people in the squad`),
++        kept: (c, b) => humanClub(c).squad.length >= b, good: (c) => (happy(c, 6), team(c, 0.02)), bad: (c) => happy(c, -6),
++        run: () => tr('Alle schauen dich an. Du hast es versprochen.', 'Everybody looks at you. You promised.'),
++      },
++      platz: {
++        label: tr('Der Platz wird hergerichtet', 'The pitch gets sorted out'), like: 0, need: hasGround,
++        base: () => 0.65, goal: (c, b) => tr(`Zustand des Platzes „${conditionLabel(b)}“ oder besser`, `pitch condition "${conditionLabel(b)}" or better`),
++        kept: (c, b) => platz(c).cond >= b, good: (c) => (team(c, 0.015), adjustMood(c, 0.02)), bad: (c) => happy(c, -4),
++        run: () => tr('Der Platzwart schreibt mit. Mit Kreide, auf dem Tisch.', 'The groundsman takes notes. In chalk, on the table.'),
++      },
++    },
++  },
++  scouts: {
++    name: tr('Spielersuche', 'Player search'), color: '#5aa9e6', gives: tr('Vertrauen bringt mehr Treffer', 'Trust brings more finds'),
++    needs: () => true,
++    report: (c) => {
++      const s = councils(c).search;
++      return [
++        [c.staff?.scout ? tr('Spielerbeobachter', 'Scout') : tr('Ein Ehemaliger, der jeden kennt', 'A former player who knows everyone'),
++          s?.found ? tr(`„${s.found} ${s.found === 1 ? 'Name' : 'Namen'} habe ich seit dem letzten Mal gebracht.“`, `"I have brought ${s.found} ${s.found === 1 ? 'name' : 'names'} since last time."`)
++            : s ? tr('„Bisher nichts. Aber ich habe viele Bratwürste gegessen.“', '"Nothing so far. But I have eaten a lot of sausages."')
++              : tr('„Sagt mir, wen ihr sucht, dann fahre ich los.“', '"Tell me who you want and I will set off."')],
++        ...(c.hired ? [[c.hired.name, tr(`„Ich würde ${posName(weakSpot(c))} suchen.“`, `"I would look for ${posName(weakSpot(c))}."`)]] : []),
++      ];
++    },
++    form: true, // Suchauftrag statt Beschluss (holdSearch)
++    motions: {},
++  },
++  stadt: {
++    name: tr('Stadt und Ordnungsamt', 'Town hall and public order office'), color: '#e0b020', gives: tr('Vertrauen bringt höhere Zuschüsse', 'Trust brings bigger grants'),
++    needs: () => true,
++    report: (c) => [
++      [tr('Ordnungsamt', 'Public order office'), tr(`„Stand der Beschwerden: ${neighborText(c.clubLife?.neighbors ?? 0)}.“`, `"State of the complaints: ${neighborText(c.clubLife?.neighbors ?? 0)}."`)],
++      [tr('Sportamt', 'Sports office'), !hasGround(c) ? tr('„Einen eigenen Platz habt ihr ja nicht. Noch nicht.“', '"You have no ground of your own. Not yet."')
++        : Number.isFinite(termLeft(c)) ? tr(`„Der Pachtvertrag läuft noch ${termLeft(c)} ${termLeft(c) === 1 ? 'Saison' : 'Saisons'}.“`, `"The lease has ${termLeft(c)} ${termLeft(c) === 1 ? 'season' : 'seasons'} left."`)
++          : tr('„Der Platz gehört euch. Die Grundsteuer auch.“', '"The ground is yours. So is the property tax."')],
++    ],
++    motions: {
++      ruhe: {
++        label: tr('Nach 22 Uhr ist Ruhe', 'Quiet after 10 pm'), like: 1, need: (c) => (c.clubLife?.neighbors ?? 0) < 3,
++        base: (c) => Math.min(3, (c.clubLife?.neighbors ?? 0) + 1), goal: (c, b) => tr(`Nachbarschaft: „${neighborText(b)}“`, `Neighbourhood: "${neighborText(b)}"`),
++        kept: (c, b) => (c.clubLife?.neighbors ?? 0) >= b, good: (c) => grant(c, 0.6), bad: () => {},
++        run: (c) => (neighbors(c, 1), adjustMood(c, -0.02), tr('Die Musikbox bekommt eine Zeitschaltuhr. In der Kabine wird gemurrt.', 'The jukebox gets a timer. There is grumbling in the dressing room.')),
++      },
++      kinder: {
++        label: tr('Ein offener Nachmittag für Kinder', 'An open afternoon for children'), cost: 0.5, like: 1,
++        run: (c) => (youth(c, 0.02), neighbors(c, 1), tr('Vierzig Kinder, ein Tor, kein Schiedsrichter. Das Sportamt macht Fotos.', 'Forty children, one goal, no referee. The sports office takes pictures.')),
++      },
++      platz: {
++        label: tr('Zuschuss gegen einen gepflegten Platz', 'A grant in return for a well-kept pitch'), like: 0, need: hasGround,
++        base: () => 0.65, goal: (c, b) => tr(`Zustand des Platzes „${conditionLabel(b)}“ oder besser`, `pitch condition "${conditionLabel(b)}" or better`),
++        kept: (c, b) => platz(c).cond >= b, good: (c) => grant(c, 1.1), bad: () => {},
++        run: () => tr('Das Sportamt kommt nachsehen. Mit Gummistiefeln.', 'The sports office will come and check. In wellingtons.'),
++      },
++      parken: { label: tr('Neue Parkregeln am Spieltag', 'New matchday parking rules'), like: -1, run: (c) => (neighbors(c, 1), supporters(c, -1), tr('Die Nachbarn atmen auf, die Fans laufen weiter.', 'The neighbours breathe again, the fans walk further.')) },
++    },
++  },
++  sponsoren: {
++    name: tr('Runde der Sponsoren', 'Sponsors\' circle'), color: '#b48be0', gives: tr('Wirkt auf alle Sponsoren zugleich', 'Affects all sponsors at once'),
++    needs: (c) => c.sponsors.length > 0,
++    report: (c) => [...c.sponsors].sort((a, b) => (a.rel ?? 50) - (b.rel ?? 50)).slice(0, 3)
++      .map((s) => [bossOf(s) || s.name, tr(`${s.name}: ${relLabel(s.rel ?? 50)}`, `${s.name}: ${relLabel(s.rel ?? 50)}`)]),
++    motions: {
++      buffet: { label: tr('Gutes Essen, ehrliche Zahlen', 'Good food, honest figures'), cost: 0.7, like: 1, run: (c) => (relAll(c, 5), tr('Die Zahlen waren lang, das Buffet war gut. Man bleibt länger als geplant.', 'The figures were long, the buffet was good. People stay longer than planned.')) },
++      siege: {
++        label: tr('Siege versprechen', 'Promise wins'), like: 0, need: (c) => ahead(c, 'sponsoren') >= 2,
++        base: (c, n) => wins(c) + Math.max(1, Math.round(n * 0.4)), goal: (c, b, n) => tr(`${b - wins(c)} ${b - wins(c) === 1 ? 'Sieg' : 'Siege'} aus ${n} Spielen`, `${b - wins(c)} ${b - wins(c) === 1 ? 'win' : 'wins'} from ${n} matches`),
++        kept: (c, b) => wins(c) >= b, good: (c) => relAll(c, 8), bad: (c) => relAll(c, -6),
++        run: () => tr('Ein Raunen geht durch den Raum. Jemand schreibt es auf.', 'A murmur goes through the room. Somebody writes it down.'),
++      },
++      jugend: { label: tr('Geld für die Jugend sammeln', 'Collect money for the youth teams'), like: -1, run: (c) => (relAll(c, -3), youth(c, 0.03), pay(c, tr('Spenden der Sponsoren', 'Donations from the sponsors'), -0.5), tr('Der Hut geht herum. Beim zweiten Mal gehen manche rauchen.', 'The hat goes round. The second time, some go out for a smoke.')) },
++    },
++  },
++};
++// Zuschuss der Stadt, höher bei gutem Verhältnis. Bei Profivereinen gibt es statt Geld Rückhalt.
++function grant(c, k) {
++  if ((c.level ?? 1) > 8) return backing(c, 3);
++  return pay(c, tr('Zuschuss der Stadt', 'Grant from the town'), -k * (0.6 + councilTrust(c, 'stadt') / 125));
++}
++
++// --- Sicherheitsrunde (Teil c) -----------------------------------------------------------------------------------------
++// risk = Faktor auf das Risiko; run = wirkt sofort
++export const GUARD = {
++  ordner: { label: tr('Mehr Ordner einsetzen', 'Use more stewards'), cost: 1.2, risk: 0.3, note: tr('senkt das Risiko am stärksten', 'lowers the risk the most') },
++  anreise: { label: tr('Gäste mit Bussen bringen', 'Bus the away fans in'), cost: 0.6, risk: 0.55, note: tr('freut die Nachbarn', 'pleases the neighbours'), run: (c) => neighbors(c, 1) },
++  dialog: { label: tr('Die Fanbetreuung redet mit beiden Seiten', 'Let the fan liaison talk to both sides'), risk: 0.75, note: tr('hebt die Stimmung', 'lifts the mood'), run: (c) => adjustMood(c, 0.02) },
++};
++// Großes Heimspiel: Derby oder Rivale; bei Profis dazu alle paar Wochen ein Spiel mit vielen Gästen.
++export function bigHomeGame(c) {
++  const f = humanFixture(c);
++  if (!f || f.result || c.week?.breakWeek || f.home !== humanClub(c).id || (c.level ?? 1) < COUNCIL.guard.from) return false;
++  return derbyThisWeek(c) || isRival(c, f.away) || ((c.level ?? 1) >= COUNCIL.guard.pro && deskRng(c, 907).chance(1 / COUNCIL.guard.gap));
++}
++export const guardOf = (c) => (c.councils?.guard?.season === c.season && c.councils.guard.round === c.round ? c.councils.guard : null);
++export const guardOptions = (c) => Object.entries(GUARD).map(([id, g]) => ({ id, label: g.label, note: g.note, cost: g.cost ? price(c, g.cost) : 0, off: !eveningsLeft(c) || (g.cost ? c.cash < price(c, g.cost) : false) }));
++export function holdGuard(c, id) {
++  const g = guardOf(c);
++  const o = guardOptions(c).find((x) => x.id === id);
++  if (!g || g.pick || !o || o.off) return false;
++  spendEvening(c);
++  g.pick = id;
++  if (GUARD[id].cost) pay(c, tr('Sicherheit am Spieltag', 'Matchday security'), GUARD[id].cost);
++  GUARD[id].run?.(c);
++  return true;
++}
++function guardAfter(c, g) {
++  const rng = deskRng({ ...c, round: g.round }, 911);
++  if (rng.chance(COUNCIL.guard.risk * (g.pick ? GUARD[g.pick].risk : 1))) {
++    pay(c, tr('Verbandsstrafe: Ordnungsdienst', 'Association fine: stewarding'), COUNCIL.guard.fine);
++    neighbors(c, -1);
++    backing(c, g.pick ? -1 : -4);
++    return g.pick ? tr('Trotz aller Vorbereitung gab es Ärger am Einlass. Der Verband schickt eine Rechnung, aber niemand macht dir Vorwürfe.', 'For all the preparation there was trouble at the gate. The association sends a bill, but nobody blames you.')
++      : tr('Pyrotechnik, ein Loch im Zaun und niemand zuständig. „Wo war der Präsident bei der Sicherheitsrunde?“, fragt die Polizei.', 'Flares, a hole in the fence and nobody in charge. "Where was the president at the security meeting?" the police ask.');
++  }
++  if (g.pick) backing(c, 2);
++  return g.pick ? tr('Volles Haus, alles ruhig. Die Polizei bedankt sich für die gute Vorbereitung.', 'Full house, all quiet. The police say thank you for the good preparation.')
++    : tr('Bei der Sicherheitsrunde fehlte der Verein. Es ging trotzdem gut.', 'The club missed the security meeting. It went well all the same.');
++}
++
++// --- Runden abhalten ---------------------------------------------------------------------------------------------------
++const meets = (c, id) => councilEvery(c, id) > 0 && CIRCLES[id].needs(c);
++export const dueCouncils = (c) => (deskOn(c, 'council') && !seasonOver(c) ? councils(c).due.filter((id) => CIRCLES[id].needs(c)) : []);
++export const motionsOf = (c, id) => Object.entries(CIRCLES[id].motions).filter(([, m]) => !m.need || m.need(c))
++  .map(([mid, m]) => ({ id: mid, label: m.label, like: m.like, cost: m.cost ? price(c, m.cost) : 0, goal: m.goal ? m.goal(c, m.base(c, ahead(c, id)), ahead(c, id)) : '', off: m.cost ? c.cash < price(c, m.cost) : false }));
++
++// Den Beschluss vom letzten Mal prüfen.
++function settleOpen(c, id) {
++  const s = councils(c);
++  const o = s.open[id];
++  const m = o && CIRCLES[id].motions[o.motion];
++  delete s.open[id];
++  if (!m) return null;
++  const ok = !!m.kept(c, o.base);
++  bond(c, id, ok ? COUNCIL.trust.kept : COUNCIL.trust.broken);
++  (ok ? m.good : m.bad)(c);
++  return ok ? tr(`Beschluss vom letzten Mal gehalten: „${m.label}.“`, `Last time's resolution was kept: "${m.label}."`) : tr(`Beschluss vom letzten Mal nicht gehalten: „${m.label}.“`, `Last time's resolution was not kept: "${m.label}."`);
++}
++function resolve(c, id, mid) {
++  const m = CIRCLES[id].motions[mid];
++  const n = ahead(c, id);
++  if (m.cost) pay(c, `${CIRCLES[id].name}: ${m.label}`, m.cost);
++  if (m.kept) councils(c).open[id] = { motion: mid, base: m.base(c, n), n };
++  bond(c, id, (m.like ?? 0) * 3);
++  return m.run(c);
++}
++function close(c, id, entry) {
++  const s = councils(c);
++  s.due = s.due.filter((x) => x !== id);
++  s.next[id] = c.round - (entry.away ? 1 : 0) + (councilEvery(c, id) || COUNCIL.steps[1]); // verpasst: bemerkt erst in der Woche danach
++  s.log[id] = { season: c.season, round: c.round, ...entry };
++  return s.log[id];
++}
++const tracked = (c, fn) => {
++  const before = snapshot(c);
++  const was = marks(c);
++  const lines = fn();
++  return { lines: lines.filter(Boolean), effects: [...consequences(c, before), ...effects(c, was)] };
++};
++
++// Hingehen und beschließen.
++export function holdCouncil(c, id, mid) {
++  const o = dueCouncils(c).includes(id) && !CIRCLES[id].form && motionsOf(c, id).find((x) => x.id === mid);
++  if (!o || o.off || !eveningsLeft(c)) return null;
++  return close(c, id, { motion: mid, ...tracked(c, () => {
++    spendEvening(c);
++    bond(c, id, COUNCIL.trust.come);
++    const cost = CIRCLES[id].motions[mid].cost;
++    const old = settleOpen(c, id);
++    if (cost && c.cash < price(c, cost)) return [old]; // kann nach der Prüfung knapp werden
++    return [old, resolve(c, id, mid)];
++  }) });
++}
++// Spielersuche: Position, Aufwand (0 klein, 1 gründlich) und wer am Ende entscheidet ('coach' | 'me').
++export const searchCost = (c, effort) => (effort ? price(c, COUNCIL.search.cost) : 0);
++export function holdSearch(c, { pos, effort = 0, by = 'me' } = {}) {
++  if (!dueCouncils(c).includes('scouts') || !eveningsLeft(c) || !posName(pos) || c.cash < searchCost(c, effort) || (by === 'coach' && !c.hired)) return null;
++  return close(c, 'scouts', { motion: 'suche', ...tracked(c, () => {
++    spendEvening(c);
++    bond(c, 'scouts', COUNCIL.trust.come);
++    if (effort) pay(c, tr('Spielersuche', 'Player search'), COUNCIL.search.cost);
++    if (by === 'coach') happy(c, COUNCIL.search.joy);
++    councils(c).search = { pos, effort: effort ? 1 : 0, by, until: c.round + COUNCIL.search.weeks, found: 0 };
++    return [tr(`Wir suchen ${posName(pos)}. ${by === 'coach' ? 'Der Trainer entscheidet, wer kommt.' : 'Du entscheidest, wer kommt.'}`, `Wanted: ${posName(pos)}. ${by === 'coach' ? 'The manager decides who joins.' : 'You decide who joins.'}`)];
++  }) });
++}
++export const searchOf = (c) => (deskOn(c, 'council') && c.councils?.search?.until > c.round ? c.councils.search : null);
++
++// Wie oft eine Runde tagt. Ein offener Beschluss wird noch zum alten Termin geprüft; wer eine Runde abschafft, lässt ihn fallen.
++export function setEvery(c, id, weeks) {
++  if (!deskOn(c, 'council') || !CIRCLES[id] || !COUNCIL.steps.includes(weeks) || councilEvery(c, id) === weeks) return false;
++  const s = councils(c);
++  s.every[id] = weeks;
++  if (!weeks) {
++    s.due = s.due.filter((x) => x !== id);
++    if (s.open[id]) bond(c, id, COUNCIL.trust.broken);
++    delete s.open[id];
++  } else if (!s.open[id] && !s.due.includes(id)) s.next[id] = Math.max(c.round + 1, Math.min(s.next[id] ?? Infinity, c.round + weeks));
++  return true;
++}
++// Nächster Termin in Wochen (null: tagt nicht oder erst nächste Saison).
++export function councilIn(c, id) {
++  const at = councils(c).next[id];
++  return meets(c, id) && at !== undefined && at < (c.fixtures?.length ?? 0) ? Math.max(0, at - c.round) : null;
++}
++
++// --- Hooks (hooks.js) -------------------------------------------------------------------------------------------------
++const say = (c, text) => c.week?.chat?.push({ from: null, text, time: 'Mo 09:50' });
++
++// Der Suchauftrag läuft: Vielleicht meldet sich der Scout mit einem Namen.
++function searchWeek(c) {
++  const s = searchOf(c);
++  if (!s || c.week?.breakWeek) return;
++  const rng = deskRng(c, 929);
++  const S = COUNCIL.search;
++  if (!rng.chance(S.chance[s.effort] * (0.5 + councilTrust(c, 'scouts') / 100) + (c.staff?.scout ? S.scout : 0))) return;
++  const r = addRumor(c, rng, tr('Suchauftrag: „{first} passt genau auf das, was ihr sucht.“', 'Search order: "{first} is exactly what you are looking for."'), s.pos);
++  if (!r) return;
++  s.found++;
++  const name = playerOf(c, r.idx).name;
++  if (s.by !== 'coach' || !c.hired || humanClub(c).squad.length >= maxSquad(c)) return say(c, tr(`Der Suchauftrag hat etwas gebracht: ${name} steht auf der Gerüchteküche.`, `The search has turned something up: ${name} is on the rumour board.`));
++  // Der Trainer darf selbst zugreifen; das kostet den Präsidenten keine Aktion.
++  const keep = c.week.actions;
++  c.week.actions = 1;
++  const got = recruit(c, c.week.rumors.indexOf(r)) === 'joined';
++  c.week.actions = keep;
++  say(c, got ? tr(`${c.hired.name} hat zugegriffen: ${name} kommt über den Suchauftrag.`, `${c.hired.name} has struck: ${name} joins through the search.`) : tr(`${name} stand auf der Liste, hat ${c.hired.name} aber abgesagt.`, `${name} was on the list but turned ${c.hired.name} down.`));
++}
++
++export function startWeek(c) {
++  if (!deskOn(c, 'council')) return;
++  const s = councils(c);
++  // Verpasste Runden: Die anderen haben ohne den Präsidenten beschlossen.
++  for (const id of s.due) {
++    if (!CIRCLES[id].needs(c)) continue;
++    const rng = deskRng(c, 919 + Object.keys(CIRCLES).indexOf(id));
++    const list = motionsOf(c, id).filter((m) => !m.off);
++    const pick = list.length ? rng.pick(list) : null;
++    close(c, id, { away: true, motion: pick?.id ?? null, ...tracked(c, () => {
++      bond(c, id, COUNCIL.trust.away);
++      backing(c, COUNCIL.missed.backing);
++      if (id === 'stab') happy(c, COUNCIL.missed.coach);
++      const old = settleOpen(c, id);
++      if (pick) resolve(c, id, pick.id);
++      return [old];
++    }) });
++    say(c, pick ? tr(`${CIRCLES[id].name}: Ohne dich beschlossen – „${pick.label}“${pick.cost ? ' (auf Kosten des Vereins)' : ''}.`, `${CIRCLES[id].name}: decided without you – "${pick.label}"${pick.cost ? ' (at the club\'s expense)' : ''}.`)
++      : tr(`${CIRCLES[id].name}: Der Stuhl des Präsidenten blieb leer.`, `${CIRCLES[id].name}: the president's chair stayed empty.`));
++  }
++  s.due = [];
++  if (seasonOver(c) || c.week?.breakWeek) return;
++  for (const id of Object.keys(CIRCLES)) {
++    if (!councilEvery(c, id)) s.trust[id] = Math.max(Math.min(councilTrust(c, id), COUNCIL.trust.floor), councilTrust(c, id) + COUNCIL.trust.never);
++    if (!meets(c, id) || (s.next[id] ?? 0) > c.round) continue;
++    if (s.due.length < COUNCIL.perWeek) s.due.push(id);
++    else s.next[id] = c.round + 1;
++  }
++  searchWeek(c);
++  if (deskOn(c, 'safety') && bigHomeGame(c)) s.guard = { season: c.season, round: c.round, pick: null, text: null };
++}
++
++export function finishRound(c) {
++  if (!deskOn(c, 'council')) return;
++  const s = councils(c);
++  if (c.hired) grow(c, 'team', (COUNCIL.growth * (councilTrust(c, 'stab') - 50)) / 50 / Math.max(1, c.fixtures?.length ?? 1));
++  const g = s.guard;
++  if (g && !g.text && g.season === c.season && g.round === c.round - 1) {
++    g.text = guardAfter(c, g);
++    (c.pendingNews ??= []).push(g.text);
++  }
++  if (seasonOver(c)) for (const id of Object.keys(s.open)) (c.pendingNews ??= []).push(`${CIRCLES[id].name}: ${settleOpen(c, id)}`);
++}
++export function nextSeason(c) {
++  if (c.councils) Object.assign(c.councils, { next: { ...COUNCIL.start }, open: {}, due: [], search: null, guard: null });
++}
+diff --git a/src/career/desk.js b/src/career/desk.js
+index 082eab6..48dedab 100644
+--- a/src/career/desk.js
++++ b/src/career/desk.js
+@@ -3,6 +3,7 @@
+ //      hat Folgen.
+ //   b  Haushaltsplan vor der Saison (clubbudget.js)     c  Gespräch mit dem Trainer (coachtalk.js)
+ //   d  Mitgliederversammlung (assembly.js)              e  Spieltag auf der Tribüne (stand.js)
++// Dazu feste Runden mit Trainerstab, Spielersuche, Stadt, Sponsoren und Polizei (councils.js, ROADMAP 86).
+ // Wie viele Abende: Vorsitzende geben 40,4 Stunden im Monat an (Quelle in deskmatters.js), also gut neun je Woche; zwei Abende zu gut
+ // vier Stunden (hergeleitet). Alle anderen Zahlen sind Spielwerte.
+ //
+@@ -15,6 +16,7 @@ import { board, weight } from './pressure.js';
+ import { MATTERS, price } from './deskmatters.js';
+ import { book } from './finances.js';
+ import { isPresident } from './personal.js';
++import { hasGround, platz } from './platz.js';
+ 
+ export const DESK = {
+   on: true,
+@@ -23,6 +25,10 @@ export const DESK = {
+   talk: true, // c
+   assembly: true, // d
+   stand: true, // e
++  council: false, // feste Runden (councils.js, ROADMAP 86 a, b), wartet auf den Nutzer
++  safety: false, // Sicherheitsrunde vor großen Heimspielen (86 c), braucht council
++  plan: false, // Zukunftsplan über drei oder fünf Jahre (futureplan.js, 86 d)
++  experts: false, // Beraterteam (experts.js, 86 e)
+   evenings: 2,
+   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
+   pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder
+@@ -83,21 +89,22 @@ export const openItems = (c) => (deskOn(c, 'matters') ? desk(c).items.filter((it
+ export const optionsOf = (c, it) => MATTERS[it.id].options.map((o, i) => ({ i, label: o.label, cost: o.cost ? price(c, o.cost) : 0, off: (o.if && !o.if(c)) || (o.cost ? c.cash < price(c, o.cost) : false) }));
+ 
+ // Ein Anliegen erledigen: kostet einen Abend und vielleicht Geld. Liefert den Ergebnistext oder null.
+-export function settle(c, i, choice) {
++// free: Jemand aus dem Beraterteam übernimmt (experts.js), der Abend bleibt frei.
++export function settle(c, i, choice, { free = false } = {}) {
+   const it = desk(c).items[i];
+   const o = it && MATTERS[it.id].options[choice];
+-  if (!o || it.choice !== null || !eveningsLeft(c) || optionsOf(c, it)[choice].off) return null;
++  if (!o || it.choice !== null || (!free && !eveningsLeft(c)) || optionsOf(c, it)[choice].off) return null;
+   const before = snapshot(c);
+   const was = marks(c);
+-  spendEvening(c);
++  if (!free) spendEvening(c);
+   it.choice = choice;
+   if (o.cost) book(c, MATTERS[it.id].title, -price(c, o.cost));
+   it.text = o.run(c, it.ctx, deskRng(c, 100 + i * 7 + choice));
+   it.effects = [...consequences(c, before), ...effects(c, was)];
+   return it.text;
+ }
+-// Folgen, die nur den Präsidenten angehen: Rückhalt, Laune des Trainers, Entwicklung von Jugend und Mannschaft.
+-export const marks = (c) => ({ trust: weight(c) ? board(c).trust : null, joy: c.hired?.happy ?? null, youth: desk(c).growth.youth, team: desk(c).growth.team });
++// Folgen, die nur den Präsidenten angehen: Rückhalt, Laune des Trainers, Zustand des Platzes, Entwicklung von Jugend und Mannschaft.
++export const marks = (c) => ({ trust: weight(c) ? board(c).trust : null, joy: c.hired?.happy ?? null, youth: desk(c).growth.youth, team: desk(c).growth.team, pitch: hasGround(c) ? platz(c).cond : null });
+ export function effects(c, was) {
+   const now = marks(c);
+   const out = [];
+@@ -107,6 +114,7 @@ export function effects(c, was) {
+   };
+   mark('trust', 1, tr('Rückhalt ↑', 'Backing ↑'), tr('Rückhalt ↓', 'Backing ↓'));
+   mark('joy', 1, tr('Trainer zufriedener', 'Manager happier'), tr('Trainer verstimmt', 'Manager unhappy'));
++  mark('pitch', 0.01, tr('Platz besser', 'Pitch better'), tr('Platz schlechter', 'Pitch worse'));
+   mark('youth', 1e-6, tr('Jugend lernt schneller', 'Youth learns faster'), tr('Jugend lernt langsamer', 'Youth learns slower'));
+   mark('team', 1e-6, tr('Mannschaft lernt schneller', 'Team learns faster'), tr('Mannschaft lernt langsamer', 'Team learns slower'));
+   return out;
+diff --git a/src/career/deskmatters.js b/src/career/deskmatters.js
+index bed8fab..954ed34 100644
+--- a/src/career/deskmatters.js
++++ b/src/career/deskmatters.js
+@@ -8,6 +8,7 @@
+ import { tr } from '../core/i18n.js';
+ import { clampN, clubLife } from './clublife.js';
+ import { humanClub, playerOf } from './career.js';
++import { deskOn } from './desk.js';
+ import { adjustMood } from './events.js';
+ import { book, OPS_COST } from './finances.js';
+ import { outcome } from './outcomes.js';
+@@ -340,7 +341,7 @@ export const MATTERS = {
+     ignore: (c) => (backing(c, -3), tr('Die Fanvertreter haben vergeblich gewartet und erzählen es der Presse.', 'The fan representatives waited in vain and are telling the press.')),
+   },
+   sicherheit: {
+-    area: 'verband', from: 9, needs: ok,
++    area: 'verband', from: 9, needs: (c) => (deskOn(c, 'council') && deskOn(c, 'safety') ? null : {}), // sonst tagt die Sicherheitsrunde (councils.js)
+     title: tr('Sicherheitsgespräch vor dem Heimspiel', 'Security briefing before the home game'),
+     text: () => tr('Polizei, Feuerwehr, Ordnungsdienst und Verkehrsbetriebe sitzen im großen Raum. Alle schauen auf den Verein.', 'Police, fire service, stewards and transport company are in the big room. They are all looking at the club.'),
+     options: [
+diff --git a/src/career/experts.js b/src/career/experts.js
+new file mode 100644
+index 0000000..b301e6f
+--- /dev/null
++++ b/src/career/experts.js
+@@ -0,0 +1,89 @@
++// Beraterteam des Präsidenten (ROADMAP 86 e, Nutzerwunsch 2026-12-30): zwei bis vier Leute mit Fachwissen. Sie zeigen vor einer
++// Entscheidung am Schreibtisch, was dabei herauskommen kann, und übernehmen alle paar Wochen ein Anliegen aus ihrem Gebiet, ohne dass ein
++// Abend draufgeht. Bis zur Landesliga machen das Ehrenamtliche, darüber kostet es Geld. Alle Zahlen sind Spielwerte.
++//
++// Zustand: c.experts = { [Gebiet]: { name, used: Woche } }   Woche = Saison × 100 + Spieltag
++import { tr } from '../core/i18n.js';
++import { personIdentity } from '../data/origins.js';
++import { consequences, snapshot } from './consequences.js';
++import { desk, deskOn, deskRng, effects, marks, optionsOf, settle } from './desk.js';
++import { MATTERS, pay, price } from './deskmatters.js';
++
++export const EXPERT = {
++  seats: (level) => (level >= 9 ? 4 : level >= 5 ? 3 : 2),
++  paidFrom: 7,
++  week: 0.12, // Honorar je Woche und Kopf (Einheiten, deskmatters.js price)
++  rest: 3, // so viele Wochen Pause nach einem übernommenen Anliegen (und nach der Berufung)
++};
++// area = Gebiet am Schreibtisch (deskmatters.js AREAS)
++export const EXPERTS = {
++  bau: { area: 'platz', name: tr('Bau und Platz', 'Building and pitch') },
++  recht: { area: 'verband', name: tr('Recht', 'Law') },
++  presse: { area: 'nachbarn', name: tr('Öffentlichkeitsarbeit', 'Public relations') },
++  medizin: { area: 'kabine', name: tr('Medizin und Psychologie', 'Medicine and psychology') },
++  jugend: { area: 'jugend', name: tr('Pädagogik', 'Education') },
++};
++const now = (c) => (c.season ?? 1) * 100 + (c.round ?? 0);
++export const experts = (c) => (deskOn(c, 'experts') ? (c.experts ??= {}) : {});
++export const seats = (c) => EXPERT.seats(c.level ?? 1);
++export const freeSeat = (c) => Object.keys(experts(c)).length < seats(c);
++export const fee = (c) => ((c.level ?? 1) >= EXPERT.paidFrom ? price(c, EXPERT.week) : 0);
++export const candidateFor = (c, id) => personIdentity(deskRng({ seed: c.seed, season: c.season, round: 0 }, 953 + Object.keys(EXPERTS).indexOf(id)), 45).name;
++// Wochen, bis jemand wieder ein Anliegen übernehmen kann (0 = bereit).
++export function restOf(c, id) {
++  const e = experts(c)[id];
++  return e ? Math.max(0, e.used + EXPERT.rest - now(c)) : 0;
++}
++
++export function appointExpert(c, id) {
++  if (!deskOn(c, 'experts') || !EXPERTS[id] || experts(c)[id] || !freeSeat(c)) return false;
++  experts(c)[id] = { name: candidateFor(c, id), used: now(c) };
++  return true;
++}
++export const dismissExpert = (c, id) => !!experts(c)[id] && delete c.experts[id];
++export const expertFor = (c, area) => Object.keys(experts(c)).find((id) => EXPERTS[id]?.area === area) ?? null;
++
++// Gutachten zu einem Anliegen: je Antwort die möglichen Folgen mit ihrer Aussicht. Jeder Ausgang wird an einer Kopie des Spielstands
++// ausprobiert; welcher es wirklich wird, verrät niemand.
++export function advise(c, i) {
++  const it = desk(c).items[i];
++  const id = it && it.choice === null && expertFor(c, MATTERS[it.id].area);
++  if (!id) return null;
++  if (it.advice) return it.advice;
++  const save = JSON.stringify(c);
++  const probe = (cost, run) => {
++    const copy = JSON.parse(save);
++    copy.cash -= cost; // der Preis steht schon am Knopf
++    const before = snapshot(copy);
++    const was = marks(copy);
++    run(copy, structuredClone(it.ctx), deskRng(copy, 967));
++    return [...consequences(copy, before), ...effects(copy, was)];
++  };
++  const costs = optionsOf(c, it).map((o) => o.cost);
++  it.advice = MATTERS[it.id].options.map((o, k) => {
++    const list = o.run.odds ?? [{ w: 1, run: o.run }];
++    const sum = list.reduce((s, x) => s + x.w, 0);
++    return list.map((x) => ({ p: Math.round((x.w / sum) * 10), chips: probe(costs[k], x.run) }));
++  });
++  return it.advice;
++}
++// Jemand aus dem Team übernimmt das Anliegen: kein Abend, danach Pause.
++export function delegate(c, i, choice) {
++  const it = desk(c).items[i];
++  const id = it && it.choice === null && expertFor(c, MATTERS[it.id].area);
++  if (!id || restOf(c, id)) return null;
++  const text = settle(c, i, choice, { free: true });
++  if (text) c.experts[id].used = now(c);
++  return text;
++}
++
++// --- Hooks (hooks.js) -------------------------------------------------------------------------------------------------
++export function finishRound(c) {
++  const n = Object.keys(experts(c)).length;
++  if (n && fee(c)) pay(c, tr('Beraterteam', 'Advisers'), EXPERT.week * n);
++}
++export function nextSeason(c) {
++  // Abgestiegen: weniger Plätze am Tisch, die zuletzt Berufenen gehen.
++  const ids = Object.keys(c.experts ?? {});
++  for (const id of ids.slice(seats(c))) delete c.experts[id];
++}
+diff --git a/src/career/futureplan.js b/src/career/futureplan.js
+new file mode 100644
+index 0000000..199ef13
+--- /dev/null
++++ b/src/career/futureplan.js
+@@ -0,0 +1,109 @@
++// Zukunftsplan (ROADMAP 86 d, Nutzerwunsch 2026-12-30): In der Mitgliederversammlung (assembly.js) beschließt der Verein ein Leitbild für
++// drei oder fünf Jahre. Jede Saison ist eine Etappe mit einem prüfbaren Ziel; das Leitbild setzt den Schwerpunkt der Vereinsarbeit, und
++// am Ende wird abgerechnet.
++//
++// QUELLE für die Bausteine: DFB, „Vereinsfußball 2024: Ein Leitbild ist nötig“ (Leitbild, Vereinsphilosophie, Strukturen,
++// Sportstättenplanung). Laufzeiten, Schwellen und Wirkungen sind Spielwerte.
++//
++// Zustand: c.plan = { id, since, years, base, steps: [true|false je abgeschlossene Saison], over?: true|false } | null
++import { tr } from '../core/i18n.js';
++import { targetPos } from './board.js';
++import { humanClub } from './career.js';
++import { clubLife } from './clublife.js';
++import { deskOn } from './desk.js';
++import { backing, grow, neighbors, pay, supporters } from './deskmatters.js';
++import { adjustMood } from './events.js';
++import { platz } from './platz.js';
++import { chronicle } from './sagas.js';
++import { adjustRel } from './sponsors.js';
++
++export const PLAN = {
++  years: [3, 5],
++  share: 0.6, // so viele Etappen müssen gelingen
++  step: { ok: 4, miss: -3 }, // Rückhalt je Etappe
++  won: { trust: 12, fans: 2, mood: 0.06 },
++  lost: { trust: -8 },
++  vote: 6, // Prozentpunkte in der Versammlung nach einer geschafften (oder verfehlten) Etappe
++};
++const built = (c) => Object.keys(c.facilities?.built ?? {}).length;
++
++// focus = Wirkung auf die Entwicklung über eine Saison   goal = Etappenziel in Worten   base = Merker zu Saisonbeginn
++// kept = geschafft? (nach dem Saisonwechsel, s = Saisonbilanz)   bonus = zusätzlich bei geschaffter Etappe
++export const VISIONS = {
++  jugend: {
++    name: tr('Mit eigenen Leuten', 'With our own people'), note: tr('Jugend lernt schneller, die Erste etwas langsamer', 'Youth learns faster, the first team a little slower'), focus: { youth: 0.07, team: -0.03 },
++    goal: () => tr('jede Saison ein eigenes Talent in der Ersten', 'one of our own talents in the first team every season'),
++    base: (c) => [...(c.youth?.prospects ?? [])], kept: (c, b) => b.some((i) => humanClub(c).squad.includes(i)),
++  },
++  aufstieg: {
++    name: tr('Nach oben', 'Onwards and upwards'), note: tr('Die Erste lernt schneller, die Jugend langsamer', 'The first team learns faster, youth slower'), focus: { team: 0.05, youth: -0.04 },
++    goal: (c) => tr(`jede Saison mindestens Platz ${targetPos(c, 'obere')}`, `finish in the top ${targetPos(c, 'obere')} every season`),
++    base: (c) => targetPos(c, 'obere'), kept: (c, b, s) => s?.promoted === true || (s?.pos ?? 99) <= b,
++  },
++  dorf: {
++    name: tr('Ein Verein für alle', 'A club for everyone'), note: tr('Geschaffte Etappen bringen Mitglieder im Förderverein', 'Completed stages bring new supporters'), focus: {},
++    goal: () => tr('jede Saison ein gutes Verhältnis zu den Nachbarn', 'good relations with the neighbours every season'),
++    base: () => 1, kept: (c, b) => clubLife(c).neighbors >= b, bonus: (c) => (supporters(c, 2), adjustMood(c, 0.03)),
++  },
++  kasse: {
++    name: tr('Solide Kasse', 'Sound finances'), note: tr('Geschaffte Etappen gefallen den Sponsoren', 'Completed stages please the sponsors'), focus: { team: -0.02 },
++    goal: () => tr('jede Saison mehr in der Kasse als zu Beginn', 'more in the kitty than at the start, every season'),
++    base: (c) => c.cash, kept: (c, b) => c.cash > b, bonus: (c) => c.sponsors.forEach((s) => adjustRel(s, 8)),
++  },
++  gelaende: {
++    name: tr('Ein Gelände mit Zukunft', 'A ground with a future'), note: tr('Geschaffte Etappen bringen einen Zuschuss', 'Completed stages bring a grant'), focus: {},
++    goal: () => tr('jede Saison wird etwas gebaut', 'build something every season'),
++    base: built, kept: (c, b) => built(c) > b, bonus: (c) => (pay(c, tr('Zuschuss für die Sportstätte', 'Grant for the sports ground'), -2), (platz(c).cond = Math.min(1, platz(c).cond + 0.05))),
++  },
++};
++
++// Laufender Plan (null: keiner, abgelaufen oder als Trainer unterwegs).
++export const planOf = (c) => (deskOn(c, 'plan') && c.plan && c.plan.over === undefined && VISIONS[c.plan.id] ? c.plan : null);
++export const planYear = (c) => (planOf(c) ? c.season - c.plan.since + 1 : 0);
++export const planNeed = (years) => Math.ceil(years * PLAN.share);
++export function startPlan(c, id, years) {
++  if (!deskOn(c, 'plan') || planOf(c) || !VISIONS[id] || !PLAN.years.includes(years)) return null;
++  c.plan = { id, since: c.season, years, base: VISIONS[id].base(c), steps: [] };
++  chronicle(c, tr(`Zukunftsplan beschlossen: „${VISIONS[id].name}“, ${years} Jahre.`, `Plan for the future agreed: "${VISIONS[id].name}", ${years} years.`));
++  return tr(`Zukunftsplan: „${VISIONS[id].name}“ für ${years} Jahre. Es werden ${planNeed(years)} von ${years} Etappen gebraucht.`, `Plan for the future: "${VISIONS[id].name}" for ${years} years. ${planNeed(years)} of ${years} stages are needed.`);
++}
++// Wie die letzte Etappe die Stimmung in der Versammlung verändert.
++export const planVote = (c) => {
++  const last = deskOn(c, 'plan') && c.plan?.since + c.plan?.steps.length === c.season ? c.plan.steps.at(-1) : undefined;
++  return last === undefined ? 0 : last ? PLAN.vote : -PLAN.vote;
++};
++
++// --- Hooks (hooks.js) -------------------------------------------------------------------------------------------------
++export function finishRound(c) {
++  const p = planOf(c);
++  if (!p) return;
++  const n = Math.max(1, c.fixtures?.length ?? 1);
++  for (const [key, v] of Object.entries(VISIONS[p.id].focus)) grow(c, key, v / n);
++}
++export function nextSeason(c, summary) {
++  const p = planOf(c);
++  if (!p) return;
++  const v = VISIONS[p.id];
++  const ok = !!v.kept(c, p.base, summary);
++  p.steps.push(ok);
++  backing(c, ok ? PLAN.step.ok : PLAN.step.miss);
++  if (ok) v.bonus?.(c);
++  p.base = v.base(c);
++  const news = (text) => c.week?.chat?.push({ from: null, text, time: 'Mo 10:00' });
++  const done = p.steps.filter(Boolean).length;
++  if (p.steps.length < p.years) {
++    news(ok ? tr(`Zukunftsplan „${v.name}“: Etappe ${p.steps.length} geschafft.`, `Plan "${v.name}": stage ${p.steps.length} completed.`) : tr(`Zukunftsplan „${v.name}“: Etappe ${p.steps.length} verfehlt.`, `Plan "${v.name}": stage ${p.steps.length} missed.`));
++    return;
++  }
++  p.over = done >= planNeed(p.years);
++  backing(c, p.over ? PLAN.won.trust : PLAN.lost.trust);
++  if (p.over) {
++    supporters(c, PLAN.won.fans);
++    neighbors(c, 1);
++    adjustMood(c, PLAN.won.mood);
++  }
++  const text = p.over ? tr(`Der Zukunftsplan „${v.name}“ ist aufgegangen: ${done} von ${p.years} Etappen. Das steht jetzt auf einer Tafel im Vereinsheim.`, `The plan "${v.name}" has worked out: ${done} of ${p.years} stages. It is now on a plaque in the clubhouse.`)
++    : tr(`Der Zukunftsplan „${v.name}“ ist gescheitert: ${done} von ${p.years} Etappen. Die Mappe liegt jetzt im Schrank mit den Wimpeln.`, `The plan "${v.name}" has failed: ${done} of ${p.years} stages. The folder is now in the cupboard with the pennants.`);
++  news(text);
++  chronicle(c, text);
++}
+diff --git a/src/career/hooks.js b/src/career/hooks.js
+index 1da4592..5a27b6c 100644
+--- a/src/career/hooks.js
++++ b/src/career/hooks.js
+@@ -27,8 +27,11 @@ import * as clubbudget from './clubbudget.js'; // Haushaltsplan
+ import * as coachtalk from './coachtalk.js'; // Gespräch mit dem Trainer
+ import * as assembly from './assembly.js'; // Mitgliederversammlung
+ import * as stand from './stand.js'; // Gäste auf der Tribüne
++import * as councils from './councils.js'; // feste Runden des Präsidenten
++import * as futureplan from './futureplan.js'; // Zukunftsplan
++import * as experts from './experts.js'; // Beraterteam
+ import * as investor from './investor.js'; // Retortenclub (nach dem Vereinswechsel: Die neue Liga steht)
+-export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand];
++export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand, councils, futureplan, experts];
+ 
+ export function runHooks(name, career, ...args) {
+   for (const f of FEATURES) f[name]?.(career, ...args);
+diff --git a/src/career/outcomes.js b/src/career/outcomes.js
+index 2477f44..1922751 100644
+--- a/src/career/outcomes.js
++++ b/src/career/outcomes.js
+@@ -13,7 +13,7 @@ import { tr } from '../core/i18n.js';
+ 
+ // outcome([{ w, if, run }]) → effect(c, ctx, rng) für eine Event-Option.
+ export function outcome(list) {
+-  return (c, ctx, rng) => {
++  const run = (c, ctx, rng) => {
+     const entries = list
+       .filter((o) => !o.if || o.if(c, ctx))
+       .map((o) => ({ o, w: Math.max(0, typeof o.w === 'function' ? o.w(c, ctx) : o.w ?? 1) }))
+@@ -23,6 +23,8 @@ export function outcome(list) {
+     const hit = entries.find((e) => (r -= e.w) < 0) ?? entries[entries.length - 1];
+     return hit.o.run(c, ctx, rng);
+   };
++  run.odds = list; // für das Beraterteam (experts.js)
++  return run;
+ }
+ 
+ export const first = (c, idx) => playerOf(c, idx).name.split(' ')[0];
+diff --git a/src/style.css b/src/style.css
+index 120a58e..a3158eb 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -623,8 +623,15 @@ body.in-menu .edge { display: none; }
+ .desk .ui-seg button { padding: 0 6px; }
+ .desk > *, .desk .deal > * { min-width: 0; }
+ .club-panel .matter header { justify-content: flex-start; border-bottom: 0; padding-bottom: 0; }
+-.matter { display: grid; gap: 8px; padding: 10px; border: 2px solid #000; border-left: 8px solid var(--c); background: rgba(255, 255, 255, 0.04); }
++.matter { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; border: 2px solid #000; border-left: 8px solid var(--c); background: rgba(255, 255, 255, 0.04); }
++.matter > *, .matter .deal > * { min-width: 0; }
++.matter .ui-seg { max-width: 100%; }
+ .matter header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
++.plan-steps { display: flex; gap: 6px; }
++.plan-steps i { flex: 0 1 40px; height: 14px; border: 2px solid #000; background: #2c2c24; }
++.plan-steps .ok { background: #5cc46a; }
++.plan-steps .miss { background: #a33; }
++.plan-steps .now { border-color: var(--accent); }
+ .stand-asks { display: grid; gap: 6px; }
+ .stand-asks button { text-align: left; }
+ .stand-asks small { display: block; opacity: 0.75; }
+diff --git a/src/ui/clubhouse/councils.js b/src/ui/clubhouse/councils.js
+new file mode 100644
+index 0000000..87d28db
+--- /dev/null
++++ b/src/ui/clubhouse/councils.js
+@@ -0,0 +1,82 @@
++// Feste Runden des Präsidenten (career/councils.js, ROADMAP 86): was diese Woche tagt, die Sicherheitsrunde und der Kalender.
++// Methoden des Vereinsheims (this = Clubhouse), Aktionen laufen über deskAction (clubhouse/desk.js).
++import { tr } from '../../core/i18n.js';
++import { posName, weakSpot } from '../../career/coachtalk.js';
++import { effectChips } from '../../career/consequences.js';
++import { CIRCLES, COUNCIL, councilEvery, councilIn, councilLabel, councils, councilTrust, dueCouncils, guardOf, guardOptions, holdCouncil, holdGuard, holdSearch, motionsOf, searchCost, searchOf, setEvery } from '../../career/councils.js';
++import { deskOn, eveningsLeft } from '../../career/desk.js';
++import { button, chip, esc, segmented, sign } from '../ds.js';
++import { euro } from './shared.js';
++
++const EVERY = { 0: tr('nie', 'never'), 6: tr('selten', 'rarely'), 3: tr('oft', 'often') };
++const LIKE = { 1: tr('kommt gut an', 'goes down well'), 0: '', '-1': tr('umstritten', 'controversial') };
++const choice = (label, notes, action, value, off) => `<button type="button" data-action="${action}" data-value="${value}" ${off ? 'disabled' : ''}>${label}${notes.length ? `<small>${notes.join(' · ')}</small>` : ''}</button>`;
++const cap = (t) => t[0].toUpperCase() + t.slice(1);
++const inWeeks = (n) => (n === null ? tr('nächste Saison', 'next season') : n === 0 ? tr('diese Woche', 'this week') : n === 1 ? tr('nächste Woche', 'next week') : tr(`in ${n} Wochen`, `in ${n} weeks`));
++
++export const councilScreens = {
++  // Runden, die jetzt auf den Präsidenten warten (für Zähler und Hinweis).
++  councilCount() {
++    const c = this.career;
++    if (!deskOn(c, 'council') || !eveningsLeft(c)) return 0;
++    return dueCouncils(c).length + (guardOf(c) && !guardOf(c).pick ? 1 : 0);
++  },
++
++  councilCards() {
++    const c = this.career;
++    if (!deskOn(c, 'council')) return '';
++    const left = eveningsLeft(c);
++    const card = (color, title, tag, body, id) => `<article class="matter" style="--c:${color}" data-testid="council-${id}"><header>${chip(tag, { color })}<h5>${title}</h5></header>${body}</article>`;
++    const people = (list) => `<ul class="plain">${list.map(([who, what]) => `<li><b>${esc(who)}</b>: ${esc(what)}</li>`).join('')}</ul>`;
++    const due = dueCouncils(c).map((id) => {
++      const d = CIRCLES[id];
++      const o = councils(c).open[id];
++      const m = o && d.motions[o.motion];
++      const old = m ? `<p>${tr('Beschlossen war', 'Resolved last time')}: <b>${m.label}</b></p>` : '';
++      const asks = d.form ? this.searchForm(left) : `<div class="asks">${motionsOf(c, id).map((x) => choice(x.label, [x.goal && `${tr('Ziel', 'Target')}: ${x.goal}`, x.cost && `${tr('kostet', 'costs')} ${euro(x.cost)}`, LIKE[x.like]].filter(Boolean), 'deskCouncil', `${id}:${x.id}`, x.off || !left)).join('')}</div>`;
++      return card(d.color, d.name, tr('tagt diese Woche', 'meets this week'), people(d.report(c)) + old + asks, id);
++    }).join('');
++    const g = guardOf(c);
++    const guard = !g ? '' : card('#d9584f', tr('Sicherheitsrunde vor dem Heimspiel', 'Security meeting before the home game'), tr('großes Spiel', 'big match'),
++      `<p>${tr('Stadt, Ordnungsamt, Polizei, Feuerwehr und Ordnerdienst sitzen am Tisch. Viele Gäste sind angekündigt.', 'Town, public order office, police, fire service and stewards are at the table. Many away fans are expected.')}</p>${g.pick
++        ? `<p class="reply ok">${sign('arrow', '➜')} ${guardOptions(c).find((x) => x.id === g.pick).label}</p>`
++        : `<div class="asks">${guardOptions(c).map((x) => choice(x.label, [x.cost && `${tr('kostet', 'costs')} ${euro(x.cost)}`, x.note].filter(Boolean), 'deskGuard', x.id, x.off)).join('')}</div>`}`, 'guard');
++    const s = councils(c);
++    const now = Object.keys(CIRCLES).map((id) => [id, s.log[id]]).filter(([, e]) => e && e.season === c.season && e.round === c.round)
++      .map(([id, e]) => `<p class="${e.away ? 'warn' : 'reply ok'}">${CIRCLES[id].name}: ${e.away ? `${tr('Ohne dich getagt.', 'Met without you.')} ` : ''}${e.lines.map(esc).join(' ')}</p>${effectChips(e.effects)}`).join('');
++    const rows = Object.entries(CIRCLES).map(([id, d]) => {
++      const o = s.open[id];
++      const every = councilEvery(c, id);
++      const note = !d.needs(c) ? tr('zurzeit niemand da', 'nobody there at the moment') : every ? inWeeks(councilIn(c, id)) : tr('tagt nicht', 'does not meet');
++      return `<div class="deal-row"><span>${d.name}<small>${tr('Verhältnis', 'Relationship')}: ${councilLabel(councilTrust(c, id))} · ${note}${o ? ` · ${tr('offen', 'open')}: ${d.motions[o.motion].label}` : ''}</small><small>${d.gives}</small></span>${segmented(id, COUNCIL.steps.map((v) => [`${id}:${v}`, EVERY[v]]), `${id}:${every}`, { action: 'deskEvery' })}</div>`;
++    }).join('');
++    const search = searchOf(c);
++    return `<section class="hire desk" data-testid="councils"><h4>${tr('Feste Runden', 'Regular meetings')}</h4>
++      <p class="t-2">${tr('Jede Runde kostet einen Abend. Was beschlossen wird, prüft sie beim nächsten Mal. Wer fehlt, für den entscheiden die anderen.', 'Each meeting takes an evening. Whatever is decided is checked next time. If you are missing, the others decide for you.')}</p>
++      ${now}${guard}${due}<div class="deal">${rows}</div>
++      ${search ? `<p class="t-2">${tr('Suchauftrag', 'Search order')}: ${posName(search.pos)}, ${search.by === 'coach' ? tr('der Trainer entscheidet', 'the manager decides') : tr('du entscheidest', 'you decide')}. ${tr('Bisher gefunden', 'Found so far')}: ${search.found}</p>` : ''}</section>`;
++  },
++
++  searchForm(left) {
++    const c = this.career;
++    const d = (this.searchDraft ??= { pos: weakSpot(c), effort: '1', by: c.hired ? 'coach' : 'me' });
++    if (searchCost(c, 1) > c.cash) d.effort = '0';
++    const row = (label, key, list) => `<div class="deal-row"><span>${label}</span>${segmented(key, list.map(([v, t]) => [`${key}:${v}`, t]), `${key}:${d[key]}`, { action: 'deskSearch' })}</div>`;
++    return `<div class="deal">
++      <div class="deal-row wide"><span>${tr('Wen suchen wir?', 'Who are we looking for?')}</span><div class="asks">${['gk', 'def', 'mid', 'fwd'].map((p) => `<button type="button" class="pick" aria-pressed="${d.pos === p}" data-action="deskSearch" data-value="pos:${p}">${cap(posName(p))}</button>`).join('')}</div></div>
++      ${row(tr('Aufwand', 'Effort'), 'effort', [['0', tr('nebenbei', 'on the side')], ['1', `${tr('gründlich', 'thorough')} (${euro(searchCost(c, 1))})`]])}
++      ${c.hired ? row(tr('Wer entscheidet?', 'Who decides?'), 'by', [['coach', tr('der Trainer', 'the manager')], ['me', tr('ich', 'me')]]) : ''}
++      <div class="actions">${button(tr('Suche beauftragen', 'Order the search'), { kind: 'primary', action: 'deskSearch', value: 'go', disabled: !left || (d.effort === '1' && searchCost(c, 1) > c.cash) })}</div></div>`;
++  },
++
++  councilAction(action, value) {
++    const c = this.career;
++    const [a, b] = value.split(':');
++    if (action === 'deskCouncil') holdCouncil(c, a, b);
++    else if (action === 'deskGuard') holdGuard(c, a);
++    else if (action === 'deskEvery') setEvery(c, a, Number(b));
++    else if (action === 'deskSearch' && a === 'go') {
++      if (holdSearch(c, { ...this.searchDraft, effort: Number(this.searchDraft.effort) })) this.searchDraft = null;
++    } else if (action === 'deskSearch') this.searchDraft[a] = b;
++  },
++};
+diff --git a/src/ui/clubhouse/desk.js b/src/ui/clubhouse/desk.js
+index 49a4c55..e71104b 100644
+--- a/src/ui/clubhouse/desk.js
++++ b/src/ui/clubhouse/desk.js
+@@ -1,15 +1,19 @@
+ // Der Arbeitsplatz des Präsidenten (ROADMAP 84): Schreibtisch (career/desk.js), Haushaltsplan (clubbudget.js), Gespräch mit dem Trainer
+-// (coachtalk.js), Mitgliederversammlung (assembly.js), Gäste auf der Tribüne (stand.js). Methoden des Vereinsheims (this = Clubhouse).
++// (coachtalk.js), Mitgliederversammlung (assembly.js), Gäste auf der Tribüne (stand.js); Runden in councils.js, Plan und Beraterteam in
++// experts.js. Methoden des Vereinsheims (this = Clubhouse).
+ import { tr } from '../../core/i18n.js';
+ import { assembly, assemblyDue, candidates, holdAssembly, mood, OATHS, oathsFor, OFFICES, officeOf } from '../../career/assembly.js';
+ import { canPlan, forecast, LEVELS, POTS, potsOf, setPot, weekCost } from '../../career/clubbudget.js';
+ import { answerCoach, canTalk, coachTalk, contractEnd, demand, talkCoach, TOPICS, topicsFor } from '../../career/coachtalk.js';
+ import { DESK, desk, deskOn, eveningsLeft, openItems, optionsOf, settle } from '../../career/desk.js';
+ import { AREAS, MATTERS } from '../../career/deskmatters.js';
++import { expertFor, restOf } from '../../career/experts.js';
+ import { FEE_NAMES, feeDelta } from '../../career/clublife.js';
+ import { canSeat, GUESTS, guestsFor, seat, standOf } from '../../career/stand.js';
+ import { button, chip, esc, segmented, sign } from '../ds.js';
+ import { effectChips } from '../../career/consequences.js';
++import { councilScreens } from './councils.js';
++import { expertScreens } from './experts.js';
+ import { euro } from './shared.js';
+ 
+ const AREA_COLOR = { platz: '#5cc46a', jugend: '#5aa9e6', nachbarn: '#e0b020', verband: '#b48be0', kabine: '#e07a4f' };
+@@ -18,15 +22,19 @@ const choice = (label, note, action, value, { off = false, pressed } = {}) => `<
+ const evenings = (n) => tr(`${n} ${n === 1 ? 'Abend' : 'Abende'}`, `${n} ${n === 1 ? 'evening' : 'evenings'}`);
+ 
+ export const deskScreens = {
++  ...councilScreens,
++  ...expertScreens,
+   // Hinweis auf der Startseite: was heute auf dem Schreibtisch liegt.
+   deskHint() {
+     const c = this.career;
+     if (!DESK.on) return '';
+     const n = openItems(c).length;
+     const left = eveningsLeft(c);
++    const rounds = this.councilCount();
+     const parts = [
+       assemblyDue(c) ? tr('Die Mitgliederversammlung steht an.', 'The annual meeting is due.') : '',
+       n && left ? tr(`Auf deinem Schreibtisch ${n === 1 ? 'liegt ein Anliegen' : `liegen ${n} Anliegen`}, du hast noch ${evenings(left)}.`, `There ${n === 1 ? 'is one matter' : `are ${n} matters`} on your desk and you have ${evenings(left)} left.`) : '',
++      rounds ? tr(rounds === 1 ? 'Eine Runde wartet auf dich.' : `${rounds} Runden warten auf dich.`, rounds === 1 ? 'A meeting is waiting for you.' : `${rounds} meetings are waiting for you.`) : '',
+     ].filter(Boolean);
+     return parts.length ? `${parts.join(' ')} ${button(tr('Zum Schreibtisch', 'To your desk'), { action: 'tab', value: 'me' })}` : '';
+   },
+@@ -34,13 +42,13 @@ export const deskScreens = {
+   // Zähler an der Leiste: offene Anliegen, für die noch Zeit ist, und die Versammlung.
+   deskCount() {
+     const c = this.career;
+-    return DESK.on ? (eveningsLeft(c) ? openItems(c).length : 0) + (assemblyDue(c) ? 1 : 0) : 0;
++    return DESK.on ? (eveningsLeft(c) ? openItems(c).length : 0) + this.councilCount() + (assemblyDue(c) ? 1 : 0) : 0;
+   },
+ 
+   // Alles für den Reiter „Du“, über dem bisherigen Präsidium.
+   deskBlock() {
+     if (!DESK.on) return '';
+-    return `${this.assemblyCard()}${this.deskItems()}${this.budgetCard()}`;
++    return `${this.assemblyCard()}${this.deskItems()}${this.councilCards()}${this.planCard()}${this.expertCard()}${this.budgetCard()}`;
+   },
+ 
+   deskItems() {
+@@ -51,8 +59,10 @@ export const deskScreens = {
+     const items = d.items.map((it, i) => {
+       const m = MATTERS[it.id];
+       if (!m) return '';
++      const expert = it.choice === null ? expertFor(c, m.area) : null;
++      const lend = expert && !restOf(c, expert) && (this.lend === i || !left); // das Beraterteam übernimmt
+       const body = it.choice === null
+-        ? `<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, o.cost ? `${tr('kostet', 'costs')} ${euro(o.cost)}` : '', 'deskPick', `${i}:${o.i}`, { off: o.off || !left })).join('')}</div>`
++        ? `${expert ? this.expertRow(expert, it, i, lend, left) : ''}<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, [o.cost ? `${tr('kostet', 'costs')} ${euro(o.cost)}` : '', this.adviceText(it, o.i)].filter(Boolean).join('<br>'), lend ? 'deskLend' : 'deskPick', `${i}:${o.i}`, { off: o.off || (!left && !lend) })).join('')}</div>`
+         : `<p class="reply ok">${sign('arrow', '➜')} ${m.options[it.choice].label}: ${esc(it.text)}</p>${effectChips(it.effects)}`;
+       return `<article class="matter" style="--c:${AREA_COLOR[m.area]}" data-testid="matter"><header>${chip(AREAS[m.area], { color: AREA_COLOR[m.area] })}<h5>${m.title}</h5></header><p>${esc(m.text(c, it.ctx))}</p>${body}</article>`;
+     }).join('');
+@@ -118,7 +128,7 @@ export const deskScreens = {
+       return `<section class="hire desk" data-testid="assembly-result"><h4>${tr('Mitgliederversammlung', 'Annual meeting')}${r ? ` <span class="desk-time">${r.pct} %</span>` : ''}</h4>${fresh}
+         ${jobs.map(([id, o]) => `<p class="t-2">${OFFICES[id].name}: <b>${esc(o.name)}</b> · ${OFFICES[id].kinds[o.kind].note}</p>`).join('')}</section>`;
+     }
+-    const d = (this.agenda ??= { fee: 0, oath: null, vize: null, jugend: null });
++    const d = (this.agenda ??= { fee: 0, oath: null, vize: null, jugend: null, plan: null, years: '3' });
+     const last = a.oath && a.oath.season === c.season - 1 ? a.oath : null;
+     const m = mood(c, d.fee);
+     const lean = m >= 75 ? tr('Die Stimmung im Saal ist sehr gut.', 'The mood in the room is very good.') : m >= 55 ? tr('Die Stimmung im Saal ist freundlich.', 'The mood in the room is friendly.') : m >= 45 ? tr('Im Saal wird getuschelt.', 'There is whispering in the room.') : tr('Hinten stehen schon Leute mit verschränkten Armen.', 'There are already people at the back with folded arms.');
+@@ -129,12 +139,13 @@ export const deskScreens = {
+       return `<div class="deal-row wide"><span>${tr('Amt', 'Office')}: ${o.name}</span><div class="asks">${candidates(c, id).map((k) => choice(`${esc(k.name)}, ${o.kinds[k.kind].name}`, o.kinds[k.kind].note, 'deskAgenda', `${id}:${k.kind}`, { pressed: d[id] === k.kind })).join('')}</div></div>`;
+     }).join('');
+     return `<section class="hire desk" data-testid="assembly"><h4>${tr('Mitgliederversammlung', 'Annual meeting')}</h4>
+-      <p class="t-2">${tr('Bis zum dritten Spieltag muss sie stattfinden. Vier Punkte stehen auf der Tagesordnung, danach wird abgestimmt.', 'It has to be held by the third matchday. There are four items on the agenda, then the vote.')}</p>
++      <p class="t-2">${tr(`Bis zum dritten Spieltag muss sie stattfinden. ${deskOn(c, 'plan') ? 'Fünf' : 'Vier'} Punkte stehen auf der Tagesordnung, danach wird abgestimmt.`, `It has to be held by the third matchday. There are ${deskOn(c, 'plan') ? 'five' : 'four'} items on the agenda, then the vote.`)}</p>
+       <div class="deal">
+         <div class="deal-row wide"><span>1. ${tr('Bericht', 'Report')}</span><p class="${last && !last.kept ? 'warn' : ''}">${last ? `${tr('Letztes Jahr versprochen', 'Promised last year')}: „${esc(OATHS[last.id].label(c))}“ – ${last.kept ? tr('gehalten', 'kept') : tr('nicht gehalten', 'not kept')}` : tr('Kein Versprechen vom letzten Jahr offen.', 'No promise open from last year.')}</p></div>
+         <div class="deal-row"><span>2. ${tr('Beitrag', 'Fee')}<small>${tr('derzeit', 'currently')} ${FEE_NAMES[fee]}</small></span>${segmented('fee', [-1, 0, 1].map((v) => [`fee:${v}`, v < 0 ? tr('senken', 'cut') : v > 0 ? tr('erhöhen', 'raise') : tr('lassen', 'keep')]), `fee:${d.fee}`, { action: 'deskAgenda' })}</div>
+         <div class="deal-row wide"><span>3. ${tr('Was versprichst du für diese Saison?', 'What do you promise for this season?')}<small>${tr('Nächstes Jahr wird nachgefragt.', 'They will ask about it next year.')}</small></span><div class="asks">${oathsFor(c).map((id) => choice(esc(OATHS[id].label(c)), '', 'deskAgenda', `oath:${id}`, { pressed: d.oath === id })).join('')}</div></div>
+         <p>4. ${tr('Ämter', 'Offices')}</p>${offices}
++        ${this.planAgenda(d)}
+       </div>
+       <p>${lean}</p>
+       <div class="actions">${button(tr('Abstimmen lassen', 'Call the vote'), { kind: 'primary', action: 'deskVote', 'data-testid': 'assembly-vote' })}</div></section>`;
+@@ -150,6 +161,7 @@ export const deskScreens = {
+ 
+   deskAction(action, value) {
+     const c = this.career;
++    this.lend = action === 'deskTeam' && this.lend !== Number(value) ? Number(value) : null;
+     if (action === 'deskPick') settle(c, ...value.split(':').map(Number));
+     else if (action === 'deskPot') {
+       const [id, v] = value.split(':');
+@@ -159,11 +171,11 @@ export const deskScreens = {
+     else if (action === 'deskSeat') seat(c, value);
+     else if (action === 'deskAgenda') {
+       const [k, v] = value.split(':');
+-      const d = (this.agenda ??= { fee: 0, oath: null, vize: null, jugend: null });
+-      d[k] = k === 'fee' ? Number(v) : d[k] === v ? null : v;
++      const d = (this.agenda ??= { fee: 0, oath: null, vize: null, jugend: null, plan: null, years: '3' });
++      d[k] = k === 'fee' ? Number(v) : k !== 'years' && d[k] === v ? null : v;
+     } else if (action === 'deskVote') {
+       holdAssembly(c, this.agenda ?? {});
+       this.agenda = null;
+-    }
++    } else if (!this.expertAction(action, value)) this.councilAction(action, value);
+   },
+ };
+diff --git a/src/ui/clubhouse/experts.js b/src/ui/clubhouse/experts.js
+new file mode 100644
+index 0000000..fdd296e
+--- /dev/null
++++ b/src/ui/clubhouse/experts.js
+@@ -0,0 +1,75 @@
++// Zukunftsplan (career/futureplan.js) und Beraterteam (career/experts.js) des Präsidenten, ROADMAP 86 d und e.
++// Methoden des Vereinsheims (this = Clubhouse), Aktionen laufen über deskAction (clubhouse/desk.js).
++import { tr } from '../../core/i18n.js';
++import { AREAS } from '../../career/deskmatters.js';
++import { deskOn } from '../../career/desk.js';
++import { advise, appointExpert, candidateFor, delegate, dismissExpert, EXPERTS, experts, fee, freeSeat, restOf, seats } from '../../career/experts.js';
++import { PLAN, planNeed, planOf, planYear, VISIONS } from '../../career/futureplan.js';
++import { button, esc, segmented } from '../ds.js';
++import { euro } from './shared.js';
++
++const pick = (label, note, value, pressed) => `<button type="button" class="pick" aria-pressed="${pressed}" data-action="deskAgenda" data-value="${value}">${label}<small>${note}</small></button>`;
++
++export const expertScreens = {
++  // Tagesordnungspunkt der Mitgliederversammlung.
++  planAgenda(d) {
++    const c = this.career;
++    if (!deskOn(c, 'plan')) return '';
++    const p = planOf(c);
++    if (p) return `<div class="deal-row wide"><span>5. ${tr('Zukunftsplan', 'Plan for the future')}</span><p>${tr(`„${VISIONS[p.id].name}“, Jahr ${planYear(c)} von ${p.years}. Der Plan läuft weiter.`, `"${VISIONS[p.id].name}", year ${planYear(c)} of ${p.years}. The plan continues.`)}</p></div>`;
++    return `<div class="deal-row wide"><span>5. ${tr('Zukunftsplan', 'Plan for the future')}<small>${tr('Ein Leitbild für mehrere Jahre. Jede Saison ist eine Etappe.', 'A mission for several years. Each season is a stage.')}</small></span>
++      <div class="asks">${Object.entries(VISIONS).map(([id, v]) => pick(v.name, `${v.goal(c)}<br>${v.note}`, `plan:${id}`, d.plan === id)).join('')}</div></div>
++      ${d.plan ? `<div class="deal-row"><span>${tr('Laufzeit', 'Duration')}<small>${tr(`${planNeed(Number(d.years))} von ${d.years} Etappen müssen gelingen`, `${planNeed(Number(d.years))} of ${d.years} stages must succeed`)}</small></span>${segmented('years', PLAN.years.map((y) => [`years:${y}`, `${y} ${tr('Jahre', 'years')}`]), `years:${d.years}`, { action: 'deskAgenda' })}</div>` : ''}`;
++  },
++
++  planCard() {
++    const c = this.career;
++    const p = planOf(c);
++    if (!p) return '';
++    const v = VISIONS[p.id];
++    const marks = Array.from({ length: p.years }, (_, k) => `<i class="${p.steps[k] === undefined ? (k === p.steps.length ? 'now' : '') : p.steps[k] ? 'ok' : 'miss'}"></i>`).join('');
++    const done = p.steps.filter(Boolean).length;
++    return `<section class="hire desk" data-testid="plan"><h4>${tr('Zukunftsplan', 'Plan for the future')} <span class="desk-time">${tr(`Jahr ${planYear(c)} von ${p.years}`, `Year ${planYear(c)} of ${p.years}`)}</span></h4>
++      <p><b>${v.name}</b>: ${v.goal(c)}.</p><p class="plan-steps" role="img" aria-label="${tr(`${done} von ${p.years} Etappen geschafft`, `${done} of ${p.years} stages completed`)}">${marks}</p>
++      <p class="t-2">${tr(`${done} geschafft, ${planNeed(p.years)} werden gebraucht.`, `${done} completed, ${planNeed(p.years)} needed.`)} ${v.note}.</p></section>`;
++  },
++
++  expertCard() {
++    const c = this.career;
++    if (!deskOn(c, 'experts')) return '';
++    const team = experts(c);
++    const cost = fee(c);
++    const rows = Object.entries(EXPERTS).map(([id, e]) => {
++      const x = team[id];
++      const rest = restOf(c, id);
++      const note = x ? (rest ? tr(`kann in ${rest} ${rest === 1 ? 'Woche' : 'Wochen'} wieder etwas übernehmen`, `can take something on again in ${rest} ${rest === 1 ? 'week' : 'weeks'}`) : tr('kann ein Anliegen übernehmen', 'can take on a matter')) : `${tr('Gebiet', 'Area')}: ${AREAS[e.area]}`;
++      return `<div class="deal-row"><span>${e.name}: <b>${esc(x?.name ?? candidateFor(c, id))}</b><small>${note}</small></span>${button(x ? tr('Verabschieden', 'Let go') : tr('Berufen', 'Appoint'), { action: 'deskExpert', value: id, disabled: !x && !freeSeat(c) })}</div>`;
++    }).join('');
++    return `<section class="hire desk" data-testid="experts"><h4>${tr('Beraterteam', 'Advisers')} <span class="desk-time">${Object.keys(team).length} ${tr('von', 'of')} ${seats(c)}</span></h4>
++      <p class="t-2">${tr('Sie zeigen dir, was bei einem Anliegen herauskommen kann, und übernehmen ab und zu eins.', 'They show you what may come of a matter and take one on now and then.')} ${cost ? tr(`Honorar: ${euro(cost)} je Kopf und Woche.`, `Fee: ${euro(cost)} per person and week.`) : tr('Alle arbeiten ehrenamtlich.', 'They are all volunteers.')}</p><div class="deal">${rows}</div></section>`;
++  },
++
++  // Zeile über den Antworten eines Anliegens: Gutachten holen, abgeben.
++  expertRow(id, it, i, lend, left) {
++    const c = this.career;
++    const name = experts(c)[id].name;
++    return `<div class="actions">${it.advice ? '' : button(tr(`${esc(name)} fragen`, `Ask ${esc(name)}`), { action: 'deskAdvice', value: i })}${restOf(c, id) || !left ? '' : button(tr('An das Team abgeben', 'Hand to the team'), { action: 'deskTeam', value: i, pressed: lend })}</div>${lend ? `<p class="t-2">${tr(`${esc(name)} kümmert sich darum, dein Abend bleibt frei. Was soll geschehen?`, `${esc(name)} will see to it and your evening stays free. What should be done?`)}</p>` : ''}`;
++  },
++  // Gutachten zu einer Antwort: „6 von 10: Kasse −20 €, Nachbarn freundlicher“.
++  adviceText(it, k) {
++    const a = it.advice?.[k];
++    if (!a) return '';
++    const text = (x) => x.chips.map((e) => esc(e.text)).join(', ') || tr('keine Folgen', 'no consequences');
++    return a.map((x) => (a.length > 1 ? `${tr(`${x.p} von 10`, `${x.p} in 10`)}: ${text(x)}` : text(x))).join('<br>');
++  },
++
++  // Liefert true, wenn die Aktion hierher gehört.
++  expertAction(action, value) {
++    const c = this.career;
++    if (action === 'deskExpert') experts(c)[value] ? dismissExpert(c, value) : appointExpert(c, value);
++    else if (action === 'deskAdvice') advise(c, Number(value));
++    else if (action === 'deskLend') delegate(c, ...value.split(':').map(Number));
++    else return action === 'deskTeam';
++    return true;
++  },
++};
+diff --git a/tests/termine.test.js b/tests/termine.test.js
+new file mode 100644
+index 0000000..ac6c7de
+--- /dev/null
++++ b/tests/termine.test.js
+@@ -0,0 +1,351 @@
++import { afterAll, beforeAll, describe, expect, it } from 'vitest';
++import { createCareer, currentFixtures, finishRound, humanClub, humanFixture, migrateCareer, nextSeason, playerOf, seasonOver, table } from '../src/career/career.js';
++import { assembly, holdAssembly, mood } from '../src/career/assembly.js';
++import { bigHomeGame, CIRCLES, COUNCIL, councilEvery, councilIn, councils, councilTrust, dueCouncils, GUARD, guardOf, holdCouncil, holdGuard, holdSearch, motionsOf, searchOf, setEvery } from '../src/career/councils.js';
++import { DESK, desk, eveningsLeft, growthOf, optionsOf, settle } from '../src/career/desk.js';
++import { MATTERS, price } from '../src/career/deskmatters.js';
++import { advise, appointExpert, delegate, dismissExpert, EXPERT, EXPERTS, experts, fee, freeSeat, restOf, seats } from '../src/career/experts.js';
++import { PLAN, planNeed, planOf, planVote, startPlan, VISIONS } from '../src/career/futureplan.js';
++import { appointCoach, coachApplicants } from '../src/career/president.js';
++import { board } from '../src/career/pressure.js';
++import { createRng } from '../src/core/rng.js';
++import { Clubhouse } from '../src/ui/Clubhouse.js';
++
++// Termine des Präsidenten (ROADMAP 86). Die Schalter stehen nur in diesen Tests an, solange sie im Spiel aus sind.
++const PARTS = ['council', 'safety', 'plan', 'experts'];
++function president(seed = 41, level = 1) {
++  const c = createCareer({ seed, coach: { first: 'Erika', last: 'Test', age: 47, relation: 'single', profession: 'Koch', style: 'libero', children: [], mode: 'president' } });
++  c.level = level;
++  c.cash = 200 * price(c, 1);
++  if (!c.hired) expect(appointCoach(c, coachApplicants(c)[0]).ok).toBe(true);
++  return c;
++}
++// Spieltag ohne Simulation: eigene Spiele mit festem Ergebnis, alles andere unentschieden.
++function playRound(c, own = [2, 0]) {
++  const me = humanClub(c).id;
++  for (const f of currentFixtures(c)) {
++    const home = f.home === me;
++    f.result = home || f.away === me ? { home: home ? own[0] : own[1], away: home ? own[1] : own[0], goals: [] } : { home: 1, away: 1, goals: [] };
++  }
++  finishRound(c);
++}
++const until = (c, ok, own) => {
++  while (!ok(c) && !seasonOver(c)) playRound(c, own);
++  expect(ok(c)).toBeTruthy();
++  return c;
++};
++const house = (c) => {
++  const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++  h.career = c;
++  return h;
++};
++const clean = (html) => expect(html).not.toMatch(/undefined|NaN|\[object|null/);
++
++describe('Schalter aus', () => {
++  it('kein Zustand, keine Bildschirme, dieselbe Karriere wie ohne die neuen Teile', () => {
++    const was = PARTS.map((p) => DESK[p]);
++    for (const p of PARTS) DESK[p] = false;
++    const c = president();
++    holdAssembly(c, { oath: 'kasse', plan: 'jugend', years: 3 });
++    playRound(c);
++    playRound(c);
++    expect(c.councils).toBeUndefined();
++    expect(c.plan).toBeUndefined();
++    expect(c.experts).toBeUndefined();
++    const h = house(c);
++    expect(h.councilCards() + h.planCard() + h.expertCard() + h.planAgenda({ plan: null, years: '3' })).toBe('');
++    expect(h.councilCount()).toBe(0);
++    PARTS.forEach((p, k) => (DESK[p] = was[k]));
++  });
++});
++
++describe('Termine des Präsidenten', () => {
++  let was;
++  beforeAll(() => {
++    was = PARTS.map((p) => DESK[p]);
++    for (const p of PARTS) DESK[p] = true;
++  });
++  afterAll(() => PARTS.forEach((p, k) => (DESK[p] = was[k])));
++
++  describe('Feste Runden', () => {
++    it('kommen nach Plan, höchstens zwei je Woche, und nur für Präsidenten', () => {
++      const c = president(7);
++      const seen = [];
++      while (!seasonOver(c)) {
++        const due = dueCouncils(c);
++        expect(due.length).toBeLessThanOrEqual(COUNCIL.perWeek);
++        seen.push(...due.map((id) => `${id}:${c.round}`));
++        playRound(c);
++      }
++      expect(seen).toContain(`stab:${COUNCIL.start.stab}`);
++      expect(seen).toContain(`stab:${COUNCIL.start.stab + COUNCIL.steps[1]}`);
++      const t = createCareer({ seed: 7, coach: { first: 'Uwe', last: 'Test', age: 47, relation: 'single', profession: 'Koch', style: 'libero', children: [], mode: 'coachOnly' } });
++      for (let k = 0; k < 4; k++) playRound(t);
++      expect(t.councils).toBeUndefined();
++    });
++
++    it('ein Beschluss kostet einen Abend und Geld, sein Ziel wird beim nächsten Mal geprüft', () => {
++      for (const win of [true, false]) {
++        const c = until(president(8), (k) => dueCouncils(k).includes('stab'));
++        const left = eveningsLeft(c);
++        const goal = motionsOf(c, 'stab').find((m) => m.id === 'punkte').goal;
++        expect(goal).toMatch(/^\d+ Punkte aus \d+ Spielen$/);
++        expect(holdCouncil(c, 'stab', 'punkte').motion).toBe('punkte');
++        expect(eveningsLeft(c)).toBe(left - 1);
++        expect(dueCouncils(c)).not.toContain('stab');
++        expect(holdCouncil(c, 'stab', 'material')).toBe(null); // diese Woche schon getagt
++        const base = councils(c).open.stab.base;
++        until(c, (k) => dueCouncils(k).includes('stab'), win ? [2, 0] : [0, 1]);
++        const trust = councilTrust(c, 'stab');
++        const cash = c.cash;
++        const cost = motionsOf(c, 'stab').find((m) => m.id === 'material').cost;
++        const e = holdCouncil(c, 'stab', 'material');
++        expect(table(c).find((r) => r.club.human).pts >= base).toBe(win);
++        expect(e.lines[0]).toMatch(win ? /mal gehalten/i : /nicht gehalten/);
++        expect(councilTrust(c, 'stab') > trust).toBe(win);
++        expect(cash - c.cash).toBe(cost);
++      }
++    });
++
++    it('wer fehlt, für den entscheiden die anderen, und das Verhältnis leidet', () => {
++      const c = until(president(9), (k) => dueCouncils(k).includes('stadt'));
++      until(c, () => councils(c).log.stadt);
++      expect(councils(c).log.stadt).toMatchObject({ away: true });
++      expect(councilTrust(c, 'stadt')).toBeLessThan(COUNCIL.trust.start);
++      expect(c.week.chat.some((m) => /Ohne dich beschlossen/.test(m.text))).toBe(true);
++    });
++
++    it('wie oft: „nie“ schafft die Runde ab, „oft“ holt sie früher zurück', () => {
++      const c = president(10);
++      expect(setEvery(c, 'stab', 0)).toBe(true);
++      expect(councilIn(c, 'stab')).toBe(null);
++      for (let k = 0; k < 4; k++) playRound(c);
++      expect(councils(c).log.stab).toBeUndefined();
++      expect(councilTrust(c, 'stab')).toBeLessThan(COUNCIL.trust.start);
++      expect(setEvery(c, 'stab', 3)).toBe(true);
++      expect(councilEvery(c, 'stab')).toBe(3);
++      expect(councilIn(c, 'stab')).toBeLessThanOrEqual(3);
++      expect(setEvery(c, 'stab', 4)).toBe(false);
++    });
++
++    it('der Suchauftrag bringt Namen für die gesuchte Position; der Trainer greift selbst zu', () => {
++      let found = 0, joined = 0;
++      for (let seed = 30; seed < 42; seed++) {
++        const c = until(president(seed), (k) => dueCouncils(k).includes('scouts'));
++        const squad = new Set(humanClub(c).squad);
++        expect(holdSearch(c, { pos: 'gk', effort: 1, by: seed % 2 ? 'coach' : 'me' })).toBeTruthy();
++        while (searchOf(c) && !seasonOver(c)) {
++          const n = searchOf(c).found;
++          playRound(c);
++          if ((c.councils.search?.found ?? 0) > n) {
++            const r = c.week.rumors.find((x) => /^Suchauftrag/.test(x.source) && playerOf(c, x.idx).position === 'gk');
++            expect(r).toBeTruthy();
++            found++;
++          }
++        }
++        if (seed % 2) joined += humanClub(c).squad.filter((i) => !squad.has(i) && playerOf(c, i).position === 'gk').length;
++      }
++      expect(found).toBeGreaterThan(12);
++      expect(joined).toBeGreaterThan(0);
++    });
++
++    it('alle Beschlüsse und Berichte laufen in allen Ligen', () => {
++      for (const level of [1, 4, 8, 9, 12]) {
++        for (const [id, d] of Object.entries(CIRCLES)) {
++          for (const mid of Object.keys(d.motions)) {
++            const c = president(50, 1);
++            c.level = level;
++            c.cash = 1e8;
++            if (!d.needs(c)) continue;
++            councils(c).due = [id];
++            for (const row of d.report(c)) for (const t of row) expect(t).not.toMatch(/undefined|NaN|\[object|null/);
++            if (!motionsOf(c, id).some((m) => m.id === mid)) continue;
++            const e = holdCouncil(c, id, mid);
++            for (const t of e.lines) expect(t.length).toBeGreaterThan(10);
++            for (const good of [true, false]) if (d.motions[mid].kept) (good ? d.motions[mid].good : d.motions[mid].bad)(c);
++            expect(Number.isFinite(c.cash) && Number.isFinite(c.hired.happy), `${id} ${mid}`).toBe(true);
++          }
++        }
++      }
++    });
++  });
++
++  describe('Sicherheitsrunde', () => {
++    it('nur vor großen Heimspielen ab der Bezirksliga; Vorbereitung senkt das Risiko', () => {
++      const fines = { ordner: 0, keine: 0 };
++      const start = president(60, 1);
++      start.level = 10;
++      start.cash = 1e9;
++      while (humanFixture(start).home !== humanClub(start).id) playRound(start, [1, 1]);
++      const save = JSON.stringify(start);
++      for (let seed = 1; seed <= 60; seed++) {
++        for (const pick of ['ordner', 'keine']) {
++          const c = JSON.parse(save);
++          c.seed = seed;
++          councils(c).guard = { season: c.season, round: c.round, pick: null, text: null };
++          if (pick === 'ordner') expect(holdGuard(c, 'ordner')).toBe(true);
++          expect(holdGuard(c, 'nichts')).toBe(false);
++          playRound(c, [1, 1]);
++          const { text } = c.councils.guard;
++          expect(text.length).toBeGreaterThan(20);
++          fines[pick] += /Ärger|Pyrotechnik/.test(text) ? 1 : 0;
++        }
++      }
++      expect(fines.keine).toBeGreaterThan(fines.ordner);
++      expect(fines.ordner / 60).toBeLessThan(COUNCIL.guard.risk);
++      const low = president(61);
++      expect(bigHomeGame(low)).toBe(false);
++      for (const g of Object.values(GUARD)) expect(g.risk).toBeLessThan(1);
++    });
++    it('ersetzt das alte Einzelanliegen „Sicherheitsgespräch“', () => {
++      const c = president(62);
++      expect(MATTERS.sicherheit.needs(c)).toBe(null);
++      DESK.safety = false;
++      expect(MATTERS.sicherheit.needs(c)).toEqual({});
++      DESK.safety = true;
++    });
++  });
++
++  describe('Zukunftsplan', () => {
++    it('wird in der Versammlung beschlossen und Etappe für Etappe abgerechnet', () => {
++      for (const good of [true, false]) {
++        const c = president(70);
++        const r = holdAssembly(c, { plan: 'kasse', years: '3' });
++        expect(r.lines.some((l) => /Zukunftsplan/.test(l))).toBe(true);
++        expect(planOf(c)).toMatchObject({ id: 'kasse', years: 3, steps: [] });
++        expect(startPlan(c, 'jugend', 3)).toBe(null); // einer reicht
++        for (let y = 1; y <= 3; y++) {
++          while (!seasonOver(c)) playRound(c);
++          c.plan.base = good ? -1e12 : 1e12;
++          if (!c.hired) appointCoach(c, coachApplicants(c)[0]);
++          nextSeason(c);
++          expect(c.plan.steps).toHaveLength(y);
++          expect(c.plan.steps.at(-1)).toBe(good);
++          expect(planVote(c)).toBe(good ? PLAN.vote : -PLAN.vote);
++        }
++        expect(c.plan.over).toBe(good);
++        expect(planOf(c)).toBe(null); // danach ist Platz für einen neuen
++      }
++    });
++    it('der Schwerpunkt wirkt auf die Entwicklung, jede Etappe lässt sich prüfen', () => {
++      const c = president(71);
++      startPlan(c, 'jugend', 5);
++      desk(c).items = [];
++      const n = c.fixtures.length;
++      const youth = desk(c).growth.youth;
++      playRound(c);
++      expect(desk(c).growth.youth - youth).toBeCloseTo(VISIONS.jugend.focus.youth / n, 10);
++      expect(growthOf(c, 'youth')).toBeGreaterThan(1);
++      for (const v of Object.values(VISIONS)) {
++        expect(typeof v.goal(c)).toBe('string');
++        expect(typeof v.kept(c, v.base(c), { pos: 3, promoted: false })).toBe('boolean');
++        v.bonus?.(c);
++      }
++      expect(planNeed(3)).toBe(2);
++      expect(planNeed(5)).toBe(3);
++      expect(mood(c)).toBe(mood(c, 0));
++    });
++  });
++
++  describe('Beraterteam', () => {
++    it('Plätze nach Liga, ehrenamtlich unten, Honorar oben', () => {
++      const c = president(80);
++      expect(seats(c)).toBe(2);
++      expect(appointExpert(c, 'recht') && appointExpert(c, 'bau')).toBe(true);
++      expect(freeSeat(c)).toBe(false);
++      expect(appointExpert(c, 'presse')).toBe(false);
++      expect(fee(c)).toBe(0);
++      expect(dismissExpert(c, 'bau')).toBe(true);
++      expect(freeSeat(c)).toBe(true);
++      c.level = 10;
++      expect(seats(c)).toBe(4);
++      expect(fee(c)).toBe(price(c, EXPERT.week));
++    });
++
++    it('ein Gutachten zeigt jeden möglichen Ausgang, ohne etwas zu verändern', () => {
++      for (const [id, m] of Object.entries(MATTERS)) {
++        const c = president(81, 1);
++        c.level = m.from ?? 1;
++        const ctx = m.needs(c, createRng(5)) ?? {};
++        const who = Object.keys(EXPERTS).find((k) => EXPERTS[k].area === m.area);
++        appointExpert(c, who);
++        desk(c).items = [{ id, ctx, choice: null, text: null }];
++        const before = JSON.stringify(c);
++        const a = advise(c, 0);
++        delete desk(c).items[0].advice;
++        expect(JSON.stringify(c), id).toBe(before);
++        expect(a).toHaveLength(m.options.length);
++        for (const list of a) expect(list.reduce((s, x) => s + x.p, 0), id).toBe(10);
++        m.options.forEach((o, k) => expect(a[k], id).toHaveLength(o.run.odds?.length ?? 1));
++      }
++    });
++
++    it('übernimmt ein Anliegen ohne Abend, danach ist Pause', () => {
++      const c = president(82);
++      appointExpert(c, 'bau');
++      desk(c).items = [{ id: 'maeher', ctx: {}, choice: null, text: null }, { id: 'eltern', ctx: {}, choice: null, text: null }];
++      desk(c).spent = DESK.evenings;
++      expect(delegate(c, 0, 0)).toBe(null); // gerade erst berufen
++      experts(c).bau.used -= EXPERT.rest;
++      expect(restOf(c, 'bau')).toBe(0);
++      expect(delegate(c, 1, 0)).toBe(null); // nicht sein Gebiet
++      expect(settle(c, 0, 0)).toBe(null); // kein Abend frei
++      expect(delegate(c, 0, 0)).toBeTruthy();
++      expect(eveningsLeft(c)).toBe(0);
++      expect(restOf(c, 'bau')).toBe(EXPERT.rest);
++    });
++  });
++
++  it('Bildschirme und Knöpfe: Runde, Suche, Plan und Team lassen sich bedienen', () => {
++    const c = president(90);
++    const h = house(c);
++    clean(h.deskBlock());
++    h.deskAction('deskAgenda', 'plan:dorf');
++    expect(h.assemblyCard()).toContain('years:5');
++    h.deskAction('deskAgenda', 'years:5');
++    h.deskAction('deskVote', '');
++    expect(planOf(c)).toMatchObject({ id: 'dorf', years: 5 });
++    expect(h.planCard()).toContain('Ein Verein für alle');
++    h.deskAction('deskExpert', 'recht');
++    expect(h.expertCard()).toContain('Verabschieden');
++    until(c, (k) => dueCouncils(k).includes('scouts'));
++    expect(h.councilCount()).toBeGreaterThan(0);
++    clean(h.councilCards());
++    h.deskAction('deskSearch', 'pos:gk');
++    h.deskAction('deskSearch', 'effort:0');
++    h.deskAction('deskSearch', 'go');
++    expect(searchOf(c)).toMatchObject({ pos: 'gk', effort: 0 });
++    clean(h.deskBlock());
++    h.deskAction('deskEvery', 'stab:3');
++    expect(councilEvery(c, 'stab')).toBe(3);
++    // Gutachten und Übernahme über die Oberfläche
++    experts(c).recht.used -= 10;
++    const area = Object.keys(MATTERS).find((id) => MATTERS[id].area === 'verband' && MATTERS[id].options.some((o) => o.run.odds));
++    desk(c).items = [{ id: area, ctx: {}, choice: null, text: null }];
++    desk(c).spent = 0;
++    h.deskAction('deskAdvice', '0');
++    expect(h.deskItems()).toMatch(/\d von 10: /);
++    h.deskAction('deskTeam', '0');
++    expect(h.deskItems()).toContain('deskLend');
++    const free = optionsOf(c, desk(c).items[0]).find((o) => !o.off);
++    h.deskAction('deskLend', `0:${free.i}`);
++    expect(desk(c).items[0].choice).toBe(free.i);
++    expect(eveningsLeft(c)).toBe(DESK.evenings);
++    clean(h.deskBlock());
++  });
++
++  it('übersteht Speichern und Laden, neue Saison beginnt mit frischem Kalender', () => {
++    const c = president(91);
++    holdAssembly(c, { plan: 'jugend', years: 3 });
++    for (let k = 0; k < 4; k++) playRound(c);
++    const load = migrateCareer(JSON.parse(JSON.stringify(c))) ?? JSON.parse(JSON.stringify(c));
++    expect(load.councils).toEqual(c.councils);
++    while (!seasonOver(c)) playRound(c);
++    expect(Object.keys(councils(c).open)).toHaveLength(0);
++    if (!c.hired) appointCoach(c, coachApplicants(c)[0]);
++    nextSeason(c);
++    expect(councils(c).next).toEqual(COUNCIL.start);
++    expect(assembly(c).held).not.toBe(c.season);
++    expect(Number.isFinite(board(c).trust)).toBe(true);
++  });
++});
+-- 
+2.43.0
+
