@@ -7,7 +7,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
 
 | Nr. | Was | Warum |
 |---|---|---|
-| 1 | Entscheid zu den Punkten 63 (neue Spielweisen), 66, 67, 68 und 75 | gebaut, ausgeschaltet |
+| 1 | Entscheid zu den Punkten 63 (neue Spielweisen), 66 und 68 | gebaut, ausgeschaltet |
 | 2 | Entscheid zu den Lebenswegen (Punkt 79) | gebaut, ausgeschaltet, Texte warten auf Freigabe |
 | 3 | Test auf einem echten Android-Gerät (Punkt 15), dabei Akku und Wärme (Rest von 72) | kann nur der Nutzer, hier gibt es kein Gerät |
 | 4 | Fester Schlüssel für die App | ohne ihn muss man vor jedem Update deinstallieren und verliert die Karriere auf dem Gerät |
