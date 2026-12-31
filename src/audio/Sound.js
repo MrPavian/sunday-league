@@ -12,8 +12,8 @@ export const LEVEL_KINDS = ['fx', 'music', 'speech'];
 import { crowdMood, nearMiss } from '../render/mood.js';
 import { MOTION } from '../render/player/motion.js';
 import { STRIKE } from '../render/player/strike.js';
-import { placeSound, PLACE, syllables, VOICE } from './place.js';
-import { createVoices, voiceOf, VOICES } from './voices.js';
+import { placeSound, PLACE } from './place.js';
+import { createVoices, VOICES } from './voices.js';
 
 export class Sound {
   constructor() {
@@ -399,42 +399,11 @@ export class Sound {
 
   // --- Stimmen und Zuschauer ------------------------------------------------------
 
-  // Zuruf eines Spielers (render/calls.js): aufgenommen (voices.js) oder Männerstimme aus Sägezahn und drei Formanten, je Silbe die Selbstlaute des
-  // Worts (place.js VOICE). voice 0…1: Stimmlage.
-  call({ text, player, voice = 0.5, line }) {
-    if (!this.ctx || this.silent()) return;
-    const at = placeSound(player.pos, this.ear ?? { x: 0, z: 0, half: PLACE.ref });
-    if (VOICES.on) return this.shout(voiceOf(player), line, at);
-    const d = this.out(at), all = syllables(text);
-    let t = this.ctx.currentTime;
-    all.forEach(([from, to], i) => {
-      const last = i === all.length - 1, dur = last ? VOICE.last : VOICE.syllable, f0 = VOICE.f0 + (voice - 0.5) * VOICE.spread;
-      const o = this.ctx.createOscillator();
-      o.type = 'sawtooth';
-      o.frequency.setValueAtTime(f0 * 0.92, t);
-      o.frequency.linearRampToValueAtTime(f0, t + dur * 0.25);
-      if (last) o.frequency.linearRampToValueAtTime(f0 * 0.85, t + dur);
-      from.forEach((f, k) => {
-        const b = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
-        b.type = 'bandpass';
-        b.Q.value = VOICE.q[k];
-        b.frequency.setValueAtTime(f, t);
-        b.frequency.linearRampToValueAtTime(to[k], t + dur);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(VOICE.level[k], t + 0.03);
-        g.gain.setValueAtTime(VOICE.level[k], t + dur * 0.55); // Rufen hält den Ton, statt gleich abzuklingen
-        g.gain.linearRampToValueAtTime(0.0001, t + dur);
-        o.connect(b).connect(g).connect(d);
-      });
-      this.noise('highpass', 3000, 0.7, 0.05, VOICE.breath, d, t);
-      o.start(t);
-      o.stop(t + dur + 0.02);
-      t += dur * 0.9;
-    });
-  }
-
-  async shout(voice, line, at) {
-    const t = this.ctx.currentTime, buffer = await (this.voices ??= createVoices(this.ctx)).clip(voice, line);
+  // Zuruf eines Spielers (render/calls.js), aufgenommen (voices.js). Fehlt die Aufnahme, bleibt die Sprechblase.
+  async call({ player, line }) {
+    if (!VOICES.on || !this.ctx || this.silent()) return;
+    const at = placeSound(player.pos, this.ear ?? { x: 0, z: 0, half: PLACE.ref }), t = this.ctx.currentTime;
+    const buffer = await (this.voices ??= createVoices(this.ctx)).clip(player, line);
     if (!buffer || this.silent() || this.ctx.currentTime - t > VOICES.late) return;
     const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
     src.buffer = buffer;

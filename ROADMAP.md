@@ -897,7 +897,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ohne den Zufall des Spiels, Simulation bitgleich.
     🟡 **Teil 2, 2026-12-20** (sim/commentary.js, Schalter `VOICES`): Zuschauer und Bank nach Toren (ab Minute 80 immer), der
     Kapitän der Mannschaft mit dem Gegentor, Stöhnen nach Pfosten/Latte, Wetter beim Anpfiff (Regen, Schnee, Nebel, Frost, Laub).
-    🟡 **Teil 3, 2026-12-31** (sim/touchline.js `MOMENTS`, drei Schalter, **alle aus**, Nutzerentscheid offen): `hurt` – der Trainer sucht
+    ✅ **Teil 3, 2026-12-31** (sim/touchline.js `MOMENTS`, drei Schalter, eingeschaltet, Nutzer-OK 2026-12-31): `hurt` – der Trainer sucht
     den Ersatz für einen Verletzten selbst aus (erste Antwort = derselbe Mann wie die Automatik); `drinks` – Trinkpause bei Hitze, eine je
     Halbzeit, um die 30. und die 75. Minute (Empfehlung der Medizinischen Kommission des DFB, spätestens ab 30 °C); `clock` – in Führung
     kurz vor Schluss Zeit von der Uhr nehmen (Ball halten, Tempo raus), dazu trödelt im Ticker, wer knapp führt. Die Spieluhr steht bei
@@ -1269,7 +1269,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
           Zaun nie an. Der gezeigte Ball fliegt jetzt weiter, bleibt im Zaun hängen, fällt herunter und kommt außen am Tor vorbei zurück; höher als der
           Zaun: im Bogen darüber. Nur Darstellung, die Simulation bleibt bitgleich. Gemessen (je 6 Spiele): 6 (Großfeld) bis 20 (Sportplatz) Bälle je Spiel
           gehen in den Zaun, fast keiner darüber. Offen: Klang des Zauns.
-          **An der Seitenlinie** gebaut 2026-12-31, Schalter `OUTSIDE` in render/outfly.js aus, wartet auf den Nutzer: Beim Einwurf rollt oder fliegt der Ball
+          **An der Seitenlinie** eingeschaltet 2026-12-31 (Nutzer-OK, Schalter `OUTSIDE` in render/outfly.js): Beim Einwurf rollt oder fliegt der Ball
           bis zur Bande, zum Geländer oder zur Bank, prallt ab und kommt zum Einwerfer zurück; auf freier Wiese rollt er im hohen Gras aus. Gemessen:
           5 bis 11 Bälle je Spiel, fast alle flach; keine Sprünge, am Ende liegt er vor dem Einwerfer.
        2. ✅ **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
@@ -1459,11 +1459,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        (tief, kräftig, jung, hektisch, meckernd, ruhig, zwei Spielerinnen …) und vier Sprechern (älterer Herr, Stimmungsmacher, seriös, Sprecherin): Grundton
        138 bis 343 Hz. Passend zu Alter und Typ des Spielers, Sprecher je Verein und Liga.
     Hörprobe vom 2026-12-28 (acht Zurufe, fünf Durchsagen): Nutzer „Stimmen sind so besser“.
-    🟡 **Teil b, 2026-12-31** (`src/audio/voices.js` `VOICES`, aus; `scripts/stimmen`, `tests/rufstimmen.test.js`): alle 18 Zurufe in sieben Männerstimmen,
-    deutsch und englisch (290 und 260 KB, geladen zum Spiel, entpackt wird nur der gebrauchte Ruf: 6 bis 17 ms). Stimme nach Eigenschaft, Alter und Größe,
-    im Mittel so laut wie die künstliche. Im Browser geprüft (Park deutsch, Großfeld englisch). Hinweis „KI-erzeugt“ in den Einstellungen, Lizenzen in der
-    Readme. Offen: Nutzerentscheid nach der Hörprobe; englische Stimmen liegen hoch (Grundton Mitte 319 Hz, deutsch 218 Hz, gerufen echt 259 Hz);
-    danach die künstliche Rufstimme aus `Sound.js` und `place.js` entfernen. Teil c (Stadionsprecher) folgt.
+    ✅ **Teil b, 2026-12-31, eingeschaltet (Nutzer-OK)** (`src/audio/voices.js` `VOICES`; `scripts/stimmen`, `tests/rufstimmen.test.js`): alle 18 Zurufe
+    deutsch und englisch in je 14 Stimmen: sieben Männerstimmen in zwei Lagen, die zweite Lage auf Nutzerwunsch dazu. Gemessener Grundton („normal“):
+    deutsch 222 und 242 Hz, englisch 255 und 319 Hz (gerufen echt 259 Hz, Raitio u. a. 2013). 590 und 540 KB, geladen zum Spiel, entpackt wird nur der
+    gebrauchte Ruf. Stimme nach Eigenschaft, Alter und Größe. Hinweis „KI-erzeugt“ in den Einstellungen und in jeder Aufnahme, Lizenzen in der Readme.
+    Die künstliche Rufstimme ist ausgebaut. Teil c (Stadionsprecher) folgt.
 83. **Sponsoring als Verhandlung** (L, Nutzerwunsch 2026-12-30: „so ist es einfach nur Knöpfedrückerei“). Stand heute (`sponsors.js`,
     `sponsorwish.js`): Angebote nur vor dem ersten Spieltag; „Nachverhandeln“ ist ein einziger Würfelwurf, ein Wunsch ein einziger Klick.
     a. **Gespräch in Runden:** über Geld, Laufzeit, Bonus und Gegenleistung, die Laune des Chefs ist zu sehen; seine Eigenart (treu, ehrgeizig,

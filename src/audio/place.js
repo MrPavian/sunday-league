@@ -18,14 +18,3 @@ export function placeSound(pos, ear) {
     hz: P.hz / (1 + P.dull * far),
   };
 }
-
-// Rufstimme. f0 – Grundton gerufener Männerstimmen 259 Hz (Raitio u. a. 2013, Tab. 1; normal 102). Selbstlaute: Formanten in Hz nach Peterson und
-// Barney 1952 (Männer); ö nach „bird“, ü wie i (Näherung). Der Rest sind Spielwerte: spread – Unterschied zwischen den Spielern (Hz), Dauer je Silbe (s),
-// q und level je Formant, breath – Anlaut.
-export const VOICE = { f0: 259, spread: 70, syllable: 0.17, last: 0.34, q: [5, 8, 9], level: [0.5, 0.32, 0.12], breath: 0.03 };
-const A = [730, 1090, 2440], E = [530, 1840, 2480], I = [270, 2290, 3010], O = [570, 840, 2410], U = [300, 870, 2240], OE = [490, 1350, 1690];
-const VOWEL = { a: A, e: E, i: I, o: O, u: U, y: I, ä: E, ö: OE, ü: I };
-const PAIR = { ei: [A, I], eu: [O, I], äu: [O, I] }; // gesprochen anders als geschrieben
-
-// Silben eines Zurufs: je Gruppe von Selbstlauten [Anfang, Ende] der Formanten, höchstens fünf.
-export const syllables = (text) => (text.toLowerCase().match(/[aeiouyäöü]+/g) ?? ['a']).slice(0, 5).map((v) => PAIR[v.slice(0, 2)] ?? [VOWEL[v[0]], VOWEL[v.at(-1)]]);

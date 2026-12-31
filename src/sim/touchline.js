@@ -39,7 +39,7 @@ export const RED_MOMENT = { on: true };
 //            Spieluhr steht bei Unterbrechungen (match.js), darum bringt Trödeln beim Einwurf hier nichts; dafür erzählt der Ticker
 //            davon (commentary.js). Echt brauchen führende Teams beim Einwurf rund 15 % länger als bei Gleichstand (Greve u. a. 2019, Gutachten
 //            zum Aufsatz, https://doi.org/10.1371/journal.pone.0224150).
-export const MOMENTS = { hurt: false, drinks: false, clock: false };
+export const MOMENTS = { hurt: true, drinks: true, clock: true };
 export const DRINKS = [30, 75];
 
 export function createTouchline(m, team) {

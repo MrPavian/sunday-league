@@ -16,6 +16,10 @@ VOICES = {
     'hektisch': (1.05, 0.28, 1.2, 'surprised'), 'meckernd': (0.97, 0.1, 1.05, 'annoyed'), 'ruhig': (0.9, 0.05, 0.92, 'warm'),
 }
 RANGE = 1.35
+# Zwei Lagen je Sprache, so gibt es 14 Stimmen (Nutzerwunsch 2026-12-31): so viel tiefer als die Grundstimme, die tiefere Lage zuerst. Ziel der
+# neuen Lage ist der echte Grundton gerufener Männerstimmen (259 Hz, Raitio u. a. 2013): deutsch angehoben um ln(259/218), englisch gesenkt um ln(319/259).
+# Nachgemessen („normal“): deutsch 222 und 242 Hz, englisch 255 und 319 Hz.
+LOWER = {'de': [0, -0.17], 'en': [0.21, 0]}
 # Rufen statt sprechen: Bass weg, Mitten nach vorn, stark verdichtet und leicht übersteuert, kurzer Rückwurf im Freien.
 SHOUT = 'highpass=f=220,equalizer=f=1400:t=q:w=1:g=5,equalizer=f=2800:t=q:w=1:g=6,acompressor=threshold=-24dB:ratio=6:attack=2:release=60:makeup=8,asoftclip=type=tanh,aecho=0.9:0.5:55|120:0.14|0.07'
 RMS, PEAK, SILENT = 0.16, 0.89, 0.012
@@ -32,12 +36,15 @@ def german(text, speed, shift, style):
         'speed': one(speed), 'pitch_shift': one(shift), 'pitch_range': one(RANGE), 'style': np.array([meta['styles'].index(style)], np.int64)})[0][0]
 
 raw = {}
-for v, (r, pitch, speed, style) in VOICES.items():
-    for i, t in enumerate(texts['de']): raw['de', v, i] = german(plain(t), speed / r, pitch - math.log(r), style)
-jobs = [{'text': plain(t), 'speed': speed / r, 'shift': pitch - math.log(r), 'range': RANGE, 'out': f'{work}/en_{v}_{i}.wav'} for v, (r, pitch, speed, _) in VOICES.items() for i, t in enumerate(texts['en'])]
+for k, low in enumerate(LOWER['de']):
+    for v, (r, pitch, speed, style) in VOICES.items():
+        for i, t in enumerate(texts['de']): raw['de', k, v, i] = german(plain(t), speed / r, pitch - math.log(r) - low, style)
+jobs = [{'text': plain(t), 'speed': speed / r, 'shift': pitch - math.log(r) - low, 'range': RANGE, 'out': f'{work}/en_{k}_{v}_{i}.wav'}
+        for k, low in enumerate(LOWER['en']) for v, (r, pitch, speed, _) in VOICES.items() for i, t in enumerate(texts['en'])]
 subprocess.run(['node', f'{here}/englisch.mjs', js_en, weights_en], input=json.dumps(jobs), text=True, check=True)
-for v in VOICES:
-    for i in range(len(texts['en'])): raw['en', v, i] = sf.read(f'{work}/en_{v}_{i}.wav', dtype='float32')[0]
+for k in range(len(LOWER['en'])):
+    for v in VOICES:
+        for i in range(len(texts['en'])): raw['en', k, v, i] = sf.read(f'{work}/en_{k}_{v}_{i}.wav', dtype='float32')[0]
 
 def finish(a, r, name):
     n = int(len(a) / r); a = np.interp(np.arange(n) * r, np.arange(len(a)), a).astype(np.float32)  # Klangfarbe durch Umtasten, Tonhöhe und Tempo sind oben gegengerechnet
@@ -48,15 +55,16 @@ def finish(a, r, name):
     a = a * min(RMS / math.sqrt(float(np.mean(a[np.abs(a) > SILENT] ** 2))), PEAK / float(np.abs(a).max()))
     a = a[:np.flatnonzero(np.abs(a) > SILENT)[-1] + 480]; a[-480:] *= np.linspace(1, 0, len(a[-480:]))
     sf.write(f'{work}/{name}.wav', a, sr)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{work}/{name}.wav', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libopus', '-b:a', '24k', '-ar', '48000', '-ac', '1', f'{work}/{name}.ogg'], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{work}/{name}.wav', '-metadata', 'comment=AI-generated voice', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libopus', '-b:a', '24k', '-ar', '48000', '-ac', '1', f'{work}/{name}.ogg'], check=True)
     return open(f'{work}/{name}.ogg', 'rb').read(), len(a) / sr
 
-index = {'voices': list(VOICES)}
+index = {'voices': list(VOICES), 'lines': len(texts['de'])}
 for lang in ('de', 'en'):
     data, sizes, seconds = b'', [], 0
-    for v, (r, *_) in VOICES.items():
-        for i in range(len(texts[lang])):
-            clip, s = finish(raw[lang, v, i], r, f'{lang}_{v}_{i}'); data += clip; sizes.append(len(clip)); seconds += s
+    for k in range(len(LOWER[lang])):
+        for v, (r, *_) in VOICES.items():
+            for i in range(len(texts[lang])):
+                clip, s = finish(raw[lang, k, v, i], r, f'{lang}_{k}_{v}_{i}_f'); data += clip; sizes.append(len(clip)); seconds += s
     open(f'{target}/zurufe-{lang}.ogg', 'wb').write(data); index[lang] = sizes
     print(lang, len(sizes), 'Rufe,', round(seconds, 1), 's,', round(len(data) / 1024), 'KB')
 json.dump(index, open(f'{target}/zurufe.json', 'w'))

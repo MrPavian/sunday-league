@@ -1,7 +1,8 @@
 # Zurufe der Spieler erzeugen
 
 Die Zurufe im Spiel (`src/audio/stimmen/`) sind **KI-erzeugte Stimmen**, keine Aufnahmen echter Personen. Die Texte stehen in
-`src/render/calls.js` (`LINES`), die sieben Stimmen in `erzeugen.py` (`VOICES`). Nach jeder Änderung an Text oder Stimme einmal neu erzeugen.
+`src/render/calls.js` (`LINES`), die sieben Stimmen in `erzeugen.py`
+(`VOICES`), jede in zwei Lagen (`LOWER`), also 14 je Sprache. Nach jeder Änderung an Text oder Stimme einmal neu erzeugen.
 Die Modelle bleiben draußen, ins Spiel kommen nur die fertigen Tondateien.
 
 | Sprache | Modell | Lizenz |

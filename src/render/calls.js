@@ -28,7 +28,7 @@ export function createCalls() {
     if (!p || since(lastAt) < CALLS.gap || since(said[kind] ?? -1e9) < CALLS.same) return;
     said[kind] = lastAt = n;
     const list = WORDS[kind], i = count++ % list.length;
-    now = { kind, player: p, text: list[i], line: FIRST[kind] + i, voice: ([...String(p.id)].reduce((s, c) => s + c.charCodeAt(0) * 7, 0) % 11) / 10, at: n };
+    now = { kind, player: p, text: list[i], line: FIRST[kind] + i, at: n };
   };
 
   return {

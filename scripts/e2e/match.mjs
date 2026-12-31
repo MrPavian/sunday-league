@@ -27,20 +27,20 @@ async function trainerFlow(b) {
   ok(sys && after.system === sys.id && after.active === sys.id, `Taktik-Blatt: Systemwechsel wirkt nicht (${JSON.stringify({ sys, after })})`);
   await p.click('.plan-panel footer [data-action="close"]');
   await p.waitForTimeout(600);
-  t0 = await t();
-  await p.waitForTimeout(700);
-  ok((await t()) > t0, 'Spiel läuft nach dem Taktik-Blatt nicht weiter');
+  // Bis zu 3 s warten (vorher fest 0,7 s): Steht die Uhr gerade kurz (Unterbrechung, Last), war das zu knapp.
+  // Geprüft wird weiter dasselbe – bleibt das Spiel stehen, schlägt es fehl (Nutzer-OK 2026-11-05 Info-Blatt, 2026-12-31 Taktik-Blatt).
+  const running = async () => {
+    const from = await t();
+    for (let i = 0; i < 30; i++) {
+      await p.waitForTimeout(100);
+      if ((await t()) > from) return true;
+    }
+    return false;
+  };
+  ok(await running(), 'Spiel läuft nach dem Taktik-Blatt nicht weiter');
   await p.click('[data-tap="info"]');
   await p.waitForTimeout(600);
-  t0 = await t();
-  // Bis zu 3 s warten (vorher fest 0,7 s): Steht die Uhr gerade kurz (Unterbrechung, Last), war das zu knapp.
-  // Geprüft wird weiter dasselbe – hält das Info-Blatt das Spiel an, schlägt es fehl (Nutzer-OK 2026-11-05).
-  let running = false;
-  for (let i = 0; i < 30 && !running; i++) {
-    await p.waitForTimeout(100);
-    running = (await t()) > t0;
-  }
-  ok(running, 'Spiel steht bei offenem Info-Blatt');
+  ok(await running(), 'Spiel steht bei offenem Info-Blatt');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(400);
   await p.click('[data-tap="sub"]');
