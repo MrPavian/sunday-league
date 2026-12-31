@@ -1,0 +1,84 @@
+From 7bb3137e156e9688f69fc5926edc84e35f622341 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 19:08:37 +0000
+Subject: [PATCH 150/151] Probe: Einzelaufgaben, Ersatzbank, eigener Platz,
+ Sohle und Trainingsbeteiligung eingeschaltet
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/benchsize.js     | 2 +-
+ src/career/turnout.js       | 2 +-
+ src/render/player/motion.js | 2 +-
+ src/render/venues/looks.js  | 2 +-
+ src/sim/tasks.js            | 2 +-
+ 5 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/career/benchsize.js b/src/career/benchsize.js
+index 8b209a4..9d72390 100644
+--- a/src/career/benchsize.js
++++ b/src/career/benchsize.js
+@@ -5,7 +5,7 @@
+ import { playerOf } from './career.js';
+ import { fitnessOf } from './fitness.js';
+ 
+-export const BENCH_LIMIT = { on: false, level: 10, size: 9 };
++export const BENCH_LIMIT = { on: true, level: 10, size: 9 };
+ export const benchLimited = (c) => BENCH_LIMIT.on && (c.level ?? 1) >= BENCH_LIMIT.level;
+ 
+ // Wer auf den Spielbericht kommt: ein Ersatztorwart, dann die Stärksten. Müde zählen etwas weniger, wie bei der Startelf (career.js buildLineup).
+diff --git a/src/career/turnout.js b/src/career/turnout.js
+index 6b67a7d..4f4e02b 100644
+--- a/src/career/turnout.js
++++ b/src/career/turnout.js
+@@ -13,7 +13,7 @@ import { absenceFactor } from './events.js';
+ import { isCoach, isPresident } from './personal.js';
+ import { plan } from './teamtraining.js';
+ 
+-export const TURNOUT = { on: false, more: 2, most: 0.85, grow: 0.5, span: [0.8, 1.2], least: 6, talk: { weeks: 4, less: 0.5, sulk: 0.25 } };
++export const TURNOUT = { on: true, more: 2, most: 0.85, grow: 0.5, span: [0.8, 1.2], least: 6, talk: { weeks: 4, less: 0.5, sulk: 0.25 } };
+ 
+ const rngFor = (c, idx, salt) => createRng((Math.imul(c.seed + idx * 7919, 263) + c.season * 577 + c.round * 131 + salt) >>> 0);
+ export const applies = (c) => TURNOUT.on && !fulltime(c);
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 9fd7d77..620f004 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -28,7 +28,7 @@
+ //   prelude – vor dem Anpfiff: Mannschaftskreis, Seitenwahl, dann laufen alle an ihre Plätze (render/prelude.js).
+ //   sole – Halle und harter Boden: Wer langsam ist und den Ball von vorn bekommt, stoppt ihn oft mit der Sohle (SOLE).
+ //   strike – Pass und Schuss aus dem Spiel: sichtbar ausholen, der Fuß trifft den Ball, der Ball springt nicht mehr (strike.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, room: true, press: true, keeper: true, hands: true, alert: true, prelude: true, sole: false };
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, room: true, press: true, keeper: true, hands: true, alert: true, prelude: true, sole: true };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/src/render/venues/looks.js b/src/render/venues/looks.js
+index e218f5e..33440e3 100644
+--- a/src/render/venues/looks.js
++++ b/src/render/venues/looks.js
+@@ -7,7 +7,7 @@ import { tr } from '../../core/i18n.js';
+ 
+ export const GROUNDS = { on: true };
+ // Umgebung und Mähmuster des eigenen Platzes wählen (club.ground je Spielort, Knöpfe im Reiter Anlage, ui/clubhouse/club.js). Nur Darstellung.
+-export const OWN_GROUND = { on: false };
++export const OWN_GROUND = { on: true };
+ 
+ const LAWN = ['wald', 'dorf', 'werk', 'deich', 'schule', 'siedlung'];
+ export const SCENES = {
+diff --git a/src/sim/tasks.js b/src/sim/tasks.js
+index 1d727ac..d4025de 100644
+--- a/src/sim/tasks.js
++++ b/src/sim/tasks.js
+@@ -9,7 +9,7 @@
+ import { dist2d, norm } from '../core/math.js';
+ import { attackDir, clampToPitch } from './players.js';
+ 
+-export const TASKS = { on: false, minFormat: 7, groups: ['watch', 'corner'], share: 0.75, free: 0.65, gap: 1.2, sprint: 2.5 };
++export const TASKS = { on: true, minFormat: 7, groups: ['watch', 'corner'], share: 0.75, free: 0.65, gap: 1.2, sprint: 2.5 };
+ export const TAKER_KINDS = ['penalty', 'freekick', 'corner'];
+ export const tasksFit = (format) => TASKS.on && format >= TASKS.minFormat;
+ 
+-- 
+2.43.0
+

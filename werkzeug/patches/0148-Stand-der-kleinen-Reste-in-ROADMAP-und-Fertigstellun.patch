@@ -1,0 +1,49 @@
+From c3567248e05ba9286d74b7c9a3a8462023f0e038 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:42:26 +0000
+Subject: [PATCH 148/151] Stand der kleinen Reste in ROADMAP und
+ Fertigstellungsliste
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md             | 3 ++-
+ docs/FERTIGSTELLUNG.md | 4 ++--
+ 2 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 717a3bb..98d76b6 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1218,7 +1218,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        ausgefahren, die Hand liegt an ihm. Hand höchstens 5 cm am Gegner: Rasenplatz 20 → 48 % der Zweikampf-Bilder, Großfeld 42 → 54 % und 36 → 51 %;
+        größter Armsprung je Bild (95 %) 9–10 → 15–18°. Bei Abschirmen und Festhalten des Ballführenden bleibt es wie bisher.
+        Verschiedene Stürze und Arten aufzustehen: schon da (2026-12-29 nachgesehen, `poses.js` fallPose, risePose): rücklings, zur Seite, vornüber, durch die Luft, je mit
+-       Variation (abrollen oder Bauchrutscher, Armrudern), Aufstehen passend zur Lage. Offen: Grätsche von vorn und hinten unterscheiden (kleine Wirkung).
++       Variation (abrollen oder Bauchrutscher, Armrudern), Aufstehen passend zur Lage. Grätsche von vorn und hinten: nachgesehen 2026-12-31,
++       braucht nichts Eigenes – der Fuß geht je nach Lage links oder rechts an den Ball, und der Gefoulte fällt schon je nach Richtung.
+     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
+        **Schritte in Bereitschaft (2026-12-28), eingeschaltet** (Nutzer-OK; Schalter `MOTION.keeper`, `stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
+        Haltung in der Hocke überschrieb die Beine, er glitt über den Rasen. Jetzt steht er tief und breit und setzt mit kurzen, schnellen Schritten nach, ohne
+diff --git a/docs/FERTIGSTELLUNG.md b/docs/FERTIGSTELLUNG.md
+index 8d4e310..8fca622 100644
+--- a/docs/FERTIGSTELLUNG.md
++++ b/docs/FERTIGSTELLUNG.md
+@@ -16,12 +16,12 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+ 
+ | Nr. | Was | Umfang |
+ |---|---|---|
+-| 5 | Bewegungen, Rest von 74: ✅ Annahme mit der Sohle (gebaut, ausgeschaltet, Entscheid offen), ✅ Mitnahme (ist schon da); offen: Grätsche von vorn und hinten, Rollen des Torwarts | S |
++| 5 | Bewegungen, Rest von 74: ✅ Annahme mit der Sohle (gebaut, ausgeschaltet, Entscheid offen), ✅ Mitnahme und Grätsche von vorn und hinten (ist schon da). Übrig: Der Torwart rollt den Ball nie, er wirft ihn; das müsste das Spiel selbst ändern (Vorschlag: weglassen) | S |
+ | 6 | ✅ Oberschenkel-Annahme im Lauf: Der Standfuß rutscht nur noch halb so weit (2026-12-31) | S |
+ | 7 | Plätze, Rest von 73: Umgebung und Mähmuster des eigenen Platzes wählbar (gebaut, ausgeschaltet, Entscheid offen; Kunstrasen und Platzname in der Vorschau ✅ 2026-12-31) | S |
+ | 8 | Neun Ersatzspieler ab der 3. Liga (gebaut, ausgeschaltet, Entscheid offen) | S |
+ | 8a | Trainingsbeteiligung (gebaut, ausgeschaltet, Entscheid offen) | S |
+-| 9 | Nationalteam und Europapokal: kleine Reste | S |
++| 9 | Nationalteam: ✅ Unparteiischer aus einem dritten Land, Stolz in der Kabine (2026-12-31); übrig nur Feinheiten beim Europapokal (Töpfe, Prämien) | S |
+ | 10 | ✅ Geräusch, wenn der Ball in den Fangzaun fliegt (2026-12-31) | S |
+ | 11 | ✅ Wechsel im Liveticker zählen die Wechselfenster mit (2026-12-31) | S |
+ 
+-- 
+2.43.0
+

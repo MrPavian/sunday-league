@@ -1,0 +1,99 @@
+From 3e3cbfc26d933235b5dc00da3ef3c27dbcfc2142 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 19:11:43 +0000
+Subject: [PATCH 151/151] =?UTF-8?q?Einzelaufgaben:=20Messung=20des=20Bewac?=
+ =?UTF-8?q?hers=20in=20Doku=2035,=20Wirkung=20im=20Taktik-Blatt=20?=
+ =?UTF-8?q?=E2=80=9Ekaum=20messbar=E2=80=9C?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                      |  3 ++-
+ docs/FERTIGSTELLUNG.md          |  2 +-
+ docs/TAKTIK-KERN-35-AUFGABEN.md | 22 +++++++++++++++++++---
+ src/sim/commands.js             |  1 +
+ 4 files changed, 23 insertions(+), 5 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 98d76b6..9bdcdf0 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1097,7 +1097,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+ 68. **Einzelaufgaben und Standards** (M, Nutzerentscheid 2026-12-22): wenige klare Entscheidungen – einen Gegenspieler zustellen
+     („Nimm ihren Zehner raus“), feste Schützen, zwei bis drei einstudierte Ecken. Heute bestimmt die Simulation Schützen und
+     Eckenvariante selbst. Kein Regler je Spieler.
+-    Gebaut 2026-12-31 (`src/sim/tasks.js` Schalter `TASKS`, `docs/TAKTIK-KERN-35-AUFGABEN.md`), wird gemessen.
++    Gebaut 2026-12-31 (`src/sim/tasks.js` Schalter `TASKS`, `docs/TAKTIK-KERN-35-AUFGABEN.md`), gemessen: neutral für das Ergebnis,
++    kurze Ecken führen öfter zum Schuss. Zugestellt wird ihr stärkster Stürmer; einem Mittelfeldspieler nachzulaufen kostete Gegentore. Entscheid offen.
+ 70. **Bewegungen überarbeiten** (XL, Nutzerwunsch 2026-12-23): alle Bewegungen und Bewegungsmuster der 3D-Figuren natürlich und
+     realistisch. Schritte: (a) alles Vorhandene durchsehen und messen (Laufzyklus, Antritt, Bremsen, Richtungswechsel, Schuss, Pass,
+     Annahme, Dribbling, Kopfball, Zweikampf, Grätsche, Sturz und Aufstehen, Torwart, Jubel, Gesten, Schiri, Trainer) – mit Bildfolgen
+diff --git a/docs/FERTIGSTELLUNG.md b/docs/FERTIGSTELLUNG.md
+index 8fca622..f823a9a 100644
+--- a/docs/FERTIGSTELLUNG.md
++++ b/docs/FERTIGSTELLUNG.md
+@@ -7,7 +7,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+ 
+ | Nr. | Was | Warum |
+ |---|---|---|
+-| 1 | Entscheid zu Punkt 68 (Einzelaufgaben und Standards) | gebaut, ausgeschaltet, wird gemessen; 63 (neue Spielweisen) und 66 (Spielideen) ✅ 2026-12-31 |
++| 1 | Entscheid zu Punkt 68 (Einzelaufgaben und Standards) | gebaut, gemessen (neutral), ausgeschaltet; 63 (neue Spielweisen) und 66 (Spielideen) ✅ 2026-12-31 |
+ | 2 | Entscheid zu den Lebenswegen (Punkt 79) | gebaut, ausgeschaltet, Texte warten auf Freigabe |
+ | 3 | Test auf einem echten Android-Gerät (Punkt 15), dabei Akku und Wärme (Rest von 72) | kann nur der Nutzer, hier gibt es kein Gerät |
+ | 4 | Fester Schlüssel für die App | ohne ihn muss man vor jedem Update deinstallieren und verliert die Karriere auf dem Gerät |
+diff --git a/docs/TAKTIK-KERN-35-AUFGABEN.md b/docs/TAKTIK-KERN-35-AUFGABEN.md
+index 6426029..bb39b58 100644
+--- a/docs/TAKTIK-KERN-35-AUFGABEN.md
++++ b/docs/TAKTIK-KERN-35-AUFGABEN.md
+@@ -7,7 +7,7 @@ Vorgaben (Doku 33). Kein Regler je Spieler, nur wenige klare Entscheidungen. All
+ 
+ | Teil | Wo | Was passiert |
+ |---|---|---|
+-| Ihren Besten zustellen (`watch:star`) | Spielplan, auch während des Spiels | Unser bester Zweikämpfer mit Tempo aus Abwehr oder Mittelfeld nimmt ihren stärksten Mann in Mittelfeld oder Sturm, 1,2 m torseitig, das ganze Spiel. Fällt er aus, übernimmt der nächste. |
++| Stürmer zustellen (`watch:star`) | Spielplan, auch während des Spiels | Unser Verteidiger mit dem besten Zweikampf und Tempo nimmt ihren stärksten Stürmer, 1,2 m torseitig, das ganze Spiel. Fällt er aus, übernimmt der nächste. |
+ | Einstudierte Ecke (`corner:near/far/short`) | Spielplan, auch während des Spiels | Drei von vier Ecken gehen auf den ersten Pfosten, den langen Pfosten oder kurz; die übrigen entscheidet der Schütze wie bisher. |
+ | Feste Schützen (`club.tactic.takers`) | Taktiktafel im Vereinsheim | Elfmeter, Freistöße in Tornähe, Ecken. Steht der Gewählte nicht auf dem Platz oder liegt er am Boden, entscheidet die Mannschaft wie bisher: beim Elfmeter der Beste, sonst der Nächste. |
+ 
+@@ -33,6 +33,22 @@ Kurz gespielt führt häufiger zum Schuss (Großfeld 12 → 16 %, Rasenplatz 34
+ **Schützen:** Ohne Wahl nimmt die Mannschaft den Besten schon selbst; wer denselben wählt, ändert nichts. Der Regler wirkt nur, wenn der Trainer
+ jemand anderen will (Lauf, Torjägerkanone, Ersatz schonen).
+ 
+-### Ihren Besten zustellen
++### Stürmer zustellen
+ 
+-(wird noch gemessen)
++Sechs Fassungen, je Platz 120 bis 200 Spielpaare. Tordifferenz mit Standardfehler:
++
++| Fassung | Großfeld | Rasenplatz (7) | Sportplatz (9) |
++|---|---|---|---|
++| Ihr Bester aus Mittelfeld oder Sturm, unser bester Zweikämpfer (erster Bau) | −0,02 ± 0,15 | −0,14 ± 0,16 | −0,27 ± 0,18 |
++| Dazu passt der Bewacher zur Rolle (120 Paare) | −0,07 ± 0,19 | −0,05 ± 0,20 | +0,06 ± 0,24 |
++| Erster Bau, aber nur in der eigenen Hälfte | −0,20 ± 0,13 | −0,13 ± 0,16 | −0,05 ± 0,16 |
++| Beides zusammen | −0,26 ± 0,13 | +0,09 ± 0,16 | +0,03 ± 0,18 |
++| Mittelfeldspieler erst nahe am eigenen Tor | +0,08 ± 0,13 | −0,02 ± 0,15 | −0,23 ± 0,17 |
++| **Nur Stürmer, Verteidiger zuerst (gebaut)** | +0,01 ± 0,13 | +0,04 ± 0,16 | −0,12 ± 0,18 |
++
++**Ursache:** Einen Stürmer zu begleiten schadet nicht, einem Mittelfeldspieler nachzulaufen schon, vermutlich weil der Bewacher dann seinen Raum
++verlässt. Auf dem Großfeld kosteten drei der ersten vier Fassungen gesichert 0,22 bis 0,24 Gegentore je Spiel, die gebaute nicht (+0,08 ± 0,09).
++
++**Ergebnis der gebauten Fassung:** Kein messbarer Einfluss auf Sieg oder Niederlage, die Verteilung der Tore bleibt (Großfeld 0–1 Tore 31 → 28 %, fünf und
++mehr 7 → 10 %; Rasenplatz 14 → 16 und 27 → 30 %; Sportplatz 11 → 10 und 34 → 33 %). Der Gegner schießt auf dem Rasenplatz seltener (−1,5 ± 0,3 je Spiel),
++auf dem Sportplatz öfter (+1,1 ± 0,4), ohne dass mehr Tore fallen.
+diff --git a/src/sim/commands.js b/src/sim/commands.js
+index 836a582..b1d72fa 100644
+--- a/src/sim/commands.js
++++ b/src/sim/commands.js
+@@ -78,6 +78,7 @@ export const ORDER_EFFECT = {
+   'tempo:schnell': { shots: 1 },
+   'risk:sicher': { against: -1, oppShots: -1, poss: 1 },
+   'risk:aggressiv': { shots: 1, poss: -1, tire: 1 },
++  'watch:star': {},
+   'corner:near': {},
+   'corner:far': {},
+   'corner:short': {},
+-- 
+2.43.0
+
