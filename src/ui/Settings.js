@@ -1,3 +1,4 @@
+import { VOICES } from '../audio/voices.js';
 import { getLang, LANGS, tr } from '../core/i18n.js';
 import { HALF_MAX, HALF_MIN, matchDuration, presetHalf } from '../sim/match.js';
 import { PITCHES } from '../sim/pitch.js';
@@ -133,6 +134,7 @@ export class Settings {
         <h4>${tr('Lautstärke je Bereich', 'Volume per channel')}</h4>
         ${[['fx', tr('Effekte', 'Effects')], ['music', tr('Musik', 'Music')], ['speech', tr('Stadionsprecher (Stimme)', 'Announcer (voice)')]].map(([k, l]) => `<div class="choice level-row"><span>${l}</span><input type="range" min="0" max="100" step="5" value="${Math.round((s.levels?.[k] ?? 1) * 100)}" data-action="level" data-value="${k}" aria-label="${l}"></div>`).join('')}
         <p class="hint">${tr('Jeder Bereich einzeln, unter der Gesamtlautstärke.', 'Each channel separately, below the overall volume.')}</p>
+        ${VOICES.on ? `<p class="hint">${tr('Die Zurufe der Spieler sind KI-erzeugte Stimmen, keine echten Personen.', 'The players’ shouts are AI-generated voices, not real people.')}</p>` : ''}
         <h4>${tr('Musik', 'Music')}</h4>
         <div class="choice">${toggle('music', s.music, tr('An', 'On'), tr('Aus', 'Off'))}</div>
         <p class="hint">${tr('Ruhige Musik im Vereinsheim und eine kurze Fanfare zum Einlaufen – selbst komponiert, leise unter allem anderen.', 'Calm music in the clubhouse and a short fanfare as the teams walk out – our own tunes, quietly underneath everything else.')}</p>

@@ -1,7 +1,7 @@
 // Ton nach Ort (audio/place.js) und Zurufe der Spieler (render/calls.js): nur Bild und Ton, das Spiel bleibt gleich.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { placeSound, PLACE, syllables } from '../src/audio/place.js';
-import { CALLS, createCalls, WORDS } from '../src/render/calls.js';
+import { placeSound, PLACE } from '../src/audio/place.js';
+import { CALLS, createCalls } from '../src/render/calls.js';
 import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 
@@ -20,11 +20,6 @@ describe('Ton nach Ort', () => {
 });
 
 describe('Zurufe der Spieler', () => {
-  it('jeder Satz lässt sich in Silben sprechen', () => {
-    expect(syllables('Hintermann!').length).toBe(3);
-    for (const text of Object.values(WORDS).flat()) for (const syllable of syllables(text)) expect(syllable.flat().every((hz) => hz > 200)).toBe(true);
-  });
-
   const was = CALLS.on;
   beforeAll(() => (CALLS.on = true));
   afterAll(() => (CALLS.on = was));

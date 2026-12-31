@@ -11,7 +11,7 @@ function career({ team }) {
   const taken = takenIndices(c);
   const olds = getPool().everyone().filter((p) => p.age >= 33 && p.age <= 40 && !taken.has(p.poolIndex)).slice(0, 5).map((p) => p.poolIndex);
   for (const idx of olds) c.alumni.push({ idx, name: playerOf(c, idx).name, age: playerOf(c, idx).age, apps: 30, goals: 5, season: 1, role: 'Ehrenmitglied' });
-  c.cash = 300;
+  c.cash = 600; // die Gründung kostet seit den echten Preisen 350 €
   if (team) {
     found(c);
     finishRound(c); // Spieltag 2: das erste Freitagsspiel ist diese Woche fällig

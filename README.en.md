@@ -187,7 +187,7 @@ npm run build    # production build to dist/
 The match simulation (`src/sim/`) is deterministic and independent of three.js; the renderer (`src/render/`)
 draws the scene at low resolution and upscales it pixel-perfectly, with a post-processing shader for outlines
 from depth and normals, contact shadows, glow, colour grading per weather, haze, snow cover and Bayer dithering.
-Sound is synthesised with Web Audio – there are no audio files. The Android app wraps the same build with Capacitor.
+Sound is synthesised with Web Audio; only the recordings for the players’ shouts are audio files. The Android app wraps the same build with Capacitor.
 
 More (in German): **[project overview](docs/OVERVIEW.md)** and **[roadmap](ROADMAP.md)**.
 
@@ -211,6 +211,8 @@ Ideas and bug reports are welcome as issues. Before a pull request please run `n
 
 © 2026 MrPavian – **all rights reserved** (see [LICENSE](LICENSE)). Reading the code and playing the game is
 allowed; copying, modifying or reusing it only with permission. Libraries used: [three.js](https://github.com/mrdoob/three.js)
-(MIT) and the font [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1).
+(MIT) and the font [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1). The players’ shouts are AI-generated voices made with
+[tiny-voca-de](https://github.com/marselnenaj/tiny-voca-de) and [tiny-voca](https://github.com/n4ze3m/tiny-voca) (both Apache-2.0; dataset
+[tiny-voca dataset](https://huggingface.co/datasets/n4ze3m/tiny-voca), Muhammed Nazeem, CC BY 4.0).
 All clubs, people and places are fictional.
 [Privacy policy](https://mrpavian.github.io/sunday-league/datenschutz.html)

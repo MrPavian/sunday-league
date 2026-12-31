@@ -39,6 +39,8 @@ Alle Zahlen sind Spielwerte.
 Zwischen zwei Zurufen liegen mindestens 9 s, bis zum gleichen Anlass 24 s. Über dem Kopf steht kurz eine kleine Blase, auf Deutsch oder Englisch. Der
 Zuruf sagt nur, was ohnehin passiert. Er gibt keinem Spieler einen Vorteil.
 
+**Seit 2026-12-31 überholt (ROADMAP 82 b):** Die Zurufe sind jetzt Aufnahmen KI-erzeugter Stimmen (`src/audio/voices.js`). Bis dahin galt:
+
 Die Stimme ist gerechnet: ein Grundton und drei Klangfarben, die den Selbstlauten des gerufenen Worts folgen. Man hört die Silben und die Melodie, aber
 keine deutlichen Wörter.
 

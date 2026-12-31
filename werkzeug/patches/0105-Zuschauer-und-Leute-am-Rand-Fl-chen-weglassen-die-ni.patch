@@ -1,7 +1,7 @@
 From d79012f2b5f3a34967b5f43643eb8258fa4ed5d4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 08:45:05 +0000
-Subject: [PATCH 105/105] =?UTF-8?q?Zuschauer=20und=20Leute=20am=20Rand:=20?=
+Subject: [PATCH 105/107] =?UTF-8?q?Zuschauer=20und=20Leute=20am=20Rand:=20?=
  =?UTF-8?q?Fl=C3=A4chen=20weglassen,=20die=20niemand=20sieht?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

@@ -21,7 +21,7 @@ const STEP = 1 / 60;
 
 // Dasselbe an der Seitenlinie (Einwurf): bis zur Bande, zum Geländer oder zur Bank und zurück. Wo nichts steht, bremst ab grass m hohes Gras (drag je s).
 // least s: Steht der Einwerfer schon daneben, lohnt sich der Weg nicht. Schalter aus = der Ball fällt wie vorher an der Linie herunter. Alles Spielwerte.
-export const OUTSIDE = { on: false, grass: 2, drag: 4, beyond: 1.2, least: 1, back: { x: 0.7, y: 0.4, z: -0.35 } };
+export const OUTSIDE = { on: true, grass: 2, drag: 4, beyond: 1.2, least: 1, back: { x: 0.7, y: 0.4, z: -0.35 } };
 const STAND = { off: 4.4, h: 0.5 }; // unterste Stufe einer Tribüne, 5 m hinter der Linie
 // Was dort im Weg steht, wo der Ball die Seite verlässt: { off m hinter der Linie, h Höhe } oder null = freie Wiese. Abstände wie in venues/ und props.js makeSideline.
 export function sideStop(pitch, side, x) {
