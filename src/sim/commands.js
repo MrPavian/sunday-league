@@ -35,7 +35,7 @@ export const ORDERS = {
   'guard:aussen': { label: tr('Nach außen lenken', 'Show them wide'), hint: tr('Von innen anlaufen, der Gegner muss an die Linie.', 'Press from inside, force them to the touchline.') },
   'guard:zentrum': { label: tr('Zentrum zumachen', 'Close the middle'), hint: tr('Eng in der Mitte, außen darf er.', 'Narrow in the middle, let them go wide.') },
   'guard:konter': { label: tr('Konter absichern', 'Guard against the counter'), hint: tr('Zwei bleiben hinten, auch wenn wir angreifen.', 'Two stay back even when we attack.') },
-  'guard:mann': { label: tr('Mann gegen Mann', 'Man to man'), hint: tr('Jeder nimmt seinen Gegenspieler, über den ganzen Platz.', 'Everyone picks up his man, all over the pitch.') },
+  'guard:mann': { label: tr('Mann gegen Mann', 'Man to man'), hint: tr('Jeder nimmt seinen Gegenspieler, über den ganzen Platz. Einer sichert ab.', 'Everyone picks up his man, all over the pitch. One stays back as cover.') },
   'cover:left': { label: tr('Links absichern', 'Cover the left'), hint: tr('Block schiebt nach links, der Außenverteidiger bleibt.', 'The block shifts left, the full-back stays home.') },
   'cover:right': { label: tr('Rechts absichern', 'Cover the right'), hint: tr('Block schiebt nach rechts, der Außenverteidiger bleibt.', 'The block shifts right, the full-back stays home.') },
   'shape:aufruecken': { label: tr('Mittelfeld rückt nach', 'Midfield push up'), hint: tr('Näher an die Spitze, mehr Leute vorne.', 'Closer to the striker, more bodies forward.') },

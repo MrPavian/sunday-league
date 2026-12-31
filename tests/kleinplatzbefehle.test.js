@@ -22,10 +22,10 @@ function play(id, order, seed, sec, look) {
 }
 
 describe('Vorgaben für kleine Plätze', () => {
-  it('gibt es nur bis 5 gegen 5, die Bande nur an Mauern; aus: gar nicht', () => {
+  it('gibt es nur bis 5 gegen 5, die Bande nur an Mauern (in der Halle spielen alle so); aus: gar nicht', () => {
     SMALL_ORDERS.on = true;
-    for (const id of ['hinterhof', 'parkplatz', 'halle']) expect(fits(id), id).toEqual(SMALL_ORDERS.only);
-    for (const id of ['park', 'ascheplatz']) expect(fits(id), id).toEqual(SMALL_ORDERS.only.filter((k) => k !== 'route:bande'));
+    for (const id of ['hinterhof', 'parkplatz']) expect(fits(id), id).toEqual(SMALL_ORDERS.only);
+    for (const id of ['park', 'ascheplatz', 'halle']) expect(fits(id), id).toEqual(SMALL_ORDERS.only.filter((k) => k !== 'route:bande'));
     for (const id of ['rasenplatz', 'sportplatz', 'grossfeld']) expect(fits(id), id).toEqual([]);
     SMALL_ORDERS.on = false;
     for (const id of Object.keys(PITCHES)) expect(fits(id), id).toEqual([]);

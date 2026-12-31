@@ -10,7 +10,8 @@
 //           wie spare bleiben in der Kette. gap je Spielweise: eng am Mann (Pressing) oder locker zwischen Mann und Tor. Ohne n: Raumdeckung.
 //   lead  – der Gegner wird um so viele Sekunden seines Laufs vorausgedacht: Der Verteidiger bleibt torseitig, statt hinterherzulaufen.
 //   keep  – eine Zuordnung zählt um so viele m näher: Der Verteidiger bleibt bei seinem Mann, statt ihn dauernd zu übergeben.
-//   man   – Trainerbefehl „Mann gegen Mann“ auf kleinen Plätzen (plan.js SMALL_ORDERS): Jeder nimmt den Nächsten, überall, auch der Absicherer.
+//   man   – Trainerbefehl „Mann gegen Mann“ auf kleinen Plätzen (plan.js SMALL_ORDERS): Jeder nimmt den Nächsten, überall; der Absicherer bleibt hinten
+//           (deckte er auch, kostete das im Hinterhof 0,45 Tore je Spiel).
 // Werte ohne Quelle sind Spielwerte.
 import { dist2d, norm } from '../core/math.js';
 import { styleOf } from './plan.js';
@@ -36,7 +37,7 @@ export function manMark(m, team, ownGoal, free, seen) {
   const C = whole ? MAN_MARK.man : high ? MAN_MARK.press : MAN_MARK.box, gap = high ? C.gap[style] ?? C.gap.sonst : C.gap;
   const opp = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.id !== ball.lastTouch && o.state === 'normal'
     && (whole || (high ? dist2d(o.pos, ball.pos) < C.near : hl + o.pos.x * s < C.area && Math.abs(o.pos.z) < C.side)));
-  let who = free.filter((p) => m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark' || (whole && m.tactics[p.id]?.type === 'cover'));
+  let who = free.filter((p) => m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark');
   if (high) { // die spare hintersten Verteidiger bleiben als Absicherung in der Kette
     const back = who.filter((p) => p.role === 'def').sort((a, b) => a.pos.x * s - b.pos.x * s).slice(0, C.spare[style] ?? C.spare.sonst);
     who = who.filter((p) => !back.includes(p));
