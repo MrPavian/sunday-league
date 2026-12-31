@@ -2,8 +2,8 @@
 // eigenen Verein einen Stand von 0 bis 1 (club.drill); die eingestellte wächst mit jeder Trainingswoche, die anderen verblassen langsam.
 // Wirkung im Spiel in sim/drilled.js. Gilt mit dem Schalter DRILL; alte Spielstände und neue Vereine: Was eingestellt ist, sitzt schon.
 //
-// QUELLE zur Dauer: 58 Trainerwechsel der Premier League 2020–2025, bei den meisten steht die neue Spielidee innerhalb der ersten
-// Saisonhälfte (19 Spiele), große Umstellungen gelingen fast nur mit einer vollen Vorbereitung (Hooker 2025, Hudl,
+// QUELLE zur Dauer: 58 Trainerwechsel der Premier League 2020–2025, bei 31 festigte sich die Spielidee messbar, bei den meisten davon in der
+// ersten Saisonhälfte (19 Spiele); große Umstellungen gelingen fast nur mit einer vollen Vorbereitung (Hooker 2025, Hudl,
 // https://static.hudl.com/craft/performance-insights-research-stage/2025/The-Manager-Bounce_-From-Immediate-Shock-to-Tactical-Identity-Sean-Hooker.pdf).
 // Spielwerte: weeks (kürzer als dort, weil eine Saison hier ab 10 Spieltage hat), start, fade, summer.
 import { quote, tr } from '../core/i18n.js';
