@@ -22,6 +22,7 @@ import { STADIUM } from '../sim/pitch.js';
 import { shootoutScore } from '../sim/shootout.js';
 import { systemFormation } from '../sim/tactics.js';
 import { getPool, humanClub, playerOf, resolveKits, seasonOver, takenIndices } from './career.js';
+import { adjustMood } from './events.js';
 import { book } from './finances.js';
 import { isCoach } from './personal.js';
 import { poisson, QUICK, quickSlope } from './pokal.js';
@@ -59,6 +60,9 @@ export const TOURNAMENTS = {
 };
 export const tournamentName = (id) => (id === 'nl' ? tr('Nationenliga', 'League of Nations') : tr(TOURNAMENTS[id].de, TOURNAMENTS[id].en)); // nl: natleague.js
 export const nationName = (id) => (NATIONS[id] ? tr(NATIONS[id].de, NATIONS[id].en) : id);
+
+// Stolz in der Kabine: Stimmung, wenn einer von uns zum Turnier fährt oder es gewinnt (Spielwerte, einmal je Turnier).
+const PRIDE = { call: 0.04, title: 0.08 };
 
 // Stärke der Länder (Ligamittel der besten elf, Spielwerte an PRO_TARGET angelehnt: 1. Liga 186) und Nominierung.
 export const NAT = {
@@ -440,7 +444,8 @@ export function startTournament(c, id) {
   if (t.failed.length) note(c, tr(`Kreisblatt: Ohne ${t.failed.map(nationName).join(', ')} – in der Qualifikation zur ${name} ${year} gescheitert.`, `District Gazette: no ${t.failed.map(nationName).join(', ')} – knocked out in qualifying for the ${name} ${year}.`));
   if (ownIdx.length) {
     const list = ownIdx.map((idx) => `${playerOf(c, idx).name} (${nationName(t.stats[idx].nat)})`).join(', ');
-    note(c, tr(`${name} ${year}: Nominiert aus unserem Kader – ${list}.`, `${name} ${year}: called up from our squad – ${list}.`));
+    adjustMood(c, PRIDE.call);
+    note(c, tr(`${name} ${year}: Nominiert aus unserem Kader – ${list}. Die Kabine ist stolz.`, `${name} ${year}: called up from our squad – ${list}. The dressing room is proud.`));
     chronicle(c, tr(`${ownIdx.length === 1 ? 'Ein Spieler' : `${ownIdx.length} Spieler`} des Vereins fahren zur ${name} ${year}.`, `${ownIdx.length === 1 ? 'One player' : `${ownIdx.length} players`} of the club go to the ${name} ${year}.`));
   }
   settle(c, t);
@@ -545,6 +550,15 @@ export function finishAll(c, when = null) {
   }
 }
 
+// Unparteiischer aus einem dritten Land, möglichst aus demselben Kontinentalverband (erfundener Name aus der Namensliste seines Landes).
+export function neutralReferee(c, t, m) {
+  const rng = createRng(hash(c.seed ?? 0, t.year, idHash(t.key ?? t.id), t.matches.indexOf(m), 17));
+  const third = Object.keys(NATIONS).filter((nid) => nid !== m.home && nid !== m.away), conf = NATIONS[m.home].conf;
+  const near = conf === NATIONS[m.away].conf ? third.filter((nid) => NATIONS[nid].conf === conf) : [];
+  const nid = rng.pick(near.length ? near : third), names = NAME_GROUPS[NATIONS[nid].names] ?? NAME_GROUPS.en;
+  return { nid, name: `${rng.pick(names.first)} ${rng.pick(names.last)} (${nationName(nid)})` };
+}
+
 // 3D-Spiel im Stadion: beide Teams von der KI, man schaut zu (Hud: Zuschauer, keine Zurufe und Wechsel).
 export function prepareNatMatch(c, { t, m }, { duration } = {}) {
   const i = t.matches.indexOf(m);
@@ -563,6 +577,7 @@ export function prepareNatMatch(c, { t, m }, { duration } = {}) {
   const away = team(kits.away, m.away);
   const teams = humanIsAway ? [away, home] : [home, away];
   const match = createMatch({ seed: rng.int(1, 1e9), pitch, teams, human: coached, duration: duration ?? matchDuration(pitch), incidents: true });
+  match.referee.name = neutralReferee(c, t, m).name;
   match.knockout = isKo(m);
   match.extraTime = MATCH.pokalExtra;
   match.crowd = 3500; // ausverkauft (so viel, wie das Stadion zeigt)
@@ -652,6 +667,7 @@ function finish(c, t) {
   c.natCups = natCups(c).filter((x) => x !== t);
   const ownText = own.map((o) => tr(`${o.name} (${nationName(o.nat)}): ${o.apps} Spiele, ${o.goals} Tore, ${reachLabel(o.reached)}`, `${o.name} (${nationName(o.nat)}): ${o.apps} games, ${o.goals} goals, ${reachLabel(o.reached)}`)).join('; ');
   note(c, tr(`Kreisblatt: ${nationName(winner)} gewinnt die ${name} ${t.year}.${ownText ? ` Unsere Spieler – ${ownText}.` : ''}`, `District Gazette: ${nationName(winner)} win the ${name} ${t.year}.${ownText ? ` Our players – ${ownText}.` : ''}`));
+  if (own.some((o) => o.reached === 'win' && humanClub(c).squad.includes(o.idx))) adjustMood(c, PRIDE.title);
   for (const o of own) if (o.reached === 'win') chronicle(c, tr(`${o.name} gewinnt mit ${nationName(o.nat)} die ${name} ${t.year}.`, `${o.name} wins the ${name} ${t.year} with ${nationName(o.nat)}.`));
 }
 // Verpasste Ligaspiele nach einem Winterturnier (hergeleitet): Der Spielkalender ist gestaucht (nach der Hinrunde geht es erst im

@@ -1681,7 +1681,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
   ~~Qualifikationsrunden~~ ✅ 2026-12-28 (echte Ligagröße: Platz 6 spielt im August Hin- und Rückspiel um die Ligaphase des dritten Wettbewerbs;
   `europa.js` `startQuali`). Offen: Klubkoeffizient für die Töpfe, Stadien und Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren,
   Feinheiten der Prämienverteilung.
-- Nationalteams (11.17 Punkt 14): Stimmung, ausländische Schiedsrichter; Qualifikation anderer Verbände über zwei Saisons;
+- Nationalteams (11.17 Punkt 14): ~~Stimmung, ausländische Schiedsrichter~~ ✅ 2026-12-31 (Nominierung und Titel heben die Stimmung, `PRIDE`; `neutralReferee`); Qualifikation anderer Verbände über zwei Saisons;
   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
 - Regelwerke (11.17): höchstens neun Ersatzspieler ab der 3. Liga (gebaut 2026-12-31, aus: `src/career/benchsize.js` `BENCH_LIMIT`, `tests/ersatzbank.test.js`; Quellen dort: DFL-Spielordnung, DFB-Durchführungsbestimmungen § 30), Entscheid offen; ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
   ~~Zeitstrafen unterhalb der Oberliga~~ (geprüft 2026-12-28, wird nicht gebaut: 2025/26 duldet der DFB sie nur noch bei Unsportlichkeiten, nicht
