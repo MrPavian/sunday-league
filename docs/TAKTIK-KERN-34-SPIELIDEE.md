@@ -41,7 +41,7 @@ kommen höchstens einen Prozentpunkt seltener an. Man merkt nichts, obwohl die T
 Gewählt ist 1: Man merkt den Wechsel in den ersten Wochen, aber er entscheidet kein Spiel allein. Eine Quelle für die Stärke gibt es nicht, der Wert
 bleibt ein Spielwert. Bestätigung mit 1.200 Spielen: läuft.
 
-## 4. Testspiele vor der Saison (ROADMAP 67, Schalter `FRIENDLY` in `src/career/friendlies.js`, aus)
+## 4. Testspiele vor der Saison (ROADMAP 67, Schalter `FRIENDLY` in `src/career/friendlies.js`, an seit dem 2026-12-31, Nutzer-OK)
 
 - Vor dem ersten Spieltag stehen bis zu drei Gegner zur Wahl: einer aus der Liga darunter, einer aus der eigenen, einer aus der Liga darüber.
   Gespielt wird auf dem eigenen Platz, an der Seitenlinie oder im Liveticker, freiwillig.

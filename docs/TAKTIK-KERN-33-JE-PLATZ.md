@@ -37,14 +37,14 @@ Futsal ist die am besten untersuchte kleine Form (5 gegen 5, Halle). Für Bolzpl
 
 ## 3. Vorschlag
 
-Jeder Teil bekommt einen Schalter, zuerst aus, und wird einzeln gemessen. Die Verteilung der Ergebnisse (Tabelle oben) soll bleiben, wie sie ist.
+Alle Teile sind seit dem 2026-12-31 eingeschaltet (Nutzer-OK). Jeder Teil hat einen Schalter und wurde einzeln gemessen. Die Verteilung der Ergebnisse (Tabelle oben) soll bleiben, wie sie ist.
 
 1. **Weglassen:** Flügelspiel im Hinterhof und in der Halle nicht anbieten. KI-Trainer und alte Spielstände mit Flügelspiel spielen dort Ausgewogen.
-   Gebaut, ausgeschaltet (`tactics.js` `STYLE_SITES`, `tests/taktikplatz.test.js`): Auf der Taktiktafel ist Flügelspiel dann gesperrt und erklärt, die
+   Eingeschaltet (`tactics.js` `STYLE_SITES`, `tests/taktikplatz.test.js`): Auf der Taktiktafel ist Flügelspiel dann gesperrt und erklärt, die
    eigene Einstellung bleibt für die anderen Plätze erhalten.
 2. **Nachstellen:** gemessen, keine Änderung vorgeschlagen, siehe Abschnitt 4.
-3. **Neu, nur auf kleinen Plätzen** (höchstens 5 gegen 5): vier Vorgaben, gebaut und ausgeschaltet (`plan.js` `SMALL_ORDERS`), siehe Abschnitt 5.
-4. **Aufstieg als Lernweg:** gebaut, ausgeschaltet (`career/pitchlesson.js` `PITCH_LESSON`, `tests/platzlektion.test.js`). Wechselt mit der Liga die
+3. **Neu, nur auf kleinen Plätzen** (höchstens 5 gegen 5): vier Vorgaben, eingeschaltet (`plan.js` `SMALL_ORDERS`), siehe Abschnitt 5.
+4. **Aufstieg als Lernweg:** eingeschaltet (`career/pitchlesson.js` `PITCH_LESSON`, `tests/platzlektion.test.js`). Wechselt mit der Liga die
    Spielerzahl, nennt der Co-Trainer in der Gruppe, was auf der Taktiktafel wegfällt und was dazukommt. Die Liste kommt aus denselben Regeln wie die
    Tafel. Eingestellte Vorgaben bleiben gespeichert und gelten wieder, sobald der Platz sie hergibt.
 
