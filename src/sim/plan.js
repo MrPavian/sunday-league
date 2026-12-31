@@ -13,7 +13,7 @@ import { formationSpot } from './formation.js';
 import { applyPositionMalus } from './position.js';
 import { LEAD, leadTarget, leading } from './leadplay.js';
 import { philBase, TEMPO_ORDER, TEMPO_UP } from './philosophy.js';
-import { STYLES, styleOn, styleValues, systemFormation, systemsFor } from './tactics.js';
+import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
 
 // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
 //   focus     – Angriffsseite: -1 links … +1 rechts (in Spielrichtung), 0 frei
@@ -213,7 +213,7 @@ export function planMods(m, team) {
   const bucket = Math.floor((m.time ?? 0) / EXEC_REFRESH);
   const cached = m.modsCache[team];
   if (cached && (!cached.orders || cached.bucket === bucket)) return cached.mods;
-  const base = philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...styleValues(m.plan?.[team]?.style, m.pitch) }); // Spielphilosophie (philosophy.js PHIL)
+  const base = philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...(STYLES[m.plan?.[team]?.style] ?? STYLES.ausgewogen) }); // Spielphilosophie (philosophy.js PHIL)
   const orders = ordersOf(m, team);
   // Spielverhalten bei Führung (leadplay.js LEAD): wirkt wie zusätzliche Befehle, darum auch ohne Befehle regelmäßig neu bewerten.
   const lead = leading(m, team);
@@ -256,7 +256,7 @@ export const styleOf = planMods;
 // Nur zum Anzeigen (Taktiktafel): Zielwerte aus Stil und Befehlen, ohne Umsetzung und ohne den
 // Zeit-Cache von planMods anzufassen – die Oberfläche darf den Spielverlauf nicht beeinflussen.
 export function planTarget(m, team) {
-  let target = philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...styleValues(m.plan?.[team]?.style, m.pitch) });
+  let target = philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...(STYLES[m.plan?.[team]?.style] ?? STYLES.ausgewogen) });
   for (const [group, value] of Object.entries(ordersOf(m, team) ?? {})) {
     const fx = ORDER_EFFECTS[group]?.[value];
     if (fx) target = { ...target, ...fx(target) };

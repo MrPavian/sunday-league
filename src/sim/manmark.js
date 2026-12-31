@@ -11,7 +11,7 @@
 //   lead  – der Gegner wird um so viele Sekunden seines Laufs vorausgedacht: Der Verteidiger bleibt torseitig, statt hinterherzulaufen.
 //   keep  – eine Zuordnung zählt um so viele m näher: Der Verteidiger bleibt bei seinem Mann, statt ihn dauernd zu übergeben.
 //   man   – Trainerbefehl „Mann gegen Mann“ auf kleinen Plätzen (plan.js SMALL_ORDERS): Jeder nimmt den Nächsten, überall; der Absicherer bleibt hinten
-//           (deckte er auch, kostete das im Hinterhof 0,45 Tore je Spiel).
+//           (deckte er auch, kostete das im Hinterhof 0,45 Tore je Spiel). Mit gap 1,2 brachte es auf Asche 0,3–0,6 Tore je Spiel, mit 2 ist es ausgeglichen.
 // Werte ohne Quelle sind Spielwerte.
 import { dist2d, norm } from '../core/math.js';
 import { styleOf } from './plan.js';
@@ -21,7 +21,7 @@ export const MAN_MARK = { on: true, minFormat: 11, keep: 3,
   box: { on: true, from: 35, area: 20, side: 22, reach: 9, gap: 1.2, lead: 0.4, sprint: 2 },
   press: { on: true, line: { pressing: 1 / 6, sonst: 1 / 3 }, near: 30, reach: 18, lead: 0, sprint: 4, spare: { pressing: 2, sonst: 5 },
     n: { pressing: 7, offensiv: 4, kurzpass: 3 }, gap: { pressing: 1.5, offensiv: 4, sonst: 5 } },
-  man: { reach: 99, gap: 1.2, lead: 0.2, sprint: 2.5 } };
+  man: { reach: 99, gap: 2, lead: 0.2, sprint: 2.5 } };
 
 // Setzt die Aufträge der Spieler aus free (nicht Jäger, nicht zweiter Presser) auf ihren Gegenspieler um; der Absicherer nur, wenn er im
 // hohen Pressing als dritter Mann auf den Ball ginge. seen(m, o): wo der Verteidiger den Gegner sieht (Reaktionszeit, ai/team.js reactPos).
