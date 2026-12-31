@@ -1,19 +1,21 @@
-From 14081fd971087b7a527b9ac9ba75a6128eb6b014 Mon Sep 17 00:00:00 2001
+From 0b1fe704b9d98c78e77425758aa90b66642b816c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 22:36:34 +0000
-Subject: [PATCH] =?UTF-8?q?Einschalten:=20echte=20Ausbau-Preise,=20Bildtak?=
- =?UTF-8?q?t,=20Zur=C3=BCcktraben=20nach=20Toren,=20Pixel-Symbole,=20Leute?=
- =?UTF-8?q?=20am=20Rand,=20Pl=C3=A4tze=20der=20Gegner,=20Termine=20des=20P?=
- =?UTF-8?q?r=C3=A4sidenten?=
+Subject: [PATCH 98/99] =?UTF-8?q?Eingeschaltet:=20echte=20Ausbau-Preise,?=
+ =?UTF-8?q?=20Termine=20des=20Pr=C3=A4sidenten,=20Pl=C3=A4tze=20der=20Gegn?=
+ =?UTF-8?q?er,=20Leute=20am=20Rand,=20Zur=C3=BCcktraben=20nach=20Toren,=20?=
+ =?UTF-8?q?Pixel-Symbole,=20weite=20Kamera,=20Bildtakt=20(Nutzer-OK=20?=
+ =?UTF-8?q?=E2=80=9EAlle=208=E2=80=9C)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-Wartet auf den Nutzer. Tests an die neuen Preise angepasst; drei Browserprüfungen warten den Handschlag ab und drücken in der Halbzeit weiter.
+Zwölf Tests angepasst: zehn rechnen mit den neuen Preisen und mehr Startgeld, der Kameratest schaltet die weite Vorgabe aus, der Trainer-Test hat 300 statt 180 s. Browserprüfungen warten Handschlag und Schlussbild ab, drücken in der Halbzeit weiter und zählen die besten Szenen nach dem ersten Ansehen (alles Nutzer-OK).
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
 ---
+ ROADMAP.md                  | 23 ++++++++++++-----------
  scripts/e2e/modes.mjs       | 12 +++++++-----
  src/career/desk.js          |  8 ++++----
  src/career/etat.js          |  2 +-
@@ -35,8 +37,84 @@ Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
  tests/platz.test.js         | 32 ++++++++++++++++----------------
  tests/seasonevents.test.js  |  4 ++--
  tests/staff.test.js         |  5 +++--
- 21 files changed, 69 insertions(+), 63 deletions(-)
+ 22 files changed, 81 insertions(+), 74 deletions(-)
 
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 407985e..f89e291 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1276,11 +1276,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
+     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
+        und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
+-       Bildtakt gebaut 2026-12-30, Schalter `PACE` in `render/pace.js` aus, wartet auf den Nutzer: im Spiel höchstens jedes zweite Bild auf
++       Bildtakt ✅ gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `PACE` in `render/pace.js`: im Spiel höchstens jedes zweite Bild auf
+        120-Hz-Handys (60 Bilder, so viele Schritte rechnet die Simulation), im Menü und Vereinsheim 30, bei offener Wechseltafel 20. Im Browser
+        gezählt (60 Hz): Spiel 60 wie bisher, Menü 60 → 30, Spielzeit unverändert. Offen: Messung von Akku und Wärme auf dem Nutzer-Gerät.
+-    d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). Gebaut 2026-12-30, Schalter `PIXEL` in `ui/ds.js` aus, wartet auf den
+-       Nutzer: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
++    d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). ✅ Gebaut 2026-12-30,
++       eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `PIXEL` in `ui/ds.js`: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
+        Schiedsrichter, Verträgen, Sperren, Verletzungen und Fitness, dazu statt ★ ✓ ✗ ✕ ⇄ ✚ ⚠ ➜ und der Bildzeichen (Anstecknadel, Glühbirne, Ball). `sign()`
+        liefert ausgeschaltet das alte Zeichen; Sterne und Haken haben Text für Vorleseprogramme. Geprüft: Handy hoch und quer, kleines Handy,
+        Desktop, ohne Überbreite. [game-icons.net](https://game-icons.net/) nicht übernommen (anderer Stil, Namensnennung nötig).
+@@ -1298,7 +1298,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     a. **Kamera „nah / normal / weit“** ✅ 2026-12-30 als Einstellung (Spiel → Abstand der Kamera), für Handy und Tablet, Vorgabe überall normal.
+        Weit zeigt auf dem Großfeld quer am Tablet (1280 × 800) 36,7 m statt 26,8 m Breite, so viel wie das Handy quer (gemessen im Browser);
+        Zeichenaufrufe und Dreiecke bleiben gleich (108 Aufrufe, rund 51.000 Dreiecke). Weit als Vorgabe auf großen Bildschirmen quer:
+-       Schalter `WIDE` in `ui/prefs.js`, aus, wartet auf den Nutzer.
++       ✅ eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `WIDE` in `ui/prefs.js`.
+     b. **„Heute“** ✅ 2026-12-30: auf Tablets quer steht die Spielkarte neben dem Raum, der Anpfiff-Knopf verdeckt keine Angaben mehr.
+     c. **Kleinigkeiten** ✅: Hinweis heißt „Quer halten“, der Titel auf dem Turnierplakat steht immer auf Blau; Tore und Punkte in der Tabelle
+        (2026-12-25).
+@@ -1370,7 +1370,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     ausbalanciert werden muss: verschiedene Parks, Fußballkäfig im Sportpark (mit Bande), verschiedene Parkplätze (Supermarkt,
+     Werksgelände, Parkdeck), verschiedene Sportplätze (Dorf, Stadtrand, Schule, Industriegebiet, am Deich, am Waldrand), Asche- und
+     Kunstrasenplätze. Jeder Verein bekommt fest seinen Platz, passend zu Ort und Liga; Auswärtsspiele sehen dadurch verschieden aus.
+-    **Gebaut 2026-12-30, Schalter `GROUNDS` in `render/venues/looks.js` aus, wartet auf den Nutzer.** 18 Umgebungen auf den vorhandenen Maßen
++    ✅ **Gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `GROUNDS` in `render/venues/looks.js`.** 18 Umgebungen auf den vorhandenen Maßen
+     (Tore, Wände, Unterstände und Spielregeln unverändert, nur Darstellung): Hinterhof → Fußballkäfig, Klinkerhof, Plattenbau; Parkplatz →
+     Supermarkt, Werkhof, Parkdeck; Park → Fluss, Spielplatz, Schlosspark; Asche → Zeche (schwarze Asche), Kleingärten, Bahndamm; Rasen-, Sport-
+     und Großplatz → Wald, Dorf, Werk, Deich, Schule, Siedlung, dazu fünf Mähmuster und drei Farbtöne. Jeder Gegner hat fest seinen Platz, passend
+@@ -1402,7 +1402,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Tribünenplatz zwei, weil die Leute am Rand dort richtige Körper haben und das Publikum flach ist), Grafik-Budget je Platz bleibt,
+        auf schwachen Handys weniger Leute. Niemand steht im Weg: Abstand zu Assistenten, Aufwärmbahnen, Bänken und Werbebanden prüfen.
+     Nimmt die offenen Balljungen aus 57 (Teil 4) und 74 i auf.
+-    **2026-12-30 gebaut, Schalter `RIM` aus (Nutzer entscheidet)** – `src/render/rim.js` (wer, wo, was; ohne three.js), `rimGear.js` (Kamera,
++    ✅ **2026-12-30 gebaut, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `RIM`** – `src/render/rim.js` (wer, wo, was; ohne three.js), `rimGear.js` (Kamera,
+     Hocker, Trage, Tisch), Figuren in `crowd.js`, `tests/rim.test.js`. Je Liga: ab Kreisklasse 2 Ordner, ab Oberliga 4 Ordner, 4 Balljungen,
+     2 Sanitäter, ab Regionalliga 1 Kamera und 2 Fotografen, ab 3. Liga 8 Ordner, 8 Balljungen, 4 Sanitäter, 3 Kameras, 4 Fotografen (1. Liga 6),
+     Moderator und 2 Kommentatoren; beim Derby 2 Ordner mehr, ab Regionalliga dazu 2 Polizisten. Nur 2 Ordner und 8 Balljungen sind belegt
+@@ -1503,14 +1503,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        oberen Ligen bezahlt). Sie zeigen vor einer Entscheidung die Folgen genauer und nehmen einzelne Termine ab.
+     Wie oft solche Runden tagen: keine belastbare Quelle gefunden (Suche 2026-12-30); die Abstände werden Spielwerte.
+     Reihenfolge (Vorschlag): a mit b, dann d, c, e; jeder Teil mit eigenem Schalter, gemessen wie 84.
+-    **Stand 2026-12-30: a bis e gebaut, Schalter aus** (`DESK.council`, `safety`, `plan`, `experts` in `career/desk.js`; `councils.js`,
+-    `futureplan.js`, `experts.js`), wartet auf den Nutzer.
++    ✅ **a bis e gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“)** (`DESK.council`, `safety`, `plan`, `experts` in `career/desk.js`; `councils.js`,
++    `futureplan.js`, `experts.js`).
+     - Gemessen (5 Karrieren × 2 Jahre, Liga 1, 4, 8, 11): Kluge Beschlüsse heben die Entwicklung der Ersten um 4 bis 5 Prozentpunkte und den
+       Kader um gut einen Spieler; dafür bleiben am Schreibtisch 11 bis 23 Prozentpunkte mehr Anliegen liegen. Wer Runden ausfallen lässt,
+       verliert Rückhalt (−2 bis −9) und Trainerlaune (−4 bis −10). Geld nahezu gleich.
+     - Zukunftsplan: 70 bis 80 % der Etappen geschafft. Beraterteam: weniger bleibt liegen (Liga 4: 10 → 6 %), sonst neutral.
+ 87. **Echte Preise im ganzen Verein** (L, Nutzerwunsch 2026-12-30 „Die Preise müssen angeglichen werden“; Entscheidung: „Ja, echte Ausbau-Preise mit
+-    Zuschüssen und höhere Einnahmen bauen“). ✅ Gebaut 2026-12-30, Schalter `ETAT` (`career/etat.js`) aus, wartet auf den Nutzer.
++    Zuschüssen und höhere Einnahmen bauen“). ✅ Gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“),
++    Schalter `ETAT` (`career/etat.js`).
+     - **Ausbau:** Jeder Ausbau bis zur Oberliga hat seine echten Baukosten. Sportanlagen fördert der Landessportbund mit 30 % (höchstens
+       100.000 €), den Rest trägt die Gemeinde, der Verein zahlt 25 % (große Anlagen 3 bis 20 %, Geräte 70 %). Theke, Bus, Büro und Laden zahlt er
+       allein. Beispiele: Duschen 6.000 € (Verein 1.500 €), Flutlicht 44.500 € (11.125 €), Kunstrasen 650.000 € (65.000 €), Ausbau für die Regionalliga
+@@ -1540,8 +1541,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     - Tests dafür angepasst (Nutzer-OK 2026-12-30), 20 Dateien: 12 warten das Aufstellen ab
+       (`tests/aufgestellt.js`), 6 brauchen ein anderes Spiel, `abspiel` lässt weitergespielte Bälle weg, `gegendruck` nimmt zwei Spiele statt
+       eins; dazu neue Vergleichsspiele (`golden`). Keine Schwelle gelockert, nur beim Hinlaufen zum Elfmeter gilt Sprinttempo (9 m/s).
+-    - **Nach einem Tor** (Stand 2026-12-30): alle traben zurück, der Ball rollt zum Anstoßpunkt, Schalter `LINEUP.goal` aus, wartet auf den
+-      Nutzer. Vorher stand jeder mit einem Schlag an der Mittellinie (Sprung bis 79 m). Dauert je Tor etwa 11 s auf dem Großfeld (Wege bis
++    - **Nach einem Tor** (Stand 2026-12-30): alle traben zurück, der Ball rollt zum Anstoßpunkt, ✅ eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“),
++      Schalter `LINEUP.goal`. Vorher stand jeder mit einem Schlag an der Mittellinie (Sprung bis 79 m). Dauert je Tor etwa 11 s auf dem Großfeld (Wege bis
+       63 m, höchstens 7 m/s) und 6 s im Park; die Spieluhr steht dabei, am Ende steht jeder wie bisher.
+ 75. **Taktik je Platzgröße** (XL, Nutzerwunsch 2026-12-24: „jedes Spielfeld für sich messen … Manche Taktiken fallen auf kleinen Plätzen
+     weg, dafür kommen andere Vorgaben hinzu, die es später nicht mehr gibt“). Heute gelten dieselben sieben Spielweisen mit denselben
 diff --git a/scripts/e2e/modes.mjs b/scripts/e2e/modes.mjs
 index 7d0cb4e..bb89aed 100644
 --- a/scripts/e2e/modes.mjs
@@ -87,7 +165,7 @@ index 7d0cb4e..bb89aed 100644
        await p.waitForTimeout(500);
        for (let i = 0; i < n && (await state(p)).scene; i++) {
 diff --git a/src/career/desk.js b/src/career/desk.js
-index 89f0e7b..7e30a2e 100644
+index 89f0e7b..1e54e67 100644
 --- a/src/career/desk.js
 +++ b/src/career/desk.js
 @@ -25,10 +25,10 @@ export const DESK = {
@@ -98,7 +176,7 @@ index 89f0e7b..7e30a2e 100644
 -  safety: false, // Sicherheitsrunde vor großen Heimspielen (86 c), braucht council
 -  plan: false, // Zukunftsplan über drei oder fünf Jahre (futureplan.js, 86 d)
 -  experts: false, // Beraterteam (experts.js, 86 e)
-+  council: true, // feste Runden (councils.js, ROADMAP 86 a, b), wartet auf den Nutzer
++  council: true, // feste Runden (councils.js, ROADMAP 86 a, b)
 +  safety: true, // Sicherheitsrunde vor großen Heimspielen (86 c), braucht council
 +  plan: true, // Zukunftsplan über drei oder fünf Jahre (futureplan.js, 86 d)
 +  experts: true, // Beraterteam (experts.js, 86 e)
