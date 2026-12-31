@@ -92,3 +92,31 @@ describe('Testspiele vor der Saison', () => {
     expect(page(c)).toContain(`${c.friendlies.games[0].result.home}:${c.friendlies.games[0].result.away}`);
   });
 });
+
+describe('Testspiele und Gerüchteküche', () => {
+  it('Wer gerade Gesprächsthema ist, spielt nicht beim Gegner; nach dem Testspiel-Sommer bleibt kein Profi-Niveau zurück', async () => {
+    const { FRIENDLY, friendlyGames, finishRound } = await import('../src/career/friendlies.js');
+    const { createCareer, startWeek } = await import('../src/career/career.js');
+    const was = FRIENDLY.on;
+    FRIENDLY.on = true;
+    try {
+      const c = createCareer({ seed: 32 });
+      c.level = 12;
+      c.season = 9;
+      startWeek(c);
+      const guest = c.friendlies.guests[0].squad[0];
+      c.friendlies.key = null; // neu ziehen, jetzt mit einem Gerücht über genau diesen Spieler
+      c.week.rumors = [{ idx: guest, range: [1, 99], source: '', status: 'open' }];
+      friendlyGames(c);
+      const squads = c.friendlies.guests.flatMap((g) => g.squad);
+      expect(squads.length).toBeGreaterThan(5);
+      expect(squads).not.toContain(guest);
+      const niv = squads.filter((i) => c.proNiv?.[i]);
+      finishRound(c);
+      expect(niv.length).toBeGreaterThan(0);
+      expect(niv.filter((i) => c.proNiv[i])).toEqual([]);
+    } finally {
+      FRIENDLY.on = was;
+    }
+  });
+});

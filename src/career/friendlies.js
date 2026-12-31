@@ -36,6 +36,7 @@ export function friendlyGames(c) {
   if (c.friendlies?.key === keyOf(c)) return c.friendlies.games;
   cleanup(c);
   const rng = rngFor(c, 1), used = takenIndices(c), own = c.level ?? 1;
+  for (const x of c.week?.rumors ?? []) used.add(x.idx); // über wen gerade ein Gerücht läuft, der spielt nicht beim Gegner
   const guests = [], games = [];
   for (const level of [own - 1, own, own + 1]) {
     if (level === own) {
@@ -60,7 +61,7 @@ function cleanup(c) {
   const guests = c.friendlies.guests;
   c.friendlies.guests = [];
   const used = takenIndices(c);
-  for (const idx of guests.flatMap((g) => g.squad)) if (!used.has(idx)) delete c.players[idx];
+  for (const idx of guests.flatMap((g) => g.squad)) if (!used.has(idx)) delete c.players[idx], delete c.proNiv?.[idx];
 }
 export const startWeek = (c) => void (FRIENDLY.on && open(c) && friendlyGames(c));
 export const finishRound = cleanup;
