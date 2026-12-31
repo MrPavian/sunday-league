@@ -262,7 +262,7 @@ export const teamScreens = {
 
   // Spielplan: mit welchen Befehlen die Mannschaft aufläuft. Einsteiger: sechs Pakete,
   // Profi: jede Gruppe einzeln.
-  planBlock(orders, format) {
+  planBlock(orders, format, pitch) {
     const active = (pack) => Object.entries(pack.orders).every(([g, v]) => v == null || orders[g] === v);
     // Einsteiger-Pakete als Trainerkarten: jede Karte zeigt, welche Befehle sie setzt.
     const played = this.playedCard;
@@ -271,7 +271,7 @@ export const teamScreens = {
       trainerCard({ action: 'planSimple', value: id, title: SIMPLE[id].label, lines: packLines(id), active: active(SIMPLE[id]), played: played === id }),
     ).join('');
     const groups = Object.keys(GROUP_LABELS).map((g) => {
-      const chips = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`) && orderFits(format, ...k.split(':'))).map((k) => {
+      const chips = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`) && orderFits(format, ...k.split(':'), pitch)).map((k) => {
         const v = k.split(':')[1];
         return `<button class="${orders[g] === v ? 'active' : ''}" data-action="planOrder" data-group="${g}" data-value="${v}" title="${ORDERS[k].hint}">${ORDERS[k].label}</button>`;
       }).join('');
@@ -361,7 +361,7 @@ export const teamScreens = {
         <p class="hint">${PLAY_STYLES[tactic.style].desc}</p>
         ${offered.length < Object.keys(PLAY_STYLES).length ? `<p class="hint">${tr(`${pitch.name}: Zwischen den Mauern gibt es keine Flügel, Flügelspiel geht hier nicht.`, `${pitch.name}: there are no wings between the walls, wing play is not possible here.`)}${sunday !== tactic.style ? tr(` Am Sonntag spielt ihr ${PLAY_STYLES[sunday].label}.`, ` On Sunday you will play ${PLAY_STYLES[sunday].label}.`) : ''}</p>` : ''}
         ${fitNote ? `<p class="fit-note">${pitch ? `${tr('Sonntag', 'Sunday')}: ${pitch.name}, ${pitch.surface.name}. ` : ''}${fitNote}</p>` : ''}
-        ${ro ? '' : this.planBlock(tactic.orders ?? {}, format) + this.presetSaveBlock()}
+        ${ro ? '' : this.planBlock(tactic.orders ?? {}, format, pitch) + this.presetSaveBlock()}
       </div>`;
   },
 

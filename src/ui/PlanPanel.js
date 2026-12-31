@@ -140,7 +140,7 @@ export class PlanPanel {
     const simple = SIMPLE_IDS.map((id) => trainerCard({ action: 'simple', value: id, title: SIMPLE[id].label, lines: packLines(id), active: simpleActive(m, team, id), played: played === id })).join('');
     // Fortgeschritten: jede Gruppe als Stufenregler – nur die vorhandenen Stufen, dazu „–" für aus.
     const groups = ORDER_GROUPS.map((g) => {
-      const values = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`)).map((k) => k.split(':')[1]).filter((v) => orderFits(m.pitch.format, g, v));
+      const values = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`)).map((k) => k.split(':')[1]).filter((v) => orderFits(m.pitch.format, g, v, m.pitch));
       const cur = orderOf(m, team, g) ?? '';
       const seg = [['', '–'], ...values.map((v) => [v, ORDERS[`${g}:${v}`].label])]
         .map(([v, label]) => `<button data-action="order" data-group="${g}" data-value="${v}" aria-pressed="${cur === v}" title="${v ? esc(ORDERS[`${g}:${v}`].hint + (orderEffectText(`${g}:${v}`) ? ` – ${tr('gemessen', 'measured')}: ${orderEffectText(`${g}:${v}`)}` : '')) : tr('aus', 'off')}">${label}</button>`)

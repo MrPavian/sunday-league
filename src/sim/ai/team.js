@@ -404,7 +404,7 @@ export function updateTactics(m, dt) {
         const t = m.tactics[p.id], cap = (t?.type === 'zone' || t?.type === 'mark') && p !== chaser && p !== cover && !pressers.has(p.id) ? dropX(m, p, s) : null;
         if (cap != null && t.x * s > cap) (t.x = cap * s), (t.trap = p.pos.x * s - cap > (p.role === 'def' ? BOX_PLAY.sprint : BOX_PLAY.midSprint));
       }
-      if (MAN_MARK.on) manMark(m, team, ownGoal, cover ? [...order, cover] : order, reactPos); // Gegenspieler aufnehmen (manmark.js): im eigenen Strafraum, vorn je Spielweise
+      if (MAN_MARK.on || st.man) manMark(m, team, ownGoal, cover ? [...order, cover] : order, reactPos); // Gegenspieler aufnehmen (manmark.js): im eigenen Strafraum, vorn je Spielweise
       if (READ_OPP.on) readOpp(m, team, ownGoal, cover ? order.filter((q) => q !== chaser && !pressers.has(q.id)) : order, reactPos); // Gegner lesen (readopp.js): den wichtigsten Mann zustellen
       // Schussbahn zustellen (BOX_PLAY.lane): der Nächste neben dem Absicherer geht auch in die Bahn.
       if (lane && BOX_PLAY.laneTwo) {

@@ -11,6 +11,7 @@ import { opponentNear } from '../context.js';
 import { ROLE_PLAY } from '../roleplay.js';
 import { BUILD_SAFE } from '../buildsafe.js';
 import { leadHold } from '../leadplay.js';
+import { styleOf } from '../plan.js';
 import { keepOn, keeperSpot } from '../keepreal.js';
 
 // Mitspieler in Wurfweite, um den im Umkreis von 4 m kein Gegner steht.
@@ -45,6 +46,8 @@ export const KEEPER_CROSS_Z = 0.35;
 // Torwart fängt Flanken ab: bis depth Meter vor der Linie, wenn der Ball unter height Meter herunterkommt und er mit speed (m/s)
 // rechtzeitig dort ist (Spielwerte, eingemessen auf Eckentore; 3,5 m ließ die Eckentore bei 13 %).
 export const KEEPER_CLAIM = { depth: 5.5, height: 2.6, speed: 6.5 };
+// Mitspielender Torwart: back m hinter dem Ball, höchstens bis zur Mittellinie, side Anteil der halben Breite auf der freien Seite (Spielwerte).
+export const KEEPER_JOIN = { back: 5, side: 0.25 };
 // Enge Deckung bei Flanken: Abstand des Verteidigers vor seinem Mann zum eigenen Tor hin (m).
 export const CROSS_MARK_GAP = 0.3;
 export function keeperIntent(m, p, dt) {
@@ -106,6 +109,13 @@ export function keeperIntent(m, p, dt) {
       return { move: l < 0.4 ? { x: 0, z: 0 } : { x: d.x / l, z: d.z / l }, sprint: false };
     }
     p.upFront = null;
+  }
+
+  // Torwart spielt mit (Trainerbefehl, plan.js SMALL_ORDERS): Hat ein Mitspieler den Ball in der gegnerischen Hälfte, rückt er als
+  // Anspielstation hinter dem Ball bis zur Mittellinie auf. Bei Ballverlust geht es unten im Sprint zurück ins Tor.
+  if (styleOf(m, p.team).gkJoin && (!sp || sp.taken) && !ball.holder && getPlayer(m, ball.lastTouch)?.team === p.team && ball.lastTouch !== p.id && ball.pos.x * s > 0 && ball.lastAction !== 'shoot') {
+    const d = { x: s * Math.min(0, ball.pos.x * s - KEEPER_JOIN.back) - p.pos.x, z: -Math.sign(ball.pos.z) * pitch.halfWidth * KEEPER_JOIN.side - p.pos.z }, l = hypot(d.x, d.z);
+    return { move: l < 0.4 ? { x: 0, z: 0 } : { x: d.x / l, z: d.z / l }, sprint: l > 4 };
   }
 
   let tx = goalX + s * 0.8;

@@ -10,33 +10,37 @@
 //           wie spare bleiben in der Kette. gap je Spielweise: eng am Mann (Pressing) oder locker zwischen Mann und Tor. Ohne n: Raumdeckung.
 //   lead  – der Gegner wird um so viele Sekunden seines Laufs vorausgedacht: Der Verteidiger bleibt torseitig, statt hinterherzulaufen.
 //   keep  – eine Zuordnung zählt um so viele m näher: Der Verteidiger bleibt bei seinem Mann, statt ihn dauernd zu übergeben.
+//   man   – Trainerbefehl „Mann gegen Mann“ auf kleinen Plätzen (plan.js SMALL_ORDERS): Jeder nimmt den Nächsten, überall, auch der Absicherer.
 // Werte ohne Quelle sind Spielwerte.
 import { dist2d, norm } from '../core/math.js';
+import { styleOf } from './plan.js';
 import { attackDir, clampToPitch } from './players.js';
 
 export const MAN_MARK = { on: true, minFormat: 11, keep: 3,
   box: { on: true, from: 35, area: 20, side: 22, reach: 9, gap: 1.2, lead: 0.4, sprint: 2 },
   press: { on: true, line: { pressing: 1 / 6, sonst: 1 / 3 }, near: 30, reach: 18, lead: 0, sprint: 4, spare: { pressing: 2, sonst: 5 },
-    n: { pressing: 7, offensiv: 4, kurzpass: 3 }, gap: { pressing: 1.5, offensiv: 4, sonst: 5 } } };
+    n: { pressing: 7, offensiv: 4, kurzpass: 3 }, gap: { pressing: 1.5, offensiv: 4, sonst: 5 } },
+  man: { reach: 99, gap: 1.2, lead: 0.2, sprint: 2.5 } };
 
 // Setzt die Aufträge der Spieler aus free (nicht Jäger, nicht zweiter Presser) auf ihren Gegenspieler um; der Absicherer nur, wenn er im
 // hohen Pressing als dritter Mann auf den Ball ginge. seen(m, o): wo der Verteidiger den Gegner sieht (Reaktionszeit, ai/team.js reactPos).
 export function manMark(m, team, ownGoal, free, seen) {
-  if (!MAN_MARK.on || (m.pitch.format ?? 5) < MAN_MARK.minFormat) return;
+  const whole = !!styleOf(m, team).man;
+  if (!whole && (!MAN_MARK.on || (m.pitch.format ?? 5) < MAN_MARK.minFormat)) return;
   const s = attackDir(m, team), hl = m.pitch.halfLength, { ball } = m, style = m.plan?.[team]?.style;
-  const n = MAN_MARK.press.n[style] ?? 0, high = MAN_MARK.press.on && n > 0 && ball.pos.x * s > hl * (MAN_MARK.press.line[style] ?? MAN_MARK.press.line.sonst);
+  const n = MAN_MARK.press.n[style] ?? 0, high = !whole && MAN_MARK.press.on && n > 0 && ball.pos.x * s > hl * (MAN_MARK.press.line[style] ?? MAN_MARK.press.line.sonst);
   const deep = !high && MAN_MARK.box.on && dist2d(ball.pos, ownGoal) < MAN_MARK.box.from;
   const old = (m.manOf ??= [{}, {}])[team];
   m.manOf[team] = {};
-  if (!high && !deep) return;
-  const C = high ? MAN_MARK.press : MAN_MARK.box, gap = high ? C.gap[style] ?? C.gap.sonst : C.gap;
+  if (!high && !deep && !whole) return;
+  const C = whole ? MAN_MARK.man : high ? MAN_MARK.press : MAN_MARK.box, gap = high ? C.gap[style] ?? C.gap.sonst : C.gap;
   const opp = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.id !== ball.lastTouch && o.state === 'normal'
-    && (high ? dist2d(o.pos, ball.pos) < C.near : hl + o.pos.x * s < C.area && Math.abs(o.pos.z) < C.side));
-  let who = free.filter((p) => m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark');
+    && (whole || (high ? dist2d(o.pos, ball.pos) < C.near : hl + o.pos.x * s < C.area && Math.abs(o.pos.z) < C.side)));
+  let who = free.filter((p) => m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark' || (whole && m.tactics[p.id]?.type === 'cover'));
   if (high) { // die spare hintersten Verteidiger bleiben als Absicherung in der Kette
     const back = who.filter((p) => p.role === 'def').sort((a, b) => a.pos.x * s - b.pos.x * s).slice(0, C.spare[style] ?? C.spare.sonst);
     who = who.filter((p) => !back.includes(p));
-  } else who = who.filter((p) => p.role !== 'fwd');
+  } else if (!whole) who = who.filter((p) => p.role !== 'fwd');
   const pairs = [];
   for (const o of opp) {
     const q = seen(m, o), at = { x: q.x + o.vel.x * C.lead, z: q.z + o.vel.z * C.lead }, d = norm(ownGoal.x - at.x, ownGoal.z - at.z), spot = { x: at.x + d.x * gap, z: at.z + d.z * gap };

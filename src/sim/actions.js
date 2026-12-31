@@ -639,9 +639,11 @@ function pass(m, p, a, fatigue, fromHands) {
 
 // Bandenspiel (pitch.boardPlay, nur KI): Der direkte Weg nach `to` ist zugestellt, aber ein Ball über die Längsbande kommt an.
 // Rückgabe { side, bounce, aim, len } (siehe boardRoute in ball.js) oder null. Für Schüsse zählt der Torwart nicht als Sperre.
+// Trainerbefehl „Über die Bande“ (plan.js SMALL_ORDERS): auch an Mauern ohne boardPlay, und schon wenn der direkte Weg nur eng ist (Spielwerte).
+export const BOARD_ORDER = { blockLane: 2.2, clearLane: 0.9, maxDetour: 2.2, maxLen: 20, shotBlockLane: 1.3 };
 function boardChoice(m, p, to, shot) {
   const { pitch } = m;
-  const bp = pitch.boardPlay;
+  const bp = pitch.boundary === 'walls' && styleOf(m, p.team).board ? BOARD_ORDER : pitch.boardPlay;
   if (!bp || p.id === m.controlledId) return null;
   const opps = m.players.filter((o) => o.team !== p.team && !(shot && o.role === 'gk') && dist2d(o.pos, p.pos) > 0.7);
   const blocked = (a, b, lane) => opps.some((o) => distToSegment(o.pos, a, b) < lane);
