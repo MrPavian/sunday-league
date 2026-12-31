@@ -829,6 +829,13 @@ export function tacticOf(club, format) {
   return { ...normalizeTactic({ style: club.tactic?.style, system: club.tactic?.systems?.[format] }, format), orders: Object.fromEntries(Object.entries(club.tactic?.orders ?? {}).filter(([g, v]) => orderFits(format, g, v))) };
 }
 
+// Fester Schütze für kind (sim/tasks.js TAKER_KINDS); null = die Mannschaft entscheidet.
+export function setTaker(career, kind, idx) {
+  const club = humanClub(career);
+  club.tactic ??= { style: 'ausgewogen', systems: {} };
+  club.tactic.takers = { ...club.tactic.takers, [kind]: idx };
+}
+
 // Spielplan vor dem Spiel: Befehle, mit denen die Mannschaft aufläuft (Gruppe → Wert,
 // null nimmt ihn zurück). Gilt für jedes Spiel, bis man ihn ändert.
 export function setClubPlan(career, group, value) {
@@ -1355,7 +1362,7 @@ export function teamForMatch(career, club, format, availability, rng, manual = c
   const rels = club.human ? relsMap(relationsAmong(career, regular)) : {};
   for (const p of players) if ((career.players[p.poolIndex]?.form ?? 0) >= 0.3) p.hot = true;
   const drill = club.human ? drillForMatch(career) : null; // wie gut jede Spielweise sitzt (playidea.js)
-  return { rels, ...(drill && { drill }), name: club.name, short: club.short, kit: club.kit, keeperKit: club.keeperKit, crest: club.crest ?? defaultCrest(club), tactic: club.human ? { ...tacticOf(club, format), ...matchTactic(career, format) } : tacticOf(club, format), sponsor: clubSponsor(career, club), sleeve: club.human ? clubSleeve(career) : null, players, helpers };
+  return { rels, ...(drill && { drill }), name: club.name, short: club.short, kit: club.kit, keeperKit: club.keeperKit, crest: club.crest ?? defaultCrest(club), tactic: club.human ? { ...tacticOf(club, format), ...matchTactic(career, format), takers: club.tactic?.takers } : tacticOf(club, format), sponsor: clubSponsor(career, club), sleeve: club.human ? clubSleeve(career) : null, players, helpers };
 }
 
 // Wer steht vorne auf dem Trikot? Beim eigenen Verein der Trikotsponsor, bei den

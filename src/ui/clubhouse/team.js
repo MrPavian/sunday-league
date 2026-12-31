@@ -26,6 +26,7 @@ import { NUMBER_MAX, numberOf, retiredNumbers } from '../../career/numbers.js';
 import { isLight, playerCard as collectorCard, trainerCard } from '../world.js';
 import { orderFits, planTarget } from '../../sim/plan.js';
 import { DRILL } from '../../sim/drilled.js';
+import { TAKER_KINDS, tasksFit } from '../../sim/tasks.js';
 import { ideaText } from '../../career/playidea.js';
 import { oopInfo, oopText } from '../../sim/position.js';
 import { famAt } from '../../career/positions.js';
@@ -278,7 +279,7 @@ export const teamScreens = {
         const v = k.split(':')[1];
         return `<button class="${orders[g] === v ? 'active' : ''}" data-action="planOrder" data-group="${g}" data-value="${v}" title="${ORDERS[k].hint}">${ORDERS[k].label}</button>`;
       }).join('');
-      return `<div class="plan-row"><small>${GROUP_LABELS[g]}</small><div class="styles">${chips}</div></div>`;
+      return chips && `<div class="plan-row"><small>${GROUP_LABELS[g]}</small><div class="styles">${chips}</div></div>`;
     }).join('');
     const summary = Object.entries(orders).map(([g, v]) => ORDERS[`${g}:${v}`]?.label).filter(Boolean);
     const pro = coachLevel() === 'profi';
@@ -287,7 +288,19 @@ export const teamScreens = {
       <div class="tcard-row">${simple}</div>
       ${played ? `<p class="tp-preview" aria-live="polite"><b>${SIMPLE[played].label}</b> ${tr('ausgespielt – die Tafel zeigt, was sich ändert.', 'played – the board shows what changes.')}</p>` : ''}
       ${pro ? groups : ''}
+      ${tasksFit(format) ? this.takerRow() : ''}
       <p class="hint">${tr('Damit laufen die Jungs auf. Im Spiel kannst du jederzeit abweichen.', 'This is how the lads start. You can change it at any time during the match.')} <button class="linkish" data-action="planLevel">${pro ? tr('Weniger Optionen', 'Fewer options') : tr('Alle Befehle zeigen', 'Show all orders')}</button>${summary.length ? ` <button class="linkish" data-action="planReset">${tr('Zurücksetzen', 'Reset')}</button>` : ''}</p>`;
+  },
+
+  // Feste Schützen (sim/tasks.js): gilt, wenn er auf dem Platz steht, sonst entscheidet die Mannschaft wie bisher.
+  takerRow() {
+    const c = this.career, club = humanClub(c), names = { penalty: tr('Elfmeter', 'Penalties'), freekick: tr('Freistöße', 'Free kicks'), corner: tr('Ecken', 'Corners') };
+    const men = club.squad.filter((idx) => this.p(idx).position !== 'gk');
+    const pick = (kind) => {
+      const cur = club.tactic?.takers?.[kind] ?? null;
+      return `<label>${names[kind]}: <select data-taker="${kind}"><option value="">${tr('entscheidet die Mannschaft', 'the team decides')}</option>${men.map((idx) => `<option value="${idx}" ${idx === cur ? 'selected' : ''}>${esc(this.p(idx).name)}</option>`).join('')}</select></label>`;
+    };
+    return `<div class="plan-row takers" data-testid="takers"><small>${tr('Feste Schützen', 'Set-piece takers')}</small>${TAKER_KINDS.map(pick).join('')}</div>`;
   },
 
   // Taktik-Vorlagen (tacticpresets.js): gespeicherte Taktiken mit Namen – ein Tipp stellt alles um. Die Vorlagen stehen oben,

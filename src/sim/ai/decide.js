@@ -9,6 +9,7 @@ import { attackDir, clampToPitch, distToSegment, getPlayer, wallPush } from '../
 import { INERTIA, keeperBox, shortGame } from '../actions.js';
 import { HABITS, cutsInside } from '../habits.js';
 import { adherence, commitment, styleOf } from '../plan.js';
+import { TASKS } from '../tasks.js';
 import { fooled } from '../tricks.js';
 import { hasProfile } from '../profiles.js';
 import { backToGoal, comboDrive, comboK, comboReturn, cutbackMate, layoffMate, shotOn } from '../combos.js';
@@ -117,7 +118,8 @@ export function outfieldIntent(m, p, dt) {
     if (p.setPieceAction === 'cross' && dBall < 1.3) {
       p.setPieceAction = null;
       // Ecke der KI: meist hoch an den langen Pfosten, mal scharf an den ersten, mal kurz.
-      const r = m.rng.next(), zone = cornerOn(m, 'aim') ? cornerChoice(r) : null; // cornerset.js
+      const r0 = m.rng.next(), told = styleOf(m, p.team).corner, drilled = told && r0 < TASKS.share, r = told ? (r0 - TASKS.share) / (1 - TASKS.share) : r0; // einstudierte Ecke (tasks.js), der Rest wie sonst
+      const zone = drilled ? told : cornerOn(m, 'aim') ? cornerChoice(r) : null; // cornerset.js
       p.pending = zone && m.setPiece?.type === 'corner' && m.setPiece.takerId === p.id ? { type: 'pass', ...(zone === 'short' ? null : { lofted: 'cross', driven: zone === 'near' }), zone, ttl: 0.4 } : m.setPiece?.type === 'corner' && m.setPiece.takerId === p.id
         ? r < 0.5 ? { type: 'pass', lofted: 'cross', zone: 'far', ttl: 0.4 } : r < 0.8 ? { type: 'pass', lofted: 'cross', driven: true, zone: 'near', ttl: 0.4 } : { type: 'pass', zone: 'short', ttl: 0.4 }
         : { type: 'pass', lofted: 'cross', cone: -0.8, ttl: 0.4 };

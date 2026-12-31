@@ -35,9 +35,10 @@ export function manMark(m, team, ownGoal, free, seen) {
   m.manOf[team] = {};
   if (!high && !deep && !whole) return;
   const C = whole ? MAN_MARK.man : high ? MAN_MARK.press : MAN_MARK.box, gap = high ? C.gap[style] ?? C.gap.sonst : C.gap;
-  const opp = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.id !== ball.lastTouch && o.state === 'normal'
+  const own = styleOf(m, team).watch ? m.watch?.[team] : null; // Sonderbewacher und sein Mann (tasks.js)
+  const opp = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.id !== ball.lastTouch && o.id !== own?.star && o.state === 'normal'
     && (whole || (high ? dist2d(o.pos, ball.pos) < C.near : hl + o.pos.x * s < C.area && Math.abs(o.pos.z) < C.side)));
-  let who = free.filter((p) => m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark');
+  let who = free.filter((p) => p.id !== own?.man && (m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark'));
   if (high) { // die spare hintersten Verteidiger bleiben als Absicherung in der Kette
     const back = who.filter((p) => p.role === 'def').sort((a, b) => a.pos.x * s - b.pos.x * s).slice(0, C.spare[style] ?? C.spare.sonst);
     who = who.filter((p) => !back.includes(p));
