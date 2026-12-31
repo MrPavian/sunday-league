@@ -9,7 +9,7 @@
 import { dist2d, norm } from '../core/math.js';
 import { attackDir, clampToPitch } from './players.js';
 
-export const TASKS = { on: false, minFormat: 7, groups: ['watch', 'corner'], share: 0.75, free: 0.65, gap: 1.2, sprint: 2.5 };
+export const TASKS = { on: true, minFormat: 7, groups: ['watch', 'corner'], share: 0.75, free: 0.65, gap: 1.2, sprint: 2.5 };
 export const TAKER_KINDS = ['penalty', 'freekick', 'corner'];
 export const tasksFit = (format) => TASKS.on && format >= TASKS.minFormat;
 

@@ -7,7 +7,7 @@ import { tr } from '../../core/i18n.js';
 
 export const GROUNDS = { on: true };
 // Umgebung und Mähmuster des eigenen Platzes wählen (club.ground je Spielort, Knöpfe im Reiter Anlage, ui/clubhouse/club.js). Nur Darstellung.
-export const OWN_GROUND = { on: false };
+export const OWN_GROUND = { on: true };
 
 const LAWN = ['wald', 'dorf', 'werk', 'deich', 'schule', 'siedlung'];
 export const SCENES = {

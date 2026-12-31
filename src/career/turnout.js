@@ -13,7 +13,7 @@ import { absenceFactor } from './events.js';
 import { isCoach, isPresident } from './personal.js';
 import { plan } from './teamtraining.js';
 
-export const TURNOUT = { on: false, more: 2, most: 0.85, grow: 0.5, span: [0.8, 1.2], least: 6, talk: { weeks: 4, less: 0.5, sulk: 0.25 } };
+export const TURNOUT = { on: true, more: 2, most: 0.85, grow: 0.5, span: [0.8, 1.2], least: 6, talk: { weeks: 4, less: 0.5, sulk: 0.25 } };
 
 const rngFor = (c, idx, salt) => createRng((Math.imul(c.seed + idx * 7919, 263) + c.season * 577 + c.round * 131 + salt) >>> 0);
 export const applies = (c) => TURNOUT.on && !fulltime(c);

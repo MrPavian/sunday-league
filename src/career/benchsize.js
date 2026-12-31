@@ -5,7 +5,7 @@
 import { playerOf } from './career.js';
 import { fitnessOf } from './fitness.js';
 
-export const BENCH_LIMIT = { on: false, level: 10, size: 9 };
+export const BENCH_LIMIT = { on: true, level: 10, size: 9 };
 export const benchLimited = (c) => BENCH_LIMIT.on && (c.level ?? 1) >= BENCH_LIMIT.level;
 
 // Wer auf den Spielbericht kommt: ein Ersatztorwart, dann die Stärksten. Müde zählen etwas weniger, wie bei der Startelf (career.js buildLineup).
