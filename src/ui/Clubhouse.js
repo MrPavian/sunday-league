@@ -58,6 +58,7 @@ import { pubCast, pubScreens } from './clubhouse/pub.js';
 import { PubView } from '../render/pub/PubView.js';
 import { yearOf } from '../career/sagas.js';
 import { toggleIdea } from '../career/playidea.js';
+import { setOwnGround } from '../render/venues/looks.js';
 import { plan as trainPlanOf, setPlan as setTrainingPlan } from '../career/teamtraining.js';
 import { seasonScreens } from './clubhouse/season.js';
 import { festivalScreens } from './clubhouse/festival.js';
@@ -309,6 +310,10 @@ export class Clubhouse {
           if (cancelSponsor(this.career, Number(value)) === 'nocash') this.career.sponsorNote = tr('Zu wenig in der Kasse für die Vertragsstrafe.', 'Not enough in the kitty for the contract penalty.');
           this.cancelAsk = null;
         } else this.cancelAsk = Number(value);
+        this.h.onChange();
+      } else if (action === 'ownGround') {
+        const [part, v] = value.split(':'), club = humanClub(this.career);
+        setOwnGround(club, club.venue, { [part]: v || null }); // eigener Platz (render/venues/looks.js)
         this.h.onChange();
       } else if (action === 'tplanIdea') {
         toggleIdea(this.career, value); // einstudierte Spielideen (career/playidea.js)

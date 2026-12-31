@@ -1413,8 +1413,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. **Kunstrasen** ✅ 2026-12-31 gebaut und eingeschaltet (Nutzer-OK; Schalter `ARTIFICIAL`,
     `career/kunstrasen.js`; anfangs fielen 0,57 ± 0,14 Tore weniger als auf Rasen, weil der Ball fast doppelt so weit rollte; mit dem
     neuen Rollwert 0,00 ± 0,11, 408 Spielpaare): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
-    Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt etwas weiter und verspringt kaum, keine Pfützen. Offen:
-    Platz des eigenen Vereins wählbar. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
+    Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt etwas weiter und verspringt kaum, keine Pfützen.
+    **Eigener Platz wählbar** (gebaut 2026-12-31, aus: `looks.js` `OWN_GROUND`, Entscheid offen): Umgebung und Mähmuster im Reiter Anlage, je
+    Spielort, kostenlos und nur Optik; bei ausgebauten Tribünen steht die Umgebung dahinter. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
     Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.
     **Gibt es schon:** Ordner nur beim Fan in der Halle, Polizei nur nach der Lärmbeschwerde (`incidents.js`); Betreuerstab auf der Bank

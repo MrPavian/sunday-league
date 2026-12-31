@@ -47,6 +47,8 @@ import { elders, heavyOn, LIFEPATHS } from '../../career/farewell.js';
 import { gateStats } from '../../career/attendance.js';
 import { maxLevel } from '../../career/clubs.js';
 import { licenseNeeds } from '../../career/license.js';
+import { hasArtificial } from '../../career/kunstrasen.js';
+import { groundLook, isLawn, MOWS, MOW_NAMES, OWN_GROUND, sceneName, scenesFor } from '../../render/venues/looks.js';
 import { trustLabel, trustOf, weight } from '../../career/pressure.js';
 
 // Farbnamen für Vorleseprogramme (die Farbknöpfe haben sonst keine Beschriftung).
@@ -156,7 +158,17 @@ export const clubScreens = {
     </div>`;
   },
   tab_anlage() {
-    return `${this.platzBlock()}${this.facilityBlock()}`;
+    return `${this.platzBlock()}${this.groundBlock()}${this.facilityBlock()}`;
+  },
+  // Umgebung und Mähmuster des eigenen Platzes (render/venues/looks.js OWN_GROUND).
+  groundBlock() {
+    const c = this.career, club = humanClub(c), scenes = OWN_GROUND.on ? scenesFor(club.venue, c.level) : [];
+    if (!scenes.length) return '';
+    const look = groundLook(club, club.venue, c.level), pick = (label, value, on) => button(label, { kind: on ? 'primary' : 'ghost', action: 'ownGround', value });
+    const mow = look && isLawn(club.venue) && !hasArtificial(c, club) ? `<p class="t-cap">${tr('Mähmuster', 'Mowing pattern')}</p><div class="ui-row priv-row">${MOWS.map((m) => pick(MOW_NAMES[m], `mow:${m}`, look.mow === m)).join('')}</div>` : '';
+    return `<details class="fac-group" data-testid="own-ground" data-keep="ground"${this.keepOpen?.ground ? ' open' : ''}><summary><h4 class="sub">${tr('Umgebung des Platzes', 'Around the ground')}${look ? `: ${sceneName(look.scene)}` : ''}</h4></summary>
+      <div class="ui-row priv-row">${pick(tr('Wie immer', 'As usual'), 'scene:', !look)}${scenes.map((s) => pick(sceneName(s), `scene:${s}`, look?.scene === s)).join('')}</div>${mow}
+      <p class="empty">${tr('Nur fürs Auge: Maße, Boden und Spiel bleiben gleich. Zu sehen beim nächsten Heimspiel.', 'For looks only: size, surface and play stay the same. You will see it at the next home match.')}</p></details>`;
   },
   tab_leben() {
     return `${this.clubLifeBlock()}${this.soulsBlock()}${this.festivalCard()}${this.rivalBlock()}${this.refereeBlock()}${this.chronicleBlock()}`;

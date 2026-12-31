@@ -7,7 +7,7 @@ import { addLights, box, cylinder, ground, makeBench, makeDog, makeFence, makeFl
 import { crowdRow, makeSpectator } from '../spectators.js';
 import { GEO, bandeX, BANDE_W } from '../../sim/shelter.js';
 import { groundTexels, makeLawnTexture, makeSignTextureWide, meadow } from '../textures.js';
-import { buildStands, protestBanner, STAGE_CROWD, stageRank } from './stands.js';
+import { buildStands, protestBanner, STAGE_CROWD, stageRank, standDepth } from './stands.js';
 import { buildGrounds, clearTrees } from './grounds.js';
 import { surroundings } from './scenery.js';
 
@@ -115,7 +115,7 @@ export function buildLawn(root, pitch, rng, scene) {
   root.add(box(12, 3.4, 5, CLUBHOUSE[look?.scene] ?? 0x9a4a38, hx, 1.7, -hw - 10));
   root.add(box(12.6, 0.3, 5.6, 0x3a3a3a, hx, 3.5, -hw - 10));
   for (const x of [-4, 0, 4]) root.add(box(1.4, 1.1, 0.05, 0xd8e0e0, hx + x, 2, -hw - 7.48));
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(8, 0.8), toon(0xffffff, { map: makeSignTextureWide(look ? look.name.toUpperCase() : pitch.sponsorAds?.arena ? pitch.sponsorAds.arena.toUpperCase() : (pitch.base ?? pitch.id) === 'grossfeld' ? 'STADION AM KANAL' : pitch.id === 'sportplatz' ? 'SPORTANLAGE KANALWIESE' : 'SPORTPLATZ WALDESRUH', { bg: '#f2efe6', fg: '#2a2620' }) }));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(8, 0.8), toon(0xffffff, { map: makeSignTextureWide(pitch.sponsorAds?.arena ? pitch.sponsorAds.arena.toUpperCase() : look ? look.name.toUpperCase() : (pitch.base ?? pitch.id) === 'grossfeld' ? 'STADION AM KANAL' : pitch.id === 'sportplatz' ? 'SPORTANLAGE KANALWIESE' : 'SPORTPLATZ WALDESRUH', { bg: '#f2efe6', fg: '#2a2620' }) }));
   sign.position.set(hx, 4.1, -hw - 7.45);
   root.add(sign);
   root.add(makeBench(hx - 2, -hw - 6.5), makeBench(hx + 2, -hw - 6.5));
@@ -156,7 +156,7 @@ export function buildLawn(root, pitch, rng, scene) {
     t.userData.tree = true;
     if (stageRank(stage) < 2 && !look) root.add(t); // hinter der Haupttribüne stehen keine Bäume (Zufall wird trotzdem gezogen: Rest der Szene wie vorher)
   }
-  if (look) surroundings(root, pitch, rng, look.scene, -hw - 18.5);
+  if (look) surroundings(root, pitch, rng, look.scene, stageRank(stage) < 2 ? -hw - 18.5 : null, standDepth(stage));
   root.add(box(W - 6, 0.06, 0.06, 0x8a9096, 0, 0.9, hw + 2.5));
 
   // Flutlicht: Lampenköpfe (Lichthof) und wohin sie zielen (Lichtpool auf dem Rasen).

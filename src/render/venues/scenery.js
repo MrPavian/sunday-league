@@ -228,8 +228,9 @@ function wagon(b, rng, x, z, y) {
 const WALLED = { deich: dyke };
 
 // Rasen- und Ascheplätze: beide Stirnseiten hinter dem Ballfangzaun und die Gegengerade. backZ = Mitte der hinteren Reihe.
-export function surroundings(root, pitch, rng, scene, backZ) {
-  const x0 = pitch.wallX + 2;
+// backZ null: hinten steht eine Tribüne davor. out: so viele m weiter außen, hinter den Kurven des Ausbaus (stands.js).
+export function surroundings(root, pitch, rng, scene, backZ, out = 0) {
+  const x0 = pitch.wallX + 2 + out;
   const zs = [];
   for (let z = -pitch.halfWidth - 3; z <= pitch.halfWidth - 2; z += 10) zs.push(z);
   for (const s of [-1, 1]) {
@@ -238,6 +239,7 @@ export function surroundings(root, pitch, rng, scene, backZ) {
     else zs.forEach((z, i) => TILE[scene](b, rng, s * (x0 + 6), z, i + (s > 0 ? 1 : 0)));
     root.add(b.done());
   }
+  if (backZ == null) return;
   const len = 2 * pitch.halfLength;
   const n = Math.ceil(len / 24); // hinten in Stücken von 24 m, damit nur gezeichnet wird, was im Bild ist
   for (let k = 0; k < n; k++) {
