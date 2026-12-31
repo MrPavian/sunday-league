@@ -27,6 +27,7 @@ import { isLight, playerCard as collectorCard, trainerCard } from '../world.js';
 import { orderFits, planTarget } from '../../sim/plan.js';
 import { DRILL } from '../../sim/drilled.js';
 import { TAKER_KINDS, tasksFit } from '../../sim/tasks.js';
+import { benchLimited, BENCH_LIMIT, reportBench } from '../../career/benchsize.js';
 import { IDEA, ideasOf, ideaText, known, pctText, styleNow } from '../../career/playidea.js';
 import { oopInfo, oopText } from '../../sim/position.js';
 import { famAt } from '../../career/positions.js';
@@ -56,6 +57,7 @@ import { tierById } from '../../data/tiers.js';
 import { POSITIONS } from '../../sim/generator.js';
 import { STATUS, first, formArrow } from './shared.js';
 import { banGames, banLabel, banReason, isBanned, yellowCount, YELLOW_LIMIT } from '../../career/suspensions.js';
+import { applies as turnoutCounts, canTalk, ranking } from '../../career/turnout.js';
 import { FOCUS as TRAIN_FOCUS, focusList, MAX_DAYS, MIN_DAYS, normDays, plan as trainPlan, planSummary } from '../../career/teamtraining.js';
 
 const roleLabelCap = (role) => (role === 'jugendleiter' ? tr('Jugendleiter', 'Youth director') : STAFF_ROLES[role].name);
@@ -298,7 +300,7 @@ export const teamScreens = {
     const men = club.squad.filter((idx) => this.p(idx).position !== 'gk');
     const pick = (kind) => {
       const cur = club.tactic?.takers?.[kind] ?? null;
-      return `<label>${names[kind]}: <select data-taker="${kind}"><option value="">${tr('entscheidet die Mannschaft', 'the team decides')}</option>${men.map((idx) => `<option value="${idx}" ${idx === cur ? 'selected' : ''}>${esc(this.p(idx).name)}</option>`).join('')}</select></label>`;
+      return `<label>${names[kind]}: <select data-taker="${kind}"><option value="">${tr('die Mannschaft', 'the team')}</option>${men.map((idx) => `<option value="${idx}" ${idx === cur ? 'selected' : ''}>${esc(this.p(idx).name)}</option>`).join('')}</select></label>`;
     };
     return `<div class="plan-row takers" data-testid="takers"><small>${tr('Feste Schützen', 'Set-piece takers')}</small>${TAKER_KINDS.map(pick).join('')}</div>`;
   },
@@ -418,8 +420,9 @@ export const teamScreens = {
     const c = this.career;
     if (!c.week || this.results) return `<p class="empty">${tr('Die Aufstellung für den nächsten Spieltag gibt es nach dem Wochenstart.', 'The line-up for the next matchday is available once the week starts.')}</p>`;
     const { formation, lineup, bench, tactic } = currentLineup(c);
-    const benchList = bench.length
-      ? bench.map((idx) => `<li>${this.p(idx).name}${statusFor(c, c.week.availability[idx]) === 'late' ? tr(' <em>(kommt zur 2. Halbzeit)</em>', ' <em>(arrives for the 2nd half)</em>') : ''}</li>`).join('')
+    const named = reportBench(c, bench); // wer auf dem Spielbericht steht (benchsize.js)
+    const benchList = named.length
+      ? named.map((idx) => `<li>${this.p(idx).name}${statusFor(c, c.week.availability[idx]) === 'late' ? tr(' <em>(kommt zur 2. Halbzeit)</em>', ' <em>(arrives for the 2nd half)</em>') : ''}</li>`).join('')
       : `<li><em>${tr('niemand', 'nobody')}</em></li>`;
     if (isPresident(c)) {
       const ROLE_P = tr({ gk: 'Tor', def: 'Abwehr', mid: 'Mitte', fwd: 'Sturm' }, { gk: 'GK', def: 'Def', mid: 'Mid', fwd: 'Att' });
@@ -458,7 +461,7 @@ export const teamScreens = {
       .sort((a, b) => b.p.rating - a.p.rating);
     const late = bench.filter((idx) => statusFor(c, c.week.availability[idx]) === 'late');
     const benchChips = [
-      ...avail.map(({ idx, p }) => `<button class="lp-bench${pick?.idx === idx ? ' picked' : ''}" data-action="benchPick" data-value="${idx}" data-drop="bench:${idx}" data-drag="bench:${idx}" aria-pressed="${pick?.idx === idx}"><b>${p.rating}</b><span>${p.name}</span><small>${POSITIONS[p.position]}</small></button>`),
+      ...avail.map(({ idx, p }) => `<button class="lp-bench${pick?.idx === idx ? ' picked' : ''}${named.includes(idx) ? '' : ' unnamed'}" data-action="benchPick" data-value="${idx}" data-drop="bench:${idx}" data-drag="bench:${idx}" aria-pressed="${pick?.idx === idx}"><b>${p.rating}</b><span>${p.name}</span><small>${POSITIONS[p.position]}${named.includes(idx) ? '' : ` · ${tr('nicht dabei', 'left out')}`}</small></button>`),
       ...late.map((idx) => `<span class="lp-bench late"><b>${this.p(idx).rating}</b><span>${this.p(idx).name}</span><small>${tr('kommt zur 2. Halbzeit', 'arrives for the 2nd half')}</small></span>`),
     ].join('');
     const penalty = bench.filter((idx) => statusFor(c, c.week.availability[idx]) === 'bench'); // Strafbank (ab Stufe 4): nicht in der Startelf, ab Anpfiff einwechselbar
@@ -493,7 +496,7 @@ export const teamScreens = {
         </div>
         <div class="lp-stage">
           <div class="lp-board m-board"><div class="lp-pitch" aria-label="${tr('Magnettafel', 'Magnet board')}"><i class="lp-box l"></i><i class="lp-box r"></i><i class="lp-mid"></i>${tokens}</div><span class="tray" aria-hidden="true"></span></div>
-          <div class="lp-benchcol"><p class="ui-section-title">${tr('Bank', 'Bench')} · ${tr('verfügbar', 'available')}</p>
+          <div class="lp-benchcol"><p class="ui-section-title">${tr('Bank', 'Bench')} · ${tr('verfügbar', 'available')}</p>${benchLimited(c) ? `<p class="t-2">${tr(`Auf den Spielbericht dürfen nur ${BENCH_LIMIT.size} Ersatzspieler: ein Torwart und die Stärksten.`, `Only ${BENCH_LIMIT.size} substitutes may be named: one keeper and the strongest.`)}</p>` : ''}
           <div class="lp-benchrow">${benchChips || `<p class="t-2">${tr('niemand', 'nobody')}</p>`}</div>${penaltyChips ? `<p class="ui-section-title">${tr('Auf der Bank (Strafbank)', 'On the bench (penalty bench)')}</p><div class="lp-benchrow">${penaltyChips}</div>` : ''}${bannedNote}</div>
         </div>
         <p class="t-2 lp-hint" aria-live="polite">${hint}</p>
@@ -569,8 +572,20 @@ export const teamScreens = {
       <div class="actions tplan-focus">${focus}</div>
       <p class="t-2">${TRAIN_FOCUS[pl.focus].desc} ${more}</p>
       ${DRILL.on ? this.ideaBlock() : ''}
+      ${turnoutCounts(c) && c.turnout ? this.turnoutBlock() : ''}
       <label class="tplan-keeper"><input type="checkbox" data-action="tplanKeeper" ${pl.keeper ? 'checked' : ''}> ${tr('Extra-Torwarttraining (kostet etwas Kraft, Torhüter entwickeln sich schneller)', 'Extra keeper training (costs a little energy, keepers develop faster)')}</label>
       <p class="t-2">${tr('Wirkt auf die Entwicklung zum Saisonende.', 'Takes effect on development at the end of the season.')}</p></section>`;
+  },
+
+  // Trainingsbeteiligung (career/turnout.js): die drei Fleißigsten und die drei, die am seltensten kommen; mit einem je Woche reden.
+  turnoutBlock() {
+    const c = this.career, t = c.turnout, all = ranking(c), few = Math.min(3, Math.floor(all.length / 2)), row = (r, ask) =>
+      `<li><span>${esc(this.p(r.idx).name)} <small>${tr(`${r.came} von ${r.of} Mal`, `${r.came} of ${r.of} times`)}</small></span>${ask && canTalk(c, r.idx) ? ` <button class="tiny" data-action="turnoutTalk" data-value="${r.idx}">${tr('Ansprechen', 'Have a word')}</button>` : c.players[r.idx].trainTalk > 0 ? ` <em>${tr('hat es versprochen', 'has promised')}</em>` : ''}</li>`;
+    return `<details class="fac-group turnout" data-testid="turnout" data-keep="turnout"${this.keepOpen?.turnout ? ' open' : ''}><summary><h4 class="sub">${tr('Trainingsbeteiligung', 'Training attendance')} <small>${tr(`diese Woche ${t.came} von ${t.of}`, `this week ${t.came} of ${t.of}`)}</small></h4></summary>
+      <p class="t-cap">${tr('Fast immer da', 'Nearly always there')}</p><ul class="plain">${all.slice(0, few).map((r) => row(r)).join('')}</ul>
+      <p class="t-cap">${tr('Selten da', 'Rarely there')}</p><ul class="plain">${all.slice(all.length - few).reverse().map((r) => row(r, true)).join('')}</ul>
+      ${t.reply ? `<p class="t-2">${t.reply}</p>` : ''}
+      <p class="t-2">${tr('Wer öfter da ist als die anderen, entwickelt sich schneller, wer fehlt, langsamer. Gute Stimmung hilft.', 'Those who turn up more than the rest develop faster, those who skip develop more slowly. Good morale helps.')}</p></details>`;
   },
 
   // Einstudierte Spielideen (career/playidea.js): die eingestellte immer, dazu bis zu zwei weitere.

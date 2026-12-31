@@ -16,6 +16,8 @@ import { tr } from '../../core/i18n.js';
 // Wenige Farben, damit die verschmolzene Kulisse wenige Draw Calls bleibt; die Leute laufen über die gemeinsame Crowd.
 export const STAND_STAGES = ['stadion', 'drittliga', 'arena', 'sitzplatz8000', 'grossarena'];
 export const stageRank = (stage) => STAND_STAGES.indexOf(stage) + 1; // 0: kein Ausbau
+// So viele m rückt die Umgebung (scenery.js) nach außen, damit sie hinter den Kurven steht: Die reichen 15 bzw. 19 m hinter die Torlinie (gemessen).
+export const standDepth = (stage) => [0, 9, 9, 9, 9, 13][stageRank(stage)];
 // Zuschauerplätze je Stufe (Obergrenze der Crowd, wie beim Pokalstadion 1100 – im Grafik-Budget gemessen).
 export const STAGE_CROWD = { stadion: 520, drittliga: 760, arena: 1000, sitzplatz8000: 1100, grossarena: 1100 };
 

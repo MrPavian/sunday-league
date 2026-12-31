@@ -4,8 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRng } from '../src/core/rng.js';
 import { LEAGUES } from '../src/career/clubs.js';
 import { realClubs } from '../src/career/realleagues.js';
-import { GROUNDS, groundLook, GRASSES, MOWS, placeText, SCENES } from '../src/render/venues/looks.js';
+import { GROUNDS, groundLook, GRASSES, MOWS, OWN_GROUND, placeText, SCENES, scenesFor, setOwnGround } from '../src/render/venues/looks.js';
 import { venueById } from '../src/render/venues/index.js';
+import { surroundings } from '../src/render/venues/scenery.js';
+import { buildStands, standDepth } from '../src/render/venues/stands.js';
 
 const canvas = () => ({
   width: 0,
@@ -90,6 +92,45 @@ describe('Plätze der Gegner', () => {
       const parts = [];
       build(venue).root.traverse((o) => o.userData.keep && o.geometry?.attributes.color && !o.parent.userData.staff && parts.push(o));
       expect(parts.length, venue).toBe(0);
+    }
+  });
+
+  it('eigener Platz: Umgebung und Mähmuster wählbar, abwählbar, ab der Oberliga ohne Dorf, Deich und Schule', () => {
+    const on = OWN_GROUND.on, club = { id: 'eigen', name: 'SV Test', human: true, venue: 'rasenplatz' };
+    OWN_GROUND.on = true;
+    expect(groundLook(club, 'rasenplatz', 2)).toBeNull();
+    setOwnGround(club, 'rasenplatz', { scene: 'deich' });
+    setOwnGround(club, 'rasenplatz', { mow: 'schach' });
+    expect(groundLook(club, 'rasenplatz', 2)).toEqual({ name: 'SV Test', scene: 'deich', mow: 'schach', gras: 'satt' });
+    expect(groundLook(club, 'sportplatz', 4)).toBeNull();
+    setOwnGround(club, 'grossfeld', { scene: 'schule' });
+    expect(groundLook(club, 'grossfeld', 6).scene).toBe('schule');
+    expect(groundLook(club, 'grossfeld', 8)).toBeNull();
+    expect(scenesFor('grossfeld', 8)).toEqual(['wald', 'werk', 'siedlung']);
+    OWN_GROUND.on = false;
+    expect(groundLook(club, 'rasenplatz', 2)).toBeNull();
+    OWN_GROUND.on = on;
+    setOwnGround(club, 'rasenplatz', { scene: null });
+    expect(club.ground.rasenplatz).toBeUndefined();
+  });
+
+  it('ausgebaute Tribünen: die Umgebung steht dahinter, nicht mittendrin', () => {
+    const { pitch } = venueById('grossfeld');
+    const points = (g) => {
+      const out = [], v = new THREE.Vector3();
+      g.updateMatrixWorld(true);
+      g.traverse((o) => { const a = o.geometry?.attributes.position; if (a && !o.isInstancedMesh) for (let i = 0; i < a.count; i++) out.push(v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).clone()); });
+      return out.filter((q) => q.y > 0.5 && Math.abs(q.z) < pitch.halfWidth && Math.abs(q.x) > pitch.halfLength + 4).map((q) => Math.abs(q.x));
+    };
+    for (const stage of ['stadion', 'arena', 'grossarena']) {
+      const stands = new THREE.Group();
+      buildStands(stands, pitch, stage);
+      const curve = points(stands).reduce((a, b) => Math.max(a, b), 0);
+      for (const scene of SCENES.grossfeld) {
+        const g = new THREE.Group();
+        surroundings(g, pitch, createRng(1), scene, null, standDepth(stage));
+        expect(points(g).reduce((a, b) => Math.min(a, b), 99), `${stage} ${scene}`).toBeGreaterThan(curve);
+      }
     }
   });
 });

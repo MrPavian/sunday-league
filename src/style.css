@@ -1266,7 +1266,7 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
 .club-panel button.lp-bench, .lp-bench { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: var(--s2); align-items: center; min-height: 52px; padding: 4px var(--s3); text-align: left; background: var(--surface-2); border: 2px solid #000; box-shadow: var(--drop); touch-action: none; user-select: none; }
 .lp-bench b { grid-row: span 2; font-size: var(--fs-h3); color: var(--accent); font-weight: inherit; }
 .lp-bench small { color: var(--ink-2); }
-.lp-bench.late { opacity: 0.6; box-shadow: none; }
+.lp-bench.late, .lp-bench.unnamed { opacity: 0.6; box-shadow: none; }
 .lp-ghost { position: fixed; z-index: 50; pointer-events: none; transform-origin: center; opacity: 0.9; margin: 0; list-style: none; }
 .lp-ghost.lp-token { transform: none; background: transparent; border: 0; display: flex; flex-direction: column; align-items: center; }
 @media (max-height: 520px) and (orientation: landscape) { .lp-pitch { max-height: 70vh; } }
@@ -2222,6 +2222,7 @@ body.manager #end { padding-bottom: 84px; }
 .tplan h4, .tplan p { margin: 0; }
 .tplan .actions { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .tplan .actions button { min-height: var(--touch); }
+.turnout li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s2); }
 .tplan-keeper { display: flex; align-items: center; gap: var(--s2); min-height: var(--touch); }
 .tplan-keeper input { width: 22px; height: 22px; }
 .ref-block { margin: 10px 0; }

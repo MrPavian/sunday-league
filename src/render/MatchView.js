@@ -7,6 +7,7 @@ import { allPlayers, findAnyPlayer } from '../sim/squad.js';
 import { attackDir, clampWallX } from '../sim/players.js';
 import { plannedSurface } from '../sim/footwork.js';
 import { BallView } from './BallView.js';
+import { thighSide } from './player/animate.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
 import { releasePlan } from '../sim/ai/keeper.js';
@@ -111,6 +112,10 @@ const WALL_T = 0.6;
 //   foot – flache Annahme (Ereignis touch, Ball unter CTRL_LOW, vorher von einem anderen gespielt): Fuß dem Ball entgegen (FOOT_T s).
 export const BODY_SIM = { lean: true, leanK: 0.5, leanRate: 5, leanDz: 2, misc: true, foot: true }; // eingeschaltet (Nutzerentscheid 2026-12-16)
 const MISC_T = 0.45;
+// Annahme mit der Sohle (MOTION.sole): share – Anteil je Platz: Halle 77 % (Futsal-Nationalmannschaft im Turnier, Yiannaki u. a. 2020,
+// https://pmc.ncbi.nlm.nih.gov/articles/PMC7249802), harte Böden draußen Spielwert, Rasen und Asche nie. Nur bis speed m/s Lauftempo und wenn der Ball
+// mindestens front m vor ihm ist (Spielwerte).
+const SOLE = { share: { halle: 0.77, hinterhof: 0.4, parkplatz: 0.4 }, speed: 2.5, front: 0.1 };
 const RECV_T = 0.14, RECV_D = 0.55; // flache Annahme: Vorlauf (Spielwert) und Abstand des Balls bei der Berührung
 const FOOT_T = 0.3;
 const GRAV = 9.81;
@@ -225,7 +230,7 @@ export class MatchView {
       const key = `${team}|${keeper ? 'gk' : 'field'}`;
       if (!this.atlases.has(key)) {
         const t = match.teams[team];
-        const capacity = everyone.filter((q) => q.team === team).length;
+        const capacity = everyone.filter((q) => q.team === team).length + 1; // eine mehr: Beim Umkleiden steht die neue Figur vor der alten bereit
         this.atlases.set(key, new KitAtlas(keeper ? t.keeperKit : t.kit, { sponsor: t.sponsor ?? null, sleeve: t.sleeve ?? null, capacity, edge: team === 0 ? 'home' : 'away' }));
       }
       return this.atlases.get(key);
@@ -553,7 +558,7 @@ export class MatchView {
         const mt = this.models.get(e.playerId);
         const y = match.ball.pos.y;
         const tp = mt && match.players.find((q) => q.id === e.playerId);
-        if (tp && tp.role !== 'gk' && y > CTRL_LOW && y < CTRL_HIGH) mt.ctrl = { kind: y > CTRL_CHEST ? 'brust' : 'schenkel', t: 0, side: variation(e.playerId, match.time) < 0.5 ? -1 : 1 };
+        if (tp && tp.role !== 'gk' && y > CTRL_LOW && y < CTRL_HIGH) mt.ctrl = { kind: y > CTRL_CHEST ? 'brust' : 'schenkel', t: 0, side: thighSide(mt, variation(e.playerId, match.time) < 0.5 ? -1 : 1) };
         else if (BODY_SIM.foot && tp && tp.role !== 'gk' && y <= CTRL_LOW && this.prevTouch !== e.playerId && !(tp.kickAnim > 0)) mt.ctrl = { kind: 'fuss', t: 0, side: kickFoot(tp, match.ball, mt.footPref) };
       }
       if (e.type === 'miscontrol' && BODY_SIM.misc) {
@@ -906,8 +911,10 @@ export class MatchView {
       if (t < RECV_T) (want = 1 - Math.max(0, t) / RECV_T), (x += vx * Math.max(0, t)), (z += vz * Math.max(0, t));
     }
     if (p.state !== 'normal') want = 0;
-    if (want > 0 && r.w <= 0) r.side = c ? c.side : kickFoot(p, b, m.footPref);
+    const fresh = want > 0 && r.w <= 0;
+    if (fresh) r.side = c ? c.side : kickFoot(p, b, m.footPref);
     if (want > 0) (r.x = x * Math.cos(angle) - z * Math.sin(angle)), (r.z = x * Math.sin(angle) + z * Math.cos(angle));
+    if (fresh) r.sole = MOTION.sole && !c && r.z > SOLE.front && Math.hypot(p.vel.x, p.vel.z) < SOLE.speed && variation(p.id, match.time) < (SOLE.share[match.pitch.base ?? match.pitch.id] ?? 0);
     r.w += Math.max(-dt / 0.12, Math.min(dt / 0.06, want - r.w));
     if (r.w < 0.001) r.w = 0;
     return r;

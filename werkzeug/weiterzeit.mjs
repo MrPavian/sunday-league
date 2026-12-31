@@ -1,0 +1,20 @@
+// Was dauert zwischen „Weiter“ nach dem Abpfiff und dem Vereinsheim? CPU-Profil. node weiterzeit.mjs <Repo> <Server> [Drossel]
+import fs from 'node:fs';
+const [repo, base, slow = '1'] = process.argv.slice(2); process.env.E2E_BASE = base;
+const lib = await import(repo + '/scripts/e2e/lib.mjs'), { click, page, launch } = lib, b = await launch(), p = await page(b, 'port', { query: '?notitle&debug&dauer=60&quality=ANDROID_LOW' });
+await p.click('.career button'); await p.waitForTimeout(500);
+await p.click('#creator [data-action="startMode"][data-value="president"]'); await p.fill('#cc-first', 'Erika'); await p.fill('#cc-last', 'Test'); await p.click('#creator [data-action="done"]'); await p.waitForTimeout(1500);
+await click(p, '[data-action="foundClub"]'); await p.waitForTimeout(800); await click(p, '.hire [data-action="talk"]'); await click(p, '.hire [data-action="sign"]'); await p.waitForTimeout(800);
+if (await p.$('[data-tut="no"]')) await click(p, '[data-tut="no"]'); await click(p, '[data-action="onCoach"]'); await p.waitForTimeout(2500);
+await p.evaluate(() => { const { match: m, regie: r } = __sl; while (m.time < m.duration * 0.95 && m.phase !== 'ended') r.next().events.length = 0; });
+await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 60000 }); await p.waitForTimeout(500);
+const s = await p.context().newCDPSession(p); if (+slow > 1) await s.send('Emulation.setCPUThrottlingRate', { rate: +slow });
+await s.send('Profiler.enable'); await s.send('Profiler.setSamplingInterval', { interval: 1000 }); await s.send('Profiler.start');
+await p.evaluate(() => { const c = document.getElementById('club'), z = (globalThis.__z = {}); for (const e of ['touchstart', 'pointerdown', 'click']) addEventListener(e, () => (z[e] ??= performance.now()), true); new MutationObserver(() => { if (!c.hidden && !z.club) { z.club = performance.now(); requestAnimationFrame(() => setTimeout(() => (z.bild = performance.now()), 0)); } }).observe(c, { attributes: true }); });
+await p.locator('#shoutbar [data-tap="restart"]').tap({ timeout: 30000 }); await p.waitForFunction(() => __z.bild, null, { timeout: 40000 });
+const ms = await p.evaluate(() => { const t = __z.pointerdown ?? __z.touchstart; return Object.entries(__z).map(([k, v]) => `${k} ${Math.round(v - t)}`); });
+const { profile } = await s.send('Profiler.stop'); const dt = profile.timeDeltas, by = new Map(), node = new Map(profile.nodes.map((n) => [n.id, n])), par = new Map();
+for (const n of profile.nodes) for (const c of n.children ?? []) par.set(c, n.id);
+const total = new Map(); profile.samples.forEach((id, i) => { const f = node.get(id).callFrame; by.set(`${f.functionName || '(anonym)'}:${f.lineNumber}:${f.columnNumber}`, (by.get(`${f.functionName || '(anonym)'}:${f.lineNumber}:${f.columnNumber}`) ?? 0) + dt[i] / 1000); const seen = new Set(); for (let k = id; k; k = par.get(k)) { const g = node.get(k).callFrame, key = `${g.functionName || '(anonym)'}:${g.lineNumber}:${g.columnNumber}`; if (!seen.has(key)) { seen.add(key); total.set(key, (total.get(key) ?? 0) + dt[i] / 1000); } } });
+const top = (m, n) => [...m].sort((a, c) => c[1] - a[1]).slice(0, n).map(([k, v]) => `${Math.round(v)} ms ${k}`).join('\n  ');
+console.log('Klick fertig / Vereinsheim gezeigt (ms):', ms.join(' / ')); console.log('eigen:\n  ' + top(by, 14)); console.log('mit Unteraufrufen:\n  ' + top(total, 30)); fs.writeFileSync(process.env.PROFIL ?? '/dev/null', JSON.stringify(profile)); await b.close();

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { INTER } from '../src/career/natplayoffs.js';
 import { createCareer, humanClub, playerOf, simulate } from '../src/career/career.js';
 import { NATIONS } from '../src/data/nations.js';
-import { dueTournaments, finishAll, missedRounds, NAT, natRunning, nextOwnMatch, prepareNatMatch, quickOwnMatch, recordNatMatch, startTournament, TOURNAMENTS } from '../src/career/nationalteams.js';
+import { dueTournaments, finishAll, missedRounds, NAT, natRunning, neutralReferee, nextOwnMatch, prepareNatMatch, quickOwnMatch, recordNatMatch, startTournament, TOURNAMENTS } from '../src/career/nationalteams.js';
 import { natBoostMul } from '../src/career/natboost.js';
 import { salaryDemand, sign } from '../src/career/contracts.js';
 
@@ -208,6 +208,30 @@ describe('Spiele', () => {
     expect(recordNatMatch(c, prep)).toBe(false); // nicht doppelt
     finishAll(c);
     expect(natRunning(c)).toHaveLength(0);
+  });
+
+  it('Der Unparteiische kommt aus einem dritten Land, möglichst vom selben Kontinent', () => {
+    const c = career(9);
+    callUp(c, ['jpn']);
+    const t = startTournament(c, 'em') ?? startTournament(c, 'wm');
+    for (const m of t.matches.slice(0, 12)) {
+      const { nid, name } = neutralReferee(c, t, m);
+      expect([m.home, m.away]).not.toContain(nid);
+      if (NATIONS[m.home].conf === NATIONS[m.away].conf) expect(NATIONS[nid].conf).toBe(NATIONS[m.home].conf);
+      expect(name).toMatch(/^.+ .+ \(.+\)$/);
+      expect(neutralReferee(c, t, m).name).toBe(name); // bleibt derselbe
+    }
+  });
+
+  it('Eine Nominierung hebt die Stimmung in der Kabine', () => {
+    const c = career(9), before = c.mood ?? 0;
+    callUp(c, ['jpn']);
+    startTournament(c, 'wm');
+    expect(c.mood).toBeGreaterThan(before);
+    const none = career(9);
+    NAT.nominate = -1e9;
+    startTournament(none, 'wm');
+    expect(none.mood ?? 0).toBe(before);
   });
 
   it('Winterturnier: wer lange dabei ist, fehlt danach Ligaspiele', () => {

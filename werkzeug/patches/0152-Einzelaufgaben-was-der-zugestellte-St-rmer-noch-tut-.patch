@@ -1,0 +1,53 @@
+From 3fba9639c8c967d9f57dd60f28dd2f21581d91ed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 19:29:07 +0000
+Subject: [PATCH 152/154] =?UTF-8?q?Einzelaufgaben:=20was=20der=20zugestell?=
+ =?UTF-8?q?te=20St=C3=BCrmer=20noch=20tut,=20je=20Platz=20gemessen;=20Hinw?=
+ =?UTF-8?q?eis=20zum=20Befehl?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ docs/TAKTIK-KERN-35-AUFGABEN.md | 12 ++++++++++++
+ src/sim/commands.js             |  2 +-
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/docs/TAKTIK-KERN-35-AUFGABEN.md b/docs/TAKTIK-KERN-35-AUFGABEN.md
+index bb39b58..d975dd3 100644
+--- a/docs/TAKTIK-KERN-35-AUFGABEN.md
++++ b/docs/TAKTIK-KERN-35-AUFGABEN.md
+@@ -52,3 +52,15 @@ verlässt. Auf dem Großfeld kosteten drei der ersten vier Fassungen gesichert 0
+ **Ergebnis der gebauten Fassung:** Kein messbarer Einfluss auf Sieg oder Niederlage, die Verteilung der Tore bleibt (Großfeld 0–1 Tore 31 → 28 %, fünf und
+ mehr 7 → 10 %; Rasenplatz 14 → 16 und 27 → 30 %; Sportplatz 11 → 10 und 34 → 33 %). Der Gegner schießt auf dem Rasenplatz seltener (−1,5 ± 0,3 je Spiel),
+ auf dem Sportplatz öfter (+1,1 ± 0,4), ohne dass mehr Tore fallen.
++
++**Der Stürmer selbst** (Arbeitsstand `stuermerziel.mjs`, je Platz 60 weitere Spielpaare; Mittel je Spiel ohne → mit Vorgabe, Unterschied mit Standardfehler):
++
++| | Großfeld | Rasenplatz (7) | Sportplatz (9) |
++|---|---|---|---|
++| Ballkontakte | 20,0 → 16,1 (−4,0 ± 0,8) | 23,7 → 21,0 (−2,6 ± 1,0) | 23,1 → 20,0 (−3,1 ± 0,9) |
++| Schüsse | 1,9 → 1,6 (−0,3 ± 0,3) | 6,9 → 5,4 (−1,6 ± 0,5) | 4,4 → 3,7 (−0,7 ± 0,4) |
++| Tore | 0,33 → 0,38 (+0,05 ± 0,10) | 1,03 → 0,55 (−0,48 ± 0,19) | 0,83 → 0,58 (−0,25 ± 0,13) |
++| Tore seiner Mannschaft | 1,00 → 1,08 (+0,08 ± 0,18) | 1,87 → 1,62 (−0,25 ± 0,27) | 1,95 → 1,83 (−0,12 ± 0,22) |
++
++Gesichert ist auf allen drei Plätzen nur, dass er seltener an den Ball kommt; das steht im Hinweis zum Befehl. Seltener zu schießen ist auf
++Rasen- und Sportplatz gesichert, seltener zu treffen nur auf dem Rasenplatz. Auf dem Großfeld ist beides nicht nachzuweisen.
+diff --git a/src/sim/commands.js b/src/sim/commands.js
+index b1d72fa..cdbe695 100644
+--- a/src/sim/commands.js
++++ b/src/sim/commands.js
+@@ -48,7 +48,7 @@ export const ORDERS = {
+   'tempo:schnell': { label: tr('Tempo rein', 'Speed it up'), hint: tr('Schneller entscheiden.', 'Decide faster.') },
+   'risk:sicher': { label: tr('Sicher', 'Safe'), hint: tr('Nur freie Mitspieler anspielen, weniger schießen.', 'Only find free team-mates, shoot less.') },
+   'risk:aggressiv': { label: tr('Mehr Risiko', 'More risk'), hint: tr('Pässe in die Lücke, öfter abziehen.', 'Passes into gaps, shoot more often.') },
+-  'watch:star': { label: tr('Stürmer zustellen', 'Mark their striker'), hint: tr('Ein Verteidiger nimmt ihren stärksten Stürmer, das ganze Spiel lang.', 'One of our defenders takes their strongest striker for the whole game.') },
++  'watch:star': { label: tr('Stürmer zustellen', 'Mark their striker'), hint: tr('Ein Verteidiger nimmt ihren stärksten Stürmer. Der kommt seltener an den Ball.', 'A defender takes their strongest striker, who then sees less of the ball.') },
+   'corner:near': { label: tr('Erster Pfosten', 'Near post'), hint: tr('Ecken scharf an den ersten Pfosten.', 'Corners driven to the near post.') },
+   'corner:far': { label: tr('Langer Pfosten', 'Far post'), hint: tr('Ecken hoch an den langen Pfosten.', 'High corners to the far post.') },
+   'corner:short': { label: tr('Kurz ausführen', 'Play it short'), hint: tr('Ecken kurz spielen und den Ball behalten.', 'Take corners short and keep the ball.') },
+-- 
+2.43.0
+

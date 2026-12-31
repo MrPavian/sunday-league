@@ -1,6 +1,7 @@
 // Neue Bewegungen (Gameplay 2.0, Punkt 27): Ballannahme mit Brust/Oberschenkel, Mauer springt, Schuh binden.
 import { describe, expect, it } from 'vitest';
 import { animatePlayer, createPlayerModel } from '../src/render/PlayerModel.js';
+import { thighSide } from '../src/render/player/animate.js';
 import { setPieceGestures, SP_GESTURE } from '../src/render/reactions.js';
 import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
@@ -24,6 +25,34 @@ describe('Neue Bewegungen', () => {
     expect(c.m.spine.rotation.x).toBeLessThan(c.r.spine.rotation.x - 0.2);
     const t = pose({ ctrl: { kind: 'schenkel', t: 0.4, side: 1 } });
     expect(t.m.upperLegR.rotation.x).toBeLessThan(-0.9);
+  });
+
+  it('Oberschenkel im Lauf: das Schwungbein nimmt den Ball, das andere läuft weiter; im Stand bleibt die Wahl', () => {
+    const m = createPlayerModel(look, kit);
+    let checked = 0;
+    for (let i = 0; i < 90; i++) {
+      m.group.position.z += 2 / 60;
+      animatePlayer(m, { ...base, speed: 2 });
+      if (i < 30 || m.fp.L.on === m.fp.R.on) continue;
+      checked++;
+      expect(thighSide(m, 1)).toBe(m.fp.L.on ? 1 : -1);
+    }
+    expect(checked).toBeGreaterThan(10);
+    for (let i = 0; i < 60; i++) animatePlayer(m, base);
+    expect([thighSide(m, 1), thighSide(m, -1)]).toEqual([1, -1]);
+  });
+
+  it('Annahme mit der Sohle: Der Fuß steht oben auf dem Ball, mit der Innenseite daneben', () => {
+    const at = (sole) => {
+      const m = createPlayerModel(look, kit);
+      for (let i = 0; i < 30; i++) animatePlayer(m, { ...base, reach: { side: 1, x: 0.15, z: 0.5, w: Math.min(1, i / 8), sole } });
+      m.group.updateMatrixWorld(true);
+      return m.bones.footR.getWorldPosition(m.bones.footR.position.clone());
+    };
+    const on = at(true), beside = at(false);
+    expect(on.y).toBeGreaterThan(0.36); // Ball 40 cm hoch gezeichnet
+    expect(beside.y).toBeLessThan(0.2);
+    expect(Math.abs(on.x - 0.15)).toBeLessThan(0.05);
   });
 
   it('Mauer springt hoch und dreht sich weg; Schuh binden geht in die Knie', () => {

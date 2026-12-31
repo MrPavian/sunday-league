@@ -1097,7 +1097,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 68. **Einzelaufgaben und Standards** (M, Nutzerentscheid 2026-12-22): wenige klare Entscheidungen – einen Gegenspieler zustellen
     („Nimm ihren Zehner raus“), feste Schützen, zwei bis drei einstudierte Ecken. Heute bestimmt die Simulation Schützen und
     Eckenvariante selbst. Kein Regler je Spieler.
-    Gebaut 2026-12-31 (`src/sim/tasks.js` Schalter `TASKS`, `docs/TAKTIK-KERN-35-AUFGABEN.md`), wird gemessen.
+    Gebaut 2026-12-31 (`src/sim/tasks.js` Schalter `TASKS`, `docs/TAKTIK-KERN-35-AUFGABEN.md`), gemessen: neutral für das Ergebnis,
+    kurze Ecken führen öfter zum Schuss. Zugestellt wird ihr stärkster Stürmer; einem Mittelfeldspieler nachzulaufen kostete Gegentore.
+    ✅ eingeschaltet (Nutzer-OK 2026-12-31).
 70. **Bewegungen überarbeiten** (XL, Nutzerwunsch 2026-12-23): alle Bewegungen und Bewegungsmuster der 3D-Figuren natürlich und
     realistisch. Schritte: (a) alles Vorhandene durchsehen und messen (Laufzyklus, Antritt, Bremsen, Richtungswechsel, Schuss, Pass,
     Annahme, Dribbling, Kopfball, Zweikampf, Grätsche, Sturz und Aufstehen, Torwart, Jubel, Gesten, Schiri, Trainer) – mit Bildfolgen
@@ -1137,7 +1139,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Nachstellschritt beim Drehen im Stand: gestrecktes Knie knickt in einem Bild ein (Trainer 222-mal über 30° in 150 s) | 34° | 20°, Trainer noch 1-mal | `drive` |
     | Laufen auf der Stelle, weil die Simulation das letzte Tempo stehen lässt: Halbzeit, Schiri beim Torjubel, offene Taktiktafel | 90–95 % der Spieler drei Sekunden lang, Schiri 82–100 % der Jubelzeit | laufen in 0,25 s aus und stehen | ohne Schalter, Fehler behoben |
     | Schiri und Trainer drehen sich in einem Bild, wenn ein Zeichen beginnt oder endet (150 s Rasenplatz) | Schiri 25-mal über 720 °/s, höchstens 6800 °/s, gleitet in 1 % der Bilder mit 4,9 m/s | nie über 401 °/s, 0,06 m/s | ohne Schalter, Fehler behoben |
-    | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
+    | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht (1–3,5 m/s) | 21–38 cm | 5–20 cm: das Schwungbein nimmt den Ball, das andere läuft weiter (`thighSide`) | ohne Schalter, Fehler behoben 2026-12-31 |
 
     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
     21:167); tiefster Punkt in der Mitte des Bodenkontakts Hobara 2013 (PMC3786338); Gelenkwinkel im Sprint Miyashiro u. a. 2019
@@ -1192,7 +1194,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        holt seine Bahn in 0,25 s ein. Der Schuss klingt 0,09 s später: Mehr als 45 ms zu früher Ton fällt auf ([ITU-R BT.1359-1](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf)).
        Zeiten, Weiten und Winkel: Spielwerte. Gemessen am gezeichneten Ball (Radius 20 cm; 52 flache Direktpässe, Rasenplatz / Großfeld): Fuß höchstens 5 cm am Ball 73 → 100 % / 53 → 97 %; der Schuh steckt dabei meist 6 bis 10 cm im Ball, weil die Beine mit dem echten Radius (11 cm) rechnen;
        größter Gelenksprung je Bild (Mitte) 59 → 40° / 67 → 41°. Beim nächsten Ballkontakt sitzt der Ball in 9 von 10 Fällen wie bisher, außer ein
-       Gegner geht sofort dazwischen. Offen: Annahme mit der Sohle, Mitnahme.
+       Gegner geht sofort dazwischen.
+       **Annahme mit der Sohle** (✅ eingeschaltet (Nutzer-OK 2026-12-31): `MOTION.sole`, `MatchView.js` SOLE; nur Darstellung): In der Halle 77 % der ruhigen Annahmen
+       von vorn ([Futsal-Nationalmannschaft, 1.279 Annahmen](https://pmc.ncbi.nlm.nih.gov/articles/PMC7249802)), auf Hinterhof und Parkplatz 40 % (Spielwert), auf Rasen nie.
+       Fuß höchstens 5 cm am Ball wie vorher (Halle 97 %, Hinterhof 83 %).
+       **Mitnahme in den Lauf**: braucht nichts Eigenes. Wer schneller als 4 m/s ist, trifft den Ball schon im Schritt (Rasen-, Sportplatz und Großfeld: Fuß höchstens 5 cm am Ball
+       in 10 von 12 Fällen, gemessen 2026-12-31), danach übernimmt das Ballführen.
        **Ballführen** 2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.lead`, `render/player/lead.js`; nur Darstellung, Spiel bitgleich): der häufigste Ballkontakt,
        470 bis 790 Berührungen je Spiel (gezählt). Bisher lief der Spieler neben dem Ball her, jetzt geht das Bein, das gerade nach vorn schwingt, zur
        Berührung mit der Spitze an den Ball; auf dem ruhenden Ball steht die Sohle. Zeiten, Weiten, Winkel: Spielwerte. Gemessen am gezeichneten Ball
@@ -1213,7 +1220,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        ausgefahren, die Hand liegt an ihm. Hand höchstens 5 cm am Gegner: Rasenplatz 20 → 48 % der Zweikampf-Bilder, Großfeld 42 → 54 % und 36 → 51 %;
        größter Armsprung je Bild (95 %) 9–10 → 15–18°. Bei Abschirmen und Festhalten des Ballführenden bleibt es wie bisher.
        Verschiedene Stürze und Arten aufzustehen: schon da (2026-12-29 nachgesehen, `poses.js` fallPose, risePose): rücklings, zur Seite, vornüber, durch die Luft, je mit
-       Variation (abrollen oder Bauchrutscher, Armrudern), Aufstehen passend zur Lage. Offen: Grätsche von vorn und hinten unterscheiden (kleine Wirkung).
+       Variation (abrollen oder Bauchrutscher, Armrudern), Aufstehen passend zur Lage. Grätsche von vorn und hinten: nachgesehen 2026-12-31,
+       braucht nichts Eigenes – der Fuß geht je nach Lage links oder rechts an den Ball, und der Gefoulte fällt schon je nach Richtung.
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
        **Schritte in Bereitschaft (2026-12-28), eingeschaltet** (Nutzer-OK; Schalter `MOTION.keeper`, `stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
        Haltung in der Hocke überschrieb die Beine, er glitt über den Rasen. Jetzt steht er tief und breit und setzt mit kurzen, schnellen Schritten nach, ohne
@@ -1413,8 +1421,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. **Kunstrasen** ✅ 2026-12-31 gebaut und eingeschaltet (Nutzer-OK; Schalter `ARTIFICIAL`,
     `career/kunstrasen.js`; anfangs fielen 0,57 ± 0,14 Tore weniger als auf Rasen, weil der Ball fast doppelt so weit rollte; mit dem
     neuen Rollwert 0,00 ± 0,11, 408 Spielpaare): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
-    Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt etwas weiter und verspringt kaum, keine Pfützen. Offen:
-    Platz des eigenen Vereins wählbar. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
+    Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt etwas weiter und verspringt kaum, keine Pfützen.
+    **Eigener Platz wählbar** (✅ eingeschaltet (Nutzer-OK 2026-12-31): `looks.js` `OWN_GROUND`): Umgebung und Mähmuster im Reiter Anlage, je
+    Spielort, kostenlos und nur Optik; bei ausgebauten Tribünen steht die Umgebung dahinter. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
     Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.
     **Gibt es schon:** Ordner nur beim Fan in der Halle, Polizei nur nach der Lärmbeschwerde (`incidents.js`); Betreuerstab auf der Bank
@@ -1661,7 +1670,10 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 - Vereinsgelände (11.17 Punkt 16): Stadion-Erweiterung in mehr Stufen, Mehrzweckhalle, Fan-Treff, Wohnheim; Ausbau auch auf
   kleineren Plätzen als dem Rasenplatz; Wirkungen nach Rückmeldung nachjustieren.
 - ~~Scouting (11.10): Scout als Ehrenamt~~ ✅ 2026-12-28 („Spielerbeobachter“, eine Beobachtung je Woche von selbst).
-- Training (11.10): einzelne Einheiten im Wochenverlauf, Trainingsbeteiligung.
+- Training (11.10): **Trainingsbeteiligung** ✅ eingeschaltet (Nutzer-OK 2026-12-31) (`src/career/turnout.js` `TURNOUT`, `tests/beteiligung.test.js`): Wer kommt unter der Woche?
+  Im Mittel 70 % (hergeleitet aus den Absagen fürs Spiel mal zwei, keine Quelle gefunden), Schichtarbeiter seltener. Wer öfter da ist, entwickelt sich 10 bis 15 % schneller,
+  wer fehlt, langsamer; für die Mannschaft bleibt es gleich (Mittel 1,00, je 8 Karrieren auf Stufe 1, 4 und 7). Einmal je Woche mit einem reden, einer von vieren ist
+  beleidigt. Bis zur Regionalliga, Profis sind immer da. Einzelne Einheiten im Wochenverlauf: nicht gebaut, der Trainingsplan deckt es ab.
 - ~~Rivalitäten (11.10): Retortenclub mit reichem Sponsor, Rivalitäten der Fans, Relegationsgegner~~ ✅ 2026-12-28 (`investor.js`: jeder achte Sommer,
   Kreisklasse bis Verbandsliga; 5 bis 10 Punkte stärker, nach zwei bis vier Jahren ist das Geld weg; Fans klauen das Vereinsschild).
 - ~~Schiedsrichter (11.10)~~ ✅ 2026-12-28: Er merkt sich, wie mit seiner Beschwerde umgegangen wurde; der feste Stamm pfeift auch Kreis- und
@@ -1672,9 +1684,9 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
   ~~Qualifikationsrunden~~ ✅ 2026-12-28 (echte Ligagröße: Platz 6 spielt im August Hin- und Rückspiel um die Ligaphase des dritten Wettbewerbs;
   `europa.js` `startQuali`). Offen: Klubkoeffizient für die Töpfe, Stadien und Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren,
   Feinheiten der Prämienverteilung.
-- Nationalteams (11.17 Punkt 14): Stimmung, ausländische Schiedsrichter; Qualifikation anderer Verbände über zwei Saisons;
+- Nationalteams (11.17 Punkt 14): ~~Stimmung, ausländische Schiedsrichter~~ ✅ 2026-12-31 (Nominierung und Titel heben die Stimmung, `PRIDE`; `neutralReferee`); Qualifikation anderer Verbände über zwei Saisons;
   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
-- Regelwerke (11.17): höchstens neun Ersatzspieler in der 1./2. Liga (nur Sekundärquelle); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
+- Regelwerke (11.17): höchstens neun Ersatzspieler ab der 3. Liga (✅ eingeschaltet (Nutzer-OK 2026-12-31): `src/career/benchsize.js` `BENCH_LIMIT`, `tests/ersatzbank.test.js`; Quellen dort: DFL-Spielordnung, DFB-Durchführungsbestimmungen § 30); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
   ~~Zeitstrafen unterhalb der Oberliga~~ (geprüft 2026-12-28, wird nicht gebaut: 2025/26 duldet der DFB sie nur noch bei Unsportlichkeiten, nicht
   mehr bei Fouls; Hessen hat sie deshalb abgeschafft, [hessenschau](https://www.hessenschau.de/sport/fussball/zeitstrafen-im-hessischen-fussball-wieder-abgeschafft-v1,amateurfussball-zeitstrafen-100.html)); Gruppenregeln der übrigen Kontinentalturniere.
 - ~~Sommerturnier in einer eigenen Vorbereitungswoche (11.10)~~ (geprüft 2026-12-28: läuft schon vor dem ersten Spieltag, `tournament.js` `summerCupRunning`).

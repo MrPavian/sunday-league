@@ -148,7 +148,7 @@ Code: `src/career/nationalteams.js`, Länder und Namen `src/data/nations.js`, Ma
   Kreisblatt; eigene Spieler eines gescheiterten Landes bekommen eine Nachricht.
 - **Qualifikation Variante 2 (Roadmap):** über die Saison verteilt in Länderspielfenstern, Spiele mit eigenen Spielern ansehbar.
 
-Offen: Stolz in der Kabine (Stimmung), Schiedsrichter aus anderen Ländern (bisher die Namensliste des Spiels), Spiel um Platz
+Stolz in der Kabine (Stimmung) und Unparteiische aus einem dritten Land: ✅ 2026-12-31. Offen: Spiel um Platz
 drei, Gastgeber, Qualifikation als eigene Spiele (Variante 2), Nationaltrainer (Abschnitt 8).
 
 ## 10. Offene Fragen an den Nutzer (beantwortet 2026-11-06)

@@ -1,0 +1,127 @@
+From 37ee0cbbe40b755967e0ef194821dadcc25a1f7c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 20:26:11 +0000
+Subject: [PATCH 154/154] =?UTF-8?q?Spiel=20friert=20nach=20zwei=20Kapit?=
+ =?UTF-8?q?=C3=A4nswechseln=20nicht=20mehr=20ein?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Wer umgekleidet wird, gibt seinen Platz in der Trikottextur zurück; vorher war sie bei Teams ohne Ersatztorwart nach dem zweiten Wechsel
+der Binde voll, und die Bildschleife brach ab.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/render/MatchView.js    |  2 +-
+ src/render/player/atlas.js | 10 +++++++---
+ src/render/player/model.js |  2 +-
+ tests/trikottextur.test.js | 39 ++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 48 insertions(+), 5 deletions(-)
+ create mode 100644 tests/trikottextur.test.js
+
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index c9b16ed..e5f5f15 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -230,7 +230,7 @@ export class MatchView {
+       const key = `${team}|${keeper ? 'gk' : 'field'}`;
+       if (!this.atlases.has(key)) {
+         const t = match.teams[team];
+-        const capacity = everyone.filter((q) => q.team === team).length;
++        const capacity = everyone.filter((q) => q.team === team).length + 1; // eine mehr: Beim Umkleiden steht die neue Figur vor der alten bereit
+         this.atlases.set(key, new KitAtlas(keeper ? t.keeperKit : t.kit, { sponsor: t.sponsor ?? null, sleeve: t.sleeve ?? null, capacity, edge: team === 0 ? 'home' : 'away' }));
+       }
+       return this.atlases.get(key);
+diff --git a/src/render/player/atlas.js b/src/render/player/atlas.js
+index b214ad0..fdaa427 100644
+--- a/src/render/player/atlas.js
++++ b/src/render/player/atlas.js
+@@ -145,6 +145,7 @@ export class KitAtlas {
+     this.sleeve = sleeve; // Ärmelsponsor (nur der eigene Verein)
+     this.capacity = capacity;
+     this.used = 0;
++    this.free = []; // Kacheln, die wieder frei sind (release)
+     this.refs = 0;
+     this.canvas = document.createElement('canvas');
+     this.canvas.width = TILE_W;
+@@ -162,12 +163,15 @@ export class KitAtlas {
+   }
+ 
+   allocate() {
+-    if (this.used >= this.capacity) throw new Error('KitAtlas voll');
++    if (!this.free.length && this.used >= this.capacity) throw new Error('KitAtlas voll');
+     this.refs++;
+-    return this.used++;
++    return this.free.pop() ?? this.used++;
+   }
+ 
+-  release() {
++  // Figur abgelegt (MatchView rekit): Ihre Kachel bekommt der Nächste. Ohne das lief die Textur nach ein paar Kapitäns- oder Rollenwechseln
++  // über, und das Bild blieb stehen.
++  release(tile) {
++    this.free.push(tile);
+     if (--this.refs > 0) return;
+     this.texture.dispose();
+     this.material.dispose();
+diff --git a/src/render/player/model.js b/src/render/player/model.js
+index e08aca5..533d329 100644
+--- a/src/render/player/model.js
++++ b/src/render/player/model.js
+@@ -666,7 +666,7 @@ export function setKitDirt(model, dirt, color) {
+ }
+ 
+ export function disposeKit(model) {
+-  model.cloth?.atlas.release();
++  model.cloth?.atlas.release(model.cloth.tile);
+   model.mesh?.geometry.dispose();
+   // Skelett: three legt je SkinnedMesh eine Knochen-Textur auf der GPU an – ohne dispose bliebe
+   // sie nach jedem Spiel liegen (≈ 1 Textur je Spieler und Spielansicht).
+diff --git a/tests/trikottextur.test.js b/tests/trikottextur.test.js
+new file mode 100644
+index 0000000..34a812e
+--- /dev/null
++++ b/tests/trikottextur.test.js
+@@ -0,0 +1,39 @@
++// Trikottextur (render/player/atlas.js KitAtlas): Wer umgekleidet wird (Kapitänsbinde, Ersatztorwart), gibt seine Kachel zurück.
++// Vorher war die Textur nach zwei Kapitänswechseln voll, view.sync brach ab, und das Spiel fror ein (2026-12-31).
++import { beforeAll, describe, expect, it, vi } from 'vitest';
++import * as THREE from 'three';
++import { createMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { MatchView } from '../src/render/MatchView.js';
++import { KitAtlas } from '../src/render/PlayerModel.js';
++
++beforeAll(() => {
++  const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 64 : k === 'data' ? new Uint8ClampedArray(4 * 64 * 64) : el()), apply: () => el(), set: () => true });
++  vi.stubGlobal('document', { createElement: () => el() });
++});
++
++describe('Trikottextur', () => {
++  it('eine freie Kachel bekommt der Nächste, mehr als vorgesehen gibt es nicht', () => {
++    const a = new KitAtlas({ shirt: 0xc0392b, shorts: 0xffffff, socks: 0xc0392b, pattern: 'uni' }, { capacity: 2 });
++    expect([a.allocate(), a.allocate()]).toEqual([0, 1]);
++    expect(() => a.allocate()).toThrow();
++    a.release(0);
++    expect(a.allocate()).toBe(0);
++    expect(() => a.allocate()).toThrow();
++  });
++
++  it('die Kapitänsbinde wandert zwanzigmal, der Torwart wechselt mehrmals: das Bild läuft weiter', () => {
++    for (const pitch of ['hinterhof', 'grossfeld']) {
++      const m = createMatch({ seed: 4, pitch: PITCHES[pitch], human: false, aiCoach: false }), view = new MatchView(new THREE.Scene(), m), men = m.players.filter((p) => p.team === 0);
++      for (let i = 0; i < 20; i++) {
++        for (const p of men) delete p.captain;
++        men[i % men.length].captain = true;
++        if (i % 5 === 4) for (const p of men) p.role = p === men[(i / 5) | 0] ? 'gk' : 'fwd';
++        view.sync(m, 1 / 60);
++        const tiles = men.map((p) => `${p.role === 'gk'}|${view.models.get(p.id).cloth.tile}`);
++        expect(new Set(tiles).size, `${pitch}, Wechsel ${i}`).toBe(men.length); // jeder hat seine eigene Kachel
++      }
++      view.dispose();
++    }
++  });
++});
+-- 
+2.43.0
+

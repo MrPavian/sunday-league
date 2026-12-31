@@ -7,7 +7,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
 
 | Nr. | Was | Warum |
 |---|---|---|
-| 1 | Entscheid zu Punkt 68 (Einzelaufgaben und Standards) | gebaut, ausgeschaltet, wird gemessen; 63 (neue Spielweisen) und 66 (Spielideen) ✅ 2026-12-31 |
+| 1 | ✅ Punkt 68 (Einzelaufgaben und Standards) eingeschaltet | Nutzer-OK 2026-12-31, ebenso 63 (neue Spielweisen) und 66 (Spielideen) |
 | 2 | Entscheid zu den Lebenswegen (Punkt 79) | gebaut, ausgeschaltet, Texte warten auf Freigabe |
 | 3 | Test auf einem echten Android-Gerät (Punkt 15), dabei Akku und Wärme (Rest von 72) | kann nur der Nutzer, hier gibt es kein Gerät |
 | 4 | Fester Schlüssel für die App | ohne ihn muss man vor jedem Update deinstallieren und verliert die Karriere auf dem Gerät |
@@ -16,11 +16,12 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
 
 | Nr. | Was | Umfang |
 |---|---|---|
-| 5 | Bewegungen, Rest von 74: hohe Bälle, Mitnahme mit der Sohle, Hacke, Flugkopfball, Grätsche von vorn und hinten, Rollen | M |
-| 6 | Oberschenkel-Annahme im Lauf: Der Standfuß rutscht noch (34 cm) | S |
-| 7 | Plätze, Rest von 73: Platz des eigenen Vereins wählbar (Kunstrasen und Platzname in der Vorschau ✅ 2026-12-31) | S |
-| 8 | Neun Ersatzspieler in der 1. und 2. Liga | S |
-| 9 | Nationalteam und Europapokal: kleine Reste | S |
+| 5 | Bewegungen, Rest von 74: ✅ Annahme mit der Sohle, ✅ Mitnahme und Grätsche von vorn und hinten (ist schon da). Übrig: Der Torwart rollt den Ball nie, er wirft ihn; das müsste das Spiel selbst ändern (Vorschlag: weglassen) | S |
+| 6 | ✅ Oberschenkel-Annahme im Lauf: Der Standfuß rutscht nur noch halb so weit (2026-12-31) | S |
+| 7 | Plätze, Rest von 73: ✅ Umgebung und Mähmuster des eigenen Platzes wählbar, Kunstrasen und Platzname in der Vorschau (2026-12-31) | S |
+| 8 | ✅ Neun Ersatzspieler ab der 3. Liga (2026-12-31) | S |
+| 8a | ✅ Trainingsbeteiligung (2026-12-31) | S |
+| 9 | Nationalteam: ✅ Unparteiischer aus einem dritten Land, Stolz in der Kabine (2026-12-31); übrig nur Feinheiten beim Europapokal (Töpfe, Prämien) | S |
 | 10 | ✅ Geräusch, wenn der Ball in den Fangzaun fliegt (2026-12-31) | S |
 | 11 | ✅ Wechsel im Liveticker zählen die Wechselfenster mit (2026-12-31) | S |
 
