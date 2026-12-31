@@ -21,4 +21,21 @@ gewinnt dort, Gegenpressing leidet bei Hitze.
 
 ## 2. Messung
 
-(läuft)
+**Bahnen im Positionsspiel** (je 5 Spiele Großfeld, eigener Ball seit 3 s in der gegnerischen Hälfte; Spieler ab 25 m hinter dem Ball):
+
+| | belegte Bahnen | alle fünf besetzt | enger als 6 m am Mitspieler |
+|---|---|---|---|
+| Ausgewogen | 3,98 | 15 % | 33 % |
+| Kurzpassspiel | 3,91 | 16 % | 37 % |
+| Positionsspiel, erste Fassung | 4,03 | 26 % | 30 % |
+| Positionsspiel, `keep` 0,15 | 4,15 | 32 % | 28 % |
+| **Positionsspiel, `keep` 0,4 (gebaut)** | **4,28** | **41 %** | **26 %** |
+
+In der ersten Fassung zog das Freilaufen die Spieler wieder aus ihrer Bahn. Jetzt kommen sie dem Ball in ihrer Bahn entgegen.
+
+**Langer Ball** (je 4 Spiele): 14,0 statt 7,3 lange Bälle je Spiel bei Ausgewogen, davon 75 % auf den Zielspieler.
+
+**Gegenpressing** (6 Spiele): 3 s nach dem Ballverlust sind 3,6 Mann auf den Ball oder in die Passwege geschickt, bei Ausgewogen 0,6. Im Umkreis von
+8 m um den Ball stehen 2,2 statt 1,5 eigene Feldspieler.
+
+**Stärke gegen die sieben alten Spielweisen:** läuft (420 Spiele je neue Spielweise).
