@@ -1411,8 +1411,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     und Schulplätze. Der eigene Platz und Testspiele bleiben, wie sie sind. Der Käfig nutzt die Maße des Hinterhofs, also keine neue Eichung.
     Zuordnung, Maße und Farben: Spielwerte. Je Seite ein Mesh mit Farben in den Ecken, Draw Calls nicht mehr als vorher.
     Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. **Kunstrasen** 2026-12-31 gebaut, **aus** (Schalter `ARTIFICIAL`,
-    `career/kunstrasen.js`; bleibt aus: 0,57 ± 0,14 Tore weniger je Spiel als auf Rasen, 204 Spielpaare, Ursache wird gesucht): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
-    Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt weiter und verspringt kaum, keine Pfützen. Offen:
+    `career/kunstrasen.js`; Nutzerentscheid offen; anfangs fielen 0,57 ± 0,14 Tore weniger als auf Rasen, weil der Ball fast doppelt so weit rollte; mit dem
+    neuen Rollwert 0,00 ± 0,11, 408 Spielpaare): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
+    Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt etwas weiter und verspringt kaum, keine Pfützen. Offen:
     Platz des eigenen Vereins wählbar. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
     Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.

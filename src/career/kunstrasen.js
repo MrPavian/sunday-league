@@ -1,7 +1,7 @@
 import { SURFACES } from '../sim/surfaces.js';
 import { hasFacility } from './facilities.js';
 
-// Kunstrasen (ROADMAP 73): Wer ihn gebaut hat, spielt darauf, und mancher Gegner hat auch einen. Der Ball läuft weiter und verspringt kaum
+// Kunstrasen (ROADMAP 73): Wer ihn gebaut hat, spielt darauf, und mancher Gegner hat auch einen. Der Ball läuft etwas weiter und verspringt kaum
 // (sim/surfaces.js artificial), der Boden wird nicht tief und nicht abgenutzt.
 //   share – Anteil der Plätze: rund 5.200 Kunststoffrasenplätze (DFB, https://www.dfb.de/ueber-uns/der-dfb/fussballinfrastruktur/spielflaechen)
 //           bei rund 50.000 Fußballplätzen (DFB), also etwa jeder zehnte (hergeleitet);

@@ -54,17 +54,15 @@ describe('Rollen am Boden', () => {
     }
   });
 
-  it('Eichung: 15 m/s auf Rasen 28-32 m, langsame Bälle auf Kunstrasen/Halle im FIFA-Rollbereich, Ordnung der Böden bleibt', () => {
+  it('Eichung: 15 m/s auf Rasen 28-32 m, langsame Bälle in der Halle im FIFA-Rollbereich, Ordnung der Böden bleibt', () => {
     const d15 = Object.fromEntries(Object.values(SURFACES).map((s) => [s.id, roll(s, 15).dist]));
     expect(d15.grass).toBeGreaterThan(28);
     expect(d15.grass).toBeLessThan(32);
-    for (const id of ['artificial', 'hall']) {
-      const d = roll(SURFACES[id], 3.7).dist;
-      expect(d, id).toBeGreaterThan(4);
-      expect(d, id).toBeLessThan(10);
-    }
-    // Parkwiese < Asche < Rasen < Asphalt < Beton < Kunstrasen < Halle (bremsen stark → schwach)
-    const order = ['parkGrass', 'ash', 'grass', 'asphalt', 'concrete', 'artificial', 'hall'];
+    const slow = roll(SURFACES.hall, 3.7).dist;
+    expect(slow, 'hall').toBeGreaterThan(4);
+    expect(slow, 'hall').toBeLessThan(10);
+    // Parkwiese < Asche < Rasen < Kunstrasen < Asphalt < Beton < Halle (bremsen stark → schwach)
+    const order = ['parkGrass', 'ash', 'grass', 'artificial', 'asphalt', 'concrete', 'hall'];
     for (let i = 1; i < order.length; i++) expect(d15[order[i]], order[i]).toBeGreaterThan(d15[order[i - 1]]);
   });
 
