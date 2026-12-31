@@ -1083,11 +1083,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 66. **Eingespielte Spielidee** (L, Nutzerentscheid 2026-12-22; nach dem Taktik-Kern, Punkt 63): Was die Mannschaft über Wochen übt,
     sitzt; ein plötzlicher Wechsel der Spielweise bringt erst einmal Fehler. Heute verbessert das Training nur Spielerwerte
     (`career/teamtraining.js`), ein Stilwechsel kostet im Spiel nichts. Schalter aus, messen, Nutzerentscheid; Werte sind Spielwerte.
+    Gebaut 2026-12-31 (`src/sim/drilled.js` Schalter `DRILL`, `src/career/playidea.js`, `docs/TAKTIK-KERN-34-SPIELIDEE.md`), Entscheid offen.
 67. **Vorbereitung mit Testspielen** (M, Nutzerentscheid 2026-12-22; gehört zu 66): im Sommer Spiele ohne Punkte, um eine Spielweise
     oder Jugendspieler auszuprobieren. Heute kommen Testspiele nur in Texten vor.
+    Gebaut 2026-12-31 (`src/career/friendlies.js` Schalter `FRIENDLY`, ebenda Abschnitt 4), Entscheid offen.
 68. **Einzelaufgaben und Standards** (M, Nutzerentscheid 2026-12-22): wenige klare Entscheidungen – einen Gegenspieler zustellen
     („Nimm ihren Zehner raus“), feste Schützen, zwei bis drei einstudierte Ecken. Heute bestimmt die Simulation Schützen und
     Eckenvariante selbst. Kein Regler je Spieler.
+    Gebaut 2026-12-31 (`src/sim/tasks.js` Schalter `TASKS`, `docs/TAKTIK-KERN-35-AUFGABEN.md`), wird gemessen.
 70. **Bewegungen überarbeiten** (XL, Nutzerwunsch 2026-12-23): alle Bewegungen und Bewegungsmuster der 3D-Figuren natürlich und
     realistisch. Schritte: (a) alles Vorhandene durchsehen und messen (Laufzyklus, Antritt, Bremsen, Richtungswechsel, Schuss, Pass,
     Annahme, Dribbling, Kopfball, Zweikampf, Grätsche, Sturz und Aufstehen, Torwart, Jubel, Gesten, Schiri, Trainer) – mit Bildfolgen
@@ -1594,9 +1597,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Abseitsfalle ohne Abseits). Dafür kleine Plätze mit eigenen Vorgaben, die es später nicht mehr gibt (Kandidaten: Manndeckung
        über den ganzen Platz, Spiel über die Bande, Viereck 2-2 halten oder rotieren, Torwart als zusätzlicher Feldspieler bei Rückstand,
        Dauerdruck mit kurzen Wechseln, Draufhalten aus der Distanz).
+       ✅ **Gebaut und gemessen 2026-12-31** (Schalter `STYLE_SITES` und `SMALL_ORDERS`, Entscheid offen): kein Flügelspiel im Hinterhof und in
+       der Halle; auf den Plätzen bis 5 gegen 5 „Über die Bande“, „Draufhalten“, „Mann gegen Mann“ und „Torwart spielt mit“, alle vier
+       ausgeglichen. Viereck und Dauerdruck mit kurzen Wechseln sind nicht gebaut.
     d. **Werte je Platzgröße** statt überall gleich; Ausgleich je Platz geprüft (Ziel wie Großfeld: keine Spielweise über etwa ±0,2 Toren).
+       ✅ Gemessen 2026-12-31: Mit neuen Spielen bleiben Mauern (+0,09) und Offensiv (−0,16) auf dem Sportplatz im Ziel. Kurzpass auf dem
+       Rasenplatz liegt etwas darüber (+0,28 ± 0,20); eigene Werte machen es nicht gesichert kleiner, deshalb keine.
     e. **Aufstieg als Lernweg:** Beim Wechsel auf den nächstgrößeren Platz erklärt der Co-Trainer, was wegfällt und was neu dazukommt; alte
        Spielstände und KI-Vereine bekommen die nächstliegende Spielweise.
+       ✅ Gebaut 2026-12-31 (Schalter `PITCH_LESSON`, Entscheid offen).
     f. ✅ **Platzbonus verkleinert, 2026-12-25** (`fit.js` `PITCH_BONUS`, `docs/TAKTIK-KERN-12-PLATZBONUS.md` Abschnitte 5–6): 0,025 machte
        auf Asche, Rasen-, Sportplatz, Park und im Hinterhof 0,2–0,5 Tore je Spiel aus, mit 0,010 rund 0,15.
     g. ✅ **Flügelspiel auf dem Sportplatz (9 gegen 9), 2026-12-25** (`src/sim/wing.js`, `docs/TAKTIK-KERN-14-FLUEGEL-9ER.md`): Flanken nur mit

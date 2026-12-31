@@ -63,6 +63,17 @@ Je Fassung 432 Spiele (gegen alle sechs anderen Spielweisen, beide Seiten), dies
 Nichts davon ist gesichert. Der Gewinn beim Flügelspiel auf Asche schrumpfte mit neuen Spielen auf weniger als die Hälfte, und auch der Ausgangswert
 war dort schon kleiner. Die Sonderwerte sind deshalb wieder ausgebaut.
 
+Die drei anderen Ausreißer mit neuen Startwerten (je 432 Spiele, unveränderte Spielweisen):
+
+| Platz, Spielweise | erste Messung | neue Startwerte |
+|---|---|---|
+| Rasenplatz, Kurzpass | +0,35 | +0,28 ± 0,20 |
+| Sportplatz, Mauern | +0,31 | +0,09 ± 0,20 |
+| Sportplatz, Offensiv | −0,34 | −0,16 ± 0,19 |
+
+Mauern und Offensiv waren also zum größten Teil Zufall. Übrig bleibt ein kleiner Vorteil für Kurzpass auf dem Rasenplatz, den keine der
+Fassungen oben gesichert kleiner macht. Alle drei bleiben, wie sie sind.
+
 ## 5. Vier Vorgaben für kleine Plätze
 
 Je Fassung 200 Spiele, eine Mannschaft spielt das ganze Spiel mit der Vorgabe. Unterschied in der Tordifferenz zu denselben Startwerten ohne Vorgabe.

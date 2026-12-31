@@ -8,7 +8,7 @@ Auftrag: Was die Mannschaft über Wochen übt, sitzt. Ein plötzlicher Wechsel d
 |---|---|
 | 58 Trainerwechsel der Premier League 2020–2025: Bei 31 festigte sich die Spielidee messbar, bei den meisten davon in der ersten Saisonhälfte | [Hooker 2025, Hudl](https://static.hudl.com/craft/performance-insights-research-stage/2025/The-Manager-Bounce_-From-Immediate-Shock-to-Tactical-Identity-Sean-Hooker.pdf) |
 | Je kürzer die Zeit bis zum ersten Spiel, desto ähnlicher spielt die Mannschaft noch wie unter dem Vorgänger; große Umstellungen hatten fast immer eine volle Vorbereitung | ebenda |
-| Profis bewegen sich am Ende einer vierwöchigen Vorbereitung abgestimmter als am Anfang | [Folgado u. a. 2018](https://dspace.uevora.pt/rdpc/handle/10174/21985) |
+| 30 Profis bewegen sich am Ende einer vierwöchigen Vorbereitung abgestimmter als am Anfang (gelesen: Zusammenfassung) | [Folgado u. a. 2018](https://rdpc.uevora.pt/handle/10174/21985) |
 
 Wie viele Fehlpässe eine ungewohnte Spielweise mehr bringt, hat niemand gemessen. Die Stärke der Wirkung ist deshalb ein Spielwert.
 
@@ -25,3 +25,14 @@ Wie viele Fehlpässe eine ungewohnte Spielweise mehr bringt, hat niemand gemesse
 
 ## 3. Messung
 
+(läuft)
+
+## 4. Testspiele vor der Saison (ROADMAP 67, Schalter `FRIENDLY` in `src/career/friendlies.js`, aus)
+
+- Vor dem ersten Spieltag stehen bis zu drei Gegner zur Wahl: einer aus der Liga darunter, einer aus der eigenen, einer aus der Liga darüber.
+  Gespielt wird auf dem eigenen Platz, an der Seitenlinie oder im Liveticker, freiwillig.
+- Es zählt nichts: keine Tabelle, kein Geld, keine Einsätze, keine Karten, keine Kraft für den ersten Spieltag. Verletzen kann man sich trotzdem.
+- Die eingestellte Spielweise sitzt danach besser, wie nach einer Trainingswoche. Wer aus der A-Jugend bei der Ersten mittrainiert, spielt mit und
+  bekommt Note und zwei Wochen Reife.
+- Wie viele Testspiele Amateure machen, ließ sich nicht belegen. Drei ist ein Spielwert.
+- Tests: `tests/testspiele.test.js`.
