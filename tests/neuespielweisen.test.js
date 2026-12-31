@@ -18,6 +18,32 @@ const play = (style, seed, seconds, see, every = 15) => {
   }
   return m;
 };
+const once = (f) => { const done = {}; return (key) => (done[key] ??= f(key)); }; // jede Spielweise nur einmal spielen, auch über mehrere Tests
+
+// Geschickte Mitspieler 0,5 bis 4,5 s nach dem Ballverlust, im Mittel
+const sent = once((style) => {
+  let n = 0, sum = 0;
+  play(style, 3, 150, (m) => {
+    const t = m.time - (m.log?.cur?.start ?? 0);
+    if (phaseOf(m, 0) !== 'umschaltenGegen' || t < 0.5 || t > 4.5) return;
+    n++;
+    sum += m.players.filter((p) => p.team === 0 && p.role !== 'gk' && (m.tactics[p.id]?.cp || m.tactics[p.id]?.trap)).length;
+  });
+  return sum / n;
+});
+
+// Lange Bälle eines Spiels: alle und die auf den Zielspieler
+const longBalls = once((seed) => {
+  let to = 0, all = 0, last = null;
+  play('zielspieler', seed, 200, (m) => {
+    const ps = m.pass;
+    if (!ps || ps === last || ps.team !== 0 || ps.cross) return;
+    last = ps;
+    const from = m.players.find((p) => p.id === ps.kicker), man = targetMan(m, 0), goes = m.players.find((p) => p.id === ps.targetId);
+    if (man && from && goes && m.ball.vel.y > 1.5 && Math.hypot(goes.pos.x - from.pos.x, goes.pos.z - from.pos.z) > 18) (all++, (to += goes === man ? 1 : 0));
+  }, 1);
+  return { all, to };
+});
 
 describe('Neue Spielweisen', () => {
   const was = NEW_STYLES.on;
@@ -35,30 +61,19 @@ describe('Neue Spielweisen', () => {
   });
 
   it('Gegenpressing: In den ersten Sekunden nach dem Ballverlust gehen mehrere mit drauf', () => {
-    const sent = (style, from, to) => {
-      let n = 0, sum = 0;
-      play(style, 3, 150, (m) => {
-        const t = m.time - (m.log?.cur?.start ?? 0);
-        if (phaseOf(m, 0) !== 'umschaltenGegen' || t < from || t > to) return;
-        n++;
-        sum += m.players.filter((p) => p.team === 0 && p.role !== 'gk' && (m.tactics[p.id]?.cp || m.tactics[p.id]?.trap)).length;
-      });
-      return sum / n;
-    };
-    const quick = sent('gegenpressing', 0.5, 4.5);
-    expect(quick).toBeGreaterThan(2);
-    expect(quick).toBeGreaterThan(sent('ausgewogen', 0.5, 4.5) * 2);
+    expect(sent('gegenpressing')).toBeGreaterThan(2);
+  });
+
+  it('Gegenpressing: mehr als doppelt so viele wie bei Ausgewogen', () => {
+    expect(sent('gegenpressing')).toBeGreaterThan(sent('ausgewogen') * 2);
+  });
+
+  it('Langer Ball: Es gibt lange Bälle', () => {
+    expect(longBalls(5).all).toBeGreaterThan(0);
   });
 
   it('Langer Ball: Der Zielspieler bekommt die langen Bälle', () => {
-    let to = 0, all = 0, last = null;
-    for (const seed of [5, 6]) play('zielspieler', seed, 200, (m) => {
-      const ps = m.pass;
-      if (!ps || ps === last || ps.team !== 0 || ps.cross) return;
-      last = ps;
-      const from = m.players.find((p) => p.id === ps.kicker), man = targetMan(m, 0), goes = m.players.find((p) => p.id === ps.targetId);
-      if (man && from && goes && m.ball.vel.y > 1.5 && Math.hypot(goes.pos.x - from.pos.x, goes.pos.z - from.pos.z) > 18) (all++, (to += goes === man ? 1 : 0));
-    }, 1);
+    const all = longBalls(5).all + longBalls(6).all, to = longBalls(5).to + longBalls(6).to;
     expect(all).toBeGreaterThan(5);
     expect(to / all).toBeGreaterThan(0.4);
   });
