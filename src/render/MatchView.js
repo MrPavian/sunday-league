@@ -7,6 +7,7 @@ import { allPlayers, findAnyPlayer } from '../sim/squad.js';
 import { attackDir, clampWallX } from '../sim/players.js';
 import { plannedSurface } from '../sim/footwork.js';
 import { BallView } from './BallView.js';
+import { thighSide } from './player/animate.js';
 import { animatePlayer, createPlayerModel, disposeKit, IN_REL_AT, KitAtlas, setKitDirt, setKitWet } from './PlayerModel.js';
 import { handReach, inHandZone, KEEPER_CLAIM_Y } from '../sim/actions.js';
 import { releasePlan } from '../sim/ai/keeper.js';
@@ -553,7 +554,7 @@ export class MatchView {
         const mt = this.models.get(e.playerId);
         const y = match.ball.pos.y;
         const tp = mt && match.players.find((q) => q.id === e.playerId);
-        if (tp && tp.role !== 'gk' && y > CTRL_LOW && y < CTRL_HIGH) mt.ctrl = { kind: y > CTRL_CHEST ? 'brust' : 'schenkel', t: 0, side: variation(e.playerId, match.time) < 0.5 ? -1 : 1 };
+        if (tp && tp.role !== 'gk' && y > CTRL_LOW && y < CTRL_HIGH) mt.ctrl = { kind: y > CTRL_CHEST ? 'brust' : 'schenkel', t: 0, side: thighSide(mt, variation(e.playerId, match.time) < 0.5 ? -1 : 1) };
         else if (BODY_SIM.foot && tp && tp.role !== 'gk' && y <= CTRL_LOW && this.prevTouch !== e.playerId && !(tp.kickAnim > 0)) mt.ctrl = { kind: 'fuss', t: 0, side: kickFoot(tp, match.ball, mt.footPref) };
       }
       if (e.type === 'miscontrol' && BODY_SIM.misc) {

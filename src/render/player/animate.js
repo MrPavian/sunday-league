@@ -265,10 +265,19 @@ function headerLayer(st) {
 // Ballannahme mit Fuß oder Oberschenkel: welches Bein zum Ball geht (±1), 0 = keine. Im schnellen Lauf wird der Ball im Schritt
 // mitgenommen, kein Standbein.
 const TAKE_RUN = 4;
+const THIGH_STAND = 1.5; // darüber (m/s) läuft er bei der Oberschenkel-Annahme weiter, statt auf einem Bein stehen zu bleiben (Spielwert)
+// Im Lauf nimmt das Bein den Ball, das gerade schwingt, sonst rutschte das andere über den Boden. Stehen beide, das hintere (es hebt gleich ab). ±1
+export function thighSide(model, other) {
+  const f = model.fp;
+  if (!f || f.idle) return other; // im Stand
+  if (f.L.on !== f.R.on) return f.L.on ? 1 : -1;
+  const back = model.bones.upperLegL.rotation.x > model.bones.upperLegR.rotation.x ? -1 : 1;
+  return f.L.on ? back : -back;
+}
 function takeSide({ ctrl, reach, state, speed, misc }) {
   if (!MOTION.touch || state !== 'normal' || speed > TAKE_RUN) return 0;
   if (reach?.w > 0.05) return reach.side;
-  if (ctrl?.kind === 'schenkel' && ctrl.t < 0.8) return ctrl.side;
+  if (ctrl?.kind === 'schenkel' && ctrl.t < 0.8 && speed < THIGH_STAND) return ctrl.side;
   return misc && misc.t < 0.8 ? misc.side : 0;
 }
 

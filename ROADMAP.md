@@ -1137,7 +1137,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Nachstellschritt beim Drehen im Stand: gestrecktes Knie knickt in einem Bild ein (Trainer 222-mal über 30° in 150 s) | 34° | 20°, Trainer noch 1-mal | `drive` |
     | Laufen auf der Stelle, weil die Simulation das letzte Tempo stehen lässt: Halbzeit, Schiri beim Torjubel, offene Taktiktafel | 90–95 % der Spieler drei Sekunden lang, Schiri 82–100 % der Jubelzeit | laufen in 0,25 s aus und stehen | ohne Schalter, Fehler behoben |
     | Schiri und Trainer drehen sich in einem Bild, wenn ein Zeichen beginnt oder endet (150 s Rasenplatz) | Schiri 25-mal über 720 °/s, höchstens 6800 °/s, gleitet in 1 % der Bilder mit 4,9 m/s | nie über 401 °/s, 0,06 m/s | ohne Schalter, Fehler behoben |
-    | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht noch | 31 cm | 34 cm, offen | – |
+    | Annahme mit dem Oberschenkel im Lauf: Standfuß rutscht (1–3,5 m/s) | 21–38 cm | 5–20 cm: das Schwungbein nimmt den Ball, das andere läuft weiter (`thighSide`) | ohne Schalter, Fehler behoben 2026-12-31 |
 
     Rechenzeit 22 Figuren: 0,11 ms je Bild, mit `smooth` 0,14 ms. Quellen: Körperhub hergeleitet nach Morin u. a. 2005 (J Appl Biomech
     21:167); tiefster Punkt in der Mitte des Bodenkontakts Hobara 2013 (PMC3786338); Gelenkwinkel im Sprint Miyashiro u. a. 2019
