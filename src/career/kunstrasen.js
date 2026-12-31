@@ -6,7 +6,7 @@ import { hasFacility } from './facilities.js';
 //   share – Anteil der Plätze: rund 5.200 Kunststoffrasenplätze (DFB, https://www.dfb.de/ueber-uns/der-dfb/fussballinfrastruktur/spielflaechen)
 //           bei rund 50.000 Fußballplätzen (DFB), also etwa jeder zehnte (hergeleitet);
 //   top   – ab der 3. Liga Naturrasen: DFB-Statut 3. Liga, technisch-organisatorische Zulassung, „Naturrasenspielfeld“.
-export const ARTIFICIAL = { on: false, share: 0.1, top: 10 };
+export const ARTIFICIAL = { on: true, share: 0.1, top: 10 };
 
 // Fest je Verein aus seiner Kennung, im Pokal derselbe Platz wie in der Liga.
 const share = (club) => {
