@@ -31,6 +31,7 @@ import { applyWeather } from './weather.js';
 import { defStrength, membersOf, tierPower } from './pyramid.js';
 import { CUP_QUAL, EURO_KINDS, EURO_NAMES } from './europadata.js';
 import { advanceEuro, euroHumanTie, euroWhen, prepareEuroMatch, recordEuroResult, slotName } from './europa.js';
+import { turfOf } from './kunstrasen.js';
 
 // Zufallssalze je Pokal (kreis/bezirk wie vor Einführung der übrigen Pokale, damit alte Auslosungen gleich bleiben):
 // [Teilnehmer, Auslosung, Spiel, Rundenabschluss].
@@ -272,7 +273,7 @@ export function preparePokalMatch(c, kind, tie, { human = false, duration } = {}
   const bundVenue = kind === 'bund' ? (home.human ? tie.venue ?? 'own' : cup.levels[home.id] < LEVEL_PROFI ? 'own' : 'stadium') : null; // beim Amateur auf dessen Platz
   const base = kind === 'bund' ? (bundVenue === 'own' ? PITCHES.grossfeld : BUND_PITCHES[BUND_VENUES[bundVenue].pitch]) : PITCHES[home.human ? home.venue : LEVEL_VENUE(homeLevel)] ?? PITCHES.rasenplatz;
   const format = kind === 'bund' ? 11 : LEAGUES[Math.min(MAX_LEVEL, Math.max(2, homeLevel))].format ?? base.format;
-  const pitch = applyWeather({ ...base, format, referee: true }, c.week?.weather);
+  const pitch = applyWeather({ ...(bundVenue && bundVenue !== 'own' ? base : turfOf(c, home, base, homeLevel)), format, referee: true }, c.week?.weather);
   const avail = (club) => (club.human ? c.week?.availability ?? Object.fromEntries(club.squad.map((i) => [i, 'yes'])) : Object.fromEntries(club.squad.map((i) => [i, (c.players[i]?.injuryWeeks ?? 0) > 0 || rng.chance(0.12) ? 'no' : 'yes'])));
   const kits = resolveKits(home, away);
   const teamHome = teamForMatch(c, kits.home, format, avail(home), rng);

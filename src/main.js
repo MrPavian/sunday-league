@@ -222,9 +222,9 @@ let venueAdKey = null;
 let venueAds = null; // Bandenwerbung und Platzname des Karriere-Heimplatzes (null: Vorgabe des Spielorts)
 // look: Platz eines Gegners (render/venues/looks.js); Testschalter ?look=dorf,schach,trocken.
 const TEST_LOOK = params.get('look')?.split(',');
-function loadVenue(id, ads = null, look = null) {
+function loadVenue(id, ads = null, look = null, turf = null) { // turf: Boden dieses Spiels (career/kunstrasen.js)
   if (TEST_LOOK) look = { name: 'SV Testplatz', scene: TEST_LOOK[0], mow: TEST_LOOK[1] ?? 'quer', gras: TEST_LOOK[2] };
-  const adKey = cameraRange() + (ads ? JSON.stringify(ads) : '') + (look ? JSON.stringify(look) : '') + (RIM.on ? `|${career?.level ?? ''}` : ''); // je Liga andere Leute am Rand
+  const adKey = cameraRange() + (ads ? JSON.stringify(ads) : '') + (look ? JSON.stringify(look) : '') + (turf ?? '') + (RIM.on ? `|${career?.level ?? ''}` : ''); // je Liga andere Leute am Rand
   if (venue?.id === id && (venueAdKey ?? '') === adKey) return;
   venueAdKey = adKey;
   venueAds = ads;
@@ -235,7 +235,7 @@ function loadVenue(id, ads = null, look = null) {
   }
   // Testschalter: ?surface=grass|ash|… spielt den Platz mit anderer Physik.
   // Stadionausbau des eigenen Platzes (venueExtras.stage); Testschalter ?stage=arena zeigt eine Stufe ohne Karriere.
-  pitch = { ...venue.pitch, ...(look && { look }), surface: SURFACES[params.get('surface')] ?? venue.pitch.surface, sponsorAds: venueAds, stage: venueAds?.stage ?? params.get('stage') ?? undefined, grounds: venueAds?.grounds ?? params.get('grounds')?.split(',') ?? undefined, extraStand: venue.pitch.extraStand || (!!venueAds?.extraStand && (venue.pitch.base ?? venue.id) === 'grossfeld') }; // Stahlrohrtribüne nur auf dem Großfeld (Grafik-Budget)
+  pitch = { ...venue.pitch, ...(look && { look }), surface: SURFACES[params.get('surface') ?? turf] ?? venue.pitch.surface, sponsorAds: venueAds, stage: venueAds?.stage ?? params.get('stage') ?? undefined, grounds: venueAds?.grounds ?? params.get('grounds')?.split(',') ?? undefined, extraStand: venue.pitch.extraStand || (!!venueAds?.extraStand && (venue.pitch.base ?? venue.id) === 'grossfeld') }; // Stahlrohrtribüne nur auf dem Großfeld (Grafik-Budget)
   setCameraRange(cameraRange()); // vor dem Bauen: Die Bodentextur richtet sich nach dem Ausschnitt
   venueRoot = new THREE.Group();
   lightMood = null;

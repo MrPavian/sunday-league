@@ -428,7 +428,22 @@ const MOW = {
 const GRAS = { satt: [0.84, 0.97, 0.92], trocken: [1.3, 1.06, 0.95], moos: [0.98, 0.9, 1.08] };
 // Wiese rund um die Bodentextur, passend zum Farbstich (Mittel der Texturfarben neben dem Platz).
 export const meadow = (gras) => { const f = GRAS[gras] ?? [1, 1, 1]; return (Math.min(255, 74 * f[0]) << 16) | ((118 * f[1]) << 8) | (56 * f[2]); };
+// Kunstrasen (career/kunstrasen.js): gleichmäßig grün ohne Mähmuster, in Bahnen verlegt, die leicht verschieden glänzen; Granulat sammelt sich vor den
+// Toren, daneben wächst echtes Gras. Bahnbreite und Farben: Spielwerte.
+function makeArtificialTexture(rng, { width, depth, pitch, t }) {
+  const p = painter(rng, { width, depth, texelsPerMeter: t, base: [66, 118, 60], noise: 7, deep: 2 });
+  const { halfLength: hl, halfWidth: hw } = pitch, k = (t / 12) ** 2, out = (x, z, by) => Math.max(Math.abs(x) - hl, Math.abs(z) - hw) > by;
+  p.field((x, z) => (out(x, z, 2) ? [[70, 112, 52], 0.85] : Math.floor((x + hl + 2) / 4) % 2 ? [[74, 128, 66], 0.45] : null));
+  p.tufts(Math.round(900 * k), [50, 98, 48], 0.22);
+  for (const s of [-1, 1]) {
+    p.speckle(Math.round(240 * k), [[30, 40, 32], [40, 52, 42]], [s * hl - 4, s * hl + 1, -5, 5]);
+    p.blob(s * (hl - 1), 0, 1.3, [46, 96, 54], 0.4, 0.7);
+  }
+  drawPitchLines(p, { ...pitch, fade: 0 }, null);
+  return p.finish();
+}
 export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12, arena = false }) {
+  if (pitch.surface?.id === 'artificial') return makeArtificialTexture(rng, { width, depth, pitch, t: texelsPerMeter });
   const { look } = pitch;
   const f = GRAS[look?.gras] ?? [1, 1, 1];
   const green = (r, g, b) => [r * f[0], g * f[1], b * f[2]];

@@ -19,6 +19,7 @@ import { rehearse } from './playidea.js';
 import { membersOf } from './pyramid.js';
 import { summerCupRunning } from './tournament.js';
 import { applyWeather } from './weather.js';
+import { turfOf } from './kunstrasen.js';
 
 export const FRIENDLY = { on: true, young: 2 }; // young: so viele Wochen Reife bringt ein Spiel mit der Ersten
 
@@ -93,7 +94,7 @@ export function prepareFriendly(c, n, { human = false, duration } = {}) {
   const rng = rngFor(c, 11 + n);
   const home = humanClub(c), away = friendlyClub(c, game);
   const league = leagueOf(c), base = PITCHES[home.venue];
-  const pitch = applyWeather(applyPlatz({ ...base, format: league.format ?? base.format, referee: league.referee || !!base.referee }, c, home), c.week?.weather);
+  const pitch = applyWeather(applyPlatz({ ...turfOf(c, home, base), format: league.format ?? base.format, referee: league.referee || !!base.referee }, c, home), c.week?.weather);
   const young = trainingUp(c).filter((idx) => !(c.players[idx].injuryWeeks > 0));
   const kits = resolveKits(home, away);
   const mine = { ...c.week.availability, ...Object.fromEntries(young.map((idx) => [idx, 'yes'])) };

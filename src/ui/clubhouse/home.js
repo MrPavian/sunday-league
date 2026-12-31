@@ -18,6 +18,7 @@ import { relegationNeeded, relegationOf } from '../../career/relegation.js';
 import { LEAGUES, MAX_LEVEL, maxLevel } from '../../career/clubs.js';
 import { blockText, championWaives, licenseNeeds, promotionBlock } from '../../career/license.js';
 import { firedState, offerClubs } from '../../career/pressure.js';
+import { turfOf } from '../../career/kunstrasen.js';
 import { startCash, summerMove, summerOffers } from '../../career/clubchange.js';
 import { NAT, nationName, natRunning, nextOwnMatch, reachLabel, recentNat, stepLabel, tournamentName } from '../../career/nationalteams.js';
 import { candidates, coachSquad, natCoachGoal, natCoachLine } from '../../career/natcoach.js';
@@ -168,7 +169,7 @@ export const homeScreens = {
     const home = f.home === club.id;
     const opp = clubById(c, home ? f.away : f.home);
     const [hc, ac] = home ? [club, opp] : [opp, club];
-    const venue = PITCHES[clubById(c, f.home).venue];
+    const venue = turfOf(c, clubById(c, f.home), PITCHES[clubById(c, f.home).venue]);
     const w = c.week;
     const avail = Object.values(c.week.availability);
     const count = (s) => avail.filter((a) => a === s).length;

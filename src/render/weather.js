@@ -263,7 +263,7 @@ export class WeatherFx {
   }
 
   buildPuddles(root, match) {
-    const n = this.indoor ? 0 : Math.round((this.q.puddles ?? 0) * (this.profile.puddles ?? 0));
+    const n = this.indoor ? 0 : Math.round((this.q.puddles ?? 0) * (match.pitch.surface?.id === 'artificial' ? 0 : this.profile.puddles ?? 0));
     this.stats.puddleMax = n;
     // Zuerst die Pfützen aus dem Spiel (sim/ground.js, stoppen den Ball) – immer sichtbar, unabhängig von der Grafikstufe;
     // dahinter die zusätzlichen der Grafikstufe als kleinere, flache Lachen (die halten den Ball nicht auf).

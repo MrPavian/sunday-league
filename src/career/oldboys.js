@@ -26,6 +26,7 @@ import { adjustMood } from './events.js';
 import { book } from './finances.js';
 import { applyWeather } from './weather.js';
 import { chronicle } from './sagas.js';
+import { turfOf } from './kunstrasen.js';
 
 export const SIM = { duration: undefined }; // Spielzeit in Sekunden für Skripte (longrun); sonst die Einstellung der Liga
 export const AGE_MIN = 32; // Ü32
@@ -370,7 +371,7 @@ export function prepareOldBoysMatch(c, game = pendingGame(c)) {
   const away = clubFor(c, f.away);
   const league = leagueOf(c);
   const base = PITCHES[humanClub(c).venue] ?? PITCHES.rasenplatz;
-  const pitch = applyWeather({ ...base, format: league.format ?? base.format, referee: !!(league.referee || base.referee) }, c.week?.weather);
+  const pitch = applyWeather({ ...turfOf(c, humanClub(c), base), format: league.format ?? base.format, referee: !!(league.referee || base.referee) }, c.week?.weather);
   const rng = createRng(hashSeed(c.seed, c.season, game.day, 8803, f.home === ownId ? 1 : 2));
   const avail = (club) => Object.fromEntries(club.squad.map((i) => [i, (club.id === ownId && (o.hurt[i] ?? 0) > 0) || rng.chance(0.12) ? 'no' : 'yes']));
   const kits = resolveKits(home, away);
