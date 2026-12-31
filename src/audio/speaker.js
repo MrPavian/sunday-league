@@ -11,7 +11,7 @@ import enIndex from './stimmen/sprecher-en.json?url';
 // level – Lautstärke; echoes – Rückwürfe der Anlage über den Platz: Verzögerung (s) und Anteil; crowd – Stimmen der Antwort bei wenigen und bei
 // vielen Leuten, spread – so weit (s) liegen sie auseinander, eine führt und bleibt verständlich, fans – Lautstärke der Antwort; wait – so lange (s) darf eine Durchsage in der
 // Schlange stehen, danach ist sie veraltet; fade – ausblenden, wenn Wichtigeres kommt (s). Spielwerte.
-export const SPEAKER = { on: false, level: 0.8, echoes: [[0.13, 0.28], [0.29, 0.14]], crowd: [5, 22], spread: 0.07, fans: 1.1, wait: 12, fade: 0.12 };
+export const SPEAKER = { on: true, level: 0.8, echoes: [[0.13, 0.28], [0.29, 0.14]], crowd: [5, 22], spread: 0.07, fans: 1.1, wait: 12, fade: 0.12 };
 const FILES = { de: [de, deIndex], en: [en, enIndex] };
 const URGENT = ['goal', 'half', 'end']; // unterbrechen Aufstellung, Wechsel und Karten
 

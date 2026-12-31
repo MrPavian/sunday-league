@@ -365,7 +365,7 @@ mit mehreren gewichteten Ausgängen, die passive Antwort zuletzt.
 
 © 2026 MrPavian – **alle Rechte vorbehalten** (siehe [LICENSE](LICENSE)). Den Code ansehen und das Spiel
 spielen ist erlaubt; kopieren, verändern oder weiterverwenden nur mit Erlaubnis. Verwendete Bibliotheken: [three.js](https://github.com/mrdoob/three.js) (MIT) und
-die Schrift [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1). Die Zurufe der Spieler sind KI-erzeugte Stimmen, erstellt mit
+die Schrift [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1). Die Zurufe der Spieler und der Stadionsprecher sind KI-erzeugte Stimmen, erstellt mit
 [tiny-voca-de](https://github.com/marselnenaj/tiny-voca-de) und [tiny-voca](https://github.com/n4ze3m/tiny-voca) (beide Apache-2.0; Datensatz
 [tiny-voca dataset](https://huggingface.co/datasets/n4ze3m/tiny-voca), Muhammed Nazeem, CC BY 4.0).
 Alle Vereine, Personen und Orte sind frei erfunden.

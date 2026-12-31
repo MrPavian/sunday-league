@@ -211,7 +211,7 @@ Ideas and bug reports are welcome as issues. Before a pull request please run `n
 
 © 2026 MrPavian – **all rights reserved** (see [LICENSE](LICENSE)). Reading the code and playing the game is
 allowed; copying, modifying or reusing it only with permission. Libraries used: [three.js](https://github.com/mrdoob/three.js)
-(MIT) and the font [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1). The players’ shouts are AI-generated voices made with
+(MIT) and the font [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1). The players’ shouts and the stadium announcer are AI-generated voices made with
 [tiny-voca-de](https://github.com/marselnenaj/tiny-voca-de) and [tiny-voca](https://github.com/n4ze3m/tiny-voca) (both Apache-2.0; dataset
 [tiny-voca dataset](https://huggingface.co/datasets/n4ze3m/tiny-voca), Muhammed Nazeem, CC BY 4.0).
 All clubs, people and places are fictional.

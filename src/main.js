@@ -305,7 +305,7 @@ function showMatch(m) {
 }
 
 // human: Testspiel mit eigener Mannschaft (Trainer-Modus, nur über die Test-URLs); false: Kulisse.
-// Durchsagen: Gong, Einblendung (nach der Tormeldung), auf Wunsch Sprachausgabe; beim Heimtor ruft die Kurve den Nachnamen.
+// Durchsagen: Gong, Einblendung (nach der Tormeldung), dazu die Stimme (audio/speaker.js); beim Heimtor ruft die Kurve den Nachnamen.
 let announcer = null;
 // Laufschrift zum Anpfiff: erst die Anlässe der Partie, dann beide Aufstellungen. Ohne Bewegung stünde alles auf einmal da, dann nur die Anlässe.
 const storiesWithLineups = (m) => [...(m.stories ?? []), ...(document.documentElement.dataset.motion === 'reduced' ? [] : announcer.lineups().map((text) => ({ text })))];
@@ -328,46 +328,30 @@ function stepSilence(dt) {
 }
 let orderFeedback = null;
 const afterReplay = (fn, ms) => setTimeout(() => (regie?.state === 'replay' ? afterReplay(fn, 300) : fn()), ms); // die Tor-Wiederholung geht vor
-const recorded = () => SPEAKER.on && announcerMode() === 'stimme'; // aufgenommener Sprecher (audio/speaker.js)
+const recorded = () => SPEAKER.on && announcerMode() === 'stimme';
 function announce(lines) {
   for (const l of lines) {
     // Halbzeit und Abpfiff: erst nach der großen Einblendung des Spiels (Hud.js: 3,5 s bzw. „ABPFIFF“), sonst geht die Durchsage unter.
-    const delay = l.kind === 'goal' ? 2600 : l.kind === 'welcome' || l.kind === 'lineup' ? (!recorded() ? 1500 : l.kind === 'welcome' ? 2600 : 3800) : l.kind === 'half' ? 3700 : l.kind === 'end' ? 1300 : 300;
+    const delay = l.kind === 'goal' || l.kind === 'welcome' ? 2600 : l.kind === 'lineup' ? 3800 : l.kind === 'half' ? 3700 : l.kind === 'end' ? 1300 : 300;
     const m0 = match;
     afterReplay(() => {
       if (m0 !== match || mode !== 'play') return;
-      if (recorded() && l.voice) return sound.announce(l);
-      if (l.voice) return speak(l.text);
-      // Der aufgenommene Sprecher ruft nach dem Tor ohne Gong los, sonst spricht er in den Gong hinein.
+      if (l.voice) return recorded() && sound.announce(l); // Aufstellung, Karten, Nachspielzeit blendet das Spiel schon ein
       const call = () => {
         if (m0 === match) hud.toast(`${tr('Die Fans', 'The fans')}: „${l.call.toUpperCase()}!“ – ${l.after}`, 3, 2);
       };
-      const spoken = recorded() && !sound.silent();
+      const spoken = recorded() && !sound.silent(); // nach dem Tor ruft er ohne Gong los
       if (!spoken || l.kind !== 'goal') sound.gong();
       if (spoken) setTimeout(() => m0 === match && sound.announce(l, l.call ? call : null), l.kind === 'goal' ? 0 : 1100);
       hud.toastQueued(`${tr('Stadionsprecher', 'Announcer')}: ${l.text}`, 3.2, l.kind === 'end' ? 9 : 2); // wartet, falls gerade Wichtigeres steht
-      if (spoken) return;
-      speak(l.text);
-      if (l.call) {
+      if (l.call && !spoken) {
         setTimeout(() => {
           if (m0 !== match) return;
           sound.chant(2);
           call();
-          speak(l.after);
         }, 1700);
       }
     }, delay);
-  }
-}
-function speak(text) {
-  if (announcerMode() !== 'stimme' || sound.silent() || !('speechSynthesis' in window)) return;
-  try {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = tr('de-DE', 'en-GB');
-    u.volume = Math.min(1, sound.volume * (sound.levels?.speech ?? 1)); // Regler „Stadionsprecher“
-    window.speechSynthesis.speak(u);
-  } catch {
-    // ohne Sprachausgabe bleibt die Einblendung
   }
 }
 
