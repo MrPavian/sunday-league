@@ -145,6 +145,7 @@ export class KitAtlas {
     this.sleeve = sleeve; // Ärmelsponsor (nur der eigene Verein)
     this.capacity = capacity;
     this.used = 0;
+    this.free = []; // Kacheln, die wieder frei sind (release)
     this.refs = 0;
     this.canvas = document.createElement('canvas');
     this.canvas.width = TILE_W;
@@ -162,12 +163,15 @@ export class KitAtlas {
   }
 
   allocate() {
-    if (this.used >= this.capacity) throw new Error('KitAtlas voll');
+    if (!this.free.length && this.used >= this.capacity) throw new Error('KitAtlas voll');
     this.refs++;
-    return this.used++;
+    return this.free.pop() ?? this.used++;
   }
 
-  release() {
+  // Figur abgelegt (MatchView rekit): Ihre Kachel bekommt der Nächste. Ohne das lief die Textur nach ein paar Kapitäns- oder Rollenwechseln
+  // über, und das Bild blieb stehen.
+  release(tile) {
+    this.free.push(tile);
     if (--this.refs > 0) return;
     this.texture.dispose();
     this.material.dispose();

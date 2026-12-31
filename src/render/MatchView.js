@@ -230,7 +230,7 @@ export class MatchView {
       const key = `${team}|${keeper ? 'gk' : 'field'}`;
       if (!this.atlases.has(key)) {
         const t = match.teams[team];
-        const capacity = everyone.filter((q) => q.team === team).length;
+        const capacity = everyone.filter((q) => q.team === team).length + 1; // eine mehr: Beim Umkleiden steht die neue Figur vor der alten bereit
         this.atlases.set(key, new KitAtlas(keeper ? t.keeperKit : t.kit, { sponsor: t.sponsor ?? null, sleeve: t.sleeve ?? null, capacity, edge: team === 0 ? 'home' : 'away' }));
       }
       return this.atlases.get(key);
