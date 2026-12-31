@@ -6,6 +6,8 @@ import { dist2d } from '../core/math.js';
 import { BALL_RADIUS, stepBall } from '../sim/ball.js';
 import { LINEUP } from '../sim/lineup.js';
 import { NET_DEPTH } from '../sim/pitch.js';
+import { BANDE_W, bandeX, GEO } from '../sim/shelter.js';
+import { coachSpots } from './coaches.js';
 
 // Zäune hinter den Toren (m): off hinter der Torlinie, h Höhe, over so weit reichen sie über die Seitenlinie hinaus. Auch die Spielorte zeichnen sie danach.
 const LAWN = { off: 3.5, h: 5, over: 2 };
@@ -16,6 +18,23 @@ export const ballFence = (pitch) => BALL_FENCE[pitch.id] ?? BALL_FENCE[pitch.bas
 // darf er noch unterwegs sein; beyond m so weit fliegt er höchstens hinter den Zaun; post m Abstand zum Pfosten; roof m/s so rollt er vom Netzdach; back: Rückprall wie im Tornetz (ball.js).
 export const OUTFLY = { on: true, hang: 0.15, roll: 9, pick: 0.45, beyond: 6, post: 0.55, roof: 3, back: { x: -0.06, y: 0.25, z: 0.4 } };
 const STEP = 1 / 60;
+
+// Dasselbe an der Seitenlinie (Einwurf): bis zur Bande, zum Geländer oder zur Bank und zurück. Wo nichts steht, bremst ab grass m hohes Gras (drag je s).
+// least s: Steht der Einwerfer schon daneben, lohnt sich der Weg nicht. Schalter aus = der Ball fällt wie vorher an der Linie herunter. Alles Spielwerte.
+export const OUTSIDE = { on: false, grass: 2, drag: 4, beyond: 1.2, least: 1, back: { x: 0.7, y: 0.4, z: -0.35 } };
+const STAND = { off: 4.4, h: 0.5 }; // unterste Stufe einer Tribüne, 5 m hinter der Linie
+// Was dort im Weg steht, wo der Ball die Seite verlässt: { off m hinter der Linie, h Höhe } oder null = freie Wiese. Abstände wie in venues/ und props.js makeSideline.
+export function sideStop(pitch, side, x) {
+  const { halfLength: hl, halfWidth: hw } = pitch, id = pitch.id in BALL_FENCE ? pitch.id : pitch.base, at = (c, w) => Math.abs(x - c) < w / 2;
+  if (coachSpots({ pitch })?.some((c) => Math.sign(c.z) === side && at(c.x, 2.4))) return { off: 1.6, h: 0.9 }; // Trainerbank
+  if (id === 'ascheplatz') return side < 0 ? { off: 17 - hw, h: 1.8 } : { off: 16.5 - hw, h: 0.93 };
+  const k = hl / 26, eight = [0, 1, 2, 3, 4, 5, 6, 7];
+  if (side < 0 && (at(-5.5 * k, 2.7) || at(5.5 * k, 2.7))) return { off: 1.1, h: 2.1 }; // Auswechselbänke: vor den Füßen
+  if (id === 'stadion') return eight.some((i) => at(-hl + 4 + (i * (hl * 2 - 8)) / 7, 6.5)) ? { off: 2.3, h: 0.95 } : STAND;
+  if (side > 0) return pitch.stage ? STAND : null;
+  if (eight.some((i) => !GEO.lawn.gapBoards.includes(i) && at(bandeX(hl, i), BANDE_W))) return { off: 2.1, h: 0.85 };
+  return at(0, 18) || ((pitch.extraStand || pitch.stage) && at(-28, 26)) ? STAND : null;
+}
 // Rückweg: kurz anrollen (0,12), gleichmäßig, am Ende ausrollen (0,3 der Zeit).
 const roll = (k) => (k < 0.12 ? (k * k) / 0.24 : k < 0.7 ? k - 0.06 : 0.79 - (1 - k) ** 2 / 0.6) / 0.79;
 
@@ -27,8 +46,9 @@ function readyAt(m, L) {
   return Math.max(t, w ? w.d / w.v + (w.v / LINEUP.acc) * 0.8 : 0);
 }
 
-// Weg zurück: vom Zaun zum Punkt, außen am Tor vorbei, falls das Tor dazwischen steht.
-function wayBack(pitch, from, to) {
+// Weg zurück: vom Zaun zum Punkt, außen am Tor vorbei, falls das Tor dazwischen steht. Von der Seite geradeaus.
+function wayBack(pitch, from, to, flank) {
+  if (flank) return { way: [from, to], len: [0, dist2d(from, to)], all: dist2d(from, to) };
   const s = Math.sign(from.x), hl = pitch.halfLength, edge = pitch.goalHalfWidth + OUTFLY.post, corner = Math.abs(to.z) > edge, side = Math.sign((corner ? to.z : from.z) || 1), way = [from];
   if (from.z * side < edge) way.push({ x: s * (hl + NET_DEPTH + 0.3), z: side * edge });
   if (!corner) way.push({ x: s * hl, z: side * edge });
@@ -65,39 +85,45 @@ export function createOutFly(hit) {
     get at() {
       return f ? at : null;
     },
-    // Toraus: v = Geschwindigkeit des Balls im Schritt davor (die Simulation hat ihn schon angehalten).
+    // Toraus oder Seitenaus: v = Geschwindigkeit des Balls im Schritt davor (die Simulation hat ihn schon angehalten).
     start(m, v) {
-      const fence = ballFence(m.pitch), L = m.setPiece?.lineup;
+      const { pitch } = m, goal = ballFence(pitch), L = m.setPiece?.lineup, flank = m.setPiece?.type === 'throwin', side = Math.sign(m.ball.pos.z);
       stop();
-      if (!OUTFLY.on || !fence || !L || m.phase !== 'setpiece') return;
+      if (!(flank ? OUTSIDE : OUTFLY).on || !goal || !L || m.phase !== 'setpiece') return;
       const ball = { ...structuredClone(m.ball), holder: null, noNet: true };
+      const ready = readyAt(m, L);
+      if (flank && ready < OUTSIDE.least) return;
       Object.assign(ball.vel, v);
-      f = { sp: m.setPiece, L, ball, fence, x: m.pitch.halfLength + fence.off - BALL_RADIUS, wide: { ...m.pitch, wallX: 999, fenceZ: 999 }, ready: readyAt(m, L), hit: null, over: false, back: null };
+      // An der Seite zählt, was dort steht, wo er etwa 1,5 m hinter der Linie ankommt.
+      const fence = flank ? sideStop(pitch, side, ball.pos.x + (ball.vel.x / Math.max(1, Math.abs(ball.vel.z))) * 1.5) : goal, ax = flank ? 'z' : 'x';
+      f = { sp: m.setPiece, L, ball, fence, flank, ax, set: flank ? OUTSIDE : OUTFLY, line: flank ? pitch.halfWidth : pitch.halfLength, wide: { ...pitch, wallX: 999, fenceZ: 999 }, ready, hit: null, over: false, back: null };
+      f.lim = fence ? f.line + fence.off - BALL_RADIUS : Infinity;
       this.step(m);
     },
     // Ein Schritt der Simulation weiter.
     step(m) {
       if (!f) return;
-      const { L, ball, fence } = f, { pos, vel } = ball, hand = L.holder != null;
+      const { L, ball, fence, flank, ax, set, lim } = f, { pos, vel } = ball, hand = L.holder != null;
       if (m.setPiece !== f.sp || m.phase !== 'setpiece' || L.done || (hand && L.up > OUTFLY.pick)) return void stop();
       const was = { ...at }, end = f.ready + (hand ? OUTFLY.pick * LINEUP.pick : 0);
       if (!f.back) {
         const prev = { ...pos };
         stepBall(ball, f.wide, STEP);
-        offGoal(m.pitch, ball, prev);
-        const deep = Math.abs(pos.x) - f.x;
-        if (deep > 0 && !f.over && Math.abs(pos.z) < m.pitch.halfWidth + fence.over) {
+        if (!flank) offGoal(m.pitch, ball, prev);
+        const deep = Math.abs(pos[ax]) - lim;
+        if (deep > 0 && !f.over && (flank || Math.abs(pos.z) < m.pitch.halfWidth + fence.over)) {
           if (pos.y > fence.h) f.over = true;
           else {
-            pos.x = Math.sign(pos.x) * f.x;
+            pos[ax] = Math.sign(pos[ax]) * lim;
             if (f.hit == null) (f.hit = L.t), hit?.(pos.x, pos.y, pos.z);
-            (vel.x *= OUTFLY.back.x), (vel.y *= OUTFLY.back.y), (vel.z *= OUTFLY.back.z);
+            (vel.x *= set.back.x), (vel.y *= set.back.y), (vel.z *= set.back.z);
           }
         }
-        if (deep > OUTFLY.beyond) (pos.x = Math.sign(pos.x) * (f.x + OUTFLY.beyond)), (vel.x = vel.z = 0);
+        if (deep > set.beyond) (pos[ax] = Math.sign(pos[ax]) * (lim + set.beyond)), (vel.x = vel.z = 0);
+        if (!fence && Math.abs(pos.z) > f.line + set.grass) (vel.x *= 1 - set.drag * STEP), (vel.z *= 1 - set.drag * STEP);
         // Zurück: sobald er im Zaun hing und liegt – oder wenn die Zeit sonst nicht mehr reicht.
-        const path = wayBack(m.pitch, { x: pos.x, z: pos.z }, L.ball), late = end - path.all / OUTFLY.roll, rests = pos.y < BALL_RADIUS + 0.02 && (f.hit != null || Math.hypot(vel.x, vel.z) < 1.5);
-        const above = Math.abs(pos.x) < m.pitch.halfLength + NET_DEPTH + BALL_RADIUS && Math.abs(pos.z) < m.pitch.goalHalfWidth + BALL_RADIUS; // noch über dem Tor
+        const path = wayBack(m.pitch, { x: pos.x, z: pos.z }, L.ball, flank), late = end - path.all / OUTFLY.roll, rests = pos.y < BALL_RADIUS + 0.02 && (f.hit != null || Math.hypot(vel.x, vel.z) < 1.5);
+        const above = !flank && Math.abs(pos.x) < m.pitch.halfLength + NET_DEPTH + BALL_RADIUS && Math.abs(pos.z) < m.pitch.goalHalfWidth + BALL_RADIUS; // noch über dem Tor
         if ((rests || L.t >= late) && !above && L.t >= (f.hit ?? -1) + OUTFLY.hang) f.back = { path, t0: L.t, y0: pos.y, vy: vel.y, T: Math.max(0.3, end - L.t) };
         Object.assign(at, pos);
       } else {
