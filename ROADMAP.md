@@ -1463,7 +1463,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     deutsch und englisch in je 14 Stimmen: sieben Männerstimmen in zwei Lagen, die zweite Lage auf Nutzerwunsch dazu. Gemessener Grundton („normal“):
     deutsch 222 und 242 Hz, englisch 255 und 319 Hz (gerufen echt 259 Hz, Raitio u. a. 2013). 590 und 540 KB, geladen zum Spiel, entpackt wird nur der
     gebrauchte Ruf. Stimme nach Eigenschaft, Alter und Größe. Hinweis „KI-erzeugt“ in den Einstellungen und in jeder Aufnahme, Lizenzen in der Readme.
-    Die künstliche Rufstimme ist ausgebaut. Teil c (Stadionsprecher) folgt.
+    Die künstliche Rufstimme ist ausgebaut.
+    **Teil c, Bestand gezählt 2026-12-31:** 450 Vornamen und 547 Nachnamen decken alle 25.000 Leute im Spiel ab, dazu 242 Vereine, Zahlen und rund 40 feste
+    Satzteile: etwa 1.300 Bausteine je Sprache. Mit Lautsprecherklang (350 bis 3.600 Hz) reicht Opus mit 12 kbit/s: gemessen 2,3 KB je Sekunde, geschätzt gut
+    2 MB je Sprache und Stimme. Geladen werden nur die Bausteine des Spiels (Vereine und Kader). Offen: Nutzerentscheid über Umfang und Stimme.
 83. **Sponsoring als Verhandlung** (L, Nutzerwunsch 2026-12-30: „so ist es einfach nur Knöpfedrückerei“). Stand heute (`sponsors.js`,
     `sponsorwish.js`): Angebote nur vor dem ersten Spieltag; „Nachverhandeln“ ist ein einziger Würfelwurf, ein Wunsch ein einziger Klick.
     a. **Gespräch in Runden:** über Geld, Laufzeit, Bonus und Gegenleistung, die Laune des Chefs ist zu sehen; seine Eigenart (treu, ehrgeizig,
