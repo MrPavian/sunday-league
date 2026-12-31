@@ -1196,7 +1196,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        470 bis 790 Berührungen je Spiel (gezählt). Bisher lief der Spieler neben dem Ball her, jetzt geht das Bein, das gerade nach vorn schwingt, zur
        Berührung mit der Spitze an den Ball; auf dem ruhenden Ball steht die Sohle. Zeiten, Weiten, Winkel: Spielwerte. Gemessen am gezeichneten Ball
        (Großfeld 126 / Rasenplatz 96 Berührungen): Fuß höchstens 5 cm am Ball 76 → 93 % / 72 → 82 %; größte Gelenkdrehung je Bild (95 %) 20 → 25°.
-       **Platz für die Beine** 2026-12-31 gebaut, **aus** (Schalter `MOTION.room`, `lead.js` ROOM; nur Darstellung, Entscheid offen): Nach einer Drehung liegt der Ball
+       **Platz für die Beine** 2026-12-31 gebaut und eingeschaltet (Nutzer-OK; Schalter `MOTION.room`, `lead.js` ROOM; nur Darstellung): Nach einer Drehung liegt der Ball
        hinter dem Spieler und rollt in der Simulation unter ihm durch. Gezeigt wird er neben den Beinen, von vorn kommend vor den Füßen. Bilder beim Führen, in denen ein
        Bein über 8 cm im Ball steckt (Großfeld und Rasenplatz, je zwei Spielverläufe): 18 bis 21 → 7 bis 9 %, über 14 cm 9 bis 10 → 2 bis 4 %. Der Fuß trifft
        den Ball so oft wie vorher (93 / 95 %). Der gezeigte Ball liegt dafür in 5 % der Bilder 24 bis 39 cm oder mehr neben dem echten. Werkzeuge: Arbeitsstand `balldurch.mjs`, `raumstreifen.mjs`.
@@ -1281,7 +1281,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
           ✅ **Fangzäune** (Nutzer-OK 2026-12-30, Schalter `OUTFLY` in render/outfly.js, an): Nach dem Toraus fiel der Ball an der Linie herunter und kam am
           Zaun nie an. Der gezeigte Ball fliegt jetzt weiter, bleibt im Zaun hängen, fällt herunter und kommt außen am Tor vorbei zurück; höher als der
           Zaun: im Bogen darüber. Nur Darstellung, die Simulation bleibt bitgleich. Gemessen (je 6 Spiele): 6 (Großfeld) bis 20 (Sportplatz) Bälle je Spiel
-          gehen in den Zaun, fast keiner darüber. Klang des Zauns 2026-12-31 gebaut (`Sound.js` `FENCE_SOUND`: Stoß und
+          gehen in den Zaun, fast keiner darüber. Klang des Zauns 2026-12-31 gebaut und eingeschaltet (Nutzer-OK; `Sound.js` `FENCE_SOUND`: Stoß und
        Rasseln je nach Tempo, an der Bande ein Klopfen).
           **An der Seitenlinie** eingeschaltet 2026-12-31 (Nutzer-OK, Schalter `OUTSIDE` in render/outfly.js): Beim Einwurf rollt oder fliegt der Ball
           bis zur Bande, zum Geländer oder zur Bank, prallt ab und kommt zum Einwerfer zurück; auf freier Wiese rollt er im hohen Gras aus. Gemessen:
@@ -1410,7 +1410,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     und Schulplätze. Der eigene Platz und Testspiele bleiben, wie sie sind. Der Käfig nutzt die Maße des Hinterhofs, also keine neue Eichung.
     Zuordnung, Maße und Farben: Spielwerte. Je Seite ein Mesh mit Farben in den Ecken, Draw Calls nicht mehr als vorher.
     Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. **Kunstrasen** 2026-12-31 gebaut, **aus** (Schalter `ARTIFICIAL`,
-    `career/kunstrasen.js`; Wirkung auf die Ergebnisse wird gemessen, Entscheid offen): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
+    `career/kunstrasen.js`; bleibt aus: 0,57 ± 0,14 Tore weniger je Spiel als auf Rasen, 204 Spielpaare, Ursache wird gesucht): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
     Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt weiter und verspringt kaum, keine Pfützen. Offen:
     Platz des eigenen Vereins wählbar. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
