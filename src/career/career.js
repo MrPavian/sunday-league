@@ -85,6 +85,7 @@ import { afterMatchCaptain, armbandFor, fixArmband, viceOf } from './captain.js'
 import { defaultCrest } from '../ui/crest.js';
 import { clubTactic, normalizeTactic, systemFormation } from '../sim/tactics.js';
 import { orderFits } from '../sim/plan.js';
+import { pitchLesson } from './pitchlesson.js';
 import { shirtSponsor, sleeveSponsor, sponsorColor, SPONSORS } from './sponsors.js';
 import { advancePokale, bundChat } from './pokal.js';
 import { seasonPrivat, weeklyPrivat } from './privat.js';
@@ -545,6 +546,8 @@ export function nextSeason(career) {
   for (const idx of leaving) note(tr(`${playerOf(career, idx).name} war zu alt für die A-Jugend und ist zum Nachbarn gewechselt.`, `${playerOf(career, idx).name} was too old for the U19s and has moved to a neighbouring club.`));
   if (heir) note(heir);
   if (intake.length) note(tr(`Neuer Jahrgang in der A-Jugend: ${intake.map((idx) => playerOf(career, idx).name).join(', ')}.`, `New intake in the U19s: ${intake.map((idx) => playerOf(career, idx).name).join(', ')}.`));
+  const lesson = isPresident(career) ? null : pitchLesson(career, level, newLevel); // andere Spielerzahl: was sich an der Taktik ändert
+  if (lesson) note(lesson);
   // Trainingsbericht aus der Saisonvorbereitung in die Gruppe.
   for (const d of development) {
     const now = playerOf(career, d.idx);

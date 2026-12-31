@@ -262,7 +262,8 @@ export const teamScreens = {
 
   // Spielplan: mit welchen Befehlen die Mannschaft aufläuft. Einsteiger: sechs Pakete,
   // Profi: jede Gruppe einzeln.
-  planBlock(orders, format, pitch) {
+  planBlock(all, format, pitch) {
+    const orders = Object.fromEntries(Object.entries(all).filter(([g, v]) => orderFits(format, g, v, pitch))); // was der Platz nicht hergibt, steht nicht als eingestellt da
     const active = (pack) => Object.entries(pack.orders).every(([g, v]) => v == null || orders[g] === v);
     // Einsteiger-Pakete als Trainerkarten: jede Karte zeigt, welche Befehle sie setzt.
     const played = this.playedCard;
