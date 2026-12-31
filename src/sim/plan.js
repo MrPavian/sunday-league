@@ -15,6 +15,7 @@ import { LEAD, leadTarget, leading } from './leadplay.js';
 import { philBase, TEMPO_ORDER, TEMPO_UP } from './philosophy.js';
 import { drilled } from './drilled.js';
 import { TASKS, tasksFit } from './tasks.js';
+import { nineFits } from './falsenine.js';
 import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
 
 // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
@@ -111,7 +112,8 @@ export const orderOf = (m, team, group) => m.orders?.[team]?.[group] ?? null;
 
 // Passt der Befehl zum Format (Spieler je Mannschaft)? „Nach außen lenken“ gibt es erst im 11 gegen 11: Auf kleineren Plätzen lenkte
 // keine gemessene Fassung, ohne Tore zu kosten (Master-Test B2); dort übernimmt das „Zentrum zumachen“.
-export const orderFits = (format, group, value, pitch) => (!TASKS.groups.includes(group) || tasksFit(format)) && !(group === 'guard' && value === 'aussen' && format < 11) && (!SMALL_ORDERS.only.includes(`${group}:${value}`)
+// „Stürmer lässt sich fallen“ gibt es ab 9 gegen 9 (falsenine.js).
+export const orderFits = (format, group, value, pitch) => (!TASKS.groups.includes(group) || tasksFit(format)) && nineFits(format, group, value) && !(group === 'guard' && value === 'aussen' && format < 11) && (!SMALL_ORDERS.only.includes(`${group}:${value}`)
   || (SMALL_ORDERS.on && format <= SMALL_ORDERS.maxFormat && (value !== 'bande' || !pitch || (pitch.boundary === 'walls' && !pitch.boardPlay))));
 
 // Befehl setzen oder (value = null) zurücknehmen. Wird fürs Spielprotokoll und die

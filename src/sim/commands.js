@@ -74,6 +74,7 @@ export const ORDER_EFFECT = {
   'guard:konter': { against: -1, oppShots: -1 },
   'shape:aufruecken': { shots: 1, tire: 1 },
   'shape:kompakt': { against: -1, shots: 1, oppShots: -1 },
+  'shape:stuermer_fallen': {}, // mit FALSE_NINE, 240 Spiele (docs/TAKTIK-KERN-33-JE-PLATZ.md Abschnitt 6)
   'tempo:ruhig': { against: -1, shots: 1, oppShots: -1, poss: 1, tire: -1 },
   'tempo:schnell': { shots: 1 },
   'risk:sicher': { against: -1, oppShots: -1, poss: 1 },
@@ -83,17 +84,100 @@ export const ORDER_EFFECT = {
   'corner:far': {},
   'corner:short': {},
 };
+// Dasselbe auf kleineren Plätzen (ROADMAP 75 a, docs/TAKTIK-KERN-33-JE-PLATZ.md Abschnitt 6): je Befehl 200 Spiele (kleine Plätze 3 × 140) gegen 400
+// ohne Befehl, gleiche Regel. 5 = bis 5 gegen 5 (Hinterhof, Halle, Ascheplatz zusammen), 7 = Rasenplatz, 9 = Sportplatz. Links und rechts zusammen ausgewertet.
+export const ORDER_EFFECT_BY = {
+  5: {
+    'build:direkt': {},
+    'build:halten': { goals: -1, shots: -1, oppShots: -1, poss: 1 },
+    'build:kurz': {},
+    'cover:left': {},
+    'cover:right': {},
+    'guard:konter': { goals: -1, shots: -1, tire: -1 },
+    'guard:zentrum': { against: 1 },
+    'press:hoch': { shots: 1, oppShots: -1, tire: 1 },
+    'press:mittel': { oppShots: -1 },
+    'press:tief': { shots: -1, poss: 1, tire: -1 },
+    'risk:aggressiv': { shots: 1, tire: 1 },
+    'risk:sicher': { goals: -1, against: -1, shots: -1, oppShots: -1, poss: 1, tire: -1 },
+    'route:aussen': {},
+    'route:kombi': {},
+    'route:konter': {},
+    'route:mitte': {},
+    'route:tiefe': {},
+    'shape:aufruecken': {},
+    'shape:kompakt': { oppShots: -1 },
+    'side:left': {},
+    'side:right': {},
+    'tempo:ruhig': { shots: -1, poss: 1, tire: -1 },
+    'tempo:schnell': { tire: 1 },
+  },
+  7: {
+    'build:direkt': {},
+    'build:halten': { shots: -1, oppShots: -1, poss: 1 },
+    'build:kurz': {},
+    'cover:left': {},
+    'cover:right': {},
+    'guard:konter': { poss: 1, tire: -1 },
+    'guard:zentrum': {},
+    'press:hoch': { shots: 1, tire: 1 },
+    'press:mittel': { shots: 1, oppShots: -1 },
+    'press:tief': { poss: 1, tire: -1 },
+    'risk:aggressiv': { shots: 1, poss: -1 },
+    'risk:sicher': { against: -1, shots: -1, oppShots: -1, poss: 1, tire: -1 },
+    'route:aussen': { shots: -1 },
+    'route:kombi': {},
+    'route:konter': {},
+    'route:mitte': { goals: 1, shots: 1, tire: -1 },
+    'route:tiefe': {},
+    'shape:aufruecken': {},
+    'shape:kompakt': { tire: -1 },
+    'side:left': { shots: -1 },
+    'side:right': { shots: -1 },
+    'tempo:ruhig': { oppShots: -1, poss: 1, tire: -1 },
+    'tempo:schnell': {},
+    'watch:star': {}, 'corner:near': {}, 'corner:far': {}, 'corner:short': {}, // docs/TAKTIK-KERN-35-AUFGABEN.md
+  },
+  9: {
+    'build:direkt': {},
+    'build:halten': { oppShots: -1, poss: 1 },
+    'build:kurz': {},
+    'cover:left': {},
+    'cover:right': {},
+    'guard:konter': { tire: -1 },
+    'guard:zentrum': { goals: -1, oppShots: -1, poss: -1 },
+    'press:hoch': { goals: 1, against: 1, shots: 1, oppShots: 1, tire: 1 },
+    'press:mittel': { shots: 1 },
+    'press:tief': { against: -1, oppShots: -1, poss: 1, tire: -1 },
+    'risk:aggressiv': { tire: 1 },
+    'risk:sicher': { against: -1, oppShots: -1, poss: 1, tire: -1 },
+    'route:aussen': { goals: -1, shots: -1 },
+    'shape:stuermer_fallen': { goals: -1 }, // mit FALSE_NINE, 240 Spiele
+    'route:kombi': {},
+    'route:konter': { shots: 1 },
+    'route:mitte': { shots: 1 },
+    'route:tiefe': { shots: 1 },
+    'shape:aufruecken': { tire: 1 },
+    'shape:kompakt': { shots: 1, oppShots: -1 },
+    'side:left': { goals: -1, shots: -1 },
+    'side:right': { goals: -1, shots: -1 },
+    'tempo:ruhig': { shots: 1, poss: 1, tire: -1 },
+    'tempo:schnell': {},
+    'watch:star': {}, 'corner:near': {}, 'corner:far': {}, 'corner:short': {}, // docs/TAKTIK-KERN-35-AUFGABEN.md
+  },
+};
+const effectsOn = (format) => (format >= 11 ? ORDER_EFFECT : ORDER_EFFECT_BY[format >= 9 ? 9 : format >= 7 ? 7 : 5]);
 const EFFECT_LABELS = { goals: tr('Tore', 'Goals'), against: tr('Gegentore', 'Goals against'), shots: tr('Schüsse', 'Shots'), oppShots: tr('Schüsse Gegner', 'Shots against'), poss: tr('Ballbesitz', 'Possession'), tire: tr('Kraftverbrauch', 'Energy use') };
 const EFFECT_GOOD = { goals: 1, against: -1, shots: 1, oppShots: -1, poss: 1, tire: -1 };
 // [{ id, label, dir: 1|-1, good }] oder null (nicht gemessen); leeres Feld = kaum Wirkung.
-export const orderEffect = (key) => {
-  const e = ORDER_EFFECT[key];
+export const orderEffect = (key, format = 11) => {
+  const e = effectsOn(format)[key];
   if (!e) return null;
   return Object.keys(EFFECT_LABELS).filter((k) => e[k]).map((k) => ({ id: k, label: EFFECT_LABELS[k], dir: e[k], good: e[k] === EFFECT_GOOD[k] }));
 };
 // Als Text: „Tore ↑ · Kraftverbrauch ↑“ bzw. „kaum messbar“; '' wenn nicht gemessen.
-export const orderEffectText = (key) => {
-  const list = orderEffect(key);
+export const orderEffectText = (key, format = 11) => {
+  const list = orderEffect(key, format);
   if (!list) return '';
   return list.length ? list.map((x) => `${x.label} ${x.dir > 0 ? '↑' : '↓'}`).join(' · ') : tr('kaum messbar', 'barely measurable');
 };

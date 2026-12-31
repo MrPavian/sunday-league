@@ -1614,7 +1614,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Asche 3,4, Rasenplatz 3,8, Hinterhof und Sportplatz 3,9.
        ✅ **Neu gemessen 2026-12-31** (sieben Plätze, je 1.512 Spiele, Fehler ± 0,1; `docs/TAKTIK-KERN-33-JE-PLATZ.md`): Flügelspiel verliert im
        Hinterhof (−0,35) und in der Halle (−0,22), Kurzpass ist auf dem Rasenplatz zu stark (+0,35), auf dem Sportplatz Mauern +0,31 und
-       Offensiv −0,34. Alles andere liegt innerhalb ±0,26. Noch offen: Wirkung der Trainerbefehle je Platz.
+       Offensiv −0,34. Alles andere liegt innerhalb ±0,26.
+       **Trainerbefehle je Platz gemessen 2026-12-31** (ebenda, Abschnitt 6): eigene Wirkungstabelle je Platzgröße im Taktik-Blatt (vorher überall die
+       Werte vom Großfeld). „Stürmer lässt sich fallen“ kostete überall 0,2–0,7 Tore; neue Fassung gebaut (`FALSE_NINE`, aus, wartet auf den
+       Nutzerentscheid): Großfeld −0,30 → −0,01, Sportplatz −0,64 → −0,20, auf kleineren Plätzen gibt es den Befehl damit nicht mehr.
     b. **Recherche** Futsal, Kleinfeld (5er/7er), Bolzplatz: echte Systeme, Rollen und Abläufe je Format mit Quellen.
        ✅ Futsal 2026-12-31 (ebenda, Abschnitt 2); für Bolzplatz und Hinterhof gibt es keine Zahlen.
     c. **Auswahl je Platz:** Spielweisen, die dort nichts bewirken, werden nicht angeboten (Kandidaten: Flügelspiel im Hinterhof, Kette und

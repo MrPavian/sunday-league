@@ -9,7 +9,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
 |---|---|---|
 | 1 | ✅ Punkt 68 (Einzelaufgaben und Standards) eingeschaltet | Nutzer-OK 2026-12-31, ebenso 63 (neue Spielweisen) und 66 (Spielideen) |
 | 2 | Entscheid zu den Lebenswegen (Punkt 79) | gebaut, ausgeschaltet, Texte warten auf Freigabe |
-| 3 | Test auf einem echten Android-Gerät (Punkt 15), dabei Akku und Wärme (Rest von 72) | kann nur der Nutzer, hier gibt es kein Gerät |
+| 3 | Test auf einem echten Android-Gerät (Punkt 15), dabei Akku und Wärme (Rest von 72) und die Wartezeit „Spieltag läuft …“ nach dem Abpfiff: Browserversion einmal normal, einmal mit `?worker` am Ende der Adresse. Ist es damit spürbar kürzer, wird das Rechnen im Hintergrund (`BGSIM`) eingeschaltet, sonst fällt es weg | kann nur der Nutzer, hier gibt es kein Gerät |
 | 4 | Fester Schlüssel für die App | ohne ihn muss man vor jedem Update deinstallieren und verliert die Karriere auf dem Gerät |
 
 ## 2. Wird poliert
