@@ -269,6 +269,7 @@ export const clubScreens = {
           <small class="sponsor-note">${sponsorShown ? tr(`Auf der Brust: ${sponsorShown.name}`, `On the chest: ${sponsorShown.name}`) : tr('Noch kein Trikotsponsor', 'No shirt sponsor yet')}</small>
         </div>
         <div class="fields kit-editor">
+          ${editable ? '' : `<p class="warn">${tr('Die Trikots für diese Saison sind bestellt. Änderungen wieder vor dem ersten Spieltag der nächsten Saison.', 'This season\'s kits are ordered. Changes again before the first matchday of next season.')}</p>`}
           <section class="kit-sec"><h5>${tr('Satz und Name', 'Set and name')}</h5>
             <div class="swatch-row kit-side">${[['home', tr('Heim', 'Home')], ['away', tr('Auswärts', 'Away')]]
               .map(([id, label]) => `<button class="${(id === 'away') === away ? 'active' : ''}" data-action="kitSide" data-value="${id}">${label}</button>`)
@@ -276,6 +277,7 @@ export const clubScreens = {
             <label>${tr('Vereinsname', 'Club name')} <input data-field="name" value="${esc(d.name)}" maxlength="32" ${editable ? '' : 'disabled'}></label>
             <label>${tr('Kürzel', 'Short name')} <input data-field="short" value="${esc(d.short)}" maxlength="4" ${editable ? '' : 'disabled'}></label>
           </section>
+          ${editable ? '' : `<details class="fac-group" data-keep="kitlook"${this.keepOpen?.kitlook ? ' open' : ''}><summary><h4 class="sub">${tr('Muster, Schnitt und Farben ansehen', 'View pattern, cut and colours')}</h4></summary>`}
           <section class="kit-sec"><h5>${tr('Muster', 'Pattern')}</h5>
             <div class="swatch-row kit-side">${[['f1', tr('1-farbig', '1 colour')], ['f2', tr('2-farbig', '2 colours')], ['f3', tr('3-farbig', '3 colours')], ['f4', tr('4-farbig', '4 colours')], ['retro', tr('Retro', 'Retro')]]
               .map(([id, label]) => `<button class="${group === id ? 'active' : ''}" data-action="kitGroup" data-value="${id}">${label}</button>`)
@@ -302,10 +304,11 @@ export const clubScreens = {
               return `<div class="swatch-row kit-parts">${chips}</div>${swatches(part, parts.find(([id]) => id === part)[1])}`;
             })()}
           </section>
+          ${editable ? '' : '</details>'}
           ${this.clubNote ? `<p class="warn">${this.clubNote}</p>` : ''}
           ${founding ? '' : editable
             ? `<button class="primary" data-action="saveClub">${tr(`Trikots bestellen <small>(neuer Satz ${kitPrice(c)} €${outfitterOf(c) ? ` bei ${outfitterDef(outfitterOf(c).id).name}` : ''}, Name gratis)</small>`, `Order kits <small>(new set €${kitPrice(c)}${outfitterOf(c) ? ` from ${outfitterDef(outfitterOf(c).id).name}` : ''}, name change free)</small>`)}</button>`
-            : `<p class="warn">${tr('Die Trikots für diese Saison sind bestellt. Änderungen wieder vor dem ersten Spieltag der nächsten Saison.', 'This season\'s kits are ordered. Changes again before the first matchday of next season.')}</p>`}
+            : ''}
         </div>
       </div>`;
   },
@@ -671,7 +674,11 @@ export const clubScreens = {
     const kits = `<div class="archive">${mu.kits.map((k) => `<figure><span class="kit-mini" style="background:url(${kitPreviewURL(k.kit)}) center/100% 100%"></span><figcaption>S${k.season}${k.now ? tr(' (aktuell)', ' (current)') : ''}</figcaption></figure>`).join('')}</div>`;
     const crests = mu.crests.length ? `<div class="archive">${mu.crests.map((k) => `<figure>${crestSVG(k.crest, { size: 40, short: club.short, year: crestExtras(c).year })}<figcaption>S${k.season}${k.now ? tr(' (aktuell)', ' (current)') : ''}</figcaption></figure>`).join('')}</div>` : '';
     const ach = achievementList(c);
-    const achievements = `<p class="ach-count">${ach.count} / ${ach.total}</p><ul class="achievements" data-testid="achievements">${ach.list.map((a) => `<li class="${a.got ? 'got' : 'open'}"><b>${a.got ? sign('star', '★') : sign('starOpen', '☆')} ${esc(a.name)}</b><small>${esc(a.text)}${a.got ? ` · ${a.got.year}` : ''}</small></li>`).join('')}</ul>`;
+    // Geschafftes offen, der Rest zugeklappt (ROADMAP 61): Zu Beginn standen hier fünf Bildschirme mit lauter Leerstellen.
+    const achUl = (xs) => `<ul class="achievements" data-testid="achievements">${xs.map((a) => `<li class="${a.got ? 'got' : 'open'}"><b>${a.got ? sign('star', '★') : sign('starOpen', '☆')} ${esc(a.name)}</b><small>${esc(a.text)}${a.got ? ` · ${a.got.year}` : ''}</small></li>`).join('')}</ul>`;
+    const got = ach.list.filter((a) => a.got);
+    const todo = ach.list.filter((a) => !a.got);
+    const achievements = `<p class="ach-count">${ach.count} / ${ach.total}</p>${got.length ? achUl(got) : ''}${todo.length ? `<details class="fac-group ach-open" data-keep="ach"${this.keepOpen?.ach ? ' open' : ''}><summary><h4 class="sub">${tr('Noch zu holen', 'Still to earn')} <small>${todo.length}</small></h4></summary>${achUl(todo)}</details>` : ''}`;
     return `<div class="museum">
       <section><h4>${tr('Vitrine', 'Trophy cabinet')}</h4>${trophies}</section>
       <section><h4>${tr('Erfolge', 'Achievements')}</h4>${achievements}</section>

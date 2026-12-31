@@ -32,7 +32,7 @@ export const oldBoysScreens = {
     const chk = foundCheck(c);
     const a = this.ah;
     const need = chk.reasons.length ? `<ul class="oh-reasons">${chk.reasons.map((r) => `<li>${r}</li>`).join('')}</ul>` : '';
-    return `<div class="oh" data-testid="oh"><h3 class="oh-title">${tr('Alte Herren', 'Old boys')}</h3>
+    return `<div class="oh" data-testid="oh">
       <p>${tr('Ein zweites Team für alle ab 32: freitagabends, alle zwei Wochen, in einer kleinen Ü32-Runde. Kein Training – dafür Bierkasse und Grillen danach. Die Erste bleibt, wie sie ist; wer will, wechselt später freiwillig herüber.', 'A second side for everyone aged 32 and over: Friday evenings, every two weeks, in a small over-32 league. No training – instead a beer kitty and a barbecue afterwards. The first team stays as it is; anyone who wants to can move across later.')}</p>
       <p class="oh-facts">${chip(tr(`${chk.count} Ü32 im Umfeld`, `${chk.count} over-32s around`), { plain: true })} ${chip(tr(`Gründung ${euroTxt(foundCost())}`, `Founding ${euroTxt(foundCost())}`), { plain: true })}</p>
       ${need}

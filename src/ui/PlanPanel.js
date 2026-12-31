@@ -157,12 +157,13 @@ export class PlanPanel {
       ${this.presetRow()}
       <p class="ui-section-title">${tr('System', 'System')}</p>
       <div class="chips systems">${systems}</div>
+      ${this.advanced ? `<p class="ui-section-title">${tr('Grundstil', 'Base style')}</p><div class="chips">${styles}</div>` : ''}
       <p class="ui-section-title">${tr('Zurufe', 'Shouts')}</p>
       <div class="chips shouts">${shouts}</div>
       <p class="ui-section-title">${tr('Trainerkarten', 'Coach cards')}</p>
       <div class="tcard-row compact">${simple}</div>
-      ${this.advanced ? `<p class="ui-section-title">${tr('Alle Befehle', 'All orders')}</p><div class="plan-grid">${groups}</div><div class="plan-group"><h4>${tr('Grundstil', 'Base style')}</h4><div class="chips">${styles}</div></div>` : ''}
-      <p class="hint"><button class="linkish" data-action="level">${this.advanced ? tr('Weniger Optionen', 'Fewer options') : tr('Alle Befehle zeigen', 'Show all orders')}</button></p>`;
+      <p class="hint"><button class="linkish" data-action="level">${this.advanced ? tr('Weniger Optionen', 'Fewer options') : tr('Alle Befehle zeigen', 'Show all orders')}</button></p>
+      ${this.advanced ? `<p class="ui-section-title">${tr('Alle Befehle', 'All orders')}</p><div class="plan-grid">${groups}</div>` : ''}`;
     if (this.board) {
       const formation = m.players.filter((p) => p.team === team && p.formationEntry).map((p) => ({ role: p.role, x: p.formationEntry.x, z: p.formationEntry.z }));
       this.board.update(formation, planTarget(m, team), execution(m, team));

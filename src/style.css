@@ -1206,6 +1206,7 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
   .club-rail .rail-long { display: none; }
   .club-rail .rail-short { display: inline; }
   .club-main { grid-row: 1; padding: var(--s2) var(--s3) var(--s4); }
+  .club-id small .wide { display: none; } /* „Woche vor“: hochkant sonst drei Zeilen Kopf */
   /* Langer Vereinsname: zwei Zeilen statt abgeschnitten. */
   .club-id h2 { font-size: max(16px, min(var(--fs-h3), 5vw)); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: var(--lh-tight); }
 }
@@ -1399,7 +1400,8 @@ body.replaying :is(#shoutbar, .scoreboard, .toast, .edge, .help, .storyline) { v
 .plan-panel .ui-seg button[aria-pressed='true'] { color: var(--on-accent); background: var(--accent); text-shadow: none; }
 .plan-panel .plan-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 @media (max-width: 720px) { .tp-body { grid-template-columns: 1fr; } .tp-board { position: static; } }
-@media (max-height: 520px) and (orientation: landscape) { .tp-body { grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.2fr); } }
+@media (max-height: 520px) and (orientation: landscape) { .tp-body { grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.2fr); } .tp-controls .ui-section-title { margin: var(--s2) 0 4px; } }
+body.touch .plan-panel kbd { display: none; } /* Tastenziffern: am Handy ohne Sinn, machten die Zurufe doppelt so hoch */
 
 /* Taktiktafel */
 .tboard svg { display: block; width: 100%; height: auto; border: 3px solid #f2efe6; box-shadow: 0 0 0 2px #000, var(--drop); }
@@ -2237,7 +2239,7 @@ body.manager #end { padding-bottom: 84px; }
 .presets .preset { display: inline-flex; align-items: center; gap: 2px; }
 .presets .preset.active > button:first-child { background: var(--accent); color: #000; }
 .preset-save { display: flex; gap: var(--s2); flex-wrap: wrap; }
-.preset-save input { flex: 1 1 160px; min-width: 0; }
+.preset-save input { flex: 1 1 160px; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: #1d2126; border: 2px solid #000; padding: 4px 8px; }
 .switch-rule { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .switch-list { list-style: none; margin: 0 0 var(--s2); padding: 0; font-size: 0.9em; }
 .switch-list li.done { opacity: 0.6; }
@@ -2264,6 +2266,7 @@ body.manager #end { padding-bottom: 84px; }
 .museum .achievements li { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 1px solid currentColor; border-radius: 6px; }
 .museum .achievements li.open { opacity: 0.55; border-style: dashed; }
 .museum .achievements small { font-size: var(--fs-caption); }
+.museum section:has(.ach-open[open]) { grid-column: 1 / -1; } /* aufgeklappt in voller Breite, mehrere Spalten */
 /* Nationaltrainer: Kaderwahl (natcoach.js) */
 .natcoach-pick { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .natcoach-pick button { font-size: 12px; padding: 2px 6px; opacity: 0.6; }

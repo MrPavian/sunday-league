@@ -137,10 +137,10 @@ export const teamScreens = {
     return `
       <div class="squad-head">
         <p class="t-2">${club.squad.length} ${tr('Spieler', 'players')}${c.week ? ` · ${count.yes} ${tr('Zusagen', 'in')}${spielberichtStreng(c) ? '' : ` · ${count.late} ${tr('später', 'late')}`}${count.bench ? ` · ${count.bench} ${tr('Strafbank', 'penalty bench')}` : ''} · ${count.no} ${tr('Absagen', 'out')}` : ''}</p>
-        ${this.squadLimitLine()}
         <div class="squad-sort">${segmented('sort', [['rating', tr('Stärke', 'Rating')], ['pos', tr('Position', 'Position')]], this.squadSort === 'pos' ? 'pos' : 'rating', { action: 'squadSort' })}</div>
       </div>
-      <div class="squad-deck">${cards}</div>`;
+      <div class="squad-deck">${cards}</div>
+      ${this.squadLimitLine()}`; // Kadergrenze unter den Karten (ROADMAP 61): Oben verdrängte sie im Querformat jeden Spieler vom Bildschirm.
   },
 
   // Kadergrenze anzeigen und verschieben; darunter der Standard jeder Liga.
@@ -287,18 +287,25 @@ export const teamScreens = {
       <p class="hint">${tr('Damit laufen die Jungs auf. Im Spiel kannst du jederzeit abweichen.', 'This is how the lads start. You can change it at any time during the match.')} <button class="linkish" data-action="planLevel">${pro ? tr('Weniger Optionen', 'Fewer options') : tr('Alle Befehle zeigen', 'Show all orders')}</button>${summary.length ? ` <button class="linkish" data-action="planReset">${tr('Zurücksetzen', 'Reset')}</button>` : ''}</p>`;
   },
 
-  // Taktik-Vorlagen (tacticpresets.js): gespeicherte Taktiken mit Namen – ein Tipp stellt alles um.
+  // Taktik-Vorlagen (tacticpresets.js): gespeicherte Taktiken mit Namen – ein Tipp stellt alles um. Die Vorlagen stehen oben,
+  // Speichern und Umschalten zugeklappt am Ende (ROADMAP 61): erst einstellen, dann benennen.
   presetBlock() {
     const c = this.career;
     const list = presetsOf(c);
     const chips = list.map((p) => `<span class="preset${presetActive(c, p) ? ' active' : ''}"><button data-action="presetApply" data-value="${p.id}" aria-pressed="${presetActive(c, p)}" title="${esc(`${PLAY_STYLES[p.style]?.label ?? ''}`)}">${esc(p.name)}</button><button class="linkish" data-action="presetDelete" data-value="${p.id}" aria-label="${tr(`Vorlage ${esc(p.name)} löschen`, `Delete preset ${esc(p.name)}`)}">${sign('cross', '✕')}</button></span>`).join('');
+    return list.length ? `<div class="presets"><p class="ui-section-title">${tr('Meine Taktiken', 'My tactics')} <small>${list.length}/${PRESET_MAX}</small></p><div class="styles">${chips}</div></div>` : '';
+  },
+
+  presetSaveBlock() {
+    const list = presetsOf(this.career);
     const full = list.length >= PRESET_MAX;
-    return `<div class="presets" data-testid="presets"><p class="ui-section-title">${tr('Meine Taktiken', 'My tactics')} <small>${list.length}/${PRESET_MAX}</small></p>
-      ${chips ? `<div class="styles">${chips}</div>` : `<p class="hint">${tr('Noch keine gespeichert. Stell System, Stil und Spielplan ein und gib der Taktik einen Namen.', 'None saved yet. Set system, style and game plan and give the tactic a name.')}</p>`}
+    const title = list.length ? tr('Taktik speichern und im Spiel umschalten', 'Save tactic and switch during the match') : tr('Taktik speichern', 'Save tactic');
+    return `<details class="fac-group presets" data-testid="presets" data-keep="presets"${this.keepOpen?.presets ? ' open' : ''}><summary><h4 class="sub">${title} <small>${list.length}/${PRESET_MAX}</small></h4></summary>
+      ${list.length ? '' : `<p class="hint">${tr('Noch keine gespeichert. Stell System, Stil und Spielplan ein und gib der Taktik einen Namen.', 'None saved yet. Set system, style and game plan and give the tactic a name.')}</p>`}
       <div class="preset-save"><input data-preset-name maxlength="${NAME_MAX}" placeholder="${tr('Name, z. B. „Auswärts mauern“', 'Name, e.g. "Park the bus away"')}" aria-label="${tr('Name der Taktik', 'Tactic name')}">${button(tr('Aktuelle Taktik speichern', 'Save current tactic'), { kind: 'secondary', action: 'presetSave', 'data-testid': 'preset-save' })}</div>
       ${full ? `<p class="hint">${tr('Alle Plätze belegt – gleicher Name überschreibt, sonst erst eine löschen.', 'All slots used – the same name overwrites, otherwise delete one first.')}</p>` : ''}
       ${this.presetNote ? `<p class="warn">${this.presetNote}</p>` : ''}
-      ${list.length ? this.switchBlock(list) : ''}</div>`;
+      ${list.length ? this.switchBlock(list) : ''}</details>`;
   },
 
   // Umschalten im Spiel (switches.js): „ab Minute 70, bei Führung → Mauern“.
@@ -352,7 +359,7 @@ export const teamScreens = {
         <div class="styles">${styles}</div>
         <p class="hint">${PLAY_STYLES[tactic.style].desc}</p>
         ${fitNote ? `<p class="fit-note">${pitch ? `${tr('Sonntag', 'Sunday')}: ${pitch.name}, ${pitch.surface.name}. ` : ''}${fitNote}</p>` : ''}
-        ${ro ? '' : this.planBlock(tactic.orders ?? {}, format)}
+        ${ro ? '' : this.planBlock(tactic.orders ?? {}, format) + this.presetSaveBlock()}
       </div>`;
   },
 

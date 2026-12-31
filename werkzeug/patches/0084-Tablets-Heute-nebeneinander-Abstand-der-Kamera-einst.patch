@@ -1,7 +1,7 @@
 From fe8f0f13d02e0126a3df394c82e8ce67630052a6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 20:29:06 +0000
-Subject: [PATCH 084/103] Tablets: Heute nebeneinander, Abstand der Kamera
+Subject: [PATCH 084/105] Tablets: Heute nebeneinander, Abstand der Kamera
  einstellbar (ROADMAP 76)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

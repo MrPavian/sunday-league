@@ -1,7 +1,7 @@
 From 8d9d84906e4fb3b09a8dfd948f610ae4e8ae5cea Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 07:17:14 +0000
-Subject: [PATCH 100/103] =?UTF-8?q?Ticker:=20Frage=20und=20=E2=80=9EWeiter?=
+Subject: [PATCH 100/105] =?UTF-8?q?Ticker:=20Frage=20und=20=E2=80=9EWeiter?=
  =?UTF-8?q?=E2=80=9C=20immer=20im=20Bild,=20Querformat=20in=20zwei=20Spalt?=
  =?UTF-8?q?en;=20drei=20neue=20Fragen=20gebaut=20(aus,=20ROADMAP=2056)?=
 MIME-Version: 1.0

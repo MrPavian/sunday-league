@@ -1047,6 +1047,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     für unsere Seiten ableiten: was steht oben, wie viel auf einen Blick, wie werden Werte und Zustände gezeigt. Nur Muster
     übernehmen, keine fremden Layouts oder Grafiken nachbauen. Zuerst Startseite „Heute“ und Taktik-Blatt, dann Kader und Tabelle;
     jede Änderung am Handy hoch und quer prüfen.
+    **Teil 1 gebaut (2026-12-31)**, ohne Vorbild, alle 14 Vereinsseiten am Handy vermessen (844×390 und 390×844, Seitenlänge in
+    Bildschirmen, alter Prüf-Spielstand): Vereinsleben & Museum quer 8,0 → 3,1, hoch 5,5 → 2,3 (Vereinsfest und offene Erfolge
+    zugeklappt); Trikot & Wappen quer 3,5 → 1,5, hoch 2,8 → 1,1 (Hinweis „bestellt“ oben, gesperrte Auswahl zugeklappt); Aufstellung &
+    Taktik quer 5,2 → 4,8 (Speichern zugeklappt am Ende, gespeicherte Taktiken weiter oben); Kader: Kadergrenze unter die Karten,
+    im Querformat sind die Spieler sofort zu sehen; Heute: Anmeldung zum Hallenturnier als Knöpfe statt Hinweis; Kopfzeile hochkant
+    zwei statt drei Zeilen; doppelte Überschrift „Alte Herren“ weg. Taktik-Blatt im Spiel: Grundstil direkt unter dem System (stand
+    ganz am Ende, quer nach gut sechs Bildschirmen), Tastenziffern an den Zurufen am Handy weg, Überschriften quer enger. Offen:
+    Kasse & Anlage (quer 4,2), Training & Teams (3,9), Tabelle (2,7).
 64. **Höhepunkte in 3D** (L, Nutzerwunsch 2026-12-22; Reihenfolge vom Nutzer: direkt nach der Fußstellung, Audit 4b): wählbar, was in 3D gezeigt wird – nur Tore, Höhepunkte
     (Tore, große Chancen, Elfmeter), alles Wichtige (dazu Fouls, Karten, alle Schüsse) oder das ganze Spiel. Der Schlüsselszenen-Modus
     (Punkt 32) erkennt Szenen erst, während sie passieren, und kann deshalb nur vorspulen. Weg: Die Simulation rechnet ungesehen
