@@ -74,4 +74,16 @@ Je Fassung 200 Spiele, eine Mannschaft spielt das ganze Spiel mit der Vorgabe. U
 | Mann gegen Mann | jeder nimmt seinen Gegenspieler über den ganzen Platz, einer sichert ab, kostet Kraft wie „Hoch pressen“ |
 | Torwart spielt mit | bei Ballbesitz bis an die Mittellinie, dafür ist das Tor leer |
 
-@@TABELLE@@
+| Tordifferenz je Spiel (± 0,10–0,18) | Hinterhof | Parkplatz | Halle | Ascheplatz |
+|---|---|---|---|---|
+| Über die Bande | −0,04 | +0,10 | – | – |
+| Draufhalten | +0,04 | nicht gemessen | −0,02 | +0,11 |
+| Mann gegen Mann | −0,04 | +0,01 | +0,07 bis +0,11 | −0,01 bis +0,17 |
+| Torwart spielt mit | +0,07 | nicht gemessen | +0,01 | −0,06 |
+
+- **Alle vier sind ausgeglichen**, keine ist ein Dauersieger. Auf dem Park gelten sie auch, dort ist nicht gemessen.
+- **Mann gegen Mann** bringt mehr Schüsse (Halle +3, Asche +1 je Spiel) und etwas mehr Tore auf beiden Seiten, kostet dafür Kraft. Verworfene
+  Fassungen: Der Absicherer deckt mit (Hinterhof −0,45), 1,2 m Abstand ohne Kraftverlust (Asche +0,62, Halle +0,38) und mit Kraftverlust (Asche +0,32).
+- **Über die Bande:** Verworfen ist die Fassung, die auch bei nur engem Weg über die Mauer spielte (Hinterhof −0,33, Halle −0,23).
+- **Torwart spielt mit:** Er steht 5 bis 12 % der Spielzeit vorn.
+- KI-Trainer benutzen die vier Vorgaben nicht.
