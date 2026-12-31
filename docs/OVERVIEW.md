@@ -218,7 +218,7 @@ teuren Effekte für langsame Rechner abschalten.
   Sponsoren verlängern, Nachfolge über mehrere Generationen funktioniert.
 - **CI:** `.github/workflows/ci.yml` führt bei jedem Push `npm test` und `npm run build` aus.
 - **Deployment:** `.github/workflows/pages.yml` baut das Spiel und veröffentlicht es auf GitHub Pages.
-- **Keine externen Assets:** Texturen werden per Canvas erzeugt, Geräusche per Web Audio synthetisiert.
+- **Keine externen Assets:** Texturen werden per Canvas erzeugt, Geräusche per Web Audio synthetisiert; nur die Zurufe liegen als Tondateien bei (`scripts/stimmen`).
   Einzige Laufzeit-Abhängigkeiten sind three.js und die Schrift Pixelify Sans.
 
 ---

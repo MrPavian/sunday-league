@@ -326,7 +326,7 @@ src/
   sim/         Deterministische Match-Simulation (ohne three.js, voll testbar)
   career/      Saison, Verein, Ereignisse, Geschichten, Finanzen, Jugend, Nachfolge …
   render/      Pixel-Renderer mit Nachbearbeitungs-Shader, Kamera, Spielorte, Modelle
-  audio/       Synthetischer Sound (Web Audio, keine Audiodateien)
+  audio/       Synthetischer Sound (Web Audio), Zurufe als Aufnahmen
   input/       Trainer-Tasten (Zurufe, Wechsel, Tempo)
   ui/          Hauptmenü, HUD, Vereinsheim, Trainer-Editor
 tests/         Vitest-Tests
@@ -365,6 +365,8 @@ mit mehreren gewichteten Ausgängen, die passive Antwort zuletzt.
 
 © 2026 MrPavian – **alle Rechte vorbehalten** (siehe [LICENSE](LICENSE)). Den Code ansehen und das Spiel
 spielen ist erlaubt; kopieren, verändern oder weiterverwenden nur mit Erlaubnis. Verwendete Bibliotheken: [three.js](https://github.com/mrdoob/three.js) (MIT) und
-die Schrift [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1).
+die Schrift [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1). Die Zurufe der Spieler sind KI-erzeugte Stimmen, erstellt mit
+[tiny-voca-de](https://github.com/marselnenaj/tiny-voca-de) und [tiny-voca](https://github.com/n4ze3m/tiny-voca) (beide Apache-2.0; Datensatz
+[tiny-voca dataset](https://huggingface.co/datasets/n4ze3m/tiny-voca), Muhammed Nazeem, CC BY 4.0).
 Alle Vereine, Personen und Orte sind frei erfunden.
 [Datenschutzerklärung](https://mrpavian.github.io/sunday-league/datenschutz.html)

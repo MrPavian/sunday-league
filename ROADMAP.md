@@ -1459,6 +1459,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        (tief, kräftig, jung, hektisch, meckernd, ruhig, zwei Spielerinnen …) und vier Sprechern (älterer Herr, Stimmungsmacher, seriös, Sprecherin): Grundton
        138 bis 343 Hz. Passend zu Alter und Typ des Spielers, Sprecher je Verein und Liga.
     Hörprobe vom 2026-12-28 (acht Zurufe, fünf Durchsagen): Nutzer „Stimmen sind so besser“.
+    🟡 **Teil b, 2026-12-31** (`src/audio/voices.js` `VOICES`, aus; `scripts/stimmen`, `tests/rufstimmen.test.js`): alle 18 Zurufe in sieben Männerstimmen,
+    deutsch und englisch (290 und 260 KB, geladen zum Spiel, entpackt wird nur der gebrauchte Ruf: 6 bis 17 ms). Stimme nach Eigenschaft, Alter und Größe,
+    im Mittel so laut wie die künstliche. Im Browser geprüft (Park deutsch, Großfeld englisch). Hinweis „KI-erzeugt“ in den Einstellungen, Lizenzen in der
+    Readme. Offen: Nutzerentscheid nach der Hörprobe; englische Stimmen liegen hoch (Grundton Mitte 319 Hz, deutsch 218 Hz, gerufen echt 259 Hz);
+    danach die künstliche Rufstimme aus `Sound.js` und `place.js` entfernen. Teil c (Stadionsprecher) folgt.
 83. **Sponsoring als Verhandlung** (L, Nutzerwunsch 2026-12-30: „so ist es einfach nur Knöpfedrückerei“). Stand heute (`sponsors.js`,
     `sponsorwish.js`): Angebote nur vor dem ersten Spieltag; „Nachverhandeln“ ist ein einziger Würfelwurf, ein Wunsch ein einziger Klick.
     a. **Gespräch in Runden:** über Geld, Laufzeit, Bonus und Gegenleistung, die Laune des Chefs ist zu sehen; seine Eigenart (treu, ehrgeizig,

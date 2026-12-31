@@ -7,14 +7,17 @@
 import { tr } from '../core/i18n.js';
 
 export const CALLS = { on: true, gap: 9, same: 24, show: 1.4, press: 2.8, free: 9, open: 5, ear: 22 };
-export const WORDS = {
-  man: tr(['Hintermann!', 'Mann kommt!', 'Achtung, hinten!'], ['Man on!', 'Behind you!', 'Watch your back!']),
-  time: tr(['Zeit!', 'Dreh auf!', 'Du hast Platz!'], ['Time!', 'Turn!', 'You’ve got space!']),
-  here: tr(['Hier!', 'Spiel ab!', 'Ich bin frei!'], ['Here!', 'Pass it!', 'I’m free!']),
-  corner: tr(['Jeder einen!', 'Ran an den Mann!', 'Keiner frei!'], ['Pick up!', 'Mark up!', 'Nobody free!']),
-  out: tr(['Raus da!', 'Aufrücken!', 'Hinten raus!'], ['Push out!', 'Move up!', 'Out, out!']),
-  goOn: tr(['Weiter geht’s!', 'Kopf hoch!', 'Den holen wir auf!'], ['Come on!', 'Heads up!', 'We’ll get it back!']),
+// Alle Zurufe in beiden Sprachen; die Aufnahmen dazu erzeugt scripts/stimmen in derselben Reihenfolge.
+export const LINES = {
+  man: [['Hintermann!', 'Mann kommt!', 'Achtung, hinten!'], ['Man on!', 'Behind you!', 'Watch your back!']],
+  time: [['Zeit!', 'Dreh auf!', 'Du hast Platz!'], ['Time!', 'Turn!', 'You’ve got space!']],
+  here: [['Hier!', 'Spiel ab!', 'Ich bin frei!'], ['Here!', 'Pass it!', 'I’m free!']],
+  corner: [['Jeder einen!', 'Ran an den Mann!', 'Keiner frei!'], ['Pick up!', 'Mark up!', 'Nobody free!']],
+  out: [['Raus da!', 'Aufrücken!', 'Hinten raus!'], ['Push out!', 'Move up!', 'Out, out!']],
+  goOn: [['Weiter geht’s!', 'Kopf hoch!', 'Den holen wir auf!'], ['Come on!', 'Heads up!', 'We’ll get it back!']],
 };
+export const WORDS = Object.fromEntries(Object.entries(LINES).map(([k, [de, en]]) => [k, tr(de, en)]));
+const FIRST = Object.fromEntries(Object.keys(LINES).map((k, i) => [k, Object.values(LINES).slice(0, i).reduce((n, [de]) => n + de.length, 0)])); // Nummer des ersten Satzes je Anlass
 const STEP = 1 / 60;
 const dist = (a, b) => Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z);
 
@@ -24,8 +27,8 @@ export function createCalls() {
   const say = (kind, p) => {
     if (!p || since(lastAt) < CALLS.gap || since(said[kind] ?? -1e9) < CALLS.same) return;
     said[kind] = lastAt = n;
-    const list = WORDS[kind];
-    now = { kind, player: p, text: list[count++ % list.length], voice: ([...String(p.id)].reduce((s, c) => s + c.charCodeAt(0) * 7, 0) % 11) / 10, at: n };
+    const list = WORDS[kind], i = count++ % list.length;
+    now = { kind, player: p, text: list[i], line: FIRST[kind] + i, voice: ([...String(p.id)].reduce((s, c) => s + c.charCodeAt(0) * 7, 0) % 11) / 10, at: n };
   };
 
   return {
