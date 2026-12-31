@@ -58,6 +58,7 @@ import { pubCast, pubScreens } from './clubhouse/pub.js';
 import { PubView } from '../render/pub/PubView.js';
 import { yearOf } from '../career/sagas.js';
 import { toggleIdea } from '../career/playidea.js';
+import { talkTo } from '../career/turnout.js';
 import { setOwnGround } from '../render/venues/looks.js';
 import { plan as trainPlanOf, setPlan as setTrainingPlan } from '../career/teamtraining.js';
 import { seasonScreens } from './clubhouse/season.js';
@@ -317,6 +318,9 @@ export class Clubhouse {
         this.h.onChange();
       } else if (action === 'tplanIdea') {
         toggleIdea(this.career, value); // einstudierte Spielideen (career/playidea.js)
+        this.h.onChange();
+      } else if (action === 'turnoutTalk') {
+        talkTo(this.career, Number(value)); // Trainingsbeteiligung (career/turnout.js)
         this.h.onChange();
       } else if (action === 'tplanDays' || action === 'tplanFocus' || action === 'tplanKeeper') {
         // Trainingsplan (career/teamtraining.js)

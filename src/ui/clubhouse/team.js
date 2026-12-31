@@ -57,6 +57,7 @@ import { tierById } from '../../data/tiers.js';
 import { POSITIONS } from '../../sim/generator.js';
 import { STATUS, first, formArrow } from './shared.js';
 import { banGames, banLabel, banReason, isBanned, yellowCount, YELLOW_LIMIT } from '../../career/suspensions.js';
+import { applies as turnoutCounts, canTalk, ranking } from '../../career/turnout.js';
 import { FOCUS as TRAIN_FOCUS, focusList, MAX_DAYS, MIN_DAYS, normDays, plan as trainPlan, planSummary } from '../../career/teamtraining.js';
 
 const roleLabelCap = (role) => (role === 'jugendleiter' ? tr('Jugendleiter', 'Youth director') : STAFF_ROLES[role].name);
@@ -571,8 +572,20 @@ export const teamScreens = {
       <div class="actions tplan-focus">${focus}</div>
       <p class="t-2">${TRAIN_FOCUS[pl.focus].desc} ${more}</p>
       ${DRILL.on ? this.ideaBlock() : ''}
+      ${turnoutCounts(c) && c.turnout ? this.turnoutBlock() : ''}
       <label class="tplan-keeper"><input type="checkbox" data-action="tplanKeeper" ${pl.keeper ? 'checked' : ''}> ${tr('Extra-Torwarttraining (kostet etwas Kraft, Torhüter entwickeln sich schneller)', 'Extra keeper training (costs a little energy, keepers develop faster)')}</label>
       <p class="t-2">${tr('Wirkt auf die Entwicklung zum Saisonende.', 'Takes effect on development at the end of the season.')}</p></section>`;
+  },
+
+  // Trainingsbeteiligung (career/turnout.js): die drei Fleißigsten und die drei, die am seltensten kommen; mit einem je Woche reden.
+  turnoutBlock() {
+    const c = this.career, t = c.turnout, all = ranking(c), few = Math.min(3, Math.floor(all.length / 2)), row = (r, ask) =>
+      `<li><span>${esc(this.p(r.idx).name)} <small>${tr(`${r.came} von ${r.of} Mal`, `${r.came} of ${r.of} times`)}</small></span>${ask && canTalk(c, r.idx) ? ` <button class="tiny" data-action="turnoutTalk" data-value="${r.idx}">${tr('Ansprechen', 'Have a word')}</button>` : c.players[r.idx].trainTalk > 0 ? ` <em>${tr('hat es versprochen', 'has promised')}</em>` : ''}</li>`;
+    return `<details class="fac-group turnout" data-testid="turnout" data-keep="turnout"${this.keepOpen?.turnout ? ' open' : ''}><summary><h4 class="sub">${tr('Trainingsbeteiligung', 'Training attendance')} <small>${tr(`diese Woche ${t.came} von ${t.of}`, `this week ${t.came} of ${t.of}`)}</small></h4></summary>
+      <p class="t-cap">${tr('Fast immer da', 'Nearly always there')}</p><ul class="plain">${all.slice(0, few).map((r) => row(r)).join('')}</ul>
+      <p class="t-cap">${tr('Selten da', 'Rarely there')}</p><ul class="plain">${all.slice(all.length - few).reverse().map((r) => row(r, true)).join('')}</ul>
+      ${t.reply ? `<p class="t-2">${t.reply}</p>` : ''}
+      <p class="t-2">${tr('Wer öfter da ist als die anderen, entwickelt sich schneller, wer fehlt, langsamer. Gute Stimmung hilft.', 'Those who turn up more than the rest develop faster, those who skip develop more slowly. Good morale helps.')}</p></details>`;
   },
 
   // Einstudierte Spielideen (career/playidea.js): die eingestellte immer, dazu bis zu zwei weitere.

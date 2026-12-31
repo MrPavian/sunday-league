@@ -1667,7 +1667,10 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 - Vereinsgelände (11.17 Punkt 16): Stadion-Erweiterung in mehr Stufen, Mehrzweckhalle, Fan-Treff, Wohnheim; Ausbau auch auf
   kleineren Plätzen als dem Rasenplatz; Wirkungen nach Rückmeldung nachjustieren.
 - ~~Scouting (11.10): Scout als Ehrenamt~~ ✅ 2026-12-28 („Spielerbeobachter“, eine Beobachtung je Woche von selbst).
-- Training (11.10): einzelne Einheiten im Wochenverlauf, Trainingsbeteiligung.
+- Training (11.10): **Trainingsbeteiligung** gebaut 2026-12-31, aus (`src/career/turnout.js` `TURNOUT`, `tests/beteiligung.test.js`), Entscheid offen: Wer kommt unter der Woche?
+  Im Mittel 70 % (hergeleitet aus den Absagen fürs Spiel mal zwei, keine Quelle gefunden), Schichtarbeiter seltener. Wer öfter da ist, entwickelt sich 10 bis 15 % schneller,
+  wer fehlt, langsamer; für die Mannschaft bleibt es gleich (Mittel 1,00, je 8 Karrieren auf Stufe 1, 4 und 7). Einmal je Woche mit einem reden, einer von vieren ist
+  beleidigt. Bis zur Regionalliga, Profis sind immer da. Einzelne Einheiten im Wochenverlauf: nicht gebaut, der Trainingsplan deckt es ab.
 - ~~Rivalitäten (11.10): Retortenclub mit reichem Sponsor, Rivalitäten der Fans, Relegationsgegner~~ ✅ 2026-12-28 (`investor.js`: jeder achte Sommer,
   Kreisklasse bis Verbandsliga; 5 bis 10 Punkte stärker, nach zwei bis vier Jahren ist das Geld weg; Fans klauen das Vereinsschild).
 - ~~Schiedsrichter (11.10)~~ ✅ 2026-12-28: Er merkt sich, wie mit seiner Beschwerde umgegangen wurde; der feste Stamm pfeift auch Kreis- und

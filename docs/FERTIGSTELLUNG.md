@@ -20,6 +20,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
 | 6 | ✅ Oberschenkel-Annahme im Lauf: Der Standfuß rutscht nur noch halb so weit (2026-12-31) | S |
 | 7 | Plätze, Rest von 73: Umgebung und Mähmuster des eigenen Platzes wählbar (gebaut, ausgeschaltet, Entscheid offen; Kunstrasen und Platzname in der Vorschau ✅ 2026-12-31) | S |
 | 8 | Neun Ersatzspieler ab der 3. Liga (gebaut, ausgeschaltet, Entscheid offen) | S |
+| 8a | Trainingsbeteiligung (gebaut, ausgeschaltet, Entscheid offen) | S |
 | 9 | Nationalteam und Europapokal: kleine Reste | S |
 | 10 | ✅ Geräusch, wenn der Ball in den Fangzaun fliegt (2026-12-31) | S |
 | 11 | ✅ Wechsel im Liveticker zählen die Wechselfenster mit (2026-12-31) | S |

@@ -64,6 +64,7 @@ import { agedLook, setNameLocale, setNameRegion } from '../data/origins.js';
 import { kitPrice, useKitDeal } from './outfitter.js';
 import { monthlyCoachAward, seasonCoachAward } from './coachawards.js';
 import { focusWeight, trainingGrowth } from './teamtraining.js';
+import { turnoutGrowth } from './turnout.js';
 import { drillForMatch } from './playidea.js';
 import { weeklyBanter } from './banter.js';
 import { matchdaySurprise } from './matchday.js';
@@ -224,7 +225,7 @@ export function developPlayers(career) {
     const age = before.age;
     const practice = rec.apps >= 5 ? 1.3 : rec.apps >= 2 || (rec.apps2 ?? 0) >= 5 ? 1 : 0.6; // Spielpraxis in der Zweiten (reserve.js) zählt wie ein Ergänzungsspieler
     const coach = (career.staff?.cotrainer ? 1.15 : 1) * hiredGrowth(career);
-    const mul = practice * coach * (age <= 23 ? youthGrowthMul(career) : 1) * trainingGrowth(career) * growthMul(career) * (before.position === 'gk' ? keeperGrowthMul(career) : 1); // Trainingsplan (teamtraining.js), Trainingsgelände, Torwarttrainer (coachteam.js)
+    const mul = practice * coach * (age <= 23 ? youthGrowthMul(career) : 1) * trainingGrowth(career) * turnoutGrowth(career, idx) * growthMul(career) * (before.position === 'gk' ? keeperGrowthMul(career) : 1); // Trainingsplan (teamtraining.js), Trainingsgelände, Torwarttrainer (coachteam.js)
     const { gain, event, prof } = seasonGain(career, idx, before, mul, environmentChanged(career, idx, club));
     const onset = 31 + prof.declineShift; // körperlicher Abbau ab hier, die zweite Stufe drei Jahre später
     rec.delta ??= {};

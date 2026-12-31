@@ -2222,6 +2222,7 @@ body.manager #end { padding-bottom: 84px; }
 .tplan h4, .tplan p { margin: 0; }
 .tplan .actions { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .tplan .actions button { min-height: var(--touch); }
+.turnout li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s2); }
 .tplan-keeper { display: flex; align-items: center; gap: var(--s2); min-height: var(--touch); }
 .tplan-keeper input { width: 22px; height: 22px; }
 .ref-block { margin: 10px 0; }
