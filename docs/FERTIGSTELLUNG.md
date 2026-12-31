@@ -16,7 +16,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
 
 | Nr. | Was | Umfang |
 |---|---|---|
-| 5 | Bewegungen, Rest von 74: hohe Bälle, Mitnahme mit der Sohle, Hacke, Flugkopfball, Grätsche von vorn und hinten, Rollen | M |
+| 5 | Bewegungen, Rest von 74: ✅ Annahme mit der Sohle (gebaut, ausgeschaltet, Entscheid offen), ✅ Mitnahme (ist schon da); offen: Grätsche von vorn und hinten, Rollen des Torwarts | S |
 | 6 | ✅ Oberschenkel-Annahme im Lauf: Der Standfuß rutscht nur noch halb so weit (2026-12-31) | S |
 | 7 | Plätze, Rest von 73: Umgebung und Mähmuster des eigenen Platzes wählbar (gebaut, ausgeschaltet, Entscheid offen; Kunstrasen und Platzname in der Vorschau ✅ 2026-12-31) | S |
 | 8 | Neun Ersatzspieler ab der 3. Liga (gebaut, ausgeschaltet, Entscheid offen) | S |

@@ -1195,7 +1195,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Gegner geht sofort dazwischen.
        **Annahme mit der Sohle** (gebaut 2026-12-31, aus: `MOTION.sole`, `MatchView.js` SOLE; nur Darstellung, Entscheid offen): In der Halle 77 % der ruhigen Annahmen
        von vorn ([Futsal-Nationalmannschaft, 1.279 Annahmen](https://pmc.ncbi.nlm.nih.gov/articles/PMC7249802)), auf Hinterhof und Parkplatz 40 % (Spielwert), auf Rasen nie.
-       Fuß höchstens 5 cm am Ball wie vorher (Halle 97 %, Hinterhof 83 %). Offen: Mitnahme.
+       Fuß höchstens 5 cm am Ball wie vorher (Halle 97 %, Hinterhof 83 %).
+       **Mitnahme in den Lauf**: braucht nichts Eigenes. Wer schneller als 4 m/s ist, trifft den Ball schon im Schritt (Rasen-, Sportplatz und Großfeld: Fuß höchstens 5 cm am Ball
+       in 10 von 12 Fällen, gemessen 2026-12-31), danach übernimmt das Ballführen.
        **Ballführen** 2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.lead`, `render/player/lead.js`; nur Darstellung, Spiel bitgleich): der häufigste Ballkontakt,
        470 bis 790 Berührungen je Spiel (gezählt). Bisher lief der Spieler neben dem Ball her, jetzt geht das Bein, das gerade nach vorn schwingt, zur
        Berührung mit der Spitze an den Ball; auf dem ruhenden Ball steht die Sohle. Zeiten, Weiten, Winkel: Spielwerte. Gemessen am gezeichneten Ball
