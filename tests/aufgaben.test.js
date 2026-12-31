@@ -32,7 +32,7 @@ describe('Einzelaufgaben und Standards', () => {
     expect(setOrder(m, 0, 'corner', 'near')).toBe(false);
   });
 
-  it('„Ihren Besten zustellen“: Einer steht deutlich näher bei ihrem Stärksten als ohne Vorgabe', () => {
+  it('„Stürmer zustellen“: Einer steht deutlich näher bei ihrem stärksten Stürmer als ohne Vorgabe', () => {
     const near = (told) => {
       const m = game('grossfeld', 11), d = [];
       if (told) expect(setOrder(m, 0, 'watch', 'star')).toBe(true);
