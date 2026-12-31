@@ -897,7 +897,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ohne den Zufall des Spiels, Simulation bitgleich.
     🟡 **Teil 2, 2026-12-20** (sim/commentary.js, Schalter `VOICES`): Zuschauer und Bank nach Toren (ab Minute 80 immer), der
     Kapitän der Mannschaft mit dem Gegentor, Stöhnen nach Pfosten/Latte, Wetter beim Anpfiff (Regen, Schnee, Nebel, Frost, Laub).
-    Offen: Wechsel nach Verletzung (läuft heute automatisch), Zeitspiel, Trinkpause.
+    🟡 **Teil 3, 2026-12-31** (sim/touchline.js `MOMENTS`, drei Schalter, **alle aus**, Nutzerentscheid offen): `hurt` – der Trainer sucht
+    den Ersatz für einen Verletzten selbst aus (erste Antwort = derselbe Mann wie die Automatik); `drinks` – Trinkpause bei Hitze, eine je
+    Halbzeit, um die 30. und die 75. Minute (Empfehlung der Medizinischen Kommission des DFB, spätestens ab 30 °C); `clock` – in Führung
+    kurz vor Schluss Zeit von der Uhr nehmen (Ball halten, Tempo raus), dazu trödelt im Ticker, wer knapp führt. Die Spieluhr steht bei
+    Unterbrechungen, Trödeln beim Einwurf hat darum keine Wirkung aufs Ergebnis.
+    ✅ **Anzeigefehler behoben, 2026-12-31** (ohne Schalter): Auf dem Handy lag jede Ticker-Frage unter dem Bildrand, der Ticker stand scheinbar
+    grundlos. Im Querformat jetzt zwei Spalten (Stand und Bild links, Text und Knöpfe rechts), Frage und „Weiter“ immer im Bild.
 62. **Steuerbarkeit: Herausspielen muss sich lohnen** (L, Nutzerauftrag 2026-12-21, `docs/FIS-2.0-46-URSACHEN.md`): Ursachenanalyse
     – Fernschüsse treffen zu oft und zu häufig, direktes Spiel schlägt jeden Gegner (auch die Mauer), Kopfbälle nach Flanke treffen zu
     selten, die Deckung reagiert ohne Zeitverzug. Gebaut, aus: `FAR_SHOT`, `DEF_REACT`. Plan: (1) Torwart- und Schussmodell nach

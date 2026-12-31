@@ -4,13 +4,16 @@
 import { tr } from '../core/i18n.js';
 import { matchMinutes, minute90 } from './minute.js';
 import { enableManager, MENTALITIES, setMentality, shout } from './coach.js';
-import { canSubNow, substitute, usableBench } from './squad.js';
+import { canSubNow, hurtPool, substitute, usableBench } from './squad.js';
+import { bestForRole } from './position.js';
+import { applySimple } from './commands.js';
 import { ruleLine } from './subtalk.js';
 import { benchAdvice, outAdvice } from './subadvice.js';
 import { answerCard } from './coachfeed.js';
 import { profilesOf } from './profiles.js';
 import { halftimeTalk, praiseCandidates } from './halftalk.js';
 import { swapLineup } from './lineup.js';
+import { setOrder } from './plan.js';
 
 
 const surname = (p) => p.name.split(' ').slice(-1)[0];
@@ -25,9 +28,24 @@ const vary = (tl, key, list) => {
 // die Antwort nutzt vorhandene Mittel (Grundhaltung, Zuruf). Schalter für den Vergleich.
 export const RED_MOMENT = { on: true };
 
+// Drei weitere Fragen (ROADMAP 56, Rest). Jede ist ein eigener Schalter, aus = wie vorher.
+//   hurt   – Verletzter muss raus: Der Trainer sucht den Ersatz selbst aus (vorher automatisch). Die erste Antwort nimmt
+//            denselben Mann wie die Automatik.
+//   drinks – Trinkpause bei Hitze, je Halbzeit eine, bei der ersten Unterbrechung ab DRINKS. Zeitpunkt und Anlass nach der Empfehlung
+//            der Medizinischen Kommission des DFB („Cooling Breaks um die 30. und die 75. Minute“, spätestens ab 30 °C,
+//            https://assets.dfb.de/uploads/000/334/827/original_Empfehlung_Medizinische_Kommission_bei_Hitze.pdf). Hitze ist im Spiel ein
+//            Wetter (career/weather.js, im Hochsommer 26–34 °C). Kraft bringt die Pause keine – das träfe beide Mannschaften gleich.
+//   clock  – Zeitspiel: Wer kurz vor Schluss führt, kann Zeit von der Uhr nehmen (Ball halten, Tempo raus: commands.js SIMPLE.halten). Die
+//            Spieluhr steht bei Unterbrechungen (match.js), darum bringt Trödeln beim Einwurf hier nichts; dafür erzählt der Ticker
+//            davon (commentary.js). Echt brauchen führende Teams beim Einwurf rund 15 % länger als bei Gleichstand (Greve u. a. 2019, Gutachten
+//            zum Aufsatz, https://doi.org/10.1371/journal.pone.0224150).
+export const MOMENTS = { hurt: false, drinks: false, clock: false };
+export const DRINKS = [30, 75];
+
 export function createTouchline(m, team) {
   enableManager(m, team);
   m.ticker = true; // Wechsel fragt der Ticker selbst (subDecision), keine Wechselkarten des Co-Trainers (coachfeed.js)
+  if (MOMENTS.hurt) m.askHurt = team; // squad.js lässt den Ersatz offen, bis die Frage beantwortet ist
   return { m, team, asked: new Set(), goalsSeen: 0, lastAsk: -99, open: null };
 }
 
@@ -50,13 +68,17 @@ export function checkDecision(tl, events) {
   const fk = events.some((e) => e.type === 'setpiece' && e.kind === 'freekick' && e.team === team) && m.setPiece?.type === 'freekick' && !m.setPiece.taken && m.wallIds?.length;
   const booked = events.map((e) => (e.type === 'card' && e.color === 'yellow' ? m.players.find((p) => p.id === e.playerId && p.team === team && p.state !== 'off') : null)).find(Boolean);
   const red = RED_MOMENT.on && events.map((e) => (e.type === 'card' && (e.color === 'red' || e.color === 'yellowred') ? m.players.find((p) => p.id === e.playerId) : null)).find(Boolean);
+  const hurt = m.askHurt === team && m.players.find((p) => p.team === team && p.mustLeave && hurtPool(m, p).length > 1);
+  const drink = MOMENTS.drinks && (m.pitch.heat ?? 1) > 1 && !m.extra && minute >= DRINKS[m.half - 1] && events.some((e) => e.type === 'setpiece');
   if (pen) d = penaltyDecision(tl);
   else if (fk) d = freeKickDecision(tl);
+  else if (hurt) d = hurtDecision(tl, hurt);
   else if (red && minute < 88) d = redDecision(tl, red);
   else if (booked) d = yellowDecision(tl, booked);
   else if (minute >= 2 && once('start')) d = startDecision(tl);
   else if (events.some((e) => e.type === 'halftime') && once('halftime')) d = halftimeDecision(tl);
   else if (events.some((e) => e.type === 'goal' && e.team !== team) && !recent) d = concededDecision(tl);
+  else if (drink && once(`drink${m.half}`)) d = drinkDecision(tl);
   else if (minute >= 55 && !recent && !tl.asked.has('sub2')) d = subDecision(tl);
   else if (minute >= 78 && !recent && once('finale')) d = finaleDecision(tl);
   else if (m.coachCard && m.coachCard.team === team && m.coachCard !== tl.lastCard) d = cardDecision(tl, m.coachCard);
@@ -155,6 +177,43 @@ function yellowDecision(tl, p) {
     id: `yellow:${p.id}`,
     question: vary(tl, 'gelb', [tr(`Gelb für ${surname(p)}. Gelb-Rot droht – was machst du?`, `Yellow for ${surname(p)}. A second yellow is looming – what do you do?`), tr(`${surname(p)} ist verwarnt. Noch ein Foul, und wir sind einer weniger.`, `${surname(p)} is on a booking. One more foul and we are a man down.`)]),
     options: opts,
+  };
+}
+
+// Verletzt: Wer kommt rein? Zuerst der, den die Automatik nähme, dann die Vorschläge des Co-Trainers.
+function hurtDecision(tl, p) {
+  const { m, team } = tl;
+  const pool = hurtPool(m, p);
+  const auto = bestForRole(pool, p.role);
+  const advice = benchAdvice(m, team, p).filter((a) => pool.includes(a.player));
+  const list = [advice.find((a) => a.player === auto), ...advice.filter((a) => a.player !== auto)].slice(0, 4);
+  return {
+    id: `hurt:${p.id}`,
+    question: vary(tl, 'hurt', [
+      tr(`${surname(p)} kann nicht weiter. Wer kommt rein?`, `${surname(p)} can't carry on. Who comes on?`),
+      tr(`Der Betreuer winkt ab: ${surname(p)} muss raus. Wen bringst du?`, `The physio shakes his head: ${surname(p)} has to come off. Who do you bring on?`),
+    ]) + ` ${ruleLine(m, team)}`,
+    options: list.map((a, i) => ({
+      label: `${a.player.name}${i === 0 ? tr(' (Tipp)', ' (tip)') : ''} · ${pct(a.player)}${a.reasons.length ? ` · ${a.reasons.join(', ')}` : ''}`,
+      line: tr(`${surname(p)} humpelt vom Platz, ${a.player.name} kommt für ihn.`, `${surname(p)} limps off, ${a.player.name} replaces him.`),
+      apply: (mm) => substitute(mm, p, a.player, { forced: true }),
+    })),
+  };
+}
+
+// Trinkpause: ein paar Sekunden an der Linie, Zeit für eine Ansage. Die erste Antwort ändert nichts (Überspringen).
+function drinkDecision(tl) {
+  return {
+    id: 'drinks',
+    question: vary(tl, `drink${tl.m.half}`, [
+      tr(`Trinkpause! Der Schiri schickt alle an die Linie, ${board(tl)}. Was gibst du ihnen mit?`, `Drinks break! The ref sends everyone to the touchline, ${board(tl)}. What do you tell them?`),
+      tr(`Die Hitze steht auf dem Platz, der Schiri lässt trinken. ${board(tl)} – deine Ansage?`, `The heat sits on the pitch and the ref calls a drinks break. ${board(tl)} – your message?`),
+    ]),
+    options: [
+      { label: tr('Nur trinken und durchatmen', 'Just drink and breathe'), line: tr('Trinkpause. Wasser über den Kopf, einmal durchatmen, weiter.', 'Drinks break. Water over the head, a deep breath, on we go.') },
+      { label: tr('„Tempo raus, Kräfte sparen!“', '"Slow it down, save your legs!"'), line: tr('Trinkpause. „Lasst den Ball laufen, nicht euch!“', 'Drinks break. "Let the ball do the running, not you!"'), apply: (m) => setOrder(m, tl.team, 'tempo', 'ruhig') },
+      { label: tr('„Die sind platt – geht drauf!“', '"They are shattered – press them!"'), line: tr('Trinkpause. „Schaut sie euch an, die können nicht mehr. Drauf da!“', 'Drinks break. "Look at them, they are done. Get at them!"'), apply: call('press') },
+    ],
   };
 }
 
@@ -334,6 +393,7 @@ function finaleDecision(tl) {
       ? [
           opt('defensive', tr('Hinten dicht – Bus parken', 'Park the bus'), tr('Der Trainer zeigt nach hinten: „Alle zurück!"', 'The manager points backwards: "Everyone back!"')),
           opt(tl.m.mentality, tr('Weiter so – Konter fahren', 'Keep going – hit them on the break'), tr('Von der Seitenlinie: „Weiter so, auf Konter lauern!"', 'From the touchline: "Keep going, wait for the break!"'), call('wide')),
+          ...(MOMENTS.clock ? [opt(tl.m.mentality, tr('Zeit von der Uhr nehmen – Ball halten', 'Run the clock down – keep the ball'), tr('Der Trainer drückt beide Hände nach unten: „Ruhig! Ball halten, Zeit runter!“', 'The manager pushes both palms down: "Easy! Keep it, run it down!"'), (m) => applySimple(m, tl.team, 'halten'))] : []),
           opt('offensive', tr('Den Deckel draufmachen – noch ein Tor!', 'Finish them off – one more goal!'), tr('Der Trainer will mehr: „Macht den Sack zu!"', 'The manager wants more: "Kill the game off!"')),
         ]
       : [

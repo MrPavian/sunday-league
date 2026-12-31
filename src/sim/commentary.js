@@ -2,6 +2,7 @@
 // Partien, die man nicht selbst spielt. Nutzt einen eigenen Zufall, damit der
 // Ticker das Ergebnis nicht verändert.
 import { talkLines } from './halftalk.js';
+import { MOMENTS } from './touchline.js';
 import { hypot } from '../core/math.js';
 import { TRICKS } from './tricks.js';
 import { MATCH_INJURIES } from './knocks.js';
@@ -78,11 +79,23 @@ const WEATHER_LINE = {
   leaves: ['Laub auf dem Rasen, der Ball bleibt gern mal liegen.', 'Leaves on the grass – the ball likes to stop dead.'],
 };
 
+const DAWDLE = {
+  goalkick: [
+    ['{p} legt sich den Ball hin. Nein, doch lieber auf die andere Seite.', '{p} hat beim Abstoß plötzlich alle Zeit der Welt.', 'Abstoß {team}. {p} bindet sich erst mal den Schuh.'],
+    ['{p} places the ball. No, the other side after all.', '{p} suddenly has all the time in the world over the goal kick.', 'Goal kick {team}. {p} ties a bootlace first.'],
+  ],
+  throwin: [
+    ['{p} trocknet den Ball am Trikot ab. Gründlich.', 'Einwurf {team} – {p} lässt ihn liegen, das soll ein anderer machen.', '{p} sucht beim Einwurf lange nach einer Anspielstation. Von der Bank gegenüber: „Uhr anhalten, Schiri!“'],
+    ['{p} dries the ball on his shirt. Thoroughly.', 'Throw-in {team} – {p} leaves it for someone else to take.', '{p} takes an age to find a man with the throw. From the other bench: "Stop the clock, ref!"'],
+  ],
+};
+
 export function createCommentator(m, seed = 1) {
   const rng = createRng(seed * 7919 + 17);
   const lines = [];
   let pendingShot = null; // { id, team, time, dist, header }
   let lastLine = 0;
+  let dawdled = -99;
   let started = false;
   // Nachname – bei Doppelungen im Spiel mit Initiale („J. Wagner").
   const everyone = [...m.players, ...m.bench.flat()];
@@ -306,6 +319,11 @@ export function createCommentator(m, seed = 1) {
         }
         case 'setpiece':
           if (e.kind === 'corner' && rng.chance(0.6)) add(tr(`Ecke für ${team(e.team)}.`, `Corner to ${team(e.team)}.`));
+          // Zeitspiel (touchline.js MOMENTS.clock): Knappe Führung kurz vor Schluss, und auf einmal hat es keiner mehr eilig. Nur Text.
+          else if (MOMENTS.clock && DAWDLE[e.kind] && minute90(m) >= 82 && m.score[e.team] - m.score[1 - e.team] === 1 && m.time - dawdled > m.duration * 0.05) {
+            dawdled = m.time;
+            add(pick(tr(...DAWDLE[e.kind]), { p: surname(who(e.playerId)), team: team(e.team) }));
+          }
           break;
         case 'car':
           add(tr(`Der Ball knallt gegen einen Kotflügel. Parkplatzregel: Freistoß für ${team(e.team)}.`, `The ball smacks into a wing mirror. Car park rules: free kick to ${team(e.team)}.`), 'incident');

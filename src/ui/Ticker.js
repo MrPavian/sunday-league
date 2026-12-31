@@ -214,6 +214,7 @@ export class Ticker {
     const side = (t) => `<span class="team" style="--kit:${hex(m.teams[t].kit?.shirt)}"><i></i>${m.teams[t].name}</span>`;
     this.root.innerHTML = `
       <div class="ticker-panel">
+        <div class="left">
         <header>
           <small>${this.title}</small>
           <div class="board">${side(0)}<b class="score">0 : 0</b>${side(1)}</div>
@@ -225,8 +226,11 @@ export class Ticker {
           <div class="pressbox" title="${tr('Druck: Anteil der Zeit mit Ball im letzten Drittel; Kreise: Abschlüsse, Größe nach xG, gefüllt = Tor', 'Pressure: share of time on the ball in the final third; circles: shots, size by xG, filled = goal')}"><div class="press"></div><small>${tr('Druck und Chancen', 'Pressure and chances')}</small></div>
           <div class="scene"><p class="empty">${tr('Noch keine gefährliche Szene.', 'No dangerous moment yet.')}</p></div>
         </section>` : ''}
+        </div>
+        <div class="right">
         <ol class="lines" aria-live="polite" tabindex="0"></ol>
         <footer></footer>
+        </div>
       </div>`;
     this.updateControls();
   }
