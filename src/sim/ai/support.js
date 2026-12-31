@@ -400,6 +400,8 @@ export function supportSpot(m, p, dt) {
     const db = dist2d(base, ball.pos);
     if (db > PHIL.offerDist) base = clampToPitch(pitch, ball.pos.x + (base.x - ball.pos.x) * PHIL.offerDist / db, ball.pos.z + (base.z - ball.pos.z) * PHIL.offerDist / db, margin);
   }
+  const lane = NEW_STYLES.on ? laneZ(m, p) : null; // Positionsspiel: entgegenkommen ja, aber in der eigenen Bahn (newstyles.js)
+  if (lane != null && !a.box) base = clampToPitch(pitch, base.x, lane, margin);
   const offK = offer ? PHIL.offerK : 1;
   const drops = p.role === 'fwd' && dropK(st) >= 0.5;
   const deep = p.role === 'fwd' ? (drops ? [[-2.5, 0], [-2.5, 2.5], [-2.5, -2.5]] : [[4, 0], [4, 2.5], [4, -2.5]]) : [];
@@ -416,6 +418,7 @@ export function supportSpot(m, p, dt) {
     if (!back && (st.focus || st.channel)) score += laneScore(m, p, st, c, WIDE_ROUTE.on && WIDE_ROUTE.fwdBox && p.role === 'fwd') * 0.9;
     // Nicht auf den Ballführenden drauflaufen: Anspielstation heißt Abstand (Spielwert), sonst Gewühle am Ball.
     if (SUPPORT_FREE.on && !back) score -= Math.max(0, SUPPORT_FREE.near - dist2d(c, ball.pos)) * 0.5;
+    if (lane != null && !a.box) score -= Math.abs(c.z - lane) * NEW_STYLES.lanes.keep;
     if (demands) for (const o of m.players) if (o.team !== p.team && dist2d(o.pos, c) < 3) score -= 0.4; // Spielmacher sucht sich freie Räume
     const nearK = ATTACK_SET.on && ATTACK_SET.ahead && p.role === 'fwd' && ball.pos.x * s > 0 ? ATTACK_SET.nearK : 1;
     for (const o of m.players) {

@@ -7,7 +7,7 @@
 //   zielspieler    – target: Lange Bälle gehen auf den kopfball- und körperlich stärksten Stürmer, auch wenn er gedeckt ist. Solange der Ball fliegt,
 //                    laufen n Mitspieler auf den Ring (m) um den Treffpunkt: zwei dahinter, einer davor.
 //   positionsspiel – lanes: Die fünf Vordersten halten bei eigenem Ball je eine der fünf Bahnen (z = Anteil der halben Breite), sobald der Ball
-//                    über from (Anteil der halben Länge) hinaus ist.
+//                    über from (Anteil der halben Länge) hinaus ist. keep: Abzug je Meter neben der Bahn beim Freilaufen.
 // Alle Zahlen sind Spielwerte.
 import { dist2d, norm } from '../core/math.js';
 import { attackDir, clampToPitch } from './players.js';
@@ -16,7 +16,7 @@ import { phaseOf } from './phases.js';
 export const NEW_STYLES = { on: true, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
   hunt: { n: 4, time: 5, reach: 26, behind: 3, near: 22, gap: 1.2 },
   target: { n: 3, ring: 7, ahead: 8 },
-  lanes: { z: [-0.82, -0.4, 0, 0.4, 0.82], from: -0.25 } };
+  lanes: { z: [-0.82, -0.4, 0, 0.4, 0.82], from: -0.25, keep: 0.4 } };
 
 const plays = (m, team, style) => NEW_STYLES.on && m.plan?.[team]?.style === style;
 
