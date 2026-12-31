@@ -9,6 +9,7 @@ import * as women from './women.js'; // Frauenteam
 import * as scouting from './scouting.js'; // Scouting
 import * as teamtraining from './teamtraining.js'; // Trainingsplan
 import * as playidea from './playidea.js'; // eingespielte Spielidee
+import * as friendlies from './friendlies.js'; // Testspiele vor der Saison
 import * as referees from './referees.js'; // Schiedsrichter mit Gesicht
 import * as rivals from './rivals.js'; // Rivalitäten
 import * as chatlife from './chatlife.js'; // Chat-Leben
@@ -32,7 +33,7 @@ import * as councils from './councils.js'; // feste Runden des Präsidenten
 import * as futureplan from './futureplan.js'; // Zukunftsplan
 import * as experts from './experts.js'; // Beraterteam
 import * as investor from './investor.js'; // Retortenclub (nach dem Vereinswechsel: Die neue Liga steht)
-export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand, councils, futureplan, experts, playidea];
+export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand, councils, futureplan, experts, playidea, friendlies];
 
 export function runHooks(name, career, ...args) {
   for (const f of FEATURES) f[name]?.(career, ...args);

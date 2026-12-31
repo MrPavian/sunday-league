@@ -912,6 +912,7 @@ export const takenIndices = (career) =>
     // Gäste aus Turnieren und Pokalen, solange sie dabei sind (sonst spielte einer für zwei Vereine).
     ...Object.values(career.cups ?? {}).flatMap((t) => (t.stage !== 'done' ? (t.guests ?? []).flatMap((g) => g.squad) : [])),
     ...Object.values(career.pokale ?? {}).flatMap((t) => (!t.done ? t.guests.flatMap((g) => g.squad) : [])),
+    ...(career.friendlies?.guests ?? []).flatMap((g) => g.squad), // Testspielgegner (friendlies.js)
   ]);
 
 // Stärkemodell 3 (Konzept Spielerstärke 12.5): Wer neu dazukommt (Gerüchte, Wirt, Probetraining, Nachbarschaft, Rückkehrer,
@@ -1319,8 +1320,7 @@ function helperOf(career, club, idx) {
   return { ...copyPlayer(rawPlayer(career, idx)), helperFor: mate.name.split(' ')[0] };
 }
 
-export function teamForMatch(career, club, format, availability, rng) {
-  const manual = club.human ? lineupOf(career) : null;
+export function teamForMatch(career, club, format, availability, rng, manual = club.human ? lineupOf(career) : null) {
   const { lineup, bench, late, helpers, penalty } = buildLineup(career, club, format, availability, rng, manual);
   const aiNumbers = club.human ? null : clubNumbers(career, club); // feste Nummern auch beim Gegner (numbers.js)
   const players = [...lineup, ...bench].map((idx) => {

@@ -230,6 +230,7 @@ export const homeScreens = {
         ${this.oppCheck(opp, venue.format, venue)}
         ${this.meBars()}
         ${summerCupDue(c) || summerCupRunning(c) ? this.summerCard() : ''}
+        ${this.friendlyCard()}
       </article>`; // Anpfiff steht oben, direkt unter den Fakten zum Spiel (Startseite kürzer, ROADMAP 11.18 Punkt 3)
   },
 

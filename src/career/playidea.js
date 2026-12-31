@@ -15,7 +15,7 @@ export const IDEA = { start: 0.3, book: 0.6, weeks: 8, fade: 0.03, summer: 0.35,
 
 const own = (c) => c.clubs.find((x) => x.human);
 const floor = (style) => (style === 'ausgewogen' ? IDEA.book : IDEA.start);
-const styleNow = (c) => own(c).tactic?.style ?? 'ausgewogen';
+export const styleNow = (c) => own(c).tactic?.style ?? 'ausgewogen';
 const drillOf = (c) => (own(c).drill ??= { [styleNow(c)]: 1 });
 
 export const known = (c, style) => drillOf(c)[style] ?? floor(style);
@@ -31,6 +31,14 @@ function practise(c, gain, fade) {
   for (const s of Object.keys(drill)) if (s !== now) drill[s] = Math.max(floor(s), drill[s] - fade);
   drill[now] = Math.min(1, before + gain);
   if (before < IDEA.settled && drill[now] >= IDEA.settled) c.ideaNews = now;
+}
+
+// Testspiel (friendlies.js): übt die eingestellte Spielweise wie eine Trainingswoche. Ergebnis: Stand vorher und nachher in Prozent.
+export function rehearse(c) {
+  if (!DRILL.on) return null;
+  const style = styleNow(c), from = Math.round(known(c, style) * 100);
+  practise(c, weekGain(c), 0);
+  return { label: STYLES[style].label, from, to: Math.round(known(c, style) * 100) };
 }
 
 // Hooks (hooks.js), ausgeschaltet ohne Wirkung. Der Stand wird festgehalten, bevor jemand umstellt – sonst säße die neue Spielweise sofort.
