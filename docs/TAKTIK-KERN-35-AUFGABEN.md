@@ -52,3 +52,15 @@ verlässt. Auf dem Großfeld kosteten drei der ersten vier Fassungen gesichert 0
 **Ergebnis der gebauten Fassung:** Kein messbarer Einfluss auf Sieg oder Niederlage, die Verteilung der Tore bleibt (Großfeld 0–1 Tore 31 → 28 %, fünf und
 mehr 7 → 10 %; Rasenplatz 14 → 16 und 27 → 30 %; Sportplatz 11 → 10 und 34 → 33 %). Der Gegner schießt auf dem Rasenplatz seltener (−1,5 ± 0,3 je Spiel),
 auf dem Sportplatz öfter (+1,1 ± 0,4), ohne dass mehr Tore fallen.
+
+**Der Stürmer selbst** (Arbeitsstand `stuermerziel.mjs`, je Platz 60 weitere Spielpaare; Mittel je Spiel ohne → mit Vorgabe, Unterschied mit Standardfehler):
+
+| | Großfeld | Rasenplatz (7) | Sportplatz (9) |
+|---|---|---|---|
+| Ballkontakte | 20,0 → 16,1 (−4,0 ± 0,8) | 23,7 → 21,0 (−2,6 ± 1,0) | 23,1 → 20,0 (−3,1 ± 0,9) |
+| Schüsse | 1,9 → 1,6 (−0,3 ± 0,3) | 6,9 → 5,4 (−1,6 ± 0,5) | 4,4 → 3,7 (−0,7 ± 0,4) |
+| Tore | 0,33 → 0,38 (+0,05 ± 0,10) | 1,03 → 0,55 (−0,48 ± 0,19) | 0,83 → 0,58 (−0,25 ± 0,13) |
+| Tore seiner Mannschaft | 1,00 → 1,08 (+0,08 ± 0,18) | 1,87 → 1,62 (−0,25 ± 0,27) | 1,95 → 1,83 (−0,12 ± 0,22) |
+
+Gesichert ist auf allen drei Plätzen nur, dass er seltener an den Ball kommt; das steht im Hinweis zum Befehl. Seltener zu schießen ist auf
+Rasen- und Sportplatz gesichert, seltener zu treffen nur auf dem Rasenplatz. Auf dem Großfeld ist beides nicht nachzuweisen.

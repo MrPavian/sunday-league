@@ -48,7 +48,7 @@ export const ORDERS = {
   'tempo:schnell': { label: tr('Tempo rein', 'Speed it up'), hint: tr('Schneller entscheiden.', 'Decide faster.') },
   'risk:sicher': { label: tr('Sicher', 'Safe'), hint: tr('Nur freie Mitspieler anspielen, weniger schießen.', 'Only find free team-mates, shoot less.') },
   'risk:aggressiv': { label: tr('Mehr Risiko', 'More risk'), hint: tr('Pässe in die Lücke, öfter abziehen.', 'Passes into gaps, shoot more often.') },
-  'watch:star': { label: tr('Stürmer zustellen', 'Mark their striker'), hint: tr('Ein Verteidiger nimmt ihren stärksten Stürmer, das ganze Spiel lang.', 'One of our defenders takes their strongest striker for the whole game.') },
+  'watch:star': { label: tr('Stürmer zustellen', 'Mark their striker'), hint: tr('Ein Verteidiger nimmt ihren stärksten Stürmer. Der kommt seltener an den Ball.', 'A defender takes their strongest striker, who then sees less of the ball.') },
   'corner:near': { label: tr('Erster Pfosten', 'Near post'), hint: tr('Ecken scharf an den ersten Pfosten.', 'Corners driven to the near post.') },
   'corner:far': { label: tr('Langer Pfosten', 'Far post'), hint: tr('Ecken hoch an den langen Pfosten.', 'High corners to the far post.') },
   'corner:short': { label: tr('Kurz ausführen', 'Play it short'), hint: tr('Ecken kurz spielen und den Ball behalten.', 'Take corners short and keep the ball.') },
