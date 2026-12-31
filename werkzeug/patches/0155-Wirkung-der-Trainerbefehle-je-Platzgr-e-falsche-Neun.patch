@@ -1,0 +1,503 @@
+From 359845c47529e56564758e87013f1e9cde4c2968 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 23:49:17 +0000
+Subject: [PATCH 155/155] =?UTF-8?q?Wirkung=20der=20Trainerbefehle=20je=20P?=
+ =?UTF-8?q?latzgr=C3=B6=C3=9Fe,=20falsche=20Neun=20(ausgeschaltet)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Das Taktik-Blatt zeigt je Platzgröße eigene gemessene Werte statt überall die vom Großfeld.
+„Stürmer lässt sich fallen“: neue Fassung hinter FALSE_NINE (aus), der Co-Trainer schlägt nur vor, was es auf dem Platz gibt.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                      |  5 +-
+ docs/FERTIGSTELLUNG.md          |  2 +-
+ docs/TAKTIK-KERN-33-JE-PLATZ.md | 40 ++++++++++++++
+ src/sim/ai/common.js            |  4 --
+ src/sim/ai/support.js           |  9 ++--
+ src/sim/commands.js             | 92 +++++++++++++++++++++++++++++++--
+ src/sim/falsenine.js            | 35 +++++++++++++
+ src/sim/plan.js                 |  4 +-
+ src/sim/situations.js           |  4 +-
+ src/ui/PlanPanel.js             | 10 ++--
+ tests/falscheneun.test.js       | 83 +++++++++++++++++++++++++++++
+ 11 files changed, 267 insertions(+), 21 deletions(-)
+ create mode 100644 src/sim/falsenine.js
+ create mode 100644 tests/falscheneun.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index f11d636..131793a 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1614,7 +1614,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Asche 3,4, Rasenplatz 3,8, Hinterhof und Sportplatz 3,9.
+        ✅ **Neu gemessen 2026-12-31** (sieben Plätze, je 1.512 Spiele, Fehler ± 0,1; `docs/TAKTIK-KERN-33-JE-PLATZ.md`): Flügelspiel verliert im
+        Hinterhof (−0,35) und in der Halle (−0,22), Kurzpass ist auf dem Rasenplatz zu stark (+0,35), auf dem Sportplatz Mauern +0,31 und
+-       Offensiv −0,34. Alles andere liegt innerhalb ±0,26. Noch offen: Wirkung der Trainerbefehle je Platz.
++       Offensiv −0,34. Alles andere liegt innerhalb ±0,26.
++       **Trainerbefehle je Platz gemessen 2026-12-31** (ebenda, Abschnitt 6): eigene Wirkungstabelle je Platzgröße im Taktik-Blatt (vorher überall die
++       Werte vom Großfeld). „Stürmer lässt sich fallen“ kostete überall 0,2–0,7 Tore; neue Fassung gebaut (`FALSE_NINE`, aus, wartet auf den
++       Nutzerentscheid): Großfeld −0,30 → −0,01, Sportplatz −0,64 → −0,20, auf kleineren Plätzen gibt es den Befehl damit nicht mehr.
+     b. **Recherche** Futsal, Kleinfeld (5er/7er), Bolzplatz: echte Systeme, Rollen und Abläufe je Format mit Quellen.
+        ✅ Futsal 2026-12-31 (ebenda, Abschnitt 2); für Bolzplatz und Hinterhof gibt es keine Zahlen.
+     c. **Auswahl je Platz:** Spielweisen, die dort nichts bewirken, werden nicht angeboten (Kandidaten: Flügelspiel im Hinterhof, Kette und
+diff --git a/docs/FERTIGSTELLUNG.md b/docs/FERTIGSTELLUNG.md
+index fc27773..1a69944 100644
+--- a/docs/FERTIGSTELLUNG.md
++++ b/docs/FERTIGSTELLUNG.md
+@@ -9,7 +9,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+ |---|---|---|
+ | 1 | ✅ Punkt 68 (Einzelaufgaben und Standards) eingeschaltet | Nutzer-OK 2026-12-31, ebenso 63 (neue Spielweisen) und 66 (Spielideen) |
+ | 2 | Entscheid zu den Lebenswegen (Punkt 79) | gebaut, ausgeschaltet, Texte warten auf Freigabe |
+-| 3 | Test auf einem echten Android-Gerät (Punkt 15), dabei Akku und Wärme (Rest von 72) | kann nur der Nutzer, hier gibt es kein Gerät |
++| 3 | Test auf einem echten Android-Gerät (Punkt 15), dabei Akku und Wärme (Rest von 72) und die Wartezeit „Spieltag läuft …“ nach dem Abpfiff: Browserversion einmal normal, einmal mit `?worker` am Ende der Adresse. Ist es damit spürbar kürzer, wird das Rechnen im Hintergrund (`BGSIM`) eingeschaltet, sonst fällt es weg | kann nur der Nutzer, hier gibt es kein Gerät |
+ | 4 | Fester Schlüssel für die App | ohne ihn muss man vor jedem Update deinstallieren und verliert die Karriere auf dem Gerät |
+ 
+ ## 2. Wird poliert
+diff --git a/docs/TAKTIK-KERN-33-JE-PLATZ.md b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+index 31187f6..4eacc98 100644
+--- a/docs/TAKTIK-KERN-33-JE-PLATZ.md
++++ b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+@@ -98,3 +98,43 @@ Je Fassung 200 Spiele, eine Mannschaft spielt das ganze Spiel mit der Vorgabe. U
+ - **Über die Bande:** Verworfen ist die Fassung, die auch bei nur engem Weg über die Mauer spielte (Hinterhof −0,33, Halle −0,23).
+ - **Torwart spielt mit:** Er steht 5 bis 12 % der Spielzeit vorn.
+ - KI-Trainer benutzen die vier Vorgaben nicht.
++
++## 6. Wirkung jedes Trainerbefehls je Platz und die falsche Neun (75 a, 2026-12-31)
++
++KI gegen KI, eine Mannschaft spielt den Befehl das ganze Spiel, beide Seiten getauscht. Je Befehl 200 Spiele auf Rasen- und Sportplatz, 3 × 140 auf
++Hinterhof, Halle und Ascheplatz zusammen, dagegen je Platz 400 Spiele ohne Befehl. (Mit nur 60 Vergleichsspielen sah es aus, als senkte fast jeder
++Befehl die Schüsse des Gegners; das war Zufall in der gemeinsamen Vergleichsreihe.)
++
++**Anzeige:** Das Taktik-Blatt zeigte auf jedem Platz die Werte vom Großfeld. Auf kleinen Plätzen stimmten sie oft nicht („Tempo raus“: angezeigt mehr
++Schüsse, gemessen 2,3 weniger). Jetzt hat jede Platzgröße ihre eigene Tabelle (`commands.js ORDER_EFFECT_BY`), nach derselben Regel wie bisher: nur
++gesicherte (±1,96 Fehler) und spürbare Unterschiede. Bei rund 400 Vergleichen können einzelne der schwächsten Pfeile trotzdem Zufall sein.
++
++Gesicherte Unterschiede in der Tordifferenz je Spiel (Fehler ± 0,08–0,14):
++
++| Platz | besser | schlechter |
++|---|---|---|
++| bis 5 gegen 5 | – | Zentrum zumachen −0,18, Ball halten −0,17 |
++| Rasenplatz | Mittleres Pressing, Durch die Mitte, Kompakter je +0,29, Tempo raus +0,27 | – |
++| Sportplatz | Tief stehen +0,33 | Über außen −0,48, Zentrum zumachen −0,24 |
++
++„Über außen“ auf dem Sportplatz, nur mit Startwerten nach der Entdeckung: −0,28 ± 0,13 (200 Spiele), dazu 2,3 Schüsse weniger. Bleibt vorerst so, die
++Tafel zeigt es an.
++
++**„Stürmer lässt sich fallen“** kostete auf jedem Platz Tore. Ursache (Standorte gemessen): Alle Spitzen kamen bis kurz vor das Tor entgegen, in die
++Lücke lief niemand (Großfeld: 22 statt 15 m bis zur letzten Linie, 2,0 statt 3,1 Schüsse der Spitzen). Beschreibungen der falschen Neun nennen genau
++diese Läufe der anderen: [Coaches' Voice](https://learning.coachesvoice.com/?p=46448), [FourFourTwo](https://www.fourfourtwo.com/us/features/false-nine-football-tactics-explained).
++
++Neue Fassung (`src/sim/falsenine.js`, Schalter `FALSE_NINE`): Nur die zentralste Spitze kommt entgegen, die andere stößt an die letzte Linie; gibt es
++keine zweite, der nächste Mittelfeldspieler. Tordifferenz je Spiel, zwei unabhängige Startwert-Reihen zusammen (je 240 Spiele):
++
++| Platz | vorher | neu | Gewinn |
++|---|---|---|---|
++| Großfeld | −0,30 ± 0,09 | −0,01 ± 0,08 | +0,30 ± 0,12 |
++| Sportplatz | −0,64 ± 0,11 | −0,20 ± 0,11 | +0,44 ± 0,14 |
++
++- **Andere Grundordnungen** (je 120 Spiele gegen dieselbe Ordnung ohne Befehl): 4-3-3 −0,05 → −0,10, 4-2-3-1 +0,02 → +0,03, 3-4-1 −0,07 → −0,03,
++  Fehler ± 0,14–0,25: dort schadete der Befehl nicht messbar und tut es weiterhin nicht.
++- **Kleine Plätze:** Mit einer Spitze hilft keine von drei Fassungen (Halle −0,28, Asche −0,33, Rasenplatz −0,18), auch das 2-2-2 mit zwei Spitzen bleibt im
++  Minus (−0,83 → −0,42 ± 0,27). Darum gibt es den Befehl mit dem Schalter erst ab 9 gegen 9 (`minFormat`), und der Co-Trainer schlägt nur noch vor, was es
++  auf dem Platz gibt.
++- **Verworfen:** nur einer kommt, niemand stößt nach (Sportplatz −0,42); im Angriffsdrittel selbst wieder nach vorn (Sportplatz −0,29, Asche −0,58).
+diff --git a/src/sim/ai/common.js b/src/sim/ai/common.js
+index 98be196..c948337 100644
+--- a/src/sim/ai/common.js
++++ b/src/sim/ai/common.js
+@@ -3,10 +3,6 @@
+ import { cap1 } from '../skill.js';
+ import { clamp } from '../../core/math.js';
+ 
+-// „Stürmer lässt sich fallen": wie weit die Spitze entgegenkommt (0 … 1). Gleitend statt einer harten
+-// Schwelle – die Umsetzung sinkt mit der Kraft (fwdDrop 0,51 → 0,48 nach wenigen Minuten). Kombinieren
+-// (fwdDrop ≈ 0,2) bleibt bei ≈ 0, der Befehl (≈ 0,5) bei 1.
+-export const dropK = (st) => clamp((st.fwdDrop - 0.2) / 0.25, 0, 1);
+ // Ab hier gilt man als „außen" (Anteil der halben Breite); die Zählung der Angriffsseiten
+ // (matchlog.js, laneOf) nimmt 0,33.
+ export const WIDE_LANE = 0.4;
+diff --git a/src/sim/ai/support.js b/src/sim/ai/support.js
+index ecf26d8..bffc0a6 100644
+--- a/src/sim/ai/support.js
++++ b/src/sim/ai/support.js
+@@ -7,7 +7,7 @@ import { attackDir, clampToPitch, distToSegment, getPlayer } from '../players.js
+ import { INERTIA } from '../actions.js';
+ import { commitment, styleOf } from '../plan.js';
+ import { LUNG, hasProfile } from '../profiles.js';
+-import { BOX_RUN_FROM, LURK_GAP, OFFSIDE_MARGIN, STRETCH, WIDE_LANE, dropK } from './common.js';
++import { BOX_RUN_FROM, LURK_GAP, OFFSIDE_MARGIN, STRETCH, WIDE_LANE } from './common.js';
+ import { COVER_SHIFT } from './team.js';
+ import { sideShift } from '../sidefocus.js';
+ import { WIDE_OUT, wideOn } from '../wideout.js';
+@@ -20,6 +20,7 @@ import { WING_PLAY, WING_REBUILD, wingFor, wingFullbackUp, wingOn, wingRebuild,
+ import { ATTACK_SET } from '../attack.js';
+ import { BOX_PLAY, boxOn, boxSpot } from '../boxplay.js';
+ import { ROLE_PLAY, roleOf } from '../roleplay.js';
++import { dropOf, fillsGap } from '../falsenine.js';
+ import { MID_RUN, midRunOn } from '../midrun.js';
+ import { tiredSpread } from '../tiredshape.js';
+ import { PHIL, philOffer } from '../philosophy.js';
+@@ -231,7 +232,7 @@ export function anchor(m, p, possession) {
+     else if (p.role === 'fwd') {
+       // „Stürmer lässt sich fallen" (dropK): kurz vor den Ball, nicht lauern – sonst
+       // schob das Lauern die Spitze fast immer an die letzte Linie zurück (gemessen: kein Unterschied).
+-      const d = dropK(st);
++      const d = dropOf(m, p, st);
+       const drops = d >= 0.5;
+       const normal = Math.max(x * s, bx + 6 - 4 * st.fwdDrop);
+       x = normal + (bx + 3 - normal) * d;
+@@ -266,6 +267,8 @@ export function anchor(m, p, possession) {
+         boxRun = -Math.sign(ball.pos.z) * (p.role === 'fwd' ? 0.4 : 1.6) * pitch.goalHalfWidth;
+       }
+     }
++    // Falsche Neun (falsenine.js): Einer stößt in die Lücke an der letzten Linie.
++    if (boxRun == null && m.defLine && fillsGap(m, p, st)) x = Math.max(x * s, Math.min(m.defLine[1 - p.team] * s - OFFSIDE_MARGIN, top)) * s;
+     // Der 8er rückt nach (midrun.js MID_RUN): Ball im letzten Drittel – der dem Strafraum nächste 8er sprintet hinein.
+     if (boxRun == null && p.role === 'mid' && (midRunOn(m) || (wingRebuild(m) && WING_REBUILD.run && wingStyle(m, p.team))) && bx > pitch.halfLength * MID_RUN.from && roleOf(m, p) === '8' && leadEight(m, p, s)) {
+       x = Math.max(x * s, Math.min(pitch.halfLength - MID_RUN.depth, top)) * s;
+@@ -403,7 +406,7 @@ export function supportSpot(m, p, dt) {
+   const lane = NEW_STYLES.on ? laneZ(m, p) : null; // Positionsspiel: entgegenkommen ja, aber in der eigenen Bahn (newstyles.js)
+   if (lane != null && !a.box) base = clampToPitch(pitch, base.x, lane, margin);
+   const offK = offer ? PHIL.offerK : 1;
+-  const drops = p.role === 'fwd' && dropK(st) >= 0.5;
++  const drops = p.role === 'fwd' && dropOf(m, p, st) >= 0.5;
+   const deep = p.role === 'fwd' ? (drops ? [[-2.5, 0], [-2.5, 2.5], [-2.5, -2.5]] : [[4, 0], [4, 2.5], [4, -2.5]]) : [];
+   const back = p.role === 'def';
+   const offsets = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [2.5, 2.5], [2.5, -2.5], [-2.5, 2.5], [-2.5, -2.5], ...deep, ...(SUPPORT_FREE.on ? SUPPORT_RING : []), ...(back ? [] : laneSpots(m, base.z, burst))];
+diff --git a/src/sim/commands.js b/src/sim/commands.js
+index cdbe695..539b0b4 100644
+--- a/src/sim/commands.js
++++ b/src/sim/commands.js
+@@ -74,6 +74,7 @@ export const ORDER_EFFECT = {
+   'guard:konter': { against: -1, oppShots: -1 },
+   'shape:aufruecken': { shots: 1, tire: 1 },
+   'shape:kompakt': { against: -1, shots: 1, oppShots: -1 },
++  'shape:stuermer_fallen': {}, // mit FALSE_NINE, 240 Spiele (docs/TAKTIK-KERN-33-JE-PLATZ.md Abschnitt 6)
+   'tempo:ruhig': { against: -1, shots: 1, oppShots: -1, poss: 1, tire: -1 },
+   'tempo:schnell': { shots: 1 },
+   'risk:sicher': { against: -1, oppShots: -1, poss: 1 },
+@@ -83,17 +84,100 @@ export const ORDER_EFFECT = {
+   'corner:far': {},
+   'corner:short': {},
+ };
++// Dasselbe auf kleineren Plätzen (ROADMAP 75 a, docs/TAKTIK-KERN-33-JE-PLATZ.md Abschnitt 6): je Befehl 200 Spiele (kleine Plätze 3 × 140) gegen 400
++// ohne Befehl, gleiche Regel. 5 = bis 5 gegen 5 (Hinterhof, Halle, Ascheplatz zusammen), 7 = Rasenplatz, 9 = Sportplatz. Links und rechts zusammen ausgewertet.
++export const ORDER_EFFECT_BY = {
++  5: {
++    'build:direkt': {},
++    'build:halten': { goals: -1, shots: -1, oppShots: -1, poss: 1 },
++    'build:kurz': {},
++    'cover:left': {},
++    'cover:right': {},
++    'guard:konter': { goals: -1, shots: -1, tire: -1 },
++    'guard:zentrum': { against: 1 },
++    'press:hoch': { shots: 1, oppShots: -1, tire: 1 },
++    'press:mittel': { oppShots: -1 },
++    'press:tief': { shots: -1, poss: 1, tire: -1 },
++    'risk:aggressiv': { shots: 1, tire: 1 },
++    'risk:sicher': { goals: -1, against: -1, shots: -1, oppShots: -1, poss: 1, tire: -1 },
++    'route:aussen': {},
++    'route:kombi': {},
++    'route:konter': {},
++    'route:mitte': {},
++    'route:tiefe': {},
++    'shape:aufruecken': {},
++    'shape:kompakt': { oppShots: -1 },
++    'side:left': {},
++    'side:right': {},
++    'tempo:ruhig': { shots: -1, poss: 1, tire: -1 },
++    'tempo:schnell': { tire: 1 },
++  },
++  7: {
++    'build:direkt': {},
++    'build:halten': { shots: -1, oppShots: -1, poss: 1 },
++    'build:kurz': {},
++    'cover:left': {},
++    'cover:right': {},
++    'guard:konter': { poss: 1, tire: -1 },
++    'guard:zentrum': {},
++    'press:hoch': { shots: 1, tire: 1 },
++    'press:mittel': { shots: 1, oppShots: -1 },
++    'press:tief': { poss: 1, tire: -1 },
++    'risk:aggressiv': { shots: 1, poss: -1 },
++    'risk:sicher': { against: -1, shots: -1, oppShots: -1, poss: 1, tire: -1 },
++    'route:aussen': { shots: -1 },
++    'route:kombi': {},
++    'route:konter': {},
++    'route:mitte': { goals: 1, shots: 1, tire: -1 },
++    'route:tiefe': {},
++    'shape:aufruecken': {},
++    'shape:kompakt': { tire: -1 },
++    'side:left': { shots: -1 },
++    'side:right': { shots: -1 },
++    'tempo:ruhig': { oppShots: -1, poss: 1, tire: -1 },
++    'tempo:schnell': {},
++    'watch:star': {}, 'corner:near': {}, 'corner:far': {}, 'corner:short': {}, // docs/TAKTIK-KERN-35-AUFGABEN.md
++  },
++  9: {
++    'build:direkt': {},
++    'build:halten': { oppShots: -1, poss: 1 },
++    'build:kurz': {},
++    'cover:left': {},
++    'cover:right': {},
++    'guard:konter': { tire: -1 },
++    'guard:zentrum': { goals: -1, oppShots: -1, poss: -1 },
++    'press:hoch': { goals: 1, against: 1, shots: 1, oppShots: 1, tire: 1 },
++    'press:mittel': { shots: 1 },
++    'press:tief': { against: -1, oppShots: -1, poss: 1, tire: -1 },
++    'risk:aggressiv': { tire: 1 },
++    'risk:sicher': { against: -1, oppShots: -1, poss: 1, tire: -1 },
++    'route:aussen': { goals: -1, shots: -1 },
++    'shape:stuermer_fallen': { goals: -1 }, // mit FALSE_NINE, 240 Spiele
++    'route:kombi': {},
++    'route:konter': { shots: 1 },
++    'route:mitte': { shots: 1 },
++    'route:tiefe': { shots: 1 },
++    'shape:aufruecken': { tire: 1 },
++    'shape:kompakt': { shots: 1, oppShots: -1 },
++    'side:left': { goals: -1, shots: -1 },
++    'side:right': { goals: -1, shots: -1 },
++    'tempo:ruhig': { shots: 1, poss: 1, tire: -1 },
++    'tempo:schnell': {},
++    'watch:star': {}, 'corner:near': {}, 'corner:far': {}, 'corner:short': {}, // docs/TAKTIK-KERN-35-AUFGABEN.md
++  },
++};
++const effectsOn = (format) => (format >= 11 ? ORDER_EFFECT : ORDER_EFFECT_BY[format >= 9 ? 9 : format >= 7 ? 7 : 5]);
+ const EFFECT_LABELS = { goals: tr('Tore', 'Goals'), against: tr('Gegentore', 'Goals against'), shots: tr('Schüsse', 'Shots'), oppShots: tr('Schüsse Gegner', 'Shots against'), poss: tr('Ballbesitz', 'Possession'), tire: tr('Kraftverbrauch', 'Energy use') };
+ const EFFECT_GOOD = { goals: 1, against: -1, shots: 1, oppShots: -1, poss: 1, tire: -1 };
+ // [{ id, label, dir: 1|-1, good }] oder null (nicht gemessen); leeres Feld = kaum Wirkung.
+-export const orderEffect = (key) => {
+-  const e = ORDER_EFFECT[key];
++export const orderEffect = (key, format = 11) => {
++  const e = effectsOn(format)[key];
+   if (!e) return null;
+   return Object.keys(EFFECT_LABELS).filter((k) => e[k]).map((k) => ({ id: k, label: EFFECT_LABELS[k], dir: e[k], good: e[k] === EFFECT_GOOD[k] }));
+ };
+ // Als Text: „Tore ↑ · Kraftverbrauch ↑“ bzw. „kaum messbar“; '' wenn nicht gemessen.
+-export const orderEffectText = (key) => {
+-  const list = orderEffect(key);
++export const orderEffectText = (key, format = 11) => {
++  const list = orderEffect(key, format);
+   if (!list) return '';
+   return list.length ? list.map((x) => `${x.label} ${x.dir > 0 ? '↑' : '↓'}`).join(' · ') : tr('kaum messbar', 'barely measurable');
+ };
+diff --git a/src/sim/falsenine.js b/src/sim/falsenine.js
+new file mode 100644
+index 0000000..193bf6c
+--- /dev/null
++++ b/src/sim/falsenine.js
+@@ -0,0 +1,35 @@
++// Falsche Neun (ROADMAP 75 a, docs/TAKTIK-KERN-33-JE-PLATZ.md Abschnitt 6). Schalter FALSE_NINE, aus = „Stürmer lässt sich fallen“ wie vorher:
++// Alle Spitzen standen bis vors gegnerische Tor 3 m vor dem Ball, vorn war niemand mehr (Großfeld: 22 statt 15 m bis zur letzten Linie),
++// das kostete auf jedem Platz Tore. Teile:
++//   one        nur einer kommt entgegen: der zentralste Stürmer, bei gleichem Abstand der bessere Passspieler
++//   run        in die Lücke stößt der andere Stürmer; gibt es keinen, der Mittelfeldspieler, der ihr am nächsten ist
++//              (ab from, Anteil der halben Länge: Beginn des mittleren Drittels)
++//   minFormat  erst ab so vielen Spielern je Mannschaft gibt es den Befehl: darunter steht meist nur eine Spitze vorn, dort half keine Fassung (gemessen)
++import { attackDir } from './players.js';
++import { clamp } from '../core/math.js';
++
++export const FALSE_NINE = { on: false, one: true, run: true, from: -1 / 3, minFormat: 9 };
++const ORDER = 'stuermer_fallen';
++export const nineFits = (format, group, value) => !FALSE_NINE.on || group !== 'shape' || value !== ORDER || format >= FALSE_NINE.minFormat;
++const nineOn = (m, team) => FALSE_NINE.on && m.orders?.[team]?.shape === ORDER;
++
++// „Stürmer lässt sich fallen“: wie weit die Spitze entgegenkommt (0 … 1). Gleitend statt einer harten
++// Schwelle – die Umsetzung sinkt mit der Kraft (fwdDrop 0,51 → 0,48 nach wenigen Minuten). Kombinieren
++// (fwdDrop ≈ 0,2) bleibt bei ≈ 0, der Befehl (≈ 0,5) bei 1.
++const dropK = (st) => clamp((st.fwdDrop - 0.2) / 0.25, 0, 1);
++
++const forwards = (m, team) => m.players.filter((p) => p.team === team && p.role === 'fwd' && p.state !== 'off');
++const nineOf = (m, team) => forwards(m, team).sort((a, b) => Math.abs(a.home.z) - Math.abs(b.home.z) || b.attrs.passing - a.attrs.passing)[0];
++
++export const dropOf = (m, p, st) => (nineOn(m, p.team) && FALSE_NINE.one && nineOf(m, p.team) !== p ? 0 : dropK(st));
++
++// Stößt p gerade in die Lücke, die die falsche Neun vorn lässt?
++export function fillsGap(m, p, st) {
++  if (!nineOn(m, p.team) || !FALSE_NINE.run || p.role === 'def' || p.role === 'gk' || dropK(st) < 0.5 || m.ball.lastTouch === p.id) return false;
++  if (m.ball.pos.x * attackDir(m, p.team) < m.pitch.halfLength * FALSE_NINE.from) return false;
++  const nine = nineOf(m, p.team);
++  if (!nine || nine === p) return false;
++  if (forwards(m, p.team).length > 1) return p.role === 'fwd';
++  const far = (q) => Math.hypot(q.pos.x - m.defLine[1 - p.team], q.pos.z);
++  return p.role === 'mid' && m.players.every((q) => q === p || q.team !== p.team || q.role !== 'mid' || q.state === 'off' || q.id === m.ball.lastTouch || far(p) <= far(q));
++}
+diff --git a/src/sim/plan.js b/src/sim/plan.js
+index fc946f9..63dba47 100644
+--- a/src/sim/plan.js
++++ b/src/sim/plan.js
+@@ -15,6 +15,7 @@ import { LEAD, leadTarget, leading } from './leadplay.js';
+ import { philBase, TEMPO_ORDER, TEMPO_UP } from './philosophy.js';
+ import { drilled } from './drilled.js';
+ import { TASKS, tasksFit } from './tasks.js';
++import { nineFits } from './falsenine.js';
+ import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
+ 
+ // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
+@@ -111,7 +112,8 @@ export const orderOf = (m, team, group) => m.orders?.[team]?.[group] ?? null;
+ 
+ // Passt der Befehl zum Format (Spieler je Mannschaft)? „Nach außen lenken“ gibt es erst im 11 gegen 11: Auf kleineren Plätzen lenkte
+ // keine gemessene Fassung, ohne Tore zu kosten (Master-Test B2); dort übernimmt das „Zentrum zumachen“.
+-export const orderFits = (format, group, value, pitch) => (!TASKS.groups.includes(group) || tasksFit(format)) && !(group === 'guard' && value === 'aussen' && format < 11) && (!SMALL_ORDERS.only.includes(`${group}:${value}`)
++// „Stürmer lässt sich fallen“ gibt es ab 9 gegen 9 (falsenine.js).
++export const orderFits = (format, group, value, pitch) => (!TASKS.groups.includes(group) || tasksFit(format)) && nineFits(format, group, value) && !(group === 'guard' && value === 'aussen' && format < 11) && (!SMALL_ORDERS.only.includes(`${group}:${value}`)
+   || (SMALL_ORDERS.on && format <= SMALL_ORDERS.maxFormat && (value !== 'bande' || !pitch || (pitch.boundary === 'walls' && !pitch.boardPlay))));
+ 
+ // Befehl setzen oder (value = null) zurücknehmen. Wird fürs Spielprotokoll und die
+diff --git a/src/sim/situations.js b/src/sim/situations.js
+index cb02b66..7e5264c 100644
+--- a/src/sim/situations.js
++++ b/src/sim/situations.js
+@@ -7,7 +7,7 @@
+ // Eine Situation: { type, team, severity 0…1, confidence 0…1, lane?, evidence, options }
+ // options: Befehle als { group, value } (siehe plan.js / commands.js).
+ import { mirrorLane, since } from './matchlog.js';
+-import { planMods } from './plan.js';
++import { orderFits, planMods } from './plan.js';
+ 
+ export const SITUATION_TYPES = [
+   'OPP_FLANK', // Gegner kommt immer wieder über eine Seite
+@@ -260,7 +260,7 @@ export function detectSituations(m, team) {
+   const out = [];
+   for (const type of SITUATION_TYPES) {
+     const s = DETECTORS[type](m, team, w);
+-    if (s && s.severity > 0.15) out.push({ type, team, t: m.time, ...s });
++    if (s && s.severity > 0.15) out.push({ type, team, t: m.time, ...s, options: s.options.filter((o) => o.value == null || orderFits(m.pitch.format, o.group, o.value, m.pitch)) }); // nur, was es auf diesem Platz gibt
+   }
+   return out.sort((a, b) => b.severity * b.confidence - a.severity * a.confidence);
+ }
+diff --git a/src/ui/PlanPanel.js b/src/ui/PlanPanel.js
+index cea622c..90cb6dc 100644
+--- a/src/ui/PlanPanel.js
++++ b/src/ui/PlanPanel.js
+@@ -11,13 +11,13 @@ import { TacticBoard } from './TacticBoard.js';
+ import { trainerCard } from './world.js';
+ 
+ // Gemessene Wirkung eines Befehls (commands.js ORDER_EFFECT) als kleine Zeile unter der Vorschau.
+-function effectRow(key) {
+-  const list = key ? orderEffect(key) : null;
++function effectRow(key, format) {
++  const list = key ? orderEffect(key, format) : null;
+   if (!list) return '';
+   const items = list.length
+     ? list.map((x) => `<span class="${x.good ? 'good' : 'bad'}">${esc(x.label)} ${x.dir > 0 ? '↑' : '↓'}</span>`).join('')
+     : `<span>${tr('kaum messbar', 'barely measurable')}</span>`;
+-  return `<span class="tp-effect" title="${tr('Gemessen auf dem Großfeld: 200 Spiele mit gegen ohne Befehl', 'Measured on the full-size pitch: 200 matches with against without the order')}"><small>${tr('Wirkung', 'Effect')}</small>${items}</span>`;
++  return `<span class="tp-effect" title="${tr('Gemessen auf Plätzen dieser Größe, viele Spiele mit gegen ohne Befehl', 'Measured on pitches of this size, many matches with against without the order')}"><small>${tr('Wirkung', 'Effect')}</small>${items}</span>`;
+ }
+ 
+ // Taktik-Blatt im Spiel (UI 2.0): Das Spiel steht, man stellt in Ruhe um. Links die Taktiktafel
+@@ -145,7 +145,7 @@ export class PlanPanel {
+       if (!values.length) return ''; // auf diesem Platz gibt es die Gruppe nicht
+       const cur = orderOf(m, team, g) ?? '';
+       const seg = [['', '–'], ...values.map((v) => [v, ORDERS[`${g}:${v}`].label])]
+-        .map(([v, label]) => `<button data-action="order" data-group="${g}" data-value="${v}" aria-pressed="${cur === v}" title="${v ? esc(ORDERS[`${g}:${v}`].hint + (orderEffectText(`${g}:${v}`) ? ` – ${tr('gemessen', 'measured')}: ${orderEffectText(`${g}:${v}`)}` : '')) : tr('aus', 'off')}">${label}</button>`)
++        .map(([v, label]) => `<button data-action="order" data-group="${g}" data-value="${v}" aria-pressed="${cur === v}" title="${v ? esc(ORDERS[`${g}:${v}`].hint + (orderEffectText(`${g}:${v}`, m.pitch.format) ? ` – ${tr('gemessen', 'measured')}: ${orderEffectText(`${g}:${v}`, m.pitch.format)}` : '')) : tr('aus', 'off')}">${label}</button>`)
+         .join('');
+       return `<div class="plan-group"><h4>${GROUP_LABELS[g]}</h4><div class="ui-seg">${seg}</div></div>`;
+     }).join('');
+@@ -156,7 +156,7 @@ export class PlanPanel {
+     this.root.querySelector('.tp-controls').innerHTML = `
+       <p class="ui-section-title">${tr('Aktiv', 'Active')}</p>
+       <div class="ui-chips">${active.length ? active.map((a) => `<span class="ui-chip">${a}</span>`).join('') : `<span class="ui-chip plain">${tr('nur der Grundstil', 'base style only')} · ${STYLES[style].label}</span>`}</div>
+-      ${this.preview ? `<p class="tp-preview" aria-live="polite"><b>${esc(this.preview.label)}</b> ${esc(this.preview.text)}${effectRow(this.preview.effect)}</p>` : ''}
++      ${this.preview ? `<p class="tp-preview" aria-live="polite"><b>${esc(this.preview.label)}</b> ${esc(this.preview.text)}${effectRow(this.preview.effect, m.pitch.format)}</p>` : ''}
+       ${this.presetRow()}
+       <p class="ui-section-title">${tr('System', 'System')}</p>
+       <div class="chips systems">${systems}</div>
+diff --git a/tests/falscheneun.test.js b/tests/falscheneun.test.js
+new file mode 100644
+index 0000000..b2f9190
+--- /dev/null
++++ b/tests/falscheneun.test.js
+@@ -0,0 +1,83 @@
++// Falsche Neun (falsenine.js, Schalter FALSE_NINE) und Wirkung der Befehle je Platzgröße (commands.js ORDER_EFFECT_BY).
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { FALSE_NINE } from '../src/sim/falsenine.js';
++import { createMatch, stepMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { ORDER_GROUPS, orderFits, setOrder } from '../src/sim/plan.js';
++import { attackDir } from '../src/sim/players.js';
++import { detectSituations } from '../src/sim/situations.js';
++import { ORDER_EFFECT, ORDER_EFFECT_BY, orderEffect, ORDERS } from '../src/sim/commands.js';
++
++const was = FALSE_NINE.on;
++beforeEach(() => { FALSE_NINE.on = true; });
++afterEach(() => { FALSE_NINE.on = was; });
++
++describe('Falsche Neun', () => {
++  it('den Befehl gibt es ab 9 gegen 9, aus = überall', () => {
++    expect([5, 7, 9, 11].map((f) => orderFits(f, 'shape', 'stuermer_fallen'))).toEqual([false, false, true, true]);
++    expect(setOrder(createMatch({ seed: 1, pitch: PITCHES.rasenplatz, human: false }), 0, 'shape', 'stuermer_fallen')).toBe(false);
++    FALSE_NINE.on = false;
++    expect(orderFits(7, 'shape', 'stuermer_fallen')).toBe(true);
++  });
++
++  it('der Co-Trainer schlägt nur vor, was es auf dem Platz gibt', () => {
++    // Protokoll einer Mannschaft, deren Spitze vorn allein hängt (situations.js STRIKER_ISOLATED)
++    const values = (pitch) => {
++      const m = createMatch({ seed: 1, pitch: PITCHES[pitch], human: false });
++      m.log = {
++        poss: Array.from({ length: 6 }, () => ({ t: m.time, team: 0 })), passes: [], turnovers: [],
++        samples: Array.from({ length: 30 }, () => ({ t: m.time, poss: 0, fwdGap: [0.6, 0.2], line: [0, 0], stam: [1, 1] })),
++      };
++      return detectSituations(m, 0).find((s) => s.type === 'STRIKER_ISOLATED').options.map((o) => o.value);
++    };
++    expect(values('rasenplatz')).toEqual(['aufruecken', 'kombi']);
++    expect(values('sportplatz')).toEqual(['aufruecken', 'kombi', 'stuermer_fallen']);
++  });
++
++  it('eine Spitze kommt hinter den Ball, die andere bleibt an der letzten Linie', () => {
++    // Gemessen (Sportplatz, 6 Spiele): Neun 5,6 m vor → 3,2 m hinter dem Ball; zweite Spitze 5,6 m vor der letzten Linie, ohne Schalter 13 m.
++    let nine = 0, gap = 0, n = 0;
++    for (const seed of [701, 702, 703]) {
++      const m = createMatch({ seed, pitch: PITCHES.sportplatz, human: false });
++      setOrder(m, 0, 'shape', 'stuermer_fallen');
++      const [a, b] = m.players.filter((p) => p.team === 0 && p.role === 'fwd').sort((p, q) => Math.abs(p.home.z) - Math.abs(q.home.z) || q.attrs.passing - p.attrs.passing);
++      for (let i = 0; i < 60 * 180; i++) {
++        stepMatch(m, undefined, 1 / 60);
++        m.events.length = 0;
++        const s = attackDir(m, 0);
++        if (i % 60 || m.phase !== 'play' || m.log?.cur?.team !== 0 || !m.defLine || m.ball.pos.x * s < -m.pitch.halfLength / 3) continue;
++        nine += (a.pos.x - m.ball.pos.x) * s;
++        gap += (m.defLine[1] - b.pos.x) * s;
++        n++;
++      }
++    }
++    expect(n).toBeGreaterThan(60);
++    expect(nine / n).toBeLessThan(1);
++    expect(gap / n).toBeLessThan(10);
++  });
++});
++
++describe('Wirkung der Befehle je Platzgröße', () => {
++  it('nur echte Befehle, die es dort gibt, nur bekannte Größen, Richtung ±1', () => {
++    for (const [format, table] of Object.entries(ORDER_EFFECT_BY)) {
++      for (const [key, e] of Object.entries(table)) {
++        const [group, value] = key.split(':');
++        expect(ORDERS[key], key).toBeTruthy();
++        expect(ORDER_GROUPS).toContain(group);
++        expect(orderFits(Number(format), group, value), `${key} auf ${format}`).toBe(true);
++        for (const [k, v] of Object.entries(e)) {
++          expect(['goals', 'against', 'shots', 'oppShots', 'poss', 'tire']).toContain(k);
++          expect([1, -1]).toContain(v);
++        }
++      }
++    }
++  });
++
++  it('jeder Platz zeigt seine eigenen Werte: „Tempo raus“ kostet klein Schüsse, groß nicht', () => {
++    const dirs = (format) => Object.fromEntries(orderEffect('tempo:ruhig', format).map((x) => [x.id, x.dir]));
++    expect(dirs(5).shots).toBe(-1);
++    expect(dirs(4)).toEqual(dirs(5));
++    expect(dirs(11)).toEqual(ORDER_EFFECT['tempo:ruhig']);
++    expect(orderEffect('tempo:ruhig')).toEqual(orderEffect('tempo:ruhig', 11));
++  });
++});
+-- 
+2.43.0
+

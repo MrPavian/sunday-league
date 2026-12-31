@@ -1,0 +1,3 @@
+#!/bin/bash
+# Ganze Testreihe mit eingeschalteter falscher Neun auf der Kopie, in vier Stücken nacheinander (platz.test.js macht GitHub)
+cd /tmp/claude-0/s/856900208832/scratchpad/messen/probe28; for i in 1 2 3 4; do [ -s /tmp/claude-0/s/856900208832/scratchpad/messen/an28_$i.txt ] || { npx vitest run --shard=$i/4 --exclude tests/platz.test.js --reporter=verbose > /tmp/claude-0/s/856900208832/scratchpad/messen/an28_$i.tmp 2>&1; mv /tmp/claude-0/s/856900208832/scratchpad/messen/an28_$i.tmp /tmp/claude-0/s/856900208832/scratchpad/messen/an28_$i.txt; }; done; echo fertig > /tmp/claude-0/s/856900208832/scratchpad/messen/an28_fertig
