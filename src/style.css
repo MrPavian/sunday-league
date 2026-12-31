@@ -896,13 +896,16 @@ body.touch .menu-panel .hint, body.touch #title .title-hint, body.touch .help { 
 .ticker-panel .decision button { text-align: left; font: inherit; color: var(--ink); background: #1d2126; border: 2px solid #000; padding: 8px 10px; cursor: pointer; text-shadow: var(--shadow); min-height: 44px; }
 @media (hover: hover) { .ticker-panel .decision button:hover { background: #2f7d3a; } }
 .ticker-panel .decision kbd { font-size: var(--fs-caption); margin-right: 4px; }
+/* Der Ticker steht, bis die Frage beantwortet ist: Sie bleibt darum immer im Bild (lag auf dem Handy unter dem Rand). */
+.ticker-panel footer:has(.decision) { position: sticky; bottom: 0; }
+.ticker-panel footer .go { position: sticky; bottom: -16px; width: 100%; } /* „Weiter“ nach dem Abpfiff: ebenso, am Rand (16 = Abstand von #ticker) */
 .ticker-panel .lines li.coach .txt { color: var(--accent); font-style: italic; }
 
 body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
 .ticker-panel .calls { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
 .ticker-panel .calls span { opacity: 0.8; font-size: 13px; }
 .ticker-panel .calls button { padding: 4px 10px !important; font-size: 13px; background: #1d2126 !important; }
-.ticker-panel .calls button.active { background: var(--accent, #2f6f3a) !important; color: #fff; }
+.ticker-panel .calls button.active { background: var(--accent, #2f6f3a) !important; color: #111; text-shadow: none; }
 @media (max-width: 720px) { .venue { top: 96px; } }
 
 /* Taktiktafel */
@@ -2299,6 +2302,23 @@ body.manager #end { padding-bottom: 84px; }
 .ticker-panel .scene .cap span { flex: 1; text-align: center; }
 .ticker-panel .scene .cap button { font: inherit; color: var(--ink); background: var(--panel); border: 2px solid #000; padding: 0 8px; cursor: pointer; }
 .ticker-panel .scene .cap button:disabled { opacity: 0.35; cursor: default; }
+/* Handy im Querformat: links Stand und Bild, rechts Text und Knöpfe – untereinander passt es nicht in die Höhe. */
+.ticker-panel .left, .ticker-panel .right { display: contents; }
+@media (max-height: 500px) and (min-width: 640px) {
+  #ticker { padding: 8px; }
+  .ticker-panel { width: 100%; height: calc(100vh - 16px); max-height: none; flex-direction: row; gap: 8px; }
+  .ticker-panel .left, .ticker-panel .right { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; flex: 5; }
+  .ticker-panel .right { flex: 7; }
+  .ticker-panel header { padding: 6px 8px; }
+  .ticker-panel .board { flex-wrap: nowrap; gap: 6px; margin: 2px 0; font-size: 12px; }
+  .ticker-panel .team { flex: 1; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+  .ticker-panel .team i { width: 12px; height: 15px; }
+  .ticker-panel .score { font-size: 24px; min-width: 60px; white-space: nowrap; word-spacing: -0.3em; }
+  .ticker-panel .picture { grid-template: minmax(0, 2fr) minmax(0, 3fr) / 1fr; height: auto; flex: 1; min-height: 0; }
+  .ticker-panel .lines { min-height: 60px; }
+  .ticker-panel footer { max-height: calc(100% - 68px); overflow-y: auto; }
+  .ticker-panel footer .go { bottom: 0; }
+}
 @media (max-width: 600px) { .ticker-panel .picture { grid-template-columns: 1fr; height: auto; } .ticker-panel .picture .press { height: 56px; flex: none; } .ticker-panel .picture .scene-svg { height: 120px; flex: none; } }
 @media (max-height: 500px) and (min-width: 601px) { .ticker-panel .picture { height: 118px; } .ticker-panel .pressbox small { display: none; } .ticker-panel .scene .cap { font-size: 11px; } }
 

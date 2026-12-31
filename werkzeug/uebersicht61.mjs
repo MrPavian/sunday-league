@@ -9,7 +9,7 @@ const { NEWEST_ID: NEWEST } = await import(repo + 'src/data/changelog.js');
 const SAVE = readFileSync(process.env.SAVE ?? repo + 'scripts/e2e/old-save.json', 'utf8');
 const PAGES = [['home', null], ['team', 'squad'], ['team', 'transfers'], ['team', 'lineup'], ['team', 'training'], ['season', 'table'], ['season', 'fixtures'], ['season', 'cup'], ['club', 'cash'], ['club', 'leben'], ['club', 'kit'], ['club', 'me'], ['pub', null], ['phone', null]];
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'de-DE' });
+const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +(process.env.DSF ?? 1), hasTouch: true, isMobile: true, locale: 'de-DE' });
 const p = await ctx.newPage();
 p.setDefaultTimeout(15000);
 await p.goto(base);
@@ -18,7 +18,7 @@ await p.goto(base);
 await p.waitForTimeout(1500);
 await p.evaluate(() => (document.querySelector('.career [data-c="continue"]') ?? document.querySelector('.career button')).click());
 await p.waitForTimeout(1500);
-for (const [area, tab] of PAGES) {
+for (const [area, tab] of PAGES.filter(([a, t]) => !process.env.NUR || process.env.NUR.split(',').includes(t ?? a))) {
   await p.evaluate(([a, t]) => { document.querySelector(`[data-action="area"][data-value="${a}"]`)?.click(); if (t) document.querySelector(`[data-action="tab"][data-value="${t}"]`)?.click(); }, [area, tab]);
   await p.waitForTimeout(350);
   const m = await p.evaluate(() => {

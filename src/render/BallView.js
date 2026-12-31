@@ -93,7 +93,7 @@ export class BallView {
     const fx = this.effects;
     this.out.step(match);
     for (const e of match.events) {
-      if (e.type === 'out' && e.restart !== 'throwin') this.out.start(match, this.vel);
+      if (e.type === 'out') this.out.start(match, this.vel);
       if ((e.type === 'shot' || e.type === 'pass' || e.type === 'header') && e.playerId) this.contact(match, e);
       if (e.type === 'header') {
         fx.ballImpact(b.pos.x, b.pos.y, b.pos.z, 3, 0.8);

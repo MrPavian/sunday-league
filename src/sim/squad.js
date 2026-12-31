@@ -150,6 +150,14 @@ export const plannedSubs = (m, team) => {
 // Wer darf rein? Nicht verletzt, nicht schon ausgewechselt, nicht noch im Auto.
 export const usableBench = (m, team) => m.bench[team].filter((b) => !b.usedUp && !b.mustLeave && !(b.late && m.half === 1));
 
+// Wer kann für einen Verletzten kommen? Ein Feldspieler wird nicht durch einen Torwart ersetzt, wenn es anders geht; bestForRole
+// nimmt daraus dieselbe Rolle zuerst, sonst den mit dem kleinsten Positionsabzug.
+export function hurtPool(m, hurt) {
+  const pool = canSubNow(m, hurt.team) ? usableBench(m, hurt.team) : [];
+  const field = pool.filter((b) => b.position !== 'gk');
+  return hurt.role === 'gk' || !field.length ? pool : field;
+}
+
 // Verletzt und kein Ersatz: Er geht vom Platz, die Mannschaft spielt mit einem weniger.
 function leaveInjured(m, p) {
   const i = m.players.indexOf(p);
@@ -192,9 +200,9 @@ function processTeam(m, team) {
   {
     // 1. Verletzte zuerst – egal, wer coacht.
     for (const hurt of m.players.filter((p) => p.team === team && p.mustLeave)) {
-      const pool = canSubNow(m, team) ? usableBench(m, team) : [];
-      // Dieselbe Rolle zuerst, sonst der mit dem kleinsten Positionsabzug (ein Feldspieler ersetzt keinen Torwart, wenn es anders geht).
-      const incoming = pool.length ? bestForRole(hurt.role === 'gk' ? pool : pool.filter((b) => b.position !== 'gk').length ? pool.filter((b) => b.position !== 'gk') : pool, hurt.role) : null;
+      const pool = hurtPool(m, hurt);
+      if (m.askHurt === team && pool.length > 1) continue; // Textmodus: der Trainer sucht den Ersatz aus (touchline.js, hurtDecision)
+      const incoming = bestForRole(pool, hurt.role);
       if (incoming) substitute(m, hurt, incoming, { forced: true });
       else leaveInjured(m, hurt);
     }

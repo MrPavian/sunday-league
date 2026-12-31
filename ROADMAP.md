@@ -897,7 +897,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     ohne den Zufall des Spiels, Simulation bitgleich.
     🟡 **Teil 2, 2026-12-20** (sim/commentary.js, Schalter `VOICES`): Zuschauer und Bank nach Toren (ab Minute 80 immer), der
     Kapitän der Mannschaft mit dem Gegentor, Stöhnen nach Pfosten/Latte, Wetter beim Anpfiff (Regen, Schnee, Nebel, Frost, Laub).
-    Offen: Wechsel nach Verletzung (läuft heute automatisch), Zeitspiel, Trinkpause.
+    🟡 **Teil 3, 2026-12-31** (sim/touchline.js `MOMENTS`, drei Schalter, **alle aus**, Nutzerentscheid offen): `hurt` – der Trainer sucht
+    den Ersatz für einen Verletzten selbst aus (erste Antwort = derselbe Mann wie die Automatik); `drinks` – Trinkpause bei Hitze, eine je
+    Halbzeit, um die 30. und die 75. Minute (Empfehlung der Medizinischen Kommission des DFB, spätestens ab 30 °C); `clock` – in Führung
+    kurz vor Schluss Zeit von der Uhr nehmen (Ball halten, Tempo raus), dazu trödelt im Ticker, wer knapp führt. Die Spieluhr steht bei
+    Unterbrechungen, Trödeln beim Einwurf hat darum keine Wirkung aufs Ergebnis.
+    ✅ **Anzeigefehler behoben, 2026-12-31** (ohne Schalter): Auf dem Handy lag jede Ticker-Frage unter dem Bildrand, der Ticker stand scheinbar
+    grundlos. Im Querformat jetzt zwei Spalten (Stand und Bild links, Text und Knöpfe rechts), Frage und „Weiter“ immer im Bild.
 62. **Steuerbarkeit: Herausspielen muss sich lohnen** (L, Nutzerauftrag 2026-12-21, `docs/FIS-2.0-46-URSACHEN.md`): Ursachenanalyse
     – Fernschüsse treffen zu oft und zu häufig, direktes Spiel schlägt jeden Gegner (auch die Mauer), Kopfbälle nach Flanke treffen zu
     selten, die Deckung reagiert ohne Zeitverzug. Gebaut, aus: `FAR_SHOT`, `DEF_REACT`. Plan: (1) Torwart- und Schussmodell nach
@@ -1253,7 +1259,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
           ✅ **Fangzäune** (Nutzer-OK 2026-12-30, Schalter `OUTFLY` in render/outfly.js, an): Nach dem Toraus fiel der Ball an der Linie herunter und kam am
           Zaun nie an. Der gezeigte Ball fliegt jetzt weiter, bleibt im Zaun hängen, fällt herunter und kommt außen am Tor vorbei zurück; höher als der
           Zaun: im Bogen darüber. Nur Darstellung, die Simulation bleibt bitgleich. Gemessen (je 6 Spiele): 6 (Großfeld) bis 20 (Sportplatz) Bälle je Spiel
-          gehen in den Zaun, fast keiner darüber. Offen: dasselbe an der Seitenlinie (Einwurf), Klang des Zauns.
+          gehen in den Zaun, fast keiner darüber. Offen: Klang des Zauns.
+          **An der Seitenlinie** gebaut 2026-12-31, Schalter `OUTSIDE` in render/outfly.js aus, wartet auf den Nutzer: Beim Einwurf rollt oder fliegt der Ball
+          bis zur Bande, zum Geländer oder zur Bank, prallt ab und kommt zum Einwerfer zurück; auf freier Wiese rollt er im hohen Gras aus. Gemessen:
+          5 bis 11 Bälle je Spiel, fast alle flach; keine Sprünge, am Ende liegt er vor dem Einwerfer.
        2. ✅ **Regen zu grau:** Der Dunst legt sich auch über Spieler und Trikots, oben im Bild verschwinden Farben und Tore. Die Luft darf grau
           sein, die Figuren nicht; dafür nasser, dunkler Rasen mit Glanz. Klarerer Regen übernommen (`LOOKS.rain`, Nutzer-OK 2026-12-30).
        3. ✅ **Schnee: weiße Linien auf Weiß.** Eingeschaltet (Nutzer-OK 2026-12-30, Schalter `SNOW_PLAY` in `weather.js`): Linien und

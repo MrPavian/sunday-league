@@ -1,0 +1,92 @@
+From 27a21fd786c5379a31d828953cb0cae1b947a01f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:50:07 +0000
+Subject: [PATCH 102/102] =?UTF-8?q?Browserpr=C3=BCfung=20misst=20auch=20au?=
+ =?UTF-8?q?fgeklappte=20Teile=20(ROADMAP=2061)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Zugeklapptes hat keine Größe und wäre sonst nie auf Rand und Knopfgröße geprüft worden.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                  |  5 +++--
+ scripts/e2e/ui/core.mjs     | 20 +++++++++++++++-----
+ scripts/e2e/ui/festival.mjs |  1 +
+ 3 files changed, 19 insertions(+), 7 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index a289cd1..a4563d8 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1053,8 +1053,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     Taktik quer 5,2 → 4,8 (Speichern zugeklappt am Ende, gespeicherte Taktiken weiter oben); Kader: Kadergrenze unter die Karten,
+     im Querformat sind die Spieler sofort zu sehen; Heute: Anmeldung zum Hallenturnier als Knöpfe statt Hinweis; Kopfzeile hochkant
+     zwei statt drei Zeilen; doppelte Überschrift „Alte Herren“ weg. Taktik-Blatt im Spiel: Grundstil direkt unter dem System (stand
+-    ganz am Ende, quer nach gut sechs Bildschirmen), Tastenziffern an den Zurufen am Handy weg, Überschriften quer enger. Offen:
+-    Kasse & Anlage (quer 4,2), Training & Teams (3,9), Tabelle (2,7).
++    ganz am Ende, quer nach gut sechs Bildschirmen), Tastenziffern an den Zurufen am Handy weg, Überschriften quer enger. Die
++    Browserprüfung aller Bereiche misst jetzt auch aufgeklappte Teile. Bewusst so gelassen: Kasse & Anlage (quer 4,2, schon fast nur
++    Klappteile), Training & Teams (3,9, Aufbau vom Nutzer so gewünscht), Tabelle (2,7, Zeilenhöhe für den Daumen).
+ 64. **Höhepunkte in 3D** (L, Nutzerwunsch 2026-12-22; Reihenfolge vom Nutzer: direkt nach der Fußstellung, Audit 4b): wählbar, was in 3D gezeigt wird – nur Tore, Höhepunkte
+     (Tore, große Chancen, Elfmeter), alles Wichtige (dazu Fouls, Karten, alle Schüsse) oder das ganze Spiel. Der Schlüsselszenen-Modus
+     (Punkt 32) erkennt Szenen erst, während sie passieren, und kann deshalb nur vorspulen. Weg: Die Simulation rechnet ungesehen
+diff --git a/scripts/e2e/ui/core.mjs b/scripts/e2e/ui/core.mjs
+index 0e8d8ee..3008572 100644
+--- a/scripts/e2e/ui/core.mjs
++++ b/scripts/e2e/ui/core.mjs
+@@ -20,6 +20,13 @@ export async function screens(b, size) {
+   const ok = checker(`Vereinsheim-Bildschirme (${size})`);
+   const p = await page(b, size);
+   await newCareer(p);
++  const measure = async (label) => {
++    ok(!(await hScroll(p)), `${label}: seitliches Scrollen`);
++    if ((SIZES[size] ?? TABLETS[size]).touch) {
++      const small = await smallTargets(p, '#club button', NARROW_OK);
++      ok(!small.length, `${label}: Schaltflächen < 44 px: ${small.slice(0, 3).join(', ')}`);
++    }
++  };
+   for (const [area, tab, sub] of TABS) {
+     await click(p, `[data-action="area"][data-value="${area}"]`);
+     if (tab) await p.evaluate((t) => document.querySelector(`[data-action="tab"][data-value="${t}"]`)?.click(), tab);
+@@ -31,15 +38,18 @@ export async function screens(b, size) {
+     await p.waitForTimeout(250);
+     await settle(p);
+     const label = sub ? `${tab}/${sub.split(':')[1]}` : tab ?? area;
+-    ok(!(await hScroll(p)), `${label}: seitliches Scrollen`);
++    await measure(label);
+     if (TABLETS[size] && area === 'home') {
+       const under = await covered(p);
+       ok(!under.length, `Heute: Anpfiff-Knopf verdeckt „${under.join('“, „')}“`);
+     }
+-    if ((SIZES[size] ?? TABLETS[size]).touch) {
+-      const small = await smallTargets(p, '#club button', NARROW_OK);
+-      ok(!small.length, `${label}: Schaltflächen < 44 px: ${small.slice(0, 3).join(', ')}`);
+-    }
++    // Noch einmal mit allen Klappteilen offen (ROADMAP 61): Zugeklapptes hat keine Größe und würde sonst nie gemessen.
++    const folds = await p.evaluate(() => {
++      const d = [...document.querySelectorAll('#club details:not([open])')];
++      for (const x of d) x.open = true;
++      return d.length;
++    });
++    if (folds) await measure(`${label} (aufgeklappt)`);
+   }
+   // Interaktionen: Karte umdrehen, Tausch in der Aufstellung, Trainerkarte, Handy öffnen, Notizbuch.
+   await click(p, '[data-action="area"][data-value="team"]');
+diff --git a/scripts/e2e/ui/festival.mjs b/scripts/e2e/ui/festival.mjs
+index c5a15bc..453ce4f 100644
+--- a/scripts/e2e/ui/festival.mjs
++++ b/scripts/e2e/ui/festival.mjs
+@@ -43,6 +43,7 @@ export async function festivalAndSummer(b, size, shots) {
+   await p.evaluate(() => void 0); // eigener Reiter seit dem flachen Menü (2026-11-06)
+   await p.waitForTimeout(400);
+   ok(!!(await p.$('[data-testid="fest-plan"]')), 'Verein: kein Planungsblatt fürs Vereinsfest');
++  await p.evaluate(() => { document.querySelector('details[data-testid="fest-plan"]').open = true; }); // zugeklappt, bis der Sommer kommt
+   await click(p, '.fest-part[data-value="grill"]');
+   await click(p, '.fest-part[data-value="huepfburg"]');
+   await p.waitForTimeout(200);
+-- 
+2.43.0
+

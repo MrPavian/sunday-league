@@ -5,7 +5,7 @@ const [base, out, size] = process.argv.slice(2);
 const [name, w, h] = size.split(':');
 const { NEWEST_ID } = await import('/tmp/claude-0/s/856900208832/scratchpad/regie/reste/src/data/changelog.js');
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'de-DE' });
+const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +(process.env.DSF ?? 1), hasTouch: true, isMobile: true, locale: 'de-DE' });
 await ctx.addInitScript((id) => { localStorage.setItem('sunday-league:lang', 'de'); localStorage.setItem('sunday-league:fx', '0'); localStorage.setItem('sunday-league:seenChangelog', id); localStorage.setItem('sunday-league:coachlevel', 'profi'); }, NEWEST_ID);
 const p = await ctx.newPage();
 p.setDefaultTimeout(30000);
