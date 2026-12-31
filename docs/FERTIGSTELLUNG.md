@@ -22,7 +22,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
 | 8 | Neun Ersatzspieler in der 1. und 2. Liga | S |
 | 9 | Nationalteam und Europapokal: kleine Reste | S |
 | 10 | Geräusch, wenn der Ball in den Fangzaun fliegt | S |
-| 11 | Wechsel im Liveticker zählen die Wechselfenster noch nicht mit | S |
+| 11 | ✅ Wechsel im Liveticker zählen die Wechselfenster mit (2026-12-31) | S |
 
 ## 3. Fällt weg (Vorschlag)
 

@@ -4,8 +4,8 @@ import { createMatch, matchDuration, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { enableManager } from '../src/sim/coach.js';
 import { answerCard } from '../src/sim/coachfeed.js';
-import { canSubNow, usableBench } from '../src/sim/squad.js';
-import { subProposal } from '../src/sim/subtalk.js';
+import { canSubNow, PRO_SUBS, usableBench, windowsLeft } from '../src/sim/squad.js';
+import { ruleLine, subProposal } from '../src/sim/subtalk.js';
 import { answer, checkDecision, createTouchline, manualSubDecision } from '../src/sim/touchline.js';
 
 const DT = 1 / 60;
@@ -120,5 +120,31 @@ describe('Wechsel als Gespräch', () => {
     expect(tl.open).toBeNull();
     expect(m.players.map((p) => p.id).join()).not.toBe(before);
     expect(m.subsUsed[0]).toBe(1);
+  });
+
+  it('Liveticker in den Profiligen: zwei Wechsel in einer Minute sind eine Gelegenheit, nach der dritten ist Schluss', () => {
+    const m = createMatch({ seed: 6, pitch: PITCHES.grossfeld, human: false, aiCoach: false });
+    m.subRule = PRO_SUBS;
+    const tl = createTouchline(m, 0);
+    while (m.phase !== 'play') stepMatch(m, undefined, DT);
+    m.bench[0].forEach((b) => (b.late = false));
+    const sub = () => (manualSubDecision(tl), answer(tl, 0), answer(tl, 0));
+    const minute = m.duration / 90;
+    expect(ruleLine(m, 0)).toContain('4 Wechsel und 2 Gelegenheiten');
+    sub();
+    expect(ruleLine(m, 0)).toContain('3 Wechsel und 2 Gelegenheiten'); // noch dieselbe Minute
+    sub();
+    expect([m.subsUsed[0], windowsLeft(m, 0)]).toEqual([2, 2]);
+    for (const left of [1, 0]) {
+      m.time += minute * 2;
+      sub();
+      expect(windowsLeft(m, 0)).toBe(left);
+    }
+    m.time += minute * 2;
+    expect([m.subsUsed[0], canSubNow(m, 0), manualSubDecision(tl)]).toEqual([4, false, null]);
+    m.phase = 'halftime';
+    expect(canSubNow(m, 0)).toBe(true);
+    sub();
+    expect([m.subsUsed[0], windowsLeft(m, 0)]).toEqual([5, 0]);
   });
 });
