@@ -1,6 +1,6 @@
 # Taktik-Kern 35: Einzelaufgaben und Standards (ROADMAP 68)
 
-Schalter `TASKS` (`src/sim/tasks.js`), aus = bitgleich wie vorher. Ab dem Rasenplatz (7 gegen 7); auf den kleinen Plätzen gibt es eigene
+Schalter `TASKS` (`src/sim/tasks.js`), eingeschaltet (Nutzer-OK 2026-12-31); aus = bitgleich wie vorher. Ab dem Rasenplatz (7 gegen 7); auf den kleinen Plätzen gibt es eigene
 Vorgaben (Doku 33). Kein Regler je Spieler, nur wenige klare Entscheidungen. Alle Zahlen sind Spielwerte.
 
 ## 1. Die drei Teile

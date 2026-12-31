@@ -1098,7 +1098,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     („Nimm ihren Zehner raus“), feste Schützen, zwei bis drei einstudierte Ecken. Heute bestimmt die Simulation Schützen und
     Eckenvariante selbst. Kein Regler je Spieler.
     Gebaut 2026-12-31 (`src/sim/tasks.js` Schalter `TASKS`, `docs/TAKTIK-KERN-35-AUFGABEN.md`), gemessen: neutral für das Ergebnis,
-    kurze Ecken führen öfter zum Schuss. Zugestellt wird ihr stärkster Stürmer; einem Mittelfeldspieler nachzulaufen kostete Gegentore. Entscheid offen.
+    kurze Ecken führen öfter zum Schuss. Zugestellt wird ihr stärkster Stürmer; einem Mittelfeldspieler nachzulaufen kostete Gegentore.
+    ✅ eingeschaltet (Nutzer-OK 2026-12-31).
 70. **Bewegungen überarbeiten** (XL, Nutzerwunsch 2026-12-23): alle Bewegungen und Bewegungsmuster der 3D-Figuren natürlich und
     realistisch. Schritte: (a) alles Vorhandene durchsehen und messen (Laufzyklus, Antritt, Bremsen, Richtungswechsel, Schuss, Pass,
     Annahme, Dribbling, Kopfball, Zweikampf, Grätsche, Sturz und Aufstehen, Torwart, Jubel, Gesten, Schiri, Trainer) – mit Bildfolgen
@@ -1194,7 +1195,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Zeiten, Weiten und Winkel: Spielwerte. Gemessen am gezeichneten Ball (Radius 20 cm; 52 flache Direktpässe, Rasenplatz / Großfeld): Fuß höchstens 5 cm am Ball 73 → 100 % / 53 → 97 %; der Schuh steckt dabei meist 6 bis 10 cm im Ball, weil die Beine mit dem echten Radius (11 cm) rechnen;
        größter Gelenksprung je Bild (Mitte) 59 → 40° / 67 → 41°. Beim nächsten Ballkontakt sitzt der Ball in 9 von 10 Fällen wie bisher, außer ein
        Gegner geht sofort dazwischen.
-       **Annahme mit der Sohle** (gebaut 2026-12-31, aus: `MOTION.sole`, `MatchView.js` SOLE; nur Darstellung, Entscheid offen): In der Halle 77 % der ruhigen Annahmen
+       **Annahme mit der Sohle** (✅ eingeschaltet (Nutzer-OK 2026-12-31): `MOTION.sole`, `MatchView.js` SOLE; nur Darstellung): In der Halle 77 % der ruhigen Annahmen
        von vorn ([Futsal-Nationalmannschaft, 1.279 Annahmen](https://pmc.ncbi.nlm.nih.gov/articles/PMC7249802)), auf Hinterhof und Parkplatz 40 % (Spielwert), auf Rasen nie.
        Fuß höchstens 5 cm am Ball wie vorher (Halle 97 %, Hinterhof 83 %).
        **Mitnahme in den Lauf**: braucht nichts Eigenes. Wer schneller als 4 m/s ist, trifft den Ball schon im Schritt (Rasen-, Sportplatz und Großfeld: Fuß höchstens 5 cm am Ball
@@ -1421,7 +1422,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     `career/kunstrasen.js`; anfangs fielen 0,57 ± 0,14 Tore weniger als auf Rasen, weil der Ball fast doppelt so weit rollte; mit dem
     neuen Rollwert 0,00 ± 0,11, 408 Spielpaare): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
     Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt etwas weiter und verspringt kaum, keine Pfützen.
-    **Eigener Platz wählbar** (gebaut 2026-12-31, aus: `looks.js` `OWN_GROUND`, Entscheid offen): Umgebung und Mähmuster im Reiter Anlage, je
+    **Eigener Platz wählbar** (✅ eingeschaltet (Nutzer-OK 2026-12-31): `looks.js` `OWN_GROUND`): Umgebung und Mähmuster im Reiter Anlage, je
     Spielort, kostenlos und nur Optik; bei ausgebauten Tribünen steht die Umgebung dahinter. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
     Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.
@@ -1669,7 +1670,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 - Vereinsgelände (11.17 Punkt 16): Stadion-Erweiterung in mehr Stufen, Mehrzweckhalle, Fan-Treff, Wohnheim; Ausbau auch auf
   kleineren Plätzen als dem Rasenplatz; Wirkungen nach Rückmeldung nachjustieren.
 - ~~Scouting (11.10): Scout als Ehrenamt~~ ✅ 2026-12-28 („Spielerbeobachter“, eine Beobachtung je Woche von selbst).
-- Training (11.10): **Trainingsbeteiligung** gebaut 2026-12-31, aus (`src/career/turnout.js` `TURNOUT`, `tests/beteiligung.test.js`), Entscheid offen: Wer kommt unter der Woche?
+- Training (11.10): **Trainingsbeteiligung** ✅ eingeschaltet (Nutzer-OK 2026-12-31) (`src/career/turnout.js` `TURNOUT`, `tests/beteiligung.test.js`): Wer kommt unter der Woche?
   Im Mittel 70 % (hergeleitet aus den Absagen fürs Spiel mal zwei, keine Quelle gefunden), Schichtarbeiter seltener. Wer öfter da ist, entwickelt sich 10 bis 15 % schneller,
   wer fehlt, langsamer; für die Mannschaft bleibt es gleich (Mittel 1,00, je 8 Karrieren auf Stufe 1, 4 und 7). Einmal je Woche mit einem reden, einer von vieren ist
   beleidigt. Bis zur Regionalliga, Profis sind immer da. Einzelne Einheiten im Wochenverlauf: nicht gebaut, der Trainingsplan deckt es ab.
@@ -1685,7 +1686,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
   Feinheiten der Prämienverteilung.
 - Nationalteams (11.17 Punkt 14): ~~Stimmung, ausländische Schiedsrichter~~ ✅ 2026-12-31 (Nominierung und Titel heben die Stimmung, `PRIDE`; `neutralReferee`); Qualifikation anderer Verbände über zwei Saisons;
   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
-- Regelwerke (11.17): höchstens neun Ersatzspieler ab der 3. Liga (gebaut 2026-12-31, aus: `src/career/benchsize.js` `BENCH_LIMIT`, `tests/ersatzbank.test.js`; Quellen dort: DFL-Spielordnung, DFB-Durchführungsbestimmungen § 30), Entscheid offen; ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
+- Regelwerke (11.17): höchstens neun Ersatzspieler ab der 3. Liga (✅ eingeschaltet (Nutzer-OK 2026-12-31): `src/career/benchsize.js` `BENCH_LIMIT`, `tests/ersatzbank.test.js`; Quellen dort: DFL-Spielordnung, DFB-Durchführungsbestimmungen § 30); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
   ~~Zeitstrafen unterhalb der Oberliga~~ (geprüft 2026-12-28, wird nicht gebaut: 2025/26 duldet der DFB sie nur noch bei Unsportlichkeiten, nicht
   mehr bei Fouls; Hessen hat sie deshalb abgeschafft, [hessenschau](https://www.hessenschau.de/sport/fussball/zeitstrafen-im-hessischen-fussball-wieder-abgeschafft-v1,amateurfussball-zeitstrafen-100.html)); Gruppenregeln der übrigen Kontinentalturniere.
 - ~~Sommerturnier in einer eigenen Vorbereitungswoche (11.10)~~ (geprüft 2026-12-28: läuft schon vor dem ersten Spieltag, `tournament.js` `summerCupRunning`).
