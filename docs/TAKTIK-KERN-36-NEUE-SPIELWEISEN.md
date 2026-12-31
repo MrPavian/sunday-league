@@ -38,4 +38,21 @@ In der ersten Fassung zog das Freilaufen die Spieler wieder aus ihrer Bahn. Jetz
 **Gegenpressing** (6 Spiele): 3 s nach dem Ballverlust sind 3,6 Mann auf den Ball oder in die Passwege geschickt, bei Ausgewogen 0,6. Im Umkreis von
 8 m um den Ball stehen 2,2 statt 1,5 eigene Feldspieler.
 
-**Stärke gegen die sieben alten Spielweisen:** läuft (420 Spiele je neue Spielweise).
+**Stärke gegen die sieben alten Spielweisen** (Großfeld, gleich starke Kader, Seiten getauscht, je 420 Spiele, 60 je Paarung):
+
+| | Tordifferenz | Tore | Sieg/Remis/Niederlage | Kraft am Ende (Gegner) | 0–1 Tor | 5+ Tore |
+|---|---|---|---|---|---|---|
+| Positionsspiel | +0,12 ± 0,08 | 1,38 : 1,26 | 39/28/33 % | 75 % (73 %) | 25 % | 13 % |
+| Langer Ball | −0,11 ± 0,08 | 1,26 : 1,36 | 34/28/38 % | 72 % (70 %) | 26 % | 10 % |
+| Gegenpressing | −0,20 ± 0,09 | 1,38 : 1,59 | 36/24/40 % | 62 % (72 %) | 20 % | 17 % |
+
+| Tordifferenz gegen (± 0,26) | Ausgewogen | Offensiv | Konter | Flügelspiel | Kurzpass | Pressing | Mauern |
+|---|---|---|---|---|---|---|---|
+| Positionsspiel | −0,13 | +0,42 | +0,40 | +0,18 | +0,03 | −0,33 | +0,28 |
+| Langer Ball | +0,08 | −0,38 | +0,22 | −0,17 | −0,48 | −0,12 | +0,10 |
+| Gegenpressing | −0,38 | −0,07 | 0,00 | +0,05 | −0,27 | −0,58 | −0,18 |
+
+- Positionsspiel und Langer Ball sind ausgeglichen (Ziel: höchstens etwa ±0,2). Keine der drei ist ein Dauersieger.
+- Gegenpressing liegt an der unteren Grenze: Es schießt etwas mehr als der Gegner, bekommt aber mehr Tore und endet mit deutlich weniger Kraft.
+  Vier Fassungen mit mehr Absicherung und weniger Kraftverlust: werden gemessen.
+- Die einzelnen Paarungen sind mit je 60 Spielen nur ein Hinweis.
