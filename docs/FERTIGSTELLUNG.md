@@ -16,12 +16,12 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
 
 | Nr. | Was | Umfang |
 |---|---|---|
-| 5 | Bewegungen, Rest von 74: ✅ Annahme mit der Sohle (gebaut, ausgeschaltet, Entscheid offen), ✅ Mitnahme (ist schon da); offen: Grätsche von vorn und hinten, Rollen des Torwarts | S |
+| 5 | Bewegungen, Rest von 74: ✅ Annahme mit der Sohle (gebaut, ausgeschaltet, Entscheid offen), ✅ Mitnahme und Grätsche von vorn und hinten (ist schon da). Übrig: Der Torwart rollt den Ball nie, er wirft ihn; das müsste das Spiel selbst ändern (Vorschlag: weglassen) | S |
 | 6 | ✅ Oberschenkel-Annahme im Lauf: Der Standfuß rutscht nur noch halb so weit (2026-12-31) | S |
 | 7 | Plätze, Rest von 73: Umgebung und Mähmuster des eigenen Platzes wählbar (gebaut, ausgeschaltet, Entscheid offen; Kunstrasen und Platzname in der Vorschau ✅ 2026-12-31) | S |
 | 8 | Neun Ersatzspieler ab der 3. Liga (gebaut, ausgeschaltet, Entscheid offen) | S |
 | 8a | Trainingsbeteiligung (gebaut, ausgeschaltet, Entscheid offen) | S |
-| 9 | Nationalteam und Europapokal: kleine Reste | S |
+| 9 | Nationalteam: ✅ Unparteiischer aus einem dritten Land, Stolz in der Kabine (2026-12-31); übrig nur Feinheiten beim Europapokal (Töpfe, Prämien) | S |
 | 10 | ✅ Geräusch, wenn der Ball in den Fangzaun fliegt (2026-12-31) | S |
 | 11 | ✅ Wechsel im Liveticker zählen die Wechselfenster mit (2026-12-31) | S |
 

@@ -1218,7 +1218,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        ausgefahren, die Hand liegt an ihm. Hand höchstens 5 cm am Gegner: Rasenplatz 20 → 48 % der Zweikampf-Bilder, Großfeld 42 → 54 % und 36 → 51 %;
        größter Armsprung je Bild (95 %) 9–10 → 15–18°. Bei Abschirmen und Festhalten des Ballführenden bleibt es wie bisher.
        Verschiedene Stürze und Arten aufzustehen: schon da (2026-12-29 nachgesehen, `poses.js` fallPose, risePose): rücklings, zur Seite, vornüber, durch die Luft, je mit
-       Variation (abrollen oder Bauchrutscher, Armrudern), Aufstehen passend zur Lage. Offen: Grätsche von vorn und hinten unterscheiden (kleine Wirkung).
+       Variation (abrollen oder Bauchrutscher, Armrudern), Aufstehen passend zur Lage. Grätsche von vorn und hinten: nachgesehen 2026-12-31,
+       braucht nichts Eigenes – der Fuß geht je nach Lage links oder rechts an den Ball, und der Gefoulte fällt schon je nach Richtung.
     f. **Torwart:** Grundstellung mit Trippelschritten, Fallen, Hechten, Fußabwehr, Fausten, Abrollen, Abwurf und Abschlag je nach Typ.
        **Schritte in Bereitschaft (2026-12-28), eingeschaltet** (Nutzer-OK; Schalter `MOTION.keeper`, `stride.js` GUARD, Werkzeug: Arbeitsstand `torwartfuss.mjs`): Die
        Haltung in der Hocke überschrieb die Beine, er glitt über den Rasen. Jetzt steht er tief und breit und setzt mit kurzen, schnellen Schritten nach, ohne
