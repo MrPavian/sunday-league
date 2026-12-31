@@ -1088,7 +1088,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 66. **Eingespielte Spielidee** (L, Nutzerentscheid 2026-12-22; nach dem Taktik-Kern, Punkt 63): Was die Mannschaft über Wochen übt,
     sitzt; ein plötzlicher Wechsel der Spielweise bringt erst einmal Fehler. Heute verbessert das Training nur Spielerwerte
     (`career/teamtraining.js`), ein Stilwechsel kostet im Spiel nichts. Schalter aus, messen, Nutzerentscheid; Werte sind Spielwerte.
-    Gebaut 2026-12-31 (`src/sim/drilled.js` Schalter `DRILL`, `src/career/playidea.js`, `docs/TAKTIK-KERN-34-SPIELIDEE.md`), Entscheid offen.
+    Gebaut 2026-12-31 (`src/sim/drilled.js` Schalter `DRILL`, `src/career/playidea.js`, `docs/TAKTIK-KERN-34-SPIELIDEE.md`). Gemessen (1.200 Spiele): Eine ganz neue
+    Spielweise kostet am Anfang 0,28 ± 0,07 Tore je Spiel, 2 bis 4 von 100 Pässen kommen weniger an. Entscheid offen.
 67. **Vorbereitung mit Testspielen** (M, Nutzerentscheid 2026-12-22; gehört zu 66): im Sommer Spiele ohne Punkte, um eine Spielweise
     oder Jugendspieler auszuprobieren. Heute kommen Testspiele nur in Texten vor.
     Gebaut 2026-12-31 (`src/career/friendlies.js` Schalter `FRIENDLY`, ebenda Abschnitt 4), ✅ eingeschaltet (Nutzer-OK 2026-12-31).
@@ -1190,12 +1191,16 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        holt seine Bahn in 0,25 s ein. Der Schuss klingt 0,09 s später: Mehr als 45 ms zu früher Ton fällt auf ([ITU-R BT.1359-1](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf)).
        Zeiten, Weiten und Winkel: Spielwerte. Gemessen am gezeichneten Ball (Radius 20 cm; 52 flache Direktpässe, Rasenplatz / Großfeld): Fuß höchstens 5 cm am Ball 73 → 100 % / 53 → 97 %; der Schuh steckt dabei meist 6 bis 10 cm im Ball, weil die Beine mit dem echten Radius (11 cm) rechnen;
        größter Gelenksprung je Bild (Mitte) 59 → 40° / 67 → 41°. Beim nächsten Ballkontakt sitzt der Ball in 9 von 10 Fällen wie bisher, außer ein
-       Gegner geht sofort dazwischen. Offen: hohe Bälle über 0,7 m, Annahme mit der Sohle, Mitnahme, Hacke, Flugkopfball.
+       Gegner geht sofort dazwischen. Offen: Annahme mit der Sohle, Mitnahme.
        **Ballführen** 2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.lead`, `render/player/lead.js`; nur Darstellung, Spiel bitgleich): der häufigste Ballkontakt,
        470 bis 790 Berührungen je Spiel (gezählt). Bisher lief der Spieler neben dem Ball her, jetzt geht das Bein, das gerade nach vorn schwingt, zur
        Berührung mit der Spitze an den Ball; auf dem ruhenden Ball steht die Sohle. Zeiten, Weiten, Winkel: Spielwerte. Gemessen am gezeichneten Ball
        (Großfeld 126 / Rasenplatz 96 Berührungen): Fuß höchstens 5 cm am Ball 76 → 93 % / 72 → 82 %; größte Gelenkdrehung je Bild (95 %) 20 → 25°.
-       Offen: Liegt der Ball neben oder unter dem Körper, laufen die Beine weiter hindurch (rund 30 % der Berührungen stecken über 8 cm im Ball, wie bisher).
+       **Platz für die Beine** 2026-12-31 gebaut und eingeschaltet (Nutzer-OK; Schalter `MOTION.room`, `lead.js` ROOM; nur Darstellung): Nach einer Drehung liegt der Ball
+       hinter dem Spieler und rollt in der Simulation unter ihm durch. Gezeigt wird er neben den Beinen, von vorn kommend vor den Füßen. Bilder beim Führen, in denen ein
+       Bein über 8 cm im Ball steckt (Großfeld und Rasenplatz, je zwei Spielverläufe): 18 bis 21 → 7 bis 9 %, über 14 cm 9 bis 10 → 2 bis 4 %. Der Fuß trifft
+       den Ball so oft wie vorher (93 / 95 %). Der gezeigte Ball liegt dafür in 5 % der Bilder 24 bis 39 cm oder mehr neben dem echten. Werkzeuge: Arbeitsstand `balldurch.mjs`, `raumstreifen.mjs`.
+       Hohe Bälle über 0,7 m gezählt (2026-12-31, `hochball.mjs`, vier Spiele): 7 von 493 Abspielen und Schüssen – lohnt keine eigene Bewegung.
        Flugkopfball weggelassen (2026-12-29 gezählt, Arbeitsstand `kopfhoehe.mjs`): Von 24 Kopfbällen (Großfeld und Rasenplatz) war keiner tiefer als 1,2 m, er käme
        nur mit einer Änderung der Simulation vor. Die Hacke hat ihre Bewegung schon (`poses.js` heelPose).
     e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,
@@ -1276,7 +1281,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
           ✅ **Fangzäune** (Nutzer-OK 2026-12-30, Schalter `OUTFLY` in render/outfly.js, an): Nach dem Toraus fiel der Ball an der Linie herunter und kam am
           Zaun nie an. Der gezeigte Ball fliegt jetzt weiter, bleibt im Zaun hängen, fällt herunter und kommt außen am Tor vorbei zurück; höher als der
           Zaun: im Bogen darüber. Nur Darstellung, die Simulation bleibt bitgleich. Gemessen (je 6 Spiele): 6 (Großfeld) bis 20 (Sportplatz) Bälle je Spiel
-          gehen in den Zaun, fast keiner darüber. Offen: Klang des Zauns.
+          gehen in den Zaun, fast keiner darüber. Klang des Zauns 2026-12-31 gebaut und eingeschaltet (Nutzer-OK; `Sound.js` `FENCE_SOUND`: Stoß und
+       Rasseln je nach Tempo, an der Bande ein Klopfen).
           **An der Seitenlinie** eingeschaltet 2026-12-31 (Nutzer-OK, Schalter `OUTSIDE` in render/outfly.js): Beim Einwurf rollt oder fliegt der Ball
           bis zur Bande, zum Geländer oder zur Bank, prallt ab und kommt zum Einwerfer zurück; auf freier Wiese rollt er im hohen Gras aus. Gemessen:
           5 bis 11 Bälle je Spiel, fast alle flach; keine Sprünge, am Ende liegt er vor dem Einwerfer.
@@ -1403,8 +1409,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     zum Namen (Hafen → Werk, Ufer → Deich), im Pokal denselben wie in der Liga; am Vereinsheim steht sein Name. Ab der Oberliga keine Dorf-, Deich-
     und Schulplätze. Der eigene Platz und Testspiele bleiben, wie sie sind. Der Käfig nutzt die Maße des Hinterhofs, also keine neue Eichung.
     Zuordnung, Maße und Farben: Spielwerte. Je Seite ein Mesh mit Farben in den Ecken, Draw Calls nicht mehr als vorher.
-    Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. Offen: Kunstrasen (rollt anders, bräuchte eigene Ballwerte mit Quelle und Messung),
-    eigene Platznamen in der Vorschau, Platz des eigenen Vereins wählbar.
+    Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. **Kunstrasen** 2026-12-31 gebaut, **aus** (Schalter `ARTIFICIAL`,
+    `career/kunstrasen.js`; bleibt aus: 0,57 ± 0,14 Tore weniger je Spiel als auf Rasen, 204 Spielpaare, Ursache wird gesucht): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
+    Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt weiter und verspringt kaum, keine Pfützen. Offen:
+    Platz des eigenen Vereins wählbar. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
     Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.
     **Gibt es schon:** Ordner nur beim Fan in der Halle, Polizei nur nach der Lärmbeschwerde (`incidents.js`); Betreuerstab auf der Bank

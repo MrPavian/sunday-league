@@ -1,0 +1,5 @@
+const [repo, dir] = process.argv.slice(2), { createRequire } = await import('node:module'); const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+await Promise.all([['roh', 4261], ['huelle', 4262]].map(async ([n, port]) => { const p = await b.newPage({ viewport: { width: 800, height: 360 } }); await p.goto(`http://localhost:${port}/`); await p.waitForTimeout(5000);
+  console.log(n, await p.evaluate(() => { const f = {}; for (const e of document.querySelectorAll('body, body *')) { const s = getComputedStyle(e), k = s.fontFamily.slice(0, 26) + ' ' + s.fontSize; if (e === document.body || e.offsetParent) f[k] = (f[k] ?? 0) + 1; } return JSON.stringify({ compat: document.compatMode, body: getComputedStyle(document.body).fontFamily.slice(0, 40), bg: getComputedStyle(document.body).backgroundColor, rand: getComputedStyle(document.documentElement).padding, f }); })); await p.screenshot({ path: `${dir}/huelle_${n}.png` }); }));
+await b.close();

@@ -10,6 +10,36 @@ import { BALL_VISUAL_RADIUS } from '../BallModel.js';
 export const LEAD = { near: 0.6, from: 0.4, to: 0.88, rise: 0.35, hold: 0.05, late: 1.15, run: 0.6, sole: { still: 0.35, wait: 0.3, far: [0.12, 0.5], wide: 0.3, on: 0.2, off: 0.12 } };
 export const newLead = () => ({ side: 1, x: 0, z: 0, w: 0, sole: false, phase: 0, rate: 0, cool: 0, since: 9, at: NaN, hit: false, rest: 0 });
 
+// Platz für die Beine (Schalter MOTION.room): Die Simulation lässt den Ball unter dem Körper durchrollen, im Bild liefen die Beine durch ihn hindurch.
+// Gezeigt wird er deshalb vor oder neben den Beinen: Im Feld |x| < wide, −back < z < front (Figur, m) bleibt ein Ball, der von vorn kommt (z > ahead), vor den
+// Füßen, einer von hinten (nach einer Drehung) rollt seitlich vorbei – dabei bleibt es, bis er das Feld verlässt. rate – so schnell weicht er aus (m/s). Spielwerte.
+export const ROOM = { wide: 0.34, front: 0.45, back: 0.5, ahead: 0.2, rate: 3 };
+export const newRoom = () => ({ way: 0, x: 0, z: 0 }); // x, z = Versatz in der Welt; way: 2 vorn, ±1 Seite
+
+// Versatz in der Figur für einen Ball bei x, z → AWAY.
+const AWAY = { x: 0, z: 0 };
+export function roomAt(o, x, z) {
+  AWAY.x = AWAY.z = 0;
+  if (Math.abs(x) >= ROOM.wide || z >= ROOM.front || z <= -ROOM.back) return AWAY;
+  AWAY.way = o.way || (z > ROOM.ahead ? 2 : x < 0 ? -1 : 1);
+  if (AWAY.way === 2) AWAY.z = ROOM.front - z;
+  else AWAY.x = AWAY.way * ROOM.wide - x;
+  return AWAY;
+}
+
+// Ein Bild weiter. b = { x, z } Ball in der Figur, angle ihr Blick; null = niemand führt den Ball.
+export function stepRoom(o, b, angle, dt) {
+  let x = 0, z = 0;
+  if (b) {
+    const a = roomAt(o, b.x, b.z), c = Math.cos(angle), n = Math.sin(angle);
+    o.way = a.x || a.z ? a.way : 0;
+    (x = a.x * c + a.z * n), (z = a.z * c - a.x * n);
+  } else o.way = 0;
+  const d = Math.hypot(x - o.x, z - o.z), k = d > 1e-6 ? Math.min(1, (ROOM.rate * dt) / d) : 1;
+  (o.x += (x - o.x) * k), (o.z += (z - o.z) * k);
+  return o;
+}
+
 // Zeit bis zur nächsten Berührung (s): Sperrzeit vorbei und Ball nah genug (x, z, vx, vz relativ zum Spieler, in der Figur).
 export function nextTouch(cool, x, z, vx, vz) {
   const at = (t) => Math.hypot(x + vx * t, z + vz * t);
@@ -43,6 +73,7 @@ export function stepLead(R, b, dt) {
     R.at = at <= LEAD.to ? at : NaN;
     const t = R.at >= q ? (R.at - q) / k : 0;
     (R.x = b.x + b.vx * t), (R.z = b.z + b.vz * t);
+    if (b.room) roomAt(b.room, R.x, R.z), (R.x += AWAY.x), (R.z += AWAY.z);
     if (R.at <= q + 0.001) R.hit = true;
   }
   const want = !(R.at >= 0) ? 0 : R.hit ? 1 - smooth(R.at + LEAD.hold, 1, q) : smooth(R.at - LEAD.rise, R.at, q);

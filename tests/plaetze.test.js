@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRng } from '../src/core/rng.js';
 import { LEAGUES } from '../src/career/clubs.js';
 import { realClubs } from '../src/career/realleagues.js';
-import { GROUNDS, groundLook, GRASSES, MOWS, SCENES } from '../src/render/venues/looks.js';
+import { GROUNDS, groundLook, GRASSES, MOWS, placeText, SCENES } from '../src/render/venues/looks.js';
 import { venueById } from '../src/render/venues/index.js';
 
 const canvas = () => ({
@@ -58,6 +58,13 @@ describe('Plätze der Gegner', () => {
   });
 
   // Maße, Tore und Wände bleiben: Nichts von der neuen Umgebung steht auf dem Feld oder im Auslauf dahinter.
+  it('jede Lage hat einen Namen für die Vorschau, der eigene Platz keinen', () => {
+    const names = [...new Set(Object.values(SCENES).flat())].map((scene) => placeText({ scene }));
+    expect(names.filter((n) => n.includes('undefined'))).toEqual([]);
+    expect(new Set(names).size).toBe(names.length);
+    expect(placeText(null)).toBe('');
+  });
+
   it('die Umgebung lässt das Spielfeld frei', () => {
     const small = Object.entries(SCENES).filter(([v]) => v !== 'grossfeld'); // gleiche Bauweise wie der Sportplatz, nur größer
     for (const [venue, scenes] of small)

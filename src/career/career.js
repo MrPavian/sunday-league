@@ -103,6 +103,7 @@ import { ensureU19, u19Growth, u19Matchday, u19SeasonEnd } from './u19.js';
 import { rankTable } from '../core/standings.js';
 import { careerAchievements, matchAchievements, seasonAchievements } from './achievements.js';
 import { matchRecords } from './records.js';
+import { turfOf } from './kunstrasen.js';
 
 export const SAVE_VERSION = 1;
 export const POOL_SEED = 1921;
@@ -1398,7 +1399,7 @@ export function nextPitch(career) {
   const home = clubById(career, f.home);
   const league = leagueOf(career);
   const base = PITCHES[home.venue];
-  return applyWeather(applyPlatz({ ...base, format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather, heatedHome(career, home));
+  return applyWeather(applyPlatz({ ...turfOf(career, home, base), format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather, heatedHome(career, home));
 }
 
 export function prepareMatch(career, fixture, { human = false, duration } = {}) {
@@ -1409,7 +1410,7 @@ export function prepareMatch(career, fixture, { human = false, duration } = {}) 
   const league = leagueOf(career);
   const base = PITCHES[home.venue];
   // Das Wetter der Woche gilt auf allen Plätzen der Liga.
-  const pitch = applyWeather(applyPlatz({ ...base, format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather, heatedHome(career, home));
+  const pitch = applyWeather(applyPlatz({ ...turfOf(career, home, base), format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather, heatedHome(career, home));
   const avail = (c) => (c.human ? career.week.availability : aiAvailability(c, rng));
   const kits = resolveKits(home, away);
   const teamHome = teamForMatch(career, kits.home, pitch.format, avail(home), rng);

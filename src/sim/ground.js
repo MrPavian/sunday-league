@@ -71,7 +71,7 @@ export function puddleLayout(venueId, weatherId, pitch, count) {
 // Boden). Ein Gewitter mitten im Spiel macht den Boden nass, aber in der kurzen Zeit bilden sich keine Pfützen.
 const PUDDLE_MEMO = new WeakMap();
 export function gamePuddles(pitch) {
-  if (!TURF.on || !pitch || pitch.visual !== 'rain' || !(pitch.surface?.wet || pitch.surface?.deep)) return [];
+  if (!TURF.on || !pitch || pitch.visual !== 'rain' || pitch.surface?.id === 'artificial' || !(pitch.surface?.wet || pitch.surface?.deep)) return [];
   let p = PUDDLE_MEMO.get(pitch);
   if (!p) {
     p = puddleLayout(pitch.id, 'rain', pitch, PUDDLE_COUNT[pitch.id] ?? 0);

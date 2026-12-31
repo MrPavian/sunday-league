@@ -30,6 +30,8 @@ import { euro } from '../ui/clubhouse/shared.js';
 import { coachLevel } from '../ui/prefs.js';
 import { runFixtures, warmWorkers } from '../career/bgsim.js';
 import { groundLook } from '../render/venues/looks.js';
+import { turfOf } from '../career/kunstrasen.js';
+import { PITCHES } from '../sim/pitch.js';
 import { playSample } from '../intel/sample.js';
 import { finishAll as finishNat, nextOwnMatch, prepareNatMatch, quickOwnMatch, recordNatMatch, stepLabel, tournamentName } from '../career/nationalteams.js';
 
@@ -82,7 +84,7 @@ export function createMatchflow(ctx) {
     setMode('club');
     endScreen.hide();
     // Im Hintergrund kickt irgendwer auf dem eigenen Platz.
-    loadVenue(humanClub(ctx.career).venue, venueExtras(ctx.career));
+    loadVenue(humanClub(ctx.career).venue, venueExtras(ctx.career), null, turfOf(ctx.career, humanClub(ctx.career), PITCHES[humanClub(ctx.career).venue]).surface.id);
     startMatch(false);
     ctx.clubhouse.show(ctx.career, { results });
     warmWorkers(ctx.career); // Hintergrundspiele: Worker schon jetzt hochfahren (bgsim.js)
@@ -121,7 +123,7 @@ export function createMatchflow(ctx) {
     const prepared = prepareMatch(ctx.career, fixture, { human: handsOn(), duration: testDuration });
     ctx.careerMatch = { prepared, fixture };
     const host = clubById(ctx.career, fixture.home);
-    loadVenue(host.venue, host.human ? homeExtras() : null, groundLook(host, host.venue, ctx.career.level));
+    loadVenue(host.venue, host.human ? homeExtras() : null, groundLook(host, host.venue, ctx.career.level), prepared.match.pitch.surface.id);
     ctx.clubhouse.hide();
     setMode('play');
     showMatch(prepared.match);
@@ -150,7 +152,7 @@ export function createMatchflow(ctx) {
   function playFriendly(n) {
     const prepared = prepareFriendly(ctx.career, n, { human: handsOn(), duration: testDuration });
     ctx.careerMatch = { prepared, friendly: true };
-    loadVenue(prepared.pitch.id, homeExtras(false), groundLook(prepared.home, prepared.pitch.id, ctx.career.level));
+    loadVenue(prepared.pitch.id, homeExtras(false), groundLook(prepared.home, prepared.pitch.id, ctx.career.level), prepared.pitch.surface.id);
     ctx.clubhouse.hide();
     setMode('play');
     showMatch(prepared.match);
@@ -302,7 +304,7 @@ export function createMatchflow(ctx) {
     startRelegation(ctx.career);
     const prepared = prepareRelegationMatch(ctx.career, { human: handsOn(), duration: testDuration });
     ctx.careerMatch = { prepared, relegation: true };
-    loadVenue(prepared.pitch.id, null, groundLook(prepared.home, prepared.pitch.id, ctx.career.level));
+    loadVenue(prepared.pitch.id, null, groundLook(prepared.home, prepared.pitch.id, ctx.career.level), prepared.pitch.surface.id);
     ctx.clubhouse.hide();
     setMode('play');
     showMatch(prepared.match);

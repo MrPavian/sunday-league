@@ -13,10 +13,12 @@ import { phone } from '../world.js';
 import { adviceMode, homeView, wallView } from '../prefs.js';
 import { adviceTaken, evidenceText, findingText, followText, followUp, hurtsText, opponentHint, weekAdvice } from '../../intel/advice.js';
 import { crestExtras, crestOf, crestSVG } from '../crest.js';
+import { groundLook, placeText } from '../../render/venues/looks.js';
 import { relegationNeeded, relegationOf } from '../../career/relegation.js';
 import { LEAGUES, MAX_LEVEL, maxLevel } from '../../career/clubs.js';
 import { blockText, championWaives, licenseNeeds, promotionBlock } from '../../career/license.js';
 import { firedState, offerClubs } from '../../career/pressure.js';
+import { turfOf } from '../../career/kunstrasen.js';
 import { startCash, summerMove, summerOffers } from '../../career/clubchange.js';
 import { NAT, nationName, natRunning, nextOwnMatch, reachLabel, recentNat, stepLabel, tournamentName } from '../../career/nationalteams.js';
 import { candidates, coachSquad, natCoachGoal, natCoachLine } from '../../career/natcoach.js';
@@ -167,7 +169,7 @@ export const homeScreens = {
     const home = f.home === club.id;
     const opp = clubById(c, home ? f.away : f.home);
     const [hc, ac] = home ? [club, opp] : [opp, club];
-    const venue = PITCHES[clubById(c, f.home).venue];
+    const venue = turfOf(c, clubById(c, f.home), PITCHES[clubById(c, f.home).venue]);
     const w = c.week;
     const avail = Object.values(c.week.availability);
     const count = (s) => avail.filter((a) => a === s).length;
@@ -211,7 +213,7 @@ export const homeScreens = {
           <span>${crestSVG(crestOf(ac), { size: 44, short: ac.short, ...(ac.human ? crestExtras(c) : {}), label: ac.name })}<b>${ac.short}</b></span>
         </div>
         <p class="t-body hub-opp">${home ? tr('Heimspiel', 'Home') : tr('Auswärts', 'Away')} ${tr('gegen', 'against')} <b>${opp.name}</b>${isRival(c, opp.id) ? ` <b class="rival-tag" data-testid="rival-tag">${rivalLabel(rivalPoints(c, opp.id))}</b>` : ''}</p>
-        <p class="t-2">${venue.name} · ${venue.surface.name} · ${venue.format} ${tr('gegen', 'v')} ${venue.format}</p>
+        <p class="t-2" data-testid="ground-line">${placeText(groundLook(hc, hc.venue, c.level)) || venue.name} · ${venue.surface.name} · ${venue.format} ${tr('gegen', 'v')} ${venue.format}</p>
         <p class="t-2 kit-line">${kitLine(hc, ac, home)}</p>
         <p class="t-2 weather">${w.weather ? sign(WEATHER_SIGN[w.weather.id]) : ''}${weatherLine(c.week?.weather)}</p>
         ${refereeLine(c) ? `<p class="t-2 ref-line" data-testid="ref-line">${sign('whistle')}${refereeLine(c)}</p>` : ''}

@@ -51,7 +51,11 @@ export class BallView {
     this.carryW = 0;
     this.at = null;
     this.rest = null; // liegt noch am Fuß (rest)
-    this.out = createOutFly((x, y, z) => effects.ballImpact(x, y, z, 4, 1)); // nach dem Toraus weiter in den Fangzaun
+    this.struck = null; // Einschlag im Zaun oder an der Bande in diesem Schritt { x, z, v, flank } (Klang, main.js)
+    this.out = createOutFly((x, y, z, v, flank) => {
+      effects.ballImpact(x, y, z, 4, 1);
+      this.struck = { x, z, v, flank };
+    }); // nach dem Toraus weiter in den Fangzaun
     this.vel = { x: 0, y: 0, z: 0 }; // Ball der Simulation im letzten Schritt
 
     // Schweif: wenige Punkte hinter dem Ball, vorne 3 Pixel, hinten 1 – in Ballfarbe, halbtransparent.
@@ -91,6 +95,7 @@ export class BallView {
     const b = match.ball;
     const speed = Math.hypot(b.vel.x, b.vel.y, b.vel.z);
     const fx = this.effects;
+    this.struck = null;
     this.out.step(match);
     for (const e of match.events) {
       if (e.type === 'out') this.out.start(match, this.vel);
@@ -215,6 +220,7 @@ export class BallView {
     let bx = b.pos.x + o.x * w;
     let bz = b.pos.z + o.z * w;
     let by = b.pos.y + o.y * w;
+    if (this.aside) this.at ? (this.aside.x = this.aside.z = 0) : ((bx += this.aside.x), (bz += this.aside.z)); // Platz für die Beine (player/lead.js)
     const c = this.carry;
     this.carryW += ((c.on ? 1 : 0) - this.carryW) * Math.min(1, dt * (c.on ? 40 : 14));
     if (this.carryW > 0.002) {

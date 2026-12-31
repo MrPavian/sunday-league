@@ -141,7 +141,9 @@ export const subsLeft = (m, team) => rule(m).limit - (m.subsUsed?.[team] ?? 0);
 // Wechselgelegenheiten: In der Halbzeit zählt es nicht (Regel 3).
 export const windowsLeft = (m, team) => (rule(m).windows ?? Infinity) - (m.subWindows?.[team] ?? 0);
 const atHalftime = (m) => m.phase === 'halftime';
-export const canSubNow = (m, team) => subsLeft(m, team) > 0 && (atHalftime(m) || windowsLeft(m, team) > 0);
+// Kostet ein Wechsel jetzt keine Gelegenheit? In der Halbzeit nie, im Liveticker auch nicht in derselben Spielminute wie der letzte (subNow).
+export const windowFree = (m, team) => atHalftime(m) || m.time - (m.subWindowAt?.[team] ?? -Infinity) < m.duration / 90;
+export const canSubNow = (m, team) => subsLeft(m, team) > 0 && (windowFree(m, team) || windowsLeft(m, team) > 0);
 // Geplante Wechsel (mehrere auf einmal, eine Unterbrechung): Liste von { outId, inId }; alte Spielstände hatten ein Paar.
 export const plannedSubs = (m, team) => {
   const p = m.subPlan?.[team];
@@ -242,6 +244,12 @@ function processTeam(m, team) {
     const incoming = bestForRole(fresh, tired.role); // Position vor Frische, sonst kleinster Abzug
     substitute(m, tired, incoming);
   }
+}
+
+// Wechsel sofort, ohne Unterbrechung (Liveticker, touchline.js): Er zählt trotzdem als Gelegenheit, mehrere in einer Spielminute als eine.
+export function subNow(m, out, incoming, opts) {
+  if (!windowFree(m, out.team) && Number.isFinite(rule(m).windows ?? Infinity)) ((m.subWindows ??= [0, 0])[out.team]++, ((m.subWindowAt ??= [-Infinity, -Infinity])[out.team] = m.time));
+  substitute(m, out, incoming, opts);
 }
 
 export function substitute(m, out, incoming, { forced = false } = {}) {

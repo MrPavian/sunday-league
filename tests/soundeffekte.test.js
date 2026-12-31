@@ -64,3 +64,24 @@ describe('Soundeffekte', () => {
     expect(board).toBe(0);
   }, 240000);
 });
+
+describe('Ball im Fangzaun', () => {
+  it('rasselt je nach Tempo, an der Bande klopft es, ohne Einschlag ist es still', () => {
+    const { s } = counting(), noise = [];
+    let board = 0;
+    s.fence = Sound.prototype.fence;
+    s.ctx = { currentTime: 0 };
+    s.noise = (...a) => noise.push(a[4]);
+    s.board = () => board++;
+    s.ear = { x: 0, z: 0, half: 14 };
+    s.fence(null);
+    s.fence({ x: 30, z: 2, v: 1, flank: false }); // kullert nur dagegen
+    expect([noise.length, board]).toEqual([0, 0]);
+    s.fence({ x: 30, z: 2, v: 20, flank: false });
+    const loud = Math.max(...noise.splice(0));
+    s.fence({ x: 30, z: 2, v: 6, flank: false });
+    expect(loud).toBeGreaterThan(Math.max(...noise) * 2);
+    s.fence({ x: 3, z: 12, v: 8, flank: true });
+    expect(board).toBe(1);
+  });
+});

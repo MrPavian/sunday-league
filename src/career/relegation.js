@@ -21,6 +21,7 @@ import { applyReferee, recordReferee } from './referees.js';
 import { isReal, zones } from './realleagues.js';
 import { addRivalry, PLAYOFF } from './rivals.js';
 import { leagueTitle } from './verband.js';
+import { turfOf } from './kunstrasen.js';
 
 const RELEGATION_ID = 'relegation';
 
@@ -101,7 +102,7 @@ export function nextRelegationPitch(career) {
   const r = relegationOf(career);
   if (!r || r.done) return null;
   const { base, format } = legVenue(r, legHome(career, r));
-  return applyWeather({ ...base, format, referee: true }, career.week?.weather);
+  return applyWeather({ ...turfOf(career, legHome(career, r), base), format, referee: true }, career.week?.weather);
 }
 
 // Spielwoche der Relegation: Nach dem letzten Spieltag gibt es sonst keine Woche – Aufstellung und Taktik ließen sich nicht
@@ -138,7 +139,7 @@ export function prepareRelegationMatch(career, { human = false, duration } = {})
   const away = homeIsMe ? r.opponent : me;
   const rng = createRng((career.seed * 613 + career.season * 97 + r.leg * 7) >>> 0);
   const { base, format, higher } = legVenue(r, home);
-  const pitch = applyWeather({ ...base, format, referee: true }, career.week?.weather);
+  const pitch = applyWeather({ ...turfOf(career, home, base), format, referee: true }, career.week?.weather);
   const avail = (club) => (club.human ? career.week?.availability ?? Object.fromEntries(club.squad.map((i) => [i, 'yes'])) : Object.fromEntries(club.squad.map((i) => [i, rng.chance(0.1) ? 'no' : 'yes'])));
   const kits = resolveKits(home, away);
   const teamHome = teamForMatch(career, kits.home, format, avail(home), rng);

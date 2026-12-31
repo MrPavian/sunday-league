@@ -4,7 +4,7 @@
 import { tr } from '../core/i18n.js';
 import { matchMinutes, minute90 } from './minute.js';
 import { enableManager, MENTALITIES, setMentality, shout } from './coach.js';
-import { canSubNow, hurtPool, substitute, usableBench } from './squad.js';
+import { canSubNow, hurtPool, subNow, usableBench } from './squad.js';
 import { bestForRole } from './position.js';
 import { applySimple } from './commands.js';
 import { ruleLine } from './subtalk.js';
@@ -172,7 +172,7 @@ function yellowDecision(tl, p) {
   const opts = [{ label: tr('Weiterspielen wie bisher', 'Carry on as before'), line: tr(`${surname(p)} winkt ab. Er weiß, was er tut – hoffentlich.`, `${surname(p)} waves it off. He knows what he is doing – hopefully.`) }];
   opts.push({ label: tr('Drinlassen, aber vorsichtig', 'Keep him on, but careful'), line: tr(`Der Trainer zu ${surname(p)}: „Keine Grätsche mehr!“`, `The manager to ${surname(p)}: "No more slide tackles!"`), apply: () => (p.cautious = true) });
   const inP = canSubNow(m, team) ? benchAdvice(m, team, p)[0]?.player ?? usableBench(m, team)[0] : null;
-  if (inP) opts.push({ label: tr(`Runter nehmen – ${surname(inP)} kommt`, `Take him off – ${surname(inP)} comes on`), line: tr(`${surname(p)} muss runter, bevor Gelb-Rot kommt. ${surname(inP)} ist drin.`, `${surname(p)} comes off before a second yellow. ${surname(inP)} is on.`), apply: (mm) => mm.players.includes(p) && usableBench(mm, team).includes(inP) && canSubNow(mm, team) && substitute(mm, p, inP) });
+  if (inP) opts.push({ label: tr(`Runter nehmen – ${surname(inP)} kommt`, `Take him off – ${surname(inP)} comes on`), line: tr(`${surname(p)} muss runter, bevor Gelb-Rot kommt. ${surname(inP)} ist drin.`, `${surname(p)} comes off before a second yellow. ${surname(inP)} is on.`), apply: (mm) => mm.players.includes(p) && usableBench(mm, team).includes(inP) && canSubNow(mm, team) && subNow(mm, p, inP) });
   return {
     id: `yellow:${p.id}`,
     question: vary(tl, 'gelb', [tr(`Gelb für ${surname(p)}. Gelb-Rot droht – was machst du?`, `Yellow for ${surname(p)}. A second yellow is looming – what do you do?`), tr(`${surname(p)} ist verwarnt. Noch ein Foul, und wir sind einer weniger.`, `${surname(p)} is on a booking. One more foul and we are a man down.`)]),
@@ -196,7 +196,7 @@ function hurtDecision(tl, p) {
     options: list.map((a, i) => ({
       label: `${a.player.name}${i === 0 ? tr(' (Tipp)', ' (tip)') : ''} · ${pct(a.player)}${a.reasons.length ? ` · ${a.reasons.join(', ')}` : ''}`,
       line: tr(`${surname(p)} humpelt vom Platz, ${a.player.name} kommt für ihn.`, `${surname(p)} limps off, ${a.player.name} replaces him.`),
-      apply: (mm) => substitute(mm, p, a.player, { forced: true }),
+      apply: (mm) => subNow(mm, p, a.player, { forced: true }),
     })),
   };
 }
@@ -322,7 +322,7 @@ function subDecision(tl) {
         label: b === best?.player ? tr(`${b.name} bringen (Tipp)`, `Bring on ${b.name} (tip)`) : tr(`${b.name} bringen`, `Bring on ${b.name}`),
         line: tr(`Wechsel: ${b.name} kommt für ${surname(tired)}.`, `Substitution: ${b.name} replaces ${surname(tired)}.`),
         apply: (mm) => {
-          if (mm.players.includes(tired) && usableBench(mm, team).includes(b) && canSubNow(mm, team)) substitute(mm, tired, b);
+          if (mm.players.includes(tired) && usableBench(mm, team).includes(b) && canSubNow(mm, team)) subNow(mm, tired, b);
         },
       })),
     ],
@@ -368,7 +368,7 @@ function manualInDecision(tl, out) {
         label: `${a.player.name}${i === 0 ? tr(' (Tipp)', ' (tip)') : ''} · ${pct(a.player)}${a.reasons.length ? ` · ${a.reasons.join(', ')}` : ''}`,
         line: tr(`Wechsel: ${a.player.name} kommt für ${surname(out)}.`, `Substitution: ${a.player.name} replaces ${surname(out)}.`),
         apply: (mm) => {
-          if (mm.players.includes(out) && usableBench(mm, team).includes(a.player) && canSubNow(mm, team)) substitute(mm, out, a.player);
+          if (mm.players.includes(out) && usableBench(mm, team).includes(a.player) && canSubNow(mm, team)) subNow(mm, out, a.player);
         },
       })),
       { label: tr('Zurück', 'Back'), line: null, apply: () => manualSubDecision(tl) },

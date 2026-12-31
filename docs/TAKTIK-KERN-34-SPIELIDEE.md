@@ -39,7 +39,22 @@ kommen höchstens einen Prozentpunkt seltener an. Man merkt nichts, obwohl die T
 | 2 | 58 % | 64 % | −0,57 ± 0,41 / −0,65 ± 0,38 |
 
 Gewählt ist 1: Man merkt den Wechsel in den ersten Wochen, aber er entscheidet kein Spiel allein. Eine Quelle für die Stärke gibt es nicht, der Wert
-bleibt ein Spielwert. Bestätigung mit 1.200 Spielen: läuft.
+bleibt ein Spielwert.
+
+**Bestätigung** (`err` 1, eine Mannschaft zu 30 % eingespielt, je Zeile 200 Spiele):
+
+| Platz, Spielweise | Tordifferenz | Schüsse | Pässe an | Tore je Spiel vorher → nachher |
+|---|---|---|---|---|
+| Park, Kurzpass | −0,27 ± 0,14 | −0,7 | 67 → 65 % | 2,20 → 2,08 |
+| Park, Hohes Pressing | +0,09 ± 0,17 | −1,0 | 60 → 57 % | 2,68 → 2,31 |
+| Rasenplatz, Kurzpass | −0,18 ± 0,17 | −1,3 | 64 → 61 % | 3,46 → 3,35 |
+| Rasenplatz, Hohes Pressing | −0,53 ± 0,18 | −2,0 | 63 → 59 % | 4,13 → 4,07 |
+| Großfeld, Kurzpass | −0,12 ± 0,13 | −0,6 | 70 → 68 % | 2,03 → 1,84 |
+| Großfeld, Hohes Pressing | −0,68 ± 0,19 | −1,3 | 67 → 63 % | 3,53 → 3,49 |
+| **alle 1.200** | **−0,28 ± 0,07** | | **2 bis 4 Punkte weniger** | |
+
+Die ungewohnte Mannschaft gewinnt noch 31 %, spielt 26 % unentschieden und verliert 43 %. Das gilt für die erste Woche, danach wird es mit jeder
+Trainingswoche weniger. Hohes Pressing leidet auf den größeren Plätzen am meisten.
 
 ## 4. Testspiele vor der Saison (ROADMAP 67, Schalter `FRIENDLY` in `src/career/friendlies.js`, an seit dem 2026-12-31, Nutzer-OK)
 

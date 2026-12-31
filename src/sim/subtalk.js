@@ -3,7 +3,7 @@
 // Vorschlag kommt, der nicht geht.
 import { tr } from '../core/i18n.js';
 import { benchAdvice, outAdvice } from './subadvice.js';
-import { canSubNow, plannedSubs, subsLeft, usableBench, windowsLeft } from './squad.js';
+import { canSubNow, plannedSubs, subsLeft, usableBench, windowFree, windowsLeft } from './squad.js';
 
 const surname = (p) => p?.name.split(' ').slice(-1)[0] ?? '';
 
@@ -40,7 +40,7 @@ function contextLine(m, team, f) {
 export function ruleLine(m, team) {
   const left = subsLeft(m, team);
   if (!Number.isFinite(left)) return tr('Wechsel frei – raus ist raus.', 'Rolling subs – once off, stays off.');
-  const win = windowsLeft(m, team);
+  const win = windowsLeft(m, team) + (windowFree(m, team) ? 1 : 0); // dieser Wechsel kostet eine Gelegenheit oder keine
   const after = left - 1;
   const w = Number.isFinite(win) ? tr(` und ${Math.max(0, win - 1)} Gelegenheit${win - 1 === 1 ? '' : 'en'}`, ` and ${Math.max(0, win - 1)} window${win - 1 === 1 ? '' : 's'}`) : '';
   return after > 0 ? tr(`Danach noch ${after} Wechsel${w} – raus ist raus.`, `${after} change${after === 1 ? '' : 's'}${w} left after this – once off, stays off.`) : tr('Das wäre unser letzter Wechsel.', 'That would be our last change.');

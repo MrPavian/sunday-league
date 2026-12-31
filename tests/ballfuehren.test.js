@@ -5,7 +5,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { BALL_VISUAL_RADIUS } from '../src/render/BallModel.js';
 import { MOTION } from '../src/render/player/motion.js';
-import { LEAD, leadFoot, newLead, nextTouch, stepLead } from '../src/render/player/lead.js';
+import { LEAD, leadFoot, newLead, newRoom, nextTouch, ROOM, roomAt, stepLead, stepRoom } from '../src/render/player/lead.js';
 
 const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 256 : k === 'data' ? new Uint8ClampedArray(4 * 256 * 256) : el()), apply: () => el(), set: () => true });
 globalThis.document ??= { createElement: () => el(), createElementNS: () => el(), documentElement: {}, addEventListener() {} };
@@ -102,5 +102,39 @@ describe('Ballführen', () => {
   it('öfter als ohne Schalter, und die Simulation bleibt gleich', () => {
     expect(run(false).log).toEqual(run(true).log);
     expect(run(true).share).toBeGreaterThan(run(false).share + 0.1);
+  });
+});
+
+describe('Platz für die Beine', () => {
+  // Der Ball rollt mit v m/s an der Figur entlang (Blick angle); gezeigte Lage in der Figur je Bild.
+  const roll = (x, z0, v, angle = 0) => {
+    const o = newRoom(), path = [];
+    for (let i = 0, z = z0; i < 90; i++, z += v * DT) {
+      stepRoom(o, { x, z }, angle, DT);
+      const c = Math.cos(angle), n = Math.sin(angle);
+      path.push({ x: x + o.x * c - o.z * n, z: z + o.x * n + o.z * c });
+    }
+    return path;
+  };
+  const inLegs = (p) => Math.abs(p.x) < ROOM.wide - 0.02 && p.z > -0.25 && p.z < 0.3;
+
+  it('von hinten rollt er neben den Beinen vorbei, von vorn bleibt er vor den Füßen', () => {
+    for (const angle of [0, 1.2, -2.8]) {
+      const behind = roll(0.05, -0.6, 1, angle), ahead = roll(0.05, 0.9, -0.6, angle).slice(0, 80);
+      expect(behind.filter(inLegs)).toEqual([]);
+      expect(Math.max(...behind.map((p) => p.x))).toBeCloseTo(ROOM.wide, 2);
+      expect(ahead.filter(inLegs)).toEqual([]);
+      expect(Math.min(...ahead.map((p) => p.z))).toBeGreaterThan(ROOM.front - 0.03);
+    }
+  });
+
+  it('springt nicht: höchstens das Tempo zum Ausweichen dazu, danach zurück auf den echten Ball', () => {
+    const p = roll(-0.1, -0.6, 1.2);
+    for (let i = 1; i < p.length; i++) expect(Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z)).toBeLessThan((ROOM.rate + 1.2) * DT + 1e-6);
+    expect(p.at(-1).x).toBeCloseTo(-0.1, 5);
+    const o = Object.assign(newRoom(), { x: 0.3, z: 0.1, way: 1 });
+    for (let i = 0; i < 20; i++) stepRoom(o, null, 0, DT); // niemand führt ihn mehr
+    expect([o.way, o.x, o.z]).toEqual([0, 0, 0]);
+    expect(roomAt(newRoom(), 0.5, 0)).toMatchObject({ x: 0, z: 0 });
   });
 });
