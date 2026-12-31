@@ -40,6 +40,8 @@ Futsal ist die am besten untersuchte kleine Form (5 gegen 5, Halle). Für Bolzpl
 Jeder Teil bekommt einen Schalter, zuerst aus, und wird einzeln gemessen. Die Verteilung der Ergebnisse (Tabelle oben) soll bleiben, wie sie ist.
 
 1. **Weglassen:** Flügelspiel im Hinterhof und in der Halle nicht anbieten. KI-Trainer und alte Spielstände mit Flügelspiel spielen dort Ausgewogen.
+   Gebaut, ausgeschaltet (`tactics.js` `STYLE_SITES`, `tests/taktikplatz.test.js`): Auf der Taktiktafel ist Flügelspiel dann gesperrt und erklärt, die
+   eigene Einstellung bleibt für die anderen Plätze erhalten.
 2. **Nachstellen:** Kurzpass auf dem Rasenplatz abschwächen; Mauern und Offensiv auf dem Sportplatz angleichen; Flügelspiel auf Asche stärken.
 3. **Neu, nur auf kleinen Plätzen** (höchstens 5 gegen 5), als Trainerbefehl oder Vorgabe:
    - *Torwart mit nach vorn* bei Rückstand (heute erst ganz am Ende des Spiels, `LATE.gkUp`)
