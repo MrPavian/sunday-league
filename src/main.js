@@ -710,7 +710,7 @@ function frame(now) {
     hud.handleEvents(m);
     view.handleEvents(m);
     crowd?.handleEvents(m);
-    if (mode === 'play') sound.handle(m, { x: rig.target.x, z: rig.target.z, half: rig.camera.right });
+    if (mode === 'play') sound.handle(m, { x: rig.target.x, z: rig.target.z, half: rig.camera.right }), sound.fence(view.ballView.struck);
     if (mode === 'play') cameraPlan.feed(m);
     const call = mode === 'play' ? calls.feed(m) : null;
     if (call) sound.call(call), MOTION.talk && view.talk.say(call);

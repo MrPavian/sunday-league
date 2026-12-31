@@ -18,10 +18,10 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
 |---|---|---|
 | 5 | Bewegungen, Rest von 74: hohe Bälle, Mitnahme mit der Sohle, Hacke, Flugkopfball, Grätsche von vorn und hinten, Rollen | M |
 | 6 | Oberschenkel-Annahme im Lauf: Der Standfuß rutscht noch (34 cm) | S |
-| 7 | Plätze, Rest von 73: Kunstrasen mit belegten Ballwerten, Platzname in der Vorschau, Platz des eigenen Vereins wählbar | S |
+| 7 | Plätze, Rest von 73: Kunstrasen mit belegten Ballwerten, Platz des eigenen Vereins wählbar (Platzname in der Vorschau ✅ 2026-12-31) | S |
 | 8 | Neun Ersatzspieler in der 1. und 2. Liga | S |
 | 9 | Nationalteam und Europapokal: kleine Reste | S |
-| 10 | Geräusch, wenn der Ball in den Fangzaun fliegt | S |
+| 10 | ✅ Geräusch, wenn der Ball in den Fangzaun fliegt (2026-12-31) | S |
 | 11 | ✅ Wechsel im Liveticker zählen die Wechselfenster mit (2026-12-31) | S |
 
 ## 3. Fällt weg (Vorschlag)

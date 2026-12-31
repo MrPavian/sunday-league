@@ -8,6 +8,8 @@ const STORAGE_KEY = 'sunday-league:muted';
 const VOLUME_KEY = 'sunday-league:volume';
 const LEVELS_KEY = 'sunday-league:levels'; // getrennte Regler (Barrierefreiheit, ROADMAP 58): Effekte, Musik, Stadionsprecher
 export const LEVEL_KINDS = ['fx', 'music', 'speech'];
+// Klang des Ballfangzauns (Schalter): full m/s = volle Lautstärke, unter dem Anteil least hört man nichts. Spielwerte.
+export const FENCE_SOUND = { on: true, full: 18, least: 0.12 };
 
 import { crowdMood, nearMiss } from '../render/mood.js';
 import { MOTION } from '../render/player/motion.js';
@@ -283,6 +285,19 @@ export class Sound {
     this.tone('sine', 520, 510, 0.7, 0.3, d);
     this.tone('sine', 1370, 1360, 0.5, 0.15, d);
     this.tone('triangle', 2210, 2200, 0.3, 0.06, d);
+  }
+
+  // Ball im Ballfangzaun (render/outfly.js): dumpfer Stoß, dann rasselt das Gitter nach. An der Seite trifft er Bande, Bank oder Stufe. Je schneller, desto lauter.
+  fence(hit) {
+    if (!FENCE_SOUND.on || !hit || !this.ctx || this.silent()) return;
+    const k = Math.min(1, hit.v / FENCE_SOUND.full), at = { x: hit.x, z: hit.z };
+    if (k < FENCE_SOUND.least) return;
+    const pan = PLACE.on ? placeSound(at, this.ear) : (at.x - this.ear.x) / 14;
+    if (hit.flank) return this.board(pan);
+    const d = this.out(pan), t = this.ctx.currentTime;
+    this.tone('sine', 120, 70, 0.12, 0.3 * k, d);
+    for (let i = 0; i < 6; i++) this.noise('bandpass', 2600 + Math.random() * 1800, 6, 0.05 + 0.03 * Math.random(), 0.3 * k * 0.7 ** i, d, t + i * (0.035 + 0.02 * Math.random()));
+    this.tone('triangle', 1850, 1800, 0.35, 0.03 * k, d);
   }
 
   save(pan = 0) {

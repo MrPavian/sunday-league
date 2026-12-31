@@ -1277,7 +1277,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
           ✅ **Fangzäune** (Nutzer-OK 2026-12-30, Schalter `OUTFLY` in render/outfly.js, an): Nach dem Toraus fiel der Ball an der Linie herunter und kam am
           Zaun nie an. Der gezeigte Ball fliegt jetzt weiter, bleibt im Zaun hängen, fällt herunter und kommt außen am Tor vorbei zurück; höher als der
           Zaun: im Bogen darüber. Nur Darstellung, die Simulation bleibt bitgleich. Gemessen (je 6 Spiele): 6 (Großfeld) bis 20 (Sportplatz) Bälle je Spiel
-          gehen in den Zaun, fast keiner darüber. Offen: Klang des Zauns.
+          gehen in den Zaun, fast keiner darüber. Klang des Zauns 2026-12-31 gebaut (`Sound.js` `FENCE_SOUND`: Stoß und
+       Rasseln je nach Tempo, an der Bande ein Klopfen).
           **An der Seitenlinie** eingeschaltet 2026-12-31 (Nutzer-OK, Schalter `OUTSIDE` in render/outfly.js): Beim Einwurf rollt oder fliegt der Ball
           bis zur Bande, zum Geländer oder zur Bank, prallt ab und kommt zum Einwerfer zurück; auf freier Wiese rollt er im hohen Gras aus. Gemessen:
           5 bis 11 Bälle je Spiel, fast alle flach; keine Sprünge, am Ende liegt er vor dem Einwerfer.
@@ -1405,7 +1406,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     und Schulplätze. Der eigene Platz und Testspiele bleiben, wie sie sind. Der Käfig nutzt die Maße des Hinterhofs, also keine neue Eichung.
     Zuordnung, Maße und Farben: Spielwerte. Je Seite ein Mesh mit Farben in den Ecken, Draw Calls nicht mehr als vorher.
     Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. Offen: Kunstrasen (rollt anders, bräuchte eigene Ballwerte mit Quelle und Messung),
-    eigene Platznamen in der Vorschau, Platz des eigenen Vereins wählbar.
+    Platz des eigenen Vereins wählbar. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
     Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.
     **Gibt es schon:** Ordner nur beim Fan in der Halle, Polizei nur nach der Lärmbeschwerde (`incidents.js`); Betreuerstab auf der Bank

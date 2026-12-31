@@ -76,7 +76,7 @@ function offGoal(pitch, b, was) {
   else (pos.z = Math.sign(was.z || 1) * wide), (vel.z *= OUTFLY.back.x), (vel.x *= OUTFLY.back.z);
 }
 
-// hit(x, y, z): Der Ball schlägt im Zaun ein (Aufprall-Pixel). at: gezeigter Ball { x, y, z, vx, vz } oder null = Ball der Simulation.
+// hit(x, y, z, v, flank): Der Ball schlägt mit v m/s im Zaun oder (flank) an der Bande ein (Aufprall-Pixel, Klang). at: gezeigter Ball { x, y, z, vx, vz } oder null = Ball der Simulation.
 export function createOutFly(hit) {
   let f = null;
   const at = { x: 0, y: 0, z: 0, vx: 0, vz: 0 };
@@ -115,7 +115,7 @@ export function createOutFly(hit) {
           if (pos.y > fence.h) f.over = true;
           else {
             pos[ax] = Math.sign(pos[ax]) * lim;
-            if (f.hit == null) (f.hit = L.t), hit?.(pos.x, pos.y, pos.z);
+            if (f.hit == null) (f.hit = L.t), hit?.(pos.x, pos.y, pos.z, Math.hypot(vel.x, vel.y, vel.z), flank);
             (vel.x *= set.back.x), (vel.y *= set.back.y), (vel.z *= set.back.z);
           }
         }

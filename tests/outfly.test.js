@@ -38,6 +38,7 @@ describe('Ball nach dem Toraus', () => {
     for (const pitch of FENCED) {
       const { off } = ballFence(pitch), { hits, path, lineup } = out(pitch), fx = pitch.halfLength + off, last = path.at(-1);
       expect(hits.length, pitch.id).toBe(1);
+      expect(hits[0][3], `${pitch.id} Tempo für den Klang`).toBeGreaterThan(5);
       expect(Math.max(...path.map((p) => p.x)), pitch.id).toBeLessThanOrEqual(fx);
       expect(Math.max(...path.map((p) => p.x)), pitch.id).toBeGreaterThan(fx - 0.3);
       expect(Math.hypot(last.x - lineup.ball.x, last.z - lineup.ball.z), pitch.id).toBeLessThan(0.6);
