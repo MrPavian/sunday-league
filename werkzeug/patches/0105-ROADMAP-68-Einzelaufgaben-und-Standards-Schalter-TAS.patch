@@ -1,0 +1,483 @@
+From f70b5ef3673d9cf589b066ab74cbf97da781469b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:38:50 +0000
+Subject: [PATCH 105/110] ROADMAP 68: Einzelaufgaben und Standards (Schalter
+ TASKS, aus)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Ihren Besten zustellen, einstudierte Ecken, feste Schützen für Elfmeter, Freistöße in Tornähe und Ecken. [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ docs/TAKTIK-KERN-35-AUFGABEN.md |  19 ++++++
+ src/career/career.js            |   9 ++-
+ src/sim/ai/decide.js            |   4 +-
+ src/sim/ai/team.js              |   2 +
+ src/sim/commands.js             |   6 ++
+ src/sim/manmark.js              |   5 +-
+ src/sim/match.js                |   1 +
+ src/sim/plan.js                 |   6 +-
+ src/sim/setpieces.js            |   3 +-
+ src/sim/tasks.js                |  36 +++++++++++
+ src/style.css                   |   2 +
+ src/ui/Clubhouse.js             |  10 +++-
+ src/ui/PlanPanel.js             |   1 +
+ src/ui/clubhouse/team.js        |  15 ++++-
+ tests/aufgaben.test.js          | 102 ++++++++++++++++++++++++++++++++
+ 15 files changed, 212 insertions(+), 9 deletions(-)
+ create mode 100644 docs/TAKTIK-KERN-35-AUFGABEN.md
+ create mode 100644 src/sim/tasks.js
+ create mode 100644 tests/aufgaben.test.js
+
+diff --git a/docs/TAKTIK-KERN-35-AUFGABEN.md b/docs/TAKTIK-KERN-35-AUFGABEN.md
+new file mode 100644
+index 0000000..236862c
+--- /dev/null
++++ b/docs/TAKTIK-KERN-35-AUFGABEN.md
+@@ -0,0 +1,19 @@
++# Taktik-Kern 35: Einzelaufgaben und Standards (ROADMAP 68)
++
++Schalter `TASKS` (`src/sim/tasks.js`), aus = bitgleich wie vorher. Ab dem Rasenplatz (7 gegen 7); auf den kleinen Plätzen gibt es eigene
++Vorgaben (Doku 33). Kein Regler je Spieler, nur wenige klare Entscheidungen. Alle Zahlen sind Spielwerte.
++
++## 1. Die drei Teile
++
++| Teil | Wo | Was passiert |
++|---|---|---|
++| Ihren Besten zustellen (`watch:star`) | Spielplan, auch während des Spiels | Unser bester Zweikämpfer mit Tempo aus Abwehr oder Mittelfeld nimmt ihren stärksten Mann in Mittelfeld oder Sturm, 1,2 m torseitig, das ganze Spiel. Fällt er aus, übernimmt der nächste. |
++| Einstudierte Ecke (`corner:near/far/short`) | Spielplan, auch während des Spiels | Drei von vier Ecken gehen auf den ersten Pfosten, den langen Pfosten oder kurz; die übrigen entscheidet der Schütze wie bisher. |
++| Feste Schützen (`club.tactic.takers`) | Taktiktafel im Vereinsheim | Elfmeter, Freistöße in Tornähe, Ecken. Steht der Gewählte nicht auf dem Platz oder liegt er am Boden, entscheidet die Mannschaft wie bisher: beim Elfmeter der Beste, sonst der Nächste. |
++
++Ein erster Versuch mit der vorhandenen Schicht `READ_OPP` (Doku 24) taugte nicht: Der Bewacher wechselte in 200 s 37-mal und stand im Mittel
++8 m entfernt. Deshalb hat die Aufgabe jetzt ein fester Mann.
++
++## 2. Messung
++
++(steht noch aus)
+diff --git a/src/career/career.js b/src/career/career.js
+index c2f563d..149c604 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -829,6 +829,13 @@ export function tacticOf(club, format) {
+   return { ...normalizeTactic({ style: club.tactic?.style, system: club.tactic?.systems?.[format] }, format), orders: Object.fromEntries(Object.entries(club.tactic?.orders ?? {}).filter(([g, v]) => orderFits(format, g, v))) };
+ }
+ 
++// Fester Schütze für kind (sim/tasks.js TAKER_KINDS); null = die Mannschaft entscheidet.
++export function setTaker(career, kind, idx) {
++  const club = humanClub(career);
++  club.tactic ??= { style: 'ausgewogen', systems: {} };
++  club.tactic.takers = { ...club.tactic.takers, [kind]: idx };
++}
++
+ // Spielplan vor dem Spiel: Befehle, mit denen die Mannschaft aufläuft (Gruppe → Wert,
+ // null nimmt ihn zurück). Gilt für jedes Spiel, bis man ihn ändert.
+ export function setClubPlan(career, group, value) {
+@@ -1355,7 +1362,7 @@ export function teamForMatch(career, club, format, availability, rng, manual = c
+   const rels = club.human ? relsMap(relationsAmong(career, regular)) : {};
+   for (const p of players) if ((career.players[p.poolIndex]?.form ?? 0) >= 0.3) p.hot = true;
+   const drill = club.human ? drillForMatch(career) : null; // wie gut jede Spielweise sitzt (playidea.js)
+-  return { rels, ...(drill && { drill }), name: club.name, short: club.short, kit: club.kit, keeperKit: club.keeperKit, crest: club.crest ?? defaultCrest(club), tactic: club.human ? { ...tacticOf(club, format), ...matchTactic(career, format) } : tacticOf(club, format), sponsor: clubSponsor(career, club), sleeve: club.human ? clubSleeve(career) : null, players, helpers };
++  return { rels, ...(drill && { drill }), name: club.name, short: club.short, kit: club.kit, keeperKit: club.keeperKit, crest: club.crest ?? defaultCrest(club), tactic: club.human ? { ...tacticOf(club, format), ...matchTactic(career, format), takers: club.tactic?.takers } : tacticOf(club, format), sponsor: clubSponsor(career, club), sleeve: club.human ? clubSleeve(career) : null, players, helpers };
+ }
+ 
+ // Wer steht vorne auf dem Trikot? Beim eigenen Verein der Trikotsponsor, bei den
+diff --git a/src/sim/ai/decide.js b/src/sim/ai/decide.js
+index acdbfe9..a8d48ad 100644
+--- a/src/sim/ai/decide.js
++++ b/src/sim/ai/decide.js
+@@ -9,6 +9,7 @@ import { attackDir, clampToPitch, distToSegment, getPlayer, wallPush } from '../
+ import { INERTIA, keeperBox, shortGame } from '../actions.js';
+ import { HABITS, cutsInside } from '../habits.js';
+ import { adherence, commitment, styleOf } from '../plan.js';
++import { TASKS } from '../tasks.js';
+ import { fooled } from '../tricks.js';
+ import { hasProfile } from '../profiles.js';
+ import { backToGoal, comboDrive, comboK, comboReturn, cutbackMate, layoffMate, shotOn } from '../combos.js';
+@@ -117,7 +118,8 @@ export function outfieldIntent(m, p, dt) {
+     if (p.setPieceAction === 'cross' && dBall < 1.3) {
+       p.setPieceAction = null;
+       // Ecke der KI: meist hoch an den langen Pfosten, mal scharf an den ersten, mal kurz.
+-      const r = m.rng.next(), zone = cornerOn(m, 'aim') ? cornerChoice(r) : null; // cornerset.js
++      const r0 = m.rng.next(), told = styleOf(m, p.team).corner, drilled = told && r0 < TASKS.share, r = told ? (r0 - TASKS.share) / (1 - TASKS.share) : r0; // einstudierte Ecke (tasks.js), der Rest wie sonst
++      const zone = drilled ? told : cornerOn(m, 'aim') ? cornerChoice(r) : null; // cornerset.js
+       p.pending = zone && m.setPiece?.type === 'corner' && m.setPiece.takerId === p.id ? { type: 'pass', ...(zone === 'short' ? null : { lofted: 'cross', driven: zone === 'near' }), zone, ttl: 0.4 } : m.setPiece?.type === 'corner' && m.setPiece.takerId === p.id
+         ? r < 0.5 ? { type: 'pass', lofted: 'cross', zone: 'far', ttl: 0.4 } : r < 0.8 ? { type: 'pass', lofted: 'cross', driven: true, zone: 'near', ttl: 0.4 } : { type: 'pass', zone: 'short', ttl: 0.4 }
+         : { type: 'pass', lofted: 'cross', cone: -0.8, ttl: 0.4 };
+diff --git a/src/sim/ai/team.js b/src/sim/ai/team.js
+index dacfae3..c329223 100644
+--- a/src/sim/ai/team.js
++++ b/src/sim/ai/team.js
+@@ -26,6 +26,7 @@ import { TACTIC_CORE, aerialOn, squeezeLine, stayOn, stepOn } from '../tacticcor
+ import { WING_REBUILD, wingFullbackUp } from '../wing.js';
+ import { MAN_MARK, manMark } from '../manmark.js';
+ import { READ_OPP, readOpp } from '../readopp.js';
++import { watchStar } from '../tasks.js';
+ 
+ // Mannschaftsteile (Gameplay 2.0, Punkt 25). LINES: Die Abwehrkette hält eine gemeinsame Linie (nur mit Abseits, pitch.offside) –
+ // Höhe = Mittel ihrer Zonen, aber hinter dem Ball: gapPressed Meter, wenn der Ballführende unter Druck ist (ein eigener Spieler
+@@ -404,6 +405,7 @@ export function updateTactics(m, dt) {
+         const t = m.tactics[p.id], cap = (t?.type === 'zone' || t?.type === 'mark') && p !== chaser && p !== cover && !pressers.has(p.id) ? dropX(m, p, s) : null;
+         if (cap != null && t.x * s > cap) (t.x = cap * s), (t.trap = p.pos.x * s - cap > (p.role === 'def' ? BOX_PLAY.sprint : BOX_PLAY.midSprint));
+       }
++      if (st.watch) watchStar(m, team, ownGoal, new Set([chaser?.id, ...pressers]), reactPos); // Sonderbewacher (tasks.js)
+       if (MAN_MARK.on || st.man) manMark(m, team, ownGoal, cover ? [...order, cover] : order, reactPos); // Gegenspieler aufnehmen (manmark.js): im eigenen Strafraum, vorn je Spielweise
+       if (READ_OPP.on) readOpp(m, team, ownGoal, cover ? order.filter((q) => q !== chaser && !pressers.has(q.id)) : order, reactPos); // Gegner lesen (readopp.js): den wichtigsten Mann zustellen
+       // Schussbahn zustellen (BOX_PLAY.lane): der Nächste neben dem Absicherer geht auch in die Bahn.
+diff --git a/src/sim/commands.js b/src/sim/commands.js
+index 5959016..18ca9b7 100644
+--- a/src/sim/commands.js
++++ b/src/sim/commands.js
+@@ -13,6 +13,8 @@ export const GROUP_LABELS = {
+   shape: tr('Formation', 'Shape'),
+   tempo: tr('Tempo', 'Tempo'),
+   risk: tr('Risiko', 'Risk'),
++  watch: tr('Einzelaufgabe', 'Special task'),
++  corner: tr('Ecken', 'Corners'),
+ };
+ 
+ // label: Knopf, hint: was es auf dem Platz bedeutet (ein Satz).
+@@ -46,6 +48,10 @@ export const ORDERS = {
+   'tempo:schnell': { label: tr('Tempo rein', 'Speed it up'), hint: tr('Schneller entscheiden.', 'Decide faster.') },
+   'risk:sicher': { label: tr('Sicher', 'Safe'), hint: tr('Nur freie Mitspieler anspielen, weniger schießen.', 'Only find free team-mates, shoot less.') },
+   'risk:aggressiv': { label: tr('Mehr Risiko', 'More risk'), hint: tr('Pässe in die Lücke, öfter abziehen.', 'Passes into gaps, shoot more often.') },
++  'watch:star': { label: tr('Ihren Besten zustellen', 'Mark their best man'), hint: tr('Einer nimmt ihren stärksten Mann im Mittelfeld oder Sturm, das ganze Spiel lang.', 'One of ours takes their strongest midfielder or striker for the whole game.') },
++  'corner:near': { label: tr('Erster Pfosten', 'Near post'), hint: tr('Ecken scharf an den ersten Pfosten.', 'Corners driven to the near post.') },
++  'corner:far': { label: tr('Langer Pfosten', 'Far post'), hint: tr('Ecken hoch an den langen Pfosten.', 'High corners to the far post.') },
++  'corner:short': { label: tr('Kurz ausführen', 'Play it short'), hint: tr('Ecken kurz spielen und den Ball behalten.', 'Take corners short and keep the ball.') },
+ };
+ 
+ // Gemessene Wirkung je Befehl (Modell: Großfeld, Mannschaft spielt den Befehl das ganze Spiel gegen dieselben Seeds und Kader ohne
+diff --git a/src/sim/manmark.js b/src/sim/manmark.js
+index 908b616..7625b32 100644
+--- a/src/sim/manmark.js
++++ b/src/sim/manmark.js
+@@ -35,9 +35,10 @@ export function manMark(m, team, ownGoal, free, seen) {
+   m.manOf[team] = {};
+   if (!high && !deep && !whole) return;
+   const C = whole ? MAN_MARK.man : high ? MAN_MARK.press : MAN_MARK.box, gap = high ? C.gap[style] ?? C.gap.sonst : C.gap;
+-  const opp = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.id !== ball.lastTouch && o.state === 'normal'
++  const own = styleOf(m, team).watch ? m.watch?.[team] : null; // Sonderbewacher und sein Mann (tasks.js)
++  const opp = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.id !== ball.lastTouch && o.id !== own?.star && o.state === 'normal'
+     && (whole || (high ? dist2d(o.pos, ball.pos) < C.near : hl + o.pos.x * s < C.area && Math.abs(o.pos.z) < C.side)));
+-  let who = free.filter((p) => m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark');
++  let who = free.filter((p) => p.id !== own?.man && (m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark'));
+   if (high) { // die spare hintersten Verteidiger bleiben als Absicherung in der Kette
+     const back = who.filter((p) => p.role === 'def').sort((a, b) => a.pos.x * s - b.pos.x * s).slice(0, C.spare[style] ?? C.spare.sonst);
+     who = who.filter((p) => !back.includes(p));
+diff --git a/src/sim/match.js b/src/sim/match.js
+index 59bdb06..7c09e0f 100644
+--- a/src/sim/match.js
++++ b/src/sim/match.js
+@@ -175,6 +175,7 @@ export function createMatch({ seed = 1, pitch = PARKING_LOT, teams, kickoff = tr
+   squads.forEach((team, ti) => {
+     for (const [group, value] of Object.entries(team?.tactic?.orders ?? {})) setOrder(m, ti, group, value, { by: 'plan' });
+   });
++  m.takers = squads.map((team) => team?.tactic?.takers ?? null); // feste Schützen (tasks.js)
+   // Umschalt-Regeln und Vorlagen für das Taktik-Blatt (switches.js); nur der eigene Verein bringt welche mit.
+   m.switches = squads.map((team) => prepareSwitches(team?.tactic?.switches));
+   m.presets = squads.map((team) => team?.tactic?.presets ?? null);
+diff --git a/src/sim/plan.js b/src/sim/plan.js
+index 9d1ba25..a560570 100644
+--- a/src/sim/plan.js
++++ b/src/sim/plan.js
+@@ -14,6 +14,7 @@ import { applyPositionMalus } from './position.js';
+ import { LEAD, leadTarget, leading } from './leadplay.js';
+ import { philBase, TEMPO_ORDER, TEMPO_UP } from './philosophy.js';
+ import { drilled } from './drilled.js';
++import { TASKS, tasksFit } from './tasks.js';
+ import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
+ 
+ // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
+@@ -99,6 +100,9 @@ export const ORDER_EFFECTS = {
+     sicher: () => ({ risk: -1 }),
+     aggressiv: (s) => ({ risk: 1, shoot: s.shoot + 0.8, push: s.push + 0.03, through: Math.max(s.through, 0.2) }),
+   },
++  // Einzelaufgaben und Standards (tasks.js)
++  watch: { star: () => ({ watch: true }) },
++  corner: { near: () => ({ corner: 'near' }), far: () => ({ corner: 'far' }), short: () => ({ corner: 'short' }) },
+ };
+ export const ORDER_GROUPS = Object.keys(ORDER_EFFECTS);
+ 
+@@ -107,7 +111,7 @@ export const orderOf = (m, team, group) => m.orders?.[team]?.[group] ?? null;
+ 
+ // Passt der Befehl zum Format (Spieler je Mannschaft)? „Nach außen lenken“ gibt es erst im 11 gegen 11: Auf kleineren Plätzen lenkte
+ // keine gemessene Fassung, ohne Tore zu kosten (Master-Test B2); dort übernimmt das „Zentrum zumachen“.
+-export const orderFits = (format, group, value, pitch) => !(group === 'guard' && value === 'aussen' && format < 11) && (!SMALL_ORDERS.only.includes(`${group}:${value}`)
++export const orderFits = (format, group, value, pitch) => (!TASKS.groups.includes(group) || tasksFit(format)) && !(group === 'guard' && value === 'aussen' && format < 11) && (!SMALL_ORDERS.only.includes(`${group}:${value}`)
+   || (SMALL_ORDERS.on && format <= SMALL_ORDERS.maxFormat && (value !== 'bande' || !pitch || (pitch.boundary === 'walls' && !pitch.boardPlay))));
+ 
+ // Befehl setzen oder (value = null) zurücknehmen. Wird fürs Spielprotokoll und die
+diff --git a/src/sim/setpieces.js b/src/sim/setpieces.js
+index f91acf7..4bb130d 100644
+--- a/src/sim/setpieces.js
++++ b/src/sim/setpieces.js
+@@ -1,6 +1,7 @@
+ // Standardsituationen: Anstoß, Freistoß, Einwurf, Ecke, Abstoß.
+ // Ohne Schiri gelten die Hobbyregeln: Wer gefoult wurde, legt sich den Ball
+ // hin; wer ans Auto schießt, gibt den Ball ab.
++import { fixedTaker } from './tasks.js';
+ import { clamp, dist2d, hypot, len, norm } from '../core/math.js';
+ import { attackDir, clampToPitch, clampWallX, getPlayer, setControlled, teamAttacking } from './players.js';
+ import { processSubs } from './squad.js';
+@@ -48,7 +49,7 @@ export function startSetPiece(m, { type, team, spot = { x: 0, z: 0 }, takerId =
+   }
+ 
+   // Der vorgesehene Schütze kann gerade ausgewechselt worden sein.
+-  const taker = (takerId && getPlayer(m, takerId)) || pickTaker(m, type, team, spot);
++  const taker = (takerId && getPlayer(m, takerId)) || fixedTaker(m, type, team, spot) || pickTaker(m, type, team, spot);
+   const toGoal = norm(s * pitch.halfLength - spot.x, -spot.z);
+ 
+   ball.pos.x = spot.x;
+diff --git a/src/sim/tasks.js b/src/sim/tasks.js
+new file mode 100644
+index 0000000..fba883d
+--- /dev/null
++++ b/src/sim/tasks.js
+@@ -0,0 +1,36 @@
++// Einzelaufgaben und Standards (ROADMAP 68, docs/TAKTIK-KERN-35-AUFGABEN.md). Schalter TASKS, aus = es gibt sie nicht (bitgleich). Ab dem Rasenplatz (7 gegen 7).
++//   watch:star   – ihren besten Mann (Mittelfeld oder Sturm) nimmt das ganze Spiel über derselbe Mann: unser bester Zweikämpfer mit Tempo aus Abwehr
++//                  oder Mittelfeld, gap m torseitig, weiter weg als sprint m im Sprint
++//   corner:…     – einstudierte Ecke: share der Ecken gehen auf den ersten Pfosten, den langen Pfosten oder kurz, der Rest wie sonst
++//   takers       – feste Schützen aus dem Vereinsheim (club.tactic.takers) für Elfmeter, Ecke und Freistoß in Tornähe (free: Anteil der halben
++//                  Platzlänge bis zum Tor); ohne Angabe wie bisher: beim Elfmeter der Beste, sonst der Nächste
++// Alle Zahlen sind Spielwerte.
++import { dist2d, norm } from '../core/math.js';
++import { attackDir, clampToPitch } from './players.js';
++
++export const TASKS = { on: false, minFormat: 7, groups: ['watch', 'corner'], share: 0.75, free: 0.65, gap: 1.2, sprint: 2.5 };
++export const TAKER_KINDS = ['penalty', 'freekick', 'corner'];
++export const tasksFit = (format) => TASKS.on && format >= TASKS.minFormat;
++
++// Der feste Schütze, wenn er auf dem Platz steht und laufen kann.
++export function fixedTaker(m, type, team, spot) {
++  const idx = tasksFit(m.pitch.format ?? 5) ? m.takers?.[team]?.[type] : null;
++  if (idx == null) return null;
++  if (type === 'freekick' && dist2d(spot, { x: attackDir(m, team) * m.pitch.halfLength, z: 0 }) > TASKS.free * m.pitch.halfLength) return null;
++  return m.players.find((p) => p.team === team && p.poolIndex === idx && p.role !== 'gk' && p.state === 'normal') ?? null;
++}
++
++// Ihr bester Feldspieler in Mittelfeld oder Sturm.
++export const starOf = (m, team) => m.players.filter((o) => o.team === team && (o.role === 'mid' || o.role === 'fwd')).sort((a, b) => b.rating - a.rating || (a.id < b.id ? -1 : 1))[0] ?? null;
++
++// Sonderbewacher: derselbe Mann, solange er auf dem Platz steht (Ausfall oder Wechsel: der nächste). busy: ids, die gerade zum Ball gehen;
++// seen(m, o): wo er den Gegner sieht (ai/team.js reactPos). Beide bleiben bei der übrigen Manndeckung außen vor (manmark.js).
++export function watchStar(m, team, ownGoal, busy, seen) {
++  const w = (m.watch ??= [{}, {}])[team], star = starOf(m, 1 - team), ok = (p) => p.state === 'normal' && (p.role === 'def' || p.role === 'mid');
++  let man = m.players.find((p) => p.id === w.man && ok(p));
++  if (!man) man = m.players.filter((p) => p.team === team && ok(p)).sort((a, b) => b.attrs.tackling + b.attrs.pace - a.attrs.tackling - a.attrs.pace || (a.id < b.id ? -1 : 1))[0];
++  (w.man = man?.id ?? null), (w.star = star?.id ?? null);
++  if (!man || !star || star.state !== 'normal' || busy.has(man.id)) return;
++  const at = seen(m, star), g = norm(ownGoal.x - at.x, ownGoal.z - at.z), x = at.x + g.x * TASKS.gap, z = at.z + g.z * TASKS.gap;
++  m.tactics[man.id] = { type: 'mark', ...clampToPitch(m.pitch, x, z), trap: dist2d(man.pos, { x, z }) > TASKS.sprint };
++}
+diff --git a/src/style.css b/src/style.css
+index 348d839..d446380 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -1108,6 +1108,8 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
+ @media (max-width: 560px) { .coach-review .cr-cols { grid-template-columns: 1fr; } }
+ .tactic-board .plan-row { margin: 4px 0; }
+ .tactic-board .plan-row small { display: block; opacity: 0.75; margin-bottom: 2px; }
++.takers label { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 6px; }
++.takers select { min-height: 44px; }
+ .tactic-board .linkish { font: inherit; color: var(--accent); background: none; border: 0; padding: 0 4px; cursor: pointer; text-decoration: underline; text-shadow: inherit; }
+ .plan-panel .linkish { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; min-height: 0; }
+ .sub-row .sub-tip { grid-column: 1 / -1; font-size: 0.8em; } .sub-row .sub-tip.in { color: #9fe39f; } .sub-row .sub-tip.out { color: #ffb0a6; }
+diff --git a/src/ui/Clubhouse.js b/src/ui/Clubhouse.js
+index b31f0f2..23b4a0d 100644
+--- a/src/ui/Clubhouse.js
++++ b/src/ui/Clubhouse.js
+@@ -18,7 +18,7 @@ import { appointStaff, releaseStaff } from '../career/staff.js';
+ const SCROLLERS = '.club-panel, .club-main, .club-body, .club-folder, .folder-sheet';
+ const scrollKey = (el) => SCROLLERS.split(', ').find((sel) => el.matches(sel));
+ import { buy, buyLux, donate, sellLux, setHeavy, setPartnerSex, takeTrip, moveHome } from '../career/privat.js';
+-import { setSquadExtra, setVerband, argueRumor, askRumor, currentLineup, humanClub, updateClub, updateCrest, setFounded, clampFounded, foundedRange, setClubTactic, setClubPlan, maxSquad, recruit, releasePlayer, scoutRumor, talkRumor, nudge, playerOf, resetLineup, setLineupSlot, seasonOver, table } from '../career/career.js';
++import { setSquadExtra, setVerband, argueRumor, askRumor, currentLineup, humanClub, updateClub, updateCrest, setFounded, clampFounded, foundedRange, setClubTactic, setClubPlan, setTaker, maxSquad, recruit, releasePlayer, scoutRumor, talkRumor, nudge, playerOf, resetLineup, setLineupSlot, seasonOver, table } from '../career/career.js';
+ import { verbandLeagues } from '../career/verband.js';
+ import { extend as extendContract, releaseWithPay } from '../career/contracts.js';
+ import { setCaptain, setVice } from '../career/captain.js';
+@@ -792,8 +792,14 @@ export class Clubhouse {
+     );
+   }
+ 
+-  // A-Jugend: Pate auswählen (Auswahlliste je Talent).
++  // Auswahllisten: feste Schützen (Taktiktafel), Pate je Talent (A-Jugend).
+   bindPate() {
++    this.root.querySelectorAll('select[data-taker]').forEach((sel) =>
++      sel.addEventListener('change', () => {
++        setTaker(this.career, sel.dataset.taker, sel.value === '' ? null : Number(sel.value));
++        this.h.onChange();
++      }),
++    );
+     this.root.querySelectorAll('select[data-pate]').forEach((sel) =>
+       sel.addEventListener('change', () => {
+         setPate(this.career, Number(sel.dataset.pate), sel.value === '' ? null : Number(sel.value));
+diff --git a/src/ui/PlanPanel.js b/src/ui/PlanPanel.js
+index d52c0c1..8b5e537 100644
+--- a/src/ui/PlanPanel.js
++++ b/src/ui/PlanPanel.js
+@@ -141,6 +141,7 @@ export class PlanPanel {
+     // Fortgeschritten: jede Gruppe als Stufenregler – nur die vorhandenen Stufen, dazu „–" für aus.
+     const groups = ORDER_GROUPS.map((g) => {
+       const values = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`)).map((k) => k.split(':')[1]).filter((v) => orderFits(m.pitch.format, g, v, m.pitch));
++      if (!values.length) return ''; // auf diesem Platz gibt es die Gruppe nicht
+       const cur = orderOf(m, team, g) ?? '';
+       const seg = [['', '–'], ...values.map((v) => [v, ORDERS[`${g}:${v}`].label])]
+         .map(([v, label]) => `<button data-action="order" data-group="${g}" data-value="${v}" aria-pressed="${cur === v}" title="${v ? esc(ORDERS[`${g}:${v}`].hint + (orderEffectText(`${g}:${v}`) ? ` – ${tr('gemessen', 'measured')}: ${orderEffectText(`${g}:${v}`)}` : '')) : tr('aus', 'off')}">${label}</button>`)
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index a4c8c85..d89b932 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -26,6 +26,7 @@ import { NUMBER_MAX, numberOf, retiredNumbers } from '../../career/numbers.js';
+ import { isLight, playerCard as collectorCard, trainerCard } from '../world.js';
+ import { orderFits, planTarget } from '../../sim/plan.js';
+ import { DRILL } from '../../sim/drilled.js';
++import { TAKER_KINDS, tasksFit } from '../../sim/tasks.js';
+ import { ideaText } from '../../career/playidea.js';
+ import { oopInfo, oopText } from '../../sim/position.js';
+ import { famAt } from '../../career/positions.js';
+@@ -278,7 +279,7 @@ export const teamScreens = {
+         const v = k.split(':')[1];
+         return `<button class="${orders[g] === v ? 'active' : ''}" data-action="planOrder" data-group="${g}" data-value="${v}" title="${ORDERS[k].hint}">${ORDERS[k].label}</button>`;
+       }).join('');
+-      return `<div class="plan-row"><small>${GROUP_LABELS[g]}</small><div class="styles">${chips}</div></div>`;
++      return chips && `<div class="plan-row"><small>${GROUP_LABELS[g]}</small><div class="styles">${chips}</div></div>`;
+     }).join('');
+     const summary = Object.entries(orders).map(([g, v]) => ORDERS[`${g}:${v}`]?.label).filter(Boolean);
+     const pro = coachLevel() === 'profi';
+@@ -287,9 +288,21 @@ export const teamScreens = {
+       <div class="tcard-row">${simple}</div>
+       ${played ? `<p class="tp-preview" aria-live="polite"><b>${SIMPLE[played].label}</b> ${tr('ausgespielt – die Tafel zeigt, was sich ändert.', 'played – the board shows what changes.')}</p>` : ''}
+       ${pro ? groups : ''}
++      ${tasksFit(format) ? this.takerRow() : ''}
+       <p class="hint">${tr('Damit laufen die Jungs auf. Im Spiel kannst du jederzeit abweichen.', 'This is how the lads start. You can change it at any time during the match.')} <button class="linkish" data-action="planLevel">${pro ? tr('Weniger Optionen', 'Fewer options') : tr('Alle Befehle zeigen', 'Show all orders')}</button>${summary.length ? ` <button class="linkish" data-action="planReset">${tr('Zurücksetzen', 'Reset')}</button>` : ''}</p>`;
+   },
+ 
++  // Feste Schützen (sim/tasks.js): gilt, wenn er auf dem Platz steht, sonst entscheidet die Mannschaft wie bisher.
++  takerRow() {
++    const c = this.career, club = humanClub(c), names = { penalty: tr('Elfmeter', 'Penalties'), freekick: tr('Freistöße', 'Free kicks'), corner: tr('Ecken', 'Corners') };
++    const men = club.squad.filter((idx) => this.p(idx).position !== 'gk');
++    const pick = (kind) => {
++      const cur = club.tactic?.takers?.[kind] ?? null;
++      return `<label>${names[kind]}: <select data-taker="${kind}"><option value="">${tr('entscheidet die Mannschaft', 'the team decides')}</option>${men.map((idx) => `<option value="${idx}" ${idx === cur ? 'selected' : ''}>${esc(this.p(idx).name)}</option>`).join('')}</select></label>`;
++    };
++    return `<div class="plan-row takers" data-testid="takers"><small>${tr('Feste Schützen', 'Set-piece takers')}</small>${TAKER_KINDS.map(pick).join('')}</div>`;
++  },
++
+   // Taktik-Vorlagen (tacticpresets.js): gespeicherte Taktiken mit Namen – ein Tipp stellt alles um. Die Vorlagen stehen oben,
+   // Speichern und Umschalten zugeklappt am Ende (ROADMAP 61): erst einstellen, dann benennen.
+   presetBlock() {
+diff --git a/tests/aufgaben.test.js b/tests/aufgaben.test.js
+new file mode 100644
+index 0000000..e1760f5
+--- /dev/null
++++ b/tests/aufgaben.test.js
+@@ -0,0 +1,102 @@
++// Einzelaufgaben und Standards (ROADMAP 68, sim/tasks.js).
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { createCareer, humanClub, setTaker } from '../src/career/career.js';
++import { moveTo } from '../src/career/clubchange.js';
++import { ensureLeagues } from '../src/career/pyramid.js';
++import { createMatch, stepMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { orderFits, setOrder, styleOf } from '../src/sim/plan.js';
++import { startSetPiece } from '../src/sim/setpieces.js';
++import { fixedTaker, starOf, TASKS } from '../src/sim/tasks.js';
++import { Clubhouse } from '../src/ui/Clubhouse.js';
++
++const game = (venue = 'grossfeld', seed = 7) => {
++  const m = createMatch({ seed, pitch: PITCHES[venue], human: false });
++  while (m.phase !== 'play') stepMatch(m, undefined, 1 / 60);
++  return m;
++};
++const run = (m, s) => {
++  for (let i = 0; i < s * 60; i++) stepMatch(m, undefined, 1 / 60);
++};
++
++describe('Einzelaufgaben und Standards', () => {
++  beforeEach(() => void (TASKS.on = true));
++  afterEach(() => void (TASKS.on = false));
++
++  it('ausgeschaltet oder auf kleinen Plätzen gibt es die Vorgaben nicht', () => {
++    expect(orderFits(5, 'watch', 'star')).toBe(false);
++    expect(orderFits(7, 'corner', 'near')).toBe(true);
++    TASKS.on = false;
++    expect(orderFits(11, 'watch', 'star')).toBe(false);
++    const m = game();
++    expect(setOrder(m, 0, 'corner', 'near')).toBe(false);
++  });
++
++  it('„Ihren Besten zustellen“: Einer steht deutlich näher bei ihrem Stärksten als ohne Vorgabe', () => {
++    const near = (told) => {
++      const m = game('grossfeld', 11), d = [];
++      if (told) expect(setOrder(m, 0, 'watch', 'star')).toBe(true);
++      for (let i = 0; i < 90; i++) {
++        run(m, 1);
++        const star = starOf(m, 1);
++        if (m.phase !== 'play' || m.lastTouchTeam !== 1) continue;
++        d.push(Math.min(...m.players.filter((p) => p.team === 0 && p.role !== 'gk').map((p) => Math.hypot(p.pos.x - star.pos.x, p.pos.z - star.pos.z))));
++      }
++      return d.reduce((a, b) => a + b, 0) / d.length;
++    };
++    expect(near(true)).toBeLessThan(near(false) * 0.8);
++  });
++
++  it('einstudierte Ecke: Die meisten Ecken gehen dorthin, wo sie hinsollen', () => {
++    for (const [venue, zone] of [['grossfeld', 'short'], ['rasenplatz', 'near']]) {
++      const seen = [];
++      for (let seed = 1; seed <= 16; seed++) {
++        const m = game(venue, seed), s = m.pitch.halfLength;
++        setOrder(m, 0, 'corner', zone);
++        expect(styleOf(m, 0).corner).toBe(zone);
++        startSetPiece(m, { type: 'corner', team: 0, spot: { x: (m.ends?.[0] ?? 1) * s, z: m.pitch.halfWidth } });
++        // Der Auftrag entsteht und verschwindet im selben Schritt: mitschreiben, was der Schütze vorhat.
++        const taker = m.players.find((p) => p.id === m.setPiece.takerId);
++        let plan = taker.pending;
++        Object.defineProperty(taker, 'pending', { get: () => plan, set: (v) => (v?.zone && seen.push(v.zone), (plan = v)), configurable: true });
++        for (let i = 0; i < 60 * 25 && seen.length < seed; i++) stepMatch(m, undefined, 1 / 60);
++      }
++      expect(seen.length).toBeGreaterThan(10);
++      expect(seen.filter((z) => z === zone).length / seen.length).toBeGreaterThan(0.55);
++    }
++  });
++
++  it('feste Schützen: nur wer auf dem Platz steht; Freistöße nur in Tornähe', () => {
++    const m = game();
++    const man = m.players.find((p) => p.team === 0 && p.role === 'def');
++    man.poolIndex ??= 4711;
++    m.takers = [{ penalty: man.poolIndex, corner: man.poolIndex, freekick: man.poolIndex }, null];
++    const goal = Math.sign(m.players.find((p) => p.team === 1 && p.role === 'gk').pos.x) * m.pitch.halfLength;
++    expect(fixedTaker(m, 'corner', 0, { x: goal, z: 30 })).toBe(man);
++    expect(fixedTaker(m, 'freekick', 0, { x: goal * 0.6, z: 0 })).toBe(man);
++    expect(fixedTaker(m, 'freekick', 0, { x: -goal * 0.5, z: 0 })).toBe(null);
++    startSetPiece(m, { type: 'penalty', team: 0, spot: { x: goal * 0.79, z: 0 } });
++    expect(m.setPiece.takerId).toBe(man.id);
++    man.state = 'down';
++    expect(fixedTaker(m, 'corner', 0, { x: goal, z: 30 })).toBe(null);
++    TASKS.on = false;
++    man.state = 'normal';
++    expect(fixedTaker(m, 'corner', 0, { x: goal, z: 30 })).toBe(null);
++  });
++
++  it('Vereinsheim: Auswahl erscheint ab dem Rasenplatz und wird gemerkt', () => {
++    const c = createCareer({ seed: 5 });
++    const page = () => {
++      const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++      h.career = c;
++      return h.tab_tactic();
++    };
++    expect(page()).not.toContain('data-taker');
++    moveTo(c, ensureLeagues(c)[3][3].id, 3);
++    const idx = humanClub(c).squad.find((i) => !page().includes('nie') && page().includes(`value="${i}"`));
++    setTaker(c, 'corner', idx);
++    expect(page()).toContain(`<option value="${idx}" selected>`);
++    TASKS.on = false;
++    expect(page()).not.toContain('data-taker');
++  });
++});
+-- 
+2.43.0
+

@@ -1,0 +1,402 @@
+From d9898bb57a099e88b43fa96cba2fa53d7cc7ddd3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:51:51 +0000
+Subject: [PATCH 109/110] Drei neue Spielweisen gebaut, Schalter aus:
+ Gegenpressing, Langer Ball, Positionsspiel (ROADMAP 63)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/sim/ai/decide.js          |  4 +-
+ src/sim/ai/support.js         |  2 +
+ src/sim/ai/team.js            |  4 ++
+ src/sim/boxplay.js            |  2 +-
+ src/sim/fit.js                |  3 +-
+ src/sim/manmark.js            |  2 +-
+ src/sim/newstyles.js          | 68 +++++++++++++++++++++++++++++++
+ src/sim/philosophy.js         |  1 +
+ src/sim/settle.js             |  2 +-
+ src/sim/tacticcore.js         |  8 ++--
+ src/sim/tactics.js            | 24 +++++++++--
+ src/ui/clubhouse/team.js      |  3 +-
+ tests/neuespielweisen.test.js | 77 +++++++++++++++++++++++++++++++++++
+ 13 files changed, 187 insertions(+), 13 deletions(-)
+ create mode 100644 src/sim/newstyles.js
+ create mode 100644 tests/neuespielweisen.test.js
+
+diff --git a/src/sim/ai/decide.js b/src/sim/ai/decide.js
+index a8d48ad..99ad2cb 100644
+--- a/src/sim/ai/decide.js
++++ b/src/sim/ai/decide.js
+@@ -1,5 +1,6 @@
+ // KI am Ball: Entscheidung (Schuss, Pass, Flanke, Dribbling), Steilpass, Zweikampf.
+ // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
++import { NEW_STYLES, targetMan } from '../newstyles.js';
+ import { cap1, errScale, soft, sure, vs } from '../skill.js';
+ import { aimZ, SHOT_PICK, shootRel } from '../shotaim.js';
+ import { DRIBBLE_PICK, dribbleK, PASS_PICK, passK, passRisk } from '../actpick.js';
+@@ -705,7 +706,8 @@ function aiDecide(m, p, oppGoal) {
+   // Konter und Mauern: aus der eigenen Hälfte lang auf die Spitze, die oben lauert.
+   const s0 = attackDir(m, p.team);
+   if (st.long > 0 && p.pos.x * s0 < pitch.halfLength * 0.1) {
+-    const striker = m.players.find((t) => t.team === p.team && t.role === 'fwd' && (t.pos.x - p.pos.x) * s0 > 8 && strikerFree(m, t));
++    const man = NEW_STYLES.on ? targetMan(m, p.team) : null; // Langer Ball auf den Zielspieler, auch gedeckt (newstyles.js)
++    const striker = man && (man.pos.x - p.pos.x) * s0 > NEW_STYLES.target.ahead ? man : m.players.find((t) => t.team === p.team && t.role === 'fwd' && (t.pos.x - p.pos.x) * s0 > 8 && strikerFree(m, t));
+     if (striker && rng.chance(st.long)) {
+       p.pending = { type: 'pass', lofted: true, targetId: striker.id, ttl: 0.4, cone: -0.3 };
+       return;
+diff --git a/src/sim/ai/support.js b/src/sim/ai/support.js
+index 9ac0e1c..2b2b011 100644
+--- a/src/sim/ai/support.js
++++ b/src/sim/ai/support.js
+@@ -1,5 +1,6 @@
+ // KI ohne Ball: Ankerpunkt, Freilaufen, Läufe in den Strafraum, wo der Ball erreicht wird.
+ // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
++import { laneZ, NEW_STYLES } from '../newstyles.js';
+ import { clamp, dist2d, hypot, len } from '../../core/math.js';
+ import { BALL_AIR, BALL_RADIUS, BOARD_BOUNCE, flightPath, rollDistance } from '../ball.js';
+ import { attackDir, clampToPitch, distToSegment, getPlayer } from '../players.js';
+@@ -287,6 +288,7 @@ export function anchor(m, p, possession) {
+   if (possession && st.focus) z += st.focus * s * pitch.halfWidth * (p.role === 'def' ? 0.12 : sideShift(m, ball.pos.x * s) ? 0.4 : 0);
+   // Seite absichern: Der Block verschiebt gegen den Ball dorthin.
+   if (!possession && st.cover) z += st.cover * s * pitch.halfWidth * COVER_SHIFT;
++  if (possession && NEW_STYLES.on) z = laneZ(m, p) ?? z; // Positionsspiel: fünf Bahnen (newstyles.js)
+   if (boxRun != null) z = boxRun;
+   z = clamp(z, -pitch.halfWidth * 0.9, pitch.halfWidth * 0.9);
+   return boxRun != null ? { x, z, box: true } : { x, z };
+diff --git a/src/sim/ai/team.js b/src/sim/ai/team.js
+index c329223..2ce5a91 100644
+--- a/src/sim/ai/team.js
++++ b/src/sim/ai/team.js
+@@ -1,5 +1,6 @@
+ // KI der Mannschaft (heute updateTactics): Jäger, Absicherer, zweiter Presser, Zonendeckung, Abwehrlinie, Lenken.
+ // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
++import { hunt, NEW_STYLES, secondBall, targetMan } from '../newstyles.js';
+ import { BOX_PLAY, boxOn, dropX, laneSpot } from '../boxplay.js';
+ import { BONUS_SIM, hasBonus } from '../bonus.js';
+ import { clamp, dist2d, norm } from '../../core/math.js';
+@@ -445,6 +446,7 @@ export function updateTactics(m, dt) {
+       }
+       // Mannschaftsabsicht gegen den Ball (FIS 2.0 Schritt 5, intent.js): Gegenpressing, Passweg zustellen. Aus = wie vorher.
+       if (INTENT.on) applyIntentDefence(m, team, { used: [chaser?.id, cover?.id, ...pressers], pool });
++      if (NEW_STYLES.on) hunt(m, team, new Set([chaser?.id, cover?.id, ...pressers])); // Gegenpressing (newstyles.js)
+       // Laufwunder (profiles.js LUNG.press): bis pressT Sekunden nach Ballverlust geht er auf den Ball, wenn er im Umkreis
+       // press · 0,25 · halbe Länge steht (Umkreis wie das Gegenpressing in intent.js) und noch Kraft hat; er darf den Zweikampf annehmen.
+       if (LUNG.on && LUNG.press > 0 && m.time - lost < LUNG.pressT) for (const p of m.players) {
+@@ -551,6 +553,8 @@ export function updateTactics(m, dt) {
+     }
+     if (m.manager && team === m.coachTeam) shoutTactics(m, team, rest);
+     if (receiver && receiver.id !== m.controlledId) m.tactics[receiver.id] = { type: 'receive', ...receiveSpot(m, receiver) };
++    // Langer Ball auf den Zielspieler in der Luft: um den Treffpunkt herum auf den zweiten Ball lauern (newstyles.js).
++    if (NEW_STYLES.on && receiver && m.pass?.team === team && !m.pass.cross && m.pass.targetId === receiver.id && !ball.holder && ball.pos.y > 0.5 && receiver === targetMan(m, team)) secondBall(m, team, pool, receiveSpot(m, receiver));
+     // Flanke oder Ecke des Gegners in der Luft: Der Verteidiger, der den Treffpunkt in Kopfhöhe am ehesten erreicht, geht ins
+     // Kopfballduell. Vorher blieben alle in ihrer Zone, nur der Angreifer lief hin – gemessen ging so fast die Hälfte der Ecken
+     // unberührt ins Aus (scripts/corner-check.mjs). In der Profiliga hat fast jede Ecke einen ersten Kontakt (Copa América 2021:
+diff --git a/src/sim/boxplay.js b/src/sim/boxplay.js
+index 4ac2143..96043f6 100644
+--- a/src/sim/boxplay.js
++++ b/src/sim/boxplay.js
+@@ -39,7 +39,7 @@ export const BOX_PLAY = { on: true,
+   pass: true, from: 38, k: 2, kIn: 2.5, min: 0.07, minSafe: 0.15, lofted: 0.27,
+   carry: true, step: 5, keep: 0.8,
+   shots: true, minOut: 0.05, minIn: 0.05,
+-  fill: true, driven: 0.3, fillFrom: 38, fillN: { konter: 2, mauern: 2, ausgewogen: 3, kurzpass: 3, sonst: 4 },
++  fill: true, driven: 0.3, fillFrom: 38, fillN: { konter: 2, mauern: 2, ausgewogen: 3, kurzpass: 3, positionsspiel: 3, sonst: 4 },
+   drop: true, dropFrom: 38, dropA: 7.5, dropB: 0.22, midGap: 3, midReach: 8, midSprint: 6,
+   lane: true, laneFrom: 28, laneMin: 2, laneMax: 8, laneTwo: 6, laneLead: 0.3, sprint: 3,
+   out: true, outP: { cut: [0.31, 0.28], take: [0.13, 0.08], tackle: [0.17, 0.1], clear: [0.12, 0.02] }, outNear: 2.5 };
+diff --git a/src/sim/fit.js b/src/sim/fit.js
+index 7b86ce2..e724990 100644
+--- a/src/sim/fit.js
++++ b/src/sim/fit.js
+@@ -43,7 +43,8 @@ export function styleFit(style, pitch) {
+ }
+ 
+ // Welche Berufsboni passen zu welchem Stil (nach den Werten, die der Beruf hebt)?
+-const STYLE_ATTRS = { pressing: ['stamina', 'tackling'], konter: ['pace', 'stamina'], fluegel: ['pace', 'heading'], kurzpass: ['passing', 'technique'], mauern: ['tackling', 'keeping'], offensiv: ['shooting', 'pace'], ausgewogen: [] };
++const STYLE_ATTRS = { pressing: ['stamina', 'tackling'], konter: ['pace', 'stamina'], fluegel: ['pace', 'heading'], kurzpass: ['passing', 'technique'], mauern: ['tackling', 'keeping'], offensiv: ['shooting', 'pace'], ausgewogen: [],
++  gegenpressing: ['stamina', 'pace'], zielspieler: ['heading', 'strength'], positionsspiel: ['passing', 'technique'] };
+ export function jobFits(style, profession) {
+   const perk = jobPerk(profession);
+   const attrs = STYLE_ATTRS[style] ?? [];
+diff --git a/src/sim/manmark.js b/src/sim/manmark.js
+index 7625b32..9ab4200 100644
+--- a/src/sim/manmark.js
++++ b/src/sim/manmark.js
+@@ -20,7 +20,7 @@ import { attackDir, clampToPitch } from './players.js';
+ export const MAN_MARK = { on: true, minFormat: 11, keep: 3,
+   box: { on: true, from: 35, area: 20, side: 22, reach: 9, gap: 1.2, lead: 0.4, sprint: 2 },
+   press: { on: true, line: { pressing: 1 / 6, sonst: 1 / 3 }, near: 30, reach: 18, lead: 0, sprint: 4, spare: { pressing: 2, sonst: 5 },
+-    n: { pressing: 7, offensiv: 4, kurzpass: 3 }, gap: { pressing: 1.5, offensiv: 4, sonst: 5 } },
++    n: { pressing: 7, offensiv: 4, kurzpass: 3, positionsspiel: 4 }, gap: { pressing: 1.5, offensiv: 4, sonst: 5 } },
+   man: { reach: 99, gap: 2, lead: 0.2, sprint: 2.5 } };
+ 
+ // Setzt die Aufträge der Spieler aus free (nicht Jäger, nicht zweiter Presser) auf ihren Gegenspieler um; der Absicherer nur, wenn er im
+diff --git a/src/sim/newstyles.js b/src/sim/newstyles.js
+new file mode 100644
+index 0000000..563d03a
+--- /dev/null
++++ b/src/sim/newstyles.js
+@@ -0,0 +1,68 @@
++// Drei neue Spielweisen (ROADMAP 63, Nutzerentscheid 2026-12-21, docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md). Schalter NEW_STYLES, aus = es gibt
++// sie nicht (bitgleich). Nur Großfeld; auf kleineren Plätzen gilt die nächstliegende alte Spielweise (like). Grundwerte stehen in tactics.js,
++// die Werte der Großfeld-Schichten in deren Tabellen (tacticcore.js, manmark.js, philosophy.js, settle.js, boxplay.js).
++//   gegenpressing  – hunt: In den ersten time Sekunden nach dem Ballverlust gehen außer dem Jäger bis zu n Mann im Umkreis reach (m) mit: der
++//                    Nächste auf den Ball, die übrigen in die Passwege zu den ballnahen Gegnern (gap m vor ihnen). Mindestens behind Feldspieler
++//                    bleiben hinter dem Ball. Danach Mittelfeldblock. Vorlage: Klopps BVB, etwa 5 s, vier hinter dem Ball (Doku 06, Schätzung dort).
++//   zielspieler    – target: Lange Bälle gehen auf den kopfball- und körperlich stärksten Stürmer, auch wenn er gedeckt ist. Solange der Ball fliegt,
++//                    laufen n Mitspieler auf den Ring (m) um den Treffpunkt: zwei dahinter, einer davor.
++//   positionsspiel – lanes: Die fünf Vordersten halten bei eigenem Ball je eine der fünf Bahnen (z = Anteil der halben Breite), sobald der Ball
++//                    über from (Anteil der halben Länge) hinaus ist.
++// Alle Zahlen sind Spielwerte.
++import { dist2d, norm } from '../core/math.js';
++import { attackDir, clampToPitch } from './players.js';
++import { phaseOf } from './phases.js';
++
++export const NEW_STYLES = { on: false, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
++  hunt: { n: 4, time: 5, reach: 26, behind: 3, near: 22, gap: 1.2 },
++  target: { n: 3, ring: 7, ahead: 8 },
++  lanes: { z: [-0.82, -0.4, 0, 0.4, 0.82], from: -0.25 } };
++
++const plays = (m, team, style) => NEW_STYLES.on && m.plan?.[team]?.style === style;
++
++// Gegenpressing. busy: ids mit fester Aufgabe (Jäger, Absicherer, zweite Presser).
++export function hunt(m, team, busy) {
++  const H = NEW_STYLES.hunt, { ball, pitch } = m;
++  if (!plays(m, team, 'gegenpressing') || phaseOf(m, team) !== 'umschaltenGegen' || m.time - m.log.cur.start >= H.time) return;
++  const s = attackDir(m, team), own = m.players.filter((p) => p.team === team && p.role !== 'gk' && p.state === 'normal');
++  const back = (p) => p.pos.x * s < ball.pos.x * s - 1;
++  let spare = own.filter(back).length - H.behind, n = 0;
++  const opp = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.id !== ball.lastTouch && o.state === 'normal' && dist2d(o.pos, ball.pos) < H.near)
++    .sort((a, b) => dist2d(a.pos, ball.pos) - dist2d(b.pos, ball.pos));
++  for (const p of own.filter((q) => !busy.has(q.id) && dist2d(q.pos, ball.pos) < H.reach).sort((a, b) => dist2d(a.pos, ball.pos) - dist2d(b.pos, ball.pos))) {
++    if (n >= H.n) break;
++    if (back(p) && spare-- <= 0) continue;
++    let spot = { x: ball.pos.x - s, z: ball.pos.z };
++    if (n > 0) {
++      const o = opp.shift();
++      if (!o) break;
++      const d = norm(ball.pos.x - o.pos.x, ball.pos.z - o.pos.z);
++      spot = { x: o.pos.x + d.x * H.gap, z: o.pos.z + d.z * H.gap };
++    }
++    m.tactics[p.id] = n ? { type: 'mark', ...clampToPitch(pitch, spot.x, spot.z), trap: true } : { type: 'run', ...clampToPitch(pitch, spot.x, spot.z), cp: true };
++    n++;
++  }
++}
++
++// Zielspieler: der Stürmer, der am besten köpft und sich am besten behauptet.
++export const targetMan = (m, team) => !plays(m, team, 'zielspieler') ? null
++  : m.players.filter((p) => p.team === team && p.role === 'fwd' && p.state === 'normal').sort((a, b) => b.attrs.heading + b.attrs.strength - a.attrs.heading - a.attrs.strength || (a.id < b.id ? -1 : 1))[0] ?? null;
++
++// Zweiter Ball: Während der lange Ball fliegt, rücken Mitspieler um den Treffpunkt at.
++export function secondBall(m, team, rest, at) {
++  const s = attackDir(m, team), R = NEW_STYLES.target.ring, men = rest.filter((p) => p.role !== 'def' && p.id !== m.pass.targetId && p.state === 'normal');
++  for (const [dx, dz] of [[-0.6, -0.8], [-0.6, 0.8], [1, 0]].slice(0, NEW_STYLES.target.n)) {
++    const spot = clampToPitch(m.pitch, at.x + dx * R * s, at.z + dz * R, 0.5);
++    const p = men.sort((a, b) => dist2d(a.pos, spot) - dist2d(b.pos, spot)).shift();
++    if (p) m.tactics[p.id] = { type: 'run', ...spot };
++  }
++}
++
++// Bahn des Spielers im Positionsspiel (z in m) oder null.
++export function laneZ(m, p) {
++  if (!plays(m, p.team, 'positionsspiel') || p.role === 'def' || p.role === 'gk' || m.ball.pos.x * attackDir(m, p.team) < NEW_STYLES.lanes.from * m.pitch.halfLength) return null;
++  const five = m.players.filter((q) => q.team === p.team && (q.role === 'mid' || q.role === 'fwd')).sort((a, b) => (b.formationEntry?.x ?? 0) - (a.formationEntry?.x ?? 0) || (a.id < b.id ? -1 : 1))
++    .slice(0, 5).sort((a, b) => a.home.z - b.home.z || (a.id < b.id ? -1 : 1));
++  const i = five.indexOf(p), L = NEW_STYLES.lanes.z;
++  return i < 0 ? null : L[Math.round((i * (L.length - 1)) / Math.max(1, five.length - 1))] * m.pitch.halfWidth;
++}
+diff --git a/src/sim/philosophy.js b/src/sim/philosophy.js
+index b7a15fc..e5e35a0 100644
+--- a/src/sim/philosophy.js
++++ b/src/sim/philosophy.js
+@@ -34,6 +34,7 @@ export const PHIL = {
+   styles: {
+     kurzpass: { risk: -0.7, fwd: 0.6, keep: true, offer: true, safe: true },
+     konter: { risk: 0.5, fwd: 1.4, keep: false },
++    positionsspiel: { risk: -0.7, fwd: 0.6, keep: true, offer: true, safe: true }, // newstyles.js
+   },
+ };
+ 
+diff --git a/src/sim/settle.js b/src/sim/settle.js
+index 74499ae..0e17928 100644
+--- a/src/sim/settle.js
++++ b/src/sim/settle.js
+@@ -12,7 +12,7 @@ import { dist2d } from '../core/math.js';
+ import { passRisk } from './actions.js';
+ import { attackDir } from './players.js';
+ 
+-export const SETTLE = { on: true, styles: { kurzpass: 6 }, T: 3, slack: 2, k: 0.6, press: 5, free: 4, risk: 0.1, reach: 28, fwd: 0.15 };
++export const SETTLE = { on: true, styles: { kurzpass: 6, positionsspiel: 6 }, T: 3, slack: 2, k: 0.6, press: 5, free: 4, risk: 0.1, reach: 28, fwd: 0.15 };
+ 
+ // Beruhigt team gerade? Einmal je Zeitpunkt berechnet.
+ export function settling(m, team) {
+diff --git a/src/sim/tacticcore.js b/src/sim/tacticcore.js
+index 6109b37..2674e68 100644
+--- a/src/sim/tacticcore.js
++++ b/src/sim/tacticcore.js
+@@ -58,14 +58,14 @@ import { passRisk } from './actions.js';
+ import { attackDir as dirOf } from './players.js';
+ import { phaseOf } from './phases.js';
+ 
+-export const TACTIC_CORE = { on: true, minFormat: 11, block: { on: true, gap: 10, keep: {}, retreat: true, near: 8, front: { offensiv: true, pressing: true } },
+-  press: { on: true, line: { pressing: 1, offensiv: 1 / 3, ausgewogen: 0, kurzpass: 0, fluegel: 0, konter: -1 / 3, mauern: -1 / 3 }, side: 0.8, turned: true, touch: true, touchT: 0.6,
+-    counter: { pressing: 6, offensiv: 4, kurzpass: 4, ausgewogen: 3, fluegel: 3, konter: 1, mauern: 0 } },
++export const TACTIC_CORE = { on: true, minFormat: 11, block: { on: true, gap: 10, keep: {}, retreat: true, near: 8, front: { offensiv: true, pressing: true, positionsspiel: true } },
++  press: { on: true, line: { pressing: 1, offensiv: 1 / 3, ausgewogen: 0, kurzpass: 0, fluegel: 0, konter: -1 / 3, mauern: -1 / 3, gegenpressing: 0, zielspieler: 0, positionsspiel: 1 / 3 }, side: 0.8, turned: true, touch: true, touchT: 0.6,
++    counter: { pressing: 6, offensiv: 4, kurzpass: 4, ausgewogen: 3, fluegel: 3, konter: 1, mauern: 0, gegenpressing: 6, zielspieler: 3, positionsspiel: 5 } },
+   aerial: { on: true },
+   stay: { on: true, k: 8 },
+   step: { on: false, min: 4, max: 18 },
+   squeeze: { on: false, gap: 12 },
+-  secure: { on: true, phases: ['aufbau', 'vorwaerts'], quick: 0.15, strict: false, risk: 0.25, free: 4, min: 4, reach: 25, k: { kurzpass: 1, ausgewogen: 0.7, fluegel: 0.7, offensiv: 0.7, pressing: 0.7, konter: 0.4, mauern: 0.4 } } };
++  secure: { on: true, phases: ['aufbau', 'vorwaerts'], quick: 0.15, strict: false, risk: 0.25, free: 4, min: 4, reach: 25, k: { kurzpass: 1, ausgewogen: 0.7, fluegel: 0.7, offensiv: 0.7, pressing: 0.7, konter: 0.4, mauern: 0.4, gegenpressing: 0.7, zielspieler: 0.4, positionsspiel: 1 } } };
+ 
+ const BLOCK_PHASES = new Set(['hoch', 'mittel', 'tief']);
+ export const coreOn = (m) => TACTIC_CORE.on && (m.pitch.format ?? 5) >= TACTIC_CORE.minFormat;
+diff --git a/src/sim/tactics.js b/src/sim/tactics.js
+index aeef810..11b70ad 100644
+--- a/src/sim/tactics.js
++++ b/src/sim/tactics.js
+@@ -1,5 +1,6 @@
+ // Taktik: System (wer steht wo) und Spielstil (wie hoch, wie breit, wie direkt).
+ // Koordinaten wie in formation.js: Anteil von halfLength/halfWidth, Team 0 spielt nach +x.
++import { NEW_STYLES } from './newstyles.js';
+ import { tr } from '../core/i18n.js';
+ import { FORMATIONS } from './formation.js';
+ 
+@@ -92,14 +93,31 @@ export const STYLES = {
+     desc: tr('Alle hinter den Ball, lange Bälle nach vorne. Hässlich, aber es gibt Punkte.', 'Everyone behind the ball, long balls forward. Ugly, but it earns points.'),
+     line: -0.22, compact: 0.62, width: 0.8, push: 0.12, fwdHold: 0.08, forward: 0.08, shortPass: 0.01, passRate: 0.8, cross: 0.4, press: false, long: 0.45, tire: 0.95, shoot: 0,
+   },
++  // Neue Spielweisen (newstyles.js NEW_STYLES), nur Großfeld
++  gegenpressing: {
++    label: tr('Gegenpressing', 'Counter-press'),
++    desc: tr('Ball verloren? Fünf Sekunden lang sofort zu mehreren drauf, danach zurück in die Ordnung. Kostet Puste.', 'Lost it? Swarm the ball for five seconds, then drop back into shape. Costs stamina.'),
++    line: 0.05, compact: 0.8, width: 1, push: 0.27, fwdHold: 0.03, forward: 0.07, shortPass: 0.03, passRate: 1.05, cross: 0.5, press: false, long: 0.12, tire: 1.12, shoot: 0,
++  },
++  zielspieler: {
++    label: tr('Langer Ball', 'Long ball'),
++    desc: tr('Lang auf den kopfballstärksten Stürmer, drei Mann lauern auf den zweiten Ball. Braucht vorne einen Turm.', 'Long to the striker who is best in the air, three men wait for the second ball. Needs a big man up front.'),
++    line: -0.02, compact: 0.78, width: 0.95, push: 0.28, fwdHold: 0.1, forward: 0.07, shortPass: 0.02, passRate: 0.9, cross: 0.6, press: false, long: 0.45, tire: 1, shoot: 0,
++  },
++  positionsspiel: {
++    label: tr('Positionsspiel', 'Positional play'),
++    desc: tr('Fünf Bahnen, fünf Mann: Breite halten, Zwischenräume besetzen, den freien Mann suchen. Braucht gute Passgeber.', 'Five lanes, five men: keep the width, fill the half-spaces, find the free man. Needs good passers.'),
++    line: 0.08, compact: 0.82, width: 1.1, push: 0.25, fwdHold: 0, forward: 0.06, shortPass: 0.06, passRate: 1.5, cross: 0.3, press: false, long: 0, tire: 1.03, shoot: -1, combo: 1.3,
++  },
+ };
+-export const STYLE_IDS = Object.keys(STYLES);
++export const STYLE_IDS = Object.keys(STYLES).filter((id) => !NEW_STYLES.like[id]);
+ 
+ // Spielweisen, die ein Platz nicht hergibt (ROADMAP 75 c, gemessen in docs/TAKTIK-KERN-33-JE-PLATZ.md): Zwischen Mauern gibt es keine Flügel,
+ // Flügelspiel verliert dort 0,35 (Hinterhof) und 0,22 Tore je Spiel (Halle). Wer es eingestellt hat, spielt dort Ausgewogen.
+ export const STYLE_SITES = { on: true, without: { hinterhof: ['fluegel'], halle: ['fluegel'] } };
+-export const stylesFor = (pitch) => STYLE_IDS.filter((id) => !(STYLE_SITES.on && STYLE_SITES.without[pitch?.base ?? pitch?.id]?.includes(id)));
+-export const styleOn = (style, pitch) => (stylesFor(pitch).includes(style) ? style : 'ausgewogen');
++export const stylesFor = (pitch) => [...STYLE_IDS, ...(NEW_STYLES.on && (pitch?.format ?? 5) >= NEW_STYLES.minFormat ? Object.keys(NEW_STYLES.like) : [])]
++  .filter((id) => !(STYLE_SITES.on && STYLE_SITES.without[pitch?.base ?? pitch?.id]?.includes(id)));
++export const styleOn = (style, pitch) => (stylesFor(pitch).includes(style) ? style : NEW_STYLES.like[style] ?? 'ausgewogen');
+ 
+ export const systemsFor = (format) => SYSTEMS[format] ?? SYSTEMS[5];
+ 
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index d89b932..a1226ba 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -375,7 +375,8 @@ export const teamScreens = {
+         <p class="ui-section-title">${tr('Spielstil', 'Playing style')}</p>
+         <div class="styles">${styles}</div>
+         <p class="hint">${PLAY_STYLES[tactic.style].desc}${DRILL.on ? ` ${ideaText(c, tactic.style)}` : ''}</p>
+-        ${offered.length < Object.keys(PLAY_STYLES).length ? `<p class="hint">${tr(`${pitch.name}: Zwischen den Mauern gibt es keine Flügel, Flügelspiel geht hier nicht.`, `${pitch.name}: there are no wings between the walls, wing play is not possible here.`)}${sunday !== tactic.style ? tr(` Am Sonntag spielt ihr ${PLAY_STYLES[sunday].label}.`, ` On Sunday you will play ${PLAY_STYLES[sunday].label}.`) : ''}</p>` : ''}
++        ${!offered.includes('fluegel') ? `<p class="hint">${tr(`${pitch.name}: Zwischen den Mauern gibt es keine Flügel, Flügelspiel geht hier nicht.`, `${pitch.name}: there are no wings between the walls, wing play is not possible here.`)}</p>` : ''}
++        ${sunday !== tactic.style ? `<p class="hint">${tr(`Am Sonntag spielt ihr ${PLAY_STYLES[sunday].label}: ${PLAY_STYLES[tactic.style].label} gibt der Platz nicht her.`, `On Sunday you will play ${PLAY_STYLES[sunday].label}: the pitch does not allow ${PLAY_STYLES[tactic.style].label}.`)}</p>` : ''}
+         ${fitNote ? `<p class="fit-note">${pitch ? `${tr('Sonntag', 'Sunday')}: ${pitch.name}, ${pitch.surface.name}. ` : ''}${fitNote}</p>` : ''}
+         ${ro ? '' : this.planBlock(tactic.orders ?? {}, format, pitch) + this.presetSaveBlock()}
+       </div>`;
+diff --git a/tests/neuespielweisen.test.js b/tests/neuespielweisen.test.js
+new file mode 100644
+index 0000000..9680590
+--- /dev/null
++++ b/tests/neuespielweisen.test.js
+@@ -0,0 +1,77 @@
++// Gegenpressing, Langer Ball auf den Zielspieler, Positionsspiel (ROADMAP 63, sim/newstyles.js).
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { createMatch, stepMatch } from '../src/sim/match.js';
++import { NEW_STYLES, laneZ, targetMan } from '../src/sim/newstyles.js';
++import { phaseOf } from '../src/sim/phases.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { setStyle } from '../src/sim/plan.js';
++import { attackDir } from '../src/sim/players.js';
++import { styleOn, STYLE_IDS, stylesFor } from '../src/sim/tactics.js';
++
++const NEW = Object.keys(NEW_STYLES.like);
++const play = (style, seed, seconds, see, every = 15) => {
++  const m = createMatch({ seed, pitch: PITCHES.grossfeld, human: false });
++  setStyle(m, 0, style);
++  for (let i = 0; i < seconds * 60; i++) {
++    stepMatch(m, undefined, 1 / 60);
++    if (m.phase === 'play' && i % every === 0) see(m);
++  }
++  return m;
++};
++
++describe('Neue Spielweisen', () => {
++  const was = NEW_STYLES.on;
++  beforeEach(() => void (NEW_STYLES.on = true));
++  afterEach(() => void (NEW_STYLES.on = was));
++
++  it('gibt es nur auf dem Großfeld, sonst gilt die nächstliegende alte', () => {
++    expect(NEW.every((id) => stylesFor(PITCHES.grossfeld).includes(id))).toBe(true);
++    expect(stylesFor(PITCHES.sportplatz).some((id) => NEW.includes(id))).toBe(false);
++    expect(styleOn('positionsspiel', PITCHES.rasenplatz)).toBe('kurzpass');
++    expect(styleOn('gegenpressing', PITCHES.park)).toBe('pressing');
++    NEW_STYLES.on = false;
++    expect(stylesFor(PITCHES.grossfeld)).toEqual(STYLE_IDS);
++    expect(styleOn('zielspieler', PITCHES.grossfeld)).toBe('ausgewogen');
++  });
++
++  it('Gegenpressing: In den ersten Sekunden nach dem Ballverlust gehen mehrere mit drauf', () => {
++    const sent = (style, from, to) => {
++      let n = 0, sum = 0;
++      play(style, 3, 150, (m) => {
++        const t = m.time - (m.log?.cur?.start ?? 0);
++        if (phaseOf(m, 0) !== 'umschaltenGegen' || t < from || t > to) return;
++        n++;
++        sum += m.players.filter((p) => p.team === 0 && p.role !== 'gk' && (m.tactics[p.id]?.cp || m.tactics[p.id]?.trap)).length;
++      });
++      return sum / n;
++    };
++    const quick = sent('gegenpressing', 0.5, 4.5);
++    expect(quick).toBeGreaterThan(2);
++    expect(quick).toBeGreaterThan(sent('ausgewogen', 0.5, 4.5) * 2);
++  });
++
++  it('Langer Ball: Der Zielspieler bekommt die langen Bälle', () => {
++    let to = 0, all = 0, last = null;
++    for (const seed of [5, 6]) play('zielspieler', seed, 200, (m) => {
++      const ps = m.pass;
++      if (!ps || ps === last || ps.team !== 0 || ps.cross) return;
++      last = ps;
++      const from = m.players.find((p) => p.id === ps.kicker), man = targetMan(m, 0), goes = m.players.find((p) => p.id === ps.targetId);
++      if (man && from && goes && m.ball.vel.y > 1.5 && Math.hypot(goes.pos.x - from.pos.x, goes.pos.z - from.pos.z) > 18) (all++, (to += goes === man ? 1 : 0));
++    }, 1);
++    expect(all).toBeGreaterThan(5);
++    expect(to / all).toBeGreaterThan(0.4);
++  });
++
++  it('Positionsspiel: fünf Mann, fünf Bahnen', () => {
++    let n = 0, ok = 0;
++    play('positionsspiel', 4, 90, (m) => {
++      if (m.lastTouchTeam !== 0 || m.ball.pos.x * attackDir(m, 0) < 0) return;
++      const lanes = m.players.filter((p) => p.team === 0).map((p) => laneZ(m, p)).filter((z) => z != null);
++      n++;
++      if (new Set(lanes).size === 5) ok++;
++    });
++    expect(n).toBeGreaterThan(20);
++    expect(ok / n).toBe(1);
++  });
++});
+-- 
+2.43.0
+

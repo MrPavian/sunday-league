@@ -1,0 +1,453 @@
+From 777d90fe4c3e173ab18545838a42cce6140065ac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:26:27 +0000
+Subject: [PATCH 103/110] =?UTF-8?q?ROADMAP=2067:=20Testspiele=20vor=20der?=
+ =?UTF-8?q?=20Saison=20(ausgeschaltet):=20drei=20Gegner=20auf=20dem=20eige?=
+ =?UTF-8?q?nen=20Platz,=20=C3=BCben=20die=20Spielweise,=20A-Jugend=20spiel?=
+ =?UTF-8?q?t=20mit=20[skip=20ci]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/app/matchflow.js         |  32 ++++++++-
+ src/career/career.js         |   4 +-
+ src/career/friendlies.js     | 128 +++++++++++++++++++++++++++++++++++
+ src/career/hooks.js          |   3 +-
+ src/career/playidea.js       |  10 ++-
+ src/ui/clubhouse/festival.js |  23 +++++++
+ src/ui/clubhouse/home.js     |   1 +
+ tests/testspiele.test.js     |  94 +++++++++++++++++++++++++
+ 8 files changed, 290 insertions(+), 5 deletions(-)
+ create mode 100644 src/career/friendlies.js
+ create mode 100644 tests/testspiele.test.js
+
+diff --git a/src/app/matchflow.js b/src/app/matchflow.js
+index e722aea..41aa782 100644
+--- a/src/app/matchflow.js
++++ b/src/app/matchflow.js
+@@ -22,6 +22,7 @@ import { succeed } from '../career/legacy.js';
+ import { appointCoach } from '../career/president.js';
+ import { halfChoice, halfDue, halfOptions } from '../career/stand.js';
+ import { coachAway, isPresident } from '../career/personal.js';
++import { prepareFriendly, recordFriendly } from '../career/friendlies.js';
+ import { finishFirstLeg, prepareRelegationMatch, recordRelegationLeg, startRelegation } from '../career/relegation.js';
+ import { finishMidweek, humanTie, POKALE, pokalOf, pokalWhen, preparePokalMatch, recordPokalResult, roundName } from '../career/pokal.js';
+ import { pendingGame, playDue, prepareOldBoysMatch, recordOldBoysResult } from '../career/oldboys.js';
+@@ -145,6 +146,32 @@ export function createMatchflow(ctx) {
+     hud.toast(kind === 'sommer' ? `${CUPS.sommer.name} – ${cupOf(ctx.career, 'sommer').place ?? ''}` : kind === 'halle' ? tr('Hallen-Stadtmeisterschaft – Sporthalle Kanalschule', 'Indoor City Cup – Kanalschule Sports Hall') : tr('Stadtmeisterschaft – Sportplatz Am Kanal', 'City Cup – Am Kanal Ground'), 2.5, 2);
+   }
+ 
++  // Testspiel vor der Saison (career/friendlies.js): auf dem eigenen Platz, ohne Folgen für Tabelle und Kasse.
++  function playFriendly(n) {
++    const prepared = prepareFriendly(ctx.career, n, { human: handsOn(), duration: testDuration });
++    ctx.careerMatch = { prepared, friendly: true };
++    loadVenue(prepared.pitch.id, homeExtras(false), groundLook(prepared.home, prepared.pitch.id, ctx.career.level));
++    ctx.clubhouse.hide();
++    setMode('play');
++    showMatch(prepared.match);
++    spectatorToast();
++    hud.toast(tr('Testspiel – es zählt nichts, geübt wird trotzdem', 'Friendly – nothing at stake, plenty to practise'), 3, 2);
++  }
++
++  function tickerFriendly(n) {
++    const prepared = prepareFriendly(ctx.career, n, { duration: testDuration });
++    ctx.clubhouse.hide();
++    ticker.show(prepared, {
++      title: tr(`Testspiel · ${prepared.pitch.name}`, `Friendly · ${prepared.pitch.name}`),
++      coachTeam: coachTeamOf(prepared),
++      onDone() {
++        recordFriendly(ctx.career, prepared);
++        saveCareer(ctx.career);
++        openClubhouse();
++      },
++    });
++  }
++
+   async function runCupRound(played, kind = played?.kind ?? 'stadt') {
+     if (resuming) return;
+     resuming = true;
+@@ -316,9 +343,10 @@ export function createMatchflow(ctx) {
+   // Kreisblatt weglegt. Wer die App auf dem Ergebnis-Bildschirm schließt, verliert nichts.
+   function commitCareerMatch() {
+     if (!ctx.careerMatch || ctx.careerMatch.committed) return;
+-    const { prepared, fixture, cup, relegation, pokal, nat } = ctx.careerMatch;
++    const { prepared, fixture, cup, relegation, pokal, nat, friendly } = ctx.careerMatch;
+     ctx.careerMatch.committed = true;
+     if (nat) recordNatMatch(ctx.career, prepared);
++    else if (friendly) recordFriendly(ctx.career, prepared);
+     else if (pokal) recordPokalResult(ctx.career, prepared);
+     else if (relegation) recordRelegationLeg(ctx.career, prepared);
+     else if (cup) recordCupResult(ctx.career, cup, prepared);
+@@ -407,6 +435,8 @@ export function createMatchflow(ctx) {
+       saveCareer(ctx.career);
+       openClubhouse();
+     },
++    onFriendly: (n) => playFriendly(Number(n)),
++    onFriendlyTicker: (n) => tickerFriendly(Number(n)),
+     onCupCoach: (kind = 'stadt') => playCupMatch(kind),
+     onPokalCoach: (kind) => playPokalMatch(kind),
+     onPokalSimulate: (kind) => tickerPokal(kind),
+diff --git a/src/career/career.js b/src/career/career.js
+index af9d394..c2f563d 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -912,6 +912,7 @@ export const takenIndices = (career) =>
+     // Gäste aus Turnieren und Pokalen, solange sie dabei sind (sonst spielte einer für zwei Vereine).
+     ...Object.values(career.cups ?? {}).flatMap((t) => (t.stage !== 'done' ? (t.guests ?? []).flatMap((g) => g.squad) : [])),
+     ...Object.values(career.pokale ?? {}).flatMap((t) => (!t.done ? t.guests.flatMap((g) => g.squad) : [])),
++    ...(career.friendlies?.guests ?? []).flatMap((g) => g.squad), // Testspielgegner (friendlies.js)
+   ]);
+ 
+ // Stärkemodell 3 (Konzept Spielerstärke 12.5): Wer neu dazukommt (Gerüchte, Wirt, Probetraining, Nachbarschaft, Rückkehrer,
+@@ -1319,8 +1320,7 @@ function helperOf(career, club, idx) {
+   return { ...copyPlayer(rawPlayer(career, idx)), helperFor: mate.name.split(' ')[0] };
+ }
+ 
+-export function teamForMatch(career, club, format, availability, rng) {
+-  const manual = club.human ? lineupOf(career) : null;
++export function teamForMatch(career, club, format, availability, rng, manual = club.human ? lineupOf(career) : null) {
+   const { lineup, bench, late, helpers, penalty } = buildLineup(career, club, format, availability, rng, manual);
+   const aiNumbers = club.human ? null : clubNumbers(career, club); // feste Nummern auch beim Gegner (numbers.js)
+   const players = [...lineup, ...bench].map((idx) => {
+diff --git a/src/career/friendlies.js b/src/career/friendlies.js
+new file mode 100644
+index 0000000..549b795
+--- /dev/null
++++ b/src/career/friendlies.js
+@@ -0,0 +1,128 @@
++// Testspiele vor der Saison (ROADMAP 67): bis zum ersten Spieltag drei Gegner auf dem eigenen Platz – einer aus der Liga darunter, einer aus
++// der eigenen, einer aus der Liga darüber. Sie zählen nirgends. Wozu: Die eingestellte Spielweise wird geübt wie in einer Trainingswoche
++// (playidea.js), und wer aus der A-Jugend bei der Ersten mittrainiert (bridge.js), spielt von Anfang an und sammelt Reife. Risiko:
++// Verletzungen wie in jedem Spiel. Kraft kostet es nicht – bis zum nächsten Spiel vergeht eine Woche. Karten haben keine Folgen.
++// Zustand in c.friendlies, fehlt bei ausgeschaltetem Schalter und in alten Spielständen.
++// Spielwerte: drei Spiele (keine belastbare Quelle zur Anzahl gefunden), young.
++import { quote, tr } from '../core/i18n.js';
++import { createRng } from '../core/rng.js';
++import { createMatch, MATCH, matchDuration } from '../sim/match.js';
++import { PITCHES } from '../sim/pitch.js';
++import { gradePlayers } from '../sim/stats.js';
++import { subRuleFor } from '../sim/squad.js';
++import { REIFE_WEEKS, trainingUp } from './bridge.js';
++import { buildLineup, clubById, humanClub, humanFixture, leagueOf, lineupOf, playerOf, proMap, resolveKits, seasonOver, SQUAD_SHAPES, squadPicker, takenIndices, teamForMatch } from './career.js';
++import { LEAGUES } from './clubs.js';
++import { INJURIES, rollInjuries } from './injuries.js';
++import { applyPlatz } from './platz.js';
++import { rehearse } from './playidea.js';
++import { membersOf } from './pyramid.js';
++import { summerCupRunning } from './tournament.js';
++import { applyWeather } from './weather.js';
++
++export const FRIENDLY = { on: false, young: 2 }; // young: so viele Wochen Reife bringt ein Spiel mit der Ersten
++
++const fresh = () => ({ apps: 0, goals: 0, assists: 0, gradeSum: 0, graded: 0, injuryWeeks: 0 });
++const rngFor = (c, salt) => createRng((c.seed * 263 + c.season * 577 + salt * 7919) >>> 0);
++const open = (c) => !!c.week && !seasonOver(c) && c.round === 0 && !humanFixture(c)?.result;
++// Gilt je Saison, Verein und Liga: Wer vor dem ersten Spieltag den Verein wechselt, bekommt neue Gegner.
++const keyOf = (c) => `${c.season}|${c.level ?? 1}|${humanClub(c).id}`;
++
++export const friendlyDue = (c) => FRIENDLY.on && open(c) && !summerCupRunning(c);
++export const friendlyClub = (c, game) => clubById(c, game.id) ?? c.friendlies.guests.find((g) => g.id === game.id);
++
++// Die drei Gegner der Saison: fest aus dem Spielstand, kein Würfeln beim Öffnen. Gäste aus anderen Ligen bekommen ihren Kader erst jetzt.
++export function friendlyGames(c) {
++  if (c.friendlies?.key === keyOf(c)) return c.friendlies.games;
++  cleanup(c);
++  const rng = rngFor(c, 1), used = takenIndices(c), own = c.level ?? 1;
++  const guests = [], games = [];
++  for (const level of [own - 1, own, own + 1]) {
++    if (level === own) {
++      games.push({ id: rng.pick(c.clubs.filter((x) => !x.human)).id, level, result: null });
++      continue;
++    }
++    const members = membersOf(c, level); // leer unter der Freizeitliga und über der höchsten Liga
++    if (!members.length) continue;
++    const def = rng.pick(members);
++    const squad = squadPicker(rng, used, (c.strength ?? 1) >= 3 ? level : null, proMap(c))(def.tiers, SQUAD_SHAPES[LEAGUES[level].squadShape]);
++    for (const idx of squad) c.players[idx] ??= fresh();
++    guests.push({ ...def, id: `test-${def.id}`, human: false, squad });
++    games.push({ id: `test-${def.id}`, level, result: null });
++  }
++  c.friendlies = { key: keyOf(c), guests, games };
++  return games;
++}
++
++// Die Gäste fahren heim: Ihre Datensätze verschwinden, sobald die Saison läuft.
++function cleanup(c) {
++  if (!c.friendlies?.guests.length) return;
++  const guests = c.friendlies.guests;
++  c.friendlies.guests = [];
++  const used = takenIndices(c);
++  for (const idx of guests.flatMap((g) => g.squad)) if (!used.has(idx)) delete c.players[idx];
++}
++export const startWeek = (c) => void (FRIENDLY.on && open(c) && friendlyGames(c));
++export const finishRound = cleanup;
++export const nextSeason = cleanup;
++
++// Unsere Elf: wie eingestellt, dazu die Mittrainierenden aus der A-Jugend auf ihrer Position (nie zwei auf demselben Platz).
++function ownLineup(c, club, format, availability, young) {
++  const { lineup } = buildLineup(c, club, format, availability, rngFor(c, 5), lineupOf(c));
++  const roles = lineup.map((idx) => playerOf(c, idx).position);
++  const taken = new Set();
++  for (const idx of young) {
++    const pos = playerOf(c, idx).position;
++    const fits = (i) => !taken.has(i) && (roles[i] === 'gk') === (pos === 'gk');
++    const slot = [roles.findIndex((r, i) => r === pos && fits(i)), roles.findIndex((_, i) => fits(i))].find((i) => i >= 0);
++    if (slot == null) continue;
++    lineup[slot] = idx;
++    taken.add(slot);
++  }
++  return lineup;
++}
++
++export function prepareFriendly(c, n, { human = false, duration } = {}) {
++  const game = friendlyGames(c)[n];
++  const rng = rngFor(c, 11 + n);
++  const home = humanClub(c), away = friendlyClub(c, game);
++  const league = leagueOf(c), base = PITCHES[home.venue];
++  const pitch = applyWeather(applyPlatz({ ...base, format: league.format ?? base.format, referee: league.referee || !!base.referee }, c, home), c.week?.weather);
++  const young = trainingUp(c).filter((idx) => !(c.players[idx].injuryWeeks > 0));
++  const kits = resolveKits(home, away);
++  const mine = { ...c.week.availability, ...Object.fromEntries(young.map((idx) => [idx, 'yes'])) };
++  const club = { ...kits.home, squad: [...home.squad, ...young] };
++  const teamHome = teamForMatch(c, club, pitch.format, mine, rng, ownLineup(c, club, pitch.format, mine, young));
++  const theirs = Object.fromEntries(away.squad.map((idx) => [idx, (c.players[idx]?.injuryWeeks ?? 0) > 0 || rng.chance(0.12) ? 'no' : 'yes'])); // wie im Pokal
++  const teamAway = teamForMatch(c, kits.away, pitch.format, theirs, rng);
++  const match = createMatch({ seed: rng.int(1, 1e9), pitch, teams: [teamHome, teamAway], human, duration: duration ?? matchDuration(pitch), incidents: true });
++  match.subRule = subRuleFor(MATCH.subs); // Testspiel: fliegend wechseln
++  return { match, humanIsAway: false, pitch, home, away, friendly: n, young };
++}
++
++export function recordFriendly(c, prepared) {
++  const { match: m, friendly: n, young, away } = prepared;
++  const game = c.friendlies.games[n];
++  if (game.result) return;
++  game.result = { home: m.score[0], away: m.score[1] };
++  const grades = gradePlayers(m);
++  const seen = [...m.players, ...m.bench[0]].filter((p) => p.team === 0 && young.includes(p.poolIndex) && m.stats.players[p.id]?.seconds > 0);
++  game.young = seen.map((p) => ({ idx: p.poolIndex, name: p.name, grade: grades[p.id] ?? null, goals: m.stats.players[p.id].goals }));
++  for (const y of game.young) c.players[y.idx].reife = Math.min(1, (c.players[y.idx].reife ?? 0) + FRIENDLY.young / REIFE_WEEKS);
++  const idea = rehearse(c);
++  const hurt = rollInjuries(c, prepared, 230 + n);
++  c.week.chat.push({ from: null, text: report(c, game, away, idea, hurt), time: 'Sa 17:45' });
++}
++
++const gradeText = (g) => (g == null ? '' : tr(`Note ${g.toFixed(1).replace('.', ',')}`, `grade ${g.toFixed(1)}`));
++export const youngText = (y) => `${y.name}${y.grade == null ? '' : ` (${gradeText(y.grade)}${y.goals ? tr(`, ${y.goals} ${y.goals === 1 ? 'Tor' : 'Tore'}`, `, ${y.goals} ${y.goals === 1 ? 'goal' : 'goals'}`) : ''})`}`;
++
++function report(c, game, away, idea, hurt) {
++  const { home: a, away: b } = game.result;
++  return [
++    tr(`Testspiel gegen ${away.name}: ${a}:${b}.`, `Friendly against ${away.name}: ${a}:${b}.`),
++    game.young.length ? tr(`Aus der A-Jugend dabei: ${game.young.map(youngText).join(', ')}.`, `From the under-19s: ${game.young.map(youngText).join(', ')}.`) : '',
++    idea ? tr(`${quote(idea.label)} sitzt jetzt zu ${idea.to} % (vorher ${idea.from} %).`, `${quote(idea.label)} is now ${idea.to}% settled (was ${idea.from}%).`) : '',
++    ...hurt.map((h) => tr(`${playerOf(c, h.idx).name} hat sich verletzt: ${INJURIES[h.type].label}, etwa ${h.weeks} ${h.weeks === 1 ? 'Woche' : 'Wochen'}.`, `${playerOf(c, h.idx).name} got injured: ${INJURIES[h.type].label}, about ${h.weeks} ${h.weeks === 1 ? 'week' : 'weeks'}.`)),
++  ].filter(Boolean).join(' ');
++}
+diff --git a/src/career/hooks.js b/src/career/hooks.js
+index baba93e..a737c83 100644
+--- a/src/career/hooks.js
++++ b/src/career/hooks.js
+@@ -9,6 +9,7 @@ import * as women from './women.js'; // Frauenteam
+ import * as scouting from './scouting.js'; // Scouting
+ import * as teamtraining from './teamtraining.js'; // Trainingsplan
+ import * as playidea from './playidea.js'; // eingespielte Spielidee
++import * as friendlies from './friendlies.js'; // Testspiele vor der Saison
+ import * as referees from './referees.js'; // Schiedsrichter mit Gesicht
+ import * as rivals from './rivals.js'; // Rivalitäten
+ import * as chatlife from './chatlife.js'; // Chat-Leben
+@@ -32,7 +33,7 @@ import * as councils from './councils.js'; // feste Runden des Präsidenten
+ import * as futureplan from './futureplan.js'; // Zukunftsplan
+ import * as experts from './experts.js'; // Beraterteam
+ import * as investor from './investor.js'; // Retortenclub (nach dem Vereinswechsel: Die neue Liga steht)
+-export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand, councils, futureplan, experts, playidea];
++export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand, councils, futureplan, experts, playidea, friendlies];
+ 
+ export function runHooks(name, career, ...args) {
+   for (const f of FEATURES) f[name]?.(career, ...args);
+diff --git a/src/career/playidea.js b/src/career/playidea.js
+index 7d328be..b72a757 100644
+--- a/src/career/playidea.js
++++ b/src/career/playidea.js
+@@ -15,7 +15,7 @@ export const IDEA = { start: 0.3, book: 0.6, weeks: 8, fade: 0.03, summer: 0.35,
+ 
+ const own = (c) => c.clubs.find((x) => x.human);
+ const floor = (style) => (style === 'ausgewogen' ? IDEA.book : IDEA.start);
+-const styleNow = (c) => own(c).tactic?.style ?? 'ausgewogen';
++export const styleNow = (c) => own(c).tactic?.style ?? 'ausgewogen';
+ const drillOf = (c) => (own(c).drill ??= { [styleNow(c)]: 1 });
+ 
+ export const known = (c, style) => drillOf(c)[style] ?? floor(style);
+@@ -33,6 +33,14 @@ function practise(c, gain, fade) {
+   if (before < IDEA.settled && drill[now] >= IDEA.settled) c.ideaNews = now;
+ }
+ 
++// Testspiel (friendlies.js): übt die eingestellte Spielweise wie eine Trainingswoche. Ergebnis: Stand vorher und nachher in Prozent.
++export function rehearse(c) {
++  if (!DRILL.on) return null;
++  const style = styleNow(c), from = Math.round(known(c, style) * 100);
++  practise(c, weekGain(c), 0);
++  return { label: STYLES[style].label, from, to: Math.round(known(c, style) * 100) };
++}
++
+ // Hooks (hooks.js), ausgeschaltet ohne Wirkung. Der Stand wird festgehalten, bevor jemand umstellt – sonst säße die neue Spielweise sofort.
+ export const create = (c) => void (DRILL.on && drillOf(c));
+ export const migrate = create;
+diff --git a/src/ui/clubhouse/festival.js b/src/ui/clubhouse/festival.js
+index 2ffc694..a63814f 100644
+--- a/src/ui/clubhouse/festival.js
++++ b/src/ui/clubhouse/festival.js
+@@ -4,6 +4,11 @@ import { num, tr } from '../../core/i18n.js';
+ import { button, esc } from '../ds.js';
+ import { crewNeeded, FEST_ORDER, FEST_PARTS, festivalDue, festivalOf, festivalPlan, festivalPreview, festivalSkip, festivalToggle, holdFestival, partCost, volunteers } from '../../career/festival.js';
+ import { CUPS, cupOf, cupTitle, summerCupDue, summerCupRunning, summerOffer } from '../../career/tournament.js';
++import { friendlyClub, friendlyDue, friendlyGames, youngText } from '../../career/friendlies.js';
++import { trainingUp } from '../../career/bridge.js';
++import { playerOf } from '../../career/career.js';
++import { ideaText, styleNow } from '../../career/playidea.js';
++import { DRILL } from '../../sim/drilled.js';
+ import { euro } from './shared.js';
+ 
+ export const festivalScreens = {
+@@ -66,6 +71,24 @@ export const festivalScreens = {
+     </div>`;
+   },
+ 
++  // Testspiele vor der Saison (career/friendlies.js): drei Gegner, zugeklappt, damit die Startseite kurz bleibt.
++  friendlyCard() {
++    const c = this.career;
++    if (!friendlyDue(c)) return '';
++    const games = friendlyGames(c), own = c.level ?? 1;
++    const where = (g) => (g.level < own ? tr('eine Liga tiefer', 'one league below') : g.level > own ? tr('eine Liga höher', 'one league above') : tr('aus eurer Liga', 'from your league'));
++    const rows = games.map((g, n) => {
++      const name = `<b>${esc(friendlyClub(c, g).name)}</b> <small>${where(g)}</small>`;
++      if (g.result) return `<li>${name}: <b>${g.result.home}:${g.result.away}</b>${g.young.length ? ` <small>${esc(g.young.map(youngText).join(', '))}</small>` : ''}</li>`;
++      return `<li>${name}<div class="ui-row">${button(tr('Anpfiff', 'Kick-off'), { action: 'onFriendly', value: n })}${button(tr('Liveticker', 'Live ticker'), { action: 'onFriendlyTicker', value: n })}</div></li>`;
++    });
++    const young = trainingUp(c).map((idx) => playerOf(c, idx).name);
++    return `<details class="fac-group friendlies" data-testid="friendlies" data-keep="friendlies"${this.keepOpen?.friendlies ? ' open' : ''}><summary>${tr('Testspiele vor der Saison', 'Pre-season friendlies')} <small>${games.filter((g) => g.result).length}/${games.length}</small></summary>
++      <p class="t-2">${tr('Auf eurem Platz, ohne Punkte. Verletzen kann sich trotzdem jemand.', 'At your ground, no points at stake. Someone can still get injured.')}${DRILL.on ? ` ${tr('Jedes Spiel übt die eingestellte Spielweise wie eine Trainingswoche.', 'Each game rehearses the chosen style like a week of training.')} ${ideaText(c, styleNow(c))}` : ''}</p>
++      <p class="t-2">${young.length ? tr(`Aus der A-Jugend spielen von Anfang an: ${esc(young.join(', '))}.`, `Starting from the under-19s: ${esc(young.join(', '))}.`) : tr('Wer aus der A-Jugend mitspielen soll, muss bei der Ersten mittrainieren (Team, Jugend).', 'To try out an under-19 player, let him train with the first team (Team, Youth).')}</p>
++      <ul class="plain">${rows.join('')}</ul></details>`;
++  },
++
+   // Sommerturnier vor der Saison: Einladung annehmen, selbst ausrichten oder verzichten.
+   summerCard() {
+     const c = this.career;
+diff --git a/src/ui/clubhouse/home.js b/src/ui/clubhouse/home.js
+index 2759217..f3c882b 100644
+--- a/src/ui/clubhouse/home.js
++++ b/src/ui/clubhouse/home.js
+@@ -230,6 +230,7 @@ export const homeScreens = {
+         ${this.oppCheck(opp, venue.format, venue)}
+         ${this.meBars()}
+         ${summerCupDue(c) || summerCupRunning(c) ? this.summerCard() : ''}
++        ${this.friendlyCard()}
+       </article>`; // Anpfiff steht oben, direkt unter den Fakten zum Spiel (Startseite kürzer, ROADMAP 11.18 Punkt 3)
+   },
+ 
+diff --git a/tests/testspiele.test.js b/tests/testspiele.test.js
+new file mode 100644
+index 0000000..51f74dd
+--- /dev/null
++++ b/tests/testspiele.test.js
+@@ -0,0 +1,94 @@
++// Testspiele vor der Saison (ROADMAP 67, career/friendlies.js).
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { createCareer, currentFixtures, finishRound, humanClub, prepareMatch, recordResult, simulateSync, startWeek, takenIndices } from '../src/career/career.js';
++import { FRIENDLY, friendlyClub, friendlyDue, friendlyGames, prepareFriendly, recordFriendly } from '../src/career/friendlies.js';
++import { known, weekGain } from '../src/career/playidea.js';
++import { moveTo } from '../src/career/clubchange.js';
++import { ensureLeagues } from '../src/career/pyramid.js';
++import { toggleTrainUp } from '../src/career/bridge.js';
++import { DRILL } from '../src/sim/drilled.js';
++import { Clubhouse } from '../src/ui/Clubhouse.js';
++
++const newCareer = ({ level = 1, seed }) => {
++  const c = createCareer({ seed });
++  if (level > 1) moveTo(c, ensureLeagues(c)[level][3].id, level);
++  startWeek(c);
++  return c;
++};
++const play = (prepared) => (simulateSync(prepared), prepared);
++const page = (c) => {
++  const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++  h.career = c;
++  return h.friendlyCard();
++};
++
++describe('Testspiele vor der Saison', () => {
++  beforeEach(() => void (FRIENDLY.on = true));
++  afterEach(() => void (FRIENDLY.on = DRILL.on = false));
++
++  it('ausgeschaltet: keine Karte, nichts im Spielstand', () => {
++    FRIENDLY.on = false;
++    const c = newCareer({ seed: 5 });
++    expect(friendlyDue(c)).toBe(false);
++    expect(page(c)).toBe('');
++    expect(c.friendlies).toBeUndefined();
++  });
++
++  it('drei Gegner: Liga darunter, eigene, darüber – fest je Spielstand und Saison, ohne doppelte Spieler, auch bis in die 1. Liga', () => {
++    const c = newCareer({ seed: 5, level: 3 });
++    expect(friendlyGames(c).map((g) => g.level)).toEqual([2, 3, 4]);
++    expect(friendlyGames(newCareer({ seed: 5 })).map((g) => g.level)).toEqual([1, 2]); // Freizeitliga: darunter gibt es nichts
++    const twin = newCareer({ seed: 5, level: 3 });
++    expect(JSON.stringify(twin.friendlies)).toBe(JSON.stringify(c.friendlies));
++    const guests = c.friendlies.guests.flatMap((g) => g.squad);
++    expect(new Set(guests).size).toBe(guests.length);
++    expect(guests.some((idx) => c.clubs.some((x) => x.squad.includes(idx)))).toBe(false);
++    expect(guests.every((idx) => takenIndices(c).has(idx))).toBe(true);
++    const top = newCareer({ seed: 5, level: 12 });
++    expect(friendlyGames(top).map((g) => g.level)).toEqual([11, 12]);
++    expect(prepareFriendly(top, 0, { duration: 60 }).match.players).toHaveLength(22);
++  });
++
++  it('zählt nirgends, übt aber die Spielweise und bringt der mittrainierenden A-Jugend Reife und eine Note', () => {
++    DRILL.on = true;
++    const c = newCareer({ seed: 5 });
++    const [kid] = c.youth.prospects;
++    toggleTrainUp(c, kid);
++    humanClub(c).tactic = { ...humanClub(c).tactic, style: 'konter' };
++    const before = { cash: c.cash, round: c.round, apps: humanClub(c).squad.map((i) => c.players[i].apps), idea: known(c, 'konter'), reife: c.players[kid].reife ?? 0 };
++    const prepared = prepareFriendly(c, 0, { duration: 60 });
++    expect(prepared.match.players.some((p) => p.team === 0 && p.poolIndex === kid)).toBe(true);
++    recordFriendly(c, play(prepared));
++    expect(c.friendlies.games[0].result).toEqual({ home: prepared.match.score[0], away: prepared.match.score[1] });
++    expect(c.friendlies.games[0].young.map((y) => y.idx)).toEqual([kid]);
++    expect({ cash: c.cash, round: c.round, apps: humanClub(c).squad.map((i) => c.players[i].apps) }).toEqual({ cash: before.cash, round: before.round, apps: before.apps });
++    expect(c.players[kid].reife).toBeCloseTo(before.reife + FRIENDLY.young / 8, 6);
++    expect(known(c, 'konter')).toBeCloseTo(before.idea + weekGain(c), 6);
++    expect(c.week.chat.at(-1).text).toContain('Testspiel gegen');
++    const again = JSON.stringify(c.friendlies);
++    recordFriendly(c, prepared); // zweimal werten ändert nichts
++    expect(JSON.stringify(c.friendlies)).toBe(again);
++  });
++
++  it('nach dem ersten Spieltag ist Schluss, die Gäste verschwinden aus dem Spielstand', () => {
++    const c = newCareer({ seed: 5 });
++    friendlyGames(c);
++    const guests = c.friendlies.guests.flatMap((g) => g.squad);
++    expect(guests.length).toBeGreaterThan(0);
++    for (const f of currentFixtures(c)) recordResult(c, f, play(prepareMatch(c, f, { duration: 60 })));
++    expect(friendlyDue(c)).toBe(false);
++    finishRound(c);
++    expect(c.friendlies.guests).toEqual([]);
++    const free = guests.filter((idx) => !takenIndices(c).has(idx));
++    expect(free.filter((idx) => c.players[idx])).toEqual([]);
++  });
++
++  it('Karte: drei Gegner mit Knöpfen, danach das Ergebnis', () => {
++    const c = newCareer({ seed: 5, level: 3 });
++    const n = friendlyGames(c).length;
++    expect(page(c).match(/data-action="onFriendly"/g)).toHaveLength(n);
++    recordFriendly(c, play(prepareFriendly(c, 0, { duration: 60 })));
++    expect(page(c).match(/data-action="onFriendly"/g)).toHaveLength(n - 1);
++    expect(page(c)).toContain(`${c.friendlies.games[0].result.home}:${c.friendlies.games[0].result.away}`);
++  });
++});
+-- 
+2.43.0
+

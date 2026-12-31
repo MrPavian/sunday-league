@@ -1,0 +1,75 @@
+From 80f63b51f077702a2b746024fbf1d13bb528fbbf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:29:40 +0000
+Subject: [PATCH 104/110] =?UTF-8?q?ROADMAP=2067:=20Testspielkarte=20mit=20?=
+ =?UTF-8?q?klareren=20Abst=C3=A4nden=20[skip=20ci]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/friendlies.js     | 4 ++--
+ src/style.css                | 3 +++
+ src/ui/clubhouse/festival.js | 4 ++--
+ 3 files changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/src/career/friendlies.js b/src/career/friendlies.js
+index 549b795..d1ca9ef 100644
+--- a/src/career/friendlies.js
++++ b/src/career/friendlies.js
+@@ -1,4 +1,4 @@
+-// Testspiele vor der Saison (ROADMAP 67): bis zum ersten Spieltag drei Gegner auf dem eigenen Platz – einer aus der Liga darunter, einer aus
++// Testspiele vor der Saison (ROADMAP 67): bis zum ersten Spieltag bis zu drei Gegner auf dem eigenen Platz – einer aus der Liga darunter, einer aus
+ // der eigenen, einer aus der Liga darüber. Sie zählen nirgends. Wozu: Die eingestellte Spielweise wird geübt wie in einer Trainingswoche
+ // (playidea.js), und wer aus der A-Jugend bei der Ersten mittrainiert (bridge.js), spielt von Anfang an und sammelt Reife. Risiko:
+ // Verletzungen wie in jedem Spiel. Kraft kostet es nicht – bis zum nächsten Spiel vergeht eine Woche. Karten haben keine Folgen.
+@@ -31,7 +31,7 @@ const keyOf = (c) => `${c.season}|${c.level ?? 1}|${humanClub(c).id}`;
+ export const friendlyDue = (c) => FRIENDLY.on && open(c) && !summerCupRunning(c);
+ export const friendlyClub = (c, game) => clubById(c, game.id) ?? c.friendlies.guests.find((g) => g.id === game.id);
+ 
+-// Die drei Gegner der Saison: fest aus dem Spielstand, kein Würfeln beim Öffnen. Gäste aus anderen Ligen bekommen ihren Kader erst jetzt.
++// Die Gegner der Saison (ganz unten und ganz oben nur zwei): fest aus dem Spielstand, kein Würfeln beim Öffnen. Gäste aus anderen Ligen bekommen ihren Kader erst jetzt.
+ export function friendlyGames(c) {
+   if (c.friendlies?.key === keyOf(c)) return c.friendlies.games;
+   cleanup(c);
+diff --git a/src/style.css b/src/style.css
+index 6f13325..348d839 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -2067,6 +2067,9 @@ body.manager #end { padding-bottom: 84px; }
+ .fest-go button, .summer-actions button { min-height: 44px; }
+ .fest-lines li { display: flex; justify-content: space-between; gap: 8px; }
+ .summer-cup { border-left-color: #e0b020; }
++.friendlies summary { gap: 8px; }
++.friendlies li + li { margin-top: 12px; }
++.friendlies li .ui-row { margin-top: 4px; }
+ @media (max-width: 640px) { .fest-part { flex-direction: column; align-items: flex-start; } .fest-part .fp-facts { justify-content: flex-start; } }
+ 
+ /* Transfermarkt (Reiter Transfers, ROADMAP 11.9): Unterbereiche, Spielerliste, Verhandlung */
+diff --git a/src/ui/clubhouse/festival.js b/src/ui/clubhouse/festival.js
+index a63814f..1cdfc4c 100644
+--- a/src/ui/clubhouse/festival.js
++++ b/src/ui/clubhouse/festival.js
+@@ -71,7 +71,7 @@ export const festivalScreens = {
+     </div>`;
+   },
+ 
+-  // Testspiele vor der Saison (career/friendlies.js): drei Gegner, zugeklappt, damit die Startseite kurz bleibt.
++  // Testspiele vor der Saison (career/friendlies.js): zugeklappt, damit die Startseite kurz bleibt.
+   friendlyCard() {
+     const c = this.career;
+     if (!friendlyDue(c)) return '';
+@@ -84,7 +84,7 @@ export const festivalScreens = {
+     });
+     const young = trainingUp(c).map((idx) => playerOf(c, idx).name);
+     return `<details class="fac-group friendlies" data-testid="friendlies" data-keep="friendlies"${this.keepOpen?.friendlies ? ' open' : ''}><summary>${tr('Testspiele vor der Saison', 'Pre-season friendlies')} <small>${games.filter((g) => g.result).length}/${games.length}</small></summary>
+-      <p class="t-2">${tr('Auf eurem Platz, ohne Punkte. Verletzen kann sich trotzdem jemand.', 'At your ground, no points at stake. Someone can still get injured.')}${DRILL.on ? ` ${tr('Jedes Spiel übt die eingestellte Spielweise wie eine Trainingswoche.', 'Each game rehearses the chosen style like a week of training.')} ${ideaText(c, styleNow(c))}` : ''}</p>
++      <p class="t-2">${tr('Auf eurem Platz, ohne Punkte. Verletzen kann sich trotzdem jemand.', 'At your ground, no points at stake. Someone can still get injured.')}${DRILL.on ? ` ${tr('Die eingestellte Spielweise sitzt danach besser, wie nach einer Trainingswoche.', 'The chosen style settles further, as after a week of training.')} ${ideaText(c, styleNow(c))}` : ''}</p>
+       <p class="t-2">${young.length ? tr(`Aus der A-Jugend spielen von Anfang an: ${esc(young.join(', '))}.`, `Starting from the under-19s: ${esc(young.join(', '))}.`) : tr('Wer aus der A-Jugend mitspielen soll, muss bei der Ersten mittrainieren (Team, Jugend).', 'To try out an under-19 player, let him train with the first team (Team, Youth).')}</p>
+       <ul class="plain">${rows.join('')}</ul></details>`;
+   },
+-- 
+2.43.0
+

@@ -1,0 +1,77 @@
+From bfa3297101ac4c411072f59ef9031b333ff116a6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:51:50 +0000
+Subject: [PATCH 108/110] =?UTF-8?q?Testspiele:=20Spieler=20aus=20der=20Ger?=
+ =?UTF-8?q?=C3=BCchtek=C3=BCche=20stehen=20nicht=20beim=20Gastverein,=20Pr?=
+ =?UTF-8?q?ofi-Niveau=20der=20G=C3=A4ste=20wird=20aufger=C3=A4umt?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/friendlies.js |  3 ++-
+ tests/testspiele.test.js | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 30 insertions(+), 1 deletion(-)
+
+diff --git a/src/career/friendlies.js b/src/career/friendlies.js
+index 460a113..654c8ce 100644
+--- a/src/career/friendlies.js
++++ b/src/career/friendlies.js
+@@ -36,6 +36,7 @@ export function friendlyGames(c) {
+   if (c.friendlies?.key === keyOf(c)) return c.friendlies.games;
+   cleanup(c);
+   const rng = rngFor(c, 1), used = takenIndices(c), own = c.level ?? 1;
++  for (const x of c.week?.rumors ?? []) used.add(x.idx); // über wen gerade ein Gerücht läuft, der spielt nicht beim Gegner
+   const guests = [], games = [];
+   for (const level of [own - 1, own, own + 1]) {
+     if (level === own) {
+@@ -60,7 +61,7 @@ function cleanup(c) {
+   const guests = c.friendlies.guests;
+   c.friendlies.guests = [];
+   const used = takenIndices(c);
+-  for (const idx of guests.flatMap((g) => g.squad)) if (!used.has(idx)) delete c.players[idx];
++  for (const idx of guests.flatMap((g) => g.squad)) if (!used.has(idx)) delete c.players[idx], delete c.proNiv?.[idx];
+ }
+ export const startWeek = (c) => void (FRIENDLY.on && open(c) && friendlyGames(c));
+ export const finishRound = cleanup;
+diff --git a/tests/testspiele.test.js b/tests/testspiele.test.js
+index 51f74dd..a92bbd6 100644
+--- a/tests/testspiele.test.js
++++ b/tests/testspiele.test.js
+@@ -92,3 +92,31 @@ describe('Testspiele vor der Saison', () => {
+     expect(page(c)).toContain(`${c.friendlies.games[0].result.home}:${c.friendlies.games[0].result.away}`);
+   });
+ });
++
++describe('Testspiele und Gerüchteküche', () => {
++  it('Wer gerade Gesprächsthema ist, spielt nicht beim Gegner; nach dem Testspiel-Sommer bleibt kein Profi-Niveau zurück', async () => {
++    const { FRIENDLY, friendlyGames, finishRound } = await import('../src/career/friendlies.js');
++    const { createCareer, startWeek } = await import('../src/career/career.js');
++    const was = FRIENDLY.on;
++    FRIENDLY.on = true;
++    try {
++      const c = createCareer({ seed: 32 });
++      c.level = 12;
++      c.season = 9;
++      startWeek(c);
++      const guest = c.friendlies.guests[0].squad[0];
++      c.friendlies.key = null; // neu ziehen, jetzt mit einem Gerücht über genau diesen Spieler
++      c.week.rumors = [{ idx: guest, range: [1, 99], source: '', status: 'open' }];
++      friendlyGames(c);
++      const squads = c.friendlies.guests.flatMap((g) => g.squad);
++      expect(squads.length).toBeGreaterThan(5);
++      expect(squads).not.toContain(guest);
++      const niv = squads.filter((i) => c.proNiv?.[i]);
++      finishRound(c);
++      expect(niv.length).toBeGreaterThan(0);
++      expect(niv.filter((i) => c.proNiv[i])).toEqual([]);
++    } finally {
++      FRIENDLY.on = was;
++    }
++  });
++});
+-- 
+2.43.0
+

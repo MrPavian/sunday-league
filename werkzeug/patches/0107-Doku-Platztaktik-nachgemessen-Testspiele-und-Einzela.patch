@@ -1,0 +1,102 @@
+From 46c6e0d8190f1872ddb559feafde137bd93ce431 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:42:19 +0000
+Subject: [PATCH 107/110] Doku: Platztaktik nachgemessen, Testspiele und
+ Einzelaufgaben beschrieben [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                       |  9 +++++++++
+ docs/TAKTIK-KERN-33-JE-PLATZ.md  | 11 +++++++++++
+ docs/TAKTIK-KERN-34-SPIELIDEE.md | 13 ++++++++++++-
+ 3 files changed, 32 insertions(+), 1 deletion(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index aff6d54..d417696 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1083,11 +1083,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+ 66. **Eingespielte Spielidee** (L, Nutzerentscheid 2026-12-22; nach dem Taktik-Kern, Punkt 63): Was die Mannschaft über Wochen übt,
+     sitzt; ein plötzlicher Wechsel der Spielweise bringt erst einmal Fehler. Heute verbessert das Training nur Spielerwerte
+     (`career/teamtraining.js`), ein Stilwechsel kostet im Spiel nichts. Schalter aus, messen, Nutzerentscheid; Werte sind Spielwerte.
++    Gebaut 2026-12-31 (`src/sim/drilled.js` Schalter `DRILL`, `src/career/playidea.js`, `docs/TAKTIK-KERN-34-SPIELIDEE.md`), Entscheid offen.
+ 67. **Vorbereitung mit Testspielen** (M, Nutzerentscheid 2026-12-22; gehört zu 66): im Sommer Spiele ohne Punkte, um eine Spielweise
+     oder Jugendspieler auszuprobieren. Heute kommen Testspiele nur in Texten vor.
++    Gebaut 2026-12-31 (`src/career/friendlies.js` Schalter `FRIENDLY`, ebenda Abschnitt 4), Entscheid offen.
+ 68. **Einzelaufgaben und Standards** (M, Nutzerentscheid 2026-12-22): wenige klare Entscheidungen – einen Gegenspieler zustellen
+     („Nimm ihren Zehner raus“), feste Schützen, zwei bis drei einstudierte Ecken. Heute bestimmt die Simulation Schützen und
+     Eckenvariante selbst. Kein Regler je Spieler.
++    Gebaut 2026-12-31 (`src/sim/tasks.js` Schalter `TASKS`, `docs/TAKTIK-KERN-35-AUFGABEN.md`), wird gemessen.
+ 70. **Bewegungen überarbeiten** (XL, Nutzerwunsch 2026-12-23): alle Bewegungen und Bewegungsmuster der 3D-Figuren natürlich und
+     realistisch. Schritte: (a) alles Vorhandene durchsehen und messen (Laufzyklus, Antritt, Bremsen, Richtungswechsel, Schuss, Pass,
+     Annahme, Dribbling, Kopfball, Zweikampf, Grätsche, Sturz und Aufstehen, Torwart, Jubel, Gesten, Schiri, Trainer) – mit Bildfolgen
+@@ -1594,9 +1597,15 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Abseitsfalle ohne Abseits). Dafür kleine Plätze mit eigenen Vorgaben, die es später nicht mehr gibt (Kandidaten: Manndeckung
+        über den ganzen Platz, Spiel über die Bande, Viereck 2-2 halten oder rotieren, Torwart als zusätzlicher Feldspieler bei Rückstand,
+        Dauerdruck mit kurzen Wechseln, Draufhalten aus der Distanz).
++       ✅ **Gebaut und gemessen 2026-12-31** (Schalter `STYLE_SITES` und `SMALL_ORDERS`, Entscheid offen): kein Flügelspiel im Hinterhof und in
++       der Halle; auf den Plätzen bis 5 gegen 5 „Über die Bande“, „Draufhalten“, „Mann gegen Mann“ und „Torwart spielt mit“, alle vier
++       ausgeglichen. Viereck und Dauerdruck mit kurzen Wechseln sind nicht gebaut.
+     d. **Werte je Platzgröße** statt überall gleich; Ausgleich je Platz geprüft (Ziel wie Großfeld: keine Spielweise über etwa ±0,2 Toren).
++       ✅ Gemessen 2026-12-31: Mit neuen Spielen bleiben Mauern (+0,09) und Offensiv (−0,16) auf dem Sportplatz im Ziel. Kurzpass auf dem
++       Rasenplatz liegt etwas darüber (+0,28 ± 0,20); eigene Werte machen es nicht gesichert kleiner, deshalb keine.
+     e. **Aufstieg als Lernweg:** Beim Wechsel auf den nächstgrößeren Platz erklärt der Co-Trainer, was wegfällt und was neu dazukommt; alte
+        Spielstände und KI-Vereine bekommen die nächstliegende Spielweise.
++       ✅ Gebaut 2026-12-31 (Schalter `PITCH_LESSON`, Entscheid offen).
+     f. ✅ **Platzbonus verkleinert, 2026-12-25** (`fit.js` `PITCH_BONUS`, `docs/TAKTIK-KERN-12-PLATZBONUS.md` Abschnitte 5–6): 0,025 machte
+        auf Asche, Rasen-, Sportplatz, Park und im Hinterhof 0,2–0,5 Tore je Spiel aus, mit 0,010 rund 0,15.
+     g. ✅ **Flügelspiel auf dem Sportplatz (9 gegen 9), 2026-12-25** (`src/sim/wing.js`, `docs/TAKTIK-KERN-14-FLUEGEL-9ER.md`): Flanken nur mit
+diff --git a/docs/TAKTIK-KERN-33-JE-PLATZ.md b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+index 0fb4ad0..2dcc2a0 100644
+--- a/docs/TAKTIK-KERN-33-JE-PLATZ.md
++++ b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+@@ -63,6 +63,17 @@ Je Fassung 432 Spiele (gegen alle sechs anderen Spielweisen, beide Seiten), dies
+ Nichts davon ist gesichert. Der Gewinn beim Flügelspiel auf Asche schrumpfte mit neuen Spielen auf weniger als die Hälfte, und auch der Ausgangswert
+ war dort schon kleiner. Die Sonderwerte sind deshalb wieder ausgebaut.
+ 
++Die drei anderen Ausreißer mit neuen Startwerten (je 432 Spiele, unveränderte Spielweisen):
++
++| Platz, Spielweise | erste Messung | neue Startwerte |
++|---|---|---|
++| Rasenplatz, Kurzpass | +0,35 | +0,28 ± 0,20 |
++| Sportplatz, Mauern | +0,31 | +0,09 ± 0,20 |
++| Sportplatz, Offensiv | −0,34 | −0,16 ± 0,19 |
++
++Mauern und Offensiv waren also zum größten Teil Zufall. Übrig bleibt ein kleiner Vorteil für Kurzpass auf dem Rasenplatz, den keine der
++Fassungen oben gesichert kleiner macht. Alle drei bleiben, wie sie sind.
++
+ ## 5. Vier Vorgaben für kleine Plätze
+ 
+ Je Fassung 200 Spiele, eine Mannschaft spielt das ganze Spiel mit der Vorgabe. Unterschied in der Tordifferenz zu denselben Startwerten ohne Vorgabe.
+diff --git a/docs/TAKTIK-KERN-34-SPIELIDEE.md b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+index b752c86..d891113 100644
+--- a/docs/TAKTIK-KERN-34-SPIELIDEE.md
++++ b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+@@ -8,7 +8,7 @@ Auftrag: Was die Mannschaft über Wochen übt, sitzt. Ein plötzlicher Wechsel d
+ |---|---|
+ | 58 Trainerwechsel der Premier League 2020–2025: Bei 31 festigte sich die Spielidee messbar, bei den meisten davon in der ersten Saisonhälfte | [Hooker 2025, Hudl](https://static.hudl.com/craft/performance-insights-research-stage/2025/The-Manager-Bounce_-From-Immediate-Shock-to-Tactical-Identity-Sean-Hooker.pdf) |
+ | Je kürzer die Zeit bis zum ersten Spiel, desto ähnlicher spielt die Mannschaft noch wie unter dem Vorgänger; große Umstellungen hatten fast immer eine volle Vorbereitung | ebenda |
+-| Profis bewegen sich am Ende einer vierwöchigen Vorbereitung abgestimmter als am Anfang | [Folgado u. a. 2018](https://dspace.uevora.pt/rdpc/handle/10174/21985) |
++| 30 Profis bewegen sich am Ende einer vierwöchigen Vorbereitung abgestimmter als am Anfang (gelesen: Zusammenfassung) | [Folgado u. a. 2018](https://rdpc.uevora.pt/handle/10174/21985) |
+ 
+ Wie viele Fehlpässe eine ungewohnte Spielweise mehr bringt, hat niemand gemessen. Die Stärke der Wirkung ist deshalb ein Spielwert.
+ 
+@@ -25,3 +25,14 @@ Wie viele Fehlpässe eine ungewohnte Spielweise mehr bringt, hat niemand gemesse
+ 
+ ## 3. Messung
+ 
++(läuft)
++
++## 4. Testspiele vor der Saison (ROADMAP 67, Schalter `FRIENDLY` in `src/career/friendlies.js`, aus)
++
++- Vor dem ersten Spieltag stehen bis zu drei Gegner zur Wahl: einer aus der Liga darunter, einer aus der eigenen, einer aus der Liga darüber.
++  Gespielt wird auf dem eigenen Platz, an der Seitenlinie oder im Liveticker, freiwillig.
++- Es zählt nichts: keine Tabelle, kein Geld, keine Einsätze, keine Karten, keine Kraft für den ersten Spieltag. Verletzen kann man sich trotzdem.
++- Die eingestellte Spielweise sitzt danach besser, wie nach einer Trainingswoche. Wer aus der A-Jugend bei der Ersten mittrainiert, spielt mit und
++  bekommt Note und zwei Wochen Reife.
++- Wie viele Testspiele Amateure machen, ließ sich nicht belegen. Drei ist ein Spielwert.
++- Tests: `tests/testspiele.test.js`.
+-- 
+2.43.0
+

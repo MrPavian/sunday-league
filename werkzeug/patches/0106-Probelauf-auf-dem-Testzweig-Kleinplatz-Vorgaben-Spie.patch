@@ -1,0 +1,103 @@
+From d8a566a4a323106e055a47b289c13b1e8c33a172 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:39:02 +0000
+Subject: [PATCH 106/110] Probelauf auf dem Testzweig: Kleinplatz-Vorgaben,
+ Spielidee, Testspiele und Einzelaufgaben eingeschaltet
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Nur zum Prüfen aller Tests; auf den Hauptzweig kommt, was der Nutzer einschaltet.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/friendlies.js  | 2 +-
+ src/career/pitchlesson.js | 2 +-
+ src/sim/drilled.js        | 2 +-
+ src/sim/plan.js           | 2 +-
+ src/sim/tactics.js        | 2 +-
+ src/sim/tasks.js          | 2 +-
+ 6 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/src/career/friendlies.js b/src/career/friendlies.js
+index d1ca9ef..460a113 100644
+--- a/src/career/friendlies.js
++++ b/src/career/friendlies.js
+@@ -20,7 +20,7 @@ import { membersOf } from './pyramid.js';
+ import { summerCupRunning } from './tournament.js';
+ import { applyWeather } from './weather.js';
+ 
+-export const FRIENDLY = { on: false, young: 2 }; // young: so viele Wochen Reife bringt ein Spiel mit der Ersten
++export const FRIENDLY = { on: true, young: 2 }; // young: so viele Wochen Reife bringt ein Spiel mit der Ersten
+ 
+ const fresh = () => ({ apps: 0, goals: 0, assists: 0, gradeSum: 0, graded: 0, injuryWeeks: 0 });
+ const rngFor = (c, salt) => createRng((c.seed * 263 + c.season * 577 + salt * 7919) >>> 0);
+diff --git a/src/career/pitchlesson.js b/src/career/pitchlesson.js
+index 03b2cc0..a1affaa 100644
+--- a/src/career/pitchlesson.js
++++ b/src/career/pitchlesson.js
+@@ -8,7 +8,7 @@ import { PITCHES } from '../sim/pitch.js';
+ import { STYLES, stylesFor } from '../sim/tactics.js';
+ import { LEAGUES } from './clubs.js';
+ 
+-export const PITCH_LESSON = { on: false };
++export const PITCH_LESSON = { on: true };
+ 
+ const FREE_LEAGUE = 5; // Freizeitliga ohne festes Format: 4 oder 5 gegen 5 je nach Platz (pitch.js)
+ const formatOf = (level) => LEAGUES[level]?.format ?? FREE_LEAGUE;
+diff --git a/src/sim/drilled.js b/src/sim/drilled.js
+index 8d9926a..834a55e 100644
+--- a/src/sim/drilled.js
++++ b/src/sim/drilled.js
+@@ -6,7 +6,7 @@
+ // Beides Spielwerte.
+ import { STYLES } from './tactics.js';
+ 
+-export const DRILL = { on: false, pull: 0.5, err: 0.3 };
++export const DRILL = { on: true, pull: 0.5, err: 0.3 };
+ 
+ export function drilled(m, team, base) {
+   const known = DRILL.on ? m.teams?.[team]?.drill?.[m.plan?.[team]?.style] ?? 1 : 1;
+diff --git a/src/sim/plan.js b/src/sim/plan.js
+index a560570..fc946f9 100644
+--- a/src/sim/plan.js
++++ b/src/sim/plan.js
+@@ -39,7 +39,7 @@ export const NEUTRAL = { focus: 0, channel: null, through: 0, risk: 0, tempo: 1,
+ //   guard:mann     – Mann gegen Mann auf dem ganzen Platz (manmark.js), einer sichert ab; kostet Kraft wie „Hoch pressen“ (tire)
+ //   shape:torwart  – der Torwart spielt bei Ballbesitz mit und steht als Anspielstation an der Mittellinie (ai/keeper.js)
+ // Werte ohne Quelle: Spielwerte.
+-export const SMALL_ORDERS = { on: false, maxFormat: 5, shoot: 3, rate: 0.85, tire: 1.18, only: ['route:bande', 'route:distanz', 'guard:mann', 'shape:torwart'] };
++export const SMALL_ORDERS = { on: true, maxFormat: 5, shoot: 3, rate: 0.85, tire: 1.18, only: ['route:bande', 'route:distanz', 'guard:mann', 'shape:torwart'] };
+ 
+ // Befehlsgruppen – je Gruppe gilt höchstens ein Befehl, Gruppen lassen sich kombinieren.
+ // Wirkung: Funktion (aktuelle Werte → Änderungen). Echte Stellgrößen, keine Torbonusse.
+diff --git a/src/sim/tactics.js b/src/sim/tactics.js
+index 624ce3a..aeef810 100644
+--- a/src/sim/tactics.js
++++ b/src/sim/tactics.js
+@@ -97,7 +97,7 @@ export const STYLE_IDS = Object.keys(STYLES);
+ 
+ // Spielweisen, die ein Platz nicht hergibt (ROADMAP 75 c, gemessen in docs/TAKTIK-KERN-33-JE-PLATZ.md): Zwischen Mauern gibt es keine Flügel,
+ // Flügelspiel verliert dort 0,35 (Hinterhof) und 0,22 Tore je Spiel (Halle). Wer es eingestellt hat, spielt dort Ausgewogen.
+-export const STYLE_SITES = { on: false, without: { hinterhof: ['fluegel'], halle: ['fluegel'] } };
++export const STYLE_SITES = { on: true, without: { hinterhof: ['fluegel'], halle: ['fluegel'] } };
+ export const stylesFor = (pitch) => STYLE_IDS.filter((id) => !(STYLE_SITES.on && STYLE_SITES.without[pitch?.base ?? pitch?.id]?.includes(id)));
+ export const styleOn = (style, pitch) => (stylesFor(pitch).includes(style) ? style : 'ausgewogen');
+ 
+diff --git a/src/sim/tasks.js b/src/sim/tasks.js
+index fba883d..04d2d83 100644
+--- a/src/sim/tasks.js
++++ b/src/sim/tasks.js
+@@ -8,7 +8,7 @@
+ import { dist2d, norm } from '../core/math.js';
+ import { attackDir, clampToPitch } from './players.js';
+ 
+-export const TASKS = { on: false, minFormat: 7, groups: ['watch', 'corner'], share: 0.75, free: 0.65, gap: 1.2, sprint: 2.5 };
++export const TASKS = { on: true, minFormat: 7, groups: ['watch', 'corner'], share: 0.75, free: 0.65, gap: 1.2, sprint: 2.5 };
+ export const TAKER_KINDS = ['penalty', 'freekick', 'corner'];
+ export const tasksFit = (format) => TASKS.on && format >= TASKS.minFormat;
+ 
+-- 
+2.43.0
+

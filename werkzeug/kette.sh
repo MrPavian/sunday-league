@@ -1,10 +1,7 @@
 #!/bin/bash
-# kette.sh: Schlussprüfung TAKE – 800 Spiele ohne und mit Regel, Trainerbefehle (24 Spiele), alle Tests mit Regel an. Nach einem Neustart einfach erneut starten.
-W=$(cd "$(dirname "$0")" && pwd); N=$(dirname "$W"); cd "$W"; ST="8000 8100 8200 8300 8400 8500 8600 8700"
-for f in $ST; do ./spiel.sh "$N/vor" vor $f 100; ./spiel.sh "$N/take" take $f 100; done
-python3 spiel.py vor take ab=8000 > lauf.txt
-./sichern.sh "800 Vergleichsspiele" >> sichern.txt 2>&1
-[ -s bef.txt ] || { seq 31001 31024 | xargs -P4 -I{} node befehl.mjs "$N/take" {} > bef.t && sort -n bef.t > bef.txt; }
-./suite.sh "$N/take" take > suite.txt 2>&1
-./sichern.sh "Schlussprüfung fertig" >> sichern.txt 2>&1
-echo fertig
+# Messungen nacheinander: nach Runde 4 die Spielidee (66), dann die Einzelaufgaben (68), zuletzt alle Befehle je Platz (75 a). Alles fortsetzbar.
+N=/tmp/claude-0/s/856900208832/scratchpad; W=$N/w
+until [ -f $N/messen/p75g/aus/fertig ]; do sleep 10; done
+[ -f $N/messen/p66/aus/fertig ] || $W/spielidee.sh $N/messen/p66 $N/messen/p66/aus
+[ -f $N/messen/p68/aus/fertig ] || $W/aufgaben68.sh $N/messen/p68 $N/messen/p68/aus 10
+[ -f $N/messen/p75i/aus/fertig ] || $W/alleBefehle.sh $N/messen/p75g $N/messen/p75i/aus 3

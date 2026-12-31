@@ -1,0 +1,86 @@
+From d25c7ea986167d8d7eee11bb30b359b1dee5b6c5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:55:17 +0000
+Subject: [PATCH 110/110] =?UTF-8?q?Neue=20Spielweisen:=20Kn=C3=B6pfe=20nur?=
+ =?UTF-8?q?,=20wo=20es=20sie=20gibt,=20Platzpassung=20f=C3=BCr=20Regen,=20?=
+ =?UTF-8?q?Holperboden=20und=20Hitze?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/sim/fit.js                |  3 +++
+ src/ui/clubhouse/team.js      |  4 ++--
+ tests/neuespielweisen.test.js | 20 ++++++++++++++++++++
+ 3 files changed, 25 insertions(+), 2 deletions(-)
+
+diff --git a/src/sim/fit.js b/src/sim/fit.js
+index e724990..553f93c 100644
+--- a/src/sim/fit.js
++++ b/src/sim/fit.js
+@@ -28,6 +28,9 @@ export function styleFit(style, pitch) {
+     if (c.wet || c.bumpy) add(-1, tr('Kurzpass auf holprigem oder nassem Boden – der Ball verspringt', 'Short passing on a bumpy or wet surface – the ball bobbles'));
+     if (c.small) add(1, tr('Auf engem Raum läuft das Kurzpassspiel', 'Short passing thrives in tight spaces'));
+   }
++  if (style === 'positionsspiel' && (c.wet || c.bumpy)) add(-1, tr('Positionsspiel auf holprigem oder nassem Boden – der Ball verspringt', 'Positional play on a bumpy or wet surface – the ball bobbles'));
++  if (style === 'zielspieler' && (c.wet || c.bumpy)) add(1, tr('Auf schwerem Boden ist der hohe Ball sicherer als der flache', 'On heavy ground the high ball is safer than the low one'));
++  if (style === 'gegenpressing' && c.hot) add(-1, tr('Gegenpressing bei Hitze – die Luft ist nach einer Halbzeit raus', 'Counter-pressing in the heat – out of breath after one half'));
+   if (style === 'mauern' || style === 'konter') {
+     if (c.wet || c.bumpy) add(1, tr('Auf schwerem Boden zahlt sich Kompaktheit aus', 'Compactness pays off on heavy ground'));
+     if (c.big && style === 'konter') add(1, tr('Viel Platz im Rücken des Gegners – ideal zum Kontern', 'Lots of space behind them – perfect for the counter'));
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index a1226ba..3865ba0 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -8,7 +8,7 @@ import { BONUS_DESC, BONUS_NAMES, knownBonuses } from '../../career/bonuses.js';
+ import { tr } from '../../core/i18n.js';
+ import { spielberichtStreng, statusFor } from '../../career/spielbericht.js';
+ import { kitPreviewURL } from '../../render/kitPaint.js';
+-import { styleOn, STYLES as PLAY_STYLES, stylesFor, systemsFor } from '../../sim/tactics.js';
++import { styleOn, STYLES as PLAY_STYLES, STYLE_IDS, stylesFor, systemsFor } from '../../sim/tactics.js';
+ import { jobFits, styleFit } from '../../sim/fit.js';
+ import { GROUP_LABELS, ORDERS, packLines, SIMPLE, SIMPLE_IDS } from '../../sim/commands.js';
+ import { coachLevel } from '../prefs.js';
+@@ -357,7 +357,7 @@ export const teamScreens = {
+       return f > 0 ? ' <i class="fit good">▲</i>' : f < 0 ? ' <i class="fit bad">▼</i>' : '';
+     };
+     const offered = stylesFor(pitch), sunday = styleOn(tactic.style, pitch); // Mancher Platz gibt eine Spielweise nicht her
+-    const styles = Object.entries(PLAY_STYLES)
++    const styles = Object.entries(PLAY_STYLES).filter(([id]) => STYLE_IDS.includes(id) || offered.includes(id) || tactic.style === id) // neue Spielweisen (newstyles.js) nur, wo es sie gibt
+       .map(([id, st]) => (ro ? `<span class="${tactic.style === id ? 'active' : ''}">${st.label}${fitMark(id)}</span>` : `<button class="${tactic.style === id ? 'active' : ''}" data-action="tacticStyle" data-value="${id}" aria-pressed="${tactic.style === id}"${offered.includes(id) ? '' : ' disabled'}>${st.label}${fitMark(id)}</button>`))
+       .join('');
+     const reasons = pitch ? styleFit(tactic.style, pitch).reasons : [];
+diff --git a/tests/neuespielweisen.test.js b/tests/neuespielweisen.test.js
+index 9680590..9a8e2bf 100644
+--- a/tests/neuespielweisen.test.js
++++ b/tests/neuespielweisen.test.js
+@@ -74,4 +74,24 @@ describe('Neue Spielweisen', () => {
+     expect(n).toBeGreaterThan(20);
+     expect(ok / n).toBe(1);
+   });
++
++  it('Taktiktafel: ausgeschaltet und auf kleinen Plätzen keine Knöpfe dafür, auf dem Großfeld alle drei', async () => {
++    const { createCareer, startWeek } = await import('../src/career/career.js');
++    const { moveTo } = await import('../src/career/clubchange.js');
++    const { ensureLeagues } = await import('../src/career/pyramid.js');
++    const { Clubhouse } = await import('../src/ui/Clubhouse.js');
++    const board = (level) => {
++      const c = createCareer({ seed: 7 });
++      if (level > 1) moveTo(c, ensureLeagues(c)[level][3].id, level);
++      startWeek(c);
++      const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++      h.career = c;
++      const html = h.tab_tactic();
++      return NEW.filter((id) => html.includes(`data-value="${id}"`)).length;
++    };
++    expect(board(1)).toBe(0);
++    expect(board(6)).toBe(3);
++    NEW_STYLES.on = false;
++    expect(board(6)).toBe(0);
++  });
+ });
+-- 
+2.43.0
+
