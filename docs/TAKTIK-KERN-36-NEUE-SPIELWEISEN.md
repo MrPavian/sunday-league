@@ -1,7 +1,7 @@
 # Taktik-Kern 36: Drei neue Spielweisen (ROADMAP 63)
 
 Nutzerentscheid 2026-12-21: Gegenpressing, Langer Ball auf den Zielspieler, Positionsspiel. Zielbild in Doku 01, Quellen in Doku 02
-(Abschnitte 3, 5, 6) und Doku 06. Schalter `NEW_STYLES` (`src/sim/newstyles.js`), aus = es gibt sie nicht, bitgleich wie vorher.
+(Abschnitte 3, 5, 6) und Doku 06. Schalter `NEW_STYLES` (`src/sim/newstyles.js`), an seit dem 2026-12-31 (Nutzer-OK), aus = es gibt sie nicht, bitgleich wie vorher.
 Nur auf dem Großfeld (11 gegen 11). Auf kleineren Plätzen gilt die nächstliegende alte Spielweise, und die Taktiktafel zeigt dort keine
 Knöpfe dafür. Die KI-Trainer benutzen sie zunächst nicht. Alle Zahlen sind Spielwerte, wo keine Quelle steht.
 
@@ -35,8 +35,8 @@ In der ersten Fassung zog das Freilaufen die Spieler wieder aus ihrer Bahn. Jetz
 
 **Langer Ball** (je 4 Spiele): 14,0 statt 7,3 lange Bälle je Spiel bei Ausgewogen, davon 75 % auf den Zielspieler.
 
-**Gegenpressing** (6 Spiele): 3 s nach dem Ballverlust sind 3,6 Mann auf den Ball oder in die Passwege geschickt, bei Ausgewogen 0,6. Im Umkreis von
-8 m um den Ball stehen 2,2 statt 1,5 eigene Feldspieler.
+**Gegenpressing** (übernommene Fassung, 6 Spiele, 89 Ballverluste): 3 s danach sind 3,1 Mann auf den Ball oder in die Passwege geschickt, bei Ausgewogen 0,6 (erste
+Fassung 3,6). Im Umkreis von 8 m um den Ball stehen 1,9 statt 1,6 eigene Feldspieler.
 
 **Stärke gegen die sieben alten Spielweisen** (Großfeld, gleich starke Kader, Seiten getauscht, je 420 Spiele, 60 je Paarung):
 
@@ -44,15 +44,18 @@ In der ersten Fassung zog das Freilaufen die Spieler wieder aus ihrer Bahn. Jetz
 |---|---|---|---|---|---|---|
 | Positionsspiel | +0,12 ± 0,08 | 1,38 : 1,26 | 39/28/33 % | 75 % (73 %) | 25 % | 13 % |
 | Langer Ball | −0,11 ± 0,08 | 1,26 : 1,36 | 34/28/38 % | 72 % (70 %) | 26 % | 10 % |
-| Gegenpressing | −0,20 ± 0,09 | 1,38 : 1,59 | 36/24/40 % | 62 % (72 %) | 20 % | 17 % |
+| Gegenpressing, erste Fassung | −0,20 ± 0,09 | 1,38 : 1,59 | 36/24/40 % | 62 % (72 %) | 20 % | 17 % |
+| **Gegenpressing, übernommen** | +0,04 ± 0,09 | 1,48 : 1,44 | 35/26/39 % | 67 % (71 %) | 21 % | 17 % |
 
 | Tordifferenz gegen (± 0,26) | Ausgewogen | Offensiv | Konter | Flügelspiel | Kurzpass | Pressing | Mauern |
 |---|---|---|---|---|---|---|---|
 | Positionsspiel | −0,13 | +0,42 | +0,40 | +0,18 | +0,03 | −0,33 | +0,28 |
 | Langer Ball | +0,08 | −0,38 | +0,22 | −0,17 | −0,48 | −0,12 | +0,10 |
-| Gegenpressing | −0,38 | −0,07 | 0,00 | +0,05 | −0,27 | −0,58 | −0,18 |
+| Gegenpressing, übernommen | −0,10 | −0,15 | −0,02 | +0,22 | +0,10 | +0,37 | −0,15 |
 
 - Positionsspiel und Langer Ball sind ausgeglichen (Ziel: höchstens etwa ±0,2). Keine der drei ist ein Dauersieger.
-- Gegenpressing liegt an der unteren Grenze: Es schießt etwas mehr als der Gegner, bekommt aber mehr Tore und endet mit deutlich weniger Kraft.
-  Vier Fassungen mit mehr Absicherung und weniger Kraftverlust: werden gemessen.
+- Gegenpressing lag in der ersten Fassung an der unteren Grenze: mehr Gegentore und deutlich weniger Kraft am Ende. Vier Fassungen gemessen (je 140 Spiele, gleiche
+  Paarungen, erste Fassung dort −0,35): vier statt drei Mann hinter dem Ball −0,16, weniger Kraftverlust −0,36, beides zusammen +0,06, dazu tiefer stehen −0,04. Die
+  zwei besten mit neuen Startwerten nachgespielt (je 280 Spiele): beides zusammen +0,03 ± 0,11, dazu tiefer −0,12 ± 0,10 (erste Fassung dort −0,13). Übernommen: beides
+  zusammen (`hunt` n 3, behind 4; `tire` 1,05).
 - Die einzelnen Paarungen sind mit je 60 Spielen nur ein Hinweis.

@@ -7,7 +7,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
 
 | Nr. | Was | Warum |
 |---|---|---|
-| 1 | Entscheid zu den Punkten 63 (neue Spielweisen), 66 und 68 | gebaut, ausgeschaltet |
+| 1 | Entscheid zu Punkt 68 (Einzelaufgaben und Standards) | gebaut, ausgeschaltet, wird gemessen; 63 (neue Spielweisen) und 66 (Spielideen) ✅ 2026-12-31 |
 | 2 | Entscheid zu den Lebenswegen (Punkt 79) | gebaut, ausgeschaltet, Texte warten auf Freigabe |
 | 3 | Test auf einem echten Android-Gerät (Punkt 15), dabei Akku und Wärme (Rest von 72) | kann nur der Nutzer, hier gibt es kein Gerät |
 | 4 | Fester Schlüssel für die App | ohne ihn muss man vor jedem Update deinstallieren und verliert die Karriere auf dem Gerät |
@@ -18,7 +18,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
 |---|---|---|
 | 5 | Bewegungen, Rest von 74: hohe Bälle, Mitnahme mit der Sohle, Hacke, Flugkopfball, Grätsche von vorn und hinten, Rollen | M |
 | 6 | Oberschenkel-Annahme im Lauf: Der Standfuß rutscht noch (34 cm) | S |
-| 7 | Plätze, Rest von 73: Kunstrasen mit belegten Ballwerten, Platz des eigenen Vereins wählbar (Platzname in der Vorschau ✅ 2026-12-31) | S |
+| 7 | Plätze, Rest von 73: Platz des eigenen Vereins wählbar (Kunstrasen und Platzname in der Vorschau ✅ 2026-12-31) | S |
 | 8 | Neun Ersatzspieler in der 1. und 2. Liga | S |
 | 9 | Nationalteam und Europapokal: kleine Reste | S |
 | 10 | ✅ Geräusch, wenn der Ball in den Fangzaun fliegt (2026-12-31) | S |

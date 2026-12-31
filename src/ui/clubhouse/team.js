@@ -27,7 +27,7 @@ import { isLight, playerCard as collectorCard, trainerCard } from '../world.js';
 import { orderFits, planTarget } from '../../sim/plan.js';
 import { DRILL } from '../../sim/drilled.js';
 import { TAKER_KINDS, tasksFit } from '../../sim/tasks.js';
-import { ideaText } from '../../career/playidea.js';
+import { IDEA, ideasOf, ideaText, known, pctText, styleNow } from '../../career/playidea.js';
 import { oopInfo, oopText } from '../../sim/position.js';
 import { famAt } from '../../career/positions.js';
 import { jobPerk } from '../../data/jobs.js';
@@ -35,7 +35,7 @@ import { awardLabel } from '../../career/awards.js';
 import { FIT_LOW, fitnessCap, fitnessOf, fitnessPct, fitnessShown } from '../../career/fitness.js';
 import { SHIFT_JOBS } from '../../career/chat.js';
 import { ARG_IDS, ARGUMENTS, knownMotives, MOTIVES } from '../../career/recruiting.js';
-import { currentLineup, humanClub, lineupOf, runningCup, nextPitch, maxSquad, MIN_SQUAD, recruit, recruitChance, setLineupSlot, SQUAD_EXTRA_MAX, table } from '../../career/career.js';
+import { currentLineup, humanClub, lineupOf, matchFormat, runningCup, nextPitch, maxSquad, MIN_SQUAD, recruit, recruitChance, setLineupSlot, SQUAD_EXTRA_MAX, table } from '../../career/career.js';
 import { inviteChance, isRawDiamond, MAX_STATIONS, STATIONS, TRAINING_COST, trainingDone } from '../../career/training.js';
 import { roleName, STAFF_ROLES } from '../../career/youth.js';
 import { phaseName, u19Cost, u19Of, u19Table } from '../../career/u19.js';
@@ -568,8 +568,22 @@ export const teamScreens = {
       <div class="actions tplan-days">${days}</div>
       <div class="actions tplan-focus">${focus}</div>
       <p class="t-2">${TRAIN_FOCUS[pl.focus].desc} ${more}</p>
+      ${DRILL.on ? this.ideaBlock() : ''}
       <label class="tplan-keeper"><input type="checkbox" data-action="tplanKeeper" ${pl.keeper ? 'checked' : ''}> ${tr('Extra-Torwarttraining (kostet etwas Kraft, Torhüter entwickeln sich schneller)', 'Extra keeper training (costs a little energy, keepers develop faster)')}</label>
       <p class="t-2">${tr('Wirkt auf die Entwicklung zum Saisonende.', 'Takes effect on development at the end of the season.')}</p></section>`;
+  },
+
+  // Einstudierte Spielideen (career/playidea.js): die eingestellte immer, dazu bis zu zwei weitere.
+  ideaBlock() {
+    const c = this.career, list = ideasOf(c), now = styleNow(c), most = IDEA.top.length;
+    const ideas = [...new Set([...list, ...stylesFor({ format: matchFormat(c) })])].sort((a, b) => list.includes(b) - list.includes(a)).map((id) => {
+      const on = list.includes(id), text = `${PLAY_STYLES[id].label} <small>${pctText(known(c, id))}${id === now ? ` · ${tr('eingestellt', 'in use')}` : ''}</small>`;
+      return `<button class="${on ? 'active' : ''}" data-action="tplanIdea" data-value="${id}" aria-pressed="${on}"${id === now || (!on && list.length >= most) ? ' disabled' : ''}>${text}</button>`;
+    });
+    const pct = (n) => Math.round(IDEA.top[n - 1] * 100);
+    return `<div data-testid="ideas"><p class="ui-section-title">${tr('Spielideen einstudieren', 'Practise playing ideas')} · ${list.length}/${most}</p>
+      <div class="actions tplan-ideas">${ideas.join('')}</div>
+      <p class="t-2">${tr(`Geübt wird immer, was auf der Taktiktafel eingestellt ist. Bis zu zwei weitere könnt ihr mitüben und dann ohne Bruch wechseln. Je mehr es sind, desto weniger sitzt jede einzelne: bei zwei höchstens ${pct(2)} %, bei drei höchstens ${pct(3)} %.`, `You always practise the style set on the tactics board. You can practise up to two more and then switch between them smoothly. The more there are, the less each one settles: ${pct(2)}% at most with two, ${pct(3)}% at most with three.`)}</p></div>`;
   },
 
   tab_training() {

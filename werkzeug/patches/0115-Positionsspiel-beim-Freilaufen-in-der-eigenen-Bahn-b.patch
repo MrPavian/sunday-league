@@ -1,7 +1,7 @@
 From 6c144c5a6701bdc0fb33c9ff36afb6d15fd3bb42 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 13:06:23 +0000
-Subject: [PATCH 115/135] =?UTF-8?q?Positionsspiel:=20beim=20Freilaufen=20i?=
+Subject: [PATCH 115/141] =?UTF-8?q?Positionsspiel:=20beim=20Freilaufen=20i?=
  =?UTF-8?q?n=20der=20eigenen=20Bahn=20bleiben=20(alle=20f=C3=BCnf=20Bahnen?=
  =?UTF-8?q?=20besetzt=20in=2041=20statt=2026=20%=20der=20Momente)?=
 MIME-Version: 1.0

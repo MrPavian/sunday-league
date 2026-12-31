@@ -1,0 +1,28 @@
+From e4bbfddd0130fc08012190352c5ba5334edd1a50 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 17:14:38 +0000
+Subject: [PATCH 137/141] Probe: Kunstrasen eingeschaltet (Testzweig, Entscheid
+ offen)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/kunstrasen.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/career/kunstrasen.js b/src/career/kunstrasen.js
+index f6a7de5..bfa1170 100644
+--- a/src/career/kunstrasen.js
++++ b/src/career/kunstrasen.js
+@@ -6,7 +6,7 @@ import { hasFacility } from './facilities.js';
+ //   share – Anteil der Plätze: rund 5.200 Kunststoffrasenplätze (DFB, https://www.dfb.de/ueber-uns/der-dfb/fussballinfrastruktur/spielflaechen)
+ //           bei rund 50.000 Fußballplätzen (DFB), also etwa jeder zehnte (hergeleitet);
+ //   top   – ab der 3. Liga Naturrasen: DFB-Statut 3. Liga, technisch-organisatorische Zulassung, „Naturrasenspielfeld“.
+-export const ARTIFICIAL = { on: false, share: 0.1, top: 10 };
++export const ARTIFICIAL = { on: true, share: 0.1, top: 10 };
+ 
+ // Fest je Verein aus seiner Kennung, im Pokal derselbe Platz wie in der Liga.
+ const share = (club) => {
+-- 
+2.43.0
+

@@ -28,7 +28,7 @@ export const FOCUS = {
   ball: { name: tr('Ball und Passspiel', 'Ball work and passing'), desc: tr('Rondos, Passformen, Ballkontrolle. Technik und Passen legen zu.', 'Rondos, passing drills, ball control. Technique and passing improve.'), w: { technique: 1.7, passing: 1.6, shooting: 1.1 } },
   abschluss: { name: tr('Abschluss', 'Finishing'), desc: tr('Torschuss, Flanken, Kopfball. Abschluss und Kopfball legen zu.', 'Shooting, crosses, headers. Finishing and heading improve.'), w: { shooting: 1.9, heading: 1.3, technique: 1.1 } },
   zweikampf: { name: tr('Zweikampf und Abwehr', 'Duels and defending'), desc: tr('Eins gegen eins, Verschieben, Kopfballduelle. Zweikampf, Körper und Kopfball legen zu.', 'One against one, shifting, aerial duels. Tackling, strength and heading improve.'), w: { tackling: 1.8, strength: 1.3, heading: 1.2 } },
-  spielidee: { name: tr('Spielidee', 'Playing idea'), desc: tr('Laufwege, Abstände, Spielzüge. Die eingestellte Spielweise sitzt eineinhalbmal so schnell, dafür legen die Werte etwas weniger zu.', 'Runs, spacing, set moves. Your playing style settles one and a half times as fast, but attributes grow a little less.'), w: {}, grow: 0.9, off: () => !DRILL.on },
+  spielidee: { name: tr('Spielidee', 'Playing idea'), desc: tr('Laufwege, Abstände, Spielzüge. Eure Spielideen sitzen eineinhalbmal so schnell, dafür legen die Werte etwas weniger zu.', 'Runs, spacing, set moves. Your playing ideas settle one and a half times as fast, but attributes grow a little less.'), w: {}, grow: 0.9, off: () => !DRILL.on },
 };
 export const focusList = () => Object.entries(FOCUS).filter(([, f]) => !f.off?.());
 const ATTRS = ['pace', 'stamina', 'technique', 'passing', 'shooting', 'tackling', 'heading', 'keeping', 'strength'];

@@ -1,0 +1,111 @@
+From 83bf051933ffb94766bfe1505d98bf01bd0d9321 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 17:40:31 +0000
+Subject: [PATCH 138/141] Spielweisen, Spielideen und Kunstrasen: eingeschaltet
+ (Nutzer-OK)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Drei neue Spielweisen (Großfeld), eingespielte Spielidee mit bis zu drei
+Spielideen und Kunstrasen sind an. Nur Unterlagen, Schalter und Tests
+stehen in den Commits davor.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                              | 10 +++++-----
+ docs/FERTIGSTELLUNG.md                  |  4 ++--
+ docs/TAKTIK-KERN-34-SPIELIDEE.md        |  2 +-
+ docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md |  2 +-
+ 4 files changed, 9 insertions(+), 9 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 6621085..00b7957 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1001,11 +1001,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     ✅ **Trainerbefehl „Über links/rechts“ repariert, 2026-12-27** (Großfeld, `src/sim/sidefocus.js` `SIDE_FOCUS`,
+     `docs/TAKTIK-KERN-25-ANGRIFFSSEITE.md`, `tests/angriffsseite.test.js`): Der Befehl kostete 0,19 Tore je Spiel, jetzt schadet er nicht mehr
+     und lenkt weiter 42 statt 19 % der Angriffe auf die Seite. Offen: Gegen eine schwache Gegnerseite ist noch kein Vorteil gesichert.
+-    🟡 **Drei neue Spielweisen, 2026-12-31 gebaut, ausgeschaltet** (nur Großfeld, `src/sim/newstyles.js` `NEW_STYLES`,
++    ✅ **Drei neue Spielweisen, 2026-12-31 gebaut und eingeschaltet (Nutzer-OK)** (nur Großfeld, `src/sim/newstyles.js` `NEW_STYLES`,
+     `tests/neuespielweisen.test.js`, `docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md`): Gegenpressing (3,1 statt 0,6 Mann jagen den Ball nach dem
+     Verlust), Langer Ball (14 statt 7 lange Bälle, 75 % auf den Zielspieler), Positionsspiel (alle fünf Bahnen besetzt in 41 statt 16 % der
+     Momente). Gegen die sieben alten in je 420 Spielen +0,12 (Positionsspiel), −0,11 (Langer Ball), +0,04 (Gegenpressing) Tore je Spiel.
+-    KI-Trainer nutzen sie nicht. Entscheid offen.
++    KI-Trainer nutzen sie nicht.
+ 
+ 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
+     Ideen: Zweikampf mit Körperkontakt sichtbar (Schieben, Halten, Ausweichen), Grätsche und Abrollen, Ballannahme je Körperteil,
+@@ -1090,7 +1090,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     (`career/teamtraining.js`), ein Stilwechsel kostet im Spiel nichts. Schalter aus, messen, Nutzerentscheid; Werte sind Spielwerte.
+     Gebaut 2026-12-31 (`src/sim/drilled.js` Schalter `DRILL`, `src/career/playidea.js`, `docs/TAKTIK-KERN-34-SPIELIDEE.md`). Gemessen (1.200 Spiele): Eine ganz neue
+     Spielweise kostet am Anfang 0,28 ± 0,07 Tore je Spiel, 2 bis 4 von 100 Pässen kommen weniger an. Bis zu
+-    drei Spielideen lassen sich nebeneinander einstudieren, je mehr, desto weniger sitzt jede (100/85/70 %, Nutzerwunsch 2026-12-31). Entscheid offen.
++    drei Spielideen lassen sich nebeneinander einstudieren, je mehr, desto weniger sitzt jede (100/85/70 %, Nutzerwunsch 2026-12-31). ✅ Eingeschaltet (Nutzer-OK 2026-12-31).
+ 67. **Vorbereitung mit Testspielen** (M, Nutzerentscheid 2026-12-22; gehört zu 66): im Sommer Spiele ohne Punkte, um eine Spielweise
+     oder Jugendspieler auszuprobieren. Heute kommen Testspiele nur in Texten vor.
+     Gebaut 2026-12-31 (`src/career/friendlies.js` Schalter `FRIENDLY`, ebenda Abschnitt 4), ✅ eingeschaltet (Nutzer-OK 2026-12-31).
+@@ -1410,8 +1410,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     zum Namen (Hafen → Werk, Ufer → Deich), im Pokal denselben wie in der Liga; am Vereinsheim steht sein Name. Ab der Oberliga keine Dorf-, Deich-
+     und Schulplätze. Der eigene Platz und Testspiele bleiben, wie sie sind. Der Käfig nutzt die Maße des Hinterhofs, also keine neue Eichung.
+     Zuordnung, Maße und Farben: Spielwerte. Je Seite ein Mesh mit Farben in den Ecken, Draw Calls nicht mehr als vorher.
+-    Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. **Kunstrasen** 2026-12-31 gebaut, **aus** (Schalter `ARTIFICIAL`,
+-    `career/kunstrasen.js`; Nutzerentscheid offen; anfangs fielen 0,57 ± 0,14 Tore weniger als auf Rasen, weil der Ball fast doppelt so weit rollte; mit dem
++    Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. **Kunstrasen** ✅ 2026-12-31 gebaut und eingeschaltet (Nutzer-OK; Schalter `ARTIFICIAL`,
++    `career/kunstrasen.js`; anfangs fielen 0,57 ± 0,14 Tore weniger als auf Rasen, weil der Ball fast doppelt so weit rollte; mit dem
+     neuen Rollwert 0,00 ± 0,11, 408 Spielpaare): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
+     Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt etwas weiter und verspringt kaum, keine Pfützen. Offen:
+     Platz des eigenen Vereins wählbar. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
+diff --git a/docs/FERTIGSTELLUNG.md b/docs/FERTIGSTELLUNG.md
+index 16ad040..678f4cf 100644
+--- a/docs/FERTIGSTELLUNG.md
++++ b/docs/FERTIGSTELLUNG.md
+@@ -7,7 +7,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+ 
+ | Nr. | Was | Warum |
+ |---|---|---|
+-| 1 | Entscheid zu den Punkten 63 (neue Spielweisen), 66 und 68 | gebaut, ausgeschaltet |
++| 1 | Entscheid zu Punkt 68 (Einzelaufgaben und Standards) | gebaut, ausgeschaltet, wird gemessen; 63 (neue Spielweisen) und 66 (Spielideen) ✅ 2026-12-31 |
+ | 2 | Entscheid zu den Lebenswegen (Punkt 79) | gebaut, ausgeschaltet, Texte warten auf Freigabe |
+ | 3 | Test auf einem echten Android-Gerät (Punkt 15), dabei Akku und Wärme (Rest von 72) | kann nur der Nutzer, hier gibt es kein Gerät |
+ | 4 | Fester Schlüssel für die App | ohne ihn muss man vor jedem Update deinstallieren und verliert die Karriere auf dem Gerät |
+@@ -18,7 +18,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+ |---|---|---|
+ | 5 | Bewegungen, Rest von 74: hohe Bälle, Mitnahme mit der Sohle, Hacke, Flugkopfball, Grätsche von vorn und hinten, Rollen | M |
+ | 6 | Oberschenkel-Annahme im Lauf: Der Standfuß rutscht noch (34 cm) | S |
+-| 7 | Plätze, Rest von 73: Kunstrasen (gebaut, Ballwert gemessen, Entscheid offen), Platz des eigenen Vereins wählbar (Platzname in der Vorschau ✅ 2026-12-31) | S |
++| 7 | Plätze, Rest von 73: Platz des eigenen Vereins wählbar (Kunstrasen und Platzname in der Vorschau ✅ 2026-12-31) | S |
+ | 8 | Neun Ersatzspieler in der 1. und 2. Liga | S |
+ | 9 | Nationalteam und Europapokal: kleine Reste | S |
+ | 10 | ✅ Geräusch, wenn der Ball in den Fangzaun fliegt (2026-12-31) | S |
+diff --git a/docs/TAKTIK-KERN-34-SPIELIDEE.md b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+index f207725..30333c5 100644
+--- a/docs/TAKTIK-KERN-34-SPIELIDEE.md
++++ b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+@@ -12,7 +12,7 @@ Auftrag: Was die Mannschaft über Wochen übt, sitzt. Ein plötzlicher Wechsel d
+ 
+ Wie viele Fehlpässe eine ungewohnte Spielweise mehr bringt, hat niemand gemessen. Die Stärke der Wirkung ist deshalb ein Spielwert.
+ 
+-## 2. So ist es gebaut (Schalter `DRILL`, aus)
++## 2. So ist es gebaut (Schalter `DRILL`, an seit dem 2026-12-31, Nutzer-OK)
+ 
+ - Jede Spielweise hat beim eigenen Verein einen Stand von 0 bis 1. Was am Anfang oder in einem alten Spielstand eingestellt ist, sitzt schon (1).
+ - Eine neue Spielweise beginnt bei 0,3, „Ausgewogen“ bei 0,6. Mit dem üblichen Training sitzt sie nach etwa acht Wochen. Mehr Trainingstage und der
+diff --git a/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md b/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
+index 98a8668..f916cef 100644
+--- a/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
++++ b/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
+@@ -1,7 +1,7 @@
+ # Taktik-Kern 36: Drei neue Spielweisen (ROADMAP 63)
+ 
+ Nutzerentscheid 2026-12-21: Gegenpressing, Langer Ball auf den Zielspieler, Positionsspiel. Zielbild in Doku 01, Quellen in Doku 02
+-(Abschnitte 3, 5, 6) und Doku 06. Schalter `NEW_STYLES` (`src/sim/newstyles.js`), aus = es gibt sie nicht, bitgleich wie vorher.
++(Abschnitte 3, 5, 6) und Doku 06. Schalter `NEW_STYLES` (`src/sim/newstyles.js`), an seit dem 2026-12-31 (Nutzer-OK), aus = es gibt sie nicht, bitgleich wie vorher.
+ Nur auf dem Großfeld (11 gegen 11). Auf kleineren Plätzen gilt die nächstliegende alte Spielweise, und die Taktiktafel zeigt dort keine
+ Knöpfe dafür. Die KI-Trainer benutzen sie zunächst nicht. Alle Zahlen sind Spielwerte, wo keine Quelle steht.
+ 
+-- 
+2.43.0
+

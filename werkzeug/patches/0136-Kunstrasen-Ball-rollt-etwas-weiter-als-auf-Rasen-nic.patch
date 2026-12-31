@@ -1,0 +1,125 @@
+From da90fa93b452bcc920e81af957e7dd0147b36630 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 17:14:38 +0000
+Subject: [PATCH 136/141] Kunstrasen: Ball rollt etwas weiter als auf Rasen,
+ nicht doppelt so weit
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Rollwert 1,27 -> 2,1: 0,00 ± 0,11 Tore gegenüber Rasen (408 Spielpaare),
+vorher 0,57 ± 0,14 weniger. FIFA erwartet auf gutem Naturrasen dieselben
+4-10 m wie auf geprüftem Kunstrasen. Test rolling: Kunstrasen liegt jetzt
+zwischen Rasen und Asphalt, der FIFA-Bereich gilt dort nur für die Halle.
+Schalter bleibt aus.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md               |  5 +++--
+ docs/FERTIGSTELLUNG.md   |  2 +-
+ src/career/kunstrasen.js |  2 +-
+ src/sim/surfaces.js      |  9 ++++++---
+ tests/rolling.test.js    | 14 ++++++--------
+ 5 files changed, 17 insertions(+), 15 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 47ae307..6621085 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1411,8 +1411,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     und Schulplätze. Der eigene Platz und Testspiele bleiben, wie sie sind. Der Käfig nutzt die Maße des Hinterhofs, also keine neue Eichung.
+     Zuordnung, Maße und Farben: Spielwerte. Je Seite ein Mesh mit Farben in den Ecken, Draw Calls nicht mehr als vorher.
+     Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. **Kunstrasen** 2026-12-31 gebaut, **aus** (Schalter `ARTIFICIAL`,
+-    `career/kunstrasen.js`; bleibt aus: 0,57 ± 0,14 Tore weniger je Spiel als auf Rasen, 204 Spielpaare, Ursache wird gesucht): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
+-    Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt weiter und verspringt kaum, keine Pfützen. Offen:
++    `career/kunstrasen.js`; Nutzerentscheid offen; anfangs fielen 0,57 ± 0,14 Tore weniger als auf Rasen, weil der Ball fast doppelt so weit rollte; mit dem
++    neuen Rollwert 0,00 ± 0,11, 408 Spielpaare): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
++    Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt etwas weiter und verspringt kaum, keine Pfützen. Offen:
+     Platz des eigenen Vereins wählbar. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
+ 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
+     Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.
+diff --git a/docs/FERTIGSTELLUNG.md b/docs/FERTIGSTELLUNG.md
+index 13961c1..16ad040 100644
+--- a/docs/FERTIGSTELLUNG.md
++++ b/docs/FERTIGSTELLUNG.md
+@@ -18,7 +18,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+ |---|---|---|
+ | 5 | Bewegungen, Rest von 74: hohe Bälle, Mitnahme mit der Sohle, Hacke, Flugkopfball, Grätsche von vorn und hinten, Rollen | M |
+ | 6 | Oberschenkel-Annahme im Lauf: Der Standfuß rutscht noch (34 cm) | S |
+-| 7 | Plätze, Rest von 73: Kunstrasen mit belegten Ballwerten, Platz des eigenen Vereins wählbar (Platzname in der Vorschau ✅ 2026-12-31) | S |
++| 7 | Plätze, Rest von 73: Kunstrasen (gebaut, Ballwert gemessen, Entscheid offen), Platz des eigenen Vereins wählbar (Platzname in der Vorschau ✅ 2026-12-31) | S |
+ | 8 | Neun Ersatzspieler in der 1. und 2. Liga | S |
+ | 9 | Nationalteam und Europapokal: kleine Reste | S |
+ | 10 | ✅ Geräusch, wenn der Ball in den Fangzaun fliegt (2026-12-31) | S |
+diff --git a/src/career/kunstrasen.js b/src/career/kunstrasen.js
+index e18d7db..f6a7de5 100644
+--- a/src/career/kunstrasen.js
++++ b/src/career/kunstrasen.js
+@@ -1,7 +1,7 @@
+ import { SURFACES } from '../sim/surfaces.js';
+ import { hasFacility } from './facilities.js';
+ 
+-// Kunstrasen (ROADMAP 73): Wer ihn gebaut hat, spielt darauf, und mancher Gegner hat auch einen. Der Ball läuft weiter und verspringt kaum
++// Kunstrasen (ROADMAP 73): Wer ihn gebaut hat, spielt darauf, und mancher Gegner hat auch einen. Der Ball läuft etwas weiter und verspringt kaum
+ // (sim/surfaces.js artificial), der Boden wird nicht tief und nicht abgenutzt.
+ //   share – Anteil der Plätze: rund 5.200 Kunststoffrasenplätze (DFB, https://www.dfb.de/ueber-uns/der-dfb/fussballinfrastruktur/spielflaechen)
+ //           bei rund 50.000 Fußballplätzen (DFB), also etwa jeder zehnte (hergeleitet);
+diff --git a/src/sim/surfaces.js b/src/sim/surfaces.js
+index c9dbe81..a082db9 100644
+--- a/src/sim/surfaces.js
++++ b/src/sim/surfaces.js
+@@ -2,8 +2,8 @@
+ // grätscht niemand freiwillig – wer es trotzdem tut, holt sich was.
+ import { tr } from '../core/i18n.js';
+ // Rollen (ball.js): Bremsung = rollDecel + ROLL_DRAG · v². Geeicht auf die kleinen Plätze, nicht auf echte Strecken:
+-// 15 m/s rollen auf Rasen rund 30 m (Asche 26, Parkwiese 22 – bremsen stärker; Asphalt/Beton 37/41; Kunstrasen/Halle 45/48).
+-// Langsame Bälle (3,7 m/s) bleiben auf Kunstrasen/Halle im FIFA-Rollbereich 4-10 m.
++// 15 m/s rollen auf Rasen rund 30 m (Asche 26, Parkwiese 22 – bremsen stärker; Kunstrasen 34, Asphalt/Beton 37/41, Halle 48).
++// Langsame Bälle (3,7 m/s) bleiben in der Halle im FIFA-Rollbereich 4-10 m.
+ export const SURFACES = {
+   asphalt: {
+     id: 'asphalt',
+@@ -86,7 +86,10 @@ export const SURFACES = {
+     id: 'artificial',
+     name: tr('Kunstrasen', 'artificial turf'),
+     hard: false,
+-    rollDecel: 1.27, // Rollwiderstand m/s² (plus Luftwiderstand ∝ v², ball.js ROLL_DRAG)
++    // Etwas weiter als auf Rasen, nicht doppelt so weit: Die FIFA erwartet auf gutem Naturrasen dieselben 4–10 m wie auf geprüftem Kunstrasen
++    // (https://digitalhub.fifa.com/m/58aa765dd3e85f26/original/FIFA-natural-pitch-rating-system_EN.pdf). Spielwert, gemessen an 408 Spielpaaren:
++    // 2,1 = 0,00 ± 0,11 Tore gegenüber Rasen; das frühere 1,27 kostete 0,57 ± 0,14 Tore (ROADMAP 73).
++    rollDecel: 2.1,
+     bounce: 0.6,
+     bumpiness: 0.01,
+     slideDamp: 2.2,
+diff --git a/tests/rolling.test.js b/tests/rolling.test.js
+index 0894e8e..b6ac110 100644
+--- a/tests/rolling.test.js
++++ b/tests/rolling.test.js
+@@ -54,17 +54,15 @@ describe('Rollen am Boden', () => {
+     }
+   });
+ 
+-  it('Eichung: 15 m/s auf Rasen 28-32 m, langsame Bälle auf Kunstrasen/Halle im FIFA-Rollbereich, Ordnung der Böden bleibt', () => {
++  it('Eichung: 15 m/s auf Rasen 28-32 m, langsame Bälle in der Halle im FIFA-Rollbereich, Ordnung der Böden bleibt', () => {
+     const d15 = Object.fromEntries(Object.values(SURFACES).map((s) => [s.id, roll(s, 15).dist]));
+     expect(d15.grass).toBeGreaterThan(28);
+     expect(d15.grass).toBeLessThan(32);
+-    for (const id of ['artificial', 'hall']) {
+-      const d = roll(SURFACES[id], 3.7).dist;
+-      expect(d, id).toBeGreaterThan(4);
+-      expect(d, id).toBeLessThan(10);
+-    }
+-    // Parkwiese < Asche < Rasen < Asphalt < Beton < Kunstrasen < Halle (bremsen stark → schwach)
+-    const order = ['parkGrass', 'ash', 'grass', 'asphalt', 'concrete', 'artificial', 'hall'];
++    const slow = roll(SURFACES.hall, 3.7).dist;
++    expect(slow, 'hall').toBeGreaterThan(4);
++    expect(slow, 'hall').toBeLessThan(10);
++    // Parkwiese < Asche < Rasen < Kunstrasen < Asphalt < Beton < Halle (bremsen stark → schwach)
++    const order = ['parkGrass', 'ash', 'grass', 'artificial', 'asphalt', 'concrete', 'hall'];
+     for (let i = 1; i < order.length; i++) expect(d15[order[i]], order[i]).toBeGreaterThan(d15[order[i - 1]]);
+   });
+ 
+-- 
+2.43.0
+

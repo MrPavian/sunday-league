@@ -1,7 +1,7 @@
 From d25c7ea986167d8d7eee11bb30b359b1dee5b6c5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 12:55:17 +0000
-Subject: [PATCH 110/135] =?UTF-8?q?Neue=20Spielweisen:=20Kn=C3=B6pfe=20nur?=
+Subject: [PATCH 110/141] =?UTF-8?q?Neue=20Spielweisen:=20Kn=C3=B6pfe=20nur?=
  =?UTF-8?q?,=20wo=20es=20sie=20gibt,=20Platzpassung=20f=C3=BCr=20Regen,=20?=
  =?UTF-8?q?Holperboden=20und=20Hitze?=
 MIME-Version: 1.0

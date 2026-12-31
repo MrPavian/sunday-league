@@ -1,0 +1,217 @@
+From e8117e611a682811effbf5a53d8913a4e0786324 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:15:22 +0000
+Subject: [PATCH 139/141] =?UTF-8?q?Ersatzbank:=20h=C3=B6chstens=20neun=20A?=
+ =?UTF-8?q?uswechselspieler=20ab=20der=203.=20Liga=20(aus)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bisher saß der ganze übrige Kader auf der Bank. Quellen: DFL-Spielordnung
+(20 Namen, neun Auswechselspieler), DFB-Durchführungsbestimmungen § 30
+(3. Liga 20 Spieler). Schalter BENCH_LIMIT, aus wie vorher.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md               |  2 +-
+ docs/FERTIGSTELLUNG.md   |  2 +-
+ src/career/benchsize.js  | 19 ++++++++++++++
+ src/career/career.js     |  4 ++-
+ src/style.css            |  2 +-
+ src/ui/clubhouse/team.js | 10 +++++---
+ tests/ersatzbank.test.js | 53 ++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 84 insertions(+), 8 deletions(-)
+ create mode 100644 src/career/benchsize.js
+ create mode 100644 tests/ersatzbank.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 00b7957..e1c18e1 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1674,7 +1674,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
+   Feinheiten der Prämienverteilung.
+ - Nationalteams (11.17 Punkt 14): Stimmung, ausländische Schiedsrichter; Qualifikation anderer Verbände über zwei Saisons;
+   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
+-- Regelwerke (11.17): höchstens neun Ersatzspieler in der 1./2. Liga (nur Sekundärquelle); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
++- Regelwerke (11.17): höchstens neun Ersatzspieler ab der 3. Liga (gebaut 2026-12-31, aus: `src/career/benchsize.js` `BENCH_LIMIT`, `tests/ersatzbank.test.js`; Quellen dort: DFL-Spielordnung, DFB-Durchführungsbestimmungen § 30), Entscheid offen; ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
+   ~~Zeitstrafen unterhalb der Oberliga~~ (geprüft 2026-12-28, wird nicht gebaut: 2025/26 duldet der DFB sie nur noch bei Unsportlichkeiten, nicht
+   mehr bei Fouls; Hessen hat sie deshalb abgeschafft, [hessenschau](https://www.hessenschau.de/sport/fussball/zeitstrafen-im-hessischen-fussball-wieder-abgeschafft-v1,amateurfussball-zeitstrafen-100.html)); Gruppenregeln der übrigen Kontinentalturniere.
+ - ~~Sommerturnier in einer eigenen Vorbereitungswoche (11.10)~~ (geprüft 2026-12-28: läuft schon vor dem ersten Spieltag, `tournament.js` `summerCupRunning`).
+diff --git a/docs/FERTIGSTELLUNG.md b/docs/FERTIGSTELLUNG.md
+index 678f4cf..f0fa0cd 100644
+--- a/docs/FERTIGSTELLUNG.md
++++ b/docs/FERTIGSTELLUNG.md
+@@ -19,7 +19,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+ | 5 | Bewegungen, Rest von 74: hohe Bälle, Mitnahme mit der Sohle, Hacke, Flugkopfball, Grätsche von vorn und hinten, Rollen | M |
+ | 6 | Oberschenkel-Annahme im Lauf: Der Standfuß rutscht noch (34 cm) | S |
+ | 7 | Plätze, Rest von 73: Platz des eigenen Vereins wählbar (Kunstrasen und Platzname in der Vorschau ✅ 2026-12-31) | S |
+-| 8 | Neun Ersatzspieler in der 1. und 2. Liga | S |
++| 8 | Neun Ersatzspieler ab der 3. Liga (gebaut, ausgeschaltet, Entscheid offen) | S |
+ | 9 | Nationalteam und Europapokal: kleine Reste | S |
+ | 10 | ✅ Geräusch, wenn der Ball in den Fangzaun fliegt (2026-12-31) | S |
+ | 11 | ✅ Wechsel im Liveticker zählen die Wechselfenster mit (2026-12-31) | S |
+diff --git a/src/career/benchsize.js b/src/career/benchsize.js
+new file mode 100644
+index 0000000..8b209a4
+--- /dev/null
++++ b/src/career/benchsize.js
+@@ -0,0 +1,19 @@
++// Spielbericht: höchstens neun Auswechselspieler ab der 3. Liga (ROADMAP 11.17). Schalter BENCH_LIMIT, aus = der ganze übrige Kader sitzt auf der Bank.
++//   1. und 2. Liga: 20 Namen, neun Auswechselspieler – DFL-Spielordnung, Stand 6. 3. 2026 (https://media.dfl.de/sites/2/2026/03/Spielordnung-SpOL-2026-03-06-Stand.pdf)
++//   3. Liga: 20 Spieler – DFB-Durchführungsbestimmungen, § 30 (https://www.dfb.de/fileadmin/_dfbdam/282942-Heft_05_Durchfuehrungsbestimmungen_20230201.pdf)
++// Darunter keine Grenze: Dort legen die Landesverbände sie fest, eine einheitliche Zahl fand sich nicht.
++import { playerOf } from './career.js';
++import { fitnessOf } from './fitness.js';
++
++export const BENCH_LIMIT = { on: false, level: 10, size: 9 };
++export const benchLimited = (c) => BENCH_LIMIT.on && (c.level ?? 1) >= BENCH_LIMIT.level;
++
++// Wer auf den Spielbericht kommt: ein Ersatztorwart, dann die Stärksten. Müde zählen etwas weniger, wie bei der Startelf (career.js buildLineup).
++export function reportBench(c, bench) {
++  if (!benchLimited(c) || bench.length <= BENCH_LIMIT.size) return bench;
++  const value = (idx) => playerOf(c, idx).rating * (0.8 + 0.2 * fitnessOf(c, idx));
++  const best = [...bench].sort((a, b) => value(b) - value(a) || a - b), keeper = best.find((idx) => playerOf(c, idx).position === 'gk');
++  const named = new Set([...(keeper == null ? [] : [keeper]), ...best]);
++  const list = new Set([...named].slice(0, BENCH_LIMIT.size));
++  return bench.filter((idx) => list.has(idx));
++}
+diff --git a/src/career/career.js b/src/career/career.js
+index 285e532..006c982 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -44,6 +44,7 @@ import { applyWeather, rollWeather, WEATHER, WEATHER_CHAT } from './weather.js';
+ import { derbyResult, isDerbyFixture } from './derby.js';
+ import { applyChemistry, pastLink, relationsAmong, setRelation } from './relations.js';
+ import { applyFusion, chronicle, initSagas, sagaChat, sagaSeasonEnd, sagaWeek, yearOf } from './sagas.js';
++import { reportBench } from './benchsize.js';
+ import { benchCrew, weeklyStaff } from './staff.js';
+ import { crewAt } from '../sim/benchcrew.js';
+ import { growthOf } from './desk.js'; // Schreibtisch des Präsidenten
+@@ -1329,7 +1330,8 @@ function helperOf(career, club, idx) {
+ }
+ 
+ export function teamForMatch(career, club, format, availability, rng, manual = club.human ? lineupOf(career) : null) {
+-  const { lineup, bench, late, helpers, penalty } = buildLineup(career, club, format, availability, rng, manual);
++  const { lineup, bench: rest, late, helpers, penalty } = buildLineup(career, club, format, availability, rng, manual);
++  const bench = reportBench(career, rest); // ab der 3. Liga nur neun Auswechselspieler (benchsize.js)
+   const aiNumbers = club.human ? null : clubNumbers(career, club); // feste Nummern auch beim Gegner (numbers.js)
+   const players = [...lineup, ...bench].map((idx) => {
+     const p = helpers.includes(idx) ? helperOf(career, club, idx) : applyForm(copyPlayer(playerOf(career, idx)), career.players[idx], club.human ? career.mood ?? 0 : 0);
+diff --git a/src/style.css b/src/style.css
+index d446380..72673e4 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -1266,7 +1266,7 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
+ .club-panel button.lp-bench, .lp-bench { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: var(--s2); align-items: center; min-height: 52px; padding: 4px var(--s3); text-align: left; background: var(--surface-2); border: 2px solid #000; box-shadow: var(--drop); touch-action: none; user-select: none; }
+ .lp-bench b { grid-row: span 2; font-size: var(--fs-h3); color: var(--accent); font-weight: inherit; }
+ .lp-bench small { color: var(--ink-2); }
+-.lp-bench.late { opacity: 0.6; box-shadow: none; }
++.lp-bench.late, .lp-bench.unnamed { opacity: 0.6; box-shadow: none; }
+ .lp-ghost { position: fixed; z-index: 50; pointer-events: none; transform-origin: center; opacity: 0.9; margin: 0; list-style: none; }
+ .lp-ghost.lp-token { transform: none; background: transparent; border: 0; display: flex; flex-direction: column; align-items: center; }
+ @media (max-height: 520px) and (orientation: landscape) { .lp-pitch { max-height: 70vh; } }
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index 7a12a94..ee61dfa 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -27,6 +27,7 @@ import { isLight, playerCard as collectorCard, trainerCard } from '../world.js';
+ import { orderFits, planTarget } from '../../sim/plan.js';
+ import { DRILL } from '../../sim/drilled.js';
+ import { TAKER_KINDS, tasksFit } from '../../sim/tasks.js';
++import { benchLimited, BENCH_LIMIT, reportBench } from '../../career/benchsize.js';
+ import { IDEA, ideasOf, ideaText, known, pctText, styleNow } from '../../career/playidea.js';
+ import { oopInfo, oopText } from '../../sim/position.js';
+ import { famAt } from '../../career/positions.js';
+@@ -418,8 +419,9 @@ export const teamScreens = {
+     const c = this.career;
+     if (!c.week || this.results) return `<p class="empty">${tr('Die Aufstellung für den nächsten Spieltag gibt es nach dem Wochenstart.', 'The line-up for the next matchday is available once the week starts.')}</p>`;
+     const { formation, lineup, bench, tactic } = currentLineup(c);
+-    const benchList = bench.length
+-      ? bench.map((idx) => `<li>${this.p(idx).name}${statusFor(c, c.week.availability[idx]) === 'late' ? tr(' <em>(kommt zur 2. Halbzeit)</em>', ' <em>(arrives for the 2nd half)</em>') : ''}</li>`).join('')
++    const named = reportBench(c, bench); // wer auf dem Spielbericht steht (benchsize.js)
++    const benchList = named.length
++      ? named.map((idx) => `<li>${this.p(idx).name}${statusFor(c, c.week.availability[idx]) === 'late' ? tr(' <em>(kommt zur 2. Halbzeit)</em>', ' <em>(arrives for the 2nd half)</em>') : ''}</li>`).join('')
+       : `<li><em>${tr('niemand', 'nobody')}</em></li>`;
+     if (isPresident(c)) {
+       const ROLE_P = tr({ gk: 'Tor', def: 'Abwehr', mid: 'Mitte', fwd: 'Sturm' }, { gk: 'GK', def: 'Def', mid: 'Mid', fwd: 'Att' });
+@@ -458,7 +460,7 @@ export const teamScreens = {
+       .sort((a, b) => b.p.rating - a.p.rating);
+     const late = bench.filter((idx) => statusFor(c, c.week.availability[idx]) === 'late');
+     const benchChips = [
+-      ...avail.map(({ idx, p }) => `<button class="lp-bench${pick?.idx === idx ? ' picked' : ''}" data-action="benchPick" data-value="${idx}" data-drop="bench:${idx}" data-drag="bench:${idx}" aria-pressed="${pick?.idx === idx}"><b>${p.rating}</b><span>${p.name}</span><small>${POSITIONS[p.position]}</small></button>`),
++      ...avail.map(({ idx, p }) => `<button class="lp-bench${pick?.idx === idx ? ' picked' : ''}${named.includes(idx) ? '' : ' unnamed'}" data-action="benchPick" data-value="${idx}" data-drop="bench:${idx}" data-drag="bench:${idx}" aria-pressed="${pick?.idx === idx}"><b>${p.rating}</b><span>${p.name}</span><small>${POSITIONS[p.position]}${named.includes(idx) ? '' : ` · ${tr('nicht dabei', 'left out')}`}</small></button>`),
+       ...late.map((idx) => `<span class="lp-bench late"><b>${this.p(idx).rating}</b><span>${this.p(idx).name}</span><small>${tr('kommt zur 2. Halbzeit', 'arrives for the 2nd half')}</small></span>`),
+     ].join('');
+     const penalty = bench.filter((idx) => statusFor(c, c.week.availability[idx]) === 'bench'); // Strafbank (ab Stufe 4): nicht in der Startelf, ab Anpfiff einwechselbar
+@@ -493,7 +495,7 @@ export const teamScreens = {
+         </div>
+         <div class="lp-stage">
+           <div class="lp-board m-board"><div class="lp-pitch" aria-label="${tr('Magnettafel', 'Magnet board')}"><i class="lp-box l"></i><i class="lp-box r"></i><i class="lp-mid"></i>${tokens}</div><span class="tray" aria-hidden="true"></span></div>
+-          <div class="lp-benchcol"><p class="ui-section-title">${tr('Bank', 'Bench')} · ${tr('verfügbar', 'available')}</p>
++          <div class="lp-benchcol"><p class="ui-section-title">${tr('Bank', 'Bench')} · ${tr('verfügbar', 'available')}</p>${benchLimited(c) ? `<p class="t-2">${tr(`Auf den Spielbericht dürfen nur ${BENCH_LIMIT.size} Ersatzspieler: ein Torwart und die Stärksten.`, `Only ${BENCH_LIMIT.size} substitutes may be named: one keeper and the strongest.`)}</p>` : ''}
+           <div class="lp-benchrow">${benchChips || `<p class="t-2">${tr('niemand', 'nobody')}</p>`}</div>${penaltyChips ? `<p class="ui-section-title">${tr('Auf der Bank (Strafbank)', 'On the bench (penalty bench)')}</p><div class="lp-benchrow">${penaltyChips}</div>` : ''}${bannedNote}</div>
+         </div>
+         <p class="t-2 lp-hint" aria-live="polite">${hint}</p>
+diff --git a/tests/ersatzbank.test.js b/tests/ersatzbank.test.js
+new file mode 100644
+index 0000000..6879064
+--- /dev/null
++++ b/tests/ersatzbank.test.js
+@@ -0,0 +1,53 @@
++// Spielbericht: höchstens neun Auswechselspieler ab der 3. Liga (career/benchsize.js, DFL-Spielordnung und DFB-Durchführungsbestimmungen § 30).
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { BENCH_LIMIT, reportBench } from '../src/career/benchsize.js';
++import { createCareer, currentLineup, humanClub, humanFixture, playerOf, prepareMatch, startWeek } from '../src/career/career.js';
++import { moveTo } from '../src/career/clubchange.js';
++import { ensureLeagues } from '../src/career/pyramid.js';
++import { Clubhouse } from '../src/ui/Clubhouse.js';
++
++const was = BENCH_LIMIT.on;
++beforeEach(() => void (BENCH_LIMIT.on = true));
++afterEach(() => void (BENCH_LIMIT.on = was));
++
++function at(level) {
++  const c = createCareer({ seed: 5 });
++  moveTo(c, ensureLeagues(c)[level][3].id, level);
++  startWeek(c);
++  for (const idx of humanClub(c).squad) (c.week.availability[idx] = 'yes'), (c.players[idx].injuryWeeks = 0);
++  return c;
++}
++
++describe('Ersatzbank', () => {
++  it('ab der 3. Liga sitzen höchstens neun auf der Bank, bei beiden Mannschaften', () => {
++    const c = at(12);
++    expect(currentLineup(c).bench.length).toBeGreaterThan(BENCH_LIMIT.size);
++    const { match } = prepareMatch(c, humanFixture(c));
++    for (const t of [0, 1]) expect(match.bench[t].length).toBeLessThanOrEqual(BENCH_LIMIT.size);
++    BENCH_LIMIT.on = false;
++    expect(Math.max(...prepareMatch(c, humanFixture(c)).match.bench.map((b) => b.length))).toBeGreaterThan(BENCH_LIMIT.size);
++  });
++
++  it('dabei sind ein Torwart und die Stärksten', () => {
++    const c = at(12), { bench } = currentLineup(c), named = reportBench(c, bench), out = bench.filter((i) => !named.includes(i));
++    expect(named).toHaveLength(BENCH_LIMIT.size);
++    if (bench.some((i) => playerOf(c, i).position === 'gk')) expect(named.some((i) => playerOf(c, i).position === 'gk')).toBe(true);
++    const field = named.filter((i) => playerOf(c, i).position !== 'gk').map((i) => playerOf(c, i).rating);
++    for (const i of out) expect(playerOf(c, i).rating * 0.8).toBeLessThanOrEqual(Math.min(...field));
++  });
++
++  it('bis zur Regionalliga gibt es keine Grenze', () => {
++    const c = at(9), { bench } = currentLineup(c);
++    expect(reportBench(c, bench)).toBe(bench);
++  });
++
++  it('die Aufstellung sagt, wer nicht dabei ist', () => {
++    const c = at(12), h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++    h.career = c;
++    const html = h.tab_lineup();
++    expect(html).toContain('nur 9 Ersatzspieler');
++    expect(html).toContain('nicht dabei');
++    BENCH_LIMIT.on = false;
++    expect(h.tab_lineup()).not.toContain('nicht dabei');
++  });
++});
+-- 
+2.43.0
+

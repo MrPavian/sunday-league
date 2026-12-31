@@ -1,0 +1,3 @@
+// Bild der Torseite (Ball dorthin gelegt): node torseite.mjs <Server> <Repo> <Ausgabe> <Query> [z]
+const [base, repo, out, q, z = '-20'] = process.argv.slice(2); process.env.E2E_BASE = base; const lib = await import(repo + '/scripts/e2e/lib.mjs'), b = await lib.launch(), p = await lib.page(b, 'desk', { query: `?notitle&debug&trainer&seed=4&${q}` }), err = []; p.on('pageerror', (e) => err.push(e.message)); await p.waitForTimeout(5000);
+await p.evaluate((z) => { setInterval(() => { const m = __sl.match, B = m.ball; B.pos.x = m.pitch.halfLength - 5; B.pos.z = z; B.vel.x = B.vel.y = B.vel.z = 0; }, 16); }, +z); await p.waitForTimeout(6000); await p.screenshot({ path: out }); console.log(out, err.join() || 'keine Seitenfehler'); await b.close();

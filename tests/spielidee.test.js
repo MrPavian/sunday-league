@@ -1,7 +1,7 @@
 // Eingespielte Spielidee (sim/drilled.js, career/playidea.js, ROADMAP 66): Was geübt ist, sitzt; ein Wechsel der Spielweise bringt erst einmal Fehler.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createCareer, currentFixtures, finishRound, humanClub, migrateCareer, prepareMatch, setClubTactic, startWeek } from '../src/career/career.js';
-import { drillForMatch, IDEA, ideaText, known, nextSeason, weekGain, weeksLeft } from '../src/career/playidea.js';
+import { drillForMatch, IDEA, ideasOf, ideaText, known, nextSeason, toggleIdea, weekGain, weeksLeft } from '../src/career/playidea.js';
 import { focusList, plan, setPlan, trainingGrowth } from '../src/career/teamtraining.js';
 import { DRILL } from '../src/sim/drilled.js';
 import { createMatch, stepMatch } from '../src/sim/match.js';
@@ -72,6 +72,66 @@ describe('Karriere: Eine Spielweise muss erst sitzen', () => {
     delete humanClub(c).drill;
     const old = migrateCareer(JSON.parse(JSON.stringify(c))) ?? c;
     expect(known(old, 'kurzpass')).toBe(1);
+  });
+});
+
+describe('Mehrere Spielideen einstudieren', () => {
+  const settle = (c, ...ideas) => {
+    for (const s of ideas) toggleIdea(c, s);
+    for (let i = 0; i < 40; i++) nextSeason(c);
+    return ideasOf(c).map((s) => known(c, s));
+  };
+  it('Je mehr Spielideen, desto weniger sitzt jede einzelne', () => {
+    expect(settle(start())).toEqual([1]);
+    expect(settle(start(), 'konter')).toEqual([IDEA.top[1], IDEA.top[1]]);
+    expect(settle(start(), 'konter', 'pressing')).toEqual([IDEA.top[2], IDEA.top[2], IDEA.top[2]]);
+    expect(IDEA.top[0]).toBeGreaterThan(IDEA.top[1]);
+    expect(IDEA.top[1]).toBeGreaterThan(IDEA.top[2]);
+    expect(IDEA.top[2]).toBeGreaterThan(IDEA.book);
+  });
+
+  it('Mehrere wachsen gleichzeitig, aber langsamer; was schon saß, sinkt nach und nach auf die Grenze', () => {
+    const c = start(), alone = weekGain(c);
+    toggleIdea(c, 'konter');
+    expect(weekGain(c)).toBeLessThan(alone);
+    week(c);
+    expect(known(c, 'konter')).toBeCloseTo(IDEA.start + alone * IDEA.pace[1], 5);
+    expect(known(c, 'ausgewogen')).toBeCloseTo(1 - IDEA.fade, 5);
+  });
+
+  it('Wechseln zwischen einstudierten Spielideen: beide werden weiter geübt, keine verblasst', () => {
+    const c = start();
+    settle(c, 'konter');
+    setClubTactic(c, 5, { style: 'konter' });
+    week(c);
+    expect(ideasOf(c)).toEqual(['konter', 'ausgewogen']);
+    expect([known(c, 'konter'), known(c, 'ausgewogen')]).toEqual([IDEA.top[1], IDEA.top[1]]);
+  });
+
+  it('Höchstens drei, die eingestellte gehört immer dazu; wieder allein geht es auf 100 %', () => {
+    const c = start();
+    for (const s of ['konter', 'pressing', 'mauern', 'ausgewogen', 'gibtsnicht']) toggleIdea(c, s);
+    expect(ideasOf(c)).toEqual(['ausgewogen', 'konter', 'pressing']);
+    setClubTactic(c, 5, { style: 'mauern' });
+    expect(ideasOf(c)).toHaveLength(3);
+    expect(ideasOf(c)[0]).toBe('mauern');
+    for (const s of ideasOf(c).slice(1)) toggleIdea(c, s);
+    expect([ideasOf(c), humanClub(c).ideas]).toEqual([['mauern'], undefined]);
+    expect(settle(c)).toEqual([1]);
+  });
+
+  it('Taktiktafel und Trainingsseite zeigen den Stand; ausgeschaltet gibt es die Auswahl nicht', async () => {
+    const { Clubhouse } = await import('../src/ui/Clubhouse.js');
+    const c = start(), h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
+    h.career = c;
+    settle(c, 'konter');
+    expect(ideaText(c, 'ausgewogen')).toContain('höchstens zu 85 %');
+    const html = h.tab_training();
+    expect(html).toContain('data-testid="ideas"');
+    expect(html).toMatch(/data-value="konter" aria-pressed="true"/);
+    expect(html).toMatch(/data-value="ausgewogen" aria-pressed="true" disabled/);
+    DRILL.on = false;
+    expect(h.tab_training()).not.toContain('data-testid="ideas"');
   });
 });
 

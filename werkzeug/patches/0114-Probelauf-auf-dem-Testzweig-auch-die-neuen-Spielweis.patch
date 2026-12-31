@@ -1,7 +1,7 @@
 From e5b24e441cd8c43a9bc5383dcef2167177f55a1a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 13:01:05 +0000
-Subject: [PATCH 114/135] Probelauf auf dem Testzweig: auch die neuen
+Subject: [PATCH 114/141] Probelauf auf dem Testzweig: auch die neuen
  Spielweisen eingeschaltet
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

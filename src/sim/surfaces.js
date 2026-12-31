@@ -2,8 +2,8 @@
 // grätscht niemand freiwillig – wer es trotzdem tut, holt sich was.
 import { tr } from '../core/i18n.js';
 // Rollen (ball.js): Bremsung = rollDecel + ROLL_DRAG · v². Geeicht auf die kleinen Plätze, nicht auf echte Strecken:
-// 15 m/s rollen auf Rasen rund 30 m (Asche 26, Parkwiese 22 – bremsen stärker; Asphalt/Beton 37/41; Kunstrasen/Halle 45/48).
-// Langsame Bälle (3,7 m/s) bleiben auf Kunstrasen/Halle im FIFA-Rollbereich 4-10 m.
+// 15 m/s rollen auf Rasen rund 30 m (Asche 26, Parkwiese 22 – bremsen stärker; Kunstrasen 34, Asphalt/Beton 37/41, Halle 48).
+// Langsame Bälle (3,7 m/s) bleiben in der Halle im FIFA-Rollbereich 4-10 m.
 export const SURFACES = {
   asphalt: {
     id: 'asphalt',
@@ -86,7 +86,10 @@ export const SURFACES = {
     id: 'artificial',
     name: tr('Kunstrasen', 'artificial turf'),
     hard: false,
-    rollDecel: 1.27, // Rollwiderstand m/s² (plus Luftwiderstand ∝ v², ball.js ROLL_DRAG)
+    // Etwas weiter als auf Rasen, nicht doppelt so weit: Die FIFA erwartet auf gutem Naturrasen dieselben 4–10 m wie auf geprüftem Kunstrasen
+    // (https://digitalhub.fifa.com/m/58aa765dd3e85f26/original/FIFA-natural-pitch-rating-system_EN.pdf). Spielwert, gemessen an 408 Spielpaaren:
+    // 2,1 = 0,00 ± 0,11 Tore gegenüber Rasen; das frühere 1,27 kostete 0,57 ± 0,14 Tore (ROADMAP 73).
+    rollDecel: 2.1,
     bounce: 0.6,
     bumpiness: 0.01,
     slideDamp: 2.2,

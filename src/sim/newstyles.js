@@ -13,8 +13,8 @@ import { dist2d, norm } from '../core/math.js';
 import { attackDir, clampToPitch } from './players.js';
 import { phaseOf } from './phases.js';
 
-export const NEW_STYLES = { on: false, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
-  hunt: { n: 4, time: 5, reach: 26, behind: 3, near: 22, gap: 1.2 },
+export const NEW_STYLES = { on: true, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
+  hunt: { n: 3, time: 5, reach: 26, behind: 4, near: 22, gap: 1.2 },
   target: { n: 3, ring: 7, ahead: 8 },
   lanes: { z: [-0.82, -0.4, 0, 0.4, 0.82], from: -0.25, keep: 0.4 } };
 
