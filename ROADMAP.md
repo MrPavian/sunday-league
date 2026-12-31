@@ -1053,8 +1053,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Taktik quer 5,2 → 4,8 (Speichern zugeklappt am Ende, gespeicherte Taktiken weiter oben); Kader: Kadergrenze unter die Karten,
     im Querformat sind die Spieler sofort zu sehen; Heute: Anmeldung zum Hallenturnier als Knöpfe statt Hinweis; Kopfzeile hochkant
     zwei statt drei Zeilen; doppelte Überschrift „Alte Herren“ weg. Taktik-Blatt im Spiel: Grundstil direkt unter dem System (stand
-    ganz am Ende, quer nach gut sechs Bildschirmen), Tastenziffern an den Zurufen am Handy weg, Überschriften quer enger. Offen:
-    Kasse & Anlage (quer 4,2), Training & Teams (3,9), Tabelle (2,7).
+    ganz am Ende, quer nach gut sechs Bildschirmen), Tastenziffern an den Zurufen am Handy weg, Überschriften quer enger. Die
+    Browserprüfung aller Bereiche misst jetzt auch aufgeklappte Teile. Bewusst so gelassen: Kasse & Anlage (quer 4,2, schon fast nur
+    Klappteile), Training & Teams (3,9, Aufbau vom Nutzer so gewünscht), Tabelle (2,7, Zeilenhöhe für den Daumen).
 64. **Höhepunkte in 3D** (L, Nutzerwunsch 2026-12-22; Reihenfolge vom Nutzer: direkt nach der Fußstellung, Audit 4b): wählbar, was in 3D gezeigt wird – nur Tore, Höhepunkte
     (Tore, große Chancen, Elfmeter), alles Wichtige (dazu Fouls, Karten, alle Schüsse) oder das ganze Spiel. Der Schlüsselszenen-Modus
     (Punkt 32) erkennt Szenen erst, während sie passieren, und kann deshalb nur vorspulen. Weg: Die Simulation rechnet ungesehen

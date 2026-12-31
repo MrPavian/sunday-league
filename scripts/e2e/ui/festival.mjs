@@ -43,6 +43,7 @@ export async function festivalAndSummer(b, size, shots) {
   await p.evaluate(() => void 0); // eigener Reiter seit dem flachen Menü (2026-11-06)
   await p.waitForTimeout(400);
   ok(!!(await p.$('[data-testid="fest-plan"]')), 'Verein: kein Planungsblatt fürs Vereinsfest');
+  await p.evaluate(() => { document.querySelector('details[data-testid="fest-plan"]').open = true; }); // zugeklappt, bis der Sommer kommt
   await click(p, '.fest-part[data-value="grill"]');
   await click(p, '.fest-part[data-value="huepfburg"]');
   await p.waitForTimeout(200);

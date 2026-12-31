@@ -20,6 +20,13 @@ export async function screens(b, size) {
   const ok = checker(`Vereinsheim-Bildschirme (${size})`);
   const p = await page(b, size);
   await newCareer(p);
+  const measure = async (label) => {
+    ok(!(await hScroll(p)), `${label}: seitliches Scrollen`);
+    if ((SIZES[size] ?? TABLETS[size]).touch) {
+      const small = await smallTargets(p, '#club button', NARROW_OK);
+      ok(!small.length, `${label}: Schaltflächen < 44 px: ${small.slice(0, 3).join(', ')}`);
+    }
+  };
   for (const [area, tab, sub] of TABS) {
     await click(p, `[data-action="area"][data-value="${area}"]`);
     if (tab) await p.evaluate((t) => document.querySelector(`[data-action="tab"][data-value="${t}"]`)?.click(), tab);
@@ -31,15 +38,18 @@ export async function screens(b, size) {
     await p.waitForTimeout(250);
     await settle(p);
     const label = sub ? `${tab}/${sub.split(':')[1]}` : tab ?? area;
-    ok(!(await hScroll(p)), `${label}: seitliches Scrollen`);
+    await measure(label);
     if (TABLETS[size] && area === 'home') {
       const under = await covered(p);
       ok(!under.length, `Heute: Anpfiff-Knopf verdeckt „${under.join('“, „')}“`);
     }
-    if ((SIZES[size] ?? TABLETS[size]).touch) {
-      const small = await smallTargets(p, '#club button', NARROW_OK);
-      ok(!small.length, `${label}: Schaltflächen < 44 px: ${small.slice(0, 3).join(', ')}`);
-    }
+    // Noch einmal mit allen Klappteilen offen (ROADMAP 61): Zugeklapptes hat keine Größe und würde sonst nie gemessen.
+    const folds = await p.evaluate(() => {
+      const d = [...document.querySelectorAll('#club details:not([open])')];
+      for (const x of d) x.open = true;
+      return d.length;
+    });
+    if (folds) await measure(`${label} (aufgeklappt)`);
   }
   // Interaktionen: Karte umdrehen, Tausch in der Aufstellung, Trainerkarte, Handy öffnen, Notizbuch.
   await click(p, '[data-action="area"][data-value="team"]');
