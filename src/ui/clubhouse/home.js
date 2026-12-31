@@ -227,16 +227,16 @@ export const homeScreens = {
         <div class="hub-actions">${actions}</div>
         ${this.standBlock()}
         ${this.adviceCard()}
-        ${this.oppCheck(opp, venue.format)}
+        ${this.oppCheck(opp, venue.format, venue)}
         ${this.meBars()}
         ${summerCupDue(c) || summerCupRunning(c) ? this.summerCard() : ''}
       </article>`; // Anpfiff steht oben, direkt unter den Fakten zum Spiel (Startseite kürzer, ROADMAP 11.18 Punkt 3)
   },
 
   // Gegner-Check (opponentscout.js): was man über den nächsten Gegner weiß – genauer, je besser man ihn beobachtet hat.
-  oppCheck(opp, format) {
+  oppCheck(opp, format, pitch) {
     const c = this.career;
-    const r = scoutReport(c, opp, format);
+    const r = scoutReport(c, opp, format, pitch);
     const oppHint = opponentHint(c, opp.id, adviceMode()); // Beratung vor dem Spiel (intel/advice.js)
     const FORM = { w: ['S', 'W', '#5cc46a'], d: ['U', 'D', '#e0b020'], l: ['N', 'L', '#d9534f'] };
     const form = r.form.length ? r.form.map((x) => `<span class="ui-chip" style="--c:${FORM[x][2]}">${tr(FORM[x][0], FORM[x][1])}</span>`).join('') : `<span class="t-2">${tr('noch keine Spiele', 'no games yet')}</span>`;

@@ -4,7 +4,7 @@
 // (pub.js) zum selben Gegner gibt eine Stufe dazu. Nur Anzeige – auf das Spiel wirkt der Bericht nicht.
 // Spielwerte: Stufe = gerundetes Mittel der Kenntnis über die besten elf; Spanne der Teamstärke wie SPREAD je Spieler.
 import { tr } from '../core/i18n.js';
-import { STYLES } from '../sim/tactics.js';
+import { STYLES, styleOn } from '../sim/tactics.js';
 import { playerOf, table, tacticOf } from './career.js';
 import { estimate, estimateText, knowledge, SPREAD } from './scouting.js';
 import { PATTERNS, patternOf } from './patterns.js';
@@ -36,7 +36,8 @@ export function formOf(c, clubId, n = 5) {
   return out.slice(-n);
 }
 
-export function scoutReport(c, club, format = 11) {
+// pitch: Platz des Spiels, damit der Bericht die Spielweise nennt, die dort möglich ist (tactics.js STYLE_SITES).
+export function scoutReport(c, club, format = 11, pitch) {
   const level = reportLevel(c, club, format);
   const top = topOf(c, club, format);
   const field = top.filter((idx) => playerOf(c, idx).position !== 'gk');
@@ -55,7 +56,7 @@ export function scoutReport(c, club, format = 11) {
     const pat = patternOf(club);
     if (pat) out.pattern = { id: pat, label: PATTERNS[pat].label, hint: PATTERNS[pat].hint, counter: PATTERNS[pat].counter };
     const t = tacticOf(club, format);
-    out.style = STYLES[t.style]?.label ?? t.style;
+    out.style = STYLES[styleOn(t.style, pitch)].label;
     if (level >= 2) out.system = t.system ?? null;
     // Stärken und Schwäche (Schlüssel der Spielerwerte): Mittel der Feldspieler je Wert, die höchsten und der niedrigste.
     if (field.length) {

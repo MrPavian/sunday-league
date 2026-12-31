@@ -1,10 +1,11 @@
 // Spielweisen je Platz (sim/tactics.js STYLE_SITES, ROADMAP 75 c): Im Hinterhof und in der Halle gibt es kein Flügelspiel, sonst überall alles.
 import { afterEach, describe, expect, it } from 'vitest';
 import { createCareer, humanClub, startWeek } from '../src/career/career.js';
+import { scoutReport } from '../src/career/opponentscout.js';
 import { createMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { setStyle } from '../src/sim/plan.js';
-import { STYLE_IDS, STYLE_SITES, styleOn, stylesFor } from '../src/sim/tactics.js';
+import { STYLE_IDS, STYLES, STYLE_SITES, styleOn, stylesFor } from '../src/sim/tactics.js';
 import { Clubhouse } from '../src/ui/Clubhouse.js';
 
 const was = STYLE_SITES.on;
@@ -45,5 +46,12 @@ describe('Spielweisen je Platz', () => {
     expect(board('hinterhof')).toEqual({ locked: true, told: true });
     expect(board('park')).toEqual({ locked: false, told: false });
     expect(humanClub(c).tactic.style).toBe('fluegel');
+  });
+
+  it('Gegnerbericht nennt die Spielweise, die auf dem Platz möglich ist', () => {
+    STYLE_SITES.on = true;
+    const c = createCareer({ seed: 5 });
+    const opp = { ...c.clubs.find((x) => !x.human), tactic: { style: 'fluegel' } };
+    expect(['hinterhof', 'halle', 'park'].map((id) => scoutReport(c, opp, 5, PITCHES[id]).style)).toEqual(['ausgewogen', 'ausgewogen', 'fluegel'].map((id) => STYLES[id].label));
   });
 });
