@@ -1,0 +1,9 @@
+ascheplatz fluegel breite           432 Spiele  vorher -0.25 ± 0.09  jetzt -0.20 ± 0.09  Unterschied +0.06 ± 0.12  Tore 3.29 → 3.30, 0/1 15% → 19%, 5+ 22% → 24%
+ascheplatz fluegel flanke           432 Spiele  vorher -0.25 ± 0.09  jetzt -0.15 ± 0.09  Unterschied +0.11 ± 0.10  Tore 3.29 → 3.30, 0/1 15% → 15%, 5+ 22% → 22%
+rasenplatz kurzpass combo           432 Spiele  vorher +0.35 ± 0.10  jetzt +0.41 ± 0.09  Unterschied +0.06 ± 0.12  Tore 3.51 → 3.53, 0/1 12% → 13%, 5+ 28% → 29%
+rasenplatz kurzpass kurz            432 Spiele  vorher +0.35 ± 0.10  jetzt +0.29 ± 0.10  Unterschied -0.06 ± 0.11  Tore 3.51 → 3.54, 0/1 12% → 12%, 5+ 28% → 28%
+rasenplatz kurzpass tempo           432 Spiele  vorher +0.35 ± 0.10  jetzt +0.33 ± 0.09  Unterschied -0.03 ± 0.10  Tore 3.51 → 3.51, 0/1 12% → 15%, 5+ 28% → 29%
+sportplatz mauern hoeher            432 Spiele  vorher +0.31 ± 0.10  jetzt +0.20 ± 0.10  Unterschied -0.12 ± 0.13  Tore 3.99 → 3.94, 0/1 12% → 9%, 5+ 37% → 34%
+sportplatz mauern lang              432 Spiele  vorher +0.31 ± 0.10  jetzt +0.17 ± 0.10  Unterschied -0.15 ± 0.11  Tore 3.99 → 3.89, 0/1 12% → 9%, 5+ 37% → 35%
+sportplatz offensiv linie           432 Spiele  vorher -0.34 ± 0.10  jetzt -0.25 ± 0.10  Unterschied +0.09 ± 0.13  Tore 3.97 → 4.03, 0/1 10% → 8%, 5+ 37% → 40%
+sportplatz offensiv nachruecken     432 Spiele  vorher -0.34 ± 0.10  jetzt -0.26 ± 0.11  Unterschied +0.09 ± 0.13  Tore 3.97 → 3.97, 0/1 10% → 9%, 5+ 37% → 39%

@@ -1,0 +1,63 @@
+From 93f149460fedd35457c619037bc56f58797cb0a2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:12:48 +0000
+Subject: [PATCH 099/101] ROADMAP 75: Messergebnisse zu den Werten je Platz
+ festgehalten [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ docs/TAKTIK-KERN-33-JE-PLATZ.md | 40 +++++++++++++++++++++++++++------
+ 1 file changed, 33 insertions(+), 7 deletions(-)
+
+diff --git a/docs/TAKTIK-KERN-33-JE-PLATZ.md b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+index 32a4090..39c112f 100644
+--- a/docs/TAKTIK-KERN-33-JE-PLATZ.md
++++ b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+@@ -42,10 +42,36 @@ Jeder Teil bekommt einen Schalter, zuerst aus, und wird einzeln gemessen. Die Ve
+ 1. **Weglassen:** Flügelspiel im Hinterhof und in der Halle nicht anbieten. KI-Trainer und alte Spielstände mit Flügelspiel spielen dort Ausgewogen.
+    Gebaut, ausgeschaltet (`tactics.js` `STYLE_SITES`, `tests/taktikplatz.test.js`): Auf der Taktiktafel ist Flügelspiel dann gesperrt und erklärt, die
+    eigene Einstellung bleibt für die anderen Plätze erhalten.
+-2. **Nachstellen:** Kurzpass auf dem Rasenplatz abschwächen; Mauern und Offensiv auf dem Sportplatz angleichen; Flügelspiel auf Asche stärken.
+-3. **Neu, nur auf kleinen Plätzen** (höchstens 5 gegen 5), als Trainerbefehl oder Vorgabe:
+-   - *Torwart mit nach vorn* bei Rückstand (heute erst ganz am Ende des Spiels, `LATE.gkUp`)
+-   - *Mann gegen Mann* über den ganzen Platz
+-   - *Über die Bande* spielen, wo es Mauern gibt
+-   - *Draufhalten* aus der Distanz
+-4. **Aufstieg als Lernweg:** Der Co-Trainer erklärt beim Wechsel auf den größeren Platz, was wegfällt und was dazukommt.
++2. **Nachstellen:** gemessen, keine Änderung vorgeschlagen, siehe Abschnitt 4.
++3. **Neu, nur auf kleinen Plätzen** (höchstens 5 gegen 5): vier Vorgaben, gebaut und ausgeschaltet (`plan.js` `SMALL_ORDERS`), siehe Abschnitt 5.
++4. **Aufstieg als Lernweg:** gebaut, ausgeschaltet (`career/pitchlesson.js` `PITCH_LESSON`, `tests/platzlektion.test.js`). Wechselt mit der Liga die
++   Spielerzahl, nennt der Co-Trainer in der Gruppe, was auf der Taktiktafel wegfällt und was dazukommt. Die Liste kommt aus denselben Regeln wie die
++   Tafel. Eingestellte Vorgaben bleiben gespeichert und gelten wieder, sobald der Platz sie hergibt.
++
++## 4. Werte je Platz nachstellen
++
++Je Fassung 432 Spiele (gegen alle sechs anderen Spielweisen, beide Seiten), dieselben Startwerte vorher und nachher.
++
++| Platz, Spielweise | Änderung | vorher | nachher | Unterschied |
++|---|---|---|---|---|
++| Ascheplatz, Flügelspiel | weniger breit und weniger Flanken | −0,25 | +0,04 | +0,30 ± 0,11 |
++| dasselbe mit neuen Startwerten | | −0,10 | +0,01 | +0,12 ± 0,12 |
++| Rasenplatz, Kurzpass | drei Einzelwerte und zwei Verbindungen | +0,35 | +0,29 bis +0,41 | bestenfalls −0,06 ± 0,11 |
++| Sportplatz, Mauern | höher stehen, weniger lange Bälle, beides | +0,31 | +0,17 bis +0,24 | bestenfalls −0,15 ± 0,11, beides −0,07 ± 0,12 |
++| Sportplatz, Offensiv | tiefere Abwehr, weniger nachrücken, beides | −0,34 | −0,26 bis −0,22 | bestenfalls +0,13 ± 0,14 |
++
++Nichts davon ist gesichert. Der Gewinn beim Flügelspiel auf Asche schrumpfte mit neuen Spielen auf weniger als die Hälfte, und auch der Ausgangswert
++war dort schon kleiner. Die Sonderwerte sind deshalb wieder ausgebaut.
++
++## 5. Vier Vorgaben für kleine Plätze
++
++Je Fassung 200 Spiele, eine Mannschaft spielt das ganze Spiel mit der Vorgabe. Unterschied in der Tordifferenz zu denselben Startwerten ohne Vorgabe.
++
++| Vorgabe | was sie macht |
++|---|---|
++| Über die Bande | Pässe und Schüsse über die Mauer, wenn der direkte Weg zu ist. Nur Hinterhof und Parkplatz, in der Halle spielen alle so |
++| Draufhalten | 3 m weiter weg schießen, seltener noch einmal abspielen |
++| Mann gegen Mann | jeder nimmt seinen Gegenspieler über den ganzen Platz, einer sichert ab, kostet Kraft wie „Hoch pressen“ |
++| Torwart spielt mit | bei Ballbesitz bis an die Mittellinie, dafür ist das Tor leer |
++
++@@TABELLE@@
+-- 
+2.43.0
+

@@ -13,6 +13,7 @@ import { crowdMood, nearMiss } from '../render/mood.js';
 import { MOTION } from '../render/player/motion.js';
 import { STRIKE } from '../render/player/strike.js';
 import { placeSound, PLACE } from './place.js';
+import { createSpeaker } from './speaker.js';
 import { createVoices, VOICES } from './voices.js';
 
 export class Sound {
@@ -410,6 +411,13 @@ export class Sound {
     g.gain.value = VOICES.level;
     src.connect(g).connect(this.out(at));
     src.start();
+  }
+
+  // Durchsage des aufgenommenen Stadionsprechers (speaker.js) unter dem eigenen Regler; false, wenn gerade kein Ton an ist.
+  announce(line, onFans = null) {
+    if (!this.ctx || this.silent()) return false;
+    (this.speaker ??= createSpeaker(this.ctx, this.master)).say(line, { level: () => this.levels.speech, crowd: Math.min(1, this.crowdLevel), onFans });
+    return true;
   }
 
   // Raunen: knapp vorbei, an den Pfosten, glänzende Parade – ein kurzes Anschwellen

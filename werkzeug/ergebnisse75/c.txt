@@ -1,0 +1,14 @@
+hinterhof: ohne Befehl 100 Spiele, Tore 3.80, 0/1 16%, 5+ 34%
+  guard-mann      200 Spiele  Tore -0.10±0.14  Gegentore +0.35±0.14  Differenz -0.45±0.18  Schüsse -0.2±0.4  gegen -0.7±0.5  Ballbesitz 49%  Pässe an 61%  Bande 0.0  Torwart vorn 0%  | Tore 4.05, 0/1 8%, 5+ 36%
+  route-bande     200 Spiele  Tore -0.34±0.14  Gegentore -0.02±0.14  Differenz -0.33±0.19  Schüsse -0.8±0.5  gegen -1.9±0.4  Ballbesitz 50%  Pässe an 60%  Bande 14.9  Torwart vorn 0%  | Tore 3.44, 0/1 13%, 5+ 26%
+  route-distanz   200 Spiele  Tore -0.09±0.07  Gegentore -0.12±0.08  Differenz +0.04±0.10  Schüsse +0.2±0.3  gegen -0.6±0.3  Ballbesitz 50%  Pässe an 62%  Bande 0.0  Torwart vorn 0%  | Tore 3.58, 0/1 16%, 5+ 28%
+  shape-torwart   200 Spiele  Tore +0.09±0.13  Gegentore +0.03±0.12  Differenz +0.07±0.17  Schüsse -0.4±0.4  gegen -0.3±0.4  Ballbesitz 50%  Pässe an 61%  Bande 0.0  Torwart vorn 5%  | Tore 3.92, 0/1 10%, 5+ 38%
+halle: ohne Befehl 100 Spiele, Tore 2.77, 0/1 19%, 5+ 17%
+  guard-mann      200 Spiele  Tore +0.07±0.12  Gegentore +0.28±0.12  Differenz -0.21±0.17  Schüsse +1.9±0.4  gegen -0.4±0.4  Ballbesitz 48%  Pässe an 65%  Bande 4.6  Torwart vorn 0%  | Tore 3.11, 0/1 20%, 5+ 20%
+  route-bande     200 Spiele  Tore -0.28±0.10  Gegentore -0.05±0.11  Differenz -0.23±0.15  Schüsse -1.2±0.4  gegen -0.7±0.4  Ballbesitz 51%  Pässe an 64%  Bande 12.8  Torwart vorn 0%  | Tore 2.44, 0/1 32%, 5+ 11%
+  route-distanz   200 Spiele  Tore -0.04±0.09  Gegentore -0.01±0.10  Differenz -0.02±0.13  Schüsse +1.0±0.3  gegen -0.0±0.3  Ballbesitz 50%  Pässe an 66%  Bande 4.5  Torwart vorn 0%  | Tore 2.72, 0/1 27%, 5+ 13%
+  shape-torwart   200 Spiele  Tore -0.11±0.10  Gegentore -0.12±0.10  Differenz +0.01±0.15  Schüsse -0.6±0.4  gegen -0.3±0.4  Ballbesitz 50%  Pässe an 65%  Bande 4.7  Torwart vorn 11%  | Tore 2.54, 0/1 28%, 5+ 11%
+ascheplatz: ohne Befehl 100 Spiele, Tore 3.39, 0/1 14%, 5+ 25%
+  guard-mann      200 Spiele  Tore +0.23±0.12  Gegentore +0.25±0.12  Differenz -0.01±0.17  Schüsse +1.8±0.4  gegen -1.2±0.4  Ballbesitz 50%  Pässe an 62%  Bande 0.0  Torwart vorn 0%  | Tore 3.88, 0/1 11%, 5+ 36%
+  route-distanz   200 Spiele  Tore +0.17±0.11  Gegentore +0.06±0.11  Differenz +0.11±0.16  Schüsse +1.6±0.4  gegen -0.3±0.3  Ballbesitz 50%  Pässe an 65%  Bande 0.0  Torwart vorn 0%  | Tore 3.61, 0/1 13%, 5+ 30%
+  shape-torwart   200 Spiele  Tore +0.10±0.11  Gegentore +0.15±0.12  Differenz -0.06±0.16  Schüsse -0.4±0.3  gegen +0.1±0.3  Ballbesitz 50%  Pässe an 63%  Bande 0.0  Torwart vorn 12%  | Tore 3.64, 0/1 13%, 5+ 30%

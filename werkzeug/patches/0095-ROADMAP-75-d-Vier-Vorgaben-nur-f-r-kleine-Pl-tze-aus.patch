@@ -1,0 +1,367 @@
+From cede279d6490c4eeb2f58e788cc62d0c2dd13bc3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 10:41:28 +0000
+Subject: [PATCH 095/101] =?UTF-8?q?ROADMAP=2075=20d:=20Vier=20Vorgaben=20n?=
+ =?UTF-8?q?ur=20f=C3=BCr=20kleine=20Pl=C3=A4tze=20(ausgeschaltet):=20?=
+ =?UTF-8?q?=C3=9Cber=20die=20Bande,=20Draufhalten,=20Mann=20gegen=20Mann,?=
+ =?UTF-8?q?=20Torwart=20spielt=20mit=20[skip=20ci]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/sim/actions.js              |  4 +-
+ src/sim/ai/keeper.js            | 10 +++++
+ src/sim/ai/team.js              |  2 +-
+ src/sim/commands.js             |  4 ++
+ src/sim/manmark.js              | 20 ++++++----
+ src/sim/options.js              |  2 +-
+ src/sim/plan.js                 | 17 +++++++-
+ src/ui/PlanPanel.js             |  2 +-
+ src/ui/clubhouse/team.js        |  6 +--
+ tests/kleinplatzbefehle.test.js | 71 +++++++++++++++++++++++++++++++++
+ 10 files changed, 121 insertions(+), 17 deletions(-)
+ create mode 100644 tests/kleinplatzbefehle.test.js
+
+diff --git a/src/sim/actions.js b/src/sim/actions.js
+index 84e9b12..c9351f8 100644
+--- a/src/sim/actions.js
++++ b/src/sim/actions.js
+@@ -639,9 +639,11 @@ function pass(m, p, a, fatigue, fromHands) {
+ 
+ // Bandenspiel (pitch.boardPlay, nur KI): Der direkte Weg nach `to` ist zugestellt, aber ein Ball über die Längsbande kommt an.
+ // Rückgabe { side, bounce, aim, len } (siehe boardRoute in ball.js) oder null. Für Schüsse zählt der Torwart nicht als Sperre.
++// Trainerbefehl „Über die Bande“ (plan.js SMALL_ORDERS): auch an Mauern ohne boardPlay, und schon wenn der direkte Weg nur eng ist (Spielwerte).
++export const BOARD_ORDER = { blockLane: 2.2, clearLane: 0.9, maxDetour: 2.2, maxLen: 20, shotBlockLane: 1.3 };
+ function boardChoice(m, p, to, shot) {
+   const { pitch } = m;
+-  const bp = pitch.boardPlay;
++  const bp = pitch.boundary === 'walls' && styleOf(m, p.team).board ? BOARD_ORDER : pitch.boardPlay;
+   if (!bp || p.id === m.controlledId) return null;
+   const opps = m.players.filter((o) => o.team !== p.team && !(shot && o.role === 'gk') && dist2d(o.pos, p.pos) > 0.7);
+   const blocked = (a, b, lane) => opps.some((o) => distToSegment(o.pos, a, b) < lane);
+diff --git a/src/sim/ai/keeper.js b/src/sim/ai/keeper.js
+index ab9a7e8..ac96632 100644
+--- a/src/sim/ai/keeper.js
++++ b/src/sim/ai/keeper.js
+@@ -11,6 +11,7 @@ import { opponentNear } from '../context.js';
+ import { ROLE_PLAY } from '../roleplay.js';
+ import { BUILD_SAFE } from '../buildsafe.js';
+ import { leadHold } from '../leadplay.js';
++import { styleOf } from '../plan.js';
+ import { keepOn, keeperSpot } from '../keepreal.js';
+ 
+ // Mitspieler in Wurfweite, um den im Umkreis von 4 m kein Gegner steht.
+@@ -45,6 +46,8 @@ export const KEEPER_CROSS_Z = 0.35;
+ // Torwart fängt Flanken ab: bis depth Meter vor der Linie, wenn der Ball unter height Meter herunterkommt und er mit speed (m/s)
+ // rechtzeitig dort ist (Spielwerte, eingemessen auf Eckentore; 3,5 m ließ die Eckentore bei 13 %).
+ export const KEEPER_CLAIM = { depth: 5.5, height: 2.6, speed: 6.5 };
++// Mitspielender Torwart: back m hinter dem Ball, höchstens bis zur Mittellinie, side Anteil der halben Breite auf der freien Seite (Spielwerte).
++export const KEEPER_JOIN = { back: 5, side: 0.25 };
+ // Enge Deckung bei Flanken: Abstand des Verteidigers vor seinem Mann zum eigenen Tor hin (m).
+ export const CROSS_MARK_GAP = 0.3;
+ export function keeperIntent(m, p, dt) {
+@@ -108,6 +111,13 @@ export function keeperIntent(m, p, dt) {
+     p.upFront = null;
+   }
+ 
++  // Torwart spielt mit (Trainerbefehl, plan.js SMALL_ORDERS): Hat ein Mitspieler den Ball in der gegnerischen Hälfte, rückt er als
++  // Anspielstation hinter dem Ball bis zur Mittellinie auf. Bei Ballverlust geht es unten im Sprint zurück ins Tor.
++  if (styleOf(m, p.team).gkJoin && (!sp || sp.taken) && !ball.holder && getPlayer(m, ball.lastTouch)?.team === p.team && ball.lastTouch !== p.id && ball.pos.x * s > 0 && ball.lastAction !== 'shoot') {
++    const d = { x: s * Math.min(0, ball.pos.x * s - KEEPER_JOIN.back) - p.pos.x, z: -Math.sign(ball.pos.z) * pitch.halfWidth * KEEPER_JOIN.side - p.pos.z }, l = hypot(d.x, d.z);
++    return { move: l < 0.4 ? { x: 0, z: 0 } : { x: d.x / l, z: d.z / l }, sprint: l > 4 };
++  }
++
+   let tx = goalX + s * 0.8;
+   let tz = clamp(ball.pos.z * 0.4, -gw - 0.2, gw + 0.2);
+   const spot = keepOn(m, 'stand') ? keeperSpot(pitch, ball.pos) : null; // Linie Ball–Tormitte (keepreal.js)
+diff --git a/src/sim/ai/team.js b/src/sim/ai/team.js
+index 2afaa69..dacfae3 100644
+--- a/src/sim/ai/team.js
++++ b/src/sim/ai/team.js
+@@ -404,7 +404,7 @@ export function updateTactics(m, dt) {
+         const t = m.tactics[p.id], cap = (t?.type === 'zone' || t?.type === 'mark') && p !== chaser && p !== cover && !pressers.has(p.id) ? dropX(m, p, s) : null;
+         if (cap != null && t.x * s > cap) (t.x = cap * s), (t.trap = p.pos.x * s - cap > (p.role === 'def' ? BOX_PLAY.sprint : BOX_PLAY.midSprint));
+       }
+-      if (MAN_MARK.on) manMark(m, team, ownGoal, cover ? [...order, cover] : order, reactPos); // Gegenspieler aufnehmen (manmark.js): im eigenen Strafraum, vorn je Spielweise
++      if (MAN_MARK.on || st.man) manMark(m, team, ownGoal, cover ? [...order, cover] : order, reactPos); // Gegenspieler aufnehmen (manmark.js): im eigenen Strafraum, vorn je Spielweise
+       if (READ_OPP.on) readOpp(m, team, ownGoal, cover ? order.filter((q) => q !== chaser && !pressers.has(q.id)) : order, reactPos); // Gegner lesen (readopp.js): den wichtigsten Mann zustellen
+       // Schussbahn zustellen (BOX_PLAY.lane): der Nächste neben dem Absicherer geht auch in die Bahn.
+       if (lane && BOX_PLAY.laneTwo) {
+diff --git a/src/sim/commands.js b/src/sim/commands.js
+index 1d1acd1..f28ef4c 100644
+--- a/src/sim/commands.js
++++ b/src/sim/commands.js
+@@ -25,6 +25,8 @@ export const ORDERS = {
+   'route:tiefe': { label: tr('In die Tiefe', 'In behind'), hint: tr('Bälle hinter die Abwehr, die Spitze startet auf Höhe der letzten Linie.', 'Balls in behind, the striker runs off the last defender.') },
+   'route:kombi': { label: tr('Kombinieren', 'Combine'), hint: tr('Doppelpässe und Ablagen: abspielen, loslaufen, zurückbekommen – die Spitze lässt prallen und startet.', 'One-twos and lay-offs: pass, run, get it back – the striker lays it off and spins in behind.') },
+   'route:konter': { label: tr('Konter', 'Counter'), hint: tr('Tief stehen, Ball erobern, schnell und steil.', 'Sit deep, win it, go fast and direct.') },
++  'route:bande': { label: tr('Über die Bande', 'Off the wall'), hint: tr('Pässe und Schüsse über die Mauer, wenn der direkte Weg zu ist.', 'Passes and shots off the wall when the direct way is blocked.') },
++  'route:distanz': { label: tr('Draufhalten', 'Shoot on sight'), hint: tr('Aus der Distanz abziehen, nicht noch einmal abspielen.', 'Have a go from distance instead of one more pass.') },
+   'side:left': { label: tr('Über links', 'Down the left'), hint: tr('Angriffe über die linke Seite.', 'Attacks down the left.') },
+   'side:right': { label: tr('Über rechts', 'Down the right'), hint: tr('Angriffe über die rechte Seite.', 'Attacks down the right.') },
+   'press:hoch': { label: tr('Hoch pressen', 'Press high'), hint: tr('Früh drauf, der Block schiebt nach – kostet Kraft, lässt Raum im Rücken.', 'Get in early, the block squeezes up – costs stamina, leaves space behind.') },
+@@ -33,11 +35,13 @@ export const ORDERS = {
+   'guard:aussen': { label: tr('Nach außen lenken', 'Show them wide'), hint: tr('Von innen anlaufen, der Gegner muss an die Linie.', 'Press from inside, force them to the touchline.') },
+   'guard:zentrum': { label: tr('Zentrum zumachen', 'Close the middle'), hint: tr('Eng in der Mitte, außen darf er.', 'Narrow in the middle, let them go wide.') },
+   'guard:konter': { label: tr('Konter absichern', 'Guard against the counter'), hint: tr('Zwei bleiben hinten, auch wenn wir angreifen.', 'Two stay back even when we attack.') },
++  'guard:mann': { label: tr('Mann gegen Mann', 'Man to man'), hint: tr('Jeder nimmt seinen Gegenspieler, über den ganzen Platz.', 'Everyone picks up his man, all over the pitch.') },
+   'cover:left': { label: tr('Links absichern', 'Cover the left'), hint: tr('Block schiebt nach links, der Außenverteidiger bleibt.', 'The block shifts left, the full-back stays home.') },
+   'cover:right': { label: tr('Rechts absichern', 'Cover the right'), hint: tr('Block schiebt nach rechts, der Außenverteidiger bleibt.', 'The block shifts right, the full-back stays home.') },
+   'shape:aufruecken': { label: tr('Mittelfeld rückt nach', 'Midfield push up'), hint: tr('Näher an die Spitze, mehr Leute vorne.', 'Closer to the striker, more bodies forward.') },
+   'shape:kompakt': { label: tr('Kompakter', 'Stay compact'), hint: tr('Reihen eng zusammen, zweite Bälle gewinnen.', 'Lines tight together, win the second balls.') },
+   'shape:stuermer_fallen': { label: tr('Stürmer lässt sich fallen', 'Striker drops deep'), hint: tr('Die Spitze kommt entgegen und verbindet.', 'The striker comes short and links play.') },
++  'shape:torwart': { label: tr('Torwart spielt mit', 'Keeper joins in'), hint: tr('Bei Ballbesitz rückt der Torwart bis zur Mitte auf: einer mehr, aber das Tor ist leer.', 'In possession the keeper moves up to halfway: one more man, but an empty goal.') },
+   'tempo:ruhig': { label: tr('Tempo raus', 'Slow it down'), hint: tr('Sicher hintenrum, Kraft sparen.', 'Keep it safe at the back, save energy.') },
+   'tempo:schnell': { label: tr('Tempo rein', 'Speed it up'), hint: tr('Schneller entscheiden.', 'Decide faster.') },
+   'risk:sicher': { label: tr('Sicher', 'Safe'), hint: tr('Nur freie Mitspieler anspielen, weniger schießen.', 'Only find free team-mates, shoot less.') },
+diff --git a/src/sim/manmark.js b/src/sim/manmark.js
+index ee246d6..c9cfc19 100644
+--- a/src/sim/manmark.js
++++ b/src/sim/manmark.js
+@@ -10,33 +10,37 @@
+ //           wie spare bleiben in der Kette. gap je Spielweise: eng am Mann (Pressing) oder locker zwischen Mann und Tor. Ohne n: Raumdeckung.
+ //   lead  – der Gegner wird um so viele Sekunden seines Laufs vorausgedacht: Der Verteidiger bleibt torseitig, statt hinterherzulaufen.
+ //   keep  – eine Zuordnung zählt um so viele m näher: Der Verteidiger bleibt bei seinem Mann, statt ihn dauernd zu übergeben.
++//   man   – Trainerbefehl „Mann gegen Mann“ auf kleinen Plätzen (plan.js SMALL_ORDERS): Jeder nimmt den Nächsten, überall, auch der Absicherer.
+ // Werte ohne Quelle sind Spielwerte.
+ import { dist2d, norm } from '../core/math.js';
++import { styleOf } from './plan.js';
+ import { attackDir, clampToPitch } from './players.js';
+ 
+ export const MAN_MARK = { on: true, minFormat: 11, keep: 3,
+   box: { on: true, from: 35, area: 20, side: 22, reach: 9, gap: 1.2, lead: 0.4, sprint: 2 },
+   press: { on: true, line: { pressing: 1 / 6, sonst: 1 / 3 }, near: 30, reach: 18, lead: 0, sprint: 4, spare: { pressing: 2, sonst: 5 },
+-    n: { pressing: 7, offensiv: 4, kurzpass: 3 }, gap: { pressing: 1.5, offensiv: 4, sonst: 5 } } };
++    n: { pressing: 7, offensiv: 4, kurzpass: 3 }, gap: { pressing: 1.5, offensiv: 4, sonst: 5 } },
++  man: { reach: 99, gap: 1.2, lead: 0.2, sprint: 2.5 } };
+ 
+ // Setzt die Aufträge der Spieler aus free (nicht Jäger, nicht zweiter Presser) auf ihren Gegenspieler um; der Absicherer nur, wenn er im
+ // hohen Pressing als dritter Mann auf den Ball ginge. seen(m, o): wo der Verteidiger den Gegner sieht (Reaktionszeit, ai/team.js reactPos).
+ export function manMark(m, team, ownGoal, free, seen) {
+-  if (!MAN_MARK.on || (m.pitch.format ?? 5) < MAN_MARK.minFormat) return;
++  const whole = !!styleOf(m, team).man;
++  if (!whole && (!MAN_MARK.on || (m.pitch.format ?? 5) < MAN_MARK.minFormat)) return;
+   const s = attackDir(m, team), hl = m.pitch.halfLength, { ball } = m, style = m.plan?.[team]?.style;
+-  const n = MAN_MARK.press.n[style] ?? 0, high = MAN_MARK.press.on && n > 0 && ball.pos.x * s > hl * (MAN_MARK.press.line[style] ?? MAN_MARK.press.line.sonst);
++  const n = MAN_MARK.press.n[style] ?? 0, high = !whole && MAN_MARK.press.on && n > 0 && ball.pos.x * s > hl * (MAN_MARK.press.line[style] ?? MAN_MARK.press.line.sonst);
+   const deep = !high && MAN_MARK.box.on && dist2d(ball.pos, ownGoal) < MAN_MARK.box.from;
+   const old = (m.manOf ??= [{}, {}])[team];
+   m.manOf[team] = {};
+-  if (!high && !deep) return;
+-  const C = high ? MAN_MARK.press : MAN_MARK.box, gap = high ? C.gap[style] ?? C.gap.sonst : C.gap;
++  if (!high && !deep && !whole) return;
++  const C = whole ? MAN_MARK.man : high ? MAN_MARK.press : MAN_MARK.box, gap = high ? C.gap[style] ?? C.gap.sonst : C.gap;
+   const opp = m.players.filter((o) => o.team !== team && o.role !== 'gk' && o.id !== ball.lastTouch && o.state === 'normal'
+-    && (high ? dist2d(o.pos, ball.pos) < C.near : hl + o.pos.x * s < C.area && Math.abs(o.pos.z) < C.side));
+-  let who = free.filter((p) => m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark');
++    && (whole || (high ? dist2d(o.pos, ball.pos) < C.near : hl + o.pos.x * s < C.area && Math.abs(o.pos.z) < C.side)));
++  let who = free.filter((p) => m.tactics[p.id]?.type === 'zone' || m.tactics[p.id]?.type === 'mark' || (whole && m.tactics[p.id]?.type === 'cover'));
+   if (high) { // die spare hintersten Verteidiger bleiben als Absicherung in der Kette
+     const back = who.filter((p) => p.role === 'def').sort((a, b) => a.pos.x * s - b.pos.x * s).slice(0, C.spare[style] ?? C.spare.sonst);
+     who = who.filter((p) => !back.includes(p));
+-  } else who = who.filter((p) => p.role !== 'fwd');
++  } else if (!whole) who = who.filter((p) => p.role !== 'fwd');
+   const pairs = [];
+   for (const o of opp) {
+     const q = seen(m, o), at = { x: q.x + o.vel.x * C.lead, z: q.z + o.vel.z * C.lead }, d = norm(ownGoal.x - at.x, ownGoal.z - at.z), spot = { x: at.x + d.x * gap, z: at.z + d.z * gap };
+diff --git a/src/sim/options.js b/src/sim/options.js
+index 836208c..827f786 100644
+--- a/src/sim/options.js
++++ b/src/sim/options.js
+@@ -58,8 +58,8 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
+     // Die KI spielt lieber nach vorne; zum eigenen Torwart nur, wenn es brennt.
+     const ai = p.id !== m.controlledId;
+     const pressed = ai && opponentNear(m, p, 1.8);
+-    const gkMalus = t.role === 'gk' ? (ai && !pressed ? 2 : 0.8) : 0;
+     const st = styleOf(m, p.team);
++    const gkMalus = t.role === 'gk' ? (st.gkJoin && t.pos.x * attackDir(m, p.team) > -pitch.halfLength * 0.6 ? 0 : ai && !pressed ? 2 : 0.8) : 0; // spielt er mit (gkJoin) und ist aufgerückt: Anspielstation wie jeder
+     // Die KI schaut sich um: Blickrichtung zählt nur halb (vorher voll – dann ging fast jeder Ball dorthin,
+     // wohin der Ballführende schaute, also zur Mitte). Ein freier Mann außen ist eine echte Option.
+     let score = (ai ? 0.25 + 0.75 * dot : dot) - d * (ai ? st.shortPass : 0.035) - gkMalus + (t.pos.x - p.pos.x) * attackDir(m, p.team) * (ai ? st.forward : 0.025);
+diff --git a/src/sim/plan.js b/src/sim/plan.js
+index c9e280e..1be68ff 100644
+--- a/src/sim/plan.js
++++ b/src/sim/plan.js
+@@ -30,6 +30,14 @@ import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
+ //   combo     – Kombinationsspiel: Doppelpässe, Ablagen, Rückpässe in den Rückraum (1 = wie bisher)
+ export const NEUTRAL = { focus: 0, channel: null, through: 0, risk: 0, tempo: 1, pressZone: null, funnel: null, rest: 0, cover: 0, defWidth: 0.78, fwdDrop: 0, combo: 1 };
+ 
++// Vorgaben nur für kleine Plätze (ROADMAP 75 d, docs/TAKTIK-KERN-33-JE-PLATZ.md). Schalter SMALL_ORDERS, aus = es gibt sie nicht (bitgleich).
++//   route:bande    – Pässe und Schüsse über die Mauer oder Bande suchen (actions.js boardChoice), nur wo der Ball abprallt
++//   route:distanz  – Draufhalten: shoot m weiter weg schießen, seltener noch einmal abspielen (rate)
++//   guard:mann     – Mann gegen Mann auf dem ganzen Platz (manmark.js)
++//   shape:torwart  – der Torwart spielt bei Ballbesitz mit und steht als Anspielstation an der Mittellinie (ai/keeper.js)
++// Werte ohne Quelle: Spielwerte.
++export const SMALL_ORDERS = { on: false, maxFormat: 5, shoot: 3, rate: 0.85, only: ['route:bande', 'route:distanz', 'guard:mann', 'shape:torwart'] };
++
+ // Befehlsgruppen – je Gruppe gilt höchstens ein Befehl, Gruppen lassen sich kombinieren.
+ // Wirkung: Funktion (aktuelle Werte → Änderungen). Echte Stellgrößen, keine Torbonusse.
+ export const ORDER_EFFECTS = {
+@@ -45,6 +53,8 @@ export const ORDER_EFFECTS = {
+     mitte: (s) => ({ width: s.width * 0.85, cross: s.cross * 0.5, channel: 'centre' }),
+     tiefe: (s) => ({ through: 0.65, forward: s.forward + 0.02 }),
+     kombi: (s) => ({ combo: Math.max(s.combo, 1) * 2.3, shortPass: s.shortPass + 0.01, fwdDrop: Math.max(s.fwdDrop, 0.3) }),
++    bande: () => ({ board: true }),
++    distanz: (s) => ({ shoot: s.shoot + SMALL_ORDERS.shoot, passRate: s.passRate * SMALL_ORDERS.rate }),
+     konter: (s) => ({ fwdHold: s.fwdHold + 0.15, long: Math.max(s.long, 0.45), through: Math.max(s.through, 0.45), line: s.line - 0.06, tempo: 1.15 }),
+   },
+   // MIT BALL: Angriffsseite
+@@ -63,6 +73,7 @@ export const ORDER_EFFECTS = {
+     aussen: () => ({ funnel: 'wide' }),
+     zentrum: (s) => ({ funnel: 'centre', defWidth: 0.4, compact: s.compact * 0.95 }),
+     konter: (s) => ({ rest: 2, push: s.push * 0.6 }),
++    mann: () => ({ man: true }),
+   },
+   // GEGEN DEN BALL: eine Seite absichern
+   cover: {
+@@ -74,6 +85,7 @@ export const ORDER_EFFECTS = {
+     aufruecken: (s) => ({ push: s.push + 0.08, line: s.line + 0.04 }),
+     kompakt: (s) => ({ compact: s.compact * 0.75, defWidth: 0.62, push: s.push - 0.03 }),
+     stuermer_fallen: () => ({ fwdDrop: 0.7, fwdHold: 0 }),
++    torwart: () => ({ gkJoin: true }),
+   },
+   // Tempo: Bedenkzeit, wie oft abgespielt wird – und Kraft (ruhig spart, schnell kostet).
+   tempo: {
+@@ -93,12 +105,13 @@ export const orderOf = (m, team, group) => m.orders?.[team]?.[group] ?? null;
+ 
+ // Passt der Befehl zum Format (Spieler je Mannschaft)? „Nach außen lenken“ gibt es erst im 11 gegen 11: Auf kleineren Plätzen lenkte
+ // keine gemessene Fassung, ohne Tore zu kosten (Master-Test B2); dort übernimmt das „Zentrum zumachen“.
+-export const orderFits = (format, group, value) => !(group === 'guard' && value === 'aussen' && format < 11);
++export const orderFits = (format, group, value, pitch) => !(group === 'guard' && value === 'aussen' && format < 11) && (!SMALL_ORDERS.only.includes(`${group}:${value}`)
++  || (SMALL_ORDERS.on && format <= SMALL_ORDERS.maxFormat && (value !== 'bande' || !pitch || pitch.boundary === 'walls')));
+ 
+ // Befehl setzen oder (value = null) zurücknehmen. Wird fürs Spielprotokoll und die
+ // Nachanalyse gemerkt (m.decisions).
+ export function setOrder(m, team, group, value, { by = 'coach' } = {}) {
+-  if (!ORDER_EFFECTS[group] || (value != null && (!ORDER_EFFECTS[group][value] || !orderFits(m.pitch.format, group, value)))) return false;
++  if (!ORDER_EFFECTS[group] || (value != null && (!ORDER_EFFECTS[group][value] || !orderFits(m.pitch.format, group, value, m.pitch)))) return false;
+   m.orders ??= [{}, {}];
+   const before = m.orders[team][group] ?? null;
+   if (before === value) return false;
+diff --git a/src/ui/PlanPanel.js b/src/ui/PlanPanel.js
+index f9a13b2..d52c0c1 100644
+--- a/src/ui/PlanPanel.js
++++ b/src/ui/PlanPanel.js
+@@ -140,7 +140,7 @@ export class PlanPanel {
+     const simple = SIMPLE_IDS.map((id) => trainerCard({ action: 'simple', value: id, title: SIMPLE[id].label, lines: packLines(id), active: simpleActive(m, team, id), played: played === id })).join('');
+     // Fortgeschritten: jede Gruppe als Stufenregler – nur die vorhandenen Stufen, dazu „–" für aus.
+     const groups = ORDER_GROUPS.map((g) => {
+-      const values = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`)).map((k) => k.split(':')[1]).filter((v) => orderFits(m.pitch.format, g, v));
++      const values = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`)).map((k) => k.split(':')[1]).filter((v) => orderFits(m.pitch.format, g, v, m.pitch));
+       const cur = orderOf(m, team, g) ?? '';
+       const seg = [['', '–'], ...values.map((v) => [v, ORDERS[`${g}:${v}`].label])]
+         .map(([v, label]) => `<button data-action="order" data-group="${g}" data-value="${v}" aria-pressed="${cur === v}" title="${v ? esc(ORDERS[`${g}:${v}`].hint + (orderEffectText(`${g}:${v}`) ? ` – ${tr('gemessen', 'measured')}: ${orderEffectText(`${g}:${v}`)}` : '')) : tr('aus', 'off')}">${label}</button>`)
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index 2602619..e899e38 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -262,7 +262,7 @@ export const teamScreens = {
+ 
+   // Spielplan: mit welchen Befehlen die Mannschaft aufläuft. Einsteiger: sechs Pakete,
+   // Profi: jede Gruppe einzeln.
+-  planBlock(orders, format) {
++  planBlock(orders, format, pitch) {
+     const active = (pack) => Object.entries(pack.orders).every(([g, v]) => v == null || orders[g] === v);
+     // Einsteiger-Pakete als Trainerkarten: jede Karte zeigt, welche Befehle sie setzt.
+     const played = this.playedCard;
+@@ -271,7 +271,7 @@ export const teamScreens = {
+       trainerCard({ action: 'planSimple', value: id, title: SIMPLE[id].label, lines: packLines(id), active: active(SIMPLE[id]), played: played === id }),
+     ).join('');
+     const groups = Object.keys(GROUP_LABELS).map((g) => {
+-      const chips = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`) && orderFits(format, ...k.split(':'))).map((k) => {
++      const chips = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`) && orderFits(format, ...k.split(':'), pitch)).map((k) => {
+         const v = k.split(':')[1];
+         return `<button class="${orders[g] === v ? 'active' : ''}" data-action="planOrder" data-group="${g}" data-value="${v}" title="${ORDERS[k].hint}">${ORDERS[k].label}</button>`;
+       }).join('');
+@@ -361,7 +361,7 @@ export const teamScreens = {
+         <p class="hint">${PLAY_STYLES[tactic.style].desc}</p>
+         ${offered.length < Object.keys(PLAY_STYLES).length ? `<p class="hint">${tr(`${pitch.name}: Zwischen den Mauern gibt es keine Flügel, Flügelspiel geht hier nicht.`, `${pitch.name}: there are no wings between the walls, wing play is not possible here.`)}${sunday !== tactic.style ? tr(` Am Sonntag spielt ihr ${PLAY_STYLES[sunday].label}.`, ` On Sunday you will play ${PLAY_STYLES[sunday].label}.`) : ''}</p>` : ''}
+         ${fitNote ? `<p class="fit-note">${pitch ? `${tr('Sonntag', 'Sunday')}: ${pitch.name}, ${pitch.surface.name}. ` : ''}${fitNote}</p>` : ''}
+-        ${ro ? '' : this.planBlock(tactic.orders ?? {}, format) + this.presetSaveBlock()}
++        ${ro ? '' : this.planBlock(tactic.orders ?? {}, format, pitch) + this.presetSaveBlock()}
+       </div>`;
+   },
+ 
+diff --git a/tests/kleinplatzbefehle.test.js b/tests/kleinplatzbefehle.test.js
+new file mode 100644
+index 0000000..c9d0d4c
+--- /dev/null
++++ b/tests/kleinplatzbefehle.test.js
+@@ -0,0 +1,71 @@
++// Vorgaben nur für kleine Plätze (sim/plan.js SMALL_ORDERS, ROADMAP 75 d): Über die Bande, Draufhalten, Mann gegen Mann, Torwart spielt mit.
++import { afterEach, describe, expect, it } from 'vitest';
++import { createMatch, stepMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { ORDER_GROUPS, orderFits, setOrder, SMALL_ORDERS } from '../src/sim/plan.js';
++import { attackDir } from '../src/sim/players.js';
++import { GROUP_LABELS, ORDERS } from '../src/sim/commands.js';
++
++const was = SMALL_ORDERS.on;
++afterEach(() => (SMALL_ORDERS.on = was));
++const fits = (id) => SMALL_ORDERS.only.filter((k) => orderFits(PITCHES[id].format, ...k.split(':'), PITCHES[id]));
++
++// Ein Spiel mit einem Befehl für Mannschaft 0 über sec Sekunden; look(m) wird nach jedem Schritt gerufen.
++function play(id, order, seed, sec, look) {
++  const m = createMatch({ seed, pitch: PITCHES[id], human: false, duration: 240 });
++  if (order) expect(setOrder(m, 0, ...order.split(':'))).toBe(true);
++  for (let i = 0; i < sec * 60 && m.phase !== 'ended'; i++) {
++    stepMatch(m, undefined, 1 / 60);
++    look(m);
++    m.events.length = 0;
++  }
++}
++
++describe('Vorgaben für kleine Plätze', () => {
++  it('gibt es nur bis 5 gegen 5, die Bande nur an Mauern; aus: gar nicht', () => {
++    SMALL_ORDERS.on = true;
++    for (const id of ['hinterhof', 'parkplatz', 'halle']) expect(fits(id), id).toEqual(SMALL_ORDERS.only);
++    for (const id of ['park', 'ascheplatz']) expect(fits(id), id).toEqual(SMALL_ORDERS.only.filter((k) => k !== 'route:bande'));
++    for (const id of ['rasenplatz', 'sportplatz', 'grossfeld']) expect(fits(id), id).toEqual([]);
++    SMALL_ORDERS.on = false;
++    for (const id of Object.keys(PITCHES)) expect(fits(id), id).toEqual([]);
++    for (const k of SMALL_ORDERS.only) expect(ORDERS[k]?.label && GROUP_LABELS[k.split(':')[0]] && ORDER_GROUPS.includes(k.split(':')[0]), k).toBeTruthy();
++  });
++
++  it('Torwart spielt mit: rückt bei eigenem Ballbesitz bis zur Mitte auf, sonst bleibt er hinten', () => {
++    SMALL_ORDERS.on = true;
++    const farthest = (order) => {
++      let far = 0;
++      play('halle', order, 4, 60, (m) => { const g = m.players.find((p) => p.team === 0 && p.role === 'gk'); far = Math.max(far, m.pitch.halfLength + g.pos.x * attackDir(m, 0)); });
++      return far;
++    };
++    expect(farthest(null)).toBeLessThan(9);
++    expect(farthest('shape:torwart')).toBeGreaterThan(13);
++  });
++
++  it('Mann gegen Mann: Gegner ohne Ball sind enger gedeckt', () => {
++    SMALL_ORDERS.on = true;
++    const gap = (order) => {
++      let sum = 0, n = 0;
++      for (const seed of [1, 2]) play('park', order, seed, 60, (m) => {
++        if (m.phase !== 'play' || m.players.find((p) => p.id === m.ball.lastTouch)?.team !== 1) return;
++        for (const o of m.players) if (o.team === 1 && o.role !== 'gk' && o.id !== m.ball.lastTouch) { sum += Math.min(...m.players.filter((p) => p.team === 0 && p.role !== 'gk').map((p) => Math.hypot(p.pos.x - o.pos.x, p.pos.z - o.pos.z))); n++; }
++      });
++      return sum / n;
++    };
++    expect(gap('guard:mann')).toBeLessThan(gap(null) - 0.3);
++  });
++
++  it('Über die Bande: im Hinterhof spielt nur die Mannschaft mit dem Befehl Bandenpässe', () => {
++    SMALL_ORDERS.on = true;
++    const boards = (order) => {
++      const by = [0, 0];
++      play('hinterhof', order, 7, 90, (m) => { for (const e of m.events) if (e.type === 'bandenpass') by[m.players.find((p) => p.id === e.playerId).team]++; });
++      return by;
++    };
++    expect(boards(null)).toEqual([0, 0]);
++    const [ours, theirs] = boards('route:bande');
++    expect(ours).toBeGreaterThan(1);
++    expect(theirs).toBe(0);
++  });
++});
+-- 
+2.43.0
+

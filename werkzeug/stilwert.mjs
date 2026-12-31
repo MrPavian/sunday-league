@@ -3,7 +3,7 @@ const [repo, id, style, over, n, from] = process.argv.slice(2);
 const { createMatch, matchDuration, stepMatch } = await import(repo + '/src/sim/match.js');
 const { PITCHES } = await import(repo + '/src/sim/pitch.js');
 const { STYLES, STYLE_IDS } = await import(repo + '/src/sim/tactics.js');
-Object.assign(STYLES[style], JSON.parse(over));
+if (over === 'platz') (await import(repo + '/src/sim/tactics.js')).STYLE_SITES.tune = true; else Object.assign(STYLES[style], JSON.parse(over));
 const pitch = PITCHES[id];
 for (let i = 0; i < +n; i++)
   for (const b of STYLE_IDS) for (const flip of [0, 1]) {

@@ -1,0 +1,10 @@
+hinterhof: ohne Befehl 100 Spiele, Tore 3.80, 0/1 16%, 5+ 34%
+  guard-mann      200 Spiele  Tore -0.02±0.14  Gegentore +0.01±0.13  Differenz -0.03±0.19  Schüsse +0.8±0.4  gegen -0.8±0.4  Ballbesitz 50%  Pässe an 62%  Bande 0.0  Torwart vorn 0%  | Tore 3.79, 0/1 11%, 5+ 31%
+  route-bande     200 Spiele  Tore -0.04±0.13  Gegentore -0.01±0.13  Differenz -0.04±0.17  Schüsse +0.2±0.4  gegen -1.4±0.4  Ballbesitz 50%  Pässe an 62%  Bande 6.2  Torwart vorn 0%  | Tore 3.75, 0/1 10%, 5+ 29%
+parkplatz: ohne Befehl 100 Spiele, Tore 2.38, 0/1 30%, 5+ 5%
+  guard-mann      200 Spiele  Tore +0.34±0.12  Gegentore +0.12±0.10  Differenz +0.23±0.16  Schüsse +2.6±0.4  gegen -1.0±0.4  Ballbesitz 50%  Pässe an 63%  Bande 0.0  Torwart vorn 0%  | Tore 2.85, 0/1 22%, 5+ 18%
+  route-bande     200 Spiele  Tore +0.03±0.09  Gegentore -0.07±0.08  Differenz +0.10±0.11  Schüsse -0.1±0.3  gegen -0.2±0.3  Ballbesitz 49%  Pässe an 64%  Bande 2.6  Torwart vorn 0%  | Tore 2.33, 0/1 34%, 5+ 8%
+halle: ohne Befehl 100 Spiele, Tore 2.77, 0/1 19%, 5+ 17%
+  guard-mann      200 Spiele  Tore +0.30±0.11  Gegentore -0.08±0.12  Differenz +0.38±0.17  Schüsse +4.2±0.5  gegen -1.9±0.4  Ballbesitz 50%  Pässe an 65%  Bande 5.2  Torwart vorn 0%  | Tore 2.99, 0/1 20%, 5+ 20%
+ascheplatz: ohne Befehl 100 Spiele, Tore 3.39, 0/1 14%, 5+ 25%
+  guard-mann      200 Spiele  Tore +0.57±0.14  Gegentore -0.05±0.12  Differenz +0.62±0.17  Schüsse +2.4±0.4  gegen -1.8±0.4  Ballbesitz 50%  Pässe an 63%  Bande 0.0  Torwart vorn 0%  | Tore 3.92, 0/1 13%, 5+ 36%

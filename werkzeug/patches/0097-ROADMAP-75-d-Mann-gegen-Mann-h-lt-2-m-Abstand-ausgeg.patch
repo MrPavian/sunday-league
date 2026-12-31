@@ -1,0 +1,91 @@
+From 53b202d65d9b08486d67a8af327d3e5b48fff4e3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:04:40 +0000
+Subject: [PATCH 097/101] =?UTF-8?q?ROADMAP=2075=20d:=20Mann=20gegen=20Mann?=
+ =?UTF-8?q?=20h=C3=A4lt=202=20m=20Abstand=20(ausgeglichen=20gemessen),=20S?=
+ =?UTF-8?q?onderwerte=20f=C3=BCr=20Fl=C3=BCgelspiel=20auf=20Asche=20wieder?=
+ =?UTF-8?q?=20ausgebaut=20(keine=20gesicherte=20Wirkung)=20[skip=20ci]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/sim/manmark.js | 4 ++--
+ src/sim/plan.js    | 6 +++---
+ src/sim/tactics.js | 5 +----
+ 3 files changed, 6 insertions(+), 9 deletions(-)
+
+diff --git a/src/sim/manmark.js b/src/sim/manmark.js
+index ce0796d..908b616 100644
+--- a/src/sim/manmark.js
++++ b/src/sim/manmark.js
+@@ -11,7 +11,7 @@
+ //   lead  – der Gegner wird um so viele Sekunden seines Laufs vorausgedacht: Der Verteidiger bleibt torseitig, statt hinterherzulaufen.
+ //   keep  – eine Zuordnung zählt um so viele m näher: Der Verteidiger bleibt bei seinem Mann, statt ihn dauernd zu übergeben.
+ //   man   – Trainerbefehl „Mann gegen Mann“ auf kleinen Plätzen (plan.js SMALL_ORDERS): Jeder nimmt den Nächsten, überall; der Absicherer bleibt hinten
+-//           (deckte er auch, kostete das im Hinterhof 0,45 Tore je Spiel).
++//           (deckte er auch, kostete das im Hinterhof 0,45 Tore je Spiel). Mit gap 1,2 brachte es auf Asche 0,3–0,6 Tore je Spiel, mit 2 ist es ausgeglichen.
+ // Werte ohne Quelle sind Spielwerte.
+ import { dist2d, norm } from '../core/math.js';
+ import { styleOf } from './plan.js';
+@@ -21,7 +21,7 @@ export const MAN_MARK = { on: true, minFormat: 11, keep: 3,
+   box: { on: true, from: 35, area: 20, side: 22, reach: 9, gap: 1.2, lead: 0.4, sprint: 2 },
+   press: { on: true, line: { pressing: 1 / 6, sonst: 1 / 3 }, near: 30, reach: 18, lead: 0, sprint: 4, spare: { pressing: 2, sonst: 5 },
+     n: { pressing: 7, offensiv: 4, kurzpass: 3 }, gap: { pressing: 1.5, offensiv: 4, sonst: 5 } },
+-  man: { reach: 99, gap: 1.2, lead: 0.2, sprint: 2.5 } };
++  man: { reach: 99, gap: 2, lead: 0.2, sprint: 2.5 } };
+ 
+ // Setzt die Aufträge der Spieler aus free (nicht Jäger, nicht zweiter Presser) auf ihren Gegenspieler um; der Absicherer nur, wenn er im
+ // hohen Pressing als dritter Mann auf den Ball ginge. seen(m, o): wo der Verteidiger den Gegner sieht (Reaktionszeit, ai/team.js reactPos).
+diff --git a/src/sim/plan.js b/src/sim/plan.js
+index cdcb0f4..1444a24 100644
+--- a/src/sim/plan.js
++++ b/src/sim/plan.js
+@@ -13,7 +13,7 @@ import { formationSpot } from './formation.js';
+ import { applyPositionMalus } from './position.js';
+ import { LEAD, leadTarget, leading } from './leadplay.js';
+ import { philBase, TEMPO_ORDER, TEMPO_UP } from './philosophy.js';
+-import { STYLES, styleOn, styleValues, systemFormation, systemsFor } from './tactics.js';
++import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
+ 
+ // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
+ //   focus     – Angriffsseite: -1 links … +1 rechts (in Spielrichtung), 0 frei
+@@ -213,7 +213,7 @@ export function planMods(m, team) {
+   const bucket = Math.floor((m.time ?? 0) / EXEC_REFRESH);
+   const cached = m.modsCache[team];
+   if (cached && (!cached.orders || cached.bucket === bucket)) return cached.mods;
+-  const base = philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...styleValues(m.plan?.[team]?.style, m.pitch) }); // Spielphilosophie (philosophy.js PHIL)
++  const base = philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...(STYLES[m.plan?.[team]?.style] ?? STYLES.ausgewogen) }); // Spielphilosophie (philosophy.js PHIL)
+   const orders = ordersOf(m, team);
+   // Spielverhalten bei Führung (leadplay.js LEAD): wirkt wie zusätzliche Befehle, darum auch ohne Befehle regelmäßig neu bewerten.
+   const lead = leading(m, team);
+@@ -256,7 +256,7 @@ export const styleOf = planMods;
+ // Nur zum Anzeigen (Taktiktafel): Zielwerte aus Stil und Befehlen, ohne Umsetzung und ohne den
+ // Zeit-Cache von planMods anzufassen – die Oberfläche darf den Spielverlauf nicht beeinflussen.
+ export function planTarget(m, team) {
+-  let target = philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...styleValues(m.plan?.[team]?.style, m.pitch) });
++  let target = philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...(STYLES[m.plan?.[team]?.style] ?? STYLES.ausgewogen) });
+   for (const [group, value] of Object.entries(ordersOf(m, team) ?? {})) {
+     const fx = ORDER_EFFECTS[group]?.[value];
+     if (fx) target = { ...target, ...fx(target) };
+diff --git a/src/sim/tactics.js b/src/sim/tactics.js
+index 70e6dd8..624ce3a 100644
+--- a/src/sim/tactics.js
++++ b/src/sim/tactics.js
+@@ -97,10 +97,7 @@ export const STYLE_IDS = Object.keys(STYLES);
+ 
+ // Spielweisen, die ein Platz nicht hergibt (ROADMAP 75 c, gemessen in docs/TAKTIK-KERN-33-JE-PLATZ.md): Zwischen Mauern gibt es keine Flügel,
+ // Flügelspiel verliert dort 0,35 (Hinterhof) und 0,22 Tore je Spiel (Halle). Wer es eingestellt hat, spielt dort Ausgewogen.
+-export const STYLE_SITES = { on: false, without: { hinterhof: ['fluegel'], halle: ['fluegel'] },
+-  // tune – eigene Werte je Platz (Teilschalter): Flügelspiel auf Asche verlor mit voller Breite und vielen Flanken 0,25 Tore je Spiel.
+-  tune: false, values: { ascheplatz: { fluegel: { width: 1.15, cross: 0.55 } } } };
+-export const styleValues = (style, pitch) => ({ ...(STYLES[style] ?? STYLES.ausgewogen), ...(STYLE_SITES.tune && STYLE_SITES.values[pitch?.base ?? pitch?.id]?.[style]) });
++export const STYLE_SITES = { on: false, without: { hinterhof: ['fluegel'], halle: ['fluegel'] } };
+ export const stylesFor = (pitch) => STYLE_IDS.filter((id) => !(STYLE_SITES.on && STYLE_SITES.without[pitch?.base ?? pitch?.id]?.includes(id)));
+ export const styleOn = (style, pitch) => (stylesFor(pitch).includes(style) ? style : 'ausgewogen');
+ 
+-- 
+2.43.0
+

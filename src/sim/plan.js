@@ -13,7 +13,7 @@ import { formationSpot } from './formation.js';
 import { applyPositionMalus } from './position.js';
 import { LEAD, leadTarget, leading } from './leadplay.js';
 import { philBase, TEMPO_ORDER, TEMPO_UP } from './philosophy.js';
-import { STYLES, systemFormation, systemsFor } from './tactics.js';
+import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
 
 // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
 //   focus     – Angriffsseite: -1 links … +1 rechts (in Spielrichtung), 0 frei
@@ -112,7 +112,9 @@ export function setOrder(m, team, group, value, { by = 'coach' } = {}) {
 
 // Spielstil während des Spiels wechseln (Halbzeit, Plan-Blatt).
 export function setStyle(m, team, style) {
-  if (!STYLES[style] || m.plan[team]?.style === style) return;
+  if (!STYLES[style]) return;
+  style = styleOn(style, m.pitch);
+  if (m.plan[team]?.style === style) return;
   const before = m.plan[team]?.style ?? null;
   m.plan[team] = { ...m.plan[team], style };
   if (m.modsCache) m.modsCache[team] = null;

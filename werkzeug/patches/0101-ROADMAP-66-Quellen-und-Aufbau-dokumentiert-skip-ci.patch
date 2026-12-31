@@ -1,0 +1,64 @@
+From 31ba4abc2332993e31343a04f659b45da636d1ac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:15:31 +0000
+Subject: [PATCH 101/101] ROADMAP 66: Quellen und Aufbau dokumentiert [skip ci]
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ docs/TAKTIK-KERN-34-SPIELIDEE.md | 27 +++++++++++++++++++++++++++
+ src/career/playidea.js           |  4 ++--
+ 2 files changed, 29 insertions(+), 2 deletions(-)
+ create mode 100644 docs/TAKTIK-KERN-34-SPIELIDEE.md
+
+diff --git a/docs/TAKTIK-KERN-34-SPIELIDEE.md b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+new file mode 100644
+index 0000000..b752c86
+--- /dev/null
++++ b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+@@ -0,0 +1,27 @@
++# Taktik-Kern 34: Eingespielte Spielidee (ROADMAP 66, 2026-12-31)
++
++Auftrag: Was die Mannschaft über Wochen übt, sitzt. Ein plötzlicher Wechsel der Spielweise bringt erst einmal Fehler.
++
++## 1. Wie lange dauert das wirklich?
++
++| Beobachtung | Quelle |
++|---|---|
++| 58 Trainerwechsel der Premier League 2020–2025: Bei 31 festigte sich die Spielidee messbar, bei den meisten davon in der ersten Saisonhälfte | [Hooker 2025, Hudl](https://static.hudl.com/craft/performance-insights-research-stage/2025/The-Manager-Bounce_-From-Immediate-Shock-to-Tactical-Identity-Sean-Hooker.pdf) |
++| Je kürzer die Zeit bis zum ersten Spiel, desto ähnlicher spielt die Mannschaft noch wie unter dem Vorgänger; große Umstellungen hatten fast immer eine volle Vorbereitung | ebenda |
++| Profis bewegen sich am Ende einer vierwöchigen Vorbereitung abgestimmter als am Anfang | [Folgado u. a. 2018](https://dspace.uevora.pt/rdpc/handle/10174/21985) |
++
++Wie viele Fehlpässe eine ungewohnte Spielweise mehr bringt, hat niemand gemessen. Die Stärke der Wirkung ist deshalb ein Spielwert.
++
++## 2. So ist es gebaut (Schalter `DRILL`, aus)
++
++- Jede Spielweise hat beim eigenen Verein einen Stand von 0 bis 1. Was am Anfang oder in einem alten Spielstand eingestellt ist, sitzt schon (1).
++- Eine neue Spielweise beginnt bei 0,3, „Ausgewogen“ bei 0,6. Mit dem üblichen Training sitzt sie nach etwa acht Wochen. Mehr Trainingstage und der
++  neue Schwerpunkt „Spielidee“ (anderthalbmal so schnell, dafür 10 % weniger Entwicklung) gehen schneller, die Sommerpause zählt wie vier Wochen.
++- Was nicht mehr gespielt wird, verblasst langsam.
++- Im Spiel (`sim/drilled.js`): Die Werte der Spielweise liegen näher an „Ausgewogen“, und die Pässe streuen mehr. Beides nur beim eigenen Verein;
++  Gegner beherrschen ihre feste Spielweise.
++- Anzeige: Taktiktafel („Zu 45 % eingespielt … noch etwa 5 Trainingswochen“), eine Nachricht in der Gruppe, wenn sie sitzt.
++- Tests: `tests/spielidee.test.js`.
++
++## 3. Messung
++
+diff --git a/src/career/playidea.js b/src/career/playidea.js
+index 14e765c..7d328be 100644
+--- a/src/career/playidea.js
++++ b/src/career/playidea.js
+@@ -2,8 +2,8 @@
+ // eigenen Verein einen Stand von 0 bis 1 (club.drill); die eingestellte wächst mit jeder Trainingswoche, die anderen verblassen langsam.
+ // Wirkung im Spiel in sim/drilled.js. Gilt mit dem Schalter DRILL; alte Spielstände und neue Vereine: Was eingestellt ist, sitzt schon.
+ //
+-// QUELLE zur Dauer: 58 Trainerwechsel der Premier League 2020–2025, bei den meisten steht die neue Spielidee innerhalb der ersten
+-// Saisonhälfte (19 Spiele), große Umstellungen gelingen fast nur mit einer vollen Vorbereitung (Hooker 2025, Hudl,
++// QUELLE zur Dauer: 58 Trainerwechsel der Premier League 2020–2025, bei 31 festigte sich die Spielidee messbar, bei den meisten davon in der
++// ersten Saisonhälfte (19 Spiele); große Umstellungen gelingen fast nur mit einer vollen Vorbereitung (Hooker 2025, Hudl,
+ // https://static.hudl.com/craft/performance-insights-research-stage/2025/The-Manager-Bounce_-From-Immediate-Shock-to-Tactical-Identity-Sean-Hooker.pdf).
+ // Spielwerte: weeks (kürzer als dort, weil eine Saison hier ab 10 Spieltage hat), start, fade, summer.
+ import { quote, tr } from '../core/i18n.js';
+-- 
+2.43.0
+

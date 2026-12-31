@@ -97,9 +97,11 @@ describe('Anlauf bei Standards und Schussstile (Roadmap 74 c)', () => {
     expect(planRun({ time: 60, ball: { pos: { x: 41.5, z: 0 } }, pitch: { ...eng, wallX: 0 }, players: [] }, taker(), { key: 1, left: 1.8, use: 'penalty' }, hash(1), 1)).toBe(null);
   });
 
-  it('Im Spiel: läuft von hinten an, ist genau beim Schuss am Ball und trifft ihn mit dem Fuß; die Simulation bleibt gleich', () => {
-    const on = penalties(true, 8), off = penalties(false, 8);
-    expect(on.end).toBe(off.end);
+  // Zwei Tests statt einem: Zusammen brauchten beide Durchgänge auf GitHub 13 bis 22 s (Grenze 20 s).
+  let with8 = null;
+  const on8 = () => (with8 ??= penalties(true, 8));
+  it('Im Spiel: läuft von hinten an, ist genau beim Schuss am Ball und trifft ihn mit dem Fuß', () => {
+    const on = on8();
     expect(new Set(on.out.map((r) => r.kind)).size).toBeGreaterThan(2);
     for (const r of on.out) {
       expect(r.far).toBeGreaterThan(0.5);
@@ -109,6 +111,11 @@ describe('Anlauf bei Standards und Schussstile (Roadmap 74 c)', () => {
       expect(r.foot).toBeLessThan(0.22);
       expect(r.high).toBeLessThan(0.15);
     }
+  });
+
+  it('Im Spiel, Anlauf aus: niemand läuft an; die Simulation bleibt gleich', () => {
+    const off = penalties(false, 8);
+    expect(on8().end).toBe(off.end);
     for (const r of off.out) expect(r.far).toBeLessThan(0.05);
   });
 

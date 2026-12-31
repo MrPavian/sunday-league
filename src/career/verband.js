@@ -72,10 +72,10 @@ export const verbandLeagues = (career) => Array.from({ length: maxLevel(career) 
 // Ortsnamen: Stamm aus dem erfundenen Kanalbezirk (Schleuse, Pegel, Düker …) mit einer Endung, die für die Region typisch ist
 // (Wunschliste des Nutzers: -ing/-hofen in Bayern, -büttel/-stedt im Norden, -rode/-hagen in Niedersachsen und Hessen, -itz/-ow
 // im Osten, -scheid/-rath im Rheinland). So bleiben die Orte erfunden. Vereinsformen je Region: Spielwerte nach dem Wunsch.
-const STEMS = ['Schleusen', 'Pegel', 'Wehr', 'Düker', 'Kahn', 'Bojen', 'Poller', 'Anker', 'Kran', 'Treidel', 'Molen', 'Werft', 'Fähr', 'Lotsen', 'Pump', 'Kanal', 'Hafen', 'Ufer'];
+export const STEMS = ['Schleusen', 'Pegel', 'Wehr', 'Düker', 'Kahn', 'Bojen', 'Poller', 'Anker', 'Kran', 'Treidel', 'Molen', 'Werft', 'Fähr', 'Lotsen', 'Pump', 'Kanal', 'Hafen', 'Ufer'];
 // Echte Ligagrößen brauchen rund 130 Orte statt 50: weitere Stämme derselben Art (erfunden).
-const MORE_STEMS = ['Schilf', 'Reiher', 'Ried', 'Damm', 'Brücken', 'Deich', 'Tau', 'Netz', 'Segel', 'Ruder', 'Kiel', 'Mast', 'Boots', 'Fischer', 'Mühlen', 'Sand', 'Kies', 'Weiden', 'Erlen', 'Otter', 'Hecht', 'Schleien', 'Torf', 'Moor', 'Sumpf', 'Flut', 'Strom', 'Graben', 'Brunnen', 'Quell'];
-const REGION_STYLE = {
+export const MORE_STEMS = ['Schilf', 'Reiher', 'Ried', 'Damm', 'Brücken', 'Deich', 'Tau', 'Netz', 'Segel', 'Ruder', 'Kiel', 'Mast', 'Boots', 'Fischer', 'Mühlen', 'Sand', 'Kies', 'Weiden', 'Erlen', 'Otter', 'Hecht', 'Schleien', 'Torf', 'Moor', 'Sumpf', 'Flut', 'Strom', 'Graben', 'Brunnen', 'Quell'];
+export const REGION_STYLE = {
   sued: { endings: ['hofen', 'ing', 'ach', 'kirchen'], forms: ['TSV', 'SpVgg', 'FC', 'SV', 'DJK'], extra: ['', '', 'Eintracht'] },
   bw: { endings: ['ingen', 'weiler', 'hausen', 'bach'], forms: ['TSV', 'SV', 'FV', 'VfR', 'SpVgg'], extra: ['', '', 'Germania'] },
   nord: { endings: ['büttel', 'stedt', 'fleth', 'wisch'], forms: ['SV', 'TSV', 'TuS', 'MTV', 'VfL'], extra: ['', '', 'Blau-Weiß'] },

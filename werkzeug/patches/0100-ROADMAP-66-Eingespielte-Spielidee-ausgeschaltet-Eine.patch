@@ -1,0 +1,400 @@
+From 5d08f92c7917fbc6ab272fe5f3d3880c33533a22 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:14:50 +0000
+Subject: [PATCH 100/101] =?UTF-8?q?ROADMAP=2066:=20Eingespielte=20Spielide?=
+ =?UTF-8?q?e=20(ausgeschaltet):=20Eine=20neue=20Spielweise=20braucht=20etw?=
+ =?UTF-8?q?a=20acht=20Trainingswochen,=20bis=20dahin=20mehr=20Fehlp=C3=A4s?=
+ =?UTF-8?q?se;=20Trainingsschwerpunkt=20=E2=80=9ESpielidee=E2=80=9C=20[ski?=
+ =?UTF-8?q?p=20ci]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/career.js       |   4 +-
+ src/career/hooks.js        |   3 +-
+ src/career/playidea.js     |  58 +++++++++++++++++++
+ src/career/teamtraining.js |   7 ++-
+ src/sim/actions.js         |   4 +-
+ src/sim/drilled.js         |  17 ++++++
+ src/sim/plan.js            |   3 +-
+ src/ui/clubhouse/team.js   |   8 ++-
+ tests/spielidee.test.js    | 112 +++++++++++++++++++++++++++++++++++++
+ 9 files changed, 207 insertions(+), 9 deletions(-)
+ create mode 100644 src/career/playidea.js
+ create mode 100644 src/sim/drilled.js
+ create mode 100644 tests/spielidee.test.js
+
+diff --git a/src/career/career.js b/src/career/career.js
+index 2d04d05..af9d394 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -63,6 +63,7 @@ import { agedLook, setNameLocale, setNameRegion } from '../data/origins.js';
+ import { kitPrice, useKitDeal } from './outfitter.js';
+ import { monthlyCoachAward, seasonCoachAward } from './coachawards.js';
+ import { focusWeight, trainingGrowth } from './teamtraining.js';
++import { drillForMatch } from './playidea.js';
+ import { weeklyBanter } from './banter.js';
+ import { matchdaySurprise } from './matchday.js';
+ import { spielberichtStreng, statusFor } from './spielbericht.js';
+@@ -1353,7 +1354,8 @@ export function teamForMatch(career, club, format, availability, rng) {
+   const regular = [...lineup, ...bench].filter((idx) => !helpers.includes(idx));
+   const rels = club.human ? relsMap(relationsAmong(career, regular)) : {};
+   for (const p of players) if ((career.players[p.poolIndex]?.form ?? 0) >= 0.3) p.hot = true;
+-  return { rels, name: club.name, short: club.short, kit: club.kit, keeperKit: club.keeperKit, crest: club.crest ?? defaultCrest(club), tactic: club.human ? { ...tacticOf(club, format), ...matchTactic(career, format) } : tacticOf(club, format), sponsor: clubSponsor(career, club), sleeve: club.human ? clubSleeve(career) : null, players, helpers };
++  const drill = club.human ? drillForMatch(career) : null; // wie gut jede Spielweise sitzt (playidea.js)
++  return { rels, ...(drill && { drill }), name: club.name, short: club.short, kit: club.kit, keeperKit: club.keeperKit, crest: club.crest ?? defaultCrest(club), tactic: club.human ? { ...tacticOf(club, format), ...matchTactic(career, format) } : tacticOf(club, format), sponsor: clubSponsor(career, club), sleeve: club.human ? clubSleeve(career) : null, players, helpers };
+ }
+ 
+ // Wer steht vorne auf dem Trikot? Beim eigenen Verein der Trikotsponsor, bei den
+diff --git a/src/career/hooks.js b/src/career/hooks.js
+index 5a27b6c..baba93e 100644
+--- a/src/career/hooks.js
++++ b/src/career/hooks.js
+@@ -8,6 +8,7 @@ import * as oldboys from './oldboys.js'; // Alte Herren
+ import * as women from './women.js'; // Frauenteam
+ import * as scouting from './scouting.js'; // Scouting
+ import * as teamtraining from './teamtraining.js'; // Trainingsplan
++import * as playidea from './playidea.js'; // eingespielte Spielidee
+ import * as referees from './referees.js'; // Schiedsrichter mit Gesicht
+ import * as rivals from './rivals.js'; // Rivalitäten
+ import * as chatlife from './chatlife.js'; // Chat-Leben
+@@ -31,7 +32,7 @@ import * as councils from './councils.js'; // feste Runden des Präsidenten
+ import * as futureplan from './futureplan.js'; // Zukunftsplan
+ import * as experts from './experts.js'; // Beraterteam
+ import * as investor from './investor.js'; // Retortenclub (nach dem Vereinswechsel: Die neue Liga steht)
+-export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand, councils, futureplan, experts];
++export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, coachtalk, stand, councils, futureplan, experts, playidea];
+ 
+ export function runHooks(name, career, ...args) {
+   for (const f of FEATURES) f[name]?.(career, ...args);
+diff --git a/src/career/playidea.js b/src/career/playidea.js
+new file mode 100644
+index 0000000..14e765c
+--- /dev/null
++++ b/src/career/playidea.js
+@@ -0,0 +1,58 @@
++// Eingespielte Spielidee (ROADMAP 66, docs/TAKTIK-KERN-34-SPIELIDEE.md): Was die Mannschaft über Wochen übt, sitzt. Jede Spielweise hat beim
++// eigenen Verein einen Stand von 0 bis 1 (club.drill); die eingestellte wächst mit jeder Trainingswoche, die anderen verblassen langsam.
++// Wirkung im Spiel in sim/drilled.js. Gilt mit dem Schalter DRILL; alte Spielstände und neue Vereine: Was eingestellt ist, sitzt schon.
++//
++// QUELLE zur Dauer: 58 Trainerwechsel der Premier League 2020–2025, bei den meisten steht die neue Spielidee innerhalb der ersten
++// Saisonhälfte (19 Spiele), große Umstellungen gelingen fast nur mit einer vollen Vorbereitung (Hooker 2025, Hudl,
++// https://static.hudl.com/craft/performance-insights-research-stage/2025/The-Manager-Bounce_-From-Immediate-Shock-to-Tactical-Identity-Sean-Hooker.pdf).
++// Spielwerte: weeks (kürzer als dort, weil eine Saison hier ab 10 Spieltage hat), start, fade, summer.
++import { quote, tr } from '../core/i18n.js';
++import { DRILL } from '../sim/drilled.js';
++import { STYLES } from '../sim/tactics.js';
++import { normDays, plan } from './teamtraining.js';
++
++export const IDEA = { start: 0.3, book: 0.6, weeks: 8, fade: 0.03, summer: 0.35, focus: 1.5, settled: 0.95 }; // book: „Ausgewogen“ kann jeder ein wenig
++
++const own = (c) => c.clubs.find((x) => x.human);
++const floor = (style) => (style === 'ausgewogen' ? IDEA.book : IDEA.start);
++const styleNow = (c) => own(c).tactic?.style ?? 'ausgewogen';
++const drillOf = (c) => (own(c).drill ??= { [styleNow(c)]: 1 });
++
++export const known = (c, style) => drillOf(c)[style] ?? floor(style);
++// Für das Spiel: der Stand aller Spielweisen (career.js teamFor); aus = nichts.
++export const drillForMatch = (c) => (DRILL.on ? Object.fromEntries(Object.keys(STYLES).map((s) => [s, known(c, s)])) : null);
++
++// Zuwachs je Woche: mehr Trainingstage als üblich und der Schwerpunkt „Spielidee“ gehen schneller.
++export const weekGain = (c) => ((1 - IDEA.start) / IDEA.weeks) * (plan(c).days / normDays(c)) * (plan(c).focus === 'spielidee' ? IDEA.focus : 1);
++export const weeksLeft = (c, style) => Math.ceil(Math.max(0, IDEA.settled - known(c, style)) / weekGain(c));
++
++function practise(c, gain, fade) {
++  const drill = drillOf(c), now = styleNow(c), before = known(c, now);
++  for (const s of Object.keys(drill)) if (s !== now) drill[s] = Math.max(floor(s), drill[s] - fade);
++  drill[now] = Math.min(1, before + gain);
++  if (before < IDEA.settled && drill[now] >= IDEA.settled) c.ideaNews = now;
++}
++
++// Hooks (hooks.js), ausgeschaltet ohne Wirkung. Der Stand wird festgehalten, bevor jemand umstellt – sonst säße die neue Spielweise sofort.
++export const create = (c) => void (DRILL.on && drillOf(c));
++export const migrate = create;
++export function finishRound(c) {
++  if (DRILL.on) practise(c, weekGain(c), IDEA.fade);
++}
++export function nextSeason(c) {
++  if (DRILL.on) practise(c, IDEA.summer, IDEA.fade * 4);
++}
++export function startWeek(c) {
++  if (!DRILL.on) return;
++  drillOf(c); // neuer Verein nach einem Wechsel
++  if (!c.ideaNews || !c.week) return;
++  c.week.chat.push({ from: null, text: tr(`Training: ${quote(STYLES[c.ideaNews].label)} sitzt jetzt. Die Laufwege stimmen.`, `Training: ${quote(STYLES[c.ideaNews].label)} is settled now. The runs match up.`), time: 'Do 21:05' });
++  c.ideaNews = null;
++}
++
++// Ein Satz für die Taktiktafel.
++export function ideaText(c, style) {
++  const k = known(c, style), pct = Math.round(k * 100);
++  if (k >= IDEA.settled) return tr('Eingespielt: Das kann die Mannschaft im Schlaf.', 'Settled: the team can do this in their sleep.');
++  return tr(`Zu ${pct} % eingespielt. Bis es sitzt, gibt es mehr Fehlpässe; noch etwa ${weeksLeft(c, style)} Trainingswochen.`, `${pct}% settled. Until it clicks there will be more stray passes; about ${weeksLeft(c, style)} more training weeks.`);
++}
+diff --git a/src/career/teamtraining.js b/src/career/teamtraining.js
+index 0b30c03..f43100d 100644
+--- a/src/career/teamtraining.js
++++ b/src/career/teamtraining.js
+@@ -11,6 +11,7 @@
+ // https://www.rheinpfalz.de/lokal/pirmasens_artikel,-interessante-landesliga-_arid,178439.html). Freizeitliga 1: Spielwert.
+ // Spielwerte: Zuwachs je Tag, Verteilung der Schwerpunkte, Kosten für Familie und Kraft.
+ import { tr } from '../core/i18n.js';
++import { DRILL } from '../sim/drilled.js';
+ import { adjustEnergy, adjustPatience, isPresident } from './personal.js';
+ 
+ // Regionalliga und 3. Liga je 5 sind Spielwerte (Halbprofis und Profis; keine Zählung gefunden; mehr als MAX_DAYS gibt es nicht).
+@@ -27,14 +28,16 @@ export const FOCUS = {
+   ball: { name: tr('Ball und Passspiel', 'Ball work and passing'), desc: tr('Rondos, Passformen, Ballkontrolle. Technik und Passen legen zu.', 'Rondos, passing drills, ball control. Technique and passing improve.'), w: { technique: 1.7, passing: 1.6, shooting: 1.1 } },
+   abschluss: { name: tr('Abschluss', 'Finishing'), desc: tr('Torschuss, Flanken, Kopfball. Abschluss und Kopfball legen zu.', 'Shooting, crosses, headers. Finishing and heading improve.'), w: { shooting: 1.9, heading: 1.3, technique: 1.1 } },
+   zweikampf: { name: tr('Zweikampf und Abwehr', 'Duels and defending'), desc: tr('Eins gegen eins, Verschieben, Kopfballduelle. Zweikampf, Körper und Kopfball legen zu.', 'One against one, shifting, aerial duels. Tackling, strength and heading improve.'), w: { tackling: 1.8, strength: 1.3, heading: 1.2 } },
++  spielidee: { name: tr('Spielidee', 'Playing idea'), desc: tr('Laufwege, Abstände, Spielzüge. Die eingestellte Spielweise sitzt eineinhalbmal so schnell, dafür legen die Werte etwas weniger zu.', 'Runs, spacing, set moves. Your playing style settles one and a half times as fast, but attributes grow a little less.'), w: {}, grow: 0.9, off: () => !DRILL.on },
+ };
++export const focusList = () => Object.entries(FOCUS).filter(([, f]) => !f.off?.());
+ const ATTRS = ['pace', 'stamina', 'technique', 'passing', 'shooting', 'tackling', 'heading', 'keeping', 'strength'];
+ const OTHER = 0.8; // Werte außerhalb des Schwerpunkts
+ 
+ export const normDays = (c) => TRAINING_NORM[Math.max(1, Math.min(TRAINING_NORM.length, c.level ?? 1)) - 1];
+ export function plan(c) {
+   const p = c.trainingPlan ?? {};
+-  return { days: p.days ?? normDays(c), focus: FOCUS[p.focus] ? p.focus : 'ausgewogen', keeper: !!p.keeper };
++  return { days: p.days ?? normDays(c), focus: FOCUS[p.focus] && !FOCUS[p.focus].off?.() ? p.focus : 'ausgewogen', keeper: !!p.keeper };
+ }
+ export function setPlan(c, { days, focus, keeper } = {}) {
+   const now = plan(c);
+@@ -49,7 +52,7 @@ export function setPlan(c, { days, focus, keeper } = {}) {
+ // Für Sponsoren ausgefallene Trainingsabende (sponsors.js fulfillWish) als Anteil an allen Abenden der Saison (hergeleitet).
+ export const eveningsLost = (c) => (c.missedEvenings ?? 0) / Math.max(1, plan(c).days * (c.fixtures?.length ?? 10));
+ // Faktor auf den Saisonzuwachs (developPlayers): 1 bei der Liga-Norm.
+-export const trainingGrowth = (c) => Math.max(0.4, 1 + PER_DAY * (plan(c).days - normDays(c))) * (1 - eveningsLost(c));
++export const trainingGrowth = (c) => Math.max(0.4, 1 + PER_DAY * (plan(c).days - normDays(c))) * (1 - eveningsLost(c)) * (FOCUS[plan(c).focus].grow ?? 1);
+ 
+ // Verteilung des Zuwachses auf die Werte (Mittel über alle Werte 1, damit die Summe gleich bleibt).
+ export function focusWeight(c, attr, position) {
+diff --git a/src/sim/actions.js b/src/sim/actions.js
+index d72ff22..61d5d07 100644
+--- a/src/sim/actions.js
++++ b/src/sim/actions.js
+@@ -1,3 +1,4 @@
++import { DRILL } from './drilled.js';
+ import { styleOf } from './plan.js';
+ import { SHOT_AIM, aimFactor, aimSlope } from './shotaim.js';
+ import { POSSESS } from './possess.js';
+@@ -591,8 +592,9 @@ function pass(m, p, a, fatigue, fromHands) {
+     }
+     p.kickSurf = passSurface({ angle: kickAngle(p.facing, dir, p.kickSide), d: dist2d(p.pos, target.pos), v: speed, near: nearestFoe(m, p), lofted: !!a.lofted });
+     const sigma = (fromHands ? 1 : footFx('pass', p.kickSurf, m.pitch)) * ((0.02 + 0.12 * (1 - cap1(vs(m, p, 'passing')))) * errScale(vs(m, p, 'passing')) + 0.05 * STAMINA.skill * fatigue) * (eye ? 0.5 : 1) * (hasTrait(p, 'ex_profi') ? 0.6 : 1) * (hasProfile(p, 'spielmacher') ? 0.85 : 1) * pressureChaos(m, p) * pressCrowd(m, p) * clutchAim(m, p);
++    const slip = fromHands ? 0 : styleOf(m, p.team).slip ?? 0; // ungewohnte Spielweise (drilled.js)
+     const fwd = dir;
+-    dir = rotate(dir, rng.gauss() * sigma);
++    dir = rotate(dir, rng.gauss() * sigma * (1 + DRILL.err * slip));
+     // Hoher Ball von der Grundlinie (Ecke): Die Streuung darf ihn nicht direkt hinter die Linie schicken.
+     if (a.lofted && Math.abs(p.pos.x) > pitch.halfLength - 3 && dir.x * Math.sign(p.pos.x) > -0.05) dir = norm(-0.05 * Math.sign(p.pos.x), dir.z);
+     // Rückpass beim Doppelpass: Die Streuung geht höchstens bis quer, nie nach hinten (fast quer gespielt und nach hinten
+diff --git a/src/sim/drilled.js b/src/sim/drilled.js
+new file mode 100644
+index 0000000..8d9926a
+--- /dev/null
++++ b/src/sim/drilled.js
+@@ -0,0 +1,17 @@
++// Eingespielte Spielidee im Spiel (ROADMAP 66, docs/TAKTIK-KERN-34-SPIELIDEE.md). Schalter DRILL, aus = bitgleich.
++// m.teams[t].drill sagt je Spielweise, wie gut sie sitzt (0…1, career/playidea.js). Ohne Angabe (KI, Testspiel) sitzt alles.
++// Je fremder die Spielweise (u = 1 − Stand), desto mehr
++//   pull – fallen die Werte auf „Ausgewogen“ zurück (Anteil bei u = 1): Man verfällt in das, was man kennt.
++//   err  – streuen die Pässe: Laufwege und Zuspiel passen noch nicht zusammen (actions.js).
++// Beides Spielwerte.
++import { STYLES } from './tactics.js';
++
++export const DRILL = { on: false, pull: 0.5, err: 0.3 };
++
++export function drilled(m, team, base) {
++  const known = DRILL.on ? m.teams?.[team]?.drill?.[m.plan?.[team]?.style] ?? 1 : 1;
++  if (known >= 1) return base;
++  const out = { ...base, slip: 1 - known };
++  for (const k of Object.keys(STYLES.ausgewogen)) if (typeof base[k] === 'number' && typeof STYLES.ausgewogen[k] === 'number') out[k] = base[k] + (STYLES.ausgewogen[k] - base[k]) * out.slip * DRILL.pull;
++  return out;
++}
+diff --git a/src/sim/plan.js b/src/sim/plan.js
+index 1444a24..9d1ba25 100644
+--- a/src/sim/plan.js
++++ b/src/sim/plan.js
+@@ -13,6 +13,7 @@ import { formationSpot } from './formation.js';
+ import { applyPositionMalus } from './position.js';
+ import { LEAD, leadTarget, leading } from './leadplay.js';
+ import { philBase, TEMPO_ORDER, TEMPO_UP } from './philosophy.js';
++import { drilled } from './drilled.js';
+ import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
+ 
+ // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
+@@ -213,7 +214,7 @@ export function planMods(m, team) {
+   const bucket = Math.floor((m.time ?? 0) / EXEC_REFRESH);
+   const cached = m.modsCache[team];
+   if (cached && (!cached.orders || cached.bucket === bucket)) return cached.mods;
+-  const base = philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...(STYLES[m.plan?.[team]?.style] ?? STYLES.ausgewogen) }); // Spielphilosophie (philosophy.js PHIL)
++  const base = drilled(m, team, philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...(STYLES[m.plan?.[team]?.style] ?? STYLES.ausgewogen) })); // Spielphilosophie (philosophy.js PHIL), eingespielt oder nicht (drilled.js)
+   const orders = ordersOf(m, team);
+   // Spielverhalten bei Führung (leadplay.js LEAD): wirkt wie zusätzliche Befehle, darum auch ohne Befehle regelmäßig neu bewerten.
+   const lead = leading(m, team);
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index bc0312d..a4c8c85 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -25,6 +25,8 @@ import { ATTR_LABELS } from '../attrLabels.js';
+ import { NUMBER_MAX, numberOf, retiredNumbers } from '../../career/numbers.js';
+ import { isLight, playerCard as collectorCard, trainerCard } from '../world.js';
+ import { orderFits, planTarget } from '../../sim/plan.js';
++import { DRILL } from '../../sim/drilled.js';
++import { ideaText } from '../../career/playidea.js';
+ import { oopInfo, oopText } from '../../sim/position.js';
+ import { famAt } from '../../career/positions.js';
+ import { jobPerk } from '../../data/jobs.js';
+@@ -53,7 +55,7 @@ import { tierById } from '../../data/tiers.js';
+ import { POSITIONS } from '../../sim/generator.js';
+ import { STATUS, first, formArrow } from './shared.js';
+ import { banGames, banLabel, banReason, isBanned, yellowCount, YELLOW_LIMIT } from '../../career/suspensions.js';
+-import { FOCUS as TRAIN_FOCUS, MAX_DAYS, MIN_DAYS, normDays, plan as trainPlan, planSummary } from '../../career/teamtraining.js';
++import { FOCUS as TRAIN_FOCUS, focusList, MAX_DAYS, MIN_DAYS, normDays, plan as trainPlan, planSummary } from '../../career/teamtraining.js';
+ 
+ const roleLabelCap = (role) => (role === 'jugendleiter' ? tr('Jugendleiter', 'Youth director') : STAFF_ROLES[role].name);
+ 
+@@ -359,7 +361,7 @@ export const teamScreens = {
+         <div class="systems">${systems}</div>
+         <p class="ui-section-title">${tr('Spielstil', 'Playing style')}</p>
+         <div class="styles">${styles}</div>
+-        <p class="hint">${PLAY_STYLES[tactic.style].desc}</p>
++        <p class="hint">${PLAY_STYLES[tactic.style].desc}${DRILL.on ? ` ${ideaText(c, tactic.style)}` : ''}</p>
+         ${offered.length < Object.keys(PLAY_STYLES).length ? `<p class="hint">${tr(`${pitch.name}: Zwischen den Mauern gibt es keine Flügel, Flügelspiel geht hier nicht.`, `${pitch.name}: there are no wings between the walls, wing play is not possible here.`)}${sunday !== tactic.style ? tr(` Am Sonntag spielt ihr ${PLAY_STYLES[sunday].label}.`, ` On Sunday you will play ${PLAY_STYLES[sunday].label}.`) : ''}</p>` : ''}
+         ${fitNote ? `<p class="fit-note">${pitch ? `${tr('Sonntag', 'Sunday')}: ${pitch.name}, ${pitch.surface.name}. ` : ''}${fitNote}</p>` : ''}
+         ${ro ? '' : this.planBlock(tactic.orders ?? {}, format, pitch) + this.presetSaveBlock()}
+@@ -543,7 +545,7 @@ export const teamScreens = {
+     const days = Array.from({ length: MAX_DAYS - MIN_DAYS + 1 }, (_, i) => MIN_DAYS + i)
+       .map((d) => `<button class="${pl.days === d ? 'active' : ''}" data-action="tplanDays" data-value="${d}" aria-pressed="${pl.days === d}">${d}×${d === n ? ` <small>${tr('üblich', 'usual')}</small>` : ''}</button>`)
+       .join('');
+-    const focus = Object.entries(TRAIN_FOCUS)
++    const focus = focusList()
+       .map(([id, f]) => `<button class="${pl.focus === id ? 'active' : ''}" data-action="tplanFocus" data-value="${id}" aria-pressed="${pl.focus === id}" title="${f.desc}">${f.name}</button>`)
+       .join('');
+     const more = pl.days > n ? tr('Mehr Abende auf dem Platz kosten Familie und Kraft – jede Woche.', 'More evenings at the ground cost family time and energy – every week.') : pl.days < n ? tr('Weniger Training: mehr Zeit für die Familie, aber die Jungs entwickeln sich langsamer.', 'Less training: more family time, but the lads develop more slowly.') : tr('So viel trainieren die meisten in dieser Liga.', 'That is how much most clubs train in this league.');
+diff --git a/tests/spielidee.test.js b/tests/spielidee.test.js
+new file mode 100644
+index 0000000..c87a932
+--- /dev/null
++++ b/tests/spielidee.test.js
+@@ -0,0 +1,112 @@
++// Eingespielte Spielidee (sim/drilled.js, career/playidea.js, ROADMAP 66): Was geübt ist, sitzt; ein Wechsel der Spielweise bringt erst einmal Fehler.
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { createCareer, currentFixtures, finishRound, humanClub, migrateCareer, prepareMatch, setClubTactic, startWeek } from '../src/career/career.js';
++import { drillForMatch, IDEA, ideaText, known, nextSeason, weekGain, weeksLeft } from '../src/career/playidea.js';
++import { focusList, plan, setPlan, trainingGrowth } from '../src/career/teamtraining.js';
++import { DRILL } from '../src/sim/drilled.js';
++import { createMatch, stepMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { setStyle, styleOf } from '../src/sim/plan.js';
++import { STYLES } from '../src/sim/tactics.js';
++
++const was = DRILL.on;
++beforeEach(() => (DRILL.on = true));
++afterEach(() => (DRILL.on = was));
++const week = (c) => {
++  for (const f of currentFixtures(c)) f.result = { home: 1, away: 1 };
++  finishRound(c);
++};
++const start = (seed = 21) => {
++  const c = createCareer({ seed });
++  startWeek(c);
++  return c;
++};
++
++describe('Karriere: Eine Spielweise muss erst sitzen', () => {
++  it('Was eingestellt ist, sitzt; die neue Spielweise wächst Woche für Woche, die alte verblasst langsam', () => {
++    const c = start();
++    expect([known(c, 'ausgewogen'), known(c, 'pressing')]).toEqual([1, IDEA.start]);
++    setClubTactic(c, 5, { style: 'pressing' });
++    const steps = [known(c, 'pressing')];
++    for (let i = 0; i < 3; i++) (week(c), steps.push(known(c, 'pressing')));
++    for (let i = 1; i < 4; i++) expect(steps[i] - steps[i - 1]).toBeCloseTo((1 - IDEA.start) / IDEA.weeks, 5);
++    expect(known(c, 'ausgewogen')).toBeCloseTo(1 - 3 * IDEA.fade, 5);
++    for (let i = 0; i < 40; i++) nextSeason(c);
++    expect([known(c, 'pressing'), known(c, 'ausgewogen')]).toEqual([1, IDEA.book]);
++  });
++
++  it('Mehr Training und der Schwerpunkt „Spielidee“ gehen schneller, kosten aber Entwicklung', () => {
++    const c = start(), base = weekGain(c), growth = trainingGrowth(c);
++    setPlan(c, { focus: 'spielidee' });
++    expect(weekGain(c)).toBeCloseTo(base * IDEA.focus, 5);
++    expect(trainingGrowth(c)).toBeLessThan(growth);
++    setPlan(c, { days: 3, focus: 'ausgewogen' });
++    expect(weekGain(c)).toBeGreaterThan(base * 2);
++    setClubTactic(c, 5, { style: 'konter' });
++    expect(weeksLeft(c, 'konter')).toBeLessThan(IDEA.weeks);
++    expect(ideaText(c, 'konter')).toContain('30 %');
++  });
++
++  it('Wenn sie sitzt, steht es einmal in der Gruppe', () => {
++    const c = start();
++    setClubTactic(c, 5, { style: 'mauern' });
++    let told = 0;
++    for (let i = 0; i < 10 && c.week; i++) (week(c), startWeek(c), (told += (c.week?.chat ?? []).filter((m) => /Mauern.* sitzt jetzt/.test(m.text)).length));
++    expect(told).toBe(1);
++  });
++
++  it('Ausgeschaltet: kein Schwerpunkt, kein Stand, nichts im Spielstand', () => {
++    DRILL.on = false;
++    const c = start();
++    setPlan(c, { focus: 'spielidee' });
++    expect(plan(c).focus).toBe('ausgewogen');
++    expect(focusList().map(([id]) => id)).not.toContain('spielidee');
++    week(c);
++    nextSeason(c);
++    expect([humanClub(c).drill, drillForMatch(c)]).toEqual([undefined, null]);
++  });
++
++  it('Alter Spielstand: Die eingestellte Spielweise sitzt', () => {
++    const c = start();
++    setClubTactic(c, 5, { style: 'kurzpass' });
++    delete humanClub(c).drill;
++    const old = migrateCareer(JSON.parse(JSON.stringify(c))) ?? c;
++    expect(known(old, 'kurzpass')).toBe(1);
++  });
++});
++
++describe('Spiel: ungewohnt heißt weniger klar und mehr Fehlpässe', () => {
++  const match = (drill, style = 'pressing') => {
++    const m = createMatch({ seed: 4, pitch: PITCHES.park, human: false });
++    if (drill) m.teams[0].drill = drill;
++    setStyle(m, 0, 'ausgewogen');
++    setStyle(m, 0, style);
++    return m;
++  };
++  it('Die Werte liegen zwischen Ausgewogen und der Spielweise; wer sie kann, spielt wie bisher', () => {
++    const [full, none, raw] = [match({ pressing: 1 }), match(null), match({ pressing: 0 })].map((m) => styleOf(m, 0));
++    expect(full).toEqual(none);
++    expect(raw.slip).toBe(1);
++    const k = Object.keys(STYLES.pressing).find((x) => typeof STYLES.pressing[x] === 'number' && STYLES.pressing[x] !== STYLES.ausgewogen[x]);
++    expect(raw[k]).toBeCloseTo((full[k] + STYLES.ausgewogen[k]) / 2, 5);
++  });
++
++  it('Die Karriere gibt den Stand nur dem eigenen Verein mit', () => {
++    const c = start();
++    const f = currentFixtures(c).find((x) => [x.home, x.away].includes(humanClub(c).id));
++    const { match: m } = prepareMatch(c, f);
++    const teams = m.teams ?? [];
++    expect(teams.filter((t) => t.drill).length).toBe(1);
++    expect(Object.keys(teams.find((t) => t.drill).drill).sort()).toEqual(Object.keys(STYLES).sort());
++  });
++
++  it('Ausgeschaltet läuft das Spiel genau wie ohne Angabe', () => {
++    DRILL.on = false;
++    const run = (drill) => {
++      const m = match(drill);
++      for (let i = 0; i < 60 * 30; i++) stepMatch(m, undefined, 1 / 60);
++      return [m.score, m.ball.pos, m.players.map((p) => p.pos)];
++    };
++    expect(run({ pressing: 0 })).toEqual(run(null));
++  });
++});
+-- 
+2.43.0
+

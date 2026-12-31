@@ -1,0 +1,149 @@
+From 27ca5c437449942520557d66f69db21ed554d577 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 12:06:37 +0000
+Subject: [PATCH 098/101] =?UTF-8?q?ROADMAP=2075=20e:=20Co-Trainer=20erkl?=
+ =?UTF-8?q?=C3=A4rt=20beim=20Wechsel=20der=20Spielerzahl,=20was=20auf=20de?=
+ =?UTF-8?q?r=20Taktiktafel=20wegf=C3=A4llt=20und=20dazukommt=20(ausgeschal?=
+ =?UTF-8?q?tet);=20Spielplan=20zeigt=20nur=20Befehle,=20die=20der=20Platz?=
+ =?UTF-8?q?=20hergibt=20[skip=20ci]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/career.js       |  3 +++
+ src/career/pitchlesson.js  | 31 ++++++++++++++++++++++++++
+ src/ui/clubhouse/team.js   |  3 ++-
+ tests/platzlektion.test.js | 45 ++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 81 insertions(+), 1 deletion(-)
+ create mode 100644 src/career/pitchlesson.js
+ create mode 100644 tests/platzlektion.test.js
+
+diff --git a/src/career/career.js b/src/career/career.js
+index 724f1b4..2d04d05 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -85,6 +85,7 @@ import { afterMatchCaptain, armbandFor, fixArmband, viceOf } from './captain.js'
+ import { defaultCrest } from '../ui/crest.js';
+ import { clubTactic, normalizeTactic, systemFormation } from '../sim/tactics.js';
+ import { orderFits } from '../sim/plan.js';
++import { pitchLesson } from './pitchlesson.js';
+ import { shirtSponsor, sleeveSponsor, sponsorColor, SPONSORS } from './sponsors.js';
+ import { advancePokale, bundChat } from './pokal.js';
+ import { seasonPrivat, weeklyPrivat } from './privat.js';
+@@ -545,6 +546,8 @@ export function nextSeason(career) {
+   for (const idx of leaving) note(tr(`${playerOf(career, idx).name} war zu alt für die A-Jugend und ist zum Nachbarn gewechselt.`, `${playerOf(career, idx).name} was too old for the U19s and has moved to a neighbouring club.`));
+   if (heir) note(heir);
+   if (intake.length) note(tr(`Neuer Jahrgang in der A-Jugend: ${intake.map((idx) => playerOf(career, idx).name).join(', ')}.`, `New intake in the U19s: ${intake.map((idx) => playerOf(career, idx).name).join(', ')}.`));
++  const lesson = isPresident(career) ? null : pitchLesson(career, level, newLevel); // andere Spielerzahl: was sich an der Taktik ändert
++  if (lesson) note(lesson);
+   // Trainingsbericht aus der Saisonvorbereitung in die Gruppe.
+   for (const d of development) {
+     const now = playerOf(career, d.idx);
+diff --git a/src/career/pitchlesson.js b/src/career/pitchlesson.js
+new file mode 100644
+index 0000000..03b2cc0
+--- /dev/null
++++ b/src/career/pitchlesson.js
+@@ -0,0 +1,31 @@
++// Aufstieg als Lernweg (ROADMAP 75 e, docs/TAKTIK-KERN-33-JE-PLATZ.md): Spielt die neue Liga mit einer anderen Spielerzahl, sagt der
++// Co-Trainer in der Gruppe, was auf der Taktiktafel wegfällt und was dazukommt. Die Liste kommt aus denselben Regeln wie die Tafel
++// (plan.js orderFits, tactics.js stylesFor), nicht aus einem festen Text. Schalter PITCH_LESSON, aus = keine Nachricht.
++import { quote, tr } from '../core/i18n.js';
++import { ORDERS } from '../sim/commands.js';
++import { orderFits } from '../sim/plan.js';
++import { PITCHES } from '../sim/pitch.js';
++import { STYLES, stylesFor } from '../sim/tactics.js';
++import { LEAGUES } from './clubs.js';
++
++export const PITCH_LESSON = { on: false };
++
++const FREE_LEAGUE = 5; // Freizeitliga ohne festes Format: 4 oder 5 gegen 5 je nach Platz (pitch.js)
++const formatOf = (level) => LEAGUES[level]?.format ?? FREE_LEAGUE;
++const list = (names) => names.map((n) => quote(n)).join(', ').replace(/, ([^,]*)$/, tr(' und $1', ' and $1'));
++
++export function pitchLesson(career, from, to) {
++  const [was, now] = [formatOf(from), formatOf(to)];
++  if (!PITCH_LESSON.on || was === now) return null;
++  const home = (level) => PITCHES[LEAGUES[level].humanVenue];
++  const board = (level) => [...stylesFor(home(level)).map((id) => STYLES[id].label), ...Object.keys(ORDERS).filter((k) => orderFits(formatOf(level), ...k.split(':'))).map((k) => ORDERS[k].label)];
++  const [before, after] = [board(from), board(to)];
++  const gone = before.filter((x) => !after.includes(x)), added = after.filter((x) => !before.includes(x));
++  const offside = (level) => !!home(level).offside;
++  const parts = [tr(`In der neuen Liga spielen wir ${now} gegen ${now}, das System stellst du dafür neu ein.`, `In the new league we play ${now} v ${now}, so you set the system afresh.`)];
++  if (gone.length) parts.push(tr(`Nicht mehr dabei: ${list(gone)}.`, `No longer available: ${list(gone)}.`));
++  if (added.length) parts.push(tr(`Neu auf der Tafel: ${list(added)}.`, `New on the board: ${list(added)}.`));
++  if (offside(to) && !offside(from)) parts.push(tr('Und ab jetzt gibt es Abseits.', 'And from now on there is offside.'));
++  if (offside(from) && !offside(to)) parts.push(tr('Dafür gibt es kein Abseits mehr.', 'There is no offside any more, though.'));
++  return `${career.staff?.cotrainer ? tr('Co-Trainer', 'Assistant') : tr('Taktiktafel', 'Tactics board')}: ${parts.join(' ')}`;
++}
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index e899e38..bc0312d 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -262,7 +262,8 @@ export const teamScreens = {
+ 
+   // Spielplan: mit welchen Befehlen die Mannschaft aufläuft. Einsteiger: sechs Pakete,
+   // Profi: jede Gruppe einzeln.
+-  planBlock(orders, format, pitch) {
++  planBlock(all, format, pitch) {
++    const orders = Object.fromEntries(Object.entries(all).filter(([g, v]) => orderFits(format, g, v, pitch))); // was der Platz nicht hergibt, steht nicht als eingestellt da
+     const active = (pack) => Object.entries(pack.orders).every(([g, v]) => v == null || orders[g] === v);
+     // Einsteiger-Pakete als Trainerkarten: jede Karte zeigt, welche Befehle sie setzt.
+     const played = this.playedCard;
+diff --git a/tests/platzlektion.test.js b/tests/platzlektion.test.js
+new file mode 100644
+index 0000000..4ea5ae2
+--- /dev/null
++++ b/tests/platzlektion.test.js
+@@ -0,0 +1,45 @@
++// Aufstieg als Lernweg (career/pitchlesson.js, ROADMAP 75 e): Mit der Spielerzahl ändert sich die Taktiktafel, der Co-Trainer sagt, was wegfällt und dazukommt.
++import { afterEach, beforeEach, describe, expect, it } from 'vitest';
++import { createCareer, humanClub, nextSeason, startWeek, table } from '../src/career/career.js';
++import { PITCH_LESSON, pitchLesson } from '../src/career/pitchlesson.js';
++import { SMALL_ORDERS } from '../src/sim/plan.js';
++import { STYLE_SITES } from '../src/sim/tactics.js';
++
++const switches = [PITCH_LESSON, SMALL_ORDERS, STYLE_SITES], was = switches.map((s) => s.on);
++beforeEach(() => switches.forEach((s) => (s.on = true)));
++afterEach(() => switches.forEach((s, i) => (s.on = was[i])));
++const SMALL = ['Über die Bande', 'Draufhalten', 'Mann gegen Mann', 'Torwart spielt mit'];
++
++describe('Erklärung beim Wechsel der Spielerzahl', () => {
++  it('nennt, was wegfällt und was dazukommt, in beide Richtungen', () => {
++    const c = { staff: { cotrainer: 3 } };
++    const up = pitchLesson(c, 1, 2), down = pitchLesson(c, 2, 1), big = pitchLesson(c, 4, 5);
++    expect(up).toMatch(/^Co-Trainer: .*7 gegen 7/);
++    const [gone, added] = up.split('Neu auf der Tafel');
++    for (const s of SMALL) expect([gone.includes(s), down.split('Neu auf der Tafel')[1].includes(s)], s).toEqual([true, true]);
++    expect(added).toContain('Flügelspiel');
++    expect(big).toContain('11 gegen 11');
++    expect(big).toContain('Nach außen lenken');
++    expect(big).toContain('gibt es Abseits');
++    expect(up).not.toContain('Abseits');
++    expect(pitchLesson({}, 1, 2)).toMatch(/^Taktiktafel: /);
++  });
++
++  it('gleiche Spielerzahl oder ausgeschaltet: keine Nachricht', () => {
++    expect([pitchLesson({}, 2, 3), pitchLesson({}, 5, 6)]).toEqual([null, null]);
++    PITCH_LESSON.on = false;
++    expect(pitchLesson({}, 1, 2)).toBe(null);
++  });
++
++  it('steht nach dem Aufstieg in der Gruppe', () => {
++    const c = createCareer({ seed: 5 });
++    startWeek(c);
++    const me = humanClub(c).id;
++    for (const round of c.fixtures) for (const f of round) f.result = f.home === me ? { home: 3, away: 0 } : f.away === me ? { home: 0, away: 3 } : { home: 1, away: 1 };
++    c.round = c.fixtures.length;
++    expect(table(c)[0].club.id).toBe(me);
++    nextSeason(c);
++    expect(c.level).toBe(2);
++    expect(c.week.chat.filter((m) => /7 gegen 7, das System/.test(m.text)).length).toBe(1);
++  });
++});
+-- 
+2.43.0
+

@@ -13,7 +13,7 @@ import { bodyBlock, carryBall, dribbleTouch, headerTouch, keeperSaves, movePlaye
 import { keeperIntent, outfieldIntent, updateTactics } from './ai.js';
 import { createBall, stepBall } from './ball.js';
 import { formationSpot } from './formation.js';
-import { normalizeTactic, systemFormation } from './tactics.js';
+import { normalizeTactic, styleOn, systemFormation } from './tactics.js';
 import { setOrder } from './plan.js';
 import { applyFit } from './fit.js';
 import { generateTeam } from './generator.js';
@@ -100,6 +100,7 @@ export function createMatch({ seed = 1, pitch = PARKING_LOT, teams, kickoff = tr
   const format = pitch.format ?? 5;
   // Taktik je Mannschaft: System (Aufstellung) und Spielstil.
   const plan = [0, 1].map((i) => normalizeTactic((teams ?? TEAM_PRESETS)[i]?.tactic, format));
+  for (const t of plan) t.style = styleOn(t.style, pitch);
   const formations = plan.map((t) => systemFormation(format, t.system));
   const benchRoles = BENCH_ROLES[format] ?? [];
   const squads = teams ?? TEAM_PRESETS.map((preset, i) => generateTeam(rng, preset, [...formations[i].map((f) => f.role), ...benchRoles]));

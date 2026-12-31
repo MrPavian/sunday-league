@@ -60,15 +60,14 @@ export function setWallView(view) {
   }
 }
 
-// Stadionsprecher (sim/announcer.js): 'text' (Durchsage als Einblendung mit Gong), 'stimme' (dazu die Sprachausgabe des Geräts,
-// wo vorhanden) oder 'aus'.
+// Stadionsprecher (sim/announcer.js): 'stimme' (Einblendung mit Gong, dazu spricht er, audio/speaker.js), 'text' (nur die Einblendung) oder 'aus'.
 const PA_KEY = 'sunday-league:announcer';
 export function announcerMode() {
   try {
     const v = localStorage.getItem(PA_KEY);
-    return v === 'stimme' || v === 'aus' ? v : 'text';
+    return v === 'text' || v === 'aus' ? v : 'stimme';
   } catch {
-    return 'text';
+    return 'stimme';
   }
 }
 export function setAnnouncerMode(v) {
