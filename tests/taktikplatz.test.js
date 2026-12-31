@@ -3,17 +3,19 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createCareer, humanClub, startWeek } from '../src/career/career.js';
 import { scoutReport } from '../src/career/opponentscout.js';
 import { createMatch } from '../src/sim/match.js';
+import { NEW_STYLES } from '../src/sim/newstyles.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { setStyle } from '../src/sim/plan.js';
 import { STYLE_IDS, STYLES, STYLE_SITES, styleOn, stylesFor } from '../src/sim/tactics.js';
 import { Clubhouse } from '../src/ui/Clubhouse.js';
 
-const was = STYLE_SITES.on;
-afterEach(() => (STYLE_SITES.on = was));
+const was = STYLE_SITES.on, wasNew = NEW_STYLES.on;
+afterEach(() => ((STYLE_SITES.on = was), (NEW_STYLES.on = wasNew)));
 const CLOSED = ['hinterhof', 'halle'];
 
 describe('Spielweisen je Platz', () => {
   it('Flügelspiel fehlt nur im Hinterhof und in der Halle; aus: überall alles', () => {
+    NEW_STYLES.on = false; // hier nur die sieben alten; die drei neuen prüft neuespielweisen.test.js
     STYLE_SITES.on = true;
     for (const [id, pitch] of Object.entries(PITCHES)) expect(stylesFor(pitch), id).toEqual(STYLE_IDS.filter((s) => s !== 'fluegel' || !CLOSED.includes(pitch.base ?? pitch.id)));
     expect([styleOn('fluegel', PITCHES.halle), styleOn('konter', PITCHES.halle), styleOn('fluegel', undefined)]).toEqual(['ausgewogen', 'konter', 'fluegel']);
