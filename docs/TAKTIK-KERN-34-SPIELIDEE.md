@@ -25,7 +25,21 @@ Wie viele Fehlpässe eine ungewohnte Spielweise mehr bringt, hat niemand gemesse
 
 ## 3. Messung
 
-(läuft)
+Beide Mannschaften spielen dieselbe Spielweise, eine beherrscht sie nur zu 30 %. Dieselben Startwerte mit und ohne.
+
+**Erste Fassung** (`err` 0,3): 1.200 Spiele (Park, Rasenplatz, Großfeld; Kurzpassspiel und Hohes Pressing) – Tordifferenz −0,05 ± 0,07, die Pässe
+kommen höchstens einen Prozentpunkt seltener an. Man merkt nichts, obwohl die Taktiktafel mehr Fehlpässe ankündigt.
+
+**Regler** (Kurzpassspiel zu 30 %, 40 Spiele Rasenplatz und 20 Großfeld je Wert):
+
+| `err` | Pässe an, Rasenplatz (sonst 64 %) | Pässe an, Großfeld (sonst 70 %) | Tordifferenz Rasenplatz / Großfeld |
+|---|---|---|---|
+| 0,3 | 63 % | 70 % | +0,42 ± 0,48 / +0,05 ± 0,47 |
+| **1 (gewählt)** | **61 %** | **68 %** | **−0,30 ± 0,45 / −0,50 ± 0,44** |
+| 2 | 58 % | 64 % | −0,57 ± 0,41 / −0,65 ± 0,38 |
+
+Gewählt ist 1: Man merkt den Wechsel in den ersten Wochen, aber er entscheidet kein Spiel allein. Eine Quelle für die Stärke gibt es nicht, der Wert
+bleibt ein Spielwert. Bestätigung mit 1.200 Spielen: läuft.
 
 ## 4. Testspiele vor der Saison (ROADMAP 67, Schalter `FRIENDLY` in `src/career/friendlies.js`, aus)
 
