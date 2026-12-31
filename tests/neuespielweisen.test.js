@@ -74,4 +74,24 @@ describe('Neue Spielweisen', () => {
     expect(n).toBeGreaterThan(20);
     expect(ok / n).toBe(1);
   });
+
+  it('Taktiktafel: ausgeschaltet und auf kleinen Plätzen keine Knöpfe dafür, auf dem Großfeld alle drei', async () => {
+    const { createCareer, startWeek } = await import('../src/career/career.js');
+    const { moveTo } = await import('../src/career/clubchange.js');
+    const { ensureLeagues } = await import('../src/career/pyramid.js');
+    const { Clubhouse } = await import('../src/ui/Clubhouse.js');
+    const board = (level) => {
+      const c = createCareer({ seed: 7 });
+      if (level > 1) moveTo(c, ensureLeagues(c)[level][3].id, level);
+      startWeek(c);
+      const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
+      h.career = c;
+      const html = h.tab_tactic();
+      return NEW.filter((id) => html.includes(`data-value="${id}"`)).length;
+    };
+    expect(board(1)).toBe(0);
+    expect(board(6)).toBe(3);
+    NEW_STYLES.on = false;
+    expect(board(6)).toBe(0);
+  });
 });

@@ -8,7 +8,7 @@ import { BONUS_DESC, BONUS_NAMES, knownBonuses } from '../../career/bonuses.js';
 import { tr } from '../../core/i18n.js';
 import { spielberichtStreng, statusFor } from '../../career/spielbericht.js';
 import { kitPreviewURL } from '../../render/kitPaint.js';
-import { styleOn, STYLES as PLAY_STYLES, stylesFor, systemsFor } from '../../sim/tactics.js';
+import { styleOn, STYLES as PLAY_STYLES, STYLE_IDS, stylesFor, systemsFor } from '../../sim/tactics.js';
 import { jobFits, styleFit } from '../../sim/fit.js';
 import { GROUP_LABELS, ORDERS, packLines, SIMPLE, SIMPLE_IDS } from '../../sim/commands.js';
 import { coachLevel } from '../prefs.js';
@@ -357,7 +357,7 @@ export const teamScreens = {
       return f > 0 ? ' <i class="fit good">▲</i>' : f < 0 ? ' <i class="fit bad">▼</i>' : '';
     };
     const offered = stylesFor(pitch), sunday = styleOn(tactic.style, pitch); // Mancher Platz gibt eine Spielweise nicht her
-    const styles = Object.entries(PLAY_STYLES)
+    const styles = Object.entries(PLAY_STYLES).filter(([id]) => STYLE_IDS.includes(id) || offered.includes(id) || tactic.style === id) // neue Spielweisen (newstyles.js) nur, wo es sie gibt
       .map(([id, st]) => (ro ? `<span class="${tactic.style === id ? 'active' : ''}">${st.label}${fitMark(id)}</span>` : `<button class="${tactic.style === id ? 'active' : ''}" data-action="tacticStyle" data-value="${id}" aria-pressed="${tactic.style === id}"${offered.includes(id) ? '' : ' disabled'}>${st.label}${fitMark(id)}</button>`))
       .join('');
     const reasons = pitch ? styleFit(tactic.style, pitch).reasons : [];
