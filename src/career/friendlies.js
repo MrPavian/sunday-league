@@ -1,4 +1,4 @@
-// Testspiele vor der Saison (ROADMAP 67): bis zum ersten Spieltag drei Gegner auf dem eigenen Platz – einer aus der Liga darunter, einer aus
+// Testspiele vor der Saison (ROADMAP 67): bis zum ersten Spieltag bis zu drei Gegner auf dem eigenen Platz – einer aus der Liga darunter, einer aus
 // der eigenen, einer aus der Liga darüber. Sie zählen nirgends. Wozu: Die eingestellte Spielweise wird geübt wie in einer Trainingswoche
 // (playidea.js), und wer aus der A-Jugend bei der Ersten mittrainiert (bridge.js), spielt von Anfang an und sammelt Reife. Risiko:
 // Verletzungen wie in jedem Spiel. Kraft kostet es nicht – bis zum nächsten Spiel vergeht eine Woche. Karten haben keine Folgen.
@@ -31,7 +31,7 @@ const keyOf = (c) => `${c.season}|${c.level ?? 1}|${humanClub(c).id}`;
 export const friendlyDue = (c) => FRIENDLY.on && open(c) && !summerCupRunning(c);
 export const friendlyClub = (c, game) => clubById(c, game.id) ?? c.friendlies.guests.find((g) => g.id === game.id);
 
-// Die drei Gegner der Saison: fest aus dem Spielstand, kein Würfeln beim Öffnen. Gäste aus anderen Ligen bekommen ihren Kader erst jetzt.
+// Die Gegner der Saison (ganz unten und ganz oben nur zwei): fest aus dem Spielstand, kein Würfeln beim Öffnen. Gäste aus anderen Ligen bekommen ihren Kader erst jetzt.
 export function friendlyGames(c) {
   if (c.friendlies?.key === keyOf(c)) return c.friendlies.games;
   cleanup(c);
