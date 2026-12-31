@@ -1,0 +1,42 @@
+From b85f0a8227d607f493c282100b708af84ebf3bc3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:15:18 +0000
+Subject: [PATCH 134/135] Probe: neue Spielweisen und eingespielte Spielidee
+ eingeschaltet (Testzweig, Entscheid offen)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/sim/drilled.js   | 2 +-
+ src/sim/newstyles.js | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/sim/drilled.js b/src/sim/drilled.js
+index d2ef28f..e8eac73 100644
+--- a/src/sim/drilled.js
++++ b/src/sim/drilled.js
+@@ -6,7 +6,7 @@
+ // Beides Spielwerte.
+ import { STYLES } from './tactics.js';
+ 
+-export const DRILL = { on: false, pull: 0.5, err: 1 };
++export const DRILL = { on: true, pull: 0.5, err: 1 };
+ 
+ export function drilled(m, team, base) {
+   const known = DRILL.on ? m.teams?.[team]?.drill?.[m.plan?.[team]?.style] ?? 1 : 1;
+diff --git a/src/sim/newstyles.js b/src/sim/newstyles.js
+index 06574f5..244bf04 100644
+--- a/src/sim/newstyles.js
++++ b/src/sim/newstyles.js
+@@ -13,7 +13,7 @@ import { dist2d, norm } from '../core/math.js';
+ import { attackDir, clampToPitch } from './players.js';
+ import { phaseOf } from './phases.js';
+ 
+-export const NEW_STYLES = { on: false, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
++export const NEW_STYLES = { on: true, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
+   hunt: { n: 3, time: 5, reach: 26, behind: 4, near: 22, gap: 1.2 },
+   target: { n: 3, ring: 7, ahead: 8 },
+   lanes: { z: [-0.82, -0.4, 0, 0.4, 0.82], from: -0.25, keep: 0.4 } };
+-- 
+2.43.0
+

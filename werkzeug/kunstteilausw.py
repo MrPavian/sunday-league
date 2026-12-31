@@ -2,7 +2,7 @@ import json,glob,collections
 N='/tmp/claude-0/s/856900208832/scratchpad/messen/kunst/'; G=collections.defaultdict(dict)
 for f in glob.glob(N+'aus/*.jsonl')+glob.glob(N+'teil/*.jsonl'):
     for l in open(f): d=json.loads(l); G[(d['liga'],d['spiel'])][d['boden']]=d
-for b in ('artificial','nurrollen','ohnerollen','rollenhalb'):
+for b in ('artificial','nurrollen','ohnerollen','rollenhalb','rollen21'):
     for L in (3,4,6,0):
         P=[g for (l,_),g in G.items() if (L==0 or l==L) and b in g and 'grass' in g]; n=len(P)
         if n<2: continue

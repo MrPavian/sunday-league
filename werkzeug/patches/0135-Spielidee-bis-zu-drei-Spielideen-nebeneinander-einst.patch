@@ -1,0 +1,354 @@
+From 54b222b6c33bb69c12d75545844939c33041a4c5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:55:50 +0000
+Subject: [PATCH 135/135] Spielidee: bis zu drei Spielideen nebeneinander
+ einstudieren
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Nutzerwunsch: Zwei bis drei Spielideen üben, dafür sitzt jede einzelne
+weniger gut (100/85/70 %, Spielwerte) und wächst langsamer. Auswahl auf
+der Trainingsseite, Stand je Spielweise auch auf der Spielplan-Tafel im
+Spiel. Mit einer Spielidee bleibt alles wie bisher.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                       |  3 +-
+ docs/TAKTIK-KERN-34-SPIELIDEE.md | 16 +++++++--
+ src/career/playidea.js           | 47 ++++++++++++++++--------
+ src/career/teamtraining.js       |  2 +-
+ src/ui/Clubhouse.js              |  4 +++
+ src/ui/PlanPanel.js              |  4 ++-
+ src/ui/clubhouse/team.js         | 18 ++++++++--
+ tests/spielidee.test.js          | 62 +++++++++++++++++++++++++++++++-
+ 8 files changed, 134 insertions(+), 22 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 32fdd0a..47ae307 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1089,7 +1089,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     sitzt; ein plötzlicher Wechsel der Spielweise bringt erst einmal Fehler. Heute verbessert das Training nur Spielerwerte
+     (`career/teamtraining.js`), ein Stilwechsel kostet im Spiel nichts. Schalter aus, messen, Nutzerentscheid; Werte sind Spielwerte.
+     Gebaut 2026-12-31 (`src/sim/drilled.js` Schalter `DRILL`, `src/career/playidea.js`, `docs/TAKTIK-KERN-34-SPIELIDEE.md`). Gemessen (1.200 Spiele): Eine ganz neue
+-    Spielweise kostet am Anfang 0,28 ± 0,07 Tore je Spiel, 2 bis 4 von 100 Pässen kommen weniger an. Entscheid offen.
++    Spielweise kostet am Anfang 0,28 ± 0,07 Tore je Spiel, 2 bis 4 von 100 Pässen kommen weniger an. Bis zu
++    drei Spielideen lassen sich nebeneinander einstudieren, je mehr, desto weniger sitzt jede (100/85/70 %, Nutzerwunsch 2026-12-31). Entscheid offen.
+ 67. **Vorbereitung mit Testspielen** (M, Nutzerentscheid 2026-12-22; gehört zu 66): im Sommer Spiele ohne Punkte, um eine Spielweise
+     oder Jugendspieler auszuprobieren. Heute kommen Testspiele nur in Texten vor.
+     Gebaut 2026-12-31 (`src/career/friendlies.js` Schalter `FRIENDLY`, ebenda Abschnitt 4), ✅ eingeschaltet (Nutzer-OK 2026-12-31).
+diff --git a/docs/TAKTIK-KERN-34-SPIELIDEE.md b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+index e5d6e7e..f207725 100644
+--- a/docs/TAKTIK-KERN-34-SPIELIDEE.md
++++ b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+@@ -17,10 +17,22 @@ Wie viele Fehlpässe eine ungewohnte Spielweise mehr bringt, hat niemand gemesse
+ - Jede Spielweise hat beim eigenen Verein einen Stand von 0 bis 1. Was am Anfang oder in einem alten Spielstand eingestellt ist, sitzt schon (1).
+ - Eine neue Spielweise beginnt bei 0,3, „Ausgewogen“ bei 0,6. Mit dem üblichen Training sitzt sie nach etwa acht Wochen. Mehr Trainingstage und der
+   neue Schwerpunkt „Spielidee“ (anderthalbmal so schnell, dafür 10 % weniger Entwicklung) gehen schneller, die Sommerpause zählt wie vier Wochen.
+-- Was nicht mehr gespielt wird, verblasst langsam.
++- Was nicht mehr geübt wird, verblasst langsam.
++- **Bis zu drei Spielideen nebeneinander** (Nutzerwunsch 2026-12-31): Auf der Trainingsseite lassen sich zur eingestellten Spielweise bis zu zwei
++  weitere einstudieren. Je mehr es sind, desto weniger sitzt jede einzelne, und jede wächst langsamer:
++
++  | Spielideen | jede sitzt höchstens zu | Zuwachs je Woche und Spielidee | Kosten je Spiel gegenüber 100 % (hergeleitet aus Abschnitt 3, linear) |
++  |---|---|---|---|
++  | 1 | 100 % | 100 % | keine |
++  | 2 | 85 % | 70 % | rund 0,06 Tore |
++  | 3 | 70 % | 50 % | rund 0,12 Tore |
++
++  Dafür kostet ein Wechsel zwischen ihnen nichts; eine ungeübte Spielweise (30 %) kostet 0,28 Tore. Eine Quelle zur Größe wurde nicht gefunden, die
++  Zahlen sind Spielwerte. Kommt eine weitere Idee dazu, sinken die alten nach und nach auf die neue Grenze. Mit nur einer Idee bleibt alles wie bisher.
+ - Im Spiel (`sim/drilled.js`): Die Werte der Spielweise liegen näher an „Ausgewogen“, und die Pässe streuen mehr. Beides nur beim eigenen Verein;
+   Gegner beherrschen ihre feste Spielweise.
+-- Anzeige: Taktiktafel („Zu 45 % eingespielt … noch etwa 5 Trainingswochen“), eine Nachricht in der Gruppe, wenn sie sitzt.
++- Anzeige: Taktiktafel („Zu 45 % eingespielt … noch etwa 5 Trainingswochen“), Trainingsseite (Stand jeder Spielweise), Spielplan-Tafel im Spiel (Stand
++  am Knopf), eine Nachricht in der Gruppe, wenn eine sitzt.
+ - Tests: `tests/spielidee.test.js`.
+ 
+ ## 3. Messung
+diff --git a/src/career/playidea.js b/src/career/playidea.js
+index b72a757..a94eca4 100644
+--- a/src/career/playidea.js
++++ b/src/career/playidea.js
+@@ -5,39 +5,56 @@
+ // QUELLE zur Dauer: 58 Trainerwechsel der Premier League 2020–2025, bei 31 festigte sich die Spielidee messbar, bei den meisten davon in der
+ // ersten Saisonhälfte (19 Spiele); große Umstellungen gelingen fast nur mit einer vollen Vorbereitung (Hooker 2025, Hudl,
+ // https://static.hudl.com/craft/performance-insights-research-stage/2025/The-Manager-Bounce_-From-Immediate-Shock-to-Tactical-Identity-Sean-Hooker.pdf).
+-// Spielwerte: weeks (kürzer als dort, weil eine Saison hier ab 10 Spieltage hat), start, fade, summer.
++// Mehrere Spielideen (Nutzerwunsch 2026-12-31): Bis zu drei lassen sich nebeneinander einstudieren (club.ideas, die eingestellte zählt immer mit).
++// Dann lässt sich ohne Bruch wechseln, dafür sitzt jede nur bis top, und das Training verteilt sich (pace). Keine Quelle zur Größe gefunden.
++// Spielwerte: weeks (kürzer als dort, weil eine Saison hier ab 10 Spieltage hat), start, fade, summer, top, pace (je nach Zahl der Spielideen).
+ import { quote, tr } from '../core/i18n.js';
+ import { DRILL } from '../sim/drilled.js';
+ import { STYLES } from '../sim/tactics.js';
+ import { normDays, plan } from './teamtraining.js';
+ 
+-export const IDEA = { start: 0.3, book: 0.6, weeks: 8, fade: 0.03, summer: 0.35, focus: 1.5, settled: 0.95 }; // book: „Ausgewogen“ kann jeder ein wenig
++export const IDEA = { start: 0.3, book: 0.6, weeks: 8, fade: 0.03, summer: 0.35, focus: 1.5, settled: 0.95, top: [1, 0.85, 0.7], pace: [1, 0.7, 0.5] }; // book: „Ausgewogen“ kann jeder ein wenig
+ 
+ const own = (c) => c.clubs.find((x) => x.human);
+ const floor = (style) => (style === 'ausgewogen' ? IDEA.book : IDEA.start);
+ export const styleNow = (c) => own(c).tactic?.style ?? 'ausgewogen';
+ const drillOf = (c) => (own(c).drill ??= { [styleNow(c)]: 1 });
+ 
++// Geübt wird immer, was eingestellt ist, dazu die einstudierten.
++export const ideasOf = (c) => [...new Set([styleNow(c), ...(own(c).ideas ?? [])])].slice(0, IDEA.top.length);
++export const topOf = (c) => IDEA.top[ideasOf(c).length - 1];
++export function toggleIdea(c, style) {
++  const list = ideasOf(c);
++  if (!STYLES[style] || style === styleNow(c) || (!list.includes(style) && list.length >= IDEA.top.length)) return;
++  own(c).ideas = list.includes(style) ? list.filter((s) => s !== style) : [...list, style];
++  if (own(c).ideas.length < 2) delete own(c).ideas;
++}
++
+ export const known = (c, style) => drillOf(c)[style] ?? floor(style);
++export const pctText = (k) => { const n = Math.round(k * 100); return tr(`${n} %`, `${n}%`); };
+ // Für das Spiel: der Stand aller Spielweisen (career.js teamFor); aus = nichts.
+ export const drillForMatch = (c) => (DRILL.on ? Object.fromEntries(Object.keys(STYLES).map((s) => [s, known(c, s)])) : null);
+ 
+-// Zuwachs je Woche: mehr Trainingstage als üblich und der Schwerpunkt „Spielidee“ gehen schneller.
+-export const weekGain = (c) => ((1 - IDEA.start) / IDEA.weeks) * (plan(c).days / normDays(c)) * (plan(c).focus === 'spielidee' ? IDEA.focus : 1);
+-export const weeksLeft = (c, style) => Math.ceil(Math.max(0, IDEA.settled - known(c, style)) / weekGain(c));
++// Zuwachs je Woche und Spielidee: mehr Trainingstage als üblich und der Schwerpunkt „Spielidee“ gehen schneller, mehrere Ideen langsamer.
++const paceOf = (c) => IDEA.pace[ideasOf(c).length - 1];
++export const weekGain = (c) => ((1 - IDEA.start) / IDEA.weeks) * (plan(c).days / normDays(c)) * (plan(c).focus === 'spielidee' ? IDEA.focus : 1) * paceOf(c);
++const goal = (c) => topOf(c) * IDEA.settled; // ab hier sitzt sie, so gut es geht
++export const weeksLeft = (c, style) => Math.ceil(Math.max(0, goal(c) - known(c, style)) / weekGain(c));
+ 
+-function practise(c, gain, fade) {
+-  const drill = drillOf(c), now = styleNow(c), before = known(c, now);
+-  for (const s of Object.keys(drill)) if (s !== now) drill[s] = Math.max(floor(s), drill[s] - fade);
+-  drill[now] = Math.min(1, before + gain);
+-  if (before < IDEA.settled && drill[now] >= IDEA.settled) c.ideaNews = now;
++function practise(c, gain, fade, styles = ideasOf(c)) {
++  const drill = drillOf(c), top = topOf(c);
++  for (const s of new Set([...Object.keys(drill), ...styles])) {
++    const before = known(c, s), on = styles.includes(s);
++    drill[s] = on && before <= top ? Math.min(top, before + gain) : Math.max(on ? top : floor(s), before - fade);
++    if (on && before < goal(c) && drill[s] >= goal(c)) (c.ideaNews ??= []).push(s);
++  }
+ }
+ 
+ // Testspiel (friendlies.js): übt die eingestellte Spielweise wie eine Trainingswoche. Ergebnis: Stand vorher und nachher in Prozent.
+ export function rehearse(c) {
+   if (!DRILL.on) return null;
+   const style = styleNow(c), from = Math.round(known(c, style) * 100);
+-  practise(c, weekGain(c), 0);
++  practise(c, weekGain(c), 0, [style]);
+   return { label: STYLES[style].label, from, to: Math.round(known(c, style) * 100) };
+ }
+ 
+@@ -48,19 +65,21 @@ export function finishRound(c) {
+   if (DRILL.on) practise(c, weekGain(c), IDEA.fade);
+ }
+ export function nextSeason(c) {
+-  if (DRILL.on) practise(c, IDEA.summer, IDEA.fade * 4);
++  if (DRILL.on) practise(c, IDEA.summer * paceOf(c), IDEA.fade * 4);
+ }
+ export function startWeek(c) {
+   if (!DRILL.on) return;
+   drillOf(c); // neuer Verein nach einem Wechsel
+   if (!c.ideaNews || !c.week) return;
+-  c.week.chat.push({ from: null, text: tr(`Training: ${quote(STYLES[c.ideaNews].label)} sitzt jetzt. Die Laufwege stimmen.`, `Training: ${quote(STYLES[c.ideaNews].label)} is settled now. The runs match up.`), time: 'Do 21:05' });
++  for (const s of c.ideaNews) c.week.chat.push({ from: null, text: tr(`Training: ${quote(STYLES[s].label)} sitzt jetzt. Die Laufwege stimmen.`, `Training: ${quote(STYLES[s].label)} is settled now. The runs match up.`), time: 'Do 21:05' });
+   c.ideaNews = null;
+ }
+ 
+ // Ein Satz für die Taktiktafel.
+ export function ideaText(c, style) {
+   const k = known(c, style), pct = Math.round(k * 100);
+-  if (k >= IDEA.settled) return tr('Eingespielt: Das kann die Mannschaft im Schlaf.', 'Settled: the team can do this in their sleep.');
++  const n = ideasOf(c).length, top = Math.round(topOf(c) * 100);
++  if (k >= goal(c) && n > 1) return tr(`Zu ${pct} % eingespielt. Mit ${n} Spielideen sitzt jede höchstens zu ${top} %.`, `${pct}% settled. With ${n} playing ideas each one settles at ${top}% at most.`);
++  if (k >= goal(c)) return tr('Eingespielt: Das kann die Mannschaft im Schlaf.', 'Settled: the team can do this in their sleep.');
+   return tr(`Zu ${pct} % eingespielt. Bis es sitzt, gibt es mehr Fehlpässe; noch etwa ${weeksLeft(c, style)} Trainingswochen.`, `${pct}% settled. Until it clicks there will be more stray passes; about ${weeksLeft(c, style)} more training weeks.`);
+ }
+diff --git a/src/career/teamtraining.js b/src/career/teamtraining.js
+index f43100d..17ba315 100644
+--- a/src/career/teamtraining.js
++++ b/src/career/teamtraining.js
+@@ -28,7 +28,7 @@ export const FOCUS = {
+   ball: { name: tr('Ball und Passspiel', 'Ball work and passing'), desc: tr('Rondos, Passformen, Ballkontrolle. Technik und Passen legen zu.', 'Rondos, passing drills, ball control. Technique and passing improve.'), w: { technique: 1.7, passing: 1.6, shooting: 1.1 } },
+   abschluss: { name: tr('Abschluss', 'Finishing'), desc: tr('Torschuss, Flanken, Kopfball. Abschluss und Kopfball legen zu.', 'Shooting, crosses, headers. Finishing and heading improve.'), w: { shooting: 1.9, heading: 1.3, technique: 1.1 } },
+   zweikampf: { name: tr('Zweikampf und Abwehr', 'Duels and defending'), desc: tr('Eins gegen eins, Verschieben, Kopfballduelle. Zweikampf, Körper und Kopfball legen zu.', 'One against one, shifting, aerial duels. Tackling, strength and heading improve.'), w: { tackling: 1.8, strength: 1.3, heading: 1.2 } },
+-  spielidee: { name: tr('Spielidee', 'Playing idea'), desc: tr('Laufwege, Abstände, Spielzüge. Die eingestellte Spielweise sitzt eineinhalbmal so schnell, dafür legen die Werte etwas weniger zu.', 'Runs, spacing, set moves. Your playing style settles one and a half times as fast, but attributes grow a little less.'), w: {}, grow: 0.9, off: () => !DRILL.on },
++  spielidee: { name: tr('Spielidee', 'Playing idea'), desc: tr('Laufwege, Abstände, Spielzüge. Eure Spielideen sitzen eineinhalbmal so schnell, dafür legen die Werte etwas weniger zu.', 'Runs, spacing, set moves. Your playing ideas settle one and a half times as fast, but attributes grow a little less.'), w: {}, grow: 0.9, off: () => !DRILL.on },
+ };
+ export const focusList = () => Object.entries(FOCUS).filter(([, f]) => !f.off?.());
+ const ATTRS = ['pace', 'stamina', 'technique', 'passing', 'shooting', 'tackling', 'heading', 'keeping', 'strength'];
+diff --git a/src/ui/Clubhouse.js b/src/ui/Clubhouse.js
+index 23b4a0d..d25f6ae 100644
+--- a/src/ui/Clubhouse.js
++++ b/src/ui/Clubhouse.js
+@@ -57,6 +57,7 @@ import { phoneScreens } from './clubhouse/phone.js';
+ import { pubCast, pubScreens } from './clubhouse/pub.js';
+ import { PubView } from '../render/pub/PubView.js';
+ import { yearOf } from '../career/sagas.js';
++import { toggleIdea } from '../career/playidea.js';
+ import { plan as trainPlanOf, setPlan as setTrainingPlan } from '../career/teamtraining.js';
+ import { seasonScreens } from './clubhouse/season.js';
+ import { festivalScreens } from './clubhouse/festival.js';
+@@ -309,6 +310,9 @@ export class Clubhouse {
+           this.cancelAsk = null;
+         } else this.cancelAsk = Number(value);
+         this.h.onChange();
++      } else if (action === 'tplanIdea') {
++        toggleIdea(this.career, value); // einstudierte Spielideen (career/playidea.js)
++        this.h.onChange();
+       } else if (action === 'tplanDays' || action === 'tplanFocus' || action === 'tplanKeeper') {
+         // Trainingsplan (career/teamtraining.js)
+         setTrainingPlan(this.career, action === 'tplanDays' ? { days: Number(value) } : action === 'tplanFocus' ? { focus: value } : { keeper: !trainPlanOf(this.career).keeper });
+diff --git a/src/ui/PlanPanel.js b/src/ui/PlanPanel.js
+index 8b5e537..cea622c 100644
+--- a/src/ui/PlanPanel.js
++++ b/src/ui/PlanPanel.js
+@@ -3,6 +3,7 @@ import { applySimple, GROUP_LABELS, orderEffect, orderEffectText, ORDERS, packLi
+ import { activeShouts, shout, SHOUTS } from '../sim/coach.js';
+ import { execution, ORDER_GROUPS, orderFits, orderOf, planTarget, setOrder, setStyle, setSystem } from '../sim/plan.js';
+ import { STYLES, stylesFor, systemsFor } from '../sim/tactics.js';
++import { pctText } from '../career/playidea.js';
+ import { applyTactic, cancelSwitch, whenLabel } from '../sim/switches.js';
+ import { button, esc, haptic, kbd, sign } from './ds.js';
+ import { setCoachLevel } from './prefs.js';
+@@ -150,7 +151,8 @@ export class PlanPanel {
+     }).join('');
+     const system = m.plan?.[team]?.system;
+     const systems = Object.entries(systemsFor(m.pitch.format)).map(([id, s]) => `<button data-action="system" data-value="${id}" aria-pressed="${system === id}" class="${system === id ? 'active' : ''}">${s.label}</button>`).join('');
+-    const styles = stylesFor(m.pitch).map((id) => [id, STYLES[id]]).map(([id, s]) => `<button data-action="style" data-value="${id}" aria-pressed="${style === id}" class="${style === id ? 'active' : ''}" title="${esc(s.desc)}">${s.label}</button>`).join('');
++    const drill = m.teams?.[team]?.drill; // wie gut jede Spielweise sitzt (career/playidea.js)
++    const styles = stylesFor(m.pitch).map((id) => [id, STYLES[id]]).map(([id, s]) => `<button data-action="style" data-value="${id}" aria-pressed="${style === id}" class="${style === id ? 'active' : ''}" title="${esc(s.desc)}">${s.label}${drill?.[id] < 1 ? ` <small>${pctText(drill[id])}</small>` : ''}</button>`).join('');
+     this.root.querySelector('.tp-controls').innerHTML = `
+       <p class="ui-section-title">${tr('Aktiv', 'Active')}</p>
+       <div class="ui-chips">${active.length ? active.map((a) => `<span class="ui-chip">${a}</span>`).join('') : `<span class="ui-chip plain">${tr('nur der Grundstil', 'base style only')} · ${STYLES[style].label}</span>`}</div>
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index 3865ba0..7a12a94 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -27,7 +27,7 @@ import { isLight, playerCard as collectorCard, trainerCard } from '../world.js';
+ import { orderFits, planTarget } from '../../sim/plan.js';
+ import { DRILL } from '../../sim/drilled.js';
+ import { TAKER_KINDS, tasksFit } from '../../sim/tasks.js';
+-import { ideaText } from '../../career/playidea.js';
++import { IDEA, ideasOf, ideaText, known, pctText, styleNow } from '../../career/playidea.js';
+ import { oopInfo, oopText } from '../../sim/position.js';
+ import { famAt } from '../../career/positions.js';
+ import { jobPerk } from '../../data/jobs.js';
+@@ -35,7 +35,7 @@ import { awardLabel } from '../../career/awards.js';
+ import { FIT_LOW, fitnessCap, fitnessOf, fitnessPct, fitnessShown } from '../../career/fitness.js';
+ import { SHIFT_JOBS } from '../../career/chat.js';
+ import { ARG_IDS, ARGUMENTS, knownMotives, MOTIVES } from '../../career/recruiting.js';
+-import { currentLineup, humanClub, lineupOf, runningCup, nextPitch, maxSquad, MIN_SQUAD, recruit, recruitChance, setLineupSlot, SQUAD_EXTRA_MAX, table } from '../../career/career.js';
++import { currentLineup, humanClub, lineupOf, matchFormat, runningCup, nextPitch, maxSquad, MIN_SQUAD, recruit, recruitChance, setLineupSlot, SQUAD_EXTRA_MAX, table } from '../../career/career.js';
+ import { inviteChance, isRawDiamond, MAX_STATIONS, STATIONS, TRAINING_COST, trainingDone } from '../../career/training.js';
+ import { roleName, STAFF_ROLES } from '../../career/youth.js';
+ import { phaseName, u19Cost, u19Of, u19Table } from '../../career/u19.js';
+@@ -568,10 +568,24 @@ export const teamScreens = {
+       <div class="actions tplan-days">${days}</div>
+       <div class="actions tplan-focus">${focus}</div>
+       <p class="t-2">${TRAIN_FOCUS[pl.focus].desc} ${more}</p>
++      ${DRILL.on ? this.ideaBlock() : ''}
+       <label class="tplan-keeper"><input type="checkbox" data-action="tplanKeeper" ${pl.keeper ? 'checked' : ''}> ${tr('Extra-Torwarttraining (kostet etwas Kraft, Torhüter entwickeln sich schneller)', 'Extra keeper training (costs a little energy, keepers develop faster)')}</label>
+       <p class="t-2">${tr('Wirkt auf die Entwicklung zum Saisonende.', 'Takes effect on development at the end of the season.')}</p></section>`;
+   },
+ 
++  // Einstudierte Spielideen (career/playidea.js): die eingestellte immer, dazu bis zu zwei weitere.
++  ideaBlock() {
++    const c = this.career, list = ideasOf(c), now = styleNow(c), most = IDEA.top.length;
++    const ideas = [...new Set([...list, ...stylesFor({ format: matchFormat(c) })])].sort((a, b) => list.includes(b) - list.includes(a)).map((id) => {
++      const on = list.includes(id), text = `${PLAY_STYLES[id].label} <small>${pctText(known(c, id))}${id === now ? ` · ${tr('eingestellt', 'in use')}` : ''}</small>`;
++      return `<button class="${on ? 'active' : ''}" data-action="tplanIdea" data-value="${id}" aria-pressed="${on}"${id === now || (!on && list.length >= most) ? ' disabled' : ''}>${text}</button>`;
++    });
++    const pct = (n) => Math.round(IDEA.top[n - 1] * 100);
++    return `<div data-testid="ideas"><p class="ui-section-title">${tr('Spielideen einstudieren', 'Practise playing ideas')} · ${list.length}/${most}</p>
++      <div class="actions tplan-ideas">${ideas.join('')}</div>
++      <p class="t-2">${tr(`Geübt wird immer, was auf der Taktiktafel eingestellt ist. Bis zu zwei weitere könnt ihr mitüben und dann ohne Bruch wechseln. Je mehr es sind, desto weniger sitzt jede einzelne: bei zwei höchstens ${pct(2)} %, bei drei höchstens ${pct(3)} %.`, `You always practise the style set on the tactics board. You can practise up to two more and then switch between them smoothly. The more there are, the less each one settles: ${pct(2)}% at most with two, ${pct(3)}% at most with three.`)}</p></div>`;
++  },
++
+   tab_training() {
+     const c = this.career;
+     const w = c.week;
+diff --git a/tests/spielidee.test.js b/tests/spielidee.test.js
+index c87a932..ae46024 100644
+--- a/tests/spielidee.test.js
++++ b/tests/spielidee.test.js
+@@ -1,7 +1,7 @@
+ // Eingespielte Spielidee (sim/drilled.js, career/playidea.js, ROADMAP 66): Was geübt ist, sitzt; ein Wechsel der Spielweise bringt erst einmal Fehler.
+ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+ import { createCareer, currentFixtures, finishRound, humanClub, migrateCareer, prepareMatch, setClubTactic, startWeek } from '../src/career/career.js';
+-import { drillForMatch, IDEA, ideaText, known, nextSeason, weekGain, weeksLeft } from '../src/career/playidea.js';
++import { drillForMatch, IDEA, ideasOf, ideaText, known, nextSeason, toggleIdea, weekGain, weeksLeft } from '../src/career/playidea.js';
+ import { focusList, plan, setPlan, trainingGrowth } from '../src/career/teamtraining.js';
+ import { DRILL } from '../src/sim/drilled.js';
+ import { createMatch, stepMatch } from '../src/sim/match.js';
+@@ -75,6 +75,66 @@ describe('Karriere: Eine Spielweise muss erst sitzen', () => {
+   });
+ });
+ 
++describe('Mehrere Spielideen einstudieren', () => {
++  const settle = (c, ...ideas) => {
++    for (const s of ideas) toggleIdea(c, s);
++    for (let i = 0; i < 40; i++) nextSeason(c);
++    return ideasOf(c).map((s) => known(c, s));
++  };
++  it('Je mehr Spielideen, desto weniger sitzt jede einzelne', () => {
++    expect(settle(start())).toEqual([1]);
++    expect(settle(start(), 'konter')).toEqual([IDEA.top[1], IDEA.top[1]]);
++    expect(settle(start(), 'konter', 'pressing')).toEqual([IDEA.top[2], IDEA.top[2], IDEA.top[2]]);
++    expect(IDEA.top[0]).toBeGreaterThan(IDEA.top[1]);
++    expect(IDEA.top[1]).toBeGreaterThan(IDEA.top[2]);
++    expect(IDEA.top[2]).toBeGreaterThan(IDEA.book);
++  });
++
++  it('Mehrere wachsen gleichzeitig, aber langsamer; was schon saß, sinkt nach und nach auf die Grenze', () => {
++    const c = start(), alone = weekGain(c);
++    toggleIdea(c, 'konter');
++    expect(weekGain(c)).toBeLessThan(alone);
++    week(c);
++    expect(known(c, 'konter')).toBeCloseTo(IDEA.start + alone * IDEA.pace[1], 5);
++    expect(known(c, 'ausgewogen')).toBeCloseTo(1 - IDEA.fade, 5);
++  });
++
++  it('Wechseln zwischen einstudierten Spielideen: beide werden weiter geübt, keine verblasst', () => {
++    const c = start();
++    settle(c, 'konter');
++    setClubTactic(c, 5, { style: 'konter' });
++    week(c);
++    expect(ideasOf(c)).toEqual(['konter', 'ausgewogen']);
++    expect([known(c, 'konter'), known(c, 'ausgewogen')]).toEqual([IDEA.top[1], IDEA.top[1]]);
++  });
++
++  it('Höchstens drei, die eingestellte gehört immer dazu; wieder allein geht es auf 100 %', () => {
++    const c = start();
++    for (const s of ['konter', 'pressing', 'mauern', 'ausgewogen', 'gibtsnicht']) toggleIdea(c, s);
++    expect(ideasOf(c)).toEqual(['ausgewogen', 'konter', 'pressing']);
++    setClubTactic(c, 5, { style: 'mauern' });
++    expect(ideasOf(c)).toHaveLength(3);
++    expect(ideasOf(c)[0]).toBe('mauern');
++    for (const s of ideasOf(c).slice(1)) toggleIdea(c, s);
++    expect([ideasOf(c), humanClub(c).ideas]).toEqual([['mauern'], undefined]);
++    expect(settle(c)).toEqual([1]);
++  });
++
++  it('Taktiktafel und Trainingsseite zeigen den Stand; ausgeschaltet gibt es die Auswahl nicht', async () => {
++    const { Clubhouse } = await import('../src/ui/Clubhouse.js');
++    const c = start(), h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++    h.career = c;
++    settle(c, 'konter');
++    expect(ideaText(c, 'ausgewogen')).toContain('höchstens zu 85 %');
++    const html = h.tab_training();
++    expect(html).toContain('data-testid="ideas"');
++    expect(html).toMatch(/data-value="konter" aria-pressed="true"/);
++    expect(html).toMatch(/data-value="ausgewogen" aria-pressed="true" disabled/);
++    DRILL.on = false;
++    expect(h.tab_training()).not.toContain('data-testid="ideas"');
++  });
++});
++
+ describe('Spiel: ungewohnt heißt weniger klar und mehr Fehlpässe', () => {
+   const match = (drill, style = 'pressing') => {
+     const m = createMatch({ seed: 4, pitch: PITCHES.park, human: false });
+-- 
+2.43.0
+

@@ -1,0 +1,98 @@
+From 6bbf469b56450ba247f113a5711f003db75bd4ed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 16:15:10 +0000
+Subject: [PATCH 133/135] Gegenpressing ausgeglichen: vier Mann hinter dem
+ Ball, weniger Kraftverlust (ROADMAP 63, Schalter aus)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                              |  4 ++--
+ docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md | 15 +++++++++------
+ src/sim/newstyles.js                    |  2 +-
+ src/sim/tactics.js                      |  2 +-
+ 4 files changed, 13 insertions(+), 10 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 4f9908c..32fdd0a 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1002,9 +1002,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     `docs/TAKTIK-KERN-25-ANGRIFFSSEITE.md`, `tests/angriffsseite.test.js`): Der Befehl kostete 0,19 Tore je Spiel, jetzt schadet er nicht mehr
+     und lenkt weiter 42 statt 19 % der Angriffe auf die Seite. Offen: Gegen eine schwache Gegnerseite ist noch kein Vorteil gesichert.
+     🟡 **Drei neue Spielweisen, 2026-12-31 gebaut, ausgeschaltet** (nur Großfeld, `src/sim/newstyles.js` `NEW_STYLES`,
+-    `tests/neuespielweisen.test.js`, `docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md`): Gegenpressing (3,6 statt 0,6 Mann jagen den Ball nach dem
++    `tests/neuespielweisen.test.js`, `docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md`): Gegenpressing (3,1 statt 0,6 Mann jagen den Ball nach dem
+     Verlust), Langer Ball (14 statt 7 lange Bälle, 75 % auf den Zielspieler), Positionsspiel (alle fünf Bahnen besetzt in 41 statt 16 % der
+-    Momente). Gegen die sieben alten in je 420 Spielen +0,12 (Positionsspiel), −0,11 (Langer Ball), −0,20 (Gegenpressing) Tore je Spiel.
++    Momente). Gegen die sieben alten in je 420 Spielen +0,12 (Positionsspiel), −0,11 (Langer Ball), +0,04 (Gegenpressing) Tore je Spiel.
+     KI-Trainer nutzen sie nicht. Entscheid offen.
+ 
+ 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
+diff --git a/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md b/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
+index 2b3f526..98a8668 100644
+--- a/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
++++ b/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
+@@ -35,8 +35,8 @@ In der ersten Fassung zog das Freilaufen die Spieler wieder aus ihrer Bahn. Jetz
+ 
+ **Langer Ball** (je 4 Spiele): 14,0 statt 7,3 lange Bälle je Spiel bei Ausgewogen, davon 75 % auf den Zielspieler.
+ 
+-**Gegenpressing** (6 Spiele): 3 s nach dem Ballverlust sind 3,6 Mann auf den Ball oder in die Passwege geschickt, bei Ausgewogen 0,6. Im Umkreis von
+-8 m um den Ball stehen 2,2 statt 1,5 eigene Feldspieler.
++**Gegenpressing** (übernommene Fassung, 6 Spiele, 89 Ballverluste): 3 s danach sind 3,1 Mann auf den Ball oder in die Passwege geschickt, bei Ausgewogen 0,6 (erste
++Fassung 3,6). Im Umkreis von 8 m um den Ball stehen 1,9 statt 1,6 eigene Feldspieler.
+ 
+ **Stärke gegen die sieben alten Spielweisen** (Großfeld, gleich starke Kader, Seiten getauscht, je 420 Spiele, 60 je Paarung):
+ 
+@@ -44,15 +44,18 @@ In der ersten Fassung zog das Freilaufen die Spieler wieder aus ihrer Bahn. Jetz
+ |---|---|---|---|---|---|---|
+ | Positionsspiel | +0,12 ± 0,08 | 1,38 : 1,26 | 39/28/33 % | 75 % (73 %) | 25 % | 13 % |
+ | Langer Ball | −0,11 ± 0,08 | 1,26 : 1,36 | 34/28/38 % | 72 % (70 %) | 26 % | 10 % |
+-| Gegenpressing | −0,20 ± 0,09 | 1,38 : 1,59 | 36/24/40 % | 62 % (72 %) | 20 % | 17 % |
++| Gegenpressing, erste Fassung | −0,20 ± 0,09 | 1,38 : 1,59 | 36/24/40 % | 62 % (72 %) | 20 % | 17 % |
++| **Gegenpressing, übernommen** | +0,04 ± 0,09 | 1,48 : 1,44 | 35/26/39 % | 67 % (71 %) | 21 % | 17 % |
+ 
+ | Tordifferenz gegen (± 0,26) | Ausgewogen | Offensiv | Konter | Flügelspiel | Kurzpass | Pressing | Mauern |
+ |---|---|---|---|---|---|---|---|
+ | Positionsspiel | −0,13 | +0,42 | +0,40 | +0,18 | +0,03 | −0,33 | +0,28 |
+ | Langer Ball | +0,08 | −0,38 | +0,22 | −0,17 | −0,48 | −0,12 | +0,10 |
+-| Gegenpressing | −0,38 | −0,07 | 0,00 | +0,05 | −0,27 | −0,58 | −0,18 |
++| Gegenpressing, übernommen | −0,10 | −0,15 | −0,02 | +0,22 | +0,10 | +0,37 | −0,15 |
+ 
+ - Positionsspiel und Langer Ball sind ausgeglichen (Ziel: höchstens etwa ±0,2). Keine der drei ist ein Dauersieger.
+-- Gegenpressing liegt an der unteren Grenze: Es schießt etwas mehr als der Gegner, bekommt aber mehr Tore und endet mit deutlich weniger Kraft.
+-  Vier Fassungen mit mehr Absicherung und weniger Kraftverlust: werden gemessen.
++- Gegenpressing lag in der ersten Fassung an der unteren Grenze: mehr Gegentore und deutlich weniger Kraft am Ende. Vier Fassungen gemessen (je 140 Spiele, gleiche
++  Paarungen, erste Fassung dort −0,35): vier statt drei Mann hinter dem Ball −0,16, weniger Kraftverlust −0,36, beides zusammen +0,06, dazu tiefer stehen −0,04. Die
++  zwei besten mit neuen Startwerten nachgespielt (je 280 Spiele): beides zusammen +0,03 ± 0,11, dazu tiefer −0,12 ± 0,10 (erste Fassung dort −0,13). Übernommen: beides
++  zusammen (`hunt` n 3, behind 4; `tire` 1,05).
+ - Die einzelnen Paarungen sind mit je 60 Spielen nur ein Hinweis.
+diff --git a/src/sim/newstyles.js b/src/sim/newstyles.js
+index 8495075..06574f5 100644
+--- a/src/sim/newstyles.js
++++ b/src/sim/newstyles.js
+@@ -14,7 +14,7 @@ import { attackDir, clampToPitch } from './players.js';
+ import { phaseOf } from './phases.js';
+ 
+ export const NEW_STYLES = { on: false, minFormat: 11, like: { gegenpressing: 'pressing', zielspieler: 'ausgewogen', positionsspiel: 'kurzpass' },
+-  hunt: { n: 4, time: 5, reach: 26, behind: 3, near: 22, gap: 1.2 },
++  hunt: { n: 3, time: 5, reach: 26, behind: 4, near: 22, gap: 1.2 },
+   target: { n: 3, ring: 7, ahead: 8 },
+   lanes: { z: [-0.82, -0.4, 0, 0.4, 0.82], from: -0.25, keep: 0.4 } };
+ 
+diff --git a/src/sim/tactics.js b/src/sim/tactics.js
+index 11b70ad..a58f567 100644
+--- a/src/sim/tactics.js
++++ b/src/sim/tactics.js
+@@ -97,7 +97,7 @@ export const STYLES = {
+   gegenpressing: {
+     label: tr('Gegenpressing', 'Counter-press'),
+     desc: tr('Ball verloren? Fünf Sekunden lang sofort zu mehreren drauf, danach zurück in die Ordnung. Kostet Puste.', 'Lost it? Swarm the ball for five seconds, then drop back into shape. Costs stamina.'),
+-    line: 0.05, compact: 0.8, width: 1, push: 0.27, fwdHold: 0.03, forward: 0.07, shortPass: 0.03, passRate: 1.05, cross: 0.5, press: false, long: 0.12, tire: 1.12, shoot: 0,
++    line: 0.05, compact: 0.8, width: 1, push: 0.27, fwdHold: 0.03, forward: 0.07, shortPass: 0.03, passRate: 1.05, cross: 0.5, press: false, long: 0.12, tire: 1.05, shoot: 0,
+   },
+   zielspieler: {
+     label: tr('Langer Ball', 'Long ball'),
+-- 
+2.43.0
+
