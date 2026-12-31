@@ -78,6 +78,9 @@ export const ORDER_EFFECT = {
   'tempo:schnell': { shots: 1 },
   'risk:sicher': { against: -1, oppShots: -1, poss: 1 },
   'risk:aggressiv': { shots: 1, poss: -1, tire: 1 },
+  'corner:near': {},
+  'corner:far': {},
+  'corner:short': {},
 };
 const EFFECT_LABELS = { goals: tr('Tore', 'Goals'), against: tr('Gegentore', 'Goals against'), shots: tr('Schüsse', 'Shots'), oppShots: tr('Schüsse Gegner', 'Shots against'), poss: tr('Ballbesitz', 'Possession'), tire: tr('Kraftverbrauch', 'Energy use') };
 const EFFECT_GOOD = { goals: 1, against: -1, shots: 1, oppShots: -1, poss: 1, tire: -1 };

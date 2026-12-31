@@ -16,4 +16,23 @@ Ein erster Versuch mit der vorhandenen Schicht `READ_OPP` (Doku 24) taugte nicht
 
 ## 2. Messung
 
-(steht noch aus)
+KI gegen KI, je Platz 200 Spielpaare mit demselben Startwert, einmal mit und einmal ohne die Vorgabe für eine Mannschaft (2026-12-31).
+Tordifferenz mit Standardfehler.
+
+| Vorgabe | Großfeld | Rasenplatz (7) | Sportplatz (9) |
+|---|---|---|---|
+| Ecke erster Pfosten | +0,07 ± 0,10 | +0,15 ± 0,12 | +0,07 ± 0,12 |
+| Ecke langer Pfosten | +0,03 ± 0,11 | −0,03 ± 0,09 | −0,05 ± 0,11 |
+| Ecke kurz | 0,00 ± 0,11 | +0,01 ± 0,15 | +0,10 ± 0,14 |
+| Feste Schützen (der Beste) | −0,04 ± 0,10 | −0,07 ± 0,13 | −0,01 ± 0,12 |
+
+**Ecken:** Auf das Ergebnis wirkt keine Vorgabe messbar, die Verteilung der Tore bleibt gleich. Was nach der Ecke passiert, ändert sich:
+Kurz gespielt führt häufiger zum Schuss (Großfeld 12 → 16 %, Rasenplatz 34 → 44 %, Sportplatz 23 → 35 %) und auf den kleineren Plätzen häufiger zum Tor
+(7,4 → 12,4 % und 6,2 → 10,3 % der Ecken). Auf den langen Pfosten kommt seltener ein Schuss zustande (Rasenplatz 34 → 22 %, Sportplatz 23 → 18 %).
+
+**Schützen:** Ohne Wahl nimmt die Mannschaft den Besten schon selbst; wer denselben wählt, ändert nichts. Der Regler wirkt nur, wenn der Trainer
+jemand anderen will (Lauf, Torjägerkanone, Ersatz schonen).
+
+### Ihren Besten zustellen
+
+(wird noch gemessen)
