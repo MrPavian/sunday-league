@@ -1,0 +1,181 @@
+From f0f87701b082f65059232b66dddeefb2873a3f25 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:29:06 +0000
+Subject: [PATCH 127/130] =?UTF-8?q?Liveticker:=20Wechsel=20z=C3=A4hlen=20i?=
+ =?UTF-8?q?n=20den=20Profiligen=20als=20Wechselgelegenheit,=20mehrere=20in?=
+ =?UTF-8?q?=20einer=20Minute=20als=20eine?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ docs/FERTIGSTELLUNG.md |  2 +-
+ src/sim/squad.js       | 10 +++++++++-
+ src/sim/subtalk.js     |  4 ++--
+ src/sim/touchline.js   | 10 +++++-----
+ tests/subtalk.test.js  | 30 ++++++++++++++++++++++++++++--
+ 5 files changed, 45 insertions(+), 11 deletions(-)
+
+diff --git a/docs/FERTIGSTELLUNG.md b/docs/FERTIGSTELLUNG.md
+index 4838bb9..3365956 100644
+--- a/docs/FERTIGSTELLUNG.md
++++ b/docs/FERTIGSTELLUNG.md
+@@ -22,7 +22,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+ | 8 | Neun Ersatzspieler in der 1. und 2. Liga | S |
+ | 9 | Nationalteam und Europapokal: kleine Reste | S |
+ | 10 | Geräusch, wenn der Ball in den Fangzaun fliegt | S |
+-| 11 | Wechsel im Liveticker zählen die Wechselfenster noch nicht mit | S |
++| 11 | ✅ Wechsel im Liveticker zählen die Wechselfenster mit (2026-12-31) | S |
+ 
+ ## 3. Fällt weg (Vorschlag)
+ 
+diff --git a/src/sim/squad.js b/src/sim/squad.js
+index a170121..768df69 100644
+--- a/src/sim/squad.js
++++ b/src/sim/squad.js
+@@ -141,7 +141,9 @@ export const subsLeft = (m, team) => rule(m).limit - (m.subsUsed?.[team] ?? 0);
+ // Wechselgelegenheiten: In der Halbzeit zählt es nicht (Regel 3).
+ export const windowsLeft = (m, team) => (rule(m).windows ?? Infinity) - (m.subWindows?.[team] ?? 0);
+ const atHalftime = (m) => m.phase === 'halftime';
+-export const canSubNow = (m, team) => subsLeft(m, team) > 0 && (atHalftime(m) || windowsLeft(m, team) > 0);
++// Kostet ein Wechsel jetzt keine Gelegenheit? In der Halbzeit nie, im Liveticker auch nicht in derselben Spielminute wie der letzte (subNow).
++export const windowFree = (m, team) => atHalftime(m) || m.time - (m.subWindowAt?.[team] ?? -Infinity) < m.duration / 90;
++export const canSubNow = (m, team) => subsLeft(m, team) > 0 && (windowFree(m, team) || windowsLeft(m, team) > 0);
+ // Geplante Wechsel (mehrere auf einmal, eine Unterbrechung): Liste von { outId, inId }; alte Spielstände hatten ein Paar.
+ export const plannedSubs = (m, team) => {
+   const p = m.subPlan?.[team];
+@@ -244,6 +246,12 @@ function processTeam(m, team) {
+   }
+ }
+ 
++// Wechsel sofort, ohne Unterbrechung (Liveticker, touchline.js): Er zählt trotzdem als Gelegenheit, mehrere in einer Spielminute als eine.
++export function subNow(m, out, incoming, opts) {
++  if (!windowFree(m, out.team) && Number.isFinite(rule(m).windows ?? Infinity)) ((m.subWindows ??= [0, 0])[out.team]++, ((m.subWindowAt ??= [-Infinity, -Infinity])[out.team] = m.time));
++  substitute(m, out, incoming, opts);
++}
++
+ export function substitute(m, out, incoming, { forced = false } = {}) {
+   const idx = m.players.indexOf(out);
+   const bench = m.bench[out.team];
+diff --git a/src/sim/subtalk.js b/src/sim/subtalk.js
+index 0374cb3..3a903d1 100644
+--- a/src/sim/subtalk.js
++++ b/src/sim/subtalk.js
+@@ -3,7 +3,7 @@
+ // Vorschlag kommt, der nicht geht.
+ import { tr } from '../core/i18n.js';
+ import { benchAdvice, outAdvice } from './subadvice.js';
+-import { canSubNow, plannedSubs, subsLeft, usableBench, windowsLeft } from './squad.js';
++import { canSubNow, plannedSubs, subsLeft, usableBench, windowFree, windowsLeft } from './squad.js';
+ 
+ const surname = (p) => p?.name.split(' ').slice(-1)[0] ?? '';
+ 
+@@ -40,7 +40,7 @@ function contextLine(m, team, f) {
+ export function ruleLine(m, team) {
+   const left = subsLeft(m, team);
+   if (!Number.isFinite(left)) return tr('Wechsel frei – raus ist raus.', 'Rolling subs – once off, stays off.');
+-  const win = windowsLeft(m, team);
++  const win = windowsLeft(m, team) + (windowFree(m, team) ? 1 : 0); // dieser Wechsel kostet eine Gelegenheit oder keine
+   const after = left - 1;
+   const w = Number.isFinite(win) ? tr(` und ${Math.max(0, win - 1)} Gelegenheit${win - 1 === 1 ? '' : 'en'}`, ` and ${Math.max(0, win - 1)} window${win - 1 === 1 ? '' : 's'}`) : '';
+   return after > 0 ? tr(`Danach noch ${after} Wechsel${w} – raus ist raus.`, `${after} change${after === 1 ? '' : 's'}${w} left after this – once off, stays off.`) : tr('Das wäre unser letzter Wechsel.', 'That would be our last change.');
+diff --git a/src/sim/touchline.js b/src/sim/touchline.js
+index 872c918..6411103 100644
+--- a/src/sim/touchline.js
++++ b/src/sim/touchline.js
+@@ -4,7 +4,7 @@
+ import { tr } from '../core/i18n.js';
+ import { matchMinutes, minute90 } from './minute.js';
+ import { enableManager, MENTALITIES, setMentality, shout } from './coach.js';
+-import { canSubNow, hurtPool, substitute, usableBench } from './squad.js';
++import { canSubNow, hurtPool, subNow, usableBench } from './squad.js';
+ import { bestForRole } from './position.js';
+ import { applySimple } from './commands.js';
+ import { ruleLine } from './subtalk.js';
+@@ -172,7 +172,7 @@ function yellowDecision(tl, p) {
+   const opts = [{ label: tr('Weiterspielen wie bisher', 'Carry on as before'), line: tr(`${surname(p)} winkt ab. Er weiß, was er tut – hoffentlich.`, `${surname(p)} waves it off. He knows what he is doing – hopefully.`) }];
+   opts.push({ label: tr('Drinlassen, aber vorsichtig', 'Keep him on, but careful'), line: tr(`Der Trainer zu ${surname(p)}: „Keine Grätsche mehr!“`, `The manager to ${surname(p)}: "No more slide tackles!"`), apply: () => (p.cautious = true) });
+   const inP = canSubNow(m, team) ? benchAdvice(m, team, p)[0]?.player ?? usableBench(m, team)[0] : null;
+-  if (inP) opts.push({ label: tr(`Runter nehmen – ${surname(inP)} kommt`, `Take him off – ${surname(inP)} comes on`), line: tr(`${surname(p)} muss runter, bevor Gelb-Rot kommt. ${surname(inP)} ist drin.`, `${surname(p)} comes off before a second yellow. ${surname(inP)} is on.`), apply: (mm) => mm.players.includes(p) && usableBench(mm, team).includes(inP) && canSubNow(mm, team) && substitute(mm, p, inP) });
++  if (inP) opts.push({ label: tr(`Runter nehmen – ${surname(inP)} kommt`, `Take him off – ${surname(inP)} comes on`), line: tr(`${surname(p)} muss runter, bevor Gelb-Rot kommt. ${surname(inP)} ist drin.`, `${surname(p)} comes off before a second yellow. ${surname(inP)} is on.`), apply: (mm) => mm.players.includes(p) && usableBench(mm, team).includes(inP) && canSubNow(mm, team) && subNow(mm, p, inP) });
+   return {
+     id: `yellow:${p.id}`,
+     question: vary(tl, 'gelb', [tr(`Gelb für ${surname(p)}. Gelb-Rot droht – was machst du?`, `Yellow for ${surname(p)}. A second yellow is looming – what do you do?`), tr(`${surname(p)} ist verwarnt. Noch ein Foul, und wir sind einer weniger.`, `${surname(p)} is on a booking. One more foul and we are a man down.`)]),
+@@ -196,7 +196,7 @@ function hurtDecision(tl, p) {
+     options: list.map((a, i) => ({
+       label: `${a.player.name}${i === 0 ? tr(' (Tipp)', ' (tip)') : ''} · ${pct(a.player)}${a.reasons.length ? ` · ${a.reasons.join(', ')}` : ''}`,
+       line: tr(`${surname(p)} humpelt vom Platz, ${a.player.name} kommt für ihn.`, `${surname(p)} limps off, ${a.player.name} replaces him.`),
+-      apply: (mm) => substitute(mm, p, a.player, { forced: true }),
++      apply: (mm) => subNow(mm, p, a.player, { forced: true }),
+     })),
+   };
+ }
+@@ -322,7 +322,7 @@ function subDecision(tl) {
+         label: b === best?.player ? tr(`${b.name} bringen (Tipp)`, `Bring on ${b.name} (tip)`) : tr(`${b.name} bringen`, `Bring on ${b.name}`),
+         line: tr(`Wechsel: ${b.name} kommt für ${surname(tired)}.`, `Substitution: ${b.name} replaces ${surname(tired)}.`),
+         apply: (mm) => {
+-          if (mm.players.includes(tired) && usableBench(mm, team).includes(b) && canSubNow(mm, team)) substitute(mm, tired, b);
++          if (mm.players.includes(tired) && usableBench(mm, team).includes(b) && canSubNow(mm, team)) subNow(mm, tired, b);
+         },
+       })),
+     ],
+@@ -368,7 +368,7 @@ function manualInDecision(tl, out) {
+         label: `${a.player.name}${i === 0 ? tr(' (Tipp)', ' (tip)') : ''} · ${pct(a.player)}${a.reasons.length ? ` · ${a.reasons.join(', ')}` : ''}`,
+         line: tr(`Wechsel: ${a.player.name} kommt für ${surname(out)}.`, `Substitution: ${a.player.name} replaces ${surname(out)}.`),
+         apply: (mm) => {
+-          if (mm.players.includes(out) && usableBench(mm, team).includes(a.player) && canSubNow(mm, team)) substitute(mm, out, a.player);
++          if (mm.players.includes(out) && usableBench(mm, team).includes(a.player) && canSubNow(mm, team)) subNow(mm, out, a.player);
+         },
+       })),
+       { label: tr('Zurück', 'Back'), line: null, apply: () => manualSubDecision(tl) },
+diff --git a/tests/subtalk.test.js b/tests/subtalk.test.js
+index efbf5e0..eedcd43 100644
+--- a/tests/subtalk.test.js
++++ b/tests/subtalk.test.js
+@@ -4,8 +4,8 @@ import { createMatch, matchDuration, stepMatch } from '../src/sim/match.js';
+ import { PITCHES } from '../src/sim/pitch.js';
+ import { enableManager } from '../src/sim/coach.js';
+ import { answerCard } from '../src/sim/coachfeed.js';
+-import { canSubNow, usableBench } from '../src/sim/squad.js';
+-import { subProposal } from '../src/sim/subtalk.js';
++import { canSubNow, PRO_SUBS, usableBench, windowsLeft } from '../src/sim/squad.js';
++import { ruleLine, subProposal } from '../src/sim/subtalk.js';
+ import { answer, checkDecision, createTouchline, manualSubDecision } from '../src/sim/touchline.js';
+ 
+ const DT = 1 / 60;
+@@ -121,4 +121,30 @@ describe('Wechsel als Gespräch', () => {
+     expect(m.players.map((p) => p.id).join()).not.toBe(before);
+     expect(m.subsUsed[0]).toBe(1);
+   });
++
++  it('Liveticker in den Profiligen: zwei Wechsel in einer Minute sind eine Gelegenheit, nach der dritten ist Schluss', () => {
++    const m = createMatch({ seed: 6, pitch: PITCHES.grossfeld, human: false, aiCoach: false });
++    m.subRule = PRO_SUBS;
++    const tl = createTouchline(m, 0);
++    while (m.phase !== 'play') stepMatch(m, undefined, DT);
++    m.bench[0].forEach((b) => (b.late = false));
++    const sub = () => (manualSubDecision(tl), answer(tl, 0), answer(tl, 0));
++    const minute = m.duration / 90;
++    expect(ruleLine(m, 0)).toContain('4 Wechsel und 2 Gelegenheiten');
++    sub();
++    expect(ruleLine(m, 0)).toContain('3 Wechsel und 2 Gelegenheiten'); // noch dieselbe Minute
++    sub();
++    expect([m.subsUsed[0], windowsLeft(m, 0)]).toEqual([2, 2]);
++    for (const left of [1, 0]) {
++      m.time += minute * 2;
++      sub();
++      expect(windowsLeft(m, 0)).toBe(left);
++    }
++    m.time += minute * 2;
++    expect([m.subsUsed[0], canSubNow(m, 0), manualSubDecision(tl)]).toEqual([4, false, null]);
++    m.phase = 'halftime';
++    expect(canSubNow(m, 0)).toBe(true);
++    sub();
++    expect([m.subsUsed[0], windowsLeft(m, 0)]).toEqual([5, 0]);
++  });
+ });
+-- 
+2.43.0
+

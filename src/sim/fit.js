@@ -28,6 +28,9 @@ export function styleFit(style, pitch) {
     if (c.wet || c.bumpy) add(-1, tr('Kurzpass auf holprigem oder nassem Boden – der Ball verspringt', 'Short passing on a bumpy or wet surface – the ball bobbles'));
     if (c.small) add(1, tr('Auf engem Raum läuft das Kurzpassspiel', 'Short passing thrives in tight spaces'));
   }
+  if (style === 'positionsspiel' && (c.wet || c.bumpy)) add(-1, tr('Positionsspiel auf holprigem oder nassem Boden – der Ball verspringt', 'Positional play on a bumpy or wet surface – the ball bobbles'));
+  if (style === 'zielspieler' && (c.wet || c.bumpy)) add(1, tr('Auf schwerem Boden ist der hohe Ball sicherer als der flache', 'On heavy ground the high ball is safer than the low one'));
+  if (style === 'gegenpressing' && c.hot) add(-1, tr('Gegenpressing bei Hitze – die Luft ist nach einer Halbzeit raus', 'Counter-pressing in the heat – out of breath after one half'));
   if (style === 'mauern' || style === 'konter') {
     if (c.wet || c.bumpy) add(1, tr('Auf schwerem Boden zahlt sich Kompaktheit aus', 'Compactness pays off on heavy ground'));
     if (c.big && style === 'konter') add(1, tr('Viel Platz im Rücken des Gegners – ideal zum Kontern', 'Lots of space behind them – perfect for the counter'));
@@ -43,7 +46,8 @@ export function styleFit(style, pitch) {
 }
 
 // Welche Berufsboni passen zu welchem Stil (nach den Werten, die der Beruf hebt)?
-const STYLE_ATTRS = { pressing: ['stamina', 'tackling'], konter: ['pace', 'stamina'], fluegel: ['pace', 'heading'], kurzpass: ['passing', 'technique'], mauern: ['tackling', 'keeping'], offensiv: ['shooting', 'pace'], ausgewogen: [] };
+const STYLE_ATTRS = { pressing: ['stamina', 'tackling'], konter: ['pace', 'stamina'], fluegel: ['pace', 'heading'], kurzpass: ['passing', 'technique'], mauern: ['tackling', 'keeping'], offensiv: ['shooting', 'pace'], ausgewogen: [],
+  gegenpressing: ['stamina', 'pace'], zielspieler: ['heading', 'strength'], positionsspiel: ['passing', 'technique'] };
 export function jobFits(style, profession) {
   const perk = jobPerk(profession);
   const attrs = STYLE_ATTRS[style] ?? [];

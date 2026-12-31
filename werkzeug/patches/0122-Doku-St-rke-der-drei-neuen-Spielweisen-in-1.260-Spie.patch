@@ -1,0 +1,63 @@
+From 3e95c2471272bffe70f06a4ac53c40b3170736c1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:14:19 +0000
+Subject: [PATCH 122/130] =?UTF-8?q?Doku:=20St=C3=A4rke=20der=20drei=20neue?=
+ =?UTF-8?q?n=20Spielweisen=20in=201.260=20Spielen=20gemessen,=20ROADMAP=20?=
+ =?UTF-8?q?63=20erg=C3=A4nzt=20[skip=20ci]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                              |  5 +++++
+ docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md | 19 ++++++++++++++++++-
+ 2 files changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index d417696..b96a9d7 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1056,6 +1056,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     ganz am Ende, quer nach gut sechs Bildschirmen), Tastenziffern an den Zurufen am Handy weg, Überschriften quer enger. Die
+     Browserprüfung aller Bereiche misst jetzt auch aufgeklappte Teile. Bewusst so gelassen: Kasse & Anlage (quer 4,2, schon fast nur
+     Klappteile), Training & Teams (3,9, Aufbau vom Nutzer so gewünscht), Tabelle (2,7, Zeilenhöhe für den Daumen).
++    🟡 **Drei neue Spielweisen, 2026-12-31 gebaut, ausgeschaltet** (nur Großfeld, `src/sim/newstyles.js` `NEW_STYLES`,
++    `tests/neuespielweisen.test.js`, `docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md`): Gegenpressing (3,6 statt 0,6 Mann jagen den Ball nach dem
++    Verlust), Langer Ball (14 statt 7 lange Bälle, 75 % auf den Zielspieler), Positionsspiel (alle fünf Bahnen besetzt in 41 statt 16 % der
++    Momente). Gegen die sieben alten in je 420 Spielen +0,12 (Positionsspiel), −0,11 (Langer Ball), −0,20 (Gegenpressing) Tore je Spiel.
++    KI-Trainer nutzen sie nicht. Entscheid offen.
+ 64. **Höhepunkte in 3D** (L, Nutzerwunsch 2026-12-22; Reihenfolge vom Nutzer: direkt nach der Fußstellung, Audit 4b): wählbar, was in 3D gezeigt wird – nur Tore, Höhepunkte
+     (Tore, große Chancen, Elfmeter), alles Wichtige (dazu Fouls, Karten, alle Schüsse) oder das ganze Spiel. Der Schlüsselszenen-Modus
+     (Punkt 32) erkennt Szenen erst, während sie passieren, und kann deshalb nur vorspulen. Weg: Die Simulation rechnet ungesehen
+diff --git a/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md b/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
+index 80813eb..2b3f526 100644
+--- a/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
++++ b/docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md
+@@ -38,4 +38,21 @@ In der ersten Fassung zog das Freilaufen die Spieler wieder aus ihrer Bahn. Jetz
+ **Gegenpressing** (6 Spiele): 3 s nach dem Ballverlust sind 3,6 Mann auf den Ball oder in die Passwege geschickt, bei Ausgewogen 0,6. Im Umkreis von
+ 8 m um den Ball stehen 2,2 statt 1,5 eigene Feldspieler.
+ 
+-**Stärke gegen die sieben alten Spielweisen:** läuft (420 Spiele je neue Spielweise).
++**Stärke gegen die sieben alten Spielweisen** (Großfeld, gleich starke Kader, Seiten getauscht, je 420 Spiele, 60 je Paarung):
++
++| | Tordifferenz | Tore | Sieg/Remis/Niederlage | Kraft am Ende (Gegner) | 0–1 Tor | 5+ Tore |
++|---|---|---|---|---|---|---|
++| Positionsspiel | +0,12 ± 0,08 | 1,38 : 1,26 | 39/28/33 % | 75 % (73 %) | 25 % | 13 % |
++| Langer Ball | −0,11 ± 0,08 | 1,26 : 1,36 | 34/28/38 % | 72 % (70 %) | 26 % | 10 % |
++| Gegenpressing | −0,20 ± 0,09 | 1,38 : 1,59 | 36/24/40 % | 62 % (72 %) | 20 % | 17 % |
++
++| Tordifferenz gegen (± 0,26) | Ausgewogen | Offensiv | Konter | Flügelspiel | Kurzpass | Pressing | Mauern |
++|---|---|---|---|---|---|---|---|
++| Positionsspiel | −0,13 | +0,42 | +0,40 | +0,18 | +0,03 | −0,33 | +0,28 |
++| Langer Ball | +0,08 | −0,38 | +0,22 | −0,17 | −0,48 | −0,12 | +0,10 |
++| Gegenpressing | −0,38 | −0,07 | 0,00 | +0,05 | −0,27 | −0,58 | −0,18 |
++
++- Positionsspiel und Langer Ball sind ausgeglichen (Ziel: höchstens etwa ±0,2). Keine der drei ist ein Dauersieger.
++- Gegenpressing liegt an der unteren Grenze: Es schießt etwas mehr als der Gegner, bekommt aber mehr Tore und endet mit deutlich weniger Kraft.
++  Vier Fassungen mit mehr Absicherung und weniger Kraftverlust: werden gemessen.
++- Die einzelnen Paarungen sind mit je 60 Spielen nur ein Hinweis.
+-- 
+2.43.0
+

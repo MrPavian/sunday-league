@@ -1,0 +1,43 @@
+# Wann ist Sunday League fertig? (ROADMAP 69)
+
+Entwurf vom 2026-12-31. Drei Listen mit einem Vorschlag je Zeile. Der Nutzer entscheidet Punkt für Punkt, ganz am Ende, wenn alles andere
+durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+
+## 1. Muss noch rein
+
+| Nr. | Was | Warum |
+|---|---|---|
+| 1 | Entscheid zu den Punkten 63 (neue Spielweisen), 66, 67, 68 und 75 | gebaut, ausgeschaltet |
+| 2 | Entscheid zu den Lebenswegen (Punkt 79) | gebaut, ausgeschaltet, Texte warten auf Freigabe |
+| 3 | Test auf einem echten Android-Gerät (Punkt 15), dabei Akku und Wärme (Rest von 72) | kann nur der Nutzer, hier gibt es kein Gerät |
+| 4 | Fester Schlüssel für die App | ohne ihn muss man vor jedem Update deinstallieren und verliert die Karriere auf dem Gerät |
+
+## 2. Wird poliert
+
+| Nr. | Was | Umfang |
+|---|---|---|
+| 5 | Bewegungen, Rest von 74: hohe Bälle, Mitnahme mit der Sohle, Hacke, Flugkopfball, Grätsche von vorn und hinten, Rollen | M |
+| 6 | Oberschenkel-Annahme im Lauf: Der Standfuß rutscht noch (34 cm) | S |
+| 7 | Plätze, Rest von 73: Kunstrasen mit belegten Ballwerten, Platzname in der Vorschau, Platz des eigenen Vereins wählbar | S |
+| 8 | Neun Ersatzspieler in der 1. und 2. Liga | S |
+| 9 | Nationalteam und Europapokal: kleine Reste | S |
+| 10 | Geräusch, wenn der Ball in den Fangzaun fliegt | S |
+| 11 | Wechsel im Liveticker zählen die Wechselfenster noch nicht mit | S |
+
+## 3. Fällt weg (Vorschlag)
+
+| Nr. | Was | Warum |
+|---|---|---|
+| 12 | 43 ausgeschaltete Versuche am Spielverhalten (Liste unten) | gemessen, ohne Nutzen oder mit Nachteil; sie machen den Code nur länger |
+| 13 | Dialekt, Herkunft und Vereinsnamen je Region | viel Text, wenig Wirkung aufs Spiel |
+| 14 | Auto in 3D | kommt in keiner Spielszene vor |
+| 15 | Vereinsgelände als eigener 3D-Ort | groß (L), das Vereinsheim erfüllt den Zweck |
+
+**Zu Nr. 12, die 43 Schalter.** Beim Löschen ändert sich am Spiel nichts, es bleibt bitgleich. Die Berichte in `docs/` bleiben als Beleg.
+
+- Angriff: `ATTACK_SET`, `BIG_CROSS`, `BOX_ATTACK`, `CARRY_WAIT`, `CATCH_UP`, `CROSS_DUEL`, `CROSS_WAIT`, `FREE_MAN`, `HEAD_REACH`, `HOLD_WAIT`,
+  `MID_RUN`, `PUSH_UP`, `QUICK_PLAY`, `SHOT_RANGE`, `SPACE`, `SPRINT`, `TRICK_SENSE`, `WING_PLAY`, `WING_TEAM`
+- Abwehr: `BLOCK`, `BLOCK_UP`, `DEEP`, `DEF_REACT`, `INTENT`, `LINE_DROP`, `MARK_LOOSE`, `PRESS_BASE`, `PRESS_COUNT`, `PRESS_RESIST`, `READ_OPP`,
+  `TRANSITION`, `ZONE_SHIFT`
+- Kopf und Kraft: `COMEBACK`, `FATIGUE_DEF`, `KEEPER_STEP`, `LEAD`, `MFAT`, `MIND`, `PERCEPTION`, `STAMINA_CURVE`, `TIRED`
+- Karriere: `DEV_SPREAD`, `TALENT_SHARES`

@@ -1,0 +1,215 @@
+From 17c2a4acc833604fd78f0df9c96df72fc421c55c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:43:35 +0000
+Subject: [PATCH 129/130] =?UTF-8?q?Ballf=C3=BChren:=20Ball=20l=C3=A4uft=20?=
+ =?UTF-8?q?neben=20den=20Beinen=20statt=20durch=20sie=20hindurch=20(ROADMA?=
+ =?UTF-8?q?P=2074=20d,=20Schalter=20aus)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                  |  8 ++++++--
+ src/render/BallView.js      |  1 +
+ src/render/MatchView.js     | 10 ++++++++--
+ src/render/player/lead.js   | 31 +++++++++++++++++++++++++++++++
+ src/render/player/motion.js |  2 +-
+ tests/ballfuehren.test.js   | 36 +++++++++++++++++++++++++++++++++++-
+ 6 files changed, 82 insertions(+), 6 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 94ea71d..782800c 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1191,12 +1191,16 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        holt seine Bahn in 0,25 s ein. Der Schuss klingt 0,09 s später: Mehr als 45 ms zu früher Ton fällt auf ([ITU-R BT.1359-1](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf)).
+        Zeiten, Weiten und Winkel: Spielwerte. Gemessen am gezeichneten Ball (Radius 20 cm; 52 flache Direktpässe, Rasenplatz / Großfeld): Fuß höchstens 5 cm am Ball 73 → 100 % / 53 → 97 %; der Schuh steckt dabei meist 6 bis 10 cm im Ball, weil die Beine mit dem echten Radius (11 cm) rechnen;
+        größter Gelenksprung je Bild (Mitte) 59 → 40° / 67 → 41°. Beim nächsten Ballkontakt sitzt der Ball in 9 von 10 Fällen wie bisher, außer ein
+-       Gegner geht sofort dazwischen. Offen: hohe Bälle über 0,7 m, Annahme mit der Sohle, Mitnahme, Hacke, Flugkopfball.
++       Gegner geht sofort dazwischen. Offen: Annahme mit der Sohle, Mitnahme.
+        **Ballführen** 2026-12-28 **eingeschaltet** (Nutzer-OK „Ja“, Schalter `MOTION.lead`, `render/player/lead.js`; nur Darstellung, Spiel bitgleich): der häufigste Ballkontakt,
+        470 bis 790 Berührungen je Spiel (gezählt). Bisher lief der Spieler neben dem Ball her, jetzt geht das Bein, das gerade nach vorn schwingt, zur
+        Berührung mit der Spitze an den Ball; auf dem ruhenden Ball steht die Sohle. Zeiten, Weiten, Winkel: Spielwerte. Gemessen am gezeichneten Ball
+        (Großfeld 126 / Rasenplatz 96 Berührungen): Fuß höchstens 5 cm am Ball 76 → 93 % / 72 → 82 %; größte Gelenkdrehung je Bild (95 %) 20 → 25°.
+-       Offen: Liegt der Ball neben oder unter dem Körper, laufen die Beine weiter hindurch (rund 30 % der Berührungen stecken über 8 cm im Ball, wie bisher).
++       **Platz für die Beine** 2026-12-31 gebaut, **aus** (Schalter `MOTION.room`, `lead.js` ROOM; nur Darstellung, Entscheid offen): Nach einer Drehung liegt der Ball
++       hinter dem Spieler und rollt in der Simulation unter ihm durch. Gezeigt wird er neben den Beinen, von vorn kommend vor den Füßen. Bilder beim Führen, in denen ein
++       Bein über 8 cm im Ball steckt (Großfeld und Rasenplatz, je zwei Spielverläufe): 18 bis 21 → 7 bis 9 %, über 14 cm 9 bis 10 → 2 bis 4 %. Der Fuß trifft
++       den Ball so oft wie vorher (93 / 95 %). Der gezeigte Ball liegt dafür in 5 % der Bilder 24 bis 39 cm oder mehr neben dem echten. Werkzeuge: Arbeitsstand `balldurch.mjs`, `raumstreifen.mjs`.
++       Hohe Bälle über 0,7 m gezählt (2026-12-31, `hochball.mjs`, vier Spiele): 7 von 493 Abspielen und Schüssen – lohnt keine eigene Bewegung.
+        Flugkopfball weggelassen (2026-12-29 gezählt, Arbeitsstand `kopfhoehe.mjs`): Von 24 Kopfbällen (Großfeld und Rasenplatz) war keiner tiefer als 1,2 m, er käme
+        nur mit einer Änderung der Simulation vor. Die Hacke hat ihre Bewegung schon (`poses.js` heelPose).
+     e. **Zweikampf:** Schulter an Schulter mit Gegendruck, Arm ausfahren, Stolpern mit Abfangschritten, Tackling von vorn und hinten,
+diff --git a/src/render/BallView.js b/src/render/BallView.js
+index 24aa261..02c2a65 100644
+--- a/src/render/BallView.js
++++ b/src/render/BallView.js
+@@ -220,6 +220,7 @@ export class BallView {
+     let bx = b.pos.x + o.x * w;
+     let bz = b.pos.z + o.z * w;
+     let by = b.pos.y + o.y * w;
++    if (this.aside) this.at ? (this.aside.x = this.aside.z = 0) : ((bx += this.aside.x), (bz += this.aside.z)); // Platz für die Beine (player/lead.js)
+     const c = this.carry;
+     this.carryW += ((c.on ? 1 : 0) - this.carryW) * Math.min(1, dt * (c.on ? 40 : 14));
+     if (this.carryW > 0.002) {
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index 45d360c..31fd647 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -17,7 +17,7 @@ import { startStrike, stepStrike } from './player/strike.js';
+ import { browHeight, newHeader, planHeader } from './player/header.js';
+ import { MOTION } from './player/motion.js';
+ import { dropBall, kickAnimAt, kickPrepAt, KICKS, planRelease } from './player/release.js';
+-import { newLead, stepLead } from './player/lead.js';
++import { LEAD, newLead, newRoom, stepLead, stepRoom } from './player/lead.js';
+ import { ALERT, SPLIT_T, splitStep } from './player/keeper.js';
+ import { newSave, planSave } from './player/save.js';
+ import { DRIVE } from './player/drive.js';
+@@ -269,6 +269,8 @@ export class MatchView {
+     // Ball 2.0: Modell, Drehung, Schatten, Akzente (BallView.js).
+     this.ballView = new BallView(this.root, scene, this.effects);
+     this.ball = this.ballView.mesh;
++    this.room = newRoom();
++    this.roomFor = null; // wer den Ball gerade führt (player/lead.js)
+     this.spacing = new Spacing();
+     this.ballBlob = (x, z, size, density) => this.blob(null, x, z, size, density);
+ 
+@@ -915,8 +917,10 @@ export class MatchView {
+   leading(p, m, match, angle, dt) {
+     const b = match.ball, c = Math.cos(angle), n = Math.sin(angle), x = b.pos.x - p.pos.x, z = b.pos.z - p.pos.z, vx = b.vel.x - p.vel.x, vz = b.vel.z - p.vel.z;
+     const own = b.lastTouch === p.id && b.lastAction === 'dribble' && !b.holder && b.pos.y < 0.35 && p.role !== 'gk' && p.state === 'normal' && !(m.reach?.w > 0) && !(m.kickPrep > 0) && !(p.kickAnim > 0) && !m.strike && !m.misc && x * x + z * z < 1.5;
++    const speed = Math.hypot(p.vel.x, p.vel.z), room = MOTION.room && own && speed > LEAD.run;
++    if (room) this.roomFor = { x: x * c - z * n, z: x * n + z * c, angle };
+     if (!own && !m.lead) return null;
+-    return stepLead((m.lead ??= newLead()), { own, cool: p.kickCooldown, x: x * c - z * n, z: x * n + z * c, vx: vx * c - vz * n, vz: vx * n + vz * c, speed: Math.hypot(p.vel.x, p.vel.z), phase: m.phase ?? 0 }, dt);
++    return stepLead((m.lead ??= newLead()), { own, room: room ? this.room : null, cool: p.kickCooldown, x: x * c - z * n, z: x * n + z * c, vx: vx * c - vz * n, vz: vx * n + vz * c, speed, phase: m.phase ?? 0 }, dt);
+   }
+ 
+   // Ausholen: Die Simulation plant Schuss oder Pass (p.pending) und der Spieler ist am Ball –
+@@ -1710,6 +1714,8 @@ export class MatchView {
+     this.prevBall.x = match.ball.pos.x;
+     this.prevBall.y = match.ball.pos.y;
+     this.prevBall.z = match.ball.pos.z;
++    this.ballView.aside = MOTION.room ? stepRoom(this.room, this.roomFor, this.roomFor?.angle, dt) : null;
++    this.roomFor = null;
+     this.ballView.sync(this.hands.roll(match, dt), dt, this.ballBlob);
+     this.endBlobs();
+     this.weather.update(match, dt);
+diff --git a/src/render/player/lead.js b/src/render/player/lead.js
+index 5d2c404..441677b 100644
+--- a/src/render/player/lead.js
++++ b/src/render/player/lead.js
+@@ -10,6 +10,36 @@ import { BALL_VISUAL_RADIUS } from '../BallModel.js';
+ export const LEAD = { near: 0.6, from: 0.4, to: 0.88, rise: 0.35, hold: 0.05, late: 1.15, run: 0.6, sole: { still: 0.35, wait: 0.3, far: [0.12, 0.5], wide: 0.3, on: 0.2, off: 0.12 } };
+ export const newLead = () => ({ side: 1, x: 0, z: 0, w: 0, sole: false, phase: 0, rate: 0, cool: 0, since: 9, at: NaN, hit: false, rest: 0 });
+ 
++// Platz für die Beine (Schalter MOTION.room): Die Simulation lässt den Ball unter dem Körper durchrollen, im Bild liefen die Beine durch ihn hindurch.
++// Gezeigt wird er deshalb vor oder neben den Beinen: Im Feld |x| < wide, −back < z < front (Figur, m) bleibt ein Ball, der von vorn kommt (z > ahead), vor den
++// Füßen, einer von hinten (nach einer Drehung) rollt seitlich vorbei – dabei bleibt es, bis er das Feld verlässt. rate – so schnell weicht er aus (m/s). Spielwerte.
++export const ROOM = { wide: 0.34, front: 0.45, back: 0.5, ahead: 0.2, rate: 3 };
++export const newRoom = () => ({ way: 0, x: 0, z: 0 }); // x, z = Versatz in der Welt; way: 2 vorn, ±1 Seite
++
++// Versatz in der Figur für einen Ball bei x, z → AWAY.
++const AWAY = { x: 0, z: 0 };
++export function roomAt(o, x, z) {
++  AWAY.x = AWAY.z = 0;
++  if (Math.abs(x) >= ROOM.wide || z >= ROOM.front || z <= -ROOM.back) return AWAY;
++  AWAY.way = o.way || (z > ROOM.ahead ? 2 : x < 0 ? -1 : 1);
++  if (AWAY.way === 2) AWAY.z = ROOM.front - z;
++  else AWAY.x = AWAY.way * ROOM.wide - x;
++  return AWAY;
++}
++
++// Ein Bild weiter. b = { x, z } Ball in der Figur, angle ihr Blick; null = niemand führt den Ball.
++export function stepRoom(o, b, angle, dt) {
++  let x = 0, z = 0;
++  if (b) {
++    const a = roomAt(o, b.x, b.z), c = Math.cos(angle), n = Math.sin(angle);
++    o.way = a.x || a.z ? a.way : 0;
++    (x = a.x * c + a.z * n), (z = a.z * c - a.x * n);
++  } else o.way = 0;
++  const d = Math.hypot(x - o.x, z - o.z), k = d > 1e-6 ? Math.min(1, (ROOM.rate * dt) / d) : 1;
++  (o.x += (x - o.x) * k), (o.z += (z - o.z) * k);
++  return o;
++}
++
+ // Zeit bis zur nächsten Berührung (s): Sperrzeit vorbei und Ball nah genug (x, z, vx, vz relativ zum Spieler, in der Figur).
+ export function nextTouch(cool, x, z, vx, vz) {
+   const at = (t) => Math.hypot(x + vx * t, z + vz * t);
+@@ -43,6 +73,7 @@ export function stepLead(R, b, dt) {
+     R.at = at <= LEAD.to ? at : NaN;
+     const t = R.at >= q ? (R.at - q) / k : 0;
+     (R.x = b.x + b.vx * t), (R.z = b.z + b.vz * t);
++    if (b.room) roomAt(b.room, R.x, R.z), (R.x += AWAY.x), (R.z += AWAY.z);
+     if (R.at <= q + 0.001) R.hit = true;
+   }
+   const want = !(R.at >= 0) ? 0 : R.hit ? 1 - smooth(R.at + LEAD.hold, 1, q) : smooth(R.at - LEAD.rise, R.at, q);
+diff --git a/src/render/player/motion.js b/src/render/player/motion.js
+index 93daca8..9d9e586 100644
+--- a/src/render/player/motion.js
++++ b/src/render/player/motion.js
+@@ -27,7 +27,7 @@
+ //   alert – Torwart: Grundstellung, sobald ein Gegner in Schussweite am Ball ist, und kurzer Auftaktsprung beim Schuss (keeper.js ALERT, splitStep).
+ //   prelude – vor dem Anpfiff: Mannschaftskreis, Seitenwahl, dann laufen alle an ihre Plätze (render/prelude.js).
+ //   strike – Pass und Schuss aus dem Spiel: sichtbar ausholen, der Fuß trifft den Ball, der Ball springt nicht mehr (strike.js).
+-export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, press: true, keeper: true, hands: true, alert: true, prelude: true };
++export const MOTION = { run: true, kick: true, stand: true, smooth: true, touch: true, head: true, tackle: true, save: true, drive: true, joy: true, style: true, runup: true, shot: true, talk: true, quiet: true, edge: true, strike: true, lead: true, room: false, press: true, keeper: true, hands: true, alert: true, prelude: true };
+ 
+ // Hub des Körpers je Schritt: [m/s, m]. Laufen hergeleitet aus Kontakt- und Flugzeit (stride.js GAIT) mit dem Sinusmodell der Bodenkraft
+ // (Morin u. a. 2005, J Appl Biomech 21:167): Einsinken F·tk²/π² − g·tk²/8 mit F = g·π/2·(tf/tk + 1), dazu Flug g·tf²/8. Gehen: Spielwert.
+diff --git a/tests/ballfuehren.test.js b/tests/ballfuehren.test.js
+index 354dec7..c24a8b3 100644
+--- a/tests/ballfuehren.test.js
++++ b/tests/ballfuehren.test.js
+@@ -5,7 +5,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
+ import { PITCHES } from '../src/sim/pitch.js';
+ import { BALL_VISUAL_RADIUS } from '../src/render/BallModel.js';
+ import { MOTION } from '../src/render/player/motion.js';
+-import { LEAD, leadFoot, newLead, nextTouch, stepLead } from '../src/render/player/lead.js';
++import { LEAD, leadFoot, newLead, newRoom, nextTouch, ROOM, roomAt, stepLead, stepRoom } from '../src/render/player/lead.js';
+ 
+ const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 256 : k === 'data' ? new Uint8ClampedArray(4 * 256 * 256) : el()), apply: () => el(), set: () => true });
+ globalThis.document ??= { createElement: () => el(), createElementNS: () => el(), documentElement: {}, addEventListener() {} };
+@@ -104,3 +104,37 @@ describe('Ballführen', () => {
+     expect(run(true).share).toBeGreaterThan(run(false).share + 0.1);
+   });
+ });
++
++describe('Platz für die Beine', () => {
++  // Der Ball rollt mit v m/s an der Figur entlang (Blick angle); gezeigte Lage in der Figur je Bild.
++  const roll = (x, z0, v, angle = 0) => {
++    const o = newRoom(), path = [];
++    for (let i = 0, z = z0; i < 90; i++, z += v * DT) {
++      stepRoom(o, { x, z }, angle, DT);
++      const c = Math.cos(angle), n = Math.sin(angle);
++      path.push({ x: x + o.x * c - o.z * n, z: z + o.x * n + o.z * c });
++    }
++    return path;
++  };
++  const inLegs = (p) => Math.abs(p.x) < ROOM.wide - 0.02 && p.z > -0.25 && p.z < 0.3;
++
++  it('von hinten rollt er neben den Beinen vorbei, von vorn bleibt er vor den Füßen', () => {
++    for (const angle of [0, 1.2, -2.8]) {
++      const behind = roll(0.05, -0.6, 1, angle), ahead = roll(0.05, 0.9, -0.6, angle).slice(0, 80);
++      expect(behind.filter(inLegs)).toEqual([]);
++      expect(Math.max(...behind.map((p) => p.x))).toBeCloseTo(ROOM.wide, 2);
++      expect(ahead.filter(inLegs)).toEqual([]);
++      expect(Math.min(...ahead.map((p) => p.z))).toBeGreaterThan(ROOM.front - 0.03);
++    }
++  });
++
++  it('springt nicht: höchstens das Tempo zum Ausweichen dazu, danach zurück auf den echten Ball', () => {
++    const p = roll(-0.1, -0.6, 1.2);
++    for (let i = 1; i < p.length; i++) expect(Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z)).toBeLessThan((ROOM.rate + 1.2) * DT + 1e-6);
++    expect(p.at(-1).x).toBeCloseTo(-0.1, 5);
++    const o = Object.assign(newRoom(), { x: 0.3, z: 0.1, way: 1 });
++    for (let i = 0; i < 20; i++) stepRoom(o, null, 0, DT); // niemand führt ihn mehr
++    expect([o.way, o.x, o.z]).toEqual([0, 0, 0]);
++    expect(roomAt(newRoom(), 0.5, 0)).toMatchObject({ x: 0, z: 0 });
++  });
++});
+-- 
+2.43.0
+

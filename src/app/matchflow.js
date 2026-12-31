@@ -22,6 +22,7 @@ import { succeed } from '../career/legacy.js';
 import { appointCoach } from '../career/president.js';
 import { halfChoice, halfDue, halfOptions } from '../career/stand.js';
 import { coachAway, isPresident } from '../career/personal.js';
+import { prepareFriendly, recordFriendly } from '../career/friendlies.js';
 import { finishFirstLeg, prepareRelegationMatch, recordRelegationLeg, startRelegation } from '../career/relegation.js';
 import { finishMidweek, humanTie, POKALE, pokalOf, pokalWhen, preparePokalMatch, recordPokalResult, roundName } from '../career/pokal.js';
 import { pendingGame, playDue, prepareOldBoysMatch, recordOldBoysResult } from '../career/oldboys.js';
@@ -143,6 +144,32 @@ export function createMatchflow(ctx) {
     showMatch(prepared.match);
     spectatorToast();
     hud.toast(kind === 'sommer' ? `${CUPS.sommer.name} – ${cupOf(ctx.career, 'sommer').place ?? ''}` : kind === 'halle' ? tr('Hallen-Stadtmeisterschaft – Sporthalle Kanalschule', 'Indoor City Cup – Kanalschule Sports Hall') : tr('Stadtmeisterschaft – Sportplatz Am Kanal', 'City Cup – Am Kanal Ground'), 2.5, 2);
+  }
+
+  // Testspiel vor der Saison (career/friendlies.js): auf dem eigenen Platz, ohne Folgen für Tabelle und Kasse.
+  function playFriendly(n) {
+    const prepared = prepareFriendly(ctx.career, n, { human: handsOn(), duration: testDuration });
+    ctx.careerMatch = { prepared, friendly: true };
+    loadVenue(prepared.pitch.id, homeExtras(false), groundLook(prepared.home, prepared.pitch.id, ctx.career.level));
+    ctx.clubhouse.hide();
+    setMode('play');
+    showMatch(prepared.match);
+    spectatorToast();
+    hud.toast(tr('Testspiel – es zählt nichts, geübt wird trotzdem', 'Friendly – nothing at stake, plenty to practise'), 3, 2);
+  }
+
+  function tickerFriendly(n) {
+    const prepared = prepareFriendly(ctx.career, n, { duration: testDuration });
+    ctx.clubhouse.hide();
+    ticker.show(prepared, {
+      title: tr(`Testspiel · ${prepared.pitch.name}`, `Friendly · ${prepared.pitch.name}`),
+      coachTeam: coachTeamOf(prepared),
+      onDone() {
+        recordFriendly(ctx.career, prepared);
+        saveCareer(ctx.career);
+        openClubhouse();
+      },
+    });
   }
 
   async function runCupRound(played, kind = played?.kind ?? 'stadt') {
@@ -316,9 +343,10 @@ export function createMatchflow(ctx) {
   // Kreisblatt weglegt. Wer die App auf dem Ergebnis-Bildschirm schließt, verliert nichts.
   function commitCareerMatch() {
     if (!ctx.careerMatch || ctx.careerMatch.committed) return;
-    const { prepared, fixture, cup, relegation, pokal, nat } = ctx.careerMatch;
+    const { prepared, fixture, cup, relegation, pokal, nat, friendly } = ctx.careerMatch;
     ctx.careerMatch.committed = true;
     if (nat) recordNatMatch(ctx.career, prepared);
+    else if (friendly) recordFriendly(ctx.career, prepared);
     else if (pokal) recordPokalResult(ctx.career, prepared);
     else if (relegation) recordRelegationLeg(ctx.career, prepared);
     else if (cup) recordCupResult(ctx.career, cup, prepared);
@@ -407,6 +435,8 @@ export function createMatchflow(ctx) {
       saveCareer(ctx.career);
       openClubhouse();
     },
+    onFriendly: (n) => playFriendly(Number(n)),
+    onFriendlyTicker: (n) => tickerFriendly(Number(n)),
     onCupCoach: (kind = 'stadt') => playCupMatch(kind),
     onPokalCoach: (kind) => playPokalMatch(kind),
     onPokalSimulate: (kind) => tickerPokal(kind),

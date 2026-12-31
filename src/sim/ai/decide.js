@@ -1,5 +1,6 @@
 // KI am Ball: Entscheidung (Schuss, Pass, Flanke, Dribbling), Steilpass, Zweikampf.
 // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
+import { NEW_STYLES, targetMan } from '../newstyles.js';
 import { cap1, errScale, soft, sure, vs } from '../skill.js';
 import { aimZ, SHOT_PICK, shootRel } from '../shotaim.js';
 import { DRIBBLE_PICK, dribbleK, PASS_PICK, passK, passRisk } from '../actpick.js';
@@ -9,6 +10,7 @@ import { attackDir, clampToPitch, distToSegment, getPlayer, wallPush } from '../
 import { INERTIA, keeperBox, shortGame } from '../actions.js';
 import { HABITS, cutsInside } from '../habits.js';
 import { adherence, commitment, styleOf } from '../plan.js';
+import { TASKS } from '../tasks.js';
 import { fooled } from '../tricks.js';
 import { hasProfile } from '../profiles.js';
 import { backToGoal, comboDrive, comboK, comboReturn, cutbackMate, layoffMate, shotOn } from '../combos.js';
@@ -117,7 +119,8 @@ export function outfieldIntent(m, p, dt) {
     if (p.setPieceAction === 'cross' && dBall < 1.3) {
       p.setPieceAction = null;
       // Ecke der KI: meist hoch an den langen Pfosten, mal scharf an den ersten, mal kurz.
-      const r = m.rng.next(), zone = cornerOn(m, 'aim') ? cornerChoice(r) : null; // cornerset.js
+      const r0 = m.rng.next(), told = styleOf(m, p.team).corner, drilled = told && r0 < TASKS.share, r = told ? (r0 - TASKS.share) / (1 - TASKS.share) : r0; // einstudierte Ecke (tasks.js), der Rest wie sonst
+      const zone = drilled ? told : cornerOn(m, 'aim') ? cornerChoice(r) : null; // cornerset.js
       p.pending = zone && m.setPiece?.type === 'corner' && m.setPiece.takerId === p.id ? { type: 'pass', ...(zone === 'short' ? null : { lofted: 'cross', driven: zone === 'near' }), zone, ttl: 0.4 } : m.setPiece?.type === 'corner' && m.setPiece.takerId === p.id
         ? r < 0.5 ? { type: 'pass', lofted: 'cross', zone: 'far', ttl: 0.4 } : r < 0.8 ? { type: 'pass', lofted: 'cross', driven: true, zone: 'near', ttl: 0.4 } : { type: 'pass', zone: 'short', ttl: 0.4 }
         : { type: 'pass', lofted: 'cross', cone: -0.8, ttl: 0.4 };
@@ -703,7 +706,8 @@ function aiDecide(m, p, oppGoal) {
   // Konter und Mauern: aus der eigenen Hälfte lang auf die Spitze, die oben lauert.
   const s0 = attackDir(m, p.team);
   if (st.long > 0 && p.pos.x * s0 < pitch.halfLength * 0.1) {
-    const striker = m.players.find((t) => t.team === p.team && t.role === 'fwd' && (t.pos.x - p.pos.x) * s0 > 8 && strikerFree(m, t));
+    const man = NEW_STYLES.on ? targetMan(m, p.team) : null; // Langer Ball auf den Zielspieler, auch gedeckt (newstyles.js)
+    const striker = man && (man.pos.x - p.pos.x) * s0 > NEW_STYLES.target.ahead ? man : m.players.find((t) => t.team === p.team && t.role === 'fwd' && (t.pos.x - p.pos.x) * s0 > 8 && strikerFree(m, t));
     if (striker && rng.chance(st.long)) {
       p.pending = { type: 'pass', lofted: true, targetId: striker.id, ttl: 0.4, cone: -0.3 };
       return;

@@ -1,0 +1,401 @@
+From 71f39c6885ecd199982d240edf7fb5e47f363d3f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:49:02 +0000
+Subject: [PATCH 130/130] =?UTF-8?q?Kunstrasen=20ver=C3=A4ndert=20das=20Spi?=
+ =?UTF-8?q?el:=20eigener=20Ausbau=20und=20etwa=20jeder=20zehnte=20Gegner?=
+ =?UTF-8?q?=20(ROADMAP=2073,=20Schalter=20aus)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md               |  4 +++-
+ src/app/matchflow.js     | 10 ++++----
+ src/career/career.js     |  5 ++--
+ src/career/friendlies.js |  3 ++-
+ src/career/kunstrasen.js | 20 ++++++++++++++++
+ src/career/oldboys.js    |  3 ++-
+ src/career/pokal.js      |  3 ++-
+ src/career/relegation.js |  5 ++--
+ src/main.js              |  6 ++---
+ src/render/textures.js   | 15 ++++++++++++
+ src/render/weather.js    |  2 +-
+ src/sim/ground.js        |  2 +-
+ src/ui/clubhouse/home.js |  3 ++-
+ tests/kunstrasen.test.js | 49 ++++++++++++++++++++++++++++++++++++++++
+ 14 files changed, 112 insertions(+), 18 deletions(-)
+ create mode 100644 src/career/kunstrasen.js
+ create mode 100644 tests/kunstrasen.test.js
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 782800c..0eb5912 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1409,7 +1409,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     zum Namen (Hafen → Werk, Ufer → Deich), im Pokal denselben wie in der Liga; am Vereinsheim steht sein Name. Ab der Oberliga keine Dorf-, Deich-
+     und Schulplätze. Der eigene Platz und Testspiele bleiben, wie sie sind. Der Käfig nutzt die Maße des Hinterhofs, also keine neue Eichung.
+     Zuordnung, Maße und Farben: Spielwerte. Je Seite ein Mesh mit Farben in den Ecken, Draw Calls nicht mehr als vorher.
+-    Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. Offen: Kunstrasen (rollt anders, bräuchte eigene Ballwerte mit Quelle und Messung),
++    Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. **Kunstrasen** 2026-12-31 gebaut, **aus** (Schalter `ARTIFICIAL`,
++    `career/kunstrasen.js`; Wirkung auf die Ergebnisse wird gemessen, Entscheid offen): Wer den Ausbau hat, spielt darauf (bisher änderte er nur Pflege und
++    Miete), dazu etwa jeder zehnte Gegner auf Rasen; ab der 3. Liga Naturrasen (DFB-Statut). Der Ball rollt weiter und verspringt kaum, keine Pfützen. Offen:
+     Platz des eigenen Vereins wählbar. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
+ 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
+     Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.
+diff --git a/src/app/matchflow.js b/src/app/matchflow.js
+index 41aa782..711fe4d 100644
+--- a/src/app/matchflow.js
++++ b/src/app/matchflow.js
+@@ -30,6 +30,8 @@ import { euro } from '../ui/clubhouse/shared.js';
+ import { coachLevel } from '../ui/prefs.js';
+ import { runFixtures, warmWorkers } from '../career/bgsim.js';
+ import { groundLook } from '../render/venues/looks.js';
++import { turfOf } from '../career/kunstrasen.js';
++import { PITCHES } from '../sim/pitch.js';
+ import { playSample } from '../intel/sample.js';
+ import { finishAll as finishNat, nextOwnMatch, prepareNatMatch, quickOwnMatch, recordNatMatch, stepLabel, tournamentName } from '../career/nationalteams.js';
+ 
+@@ -82,7 +84,7 @@ export function createMatchflow(ctx) {
+     setMode('club');
+     endScreen.hide();
+     // Im Hintergrund kickt irgendwer auf dem eigenen Platz.
+-    loadVenue(humanClub(ctx.career).venue, venueExtras(ctx.career));
++    loadVenue(humanClub(ctx.career).venue, venueExtras(ctx.career), null, turfOf(ctx.career, humanClub(ctx.career), PITCHES[humanClub(ctx.career).venue]).surface.id);
+     startMatch(false);
+     ctx.clubhouse.show(ctx.career, { results });
+     warmWorkers(ctx.career); // Hintergrundspiele: Worker schon jetzt hochfahren (bgsim.js)
+@@ -121,7 +123,7 @@ export function createMatchflow(ctx) {
+     const prepared = prepareMatch(ctx.career, fixture, { human: handsOn(), duration: testDuration });
+     ctx.careerMatch = { prepared, fixture };
+     const host = clubById(ctx.career, fixture.home);
+-    loadVenue(host.venue, host.human ? homeExtras() : null, groundLook(host, host.venue, ctx.career.level));
++    loadVenue(host.venue, host.human ? homeExtras() : null, groundLook(host, host.venue, ctx.career.level), prepared.match.pitch.surface.id);
+     ctx.clubhouse.hide();
+     setMode('play');
+     showMatch(prepared.match);
+@@ -150,7 +152,7 @@ export function createMatchflow(ctx) {
+   function playFriendly(n) {
+     const prepared = prepareFriendly(ctx.career, n, { human: handsOn(), duration: testDuration });
+     ctx.careerMatch = { prepared, friendly: true };
+-    loadVenue(prepared.pitch.id, homeExtras(false), groundLook(prepared.home, prepared.pitch.id, ctx.career.level));
++    loadVenue(prepared.pitch.id, homeExtras(false), groundLook(prepared.home, prepared.pitch.id, ctx.career.level), prepared.pitch.surface.id);
+     ctx.clubhouse.hide();
+     setMode('play');
+     showMatch(prepared.match);
+@@ -302,7 +304,7 @@ export function createMatchflow(ctx) {
+     startRelegation(ctx.career);
+     const prepared = prepareRelegationMatch(ctx.career, { human: handsOn(), duration: testDuration });
+     ctx.careerMatch = { prepared, relegation: true };
+-    loadVenue(prepared.pitch.id, null, groundLook(prepared.home, prepared.pitch.id, ctx.career.level));
++    loadVenue(prepared.pitch.id, null, groundLook(prepared.home, prepared.pitch.id, ctx.career.level), prepared.pitch.surface.id);
+     ctx.clubhouse.hide();
+     setMode('play');
+     showMatch(prepared.match);
+diff --git a/src/career/career.js b/src/career/career.js
+index 149c604..285e532 100644
+--- a/src/career/career.js
++++ b/src/career/career.js
+@@ -103,6 +103,7 @@ import { ensureU19, u19Growth, u19Matchday, u19SeasonEnd } from './u19.js';
+ import { rankTable } from '../core/standings.js';
+ import { careerAchievements, matchAchievements, seasonAchievements } from './achievements.js';
+ import { matchRecords } from './records.js';
++import { turfOf } from './kunstrasen.js';
+ 
+ export const SAVE_VERSION = 1;
+ export const POOL_SEED = 1921;
+@@ -1398,7 +1399,7 @@ export function nextPitch(career) {
+   const home = clubById(career, f.home);
+   const league = leagueOf(career);
+   const base = PITCHES[home.venue];
+-  return applyWeather(applyPlatz({ ...base, format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather, heatedHome(career, home));
++  return applyWeather(applyPlatz({ ...turfOf(career, home, base), format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather, heatedHome(career, home));
+ }
+ 
+ export function prepareMatch(career, fixture, { human = false, duration } = {}) {
+@@ -1409,7 +1410,7 @@ export function prepareMatch(career, fixture, { human = false, duration } = {})
+   const league = leagueOf(career);
+   const base = PITCHES[home.venue];
+   // Das Wetter der Woche gilt auf allen Plätzen der Liga.
+-  const pitch = applyWeather(applyPlatz({ ...base, format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather, heatedHome(career, home));
++  const pitch = applyWeather(applyPlatz({ ...turfOf(career, home, base), format: league.format ?? base.format, referee: league.referee || !!base.referee }, career, home), career.week?.weather, heatedHome(career, home));
+   const avail = (c) => (c.human ? career.week.availability : aiAvailability(c, rng));
+   const kits = resolveKits(home, away);
+   const teamHome = teamForMatch(career, kits.home, pitch.format, avail(home), rng);
+diff --git a/src/career/friendlies.js b/src/career/friendlies.js
+index aa98f29..c2e8de6 100644
+--- a/src/career/friendlies.js
++++ b/src/career/friendlies.js
+@@ -19,6 +19,7 @@ import { rehearse } from './playidea.js';
+ import { membersOf } from './pyramid.js';
+ import { summerCupRunning } from './tournament.js';
+ import { applyWeather } from './weather.js';
++import { turfOf } from './kunstrasen.js';
+ 
+ export const FRIENDLY = { on: true, young: 2 }; // young: so viele Wochen Reife bringt ein Spiel mit der Ersten
+ 
+@@ -93,7 +94,7 @@ export function prepareFriendly(c, n, { human = false, duration } = {}) {
+   const rng = rngFor(c, 11 + n);
+   const home = humanClub(c), away = friendlyClub(c, game);
+   const league = leagueOf(c), base = PITCHES[home.venue];
+-  const pitch = applyWeather(applyPlatz({ ...base, format: league.format ?? base.format, referee: league.referee || !!base.referee }, c, home), c.week?.weather);
++  const pitch = applyWeather(applyPlatz({ ...turfOf(c, home, base), format: league.format ?? base.format, referee: league.referee || !!base.referee }, c, home), c.week?.weather);
+   const young = trainingUp(c).filter((idx) => !(c.players[idx].injuryWeeks > 0));
+   const kits = resolveKits(home, away);
+   const mine = { ...c.week.availability, ...Object.fromEntries(young.map((idx) => [idx, 'yes'])) };
+diff --git a/src/career/kunstrasen.js b/src/career/kunstrasen.js
+new file mode 100644
+index 0000000..e18d7db
+--- /dev/null
++++ b/src/career/kunstrasen.js
+@@ -0,0 +1,20 @@
++import { SURFACES } from '../sim/surfaces.js';
++import { hasFacility } from './facilities.js';
++
++// Kunstrasen (ROADMAP 73): Wer ihn gebaut hat, spielt darauf, und mancher Gegner hat auch einen. Der Ball läuft weiter und verspringt kaum
++// (sim/surfaces.js artificial), der Boden wird nicht tief und nicht abgenutzt.
++//   share – Anteil der Plätze: rund 5.200 Kunststoffrasenplätze (DFB, https://www.dfb.de/ueber-uns/der-dfb/fussballinfrastruktur/spielflaechen)
++//           bei rund 50.000 Fußballplätzen (DFB), also etwa jeder zehnte (hergeleitet);
++//   top   – ab der 3. Liga Naturrasen: DFB-Statut 3. Liga, technisch-organisatorische Zulassung, „Naturrasenspielfeld“.
++export const ARTIFICIAL = { on: false, share: 0.1, top: 10 };
++
++// Fest je Verein aus seiner Kennung, im Pokal derselbe Platz wie in der Liga.
++const share = (club) => {
++  let h = 2166136261;
++  for (const ch of `${String(club.id).replace(/^pokal-[a-z]+-/, '')}:kunst`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
++  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
++};
++export const hasArtificial = (c, club, level = c.level ?? 1) => ARTIFICIAL.on && level < ARTIFICIAL.top && (club.human ? hasFacility(c, 'kunstrasen') : share(club) < ARTIFICIAL.share);
++
++// Platz eines Heimvereins: pitch wie er ist oder mit Kunstrasen (nur wo sonst Rasen liegt).
++export const turfOf = (c, club, pitch, level) => (pitch.surface.id === 'grass' && hasArtificial(c, club, level) ? { ...pitch, surface: SURFACES.artificial } : pitch);
+diff --git a/src/career/oldboys.js b/src/career/oldboys.js
+index 857e6fc..c5cb8fe 100644
+--- a/src/career/oldboys.js
++++ b/src/career/oldboys.js
+@@ -26,6 +26,7 @@ import { adjustMood } from './events.js';
+ import { book } from './finances.js';
+ import { applyWeather } from './weather.js';
+ import { chronicle } from './sagas.js';
++import { turfOf } from './kunstrasen.js';
+ 
+ export const SIM = { duration: undefined }; // Spielzeit in Sekunden für Skripte (longrun); sonst die Einstellung der Liga
+ export const AGE_MIN = 32; // Ü32
+@@ -370,7 +371,7 @@ export function prepareOldBoysMatch(c, game = pendingGame(c)) {
+   const away = clubFor(c, f.away);
+   const league = leagueOf(c);
+   const base = PITCHES[humanClub(c).venue] ?? PITCHES.rasenplatz;
+-  const pitch = applyWeather({ ...base, format: league.format ?? base.format, referee: !!(league.referee || base.referee) }, c.week?.weather);
++  const pitch = applyWeather({ ...turfOf(c, humanClub(c), base), format: league.format ?? base.format, referee: !!(league.referee || base.referee) }, c.week?.weather);
+   const rng = createRng(hashSeed(c.seed, c.season, game.day, 8803, f.home === ownId ? 1 : 2));
+   const avail = (club) => Object.fromEntries(club.squad.map((i) => [i, (club.id === ownId && (o.hurt[i] ?? 0) > 0) || rng.chance(0.12) ? 'no' : 'yes']));
+   const kits = resolveKits(home, away);
+diff --git a/src/career/pokal.js b/src/career/pokal.js
+index e5b859f..5f45c0e 100644
+--- a/src/career/pokal.js
++++ b/src/career/pokal.js
+@@ -31,6 +31,7 @@ import { applyWeather } from './weather.js';
+ import { defStrength, membersOf, tierPower } from './pyramid.js';
+ import { CUP_QUAL, EURO_KINDS, EURO_NAMES } from './europadata.js';
+ import { advanceEuro, euroHumanTie, euroWhen, prepareEuroMatch, recordEuroResult, slotName } from './europa.js';
++import { turfOf } from './kunstrasen.js';
+ 
+ // Zufallssalze je Pokal (kreis/bezirk wie vor Einführung der übrigen Pokale, damit alte Auslosungen gleich bleiben):
+ // [Teilnehmer, Auslosung, Spiel, Rundenabschluss].
+@@ -272,7 +273,7 @@ export function preparePokalMatch(c, kind, tie, { human = false, duration } = {}
+   const bundVenue = kind === 'bund' ? (home.human ? tie.venue ?? 'own' : cup.levels[home.id] < LEVEL_PROFI ? 'own' : 'stadium') : null; // beim Amateur auf dessen Platz
+   const base = kind === 'bund' ? (bundVenue === 'own' ? PITCHES.grossfeld : BUND_PITCHES[BUND_VENUES[bundVenue].pitch]) : PITCHES[home.human ? home.venue : LEVEL_VENUE(homeLevel)] ?? PITCHES.rasenplatz;
+   const format = kind === 'bund' ? 11 : LEAGUES[Math.min(MAX_LEVEL, Math.max(2, homeLevel))].format ?? base.format;
+-  const pitch = applyWeather({ ...base, format, referee: true }, c.week?.weather);
++  const pitch = applyWeather({ ...(bundVenue && bundVenue !== 'own' ? base : turfOf(c, home, base, homeLevel)), format, referee: true }, c.week?.weather);
+   const avail = (club) => (club.human ? c.week?.availability ?? Object.fromEntries(club.squad.map((i) => [i, 'yes'])) : Object.fromEntries(club.squad.map((i) => [i, (c.players[i]?.injuryWeeks ?? 0) > 0 || rng.chance(0.12) ? 'no' : 'yes'])));
+   const kits = resolveKits(home, away);
+   const teamHome = teamForMatch(c, kits.home, format, avail(home), rng);
+diff --git a/src/career/relegation.js b/src/career/relegation.js
+index b2d9c05..a64c6a5 100644
+--- a/src/career/relegation.js
++++ b/src/career/relegation.js
+@@ -21,6 +21,7 @@ import { applyReferee, recordReferee } from './referees.js';
+ import { isReal, zones } from './realleagues.js';
+ import { addRivalry, PLAYOFF } from './rivals.js';
+ import { leagueTitle } from './verband.js';
++import { turfOf } from './kunstrasen.js';
+ 
+ const RELEGATION_ID = 'relegation';
+ 
+@@ -101,7 +102,7 @@ export function nextRelegationPitch(career) {
+   const r = relegationOf(career);
+   if (!r || r.done) return null;
+   const { base, format } = legVenue(r, legHome(career, r));
+-  return applyWeather({ ...base, format, referee: true }, career.week?.weather);
++  return applyWeather({ ...turfOf(career, legHome(career, r), base), format, referee: true }, career.week?.weather);
+ }
+ 
+ // Spielwoche der Relegation: Nach dem letzten Spieltag gibt es sonst keine Woche – Aufstellung und Taktik ließen sich nicht
+@@ -138,7 +139,7 @@ export function prepareRelegationMatch(career, { human = false, duration } = {})
+   const away = homeIsMe ? r.opponent : me;
+   const rng = createRng((career.seed * 613 + career.season * 97 + r.leg * 7) >>> 0);
+   const { base, format, higher } = legVenue(r, home);
+-  const pitch = applyWeather({ ...base, format, referee: true }, career.week?.weather);
++  const pitch = applyWeather({ ...turfOf(career, home, base), format, referee: true }, career.week?.weather);
+   const avail = (club) => (club.human ? career.week?.availability ?? Object.fromEntries(club.squad.map((i) => [i, 'yes'])) : Object.fromEntries(club.squad.map((i) => [i, rng.chance(0.1) ? 'no' : 'yes'])));
+   const kits = resolveKits(home, away);
+   const teamHome = teamForMatch(career, kits.home, format, avail(home), rng);
+diff --git a/src/main.js b/src/main.js
+index af7f7e8..407cee0 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -222,9 +222,9 @@ let venueAdKey = null;
+ let venueAds = null; // Bandenwerbung und Platzname des Karriere-Heimplatzes (null: Vorgabe des Spielorts)
+ // look: Platz eines Gegners (render/venues/looks.js); Testschalter ?look=dorf,schach,trocken.
+ const TEST_LOOK = params.get('look')?.split(',');
+-function loadVenue(id, ads = null, look = null) {
++function loadVenue(id, ads = null, look = null, turf = null) { // turf: Boden dieses Spiels (career/kunstrasen.js)
+   if (TEST_LOOK) look = { name: 'SV Testplatz', scene: TEST_LOOK[0], mow: TEST_LOOK[1] ?? 'quer', gras: TEST_LOOK[2] };
+-  const adKey = cameraRange() + (ads ? JSON.stringify(ads) : '') + (look ? JSON.stringify(look) : '') + (RIM.on ? `|${career?.level ?? ''}` : ''); // je Liga andere Leute am Rand
++  const adKey = cameraRange() + (ads ? JSON.stringify(ads) : '') + (look ? JSON.stringify(look) : '') + (turf ?? '') + (RIM.on ? `|${career?.level ?? ''}` : ''); // je Liga andere Leute am Rand
+   if (venue?.id === id && (venueAdKey ?? '') === adKey) return;
+   venueAdKey = adKey;
+   venueAds = ads;
+@@ -235,7 +235,7 @@ function loadVenue(id, ads = null, look = null) {
+   }
+   // Testschalter: ?surface=grass|ash|… spielt den Platz mit anderer Physik.
+   // Stadionausbau des eigenen Platzes (venueExtras.stage); Testschalter ?stage=arena zeigt eine Stufe ohne Karriere.
+-  pitch = { ...venue.pitch, ...(look && { look }), surface: SURFACES[params.get('surface')] ?? venue.pitch.surface, sponsorAds: venueAds, stage: venueAds?.stage ?? params.get('stage') ?? undefined, grounds: venueAds?.grounds ?? params.get('grounds')?.split(',') ?? undefined, extraStand: venue.pitch.extraStand || (!!venueAds?.extraStand && (venue.pitch.base ?? venue.id) === 'grossfeld') }; // Stahlrohrtribüne nur auf dem Großfeld (Grafik-Budget)
++  pitch = { ...venue.pitch, ...(look && { look }), surface: SURFACES[params.get('surface') ?? turf] ?? venue.pitch.surface, sponsorAds: venueAds, stage: venueAds?.stage ?? params.get('stage') ?? undefined, grounds: venueAds?.grounds ?? params.get('grounds')?.split(',') ?? undefined, extraStand: venue.pitch.extraStand || (!!venueAds?.extraStand && (venue.pitch.base ?? venue.id) === 'grossfeld') }; // Stahlrohrtribüne nur auf dem Großfeld (Grafik-Budget)
+   setCameraRange(cameraRange()); // vor dem Bauen: Die Bodentextur richtet sich nach dem Ausschnitt
+   venueRoot = new THREE.Group();
+   lightMood = null;
+diff --git a/src/render/textures.js b/src/render/textures.js
+index 9bbae8d..8f4fec8 100644
+--- a/src/render/textures.js
++++ b/src/render/textures.js
+@@ -428,7 +428,22 @@ const MOW = {
+ const GRAS = { satt: [0.84, 0.97, 0.92], trocken: [1.3, 1.06, 0.95], moos: [0.98, 0.9, 1.08] };
+ // Wiese rund um die Bodentextur, passend zum Farbstich (Mittel der Texturfarben neben dem Platz).
+ export const meadow = (gras) => { const f = GRAS[gras] ?? [1, 1, 1]; return (Math.min(255, 74 * f[0]) << 16) | ((118 * f[1]) << 8) | (56 * f[2]); };
++// Kunstrasen (career/kunstrasen.js): gleichmäßig grün ohne Mähmuster, in Bahnen verlegt, die leicht verschieden glänzen; Granulat sammelt sich vor den
++// Toren, daneben wächst echtes Gras. Bahnbreite und Farben: Spielwerte.
++function makeArtificialTexture(rng, { width, depth, pitch, t }) {
++  const p = painter(rng, { width, depth, texelsPerMeter: t, base: [66, 118, 60], noise: 7, deep: 2 });
++  const { halfLength: hl, halfWidth: hw } = pitch, k = (t / 12) ** 2, out = (x, z, by) => Math.max(Math.abs(x) - hl, Math.abs(z) - hw) > by;
++  p.field((x, z) => (out(x, z, 2) ? [[70, 112, 52], 0.85] : Math.floor((x + hl + 2) / 4) % 2 ? [[74, 128, 66], 0.45] : null));
++  p.tufts(Math.round(900 * k), [50, 98, 48], 0.22);
++  for (const s of [-1, 1]) {
++    p.speckle(Math.round(240 * k), [[30, 40, 32], [40, 52, 42]], [s * hl - 4, s * hl + 1, -5, 5]);
++    p.blob(s * (hl - 1), 0, 1.3, [46, 96, 54], 0.4, 0.7);
++  }
++  drawPitchLines(p, { ...pitch, fade: 0 }, null);
++  return p.finish();
++}
+ export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12, arena = false }) {
++  if (pitch.surface?.id === 'artificial') return makeArtificialTexture(rng, { width, depth, pitch, t: texelsPerMeter });
+   const { look } = pitch;
+   const f = GRAS[look?.gras] ?? [1, 1, 1];
+   const green = (r, g, b) => [r * f[0], g * f[1], b * f[2]];
+diff --git a/src/render/weather.js b/src/render/weather.js
+index 9aa6ddc..f6c8c1e 100644
+--- a/src/render/weather.js
++++ b/src/render/weather.js
+@@ -263,7 +263,7 @@ export class WeatherFx {
+   }
+ 
+   buildPuddles(root, match) {
+-    const n = this.indoor ? 0 : Math.round((this.q.puddles ?? 0) * (this.profile.puddles ?? 0));
++    const n = this.indoor ? 0 : Math.round((this.q.puddles ?? 0) * (match.pitch.surface?.id === 'artificial' ? 0 : this.profile.puddles ?? 0));
+     this.stats.puddleMax = n;
+     // Zuerst die Pfützen aus dem Spiel (sim/ground.js, stoppen den Ball) – immer sichtbar, unabhängig von der Grafikstufe;
+     // dahinter die zusätzlichen der Grafikstufe als kleinere, flache Lachen (die halten den Ball nicht auf).
+diff --git a/src/sim/ground.js b/src/sim/ground.js
+index 2d1c494..e1710d0 100644
+--- a/src/sim/ground.js
++++ b/src/sim/ground.js
+@@ -71,7 +71,7 @@ export function puddleLayout(venueId, weatherId, pitch, count) {
+ // Boden). Ein Gewitter mitten im Spiel macht den Boden nass, aber in der kurzen Zeit bilden sich keine Pfützen.
+ const PUDDLE_MEMO = new WeakMap();
+ export function gamePuddles(pitch) {
+-  if (!TURF.on || !pitch || pitch.visual !== 'rain' || !(pitch.surface?.wet || pitch.surface?.deep)) return [];
++  if (!TURF.on || !pitch || pitch.visual !== 'rain' || pitch.surface?.id === 'artificial' || !(pitch.surface?.wet || pitch.surface?.deep)) return [];
+   let p = PUDDLE_MEMO.get(pitch);
+   if (!p) {
+     p = puddleLayout(pitch.id, 'rain', pitch, PUDDLE_COUNT[pitch.id] ?? 0);
+diff --git a/src/ui/clubhouse/home.js b/src/ui/clubhouse/home.js
+index 3adf156..62a6182 100644
+--- a/src/ui/clubhouse/home.js
++++ b/src/ui/clubhouse/home.js
+@@ -18,6 +18,7 @@ import { relegationNeeded, relegationOf } from '../../career/relegation.js';
+ import { LEAGUES, MAX_LEVEL, maxLevel } from '../../career/clubs.js';
+ import { blockText, championWaives, licenseNeeds, promotionBlock } from '../../career/license.js';
+ import { firedState, offerClubs } from '../../career/pressure.js';
++import { turfOf } from '../../career/kunstrasen.js';
+ import { startCash, summerMove, summerOffers } from '../../career/clubchange.js';
+ import { NAT, nationName, natRunning, nextOwnMatch, reachLabel, recentNat, stepLabel, tournamentName } from '../../career/nationalteams.js';
+ import { candidates, coachSquad, natCoachGoal, natCoachLine } from '../../career/natcoach.js';
+@@ -168,7 +169,7 @@ export const homeScreens = {
+     const home = f.home === club.id;
+     const opp = clubById(c, home ? f.away : f.home);
+     const [hc, ac] = home ? [club, opp] : [opp, club];
+-    const venue = PITCHES[clubById(c, f.home).venue];
++    const venue = turfOf(c, clubById(c, f.home), PITCHES[clubById(c, f.home).venue]);
+     const w = c.week;
+     const avail = Object.values(c.week.availability);
+     const count = (s) => avail.filter((a) => a === s).length;
+diff --git a/tests/kunstrasen.test.js b/tests/kunstrasen.test.js
+new file mode 100644
+index 0000000..b351b78
+--- /dev/null
++++ b/tests/kunstrasen.test.js
+@@ -0,0 +1,49 @@
++// Kunstrasen (career/kunstrasen.js, ROADMAP 73): etwa jeder zehnte Gegner, der eigene Platz nach dem Ausbau, ab der 3. Liga nie.
++import { afterEach, describe, expect, it } from 'vitest';
++import { clubById, createCareer, humanClub, nextPitch, startWeek } from '../src/career/career.js';
++import { moveTo } from '../src/career/clubchange.js';
++import { ARTIFICIAL, hasArtificial, turfOf } from '../src/career/kunstrasen.js';
++import { ensureLeagues } from '../src/career/pyramid.js';
++import { gamePuddles } from '../src/sim/ground.js';
++import { PITCHES } from '../src/sim/pitch.js';
++
++const was = ARTIFICIAL.on;
++afterEach(() => (ARTIFICIAL.on = was));
++
++function at(level) {
++  const c = createCareer({ seed: 7 });
++  moveTo(c, ensureLeagues(c)[level][3].id, level);
++  startWeek(c);
++  return c;
++}
++
++describe('Kunstrasen', () => {
++  it('ungefähr jeder zehnte Verein, fest je Verein, im Pokal derselbe Platz', () => {
++    ARTIFICIAL.on = true;
++    const c = at(5), clubs = Array.from({ length: 2000 }, (_, i) => ({ id: `verein-${i}` })), with_ = clubs.filter((k) => hasArtificial(c, k, 5));
++    expect(with_.length / clubs.length).toBeGreaterThan(0.08);
++    expect(with_.length / clubs.length).toBeLessThan(0.12);
++    expect(with_.every((k) => hasArtificial(c, { id: `pokal-kreis-${k.id}` }, 5))).toBe(true);
++    expect(clubs.some((k) => hasArtificial(c, k, 10))).toBe(false); // ab der 3. Liga Naturrasen
++  });
++
++  it('der eigene Ausbau verändert den Boden im Spiel, nur wo Rasen liegt', () => {
++    ARTIFICIAL.on = true;
++    const c = at(6), me = humanClub(c), f = c.fixtures[0].find((x) => x.home === me.id || x.away === me.id);
++    [f.home, f.away] = [me.id, f.home === me.id ? f.away : f.home];
++    expect(nextPitch(c).surface.id).toBe('grass');
++    c.facilities = { ...c.facilities, built: { ...c.facilities?.built, kunstrasen: true } };
++    expect(nextPitch(c).surface.id).toBe('artificial');
++    expect(nextPitch(c).surface.name).toMatch(/Kunstrasen|artificial/);
++    expect(turfOf(c, me, PITCHES.ascheplatz).surface.id).toBe('ash');
++    ARTIFICIAL.on = false;
++    expect(nextPitch(c).surface.id).toBe('grass');
++    expect(clubById(c, me.id)).toBe(me);
++  });
++
++  it('bei Regen keine Pfützen, die den Ball stoppen', () => {
++    const wet = (surface) => gamePuddles({ ...PITCHES.rasenplatz, visual: 'rain', surface: { ...surface, wet: true } });
++    expect(wet(PITCHES.rasenplatz.surface).length).toBeGreaterThan(0);
++    expect(wet({ id: 'artificial' })).toEqual([]);
++  });
++});
+-- 
+2.43.0
+

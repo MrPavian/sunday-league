@@ -58,14 +58,14 @@ import { passRisk } from './actions.js';
 import { attackDir as dirOf } from './players.js';
 import { phaseOf } from './phases.js';
 
-export const TACTIC_CORE = { on: true, minFormat: 11, block: { on: true, gap: 10, keep: {}, retreat: true, near: 8, front: { offensiv: true, pressing: true } },
-  press: { on: true, line: { pressing: 1, offensiv: 1 / 3, ausgewogen: 0, kurzpass: 0, fluegel: 0, konter: -1 / 3, mauern: -1 / 3 }, side: 0.8, turned: true, touch: true, touchT: 0.6,
-    counter: { pressing: 6, offensiv: 4, kurzpass: 4, ausgewogen: 3, fluegel: 3, konter: 1, mauern: 0 } },
+export const TACTIC_CORE = { on: true, minFormat: 11, block: { on: true, gap: 10, keep: {}, retreat: true, near: 8, front: { offensiv: true, pressing: true, positionsspiel: true } },
+  press: { on: true, line: { pressing: 1, offensiv: 1 / 3, ausgewogen: 0, kurzpass: 0, fluegel: 0, konter: -1 / 3, mauern: -1 / 3, gegenpressing: 0, zielspieler: 0, positionsspiel: 1 / 3 }, side: 0.8, turned: true, touch: true, touchT: 0.6,
+    counter: { pressing: 6, offensiv: 4, kurzpass: 4, ausgewogen: 3, fluegel: 3, konter: 1, mauern: 0, gegenpressing: 6, zielspieler: 3, positionsspiel: 5 } },
   aerial: { on: true },
   stay: { on: true, k: 8 },
   step: { on: false, min: 4, max: 18 },
   squeeze: { on: false, gap: 12 },
-  secure: { on: true, phases: ['aufbau', 'vorwaerts'], quick: 0.15, strict: false, risk: 0.25, free: 4, min: 4, reach: 25, k: { kurzpass: 1, ausgewogen: 0.7, fluegel: 0.7, offensiv: 0.7, pressing: 0.7, konter: 0.4, mauern: 0.4 } } };
+  secure: { on: true, phases: ['aufbau', 'vorwaerts'], quick: 0.15, strict: false, risk: 0.25, free: 4, min: 4, reach: 25, k: { kurzpass: 1, ausgewogen: 0.7, fluegel: 0.7, offensiv: 0.7, pressing: 0.7, konter: 0.4, mauern: 0.4, gegenpressing: 0.7, zielspieler: 0.4, positionsspiel: 1 } } };
 
 const BLOCK_PHASES = new Set(['hoch', 'mittel', 'tief']);
 export const coreOn = (m) => TACTIC_CORE.on && (m.pitch.format ?? 5) >= TACTIC_CORE.minFormat;

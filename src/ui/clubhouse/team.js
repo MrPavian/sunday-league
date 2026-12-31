@@ -8,7 +8,7 @@ import { BONUS_DESC, BONUS_NAMES, knownBonuses } from '../../career/bonuses.js';
 import { tr } from '../../core/i18n.js';
 import { spielberichtStreng, statusFor } from '../../career/spielbericht.js';
 import { kitPreviewURL } from '../../render/kitPaint.js';
-import { styleOn, STYLES as PLAY_STYLES, stylesFor, systemsFor } from '../../sim/tactics.js';
+import { styleOn, STYLES as PLAY_STYLES, STYLE_IDS, stylesFor, systemsFor } from '../../sim/tactics.js';
 import { jobFits, styleFit } from '../../sim/fit.js';
 import { GROUP_LABELS, ORDERS, packLines, SIMPLE, SIMPLE_IDS } from '../../sim/commands.js';
 import { coachLevel } from '../prefs.js';
@@ -25,6 +25,9 @@ import { ATTR_LABELS } from '../attrLabels.js';
 import { NUMBER_MAX, numberOf, retiredNumbers } from '../../career/numbers.js';
 import { isLight, playerCard as collectorCard, trainerCard } from '../world.js';
 import { orderFits, planTarget } from '../../sim/plan.js';
+import { DRILL } from '../../sim/drilled.js';
+import { TAKER_KINDS, tasksFit } from '../../sim/tasks.js';
+import { ideaText } from '../../career/playidea.js';
 import { oopInfo, oopText } from '../../sim/position.js';
 import { famAt } from '../../career/positions.js';
 import { jobPerk } from '../../data/jobs.js';
@@ -53,7 +56,7 @@ import { tierById } from '../../data/tiers.js';
 import { POSITIONS } from '../../sim/generator.js';
 import { STATUS, first, formArrow } from './shared.js';
 import { banGames, banLabel, banReason, isBanned, yellowCount, YELLOW_LIMIT } from '../../career/suspensions.js';
-import { FOCUS as TRAIN_FOCUS, MAX_DAYS, MIN_DAYS, normDays, plan as trainPlan, planSummary } from '../../career/teamtraining.js';
+import { FOCUS as TRAIN_FOCUS, focusList, MAX_DAYS, MIN_DAYS, normDays, plan as trainPlan, planSummary } from '../../career/teamtraining.js';
 
 const roleLabelCap = (role) => (role === 'jugendleiter' ? tr('Jugendleiter', 'Youth director') : STAFF_ROLES[role].name);
 
@@ -262,7 +265,8 @@ export const teamScreens = {
 
   // Spielplan: mit welchen Befehlen die Mannschaft aufläuft. Einsteiger: sechs Pakete,
   // Profi: jede Gruppe einzeln.
-  planBlock(orders, format) {
+  planBlock(all, format, pitch) {
+    const orders = Object.fromEntries(Object.entries(all).filter(([g, v]) => orderFits(format, g, v, pitch))); // was der Platz nicht hergibt, steht nicht als eingestellt da
     const active = (pack) => Object.entries(pack.orders).every(([g, v]) => v == null || orders[g] === v);
     // Einsteiger-Pakete als Trainerkarten: jede Karte zeigt, welche Befehle sie setzt.
     const played = this.playedCard;
@@ -271,11 +275,11 @@ export const teamScreens = {
       trainerCard({ action: 'planSimple', value: id, title: SIMPLE[id].label, lines: packLines(id), active: active(SIMPLE[id]), played: played === id }),
     ).join('');
     const groups = Object.keys(GROUP_LABELS).map((g) => {
-      const chips = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`) && orderFits(format, ...k.split(':'))).map((k) => {
+      const chips = Object.keys(ORDERS).filter((k) => k.startsWith(`${g}:`) && orderFits(format, ...k.split(':'), pitch)).map((k) => {
         const v = k.split(':')[1];
         return `<button class="${orders[g] === v ? 'active' : ''}" data-action="planOrder" data-group="${g}" data-value="${v}" title="${ORDERS[k].hint}">${ORDERS[k].label}</button>`;
       }).join('');
-      return `<div class="plan-row"><small>${GROUP_LABELS[g]}</small><div class="styles">${chips}</div></div>`;
+      return chips && `<div class="plan-row"><small>${GROUP_LABELS[g]}</small><div class="styles">${chips}</div></div>`;
     }).join('');
     const summary = Object.entries(orders).map(([g, v]) => ORDERS[`${g}:${v}`]?.label).filter(Boolean);
     const pro = coachLevel() === 'profi';
@@ -284,7 +288,19 @@ export const teamScreens = {
       <div class="tcard-row">${simple}</div>
       ${played ? `<p class="tp-preview" aria-live="polite"><b>${SIMPLE[played].label}</b> ${tr('ausgespielt – die Tafel zeigt, was sich ändert.', 'played – the board shows what changes.')}</p>` : ''}
       ${pro ? groups : ''}
+      ${tasksFit(format) ? this.takerRow() : ''}
       <p class="hint">${tr('Damit laufen die Jungs auf. Im Spiel kannst du jederzeit abweichen.', 'This is how the lads start. You can change it at any time during the match.')} <button class="linkish" data-action="planLevel">${pro ? tr('Weniger Optionen', 'Fewer options') : tr('Alle Befehle zeigen', 'Show all orders')}</button>${summary.length ? ` <button class="linkish" data-action="planReset">${tr('Zurücksetzen', 'Reset')}</button>` : ''}</p>`;
+  },
+
+  // Feste Schützen (sim/tasks.js): gilt, wenn er auf dem Platz steht, sonst entscheidet die Mannschaft wie bisher.
+  takerRow() {
+    const c = this.career, club = humanClub(c), names = { penalty: tr('Elfmeter', 'Penalties'), freekick: tr('Freistöße', 'Free kicks'), corner: tr('Ecken', 'Corners') };
+    const men = club.squad.filter((idx) => this.p(idx).position !== 'gk');
+    const pick = (kind) => {
+      const cur = club.tactic?.takers?.[kind] ?? null;
+      return `<label>${names[kind]}: <select data-taker="${kind}"><option value="">${tr('entscheidet die Mannschaft', 'the team decides')}</option>${men.map((idx) => `<option value="${idx}" ${idx === cur ? 'selected' : ''}>${esc(this.p(idx).name)}</option>`).join('')}</select></label>`;
+    };
+    return `<div class="plan-row takers" data-testid="takers"><small>${tr('Feste Schützen', 'Set-piece takers')}</small>${TAKER_KINDS.map(pick).join('')}</div>`;
   },
 
   // Taktik-Vorlagen (tacticpresets.js): gespeicherte Taktiken mit Namen – ein Tipp stellt alles um. Die Vorlagen stehen oben,
@@ -341,7 +357,7 @@ export const teamScreens = {
       return f > 0 ? ' <i class="fit good">▲</i>' : f < 0 ? ' <i class="fit bad">▼</i>' : '';
     };
     const offered = stylesFor(pitch), sunday = styleOn(tactic.style, pitch); // Mancher Platz gibt eine Spielweise nicht her
-    const styles = Object.entries(PLAY_STYLES)
+    const styles = Object.entries(PLAY_STYLES).filter(([id]) => STYLE_IDS.includes(id) || offered.includes(id) || tactic.style === id) // neue Spielweisen (newstyles.js) nur, wo es sie gibt
       .map(([id, st]) => (ro ? `<span class="${tactic.style === id ? 'active' : ''}">${st.label}${fitMark(id)}</span>` : `<button class="${tactic.style === id ? 'active' : ''}" data-action="tacticStyle" data-value="${id}" aria-pressed="${tactic.style === id}"${offered.includes(id) ? '' : ' disabled'}>${st.label}${fitMark(id)}</button>`))
       .join('');
     const reasons = pitch ? styleFit(tactic.style, pitch).reasons : [];
@@ -358,10 +374,11 @@ export const teamScreens = {
         <div class="systems">${systems}</div>
         <p class="ui-section-title">${tr('Spielstil', 'Playing style')}</p>
         <div class="styles">${styles}</div>
-        <p class="hint">${PLAY_STYLES[tactic.style].desc}</p>
-        ${offered.length < Object.keys(PLAY_STYLES).length ? `<p class="hint">${tr(`${pitch.name}: Zwischen den Mauern gibt es keine Flügel, Flügelspiel geht hier nicht.`, `${pitch.name}: there are no wings between the walls, wing play is not possible here.`)}${sunday !== tactic.style ? tr(` Am Sonntag spielt ihr ${PLAY_STYLES[sunday].label}.`, ` On Sunday you will play ${PLAY_STYLES[sunday].label}.`) : ''}</p>` : ''}
+        <p class="hint">${PLAY_STYLES[tactic.style].desc}${DRILL.on ? ` ${ideaText(c, tactic.style)}` : ''}</p>
+        ${!offered.includes('fluegel') ? `<p class="hint">${tr(`${pitch.name}: Zwischen den Mauern gibt es keine Flügel, Flügelspiel geht hier nicht.`, `${pitch.name}: there are no wings between the walls, wing play is not possible here.`)}</p>` : ''}
+        ${sunday !== tactic.style ? `<p class="hint">${tr(`Am Sonntag spielt ihr ${PLAY_STYLES[sunday].label}: ${PLAY_STYLES[tactic.style].label} gibt der Platz nicht her.`, `On Sunday you will play ${PLAY_STYLES[sunday].label}: the pitch does not allow ${PLAY_STYLES[tactic.style].label}.`)}</p>` : ''}
         ${fitNote ? `<p class="fit-note">${pitch ? `${tr('Sonntag', 'Sunday')}: ${pitch.name}, ${pitch.surface.name}. ` : ''}${fitNote}</p>` : ''}
-        ${ro ? '' : this.planBlock(tactic.orders ?? {}, format) + this.presetSaveBlock()}
+        ${ro ? '' : this.planBlock(tactic.orders ?? {}, format, pitch) + this.presetSaveBlock()}
       </div>`;
   },
 
@@ -542,7 +559,7 @@ export const teamScreens = {
     const days = Array.from({ length: MAX_DAYS - MIN_DAYS + 1 }, (_, i) => MIN_DAYS + i)
       .map((d) => `<button class="${pl.days === d ? 'active' : ''}" data-action="tplanDays" data-value="${d}" aria-pressed="${pl.days === d}">${d}×${d === n ? ` <small>${tr('üblich', 'usual')}</small>` : ''}</button>`)
       .join('');
-    const focus = Object.entries(TRAIN_FOCUS)
+    const focus = focusList()
       .map(([id, f]) => `<button class="${pl.focus === id ? 'active' : ''}" data-action="tplanFocus" data-value="${id}" aria-pressed="${pl.focus === id}" title="${f.desc}">${f.name}</button>`)
       .join('');
     const more = pl.days > n ? tr('Mehr Abende auf dem Platz kosten Familie und Kraft – jede Woche.', 'More evenings at the ground cost family time and energy – every week.') : pl.days < n ? tr('Weniger Training: mehr Zeit für die Familie, aber die Jungs entwickeln sich langsamer.', 'Less training: more family time, but the lads develop more slowly.') : tr('So viel trainieren die meisten in dieser Liga.', 'That is how much most clubs train in this league.');

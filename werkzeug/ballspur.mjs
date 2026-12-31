@@ -1,0 +1,9 @@
+// Spur eines Dribblings: Ball relativ zum Spieler in Laufrichtung (z) und quer (x), Winkel Blick–Lauf, Berührungen. node ballspur.mjs <Repo> <Platz> <Seed> <ab s> <Dauer s>
+const [repo, venue, seed, from, dur] = process.argv.slice(2);
+const { createMatch, stepMatch } = await import(repo + '/src/sim/match.js'), { PITCHES } = await import(repo + '/src/sim/pitch.js');
+const m = createMatch({ seed: +seed, pitch: PITCHES[venue], human: false, aiCoach: false, level: 8 }); let line = [], id = null, all = [];
+for (let i = 0; i < (+from + +dur) * 60; i++) { m.events.length = 0; stepMatch(m, undefined, 1 / 60); const b = m.ball, p = m.players.find((q) => q.id === b.lastTouch);
+  if (b.lastAction !== 'dribble' || b.holder || !p || p.role === 'gk' || b.pos.y > 0.35) { id = null; continue; } const x = b.pos.x - p.pos.x, z = b.pos.z - p.pos.z, f = p.facing, v = Math.hypot(p.vel.x, p.vel.z); if (x * x + z * z > 1.5) { id = null; continue; }
+  const F = x * f.x + z * f.z, S = x * f.z - z * f.x, hit = m.events.some((e) => e.type === 'touch' && e.playerId === p.id), turn = v > 0.5 ? Math.acos(Math.max(-1, Math.min(1, (p.vel.x * f.x + p.vel.z * f.z) / v))) * 57 : 0;
+  all.push({ F, S, v, turn, hit }); if (i > +from * 60) { if (id !== p.id) line.push(`\n${p.id}:`); line.push(`${hit ? '*' : ''}${(F * 100).toFixed(0)}/${(S * 100).toFixed(0)}${turn > 40 ? '°' + turn.toFixed(0) : ''}`); } id = p.id; }
+console.log(line.join(' ').slice(0, 3500)); const H = all.filter((a) => a.hit); console.log(venue, 'Bilder', all.length, 'hinten (<0)', (all.filter((a) => a.F < 0).length / all.length * 100).toFixed(0), '% · Berührungen', H.length, 'davon hinten', (H.filter((a) => a.F < 0).length / H.length * 100).toFixed(0), '% · Blick >40° neben Lauf', (all.filter((a) => a.turn > 40).length / all.length * 100).toFixed(0), '%');

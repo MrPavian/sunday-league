@@ -18,7 +18,7 @@ import { appointStaff, releaseStaff } from '../career/staff.js';
 const SCROLLERS = '.club-panel, .club-main, .club-body, .club-folder, .folder-sheet';
 const scrollKey = (el) => SCROLLERS.split(', ').find((sel) => el.matches(sel));
 import { buy, buyLux, donate, sellLux, setHeavy, setPartnerSex, takeTrip, moveHome } from '../career/privat.js';
-import { setSquadExtra, setVerband, argueRumor, askRumor, currentLineup, humanClub, updateClub, updateCrest, setFounded, clampFounded, foundedRange, setClubTactic, setClubPlan, maxSquad, recruit, releasePlayer, scoutRumor, talkRumor, nudge, playerOf, resetLineup, setLineupSlot, seasonOver, table } from '../career/career.js';
+import { setSquadExtra, setVerband, argueRumor, askRumor, currentLineup, humanClub, updateClub, updateCrest, setFounded, clampFounded, foundedRange, setClubTactic, setClubPlan, setTaker, maxSquad, recruit, releasePlayer, scoutRumor, talkRumor, nudge, playerOf, resetLineup, setLineupSlot, seasonOver, table } from '../career/career.js';
 import { verbandLeagues } from '../career/verband.js';
 import { extend as extendContract, releaseWithPay } from '../career/contracts.js';
 import { setCaptain, setVice } from '../career/captain.js';
@@ -792,8 +792,14 @@ export class Clubhouse {
     );
   }
 
-  // A-Jugend: Pate auswählen (Auswahlliste je Talent).
+  // Auswahllisten: feste Schützen (Taktiktafel), Pate je Talent (A-Jugend).
   bindPate() {
+    this.root.querySelectorAll('select[data-taker]').forEach((sel) =>
+      sel.addEventListener('change', () => {
+        setTaker(this.career, sel.dataset.taker, sel.value === '' ? null : Number(sel.value));
+        this.h.onChange();
+      }),
+    );
     this.root.querySelectorAll('select[data-pate]').forEach((sel) =>
       sel.addEventListener('change', () => {
         setPate(this.career, Number(sel.dataset.pate), sel.value === '' ? null : Number(sel.value));

@@ -1,0 +1,92 @@
+From 24e7e7e09d56bb8f828aee60efb5e294f5cc36eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:16:29 +0000
+Subject: [PATCH 124/130] =?UTF-8?q?Taktik=20je=20Platzgr=C3=B6=C3=9Fe=20un?=
+ =?UTF-8?q?d=20Testspiele=20eingeschaltet=20(ROADMAP=2075,=2067,=20Nutzer-?=
+ =?UTF-8?q?OK)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bis 5 gegen 5 vier neue Vorgaben (Über die Bande, Draufhalten, Mann gegen Mann, Torwart spielt mit), kein Flügelspiel in Hinterhof und
+Halle, der Co-Trainer erklärt nach einem Aufstieg die neue Taktiktafel, Testspiele vor der Saison. Neue Spielweisen, eingespielte Spielidee
+und Einzelaufgaben sind enthalten, aber aus.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                       | 6 +++---
+ docs/TAKTIK-KERN-33-JE-PLATZ.md  | 8 ++++----
+ docs/TAKTIK-KERN-34-SPIELIDEE.md | 2 +-
+ 3 files changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 93c08e5..31e43fc 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1091,7 +1091,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     Gebaut 2026-12-31 (`src/sim/drilled.js` Schalter `DRILL`, `src/career/playidea.js`, `docs/TAKTIK-KERN-34-SPIELIDEE.md`), Entscheid offen.
+ 67. **Vorbereitung mit Testspielen** (M, Nutzerentscheid 2026-12-22; gehört zu 66): im Sommer Spiele ohne Punkte, um eine Spielweise
+     oder Jugendspieler auszuprobieren. Heute kommen Testspiele nur in Texten vor.
+-    Gebaut 2026-12-31 (`src/career/friendlies.js` Schalter `FRIENDLY`, ebenda Abschnitt 4), Entscheid offen.
++    Gebaut 2026-12-31 (`src/career/friendlies.js` Schalter `FRIENDLY`, ebenda Abschnitt 4), ✅ eingeschaltet (Nutzer-OK 2026-12-31).
+ 68. **Einzelaufgaben und Standards** (M, Nutzerentscheid 2026-12-22): wenige klare Entscheidungen – einen Gegenspieler zustellen
+     („Nimm ihren Zehner raus“), feste Schützen, zwei bis drei einstudierte Ecken. Heute bestimmt die Simulation Schützen und
+     Eckenvariante selbst. Kein Regler je Spieler.
+@@ -1602,7 +1602,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Abseitsfalle ohne Abseits). Dafür kleine Plätze mit eigenen Vorgaben, die es später nicht mehr gibt (Kandidaten: Manndeckung
+        über den ganzen Platz, Spiel über die Bande, Viereck 2-2 halten oder rotieren, Torwart als zusätzlicher Feldspieler bei Rückstand,
+        Dauerdruck mit kurzen Wechseln, Draufhalten aus der Distanz).
+-       ✅ **Gebaut und gemessen 2026-12-31** (Schalter `STYLE_SITES` und `SMALL_ORDERS`, Entscheid offen): kein Flügelspiel im Hinterhof und in
++       ✅ **Gebaut, gemessen und eingeschaltet 2026-12-31** (Nutzer-OK, `STYLE_SITES` und `SMALL_ORDERS`): kein Flügelspiel im Hinterhof und in
+        der Halle; auf den Plätzen bis 5 gegen 5 „Über die Bande“, „Draufhalten“, „Mann gegen Mann“ und „Torwart spielt mit“, alle vier
+        ausgeglichen. Viereck und Dauerdruck mit kurzen Wechseln sind nicht gebaut.
+     d. **Werte je Platzgröße** statt überall gleich; Ausgleich je Platz geprüft (Ziel wie Großfeld: keine Spielweise über etwa ±0,2 Toren).
+@@ -1610,7 +1610,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Rasenplatz liegt etwas darüber (+0,28 ± 0,20); eigene Werte machen es nicht gesichert kleiner, deshalb keine.
+     e. **Aufstieg als Lernweg:** Beim Wechsel auf den nächstgrößeren Platz erklärt der Co-Trainer, was wegfällt und was neu dazukommt; alte
+        Spielstände und KI-Vereine bekommen die nächstliegende Spielweise.
+-       ✅ Gebaut 2026-12-31 (Schalter `PITCH_LESSON`, Entscheid offen).
++       ✅ Gebaut und eingeschaltet 2026-12-31 (Nutzer-OK, `PITCH_LESSON`).
+     f. ✅ **Platzbonus verkleinert, 2026-12-25** (`fit.js` `PITCH_BONUS`, `docs/TAKTIK-KERN-12-PLATZBONUS.md` Abschnitte 5–6): 0,025 machte
+        auf Asche, Rasen-, Sportplatz, Park und im Hinterhof 0,2–0,5 Tore je Spiel aus, mit 0,010 rund 0,15.
+     g. ✅ **Flügelspiel auf dem Sportplatz (9 gegen 9), 2026-12-25** (`src/sim/wing.js`, `docs/TAKTIK-KERN-14-FLUEGEL-9ER.md`): Flanken nur mit
+diff --git a/docs/TAKTIK-KERN-33-JE-PLATZ.md b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+index 2dcc2a0..31187f6 100644
+--- a/docs/TAKTIK-KERN-33-JE-PLATZ.md
++++ b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+@@ -37,14 +37,14 @@ Futsal ist die am besten untersuchte kleine Form (5 gegen 5, Halle). Für Bolzpl
+ 
+ ## 3. Vorschlag
+ 
+-Jeder Teil bekommt einen Schalter, zuerst aus, und wird einzeln gemessen. Die Verteilung der Ergebnisse (Tabelle oben) soll bleiben, wie sie ist.
++Alle Teile sind seit dem 2026-12-31 eingeschaltet (Nutzer-OK). Jeder Teil hat einen Schalter und wurde einzeln gemessen. Die Verteilung der Ergebnisse (Tabelle oben) soll bleiben, wie sie ist.
+ 
+ 1. **Weglassen:** Flügelspiel im Hinterhof und in der Halle nicht anbieten. KI-Trainer und alte Spielstände mit Flügelspiel spielen dort Ausgewogen.
+-   Gebaut, ausgeschaltet (`tactics.js` `STYLE_SITES`, `tests/taktikplatz.test.js`): Auf der Taktiktafel ist Flügelspiel dann gesperrt und erklärt, die
++   Eingeschaltet (`tactics.js` `STYLE_SITES`, `tests/taktikplatz.test.js`): Auf der Taktiktafel ist Flügelspiel dann gesperrt und erklärt, die
+    eigene Einstellung bleibt für die anderen Plätze erhalten.
+ 2. **Nachstellen:** gemessen, keine Änderung vorgeschlagen, siehe Abschnitt 4.
+-3. **Neu, nur auf kleinen Plätzen** (höchstens 5 gegen 5): vier Vorgaben, gebaut und ausgeschaltet (`plan.js` `SMALL_ORDERS`), siehe Abschnitt 5.
+-4. **Aufstieg als Lernweg:** gebaut, ausgeschaltet (`career/pitchlesson.js` `PITCH_LESSON`, `tests/platzlektion.test.js`). Wechselt mit der Liga die
++3. **Neu, nur auf kleinen Plätzen** (höchstens 5 gegen 5): vier Vorgaben, eingeschaltet (`plan.js` `SMALL_ORDERS`), siehe Abschnitt 5.
++4. **Aufstieg als Lernweg:** eingeschaltet (`career/pitchlesson.js` `PITCH_LESSON`, `tests/platzlektion.test.js`). Wechselt mit der Liga die
+    Spielerzahl, nennt der Co-Trainer in der Gruppe, was auf der Taktiktafel wegfällt und was dazukommt. Die Liste kommt aus denselben Regeln wie die
+    Tafel. Eingestellte Vorgaben bleiben gespeichert und gelten wieder, sobald der Platz sie hergibt.
+ 
+diff --git a/docs/TAKTIK-KERN-34-SPIELIDEE.md b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+index 746eb1c..987d90c 100644
+--- a/docs/TAKTIK-KERN-34-SPIELIDEE.md
++++ b/docs/TAKTIK-KERN-34-SPIELIDEE.md
+@@ -41,7 +41,7 @@ kommen höchstens einen Prozentpunkt seltener an. Man merkt nichts, obwohl die T
+ Gewählt ist 1: Man merkt den Wechsel in den ersten Wochen, aber er entscheidet kein Spiel allein. Eine Quelle für die Stärke gibt es nicht, der Wert
+ bleibt ein Spielwert. Bestätigung mit 1.200 Spielen: läuft.
+ 
+-## 4. Testspiele vor der Saison (ROADMAP 67, Schalter `FRIENDLY` in `src/career/friendlies.js`, aus)
++## 4. Testspiele vor der Saison (ROADMAP 67, Schalter `FRIENDLY` in `src/career/friendlies.js`, an seit dem 2026-12-31, Nutzer-OK)
+ 
+ - Vor dem ersten Spieltag stehen bis zu drei Gegner zur Wahl: einer aus der Liga darunter, einer aus der eigenen, einer aus der Liga darüber.
+   Gespielt wird auf dem eigenen Platz, an der Seitenlinie oder im Liveticker, freiwillig.
+-- 
+2.43.0
+

@@ -13,6 +13,8 @@ import { formationSpot } from './formation.js';
 import { applyPositionMalus } from './position.js';
 import { LEAD, leadTarget, leading } from './leadplay.js';
 import { philBase, TEMPO_ORDER, TEMPO_UP } from './philosophy.js';
+import { drilled } from './drilled.js';
+import { TASKS, tasksFit } from './tasks.js';
 import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
 
 // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
@@ -30,6 +32,15 @@ import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
 //   combo     – Kombinationsspiel: Doppelpässe, Ablagen, Rückpässe in den Rückraum (1 = wie bisher)
 export const NEUTRAL = { focus: 0, channel: null, through: 0, risk: 0, tempo: 1, pressZone: null, funnel: null, rest: 0, cover: 0, defWidth: 0.78, fwdDrop: 0, combo: 1 };
 
+// Vorgaben nur für kleine Plätze (ROADMAP 75 d, docs/TAKTIK-KERN-33-JE-PLATZ.md). Schalter SMALL_ORDERS, aus = es gibt sie nicht (bitgleich).
+//   route:bande    – Pässe und Schüsse über die Mauer suchen wie in der Halle (actions.js boardChoice), nur wo der Ball abprallt; in der Halle
+//                    spielen alle ohnehin über die Bande. Öfter (schon bei engem direktem Weg) kostete 0,2–0,3 Tore je Spiel.
+//   route:distanz  – Draufhalten: shoot m weiter weg schießen, seltener noch einmal abspielen (rate)
+//   guard:mann     – Mann gegen Mann auf dem ganzen Platz (manmark.js), einer sichert ab; kostet Kraft wie „Hoch pressen“ (tire)
+//   shape:torwart  – der Torwart spielt bei Ballbesitz mit und steht als Anspielstation an der Mittellinie (ai/keeper.js)
+// Werte ohne Quelle: Spielwerte.
+export const SMALL_ORDERS = { on: true, maxFormat: 5, shoot: 3, rate: 0.85, tire: 1.18, only: ['route:bande', 'route:distanz', 'guard:mann', 'shape:torwart'] };
+
 // Befehlsgruppen – je Gruppe gilt höchstens ein Befehl, Gruppen lassen sich kombinieren.
 // Wirkung: Funktion (aktuelle Werte → Änderungen). Echte Stellgrößen, keine Torbonusse.
 export const ORDER_EFFECTS = {
@@ -45,6 +56,8 @@ export const ORDER_EFFECTS = {
     mitte: (s) => ({ width: s.width * 0.85, cross: s.cross * 0.5, channel: 'centre' }),
     tiefe: (s) => ({ through: 0.65, forward: s.forward + 0.02 }),
     kombi: (s) => ({ combo: Math.max(s.combo, 1) * 2.3, shortPass: s.shortPass + 0.01, fwdDrop: Math.max(s.fwdDrop, 0.3) }),
+    bande: () => ({ board: true }),
+    distanz: (s) => ({ shoot: s.shoot + SMALL_ORDERS.shoot, passRate: s.passRate * SMALL_ORDERS.rate }),
     konter: (s) => ({ fwdHold: s.fwdHold + 0.15, long: Math.max(s.long, 0.45), through: Math.max(s.through, 0.45), line: s.line - 0.06, tempo: 1.15 }),
   },
   // MIT BALL: Angriffsseite
@@ -63,6 +76,7 @@ export const ORDER_EFFECTS = {
     aussen: () => ({ funnel: 'wide' }),
     zentrum: (s) => ({ funnel: 'centre', defWidth: 0.4, compact: s.compact * 0.95 }),
     konter: (s) => ({ rest: 2, push: s.push * 0.6 }),
+    mann: (s) => ({ man: true, tire: Math.max(s.tire * 1.1, SMALL_ORDERS.tire) }),
   },
   // GEGEN DEN BALL: eine Seite absichern
   cover: {
@@ -74,6 +88,7 @@ export const ORDER_EFFECTS = {
     aufruecken: (s) => ({ push: s.push + 0.08, line: s.line + 0.04 }),
     kompakt: (s) => ({ compact: s.compact * 0.75, defWidth: 0.62, push: s.push - 0.03 }),
     stuermer_fallen: () => ({ fwdDrop: 0.7, fwdHold: 0 }),
+    torwart: () => ({ gkJoin: true }),
   },
   // Tempo: Bedenkzeit, wie oft abgespielt wird – und Kraft (ruhig spart, schnell kostet).
   tempo: {
@@ -85,6 +100,9 @@ export const ORDER_EFFECTS = {
     sicher: () => ({ risk: -1 }),
     aggressiv: (s) => ({ risk: 1, shoot: s.shoot + 0.8, push: s.push + 0.03, through: Math.max(s.through, 0.2) }),
   },
+  // Einzelaufgaben und Standards (tasks.js)
+  watch: { star: () => ({ watch: true }) },
+  corner: { near: () => ({ corner: 'near' }), far: () => ({ corner: 'far' }), short: () => ({ corner: 'short' }) },
 };
 export const ORDER_GROUPS = Object.keys(ORDER_EFFECTS);
 
@@ -93,12 +111,13 @@ export const orderOf = (m, team, group) => m.orders?.[team]?.[group] ?? null;
 
 // Passt der Befehl zum Format (Spieler je Mannschaft)? „Nach außen lenken“ gibt es erst im 11 gegen 11: Auf kleineren Plätzen lenkte
 // keine gemessene Fassung, ohne Tore zu kosten (Master-Test B2); dort übernimmt das „Zentrum zumachen“.
-export const orderFits = (format, group, value) => !(group === 'guard' && value === 'aussen' && format < 11);
+export const orderFits = (format, group, value, pitch) => (!TASKS.groups.includes(group) || tasksFit(format)) && !(group === 'guard' && value === 'aussen' && format < 11) && (!SMALL_ORDERS.only.includes(`${group}:${value}`)
+  || (SMALL_ORDERS.on && format <= SMALL_ORDERS.maxFormat && (value !== 'bande' || !pitch || (pitch.boundary === 'walls' && !pitch.boardPlay))));
 
 // Befehl setzen oder (value = null) zurücknehmen. Wird fürs Spielprotokoll und die
 // Nachanalyse gemerkt (m.decisions).
 export function setOrder(m, team, group, value, { by = 'coach' } = {}) {
-  if (!ORDER_EFFECTS[group] || (value != null && (!ORDER_EFFECTS[group][value] || !orderFits(m.pitch.format, group, value)))) return false;
+  if (!ORDER_EFFECTS[group] || (value != null && (!ORDER_EFFECTS[group][value] || !orderFits(m.pitch.format, group, value, m.pitch)))) return false;
   m.orders ??= [{}, {}];
   const before = m.orders[team][group] ?? null;
   if (before === value) return false;
@@ -199,7 +218,7 @@ export function planMods(m, team) {
   const bucket = Math.floor((m.time ?? 0) / EXEC_REFRESH);
   const cached = m.modsCache[team];
   if (cached && (!cached.orders || cached.bucket === bucket)) return cached.mods;
-  const base = philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...(STYLES[m.plan?.[team]?.style] ?? STYLES.ausgewogen) }); // Spielphilosophie (philosophy.js PHIL)
+  const base = drilled(m, team, philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...(STYLES[m.plan?.[team]?.style] ?? STYLES.ausgewogen) })); // Spielphilosophie (philosophy.js PHIL), eingespielt oder nicht (drilled.js)
   const orders = ordersOf(m, team);
   // Spielverhalten bei Führung (leadplay.js LEAD): wirkt wie zusätzliche Befehle, darum auch ohne Befehle regelmäßig neu bewerten.
   const lead = leading(m, team);

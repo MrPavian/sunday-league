@@ -13,6 +13,8 @@ export const GROUP_LABELS = {
   shape: tr('Formation', 'Shape'),
   tempo: tr('Tempo', 'Tempo'),
   risk: tr('Risiko', 'Risk'),
+  watch: tr('Einzelaufgabe', 'Special task'),
+  corner: tr('Ecken', 'Corners'),
 };
 
 // label: Knopf, hint: was es auf dem Platz bedeutet (ein Satz).
@@ -25,6 +27,8 @@ export const ORDERS = {
   'route:tiefe': { label: tr('In die Tiefe', 'In behind'), hint: tr('Bälle hinter die Abwehr, die Spitze startet auf Höhe der letzten Linie.', 'Balls in behind, the striker runs off the last defender.') },
   'route:kombi': { label: tr('Kombinieren', 'Combine'), hint: tr('Doppelpässe und Ablagen: abspielen, loslaufen, zurückbekommen – die Spitze lässt prallen und startet.', 'One-twos and lay-offs: pass, run, get it back – the striker lays it off and spins in behind.') },
   'route:konter': { label: tr('Konter', 'Counter'), hint: tr('Tief stehen, Ball erobern, schnell und steil.', 'Sit deep, win it, go fast and direct.') },
+  'route:bande': { label: tr('Über die Bande', 'Off the wall'), hint: tr('Pässe und Schüsse über die Mauer, wenn der direkte Weg zu ist.', 'Passes and shots off the wall when the direct way is blocked.') },
+  'route:distanz': { label: tr('Draufhalten', 'Shoot on sight'), hint: tr('Aus der Distanz abziehen, nicht noch einmal abspielen.', 'Have a go from distance instead of one more pass.') },
   'side:left': { label: tr('Über links', 'Down the left'), hint: tr('Angriffe über die linke Seite.', 'Attacks down the left.') },
   'side:right': { label: tr('Über rechts', 'Down the right'), hint: tr('Angriffe über die rechte Seite.', 'Attacks down the right.') },
   'press:hoch': { label: tr('Hoch pressen', 'Press high'), hint: tr('Früh drauf, der Block schiebt nach – kostet Kraft, lässt Raum im Rücken.', 'Get in early, the block squeezes up – costs stamina, leaves space behind.') },
@@ -33,15 +37,21 @@ export const ORDERS = {
   'guard:aussen': { label: tr('Nach außen lenken', 'Show them wide'), hint: tr('Von innen anlaufen, der Gegner muss an die Linie.', 'Press from inside, force them to the touchline.') },
   'guard:zentrum': { label: tr('Zentrum zumachen', 'Close the middle'), hint: tr('Eng in der Mitte, außen darf er.', 'Narrow in the middle, let them go wide.') },
   'guard:konter': { label: tr('Konter absichern', 'Guard against the counter'), hint: tr('Zwei bleiben hinten, auch wenn wir angreifen.', 'Two stay back even when we attack.') },
+  'guard:mann': { label: tr('Mann gegen Mann', 'Man to man'), hint: tr('Jeder nimmt seinen Gegenspieler, über den ganzen Platz. Einer sichert ab.', 'Everyone picks up his man, all over the pitch. One stays back as cover.') },
   'cover:left': { label: tr('Links absichern', 'Cover the left'), hint: tr('Block schiebt nach links, der Außenverteidiger bleibt.', 'The block shifts left, the full-back stays home.') },
   'cover:right': { label: tr('Rechts absichern', 'Cover the right'), hint: tr('Block schiebt nach rechts, der Außenverteidiger bleibt.', 'The block shifts right, the full-back stays home.') },
   'shape:aufruecken': { label: tr('Mittelfeld rückt nach', 'Midfield push up'), hint: tr('Näher an die Spitze, mehr Leute vorne.', 'Closer to the striker, more bodies forward.') },
   'shape:kompakt': { label: tr('Kompakter', 'Stay compact'), hint: tr('Reihen eng zusammen, zweite Bälle gewinnen.', 'Lines tight together, win the second balls.') },
   'shape:stuermer_fallen': { label: tr('Stürmer lässt sich fallen', 'Striker drops deep'), hint: tr('Die Spitze kommt entgegen und verbindet.', 'The striker comes short and links play.') },
+  'shape:torwart': { label: tr('Torwart spielt mit', 'Keeper joins in'), hint: tr('Bei Ballbesitz rückt der Torwart bis zur Mitte auf: einer mehr, aber das Tor ist leer.', 'In possession the keeper moves up to halfway: one more man, but an empty goal.') },
   'tempo:ruhig': { label: tr('Tempo raus', 'Slow it down'), hint: tr('Sicher hintenrum, Kraft sparen.', 'Keep it safe at the back, save energy.') },
   'tempo:schnell': { label: tr('Tempo rein', 'Speed it up'), hint: tr('Schneller entscheiden.', 'Decide faster.') },
   'risk:sicher': { label: tr('Sicher', 'Safe'), hint: tr('Nur freie Mitspieler anspielen, weniger schießen.', 'Only find free team-mates, shoot less.') },
   'risk:aggressiv': { label: tr('Mehr Risiko', 'More risk'), hint: tr('Pässe in die Lücke, öfter abziehen.', 'Passes into gaps, shoot more often.') },
+  'watch:star': { label: tr('Ihren Besten zustellen', 'Mark their best man'), hint: tr('Einer nimmt ihren stärksten Mann im Mittelfeld oder Sturm, das ganze Spiel lang.', 'One of ours takes their strongest midfielder or striker for the whole game.') },
+  'corner:near': { label: tr('Erster Pfosten', 'Near post'), hint: tr('Ecken scharf an den ersten Pfosten.', 'Corners driven to the near post.') },
+  'corner:far': { label: tr('Langer Pfosten', 'Far post'), hint: tr('Ecken hoch an den langen Pfosten.', 'High corners to the far post.') },
+  'corner:short': { label: tr('Kurz ausführen', 'Play it short'), hint: tr('Ecken kurz spielen und den Ball behalten.', 'Take corners short and keep the ball.') },
 };
 
 // Gemessene Wirkung je Befehl (Modell: Großfeld, Mannschaft spielt den Befehl das ganze Spiel gegen dieselben Seeds und Kader ohne

@@ -1,0 +1,278 @@
+From b2d956572e283fb4526d40f9ce425a58a27b5a07 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 14:34:06 +0000
+Subject: [PATCH 128/130] Klang des Fangzauns und Lage des Gegnerplatzes in der
+ Vorschau (ROADMAP 72, 73)
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                 |  5 +++--
+ docs/FERTIGSTELLUNG.md     |  4 ++--
+ src/audio/Sound.js         | 15 +++++++++++++++
+ src/main.js                |  2 +-
+ src/render/BallView.js     |  7 ++++++-
+ src/render/outfly.js       |  4 ++--
+ src/render/venues/looks.js | 13 +++++++++++++
+ src/ui/clubhouse/home.js   |  3 ++-
+ tests/outfly.test.js       |  1 +
+ tests/plaetze.test.js      |  9 ++++++++-
+ tests/soundeffekte.test.js | 21 +++++++++++++++++++++
+ 11 files changed, 74 insertions(+), 10 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 86b7a54..94ea71d 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1277,7 +1277,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+           ✅ **Fangzäune** (Nutzer-OK 2026-12-30, Schalter `OUTFLY` in render/outfly.js, an): Nach dem Toraus fiel der Ball an der Linie herunter und kam am
+           Zaun nie an. Der gezeigte Ball fliegt jetzt weiter, bleibt im Zaun hängen, fällt herunter und kommt außen am Tor vorbei zurück; höher als der
+           Zaun: im Bogen darüber. Nur Darstellung, die Simulation bleibt bitgleich. Gemessen (je 6 Spiele): 6 (Großfeld) bis 20 (Sportplatz) Bälle je Spiel
+-          gehen in den Zaun, fast keiner darüber. Offen: Klang des Zauns.
++          gehen in den Zaun, fast keiner darüber. Klang des Zauns 2026-12-31 gebaut (`Sound.js` `FENCE_SOUND`: Stoß und
++       Rasseln je nach Tempo, an der Bande ein Klopfen).
+           **An der Seitenlinie** eingeschaltet 2026-12-31 (Nutzer-OK, Schalter `OUTSIDE` in render/outfly.js): Beim Einwurf rollt oder fliegt der Ball
+           bis zur Bande, zum Geländer oder zur Bank, prallt ab und kommt zum Einwerfer zurück; auf freier Wiese rollt er im hohen Gras aus. Gemessen:
+           5 bis 11 Bälle je Spiel, fast alle flach; keine Sprünge, am Ende liegt er vor dem Einwerfer.
+@@ -1405,7 +1406,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     und Schulplätze. Der eigene Platz und Testspiele bleiben, wie sie sind. Der Käfig nutzt die Maße des Hinterhofs, also keine neue Eichung.
+     Zuordnung, Maße und Farben: Spielwerte. Je Seite ein Mesh mit Farben in den Ecken, Draw Calls nicht mehr als vorher.
+     Ansehen: `?venue=rasenplatz&look=dorf,schach,trocken`. Offen: Kunstrasen (rollt anders, bräuchte eigene Ballwerte mit Quelle und Messung),
+-    eigene Platznamen in der Vorschau, Platz des eigenen Vereins wählbar.
++    Platz des eigenen Vereins wählbar. Lage des Gegnerplatzes in der Vorschau ✅ 2026-12-31 („Platz am Deich“, `looks.js` `placeText`).
+ 80. **Leute am Spielfeldrand** (L, Nutzerwunsch 2026-12-28): Ordner, Polizei, Balljungen, Sanitäter, in höheren Ligen dazu Kameraleute,
+     Fotografen, Moderatoren und Kommentatoren am Seitenrand. Je höher die Liga, desto mehr Betrieb rund um den Platz.
+     **Gibt es schon:** Ordner nur beim Fan in der Halle, Polizei nur nach der Lärmbeschwerde (`incidents.js`); Betreuerstab auf der Bank
+diff --git a/docs/FERTIGSTELLUNG.md b/docs/FERTIGSTELLUNG.md
+index 3365956..13961c1 100644
+--- a/docs/FERTIGSTELLUNG.md
++++ b/docs/FERTIGSTELLUNG.md
+@@ -18,10 +18,10 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+ |---|---|---|
+ | 5 | Bewegungen, Rest von 74: hohe Bälle, Mitnahme mit der Sohle, Hacke, Flugkopfball, Grätsche von vorn und hinten, Rollen | M |
+ | 6 | Oberschenkel-Annahme im Lauf: Der Standfuß rutscht noch (34 cm) | S |
+-| 7 | Plätze, Rest von 73: Kunstrasen mit belegten Ballwerten, Platzname in der Vorschau, Platz des eigenen Vereins wählbar | S |
++| 7 | Plätze, Rest von 73: Kunstrasen mit belegten Ballwerten, Platz des eigenen Vereins wählbar (Platzname in der Vorschau ✅ 2026-12-31) | S |
+ | 8 | Neun Ersatzspieler in der 1. und 2. Liga | S |
+ | 9 | Nationalteam und Europapokal: kleine Reste | S |
+-| 10 | Geräusch, wenn der Ball in den Fangzaun fliegt | S |
++| 10 | ✅ Geräusch, wenn der Ball in den Fangzaun fliegt (2026-12-31) | S |
+ | 11 | ✅ Wechsel im Liveticker zählen die Wechselfenster mit (2026-12-31) | S |
+ 
+ ## 3. Fällt weg (Vorschlag)
+diff --git a/src/audio/Sound.js b/src/audio/Sound.js
+index 835fc14..3ab31e1 100644
+--- a/src/audio/Sound.js
++++ b/src/audio/Sound.js
+@@ -8,6 +8,8 @@ const STORAGE_KEY = 'sunday-league:muted';
+ const VOLUME_KEY = 'sunday-league:volume';
+ const LEVELS_KEY = 'sunday-league:levels'; // getrennte Regler (Barrierefreiheit, ROADMAP 58): Effekte, Musik, Stadionsprecher
+ export const LEVEL_KINDS = ['fx', 'music', 'speech'];
++// Klang des Ballfangzauns (Schalter): full m/s = volle Lautstärke, unter dem Anteil least hört man nichts. Spielwerte.
++export const FENCE_SOUND = { on: true, full: 18, least: 0.12 };
+ 
+ import { crowdMood, nearMiss } from '../render/mood.js';
+ import { MOTION } from '../render/player/motion.js';
+@@ -285,6 +287,19 @@ export class Sound {
+     this.tone('triangle', 2210, 2200, 0.3, 0.06, d);
+   }
+ 
++  // Ball im Ballfangzaun (render/outfly.js): dumpfer Stoß, dann rasselt das Gitter nach. An der Seite trifft er Bande, Bank oder Stufe. Je schneller, desto lauter.
++  fence(hit) {
++    if (!FENCE_SOUND.on || !hit || !this.ctx || this.silent()) return;
++    const k = Math.min(1, hit.v / FENCE_SOUND.full), at = { x: hit.x, z: hit.z };
++    if (k < FENCE_SOUND.least) return;
++    const pan = PLACE.on ? placeSound(at, this.ear) : (at.x - this.ear.x) / 14;
++    if (hit.flank) return this.board(pan);
++    const d = this.out(pan), t = this.ctx.currentTime;
++    this.tone('sine', 120, 70, 0.12, 0.3 * k, d);
++    for (let i = 0; i < 6; i++) this.noise('bandpass', 2600 + Math.random() * 1800, 6, 0.05 + 0.03 * Math.random(), 0.3 * k * 0.7 ** i, d, t + i * (0.035 + 0.02 * Math.random()));
++    this.tone('triangle', 1850, 1800, 0.35, 0.03 * k, d);
++  }
++
+   save(pan = 0) {
+     const d = this.out(pan);
+     this.tone('sine', 80, 50, 0.15, 0.5, d);
+diff --git a/src/main.js b/src/main.js
+index 2d8d385..af7f7e8 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -710,7 +710,7 @@ function frame(now) {
+     hud.handleEvents(m);
+     view.handleEvents(m);
+     crowd?.handleEvents(m);
+-    if (mode === 'play') sound.handle(m, { x: rig.target.x, z: rig.target.z, half: rig.camera.right });
++    if (mode === 'play') sound.handle(m, { x: rig.target.x, z: rig.target.z, half: rig.camera.right }), sound.fence(view.ballView.struck);
+     if (mode === 'play') cameraPlan.feed(m);
+     const call = mode === 'play' ? calls.feed(m) : null;
+     if (call) sound.call(call), MOTION.talk && view.talk.say(call);
+diff --git a/src/render/BallView.js b/src/render/BallView.js
+index 52a5ee1..24aa261 100644
+--- a/src/render/BallView.js
++++ b/src/render/BallView.js
+@@ -51,7 +51,11 @@ export class BallView {
+     this.carryW = 0;
+     this.at = null;
+     this.rest = null; // liegt noch am Fuß (rest)
+-    this.out = createOutFly((x, y, z) => effects.ballImpact(x, y, z, 4, 1)); // nach dem Toraus weiter in den Fangzaun
++    this.struck = null; // Einschlag im Zaun oder an der Bande in diesem Schritt { x, z, v, flank } (Klang, main.js)
++    this.out = createOutFly((x, y, z, v, flank) => {
++      effects.ballImpact(x, y, z, 4, 1);
++      this.struck = { x, z, v, flank };
++    }); // nach dem Toraus weiter in den Fangzaun
+     this.vel = { x: 0, y: 0, z: 0 }; // Ball der Simulation im letzten Schritt
+ 
+     // Schweif: wenige Punkte hinter dem Ball, vorne 3 Pixel, hinten 1 – in Ballfarbe, halbtransparent.
+@@ -91,6 +95,7 @@ export class BallView {
+     const b = match.ball;
+     const speed = Math.hypot(b.vel.x, b.vel.y, b.vel.z);
+     const fx = this.effects;
++    this.struck = null;
+     this.out.step(match);
+     for (const e of match.events) {
+       if (e.type === 'out') this.out.start(match, this.vel);
+diff --git a/src/render/outfly.js b/src/render/outfly.js
+index 2c4d598..6618fd9 100644
+--- a/src/render/outfly.js
++++ b/src/render/outfly.js
+@@ -76,7 +76,7 @@ function offGoal(pitch, b, was) {
+   else (pos.z = Math.sign(was.z || 1) * wide), (vel.z *= OUTFLY.back.x), (vel.x *= OUTFLY.back.z);
+ }
+ 
+-// hit(x, y, z): Der Ball schlägt im Zaun ein (Aufprall-Pixel). at: gezeigter Ball { x, y, z, vx, vz } oder null = Ball der Simulation.
++// hit(x, y, z, v, flank): Der Ball schlägt mit v m/s im Zaun oder (flank) an der Bande ein (Aufprall-Pixel, Klang). at: gezeigter Ball { x, y, z, vx, vz } oder null = Ball der Simulation.
+ export function createOutFly(hit) {
+   let f = null;
+   const at = { x: 0, y: 0, z: 0, vx: 0, vz: 0 };
+@@ -115,7 +115,7 @@ export function createOutFly(hit) {
+           if (pos.y > fence.h) f.over = true;
+           else {
+             pos[ax] = Math.sign(pos[ax]) * lim;
+-            if (f.hit == null) (f.hit = L.t), hit?.(pos.x, pos.y, pos.z);
++            if (f.hit == null) (f.hit = L.t), hit?.(pos.x, pos.y, pos.z, Math.hypot(vel.x, vel.y, vel.z), flank);
+             (vel.x *= set.back.x), (vel.y *= set.back.y), (vel.z *= set.back.z);
+           }
+         }
+diff --git a/src/render/venues/looks.js b/src/render/venues/looks.js
+index 1bc1d7c..aa8bbc5 100644
+--- a/src/render/venues/looks.js
++++ b/src/render/venues/looks.js
+@@ -2,6 +2,8 @@
+ // Umgebung und ein anderer Boden – das Spiel selbst bleibt gleich. Jeder Gegner hat fest seinen Platz (aus der Kennung des Vereins, nie
+ // gewürfelt), passend zum Namen: am Hafen das Werk, am Ufer der Deich. Der eigene Platz und Spiele ohne Karriere sehen aus wie immer.
+ // Welche Umgebung zu welchem Namen gehört und wie oft welcher Boden vorkommt: Spielwerte. Ohne three.js (tests/plaetze.test.js).
++import { tr } from '../../core/i18n.js';
++
+ export const GROUNDS = { on: true };
+ 
+ const LAWN = ['wald', 'dorf', 'werk', 'deich', 'schule', 'siedlung'];
+@@ -17,6 +19,17 @@ export const SCENES = {
+ export const MOWS = ['quer', 'laengs', 'schach', 'schraeg', 'ohne'];
+ export const GRASSES = ['satt', 'trocken', 'moos'];
+ 
++// Lage in Worten für die Vorschau (ui/clubhouse/home.js). Die Namen in sim/pitch.js gehören zur Kulisse des eigenen Platzes.
++const PLACES = {
++  kaefig: tr('im Fußballkäfig', 'in the football cage'), klinker: tr('zwischen Klinkerhäusern', 'between brick houses'), platte: tr('im Hof der Plattenbauten', 'between the tower blocks'),
++  supermarkt: tr('vor dem Supermarkt', 'outside the supermarket'), werkhof: tr('auf dem Werkhof', 'in the works yard'), parkdeck: tr('auf dem Parkdeck', 'on the car park deck'),
++  fluss: tr('am Fluss', 'by the river'), spielplatz: tr('am Spielplatz', 'by the playground'), schlosspark: tr('im Schlosspark', 'in the palace park'),
++  zeche: tr('an der Zeche', 'by the colliery'), garten: tr('an den Schrebergärten', 'by the allotments'), bahn: tr('an der Bahnstrecke', 'by the railway'),
++  wald: tr('am Wald', 'by the woods'), dorf: tr('im Dorf', 'in the village'), werk: tr('am Werksgelände', 'by the factory'), deich: tr('am Deich', 'by the dyke'),
++  schule: tr('an der Schule', 'by the school'), siedlung: tr('in der Siedlung', 'on the housing estate'),
++};
++export const placeText = (look) => (look ? `${tr('Platz', 'Ground')} ${PLACES[look.scene]}` : '');
++
+ const NAMES = [
+   ['deich', /deich|ufer|weser|see|fluss|brueck|bridge|moor|insel/],
+   ['werk', /hafen|werft|schleus|industri|stahl|huette|eisen|kanal|zeche|motor/],
+diff --git a/src/ui/clubhouse/home.js b/src/ui/clubhouse/home.js
+index f3c882b..3adf156 100644
+--- a/src/ui/clubhouse/home.js
++++ b/src/ui/clubhouse/home.js
+@@ -13,6 +13,7 @@ import { phone } from '../world.js';
+ import { adviceMode, homeView, wallView } from '../prefs.js';
+ import { adviceTaken, evidenceText, findingText, followText, followUp, hurtsText, opponentHint, weekAdvice } from '../../intel/advice.js';
+ import { crestExtras, crestOf, crestSVG } from '../crest.js';
++import { groundLook, placeText } from '../../render/venues/looks.js';
+ import { relegationNeeded, relegationOf } from '../../career/relegation.js';
+ import { LEAGUES, MAX_LEVEL, maxLevel } from '../../career/clubs.js';
+ import { blockText, championWaives, licenseNeeds, promotionBlock } from '../../career/license.js';
+@@ -211,7 +212,7 @@ export const homeScreens = {
+           <span>${crestSVG(crestOf(ac), { size: 44, short: ac.short, ...(ac.human ? crestExtras(c) : {}), label: ac.name })}<b>${ac.short}</b></span>
+         </div>
+         <p class="t-body hub-opp">${home ? tr('Heimspiel', 'Home') : tr('Auswärts', 'Away')} ${tr('gegen', 'against')} <b>${opp.name}</b>${isRival(c, opp.id) ? ` <b class="rival-tag" data-testid="rival-tag">${rivalLabel(rivalPoints(c, opp.id))}</b>` : ''}</p>
+-        <p class="t-2">${venue.name} · ${venue.surface.name} · ${venue.format} ${tr('gegen', 'v')} ${venue.format}</p>
++        <p class="t-2" data-testid="ground-line">${placeText(groundLook(hc, hc.venue, c.level)) || venue.name} · ${venue.surface.name} · ${venue.format} ${tr('gegen', 'v')} ${venue.format}</p>
+         <p class="t-2 kit-line">${kitLine(hc, ac, home)}</p>
+         <p class="t-2 weather">${w.weather ? sign(WEATHER_SIGN[w.weather.id]) : ''}${weatherLine(c.week?.weather)}</p>
+         ${refereeLine(c) ? `<p class="t-2 ref-line" data-testid="ref-line">${sign('whistle')}${refereeLine(c)}</p>` : ''}
+diff --git a/tests/outfly.test.js b/tests/outfly.test.js
+index 336edf2..fb261d9 100644
+--- a/tests/outfly.test.js
++++ b/tests/outfly.test.js
+@@ -38,6 +38,7 @@ describe('Ball nach dem Toraus', () => {
+     for (const pitch of FENCED) {
+       const { off } = ballFence(pitch), { hits, path, lineup } = out(pitch), fx = pitch.halfLength + off, last = path.at(-1);
+       expect(hits.length, pitch.id).toBe(1);
++      expect(hits[0][3], `${pitch.id} Tempo für den Klang`).toBeGreaterThan(5);
+       expect(Math.max(...path.map((p) => p.x)), pitch.id).toBeLessThanOrEqual(fx);
+       expect(Math.max(...path.map((p) => p.x)), pitch.id).toBeGreaterThan(fx - 0.3);
+       expect(Math.hypot(last.x - lineup.ball.x, last.z - lineup.ball.z), pitch.id).toBeLessThan(0.6);
+diff --git a/tests/plaetze.test.js b/tests/plaetze.test.js
+index 45e7d6a..b6fb5c0 100644
+--- a/tests/plaetze.test.js
++++ b/tests/plaetze.test.js
+@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+ import { createRng } from '../src/core/rng.js';
+ import { LEAGUES } from '../src/career/clubs.js';
+ import { realClubs } from '../src/career/realleagues.js';
+-import { GROUNDS, groundLook, GRASSES, MOWS, SCENES } from '../src/render/venues/looks.js';
++import { GROUNDS, groundLook, GRASSES, MOWS, placeText, SCENES } from '../src/render/venues/looks.js';
+ import { venueById } from '../src/render/venues/index.js';
+ 
+ const canvas = () => ({
+@@ -58,6 +58,13 @@ describe('Plätze der Gegner', () => {
+   });
+ 
+   // Maße, Tore und Wände bleiben: Nichts von der neuen Umgebung steht auf dem Feld oder im Auslauf dahinter.
++  it('jede Lage hat einen Namen für die Vorschau, der eigene Platz keinen', () => {
++    const names = [...new Set(Object.values(SCENES).flat())].map((scene) => placeText({ scene }));
++    expect(names.filter((n) => n.includes('undefined'))).toEqual([]);
++    expect(new Set(names).size).toBe(names.length);
++    expect(placeText(null)).toBe('');
++  });
++
+   it('die Umgebung lässt das Spielfeld frei', () => {
+     const small = Object.entries(SCENES).filter(([v]) => v !== 'grossfeld'); // gleiche Bauweise wie der Sportplatz, nur größer
+     for (const [venue, scenes] of small)
+diff --git a/tests/soundeffekte.test.js b/tests/soundeffekte.test.js
+index 07f1516..4ba6699 100644
+--- a/tests/soundeffekte.test.js
++++ b/tests/soundeffekte.test.js
+@@ -64,3 +64,24 @@ describe('Soundeffekte', () => {
+     expect(board).toBe(0);
+   }, 240000);
+ });
++
++describe('Ball im Fangzaun', () => {
++  it('rasselt je nach Tempo, an der Bande klopft es, ohne Einschlag ist es still', () => {
++    const { s } = counting(), noise = [];
++    let board = 0;
++    s.fence = Sound.prototype.fence;
++    s.ctx = { currentTime: 0 };
++    s.noise = (...a) => noise.push(a[4]);
++    s.board = () => board++;
++    s.ear = { x: 0, z: 0, half: 14 };
++    s.fence(null);
++    s.fence({ x: 30, z: 2, v: 1, flank: false }); // kullert nur dagegen
++    expect([noise.length, board]).toEqual([0, 0]);
++    s.fence({ x: 30, z: 2, v: 20, flank: false });
++    const loud = Math.max(...noise.splice(0));
++    s.fence({ x: 30, z: 2, v: 6, flank: false });
++    expect(loud).toBeGreaterThan(Math.max(...noise) * 2);
++    s.fence({ x: 3, z: 12, v: 8, flank: true });
++    expect(board).toBe(1);
++  });
++});
+-- 
+2.43.0
+

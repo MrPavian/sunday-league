@@ -63,6 +63,7 @@ import { agedLook, setNameLocale, setNameRegion } from '../data/origins.js';
 import { kitPrice, useKitDeal } from './outfitter.js';
 import { monthlyCoachAward, seasonCoachAward } from './coachawards.js';
 import { focusWeight, trainingGrowth } from './teamtraining.js';
+import { drillForMatch } from './playidea.js';
 import { weeklyBanter } from './banter.js';
 import { matchdaySurprise } from './matchday.js';
 import { spielberichtStreng, statusFor } from './spielbericht.js';
@@ -85,6 +86,7 @@ import { afterMatchCaptain, armbandFor, fixArmband, viceOf } from './captain.js'
 import { defaultCrest } from '../ui/crest.js';
 import { clubTactic, normalizeTactic, systemFormation } from '../sim/tactics.js';
 import { orderFits } from '../sim/plan.js';
+import { pitchLesson } from './pitchlesson.js';
 import { shirtSponsor, sleeveSponsor, sponsorColor, SPONSORS } from './sponsors.js';
 import { advancePokale, bundChat } from './pokal.js';
 import { seasonPrivat, weeklyPrivat } from './privat.js';
@@ -545,6 +547,8 @@ export function nextSeason(career) {
   for (const idx of leaving) note(tr(`${playerOf(career, idx).name} war zu alt für die A-Jugend und ist zum Nachbarn gewechselt.`, `${playerOf(career, idx).name} was too old for the U19s and has moved to a neighbouring club.`));
   if (heir) note(heir);
   if (intake.length) note(tr(`Neuer Jahrgang in der A-Jugend: ${intake.map((idx) => playerOf(career, idx).name).join(', ')}.`, `New intake in the U19s: ${intake.map((idx) => playerOf(career, idx).name).join(', ')}.`));
+  const lesson = isPresident(career) ? null : pitchLesson(career, level, newLevel); // andere Spielerzahl: was sich an der Taktik ändert
+  if (lesson) note(lesson);
   // Trainingsbericht aus der Saisonvorbereitung in die Gruppe.
   for (const d of development) {
     const now = playerOf(career, d.idx);
@@ -825,6 +829,13 @@ export function tacticOf(club, format) {
   return { ...normalizeTactic({ style: club.tactic?.style, system: club.tactic?.systems?.[format] }, format), orders: Object.fromEntries(Object.entries(club.tactic?.orders ?? {}).filter(([g, v]) => orderFits(format, g, v))) };
 }
 
+// Fester Schütze für kind (sim/tasks.js TAKER_KINDS); null = die Mannschaft entscheidet.
+export function setTaker(career, kind, idx) {
+  const club = humanClub(career);
+  club.tactic ??= { style: 'ausgewogen', systems: {} };
+  club.tactic.takers = { ...club.tactic.takers, [kind]: idx };
+}
+
 // Spielplan vor dem Spiel: Befehle, mit denen die Mannschaft aufläuft (Gruppe → Wert,
 // null nimmt ihn zurück). Gilt für jedes Spiel, bis man ihn ändert.
 export function setClubPlan(career, group, value) {
@@ -908,6 +919,7 @@ export const takenIndices = (career) =>
     // Gäste aus Turnieren und Pokalen, solange sie dabei sind (sonst spielte einer für zwei Vereine).
     ...Object.values(career.cups ?? {}).flatMap((t) => (t.stage !== 'done' ? (t.guests ?? []).flatMap((g) => g.squad) : [])),
     ...Object.values(career.pokale ?? {}).flatMap((t) => (!t.done ? t.guests.flatMap((g) => g.squad) : [])),
+    ...(career.friendlies?.guests ?? []).flatMap((g) => g.squad), // Testspielgegner (friendlies.js)
   ]);
 
 // Stärkemodell 3 (Konzept Spielerstärke 12.5): Wer neu dazukommt (Gerüchte, Wirt, Probetraining, Nachbarschaft, Rückkehrer,
@@ -1315,8 +1327,7 @@ function helperOf(career, club, idx) {
   return { ...copyPlayer(rawPlayer(career, idx)), helperFor: mate.name.split(' ')[0] };
 }
 
-export function teamForMatch(career, club, format, availability, rng) {
-  const manual = club.human ? lineupOf(career) : null;
+export function teamForMatch(career, club, format, availability, rng, manual = club.human ? lineupOf(career) : null) {
   const { lineup, bench, late, helpers, penalty } = buildLineup(career, club, format, availability, rng, manual);
   const aiNumbers = club.human ? null : clubNumbers(career, club); // feste Nummern auch beim Gegner (numbers.js)
   const players = [...lineup, ...bench].map((idx) => {
@@ -1350,7 +1361,8 @@ export function teamForMatch(career, club, format, availability, rng) {
   const regular = [...lineup, ...bench].filter((idx) => !helpers.includes(idx));
   const rels = club.human ? relsMap(relationsAmong(career, regular)) : {};
   for (const p of players) if ((career.players[p.poolIndex]?.form ?? 0) >= 0.3) p.hot = true;
-  return { rels, name: club.name, short: club.short, kit: club.kit, keeperKit: club.keeperKit, crest: club.crest ?? defaultCrest(club), tactic: club.human ? { ...tacticOf(club, format), ...matchTactic(career, format) } : tacticOf(club, format), sponsor: clubSponsor(career, club), sleeve: club.human ? clubSleeve(career) : null, players, helpers };
+  const drill = club.human ? drillForMatch(career) : null; // wie gut jede Spielweise sitzt (playidea.js)
+  return { rels, ...(drill && { drill }), name: club.name, short: club.short, kit: club.kit, keeperKit: club.keeperKit, crest: club.crest ?? defaultCrest(club), tactic: club.human ? { ...tacticOf(club, format), ...matchTactic(career, format), takers: club.tactic?.takers } : tacticOf(club, format), sponsor: clubSponsor(career, club), sleeve: club.human ? clubSleeve(career) : null, players, helpers };
 }
 
 // Wer steht vorne auf dem Trikot? Beim eigenen Verein der Trikotsponsor, bei den

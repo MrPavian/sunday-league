@@ -39,7 +39,7 @@ export const BOX_PLAY = { on: true,
   pass: true, from: 38, k: 2, kIn: 2.5, min: 0.07, minSafe: 0.15, lofted: 0.27,
   carry: true, step: 5, keep: 0.8,
   shots: true, minOut: 0.05, minIn: 0.05,
-  fill: true, driven: 0.3, fillFrom: 38, fillN: { konter: 2, mauern: 2, ausgewogen: 3, kurzpass: 3, sonst: 4 },
+  fill: true, driven: 0.3, fillFrom: 38, fillN: { konter: 2, mauern: 2, ausgewogen: 3, kurzpass: 3, positionsspiel: 3, sonst: 4 },
   drop: true, dropFrom: 38, dropA: 7.5, dropB: 0.22, midGap: 3, midReach: 8, midSprint: 6,
   lane: true, laneFrom: 28, laneMin: 2, laneMax: 8, laneTwo: 6, laneLead: 0.3, sprint: 3,
   out: true, outP: { cut: [0.31, 0.28], take: [0.13, 0.08], tackle: [0.17, 0.1], clear: [0.12, 0.02] }, outNear: 2.5 };

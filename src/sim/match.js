@@ -175,6 +175,7 @@ export function createMatch({ seed = 1, pitch = PARKING_LOT, teams, kickoff = tr
   squads.forEach((team, ti) => {
     for (const [group, value] of Object.entries(team?.tactic?.orders ?? {})) setOrder(m, ti, group, value, { by: 'plan' });
   });
+  m.takers = squads.map((team) => team?.tactic?.takers ?? null); // feste Schützen (tasks.js)
   // Umschalt-Regeln und Vorlagen für das Taktik-Blatt (switches.js); nur der eigene Verein bringt welche mit.
   m.switches = squads.map((team) => prepareSwitches(team?.tactic?.switches));
   m.presets = squads.map((team) => team?.tactic?.presets ?? null);

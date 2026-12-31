@@ -1,6 +1,7 @@
 // Standardsituationen: Anstoß, Freistoß, Einwurf, Ecke, Abstoß.
 // Ohne Schiri gelten die Hobbyregeln: Wer gefoult wurde, legt sich den Ball
 // hin; wer ans Auto schießt, gibt den Ball ab.
+import { fixedTaker } from './tasks.js';
 import { clamp, dist2d, hypot, len, norm } from '../core/math.js';
 import { attackDir, clampToPitch, clampWallX, getPlayer, setControlled, teamAttacking } from './players.js';
 import { processSubs } from './squad.js';
@@ -48,7 +49,7 @@ export function startSetPiece(m, { type, team, spot = { x: 0, z: 0 }, takerId = 
   }
 
   // Der vorgesehene Schütze kann gerade ausgewechselt worden sein.
-  const taker = (takerId && getPlayer(m, takerId)) || pickTaker(m, type, team, spot);
+  const taker = (takerId && getPlayer(m, takerId)) || fixedTaker(m, type, team, spot) || pickTaker(m, type, team, spot);
   const toGoal = norm(s * pitch.halfLength - spot.x, -spot.z);
 
   ball.pos.x = spot.x;

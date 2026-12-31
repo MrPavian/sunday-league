@@ -58,8 +58,8 @@ export function choosePassTarget(m, p, a, { cone, outfieldThrow, zone, view = nu
     // Die KI spielt lieber nach vorne; zum eigenen Torwart nur, wenn es brennt.
     const ai = p.id !== m.controlledId;
     const pressed = ai && opponentNear(m, p, 1.8);
-    const gkMalus = t.role === 'gk' ? (ai && !pressed ? 2 : 0.8) : 0;
     const st = styleOf(m, p.team);
+    const gkMalus = t.role === 'gk' ? (st.gkJoin && t.pos.x * attackDir(m, p.team) > -pitch.halfLength * 0.6 ? 0 : ai && !pressed ? 2 : 0.8) : 0; // spielt er mit (gkJoin) und ist aufgerückt: Anspielstation wie jeder
     // Die KI schaut sich um: Blickrichtung zählt nur halb (vorher voll – dann ging fast jeder Ball dorthin,
     // wohin der Ballführende schaute, also zur Mitte). Ein freier Mann außen ist eine echte Option.
     let score = (ai ? 0.25 + 0.75 * dot : dot) - d * (ai ? st.shortPass : 0.035) - gkMalus + (t.pos.x - p.pos.x) * attackDir(m, p.team) * (ai ? st.forward : 0.025);

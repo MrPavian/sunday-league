@@ -16,7 +16,8 @@ export const SETTLE = { on: true, styles: { kurzpass: 6 }, T: 3, slack: 2, k: 0.
 
 // Beruhigt team gerade? Einmal je Zeitpunkt berechnet.
 export function settling(m, team) {
-  const need = SETTLE.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld' ? SETTLE.styles[m.plan?.[team]?.style] : null;
+  const style = m.plan?.[team]?.style;
+  const need = SETTLE.on && (m.pitch.base ?? m.pitch.id) === 'grossfeld' ? SETTLE.styles[style === 'positionsspiel' ? 'kurzpass' : style] : null; // Positionsspiel (newstyles.js) beruhigt wie Kurzpass
   if (need == null) return false;
   const c = ((m.settle ??= [null, null])[team] ??= { t: -1, at: -99, on: false, v: false });
   if (c.t === m.time) return c.v;

@@ -1,3 +1,4 @@
+import { DRILL } from './drilled.js';
 import { styleOf } from './plan.js';
 import { SHOT_AIM, aimFactor, aimSlope } from './shotaim.js';
 import { POSSESS } from './possess.js';
@@ -25,7 +26,7 @@ import { FIGHTER, LUNG, SPRINT, hasProfile, pressCrowd, pressureChaos } from './
 import { fooled, tryTrick } from './tricks.js';
 import { PINGPONG, STRENGTH_FX, strengthOf } from './strength.js';
 import { headerDuelFoul } from './fouls.js';
-import { STAMINA_DRAIN, STAMINA_FIT } from './pitch.js';
+import { PITCHES, STAMINA_DRAIN, STAMINA_FIT } from './pitch.js';
 import { secondWind } from './mentality.js';
 import { chaseDrain } from './comeback.js';
 import { tiredLag } from './tiredshape.js';
@@ -591,8 +592,9 @@ function pass(m, p, a, fatigue, fromHands) {
     }
     p.kickSurf = passSurface({ angle: kickAngle(p.facing, dir, p.kickSide), d: dist2d(p.pos, target.pos), v: speed, near: nearestFoe(m, p), lofted: !!a.lofted });
     const sigma = (fromHands ? 1 : footFx('pass', p.kickSurf, m.pitch)) * ((0.02 + 0.12 * (1 - cap1(vs(m, p, 'passing')))) * errScale(vs(m, p, 'passing')) + 0.05 * STAMINA.skill * fatigue) * (eye ? 0.5 : 1) * (hasTrait(p, 'ex_profi') ? 0.6 : 1) * (hasProfile(p, 'spielmacher') ? 0.85 : 1) * pressureChaos(m, p) * pressCrowd(m, p) * clutchAim(m, p);
+    const slip = fromHands ? 0 : styleOf(m, p.team).slip ?? 0; // ungewohnte Spielweise (drilled.js)
     const fwd = dir;
-    dir = rotate(dir, rng.gauss() * sigma);
+    dir = rotate(dir, rng.gauss() * sigma * (1 + DRILL.err * slip));
     // Hoher Ball von der Grundlinie (Ecke): Die Streuung darf ihn nicht direkt hinter die Linie schicken.
     if (a.lofted && Math.abs(p.pos.x) > pitch.halfLength - 3 && dir.x * Math.sign(p.pos.x) > -0.05) dir = norm(-0.05 * Math.sign(p.pos.x), dir.z);
     // Rückpass beim Doppelpass: Die Streuung geht höchstens bis quer, nie nach hinten (fast quer gespielt und nach hinten
@@ -641,7 +643,7 @@ function pass(m, p, a, fatigue, fromHands) {
 // Rückgabe { side, bounce, aim, len } (siehe boardRoute in ball.js) oder null. Für Schüsse zählt der Torwart nicht als Sperre.
 function boardChoice(m, p, to, shot) {
   const { pitch } = m;
-  const bp = pitch.boardPlay;
+  const bp = pitch.boardPlay ?? (pitch.boundary === 'walls' && styleOf(m, p.team).board ? PITCHES.halle.boardPlay : null); // Trainerbefehl „Über die Bande“ (plan.js SMALL_ORDERS): an Mauern wie in der Halle
   if (!bp || p.id === m.controlledId) return null;
   const opps = m.players.filter((o) => o.team !== p.team && !(shot && o.role === 'gk') && dist2d(o.pos, p.pos) > 0.7);
   const blocked = (a, b, lane) => opps.some((o) => distToSegment(o.pos, a, b) < lane);

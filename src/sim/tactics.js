@@ -1,5 +1,6 @@
 // Taktik: System (wer steht wo) und Spielstil (wie hoch, wie breit, wie direkt).
 // Koordinaten wie in formation.js: Anteil von halfLength/halfWidth, Team 0 spielt nach +x.
+import { NEW_STYLES } from './newstyles.js';
 import { tr } from '../core/i18n.js';
 import { FORMATIONS } from './formation.js';
 
@@ -92,14 +93,31 @@ export const STYLES = {
     desc: tr('Alle hinter den Ball, lange Bälle nach vorne. Hässlich, aber es gibt Punkte.', 'Everyone behind the ball, long balls forward. Ugly, but it earns points.'),
     line: -0.22, compact: 0.62, width: 0.8, push: 0.12, fwdHold: 0.08, forward: 0.08, shortPass: 0.01, passRate: 0.8, cross: 0.4, press: false, long: 0.45, tire: 0.95, shoot: 0,
   },
+  // Neue Spielweisen (newstyles.js NEW_STYLES), nur Großfeld
+  gegenpressing: {
+    label: tr('Gegenpressing', 'Counter-press'),
+    desc: tr('Ball verloren? Fünf Sekunden lang sofort zu mehreren drauf, danach zurück in die Ordnung. Kostet Puste.', 'Lost it? Swarm the ball for five seconds, then drop back into shape. Costs stamina.'),
+    line: 0.05, compact: 0.8, width: 1, push: 0.27, fwdHold: 0.03, forward: 0.07, shortPass: 0.03, passRate: 1.05, cross: 0.5, press: false, long: 0.12, tire: 1.12, shoot: 0,
+  },
+  zielspieler: {
+    label: tr('Langer Ball', 'Long ball'),
+    desc: tr('Lang auf den kopfballstärksten Stürmer, drei Mann lauern auf den zweiten Ball. Braucht vorne einen Turm.', 'Long to the striker who is best in the air, three men wait for the second ball. Needs a big man up front.'),
+    line: -0.02, compact: 0.78, width: 0.95, push: 0.28, fwdHold: 0.1, forward: 0.07, shortPass: 0.02, passRate: 0.9, cross: 0.6, press: false, long: 0.45, tire: 1, shoot: 0,
+  },
+  positionsspiel: {
+    label: tr('Positionsspiel', 'Positional play'),
+    desc: tr('Fünf Bahnen, fünf Mann: Breite halten, Zwischenräume besetzen, den freien Mann suchen. Braucht gute Passgeber.', 'Five lanes, five men: keep the width, fill the half-spaces, find the free man. Needs good passers.'),
+    line: 0.08, compact: 0.82, width: 1.1, push: 0.25, fwdHold: 0, forward: 0.06, shortPass: 0.06, passRate: 1.5, cross: 0.3, press: false, long: 0, tire: 1.03, shoot: -1, combo: 1.3,
+  },
 };
-export const STYLE_IDS = Object.keys(STYLES);
+export const STYLE_IDS = Object.keys(STYLES).filter((id) => !NEW_STYLES.like[id]);
 
 // Spielweisen, die ein Platz nicht hergibt (ROADMAP 75 c, gemessen in docs/TAKTIK-KERN-33-JE-PLATZ.md): Zwischen Mauern gibt es keine Flügel,
 // Flügelspiel verliert dort 0,35 (Hinterhof) und 0,22 Tore je Spiel (Halle). Wer es eingestellt hat, spielt dort Ausgewogen.
-export const STYLE_SITES = { on: false, without: { hinterhof: ['fluegel'], halle: ['fluegel'] } };
-export const stylesFor = (pitch) => STYLE_IDS.filter((id) => !(STYLE_SITES.on && STYLE_SITES.without[pitch?.base ?? pitch?.id]?.includes(id)));
-export const styleOn = (style, pitch) => (stylesFor(pitch).includes(style) ? style : 'ausgewogen');
+export const STYLE_SITES = { on: true, without: { hinterhof: ['fluegel'], halle: ['fluegel'] } };
+export const stylesFor = (pitch) => [...STYLE_IDS, ...(NEW_STYLES.on && (pitch?.format ?? 5) >= NEW_STYLES.minFormat ? Object.keys(NEW_STYLES.like) : [])]
+  .filter((id) => !(STYLE_SITES.on && STYLE_SITES.without[pitch?.base ?? pitch?.id]?.includes(id)));
+export const styleOn = (style, pitch) => (stylesFor(pitch).includes(style) ? style : NEW_STYLES.like[style] ?? 'ausgewogen');
 
 export const systemsFor = (format) => SYSTEMS[format] ?? SYSTEMS[5];
 
