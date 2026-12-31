@@ -27,6 +27,7 @@ import { isLight, playerCard as collectorCard, trainerCard } from '../world.js';
 import { orderFits, planTarget } from '../../sim/plan.js';
 import { DRILL } from '../../sim/drilled.js';
 import { TAKER_KINDS, tasksFit } from '../../sim/tasks.js';
+import { benchLimited, BENCH_LIMIT, reportBench } from '../../career/benchsize.js';
 import { IDEA, ideasOf, ideaText, known, pctText, styleNow } from '../../career/playidea.js';
 import { oopInfo, oopText } from '../../sim/position.js';
 import { famAt } from '../../career/positions.js';
@@ -418,8 +419,9 @@ export const teamScreens = {
     const c = this.career;
     if (!c.week || this.results) return `<p class="empty">${tr('Die Aufstellung für den nächsten Spieltag gibt es nach dem Wochenstart.', 'The line-up for the next matchday is available once the week starts.')}</p>`;
     const { formation, lineup, bench, tactic } = currentLineup(c);
-    const benchList = bench.length
-      ? bench.map((idx) => `<li>${this.p(idx).name}${statusFor(c, c.week.availability[idx]) === 'late' ? tr(' <em>(kommt zur 2. Halbzeit)</em>', ' <em>(arrives for the 2nd half)</em>') : ''}</li>`).join('')
+    const named = reportBench(c, bench); // wer auf dem Spielbericht steht (benchsize.js)
+    const benchList = named.length
+      ? named.map((idx) => `<li>${this.p(idx).name}${statusFor(c, c.week.availability[idx]) === 'late' ? tr(' <em>(kommt zur 2. Halbzeit)</em>', ' <em>(arrives for the 2nd half)</em>') : ''}</li>`).join('')
       : `<li><em>${tr('niemand', 'nobody')}</em></li>`;
     if (isPresident(c)) {
       const ROLE_P = tr({ gk: 'Tor', def: 'Abwehr', mid: 'Mitte', fwd: 'Sturm' }, { gk: 'GK', def: 'Def', mid: 'Mid', fwd: 'Att' });
@@ -458,7 +460,7 @@ export const teamScreens = {
       .sort((a, b) => b.p.rating - a.p.rating);
     const late = bench.filter((idx) => statusFor(c, c.week.availability[idx]) === 'late');
     const benchChips = [
-      ...avail.map(({ idx, p }) => `<button class="lp-bench${pick?.idx === idx ? ' picked' : ''}" data-action="benchPick" data-value="${idx}" data-drop="bench:${idx}" data-drag="bench:${idx}" aria-pressed="${pick?.idx === idx}"><b>${p.rating}</b><span>${p.name}</span><small>${POSITIONS[p.position]}</small></button>`),
+      ...avail.map(({ idx, p }) => `<button class="lp-bench${pick?.idx === idx ? ' picked' : ''}${named.includes(idx) ? '' : ' unnamed'}" data-action="benchPick" data-value="${idx}" data-drop="bench:${idx}" data-drag="bench:${idx}" aria-pressed="${pick?.idx === idx}"><b>${p.rating}</b><span>${p.name}</span><small>${POSITIONS[p.position]}${named.includes(idx) ? '' : ` · ${tr('nicht dabei', 'left out')}`}</small></button>`),
       ...late.map((idx) => `<span class="lp-bench late"><b>${this.p(idx).rating}</b><span>${this.p(idx).name}</span><small>${tr('kommt zur 2. Halbzeit', 'arrives for the 2nd half')}</small></span>`),
     ].join('');
     const penalty = bench.filter((idx) => statusFor(c, c.week.availability[idx]) === 'bench'); // Strafbank (ab Stufe 4): nicht in der Startelf, ab Anpfiff einwechselbar
@@ -493,7 +495,7 @@ export const teamScreens = {
         </div>
         <div class="lp-stage">
           <div class="lp-board m-board"><div class="lp-pitch" aria-label="${tr('Magnettafel', 'Magnet board')}"><i class="lp-box l"></i><i class="lp-box r"></i><i class="lp-mid"></i>${tokens}</div><span class="tray" aria-hidden="true"></span></div>
-          <div class="lp-benchcol"><p class="ui-section-title">${tr('Bank', 'Bench')} · ${tr('verfügbar', 'available')}</p>
+          <div class="lp-benchcol"><p class="ui-section-title">${tr('Bank', 'Bench')} · ${tr('verfügbar', 'available')}</p>${benchLimited(c) ? `<p class="t-2">${tr(`Auf den Spielbericht dürfen nur ${BENCH_LIMIT.size} Ersatzspieler: ein Torwart und die Stärksten.`, `Only ${BENCH_LIMIT.size} substitutes may be named: one keeper and the strongest.`)}</p>` : ''}
           <div class="lp-benchrow">${benchChips || `<p class="t-2">${tr('niemand', 'nobody')}</p>`}</div>${penaltyChips ? `<p class="ui-section-title">${tr('Auf der Bank (Strafbank)', 'On the bench (penalty bench)')}</p><div class="lp-benchrow">${penaltyChips}</div>` : ''}${bannedNote}</div>
         </div>
         <p class="t-2 lp-hint" aria-live="polite">${hint}</p>

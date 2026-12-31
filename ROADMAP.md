@@ -1674,7 +1674,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
   Feinheiten der Prämienverteilung.
 - Nationalteams (11.17 Punkt 14): Stimmung, ausländische Schiedsrichter; Qualifikation anderer Verbände über zwei Saisons;
   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
-- Regelwerke (11.17): höchstens neun Ersatzspieler in der 1./2. Liga (nur Sekundärquelle); ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
+- Regelwerke (11.17): höchstens neun Ersatzspieler ab der 3. Liga (gebaut 2026-12-31, aus: `src/career/benchsize.js` `BENCH_LIMIT`, `tests/ersatzbank.test.js`; Quellen dort: DFL-Spielordnung, DFB-Durchführungsbestimmungen § 30), Entscheid offen; ~~Gelb-Rot sperrt auch für die Zweite~~ (ist schon so, `unavailable` in `career.js`);
   ~~Zeitstrafen unterhalb der Oberliga~~ (geprüft 2026-12-28, wird nicht gebaut: 2025/26 duldet der DFB sie nur noch bei Unsportlichkeiten, nicht
   mehr bei Fouls; Hessen hat sie deshalb abgeschafft, [hessenschau](https://www.hessenschau.de/sport/fussball/zeitstrafen-im-hessischen-fussball-wieder-abgeschafft-v1,amateurfussball-zeitstrafen-100.html)); Gruppenregeln der übrigen Kontinentalturniere.
 - ~~Sommerturnier in einer eigenen Vorbereitungswoche (11.10)~~ (geprüft 2026-12-28: läuft schon vor dem ersten Spieltag, `tournament.js` `summerCupRunning`).

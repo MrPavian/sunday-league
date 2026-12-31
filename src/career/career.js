@@ -44,6 +44,7 @@ import { applyWeather, rollWeather, WEATHER, WEATHER_CHAT } from './weather.js';
 import { derbyResult, isDerbyFixture } from './derby.js';
 import { applyChemistry, pastLink, relationsAmong, setRelation } from './relations.js';
 import { applyFusion, chronicle, initSagas, sagaChat, sagaSeasonEnd, sagaWeek, yearOf } from './sagas.js';
+import { reportBench } from './benchsize.js';
 import { benchCrew, weeklyStaff } from './staff.js';
 import { crewAt } from '../sim/benchcrew.js';
 import { growthOf } from './desk.js'; // Schreibtisch des Präsidenten
@@ -1329,7 +1330,8 @@ function helperOf(career, club, idx) {
 }
 
 export function teamForMatch(career, club, format, availability, rng, manual = club.human ? lineupOf(career) : null) {
-  const { lineup, bench, late, helpers, penalty } = buildLineup(career, club, format, availability, rng, manual);
+  const { lineup, bench: rest, late, helpers, penalty } = buildLineup(career, club, format, availability, rng, manual);
+  const bench = reportBench(career, rest); // ab der 3. Liga nur neun Auswechselspieler (benchsize.js)
   const aiNumbers = club.human ? null : clubNumbers(career, club); // feste Nummern auch beim Gegner (numbers.js)
   const players = [...lineup, ...bench].map((idx) => {
     const p = helpers.includes(idx) ? helperOf(career, club, idx) : applyForm(copyPlayer(playerOf(career, idx)), career.players[idx], club.human ? career.mood ?? 0 : 0);
