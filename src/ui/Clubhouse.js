@@ -969,7 +969,7 @@ export class Clubhouse {
         <div class="club-main">
           <header class="club-top">
             <div class="club-id">${crestSVG(crestOf(club), { size: 34, short: club.short, ...crestExtras(this.career), label: club.name })}<div><h2>${club.name}</h2>
-            <small>${leagueName(c)} · ${tr('Saison', 'Season')} ${c.season} · ${over ? tr('Saison beendet', 'Season over') : `${this.results ? tr('Ergebnisse', 'Results') : tr('Woche vor', 'Week before')} <span class="nowrap">${tr('Spieltag', 'matchday')} ${roundNo} / ${c.fixtures.length}</span>`}</small></div></div>
+            <small>${leagueName(c)} · ${tr('Saison', 'Season')} ${c.season} · ${over ? tr('Saison beendet', 'Season over') : `${this.results ? tr('Ergebnisse', 'Results') : `<span class="wide">${tr('Woche vor', 'Week before')}</span>`} <span class="nowrap">${tr('Spieltag', 'matchday')} ${roundNo} / ${c.fixtures.length}</span>`}</small></div></div>
             <div class="club-tools">${this.h.onSettings ? button(icon('gear'), { kind: 'ghost icon', action: 'onSettings', 'aria-label': tr('Einstellungen', 'Settings'), title: tr('Einstellungen', 'Settings') }) : ''}${button(icon('exit'), { kind: 'ghost icon', action: 'onMenu', 'aria-label': tr('Hauptmenü', 'Main menu'), title: tr('Hauptmenü', 'Main menu') })}</div>
           </header>
           ${sub}

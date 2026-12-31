@@ -28,8 +28,13 @@ export const festivalScreens = {
         ? button(tr('Vereinsfest steigen lassen', 'Hold the club festival'), { kind: 'primary big block', action: 'festHold', disabled: !afford })
         : ''
       : `<p class="t-2">${tr('Das Fest steigt im Sommer, nach dem letzten Spieltag.', 'The festival takes place in summer, after the last matchday.')}</p>`;
-    return `<div class="fest-card" data-testid="fest-plan">
-      <h4>${tr('Vereinsfest', 'Club festival')} <small>${tr('Kasse', 'Kitty')}: ${euro(c.cash)}</small></h4>
+    // Unter der Saison zugeklappt (ROADMAP 61): Bis zum Sommer drängt nichts, und die Seite „Vereinsleben“ wird zwei Bildschirme kürzer.
+    const n = f.plan.length;
+    const planned = n ? tr(`im Sommer · ${n} ${n === 1 ? 'Stand' : 'Stände'} vorgemerkt`, `in summer · ${n} ${n === 1 ? 'stall' : 'stalls'} pencilled in`) : tr('im Sommer · noch nichts geplant', 'in summer · nothing planned yet');
+    const open = seasonEnd
+      ? `<div class="fest-card" data-testid="fest-plan"><h4>${tr('Vereinsfest', 'Club festival')} <small>${tr('Kasse', 'Kitty')}: ${euro(c.cash)}</small></h4>`
+      : `<details class="fac-group fest-card" data-testid="fest-plan" data-keep="fest"${this.keepOpen?.fest ? ' open' : ''}><summary><h4>${tr('Vereinsfest', 'Club festival')} <small>${planned}</small></h4></summary>`;
+    return `${open}
       <p class="t-2">${tr('Einmal im Jahr feiert der Verein mit dem ganzen Viertel. Wähle Bausteine – jeder kostet Geld und braucht Ehrenamtliche; bei Regen leiden die Stände draußen.', 'Once a year the club celebrates with the whole neighbourhood. Pick the parts – each costs money and needs volunteers; outdoor stalls suffer in the rain.')}</p>
       <div class="fest-parts">${rows}</div>
       <div class="ui-chips fest-sum">
@@ -40,7 +45,7 @@ export const festivalScreens = {
       </div>
       ${warn}${!afford && f.plan.length && seasonEnd ? `<p class="warn">${tr('Die Kasse reicht für diese Auswahl nicht.', 'The kitty does not cover this selection.')}</p>` : ''}
       <div class="fest-go">${go}${seasonEnd ? button(tr('Dieses Jahr kein Fest', 'No festival this year'), { action: 'festSkip' }) : ''}</div>
-    </div>`;
+    ${seasonEnd ? '</div>' : '</details>'}`;
   },
 
   // Kreisblatt-Bericht und Ergebnis.
