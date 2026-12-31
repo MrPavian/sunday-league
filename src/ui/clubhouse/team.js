@@ -299,7 +299,7 @@ export const teamScreens = {
     const men = club.squad.filter((idx) => this.p(idx).position !== 'gk');
     const pick = (kind) => {
       const cur = club.tactic?.takers?.[kind] ?? null;
-      return `<label>${names[kind]}: <select data-taker="${kind}"><option value="">${tr('entscheidet die Mannschaft', 'the team decides')}</option>${men.map((idx) => `<option value="${idx}" ${idx === cur ? 'selected' : ''}>${esc(this.p(idx).name)}</option>`).join('')}</select></label>`;
+      return `<label>${names[kind]}: <select data-taker="${kind}"><option value="">${tr('die Mannschaft', 'the team')}</option>${men.map((idx) => `<option value="${idx}" ${idx === cur ? 'selected' : ''}>${esc(this.p(idx).name)}</option>`).join('')}</select></label>`;
     };
     return `<div class="plan-row takers" data-testid="takers"><small>${tr('Feste Schützen', 'Set-piece takers')}</small>${TAKER_KINDS.map(pick).join('')}</div>`;
   },
