@@ -25,6 +25,8 @@ import { ATTR_LABELS } from '../attrLabels.js';
 import { NUMBER_MAX, numberOf, retiredNumbers } from '../../career/numbers.js';
 import { isLight, playerCard as collectorCard, trainerCard } from '../world.js';
 import { orderFits, planTarget } from '../../sim/plan.js';
+import { DRILL } from '../../sim/drilled.js';
+import { ideaText } from '../../career/playidea.js';
 import { oopInfo, oopText } from '../../sim/position.js';
 import { famAt } from '../../career/positions.js';
 import { jobPerk } from '../../data/jobs.js';
@@ -53,7 +55,7 @@ import { tierById } from '../../data/tiers.js';
 import { POSITIONS } from '../../sim/generator.js';
 import { STATUS, first, formArrow } from './shared.js';
 import { banGames, banLabel, banReason, isBanned, yellowCount, YELLOW_LIMIT } from '../../career/suspensions.js';
-import { FOCUS as TRAIN_FOCUS, MAX_DAYS, MIN_DAYS, normDays, plan as trainPlan, planSummary } from '../../career/teamtraining.js';
+import { FOCUS as TRAIN_FOCUS, focusList, MAX_DAYS, MIN_DAYS, normDays, plan as trainPlan, planSummary } from '../../career/teamtraining.js';
 
 const roleLabelCap = (role) => (role === 'jugendleiter' ? tr('Jugendleiter', 'Youth director') : STAFF_ROLES[role].name);
 
@@ -359,7 +361,7 @@ export const teamScreens = {
         <div class="systems">${systems}</div>
         <p class="ui-section-title">${tr('Spielstil', 'Playing style')}</p>
         <div class="styles">${styles}</div>
-        <p class="hint">${PLAY_STYLES[tactic.style].desc}</p>
+        <p class="hint">${PLAY_STYLES[tactic.style].desc}${DRILL.on ? ` ${ideaText(c, tactic.style)}` : ''}</p>
         ${offered.length < Object.keys(PLAY_STYLES).length ? `<p class="hint">${tr(`${pitch.name}: Zwischen den Mauern gibt es keine Flügel, Flügelspiel geht hier nicht.`, `${pitch.name}: there are no wings between the walls, wing play is not possible here.`)}${sunday !== tactic.style ? tr(` Am Sonntag spielt ihr ${PLAY_STYLES[sunday].label}.`, ` On Sunday you will play ${PLAY_STYLES[sunday].label}.`) : ''}</p>` : ''}
         ${fitNote ? `<p class="fit-note">${pitch ? `${tr('Sonntag', 'Sunday')}: ${pitch.name}, ${pitch.surface.name}. ` : ''}${fitNote}</p>` : ''}
         ${ro ? '' : this.planBlock(tactic.orders ?? {}, format, pitch) + this.presetSaveBlock()}
@@ -543,7 +545,7 @@ export const teamScreens = {
     const days = Array.from({ length: MAX_DAYS - MIN_DAYS + 1 }, (_, i) => MIN_DAYS + i)
       .map((d) => `<button class="${pl.days === d ? 'active' : ''}" data-action="tplanDays" data-value="${d}" aria-pressed="${pl.days === d}">${d}×${d === n ? ` <small>${tr('üblich', 'usual')}</small>` : ''}</button>`)
       .join('');
-    const focus = Object.entries(TRAIN_FOCUS)
+    const focus = focusList()
       .map(([id, f]) => `<button class="${pl.focus === id ? 'active' : ''}" data-action="tplanFocus" data-value="${id}" aria-pressed="${pl.focus === id}" title="${f.desc}">${f.name}</button>`)
       .join('');
     const more = pl.days > n ? tr('Mehr Abende auf dem Platz kosten Familie und Kraft – jede Woche.', 'More evenings at the ground cost family time and energy – every week.') : pl.days < n ? tr('Weniger Training: mehr Zeit für die Familie, aber die Jungs entwickeln sich langsamer.', 'Less training: more family time, but the lads develop more slowly.') : tr('So viel trainieren die meisten in dieser Liga.', 'That is how much most clubs train in this league.');

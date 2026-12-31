@@ -13,6 +13,7 @@ import { formationSpot } from './formation.js';
 import { applyPositionMalus } from './position.js';
 import { LEAD, leadTarget, leading } from './leadplay.js';
 import { philBase, TEMPO_ORDER, TEMPO_UP } from './philosophy.js';
+import { drilled } from './drilled.js';
 import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
 
 // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
@@ -213,7 +214,7 @@ export function planMods(m, team) {
   const bucket = Math.floor((m.time ?? 0) / EXEC_REFRESH);
   const cached = m.modsCache[team];
   if (cached && (!cached.orders || cached.bucket === bucket)) return cached.mods;
-  const base = philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...(STYLES[m.plan?.[team]?.style] ?? STYLES.ausgewogen) }); // Spielphilosophie (philosophy.js PHIL)
+  const base = drilled(m, team, philBase(m.plan?.[team]?.style, { ...NEUTRAL, ...(STYLES[m.plan?.[team]?.style] ?? STYLES.ausgewogen) })); // Spielphilosophie (philosophy.js PHIL), eingespielt oder nicht (drilled.js)
   const orders = ordersOf(m, team);
   // Spielverhalten bei Führung (leadplay.js LEAD): wirkt wie zusätzliche Befehle, darum auch ohne Befehle regelmäßig neu bewerten.
   const lead = leading(m, team);

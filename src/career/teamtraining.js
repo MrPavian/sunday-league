@@ -11,6 +11,7 @@
 // https://www.rheinpfalz.de/lokal/pirmasens_artikel,-interessante-landesliga-_arid,178439.html). Freizeitliga 1: Spielwert.
 // Spielwerte: Zuwachs je Tag, Verteilung der Schwerpunkte, Kosten für Familie und Kraft.
 import { tr } from '../core/i18n.js';
+import { DRILL } from '../sim/drilled.js';
 import { adjustEnergy, adjustPatience, isPresident } from './personal.js';
 
 // Regionalliga und 3. Liga je 5 sind Spielwerte (Halbprofis und Profis; keine Zählung gefunden; mehr als MAX_DAYS gibt es nicht).
@@ -27,14 +28,16 @@ export const FOCUS = {
   ball: { name: tr('Ball und Passspiel', 'Ball work and passing'), desc: tr('Rondos, Passformen, Ballkontrolle. Technik und Passen legen zu.', 'Rondos, passing drills, ball control. Technique and passing improve.'), w: { technique: 1.7, passing: 1.6, shooting: 1.1 } },
   abschluss: { name: tr('Abschluss', 'Finishing'), desc: tr('Torschuss, Flanken, Kopfball. Abschluss und Kopfball legen zu.', 'Shooting, crosses, headers. Finishing and heading improve.'), w: { shooting: 1.9, heading: 1.3, technique: 1.1 } },
   zweikampf: { name: tr('Zweikampf und Abwehr', 'Duels and defending'), desc: tr('Eins gegen eins, Verschieben, Kopfballduelle. Zweikampf, Körper und Kopfball legen zu.', 'One against one, shifting, aerial duels. Tackling, strength and heading improve.'), w: { tackling: 1.8, strength: 1.3, heading: 1.2 } },
+  spielidee: { name: tr('Spielidee', 'Playing idea'), desc: tr('Laufwege, Abstände, Spielzüge. Die eingestellte Spielweise sitzt eineinhalbmal so schnell, dafür legen die Werte etwas weniger zu.', 'Runs, spacing, set moves. Your playing style settles one and a half times as fast, but attributes grow a little less.'), w: {}, grow: 0.9, off: () => !DRILL.on },
 };
+export const focusList = () => Object.entries(FOCUS).filter(([, f]) => !f.off?.());
 const ATTRS = ['pace', 'stamina', 'technique', 'passing', 'shooting', 'tackling', 'heading', 'keeping', 'strength'];
 const OTHER = 0.8; // Werte außerhalb des Schwerpunkts
 
 export const normDays = (c) => TRAINING_NORM[Math.max(1, Math.min(TRAINING_NORM.length, c.level ?? 1)) - 1];
 export function plan(c) {
   const p = c.trainingPlan ?? {};
-  return { days: p.days ?? normDays(c), focus: FOCUS[p.focus] ? p.focus : 'ausgewogen', keeper: !!p.keeper };
+  return { days: p.days ?? normDays(c), focus: FOCUS[p.focus] && !FOCUS[p.focus].off?.() ? p.focus : 'ausgewogen', keeper: !!p.keeper };
 }
 export function setPlan(c, { days, focus, keeper } = {}) {
   const now = plan(c);
@@ -49,7 +52,7 @@ export function setPlan(c, { days, focus, keeper } = {}) {
 // Für Sponsoren ausgefallene Trainingsabende (sponsors.js fulfillWish) als Anteil an allen Abenden der Saison (hergeleitet).
 export const eveningsLost = (c) => (c.missedEvenings ?? 0) / Math.max(1, plan(c).days * (c.fixtures?.length ?? 10));
 // Faktor auf den Saisonzuwachs (developPlayers): 1 bei der Liga-Norm.
-export const trainingGrowth = (c) => Math.max(0.4, 1 + PER_DAY * (plan(c).days - normDays(c))) * (1 - eveningsLost(c));
+export const trainingGrowth = (c) => Math.max(0.4, 1 + PER_DAY * (plan(c).days - normDays(c))) * (1 - eveningsLost(c)) * (FOCUS[plan(c).focus].grow ?? 1);
 
 // Verteilung des Zuwachses auf die Werte (Mittel über alle Werte 1, damit die Summe gleich bleibt).
 export function focusWeight(c, attr, position) {

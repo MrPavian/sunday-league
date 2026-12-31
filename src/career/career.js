@@ -63,6 +63,7 @@ import { agedLook, setNameLocale, setNameRegion } from '../data/origins.js';
 import { kitPrice, useKitDeal } from './outfitter.js';
 import { monthlyCoachAward, seasonCoachAward } from './coachawards.js';
 import { focusWeight, trainingGrowth } from './teamtraining.js';
+import { drillForMatch } from './playidea.js';
 import { weeklyBanter } from './banter.js';
 import { matchdaySurprise } from './matchday.js';
 import { spielberichtStreng, statusFor } from './spielbericht.js';
@@ -1353,7 +1354,8 @@ export function teamForMatch(career, club, format, availability, rng) {
   const regular = [...lineup, ...bench].filter((idx) => !helpers.includes(idx));
   const rels = club.human ? relsMap(relationsAmong(career, regular)) : {};
   for (const p of players) if ((career.players[p.poolIndex]?.form ?? 0) >= 0.3) p.hot = true;
-  return { rels, name: club.name, short: club.short, kit: club.kit, keeperKit: club.keeperKit, crest: club.crest ?? defaultCrest(club), tactic: club.human ? { ...tacticOf(club, format), ...matchTactic(career, format) } : tacticOf(club, format), sponsor: clubSponsor(career, club), sleeve: club.human ? clubSleeve(career) : null, players, helpers };
+  const drill = club.human ? drillForMatch(career) : null; // wie gut jede Spielweise sitzt (playidea.js)
+  return { rels, ...(drill && { drill }), name: club.name, short: club.short, kit: club.kit, keeperKit: club.keeperKit, crest: club.crest ?? defaultCrest(club), tactic: club.human ? { ...tacticOf(club, format), ...matchTactic(career, format) } : tacticOf(club, format), sponsor: clubSponsor(career, club), sleeve: club.human ? clubSleeve(career) : null, players, helpers };
 }
 
 // Wer steht vorne auf dem Trikot? Beim eigenen Verein der Trikotsponsor, bei den

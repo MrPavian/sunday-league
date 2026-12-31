@@ -1,3 +1,4 @@
+import { DRILL } from './drilled.js';
 import { styleOf } from './plan.js';
 import { SHOT_AIM, aimFactor, aimSlope } from './shotaim.js';
 import { POSSESS } from './possess.js';
@@ -591,8 +592,9 @@ function pass(m, p, a, fatigue, fromHands) {
     }
     p.kickSurf = passSurface({ angle: kickAngle(p.facing, dir, p.kickSide), d: dist2d(p.pos, target.pos), v: speed, near: nearestFoe(m, p), lofted: !!a.lofted });
     const sigma = (fromHands ? 1 : footFx('pass', p.kickSurf, m.pitch)) * ((0.02 + 0.12 * (1 - cap1(vs(m, p, 'passing')))) * errScale(vs(m, p, 'passing')) + 0.05 * STAMINA.skill * fatigue) * (eye ? 0.5 : 1) * (hasTrait(p, 'ex_profi') ? 0.6 : 1) * (hasProfile(p, 'spielmacher') ? 0.85 : 1) * pressureChaos(m, p) * pressCrowd(m, p) * clutchAim(m, p);
+    const slip = fromHands ? 0 : styleOf(m, p.team).slip ?? 0; // ungewohnte Spielweise (drilled.js)
     const fwd = dir;
-    dir = rotate(dir, rng.gauss() * sigma);
+    dir = rotate(dir, rng.gauss() * sigma * (1 + DRILL.err * slip));
     // Hoher Ball von der Grundlinie (Ecke): Die Streuung darf ihn nicht direkt hinter die Linie schicken.
     if (a.lofted && Math.abs(p.pos.x) > pitch.halfLength - 3 && dir.x * Math.sign(p.pos.x) > -0.05) dir = norm(-0.05 * Math.sign(p.pos.x), dir.z);
     // Rückpass beim Doppelpass: Die Streuung geht höchstens bis quer, nie nach hinten (fast quer gespielt und nach hinten
