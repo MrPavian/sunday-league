@@ -112,6 +112,10 @@ const WALL_T = 0.6;
 //   foot – flache Annahme (Ereignis touch, Ball unter CTRL_LOW, vorher von einem anderen gespielt): Fuß dem Ball entgegen (FOOT_T s).
 export const BODY_SIM = { lean: true, leanK: 0.5, leanRate: 5, leanDz: 2, misc: true, foot: true }; // eingeschaltet (Nutzerentscheid 2026-12-16)
 const MISC_T = 0.45;
+// Annahme mit der Sohle (MOTION.sole): share – Anteil je Platz: Halle 77 % (Futsal-Nationalmannschaft im Turnier, Yiannaki u. a. 2020,
+// https://pmc.ncbi.nlm.nih.gov/articles/PMC7249802), harte Böden draußen Spielwert, Rasen und Asche nie. Nur bis speed m/s Lauftempo und wenn der Ball
+// mindestens front m vor ihm ist (Spielwerte).
+const SOLE = { share: { halle: 0.77, hinterhof: 0.4, parkplatz: 0.4 }, speed: 2.5, front: 0.1 };
 const RECV_T = 0.14, RECV_D = 0.55; // flache Annahme: Vorlauf (Spielwert) und Abstand des Balls bei der Berührung
 const FOOT_T = 0.3;
 const GRAV = 9.81;
@@ -907,8 +911,10 @@ export class MatchView {
       if (t < RECV_T) (want = 1 - Math.max(0, t) / RECV_T), (x += vx * Math.max(0, t)), (z += vz * Math.max(0, t));
     }
     if (p.state !== 'normal') want = 0;
-    if (want > 0 && r.w <= 0) r.side = c ? c.side : kickFoot(p, b, m.footPref);
+    const fresh = want > 0 && r.w <= 0;
+    if (fresh) r.side = c ? c.side : kickFoot(p, b, m.footPref);
     if (want > 0) (r.x = x * Math.cos(angle) - z * Math.sin(angle)), (r.z = x * Math.sin(angle) + z * Math.cos(angle));
+    if (fresh) r.sole = MOTION.sole && !c && r.z > SOLE.front && Math.hypot(p.vel.x, p.vel.z) < SOLE.speed && variation(p.id, match.time) < (SOLE.share[match.pitch.base ?? match.pitch.id] ?? 0);
     r.w += Math.max(-dt / 0.12, Math.min(dt / 0.06, want - r.w));
     if (r.w < 0.001) r.w = 0;
     return r;

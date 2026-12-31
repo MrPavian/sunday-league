@@ -42,6 +42,19 @@ describe('Neue Bewegungen', () => {
     expect([thighSide(m, 1), thighSide(m, -1)]).toEqual([1, -1]);
   });
 
+  it('Annahme mit der Sohle: Der Fuß steht oben auf dem Ball, mit der Innenseite daneben', () => {
+    const at = (sole) => {
+      const m = createPlayerModel(look, kit);
+      for (let i = 0; i < 30; i++) animatePlayer(m, { ...base, reach: { side: 1, x: 0.15, z: 0.5, w: Math.min(1, i / 8), sole } });
+      m.group.updateMatrixWorld(true);
+      return m.bones.footR.getWorldPosition(m.bones.footR.position.clone());
+    };
+    const on = at(true), beside = at(false);
+    expect(on.y).toBeGreaterThan(0.36); // Ball 40 cm hoch gezeichnet
+    expect(beside.y).toBeLessThan(0.2);
+    expect(Math.abs(on.x - 0.15)).toBeLessThan(0.05);
+  });
+
   it('Mauer springt hoch und dreht sich weg; Schuh binden geht in die Knie', () => {
     const w = pose({ wallJump: 0.4 });
     expect(w.m.hips.position.y).toBeGreaterThan(w.r.hips.position.y + 0.15);

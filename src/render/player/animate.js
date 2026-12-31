@@ -12,7 +12,7 @@ import { MOTION } from './motion.js';
 import { releaseLayer, releaseLean } from './release.js';
 import { RUNUP } from './runup.js';
 import { ACTS, acroPose, arm, armTo, clamp01, clearGround, fallPose, foulActPose, IN_BACK, IN_CARRY, IN_FOLLOW, IN_REL, IN_REL_AT, inRunArm, inRunLean, kickPose, legTo, leg, lerp, locomotion, keepLegs, mix3, mixPose, PICK, pickDown, resetPose, risePose, smooth, snapPose, trickPose } from './poses.js';
-import { GUARD, leadBall, plantKick, reachFoot } from './stride.js';
+import { GUARD, leadBall, plantKick, reachFoot, soleFoot } from './stride.js';
 import { shotStyle } from './style.js';
 import { pressArm, savePose } from './save.js';
 import { STRIKE } from './strike.js';
@@ -286,7 +286,8 @@ function controlLayer(st) {
   if (MOTION.touch && reach?.w > 0 && st.state === 'normal') {
     // Innenseite des Fußes an den Ball, Oberkörper darüber, Blick zum Ball (MatchView receive).
     const s = reach.side > 0 ? 'R' : 'L', w = reach.w;
-    if (st.speed <= TAKE_RUN || !model.fp[s].on) reachFoot(model, s, reach.x, reach.z, w);
+    if (reach.sole) soleFoot(model, s, reach.x, reach.z, w);
+    else if (st.speed <= TAKE_RUN || !model.fp[s].on) reachFoot(model, s, reach.x, reach.z, w);
     armTo(bn, 'L', -0.15, 0.55, -0.4, w);
     armTo(bn, 'R', -0.15, 0.55, -0.4, w);
     bn.spine.rotation.x += 0.12 * w;

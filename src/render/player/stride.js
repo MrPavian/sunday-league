@@ -374,6 +374,11 @@ export function reachFoot(m, side, x, z, w) {
   const tx = out * Math.max(SIDE_IN, Math.min(SIDE_OUT, (out * x) / sc - 0.07 * sn + 0.16 * cs)), tz = Math.max(-0.1, Math.min(FAR, z / sc - 0.07 * cs - 0.16 * sn));
   footAt(m, side, tx, tz, out * OPEN, LIFT, w);
 }
+// Annahme mit der Sohle (motion.js sole): Ballen vorn oben auf dem Ball.
+export function soleFoot(m, side, x, z, w) {
+  const out = Math.sign(m.rest[`upperLeg${side}`][0]), sc = m.group.scale.x || 1;
+  footAt(m, side, out * Math.max(SIDE_IN, Math.min(SIDE_OUT, (out * x) / sc)), Math.min(FAR, z / sc - 0.12), 0, (2 * BALL_VISUAL_RADIUS) / sc - 0.02, w);
+}
 // Ballführen (lead.js): Fuß im Schwung an den Ball bzw. Sohle auf den ruhenden Ball (Ballen vorn oben auf dem Ball, Ferse etwas tiefer).
 export function leadBall(m, R) {
   const side = R.side > 0 ? 'R' : 'L', sc = m.group.scale.x || 1, hip = m.rest[`upperLeg${side}`][0];
