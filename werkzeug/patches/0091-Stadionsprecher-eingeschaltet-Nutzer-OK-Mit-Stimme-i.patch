@@ -1,0 +1,195 @@
+From d166a94615cc4ea97eb627593457c3ab80ef6511 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 10:29:24 +0000
+Subject: [PATCH 91/92] =?UTF-8?q?Stadionsprecher=20eingeschaltet=20(Nutzer?=
+ =?UTF-8?q?-OK),=20=E2=80=9EMit=20Stimme=E2=80=9C=20ist=20die=20Voreinstel?=
+ =?UTF-8?q?lung;=20Sprachausgabe=20des=20Ger=C3=A4ts=20ausgebaut?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Aufgenommene KI-Stimme, deutsch und englisch: sachlich, bei Heimtoren begeistert, die Leute rufen den Nachnamen zurück. ROADMAP 82 c/d.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ README.en.md         |  2 +-
+ README.md            |  2 +-
+ ROADMAP.md           |  8 +++-----
+ src/audio/speaker.js |  2 +-
+ src/main.js          | 28 ++++++----------------------
+ src/ui/Settings.js   |  4 ++--
+ src/ui/prefs.js      |  7 +++----
+ 7 files changed, 17 insertions(+), 36 deletions(-)
+
+diff --git a/README.en.md b/README.en.md
+index 5f63ad0..fa0b091 100644
+--- a/README.en.md
++++ b/README.en.md
+@@ -211,7 +211,7 @@ Ideas and bug reports are welcome as issues. Before a pull request please run `n
+ 
+ © 2026 MrPavian – **all rights reserved** (see [LICENSE](LICENSE)). Reading the code and playing the game is
+ allowed; copying, modifying or reusing it only with permission. Libraries used: [three.js](https://github.com/mrdoob/three.js)
+-(MIT) and the font [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1). The players’ shouts are AI-generated voices made with
++(MIT) and the font [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1). The players’ shouts and the stadium announcer are AI-generated voices made with
+ [tiny-voca-de](https://github.com/marselnenaj/tiny-voca-de) and [tiny-voca](https://github.com/n4ze3m/tiny-voca) (both Apache-2.0; dataset
+ [tiny-voca dataset](https://huggingface.co/datasets/n4ze3m/tiny-voca), Muhammed Nazeem, CC BY 4.0).
+ All clubs, people and places are fictional.
+diff --git a/README.md b/README.md
+index 5b40132..c76ce6c 100644
+--- a/README.md
++++ b/README.md
+@@ -365,7 +365,7 @@ mit mehreren gewichteten Ausgängen, die passive Antwort zuletzt.
+ 
+ © 2026 MrPavian – **alle Rechte vorbehalten** (siehe [LICENSE](LICENSE)). Den Code ansehen und das Spiel
+ spielen ist erlaubt; kopieren, verändern oder weiterverwenden nur mit Erlaubnis. Verwendete Bibliotheken: [three.js](https://github.com/mrdoob/three.js) (MIT) und
+-die Schrift [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1). Die Zurufe der Spieler sind KI-erzeugte Stimmen, erstellt mit
++die Schrift [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) (SIL Open Font License 1.1). Die Zurufe der Spieler und der Stadionsprecher sind KI-erzeugte Stimmen, erstellt mit
+ [tiny-voca-de](https://github.com/marselnenaj/tiny-voca-de) und [tiny-voca](https://github.com/n4ze3m/tiny-voca) (beide Apache-2.0; Datensatz
+ [tiny-voca dataset](https://huggingface.co/datasets/n4ze3m/tiny-voca), Muhammed Nazeem, CC BY 4.0).
+ Alle Vereine, Personen und Orte sind frei erfunden.
+diff --git a/ROADMAP.md b/ROADMAP.md
+index a047e31..aff6d54 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1464,16 +1464,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     deutsch 222 und 242 Hz, englisch 255 und 319 Hz (gerufen echt 259 Hz, Raitio u. a. 2013). 590 und 540 KB, geladen zum Spiel, entpackt wird nur der
+     gebrauchte Ruf. Stimme nach Eigenschaft, Alter und Größe. Hinweis „KI-erzeugt“ in den Einstellungen und in jeder Aufnahme, Lizenzen in der Readme.
+     Die künstliche Rufstimme ist ausgebaut.
+-    **Teil c und d, 2026-12-31, gebaut, ausgeschaltet** (`src/audio/speaker.js` `SPEAKER`, `speakertext.js`, `scripts/stimmen/sprecher.py`,
++    ✅ **Teil c und d, 2026-12-31, eingeschaltet (Nutzer-OK)** (`src/audio/speaker.js` `SPEAKER`, `speakertext.js`, `scripts/stimmen/sprecher.py`,
+     `tests/stadionsprecher.test.js`; Nutzerwunsch: „Seriös, aber auch bei Toren emotional, freudig, das Publikum mitnehmend“). Eine Männerstimme je
+     Sprache in vier Tonlagen, 4.289 deutsche und 2.340 englische Bausteine: Sätze, Zahlen, Spielstände bis 7:7, alle Vor- und Nachnamen, alle
+     Vereine. Beim Heimtor ruft er den Vornamen, die Leute antworten zweimal mit dem Nachnamen, je mehr Zuschauer, desto voller; Gegentore, Karten
+     und Wechsel sagt er sachlich an. Größe 3,2 und 1,8 MB (App 7,1 → etwa 12 MB), im Browser wird nur die eigene Sprache geladen und erst, wenn er
+     spricht. Gegengelesen mit einer Spracherkennung: Sätze, Zahlen und Vereine werden verstanden. Unbekannte Namen: Rückennummer. Anders als die
+-    Sprachausgabe des Geräts geht er auch in der App. Offen: Nutzerentscheid einschalten und ob „Mit Stimme“ die Voreinstellung wird.
+-    **Teil c, Bestand gezählt 2026-12-31:** 450 Vornamen und 547 Nachnamen decken alle 25.000 Leute im Spiel ab, dazu 242 Vereine, Zahlen und rund 40 feste
+-    Satzteile: etwa 1.300 Bausteine je Sprache. Mit Lautsprecherklang (350 bis 3.600 Hz) reicht Opus mit 12 kbit/s: gemessen 2,3 KB je Sekunde, geschätzt gut
+-    2 MB je Sprache und Stimme. Geladen werden nur die Bausteine des Spiels (Vereine und Kader). Offen: Nutzerentscheid über Umfang und Stimme.
++    Sprachausgabe des Geräts geht er auch in der App. „Mit Stimme“ ist die Voreinstellung, die
++    Sprachausgabe des Geräts ist ausgebaut.
+ 83. **Sponsoring als Verhandlung** (L, Nutzerwunsch 2026-12-30: „so ist es einfach nur Knöpfedrückerei“). Stand heute (`sponsors.js`,
+     `sponsorwish.js`): Angebote nur vor dem ersten Spieltag; „Nachverhandeln“ ist ein einziger Würfelwurf, ein Wunsch ein einziger Klick.
+     a. **Gespräch in Runden:** über Geld, Laufzeit, Bonus und Gegenleistung, die Laune des Chefs ist zu sehen; seine Eigenart (treu, ehrgeizig,
+diff --git a/src/audio/speaker.js b/src/audio/speaker.js
+index 6aec2a1..ea47937 100644
+--- a/src/audio/speaker.js
++++ b/src/audio/speaker.js
+@@ -11,7 +11,7 @@ import enIndex from './stimmen/sprecher-en.json?url';
+ // level – Lautstärke; echoes – Rückwürfe der Anlage über den Platz: Verzögerung (s) und Anteil; crowd – Stimmen der Antwort bei wenigen und bei
+ // vielen Leuten, spread – so weit (s) liegen sie auseinander, eine führt und bleibt verständlich, fans – Lautstärke der Antwort; wait – so lange (s) darf eine Durchsage in der
+ // Schlange stehen, danach ist sie veraltet; fade – ausblenden, wenn Wichtigeres kommt (s). Spielwerte.
+-export const SPEAKER = { on: false, level: 0.8, echoes: [[0.13, 0.28], [0.29, 0.14]], crowd: [5, 22], spread: 0.07, fans: 1.1, wait: 12, fade: 0.12 };
++export const SPEAKER = { on: true, level: 0.8, echoes: [[0.13, 0.28], [0.29, 0.14]], crowd: [5, 22], spread: 0.07, fans: 1.1, wait: 12, fade: 0.12 };
+ const FILES = { de: [de, deIndex], en: [en, enIndex] };
+ const URGENT = ['goal', 'half', 'end']; // unterbrechen Aufstellung, Wechsel und Karten
+ 
+diff --git a/src/main.js b/src/main.js
+index 61d3497..2d8d385 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -305,7 +305,7 @@ function showMatch(m) {
+ }
+ 
+ // human: Testspiel mit eigener Mannschaft (Trainer-Modus, nur über die Test-URLs); false: Kulisse.
+-// Durchsagen: Gong, Einblendung (nach der Tormeldung), auf Wunsch Sprachausgabe; beim Heimtor ruft die Kurve den Nachnamen.
++// Durchsagen: Gong, Einblendung (nach der Tormeldung), dazu die Stimme (audio/speaker.js); beim Heimtor ruft die Kurve den Nachnamen.
+ let announcer = null;
+ // Laufschrift zum Anpfiff: erst die Anlässe der Partie, dann beide Aufstellungen. Ohne Bewegung stünde alles auf einmal da, dann nur die Anlässe.
+ const storiesWithLineups = (m) => [...(m.stories ?? []), ...(document.documentElement.dataset.motion === 'reduced' ? [] : announcer.lineups().map((text) => ({ text })))];
+@@ -328,48 +328,32 @@ function stepSilence(dt) {
+ }
+ let orderFeedback = null;
+ const afterReplay = (fn, ms) => setTimeout(() => (regie?.state === 'replay' ? afterReplay(fn, 300) : fn()), ms); // die Tor-Wiederholung geht vor
+-const recorded = () => SPEAKER.on && announcerMode() === 'stimme'; // aufgenommener Sprecher (audio/speaker.js)
++const recorded = () => SPEAKER.on && announcerMode() === 'stimme';
+ function announce(lines) {
+   for (const l of lines) {
+     // Halbzeit und Abpfiff: erst nach der großen Einblendung des Spiels (Hud.js: 3,5 s bzw. „ABPFIFF“), sonst geht die Durchsage unter.
+-    const delay = l.kind === 'goal' ? 2600 : l.kind === 'welcome' || l.kind === 'lineup' ? (!recorded() ? 1500 : l.kind === 'welcome' ? 2600 : 3800) : l.kind === 'half' ? 3700 : l.kind === 'end' ? 1300 : 300;
++    const delay = l.kind === 'goal' || l.kind === 'welcome' ? 2600 : l.kind === 'lineup' ? 3800 : l.kind === 'half' ? 3700 : l.kind === 'end' ? 1300 : 300;
+     const m0 = match;
+     afterReplay(() => {
+       if (m0 !== match || mode !== 'play') return;
+-      if (recorded() && l.voice) return sound.announce(l);
+-      if (l.voice) return speak(l.text);
+-      // Der aufgenommene Sprecher ruft nach dem Tor ohne Gong los, sonst spricht er in den Gong hinein.
++      if (l.voice) return recorded() && sound.announce(l); // Aufstellung, Karten, Nachspielzeit blendet das Spiel schon ein
+       const call = () => {
+         if (m0 === match) hud.toast(`${tr('Die Fans', 'The fans')}: „${l.call.toUpperCase()}!“ – ${l.after}`, 3, 2);
+       };
+-      const spoken = recorded() && !sound.silent();
++      const spoken = recorded() && !sound.silent(); // nach dem Tor ruft er ohne Gong los
+       if (!spoken || l.kind !== 'goal') sound.gong();
+       if (spoken) setTimeout(() => m0 === match && sound.announce(l, l.call ? call : null), l.kind === 'goal' ? 0 : 1100);
+       hud.toastQueued(`${tr('Stadionsprecher', 'Announcer')}: ${l.text}`, 3.2, l.kind === 'end' ? 9 : 2); // wartet, falls gerade Wichtigeres steht
+-      if (spoken) return;
+-      speak(l.text);
+-      if (l.call) {
++      if (l.call && !spoken) {
+         setTimeout(() => {
+           if (m0 !== match) return;
+           sound.chant(2);
+           call();
+-          speak(l.after);
+         }, 1700);
+       }
+     }, delay);
+   }
+ }
+-function speak(text) {
+-  if (announcerMode() !== 'stimme' || sound.silent() || !('speechSynthesis' in window)) return;
+-  try {
+-    const u = new SpeechSynthesisUtterance(text);
+-    u.lang = tr('de-DE', 'en-GB');
+-    u.volume = Math.min(1, sound.volume * (sound.levels?.speech ?? 1)); // Regler „Stadionsprecher“
+-    window.speechSynthesis.speak(u);
+-  } catch {
+-    // ohne Sprachausgabe bleibt die Einblendung
+-  }
+-}
+ 
+ function startMatch(human) {
+   const matchPitch = testPitch(pitch, params);
+diff --git a/src/ui/Settings.js b/src/ui/Settings.js
+index 4e993a4..4eec673 100644
+--- a/src/ui/Settings.js
++++ b/src/ui/Settings.js
+@@ -140,8 +140,8 @@ export class Settings {
+         <div class="choice">${toggle('music', s.music, tr('An', 'On'), tr('Aus', 'Off'))}</div>
+         <p class="hint">${tr('Ruhige Musik im Vereinsheim und eine kurze Fanfare zum Einlaufen – selbst komponiert, leise unter allem anderen.', 'Calm music in the clubhouse and a short fanfare as the teams walk out – our own tunes, quietly underneath everything else.')}</p>
+         <h4>${tr('Stadionsprecher', 'Stadium announcer')}</h4>
+-        <div class="choice">${[['text', tr('Durchsage', 'Text')], ['stimme', tr('Mit Stimme', 'With voice')], ['aus', tr('Aus', 'Off')]].map(([v, l]) => `<button class="${s.announcer === v ? 'active' : ''}" data-action="announcer" data-value="${v}">${l}</button>`).join('')}</div>
+-        <p class="hint">${tr('Ab 60 Zuschauern gibt es eine Lautsprecheranlage: Gong, Begrüßung, Torschützen (der Sprecher ruft den Vornamen, die Fans den Nachnamen), Wechsel, Zuschauerzahl; die Aufstellungen laufen zum Anpfiff unten durchs Bild.', 'From 60 spectators there is a PA system: chime, welcome, goalscorers (the announcer calls the first name, the fans the surname), substitutions, attendance; the line-ups scroll across the bottom at kick-off.')} ${SPEAKER.on ? tr('„Mit Stimme“ spricht ein aufgenommener Sprecher und sagt auch die Aufstellung, Karten und Nachspielzeit an.', '“With voice” uses a recorded announcer who also reads out the line-up, cards and added time.') : tr('„Mit Stimme" nutzt die Sprachausgabe des Geräts, wenn es eine hat, und sagt auch Karten und Nachspielzeit an.', '“With voice” uses the device\'s speech output if it has one and also announces cards and added time.')}</p>
++        <div class="choice">${[['stimme', tr('Mit Stimme', 'With voice')], ['text', tr('Nur Text', 'Text only')], ['aus', tr('Aus', 'Off')]].map(([v, l]) => `<button class="${s.announcer === v ? 'active' : ''}" data-action="announcer" data-value="${v}">${l}</button>`).join('')}</div>
++        <p class="hint">${tr('Ab 60 Zuschauern gibt es eine Lautsprecheranlage: Gong, Begrüßung, Torschützen (der Sprecher ruft den Vornamen, die Fans den Nachnamen), Wechsel, Zuschauerzahl; die Aufstellungen laufen zum Anpfiff unten durchs Bild.', 'From 60 spectators there is a PA system: chime, welcome, goalscorers (the announcer calls the first name, the fans the surname), substitutions, attendance; the line-ups scroll across the bottom at kick-off.')} ${tr('„Mit Stimme“ spricht er auch und sagt dazu Aufstellung, Karten und Nachspielzeit an.', '“With voice” he also speaks and adds the line-up, cards and added time.')}</p>
+         ${SPEAKER.on ? `<p class="hint">${tr('Der Sprecher ist eine KI-erzeugte Stimme, keine echte Person. Selbst gewählte Namen kennt er nicht, dann nennt er die Rückennummer.', 'The announcer is an AI-generated voice, not a real person. He does not know names you made up and uses the shirt number instead.')}</p>` : ''}
+         <h4>${tr('Vibration', 'Vibration')}</h4>
+         <div class="choice">${toggle('haptics', s.haptics, tr('Dezent', 'Subtle'), tr('Aus', 'Off'))}</div>
+diff --git a/src/ui/prefs.js b/src/ui/prefs.js
+index 26034ba..2d93730 100644
+--- a/src/ui/prefs.js
++++ b/src/ui/prefs.js
+@@ -60,15 +60,14 @@ export function setWallView(view) {
+   }
+ }
+ 
+-// Stadionsprecher (sim/announcer.js): 'text' (Durchsage als Einblendung mit Gong), 'stimme' (dazu die Sprachausgabe des Geräts,
+-// wo vorhanden) oder 'aus'.
++// Stadionsprecher (sim/announcer.js): 'stimme' (Einblendung mit Gong, dazu spricht er, audio/speaker.js), 'text' (nur die Einblendung) oder 'aus'.
+ const PA_KEY = 'sunday-league:announcer';
+ export function announcerMode() {
+   try {
+     const v = localStorage.getItem(PA_KEY);
+-    return v === 'stimme' || v === 'aus' ? v : 'text';
++    return v === 'text' || v === 'aus' ? v : 'stimme';
+   } catch {
+-    return 'text';
++    return 'stimme';
+   }
+ }
+ export function setAnnouncerMode(v) {
+-- 
+2.43.0
+

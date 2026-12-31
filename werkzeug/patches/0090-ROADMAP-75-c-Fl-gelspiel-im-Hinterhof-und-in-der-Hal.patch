@@ -1,0 +1,210 @@
+From 2e6f476eaf632267111aacc3e1ea57f2a149c824 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 10:14:03 +0000
+Subject: [PATCH 90/92] =?UTF-8?q?ROADMAP=2075=20c:=20Fl=C3=BCgelspiel=20im?=
+ =?UTF-8?q?=20Hinterhof=20und=20in=20der=20Halle=20nicht=20anbieten=20(aus?=
+ =?UTF-8?q?geschaltet)=20[skip=20ci]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ docs/TAKTIK-KERN-33-JE-PLATZ.md |  2 ++
+ src/sim/match.js                |  3 +-
+ src/sim/plan.js                 |  6 ++--
+ src/sim/tactics.js              |  6 ++++
+ src/ui/PlanPanel.js             |  4 +--
+ src/ui/clubhouse/team.js        |  6 ++--
+ tests/taktikplatz.test.js       | 49 +++++++++++++++++++++++++++++++++
+ 7 files changed, 69 insertions(+), 7 deletions(-)
+ create mode 100644 tests/taktikplatz.test.js
+
+diff --git a/docs/TAKTIK-KERN-33-JE-PLATZ.md b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+index b7776f2..32a4090 100644
+--- a/docs/TAKTIK-KERN-33-JE-PLATZ.md
++++ b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+@@ -40,6 +40,8 @@ Futsal ist die am besten untersuchte kleine Form (5 gegen 5, Halle). Für Bolzpl
+ Jeder Teil bekommt einen Schalter, zuerst aus, und wird einzeln gemessen. Die Verteilung der Ergebnisse (Tabelle oben) soll bleiben, wie sie ist.
+ 
+ 1. **Weglassen:** Flügelspiel im Hinterhof und in der Halle nicht anbieten. KI-Trainer und alte Spielstände mit Flügelspiel spielen dort Ausgewogen.
++   Gebaut, ausgeschaltet (`tactics.js` `STYLE_SITES`, `tests/taktikplatz.test.js`): Auf der Taktiktafel ist Flügelspiel dann gesperrt und erklärt, die
++   eigene Einstellung bleibt für die anderen Plätze erhalten.
+ 2. **Nachstellen:** Kurzpass auf dem Rasenplatz abschwächen; Mauern und Offensiv auf dem Sportplatz angleichen; Flügelspiel auf Asche stärken.
+ 3. **Neu, nur auf kleinen Plätzen** (höchstens 5 gegen 5), als Trainerbefehl oder Vorgabe:
+    - *Torwart mit nach vorn* bei Rückstand (heute erst ganz am Ende des Spiels, `LATE.gkUp`)
+diff --git a/src/sim/match.js b/src/sim/match.js
+index 8b4bb93..59bdb06 100644
+--- a/src/sim/match.js
++++ b/src/sim/match.js
+@@ -13,7 +13,7 @@ import { bodyBlock, carryBall, dribbleTouch, headerTouch, keeperSaves, movePlaye
+ import { keeperIntent, outfieldIntent, updateTactics } from './ai.js';
+ import { createBall, stepBall } from './ball.js';
+ import { formationSpot } from './formation.js';
+-import { normalizeTactic, systemFormation } from './tactics.js';
++import { normalizeTactic, styleOn, systemFormation } from './tactics.js';
+ import { setOrder } from './plan.js';
+ import { applyFit } from './fit.js';
+ import { generateTeam } from './generator.js';
+@@ -100,6 +100,7 @@ export function createMatch({ seed = 1, pitch = PARKING_LOT, teams, kickoff = tr
+   const format = pitch.format ?? 5;
+   // Taktik je Mannschaft: System (Aufstellung) und Spielstil.
+   const plan = [0, 1].map((i) => normalizeTactic((teams ?? TEAM_PRESETS)[i]?.tactic, format));
++  for (const t of plan) t.style = styleOn(t.style, pitch);
+   const formations = plan.map((t) => systemFormation(format, t.system));
+   const benchRoles = BENCH_ROLES[format] ?? [];
+   const squads = teams ?? TEAM_PRESETS.map((preset, i) => generateTeam(rng, preset, [...formations[i].map((f) => f.role), ...benchRoles]));
+diff --git a/src/sim/plan.js b/src/sim/plan.js
+index 8def533..c9e280e 100644
+--- a/src/sim/plan.js
++++ b/src/sim/plan.js
+@@ -13,7 +13,7 @@ import { formationSpot } from './formation.js';
+ import { applyPositionMalus } from './position.js';
+ import { LEAD, leadTarget, leading } from './leadplay.js';
+ import { philBase, TEMPO_ORDER, TEMPO_UP } from './philosophy.js';
+-import { STYLES, systemFormation, systemsFor } from './tactics.js';
++import { STYLES, styleOn, systemFormation, systemsFor } from './tactics.js';
+ 
+ // Neue Stellgrößen, die nur Befehle setzen. Neutral = Verhalten wie bisher.
+ //   focus     – Angriffsseite: -1 links … +1 rechts (in Spielrichtung), 0 frei
+@@ -112,7 +112,9 @@ export function setOrder(m, team, group, value, { by = 'coach' } = {}) {
+ 
+ // Spielstil während des Spiels wechseln (Halbzeit, Plan-Blatt).
+ export function setStyle(m, team, style) {
+-  if (!STYLES[style] || m.plan[team]?.style === style) return;
++  if (!STYLES[style]) return;
++  style = styleOn(style, m.pitch);
++  if (m.plan[team]?.style === style) return;
+   const before = m.plan[team]?.style ?? null;
+   m.plan[team] = { ...m.plan[team], style };
+   if (m.modsCache) m.modsCache[team] = null;
+diff --git a/src/sim/tactics.js b/src/sim/tactics.js
+index 1171c0e..624ce3a 100644
+--- a/src/sim/tactics.js
++++ b/src/sim/tactics.js
+@@ -95,6 +95,12 @@ export const STYLES = {
+ };
+ export const STYLE_IDS = Object.keys(STYLES);
+ 
++// Spielweisen, die ein Platz nicht hergibt (ROADMAP 75 c, gemessen in docs/TAKTIK-KERN-33-JE-PLATZ.md): Zwischen Mauern gibt es keine Flügel,
++// Flügelspiel verliert dort 0,35 (Hinterhof) und 0,22 Tore je Spiel (Halle). Wer es eingestellt hat, spielt dort Ausgewogen.
++export const STYLE_SITES = { on: false, without: { hinterhof: ['fluegel'], halle: ['fluegel'] } };
++export const stylesFor = (pitch) => STYLE_IDS.filter((id) => !(STYLE_SITES.on && STYLE_SITES.without[pitch?.base ?? pitch?.id]?.includes(id)));
++export const styleOn = (style, pitch) => (stylesFor(pitch).includes(style) ? style : 'ausgewogen');
++
+ export const systemsFor = (format) => SYSTEMS[format] ?? SYSTEMS[5];
+ 
+ export function systemFormation(format, id) {
+diff --git a/src/ui/PlanPanel.js b/src/ui/PlanPanel.js
+index f019735..f9a13b2 100644
+--- a/src/ui/PlanPanel.js
++++ b/src/ui/PlanPanel.js
+@@ -2,7 +2,7 @@ import { tr } from '../core/i18n.js';
+ import { applySimple, GROUP_LABELS, orderEffect, orderEffectText, ORDERS, packLines, simpleActive, SIMPLE, SIMPLE_IDS } from '../sim/commands.js';
+ import { activeShouts, shout, SHOUTS } from '../sim/coach.js';
+ import { execution, ORDER_GROUPS, orderFits, orderOf, planTarget, setOrder, setStyle, setSystem } from '../sim/plan.js';
+-import { STYLES, systemsFor } from '../sim/tactics.js';
++import { STYLES, stylesFor, systemsFor } from '../sim/tactics.js';
+ import { applyTactic, cancelSwitch, whenLabel } from '../sim/switches.js';
+ import { button, esc, haptic, kbd, sign } from './ds.js';
+ import { setCoachLevel } from './prefs.js';
+@@ -149,7 +149,7 @@ export class PlanPanel {
+     }).join('');
+     const system = m.plan?.[team]?.system;
+     const systems = Object.entries(systemsFor(m.pitch.format)).map(([id, s]) => `<button data-action="system" data-value="${id}" aria-pressed="${system === id}" class="${system === id ? 'active' : ''}">${s.label}</button>`).join('');
+-    const styles = Object.entries(STYLES).map(([id, s]) => `<button data-action="style" data-value="${id}" aria-pressed="${style === id}" class="${style === id ? 'active' : ''}" title="${esc(s.desc)}">${s.label}</button>`).join('');
++    const styles = stylesFor(m.pitch).map((id) => [id, STYLES[id]]).map(([id, s]) => `<button data-action="style" data-value="${id}" aria-pressed="${style === id}" class="${style === id ? 'active' : ''}" title="${esc(s.desc)}">${s.label}</button>`).join('');
+     this.root.querySelector('.tp-controls').innerHTML = `
+       <p class="ui-section-title">${tr('Aktiv', 'Active')}</p>
+       <div class="ui-chips">${active.length ? active.map((a) => `<span class="ui-chip">${a}</span>`).join('') : `<span class="ui-chip plain">${tr('nur der Grundstil', 'base style only')} · ${STYLES[style].label}</span>`}</div>
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index 670705b..2602619 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -8,7 +8,7 @@ import { BONUS_DESC, BONUS_NAMES, knownBonuses } from '../../career/bonuses.js';
+ import { tr } from '../../core/i18n.js';
+ import { spielberichtStreng, statusFor } from '../../career/spielbericht.js';
+ import { kitPreviewURL } from '../../render/kitPaint.js';
+-import { STYLES as PLAY_STYLES, systemsFor } from '../../sim/tactics.js';
++import { styleOn, STYLES as PLAY_STYLES, stylesFor, systemsFor } from '../../sim/tactics.js';
+ import { jobFits, styleFit } from '../../sim/fit.js';
+ import { GROUP_LABELS, ORDERS, packLines, SIMPLE, SIMPLE_IDS } from '../../sim/commands.js';
+ import { coachLevel } from '../prefs.js';
+@@ -340,8 +340,9 @@ export const teamScreens = {
+       const f = pitch ? styleFit(id, pitch).score : 0;
+       return f > 0 ? ' <i class="fit good">▲</i>' : f < 0 ? ' <i class="fit bad">▼</i>' : '';
+     };
++    const offered = stylesFor(pitch), sunday = styleOn(tactic.style, pitch); // Mancher Platz gibt eine Spielweise nicht her
+     const styles = Object.entries(PLAY_STYLES)
+-      .map(([id, st]) => (ro ? `<span class="${tactic.style === id ? 'active' : ''}">${st.label}${fitMark(id)}</span>` : `<button class="${tactic.style === id ? 'active' : ''}" data-action="tacticStyle" data-value="${id}" aria-pressed="${tactic.style === id}">${st.label}${fitMark(id)}</button>`))
++      .map(([id, st]) => (ro ? `<span class="${tactic.style === id ? 'active' : ''}">${st.label}${fitMark(id)}</span>` : `<button class="${tactic.style === id ? 'active' : ''}" data-action="tacticStyle" data-value="${id}" aria-pressed="${tactic.style === id}"${offered.includes(id) ? '' : ' disabled'}>${st.label}${fitMark(id)}</button>`))
+       .join('');
+     const reasons = pitch ? styleFit(tactic.style, pitch).reasons : [];
+     const fitters = lineup.filter((idx) => idx != null && jobFits(tactic.style, this.p(idx).profession)).map((idx) => this.p(idx).name.split(' ')[0]);
+@@ -358,6 +359,7 @@ export const teamScreens = {
+         <p class="ui-section-title">${tr('Spielstil', 'Playing style')}</p>
+         <div class="styles">${styles}</div>
+         <p class="hint">${PLAY_STYLES[tactic.style].desc}</p>
++        ${offered.length < Object.keys(PLAY_STYLES).length ? `<p class="hint">${tr(`${pitch.name}: Zwischen den Mauern gibt es keine Flügel, Flügelspiel geht hier nicht.`, `${pitch.name}: there are no wings between the walls, wing play is not possible here.`)}${sunday !== tactic.style ? tr(` Am Sonntag spielt ihr ${PLAY_STYLES[sunday].label}.`, ` On Sunday you will play ${PLAY_STYLES[sunday].label}.`) : ''}</p>` : ''}
+         ${fitNote ? `<p class="fit-note">${pitch ? `${tr('Sonntag', 'Sunday')}: ${pitch.name}, ${pitch.surface.name}. ` : ''}${fitNote}</p>` : ''}
+         ${ro ? '' : this.planBlock(tactic.orders ?? {}, format) + this.presetSaveBlock()}
+       </div>`;
+diff --git a/tests/taktikplatz.test.js b/tests/taktikplatz.test.js
+new file mode 100644
+index 0000000..5307399
+--- /dev/null
++++ b/tests/taktikplatz.test.js
+@@ -0,0 +1,49 @@
++// Spielweisen je Platz (sim/tactics.js STYLE_SITES, ROADMAP 75 c): Im Hinterhof und in der Halle gibt es kein Flügelspiel, sonst überall alles.
++import { afterEach, describe, expect, it } from 'vitest';
++import { createCareer, humanClub, startWeek } from '../src/career/career.js';
++import { createMatch } from '../src/sim/match.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { setStyle } from '../src/sim/plan.js';
++import { STYLE_IDS, STYLE_SITES, styleOn, stylesFor } from '../src/sim/tactics.js';
++import { Clubhouse } from '../src/ui/Clubhouse.js';
++
++const was = STYLE_SITES.on;
++afterEach(() => (STYLE_SITES.on = was));
++const CLOSED = ['hinterhof', 'halle'];
++
++describe('Spielweisen je Platz', () => {
++  it('Flügelspiel fehlt nur im Hinterhof und in der Halle; aus: überall alles', () => {
++    STYLE_SITES.on = true;
++    for (const [id, pitch] of Object.entries(PITCHES)) expect(stylesFor(pitch), id).toEqual(STYLE_IDS.filter((s) => s !== 'fluegel' || !CLOSED.includes(pitch.base ?? pitch.id)));
++    expect([styleOn('fluegel', PITCHES.halle), styleOn('konter', PITCHES.halle), styleOn('fluegel', undefined)]).toEqual(['ausgewogen', 'konter', 'fluegel']);
++    STYLE_SITES.on = false;
++    for (const pitch of Object.values(PITCHES)) expect(stylesFor(pitch)).toEqual(STYLE_IDS);
++  });
++
++  it('im Spiel: Wer Flügelspiel eingestellt hat, spielt dort Ausgewogen, auch nach einem Wechsel', () => {
++    STYLE_SITES.on = true;
++    for (const [id, style] of [['hinterhof', 'ausgewogen'], ['halle', 'ausgewogen'], ['parkplatz', 'fluegel'], ['grossfeld', 'fluegel']]) {
++      const m = createMatch({ seed: 3, pitch: PITCHES[id], human: false });
++      setStyle(m, 0, 'pressing');
++      setStyle(m, 0, 'fluegel');
++      expect(m.plan[0].style, id).toBe(style);
++    }
++  });
++
++  it('Taktiktafel im Verein: gesperrt und erklärt, die eigene Einstellung bleibt', () => {
++    STYLE_SITES.on = true;
++    const c = createCareer({ seed: 5 });
++    startWeek(c);
++    const board = (venue) => {
++      for (const club of c.clubs) club.venue = venue;
++      humanClub(c).tactic = { style: 'fluegel', systems: {} };
++      const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
++      h.career = c;
++      const html = h.tab_tactic();
++      return { locked: /data-value="fluegel"[^>]* disabled/.test(html), told: html.includes('gibt es keine Flügel') && html.includes('spielt ihr Ausgewogen') };
++    };
++    expect(board('hinterhof')).toEqual({ locked: true, told: true });
++    expect(board('park')).toEqual({ locked: false, told: false });
++    expect(humanClub(c).tactic.style).toBe('fluegel');
++  });
++});
+-- 
+2.43.0
+

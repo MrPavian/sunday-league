@@ -1,0 +1,106 @@
+From d37ccbdc687fc264f7fdecb90bd8e88d3709f65d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 10:36:31 +0000
+Subject: [PATCH 92/92] =?UTF-8?q?ROADMAP=2075=20c:=20Gegnerbericht=20nennt?=
+ =?UTF-8?q?=20die=20auf=20dem=20Platz=20m=C3=B6gliche=20Spielweise=20(Scha?=
+ =?UTF-8?q?lter=20aus)=20[skip=20ci]?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/opponentscout.js |  7 ++++---
+ src/ui/clubhouse/home.js    |  6 +++---
+ tests/taktikplatz.test.js   | 10 +++++++++-
+ 3 files changed, 16 insertions(+), 7 deletions(-)
+
+diff --git a/src/career/opponentscout.js b/src/career/opponentscout.js
+index 47bcb56..8479193 100644
+--- a/src/career/opponentscout.js
++++ b/src/career/opponentscout.js
+@@ -4,7 +4,7 @@
+ // (pub.js) zum selben Gegner gibt eine Stufe dazu. Nur Anzeige – auf das Spiel wirkt der Bericht nicht.
+ // Spielwerte: Stufe = gerundetes Mittel der Kenntnis über die besten elf; Spanne der Teamstärke wie SPREAD je Spieler.
+ import { tr } from '../core/i18n.js';
+-import { STYLES } from '../sim/tactics.js';
++import { STYLES, styleOn } from '../sim/tactics.js';
+ import { playerOf, table, tacticOf } from './career.js';
+ import { estimate, estimateText, knowledge, SPREAD } from './scouting.js';
+ import { PATTERNS, patternOf } from './patterns.js';
+@@ -36,7 +36,8 @@ export function formOf(c, clubId, n = 5) {
+   return out.slice(-n);
+ }
+ 
+-export function scoutReport(c, club, format = 11) {
++// pitch: Platz des Spiels, damit der Bericht die Spielweise nennt, die dort möglich ist (tactics.js STYLE_SITES).
++export function scoutReport(c, club, format = 11, pitch) {
+   const level = reportLevel(c, club, format);
+   const top = topOf(c, club, format);
+   const field = top.filter((idx) => playerOf(c, idx).position !== 'gk');
+@@ -55,7 +56,7 @@ export function scoutReport(c, club, format = 11) {
+     const pat = patternOf(club);
+     if (pat) out.pattern = { id: pat, label: PATTERNS[pat].label, hint: PATTERNS[pat].hint, counter: PATTERNS[pat].counter };
+     const t = tacticOf(club, format);
+-    out.style = STYLES[t.style]?.label ?? t.style;
++    out.style = STYLES[styleOn(t.style, pitch)].label;
+     if (level >= 2) out.system = t.system ?? null;
+     // Stärken und Schwäche (Schlüssel der Spielerwerte): Mittel der Feldspieler je Wert, die höchsten und der niedrigste.
+     if (field.length) {
+diff --git a/src/ui/clubhouse/home.js b/src/ui/clubhouse/home.js
+index c2690d6..2759217 100644
+--- a/src/ui/clubhouse/home.js
++++ b/src/ui/clubhouse/home.js
+@@ -227,16 +227,16 @@ export const homeScreens = {
+         <div class="hub-actions">${actions}</div>
+         ${this.standBlock()}
+         ${this.adviceCard()}
+-        ${this.oppCheck(opp, venue.format)}
++        ${this.oppCheck(opp, venue.format, venue)}
+         ${this.meBars()}
+         ${summerCupDue(c) || summerCupRunning(c) ? this.summerCard() : ''}
+       </article>`; // Anpfiff steht oben, direkt unter den Fakten zum Spiel (Startseite kürzer, ROADMAP 11.18 Punkt 3)
+   },
+ 
+   // Gegner-Check (opponentscout.js): was man über den nächsten Gegner weiß – genauer, je besser man ihn beobachtet hat.
+-  oppCheck(opp, format) {
++  oppCheck(opp, format, pitch) {
+     const c = this.career;
+-    const r = scoutReport(c, opp, format);
++    const r = scoutReport(c, opp, format, pitch);
+     const oppHint = opponentHint(c, opp.id, adviceMode()); // Beratung vor dem Spiel (intel/advice.js)
+     const FORM = { w: ['S', 'W', '#5cc46a'], d: ['U', 'D', '#e0b020'], l: ['N', 'L', '#d9534f'] };
+     const form = r.form.length ? r.form.map((x) => `<span class="ui-chip" style="--c:${FORM[x][2]}">${tr(FORM[x][0], FORM[x][1])}</span>`).join('') : `<span class="t-2">${tr('noch keine Spiele', 'no games yet')}</span>`;
+diff --git a/tests/taktikplatz.test.js b/tests/taktikplatz.test.js
+index 5307399..c9fb55a 100644
+--- a/tests/taktikplatz.test.js
++++ b/tests/taktikplatz.test.js
+@@ -1,10 +1,11 @@
+ // Spielweisen je Platz (sim/tactics.js STYLE_SITES, ROADMAP 75 c): Im Hinterhof und in der Halle gibt es kein Flügelspiel, sonst überall alles.
+ import { afterEach, describe, expect, it } from 'vitest';
+ import { createCareer, humanClub, startWeek } from '../src/career/career.js';
++import { scoutReport } from '../src/career/opponentscout.js';
+ import { createMatch } from '../src/sim/match.js';
+ import { PITCHES } from '../src/sim/pitch.js';
+ import { setStyle } from '../src/sim/plan.js';
+-import { STYLE_IDS, STYLE_SITES, styleOn, stylesFor } from '../src/sim/tactics.js';
++import { STYLE_IDS, STYLES, STYLE_SITES, styleOn, stylesFor } from '../src/sim/tactics.js';
+ import { Clubhouse } from '../src/ui/Clubhouse.js';
+ 
+ const was = STYLE_SITES.on;
+@@ -46,4 +47,11 @@ describe('Spielweisen je Platz', () => {
+     expect(board('park')).toEqual({ locked: false, told: false });
+     expect(humanClub(c).tactic.style).toBe('fluegel');
+   });
++
++  it('Gegnerbericht nennt die Spielweise, die auf dem Platz möglich ist', () => {
++    STYLE_SITES.on = true;
++    const c = createCareer({ seed: 5 });
++    const opp = { ...c.clubs.find((x) => !x.human), tactic: { style: 'fluegel' } };
++    expect(['hinterhof', 'halle', 'park'].map((id) => scoutReport(c, opp, 5, PITCHES[id]).style)).toEqual(['ausgewogen', 'ausgewogen', 'fluegel'].map((id) => STYLES[id].label));
++  });
+ });
+-- 
+2.43.0
+
