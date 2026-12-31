@@ -1,6 +1,6 @@
 // Echte Preise für den Ausbau, Zuschüsse und der Haushalt des ganzen Vereins (ROADMAP 87, Nutzerwunsch 2026-12-30). Ohne eigene Importe,
 // damit auch Texte beim Laden darauf zugreifen können. Schalter aus = Kasse und Preise wie vorher.
-export const ETAT = { on: false };
+export const ETAT = { on: true };
 // Betrag vorher (alt) und wirklichkeitsnah (neu).
 export const real = (alt, neu) => (ETAT.on ? neu : alt);
 

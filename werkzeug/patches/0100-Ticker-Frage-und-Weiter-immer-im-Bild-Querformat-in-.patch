@@ -1,0 +1,514 @@
+From 8d9d84906e4fb3b09a8dfd948f610ae4e8ae5cea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:17:14 +0000
+Subject: [PATCH 100/101] =?UTF-8?q?Ticker:=20Frage=20und=20=E2=80=9EWeiter?=
+ =?UTF-8?q?=E2=80=9C=20immer=20im=20Bild,=20Querformat=20in=20zwei=20Spalt?=
+ =?UTF-8?q?en;=20drei=20neue=20Fragen=20gebaut=20(aus,=20ROADMAP=2056)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Auf dem Handy lag jede Ticker-Frage unter dem Bildrand, der Ticker stand scheinbar grundlos still.
+Neue Fragen an den Trainer, je ein Schalter in sim/touchline.js MOMENTS, alle aus:
+Wechsel nach Verletzung, Trinkpause bei Hitze, Zeitspiel in Führung.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md              |   8 +-
+ src/sim/commentary.js   |  18 ++++
+ src/sim/squad.js        |  14 ++-
+ src/sim/touchline.js    |  62 +++++++++++++-
+ src/style.css           |  22 ++++-
+ src/ui/Ticker.js        |   4 +
+ tests/textmodus.test.js | 184 +++++++++++++++++++++++++++++++++++++++-
+ 7 files changed, 305 insertions(+), 7 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index ec0c5f9..93484b3 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -897,7 +897,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     ohne den Zufall des Spiels, Simulation bitgleich.
+     🟡 **Teil 2, 2026-12-20** (sim/commentary.js, Schalter `VOICES`): Zuschauer und Bank nach Toren (ab Minute 80 immer), der
+     Kapitän der Mannschaft mit dem Gegentor, Stöhnen nach Pfosten/Latte, Wetter beim Anpfiff (Regen, Schnee, Nebel, Frost, Laub).
+-    Offen: Wechsel nach Verletzung (läuft heute automatisch), Zeitspiel, Trinkpause.
++    🟡 **Teil 3, 2026-12-31** (sim/touchline.js `MOMENTS`, drei Schalter, **alle aus**, Nutzerentscheid offen): `hurt` – der Trainer sucht
++    den Ersatz für einen Verletzten selbst aus (erste Antwort = derselbe Mann wie die Automatik); `drinks` – Trinkpause bei Hitze, eine je
++    Halbzeit, um die 30. und die 75. Minute (Empfehlung der Medizinischen Kommission des DFB, spätestens ab 30 °C); `clock` – in Führung
++    kurz vor Schluss Zeit von der Uhr nehmen (Ball halten, Tempo raus), dazu trödelt im Ticker, wer knapp führt. Die Spieluhr steht bei
++    Unterbrechungen, Trödeln beim Einwurf hat darum keine Wirkung aufs Ergebnis.
++    ✅ **Anzeigefehler behoben, 2026-12-31** (ohne Schalter): Auf dem Handy lag jede Ticker-Frage unter dem Bildrand, der Ticker stand scheinbar
++    grundlos. Im Querformat jetzt zwei Spalten (Stand und Bild links, Text und Knöpfe rechts), Frage und „Weiter“ immer im Bild.
+ 62. **Steuerbarkeit: Herausspielen muss sich lohnen** (L, Nutzerauftrag 2026-12-21, `docs/FIS-2.0-46-URSACHEN.md`): Ursachenanalyse
+     – Fernschüsse treffen zu oft und zu häufig, direktes Spiel schlägt jeden Gegner (auch die Mauer), Kopfbälle nach Flanke treffen zu
+     selten, die Deckung reagiert ohne Zeitverzug. Gebaut, aus: `FAR_SHOT`, `DEF_REACT`. Plan: (1) Torwart- und Schussmodell nach
+diff --git a/src/sim/commentary.js b/src/sim/commentary.js
+index f90f79e..8461546 100644
+--- a/src/sim/commentary.js
++++ b/src/sim/commentary.js
+@@ -2,6 +2,7 @@
+ // Partien, die man nicht selbst spielt. Nutzt einen eigenen Zufall, damit der
+ // Ticker das Ergebnis nicht verändert.
+ import { talkLines } from './halftalk.js';
++import { MOMENTS } from './touchline.js';
+ import { hypot } from '../core/math.js';
+ import { TRICKS } from './tricks.js';
+ import { MATCH_INJURIES } from './knocks.js';
+@@ -78,11 +79,23 @@ const WEATHER_LINE = {
+   leaves: ['Laub auf dem Rasen, der Ball bleibt gern mal liegen.', 'Leaves on the grass – the ball likes to stop dead.'],
+ };
+ 
++const DAWDLE = {
++  goalkick: [
++    ['{p} legt sich den Ball hin. Nein, doch lieber auf die andere Seite.', '{p} hat beim Abstoß plötzlich alle Zeit der Welt.', 'Abstoß {team}. {p} bindet sich erst mal den Schuh.'],
++    ['{p} places the ball. No, the other side after all.', '{p} suddenly has all the time in the world over the goal kick.', 'Goal kick {team}. {p} ties a bootlace first.'],
++  ],
++  throwin: [
++    ['{p} trocknet den Ball am Trikot ab. Gründlich.', 'Einwurf {team} – {p} lässt ihn liegen, das soll ein anderer machen.', '{p} sucht beim Einwurf lange nach einer Anspielstation. Von der Bank gegenüber: „Uhr anhalten, Schiri!“'],
++    ['{p} dries the ball on his shirt. Thoroughly.', 'Throw-in {team} – {p} leaves it for someone else to take.', '{p} takes an age to find a man with the throw. From the other bench: "Stop the clock, ref!"'],
++  ],
++};
++
+ export function createCommentator(m, seed = 1) {
+   const rng = createRng(seed * 7919 + 17);
+   const lines = [];
+   let pendingShot = null; // { id, team, time, dist, header }
+   let lastLine = 0;
++  let dawdled = -99;
+   let started = false;
+   // Nachname – bei Doppelungen im Spiel mit Initiale („J. Wagner").
+   const everyone = [...m.players, ...m.bench.flat()];
+@@ -306,6 +319,11 @@ export function createCommentator(m, seed = 1) {
+         }
+         case 'setpiece':
+           if (e.kind === 'corner' && rng.chance(0.6)) add(tr(`Ecke für ${team(e.team)}.`, `Corner to ${team(e.team)}.`));
++          // Zeitspiel (touchline.js MOMENTS.clock): Knappe Führung kurz vor Schluss, und auf einmal hat es keiner mehr eilig. Nur Text.
++          else if (MOMENTS.clock && DAWDLE[e.kind] && minute90(m) >= 82 && m.score[e.team] - m.score[1 - e.team] === 1 && m.time - dawdled > m.duration * 0.05) {
++            dawdled = m.time;
++            add(pick(tr(...DAWDLE[e.kind]), { p: surname(who(e.playerId)), team: team(e.team) }));
++          }
+           break;
+         case 'car':
+           add(tr(`Der Ball knallt gegen einen Kotflügel. Parkplatzregel: Freistoß für ${team(e.team)}.`, `The ball smacks into a wing mirror. Car park rules: free kick to ${team(e.team)}.`), 'incident');
+diff --git a/src/sim/squad.js b/src/sim/squad.js
+index 6342e8f..a170121 100644
+--- a/src/sim/squad.js
++++ b/src/sim/squad.js
+@@ -150,6 +150,14 @@ export const plannedSubs = (m, team) => {
+ // Wer darf rein? Nicht verletzt, nicht schon ausgewechselt, nicht noch im Auto.
+ export const usableBench = (m, team) => m.bench[team].filter((b) => !b.usedUp && !b.mustLeave && !(b.late && m.half === 1));
+ 
++// Wer kann für einen Verletzten kommen? Ein Feldspieler wird nicht durch einen Torwart ersetzt, wenn es anders geht; bestForRole
++// nimmt daraus dieselbe Rolle zuerst, sonst den mit dem kleinsten Positionsabzug.
++export function hurtPool(m, hurt) {
++  const pool = canSubNow(m, hurt.team) ? usableBench(m, hurt.team) : [];
++  const field = pool.filter((b) => b.position !== 'gk');
++  return hurt.role === 'gk' || !field.length ? pool : field;
++}
++
+ // Verletzt und kein Ersatz: Er geht vom Platz, die Mannschaft spielt mit einem weniger.
+ function leaveInjured(m, p) {
+   const i = m.players.indexOf(p);
+@@ -192,9 +200,9 @@ function processTeam(m, team) {
+   {
+     // 1. Verletzte zuerst – egal, wer coacht.
+     for (const hurt of m.players.filter((p) => p.team === team && p.mustLeave)) {
+-      const pool = canSubNow(m, team) ? usableBench(m, team) : [];
+-      // Dieselbe Rolle zuerst, sonst der mit dem kleinsten Positionsabzug (ein Feldspieler ersetzt keinen Torwart, wenn es anders geht).
+-      const incoming = pool.length ? bestForRole(hurt.role === 'gk' ? pool : pool.filter((b) => b.position !== 'gk').length ? pool.filter((b) => b.position !== 'gk') : pool, hurt.role) : null;
++      const pool = hurtPool(m, hurt);
++      if (m.askHurt === team && pool.length > 1) continue; // Textmodus: der Trainer sucht den Ersatz aus (touchline.js, hurtDecision)
++      const incoming = bestForRole(pool, hurt.role);
+       if (incoming) substitute(m, hurt, incoming, { forced: true });
+       else leaveInjured(m, hurt);
+     }
+diff --git a/src/sim/touchline.js b/src/sim/touchline.js
+index dd1c6f5..1c63ce6 100644
+--- a/src/sim/touchline.js
++++ b/src/sim/touchline.js
+@@ -4,13 +4,16 @@
+ import { tr } from '../core/i18n.js';
+ import { matchMinutes, minute90 } from './minute.js';
+ import { enableManager, MENTALITIES, setMentality, shout } from './coach.js';
+-import { canSubNow, substitute, usableBench } from './squad.js';
++import { canSubNow, hurtPool, substitute, usableBench } from './squad.js';
++import { bestForRole } from './position.js';
++import { applySimple } from './commands.js';
+ import { ruleLine } from './subtalk.js';
+ import { benchAdvice, outAdvice } from './subadvice.js';
+ import { answerCard } from './coachfeed.js';
+ import { profilesOf } from './profiles.js';
+ import { halftimeTalk, praiseCandidates } from './halftalk.js';
+ import { swapLineup } from './lineup.js';
++import { setOrder } from './plan.js';
+ 
+ 
+ const surname = (p) => p.name.split(' ').slice(-1)[0];
+@@ -25,9 +28,24 @@ const vary = (tl, key, list) => {
+ // die Antwort nutzt vorhandene Mittel (Grundhaltung, Zuruf). Schalter für den Vergleich.
+ export const RED_MOMENT = { on: true };
+ 
++// Drei weitere Fragen (ROADMAP 56, Rest). Jede ist ein eigener Schalter, aus = wie vorher.
++//   hurt   – Verletzter muss raus: Der Trainer sucht den Ersatz selbst aus (vorher automatisch). Die erste Antwort nimmt
++//            denselben Mann wie die Automatik.
++//   drinks – Trinkpause bei Hitze, je Halbzeit eine, bei der ersten Unterbrechung ab DRINKS. Zeitpunkt und Anlass nach der Empfehlung
++//            der Medizinischen Kommission des DFB („Cooling Breaks um die 30. und die 75. Minute“, spätestens ab 30 °C,
++//            https://assets.dfb.de/uploads/000/334/827/original_Empfehlung_Medizinische_Kommission_bei_Hitze.pdf). Hitze ist im Spiel ein
++//            Wetter (career/weather.js, im Hochsommer 26–34 °C). Kraft bringt die Pause keine – das träfe beide Mannschaften gleich.
++//   clock  – Zeitspiel: Wer kurz vor Schluss führt, kann Zeit von der Uhr nehmen (Ball halten, Tempo raus: commands.js SIMPLE.halten). Die
++//            Spieluhr steht bei Unterbrechungen (match.js), darum bringt Trödeln beim Einwurf hier nichts; dafür erzählt der Ticker
++//            davon (commentary.js). Echt brauchen führende Teams beim Einwurf rund 15 % länger als bei Gleichstand (Greve u. a. 2019, Gutachten
++//            zum Aufsatz, https://doi.org/10.1371/journal.pone.0224150).
++export const MOMENTS = { hurt: false, drinks: false, clock: false };
++export const DRINKS = [30, 75];
++
+ export function createTouchline(m, team) {
+   enableManager(m, team);
+   m.ticker = true; // Wechsel fragt der Ticker selbst (subDecision), keine Wechselkarten des Co-Trainers (coachfeed.js)
++  if (MOMENTS.hurt) m.askHurt = team; // squad.js lässt den Ersatz offen, bis die Frage beantwortet ist
+   return { m, team, asked: new Set(), goalsSeen: 0, lastAsk: -99, open: null };
+ }
+ 
+@@ -50,13 +68,17 @@ export function checkDecision(tl, events) {
+   const fk = events.some((e) => e.type === 'setpiece' && e.kind === 'freekick' && e.team === team) && m.setPiece?.type === 'freekick' && !m.setPiece.taken && m.wallIds?.length;
+   const booked = events.map((e) => (e.type === 'card' && e.color === 'yellow' ? m.players.find((p) => p.id === e.playerId && p.team === team && p.state !== 'off') : null)).find(Boolean);
+   const red = RED_MOMENT.on && events.map((e) => (e.type === 'card' && (e.color === 'red' || e.color === 'yellowred') ? m.players.find((p) => p.id === e.playerId) : null)).find(Boolean);
++  const hurt = m.askHurt === team && m.players.find((p) => p.team === team && p.mustLeave && hurtPool(m, p).length > 1);
++  const drink = MOMENTS.drinks && (m.pitch.heat ?? 1) > 1 && !m.extra && minute >= DRINKS[m.half - 1] && events.some((e) => e.type === 'setpiece');
+   if (pen) d = penaltyDecision(tl);
+   else if (fk) d = freeKickDecision(tl);
++  else if (hurt) d = hurtDecision(tl, hurt);
+   else if (red && minute < 88) d = redDecision(tl, red);
+   else if (booked) d = yellowDecision(tl, booked);
+   else if (minute >= 2 && once('start')) d = startDecision(tl);
+   else if (events.some((e) => e.type === 'halftime') && once('halftime')) d = halftimeDecision(tl);
+   else if (events.some((e) => e.type === 'goal' && e.team !== team) && !recent) d = concededDecision(tl);
++  else if (drink && once(`drink${m.half}`)) d = drinkDecision(tl);
+   else if (minute >= 55 && !recent && !tl.asked.has('sub2')) d = subDecision(tl);
+   else if (minute >= 78 && !recent && once('finale')) d = finaleDecision(tl);
+   else if (m.coachCard && m.coachCard.team === team && m.coachCard !== tl.lastCard) d = cardDecision(tl, m.coachCard);
+@@ -158,6 +180,43 @@ function yellowDecision(tl, p) {
+   };
+ }
+ 
++// Verletzt: Wer kommt rein? Zuerst der, den die Automatik nähme, dann die Vorschläge des Co-Trainers.
++function hurtDecision(tl, p) {
++  const { m, team } = tl;
++  const pool = hurtPool(m, p);
++  const auto = bestForRole(pool, p.role);
++  const advice = benchAdvice(m, team, p).filter((a) => pool.includes(a.player));
++  const list = [advice.find((a) => a.player === auto), ...advice.filter((a) => a.player !== auto)].slice(0, 4);
++  return {
++    id: `hurt:${p.id}`,
++    question: vary(tl, 'hurt', [
++      tr(`${surname(p)} kann nicht weiter. Wer kommt rein?`, `${surname(p)} can't carry on. Who comes on?`),
++      tr(`Der Betreuer winkt ab: ${surname(p)} muss raus. Wen bringst du?`, `The physio shakes his head: ${surname(p)} has to come off. Who do you bring on?`),
++    ]) + ` ${ruleLine(m, team)}`,
++    options: list.map((a, i) => ({
++      label: `${a.player.name}${i === 0 ? tr(' (Tipp)', ' (tip)') : ''} · ${pct(a.player)}${a.reasons.length ? ` · ${a.reasons.join(', ')}` : ''}`,
++      line: tr(`${surname(p)} humpelt vom Platz, ${a.player.name} kommt für ihn.`, `${surname(p)} limps off, ${a.player.name} replaces him.`),
++      apply: (mm) => substitute(mm, p, a.player, { forced: true }),
++    })),
++  };
++}
++
++// Trinkpause: ein paar Sekunden an der Linie, Zeit für eine Ansage. Die erste Antwort ändert nichts (Überspringen).
++function drinkDecision(tl) {
++  return {
++    id: 'drinks',
++    question: vary(tl, `drink${tl.m.half}`, [
++      tr(`Trinkpause! Der Schiri schickt alle an die Linie, ${board(tl)}. Was gibst du ihnen mit?`, `Drinks break! The ref sends everyone to the touchline, ${board(tl)}. What do you tell them?`),
++      tr(`Die Hitze steht auf dem Platz, der Schiri lässt trinken. ${board(tl)} – deine Ansage?`, `The heat sits on the pitch and the ref calls a drinks break. ${board(tl)} – your message?`),
++    ]),
++    options: [
++      { label: tr('Nur trinken und durchatmen', 'Just drink and breathe'), line: tr('Trinkpause. Wasser über den Kopf, einmal durchatmen, weiter.', 'Drinks break. Water over the head, a deep breath, on we go.') },
++      { label: tr('„Tempo raus, Kräfte sparen!“', '"Slow it down, save your legs!"'), line: tr('Trinkpause. „Lasst den Ball laufen, nicht euch!“', 'Drinks break. "Let the ball do the running, not you!"'), apply: (m) => setOrder(m, tl.team, 'tempo', 'ruhig') },
++      { label: tr('„Die sind platt – geht drauf!“', '"They are shattered – press them!"'), line: tr('Trinkpause. „Schaut sie euch an, die können nicht mehr. Drauf da!“', 'Drinks break. "Look at them, they are done. Get at them!"'), apply: call('press') },
++    ],
++  };
++}
++
+ function startDecision(tl) {
+   const opp = tl.m.teams[1 - tl.team].name;
+   const opt = (value, label, line) => ({ label, line, apply: (m) => setMentality(m, value) });
+@@ -334,6 +393,7 @@ function finaleDecision(tl) {
+       ? [
+           opt('defensive', tr('Hinten dicht – Bus parken', 'Park the bus'), tr('Der Trainer zeigt nach hinten: „Alle zurück!"', 'The manager points backwards: "Everyone back!"')),
+           opt(tl.m.mentality, tr('Weiter so – Konter fahren', 'Keep going – hit them on the break'), tr('Von der Seitenlinie: „Weiter so, auf Konter lauern!"', 'From the touchline: "Keep going, wait for the break!"'), call('wide')),
++          ...(MOMENTS.clock ? [opt(tl.m.mentality, tr('Zeit von der Uhr nehmen – Ball halten', 'Run the clock down – keep the ball'), tr('Der Trainer drückt beide Hände nach unten: „Ruhig! Ball halten, Zeit runter!“', 'The manager pushes both palms down: "Easy! Keep it, run it down!"'), (m) => applySimple(m, tl.team, 'halten'))] : []),
+           opt('offensive', tr('Den Deckel draufmachen – noch ein Tor!', 'Finish them off – one more goal!'), tr('Der Trainer will mehr: „Macht den Sack zu!"', 'The manager wants more: "Kill the game off!"')),
+         ]
+       : [
+diff --git a/src/style.css b/src/style.css
+index 16bf00c..d9262b4 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -896,13 +896,16 @@ body.touch .menu-panel .hint, body.touch #title .title-hint, body.touch .help {
+ .ticker-panel .decision button { text-align: left; font: inherit; color: var(--ink); background: #1d2126; border: 2px solid #000; padding: 8px 10px; cursor: pointer; text-shadow: var(--shadow); min-height: 44px; }
+ @media (hover: hover) { .ticker-panel .decision button:hover { background: #2f7d3a; } }
+ .ticker-panel .decision kbd { font-size: var(--fs-caption); margin-right: 4px; }
++/* Der Ticker steht, bis die Frage beantwortet ist: Sie bleibt darum immer im Bild (lag auf dem Handy unter dem Rand). */
++.ticker-panel footer:has(.decision) { position: sticky; bottom: 0; }
++.ticker-panel footer .go { position: sticky; bottom: -16px; width: 100%; } /* „Weiter“ nach dem Abpfiff: ebenso, am Rand (16 = Abstand von #ticker) */
+ .ticker-panel .lines li.coach .txt { color: var(--accent); font-style: italic; }
+ 
+ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
+ .ticker-panel .calls { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+ .ticker-panel .calls span { opacity: 0.8; font-size: 13px; }
+ .ticker-panel .calls button { padding: 4px 10px !important; font-size: 13px; background: #1d2126 !important; }
+-.ticker-panel .calls button.active { background: var(--accent, #2f6f3a) !important; color: #fff; }
++.ticker-panel .calls button.active { background: var(--accent, #2f6f3a) !important; color: #111; text-shadow: none; }
+ @media (max-width: 720px) { .venue { top: 96px; } }
+ 
+ /* Taktiktafel */
+@@ -2299,6 +2302,23 @@ body.manager #end { padding-bottom: 84px; }
+ .ticker-panel .scene .cap span { flex: 1; text-align: center; }
+ .ticker-panel .scene .cap button { font: inherit; color: var(--ink); background: var(--panel); border: 2px solid #000; padding: 0 8px; cursor: pointer; }
+ .ticker-panel .scene .cap button:disabled { opacity: 0.35; cursor: default; }
++/* Handy im Querformat: links Stand und Bild, rechts Text und Knöpfe – untereinander passt es nicht in die Höhe. */
++.ticker-panel .left, .ticker-panel .right { display: contents; }
++@media (max-height: 500px) and (min-width: 640px) {
++  #ticker { padding: 8px; }
++  .ticker-panel { width: 100%; height: calc(100vh - 16px); max-height: none; flex-direction: row; gap: 8px; }
++  .ticker-panel .left, .ticker-panel .right { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; flex: 5; }
++  .ticker-panel .right { flex: 7; }
++  .ticker-panel header { padding: 6px 8px; }
++  .ticker-panel .board { flex-wrap: nowrap; gap: 6px; margin: 2px 0; font-size: 12px; }
++  .ticker-panel .team { flex: 1; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
++  .ticker-panel .team i { width: 12px; height: 15px; }
++  .ticker-panel .score { font-size: 24px; min-width: 60px; white-space: nowrap; word-spacing: -0.3em; }
++  .ticker-panel .picture { grid-template: minmax(0, 2fr) minmax(0, 3fr) / 1fr; height: auto; flex: 1; min-height: 0; }
++  .ticker-panel .lines { min-height: 60px; }
++  .ticker-panel footer { max-height: calc(100% - 68px); overflow-y: auto; }
++  .ticker-panel footer .go { bottom: 0; }
++}
+ @media (max-width: 600px) { .ticker-panel .picture { grid-template-columns: 1fr; height: auto; } .ticker-panel .picture .press { height: 56px; flex: none; } .ticker-panel .picture .scene-svg { height: 120px; flex: none; } }
+ @media (max-height: 500px) and (min-width: 601px) { .ticker-panel .picture { height: 118px; } .ticker-panel .pressbox small { display: none; } .ticker-panel .scene .cap { font-size: 11px; } }
+ 
+diff --git a/src/ui/Ticker.js b/src/ui/Ticker.js
+index 3f29b89..c2c678a 100644
+--- a/src/ui/Ticker.js
++++ b/src/ui/Ticker.js
+@@ -214,6 +214,7 @@ export class Ticker {
+     const side = (t) => `<span class="team" style="--kit:${hex(m.teams[t].kit?.shirt)}"><i></i>${m.teams[t].name}</span>`;
+     this.root.innerHTML = `
+       <div class="ticker-panel">
++        <div class="left">
+         <header>
+           <small>${this.title}</small>
+           <div class="board">${side(0)}<b class="score">0 : 0</b>${side(1)}</div>
+@@ -225,8 +226,11 @@ export class Ticker {
+           <div class="pressbox" title="${tr('Druck: Anteil der Zeit mit Ball im letzten Drittel; Kreise: Abschlüsse, Größe nach xG, gefüllt = Tor', 'Pressure: share of time on the ball in the final third; circles: shots, size by xG, filled = goal')}"><div class="press"></div><small>${tr('Druck und Chancen', 'Pressure and chances')}</small></div>
+           <div class="scene"><p class="empty">${tr('Noch keine gefährliche Szene.', 'No dangerous moment yet.')}</p></div>
+         </section>` : ''}
++        </div>
++        <div class="right">
+         <ol class="lines" aria-live="polite" tabindex="0"></ol>
+         <footer></footer>
++        </div>
+       </div>`;
+     this.updateControls();
+   }
+diff --git a/tests/textmodus.test.js b/tests/textmodus.test.js
+index bd40bcd..28f4548 100644
+--- a/tests/textmodus.test.js
++++ b/tests/textmodus.test.js
+@@ -1,7 +1,10 @@
+ import { describe, expect, it } from 'vitest';
+ import { createMatch } from '../src/sim/match.js';
+ import { PITCHES } from '../src/sim/pitch.js';
+-import { answer, checkDecision, createTouchline, RED_MOMENT } from '../src/sim/touchline.js';
++import { answer, checkDecision, createTouchline, MOMENTS, RED_MOMENT } from '../src/sim/touchline.js';
++import { orderOf } from '../src/sim/plan.js';
++import { processSubs } from '../src/sim/squad.js';
++import { stepMatch } from '../src/sim/match.js';
+ import { createCommentator } from '../src/sim/commentary.js';
+ 
+ // Textmodus (ROADMAP 56): Platzverweis als Frage an der Linie, geblockte Schüsse im Ticker.
+@@ -92,3 +95,182 @@ describe('Textmodus: Stimmen am Platz und Wetter', () => {
+     }
+   });
+ });
++
++// Rest von ROADMAP 56: Wechsel nach Verletzung, Trinkpause, Zeitspiel. Jeder Schalter wird nur im Test umgelegt.
++const withMoment = (key, fn) => {
++  const was = MOMENTS[key];
++  MOMENTS[key] = true;
++  try {
++    return fn();
++  } finally {
++    MOMENTS[key] = was;
++  }
++};
++const throwIn = (m, team) => ({ type: 'setpiece', kind: 'throwin', team, playerId: redFor(m, team).id });
++
++describe('Textmodus: Verletzter muss raus', () => {
++  it('der Ersatz bleibt offen, bis der Trainer gewählt hat', () =>
++    withMoment('hurt', () => {
++      const { m, tl } = setup(0);
++      const p = redFor(m, 0);
++      p.mustLeave = true;
++      processSubs(m);
++      expect(m.players).toContain(p); // sonst käme hier schon der Automatik-Wechsel
++      const d = checkDecision(tl, []);
++      expect(d.id).toBe(`hurt:${p.id}`);
++      expect(d.options.length).toBeGreaterThan(1);
++      const names = m.bench[0].map((b) => b.name);
++      answer(tl, 1);
++      expect(m.players).not.toContain(p);
++      const inn = m.players.find((q) => q.team === 0 && names.includes(q.name));
++      expect(d.options[1].label).toContain(inn.name);
++      expect(p.usedUp).toBe(true); // Verletzte kommen nicht zurück
++      expect(checkDecision(tl, [])).toBeNull();
++    }));
++
++  it('die erste Antwort (Überspringen) ist der Wechsel, den die Automatik gemacht hätte', () => {
++    const auto = setup(0);
++    delete auto.m.askHurt; // Vergleich: die Automatik ohne Frage
++    const p0 = redFor(auto.m, 0);
++    p0.mustLeave = true;
++    processSubs(auto.m);
++    const chosen = auto.m.events.find((e) => e.type === 'sub').inId;
++    withMoment('hurt', () => {
++      const { m, tl } = setup(0);
++      const p = redFor(m, 0);
++      p.mustLeave = true;
++      processSubs(m);
++      checkDecision(tl, []);
++      answer(tl, 0);
++      expect(m.events.find((e) => e.type === 'sub').inId).toBe(chosen);
++    });
++  });
++
++  it('Gegner und leere Bank: keine Frage, alles läuft von selbst', () =>
++    withMoment('hurt', () => {
++      const { m, tl } = setup(0);
++      const opp = redFor(m, 1);
++      opp.mustLeave = true;
++      processSubs(m);
++      expect(m.players).not.toContain(opp);
++      const own = redFor(m, 0);
++      own.mustLeave = true;
++      m.bench[0].length = 0;
++      processSubs(m);
++      expect(m.players).not.toContain(own); // zu wenige auf der Bank: Unterzahl wie bisher
++      expect(checkDecision(tl, [])).toBeNull();
++    }));
++
++  it('Schalter aus: Der Wechsel geht automatisch', () => {
++    const { m, tl } = setup(0);
++    const p = redFor(m, 0);
++    p.mustLeave = true;
++    const was = MOMENTS.hurt;
++    MOMENTS.hurt = false;
++    try {
++      delete m.askHurt;
++      processSubs(m);
++      expect(m.players).not.toContain(p);
++      expect(checkDecision(tl, [])).toBeNull();
++    } finally {
++      MOMENTS.hurt = was;
++    }
++  });
++});
++
++describe('Textmodus: Trinkpause bei Hitze', () => {
++  const at = (m, share, half) => ((m.time = m.duration * share), (m.half = half));
++  it('eine je Halbzeit, um die 30. und die 75. Minute, bei der nächsten Unterbrechung', () =>
++    withMoment('drinks', () => {
++      const { m, tl } = setup(0);
++      m.pitch = { ...m.pitch, heat: 1.35 };
++      at(m, 0.2, 1);
++      expect(checkDecision(tl, [throwIn(m, 1)])).toBeNull(); // zu früh
++      at(m, 0.42, 1);
++      expect(checkDecision(tl, [])).toBeNull(); // Ball läuft
++      expect(checkDecision(tl, [throwIn(m, 1)]).id).toBe('drinks');
++      answer(tl, 0);
++      expect(checkDecision(tl, [throwIn(m, 1)])).toBeNull(); // nur eine je Halbzeit
++      at(m, 0.6, 2);
++      expect(checkDecision(tl, [throwIn(m, 0)])).toBeNull();
++      at(m, 0.86, 2);
++      expect(checkDecision(tl, [throwIn(m, 0)]).id).toBe('drinks');
++      answer(tl, 1);
++      expect(orderOf(m, 0, 'tempo')).toBe('ruhig');
++    }));
++
++  it('ohne Hitze keine Trinkpause', () =>
++    withMoment('drinks', () => {
++      const { m, tl } = setup(0);
++      at(m, 0.42, 1);
++      expect(checkDecision(tl, [throwIn(m, 1)])).toBeNull();
++    }));
++});
++
++describe('Textmodus: Zeitspiel', () => {
++  const late = (score) => {
++    const { m, tl } = setup(0);
++    tl.asked.delete('finale');
++    m.time = m.duration * 0.92;
++    m.score = score;
++    return { m, tl };
++  };
++  it('Führung kurz vor Schluss: Ball halten und Tempo raus stehen zur Wahl', () =>
++    withMoment('clock', () => {
++      const { m, tl } = late([1, 0]);
++      const d = checkDecision(tl, []);
++      expect(d.id).toBe('finale');
++      const i = d.options.findIndex((o) => /Uhr/.test(o.label));
++      expect(i).toBeGreaterThan(0); // nie die Antwort fürs Überspringen
++      answer(tl, i);
++      expect(orderOf(m, 0, 'build')).toBe('halten');
++      expect(orderOf(m, 0, 'tempo')).toBe('ruhig');
++    }));
++
++  it('Rückstand: kein Zeitspiel', () =>
++    withMoment('clock', () => {
++      const { tl } = late([0, 1]);
++      expect(checkDecision(tl, []).options.some((o) => /Uhr/.test(o.label))).toBe(false);
++    }));
++
++  it('der Ticker erzählt vom Trödeln, aber nur beim knapp führenden Team', () =>
++    withMoment('clock', () => {
++      const said = (score, team) => {
++        const { m } = late(score);
++        const c = createCommentator(m, 3);
++        c.feed([]);
++        const n = c.lines.length;
++        c.feed([throwIn(m, team)]);
++        c.feed([throwIn(m, team)]); // gleich noch einer: nicht zweimal hintereinander
++        return c.lines.length - n;
++      };
++      expect(said([1, 0], 0)).toBe(1);
++      expect(said([1, 0], 1)).toBe(0);
++      expect(said([3, 0], 0)).toBe(0);
++    }));
++});
++
++describe('Textmodus: neue Fragen im ganzen Spiel', () => {
++  // Wer jede Frage überspringt (erste Antwort), bekommt auch mit „Verletzter muss raus“ einen Ersatz, und niemand bleibt hängen.
++  it('Verletzte bleiben nie auf dem Platz stehen', { timeout: 60000 }, () =>
++    withMoment('hurt', () => {
++      for (const seed of [1, 2, 3]) {
++        const m = createMatch({ seed, pitch: PITCHES.rasenplatz, human: false, duration: 120 });
++        const tl = createTouchline(m, 0);
++        const p = m.players.find((q) => q.team === 0 && q.role !== 'gk');
++        let hurtAt = null;
++        while (m.phase !== 'ended') {
++          stepMatch(m, undefined, 1 / 60);
++          if (hurtAt === null && m.time > 30 && m.phase === 'play') {
++            p.mustLeave = true;
++            m.knockStop = m.time + 3;
++            hurtAt = m.time;
++          }
++          checkDecision(tl, m.events);
++          while (tl.open) answer(tl, 0);
++          m.events.length = 0;
++          if (hurtAt !== null && m.time > hurtAt + 1) expect(m.players).not.toContain(p);
++        }
++      }
++    }));
++});
+-- 
+2.43.0
+

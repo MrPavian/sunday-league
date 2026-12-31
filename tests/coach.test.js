@@ -72,7 +72,7 @@ describe('live ticker with decisions', async () => {
     const tl = createTouchline(m, 1); // die Gäste coachen
     const asked = [];
     const after = {}; // Einstellung direkt nach jeder Entscheidung
-    for (let i = 0; i < 120 * 60 * 1.5 && m.phase !== 'ended'; i++) {
+    for (let i = 0; i < 120 * 60 * 2.5 && m.phase !== 'ended'; i++) {
       stepMatch(m, undefined, DT);
       const d = checkDecision(tl, m.events);
       m.events.length = 0;

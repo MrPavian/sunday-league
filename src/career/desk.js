@@ -25,10 +25,10 @@ export const DESK = {
   talk: true, // c
   assembly: true, // d
   stand: true, // e
-  council: false, // feste Runden (councils.js, ROADMAP 86 a, b), wartet auf den Nutzer
-  safety: false, // Sicherheitsrunde vor großen Heimspielen (86 c), braucht council
-  plan: false, // Zukunftsplan über drei oder fünf Jahre (futureplan.js, 86 d)
-  experts: false, // Beraterteam (experts.js, 86 e)
+  council: true, // feste Runden (councils.js, ROADMAP 86 a, b)
+  safety: true, // Sicherheitsrunde vor großen Heimspielen (86 c), braucht council
+  plan: true, // Zukunftsplan über drei oder fünf Jahre (futureplan.js, 86 d)
+  experts: true, // Beraterteam (experts.js, 86 e)
   evenings: 2,
   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
   pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder (yearly: einmal je Saison)

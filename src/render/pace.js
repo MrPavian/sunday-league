@@ -2,7 +2,7 @@
 // zeichnete jedes Bild zweimal, und hinter Vereinsheim und Menü lief der Platz mit voller Bildrate weiter – beides kostet nur Akku.
 // Es werden ganze Bilder des Bildschirms ausgelassen, damit der Takt gleichmäßig bleibt: 90 Hz bleiben im Spiel 90, 120 Hz werden 60.
 // Takte: SPIELWERTE (Spiel = Takt der Simulation). Schalter aus = jedes Bild wie bisher.
-export const PACE = { on: false, play: 60, menu: 30, still: 20 };
+export const PACE = { on: true, play: 60, menu: 30, still: 20 };
 const SAMPLES = 24; // so viele Abstände, dann neu schätzen
 
 export function createPace() {

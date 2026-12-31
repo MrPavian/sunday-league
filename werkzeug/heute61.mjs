@@ -1,0 +1,20 @@
+// „Heute“ am Handy: node heute61.mjs <Dev-Server> <Ordner> <name:b:h>
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
+const [base, out, size] = process.argv.slice(2);
+const [name, w, h] = size.split(':');
+const repo = '/tmp/claude-0/s/856900208832/scratchpad/regie/reste/';
+const lib = await import(repo + 'scripts/e2e/lib.mjs');
+const { NEWEST_ID } = await import(repo + 'src/data/changelog.js');
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'de-DE' });
+await ctx.addInitScript((id) => { localStorage.setItem('sunday-league:lang', 'de'); localStorage.setItem('sunday-league:fx', '0'); localStorage.setItem('sunday-league:seenChangelog', id); }, NEWEST_ID);
+const p = await ctx.newPage();
+p.setDefaultTimeout(15000);
+await p.goto(base);
+await p.waitForTimeout(1500);
+await lib.newCareer(p);
+await p.waitForTimeout(1200);
+await p.screenshot({ path: `${out}/${name}-heute.png` });
+console.log(name, await p.evaluate(() => [...document.querySelectorAll('#club [data-action="onPlay"], #club [data-action="onSimulate"], #club .primary')].filter((e) => e.offsetWidth).map((e) => `${e.textContent.trim().slice(0, 28)} ${Math.round(e.getBoundingClientRect().top)}–${Math.round(e.getBoundingClientRect().bottom)} von ${innerHeight}`).join(' | ')));
+await b.close();

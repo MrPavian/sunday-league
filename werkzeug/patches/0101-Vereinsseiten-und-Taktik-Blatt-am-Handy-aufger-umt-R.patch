@@ -1,0 +1,289 @@
+From d43a213da834664191f946cc36d656c3a7a00864 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 07:27:28 +0000
+Subject: [PATCH 101/101] =?UTF-8?q?Vereinsseiten=20und=20Taktik-Blatt=20am?=
+ =?UTF-8?q?=20Handy=20aufger=C3=A4umt=20(ROADMAP=2061,=20Teil=201)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Vereinsleben & Museum quer 8,0 auf 3,1 Bildschirme, Trikot & Wappen 3,5 auf 1,5: Vereinsfest, offene Erfolge und
+gesperrte Trikot-Auswahl zugeklappt. Kadergrenze unter die Spielerkarten, Taktik speichern ans Ende, Grundstil im
+Taktik-Blatt direkt unter das System, Anmeldung zum Hallenturnier als Knöpfe, doppelte Überschrift entfernt.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |  8 ++++++++
+ src/style.css                |  7 +++++--
+ src/ui/Clubhouse.js          |  2 +-
+ src/ui/PlanPanel.js          |  5 +++--
+ src/ui/clubhouse/club.js     | 11 +++++++++--
+ src/ui/clubhouse/festival.js | 11 ++++++++---
+ src/ui/clubhouse/home.js     |  6 +++---
+ src/ui/clubhouse/oldboys.js  |  2 +-
+ src/ui/clubhouse/team.js     | 21 ++++++++++++++-------
+ 9 files changed, 52 insertions(+), 21 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 93484b3..a289cd1 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1047,6 +1047,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     für unsere Seiten ableiten: was steht oben, wie viel auf einen Blick, wie werden Werte und Zustände gezeigt. Nur Muster
+     übernehmen, keine fremden Layouts oder Grafiken nachbauen. Zuerst Startseite „Heute“ und Taktik-Blatt, dann Kader und Tabelle;
+     jede Änderung am Handy hoch und quer prüfen.
++    **Teil 1 gebaut (2026-12-31)**, ohne Vorbild, alle 14 Vereinsseiten am Handy vermessen (844×390 und 390×844, Seitenlänge in
++    Bildschirmen, alter Prüf-Spielstand): Vereinsleben & Museum quer 8,0 → 3,1, hoch 5,5 → 2,3 (Vereinsfest und offene Erfolge
++    zugeklappt); Trikot & Wappen quer 3,5 → 1,5, hoch 2,8 → 1,1 (Hinweis „bestellt“ oben, gesperrte Auswahl zugeklappt); Aufstellung &
++    Taktik quer 5,2 → 4,8 (Speichern zugeklappt am Ende, gespeicherte Taktiken weiter oben); Kader: Kadergrenze unter die Karten,
++    im Querformat sind die Spieler sofort zu sehen; Heute: Anmeldung zum Hallenturnier als Knöpfe statt Hinweis; Kopfzeile hochkant
++    zwei statt drei Zeilen; doppelte Überschrift „Alte Herren“ weg. Taktik-Blatt im Spiel: Grundstil direkt unter dem System (stand
++    ganz am Ende, quer nach gut sechs Bildschirmen), Tastenziffern an den Zurufen am Handy weg, Überschriften quer enger. Offen:
++    Kasse & Anlage (quer 4,2), Training & Teams (3,9), Tabelle (2,7).
+ 64. **Höhepunkte in 3D** (L, Nutzerwunsch 2026-12-22; Reihenfolge vom Nutzer: direkt nach der Fußstellung, Audit 4b): wählbar, was in 3D gezeigt wird – nur Tore, Höhepunkte
+     (Tore, große Chancen, Elfmeter), alles Wichtige (dazu Fouls, Karten, alle Schüsse) oder das ganze Spiel. Der Schlüsselszenen-Modus
+     (Punkt 32) erkennt Szenen erst, während sie passieren, und kann deshalb nur vorspulen. Weg: Die Simulation rechnet ungesehen
+diff --git a/src/style.css b/src/style.css
+index d9262b4..6f13325 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -1206,6 +1206,7 @@ body.touch .coach-play:not(.ui-btn) { background: #2f6f3a; }
+   .club-rail .rail-long { display: none; }
+   .club-rail .rail-short { display: inline; }
+   .club-main { grid-row: 1; padding: var(--s2) var(--s3) var(--s4); }
++  .club-id small .wide { display: none; } /* „Woche vor“: hochkant sonst drei Zeilen Kopf */
+   /* Langer Vereinsname: zwei Zeilen statt abgeschnitten. */
+   .club-id h2 { font-size: max(16px, min(var(--fs-h3), 5vw)); white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: var(--lh-tight); }
+ }
+@@ -1399,7 +1400,8 @@ body.replaying :is(#shoutbar, .scoreboard, .toast, .edge, .help, .storyline) { v
+ .plan-panel .ui-seg button[aria-pressed='true'] { color: var(--on-accent); background: var(--accent); text-shadow: none; }
+ .plan-panel .plan-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+ @media (max-width: 720px) { .tp-body { grid-template-columns: 1fr; } .tp-board { position: static; } }
+-@media (max-height: 520px) and (orientation: landscape) { .tp-body { grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.2fr); } }
++@media (max-height: 520px) and (orientation: landscape) { .tp-body { grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.2fr); } .tp-controls .ui-section-title { margin: var(--s2) 0 4px; } }
++body.touch .plan-panel kbd { display: none; } /* Tastenziffern: am Handy ohne Sinn, machten die Zurufe doppelt so hoch */
+ 
+ /* Taktiktafel */
+ .tboard svg { display: block; width: 100%; height: auto; border: 3px solid #f2efe6; box-shadow: 0 0 0 2px #000, var(--drop); }
+@@ -2237,7 +2239,7 @@ body.manager #end { padding-bottom: 84px; }
+ .presets .preset { display: inline-flex; align-items: center; gap: 2px; }
+ .presets .preset.active > button:first-child { background: var(--accent); color: #000; }
+ .preset-save { display: flex; gap: var(--s2); flex-wrap: wrap; }
+-.preset-save input { flex: 1 1 160px; min-width: 0; }
++.preset-save input { flex: 1 1 160px; min-width: 0; font: inherit; font-size: 16px; color: var(--ink); background: #1d2126; border: 2px solid #000; padding: 4px 8px; }
+ .switch-rule { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+ .switch-list { list-style: none; margin: 0 0 var(--s2); padding: 0; font-size: 0.9em; }
+ .switch-list li.done { opacity: 0.6; }
+@@ -2264,6 +2266,7 @@ body.manager #end { padding-bottom: 84px; }
+ .museum .achievements li { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 1px solid currentColor; border-radius: 6px; }
+ .museum .achievements li.open { opacity: 0.55; border-style: dashed; }
+ .museum .achievements small { font-size: var(--fs-caption); }
++.museum section:has(.ach-open[open]) { grid-column: 1 / -1; } /* aufgeklappt in voller Breite, mehrere Spalten */
+ /* Nationaltrainer: Kaderwahl (natcoach.js) */
+ .natcoach-pick { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+ .natcoach-pick button { font-size: 12px; padding: 2px 6px; opacity: 0.6; }
+diff --git a/src/ui/Clubhouse.js b/src/ui/Clubhouse.js
+index ed7a43d..b31f0f2 100644
+--- a/src/ui/Clubhouse.js
++++ b/src/ui/Clubhouse.js
+@@ -969,7 +969,7 @@ export class Clubhouse {
+         <div class="club-main">
+           <header class="club-top">
+             <div class="club-id">${crestSVG(crestOf(club), { size: 34, short: club.short, ...crestExtras(this.career), label: club.name })}<div><h2>${club.name}</h2>
+-            <small>${leagueName(c)} · ${tr('Saison', 'Season')} ${c.season} · ${over ? tr('Saison beendet', 'Season over') : `${this.results ? tr('Ergebnisse', 'Results') : tr('Woche vor', 'Week before')} <span class="nowrap">${tr('Spieltag', 'matchday')} ${roundNo} / ${c.fixtures.length}</span>`}</small></div></div>
++            <small>${leagueName(c)} · ${tr('Saison', 'Season')} ${c.season} · ${over ? tr('Saison beendet', 'Season over') : `${this.results ? tr('Ergebnisse', 'Results') : `<span class="wide">${tr('Woche vor', 'Week before')}</span>`} <span class="nowrap">${tr('Spieltag', 'matchday')} ${roundNo} / ${c.fixtures.length}</span>`}</small></div></div>
+             <div class="club-tools">${this.h.onSettings ? button(icon('gear'), { kind: 'ghost icon', action: 'onSettings', 'aria-label': tr('Einstellungen', 'Settings'), title: tr('Einstellungen', 'Settings') }) : ''}${button(icon('exit'), { kind: 'ghost icon', action: 'onMenu', 'aria-label': tr('Hauptmenü', 'Main menu'), title: tr('Hauptmenü', 'Main menu') })}</div>
+           </header>
+           ${sub}
+diff --git a/src/ui/PlanPanel.js b/src/ui/PlanPanel.js
+index 77e6926..f019735 100644
+--- a/src/ui/PlanPanel.js
++++ b/src/ui/PlanPanel.js
+@@ -157,12 +157,13 @@ export class PlanPanel {
+       ${this.presetRow()}
+       <p class="ui-section-title">${tr('System', 'System')}</p>
+       <div class="chips systems">${systems}</div>
++      ${this.advanced ? `<p class="ui-section-title">${tr('Grundstil', 'Base style')}</p><div class="chips">${styles}</div>` : ''}
+       <p class="ui-section-title">${tr('Zurufe', 'Shouts')}</p>
+       <div class="chips shouts">${shouts}</div>
+       <p class="ui-section-title">${tr('Trainerkarten', 'Coach cards')}</p>
+       <div class="tcard-row compact">${simple}</div>
+-      ${this.advanced ? `<p class="ui-section-title">${tr('Alle Befehle', 'All orders')}</p><div class="plan-grid">${groups}</div><div class="plan-group"><h4>${tr('Grundstil', 'Base style')}</h4><div class="chips">${styles}</div></div>` : ''}
+-      <p class="hint"><button class="linkish" data-action="level">${this.advanced ? tr('Weniger Optionen', 'Fewer options') : tr('Alle Befehle zeigen', 'Show all orders')}</button></p>`;
++      <p class="hint"><button class="linkish" data-action="level">${this.advanced ? tr('Weniger Optionen', 'Fewer options') : tr('Alle Befehle zeigen', 'Show all orders')}</button></p>
++      ${this.advanced ? `<p class="ui-section-title">${tr('Alle Befehle', 'All orders')}</p><div class="plan-grid">${groups}</div>` : ''}`;
+     if (this.board) {
+       const formation = m.players.filter((p) => p.team === team && p.formationEntry).map((p) => ({ role: p.role, x: p.formationEntry.x, z: p.formationEntry.z }));
+       this.board.update(formation, planTarget(m, team), execution(m, team));
+diff --git a/src/ui/clubhouse/club.js b/src/ui/clubhouse/club.js
+index 1b2a879..c25c2a8 100644
+--- a/src/ui/clubhouse/club.js
++++ b/src/ui/clubhouse/club.js
+@@ -269,6 +269,7 @@ export const clubScreens = {
+           <small class="sponsor-note">${sponsorShown ? tr(`Auf der Brust: ${sponsorShown.name}`, `On the chest: ${sponsorShown.name}`) : tr('Noch kein Trikotsponsor', 'No shirt sponsor yet')}</small>
+         </div>
+         <div class="fields kit-editor">
++          ${editable ? '' : `<p class="warn">${tr('Die Trikots für diese Saison sind bestellt. Änderungen wieder vor dem ersten Spieltag der nächsten Saison.', 'This season\'s kits are ordered. Changes again before the first matchday of next season.')}</p>`}
+           <section class="kit-sec"><h5>${tr('Satz und Name', 'Set and name')}</h5>
+             <div class="swatch-row kit-side">${[['home', tr('Heim', 'Home')], ['away', tr('Auswärts', 'Away')]]
+               .map(([id, label]) => `<button class="${(id === 'away') === away ? 'active' : ''}" data-action="kitSide" data-value="${id}">${label}</button>`)
+@@ -276,6 +277,7 @@ export const clubScreens = {
+             <label>${tr('Vereinsname', 'Club name')} <input data-field="name" value="${esc(d.name)}" maxlength="32" ${editable ? '' : 'disabled'}></label>
+             <label>${tr('Kürzel', 'Short name')} <input data-field="short" value="${esc(d.short)}" maxlength="4" ${editable ? '' : 'disabled'}></label>
+           </section>
++          ${editable ? '' : `<details class="fac-group" data-keep="kitlook"${this.keepOpen?.kitlook ? ' open' : ''}><summary><h4 class="sub">${tr('Muster, Schnitt und Farben ansehen', 'View pattern, cut and colours')}</h4></summary>`}
+           <section class="kit-sec"><h5>${tr('Muster', 'Pattern')}</h5>
+             <div class="swatch-row kit-side">${[['f1', tr('1-farbig', '1 colour')], ['f2', tr('2-farbig', '2 colours')], ['f3', tr('3-farbig', '3 colours')], ['f4', tr('4-farbig', '4 colours')], ['retro', tr('Retro', 'Retro')]]
+               .map(([id, label]) => `<button class="${group === id ? 'active' : ''}" data-action="kitGroup" data-value="${id}">${label}</button>`)
+@@ -302,10 +304,11 @@ export const clubScreens = {
+               return `<div class="swatch-row kit-parts">${chips}</div>${swatches(part, parts.find(([id]) => id === part)[1])}`;
+             })()}
+           </section>
++          ${editable ? '' : '</details>'}
+           ${this.clubNote ? `<p class="warn">${this.clubNote}</p>` : ''}
+           ${founding ? '' : editable
+             ? `<button class="primary" data-action="saveClub">${tr(`Trikots bestellen <small>(neuer Satz ${kitPrice(c)} €${outfitterOf(c) ? ` bei ${outfitterDef(outfitterOf(c).id).name}` : ''}, Name gratis)</small>`, `Order kits <small>(new set €${kitPrice(c)}${outfitterOf(c) ? ` from ${outfitterDef(outfitterOf(c).id).name}` : ''}, name change free)</small>`)}</button>`
+-            : `<p class="warn">${tr('Die Trikots für diese Saison sind bestellt. Änderungen wieder vor dem ersten Spieltag der nächsten Saison.', 'This season\'s kits are ordered. Changes again before the first matchday of next season.')}</p>`}
++            : ''}
+         </div>
+       </div>`;
+   },
+@@ -671,7 +674,11 @@ export const clubScreens = {
+     const kits = `<div class="archive">${mu.kits.map((k) => `<figure><span class="kit-mini" style="background:url(${kitPreviewURL(k.kit)}) center/100% 100%"></span><figcaption>S${k.season}${k.now ? tr(' (aktuell)', ' (current)') : ''}</figcaption></figure>`).join('')}</div>`;
+     const crests = mu.crests.length ? `<div class="archive">${mu.crests.map((k) => `<figure>${crestSVG(k.crest, { size: 40, short: club.short, year: crestExtras(c).year })}<figcaption>S${k.season}${k.now ? tr(' (aktuell)', ' (current)') : ''}</figcaption></figure>`).join('')}</div>` : '';
+     const ach = achievementList(c);
+-    const achievements = `<p class="ach-count">${ach.count} / ${ach.total}</p><ul class="achievements" data-testid="achievements">${ach.list.map((a) => `<li class="${a.got ? 'got' : 'open'}"><b>${a.got ? sign('star', '★') : sign('starOpen', '☆')} ${esc(a.name)}</b><small>${esc(a.text)}${a.got ? ` · ${a.got.year}` : ''}</small></li>`).join('')}</ul>`;
++    // Geschafftes offen, der Rest zugeklappt (ROADMAP 61): Zu Beginn standen hier fünf Bildschirme mit lauter Leerstellen.
++    const achUl = (xs) => `<ul class="achievements" data-testid="achievements">${xs.map((a) => `<li class="${a.got ? 'got' : 'open'}"><b>${a.got ? sign('star', '★') : sign('starOpen', '☆')} ${esc(a.name)}</b><small>${esc(a.text)}${a.got ? ` · ${a.got.year}` : ''}</small></li>`).join('')}</ul>`;
++    const got = ach.list.filter((a) => a.got);
++    const todo = ach.list.filter((a) => !a.got);
++    const achievements = `<p class="ach-count">${ach.count} / ${ach.total}</p>${got.length ? achUl(got) : ''}${todo.length ? `<details class="fac-group ach-open" data-keep="ach"${this.keepOpen?.ach ? ' open' : ''}><summary><h4 class="sub">${tr('Noch zu holen', 'Still to earn')} <small>${todo.length}</small></h4></summary>${achUl(todo)}</details>` : ''}`;
+     return `<div class="museum">
+       <section><h4>${tr('Vitrine', 'Trophy cabinet')}</h4>${trophies}</section>
+       <section><h4>${tr('Erfolge', 'Achievements')}</h4>${achievements}</section>
+diff --git a/src/ui/clubhouse/festival.js b/src/ui/clubhouse/festival.js
+index 6be84df..2ffc694 100644
+--- a/src/ui/clubhouse/festival.js
++++ b/src/ui/clubhouse/festival.js
+@@ -28,8 +28,13 @@ export const festivalScreens = {
+         ? button(tr('Vereinsfest steigen lassen', 'Hold the club festival'), { kind: 'primary big block', action: 'festHold', disabled: !afford })
+         : ''
+       : `<p class="t-2">${tr('Das Fest steigt im Sommer, nach dem letzten Spieltag.', 'The festival takes place in summer, after the last matchday.')}</p>`;
+-    return `<div class="fest-card" data-testid="fest-plan">
+-      <h4>${tr('Vereinsfest', 'Club festival')} <small>${tr('Kasse', 'Kitty')}: ${euro(c.cash)}</small></h4>
++    // Unter der Saison zugeklappt (ROADMAP 61): Bis zum Sommer drängt nichts, und die Seite „Vereinsleben“ wird zwei Bildschirme kürzer.
++    const n = f.plan.length;
++    const planned = n ? tr(`im Sommer · ${n} ${n === 1 ? 'Stand' : 'Stände'} vorgemerkt`, `in summer · ${n} ${n === 1 ? 'stall' : 'stalls'} pencilled in`) : tr('im Sommer · noch nichts geplant', 'in summer · nothing planned yet');
++    const open = seasonEnd
++      ? `<div class="fest-card" data-testid="fest-plan"><h4>${tr('Vereinsfest', 'Club festival')} <small>${tr('Kasse', 'Kitty')}: ${euro(c.cash)}</small></h4>`
++      : `<details class="fac-group fest-card" data-testid="fest-plan" data-keep="fest"${this.keepOpen?.fest ? ' open' : ''}><summary><h4>${tr('Vereinsfest', 'Club festival')} <small>${planned}</small></h4></summary>`;
++    return `${open}
+       <p class="t-2">${tr('Einmal im Jahr feiert der Verein mit dem ganzen Viertel. Wähle Bausteine – jeder kostet Geld und braucht Ehrenamtliche; bei Regen leiden die Stände draußen.', 'Once a year the club celebrates with the whole neighbourhood. Pick the parts – each costs money and needs volunteers; outdoor stalls suffer in the rain.')}</p>
+       <div class="fest-parts">${rows}</div>
+       <div class="ui-chips fest-sum">
+@@ -40,7 +45,7 @@ export const festivalScreens = {
+       </div>
+       ${warn}${!afford && f.plan.length && seasonEnd ? `<p class="warn">${tr('Die Kasse reicht für diese Auswahl nicht.', 'The kitty does not cover this selection.')}</p>` : ''}
+       <div class="fest-go">${go}${seasonEnd ? button(tr('Dieses Jahr kein Fest', 'No festival this year'), { action: 'festSkip' }) : ''}</div>
+-    </div>`;
++    ${seasonEnd ? '</div>' : '</details>'}`;
+   },
+ 
+   // Kreisblatt-Bericht und Ergebnis.
+diff --git a/src/ui/clubhouse/home.js b/src/ui/clubhouse/home.js
+index e406154..c2690d6 100644
+--- a/src/ui/clubhouse/home.js
++++ b/src/ui/clubhouse/home.js
+@@ -192,7 +192,9 @@ export const homeScreens = {
+     if (this.busy) actions = `<p class="busy">${this.busy}</p>`;
+     else if (pk && (!coachAway(c) || isPresident(c))) actions = this.pokalCard(pk);
+     else if (summerCupRunning(c)) actions = `<p class="t-2">${tr('Erst das Sommerturnier zu Ende spielen – oder abbrechen. Danach beginnt die Saison.', 'Finish the summer tournament first – or call it off. Then the season starts.')}</p>`;
+-    else if (winterCupDue(c)) actions = `<p class="t-2">${tr('Erst entscheiden: Hallenturnier ja oder nein? Danach geht die Liga weiter.', 'Decide first: indoor tournament, yes or no? Then the league carries on.')}</p>`;
++    else if (winterCupDue(c)) // die Entscheidung selbst statt eines Hinweises auf sie weiter unten (ROADMAP 61)
++      actions = `<p class="t-2">${tr(`Am Wochenende: <b>${CUPS.halle.name}</b>, acht Teams, ${CUPS.halle.prizes.winner} € für den Sieger.`, `This weekend: <b>${CUPS.halle.name}</b>, eight teams, €${CUPS.halle.prizes.winner} for the winner.`)}</p>
++        <div class="ui-row">${button(tr('Anmelden', 'Enter'), { kind: 'primary', action: 'onCupStart', value: 'halle' })}${button(tr('Diesmal nicht', 'Not this time'), { action: 'onCupSkip', value: 'halle' })}</div>`;
+     else if (winterCupRunning(c)) actions = `${button(tr('Zum Hallenturnier', 'To the indoor tournament'), { kind: 'primary big block', action: 'tab', value: 'cup' })}<p class="t-2">${tr('Der nächste Ligaspieltag steigt nach dem Turnier.', 'The next league match is after the tournament.')}</p>`;
+     else if (isPresident(c)) actions = `${button(tr('Spiel von der Tribüne ansehen', 'Watch the game from the stand'), { kind: 'primary big block coach-play', action: 'onCoach' })}
+         <div class="hub-alt">${button(tr('Liveticker', 'Live ticker'), { action: 'onSimulate' })}${button(tr('Nur das Ergebnis', 'Result only'), { action: 'onQuickSim' })}</div>`;
+@@ -228,8 +230,6 @@ export const homeScreens = {
+         ${this.oppCheck(opp, venue.format)}
+         ${this.meBars()}
+         ${summerCupDue(c) || summerCupRunning(c) ? this.summerCard() : ''}
+-        ${winterCupDue(c) ? `<div class="winter-cup"><p class="label">${tr('Winterpause', 'Winter break')}</p><p>${tr(`Am Wochenende: <b>${CUPS.halle.name}</b> in der ${CUPS.halle.place}. Acht Teams, Bande, Handballtore – ${CUPS.halle.prizes.winner} € für den Sieger.`, `This weekend: <b>${CUPS.halle.name}</b> at ${CUPS.halle.place}. Eight teams, boards, handball goals – €${CUPS.halle.prizes.winner} for the winner.`)}</p>
+-          <div class="ui-row">${button(tr('Anmelden', 'Enter'), { kind: 'primary', action: 'onCupStart', value: 'halle' })}${button(tr('Diesmal nicht', 'Not this time'), { action: 'onCupSkip', value: 'halle' })}</div></div>` : ''}
+       </article>`; // Anpfiff steht oben, direkt unter den Fakten zum Spiel (Startseite kürzer, ROADMAP 11.18 Punkt 3)
+   },
+ 
+diff --git a/src/ui/clubhouse/oldboys.js b/src/ui/clubhouse/oldboys.js
+index 7bbb787..4e947e0 100644
+--- a/src/ui/clubhouse/oldboys.js
++++ b/src/ui/clubhouse/oldboys.js
+@@ -32,7 +32,7 @@ export const oldBoysScreens = {
+     const chk = foundCheck(c);
+     const a = this.ah;
+     const need = chk.reasons.length ? `<ul class="oh-reasons">${chk.reasons.map((r) => `<li>${r}</li>`).join('')}</ul>` : '';
+-    return `<div class="oh" data-testid="oh"><h3 class="oh-title">${tr('Alte Herren', 'Old boys')}</h3>
++    return `<div class="oh" data-testid="oh">
+       <p>${tr('Ein zweites Team für alle ab 32: freitagabends, alle zwei Wochen, in einer kleinen Ü32-Runde. Kein Training – dafür Bierkasse und Grillen danach. Die Erste bleibt, wie sie ist; wer will, wechselt später freiwillig herüber.', 'A second side for everyone aged 32 and over: Friday evenings, every two weeks, in a small over-32 league. No training – instead a beer kitty and a barbecue afterwards. The first team stays as it is; anyone who wants to can move across later.')}</p>
+       <p class="oh-facts">${chip(tr(`${chk.count} Ü32 im Umfeld`, `${chk.count} over-32s around`), { plain: true })} ${chip(tr(`Gründung ${euroTxt(foundCost())}`, `Founding ${euroTxt(foundCost())}`), { plain: true })}</p>
+       ${need}
+diff --git a/src/ui/clubhouse/team.js b/src/ui/clubhouse/team.js
+index 2ef1490..670705b 100644
+--- a/src/ui/clubhouse/team.js
++++ b/src/ui/clubhouse/team.js
+@@ -137,10 +137,10 @@ export const teamScreens = {
+     return `
+       <div class="squad-head">
+         <p class="t-2">${club.squad.length} ${tr('Spieler', 'players')}${c.week ? ` · ${count.yes} ${tr('Zusagen', 'in')}${spielberichtStreng(c) ? '' : ` · ${count.late} ${tr('später', 'late')}`}${count.bench ? ` · ${count.bench} ${tr('Strafbank', 'penalty bench')}` : ''} · ${count.no} ${tr('Absagen', 'out')}` : ''}</p>
+-        ${this.squadLimitLine()}
+         <div class="squad-sort">${segmented('sort', [['rating', tr('Stärke', 'Rating')], ['pos', tr('Position', 'Position')]], this.squadSort === 'pos' ? 'pos' : 'rating', { action: 'squadSort' })}</div>
+       </div>
+-      <div class="squad-deck">${cards}</div>`;
++      <div class="squad-deck">${cards}</div>
++      ${this.squadLimitLine()}`; // Kadergrenze unter den Karten (ROADMAP 61): Oben verdrängte sie im Querformat jeden Spieler vom Bildschirm.
+   },
+ 
+   // Kadergrenze anzeigen und verschieben; darunter der Standard jeder Liga.
+@@ -287,18 +287,25 @@ export const teamScreens = {
+       <p class="hint">${tr('Damit laufen die Jungs auf. Im Spiel kannst du jederzeit abweichen.', 'This is how the lads start. You can change it at any time during the match.')} <button class="linkish" data-action="planLevel">${pro ? tr('Weniger Optionen', 'Fewer options') : tr('Alle Befehle zeigen', 'Show all orders')}</button>${summary.length ? ` <button class="linkish" data-action="planReset">${tr('Zurücksetzen', 'Reset')}</button>` : ''}</p>`;
+   },
+ 
+-  // Taktik-Vorlagen (tacticpresets.js): gespeicherte Taktiken mit Namen – ein Tipp stellt alles um.
++  // Taktik-Vorlagen (tacticpresets.js): gespeicherte Taktiken mit Namen – ein Tipp stellt alles um. Die Vorlagen stehen oben,
++  // Speichern und Umschalten zugeklappt am Ende (ROADMAP 61): erst einstellen, dann benennen.
+   presetBlock() {
+     const c = this.career;
+     const list = presetsOf(c);
+     const chips = list.map((p) => `<span class="preset${presetActive(c, p) ? ' active' : ''}"><button data-action="presetApply" data-value="${p.id}" aria-pressed="${presetActive(c, p)}" title="${esc(`${PLAY_STYLES[p.style]?.label ?? ''}`)}">${esc(p.name)}</button><button class="linkish" data-action="presetDelete" data-value="${p.id}" aria-label="${tr(`Vorlage ${esc(p.name)} löschen`, `Delete preset ${esc(p.name)}`)}">${sign('cross', '✕')}</button></span>`).join('');
++    return list.length ? `<div class="presets"><p class="ui-section-title">${tr('Meine Taktiken', 'My tactics')} <small>${list.length}/${PRESET_MAX}</small></p><div class="styles">${chips}</div></div>` : '';
++  },
++
++  presetSaveBlock() {
++    const list = presetsOf(this.career);
+     const full = list.length >= PRESET_MAX;
+-    return `<div class="presets" data-testid="presets"><p class="ui-section-title">${tr('Meine Taktiken', 'My tactics')} <small>${list.length}/${PRESET_MAX}</small></p>
+-      ${chips ? `<div class="styles">${chips}</div>` : `<p class="hint">${tr('Noch keine gespeichert. Stell System, Stil und Spielplan ein und gib der Taktik einen Namen.', 'None saved yet. Set system, style and game plan and give the tactic a name.')}</p>`}
++    const title = list.length ? tr('Taktik speichern und im Spiel umschalten', 'Save tactic and switch during the match') : tr('Taktik speichern', 'Save tactic');
++    return `<details class="fac-group presets" data-testid="presets" data-keep="presets"${this.keepOpen?.presets ? ' open' : ''}><summary><h4 class="sub">${title} <small>${list.length}/${PRESET_MAX}</small></h4></summary>
++      ${list.length ? '' : `<p class="hint">${tr('Noch keine gespeichert. Stell System, Stil und Spielplan ein und gib der Taktik einen Namen.', 'None saved yet. Set system, style and game plan and give the tactic a name.')}</p>`}
+       <div class="preset-save"><input data-preset-name maxlength="${NAME_MAX}" placeholder="${tr('Name, z. B. „Auswärts mauern“', 'Name, e.g. "Park the bus away"')}" aria-label="${tr('Name der Taktik', 'Tactic name')}">${button(tr('Aktuelle Taktik speichern', 'Save current tactic'), { kind: 'secondary', action: 'presetSave', 'data-testid': 'preset-save' })}</div>
+       ${full ? `<p class="hint">${tr('Alle Plätze belegt – gleicher Name überschreibt, sonst erst eine löschen.', 'All slots used – the same name overwrites, otherwise delete one first.')}</p>` : ''}
+       ${this.presetNote ? `<p class="warn">${this.presetNote}</p>` : ''}
+-      ${list.length ? this.switchBlock(list) : ''}</div>`;
++      ${list.length ? this.switchBlock(list) : ''}</details>`;
+   },
+ 
+   // Umschalten im Spiel (switches.js): „ab Minute 70, bei Führung → Mauern“.
+@@ -352,7 +359,7 @@ export const teamScreens = {
+         <div class="styles">${styles}</div>
+         <p class="hint">${PLAY_STYLES[tactic.style].desc}</p>
+         ${fitNote ? `<p class="fit-note">${pitch ? `${tr('Sonntag', 'Sunday')}: ${pitch.name}, ${pitch.surface.name}. ` : ''}${fitNote}</p>` : ''}
+-        ${ro ? '' : this.planBlock(tactic.orders ?? {}, format)}
++        ${ro ? '' : this.planBlock(tactic.orders ?? {}, format) + this.presetSaveBlock()}
+       </div>`;
+   },
+ 
+-- 
+2.43.0
+

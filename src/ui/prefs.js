@@ -135,7 +135,7 @@ export function setCameraWork(on) {
 }
 // Abstand der Spielkamera: nah, normal, weit (render/quality.js CAMERA_RANGE). Vorgabe normal; mit WIDE.on auf großen Bildschirmen weit.
 const RANGE_KEY = 'sunday-league:camerarange';
-export const WIDE = { on: false, side: 600 }; // side: kurze Seite des Fensters in CSS-Pixeln, ab der ein Bildschirm groß ist (Tablet, Rechner)
+export const WIDE = { on: true, side: 600 }; // side: kurze Seite des Fensters in CSS-Pixeln, ab der ein Bildschirm groß ist (Tablet, Rechner)
 let camRange = stored(RANGE_KEY); // null: nie gewählt
 export const cameraRange = (w = globalThis.innerWidth ?? 0, h = globalThis.innerHeight ?? 0) => camRange ?? (WIDE.on && w > h && h >= WIDE.side ? 'weit' : 'normal');
 export function setCameraRangePref(v) {

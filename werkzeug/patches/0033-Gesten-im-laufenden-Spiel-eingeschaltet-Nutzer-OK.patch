@@ -1,7 +1,7 @@
 From 80d366ada85a3a0c28a5cc849abc4fde2aa558d2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 20:36:30 +0000
-Subject: [PATCH 33/99] Gesten im laufenden Spiel eingeschaltet (Nutzer-OK)
+Subject: [PATCH 033/101] Gesten im laufenden Spiel eingeschaltet (Nutzer-OK)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit

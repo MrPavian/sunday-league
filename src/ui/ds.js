@@ -283,7 +283,7 @@ export function icon(name, size = 24, label = '', cls = '') {
 }
 
 // Eigene Symbole statt Schriftzeichen in den Menüs (ROADMAP 72 d). Aus: das bisherige Zeichen, wo es eins gab.
-export const PIXEL = { on: false };
+export const PIXEL = { on: true };
 export const sign = (name, glyph = '', { size = ICONS[name].length * 2, label = '' } = {}) => (PIXEL.on ? icon(name, size, label, ' sign') + (glyph ? '' : '\u00a0') : glyph);
 export const okSign = (ok) => sign(ok ? 'check' : 'cross', ok ? '✓' : '✗', { label: ok ? tr('erfüllt', 'met') : tr('fehlt', 'missing') });
 // n von fünf Sternen; starText nur Schrift (für Auswahllisten)

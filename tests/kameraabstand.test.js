@@ -11,6 +11,7 @@ afterEach(() => {
 
 describe('Abstand der Kamera', () => {
   it('ohne Wahl normal, mit WIDE auf großen Bildschirmen quer weit, am Handy nie', () => {
+    WIDE.on = false;
     expect(cameraRange(1280, 800)).toBe('normal');
     WIDE.on = true;
     expect(cameraRange(1280, 800)).toBe('weit');

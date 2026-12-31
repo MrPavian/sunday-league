@@ -1,9 +1,9 @@
 From 4f204a739cb829e6779f3a70d1303ea93afb9a5c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 18:00:06 +0000
-Subject: [PATCH 72/99] =?UTF-8?q?Asche=20matter:=20nur=20die=20Bodenfarbe,?=
- =?UTF-8?q?=20nicht=20das=20ganze=20Bild=20(Trikots=20bleiben=20kr=C3=A4ft?=
- =?UTF-8?q?ig,=20Lichttest=20unver=C3=A4ndert)?=
+Subject: [PATCH 072/101] =?UTF-8?q?Asche=20matter:=20nur=20die=20Bodenfarb?=
+ =?UTF-8?q?e,=20nicht=20das=20ganze=20Bild=20(Trikots=20bleiben=20kr=C3=A4?=
+ =?UTF-8?q?ftig,=20Lichttest=20unver=C3=A4ndert)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit

@@ -2,7 +2,7 @@
 // Umgebung und ein anderer Boden – das Spiel selbst bleibt gleich. Jeder Gegner hat fest seinen Platz (aus der Kennung des Vereins, nie
 // gewürfelt), passend zum Namen: am Hafen das Werk, am Ufer der Deich. Der eigene Platz und Spiele ohne Karriere sehen aus wie immer.
 // Welche Umgebung zu welchem Namen gehört und wie oft welcher Boden vorkommt: Spielwerte. Ohne three.js (tests/plaetze.test.js).
-export const GROUNDS = { on: false };
+export const GROUNDS = { on: true };
 
 const LAWN = ['wald', 'dorf', 'werk', 'deich', 'schule', 'siedlung'];
 export const SCENES = {

@@ -1,0 +1,35 @@
+// Liveticker-Aufteilung: node tickerlayout.mjs <Dev-Server> <Ordner> <name:breite:höhe>. Bilder: erste Frage, laufendes Spiel, Ende.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
+const [base, out, size] = process.argv.slice(2);
+const [name, w, h] = size.split(':');
+const root = '/tmp/claude-0/s/856900208832/scratchpad/messen/tick56/';
+const lib = await import(root + 'scripts/e2e/lib.mjs');
+const { NEWEST_ID: NEWEST } = await import(root + 'src/data/changelog.js');
+const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 2, locale: 'de-DE' });
+await ctx.addInitScript((id) => { localStorage.setItem('sunday-league:lang', 'de'); localStorage.setItem('sunday-league:fx', '0'); localStorage.setItem('sunday-league:seenChangelog', id); }, NEWEST);
+const p = await ctx.newPage();
+p.setDefaultTimeout(15000);
+const errors = [];
+p.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+await p.goto(base);
+await p.waitForTimeout(1500);
+await lib.newCareer(p);
+await p.waitForSelector('[data-action="onSimulate"]', { state: 'attached' });
+await p.evaluate(() => document.querySelector('[data-action="onSimulate"]').click());
+const where = (sel) => p.evaluate((s) => { const r = document.querySelector('#ticker ' + s)?.getBoundingClientRect(); return r ? `${Math.round(r.top)}–${Math.round(r.bottom)} von ${innerHeight}` : 'fehlt'; }, sel);
+await p.waitForSelector('#ticker .decision');
+await p.waitForTimeout(500);
+await p.screenshot({ path: `${out}/${name}-1frage.png` });
+console.log(name, 'Frage', await where('.decision'));
+await p.evaluate(() => document.querySelector('#ticker .decision button').click());
+await p.waitForTimeout(6000);
+await p.screenshot({ path: `${out}/${name}-2spiel.png` });
+console.log(name, 'Fuß im Spiel', await where('footer'), '| Text', await where('.lines'));
+await p.evaluate(() => document.querySelector('#ticker [data-action="skip"]')?.click());
+for (let i = 0; i < 20 && !(await p.$('#ticker [data-action="done"]')); i++) { await p.evaluate(() => (document.querySelector('#ticker .decision button') ?? document.querySelector('#ticker [data-action="skip"]'))?.click()); await p.waitForTimeout(300); }
+await p.waitForTimeout(400);
+await p.screenshot({ path: `${out}/${name}-3ende.png` });
+console.log(name, 'Weiter-Knopf', await where('[data-action="done"]'), '| Seitenfehler', errors.length);
+await b.close();
