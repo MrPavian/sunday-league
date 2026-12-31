@@ -1,5 +1,6 @@
 // KI am Ball: Entscheidung (Schuss, Pass, Flanke, Dribbling), Steilpass, Zweikampf.
 // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
+import { NEW_STYLES, targetMan } from '../newstyles.js';
 import { cap1, errScale, soft, sure, vs } from '../skill.js';
 import { aimZ, SHOT_PICK, shootRel } from '../shotaim.js';
 import { DRIBBLE_PICK, dribbleK, PASS_PICK, passK, passRisk } from '../actpick.js';
@@ -705,7 +706,8 @@ function aiDecide(m, p, oppGoal) {
   // Konter und Mauern: aus der eigenen Hälfte lang auf die Spitze, die oben lauert.
   const s0 = attackDir(m, p.team);
   if (st.long > 0 && p.pos.x * s0 < pitch.halfLength * 0.1) {
-    const striker = m.players.find((t) => t.team === p.team && t.role === 'fwd' && (t.pos.x - p.pos.x) * s0 > 8 && strikerFree(m, t));
+    const man = NEW_STYLES.on ? targetMan(m, p.team) : null; // Langer Ball auf den Zielspieler, auch gedeckt (newstyles.js)
+    const striker = man && (man.pos.x - p.pos.x) * s0 > NEW_STYLES.target.ahead ? man : m.players.find((t) => t.team === p.team && t.role === 'fwd' && (t.pos.x - p.pos.x) * s0 > 8 && strikerFree(m, t));
     if (striker && rng.chance(st.long)) {
       p.pending = { type: 'pass', lofted: true, targetId: striker.id, ttl: 0.4, cone: -0.3 };
       return;

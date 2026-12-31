@@ -1,5 +1,6 @@
 // KI ohne Ball: Ankerpunkt, Freilaufen, Läufe in den Strafraum, wo der Ball erreicht wird.
 // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
+import { laneZ, NEW_STYLES } from '../newstyles.js';
 import { clamp, dist2d, hypot, len } from '../../core/math.js';
 import { BALL_AIR, BALL_RADIUS, BOARD_BOUNCE, flightPath, rollDistance } from '../ball.js';
 import { attackDir, clampToPitch, distToSegment, getPlayer } from '../players.js';
@@ -287,6 +288,7 @@ export function anchor(m, p, possession) {
   if (possession && st.focus) z += st.focus * s * pitch.halfWidth * (p.role === 'def' ? 0.12 : sideShift(m, ball.pos.x * s) ? 0.4 : 0);
   // Seite absichern: Der Block verschiebt gegen den Ball dorthin.
   if (!possession && st.cover) z += st.cover * s * pitch.halfWidth * COVER_SHIFT;
+  if (possession && NEW_STYLES.on) z = laneZ(m, p) ?? z; // Positionsspiel: fünf Bahnen (newstyles.js)
   if (boxRun != null) z = boxRun;
   z = clamp(z, -pitch.halfWidth * 0.9, pitch.halfWidth * 0.9);
   return boxRun != null ? { x, z, box: true } : { x, z };

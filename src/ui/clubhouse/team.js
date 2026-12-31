@@ -375,7 +375,8 @@ export const teamScreens = {
         <p class="ui-section-title">${tr('Spielstil', 'Playing style')}</p>
         <div class="styles">${styles}</div>
         <p class="hint">${PLAY_STYLES[tactic.style].desc}${DRILL.on ? ` ${ideaText(c, tactic.style)}` : ''}</p>
-        ${offered.length < Object.keys(PLAY_STYLES).length ? `<p class="hint">${tr(`${pitch.name}: Zwischen den Mauern gibt es keine Flügel, Flügelspiel geht hier nicht.`, `${pitch.name}: there are no wings between the walls, wing play is not possible here.`)}${sunday !== tactic.style ? tr(` Am Sonntag spielt ihr ${PLAY_STYLES[sunday].label}.`, ` On Sunday you will play ${PLAY_STYLES[sunday].label}.`) : ''}</p>` : ''}
+        ${!offered.includes('fluegel') ? `<p class="hint">${tr(`${pitch.name}: Zwischen den Mauern gibt es keine Flügel, Flügelspiel geht hier nicht.`, `${pitch.name}: there are no wings between the walls, wing play is not possible here.`)}</p>` : ''}
+        ${sunday !== tactic.style ? `<p class="hint">${tr(`Am Sonntag spielt ihr ${PLAY_STYLES[sunday].label}: ${PLAY_STYLES[tactic.style].label} gibt der Platz nicht her.`, `On Sunday you will play ${PLAY_STYLES[sunday].label}: the pitch does not allow ${PLAY_STYLES[tactic.style].label}.`)}</p>` : ''}
         ${fitNote ? `<p class="fit-note">${pitch ? `${tr('Sonntag', 'Sunday')}: ${pitch.name}, ${pitch.surface.name}. ` : ''}${fitNote}</p>` : ''}
         ${ro ? '' : this.planBlock(tactic.orders ?? {}, format, pitch) + this.presetSaveBlock()}
       </div>`;

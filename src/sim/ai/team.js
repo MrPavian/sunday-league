@@ -1,5 +1,6 @@
 // KI der Mannschaft (heute updateTactics): Jäger, Absicherer, zweiter Presser, Zonendeckung, Abwehrlinie, Lenken.
 // Aus sim/ai.js verschoben (FIS 2.0 Schritt 3, docs/FIS-2.0-01-ARCHITEKTUR.md 2.1), Code unverändert.
+import { hunt, NEW_STYLES, secondBall, targetMan } from '../newstyles.js';
 import { BOX_PLAY, boxOn, dropX, laneSpot } from '../boxplay.js';
 import { BONUS_SIM, hasBonus } from '../bonus.js';
 import { clamp, dist2d, norm } from '../../core/math.js';
@@ -445,6 +446,7 @@ export function updateTactics(m, dt) {
       }
       // Mannschaftsabsicht gegen den Ball (FIS 2.0 Schritt 5, intent.js): Gegenpressing, Passweg zustellen. Aus = wie vorher.
       if (INTENT.on) applyIntentDefence(m, team, { used: [chaser?.id, cover?.id, ...pressers], pool });
+      if (NEW_STYLES.on) hunt(m, team, new Set([chaser?.id, cover?.id, ...pressers])); // Gegenpressing (newstyles.js)
       // Laufwunder (profiles.js LUNG.press): bis pressT Sekunden nach Ballverlust geht er auf den Ball, wenn er im Umkreis
       // press · 0,25 · halbe Länge steht (Umkreis wie das Gegenpressing in intent.js) und noch Kraft hat; er darf den Zweikampf annehmen.
       if (LUNG.on && LUNG.press > 0 && m.time - lost < LUNG.pressT) for (const p of m.players) {
@@ -551,6 +553,8 @@ export function updateTactics(m, dt) {
     }
     if (m.manager && team === m.coachTeam) shoutTactics(m, team, rest);
     if (receiver && receiver.id !== m.controlledId) m.tactics[receiver.id] = { type: 'receive', ...receiveSpot(m, receiver) };
+    // Langer Ball auf den Zielspieler in der Luft: um den Treffpunkt herum auf den zweiten Ball lauern (newstyles.js).
+    if (NEW_STYLES.on && receiver && m.pass?.team === team && !m.pass.cross && m.pass.targetId === receiver.id && !ball.holder && ball.pos.y > 0.5 && receiver === targetMan(m, team)) secondBall(m, team, pool, receiveSpot(m, receiver));
     // Flanke oder Ecke des Gegners in der Luft: Der Verteidiger, der den Treffpunkt in Kopfhöhe am ehesten erreicht, geht ins
     // Kopfballduell. Vorher blieben alle in ihrer Zone, nur der Angreifer lief hin – gemessen ging so fast die Hälfte der Ecken
     // unberührt ins Aus (scripts/corner-check.mjs). In der Profiliga hat fast jede Ecke einen ersten Kontakt (Copa América 2021:

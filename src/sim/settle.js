@@ -12,7 +12,7 @@ import { dist2d } from '../core/math.js';
 import { passRisk } from './actions.js';
 import { attackDir } from './players.js';
 
-export const SETTLE = { on: true, styles: { kurzpass: 6 }, T: 3, slack: 2, k: 0.6, press: 5, free: 4, risk: 0.1, reach: 28, fwd: 0.15 };
+export const SETTLE = { on: true, styles: { kurzpass: 6, positionsspiel: 6 }, T: 3, slack: 2, k: 0.6, press: 5, free: 4, risk: 0.1, reach: 28, fwd: 0.15 };
 
 // Beruhigt team gerade? Einmal je Zeitpunkt berechnet.
 export function settling(m, team) {

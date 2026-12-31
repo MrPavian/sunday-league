@@ -34,6 +34,7 @@ export const PHIL = {
   styles: {
     kurzpass: { risk: -0.7, fwd: 0.6, keep: true, offer: true, safe: true },
     konter: { risk: 0.5, fwd: 1.4, keep: false },
+    positionsspiel: { risk: -0.7, fwd: 0.6, keep: true, offer: true, safe: true }, // newstyles.js
   },
 };
 

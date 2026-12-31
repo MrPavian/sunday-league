@@ -43,7 +43,8 @@ export function styleFit(style, pitch) {
 }
 
 // Welche Berufsboni passen zu welchem Stil (nach den Werten, die der Beruf hebt)?
-const STYLE_ATTRS = { pressing: ['stamina', 'tackling'], konter: ['pace', 'stamina'], fluegel: ['pace', 'heading'], kurzpass: ['passing', 'technique'], mauern: ['tackling', 'keeping'], offensiv: ['shooting', 'pace'], ausgewogen: [] };
+const STYLE_ATTRS = { pressing: ['stamina', 'tackling'], konter: ['pace', 'stamina'], fluegel: ['pace', 'heading'], kurzpass: ['passing', 'technique'], mauern: ['tackling', 'keeping'], offensiv: ['shooting', 'pace'], ausgewogen: [],
+  gegenpressing: ['stamina', 'pace'], zielspieler: ['heading', 'strength'], positionsspiel: ['passing', 'technique'] };
 export function jobFits(style, profession) {
   const perk = jobPerk(profession);
   const attrs = STYLE_ATTRS[style] ?? [];
