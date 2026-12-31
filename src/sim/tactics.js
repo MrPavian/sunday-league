@@ -97,7 +97,7 @@ export const STYLES = {
   gegenpressing: {
     label: tr('Gegenpressing', 'Counter-press'),
     desc: tr('Ball verloren? Fünf Sekunden lang sofort zu mehreren drauf, danach zurück in die Ordnung. Kostet Puste.', 'Lost it? Swarm the ball for five seconds, then drop back into shape. Costs stamina.'),
-    line: 0.05, compact: 0.8, width: 1, push: 0.27, fwdHold: 0.03, forward: 0.07, shortPass: 0.03, passRate: 1.05, cross: 0.5, press: false, long: 0.12, tire: 1.12, shoot: 0,
+    line: 0.05, compact: 0.8, width: 1, push: 0.27, fwdHold: 0.03, forward: 0.07, shortPass: 0.03, passRate: 1.05, cross: 0.5, press: false, long: 0.12, tire: 1.05, shoot: 0,
   },
   zielspieler: {
     label: tr('Langer Ball', 'Long ball'),

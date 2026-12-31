@@ -1002,9 +1002,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     `docs/TAKTIK-KERN-25-ANGRIFFSSEITE.md`, `tests/angriffsseite.test.js`): Der Befehl kostete 0,19 Tore je Spiel, jetzt schadet er nicht mehr
     und lenkt weiter 42 statt 19 % der Angriffe auf die Seite. Offen: Gegen eine schwache Gegnerseite ist noch kein Vorteil gesichert.
     🟡 **Drei neue Spielweisen, 2026-12-31 gebaut, ausgeschaltet** (nur Großfeld, `src/sim/newstyles.js` `NEW_STYLES`,
-    `tests/neuespielweisen.test.js`, `docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md`): Gegenpressing (3,6 statt 0,6 Mann jagen den Ball nach dem
+    `tests/neuespielweisen.test.js`, `docs/TAKTIK-KERN-36-NEUE-SPIELWEISEN.md`): Gegenpressing (3,1 statt 0,6 Mann jagen den Ball nach dem
     Verlust), Langer Ball (14 statt 7 lange Bälle, 75 % auf den Zielspieler), Positionsspiel (alle fünf Bahnen besetzt in 41 statt 16 % der
-    Momente). Gegen die sieben alten in je 420 Spielen +0,12 (Positionsspiel), −0,11 (Langer Ball), −0,20 (Gegenpressing) Tore je Spiel.
+    Momente). Gegen die sieben alten in je 420 Spielen +0,12 (Positionsspiel), −0,11 (Langer Ball), +0,04 (Gegenpressing) Tore je Spiel.
     KI-Trainer nutzen sie nicht. Entscheid offen.
 
 57. **3D-Modus erweitern** (L, Nutzerwunsch 2026-12-19): mehr Animationen und realistisches Verhalten auf und neben dem Platz.
