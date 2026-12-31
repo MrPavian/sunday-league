@@ -65,7 +65,12 @@ function cleanup(c) {
 }
 export const startWeek = (c) => void (FRIENDLY.on && open(c) && friendlyGames(c));
 export const finishRound = cleanup;
-export const nextSeason = cleanup;
+// Der Haken läuft nach dem ersten startWeek der neuen Saison: Gäste neu ziehen, falls sich dazwischen Liga oder Verein geändert haben.
+export const nextSeason = (c) => {
+  cleanup(c);
+  if (c.friendlies) c.friendlies.key = null;
+  startWeek(c);
+};
 
 // Unsere Elf: wie eingestellt, dazu die Mittrainierenden aus der A-Jugend auf ihrer Position (nie zwei auf demselben Platz).
 function ownLineup(c, club, format, availability, young) {

@@ -119,4 +119,31 @@ describe('Testspiele und Gerüchteküche', () => {
       FRIENDLY.on = was;
     }
   });
+
+  it('auch in der zweiten Saison stehen alle Gegner bereit, die Startseite lässt sich zeigen', async () => {
+    const { FRIENDLY, friendlyClub, friendlyDue, friendlyGames } = await import('../src/career/friendlies.js');
+    const { createCareer, nextSeason } = await import('../src/career/career.js');
+    const { Clubhouse } = await import('../src/ui/Clubhouse.js');
+    const was = FRIENDLY.on;
+    FRIENDLY.on = true;
+    try {
+      for (const seed of [41, 42, 43]) {
+        const c = createCareer({ seed });
+        for (let s = 0; s < 2; s++) {
+          c.round = c.fixtures.length;
+          c.week = null;
+          nextSeason(c);
+          expect(friendlyDue(c)).toBe(true);
+          const games = friendlyGames(c);
+          expect(games.length).toBeGreaterThan(1);
+          for (const g of games) expect(friendlyClub(c, g)?.squad.length, g.id).toBeGreaterThan(4);
+          const h = new Clubhouse({ addEventListener() {} }, { onChange() {} });
+          h.career = c;
+          expect(h.nextMatch()).toContain('data-testid="friendlies"');
+        }
+      }
+    } finally {
+      FRIENDLY.on = was;
+    }
+  });
 });
