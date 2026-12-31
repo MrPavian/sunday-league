@@ -1464,6 +1464,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     deutsch 222 und 242 Hz, englisch 255 und 319 Hz (gerufen echt 259 Hz, Raitio u. a. 2013). 590 und 540 KB, geladen zum Spiel, entpackt wird nur der
     gebrauchte Ruf. Stimme nach Eigenschaft, Alter und Größe. Hinweis „KI-erzeugt“ in den Einstellungen und in jeder Aufnahme, Lizenzen in der Readme.
     Die künstliche Rufstimme ist ausgebaut.
+    **Teil c und d, 2026-12-31, gebaut, ausgeschaltet** (`src/audio/speaker.js` `SPEAKER`, `speakertext.js`, `scripts/stimmen/sprecher.py`,
+    `tests/stadionsprecher.test.js`; Nutzerwunsch: „Seriös, aber auch bei Toren emotional, freudig, das Publikum mitnehmend“). Eine Männerstimme je
+    Sprache in vier Tonlagen, 4.289 deutsche und 2.340 englische Bausteine: Sätze, Zahlen, Spielstände bis 7:7, alle Vor- und Nachnamen, alle
+    Vereine. Beim Heimtor ruft er den Vornamen, die Leute antworten zweimal mit dem Nachnamen, je mehr Zuschauer, desto voller; Gegentore, Karten
+    und Wechsel sagt er sachlich an. Größe 3,2 und 1,8 MB (App 7,1 → etwa 12 MB), im Browser wird nur die eigene Sprache geladen und erst, wenn er
+    spricht. Gegengelesen mit einer Spracherkennung: Sätze, Zahlen und Vereine werden verstanden. Unbekannte Namen: Rückennummer. Anders als die
+    Sprachausgabe des Geräts geht er auch in der App. Offen: Nutzerentscheid einschalten und ob „Mit Stimme“ die Voreinstellung wird.
     **Teil c, Bestand gezählt 2026-12-31:** 450 Vornamen und 547 Nachnamen decken alle 25.000 Leute im Spiel ab, dazu 242 Vereine, Zahlen und rund 40 feste
     Satzteile: etwa 1.300 Bausteine je Sprache. Mit Lautsprecherklang (350 bis 3.600 Hz) reicht Opus mit 12 kbit/s: gemessen 2,3 KB je Sekunde, geschätzt gut
     2 MB je Sprache und Stimme. Geladen werden nur die Bausteine des Spiels (Vereine und Kader). Offen: Nutzerentscheid über Umfang und Stimme.
@@ -1580,7 +1587,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        (Kurzpass −0,58, Konter +0,46), Sportplatz (Konter +0,35), Parkplatz (Pressing +0,34, Konter +0,28), Park (Offensiv +0,28,
        Flügelspiel −0,27); Hinterhof, Halle und Rasenplatz liegen innerhalb ±0,2. Tore je Spiel: Park 2,4, Parkplatz 2,7, Halle 2,8,
        Asche 3,4, Rasenplatz 3,8, Hinterhof und Sportplatz 3,9.
+       ✅ **Neu gemessen 2026-12-31** (sieben Plätze, je 1.512 Spiele, Fehler ± 0,1; `docs/TAKTIK-KERN-33-JE-PLATZ.md`): Flügelspiel verliert im
+       Hinterhof (−0,35) und in der Halle (−0,22), Kurzpass ist auf dem Rasenplatz zu stark (+0,35), auf dem Sportplatz Mauern +0,31 und
+       Offensiv −0,34. Alles andere liegt innerhalb ±0,26. Noch offen: Wirkung der Trainerbefehle je Platz.
     b. **Recherche** Futsal, Kleinfeld (5er/7er), Bolzplatz: echte Systeme, Rollen und Abläufe je Format mit Quellen.
+       ✅ Futsal 2026-12-31 (ebenda, Abschnitt 2); für Bolzplatz und Hinterhof gibt es keine Zahlen.
     c. **Auswahl je Platz:** Spielweisen, die dort nichts bewirken, werden nicht angeboten (Kandidaten: Flügelspiel im Hinterhof, Kette und
        Abseitsfalle ohne Abseits). Dafür kleine Plätze mit eigenen Vorgaben, die es später nicht mehr gibt (Kandidaten: Manndeckung
        über den ganzen Platz, Spiel über die Bande, Viereck 2-2 halten oder rotieren, Torwart als zusätzlicher Feldspieler bei Rückstand,
