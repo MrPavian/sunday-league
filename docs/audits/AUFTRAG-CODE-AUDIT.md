@@ -1,5 +1,6 @@
 > Auftragstext des Nutzers vom 2027-01-01, wörtlich (nur die Überschriften sind als solche ausgezeichnet). Gehört zu Punkt 88 der
-> [ROADMAP](../../ROADMAP.md); dort steht auch, was für dieses Projekt anders zu lesen ist. Noch nicht begonnen.
+> [ROADMAP](../../ROADMAP.md); dort steht auch, was für dieses Projekt anders zu lesen ist. Ergebnis:
+> [`SUNDAY_LEAGUE_TECHNICAL_AUDIT.md`](SUNDAY_LEAGUE_TECHNICAL_AUDIT.md) (2027-01-01).
 
 # MASTER PROMPT – SUNDAY LEAGUE
 
