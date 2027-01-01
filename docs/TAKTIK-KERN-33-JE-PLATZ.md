@@ -117,8 +117,10 @@ Gesicherte Unterschiede in der Tordifferenz je Spiel (Fehler ± 0,08–0,14):
 | Rasenplatz | Mittleres Pressing, Durch die Mitte, Kompakter je +0,29, Tempo raus +0,27 | – |
 | Sportplatz | Tief stehen +0,33 | Über außen −0,48, Zentrum zumachen −0,24 |
 
-„Über außen“ auf dem Sportplatz, nur mit Startwerten nach der Entdeckung: −0,28 ± 0,13 (200 Spiele), dazu 2,3 Schüsse weniger. Bleibt vorerst so, die
-Tafel zeigt es an.
+„Über außen“ auf dem Sportplatz, nachgemessen mit 760 Spielen nach der Entdeckung: Tordifferenz −0,17 ± 0,07 (die −0,48 oben waren zum Teil Zufall),
+1,6 Schüsse und 0,2 Tore weniger. Die drei Bestandteile einzeln und in allen Kombinationen (je 160 Spiele): Breite −0,15 ± 0,11, Flanken +0,02 ± 0,10,
+Anspielstationen außen −0,11 ± 0,11, keiner ist gesichert allein schuld. Ohne die zusätzliche Breite (je 560 Spiele): Gewinn 0,00 ± 0,11, verworfen. Der Befehl
+liegt damit im Ziel von höchstens etwa ±0,2 und bleibt, wie er ist; die Tafel zeigt „Tore ↓, Schüsse ↓“.
 
 **„Stürmer lässt sich fallen“** kostete auf jedem Platz Tore. Ursache (Standorte gemessen): Alle Spitzen kamen bis kurz vor das Tor entgegen, in die
 Lücke lief niemand (Großfeld: 22 statt 15 m bis zur letzten Linie, 2,0 statt 3,1 Schüsse der Spitzen). Beschreibungen der falschen Neun nennen genau

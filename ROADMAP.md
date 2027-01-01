@@ -1618,7 +1618,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        **Trainerbefehle je Platz gemessen 2026-12-31** (ebenda, Abschnitt 6): eigene Wirkungstabelle je Platzgröße im Taktik-Blatt (vorher überall die
        Werte vom Großfeld). „Stürmer lässt sich fallen“ kostete überall 0,2–0,7 Tore; neue Fassung eingeschaltet 2027-01-01
        (Nutzer-OK, `FALSE_NINE`): Großfeld −0,30 → −0,01, Sportplatz −0,64 → −0,20, auf kleineren Plätzen gibt es den Befehl nicht mehr.
-       Offen: „Über außen“ kostet auf dem Sportplatz rund 0,3 Tore je Spiel, Ursache suchen.
+       „Über außen“ auf dem Sportplatz nachgemessen (760 Spiele): −0,17 ± 0,07, im Ziel; weniger Breite half nicht, bleibt unverändert.
     b. **Recherche** Futsal, Kleinfeld (5er/7er), Bolzplatz: echte Systeme, Rollen und Abläufe je Format mit Quellen.
        ✅ Futsal 2026-12-31 (ebenda, Abschnitt 2); für Bolzplatz und Hinterhof gibt es keine Zahlen.
     c. **Auswahl je Platz:** Spielweisen, die dort nichts bewirken, werden nicht angeboten (Kandidaten: Flügelspiel im Hinterhof, Kette und
