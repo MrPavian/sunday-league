@@ -1,5 +1,5 @@
 // Lebenswege, Teile Krankheit, Rückkehr nach Verletzung und Psyche (ROADMAP 79 c, d, e; src/career/health.js).
-import { afterEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, playerOf, seasonOver, startWeek } from '../src/career/career.js';
 import { eventView, resolveEvent, rolledEventIds } from '../src/career/events.js';
 import { LIFEPATHS } from '../src/career/farewell.js';
@@ -10,7 +10,7 @@ import { setHeavy } from '../src/career/privat.js';
 import { createRng } from '../src/core/rng.js';
 import { getLang, setLang } from '../src/core/i18n.js';
 
-afterEach(() => {
+beforeEach(() => {
   LIFEPATHS.on = false;
   setLang('de');
 });
