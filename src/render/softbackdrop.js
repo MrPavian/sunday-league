@@ -3,9 +3,10 @@ import * as THREE from 'three';
 // Unscharfe Kulisse in Wiederholungen (ROADMAP 72 e): Der Platz und alles auf ihm bleibt scharf, was weiter weg steht, wird mit dem Abstand
 // zum Spielfeld weicher – wie bei einer Fernsehkamera mit langer Brennweite. Wie weich, schreibt die Nachbearbeitung in den Alphakanal
 // (PixelRenderer, uniform soft); hier folgen nur zwei kurze Durchgänge (waagerecht, senkrecht) in der internen Auflösung, und nur, solange
-// eine Wiederholung läuft. from/to – ab und bis zu diesem Abstand vom Spielfeldrand nimmt die Unschärfe zu (m), das Tornetz bleibt davor;
+// eine Wiederholung läuft. from/to – ab und bis zu diesem Abstand vom Spielfeldrand nimmt die Unschärfe zu (m). from liegt
+// hinter dem Tornetz: Es ist durchscheinend, gemessen wird der Boden dahinter, an der Oberkante bis 4,1 m hinter der Linie.
 // radius – größter Umkreis, Anteil der Bildhöhe. Spielwerte.
-export const SOFT = { on: false, from: 2.2, to: 7, radius: 0.01 };
+export const SOFT = { on: false, from: 4.1, to: 7, radius: 0.01 };
 
 const fragment = /* glsl */ `
   uniform sampler2D tSrc; // Alpha: 0 = scharf (Spielfeld, Figuren, Ball) … 1 = weit dahinter
