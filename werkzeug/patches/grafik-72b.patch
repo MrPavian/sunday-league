@@ -1,7 +1,7 @@
 From 8082e34f3c3824c74c8ba5999419e083024ab1ef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 12:30:49 +0000
-Subject: [PATCH 1/3] ROADMAP 72 b: Grafik-Politur, sechs Teile je mit eigenem
+Subject: [PATCH 1/4] ROADMAP 72 b: Grafik-Politur, sechs Teile je mit eigenem
  Schalter (alle aus)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -646,7 +646,7 @@ index 0000000..2bd5937
 From 86a5f6efd10e9450524b7f43a73c971b751da5b6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 12:38:59 +0000
-Subject: [PATCH 2/3] =?UTF-8?q?ROADMAP=2072=20c:=20Kulisse=20in=20einem=20?=
+Subject: [PATCH 2/4] =?UTF-8?q?ROADMAP=2072=20c:=20Kulisse=20in=20einem=20?=
  =?UTF-8?q?Zeichenaufruf=20=E2=80=93=20einfarbige=20Teile=20tragen=20ihre?=
  =?UTF-8?q?=20Farbe=20in=20den=20Ecken?=
 MIME-Version: 1.0
@@ -805,7 +805,7 @@ index 0000000..183561e
 From 9b5dfc5785b99adc9b28b3b34fe8f79e23d33467 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 12:39:34 +0000
-Subject: [PATCH 3/3] ROADMAP 72 b/c: Stand der Grafik-Politur und Messungen
+Subject: [PATCH 3/4] ROADMAP 72 b/c: Stand der Grafik-Politur und Messungen
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
@@ -844,6 +844,112 @@ index dd4751a..7aba504 100644
      d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). ✅ Gebaut 2026-12-30,
         eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `PIXEL` in `ui/ds.js`: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
         Schiedsrichter, Verträgen, Sperren, Verletzungen und Fitness, dazu statt ★ ✓ ✗ ✕ ⇄ ✚ ⚠ ➜ und der Bildzeichen (Anstecknadel, Glühbirne, Ball). `sign()`
+-- 
+2.43.0
+
+
+From 3f69be6f8f210ffe4dfb95a10daf0512e95daee7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 13:07:27 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?Kulisse=20je=2040=20m=20Breite=20verschmelz?=
+ =?UTF-8?q?en:=20au=C3=9Ferhalb=20des=20Bildes=20wird=20nichts=20gezeichne?=
+ =?UTF-8?q?t?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Ein einziges Objekt über die ganze Breite kostete in der großen Arena mehr Dreiecke als vorher (62,2 statt 61,9 Tsd., Grenze 62).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md          |  7 ++++---
+ src/render/merge.js | 13 ++++++++++---
+ tests/merge.test.js | 11 +++++++++--
+ 3 files changed, 23 insertions(+), 8 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 7aba504..917949c 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1330,9 +1330,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Bildtakt ✅ gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `PACE` in `render/pace.js`: im Spiel höchstens jedes zweite Bild auf
+        120-Hz-Handys (60 Bilder, so viele Schritte rechnet die Simulation), im Menü und Vereinsheim 30, bei offener Wechseltafel 20. Im Browser
+        gezählt (60 Hz): Spiel 60 wie bisher, Menü 60 → 30, Spielzeit unverändert. Offen: Messung von Akku und Wärme auf dem Nutzer-Gerät.
+-       **Zeichenaufrufe der Kulisse** ✅ 2027-01-01 (`render/merge.js`): Alle einfarbigen Teile sind jetzt ein Objekt, die Farbe steckt in den Ecken. Gleiches Bild
+-       (Punkt für Punkt verglichen), ANDROID_MEDIUM: Halle 60 → 42, Hinterhof 100 → 33, Parkplatz 109 → 39, Park 72 → 38, Asche 73 → 45, Rasenplatz 102 → 58,
+-       Sportplatz 107 → 61, Großfeld 113 → 70, mit Tribüne 115 → 71, Stadion 100 → 72.
++       **Zeichenaufrufe der Kulisse** ✅ 2027-01-01 (`render/merge.js`): Alle einfarbigen Teile sind jetzt je 40 m Breite ein Objekt, die Farbe steckt in den Ecken.
++       Gleiches Bild (Punkt für Punkt verglichen), Dreiecke unverändert. ANDROID_MEDIUM: Halle 63 → 51, Hinterhof 100 → 33, Parkplatz 109 → 45, Park 72 → 47,
++       Asche 73 → 50, Rasenplatz 103 → 62, Sportplatz 102 → 65, Großfeld 109 → 73, mit Tribüne 114 → 73, Stadion 92 → 72, große Arena 113 → 71, volles
++       Vereinsgelände 121 → 73. Die Grenzen in `modes.mjs` `BUDGET` sind noch die alten.
+        **Kurzzeitdaten (REN-01) nachgemessen:** 430 KB je Bild auf dem Großfeld, das Aufräumen kostet 0,3 % der Bildzeit (mit nur 1 MB Zwischenspeicher 2,3 %).
+        Simulation höchstens 0,9 ms, Darstellung 1,4 ms je Bild auf dem Rechner hier, keine Ausreißer. Ein Umbau lohnt sich nicht.
+     d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). ✅ Gebaut 2026-12-30,
+diff --git a/src/render/merge.js b/src/render/merge.js
+index cf25394..a8ee327 100644
+--- a/src/render/merge.js
++++ b/src/render/merge.js
+@@ -7,9 +7,16 @@ import { vertexToon } from './materials.js';
+ // Hunderten Einzelboxen – Autos, Zaunpfosten, Bäume, Zuschauer – werden so
+ // eine Handvoll Draw Calls. Jeder Mesh kostet in beiden Szenen-Durchgängen
+ // (Schatten und Farbe), das spart also doppelt.
+-// Einfarbige Teile kommen alle in denselben Mesh, ihre Farbe steckt dann in den Ecken (vertexToon): gleiches Bild, je Spielort 18 bis 70 Draw Calls weniger
+-// (gemessen 2027-01-01, ANDROID_MEDIUM: Halle 60 → 42, Großfeld 113 → 70, Parkplatz 109 → 39).
++// Einfarbige Teile kommen in denselben Mesh, ihre Farbe steckt dann in den Ecken (vertexToon): gleiches Bild, deutlich weniger Draw Calls
++// (gemessen 2027-01-01, ANDROID_MEDIUM: Halle 63 → 51, Großfeld 109 → 73, Parkplatz 109 → 45, Dreiecke unverändert).
+ const plain = (m) => m.isMeshToonMaterial && !m.map && !m.transparent && !m.emissiveMap && m.emissive.getHex() === 0 && m.side === THREE.FrontSide && m.gradientMap === vertexToon().gradientMap;
++// Je 40 m Breite ein Mesh: Was außerhalb des Bildes liegt, wird nicht gezeichnet (sonst kostete die große Arena mehr Dreiecke als vorher).
++const SPAN = 40;
++const at = new THREE.Vector3();
++const part = ({ geometry: g, matrixWorld }) => {
++  if (!g.boundingSphere) g.computeBoundingSphere();
++  return Math.round(at.copy(g.boundingSphere.center).applyMatrix4(matrixWorld).x / SPAN);
++};
+ const painted = (g, color) => {
+   if (g.attributes.color) return g;
+   const arr = new Float32Array(g.attributes.position.count * 3);
+@@ -22,7 +29,7 @@ export function mergeStatic(root) {
+   const groups = new Map();
+   root.traverse((o) => {
+     if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.visible || Array.isArray(o.material) || o.userData.keep) return;
+-    const key = `${plain(o.material) ? vertexToon().uuid : o.material.uuid}|${o.castShadow}|${o.receiveShadow}`;
++    const key = `${plain(o.material) ? `${vertexToon().uuid}|${part(o)}` : o.material.uuid}|${o.castShadow}|${o.receiveShadow}`;
+     if (!groups.has(key)) groups.set(key, []);
+     groups.get(key).push(o);
+   });
+diff --git a/tests/merge.test.js b/tests/merge.test.js
+index 183561e..de8c4ed 100644
+--- a/tests/merge.test.js
++++ b/tests/merge.test.js
+@@ -8,18 +8,25 @@ const cube = (mat, x, shadow = true) => { const m = new THREE.Mesh(new THREE.Box
+ 
+ it('alle einfarbigen Teile werden ein Objekt, jede Ecke behält Farbe und Ort', () => {
+   const root = new THREE.Group(), colors = [0x8c2f2f, 0x2f4f7f, 0xd8d4c8, 0x8c2f2f];
+-  colors.forEach((c, i) => root.add(cube(toon(c), i * 10)));
++  colors.forEach((c, i) => root.add(cube(toon(c), i * 5)));
+   expect(mergeStatic(root)).toBe(3);
+   expect(root.children.length).toBe(1);
+   const { geometry, material } = root.children[0], { position, color, normal } = geometry.attributes;
+   expect(material).toBe(vertexToon());
+   expect([position.count, color.count, normal.count]).toEqual([144, 144, 144]);
+   for (let i = 0; i < position.count; i++) {
+-    const want = new THREE.Color(colors[Math.round(position.getX(i) / 10)]);
++    const want = new THREE.Color(colors[Math.round(position.getX(i) / 5)]);
+     for (const [k, v] of [['x', want.r], ['y', want.g], ['z', want.b]]) expect(color[`get${k.toUpperCase()}`](i)).toBeCloseTo(v, 6);
+   }
+ });
+ 
++it('weit auseinander liegende Teile bleiben getrennt, damit außerhalb des Bildes nichts gezeichnet wird', () => {
++  const root = new THREE.Group(), far = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(50, 0, 0), toon(0x2f4f7f)); // Lage in der Geometrie statt im Objekt
++  root.add(cube(toon(0x8c2f2f), 0, false), cube(toon(0x2f4f7f), 8, false), cube(toon(0x8c2f2f), 48, false), far);
++  mergeStatic(root);
++  expect(root.children.map((m) => m.geometry.attributes.position.count)).toEqual([72, 72]);
++});
++
+ it('Schattenwurf, Texturen, Leuchten und bewegte Teile bleiben getrennt', () => {
+   const root = new THREE.Group(), moving = cube(toon(0x112233), 30), map = new THREE.Texture();
+   moving.userData.keep = true;
 -- 
 2.43.0
 
