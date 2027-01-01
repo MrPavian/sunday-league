@@ -49,14 +49,15 @@ describe('Europapokal', () => {
     expect(midweekGap('eu1', 'bund', 'thu')).toBeCloseTo(40.5, 6);
   });
 
-  it('Ligaphase: 36 Vereine, je 8 Gegner – aus jedem Topf zwei (einmal heim, einmal auswärts), nie dasselbe Land, kein Gegner doppelt', () => {
+  it('Ligaphase: 36 Vereine, je 8 Gegner – aus jedem Topf zwei (einmal heim, einmal auswärts), im dritten Wettbewerb 6 Gegner aus 6 Töpfen; nie dasselbe Land, kein Gegner doppelt', () => {
     for (const [seed, kind] of [[1, 'eu1'], [2, 'eu2'], [3, 'eu3'], [4, 'eu1']]) {
       const c = qualified(seed, kind);
-      const cup = startEuro(c);
+      const cup = startEuro(c), pots = kind === 'eu3' ? 6 : 4, games = kind === 'eu3' ? 6 : 8, none = Array(pots).fill(0);
       expect(cup.field).toHaveLength(36);
+      expect(cup.lp.days).toHaveLength(games);
       const pot = Object.fromEntries(cup.field.map((f) => [f.id, f.pot]));
       const land = Object.fromEntries(cup.field.map((f) => [f.id, f.country]));
-      const seen = Object.fromEntries(cup.field.map((f) => [f.id, { h: [0, 0, 0, 0], a: [0, 0, 0, 0], opp: new Set() }]));
+      const seen = Object.fromEntries(cup.field.map((f) => [f.id, { h: [...none], a: [...none], opp: new Set() }]));
       for (const day of cup.lp.days) {
         expect(day).toHaveLength(18);
         expect(new Set(day.flatMap((g) => [g.home, g.away])).size).toBe(36);
@@ -70,11 +71,17 @@ describe('Europapokal', () => {
         }
       }
       for (const s of Object.values(seen)) {
-        expect(s.h).toEqual([1, 1, 1, 1]);
-        expect(s.a).toEqual([1, 1, 1, 1]);
+        if (kind !== 'eu3') {
+          expect(s.h).toEqual([1, 1, 1, 1]);
+          expect(s.a).toEqual([1, 1, 1, 1]);
+          continue;
+        }
+        // Dritter Wettbewerb: je Topf genau ein Gegner, aus den Topfpaaren 1/2, 3/4, 5/6 je einer heim und einer auswärts.
+        expect(s.h.map((n, i) => n + s.a[i])).toEqual([1, 1, 1, 1, 1, 1]);
+        for (const i of [0, 2, 4]) expect(s.h[i] + s.h[i + 1]).toBe(1);
       }
-      // Eigene Spiele: alle acht als Termine angelegt, Gegner mit echtem Kader.
-      expect(cup.ties).toHaveLength(8);
+      // Eigene Spiele: alle als Termine angelegt, Gegner mit echtem Kader.
+      expect(cup.ties).toHaveLength(games);
       expect(cup.guests.every((g) => g.squad.length >= 18)).toBe(true);
     }
   });

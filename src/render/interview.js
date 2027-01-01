@@ -13,7 +13,7 @@ import { variation } from './reactions.js';
 // rest/rate – Lesezeit je Satz: Grundzeit (s) und Zeichen je Sekunde, late – Siegtor ab dieser Spielminute ist ein spätes, saves – ab so vielen
 // Paraden ein Thema, hoch – ab diesem Abstand ein klares Ergebnis, tone – Anteil der
 // Gespräche mit einer Frage in der Art des Mediums. Spielwerte.
-export const INTERVIEW = { on: false, gap: 0.85, line: 1.5, room: 4, rest: 1.2, rate: 18, late: 80, saves: 5, hoch: 3, tone: 0.6 };
+export const INTERVIEW = { on: true, gap: 0.85, line: 1.5, room: 4, rest: 1.2, rate: 18, late: 80, saves: 5, hoch: 3, tone: 0.6 };
 
 // Ausschnitt um die beiden: Breite und Tiefe (m), so weit liegt seine Mitte hinter ihnen (1 m Höhe = 2,75 m Platztiefe), nächster Zoom.
 const FRAME = { w: 3.4, d: 7.2, back: 2.7, min: 0.15 };

@@ -17,7 +17,7 @@
 // geordnet nach Stärkeklasse und Platz in ihrem Land. Vereine der 1. Liga: die echten deutschen Werte nach Kaderstärke, alle übrigen der Mindestwert.
 import { EURO_POOL } from './europadata.js';
 
-export const COEF = { on: false, years: 5, rivals: 2 }; // rivals – so viele Gegner höchstens aus demselben Land
+export const COEF = { on: true, years: 5, rivals: 2 }; // rivals – so viele Gegner höchstens aus demselben Land
 export const SMALL = { pot: 6, days: 6 }; // dritter Wettbewerb: sechs Töpfe zu sechst, sechs Spieltage
 export const smallPots = (kind) => COEF.on && kind === 'eu3';
 

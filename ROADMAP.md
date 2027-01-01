@@ -1486,11 +1486,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     **Verletzte vom Platz bringen (2027-01-01):** Bisher sprang ein liegender Verletzter beim Wechsel an die Mittellinie und klatschte ab. Jetzt steht er auf und humpelt von seiner Stelle zur
     Linie (Fehler behoben, ohne Schalter). Trage: eingeschaltet (Nutzer-OK 2027-01-01) (`src/render/hurtoff.js` `CARRY`, `tests/hurtoff.test.js`). Bei schweren Verletzungen (Muskelfaserriss,
     Knie, Achillessehne) tragen ihn zwei Sanitäter vom Platz, ab Oberliga. Nur Darstellung: Das Spiel läuft nach der Unterbrechung weiter, auch wenn sie noch unterwegs sind. Tempi sind Spielwerte.
-    **Interview nach dem Spiel (Nutzerwunsch 2027-01-01), gebaut, Schalter aus bis zum Nutzer-OK** (`src/render/interview.js` `INTERVIEW`, Texte DE/EN in `src/data/interviews.js`, `tests/interview.test.js`):
+    **Interview nach dem Spiel (Nutzerwunsch 2027-01-01), eingeschaltet (Nutzer-OK 2027-01-01)** (`src/render/interview.js` `INTERVIEW`, Texte DE/EN in `src/data/interviews.js`, `tests/interview.test.js`):
     Nach dem Handschlag steht ein Reporter mit Mikrofon und Notizblock an der Seitenlinie und stellt einem Spieler der eigenen Mannschaft zwei Fragen: erst zum Ergebnis, dann zu dem, was er
     wirklich gemacht hat (Tore, spätes Siegtor, Kopfball, Vorlage, Paraden, zu Null, Kapitän). Danach kommt das Kreisblatt. Tippen zeigt den nächsten Satz, Knopf, Esc oder die Zurück-Taste führen
     sofort zur Zeitung; ohne Tippen läuft es von allein durch. Verletzte und vom Platz Gestellte reden nicht. Gleiche Kamera, naher Ausschnitt. Nur Darstellung, Texte und Zeiten sind Spielwerte.
-    **Medien je Liga und Moderatorentisch (Nutzerwunsch 2027-01-01), gebaut, am selben Schalter** (`src/data/media.js`, `src/data/tvtalk.js`, `src/render/tvtable.js`, `src/career/preview.js`,
+    **Medien je Liga und Moderatorentisch (Nutzerwunsch 2027-01-01), eingeschaltet (Nutzer-OK 2027-01-01), am selben Schalter** (`src/data/media.js`, `src/data/tvtalk.js`, `src/render/tvtable.js`, `src/career/preview.js`,
     `tests/medien.test.js`): Neun erfundene Medien mit 25 festen Leuten, jedes mit eigener Art zu fragen: Kreisblatt (bis Oberliga), Radio Kanalwelle (Kreisklasse B bis Regionalliga), Nebenplatz live (Netzkanal, Bezirksliga bis Regionalliga),
     Hügelland-Kurier, ab der Regionalliga Der Abstauber (bundesweites Heft), ab der 3. Liga Schlagzeile (Boulevard), Tribüne Eins und Bundesfunk (Fernsehen), ab der 2. Liga Die Weitsicht. Die
     Zeitung nach dem Spiel heißt danach: Kreisblatt, ab der Oberliga Hügelland-Kurier, ab der 3. Liga Der Abstauber. Ab der 3. Liga steht ein Moderatorentisch hinter der Gegengerade: vor
@@ -1686,6 +1686,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        auf Asche, Rasen-, Sportplatz, Park und im Hinterhof 0,2–0,5 Tore je Spiel aus, mit 0,010 rund 0,15.
     g. ✅ **Flügelspiel auf dem Sportplatz (9 gegen 9), 2026-12-25** (`src/sim/wing.js`, `docs/TAKTIK-KERN-14-FLUEGEL-9ER.md`): Flanken nur mit
        Mitspieler im Strafraum, wie auf dem Großfeld. Tordifferenz −0,52 → −0,17 je Spiel (480 Duelle).
+89. **Präsident auf Dauer** (XL, Nutzerfrage 2027-01-01 „Ist es schon ausreichend, um Spielspaß auf Dauer zu haben?“, Nutzer-OK „Ja alles“). Gemessen in 12 Karrieren über je
+    drei Saisons (10er-Ligen, gewürfelte Ergebnisse): keine Woche leer, aber in der ersten Saison kommen schon 11 bis 15 verschiedene Anliegen, danach fast nur Bekanntes, jedes etwa
+    viermal in drei Saisons; von der 1. bis zur 8. Liga sind es fast dieselben. Jeder Teil mit Schalter, aus bis zum Nutzer-OK:
+    - a) **Geschichten über mehrere Wochen**: Eine Entscheidung kommt Wochen später mit Folgen zurück; dazu eigene Anliegen je Ligastufe. ← zuerst
+    - b) **Presse für den Präsidenten**: Pressekonferenzen mit Auswahl der Antworten gibt es bisher nur für Trainer.
+    - c) **Gegenspieler**: ein Rivale im eigenen Verein, der das Amt will, und Präsidenten anderer Vereine bei Transfers.
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
     **Erledigt 2026-12-28** (Version 174): Ergebnis und Mängelliste in `docs/MASTERTEST-02-ERGEBNIS.md`. Behoben: Spielerwelt erneuert sich,
@@ -1748,7 +1754,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 - Europapokal (11.17 Punkt 13): ~~Startplatz für den Pokalsieger~~ ✅ 2026-12-28 (dazu Titelverteidiger; `europadata.js` `CUP_QUAL`, `TITLE_QUAL`).
   ~~Qualifikationsrunden~~ ✅ 2026-12-28 (echte Ligagröße: Platz 6 spielt im August Hin- und Rückspiel um die Ligaphase des dritten Wettbewerbs;
   `europa.js` `startQuali`). 
-  **Lostöpfe wie in echt (Nutzerwunsch 2027-01-01), gebaut, Schalter aus bis zum Nutzer-OK** (`src/career/eurocoef.js` `COEF`, Regeln und Quellen dort, `tests/eurocoef.test.js`): Töpfe nach dem
+  **Lostöpfe wie in echt (Nutzerwunsch 2027-01-01), eingeschaltet (Nutzer-OK 2027-01-01)** (`src/career/eurocoef.js` `COEF`, Regeln und Quellen dort, `tests/eurocoef.test.js`): Töpfe nach dem
   Klubkoeffizienten (Ergebnisse der letzten fünf Jahre, mindestens 18,58 wie ein deutscher Neuling) statt nach der Stärke, der Titelverteidiger des obersten Wettbewerbs in Topf 1, höchstens zwei Gegner
   aus einem Land. Dritter Wettbewerb: sechs Töpfe zu sechst, sechs Spieltage bis Mitte Dezember. Töpfe und Koeffizienten stehen unter Saison → Pokal. Gemessen in 432 Auslosungen: kein Regelverstoß,
   im Mittel 17 ms, höchstens 72 ms. Ein Neuling beginnt in Topf 4; gewinnt er jedes Jahr, steht er nach zwei Jahren in Topf 1. Offen: Stadien und Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren,
