@@ -8,7 +8,7 @@ import { vertexToon } from './materials.js';
 // eine Handvoll Draw Calls. Jeder Mesh kostet in beiden Szenen-Durchgängen
 // (Schatten und Farbe), das spart also doppelt.
 // Einfarbige Teile kommen in denselben Mesh, ihre Farbe steckt dann in den Ecken (vertexToon): gleiches Bild, deutlich weniger Draw Calls
-// (gemessen 2027-01-01, ANDROID_MEDIUM: Halle 63 → 51, Großfeld 109 → 73, Parkplatz 109 → 45, Dreiecke unverändert).
+// (gemessen 2027-01-01, ANDROID_MEDIUM: Halle 63 → 47, Großfeld 109 → 73, Parkplatz 109 → 45, Dreiecke unverändert).
 const plain = (m) => m.isMeshToonMaterial && !m.map && !m.transparent && !m.emissiveMap && m.emissive.getHex() === 0 && m.side === THREE.FrontSide && m.gradientMap === vertexToon().gradientMap;
 // Je 40 m Breite ein Mesh: Was außerhalb des Bildes liegt, wird nicht gezeichnet (sonst kostete die große Arena mehr Dreiecke als vorher).
 const SPAN = 40;
