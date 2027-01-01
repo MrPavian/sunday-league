@@ -8,7 +8,7 @@ const list = (items) => (items.length ? `<ul class="plain">${items.map((t) => `<
 const game = (g) => tr(`${g.home} (${g.places[0]}.) gegen ${g.away} (${g.places[1]}.)`, `${g.home} (no. ${g.places[0]}) v ${g.away} (no. ${g.places[1]})`);
 
 // p – Ausgabe aus mondayPaper, page – 'front' oder 'back', sheet – Ergebnisse und Tabelle (home.js)
-export function paperHtml(p, page, sheet) {
+export function paperHtml(p, page = 'front', sheet) {
   const tab = (id, text) => `<button type="button" class="news-tab" data-action="paperPage" data-value="${id}" aria-current="${page === id}">${text}</button>`;
   const tabs = `<nav class="news-tabs" aria-label="${tr('Seiten', 'Pages')}">${tab('front', tr('Titelseite', 'Front page'))}${tab('back', tr('Vermischtes', 'More news'))}</nav>`;
   if (page === 'front') return `${tabs}<div class="lead" data-testid="paper-lead"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div>${sheet}`;
