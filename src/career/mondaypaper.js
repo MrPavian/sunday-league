@@ -9,7 +9,7 @@ import { isDerbyFixture } from './derby.js';
 
 // high – ab so vielen Toren Abstand ein Kantersieg, many – ab so vielen Toren torreich, early – erst ab diesem Spieltag Tabellengeschichten,
 // run – ab so vielen Siegen oder Niederlagen in Folge eine Serie (Spielwerte)
-export const PAPER = { on: false, high: 4, many: 7, early: 3, around: 3, news: 3, ads: 2, run: 4 };
+export const PAPER = { on: true, high: 4, many: 7, early: 3, around: 3, news: 3, ads: 2, run: 4 };
 
 const fill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k]);
 const score = (a, b) => tr(`${a}:${b}`, `${a}-${b}`);

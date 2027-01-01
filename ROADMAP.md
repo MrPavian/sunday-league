@@ -1501,7 +1501,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     feste Presenter-Position vor, während und nach dem Spiel, Kurzinterviews am Feld mit höchstens zwei Fragen
     ([DFL, Durchführungsbestimmungen 2026/27](https://www.scfreiburg.com/fileadmin/01_Content/02_PDFs/04_Verein/Presse/20260713_Durchfuehrungsbestimmungen-Medienrichtlinien-2026-2027-2026-07-01-Stand.pdf)),
     jedes Spiel der 3. Liga live im Fernsehen ([Telekom](https://www.telekom.com/de/newsroom/aktuelles/medieninformationen/2026/10/telekom-erwirbt-die-exklusiven-live-rechte-an-der-3-liga-bis-203)).
-    **Montagsausgabe (Nutzerwunsch 2027-01-01 „Zeitung käme dann einen Schritt später“), gebaut, Schalter aus** (`src/career/mondaypaper.js` `PAPER`, Texte DE/EN in `src/data/mondaypaper.js`,
+    **Montagsausgabe (Nutzerwunsch 2027-01-01 „Zeitung käme dann einen Schritt später“), eingeschaltet (Nutzer-OK 2027-01-01)** (`src/career/mondaypaper.js` `PAPER`, Texte DE/EN in `src/data/mondaypaper.js`,
     `src/ui/clubhouse/mondaypaper.js`, `tests/montagsausgabe.test.js`): Nach dem Spieltag liegt im Vereinsheim statt des Ergebniszettels die Zeitung der eigenen Liga. Titelseite: Schlagzeile und
     Absatz zum eigenen Spiel (Sieg, Remis, Niederlage, Kantersieg, Klatsche, Derby, neue Tabellenführung, Serie, Krise; drei Blätter, drei Töne), Ergebnisse, Tor des Monats, Tabelle. Seite
     „Vermischtes“: was in der Liga los war (Führungswechsel, Überraschung, Kantersieg, viele oder keine Tore, neues Schlusslicht), nächster Spieltag mit Spitzenspiel, Schlagzeile aus der
