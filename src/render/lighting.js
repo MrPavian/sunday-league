@@ -108,7 +108,7 @@ export const FLOOD = { color: [1.05, 1.0, 0.92], night: [0.42, 0.46, 0.6], halo:
 // Schalter on, aus = eine Lichtfarbe für alle (FLOOD). pool Farbe im Lichtkreis der Lampe, base Licht auf dem übrigen Spielfeld (nirgends unter 0,6:
 // Nutzerbefund „viel zu düster“), night Umgebung, sun Farbe des Hauptlichts an Flutlichtmasten, reach Reichweite der Laternen (Faktor). Spielwerte.
 export const LAMPS = {
-  on: false,
+  on: true,
   pool: { stadium: [1.04, 1.05, 1.08], street: [1.25, 1.0, 0.68], yard: [1.25, 1.02, 0.74] },
   base: { stadium: [0.78, 0.82, 0.9], street: [0.61, 0.65, 0.8], yard: [0.61, 0.63, 0.76] },
   night: [0.34, 0.39, 0.6],
@@ -117,7 +117,7 @@ export const LAMPS = {
 };
 // Weicher Fuß der Farbkorrektur (ROADMAP 72 b): Sättigung und Kontrast drückten dunkle Farbanteile unter null – auf dem Rasen war Blau in gut 60 % aller
 // Bildpunkte 0 (gemessen 2027-01-01), das Grün dadurch grell. Schalter on, aus = abgeschnitten; value: so groß ist der sanfte Übergang (linear, Spielwert).
-export const TOE = { on: false, value: 0.024 };
+export const TOE = { on: true, value: 0.024 };
 
 const DEG = 180 / Math.PI;
 const rgb = (hex) => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];

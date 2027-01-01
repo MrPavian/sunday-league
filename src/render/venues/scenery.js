@@ -228,14 +228,14 @@ function wagon(b, rng, x, z, y) {
 const WALLED = { deich: dyke };
 
 // Vordergrund in Halle und Hinterhof (ROADMAP 72 b): Unten im Bild war bis zu einem Fünftel eine leere Fläche. Schalter on, aus = leer wie vorher.
-export const FRONT = { on: false };
+export const FRONT = { on: true };
 // Halle: eingeschobene Tribüne mit Aufgängen, davor Turnmatten und Langbänke. z0 = vorderer Rand des Hallenbodens, hw = halbe Feldbreite, w = Breite.
 export const hallFront = (root, w, z0, hw) => scenery(root, (b) => {
   for (let r = 0; r < 4; r++) b.box(w, 0.45, 1.5, r % 2 ? 0x8a6c46 : 0xa07e50, 0, z0 + 0.85 + r * 1.5, -0.12 - r * 0.28);
   for (const x of [-18, -6, 6, 18]) b.box(1.1, 0.05, 6, 0x6b6b6b, x, z0 + 3.1, 0.34);
   for (const x of [-15.5, 12.5]) b.box(3, 0.24, 1.6, 0x2f5f9f, x, hw + 4.6), b.box(3, 0.24, 1.6, 0x3a6fb5, x + 0.15, hw + 4.7, 0.24);
   for (const x of [-9, 2, 9]) for (const dx of [-1.5, 0, 1.5]) dx ? b.box(0.12, 0.3, 0.3, 0x8a6a40, x + dx, hw + 5) : b.box(3.6, 0.08, 0.3, 0xc09060, x, hw + 5, 0.3);
-});
+}, false);
 // Hinterhof: Bordstein, Fahrbahn mit Mittelstreifen, geparkte Autos längs am Rand, Pflanzkübel auf dem Gehweg. Farben und Maße wie makeCar (props.js).
 export const yardFront = (root, z0) => scenery(root, (b) => {
   b.box(60, 0.12, 0.3, 0x9a978e, 0, z0 + 0.15, -0.04);
@@ -249,7 +249,7 @@ export const yardFront = (root, z0) => scenery(root, (b) => {
     for (const sx of [-1.35, 1.35]) b.box(0.62, 0.5, 1.86, 0x1b1b1b, x + sx, z, 0.02);
   }
   for (const x of [-4.6, 7.2]) b.box(0.9, 0.45, 0.9, 0x8a7a66, x, z0 - 0.7), b.ball(0.6, 0x4e7a3a, x, z0 - 0.7, 0.75);
-});
+}, false);
 
 // Rasen- und Ascheplätze: beide Stirnseiten hinter dem Ballfangzaun und die Gegengerade. backZ = Mitte der hinteren Reihe.
 // backZ null: hinten steht eine Tribüne davor. out: so viele m weiter außen, hinter den Kurven des Ausbaus (stands.js).
@@ -338,10 +338,12 @@ export function parkEnds(root, rng, scene) {
   }
 }
 
-// Freie Zusammenstellung für Höfe und Parkplätze: fill(b) setzt die Teile.
-export function scenery(root, fill) {
+// Freie Zusammenstellung für Höfe und Parkplätze: fill(b) setzt die Teile. keep false: darf mit der übrigen Kulisse verschmelzen (merge.js).
+export function scenery(root, fill, keep = true) {
   const b = builder();
   fill(b);
-  root.add(b.done());
+  const m = b.done();
+  m.userData.keep = keep;
+  root.add(m);
 }
 export { flats };

@@ -1315,7 +1315,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Halle und Hinterhof sehen schon gut aus.
     b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
-       **Gebaut 2027-01-01 (Nutzer-OK „mit der Grafik anfangen“), sechs Teile, alle noch aus:** Auslöser war eine Messung: Auf Rasen war der Blauanteil in gut 60 %
+       **Sechs Teile** ✅ eingeschaltet 2027-01-01 (Nutzer-OK „Ja, alle sechs“), jeder mit eigenem Schalter: Auslöser war eine Messung: Auf Rasen war der Blauanteil in gut 60 %
        der Bildpunkte abgeschnitten, das Grün dadurch grell, der Abend olivfarben.
        1. `TOE` (lighting.js): Dunkle Farbanteile laufen weich aus statt abzureißen.
        2. `LAMPS` (lighting.js): Flutlicht hell und neutral, Laternen und eine neue Hoflampe warm, die Umgebung kühl. Spielfeld nirgends unter 0,6.
@@ -1331,7 +1331,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        120-Hz-Handys (60 Bilder, so viele Schritte rechnet die Simulation), im Menü und Vereinsheim 30, bei offener Wechseltafel 20. Im Browser
        gezählt (60 Hz): Spiel 60 wie bisher, Menü 60 → 30, Spielzeit unverändert. Offen: Messung von Akku und Wärme auf dem Nutzer-Gerät.
        **Zeichenaufrufe der Kulisse** ✅ 2027-01-01 (`render/merge.js`): Alle einfarbigen Teile sind jetzt je 40 m Breite ein Objekt, die Farbe steckt in den Ecken.
-       Gleiches Bild (Punkt für Punkt verglichen), Dreiecke unverändert. ANDROID_MEDIUM: Halle 63 → 51, Hinterhof 100 → 33, Parkplatz 109 → 45, Park 72 → 47,
+       Gleiches Bild (Punkt für Punkt verglichen), Dreiecke unverändert. ANDROID_MEDIUM: Halle 63 → 47, Hinterhof 100 → 35, Parkplatz 109 → 45, Park 72 → 47,
        Asche 73 → 50, Rasenplatz 103 → 62, Sportplatz 102 → 65, Großfeld 109 → 73, mit Tribüne 114 → 73, Stadion 92 → 72, große Arena 113 → 71, volles
        Vereinsgelände 121 → 73. Die Grenzen in `modes.mjs` `BUDGET` sind noch die alten.
        **Kurzzeitdaten (REN-01) nachgemessen:** 430 KB je Bild auf dem Großfeld, das Aufräumen kostet 0,3 % der Bildzeit (mit nur 1 MB Zwischenspeicher 2,3 %).
