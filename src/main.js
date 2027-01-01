@@ -294,6 +294,7 @@ function showMatch(m) {
   pixel.classifyShadowCasters(scene, venueRoot);
   pixel.setTeamEdges([m.teams[0].kit.shirt, m.teams[1].kit.shirt, m.referee?.kit?.shirt ?? 0x1c1c1c]);
   crowd?.setMatch(match);
+  view.crowd = crowd; // Sanitäter mit der Trage (hurtoff.js)
   // Heimspiel im ausgebauten Stadion: kurzer Blick auf die Ränge vor dem Anpfiff (Testschalter ?intro).
   if ((pitch.stage && careerMatch?.prepared?.match === m && !careerMatch.prepared.humanIsAway) || (params.has('intro') && m.humanTeam !== null)) rig.startIntro();
   hud.init(match);

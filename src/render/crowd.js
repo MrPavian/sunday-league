@@ -251,8 +251,8 @@ export const boothTrip = (dist) => 2 * (dist / BOOTH_WALK) + BOOTH_WAIT;
 
 // rise: bei einer Chance aufstehen und die Arme recken; shift: Gewicht von einem Bein aufs andere;
 // follow: dem Ball mit dem Kopf folgen.
-const TYPE = { idle: 0, clap: 1, cheer: 2, wave: 3, lean: 4, point: 5, head: 6, look: 7, booth: 8, rise: 9, shift: 10, follow: 11, sad: 12, scarf: 13, ola: 14, folded: 15, protest: 16, photo: 17, film: 18, mic: 19, talk: 20, hand: 21, help: 22 };
-const RIM_ACT = { wacht: TYPE.folded, film: TYPE.film, foto: TYPE.photo, spricht: TYPE.mic, redet: TYPE.talk, reicht: TYPE.hand, hilft: TYPE.help }; // rim.js act
+const TYPE = { idle: 0, clap: 1, cheer: 2, wave: 3, lean: 4, point: 5, head: 6, look: 7, booth: 8, rise: 9, shift: 10, follow: 11, sad: 12, scarf: 13, ola: 14, folded: 15, protest: 16, photo: 17, film: 18, mic: 19, talk: 20, hand: 21, help: 22, carry: 23 };
+const RIM_ACT = { wacht: TYPE.folded, film: TYPE.film, foto: TYPE.photo, spricht: TYPE.mic, redet: TYPE.talk, reicht: TYPE.hand, hilft: TYPE.help, traegt: TYPE.carry }; // rim.js act
 const STRIDE = 0.55; // Ausschlag der Beine beim Gehen (rad), Spielwert
 const KIND = { clap: TYPE.clap, cheer: TYPE.cheer, lean: TYPE.lean, head: TYPE.head, point: TYPE.point, rise: TYPE.rise };
 const YAW_MAX = 0.8; // so weit dreht sich ein Zuschauer zum Ball (Bogenmaß)
@@ -832,6 +832,7 @@ export class Crowd {
         if (!flat) stride = STRIDE * g; // die schlanke Figur hat nur eine Fläche für beide Beine
         lx = 0.45 * g;
         rx = -0.45 * g;
+        if (type === TYPE.carry) (lx = rx = -0.4), (lz = rz = -0.1); // beide Hände an der Trage
         bob = 0.03 * Math.abs(g);
       }
       // Zurück mit Becher oder Wurst in der rechten Hand, Unterarm vor dem Bauch.

@@ -29,6 +29,8 @@ import { screenSpot, varOn } from '../sim/var.js';
 import { boardTexture, drawBoard } from './textures.js';
 import { Spacing } from './spacing.js';
 import { box, group } from './props.js';
+import { CARRY, carryStart, carryStep, limpStart, limpUp } from './hurtoff.js';
+import { arm, leg, mixPose, snapPose } from './player/poses.js';
 import { mergeStatic } from './merge.js';
 import { silencePose } from './silence.js';
 import { createHands } from './handshake.js';
@@ -141,6 +143,7 @@ function keepInWalls(pitch, { pl, fr, plan }) {
   }
 }
 const FOUL_OUT = { x: 0, z: 0, yaw: 0, act: null, actT: 0, actW: 0, on: false };
+const LIE_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'down', gesture: null, acro: 'fallrueck', acroT: 1 }; // Verletzter auf der Trage
 const WALK_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: null, actS: 1 };
 const WALK_OUT = {};
 const CUE_RUN = 0.8; // Mitspieler am Schiri: so lange (s) dauert der Hin- und der Rückweg
@@ -210,6 +213,7 @@ export class MatchView {
     this.fouls = [];
     this.cues = new Map();
     this.walkers = [];
+    this.carried = null; // Verletzter auf der Trage (hurtoff.js)
     this.refCue = null;
     this.refState = { advHold: 0 };
     this.penState = {};
@@ -549,10 +553,12 @@ export class MatchView {
         // Abklatschen an der Mittellinie, dann trottet der Ausgewechselte raus (beim Anstoß stehen alle schon auf ihren Plätzen).
         const inc = match.players.find((q) => q.id === e.inId);
         this.warmOut.add(e.outId);
+        if (this.hurtOff(match, e.outId)) continue;
         if (inc && subAtLine(match, inc) && this.models.has(e.outId)) this.leaving.push({ id: e.outId, x: inc.pos.x, z: inc.pos.z, t: 0, way: WAY_OUT[match.pitch.id] });
         const mi = this.models.get(e.inId);
         if (mi && subAtLine(match, inc)) Object.assign(mi, { reactGesture: 'abklatschen', reactTime: 0.6, gestT: 0 });
       }
+      if (e.type === 'injury_off') this.hurtOff(match, e.playerId);
       // Ballannahme mit Brust oder Oberschenkel (Punkt 27): Ballhöhe im Moment der Berührung.
       if (e.type === 'touch') {
         const mt = this.models.get(e.playerId);
@@ -722,6 +728,47 @@ export class MatchView {
         else this.addCue(c.id, { g: 'jubel', from: 0.6, to: 2.2 });
       }
     }
+  }
+
+  // Verletzt ausgewechselt: Er liegt noch – humpelt er von dort zur Linie, oder kommt die Trage? Sonst (Pause, Anstoß): false.
+  hurtOff(match, id) {
+    const p = findAnyPlayer(match, id), sh = this.shown.get(id);
+    if (!sh || p?.state !== 'down' || match.phase !== 'setpiece') return false;
+    const c = this.carried ? null : carryStart(p, sh, this.crowd?.rim);
+    if (c) (this.carried = { ...c, yaw: sh.yaw }), ((this.crowd.rimMemo ??= {}).carry = this.carried);
+    else {
+      const w = limpStart(match.pitch, sh);
+      this.walkers.push({ id, w, out: walkOffStep(w, 0), delay: 0, hurt: true, yaw: sh.yaw });
+    }
+    return true;
+  }
+
+  // Trage: Er liegt am Boden, bis die Sanitäter da sind, wird aufgeladen und hinausgetragen.
+  carryFrame(match, dt) {
+    const c = this.carried, m = c && this.models.get(c.id);
+    if (!m) return;
+    carryStep(c, this.crowd?.rim ?? [], match.pitch, dt);
+    const k = c.load * c.load * (3 - 2 * c.load), axis = Math.atan2(c.dx, c.dz), to = Math.cos(c.yaw - axis) > 0 ? axis : axis + Math.PI, lift = CARRY.lift * k;
+    this.stretcher ??= this.root.add(group(box(0.5, 0.08, 1.9, 0xc0392b), box(0.32, 0.04, 1.9, 0xd8e0e0, 0, 0.05))) && this.root.children.at(-1);
+    this.stretcher.visible = c.load > 0 && !c.done;
+    this.stretcher.position.set(c.x, lift, c.z);
+    this.stretcher.rotation.y = axis;
+    m.group.visible = !c.done;
+    m.group.position.set(c.x, lift, c.z);
+    m.group.rotation.y = c.yaw + Math.atan2(Math.sin(to - c.yaw), Math.cos(to - c.yaw)) * k;
+    LIE_ANIM.dt = dt;
+    LIE_ANIM.state = 'down';
+    animatePlayer(m, LIE_ANIM);
+    if (k > 0) {
+      const from = snapPose(m);
+      LIE_ANIM.state = 'acro';
+      animatePlayer(m, LIE_ANIM);
+      leg(m.bones, 'L', -0.05, 0.08, 0.3), leg(m.bones, 'R', -0.65, 1.15, 0.2); // das wunde Bein angewinkelt
+      arm(m.bones, 'L', -0.15, 0.2, -0.1), arm(m.bones, 'R', -0.5, 1.2, -0.3);
+      mixPose(m, from, k);
+    }
+    this.blob(m, c.x, c.z);
+    if (c.done) (this.carried = null), (this.crowd.rimMemo.carry = null), (m.group.position.y = 0);
   }
 
   addCue(id, cue) {
@@ -1654,10 +1701,16 @@ export class MatchView {
       m.group.rotation.y = w.out.angle;
       WALK_ANIM.speed = w.out.speed;
       WALK_ANIM.dt = dt;
-      WALK_ANIM.gesture = w.out.gesture;
+      WALK_ANIM.gesture = w.hurt ? null : w.out.gesture;
+      const up = w.hurt ? limpUp(w.w) : 0;
+      if (up) m.group.rotation.y = w.yaw + Math.atan2(Math.sin(w.out.angle - w.yaw), Math.cos(w.out.angle - w.yaw)) * (1 - up);
+      WALK_ANIM.getUp = up ? { from: 'down', k: up } : null;
+      WALK_ANIM.face = w.hurt ? 'pain' : null;
+      m.sore = w.hurt ? 'L' : null;
       animatePlayer(m, WALK_ANIM);
       this.blob(m, w.out.x, w.out.z);
     }
+    this.carryFrame(match, dt);
     // Ausgewechselte: abklatschen und vom Platz trotten.
     this.leaving = this.leaving.filter((l) => {
       const m = this.models.get(l.id);

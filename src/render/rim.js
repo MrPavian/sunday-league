@@ -6,6 +6,7 @@
 // Toren (Medienrichtlinien 2026/27) – Links in der ROADMAP, Punkt 80. Alle übrigen Zahlen, Orte, Tempi und Farben sind Spielwerte.
 import { bandeX } from '../sim/shelter.js';
 import { minute90 } from '../sim/minute.js';
+import { carryGoal, carrySide } from './hurtoff.js';
 
 export const RIM = { on: true };
 
@@ -121,24 +122,25 @@ function kidGoal(spots, i, match, memo) {
   const s = spots[i];
   return s.lane[0] === 'x' ? { x: memo.to, z: s.z } : { x: s.x, z: memo.to };
 }
-function medicGoal(spots, i, match) {
+function medicGoal(spots, i, match, memo) {
+  if (memo.carry && Math.sign(spots[i].x) === memo.carry.side) return carryGoal(memo.carry, spots, i); // Trage
   const p = match.players.find((q) => q.mustLeave && q.state === 'down' && q.knock?.out);
   if (!p) return null;
-  const s = spots[i], hw = match.pitch.halfWidth;
-  if (Math.sign(p.pos.x || 1) !== Math.sign(s.x)) return null; // jede Bank ihre Hälfte
+  const s = spots[i], hw = match.pitch.halfWidth, carry = carrySide(p, p.pos, spots);
+  if ((carry || Math.sign(p.pos.x || 1)) !== Math.sign(s.x)) return null; // jede Bank ihre Hälfte, mit der Trage die, die zu zweit ist
   const near = spots.findIndex((o) => o.rim === 'sani' && Math.sign(o.x) === Math.sign(s.x)) === i ? -1 : 1; // einer links, einer rechts von ihm
   const x = p.pos.x + near * RIM_RUN.gap;
-  return p.pos.z < RIM_RUN.deep - hw ? { x, z: p.pos.z, act: 'hilft', look: p.pos } : { x, z: -hw - 0.9 }; // zu weit weg: bis an die Linie
+  return p.pos.z < RIM_RUN.deep - hw || carry ? { x, z: p.pos.z, act: 'hilft', look: p.pos } : { x, z: -hw - 0.9 }; // zu weit weg: bis an die Linie
 }
 
 // Ein Bild weiter. st: je Person { x, z, facing, run, act }; ändert st, gibt true zurück, solange er unterwegs ist.
-// act: 'reicht' (Ball anreichen), 'hilft' (kniet beim Verletzten), 'spricht' (Mikrofon), 'foto', 'film', 'redet', 'wacht', null.
+// act: 'reicht' (Ball anreichen), 'hilft' (kniet beim Verletzten), 'traegt' (Trage), 'spricht' (Mikrofon), 'foto', 'film', 'redet', 'wacht', null.
 export function stepRim(spots, i, st, match, dt, memo) {
   const s = spots[i];
   if (st.x == null) (st.x = s.x), (st.z = s.z), (st.facing = s.facing);
   let goal = null;
   if (s.rim === 'ballkind') goal = kidGoal(spots, i, match, memo);
-  else if (s.rim === 'sani') goal = medicGoal(spots, i, match);
+  else if (s.rim === 'sani') goal = medicGoal(spots, i, match, memo);
   const to = goal ?? s, dx = to.x - st.x, dz = to.z - st.z, d = Math.hypot(dx, dz);
   const step = (goal ? RIM_RUN[s.rim === 'sani' ? 'sani' : 'kid'] : RIM_RUN.back) * dt;
   st.home = !goal && d < 0.01;
@@ -150,6 +152,7 @@ export function stepRim(spots, i, st, match, dt, memo) {
   const look = goal?.look ?? match.ball.pos;
   st.facing = goal ? Math.atan2(look.x - st.x, look.z - st.z) : s.facing;
   st.there = goal ? (st.there ?? 0) + dt : 0;
+  if (st.act === 'traegt' || goal?.act === 'traegt') st.run = goal?.act === 'traegt' ? 1 : 0; // geht mit der Trage mit
   st.act = goal?.act ?? (goal && s.rim === 'ballkind' ? (st.there < RIM_RUN.hand ? 'reicht' : null) : rest(s, match));
   return !st.home;
 }
