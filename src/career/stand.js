@@ -19,6 +19,7 @@ const sponsorGuest = (c) => {
   return c.sponsors.find((s) => s.guest === c.season * 100 + c.round) ?? c.sponsors.reduce((a, b) => ((b.rel ?? 50) < (a.rel ?? 50) ? b : a));
 };
 const seated = (c) => c.sponsors?.find((s) => s.id === c.desk?.stand?.sponsor);
+const who = (c) => bossOf(seated(c)) || seated(c).name;
 
 // win/lose: was passiert, wenn der Nachmittag gelingt oder nicht.
 export const GUESTS = {
@@ -43,9 +44,9 @@ export const GUESTS = {
     lose: (c) => (youth(c, 0.004), tr('Die Jugendtrainer haben höflich nichts gesagt.', 'The youth coaches politely said nothing.')),
   },
   sponsor: {
-    name: (c) => `${bossOf(sponsorGuest(c))} (${sponsorGuest(c).name})`, note: tr('Sponsor: bleibt lieber dabei, wenn er sich wohlfühlt', 'Sponsor: more likely to stay if made welcome'), if: (c) => !!sponsorGuest(c),
-    win: (c) => (adjustRel(seated(c), MEET.guest.win / 2), tr(`${bossOf(seated(c))} hat den Nachmittag genossen und fragt schon nach dem nächsten Heimspiel.`, `${bossOf(seated(c))} enjoyed the afternoon and is already asking about the next home game.`)),
-    lose: (c) => (adjustRel(seated(c), MEET.guest.loss / 2), tr(`${bossOf(seated(c))} hat öfter aufs Handy geschaut als aufs Feld.`, `${bossOf(seated(c))} looked at the phone more often than at the pitch.`)),
+    name: (c) => ((s) => (bossOf(s) ? `${bossOf(s)} (${s.name})` : s.name))(sponsorGuest(c)), note: tr('Sponsor: bleibt lieber dabei, wenn er sich wohlfühlt', 'Sponsor: more likely to stay if made welcome'), if: (c) => !!sponsorGuest(c),
+    win: (c) => (adjustRel(seated(c), MEET.guest.win / 2), tr(`${who(c)} hat den Nachmittag genossen und fragt schon nach dem nächsten Heimspiel.`, `${who(c)} enjoyed the afternoon and is already asking about the next home game.`)),
+    lose: (c) => (adjustRel(seated(c), MEET.guest.loss / 2), tr(`${who(c)} hat öfter aufs Handy geschaut als aufs Feld.`, `${who(c)} looked at the phone more often than at the pitch.`)),
   },
   fans: {
     name: tr('Niemand: ab in den Fanblock', 'Nobody: join the fans'), note: tr('nah bei den Leuten', 'close to the people'),

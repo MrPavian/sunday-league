@@ -1128,7 +1128,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     | Sturz: Gefoulter liegt im nächsten Bild (Hüfte) | 32–38 m/s | strauchelt und fällt sichtbar, 4–6 m/s | `tackle` |
     | Parade: Ball stoppt oder lenkt ab, bevor eine Hand da ist (38 Paraden, sieben Spiele) | Lücke im Median Rasenplatz 0,55–0,87 m, Großfeld 1,9–2,3 m | gefangen 1–7 cm, abgewehrt 11–22 cm (ein halbes Bild Ballflug) | `save` |
     | Parade: Hechtsprung beginnt erst bei der Berührung (Hüfte) | bis 8–10 m/s, einmal 19 | Absprung 0,13–0,4 s vorher, Wurfparabel, meist 3–6 m/s | `save` |
-    | Parade: Langsamer Ball (unter 5 m/s) oder zweiter Ball direkt danach | – | zwei von 20 auf dem Großfeld noch wie vorher, offen | – |
+    | Parade: Langsamer Ball (unter 5 m/s) oder zweiter Ball direkt danach | – | nachgemessen 2027-01-01: eine von 28 (Großfeld, Rasenplatz) ohne Plan, ein Ball 2,5 m neben ihm – bleibt so | – |
     | Antritt, Kurve: Füße stehen immer unter der Hüfte, nur der Oberkörper neigt sich (Rasenplatz, Großfeld, je 60 s; nötig wären rund 50 cm) | Antritt 5 cm dahinter, Kurve 1 cm auf der falschen Seite | Antritt 26 cm dahinter, Kurve 25 cm außen, Hüfte 5–6 cm tiefer, erste Schritte schneller | `drive` |
     | Bremsen: Füße hinten statt vorn, gebremst wird im Mittel nur 0,16 s | 6–7 cm auf der falschen Seite | 13–15 cm davor, Oberkörper fast aufrecht | `drive` |
     | Taumeln nach einem Rempler: Beine starr, die Figur gleitet mit 4–7 m/s über den Rasen | Standfuß gleitet mit bis zu 10 m/s | läuft weiter, nur der Oberkörper taumelt | `drive` |
@@ -1350,7 +1350,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
           Auflösung spart nicht mehr (6 %), ändert aber das Bild und braucht ein weiteres Ziel, deshalb verworfen.
        3. Ohne Schalter: Die Leinwand hat keinen eigenen Tiefenspeicher mehr (rechnerisch rund 10 MB bei 1080 × 2400), sie wurde nie benutzt.
        [wet-pixels](https://github.com/DeadInternetStudios/wet-pixels) angesehen (2027-01-01): Werkzeug für handgezeichnete 2D-Bilder und Godot, nicht einsetzbar. Nasser Boden, Regenringe,
-       Spiegelung und Schnee haben wir schon. Zwei Ideen daraus, noch nicht gebaut: Regenringe, die die Spiegelung stören; automatische Kontrastprüfung Trikot gegen Boden je Platz, Zeit und Wetter.
+       Spiegelung und Schnee haben wir schon. Zwei Ideen daraus, beide am 2027-01-01 geprüft. Regenringe in der Spiegelung: gebaut und
+       verglichen, praktisch nicht zu sehen (die Spiegelung ist auf Asphalt schwach), wieder entfernt. Kontrast Trikot gegen Boden: 87 Trikotfarben auf neun Plätzen, tags und abends, trocken, bei Regen und
+       Schnee gemessen (Farbabstand CIEDE2000, Werkzeuge `kontrast.mjs`/`.py` im Arbeitsstand). Ähnlich sind nur Grün auf Rasen, Grau auf Asphalt, Weiß auf Schnee, Braun auf Asche. Von 163
+       Vereinstrikots haben zwei auch die Hose in Rasengrün, keines ist ganz weiß; der dunkle Rand trennt die Figuren. Keine Änderung nötig.
     Reihenfolge: a zuerst, dann nach Wirkung je Aufwand. Gehört zusammen mit Punkt 70 (Bewegungen) und 73 (Plätze).
 77. **Kollisionen und Clipping** (M, Nutzerwunsch 2026-12-27) ✅ **2026-12-27**: alle Plätze, Ausbaustufen und Vorfälle vermessen
     (34 Läufe), Knochenpunkte jeder Figur gegen Boden, Bauten, Ball und andere Figuren. Behoben: Füße, Knie und Hände steckten bei
@@ -1480,7 +1483,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     (Quellen oben), der Rest sind Spielwerte. Der nächste Balljunge läuft zum Einwurf, zur Ecke oder zum Abstoß und reicht den Ball an, die
     Sanitäter laufen zu dem, der nicht weiterspielen kann. Kein zusätzlicher Draw Call; auf Handys weniger Leute, und sie ersetzen dort
     ebenso viele Zuschauer: Großfeld 53,9 statt 53,4 Tsd. Dreiecke (Grenze 55). Wer in der Menge geht, bewegt jetzt die Beine.
-    Offen: Trage aufs Feld, Eingreifen bei Platzsturm und Pyrotechnik, Interview nach dem Spiel.
+    **Verletzte vom Platz bringen (2027-01-01):** Bisher sprang ein liegender Verletzter beim Wechsel an die Mittellinie und klatschte ab. Jetzt steht er auf und humpelt von seiner Stelle zur
+    Linie (Fehler behoben, ohne Schalter). Trage: ausgeschaltet, wartet auf den Nutzerentscheid (`src/render/hurtoff.js` `CARRY`, `tests/hurtoff.test.js`). Bei schweren Verletzungen (Muskelfaserriss,
+    Knie, Achillessehne) tragen ihn zwei Sanitäter vom Platz, ab Oberliga. Nur Darstellung: Das Spiel läuft nach der Unterbrechung weiter, auch wenn sie noch unterwegs sind. Tempi sind Spielwerte.
+    Nicht gebaut: Interview nach dem Spiel (nach knapp fünf Sekunden liegt das Kreisblatt über dem Bild, die Kamera steht beim Ball); Eingreifen bei Platzsturm und Pyrotechnik
+    (beides gibt es nur als Text, nicht in 3D).
 81. **Echte Ligagrößen und Ligavereine im Bundespokal** (L, Nutzerwunsch 2026-12-28) ✅ **2026-12-28**, Regeln, Vereine und Quellen in
     `src/career/realleagues.js`:
     a. **Vereine:** Freizeitliga 10, Kreisklasse C bis Verbandsliga 16, Oberliga und Regionalliga 18, 3. Liga 20, 2. und 1. Liga 18
@@ -1559,7 +1566,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     - Gemessen (9 Karrieren × 2 Jahre, Liga 1, 3 und 5, gewürfelte Ergebnisse, gegen „aus“): alles liegen lassen kostet Stimmung
       (0,25 → 0,05), Trainerlaune (−18) und Jugendentwicklung (−12 %). Großzügig: −20 bis −44 Trainer-Wochenlöhne im Jahr, Jugend +20 %,
       Mannschaft +10 %. Sparsam: +10 bis +27 Wochenlöhne, Stimmung −0,3, Mannschaft −8 %. Alle Beträge und Wirkungen sind Spielwerte.
-    - Offen: Sponsoren als Gäste auf der Tribüne (heute lädt man sie in der Kasse ein, Punkt 83).
+    - **Sponsor als Gast auf der Tribüne (2027-01-01), ausgeschaltet, wartet auf den Nutzerentscheid** (`stand.js`, Schalter `DESK.sponsor`): Neben dem Präsidenten kann auch ein Firmenchef sitzen –
+      wer diese Woche in der Kasse eingeladen wurde, sonst der unzufriedenste. Gelingt der Nachmittag, steigt die Beziehung um 4, sonst sinkt sie um 1 (halb so viel wie bei einer Einladung, Spielwerte).
     - **Echte Preise** (Nutzerwunsch 2026-12-30: „ein Aufsitzmäher kostet mehr als 30 Euro“): Vorher hingen alle Beträge am Trainerlohn der
       Liga (Mäher in Liga 1 für 30 €, Kuchen für die Nachbarin in der 1. Liga 13.000 €). Jetzt steht jeder Betrag mit Quelle, Herleitung oder
       als Spielwert in `career/deskprices.js`. Käufe halten (Mäher vier, Boiler drei, Trikots vier Saisons), dazu ein gebrauchter Mäher;
@@ -1725,7 +1733,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 **Wettbewerbe und Regeln**
 - Europapokal (11.17 Punkt 13): ~~Startplatz für den Pokalsieger~~ ✅ 2026-12-28 (dazu Titelverteidiger; `europadata.js` `CUP_QUAL`, `TITLE_QUAL`).
   ~~Qualifikationsrunden~~ ✅ 2026-12-28 (echte Ligagröße: Platz 6 spielt im August Hin- und Rückspiel um die Ligaphase des dritten Wettbewerbs;
-  `europa.js` `startQuali`). Offen: Klubkoeffizient für die Töpfe, Stadien und Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren,
+  `europa.js` `startQuali`). Klubkoeffizient für die Töpfe: wird nicht gebaut (2027-01-01) – in der Ligaphase trifft jeder zwei Gegner aus jedem Topf, der eigene Topf ändert fast nichts. Offen: Stadien und Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren,
   Feinheiten der Prämienverteilung.
 - Nationalteams (11.17 Punkt 14): ~~Stimmung, ausländische Schiedsrichter~~ ✅ 2026-12-31 (Nominierung und Titel heben die Stimmung, `PRIDE`; `neutralReferee`); Qualifikation anderer Verbände über zwei Saisons;
   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
@@ -1743,7 +1751,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 - Eckentore noch über dem echten Wert (2,6–4,6 %), vor allem Abpraller und Nachschüsse; Kopfballtore auf 7er-Feld und Großfeld
   selten (11.6, 11.9). → gehört zu 11.18 Punkt 6.
 - Vorfälle (11.1): beim Gewitter rutscht einer aus, der Schiri ist zuerst unterm Vordach; die Polizei redet mit dem Trainer.
-- Kleinigkeiten: Hand greift beim Dehnen nicht sichtbar an den Fuß; Glatze/Bauch mit dem Alter (keine Quelle).
+- Kleinigkeiten: Glatze/Bauch mit dem Alter (keine Quelle).
 - Frauenteam (11.9): 3D-Spiele mit eigenen Spielerinnen-Modellen.
 - Vereinsheim („Heute“) als 3D-Raum, Prosten als gemeinsame Geste, Wimpel nach Pokalerfolgen (11.12).
 - Retro-Trikots (11.16): Vorlagen aus Frankreich und Spanien (Quellen ohne Musterbeschreibung).
