@@ -1,0 +1,11 @@
+// Bildzeit vorher/nachher im selben Bild: node gfxzeit.mjs <Server> <Varianten.json> <venue:zeit:wetter,…> <Stufe,…>. Software-Grafik, nur als Verhältnis brauchbar; A/B abwechselnd
+import { createRequire } from 'node:module'; import { readFileSync } from 'node:fs'; const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
+const [base, vf, list, qs] = process.argv.slice(2), V = JSON.parse(readFileSync(vf, 'utf8')); const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+for (const q of qs.split(',')) for (const spec of list.split(',')) { const [v, z, w] = spec.split(':'), pages = {};
+  for (const [name, rep] of Object.entries(V)) { const p = (pages[name] = await b.newPage({ viewport: { width: 1280, height: 720 } })); p.on('pageerror', (e) => console.log(name, e.message));
+    for (const file of new Set(rep.map((r) => r[0]))) await p.route(new RegExp(`${file.replace('.', '\\.')}(\\?|$)`), async (r) => { const res = await r.fetch(); let x = await res.text(); for (const [f, a, n] of rep) if (f === file) x = x.split(a).join(n); await r.fulfill({ response: res, body: x }); });
+    await p.goto(`${base}/?venue=${v}&notitle&debug&seed=4&zeit=${z}&wetter=${w}&quality=${q}`); await p.waitForFunction(() => globalThis.__sl?.match, null, { timeout: 90000 }); await p.waitForTimeout(700); await p.evaluate(() => { window.requestAnimationFrame = () => 0; }); }
+  await new Promise((r) => setTimeout(r, 400)); const T = {};
+  for (let k = 0; k < (+process.env.R || 5); k++) for (const [name, p] of Object.entries(pages)) (T[name] ??= []).push(...(await p.evaluate(() => { const S = __sl, P = S.pixel, gl = S.renderer.getContext(), px = new Uint8Array(4), out = []; for (let i = 0; i < 9; i++) { const t = performance.now(); P.render(S.scene, S.rig.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i) out.push(performance.now() - t); } return out; })));
+  const med = (a) => a.sort((x, y) => x - y)[a.length >> 1]; const names = Object.keys(T), m0 = med(T[names[0]]); console.log(q.padEnd(15), spec.padEnd(24), names.map((n) => `${n} ${med(T[n]).toFixed(1)} ms (${((med(T[n]) / m0 - 1) * 100).toFixed(0)} %)`).join('  ')); for (const p of Object.values(pages)) await p.close(); }
+await b.close();
