@@ -132,6 +132,18 @@ export function setCameraWork(on) {
     // egal
   }
 }
+// Interviews nach dem Spiel und die Runde am Moderatorentisch (render/interview.js, render/tvtable.js).
+const TALK_KEY = 'sunday-league:interviews';
+let talks = stored(TALK_KEY) !== '0';
+export const interviews = () => talks;
+export function setInterviews(on) {
+  talks = on;
+  try {
+    localStorage.setItem(TALK_KEY, on ? '1' : '0');
+  } catch {
+    // egal
+  }
+}
 // Abstand der Spielkamera: nah, normal, weit (render/quality.js CAMERA_RANGE). Vorgabe normal; mit WIDE.on auf großen Bildschirmen weit.
 const RANGE_KEY = 'sunday-league:camerarange';
 export const WIDE = { on: true, side: 600 }; // side: kurze Seite des Fensters in CSS-Pixeln, ab der ein Bildschirm groß ist (Tablet, Rechner)

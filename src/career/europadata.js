@@ -31,7 +31,7 @@ export const TITLE_QUAL = { eu1: 'eu1', eu2: 'eu1', eu3: 'eu2' };
 // Halbfinale und Finale, winner = Zuschlag für den Sieger.
 // round/missed = Qualifikation: feste Zahlung je gespielter Runde und Zuschlag beim Ausscheiden in den Play-offs zur Ligaphase (Rundschreiben
 // Nr. 48/2026 vom 13.07.2026, Abschnitt Qualifikation, https://www.ksi.is/api/download/media/e1wixrnh/20260713_circular_2026_48_en-1.pdf).
-// Nicht nachgebildet: die „value pillar“ (Marktanteile und Zehnjahreswertung – im Spiel gibt es keine Koeffizienten) und die
+// Nicht nachgebildet: die „value pillar“ (Marktanteile und Zehnjahreswertung – im Spiel gibt es keine Zehnjahreswertung) und die
 // Umverteilung nicht ausgezahlter Remis-Prämien auf die Platzierungsprämie.
 export const EURO_PRIZES = {
   eu1: { start: 18620000, win: 2100000, draw: 700000, share: 275000, top8: 2000000, top16: 1000000, po: 1000000, r16: 11000000, qf: 12500000, sf: 15000000, f: 18500000, winner: 6500000 },

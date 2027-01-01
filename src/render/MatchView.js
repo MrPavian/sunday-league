@@ -34,6 +34,9 @@ import { arm, leg, mixPose, snapPose } from './player/poses.js';
 import { mergeStatic } from './merge.js';
 import { silencePose } from './silence.js';
 import { createHands } from './handshake.js';
+import { createInterview, INTERVIEW } from './interview.js';
+import { createTable, tableToday } from './tvtable.js';
+import { disposeTable, tvTable } from './tvset.js';
 import { createQuiet } from './quiet.js';
 import { createTalk } from './talk.js';
 import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
@@ -204,6 +207,7 @@ export class MatchView {
     this.talk = createTalk(); // Gesten im laufenden Spiel
     this.quiet = createQuiet();
     this.hands = createHands(); // Handschlag nach dem Abpfiff // zwischen den Szenen
+    this.interview = null; // Gespräch vor oder nach dem Spiel (interview.js, tvtable.js): { talk, models, table, phase }
     this.shotState = {}; // letzter Schuss (für die Reaktion danach)
     this.leaving = []; // Ausgewechselte auf dem Weg vom Platz (nur Darstellung)
     // Fouls, Pfiff, Karten (reactions.js): Szenen der Beteiligten, Gesten der anderen, Ausgeschlossene auf dem Weg vom Platz.
@@ -419,6 +423,56 @@ export class MatchView {
       ASSIST_ANIM.gesture = up ? 'fahne' : null;
       animatePlayer(model, ASSIST_ANIM);
       this.blob(model, st.x, st.z);
+    });
+  }
+
+  // Interview an der Seitenlinie oder Runde am Moderatorentisch: Die Leute vom Medium sind Figuren wie der vierte Offizielle. null = aus oder keiner
+  // kann reden. level – Liga (1 … 12), cup – Bundespokal, facts – besonderes Spiel (career/preview.js), before – vor dem Anpfiff statt danach.
+  startInterview(match, team, { level = 1, cup = false, facts = null, before = false } = {}) {
+    if (!INTERVIEW.on) return null;
+    const all = [...this.models.values(), this.referee, this.tiger, this.fourth?.model, ...this.assistants.map((a) => a.model), ...(this.coaches ?? []).map((c) => c.model)];
+    const others = [...all.filter((m) => m?.group.visible).map((m) => m.group.position), ...this.staff.filter((o) => o.visible).map((o) => o.position), ...(match.visitors ?? []).map((v) => v.pos), ...(this.crowd?.rim ?? [])];
+    const bench = [...this.staff.filter((o) => o.visible).map((o) => o.position), ...(this.crowd?.slots ?? []).filter((s) => Math.abs(s.z + match.pitch.halfWidth) < 3), ...(varOn(match) ? [screenSpot(match.pitch)] : []), ...all.filter((m) => m?.group.visible).map((m) => m.group.position)];
+    const round = tableToday(match, level, facts) ? createTable(match, { team, others: bench, level, cup, facts: before ? facts : null }) : null;
+    const talk = round ?? (before ? null : createInterview(match, { team, others, level, cup }));
+    if (!talk) return null;
+    const models = talk.people.map((o) => {
+      const model = createPlayerModel({ ...o.look, ...(o.gesture === 'mikro' ? { mic: o.color } : {}) }, o.kit, { edge: 'neutral' });
+      model.mesh.castShadow = false;
+      this.root.add(model.group);
+      return model;
+    });
+    const table = talk.table ? tvTable(talk.table) : null;
+    if (table) this.root.add(table);
+    this.interview = { talk, models, table, phase: before ? null : 'ended' };
+    return talk;
+  }
+
+  // Runde vor dem Spiel zu Ende: Tisch und Leute räumen den Platz.
+  endInterview() {
+    const v = this.interview;
+    if (!v) return;
+    this.interview = null;
+    for (const o of [...v.models.map((m) => m.group), ...(v.table ? [v.table] : [])]) this.root.remove(o), o.traverse((c) => c.geometry?.dispose());
+    for (const m of v.models) disposeKit(m);
+    if (v.table) disposeTable(v.table);
+  }
+
+  interviewFrame(match, dt) {
+    const v = this.interview;
+    if (!v) return;
+    const on = !v.phase || match.phase === v.phase; // nicht in den besten Szenen
+    if (v.table) v.table.visible = on;
+    if (on) v.talk.stage(dt);
+    v.talk.people.forEach((o, i) => {
+      const model = v.models[i];
+      model.group.visible = on;
+      if (!on) return;
+      model.group.position.set(o.x, 0, o.z);
+      model.group.rotation.y = o.yaw;
+      model.mic = o.mic;
+      animatePlayer(model, { speed: 0, dt, state: 'normal', gesture: o.gesture });
+      this.blob(model, o.x, o.z);
     });
   }
 
@@ -1040,7 +1094,8 @@ export class MatchView {
     for (const m of this.models.values()) disposeKit(m);
     if (this.referee) disposeKit(this.referee);
     if (this.tiger) disposeKit(this.tiger);
-    for (const c of [...(this.coaches ?? []), ...this.assistants, ...(this.fourth ? [this.fourth] : [])]) disposeKit(c.model);
+    for (const c of [...(this.coaches ?? []), ...this.assistants, ...(this.fourth ? [this.fourth] : []), ...(this.interview?.models ?? []).map((model) => ({ model }))]) disposeKit(c.model);
+    if (this.interview?.table) disposeTable(this.interview.table);
     this.fourth?.map.dispose();
     this.fourth?.board.material.dispose();
     this.mastShadeMesh?.material.alphaMap?.dispose();
@@ -1100,7 +1155,7 @@ export class MatchView {
     };
     mat.customProgramCacheKey = () => 'blob';
     const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    const n = (this.models.size + 8) * (MASTS.on ? 5 : 1); // + Ball, Schiri, Tim, zwei Trainer, zwei Assistenten, vierter Offizieller; dazu je vier Mastschatten
+    const n = (this.models.size + 11) * (MASTS.on ? 5 : 1); // + Ball, Schiri, Tim, zwei Trainer, zwei Assistenten, vierter Offizieller, drei am Moderatorentisch; dazu je vier Mastschatten
     this.blobs = new THREE.InstancedMesh(geo, mat, n);
     this.blobs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3);
     this.blobs.frustumCulled = false;
@@ -1414,19 +1469,20 @@ export class MatchView {
       const cu = fo.on ? null : this.cueOf(p, px, pz, angle);
       const still = this.silence ? silencePose(match, p) : null; // Schweigeminute: am Mittelkreis
       const hand = MOTION.quiet && match.phase === 'ended' ? this.hands.of(match, p.id, px, pz, angle) : null; // Abpfiff: geht zum Gegner und gibt ihm die Hand
+      const tv = match.phase === 'ended' ? this.interview?.talk.of(p.id) : null; // steht beim Reporter
       const pre = this.prelude?.of(p.id, px, pz, angle, dt); // vor dem Anpfiff: Mannschaftskreis, Seitenwahl, Weg an den Platz
       let ovSpeed = -1;
       if (still) {
         m.group.position.set(still.x, 0, still.z);
         m.group.rotation.y = still.yaw;
         ovSpeed = 0;
-      } else if (fo.on || cu.w || hand || pre) {
-        const src = fo.on ? fo : cu.w ? cu : hand ?? pre;
+      } else if (fo.on || cu.w || tv || hand || pre) {
+        const src = tv ?? (fo.on ? fo : cu.w ? cu : hand ?? pre);
         const sh = this.shown.get(p.id);
         m.group.position.x = src.x;
         m.group.position.z = src.z;
         m.group.rotation.y = src.yaw;
-        ovSpeed = cu && cu.speed >= 0 ? cu.speed : sh && dt > 0 ? Math.min(7, Math.hypot(src.x - sh.x, src.z - sh.z) / dt) : 0;
+        ovSpeed = tv ? 0 : cu && cu.speed >= 0 ? cu.speed : sh && dt > 0 ? Math.min(7, Math.hypot(src.x - sh.x, src.z - sh.z) / dt) : 0;
       }
       if (m.flame) m.flame.scale.y = 0.4 + Math.sin(this.time * 12 + p.pos.x) * 0.04; // flackert
       // Hechtsprung des Torwarts und Rutschen am Boden machen dreckig; Laufen ein wenig.
@@ -1656,6 +1712,7 @@ export class MatchView {
         else if (g === 'sad') o.sad = true;
         else o.gesture = g;
       }
+      if (tv) (o.gesture = tv.gesture), (o.face = tv.face), (o.celebrate = null), (o.sad = false);
       if (o.fumble > 0) o.gesture = null; // erst die Hände zurück, dann erst die Faust
       if (m.strike) (o.kick = m.strike.kick), (o.kickPrep = m.strike.prep), (o.kickAnim = m.strike.out ? (0.3 - m.strike.after) * 0.53 : 0);
       // Schuss und Pass: Schussbein nach der Ballseite (beim Ausholen festgelegt), danach klingt die
@@ -1691,6 +1748,7 @@ export class MatchView {
     this.coachesFrame(match, dt);
     this.assistantsFrame(match, dt);
     this.fourthFrame(match, dt);
+    this.interviewFrame(match, dt);
     this.staffFrame(match, dt);
     // Ausgeschlossene: Kopf schütteln, dann langsam zur Seitenlinie (reactions.js walkOffStep).
     for (const w of this.walkers) {

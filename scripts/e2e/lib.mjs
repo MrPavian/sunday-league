@@ -100,6 +100,14 @@ export async function playCareerMatch(p) {
   await p.waitForTimeout(1000);
 }
 
+// Interview nach dem Abpfiff (render/interview.js) überspringen, falls gerade eins läuft: gleich zum Kreisblatt.
+export const talkOrPaper = () => document.body.classList.contains('talking') || !document.getElementById('end').hidden;
+export async function skipTalk(p) {
+  if (!(await p.evaluate(() => document.body.classList.contains('talking')))) return;
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(300);
+}
+
 // Kabine verlassen: Das Blatt ignoriert Tipps direkt nach dem Öffnen (Schutz vor Durchtippen) –
 // daher kurz warten und wiederholen, bis es zu ist.
 export async function leaveHalftime(p) {

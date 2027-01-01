@@ -64,6 +64,7 @@ export const REKLAMIEREN = [-0.35, 1.25, -0.2];
 export const VORTEIL = [-1.5, 0.25, -0.08];
 export const TROESTEN = [-0.95, -0.625, -1.21]; // über den ganzen Schritt höchstens 1 cm neben der Schulter
 export const KARTE = [-3.05, 0.12, -0.05];
+export const MIC_SELF = [-0.8, -0.95, -0.95], MIC_GUEST = [-1.45, 0.05, -0.05]; // Reporter: Mikrofon am eigenen Mund, beim Gast (Gitter-Suche)
 export const BUCH_L = [-0.5, -0.5, -1.2];
 export const BUCH_R = [-0.93, -0.96, -0.52]; // Hand auf der Seite des Buchs (Gitter-Suche, 0,1 cm)
 export const DEHNEN = { thigh: 0.7, knee: 2.5, foot: 0.2, arm: [0.7, -0.36, -0.51] }; // Hand am Fußgelenk (Gitter-Suche, 0,1 cm)

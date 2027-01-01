@@ -23,9 +23,8 @@ const trust = (c, d) => {
 // Fans (ROADMAP 11.18 Punkt 11, 2026-11-15): Mitglieder im Förderverein, je 1 € pro Woche (clublife.js). Spielwerte ±1 … 3.
 const fans = (c, d) => (clubLife(c).supporters = Math.max(0, clubLife(c).supporters + d));
 const squad = (c) => humanClub(c).squad.filter((i) => !isCoach(c, i));
-// Ergebnisse der letzten eigenen Ligaspiele, jüngstes zuerst: 1 Sieg, 0 Remis, −1 Niederlage.
-export function recentResults(c, n = 5) {
-  const me = humanClub(c).id;
+// Ergebnisse der letzten eigenen Ligaspiele (oder eines anderen Vereins), jüngstes zuerst: 1 Sieg, 0 Remis, −1 Niederlage.
+export function recentResults(c, n = 5, me = humanClub(c).id) {
   const out = [];
   for (let r = (c.round ?? 0) - 1; r >= 0 && out.length < n; r--) {
     const f = (c.fixtures[r] ?? []).find((x) => x.result && (x.home === me || x.away === me));

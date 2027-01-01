@@ -23,6 +23,7 @@ export function installAndroidBack(ctx) {
     if (planPanel.isOpen) return planPanel.close();
     if (halfPanel.isOpen) return; // Halbzeit: erst entscheiden
     if (ctx.regie?.state === 'replay') return ctx.regie.skip(true); // Tor-Wiederholung oder beste Szenen beenden
+    if (document.body.classList.contains('talking')) return pressEscape(); // Interview: weiter zum Kreisblatt
     if (!document.getElementById('hire')?.hidden) return hireScreen.cancel();
     if (!document.getElementById('creator')?.hidden) {
       creator.hide();

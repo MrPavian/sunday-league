@@ -11,7 +11,8 @@ export function clipText(s) {
 }
 
 // Einblendungen der Regie (sim/highlights.js): Schild „Wiederholung“ während der Zeitlupe (Tippen, Klick oder Taste überspringt sie),
-// nach dem Abpfiff dasselbe Schild für die besten Szenen (Tippen: nächste Szene; Knopf oder Esc: zurück zum Kreisblatt),
+// nach dem Abpfiff dasselbe Schild für die besten Szenen (Tippen: nächste Szene; Knopf oder Esc: zurück zur Zeitung) und für das
+// Interview (render/interview.js: wer spricht, was er sagt; Tippen: nächster Satz),
 // und die Tafel „Weiter zur nächsten Szene“, solange das Spiel ungesehen vorausrechnet. Spielstand und Uhr stehen darüber auf der
 // Anzeigetafel des HUD – deshalb liegt die Tafel im Dokument vor dem HUD. onSkip(all): diese Szene oder alle überspringen.
 export class SceneOverlay {
@@ -21,7 +22,7 @@ export class SceneOverlay {
     hudRoot.before(this.ahead);
     this.text = this.ahead.querySelector('p');
     this.replay = Object.assign(document.createElement('div'), { id: 'replay', hidden: true });
-    this.replay.innerHTML = `<div class="replay-card"><div role="status"><b></b><span hidden></span><small></small></div><button type="button" hidden>${tr('Zum Kreisblatt', 'Back to the Gazette')}</button></div>`;
+    this.replay.innerHTML = `<div class="replay-card"><div role="status"><b></b><span hidden></span><small></small></div><button type="button" hidden></button></div>`;
     document.body.appendChild(this.replay);
     [this.title, this.caption, this.hint, this.all] = ['b', 'span', 'small', 'button'].map((x) => this.replay.querySelector(x));
     this.label(null);
@@ -39,19 +40,21 @@ export class SceneOverlay {
     );
   }
 
-  // clip: { i, n, scene } – eine der besten Szenen; null – Tor-Wiederholung im Spiel.
-  label(clip) {
-    this.clip = clip;
-    this.caption.hidden = this.all.hidden = !clip;
-    this.caption.textContent = clip ? clipText(clip.scene) : '';
-    this.title.textContent = clip ? tr(`Beste Szenen ${clip.i}/${clip.n}`, `Best scenes ${clip.i}/${clip.n}`) : tr('Wiederholung', 'Replay');
+  // clip: { i, n, scene } – eine der besten Szenen; talk: { who, text, all: Knopf } – Interview; beides null – Tor-Wiederholung im Spiel.
+  label(clip, talk = null) {
+    (this.clip = clip), (this.said = talk?.text);
+    this.caption.hidden = this.all.hidden = !clip && !talk;
+    this.caption.textContent = talk ? talk.text : clip ? clipText(clip.scene) : '';
+    this.title.textContent = talk ? talk.who : clip ? tr(`Beste Szenen ${clip.i}/${clip.n}`, `Best scenes ${clip.i}/${clip.n}`) : tr('Wiederholung', 'Replay');
+    this.all.textContent = talk?.all ?? tr('Zur Zeitung', 'Back to the paper');
     const last = clip && clip.i === clip.n;
-    this.hint.innerHTML = clip && !last ? `${tr('Tippen: nächste Szene', 'Tap: next scene')}${kbdNote(tr(' (oder Taste)', ' (or press a key)'))}` : `${tr('Tippen zum Überspringen', 'Tap to skip')}${kbdNote(tr(' (oder Taste)', ' (or press a key)'))}`;
+    this.hint.innerHTML = talk || (clip && !last) ? `${talk ? tr('Tippen: weiter', 'Tap: continue') : tr('Tippen: nächste Szene', 'Tap: next scene')}${kbdNote(tr(' (oder Taste)', ' (or press a key)'))}` : `${tr('Tippen zum Überspringen', 'Tap to skip')}${kbdNote(tr(' (oder Taste)', ' (or press a key)'))}`;
   }
 
-  update({ replay = false, clip = null, ahead = false, line = '' } = {}) {
-    if (clip !== this.clip) this.label(clip);
-    if (this.replay.hidden === replay) this.replay.hidden = !replay;
+  update({ replay = false, clip = null, talk = null, ahead = false, line = '' } = {}) {
+    if (clip !== this.clip || talk?.text !== this.said) this.label(clip, talk);
+    const card = replay || !!talk;
+    if (this.replay.hidden === card) this.replay.hidden = !card;
     if (this.ahead.hidden === ahead) this.ahead.hidden = !ahead;
     if (ahead && this.text.textContent !== line) this.text.textContent = line;
   }

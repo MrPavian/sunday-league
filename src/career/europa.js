@@ -35,12 +35,12 @@ import { heatedHome } from './platz.js';
 import { applyWeather } from './weather.js';
 import { CUP_QUAL, EURO_COUNTRY, EURO_KINDS, EURO_NAMES, EURO_POOL, EURO_PRIZES, EURO_QUAL, EURO_QUAL_REAL, EURO_STRENGTH, EURO_STRENGTH_OLD, EURO_TIERS, TITLE_QUAL } from './europadata.js';
 import { isReal } from './realleagues.js';
+import { COEF, coefOf, drawByCoef, keepPoints, SMALL, smallPots } from './eurocoef.js';
 
 export { EURO_KINDS, EURO_NAMES, EURO_PRIZES, EURO_QUAL, EURO_QUAL_REAL };
 export const EURO_LEVEL = 12; // nur aus der 1. Liga
 const N = 36;
 const POT = 9;
-const MAX_LAND = 4; // Vereine eines Landes je Topf, mehr lassen sich nicht auslosen (hergeleitet, evenPots)
 const MATCHDAYS = 8;
 const KICKOFF = tr('21:00 Uhr', '9pm');
 const DAY_NAME = { tue: tr('Dienstag', 'Tuesday'), wed: tr('Mittwoch', 'Wednesday'), thu: tr('Donnerstag', 'Thursday') };
@@ -61,7 +61,15 @@ const PLAN = [
 // (https://www.uefa.com/uefaconferenceleague/news/02a6-20e5e911587f-cc10425958b3-1000--conference-league-qualifying-fixtures-results-dates-how-it-works/).
 const QUALI = [{ stage: 'q', leg: 0, week: 1, day: 'thu' }, { stage: 'q', leg: 1, week: 2, day: 'thu' }];
 const REAL_WEEKS = [4, 9, 10, 12, 15, 16, 18, 19, 21, 22, 24, 25, 28, 29, 31, 32, 33];
+// Dritter Wettbewerb mit Klubkoeffizient (eurocoef.js): sechs Spieltage, donnerstags 15.10., 22.10., 5.11., 26.11., 10.12. und 17.12.2026. Damit
+// der letzte vor der Winterpause liegt, folgen die letzten drei im Spiel Woche auf Woche (https://www.uefa.com/uefaconferenceleague/news/02a8-2174cb200f25-b94693ddff4e-1000--2026-27-conference-league-all-the-league-phase-fixtures/).
+const SMALL_WEEKS = [9, 10, 12, 14, 15, 16];
 export function euroSlots(n, kind) {
+  const all = allSlots(n, kind);
+  if (!smallPots(kind)) return all;
+  return all.filter((s) => s.stage !== 'lp' || s.md < SMALL.days).map((s) => (n !== 34 ? s : s.stage === 'lp' ? { ...s, week: SMALL_WEEKS[s.md], day: 'thu' } : { ...s, day: 'thu' }));
+}
+function allSlots(n, kind) {
   if (n === 34) return [...(kind === 'eu3' ? QUALI : []), ...PLAN.map((p, i) => ({ ...p, week: REAL_WEEKS[i], day: 'tue' }))];
   const winter = Math.floor(n / 2);
   const days = [];
@@ -219,18 +227,19 @@ function tryDraw(field, potOf, rng) {
 }
 
 // Töpfe nach Stärke. Fünf der neun Vereine eines Topfs aus demselben Land lassen sich nicht auslosen (jeder braucht aus dem eigenen Topf
-// zwei fremde Gegner): Dann tauscht der schwächste von ihnen mit dem stärksten passenden Verein des nächsten Topfs, im letzten Topf umgekehrt.
-export function evenPots(order, countryOf) {
+// zwei fremde Gegner; bei Töpfen zu sechst sind es vier): Dann tauscht der schwächste von ihnen mit dem stärksten passenden Verein des nächsten Topfs, im letzten Topf umgekehrt.
+export function evenPots(order, countryOf, size = POT) {
   const ids = [...order];
-  const inPot = (p, land) => ids.slice(p * POT, (p + 1) * POT).filter((id) => countryOf[id] === land).length;
-  const pots = ids.length / POT;
+  const most = Math.floor(size / 2);
+  const inPot = (p, land) => ids.slice(p * size, (p + 1) * size).filter((id) => countryOf[id] === land).length;
+  const pots = ids.length / size;
   for (let p = 0; p < pots; p++) {
-    for (const land of new Set(ids.slice(p * POT, (p + 1) * POT).map((id) => countryOf[id]))) {
-      while (inPot(p, land) > MAX_LAND) {
+    for (const land of new Set(ids.slice(p * size, (p + 1) * size).map((id) => countryOf[id]))) {
+      while (inPot(p, land) > most) {
         const down = p < pots - 1;
         const q = down ? p + 1 : p - 1;
-        const from = Array.from({ length: POT }, (_, i) => p * POT + (down ? POT - 1 - i : i)).find((i) => countryOf[ids[i]] === land);
-        const to = Array.from({ length: POT }, (_, i) => q * POT + (down ? i : POT - 1 - i)).find((i) => countryOf[ids[i]] !== land && inPot(p, countryOf[ids[i]]) < MAX_LAND);
+        const from = Array.from({ length: size }, (_, i) => p * size + (down ? size - 1 - i : i)).find((i) => countryOf[ids[i]] === land);
+        const to = Array.from({ length: size }, (_, i) => q * size + (down ? i : size - 1 - i)).find((i) => countryOf[ids[i]] !== land && inPot(p, countryOf[ids[i]]) < most);
         if (to == null) break;
         [ids[from], ids[to]] = [ids[to], ids[from]];
       }
@@ -251,11 +260,16 @@ export function startEuro(c) {
   const me = humanClub(c).id;
   const cup = { kind, euro: true, season: c.season, year: yearOf(c), field, guests: [], levels: {}, slots: euroSlots(c.fixtures.length, kind), cursor: 0, ties: [], lp: null, ko: {}, out: false, winner: null, log: [], done: false, earned: 0 };
   cup.levels[me] = EURO_LEVEL;
-  // Lostöpfe nach Stärke (in echt nach dem Klubkoeffizienten; den gibt es im Spiel nicht).
-  const order = [...field].sort((a, b) => strOf(c, cup, b.id) - strOf(c, cup, a.id)).map((f) => f.id);
-  const seeded = evenPots(order, Object.fromEntries(field.map((f) => [f.id, f.country])));
-  for (const f of field) f.pot = Math.floor(seeded.indexOf(f.id) / POT);
-  const days = drawLeaguePhase(field, field.map((f) => f.pot), rng);
+  // Lostöpfe nach dem Klubkoeffizienten (eurocoef.js), bei Gleichstand und ohne ihn nach Stärke. Der Titelverteidiger des obersten Wettbewerbs steht vorn.
+  const size = smallPots(kind) ? SMALL.pot : POT;
+  if (COEF.on) for (const f of field) f.coef = coefOf(c, f, (club) => squadStrength(c, club));
+  const last = COEF.on && kind === 'eu1' ? (c.euroHistory ?? []).find((h) => h.season === c.season - 1 && h.kind === 'eu1') : null;
+  const holder = last && field.find((f) => (f.human ? last.reached === 'win' : f.name === last.winner));
+  const order = [...field].sort((a, b) => (b === holder) - (a === holder) || (b.coef ?? 0) - (a.coef ?? 0) || strOf(c, cup, b.id) - strOf(c, cup, a.id)).map((f) => f.id);
+  const seeded = evenPots(order, Object.fromEntries(field.map((f) => [f.id, f.country])), size);
+  for (const f of field) f.pot = Math.floor(seeded.indexOf(f.id) / size);
+  const pots = field.map((f) => f.pot);
+  const days = COEF.on ? drawByCoef(field, pots, rng, kind, () => drawLeaguePhase(field.map((f) => ({ ...f, country: f.id })), pots, rng)) : drawLeaguePhase(field, pots, rng);
   cup.lp = { days };
   c.pokale ??= {};
   c.pokale[kind] = cup;
@@ -263,6 +277,7 @@ export function startEuro(c) {
   else enterLeague(c, cup, rng);
   return cup;
 }
+const coefNote = (f, word) => (f.coef == null ? '' : ` (${word} ${coefText(f.coef)})`);
 function enterLeague(c, cup, rng) {
   const me = humanClub(c).id;
   cup.lp.days.forEach((pairs, md) => {
@@ -270,7 +285,7 @@ function enterLeague(c, cup, rng) {
     if (g) addHumanTie(c, cup, { stage: 'lp', md, home: g.home, away: g.away }, rng);
   });
   prize(c, cup, 'start', tr('Startgeld', 'Starting fee'));
-  cup.log.push(tr(`${EURO_NAMES[cup.kind]} ${cup.year}: Ligaphase mit 36 Vereinen, ihr steht in Topf ${cup.field[0].pot + 1}.`, `${EURO_NAMES[cup.kind]} ${cup.year}: league phase with 36 clubs, you are in pot ${cup.field[0].pot + 1}.`));
+  cup.log.push(tr(`${EURO_NAMES[cup.kind]} ${cup.year}: Ligaphase mit 36 Vereinen, ihr steht in Topf ${cup.field[0].pot + 1}${coefNote(cup.field[0], 'Klubkoeffizient')}.`, `${EURO_NAMES[cup.kind]} ${cup.year}: league phase with 36 clubs, you are in pot ${cup.field[0].pot + 1}${coefNote(cup.field[0], 'club coefficient')}.`));
 }
 
 // --- Qualifikation (dritter Wettbewerb, echte Ligagröße) ---------------------------------------------------------
@@ -297,7 +312,7 @@ function qualiEnd(c, cup, rng) {
   }
   prize(c, cup, 'missed', tr('Ausgleich für das Aus in der Qualifikation', 'Payment for going out in qualifying'));
   const swap = (id) => (id === me ? cup.quali.id : id);
-  cup.field[0] = { ...cup.quali, pot: cup.field[0].pot };
+  cup.field[0] = { ...cup.quali, pot: cup.field[0].pot, ...(cup.field[0].coef != null ? { coef: coefOf(c, cup.quali) } : {}) };
   for (const g of cup.lp.days.flat()) [g.home, g.away] = [swap(g.home), swap(g.away)];
   cup.out = true;
   cup.reached = 'q';
@@ -466,7 +481,7 @@ export function playSlot(c, cup, si) {
       logTie(c, cup, mine);
     }
     cup.cursor++;
-    if (slot.md === MATCHDAYS - 1) leaguePhaseEnd(c, cup, rng);
+    if (slot.md === cup.lp.days.length - 1) leaguePhaseEnd(c, cup, rng);
   } else {
     for (const t of cup.ko[slot.stage] ?? []) playKoLeg(c, cup, t, slot, mine?.result ? mine : null, rng);
     if (mine && !mine.result) {
@@ -725,6 +740,7 @@ export function euroSeasonEnd(c, { pos, level, rows, promoted = false, relegated
     note = tr(`${EURO_NAMES[cup.kind]}: ${reach}, Prämien ${fmtMoney(cup.earned)}.`, `${EURO_NAMES[cup.kind]}: ${reach}, prize money ${fmtMoney(cup.earned)}.`);
     c.euroHistory = [...(c.euroHistory ?? []), { season: c.season, kind: cup.kind, reached: cup.reached ?? null, earned: cup.earned, winner: cup.field.find((f) => f.id === cup.winner)?.name ?? null }];
   }
+  if (COEF.on && (cup || level === EURO_LEVEL)) keepPoints(c, cup, humanClub(c).id);
   delete c.euroQual;
   // Supercup zur nächsten Saison: Sieger des obersten oder des zweiten Wettbewerbs (gegen den Sieger des jeweils anderen).
   if (cup?.winner === humanClub(c).id && (cup.kind === 'eu1' || cup.kind === 'eu2')) {
@@ -830,5 +846,6 @@ export function playSuper(c, cup, mine) {
 
 const fmtMoney = (v) => (v >= 1e6 ? tr(`${(v / 1e6).toFixed(1).replace('.', ',')} Mio. €`, `€${(v / 1e6).toFixed(1)}m`) : tr(`${Math.round(v / 1000)} Tsd. €`, `€${Math.round(v / 1000)}k`));
 export const euroMoney = fmtMoney;
+export const coefText = (v) => tr(v.toFixed(1).replace('.', ','), v.toFixed(1));
 export const countryName = (id) => EURO_COUNTRY[id] ?? id;
 export const euroClub = (c, cup, id) => clubById(c, id) ?? cup.guests.find((g) => g.id === id) ?? cup.field.find((f) => f.id === id);

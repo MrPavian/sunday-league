@@ -1,4 +1,4 @@
-import { arm, armTo, legTo, BILD, BUCH_L, BUCH_R, CLIMB_HIGH, CLIMB_MID, DEHNEN, DOSE, FIST_HIGH, FIST_LOW, KARTE, leg, mix3, mixPose, OHR, OHR_Y, PUNKT, REKLAMIEREN, SHRUG, smooth, snapPose, TROESTEN, TRINKEN, UNSCHULD, VORTEIL } from './poses.js';
+import { arm, armTo, legTo, BILD, BUCH_L, BUCH_R, CLIMB_HIGH, CLIMB_MID, DEHNEN, DOSE, FIST_HIGH, FIST_LOW, KARTE, leg, MIC_GUEST, MIC_SELF, mix3, mixPose, OHR, OHR_Y, PUNKT, REKLAMIEREN, SHRUG, smooth, snapPose, TROESTEN, TRINKEN, UNSCHULD, VORTEIL } from './poses.js';
 import { HIDDEN } from './bones.js';
 import { joyBlend, joyTime } from './joy.js';
 import { MOTION } from './motion.js';
@@ -344,6 +344,40 @@ const GESTEN = table({
     bn.head.rotation.x += 0.4 * k;
     bn.head.rotation.y += Math.sin(g * 1.4) * 0.12 * k;
     st.face = 'sad';
+  },
+  // Interview (render/interview.js): Der Reporter hält das Mikrofon in der Hand auf der Seite des Gastes; model.mic 0 – am eigenen Mund, 1 – beim
+  // Gast (Gitter-Suche: Kopf des Mikrofons, 10 bis 12 cm vom Ziel). Die andere Hand hält den Block.
+  mikro(st, g) {
+    const { bn, model } = st, k = model.mic ?? 0, a = mix3(MIC_SELF, MIC_GUEST, k);
+    arm(bn, 'R', ...a);
+    arm(bn, 'L', -0.45, -0.25, -1.35);
+    bn.head.rotation.y += 0.1 + 0.15 * k;
+    bn.head.rotation.x += 0.05 * Math.sin(g * (k > 0.5 ? 1.6 : 6)); // spricht oder nickt
+  },
+  // Der Gast redet: beide Hände vor dem Bauch, mal hebt sich die eine, mal die andere, der Kopf geht mit.
+  reden(st, g) {
+    const { bn } = st, k = smooth(0, 0.3, g);
+    for (const [s, w] of [['L', 0], ['R', 2.1]]) {
+      const up = Math.max(0, Math.sin(g * 2.3 + w)) * Math.max(0, Math.sin(g * 0.9 + w * 2));
+      armTo(bn, s, -0.42 - 0.45 * up, 0.12 + 0.25 * up, -1.25 + 0.25 * up, k);
+    }
+    bn.head.rotation.x += 0.05 * Math.sin(g * 6.5) * k;
+    bn.head.rotation.y -= (0.1 + 0.16 * Math.sin(g * 1.3)) * k; // mal zum Reporter, mal in die Kamera
+  },
+  // Er hört zu: Hände in den Hüften, Blick zum Reporter, nickt ab und zu.
+  zuhoeren(st, g) {
+    const { bn } = st, k = smooth(0, 0.35, g);
+    armTo(bn, 'L', 0.1, 0.55, -1.5, k);
+    armTo(bn, 'R', 0.1, 0.55, -1.5, k);
+    bn.head.rotation.y -= 0.25 * k;
+    bn.head.rotation.x += 0.09 * Math.max(0, Math.sin(g * 2.4)) * Math.sin(g * 9) * k;
+  },
+  // Am Moderatorentisch (render/tvtable.js) hört er zu: beide Unterarme vorn auf der Platte, nickt ab und zu.
+  tisch(st, g) {
+    const { bn } = st, k = smooth(0, 0.35, g);
+    armTo(bn, 'L', -0.55, 0.06, -1.05, k);
+    armTo(bn, 'R', -0.55, 0.06, -1.05, k);
+    bn.head.rotation.x += 0.08 * Math.max(0, Math.sin(g * 2.4)) * Math.sin(g * 9) * k;
   },
   // Schweigeminute: Kopf gesenkt, Hände vor dem Körper übereinander.
   stille(st) {

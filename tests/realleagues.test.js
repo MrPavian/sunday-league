@@ -204,14 +204,14 @@ describe('Was am Tabellenplatz hängt', () => {
   };
   it('dritter Wettbewerb: erst die Qualifikation; der Sieger spielt in der Ligaphase und bekommt erst dann das Startgeld', () => {
     const { c, cup } = third();
-    expect(cup.slots.slice(0, 3).map((s) => [s.stage, s.week, s.day])).toEqual([['q', 1, 'thu'], ['q', 2, 'thu'], ['lp', 4, 'tue']]);
+    expect(cup.slots.slice(0, 3).map((s) => [s.stage, s.week, s.day])).toEqual([['q', 1, 'thu'], ['q', 2, 'thu'], ['lp', 9, 'thu']]);
     expect(cup.ties.map((t) => t.stage)).toEqual(['q', 'q']); // die Spiele der Ligaphase stehen noch nicht fest
     expect(cup.field.some((f) => f.id === cup.quali.id)).toBe(false);
     expect(cup.earned).toBe(0);
     playOwn(c, cup, [1, 0]);
     expect(playOwn(c, cup, [2, 2])).toMatch(/Ligaphase|league phase/);
     expect(cup.earned).toBe(175000 + 3170000); // UEFA-Rundschreiben 48/2026: 175.000 € je gespielter Runde, dann das Startgeld
-    expect(cup.ties.filter((t) => t.stage === 'lp')).toHaveLength(8);
+    expect(cup.ties.filter((t) => t.stage === 'lp')).toHaveLength(6);
     expect(cup.out).toBe(false);
     playOwn(c, cup, [3, 0]);
     expect(euroTable(c, cup).find((r) => r.id === humanClub(c).id).pts).toBe(3);
@@ -224,18 +224,20 @@ describe('Was am Tabellenplatz hängt', () => {
     expect(cup).toMatchObject({ out: true, done: true, reached: 'q', earned: 175000 + 750000 });
     const table = euroTable(c, cup);
     expect(table).toHaveLength(36);
-    expect(table.every((r) => r.p === 8)).toBe(true);
+    expect(table.every((r) => r.p === 6)).toBe(true);
     expect(table.some((r) => r.id === cup.quali.id)).toBe(true);
     expect(table.some((r) => r.id === humanClub(c).id)).toBe(false);
     expect(cup.field.some((f) => f.id === cup.winner)).toBe(true);
     expect(euroSeasonEnd(c, { pos: 10, level: 12, rows: table.map((r) => ({ club: { id: r.id } })) })).toMatch(/Qualifikation|qualifying/);
     // Auch unbeobachtet (verpasste Termine) läuft alles durch: gegen einen gewöhnlichen und gegen einen übermächtigen Gegner.
-    for (const str of [null, 400]) {
-      const x = third();
+    // Gewöhnliche Gegner: gemessen 58 von 60 weiter, darum acht Auslosungen statt einer.
+    const through = (str) => Array.from({ length: 8 }, (_, i) => third(7 + i)).filter((x) => {
       if (str) x.cup.quali.str = str;
       while (!x.cup.done) playSlot(x.c, x.cup, x.cup.cursor);
-      expect(x.cup.reached === 'q').toBe(!!str);
-    }
+      return x.cup.reached !== 'q';
+    }).length;
+    expect(through(null)).toBeGreaterThanOrEqual(5);
+    expect(through(400)).toBe(0);
   });
 
   it('Gegner in der Qualifikation: aus verschiedenen Ländern, nicht schon im Feld, schwächer als der Schnitt des Felds', () => {

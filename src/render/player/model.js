@@ -58,7 +58,7 @@ export function createPlayerModel(look, kit, { number = null, keeper = false, sp
     faceCorners,
     phase: (hash % 628) / 100,
     hash: hash ^ Math.imul((number ?? 0) + 1, 0x9e3779b1), // für die eigene Haltung (motion.js habit)
-    full: look.can ? 'L' : look.flag ? 'R' : null, // Dose oder Fahne: Diese Hand kommt nicht an die Hüfte
+    full: look.can ? 'L' : look.flag || look.mic ? 'R' : null, // Dose, Fahne oder Mikrofon: Diese Hand kommt nicht an die Hüfte
     idle: (hash % 97) / 10,
     lift: 0,
   };
@@ -157,6 +157,7 @@ function designPlayer(look, kit, { number, keeper, sponsor, sleeve, textured, at
   const legCol = trousers ? kit.shorts : skin;
   const shinCol = trousers ? kit.shorts : kit.socks;
   if (trousers) { socksDown = false; tapeFoot = null; }
+  if (kit.jacket) { sweat = 0; tapeHand = null; } // Jackett (Leute vom Fernsehen, data/media.js): lange Ärmel, darunter ein helles Hemd
   const hairC = luminance(hair) < 0.12 ? mixHex(hair, 0x4a4038, 0.3) : hair;
   const hairD = mixHex(hairC, 0x000000, 0.18); // Seiten und Nacken etwas dunkler
   const features = faceFeatures(hash, look);
@@ -226,12 +227,14 @@ function buildTorso(b, d) {
   b.box('spine', 0.18, 0.035, 0.17, accent, [0, torsoH, 0]); // Kragen
   b.box('spine', 0.055, 0.06, 0.02, accent, [-0.1, torsoH - 0.14, 0.13 + belly * 0.02]); // Wappen
   b.box('spine', 0.1, 0.08, 0.1, skin, [0, torsoH + 0.03, 0]); // Hals
+  if (d.kit.jacket) b.box('spine', 0.085, 0.17, 0.02, 0xf4f1e8, [0, torsoH - 0.1, 0.147 + belly * 0.02]);
 }
 
 // Farbe der Kapitänsbinde: gelb, auf hellem Trikot schwarz.
 const bandColor = (shirt) => (luminance(shirt) > 0.55 ? 0x1a1a1a : 0xf2c230);
 
 function buildArms(b, d) {
+  const long = d.keeper || d.kit.jacket;
   const { useAtlas, atlas, keeper, shirt, skin, bulk, glove, gloveCuff, pad, accent, sweat, sweatSide, tapeHand } = d;
   // Arme: Ärmel über der Schulter, Oberarm, Ellbogen, Unterarm, Hand.
   for (const s of ['L', 'R']) {
@@ -239,8 +242,8 @@ function buildArms(b, d) {
     b.add(`upperArm${s}`, prism(0.16, 0.14, 0.17, 0.17, 0.15), shirt, { at: [out, -0.06, 0] });
     // Ärmelsponsor: flaches Feld außen am Ärmel (eigene Zelle im Atlas, im selben Netz – kein Draw Call mehr).
     if (useAtlas && atlas.sleeve) b.box(`upperArm${s}`, 0.012, 0.085, 0.085, 0xffffff, [out + (s === 'L' ? -0.081 : 0.081), -0.065, 0], { uv: 'sleeve' });
-    b.add(`upperArm${s}`, prism(0.115 * bulk, 0.11 * bulk, 0.12, 0.12 * bulk, 0.115 * bulk), keeper ? shirt : skin, { at: [out, -0.205, 0] });
-    b.add(`lowerArm${s}`, prism(0.11 * bulk, 0.095 * bulk, 0.2, 0.11 * bulk, 0.1 * bulk), keeper ? shirt : skin, { at: [out, -0.1, 0] });
+    b.add(`upperArm${s}`, prism(0.115 * bulk, 0.11 * bulk, 0.12, 0.12 * bulk, 0.115 * bulk), long ? shirt : skin, { at: [out, -0.205, 0] });
+    b.add(`lowerArm${s}`, prism(0.11 * bulk, 0.095 * bulk, 0.2, 0.11 * bulk, 0.1 * bulk), long ? shirt : skin, { at: [out, -0.1, 0] });
     b.box(`lowerArm${s}`, 0.1, 0.09, 0.115, keeper ? glove : skin, [out, -0.24, 0.005]);
     // Kapitänsbinde am linken Oberarm (career/captain.js): helles Band, bei hellem Trikot dunkel.
     if (d.captain && s === 'L') b.box('upperArmL', 0.185, 0.075, 0.19, bandColor(shirt), [out, -0.1, 0]); // über dem Ärmel, etwas breiter
@@ -271,6 +274,13 @@ function buildProps(b, d) {
     b.box('lowerArmR', 0.026, 0.5, 0.026, 0xe8dcc0, [0, -0.47, 0.02]);
     b.box('lowerArmR', 0.016, 0.15, 0.32, 0xffd21f, [0, -0.64, 0.19]);
     b.box('lowerArmR', 0.018, 0.15, 0.32, 0xd61f1f, [0, -0.49, 0.19]);
+  }
+
+  if (look.mic) {
+    // Reporter (render/interview.js): Mikrofon quer zur rechten Faust, der Block in der linken Hand.
+    b.box('lowerArmR', 0.045, 0.045, 0.17, 0x1d1d22, [0, -0.28, 0.07]);
+    b.box('lowerArmR', 0.08, 0.08, 0.08, look.mic, [0, -0.28, 0.185]);
+    b.box('lowerArmL', 0.14, 0.19, 0.02, 0xf1ecdc, [0, -0.34, 0.06]);
   }
 
   if (referee) {

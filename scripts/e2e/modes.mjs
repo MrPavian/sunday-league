@@ -5,7 +5,7 @@
 // Geprüft wird: keine Seitenfehler, Bildschleife läuft, Spiel erreicht den Abpfiff.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { checker, click, declineTutorial, founding, hScroll, launch, leaveHalftime, newCareer, page, settle, smallTargets, visible } from './lib.mjs';
+import { checker, click, declineTutorial, founding, hScroll, launch, leaveHalftime, newCareer, page, settle, skipTalk, smallTargets, talkOrPaper, visible } from './lib.mjs';
 import { createCareer } from '../../src/career/career.js';
 import { stepDown } from '../../src/career/legacy.js';
 
@@ -169,7 +169,8 @@ async function coachOnly(b) {
   await p.waitForTimeout(300);
   ok((await p.evaluate(() => localStorage.getItem('sunday-league:tempo'))) === 'normal', 'Taste C schaltet das Tempo nicht weiter');
   ok(await toEnd(p, 90), 'kein Abpfiff');
-  await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 15000 }).catch(() => {}); // erst der Handschlag
+  await p.waitForFunction(talkOrPaper, null, { timeout: 15000 }).catch(() => {}); // erst der Handschlag
+  await skipTalk(p);
   ok(await visible(p, 'end'), 'Endbildschirm fehlt');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(800);
@@ -711,7 +712,8 @@ export async function presidentFlow(b, shots = process.env.E2E_SHOTS) {
       ok(await p.evaluate(() => document.getElementById('shoutbar').hidden), `${size}: Zuruf-Leiste sichtbar`);
       if (shots) await p.screenshot({ path: `${shots}/stand-${size}.png` });
       ok(await toEnd(p, 600), `${size}: kein Abpfiff`); // drückt in der Halbzeit „Zurück zum Spiel“
-      await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 15000 }).catch(() => {}); // erst der Handschlag
+      await p.waitForFunction(talkOrPaper, null, { timeout: 15000 }).catch(() => {}); // erst der Handschlag
+      await skipTalk(p);
       ok(await visible(p, 'end'), `${size}: Endbildschirm fehlt`);
       await p.waitForTimeout(800);
       await p.keyboard.press('Enter');
@@ -1203,6 +1205,7 @@ export async function announcer(b) {
     const lines = await p.evaluate(() => window.__ann);
     const endLate = await p.evaluate(() => document.getElementById('end').hidden);
     await p.waitForTimeout(3500);
+    await skipTalk(p);
     ok(await visible(p, 'end'), `${venue}: Spielbericht erscheint nicht`);
     ok(!p.errors.length, `${venue}: Fehler ${p.errors.join(' | ')}`);
     await p.context().close();
