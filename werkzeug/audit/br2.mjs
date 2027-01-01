@@ -1,0 +1,13 @@
+// Einschleusen von HTML über Namen: Marke <b data-x> in jedes Textfeld des Spielstands, alle Bereiche öffnen, Treffer zählen
+import { readFileSync } from 'node:fs';
+process.env.E2E_BASE = 'http://localhost:4391'; const { launch, page } = await import(process.argv[2] + '/scripts/e2e/lib.mjs'); const b = await launch();
+const c = JSON.parse(readFileSync(process.argv[4], 'utf8')); const mode = process.argv[3]; const M = (k) => `<b data-x="${k}"></b>`; const own = c.clubs.find((x) => x.human);
+if (mode === 'eingabe') { own.name = 'SV ' + M('verein') + 'Test'; own.short = 'A' + M('kurz'); if (c.coach) { c.coach.first = 'Kim' + M('vorname'); c.coach.last = 'X' + M('nachname'); c.coach.profession = 'Koch' + M('beruf'); for (const k of c.coach.children ?? []) k.name += M('kind'); } }
+else { const keys = new Set(['name', 'short', 'first', 'last', 'nickname', 'text', 'title', 'headline', 'town', 'quote', 'label', 'reason', 'line', 'time', 'note', 'stadium', 'sponsor', 'job', 'profession']); const walk = (o, path) => { if (!o || typeof o !== 'object') return; for (const k of Object.keys(o)) { if (typeof o[k] === 'string' && keys.has(k)) o[k] += M(path + k); else walk(o[k], /^\d+$/.test(k) ? path : path + k + '.'); } }; walk(c, ''); }
+const p = await page(b, 'desk', { query: '?debug&notitle', store: { 'sunday-league:career': JSON.stringify(c) } }); const hits = {};
+const scan = async (where) => { for (const k of await p.evaluate(() => [...document.querySelectorAll('[data-x]')].map((e) => e.dataset.x))) (hits[k] ??= new Set()).add(where); };
+await scan('Hauptmenü'); await p.evaluate(() => document.querySelector('.career button')?.click()); await p.waitForTimeout(1200); await scan('Vereinsheim');
+const areas = await p.evaluate(() => [...document.querySelectorAll('[data-action="area"]')].map((x) => x.dataset.value));
+for (const a of areas) { await p.evaluate((v) => document.querySelector(`[data-action="area"][data-value="${v}"]`)?.click(), a); await p.waitForTimeout(250); await scan(a); const tabs = await p.evaluate(() => [...document.querySelectorAll('.m-tabs [data-action="tab"]')].map((x) => x.dataset.value)); for (const t of tabs) { await p.evaluate((v) => document.querySelector(`.m-tabs [data-action="tab"][data-value="${v}"]`)?.click(), t); await p.waitForTimeout(250); await scan(a + '/' + t); } }
+await p.evaluate(() => document.querySelector('[data-action="onCoach"]')?.click()); await p.waitForTimeout(3000); await scan('Spiel (HUD)');
+console.log(mode, 'Bereiche', areas.join(','), '| ungeschützte Felder', Object.keys(hits).length); for (const k in hits) console.log('  ', k, '→', [...hits[k]].join(', ')); console.log('Seitenfehler', p.errors.slice(0, 3)); await b.close();

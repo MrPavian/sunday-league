@@ -1,7 +1,7 @@
 From 37ee0cbbe40b755967e0ef194821dadcc25a1f7c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 20:26:11 +0000
-Subject: [PATCH 154/161] =?UTF-8?q?Spiel=20friert=20nach=20zwei=20Kapit?=
+Subject: [PATCH 154/163] =?UTF-8?q?Spiel=20friert=20nach=20zwei=20Kapit?=
  =?UTF-8?q?=C3=A4nswechseln=20nicht=20mehr=20ein?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8

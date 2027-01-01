@@ -1,0 +1,13 @@
+// Vereinsheim: Zeit je Bereich (voller Neuaufbau), Zahl der Elemente; Speicher, Geometrien, Texturen, Zuhörer über mehrere Platzwechsel
+import { readFileSync } from 'node:fs';
+process.env.E2E_BASE = 'http://localhost:4391'; const { launch, page } = await import(process.argv[2] + '/scripts/e2e/lib.mjs'); const save = readFileSync(process.argv[3], 'utf8'), what = process.argv[4]; const b = await launch();
+if (what === 'heim') {
+  const p = await page(b, 'land', { query: '?debug&notitle&quality=ANDROID_LOW' }); await p.evaluate((s) => localStorage.setItem('sunday-league:career', s), save); await p.reload(); await p.waitForTimeout(2500);
+  const btn = p.locator('#menu button', { hasText: /weiter/i }).first(); await btn.click({ timeout: 8000 }); await p.waitForSelector('#club:not([hidden])', { timeout: 15000 }); await p.waitForTimeout(1500);
+  const r = await p.evaluate(() => { const el = document.getElementById('club'); const tabs = [...el.querySelectorAll('[data-tab]')].map((x) => x.dataset.tab); const out = []; for (const t of [...new Set(tabs)]) { const x = document.querySelector(`#club [data-tab="${t}"]`); if (!x) continue; const ts = []; for (let i = 0; i < 5; i++) { const q = document.querySelector(`#club [data-tab="${t}"]`); if (!q) break; const a = performance.now(); q.click(); el.offsetHeight; ts.push(performance.now() - a); } ts.sort((a, c) => a - c); out.push(`${t} ${ts[2]?.toFixed(1)} ms, ${el.querySelectorAll('*').length} El.`); } return out; }); console.log(r.join('\n'));
+} else {
+  const p = await page(b, 'land', { query: '?debug&notitle&quality=ANDROID_LOW&dauer=20' }); const cdp = await p.context().newCDPSession(p); await cdp.send('HeapProfiler.enable'); await cdp.send('Performance.enable');
+  const snap = async (t) => { await cdp.send('HeapProfiler.collectGarbage'); const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value])); const g = await p.evaluate(() => ({ geo: __sl.renderer.info.memory.geometries, tex: __sl.renderer.info.memory.textures, prog: __sl.renderer.info.programs.length, obj: (() => { let n = 0; __sl.scene.traverse(() => n++); return n; })() })); console.log(t, `Heap ${(m.JSHeapUsedSize / 1e6).toFixed(1)} MB, Zuhörer ${m.JSEventListeners}, Knoten ${m.Nodes}, Geo ${g.geo}, Tex ${g.tex}, Prog ${g.prog}, Objekte ${g.obj}`); };
+  await p.waitForTimeout(1500); await snap('Start'); for (let i = 0; i < 4; i++) { for (const v of ['grossfeld', 'halle', 'stadion', 'hinterhof']) { await p.evaluate((x) => __sl.showVenue(x), v); await p.waitForTimeout(500); } await snap(`Runde ${i + 1}`); }
+}
+await b.close();

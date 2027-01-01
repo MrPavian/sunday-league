@@ -1,7 +1,7 @@
 From 6cd807b50c2a30b97520e3852b509b2e1b675a96 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 19:40:05 +0000
-Subject: [PATCH 153/161] Einzelaufgaben, neun Ersatzspieler, eigener Platz,
+Subject: [PATCH 153/163] Einzelaufgaben, neun Ersatzspieler, eigener Platz,
  Sohle und Trainingsbeteiligung eingeschaltet
 
 Nutzerentscheid 2026-12-31; die Schalter stehen seit 7bb3137 an.

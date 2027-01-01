@@ -1,0 +1,5 @@
+// Wann springt der Ball? Ursache je Sprung > 0,6 m im laufenden Spiel
+const R = process.argv[2]; const { createMatch, stepMatch } = await import(R + '/src/sim/match.js'); const { PITCHES } = await import(R + '/src/sim/pitch.js'); const C = {};
+for (const id of process.argv[3].split(',')) for (let seed = 1; seed <= 9; seed++) { const m = createMatch({ seed, pitch: PITCHES[id], human: false, duration: 150, incidents: true });
+  while (m.phase !== 'ended') { const b = { ...m.ball.pos }, v = { ...m.ball.vel }, h = m.ball.holder, ph = m.phase; stepMatch(m, undefined, 1 / 60); const d = Math.hypot(m.ball.pos.x - b.x, m.ball.pos.z - b.z); if (ph === 'play' && m.phase === 'play' && d > 0.8) { const k = (h ? 'gehalten' : 'frei') + '→' + (m.ball.holder ? 'gehalten:' + m.players.find((p) => p.id === m.ball.holder)?.role : 'frei') + ' | Tempo vorher ' + (Math.hypot(v.x, v.z) > 20 ? '>20' : '≤20'); (C[k] ??= []).push(+d.toFixed(2)); } m.events.length = 0; } }
+for (const k in C) console.log(process.argv[3], k, 'n', C[k].length, 'max', Math.max(...C[k]), 'Mittel', (C[k].reduce((a, b) => a + b) / C[k].length).toFixed(2));

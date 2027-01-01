@@ -1,0 +1,9 @@
+// Entscheidungen der KI im fertigen Spiel: mehrere Feldspieler auf demselben Ziel, Haken im Lauf, Wirkung einzelner Werte
+const R = process.argv[2]; const { createMatch, stepMatch: step } = await import(R + '/src/sim/match.js'); const P = await import(R + '/src/sim/pitch.js'); const names = process.argv[3].split(','); const [a, b] = [+process.argv[4], +process.argv[5]];
+const pitches = Object.values(P).filter((x) => x && typeof x === 'object' && x.id && x.halfLength); const E = {};
+for (const n of names) { const pitch = (await import(R + '/src/data/pitches.js').catch(() => null))?.PITCHES?.[n] ?? pitches.find((x) => x.id === n); if (!pitch) { console.log('Platz fehlt', n, pitches.map((x) => x.id).join(',')); continue; }
+  let steps = 0, same = 0, bunch = 0, pairs = 0, ann = 0, flips = 0, nS = 0;
+  for (let s = a; s < b; s++) { const m = createMatch({ seed: s, pitch, human: false, duration: 150 }); let g = 0; const last = new Map(); while (m.phase !== 'ended' && g++ < 90000) { step(m, undefined, 1 / 60); m.events.length = 0; if (m.phase !== 'play' || g % 30) continue; steps++;
+      for (const t of [0, 1]) { const ps = m.players.filter((p) => p.team === t && p.role !== 'gk' && p.state === 'normal'); let hit = false; const near = ps.filter((p) => Math.hypot(p.pos.x - m.ball.pos.x, p.pos.z - m.ball.pos.z) < 2.5).length; if (near >= 3) bunch++; for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) { const d = Math.hypot(ps[i].pos.x - ps[j].pos.x, ps[i].pos.z - ps[j].pos.z); pairs++; if (d < 1.2) { same++; hit = true; } } if (hit) ann++; nS++; } } }
+  console.log(`${n}: Stichproben ${steps}; Mitspieler unter 1,2 m beieinander in ${(100 * ann / nS).toFixed(1)} % der Halbsekunden je Team; drei und mehr eines Teams am Ball ${(100 * bunch / nS).toFixed(1)} %`);
+}

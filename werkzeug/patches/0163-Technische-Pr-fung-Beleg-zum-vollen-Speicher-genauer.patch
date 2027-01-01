@@ -1,0 +1,33 @@
+From 22471950ee8ddcc53fdecc48d01a36da42317b62 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 09:17:00 +0000
+Subject: [PATCH 163/163] =?UTF-8?q?Technische=20Pr=C3=BCfung:=20Beleg=20zu?=
+ =?UTF-8?q?m=20vollen=20Speicher=20genauer=20beschrieben?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ docs/audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md b/docs/audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md
+index 899fbc8..7847d71 100644
+--- a/docs/audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md
++++ b/docs/audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md
+@@ -218,8 +218,8 @@ Sicherheit, TST Tests, BLD Auslieferung.
+ - **Was:** `saveCareer` gibt bei vollem oder gesperrtem Speicher `false` zurück. Kein Aufrufer wertet das aus. Ist der Speicher voll, wird
+   vorher noch die Sicherung geopfert; reicht auch das nicht, ist sie ebenfalls fort.
+ - **Warum ein Problem:** Der Spieler glaubt, gespeichert zu haben.
+-- **Beleg:** Im Browser beim Speichern die Antwort „Speicher voll“ vorgetäuscht, dann im Vereinsheim weitergespielt: keine Meldung, kein
+-  Fehler sichtbar.
++- **Beleg:** Im Browser beim Speichern die Antwort „Speicher voll“ vorgetäuscht, im Vereinsheim geklickt und die Seite verlassen
++  (dabei speichert das Spiel): keine Meldung, kein Fehler sichtbar.
+ - **Folgen:** Fortschritt seit dem letzten erfolgreichen Speichern geht verloren. In der App unwahrscheinlich (ein Stand ist rund 0,1 MB
+   groß), im Browser mit mehreren Seiten derselben Adresse oder im privaten Modus eher (Vermutung).
+ - **Lösung:** Eine gemeinsame Speicherstelle, die einmalig und deutlich meldet: „Speichern nicht möglich“, mit Knopf zum Export als Datei.
+-- 
+2.43.0
+

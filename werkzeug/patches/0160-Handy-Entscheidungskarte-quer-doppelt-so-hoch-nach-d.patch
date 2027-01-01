@@ -1,7 +1,7 @@
 From fe5150aeb14489ea32b2742cc81bb73fda50bec4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 06:34:11 +0000
-Subject: [PATCH 160/161] Handy: Entscheidungskarte quer doppelt so hoch, nach
+Subject: [PATCH 160/163] Handy: Entscheidungskarte quer doppelt so hoch, nach
  der Antwort steht das Ergebnis im Blick
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
