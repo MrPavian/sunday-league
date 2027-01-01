@@ -17,7 +17,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 80 Leute am Spielfeldrand, 76 Tablet.
 4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen, 82 Bessere Stimmen (Nutzerentscheid: warten, bis der Punkt dran ist).
 5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
-6. **Zum Schluss:** 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
+6. **Zum Schluss:** 88 Technische Prüfung des ganzen Codes (Nutzerauftrag 2027-01-01), dann 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
 
 ### FIS 2.0 – Mannschafts- und Einzelspieler-KI (Nutzerauftrag 2026-12-03)
 **Reihenfolge und Arbeitsregeln (Nutzerauftrag 2026-12-08):**
@@ -1616,8 +1616,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Hinterhof (−0,35) und in der Halle (−0,22), Kurzpass ist auf dem Rasenplatz zu stark (+0,35), auf dem Sportplatz Mauern +0,31 und
        Offensiv −0,34. Alles andere liegt innerhalb ±0,26.
        **Trainerbefehle je Platz gemessen 2026-12-31** (ebenda, Abschnitt 6): eigene Wirkungstabelle je Platzgröße im Taktik-Blatt (vorher überall die
-       Werte vom Großfeld). „Stürmer lässt sich fallen“ kostete überall 0,2–0,7 Tore; neue Fassung gebaut (`FALSE_NINE`, aus, wartet auf den
-       Nutzerentscheid): Großfeld −0,30 → −0,01, Sportplatz −0,64 → −0,20, auf kleineren Plätzen gibt es den Befehl damit nicht mehr.
+       Werte vom Großfeld). „Stürmer lässt sich fallen“ kostete überall 0,2–0,7 Tore; neue Fassung eingeschaltet 2027-01-01
+       (Nutzer-OK, `FALSE_NINE`): Großfeld −0,30 → −0,01, Sportplatz −0,64 → −0,20, auf kleineren Plätzen gibt es den Befehl nicht mehr.
+       Offen: „Über außen“ kostet auf dem Sportplatz rund 0,3 Tore je Spiel, Ursache suchen.
     b. **Recherche** Futsal, Kleinfeld (5er/7er), Bolzplatz: echte Systeme, Rollen und Abläufe je Format mit Quellen.
        ✅ Futsal 2026-12-31 (ebenda, Abschnitt 2); für Bolzplatz und Hinterhof gibt es keine Zahlen.
     c. **Auswahl je Platz:** Spielweisen, die dort nichts bewirken, werden nicht angeboten (Kandidaten: Flügelspiel im Hinterhof, Kette und
@@ -1641,6 +1642,16 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
     **Erledigt 2026-12-28** (Version 174): Ergebnis und Mängelliste in `docs/MASTERTEST-02-ERGEBNIS.md`. Behoben: Spielerwelt erneuert sich,
     Gerüchteküche, Abbruch beim Saisonwechsel. Die übrigen Mängel nach Nutzerentscheid.
+88. **Technische Prüfung des ganzen Codes** (XL, Nutzerauftrag 2027-01-01, voller Text in `docs/audits/AUFTRAG-CODE-AUDIT.md`): Aufbau, Code,
+    Spielablauf, Spieler- und Team-KI, Physik, 3D und Leistung, Daten, Fehlerbehandlung, Tests, Sicherheit und Abhängigkeiten, Build. Die Leitfrage:
+    Was würde ein erfahrenes Team kritisieren, was zuerst beheben, worauf würde es nicht aufbauen? Vor Punkt 69, damit das Ergebnis dort einfließt.
+    a. **Nur prüfen, nichts ändern.** Ergebnis ist ein Bericht, `docs/audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md`: Überblick, Befunde mit Nummer, Schwere,
+       Fundstelle und Beleg, gute Stellen, Listen für Altlasten, Leistung und fehlende Tests, dazu ein Plan in sechs Phasen.
+    b. **Jede Änderung danach erst nach Freigabe** durch den Nutzer, Phase für Phase.
+    c. **Anders zu lesen als im Auftrag:** Das Spiel ist in JavaScript geschrieben, nicht in TypeScript; das Modul H prüft deshalb Datenaufbau und Gültigkeit der
+       Werte. Eine Spielersteuerung gibt es nicht (reine 3D-Simulation). Leistung auf echten Handys kann hier nur geschätzt werden (Punkt 15).
+    d. **Vorarbeiten nutzen, aber am Code nachprüfen:** `docs/AUDIT-REALISM-2.0.md`, `docs/BALANCING-QA-01-AUDIT.md`, `docs/FIS-2.0-21-ABSCHLUSSAUDIT.md`,
+       `docs/MASTERTEST-02-ERGEBNIS.md`, `docs/audit/`.
 69. **Fertigstellung festlegen** (S, Nutzerentscheid 2026-12-22: ganz am Ende, wenn alles andere durch ist): eine Seite mit drei
     Listen – muss noch rein, wird poliert, fällt weg –, der Nutzer entscheidet Punkt für Punkt. Bis dahin wächst die Roadmap nur,
     nirgends steht, wann das Spiel fertig ist. Dazu gehören auch die ausgeschalteten Schalter ohne Wirkung (Audit Realism 2.0).

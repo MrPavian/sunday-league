@@ -5,7 +5,7 @@ import { ORDER_EFFECTS, planMods, setOrder } from '../src/sim/plan.js';
 
 // Gleiche Befehle in anderer Klickreihenfolge → gleiche Wirkung (feste Reihenfolge der Gruppen).
 const mods = (list) => {
-  const m = createMatch({ seed: 1, pitch: PITCHES.rasenplatz, human: false });
+  const m = createMatch({ seed: 1, pitch: PITCHES.sportplatz, human: false });
   for (const o of list) setOrder(m, 0, ...o.split(':'));
   return planMods(m, 0);
 };
@@ -43,22 +43,23 @@ describe('Befehle springen an', () => {
   it('„Stürmer lässt sich fallen" holt die Spitze deutlich näher an den Ball', async () => {
     const { stepMatch } = await import('../src/sim/match.js');
     const { attackDir } = await import('../src/sim/players.js');
-    // Gemessen (4 Spiele je Platz): 7er-Feld 11,2 → 4,3 m, 5er 4,3 → 2,1 m vor dem Ball.
+    // Sportplatz statt Rasenplatz, nur die entgegenkommende Spitze: Den Befehl gibt es ab 9 gegen 9, die andere Spitze stößt in die Lücke (falsenine.js).
+    // Gemessen (6 Spiele): 5,6 m vor → 3,2 m hinter dem Ball.
     const ahead = (order) => {
       let rel = 0;
       let n = 0;
       for (const seed of [701, 702, 703, 704, 705, 706]) { // größere Stichprobe (vorher 2 Seeds), gleiche Schwelle: mit Fouls und Standards ist das Ergebnis je Spiel streuender
-        const m = createMatch({ seed, pitch: PITCHES.rasenplatz, human: false });
+        const m = createMatch({ seed, pitch: PITCHES.sportplatz, human: false });
         if (order) setOrder(m, 0, 'shape', order);
         for (let i = 0; i < 60 * 240; i++) {
           stepMatch(m, undefined, 1 / 60);
           m.events.length = 0;
           if (i % 60 || m.phase !== 'play' || m.log?.cur?.team !== 0) continue;
           const s = attackDir(m, 0);
-          for (const f of m.players.filter((p) => p.team === 0 && p.role === 'fwd')) {
-            rel += (f.pos.x - m.ball.pos.x) * s;
-            n++;
-          }
+          const f = m.players.filter((p) => p.team === 0 && p.role === 'fwd').sort((a, b) => Math.abs(a.home.z) - Math.abs(b.home.z) || b.attrs.passing - a.attrs.passing)[0];
+          if (!f) continue;
+          rel += (f.pos.x - m.ball.pos.x) * s;
+          n++;
         }
       }
       return rel / n;

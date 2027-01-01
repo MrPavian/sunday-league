@@ -124,7 +124,7 @@ Tafel zeigt es an.
 Lücke lief niemand (Großfeld: 22 statt 15 m bis zur letzten Linie, 2,0 statt 3,1 Schüsse der Spitzen). Beschreibungen der falschen Neun nennen genau
 diese Läufe der anderen: [Coaches' Voice](https://learning.coachesvoice.com/?p=46448), [FourFourTwo](https://www.fourfourtwo.com/us/features/false-nine-football-tactics-explained).
 
-Neue Fassung (`src/sim/falsenine.js`, Schalter `FALSE_NINE`): Nur die zentralste Spitze kommt entgegen, die andere stößt an die letzte Linie; gibt es
+Neue Fassung (`src/sim/falsenine.js`, Schalter `FALSE_NINE`, eingeschaltet 2027-01-01 mit Nutzer-OK): Nur die zentralste Spitze kommt entgegen, die andere stößt an die letzte Linie; gibt es
 keine zweite, der nächste Mittelfeldspieler. Tordifferenz je Spiel, zwei unabhängige Startwert-Reihen zusammen (je 240 Spiele):
 
 | Platz | vorher | neu | Gewinn |
