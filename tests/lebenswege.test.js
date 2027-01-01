@@ -1,5 +1,5 @@
 // Lebenswege, Teil Abschied (ROADMAP 79 a, b, g): amtliche Sterberaten, Sperren, Nachruf – und Verstorbene tauchen nirgends mehr auf.
-import { afterEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, humanFixture, nextSeason, playerOf, prepareMatch, seasonOver, startWeek, takenIndices } from '../src/career/career.js';
 import { chronicleData } from '../src/career/sagas.js';
 import { deathRate } from '../src/data/mortality.js';
@@ -15,7 +15,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
 import { PITCHES } from '../src/sim/pitch.js';
 import { attackDir } from '../src/sim/players.js';
 
-afterEach(() => {
+beforeEach(() => {
   LIFEPATHS.on = false;
   setLang('de');
 });

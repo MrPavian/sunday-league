@@ -1,6 +1,6 @@
 // Wie es nach einem Lebensweg weitergeht (ROADMAP 79, src/career/afterwards.js): der Gerettete, der Nachlass, das offene Ohr –
 // und die Mannschaft, die Anteil nimmt.
-import { afterEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { AFTER, AFTER_EVENTS, estate, estateSum, later, laterWeek, saved } from '../src/career/afterwards.js';
 import { createCareer, finishRound, humanClub, playerOf, startWeek } from '../src/career/career.js';
 import { eventView, resolveEvent, rolledEventIds } from '../src/career/events.js';
@@ -12,7 +12,7 @@ import { setRelation } from '../src/career/relations.js';
 import { setLang } from '../src/core/i18n.js';
 import { createRng } from '../src/core/rng.js';
 
-afterEach(() => {
+beforeEach(() => {
   LIFEPATHS.on = false;
   setLang('de');
 });

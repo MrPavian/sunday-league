@@ -1,5 +1,5 @@
 // Lebenswege, Teile Krankheit, Rückkehr nach Verletzung und Psyche (ROADMAP 79 c, d, e; src/career/health.js).
-import { afterEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createCareer, finishRound, humanClub, playerOf, seasonOver, startWeek } from '../src/career/career.js';
 import { eventView, resolveEvent, rolledEventIds } from '../src/career/events.js';
 import { LIFEPATHS } from '../src/career/farewell.js';
@@ -10,7 +10,7 @@ import { setHeavy } from '../src/career/privat.js';
 import { createRng } from '../src/core/rng.js';
 import { getLang, setLang } from '../src/core/i18n.js';
 
-afterEach(() => {
+beforeEach(() => {
   LIFEPATHS.on = false;
   setLang('de');
 });
@@ -95,6 +95,8 @@ describe('Zahlen', () => {
       healthWeek(c);
       const out = mates(c).filter((i) => c.players[i].awayWeeks === 1);
       for (const i of out) expect(c.week.availability[i]).toBe('no');
+      const lines = out.map((i) => c.week.chat.find((x) => x.from === i)?.text).filter(Boolean);
+      expect(new Set(lines).size).toBe(lines.length); // jeder schreibt etwas anderes
       sick += out.length;
       all += mates(c).length;
     }

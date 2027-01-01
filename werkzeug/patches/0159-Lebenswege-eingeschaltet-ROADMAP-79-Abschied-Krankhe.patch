@@ -1,0 +1,142 @@
+From 6b39015115b44886a4bea401c46c877261480119 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 06:24:50 +0000
+Subject: [PATCH 159/161] =?UTF-8?q?Lebenswege=20eingeschaltet=20(ROADMAP?=
+ =?UTF-8?q?=2079):=20Abschied,=20Krankheit,=20R=C3=BCckkehr=20nach=20Verle?=
+ =?UTF-8?q?tzung,=20Psyche?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Die drei zugehörigen Tests schalten jetzt vor statt nach jedem Fall aus, am Inhalt ändert sich nichts.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md               | 6 +++---
+ docs/FERTIGSTELLUNG.md   | 2 +-
+ src/career/farewell.js   | 2 +-
+ tests/danach.test.js     | 4 ++--
+ tests/gesundheit.test.js | 4 ++--
+ tests/lebenswege.test.js | 4 ++--
+ 6 files changed, 11 insertions(+), 11 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 8abde9b..494fb91 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -10,7 +10,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
+ ## 1. Als Nächstes
+ 
+ **Reihenfolge (Nutzerentscheid 2026-12-28), nach dem Regen auf dem Großfeld und Version 175:**
+-1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank ✅ 2026-12-28, 79 Lebenswege.
++1. **Karriere:** 78 Rolle zum Start ✅ 2026-12-28, 17 Betreuerstab an der Bank ✅ 2026-12-28, 79 Lebenswege ✅ 2027-01-01.
+ 2. **Kleine Reste:** Abschnitte 2 und 3 dieser Datei (Geld-Punkte nur mit Quelle).
+    **Eingeschoben (Nutzerentscheid 2026-12-30):** 83 Sponsoring ✅, 84 Präsident ✅ (2026-12-30); dann weiter mit 3.
+    Neu dazu: 86 Termine des Präsidenten und 87 Echte Preise im ganzen Verein (Nutzerwünsche 2026-12-30).
+@@ -1388,13 +1388,13 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        nirgends mehr auftauchen (Chat, Alte Herren, Angebote, Ämter, Sprüche). Alte Spielstände unverändert, Deutsch und Englisch, dann dem Nutzer
+        alle Texte zum Lesen geben, bevor es eingeschaltet wird.
+     **Reihenfolge:** g (Rechenlauf) → a und b → c → d → e. Erst nach der Alterung, weil erst dann auch die übrige Spielerwelt ein Karriereende hat.
+-    h. **Wie es weitergeht (Nutzerwunsch 2026-12-28, gebaut, ausgeschaltet; `src/career/afterwards.js`):** Der Gerettete kommt nach sechs Wochen wieder, lädt
++    h. **Wie es weitergeht (Nutzerwunsch 2026-12-28, gebaut, eingeschaltet 2027-01-01; `src/career/afterwards.js`):** Der Gerettete kommt nach sechs Wochen wieder, lädt
+        ein oder sammelt Spenden (46 € je Gast, Durchschnittsspende 2025, [Deutscher Spendenrat](https://www.evangelisch.de/inhalte/252938/18-02-2026/spendenbilanz-2025-weniger-spender-hoehere-einzelbetraege)) und
+        bleibt als Stammgast. Nach einem Todesfall bringt die Familie fünf Wochen später ein Erinnerungsstück, bei jedem vierten ein Erbe. Nutzerentscheid 2026-12-28: 100 bis 1.000.000 €,
+        hohe Summen sehr selten (60 % bis 1.000 €, 30 % bis 10.000 €, 9 % bis 100.000 €, 1 % darüber; Spielwerte, Zahlen für Sportvereine gibt es nicht. Private Erbschaften
+        liegen zwischen 750 und 772.400 € im untersten und obersten Prozent, [DIW 5/2021](https://www.diw.de/documents/publikationen/73/diw_01.c.809862.de/21-5-2.pdf)). Die Stimmung sinkt drei Wochen lang, bei jeder Antwort gleich. Bei einer Depression leidet der beste
+        Freund mit, nach der Rückkehr will der Genesene für andere da sein. Damit gilt „keine Belohnung in Geld“ aus b nur noch für den Abschied selbst.
+-    **Stand 2026-12-28: a bis g gebaut, alles ausgeschaltet** (`LIFEPATHS.on` in `farewell.js`), bis der Nutzer die Texte gelesen hat.
++    **Stand 2027-01-01: a bis h gebaut und eingeschaltet** (`LIFEPATHS.on` in `farewell.js`, Nutzer-OK).
+     - **Nutzerentscheid 2026-12-28:** „Es trifft nicht nur alte Menschen, dann halte dich an die Statistiken bei Sterberaten.“ Deshalb gilt für jeden ab 18 genau
+       die amtliche Rate seines Alters (`src/data/mortality.js`, Sterbetafeln 2022/24 für Männer und Frauen), niemand wird bevorzugt oder geschont. Dazu gehören
+       drei ältere Vereinsmitglieder als ganz normale Leute (Gründungsmitglied, Stammgast am Zaun usw.), die man vorher im Chat kennenlernt.
+diff --git a/docs/FERTIGSTELLUNG.md b/docs/FERTIGSTELLUNG.md
+index 1a69944..ed1f486 100644
+--- a/docs/FERTIGSTELLUNG.md
++++ b/docs/FERTIGSTELLUNG.md
+@@ -8,7 +8,7 @@ durch ist. Bis dahin ändert sich hier nur, was erledigt oder dazugekommen ist.
+ | Nr. | Was | Warum |
+ |---|---|---|
+ | 1 | ✅ Punkt 68 (Einzelaufgaben und Standards) eingeschaltet | Nutzer-OK 2026-12-31, ebenso 63 (neue Spielweisen) und 66 (Spielideen) |
+-| 2 | Entscheid zu den Lebenswegen (Punkt 79) | gebaut, ausgeschaltet, Texte warten auf Freigabe |
++| 2 | ✅ Lebenswege (Punkt 79) eingeschaltet | Nutzer-OK 2027-01-01 |
+ | 3 | Test auf einem echten Android-Gerät (Punkt 15), dabei Akku und Wärme (Rest von 72) und die Wartezeit „Spieltag läuft …“ nach dem Abpfiff: Browserversion einmal normal, einmal mit `?worker` am Ende der Adresse. Ist es damit spürbar kürzer, wird das Rechnen im Hintergrund (`BGSIM`) eingeschaltet, sonst fällt es weg | kann nur der Nutzer, hier gibt es kein Gerät |
+ | 4 | Fester Schlüssel für die App | ohne ihn muss man vor jedem Update deinstallieren und verliert die Karriere auf dem Gerät |
+ 
+diff --git a/src/career/farewell.js b/src/career/farewell.js
+index fce04c9..a472f55 100644
+--- a/src/career/farewell.js
++++ b/src/career/farewell.js
+@@ -23,7 +23,7 @@ import { outsideCandidate, roleLabel, ROLES } from './staff.js';
+ import { newCoach } from './women.js';
+ import { standIn } from './youth.js';
+ 
+-export const LIFEPATHS = { on: false }; // Hauptschalter, bis der Nutzer die Texte freigegeben hat
++export const LIFEPATHS = { on: true }; // Hauptschalter (Nutzer-OK 2027-01-01)
+ export const FAREWELL = { from: 3, gap: 3, calm: 3, joy: 2, elders: 3, elderAge: [60, 82], newElderAge: [60, 68], mood: 0.05, mournWeeks: 3 }; // Trauer: Spielwerte
+ // Der Schalter „Schwere Ereignisse“ (Privatleben, Vereinsleben) gilt für den ganzen Verein.
+ export const heavyOn = (c) => c.heavy ?? privat(c)?.heavy ?? true;
+diff --git a/tests/danach.test.js b/tests/danach.test.js
+index a59adfb..9bcb74b 100644
+--- a/tests/danach.test.js
++++ b/tests/danach.test.js
+@@ -1,6 +1,6 @@
+ // Wie es nach einem Lebensweg weitergeht (ROADMAP 79, src/career/afterwards.js): der Gerettete, der Nachlass, das offene Ohr –
+ // und die Mannschaft, die Anteil nimmt.
+-import { afterEach, describe, expect, it } from 'vitest';
++import { beforeEach, describe, expect, it } from 'vitest';
+ import { AFTER, AFTER_EVENTS, estate, estateSum, later, laterWeek, saved } from '../src/career/afterwards.js';
+ import { createCareer, finishRound, humanClub, playerOf, startWeek } from '../src/career/career.js';
+ import { eventView, resolveEvent, rolledEventIds } from '../src/career/events.js';
+@@ -12,7 +12,7 @@ import { setRelation } from '../src/career/relations.js';
+ import { setLang } from '../src/core/i18n.js';
+ import { createRng } from '../src/core/rng.js';
+ 
+-afterEach(() => {
++beforeEach(() => {
+   LIFEPATHS.on = false;
+   setLang('de');
+ });
+diff --git a/tests/gesundheit.test.js b/tests/gesundheit.test.js
+index df6771c..dfd3249 100644
+--- a/tests/gesundheit.test.js
++++ b/tests/gesundheit.test.js
+@@ -1,5 +1,5 @@
+ // Lebenswege, Teile Krankheit, Rückkehr nach Verletzung und Psyche (ROADMAP 79 c, d, e; src/career/health.js).
+-import { afterEach, describe, expect, it } from 'vitest';
++import { beforeEach, describe, expect, it } from 'vitest';
+ import { createCareer, finishRound, humanClub, playerOf, seasonOver, startWeek } from '../src/career/career.js';
+ import { eventView, resolveEvent, rolledEventIds } from '../src/career/events.js';
+ import { LIFEPATHS } from '../src/career/farewell.js';
+@@ -10,7 +10,7 @@ import { setHeavy } from '../src/career/privat.js';
+ import { createRng } from '../src/core/rng.js';
+ import { getLang, setLang } from '../src/core/i18n.js';
+ 
+-afterEach(() => {
++beforeEach(() => {
+   LIFEPATHS.on = false;
+   setLang('de');
+ });
+diff --git a/tests/lebenswege.test.js b/tests/lebenswege.test.js
+index 4b98e62..7b801cd 100644
+--- a/tests/lebenswege.test.js
++++ b/tests/lebenswege.test.js
+@@ -1,5 +1,5 @@
+ // Lebenswege, Teil Abschied (ROADMAP 79 a, b, g): amtliche Sterberaten, Sperren, Nachruf – und Verstorbene tauchen nirgends mehr auf.
+-import { afterEach, describe, expect, it } from 'vitest';
++import { beforeEach, describe, expect, it } from 'vitest';
+ import { createCareer, finishRound, humanClub, humanFixture, nextSeason, playerOf, prepareMatch, seasonOver, startWeek, takenIndices } from '../src/career/career.js';
+ import { chronicleData } from '../src/career/sagas.js';
+ import { deathRate } from '../src/data/mortality.js';
+@@ -15,7 +15,7 @@ import { createMatch, stepMatch } from '../src/sim/match.js';
+ import { PITCHES } from '../src/sim/pitch.js';
+ import { attackDir } from '../src/sim/players.js';
+ 
+-afterEach(() => {
++beforeEach(() => {
+   LIFEPATHS.on = false;
+   setLang('de');
+ });
+-- 
+2.43.0
+

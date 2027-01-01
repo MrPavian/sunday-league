@@ -1,0 +1,48 @@
+From fe5150aeb14489ea32b2742cc81bb73fda50bec4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 06:34:11 +0000
+Subject: [PATCH 160/161] Handy: Entscheidungskarte quer doppelt so hoch, nach
+ der Antwort steht das Ergebnis im Blick
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/style.css       | 6 +++---
+ src/ui/Clubhouse.js | 4 ++++
+ 2 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/src/style.css b/src/style.css
+index 2536612..f69cef9 100644
+--- a/src/style.css
++++ b/src/style.css
+@@ -1782,9 +1782,9 @@ line.tb-chalk { stroke-width: 1; }
+   .phone-stage .m-hand-back, .phone-stage .m-hand-front { display: none; }
+   .phone-stage .lock-time { font-size: 30px; margin: 4px 0; }
+   /* Quer: angeheftete Entscheidung links, Verlauf rechts */
+-  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); }
+-  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .statusbar, .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .wa-head, .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .wa-reply { grid-column: 1 / -1; }
+-  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .wa-pinned { max-height: none; min-height: 0; padding-bottom: 6px; }
++  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 3fr) minmax(0, 2fr); }
++  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .statusbar, .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .wa-head { grid-column: 1 / -1; }
++  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .wa-pinned { grid-row: 3 / 5; max-height: none; min-height: 0; padding-bottom: 6px; }
+   .phone-stage .m-screen .statusbar { padding: 2px 10px; }
+   .wa-head { padding: 0 6px 2px; }
+ }
+diff --git a/src/ui/Clubhouse.js b/src/ui/Clubhouse.js
+index a733c2d..e0894f4 100644
+--- a/src/ui/Clubhouse.js
++++ b/src/ui/Clubhouse.js
+@@ -1002,6 +1002,10 @@ export class Clubhouse {
+       this.partFocus = null;
+     }
+     this.bindLineup();
++    // Nach der Entscheidung das Ergebnis zeigen: Bei langen Texten lag es unterhalb des sichtbaren Teils der Karte.
++    const pin = this.root.querySelector('.phone-stage.open .wa-pinned');
++    const reply = pin?.querySelector('.reply');
++    if (reply) pin.scrollTop += reply.getBoundingClientRect().top - pin.getBoundingClientRect().top - pin.querySelector('.label').offsetHeight - 10; // 10: Innenrand und etwas Luft unter der stehenden Kopfzeile
+     // Chat im Handy: beim Öffnen unten anfangen (neueste Nachricht), wie im echten Messenger.
+     const wa = this.root.querySelector('.phone-stage.open .wa-body');
+     if (wa) wa.scrollTop = wa.scrollHeight;
+-- 
+2.43.0
+

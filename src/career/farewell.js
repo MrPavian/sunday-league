@@ -23,7 +23,7 @@ import { outsideCandidate, roleLabel, ROLES } from './staff.js';
 import { newCoach } from './women.js';
 import { standIn } from './youth.js';
 
-export const LIFEPATHS = { on: false }; // Hauptschalter, bis der Nutzer die Texte freigegeben hat
+export const LIFEPATHS = { on: true }; // Hauptschalter (Nutzer-OK 2027-01-01)
 export const FAREWELL = { from: 3, gap: 3, calm: 3, joy: 2, elders: 3, elderAge: [60, 82], newElderAge: [60, 68], mood: 0.05, mournWeeks: 3 }; // Trauer: Spielwerte
 // Der Schalter „Schwere Ereignisse“ (Privatleben, Vereinsleben) gilt für den ganzen Verein.
 export const heavyOn = (c) => c.heavy ?? privat(c)?.heavy ?? true;

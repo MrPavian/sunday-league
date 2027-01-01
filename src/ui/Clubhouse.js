@@ -1002,6 +1002,10 @@ export class Clubhouse {
       this.partFocus = null;
     }
     this.bindLineup();
+    // Nach der Entscheidung das Ergebnis zeigen: Bei langen Texten lag es unterhalb des sichtbaren Teils der Karte.
+    const pin = this.root.querySelector('.phone-stage.open .wa-pinned');
+    const reply = pin?.querySelector('.reply');
+    if (reply) pin.scrollTop += reply.getBoundingClientRect().top - pin.getBoundingClientRect().top - pin.querySelector('.label').offsetHeight - 10; // 10: Innenrand und etwas Luft unter der stehenden Kopfzeile
     // Chat im Handy: beim Öffnen unten anfangen (neueste Nachricht), wie im echten Messenger.
     const wa = this.root.querySelector('.phone-stage.open .wa-body');
     if (wa) wa.scrollTop = wa.scrollHeight;

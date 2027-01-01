@@ -1782,9 +1782,9 @@ line.tb-chalk { stroke-width: 1; }
   .phone-stage .m-hand-back, .phone-stage .m-hand-front { display: none; }
   .phone-stage .lock-time { font-size: 30px; margin: 4px 0; }
   /* Quer: angeheftete Entscheidung links, Verlauf rechts */
-  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); }
-  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .statusbar, .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .wa-head, .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .wa-reply { grid-column: 1 / -1; }
-  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .wa-pinned { max-height: none; min-height: 0; padding-bottom: 6px; }
+  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) { display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 3fr) minmax(0, 2fr); }
+  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .statusbar, .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .wa-head { grid-column: 1 / -1; }
+  .phone-stage .m-screen:has(.wa-pinned:not(.mini)) > .wa-pinned { grid-row: 3 / 5; max-height: none; min-height: 0; padding-bottom: 6px; }
   .phone-stage .m-screen .statusbar { padding: 2px 10px; }
   .wa-head { padding: 0 6px 2px; }
 }
