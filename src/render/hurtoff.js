@@ -14,7 +14,7 @@ export const limpUp = (w) => Math.max(0, 1 - w.t / WALK_STAND);
 const crewOf = (spots, side) => spots.filter((s) => s.rim === 'sani' && Math.sign(s.x) === side);
 // Wer holt ihn mit der Trage? Die Seite (1/-1), auf der zwei Sanitäter sitzen, zuerst seine; 0: keine Trage.
 export function carrySide(p, at, spots = []) {
-  if (!CARRY.on || !p.knock?.out || MATCH_INJURIES[p.knock.kind].leave < 1) return 0;
+  if (!CARRY.on || !p.knock?.out || !(MATCH_INJURIES[p.knock.kind]?.leave >= 1)) return 0;
   const own = Math.sign(at.x) || 1;
   return [own, -own].find((s) => crewOf(spots, s).length >= 2) ?? 0;
 }

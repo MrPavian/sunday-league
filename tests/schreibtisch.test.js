@@ -402,6 +402,8 @@ describe('Schreibtisch des Präsidenten', () => {
     it('ein Sponsor als Gast: der Eingeladene, sonst der unzufriedenste; ein Sieg stimmt ihn freundlicher, ausgeschaltet gibt es ihn nicht', () => {
       const c = toHome(president(28, 3));
       c.sponsors = [{ id: 'klinikum', rel: 60, slot: 'trikot' }, { id: 'baecker', name: 'Bäcker', boss: 'Frau Krume', rel: 40, slot: 'bande' }];
+      const was = DESK.sponsor;
+      DESK.sponsor = false;
       expect(guestsFor(c)).not.toContain('sponsor');
       DESK.sponsor = true;
       try {
@@ -418,7 +420,7 @@ describe('Schreibtisch des Präsidenten', () => {
         c.sponsors = []; // der Vertrag ist weg, bevor abgerechnet wird
         expect(() => playRound(c, [3, 0])).not.toThrow();
       } finally {
-        DESK.sponsor = false;
+        DESK.sponsor = was;
       }
     });
 

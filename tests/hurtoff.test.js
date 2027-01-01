@@ -13,6 +13,7 @@ describe('Verletzte vom Platz bringen', () => {
 
   it('Trage nur bei schweren Verletzungen, nur mit zwei Sanitätern am Rand und nur eingeschaltet', () => {
     const spots = rimSpots(pitch, 10), p = hurt('kreuzband');
+    CARRY.on = false;
     expect(carryStart(p, p.pos, spots)).toBe(null);
     CARRY.on = true;
     expect(carryStart(p, p.pos, spots)).toMatchObject({ id: 'p1', side: 1 });
