@@ -1,0 +1,117 @@
+# 09 – Umsetzungsplan
+
+Reihenfolge für die Pakete aus [03](03_GAMEPLAY_SYSTEMS.md) und [04](04_SYSTEM_ARCHITECTURE.md). **Nichts davon ist freigegeben.** Jede Stufe braucht ein eigenes Ja,
+jede Schicht einen Schalter, der zuerst aus ist, und wird vor dem Einschalten gemessen.
+
+## Die Stufen
+
+| Stufe | Bedeutung | Pakete | Was der Spieler merkt |
+|---|---|---|---|
+| **P0** Grundlage | Ohne das trägt der Rest nicht | PM-01, 02, 03, 04 | Der Modus endet nicht mehr mit dem ersten Präsidenten |
+| **P1** Kern | Die großen Entscheidungen | PM-05, 06, 07, 08, 09, 10 | Menschen, Wahlen, Erinnerung |
+| **P2** Tiefe | Die Welt dahinter | PM-11, 12, 13, 14, 15, 16 | Jahrzehnte fühlen sich verschieden an |
+| **P3** Glanz | Höhepunkte | PM-17, 18, 19, 20 | besondere Momente |
+| **P4** Später | nur, wenn P0 bis P3 stehen | Kredit, Sportdirektor, Fangruppen, Übernahme, Vereinsauflösung beim Nachbarn, Transferkonkurrenz | – |
+
+Aufwand: **S** ein Arbeitsgang, **M** zwei bis vier, **L** fünf bis acht, **XL** mehr. Ein Arbeitsgang ist so viel wie eine der letzten
+Lieferungen (zum Beispiel „Presserunden“): bauen, messen, testen, auf den Hauptzweig. Das sind Schätzungen.
+
+## P0 – Grundlage
+
+| Paket | Ausgangslage | Ziel | Braucht | Aufwand | Risiko | Fertig, wenn |
+|---|---|---|---|---|---|---|
+| **PM-04** Fehler F-01 bis F-07 | in [01](01_CURRENT_STATE_AUDIT.md) belegt | behoben oder bewusst gelassen | – | S | F-01 und F-06 verändern die Kasse | je Fehler ein Test, der vorher scheitert; Messung der Kasse in Liga 9 bis 12 |
+| **PM-01** Nachfolge im Präsidium | Nachfolger wird immer Trainer | Präsident folgt auf Präsident | – | S–M | viele Abfragen auf „als Präsident begonnen“ | Lauf über 60 Saisons mit drei Präsidenten; Trainer und offene Geschichten laufen weiter; Trainerkarrieren bitgleich |
+| **PM-03** Schlanke Spielstände | bis 805 KB, wächst weiter | unter 500 KB nach 30 Saisons | – | S–M | Anzeigen erwarten alte Einträge | Größe nach 30 Saisons gemessen; Museum, Rückblick und Auszeichnungen unverändert lesbar |
+| **PM-02** Vereinsgedächtnis | Chronik ist nur Text | Einträge mit Art, Person, Gewicht | SAV-03, PM-03 | M | Umstellung vieler Aufrufer | alte Chronik vollständig lesbar; `recall` findet Person über 20 Saisons; Vereinswechsel behält den Lebenslauf |
+
+**Empfohlener Einstieg: PM-04 und PM-01 zusammen.** Kleiner Aufwand, und danach ist der Modus zum ersten Mal endlos spielbar.
+
+## P1 – Kern
+
+| Paket | Ausgangslage | Ziel | Braucht | Aufwand | Risiko | Fertig, wenn |
+|---|---|---|---|---|---|---|
+| **PM-05** Lage | Seite „Du“ zehn Bildschirme | fünf Zeilen sagen alles Wichtige | – | M | zu viele Zeilen | „Diese Woche“ höchstens 3 Bildschirme; Pachtwarnung zwei Saisons vorher |
+| **PM-10** Frischer Schreibtisch | Ruhe nur fünf Wochen | Anliegen ruhen eine Saison, Texte erinnern sich | – | M (Text) | leere Wochen | kein Anliegen mehr als einmal je Saison; Anteil neuer oder veränderter Texte gemessen |
+| **PM-07** Präsidium | zwei Namen ohne Meinung | drei Köpfe mit Haltung | – | M | 95 Anliegen brauchen Haltung | bei jedem Anliegen stimmt die Haltung; Treue bewegt sich in 10 Saisons über die ganze Spanne |
+| **PM-08** Ruf | Abwahl ohne Folge | Angebote hängen am Ruf | – | S–M | zu hart | immer mindestens ein Angebot; Bot „schlecht“ landet tiefer und bleibt dort länger |
+| **PM-09** Ketten über Jahre | Folgen nach Wochen | Folgen nach Saisons, mit Ursache | PM-02 | M + Texte | doppelte oder verlorene Folgen | alte Stände verlieren keine Fortsetzung; zehn Ketten; jede endet |
+| **PM-06** Wahl | Ergebnis bindet nicht | alle drei Saisons echte Wahl | PM-07, 08, gut mit 02 | M–L | Frust durch unverdiente Niederlage | Gegner nur mit Grund; guter Bot verliert in 30 Saisons höchstens eine Wahl, schlechter mehrere |
+
+PM-06 erledigt **ROADMAP 89 c** (Rivale im eigenen Verein).
+
+## P2 – Tiefe
+
+| Paket | Ausgangslage | Ziel | Braucht | Aufwand | Risiko | Fertig, wenn |
+|---|---|---|---|---|---|---|
+| **PM-12** Jahresrechnung, Mitglieder | 60 Buchungen, feste Mitgliederzahl | Geld über Jahre, Mitglieder reagieren | – | M | Startphase wird ärmer | Kasse der ersten fünf Saisons innerhalb von ±5 % |
+| **PM-11** Sanierung | Gebäude altern nie | Zustand, Sanierung, Schaden | PM-05, 12 | M | Lizenz plötzlich weg | Überschuss in Liga 7 und 8 sinkt von gut der Hälfte auf 15 bis 30 %; keine Pleite beim mittleren Bot |
+| **PM-15** Vom Kind ins Amt | Stufen einzeln da | derselbe Mensch durchläuft sie | PM-02, 07 | M | Karteileichen | in 30 Saisons mindestens zwei Amtsträger aus eigener Jugend |
+| **PM-16** Vermächtnis | eine Zeile je Ära | Bilanz, Beiname, Andenken | PM-01, 02, 12 | M | Lobhudelei | jede Bilanz stimmt mit den Daten überein; zehn verschiedene Beinamen kommen vor |
+| **PM-13** Trainerlaufbahnen | verschwinden nach dem Abschied | tauchen wieder auf | PM-02 | M–L | wirkt auf Ergebnisse | Torschnitt und Verteilung wie vorher (Messung mit `scripts/qa-regress.mjs`) |
+| **PM-14** Lebendige Vereine | kein Geld, kein Präsident | Zustand und Präsident | PM-13 | L | teuer, unsichtbar | höchstens 50 ms je Saison mehr; je Saison mindestens zwei Nachrichten mit Grund |
+
+PM-14 erledigt den zweiten Teil von **ROADMAP 89 c** (Präsidenten anderer Vereine).
+
+## P3 – Glanz
+
+| Paket | Braucht | Aufwand | Fertig, wenn |
+|---|---|---|---|
+| **PM-19** Drei Krisen | PM-07, 09, 11, 12 | M–L | jede Krise hat Vorzeichen, drei Auswege und ein Ende; höchstens eine in drei Saisons |
+| **PM-18** Familien | PM-02 | S–M | Töchter und Brüder kommen vor, nie dieselben Namen zugleich |
+| **PM-17** Spiele mit Anlass | PM-02 | M | Legendenspiel in 3D mit mindestens sieben Ehemaligen |
+| **PM-20** Vereins-DNA | PM-02, 12 | M | Bots mit verschiedenem Stil bekommen verschiedenen Ruf |
+
+## Abhängigkeiten
+
+```mermaid
+flowchart LR
+  SAV[SAV-03<br/>Prüfung beim Laden] --> P02
+  P04[PM-04 Fehler] --> P12
+  P03[PM-03 Schlank] --> P02[PM-02 Gedächtnis]
+  P01[PM-01 Nachfolge] --> P16[PM-16 Vermächtnis]
+  P02 --> P09[PM-09 Ketten]
+  P02 --> P15[PM-15 Kind ins Amt]
+  P02 --> P16
+  P02 --> P13[PM-13 Trainer]
+  P02 --> P17[PM-17 Anlass] & P18[PM-18 Familien] & P20[PM-20 DNA]
+  P07[PM-07 Präsidium] --> P06[PM-06 Wahl]
+  P08[PM-08 Ruf] --> P06
+  P02 -.-> P06
+  P07 --> P15
+  P05[PM-05 Lage] --> P11[PM-11 Sanierung]
+  P12[PM-12 Rechnung] --> P11 & P16 & P20
+  P13 --> P14[PM-14 Vereine]
+  P09 & P07 & P11 & P12 --> P19[PM-19 Krisen]
+  P10[PM-10 Schreibtisch]
+```
+
+## Vorschlag für die Reihenfolge
+
+| Schritt | Pakete | Warum jetzt |
+|---:|---|---|
+| 1 | PM-04 + PM-01 | der größte Bruch, kleinster Aufwand |
+| 2 | PM-05 + PM-10 | sofort spürbar, ohne neue Daten |
+| 3 | PM-03 + PM-02 | Grundlage für alles Erinnern |
+| 4 | PM-07 + PM-08 | Menschen und Ruf |
+| 5 | PM-06 | die Wahl, der Höhepunkt des Kerns |
+| 6 | PM-09 mit zehn Ketten | Entscheidungen kommen zurück |
+| 7 | PM-12 + PM-11 | Geld bekommt eine Aufgabe |
+| 8 | PM-15 + PM-16 | das Vermächtnis |
+| 9 | PM-13 + PM-14 | die Welt lebt |
+| 10 | PM-17 bis PM-20 | Glanz |
+
+Schritt 1 bis 6 machen den Modus zu dem, was der Auftrag beschreibt. Danach kann man jederzeit aufhören, ohne dass etwas halb wirkt.
+
+## Was mit ROADMAP 91 geteilt wird
+
+Die Prüfung von Trainer und Spielertrainer (Punkt 91) braucht dieselbe Grundlage. Gemeinsam sind **PM-02, PM-03, PM-08, PM-09, PM-13 und PM-14**.
+Sie sollten deshalb so gebaut werden, dass sie nichts vom Präsidenten voraussetzen: `c.standing` gilt für die Person, nicht für das Amt.
+
+## Freigabe
+
+| Frage | Meine Empfehlung |
+|---|---|
+| Womit anfangen? | Schritt 1 |
+| Alles auf einmal? | nein, nach jedem Schritt spielen und entscheiden |
+| Was weglassen, wenn es zu viel wird? | PM-14 und PM-20 |

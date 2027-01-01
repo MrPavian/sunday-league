@@ -1712,8 +1712,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     und Generationen, lebendige Fußballwelt), daraus ein Bauplan mit Reihenfolge und Testfällen. Leitgedanke: nicht einen Verein verwalten, sondern seine Geschichte schreiben;
     eine Entscheidung aus Saison 1 soll in Saison 10 noch zählen.
     a. **Nur prüfen und aufschreiben, nichts ändern.** Ergebnis: zwölf Dokumente unter `docs/PRESIDENT_MODE/` samt Punktetabelle, Empfehlung je Idee (übernehmen, erweitern,
-       zusammenlegen, später, streichen …) und klarem Urteil. Noch nicht begonnen.
-    b. **Gebaut wird erst nach Freigabe** durch den Nutzer, Teil für Teil, jeder mit Schalter.
+       zusammenlegen, später, streichen …) und klarem Urteil.
+       ✅ Fertig 2027-01-01, Einstieg: [Zusammenfassung](docs/PRESIDENT_MODE/00_EXECUTIVE_SUMMARY.md). Kern: in den ersten fünf Saisons stark, ab etwa Saison 10
+       Wiederholung, und mit dem ersten Präsidenten endet der Modus (der Nachfolger wird Trainer). 480 gerechnete Saisons ohne Fehler, sieben kleine Funde (F-01 bis F-07),
+       155 bewertete Ideen, daraus 20 Pakete (PM-01 bis PM-20).
+    b. **Gebaut wird erst nach Freigabe** durch den Nutzer, Teil für Teil, jeder mit Schalter. Vorschlag für den Anfang: PM-04 (die sieben Funde) und PM-01 (Präsident
+       folgt auf Präsident), danach PM-05 und PM-10. 89 c steckt in PM-06 und PM-14.
     c. **Anders zu lesen als im Auftrag:** JavaScript statt TypeScript. Keine Spielersteuerung. Nur erfundene Vereine, Orte, Medien und Personen. Für private Probleme, Krankheit
        und Tod gelten die Grenzen aus Punkt 79. Langzeitläufe über 5, 10, 20 und 30 Saisons lassen sich hier wirklich rechnen und müssen nicht nur gedacht werden.
     d. **Verhältnis zu 89:** Die Gruppen A, K und L überschneiden sich mit 89 c (Gegenspieler). Vorschlag: 89 a und b fertig machen, dann diese Prüfung, und 89 c aus ihrem
