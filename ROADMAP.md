@@ -1736,7 +1736,11 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
 **Wettbewerbe und Regeln**
 - Europapokal (11.17 Punkt 13): ~~Startplatz für den Pokalsieger~~ ✅ 2026-12-28 (dazu Titelverteidiger; `europadata.js` `CUP_QUAL`, `TITLE_QUAL`).
   ~~Qualifikationsrunden~~ ✅ 2026-12-28 (echte Ligagröße: Platz 6 spielt im August Hin- und Rückspiel um die Ligaphase des dritten Wettbewerbs;
-  `europa.js` `startQuali`). Klubkoeffizient für die Töpfe: wird nicht gebaut (2027-01-01) – in der Ligaphase trifft jeder zwei Gegner aus jedem Topf, der eigene Topf ändert fast nichts. Offen: Stadien und Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren,
+  `europa.js` `startQuali`). 
+  **Lostöpfe wie in echt (Nutzerwunsch 2027-01-01), gebaut, Schalter aus bis zum Nutzer-OK** (`src/career/eurocoef.js` `COEF`, Regeln und Quellen dort, `tests/eurocoef.test.js`): Töpfe nach dem
+  Klubkoeffizienten (Ergebnisse der letzten fünf Jahre, mindestens 18,58 wie ein deutscher Neuling) statt nach der Stärke, der Titelverteidiger des obersten Wettbewerbs in Topf 1, höchstens zwei Gegner
+  aus einem Land. Dritter Wettbewerb: sechs Töpfe zu sechst, sechs Spieltage bis Mitte Dezember. Töpfe und Koeffizienten stehen unter Saison → Pokal. Gemessen in 432 Auslosungen: kein Regelverstoß,
+  im Mittel 17 ms, höchstens 72 ms. Ein Neuling beginnt in Topf 4; gewinnt er jedes Jahr, steht er nach zwei Jahren in Topf 1. Offen: Stadien und Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren,
   Feinheiten der Prämienverteilung.
 - Nationalteams (11.17 Punkt 14): ~~Stimmung, ausländische Schiedsrichter~~ ✅ 2026-12-31 (Nominierung und Titel heben die Stimmung, `PRIDE`; `neutralReferee`); Qualifikation anderer Verbände über zwei Saisons;
   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
