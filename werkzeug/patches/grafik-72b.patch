@@ -1,0 +1,849 @@
+From 8082e34f3c3824c74c8ba5999419e083024ab1ef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 12:30:49 +0000
+Subject: [PATCH 1/3] ROADMAP 72 b: Grafik-Politur, sechs Teile je mit eigenem
+ Schalter (alle aus)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- TOE: dunkle Farbanteile werden nicht mehr abgeschnitten (Blau war auf Rasen in gut 60 % der Bildpunkte 0)
+- LAMPS: Flutlicht hell und neutral, Laternen und Hoflampe warm, Umgebung kühl
+- TURF: Halme und klarere Mähbahnen in der Bodentextur
+- GLOSS: Fensterglanz auf dem Hallenparkett
+- FRONT: Vordergrund in Halle und Hinterhof statt leerer Fläche
+- MIRROR: Spiegelungen auf Parkett und nassem Asphalt, nur PC_HIGH/PC_ULTRA
+- Fehler behoben: verbrauchte Teilchen waren in der Halle als helle Punkte zu sehen
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/render/Effects.js         | 10 +++--
+ src/render/PixelRenderer.js   | 71 +++++++++++++++++++++++++++----
+ src/render/lighting.js        | 21 +++++++++-
+ src/render/quality.js         |  5 ++-
+ src/render/textures.js        | 53 ++++++++++++++++++++++-
+ src/render/venues/backyard.js | 15 ++++++-
+ src/render/venues/hall.js     |  8 +++-
+ src/render/venues/scenery.js  | 30 ++++++++++++-
+ tests/gfxpolish.test.js       | 79 +++++++++++++++++++++++++++++++++++
+ 9 files changed, 270 insertions(+), 22 deletions(-)
+ create mode 100644 tests/gfxpolish.test.js
+
+diff --git a/src/render/Effects.js b/src/render/Effects.js
+index 1c56c58..ce1919a 100644
+--- a/src/render/Effects.js
++++ b/src/render/Effects.js
+@@ -29,6 +29,8 @@ const HARD = new Set(['asphalt', 'concrete']);
+ // Richtungswechsel, Schuss/Pass, Grätsche, Hechtsprung, Ball-Aufsetzer) – 2 bis 6 Partikel,
+ // in einer Pfütze etwas mehr. Menge: Nässe × Qualitätsstufe × Profil des Spielorts.
+ export const SPLASH_MAX = 6;
++// Verbrauchte Teilchen warten weit unter dem Bild. Mit 10 m Tiefe waren sie in der Halle als helle Punkte vor dem Hallenboden zu sehen.
++const PARKED = -1000;
+ 
+ export class Effects {
+   // weather: WeatherFx (weather.js) – liefert Nässe, Schnee und Pfützen; ohne: trocken.
+@@ -36,10 +38,10 @@ export class Effects {
+     const MAX = (this.max = currentQuality().particles);
+     this.fx = SURFACE_FX[match.pitch.surface?.id] ?? SURFACE_FX.grass;
+     this.weather = weather;
+-    this.p = Array.from({ length: MAX }, () => ({ life: 0, x: 0, y: -10, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, max: 1 }));
++    this.p = Array.from({ length: MAX }, () => ({ life: 0, x: 0, y: PARKED, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, max: 1 }));
+     this.next = 0;
+     const geo = new THREE.BufferGeometry();
+-    this.pos = new Float32Array(MAX * 3).fill(-10);
++    this.pos = new Float32Array(MAX * 3).fill(PARKED);
+     this.col = new Float32Array(MAX * 3);
+     this.size = new Float32Array(MAX).fill(this.fx.size);
+     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
+@@ -201,7 +203,7 @@ export class Effects {
+     for (let i = 0; i < this.max; i++) {
+       const q = this.p[i];
+       if (q.life <= 0) {
+-        if (this.pos[i * 3 + 1] !== -10) this.pos[i * 3 + 1] = -10;
++        if (this.pos[i * 3 + 1] !== PARKED) this.pos[i * 3 + 1] = PARKED;
+         this.ballFx[i] = 0;
+         continue;
+       }
+@@ -214,7 +216,7 @@ export class Effects {
+       q.y = Math.max(0.02, q.y + q.vy * dt);
+       q.z += q.vz * dt;
+       this.pos[i * 3] = q.x;
+-      this.pos[i * 3 + 1] = q.life > 0 ? q.y : -10;
++      this.pos[i * 3 + 1] = q.life > 0 ? q.y : PARKED;
+       this.pos[i * 3 + 2] = q.z;
+     }
+     this.points.geometry.attributes.position.needsUpdate = true;
+diff --git a/src/render/PixelRenderer.js b/src/render/PixelRenderer.js
+index e7948c2..75aa536 100644
+--- a/src/render/PixelRenderer.js
++++ b/src/render/PixelRenderer.js
+@@ -1,5 +1,5 @@
+ import * as THREE from 'three';
+-import { FLOOD, LOOKS } from './lighting.js';
++import { FLOOD, LOOKS, TOE } from './lighting.js';
+ import { computeRaster, QUALITY } from './quality.js';
+ 
+ export { LOOKS };
+@@ -54,6 +54,7 @@ const postFragment = /* glsl */ `
+   uniform vec3 tint;
+   uniform float saturation;
+   uniform float contrast;
++  uniform float toe;         // weicher Fuß: dunkle Farbanteile laufen sanft gegen 0 statt abgeschnitten zu werden (0 = aus)
+   uniform float contrastPivot; // Kontrast-Mittelpunkt (linear): tagsüber 0,5, abends und in der Kneipe tiefer
+   uniform float vignette;
+   uniform vec3 fogColor;
+@@ -69,6 +70,7 @@ const postFragment = /* glsl */ `
+   uniform float floodField;  // wie hell das Spielfeld selbst ist (Flutlichtart)
+   uniform vec4 field;        // halbe Länge, halbe Breite, Rand, Übergang (Meter)
+   uniform vec3 floodColor;
++  uniform vec3 floodBase;    // Licht auf dem Spielfeld außerhalb der Lichtpools (x < 0: Anteil floodField von floodColor)
+   uniform vec3 floodNight;   // Umgebung außerhalb des Lichts
+   uniform vec4 pools[MAX_LIGHTS];  // Lichtpool: x, z, Radius, Stärke
+   uniform int poolCount;
+@@ -78,6 +80,7 @@ const postFragment = /* glsl */ `
+   uniform vec3 glintColor;
+   // Wetter 2.0 (weather.js): Bodenreaktion je Untergrund, Frost, Bodennebel, Hitzeflimmern.
+   uniform float time;
++  uniform float mirror;      // Spiegelung auf glattem Boden (Parkett, nasser Asphalt): Stärke 0…1
+   uniform vec4 groundWet;    // dunkler, satter, Glanz-Anteil, Glanz-Länge (m)
+   uniform vec4 groundMisc;   // feuchte Flecken, Himmelsanteil, Schnee-Anteil, Regen (0…1)
+   uniform vec3 snowShade;    // Schnee im Schatten
+@@ -272,6 +275,35 @@ const postFragment = /* glsl */ `
+     c *= 1.0 - aoStrength * clamp(ao / taps * 1.6, 0.0, 1.0);
+     #endif
+ 
++    #if MIRROR == 1
++    // Spiegelung (MIRROR): Der am Boden gespiegelte Sehstrahl läuft im Bild nach oben; trifft er innerhalb der Reichweite auf etwas Stehendes
++    // (Tiefe passt), wird dessen Lage auf den Strahl gelotet und die Farbe von dort geholt. Nach oben hin verblasst das Bild (rauer Boden).
++    if (mirror > 0.0 && !sky && !noCover && onGround > 0.99 && n.y > 0.8) {
++      vec3 fw = -camWorld[2].xyz;
++      vec3 rv = vec3(fw.x, -fw.y, fw.z);
++      vec2 su = vec2(dot(rv, camWorld[0].xyz), dot(rv, camWorld[1].xyz)) / frustum; // Bildversatz je Meter Strahl
++      float sd = dot(rv, fw); // Tiefe je Meter Strahl
++      float hit = -1.0;
++      for (int i = 1; i <= MIRROR_STEPS; i++) {
++        float t = (float(i) - 0.5) * (MIRROR_REACH / float(MIRROR_STEPS));
++        vec2 q = uv + su * t;
++        if (q.y > 1.0) break;
++        float dq = getDepth(q);
++        if (abs(dq - (d + sd * t)) > 0.45) continue;
++        vec3 wq = (camWorld * vec4((q - 0.5) * frustum, -dq, 1.0)).xyz;
++        if (wq.y < 0.08) continue;
++        hit = dot(wq.xz - wp.xz, rv.xz) / dot(rv.xz, rv.xz);
++        break;
++      }
++      if (hit > 0.0) {
++        vec2 q = uv + su * hit;
++        vec3 wq = (camWorld * vec4((q - 0.5) * frustum, -getDepth(q), 1.0)).xyz;
++        float h = -fw.y * hit; // gespiegelte Höhe (m)
++        if (q.y < 1.0 && wq.y > 0.03 && abs(wq.y - h) < 0.45) c = mix(c, texture2D(tColor, q).rgb, mirror * (1.0 - smoothstep(0.1, 1.9, h)));
++      }
++    }
++    #endif
++
+     // Schneedecke: nach oben zeigende Flächen werden weiß, je Untergrund verschieden viel
+     // (Asphalt nur stellenweise), mit unregelmäßiger, gerasterter Kante. Im Schatten bleibt
+     // der Schnee grau-bläulich – Schatten verschwinden nicht.
+@@ -347,18 +379,22 @@ const postFragment = /* glsl */ `
+       float high = 1.0 - smoothstep(5.0, 12.0, wp.y); // Baumkronen und Dächer bleiben dunkel
+       vec2 q = max(abs(wp.xz) - field.xy, 0.0);
+       float sf = (1.0 - smoothstep(field.z, field.z + field.w, length(q))) * high;
+-      float fl = clamp(floor(sf * 4.0 + bay) / 4.0, 0.0, 1.0) * floodField;
++      float ff = clamp(floor(sf * 4.0 + bay) / 4.0, 0.0, 1.0);
++      float fl = ff * floodField;
++      float pool = 0.0;
+       #if FLOOD > 1
+       for (int i = 0; i < MAX_LIGHTS; i++) {
+         if (i >= poolCount) break;
+         float r = distance(wp.xz, pools[i].xy) / pools[i].z;
+         float sp = (1.0 - smoothstep(0.35, 1.0, r)) * high;
+-        fl = max(fl, clamp(floor(sp * 4.0 + bay) / 4.0, 0.0, 1.0) * pools[i].w);
++        pool = max(pool, clamp(floor(sp * 4.0 + bay) / 4.0, 0.0, 1.0) * pools[i].w);
+       }
+       #endif
++      fl = max(fl, pool);
+       lit = fl;
+       float selfLit = smoothstep(0.82, 0.92, luma(color)); // leuchtende Teile nicht abdunkeln
+-      c *= mix(mix(floodNight, floodColor, fl), vec3(1.0), selfLit);
++      vec3 lamp = floodBase.x < 0.0 ? mix(floodNight, floodColor, fl) : mix(mix(floodNight, floodBase, ff), floodColor, pool);
++      c *= mix(lamp, vec3(1.0), selfLit);
+     }
+     #endif
+ 
+@@ -396,6 +432,10 @@ const postFragment = /* glsl */ `
+     c = mix(vec3(luma(c)), c, saturation);
+     c = (c - contrastPivot) * contrast + contrastPivot;
+     c *= brightness;
++    if (toe > 0.0) {
++      float e = toe * smoothstep(0.0, 0.1, luma(max(c, 0.0))); // Schwarz bleibt schwarz
++      c = 0.5 * (c + sqrt(c * c + e * e));
++    }
+ 
+     // Dunst (oben berechnet). Figuren im Vordergrund bleiben lesbar: nur gut halb so viel.
+     c = mix(c, fogColor, character ? fogF * 0.55 : fogF);
+@@ -508,6 +548,11 @@ function bayerTexture() {
+ //                  eine um so viel dunklere Außenkante als die Kulisse
+ export const EDGE = { depthStrength: 0.55, normalStrength: 0.35, min: 0.3, texels: 8, crease: 0.18, characterBoost: 0.15 };
+ 
++// Spiegelung der Spieler auf glattem Boden (ROADMAP 72 b), nur auf Stufen mit quality.mirror (starke Rechner): Hallenparkett immer, Asphalt und
++// Beton nur nass. Schalter on, aus = keine Spiegelung und kein Shader-Code dafür. reach m Strahl, steps Abfragen je Bodenpixel, Stärken je Untergrund
++// (0…1). Alles Spielwerte.
++export const MIRROR = { on: false, reach: 5, steps: 14, wood: 0.3, asphalt: 0.42, concrete: 0.32 };
++
+ export class PixelRenderer {
+   constructor(canvas, { quality = 'PC_HIGH', targetHeight = null } = {}) {
+     this.canvas = canvas;
+@@ -558,6 +603,7 @@ export class PixelRenderer {
+         snowCover: { value: 0 },
+         brightness: { value: 1 },
+         contrastPivot: { value: 0.5 },
++        toe: { value: 0 },
+         camWorld: { value: new THREE.Matrix4() },
+         floodAmount: { value: 0 },
+         floodField: { value: 0 },
+@@ -565,6 +611,7 @@ export class PixelRenderer {
+         lineBox: { value: new THREE.Vector4() },
+         lineSwept: { value: new THREE.Vector3() },
+         floodColor: { value: new THREE.Vector3(...FLOOD.color) },
++        floodBase: { value: new THREE.Vector3(-1, 0, 0) },
+         floodNight: { value: new THREE.Vector3(...FLOOD.night) },
+         pools: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector4()) },
+         poolCount: { value: 0 },
+@@ -573,6 +620,7 @@ export class PixelRenderer {
+         wetness: { value: 0 },
+         glintColor: { value: new THREE.Vector3(0.9, 0.93, 1) },
+         time: { value: 0 },
++        mirror: { value: 0 },
+         groundWet: { value: new THREE.Vector4(0.2, 1, 0.012, 0.22) },
+         groundMisc: { value: new THREE.Vector4(0, 0, 1, 0) },
+         snowShade: { value: new THREE.Vector3(0.62, 0.68, 0.8) },
+@@ -589,7 +637,7 @@ export class PixelRenderer {
+         bloomIntensity: { value: 0 },
+         ditherOrigin: { value: new THREE.Vector2() },
+       },
+-      defines: { AO_SAMPLES: 16, BLOOM: 1, EDGES: 2, FLOOD: 2, HALO: 1, WETFX: 1, CLOUDS: 1, MAX_LIGHTS },
++      defines: { AO_SAMPLES: 16, BLOOM: 1, EDGES: 2, FLOOD: 2, HALO: 1, WETFX: 1, CLOUDS: 1, MIRROR: 0, MIRROR_STEPS: MIRROR.steps, MIRROR_REACH: MIRROR.reach.toFixed(2), MAX_LIGHTS },
+       depthTest: false,
+       depthWrite: false,
+     });
+@@ -682,10 +730,13 @@ export class PixelRenderer {
+     u.field.value.set(f[0], f[1], 1.5, 7);
+     const pools = lights?.pools ?? [];
+     u.poolCount.value = Math.min(MAX_LIGHTS, pools.length);
+-    pools.slice(0, MAX_LIGHTS).forEach(([x, z, r], i) => u.pools.value[i].set(x, z, r, 1));
++    pools.slice(0, MAX_LIGHTS).forEach(([x, z, r], i) => u.pools.value[i].set(x, z, r * (L.reach ?? 1), 1));
++    u.floodColor.value.set(...L.floodColor);
++    u.floodBase.value.set(...(L.floodBase ?? [-1, 0, 0]));
++    u.floodNight.value.set(...L.floodNight);
+     this.heads = L.flood ? (lights?.heads ?? []).slice(0, MAX_LIGHTS).map((h) => new THREE.Vector3(...h)) : [];
+     u.wetness.value = L.wetness;
+-    u.glintColor.value.set(...(L.flood ? FLOOD.color : [0.9, 0.93, 1]));
++    u.glintColor.value.set(...(L.flood ? L.floodColor : [0.9, 0.93, 1]));
+     this.applyPost();
+   }
+ 
+@@ -720,6 +771,7 @@ export class PixelRenderer {
+     const drift = (0.7 + 0.25 * Math.hypot(w.windX ?? 0, w.windZ ?? 0)) * w.time;
+     u.cloudShift.value.set(drift * 0.94, drift * 0.33);
+     u.groundWet.value.set(g.wetDark, g.wetSat, g.glint, g.streak);
++    u.mirror.value = (MIRROR[w.groundId] ?? 0) * (w.groundId === 'wood' ? 1 : Math.min(1, w.wet)) * (1 - Math.min(1, w.snow * 2));
+     u.groundMisc.value.set(g.spots, g.sky, g.snow, Math.min(1, w.rain ?? 0));
+     u.snowShade.value.set(g.snowShade[0], g.snowShade[1], g.snowShade[2]);
+   }
+@@ -738,9 +790,10 @@ export class PixelRenderer {
+     look.vignette = q.vignette ? Math.min(look.vignette, 0.18) : 0;
+     if (!this.effects) Object.assign(look, { vignette: 0, dither: 0 });
+     if (!q.dither) look.dither = 0;
++    look.toe = TOE.on ? TOE.value : 0;
+     // Shader-Varianten nur je Qualitätsstufe, nie je Wetter oder Spielort.
+     const defs = this.postMaterial.defines;
+-    const want = { AO_SAMPLES: ao, BLOOM: bloom ? 1 : 0, EDGES: q.edges === false ? 0 : q.edges === 1 ? 1 : 2, FLOOD: q.flood ?? 2, HALO: q.halo === false ? 0 : 1, WETFX: q.wetFx === false ? 0 : 1, CLOUDS: q.clouds === false ? 0 : 1 };
++    const want = { MIRROR: this.effects && q.mirror && MIRROR.on ? 1 : 0, AO_SAMPLES: ao, BLOOM: bloom ? 1 : 0, EDGES: q.edges === false ? 0 : q.edges === 1 ? 1 : 2, FLOOD: q.flood ?? 2, HALO: q.halo === false ? 0 : 1, WETFX: q.wetFx === false ? 0 : 1, CLOUDS: q.clouds === false ? 0 : 1 };
+     if (Object.entries(want).some(([k, v]) => defs[k] !== v)) {
+       Object.assign(defs, want);
+       this.postMaterial.needsUpdate = true;
+@@ -931,7 +984,7 @@ export class PixelRenderer {
+   // Vorher lief die Kneipe durch den Look des Platzes im Hintergrund – abends im Flutlichtdunkel, bei Regen nass.
+   renderIndoor(scene, camera, look, opts) {
+     const u = this.postMaterial.uniforms;
+-    const keys = ['floodAmount', 'floodField', 'wetness', 'snowCover', 'frost', 'mist', 'heatHaze', 'cloudAmount'];
++    const keys = ['floodAmount', 'floodField', 'wetness', 'snowCover', 'frost', 'mist', 'heatHaze', 'cloudAmount', 'mirror'];
+     const saved = keys.map((k) => u[k]?.value);
+     const { postParams, weather, heads } = this;
+     this.weather = null;
+diff --git a/src/render/lighting.js b/src/render/lighting.js
+index e96d56b..24895c3 100644
+--- a/src/render/lighting.js
++++ b/src/render/lighting.js
+@@ -104,6 +104,20 @@ export const FLOOD_FIELD = { stadium: 0.45, street: 0.72, yard: 0.72, none: 0 };
+ // (Laternen an Park und Parkplatz zählen nicht).
+ export const MASTS = { on: true, tall: 1.75, wide: 0.8, max: 2.6, density: 0.9, min: 10 };
+ export const FLOOD = { color: [1.05, 1.0, 0.92], night: [0.42, 0.46, 0.6], halo: 14 }; // night vorher 0,36/0,40/0,55 (zu düster)
++// Abendlicht nach Lichtart (ROADMAP 72 b): Flutlichtmasten geben neutrales, helles Licht, Laternen und Hoflampe warmes, die Umgebung bleibt kühl.
++// Schalter on, aus = eine Lichtfarbe für alle (FLOOD). pool Farbe im Lichtkreis der Lampe, base Licht auf dem übrigen Spielfeld (nirgends unter 0,6:
++// Nutzerbefund „viel zu düster“), night Umgebung, sun Farbe des Hauptlichts an Flutlichtmasten, reach Reichweite der Laternen (Faktor). Spielwerte.
++export const LAMPS = {
++  on: false,
++  pool: { stadium: [1.04, 1.05, 1.08], street: [1.25, 1.0, 0.68], yard: [1.25, 1.02, 0.74] },
++  base: { stadium: [0.78, 0.82, 0.9], street: [0.61, 0.65, 0.8], yard: [0.61, 0.63, 0.76] },
++  night: [0.34, 0.39, 0.6],
++  sun: 0xf6f8ff,
++  reach: 1.7,
++};
++// Weicher Fuß der Farbkorrektur (ROADMAP 72 b): Sättigung und Kontrast drückten dunkle Farbanteile unter null – auf dem Rasen war Blau in gut 60 % aller
++// Bildpunkte 0 (gemessen 2027-01-01), das Grün dadurch grell. Schalter on, aus = abgeschnitten; value: so groß ist der sanfte Übergang (linear, Spielwert).
++export const TOE = { on: false, value: 0.024 };
+ 
+ const DEG = 180 / Math.PI;
+ const rgb = (hex) => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+@@ -162,7 +176,7 @@ export function resolveLighting({ venue = 'parkplatz', mood = 'CLEAR', time = 'D
+   sun = normalize(sun);
+   // Abends dämpft das Wetter das Flutlicht nicht – es scheint ja nicht die Sonne.
+   const sunMul = night ? 1 : (m.sunMul ?? 1);
+-  const sunColor = night ? t.sunColor : tinted(t.sunColor, m.sunTint);
++  const sunColor = night ? (LAMPS.on && v.flood === 'stadium' ? LAMPS.sun : t.sunColor) : tinted(t.sunColor, m.sunTint);
+   const baseSky = t.sky == null ? v.sky : mixHex(v.sky, t.sky, t.skyMix);
+   const sky = m.sky ? mixHex(baseSky, m.sky[0], m.sky[1] * (night ? 0.25 : 1)) : baseSky;
+ 
+@@ -185,6 +199,7 @@ export function resolveLighting({ venue = 'parkplatz', mood = 'CLEAR', time = 'D
+   }
+   if (m.skyIsFog && !night) post.fogColor = rgb(sky);
+ 
++  const lamps = night && LAMPS.on && LAMPS.pool[v.flood] ? LAMPS : null;
+   const floodField = night ? (FLOOD_FIELD[v.flood] ?? 0) * (v.nightFlood ?? 1) : 0;
+   return {
+     venue, mood: v.indoor ? 'INDOOR' : mood, time: v.indoor ? 'INDOOR' : time, label: t.label,
+@@ -196,6 +211,10 @@ export function resolveLighting({ venue = 'parkplatz', mood = 'CLEAR', time = 'D
+     emissive: t.emissive,
+     flood: night ? 1 : 0,
+     floodField,
++    floodColor: lamps?.pool[v.flood] ?? FLOOD.color,
++    floodBase: lamps?.base[v.flood] ?? null,
++    floodNight: lamps?.night ?? FLOOD.night,
++    reach: lamps && v.flood === 'street' ? lamps.reach : 1,
+     haloMul: m.haloMul ?? 1,
+     wetness: (m.wetness ?? 0) * v.wet,
+     post,
+diff --git a/src/render/quality.js b/src/render/quality.js
+index 06d4aba..633f113 100644
+--- a/src/render/quality.js
++++ b/src/render/quality.js
+@@ -39,12 +39,13 @@
+ // netFx          – Netzreaktion beim Tor (Stärke; 0 = Netz bleibt starr und verschmolzen)
+ // shake          – 1-Pixel-Zucken bei Tor und hartem Pfostentreffer
+ // impacts        – Anteil der Aufprall-Pixel (Kopfball, Parade, Pfosten, Tor, Aufsetzer, Schuss)
++// mirror         – Spieler spiegeln sich auf Parkett und nassem Asphalt (PixelRenderer MIRROR), nur starke Rechner
+ // clouds         – ziehende Wolkenschatten im Post-Pass (zwei Rauschabfragen je Pixel); aus nur auf ANDROID_LOW
+ export const QUALITY = {
+   PC_LOW: { platform: 'pc', internalHeight: 270, shadowMap: 1024, shadowHz: 30, ao: 0, bloom: false, dither: true, edges: 1, particles: 150, weather: 0.6, spectators: 0.6, crowdActive: 0.15, crowdHz: 10, flood: 1, halo: false, wetFx: false, grade: 1, emissive: 0.7, puddles: 0, splash: 0.5, footprints: 0, heatHaze: 0, ballTrail: 0, netFx: 0, shake: false, impacts: 0.5, bloomLite: 0, bloomBlur: 1, vignette: false },
+   PC_MEDIUM: { platform: 'pc', internalHeight: 360, shadowMap: 2048, shadowHz: 60, ao: 8, bloom: false, dither: true, edges: 2, particles: 300, weather: 1, spectators: 0.85, crowdActive: 0.3, crowdHz: 12, flood: 2, halo: true, wetFx: true, grade: 1, emissive: 1, puddles: 4, splash: 1, footprints: 0, heatHaze: 0.7, ballTrail: 0, netFx: 0, shake: false, impacts: 1, bloomLite: 0.8, bloomBlur: 1, vignette: false },
+-  PC_HIGH: { platform: 'pc', internalHeight: 400, shadowMap: 2048, shadowHz: 60, ao: 16, bloom: true, dither: true, edges: 2, particles: 400, weather: 1, spectators: 1, crowdActive: 0.4, crowdHz: 12, flood: 2, halo: true, wetFx: true, grade: 1, emissive: 1, puddles: 8, splash: 1, footprints: 24, heatHaze: 1, ballTrail: 4, netFx: 1, shake: true, impacts: 1, bloomLite: 0, bloomBlur: 1, vignette: true },
+-  PC_ULTRA: { platform: 'pc', internalHeight: 500, shadowMap: 4096, shadowHz: 60, ao: 16, bloom: true, dither: true, edges: 2, particles: 600, weather: 1, spectators: 1, crowdActive: 0.5, crowdHz: 15, flood: 2, halo: true, wetFx: true, grade: 1, emissive: 1, puddles: 12, splash: 1.3, footprints: 64, heatHaze: 1, ballTrail: 6, netFx: 1, shake: true, impacts: 1.2, bloomLite: 0, bloomBlur: 2, vignette: true },
++  PC_HIGH: { platform: 'pc', mirror: true, internalHeight: 400, shadowMap: 2048, shadowHz: 60, ao: 16, bloom: true, dither: true, edges: 2, particles: 400, weather: 1, spectators: 1, crowdActive: 0.4, crowdHz: 12, flood: 2, halo: true, wetFx: true, grade: 1, emissive: 1, puddles: 8, splash: 1, footprints: 24, heatHaze: 1, ballTrail: 4, netFx: 1, shake: true, impacts: 1, bloomLite: 0, bloomBlur: 1, vignette: true },
++  PC_ULTRA: { platform: 'pc', mirror: true, internalHeight: 500, shadowMap: 4096, shadowHz: 60, ao: 16, bloom: true, dither: true, edges: 2, particles: 600, weather: 1, spectators: 1, crowdActive: 0.5, crowdHz: 15, flood: 2, halo: true, wetFx: true, grade: 1, emissive: 1, puddles: 12, splash: 1.3, footprints: 64, heatHaze: 1, ballTrail: 6, netFx: 1, shake: true, impacts: 1.2, bloomLite: 0, bloomBlur: 2, vignette: true },
+   ANDROID_LOW: { platform: 'android', clouds: false, internalHeight: 250, shadowMap: 1024, shadowHz: 20, ao: 0, bloom: false, dither: true, edges: 1, particles: 120, weather: 0.5, spectators: 0.4, crowdActive: 0.1, crowdHz: 8, flood: 1, halo: false, wetFx: false, grade: 0.5, emissive: 1, puddles: 0, splash: 0.4, footprints: 0, heatHaze: 0, ballTrail: 0, netFx: 0, shake: false, impacts: 0.4, bloomLite: 0, bloomBlur: 1, vignette: false },
+   ANDROID_MEDIUM: { platform: 'android', internalHeight: 330, shadowMap: 1024, shadowHz: 30, ao: 8, bloom: false, dither: true, edges: 2, particles: 200, weather: 0.75, spectators: 0.7, crowdActive: 0.25, crowdHz: 10, flood: 2, halo: false, wetFx: true, grade: 1, emissive: 1, puddles: 2, splash: 0.6, footprints: 0, heatHaze: 0, ballTrail: 0, netFx: 0, shake: false, impacts: 0.7, bloomLite: 0.6, bloomBlur: 1, vignette: false },
+   ANDROID_HIGH: { platform: 'android', internalHeight: 360, shadowMap: 2048, shadowHz: 30, ao: 8, bloom: false, dither: true, edges: 2, particles: 250, weather: 1, spectators: 0.9, crowdActive: 0.35, crowdHz: 12, flood: 2, halo: true, wetFx: true, grade: 1, emissive: 1, puddles: 4, splash: 0.8, footprints: 0, heatHaze: 0.6, ballTrail: 3, netFx: 0.6, shake: false, impacts: 0.9, bloomLite: 0.8, bloomBlur: 1, vignette: true },
+diff --git a/src/render/textures.js b/src/render/textures.js
+index 8f4fec8..7840180 100644
+--- a/src/render/textures.js
++++ b/src/render/textures.js
+@@ -243,7 +243,17 @@ function painter(rng, { width, depth, texelsPerMeter = 12, base, noise = 14, dee
+       }
+     }
+   };
+-  return { put, blob, line, circle, tint, speckle, tufts, field, finish, W, H, px, py, tpm: texelsPerMeter };
++  // Helligkeit je Texel malnehmen: fn(X, Y, x, z) liefert den Faktor.
++  const shade = (fn) => {
++    for (let y = 0; y < H; y++) {
++      const z = (y + 0.5) / texelsPerMeter - depth / 2;
++      for (let x = 0; x < W; x++) {
++        const k = fn(x, y, (x + 0.5) / texelsPerMeter - width / 2, z), i = (y * W + x) * 4;
++        if (k !== 1) for (let c = 0; c < 3; c++) data[i + c] *= k;
++      }
++    }
++  };
++  return { put, blob, line, circle, tint, speckle, tufts, field, shade, finish, W, H, px, py, tpm: texelsPerMeter };
+ }
+ 
+ // Betonplatten im Hinterhof: Fugen, Unkraut, Kreide-Hüpfkästchen.
+@@ -294,6 +304,7 @@ export function makeParkGrassTexture(rng, { width, depth, goalX, texelsPerMeter
+   for (let k = 0; k < 18; k++) p.blob(rng.range(-width / 2, width / 2), rng.range(-depth / 2, depth / 2), rng.range(0.3, 0.7), [66, 104, 58], 0.6, 0.85); // Klee
+   p.tufts(Math.round(1400 * k), [62, 96, 44], 0.55);
+   p.tufts(Math.round(400 * k), [116, 150, 80], 0.3);
++  if (TURF.on) turf(p, () => null); // Parkwiese: ungemäht, überall hohes Gras
+   // Kahle Stellen vor den Rucksack-Toren und am Anstoß.
+   for (const s of [-1, 1]) {
+     for (let k = 0; k < 9; k++) p.blob(s * (goalX - 0.8) + rng.range(-1.2, 1.2), rng.range(-1.8, 1.8), rng.range(0.4, 1.1), [132, 108, 74], 0.75, 0.75);
+@@ -413,6 +424,30 @@ function drawPitchLines(p, pitch, worn) {
+   }
+ }
+ 
++// Halme in Pixelart (ROADMAP 72 b): kurze senkrechte Striche auf ruhigem Grund statt nur gleichmäßigem Rauschen; in hellen Mähbahnen sieht man die
++// Lichtseite der Halme, in dunklen die Schattenseite (sie liegen von der Kamera weg oder zu ihr hin), die Bahnen selbst sind klarer getrennt. Nur
++// die Textur, keine Mehrkosten im Spiel. Schalter on, aus = wie vorher. share Anteil der Zellen mit Halm, tip/foot Helligkeit von Licht- und
++// Schattenseite, band Unterschied der Bahnen, long Anteil im hohen Gras neben dem Platz. Alles Spielwerte.
++export const TURF = { on: false, share: 0.2, tip: 1.1, foot: 0.88, band: 0.035, long: 0.5 };
++const cellHash = (i, j) => {
++  let a = Math.imul(i, 374761393) + Math.imul(j, 668265263);
++  a = Math.imul(a ^ (a >>> 13), 1274126177);
++  return ((a ^ (a >>> 16)) >>> 0) / 4294967296;
++};
++// light(x, z): helle Bahn (true), dunkle (false) oder keine Bahn (null, hohes Gras).
++function turf(p, light) {
++  p.shade((X, Y, x, z) => {
++    const row = Math.floor(Y / 4), sx = X + (row % 2) * 2, h = cellHash(Math.floor(sx / 4), row), band = light(x, z);
++    const u = (sx - Math.floor(h * 97)) & 3, w = Y & 3, grow = band === null ? TURF.long : TURF.share;
++    const base = band === null ? 1 : band ? 1 + TURF.band : 1 - TURF.band;
++    if (h > grow) return base;
++    // Helle Bahn: Lichtkante links am Halm, dunkle Bahn: Schattenkante – jeder Halm ein senkrechter Strich von zwei bis drei Texeln.
++    if (u === 1 && w < (h < grow / 2 ? 3 : 2)) return base * (band === false ? TURF.foot : TURF.tip);
++    if (u === 2 && w > 0 && w < 3 && h < grow / 2) return base * (band === false ? TURF.tip : TURF.foot);
++    return base;
++  });
++}
++
+ // Gepflegter Rasen mit Mähmuster je Platz – nur Streifen oder Ringe, keine Karos: 7er-Rasen Streifen (3 m),
+ // Sportplatz Ringe um den Anstoßpunkt (4 m), Großfeld
+ // breite Bahnen (5,25 m = 20 Bahnen auf 105 m). Halme und Büschel in der Texeldichte, außerhalb der
+@@ -469,6 +504,7 @@ export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12,
+     const z = rng.range(-depth / 2, depth / 2);
+     if (Math.max(Math.abs(x) - hl, Math.abs(z) - hw) > 1.2) p.blob(x, z, 0.06, green(58, 98, 44), 0.5, 0.7);
+   }
++  if (TURF.on) turf(p, (x, z) => (Math.max(Math.abs(x) - hl, Math.abs(z) - hw) > 1.2 ? null : mow(x, z)));
+   for (let i = 0; i < 14; i++) {
+     // Klee und Gänseblümchen im Randgras
+     const side = rng.next() < 0.5 ? -1 : 1;
+@@ -529,6 +565,20 @@ export function drawBoard(canvas, texts) {
+ export const boardTexture = () => pixelTexture(document.createElement('canvas'));
+ 
+ // Hallenboden: helles Parkett in Bahnen, bunte Linien für Handball, Basketball, Volleyball.
++// Glanz auf dem Parkett (ROADMAP 72 b): Das Fensterband hoch in der hinteren Hallenwand spiegelt sich im Boden. Bei dieser Kamera (Parallelsicht) liegt
++// die Spiegelung fest auf dem Boden, deshalb steckt sie in der Textur und kostet im Spiel nichts. Schalter on, aus = matter Boden ohne Fenster.
++// y0/y1 Unter- und Oberkante der Fenster (m), every Abstand, width Breite, light Aufhellung, slope Neigung des Sehstrahls (Kamera 8 hoch, 22 zurück),
++// back Abstand der Wand hinter der Seitenlinie (m, hall.js). Maße und Stärke: Spielwerte.
++export const GLOSS = { on: false, y0: 4, y1: 6.4, every: 4, width: 2.7, light: 0.16, slope: 8 / 22, back: 4.35 };
++function hallGloss(p, hw) {
++  const wall = -hw - GLOSS.back, z0 = wall + GLOSS.y0 / GLOSS.slope, z1 = wall + GLOSS.y1 / GLOSS.slope;
++  p.shade((X, Y, x, z) => {
++    const u = Math.abs((((x % GLOSS.every) + GLOSS.every) % GLOSS.every) - GLOSS.every / 2), edge = Math.min((GLOSS.width / 2 - u) / 0.3, (z - z0) / 1.2, (z1 - z) / 1.2);
++    if (edge <= 0 || u < 0.06) return 1; // Fensterkreuz in der Mitte
++    const plank = 0.75 + 0.5 * cellHash(Math.floor(z / 0.8), Math.floor(x / 2.4)); // jede Diele glänzt etwas anders
++    return 1 + GLOSS.light * plank * (edge >= 1 || cellHash(X, Y) < edge ? 1 : 0.35);
++  });
++}
+ export function makeHallTexture(rng, { width, depth, pitch }) {
+   const p = painter(rng, { width, depth, base: [206, 164, 108], noise: 10 });
+   for (let z = -depth / 2; z < depth / 2; z += 0.8) p.line(-width / 2, z, width / 2, z, [188, 146, 92], 0.5, 0, 2);
+@@ -552,6 +602,7 @@ export function makeHallTexture(rng, { width, depth, pitch }) {
+   }
+   p.line(0, -hw, 0, hw, blue, 0.9, 0.03, 3);
+   p.circle(0, 0, 3, red, 0.8);
++  if (GLOSS.on) hallGloss(p, hw);
+   // Außerhalb der Bande liegt kein Parkett, sondern blaugrauer Hallen-PVC in Bahnen (Nähte alle 2 m, Stoß leicht dunkler),
+   // direkt an der Bande ein dunkler Gummistreifen (Prallschutz/Laufweg). Gleiche Textur, kein zusätzlicher Draw Call.
+   const bz = hw + 0.1; // Bandenmitte hinten/vorn
+diff --git a/src/render/venues/backyard.js b/src/render/venues/backyard.js
+index e38918e..395eea4 100644
+--- a/src/render/venues/backyard.js
++++ b/src/render/venues/backyard.js
+@@ -1,10 +1,11 @@
+ import * as THREE from 'three';
++import { LAMPS } from '../lighting.js';
+ import { emissiveToon, toon } from '../materials.js';
+ import { addLights, box, ground, makeBike, makeBin, makeBush } from '../props.js';
+ import { makeConcreteTexture, makeShutterTexture } from '../textures.js';
+ import { GEO, WAY_OUT } from '../../sim/shelter.js';
+ import { TIGER_WINDOW } from '../tiger.js';
+-import { flats, scenery } from './scenery.js';
++import { flats, FRONT, scenery, yardFront } from './scenery.js';
+ 
+ // Hinterhof zwischen Mietshäusern: Garagentor auf der einen Seite, ein mit
+ // Kreide an die Hauswand gemaltes Tor auf der anderen.
+@@ -161,6 +162,16 @@ export function buildBackyard(root, pitch, rng, scene) {
+     root.add(makeBush(rng, Math.abs(off) < 1.6 ? gate.x + (off < 0 ? -1.6 : 1.6) : x, hw + 2.2)); // nicht vor der Pforte
+   }
+ 
++  if (FRONT.on) yardFront(root, D / 2); // die Straße vor dem Hof
++
+   // Kein Flutlicht: abends leuchten nur die Fenster, der Hof bleibt gedämpft.
+-  return { viewHeight: 11, bounds: { x: wx + 3.5, z: 1.5 }, lights: { heads: [], pools: [], field: [wx, hw] } };
++  // Mit dem neuen Abendlicht (LAMPS) hängt eine Hoflampe am Vordach des Hauseingangs: warmer Lichtkreis auf dem Hof, zum Rand hin kühler;
++  // die Straße davor bekommt zwei Laternen (sie stehen unterhalb des Bildes, zu sehen ist nur ihr Licht).
++  const lamp = LAMPS.on ? [B.roofX1 - 0.4, B.roofY + 0.2, -hw + B.roofDepth - 0.1] : null;
++  if (lamp) {
++    const head = box(0.5, 0.16, 0.2, 0x4d5358, ...lamp);
++    head.material = emissiveToon(0x4d5358, 0xffe2a0, 1.3);
++    root.add(head);
++  }
++  return { viewHeight: 11, bounds: { x: wx + 3.5, z: 1.5 }, lights: { heads: lamp ? [lamp] : [], pools: lamp ? [[lamp[0], lamp[2] + 1.5, 10.5], ...(FRONT.on ? [[-7, D / 2 + 3, 9], [8, D / 2 + 3, 9]] : [])] : [], field: [wx, hw] } };
+ }
+diff --git a/src/render/venues/hall.js b/src/render/venues/hall.js
+index d8303bb..a1815e5 100644
+--- a/src/render/venues/hall.js
++++ b/src/render/venues/hall.js
+@@ -7,7 +7,8 @@ import { endWallX } from '../../sim/players.js';
+ import { crowdRow, makeSpectator } from '../spectators.js';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { vertexToon } from '../materials.js';
+-import { makeHallTexture, makeSignTextureWide } from '../textures.js';
++import { GLOSS, makeHallTexture, makeSignTextureWide } from '../textures.js';
++import { FRONT, hallFront, scenery } from './scenery.js';
+ 
+ // Rot-weiße Handballtore (props.js makeGoalFrame, bands): Rot ist eine Spielwahl, die Regel verlangt nur zwei Kontrastfarben.
+ const HALL_GOAL_RED = 0xc8352f;
+@@ -121,6 +122,11 @@ export function buildHall(root, pitch, rng, scene) {
+   for (let x = -20; x <= -8; x += 1.2) root.add(box(0.1, 2.6, 0.1, 0xc09060, x, 1.3, -hw - 4.2));
+   for (let y = 0.3; y <= 2.6; y += 0.3) root.add(box(12.2, 0.05, 0.05, 0xc09060, -14, y, -hw - 4.15));
+   for (const s of [-1, 1]) root.add(box(0.3, 8, D, 0xd8d4c8, s * (W / 2), 4, 0));
++  // Fensterband oben in der Rückwand; sein Glanz liegt in der Bodentextur (GLOSS).
++  if (GLOSS.on) scenery(root, (b) => {
++    for (let x = -22; x <= 22; x += GLOSS.every) for (const s of [-1, 1]) b.box(GLOSS.width / 2 - 0.06, GLOSS.y1 - GLOSS.y0, 0.05, 0xdcecf5, x + s * (GLOSS.width / 4 + 0.03), -hw - GLOSS.back + 0.03, GLOSS.y0);
++  }, false);
++  if (FRONT.on) hallFront(root, W, D / 2, hw);
+   // Deckenlichter
+   for (let x = -18; x <= 18; x += 6) {
+     const lamp = new THREE.Mesh(new THREE.BoxGeometry(3, 0.12, 0.5), emissiveToon(0xfff8e0, 0xfff8e0, 1.2));
+diff --git a/src/render/venues/scenery.js b/src/render/venues/scenery.js
+index 8a67e83..166eab0 100644
+--- a/src/render/venues/scenery.js
++++ b/src/render/venues/scenery.js
+@@ -227,6 +227,30 @@ function wagon(b, rng, x, z, y) {
+ }
+ const WALLED = { deich: dyke };
+ 
++// Vordergrund in Halle und Hinterhof (ROADMAP 72 b): Unten im Bild war bis zu einem Fünftel eine leere Fläche. Schalter on, aus = leer wie vorher.
++export const FRONT = { on: false };
++// Halle: eingeschobene Tribüne mit Aufgängen, davor Turnmatten und Langbänke. z0 = vorderer Rand des Hallenbodens, hw = halbe Feldbreite, w = Breite.
++export const hallFront = (root, w, z0, hw) => scenery(root, (b) => {
++  for (let r = 0; r < 4; r++) b.box(w, 0.45, 1.5, r % 2 ? 0x8a6c46 : 0xa07e50, 0, z0 + 0.85 + r * 1.5, -0.12 - r * 0.28);
++  for (const x of [-18, -6, 6, 18]) b.box(1.1, 0.05, 6, 0x6b6b6b, x, z0 + 3.1, 0.34);
++  for (const x of [-15.5, 12.5]) b.box(3, 0.24, 1.6, 0x2f5f9f, x, hw + 4.6), b.box(3, 0.24, 1.6, 0x3a6fb5, x + 0.15, hw + 4.7, 0.24);
++  for (const x of [-9, 2, 9]) for (const dx of [-1.5, 0, 1.5]) dx ? b.box(0.12, 0.3, 0.3, 0x8a6a40, x + dx, hw + 5) : b.box(3.6, 0.08, 0.3, 0xc09060, x, hw + 5, 0.3);
++}, false); // ohne Schattenwurf: unter dem Hallenlicht sähe man ihn kaum, spart zwei Zeichenaufrufe
++// Hinterhof: Bordstein, Fahrbahn mit Mittelstreifen, geparkte Autos längs am Rand, Pflanzkübel auf dem Gehweg. Farben und Maße wie makeCar (props.js).
++export const yardFront = (root, z0) => scenery(root, (b) => {
++  b.box(60, 0.12, 0.3, 0x9a978e, 0, z0 + 0.15, -0.04);
++  b.box(60, 0.04, 14, 0x4a4b4f, 0, z0 + 7.3, -0.05);
++  for (let x = -28; x <= 28; x += 4) b.box(1.8, 0.02, 0.16, 0xcfcbbd, x, z0 + 5.2);
++  for (const [x, color] of [[-15.3, 0x6a7d4a], [-9.6, 0x8c2f2f], [1.7, 0x2f4f7f], [12.2, 0xb8962e]]) {
++    const z = z0 + 1.6;
++    b.box(4.2, 0.62, 1.8, color, x, z, 0.24);
++    b.box(2.1, 0.55, 1.62, 0x39444f, x - 0.1, z, 0.86);
++    b.box(1.9, 0.06, 1.5, color, x - 0.1, z, 1.39);
++    for (const sx of [-1.35, 1.35]) b.box(0.62, 0.5, 1.86, 0x1b1b1b, x + sx, z, 0.02);
++  }
++  for (const x of [-4.6, 7.2]) b.box(0.9, 0.45, 0.9, 0x8a7a66, x, z0 - 0.7), b.ball(0.6, 0x4e7a3a, x, z0 - 0.7, 0.75);
++});
++
+ // Rasen- und Ascheplätze: beide Stirnseiten hinter dem Ballfangzaun und die Gegengerade. backZ = Mitte der hinteren Reihe.
+ // backZ null: hinten steht eine Tribüne davor. out: so viele m weiter außen, hinter den Kurven des Ausbaus (stands.js).
+ export function surroundings(root, pitch, rng, scene, backZ, out = 0) {
+@@ -315,9 +339,11 @@ export function parkEnds(root, rng, scene) {
+ }
+ 
+ // Freie Zusammenstellung für Höfe und Parkplätze: fill(b) setzt die Teile.
+-export function scenery(root, fill) {
++export function scenery(root, fill, shadow = true) {
+   const b = builder();
+   fill(b);
+-  root.add(b.done());
++  const mesh = b.done();
++  mesh.castShadow = shadow;
++  root.add(mesh);
+ }
+ export { flats };
+diff --git a/tests/gfxpolish.test.js b/tests/gfxpolish.test.js
+new file mode 100644
+index 0000000..2bd5937
+--- /dev/null
++++ b/tests/gfxpolish.test.js
+@@ -0,0 +1,79 @@
++// Grafik-Politur (ROADMAP 72 b): Abendlicht, Halme, Hallenglanz, Vordergrund. Aus heißt unverändert; an bleibt alles hell genug und billig.
++import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
++import * as THREE from 'three';
++import { createRng } from '../src/core/rng.js';
++import { PITCHES } from '../src/sim/pitch.js';
++import { LAMPS, MOODS, resolveLighting, TIME_IDS, VENUES } from '../src/render/lighting.js';
++import { GLOSS, makeHallTexture, makeLawnTexture, makeParkGrassTexture, TURF } from '../src/render/textures.js';
++import { FRONT, hallFront, yardFront } from '../src/render/venues/scenery.js';
++import { QUALITY } from '../src/render/quality.js';
++
++const before = [LAMPS, TURF, GLOSS, FRONT].map((s) => [s, s.on]);
++afterEach(() => before.forEach(([s, on]) => (s.on = on)));
++let image = null;
++beforeAll(() => vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({ createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), putImageData: (img) => (image = img) }) }) }));
++
++describe('Abendlicht nach Lichtart', () => {
++  it('tagsüber und in der Halle ändert es nichts, aus bleibt es überall beim alten Licht', () => {
++    for (const venue of Object.keys(VENUES)) for (const mood of Object.keys(MOODS)) for (const time of TIME_IDS) {
++      LAMPS.on = false;
++      const old = resolveLighting({ venue, mood, time });
++      expect([old.floodBase, old.reach]).toEqual([null, 1]);
++      LAMPS.on = true;
++      if (time !== 'EVENING' || VENUES[venue].indoor) expect(resolveLighting({ venue, mood, time })).toEqual(old);
++    }
++  });
++  it('auf dem Spielfeld nirgends unter 0,6 (Nutzerbefund „viel zu düster“), die Umgebung bleibt dunkler, Laternen sind warm', () => {
++    for (const base of Object.values(LAMPS.base)) {
++      expect(Math.min(...base)).toBeGreaterThan(0.6);
++      base.forEach((v, i) => expect(v).toBeGreaterThan(LAMPS.night[i]));
++    }
++    for (const k of ['street', 'yard']) expect(LAMPS.pool[k][0] / LAMPS.pool[k][2]).toBeGreaterThan(1.5);
++    expect(LAMPS.pool.stadium[2]).toBeGreaterThanOrEqual(LAMPS.pool.stadium[0]);
++  });
++});
++
++describe('Bodentexturen', () => {
++  const paint = (make, sw, on) => { sw.on = on; make(); return image.data.slice(); };
++  const ratio = (a, b) => { let lo = 9, hi = 0, diff = 0; for (let i = 1; i < a.length; i += 4) { if (a[i] < 20 || a[i] > 200) continue; const q = b[i] / a[i]; lo = Math.min(lo, q); hi = Math.max(hi, q); if (Math.abs(q - 1) > 0.06) diff++; } return { lo, hi, share: diff / (a.length / 4) }; };
++  const size = (pitch) => ({ width: pitch.halfLength * 2 + 6, depth: pitch.halfWidth * 2 + 6, pitch, goalX: pitch.halfLength });
++  it('Halme ändern nur die Helligkeit, höchstens um ein Fünftel, und nur einen Teil der Texel', () => {
++    for (const make of [() => makeLawnTexture(createRng(3), size(PITCHES.rasenplatz)), () => makeParkGrassTexture(createRng(3), size(PITCHES.park))]) {
++      const r = ratio(paint(make, TURF, false), paint(make, TURF, true));
++      expect(r.lo).toBeGreaterThan(0.78);
++      expect(r.hi).toBeLessThan(1.22);
++      expect(r.share).toBeGreaterThan(0.01);
++      expect(r.share).toBeLessThan(0.35);
++    }
++  });
++  it('Hallenglanz hellt nur auf, und zwar nur auf dem Parkett', () => {
++    const make = () => makeHallTexture(createRng(3), size(PITCHES.halle)), a = paint(make, GLOSS, false), b = paint(make, GLOSS, true), W = image.width, H = image.height, { halfWidth } = PITCHES.halle;
++    let lit = 0;
++    for (let i = 0; i < a.length; i += 4) {
++      expect(b[i] >= a[i]).toBe(true);
++      if (b[i] === a[i]) continue;
++      lit++;
++      expect(Math.abs((Math.floor(i / 4 / W) / H - 0.5) * (halfWidth * 2 + 6))).toBeLessThan(halfWidth + 0.2);
++    }
++    expect(lit).toBeGreaterThan(0);
++  });
++});
++
++describe('Vordergrund in Halle und Hinterhof', () => {
++  it('liegt ganz vor dem Platz und ist je ein Objekt mit höchstens 800 Dreiecken', () => {
++    const hw = { halle: PITCHES.halle.halfWidth, hinterhof: PITCHES.hinterhof.halfWidth };
++    for (const [name, build] of [['halle', (r) => hallFront(r, 52, 15, hw.halle)], ['hinterhof', (r) => yardFront(r, hw.hinterhof + 3)]]) {
++      const root = new THREE.Group();
++      build(root);
++      expect(root.children.length, name).toBe(1);
++      const g = root.children[0].geometry;
++      g.computeBoundingBox();
++      expect(g.boundingBox.min.z, name).toBeGreaterThan(hw[name] + 1.5);
++      expect(g.attributes.position.count / 3, name).toBeLessThan(800);
++    }
++  });
++});
++
++it('Spiegelungen nur auf starken Rechnern, nie auf dem Handy', () => {
++  expect(Object.entries(QUALITY).filter(([, q]) => q.mirror).map(([id]) => id)).toEqual(['PC_HIGH', 'PC_ULTRA']);
++});
+-- 
+2.43.0
+
+
+From 86a5f6efd10e9450524b7f43a73c971b751da5b6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 12:38:59 +0000
+Subject: [PATCH 2/3] =?UTF-8?q?ROADMAP=2072=20c:=20Kulisse=20in=20einem=20?=
+ =?UTF-8?q?Zeichenaufruf=20=E2=80=93=20einfarbige=20Teile=20tragen=20ihre?=
+ =?UTF-8?q?=20Farbe=20in=20den=20Ecken?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Gleiches Bild (Punkt für Punkt verglichen, zehn Plätze), ANDROID_MEDIUM: Halle 60 → 42 Zeichenaufrufe, Hinterhof 100 → 33,
+Parkplatz 109 → 39, Großfeld 113 → 70, Stadion 100 → 72.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/render/merge.js          | 18 +++++++++++++++---
+ src/render/venues/hall.js    |  2 +-
+ src/render/venues/scenery.js |  8 +++-----
+ tests/merge.test.js          | 30 ++++++++++++++++++++++++++++++
+ 4 files changed, 49 insertions(+), 9 deletions(-)
+ create mode 100644 tests/merge.test.js
+
+diff --git a/src/render/merge.js b/src/render/merge.js
+index 180f322..cf25394 100644
+--- a/src/render/merge.js
++++ b/src/render/merge.js
+@@ -1,18 +1,28 @@
+ import * as THREE from 'three';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
++import { vertexToon } from './materials.js';
+ 
+ // Statische Kulisse zusammenfassen: Alle Meshes mit demselben Material (und
+ // denselben Schatten-Einstellungen) werden zu einem Mesh verschmolzen. Aus
+ // Hunderten Einzelboxen – Autos, Zaunpfosten, Bäume, Zuschauer – werden so
+ // eine Handvoll Draw Calls. Jeder Mesh kostet in beiden Szenen-Durchgängen
+ // (Schatten und Farbe), das spart also doppelt.
++// Einfarbige Teile kommen alle in denselben Mesh, ihre Farbe steckt dann in den Ecken (vertexToon): gleiches Bild, je Spielort 18 bis 70 Draw Calls weniger
++// (gemessen 2027-01-01, ANDROID_MEDIUM: Halle 60 → 42, Großfeld 113 → 70, Parkplatz 109 → 39).
++const plain = (m) => m.isMeshToonMaterial && !m.map && !m.transparent && !m.emissiveMap && m.emissive.getHex() === 0 && m.side === THREE.FrontSide && m.gradientMap === vertexToon().gradientMap;
++const painted = (g, color) => {
++  if (g.attributes.color) return g;
++  const arr = new Float32Array(g.attributes.position.count * 3);
++  for (let i = 0; i < arr.length; i += 3) color.toArray(arr, i);
++  return g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
++};
+ export function mergeStatic(root) {
+   root.updateMatrixWorld(true);
+   const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+   const groups = new Map();
+   root.traverse((o) => {
+     if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.visible || Array.isArray(o.material) || o.userData.keep) return;
+-    const key = `${o.material.uuid}|${o.castShadow}|${o.receiveShadow}`;
++    const key = `${plain(o.material) ? vertexToon().uuid : o.material.uuid}|${o.castShadow}|${o.receiveShadow}`;
+     if (!groups.has(key)) groups.set(key, []);
+     groups.get(key).push(o);
+   });
+@@ -21,9 +31,11 @@ export function mergeStatic(root) {
+   for (const meshes of groups.values()) {
+     if (meshes.length < 2) continue;
+     // Nur Attribute, die alle Teile haben – sonst lässt sich nicht verschmelzen.
+-    const names = Object.keys(meshes[0].geometry.attributes).filter((n) => meshes.every((m) => m.geometry.attributes[n]));
++    const flat = plain(meshes[0].material);
++    const names = flat ? ['position', 'normal', 'color'] : Object.keys(meshes[0].geometry.attributes).filter((n) => meshes.every((m) => m.geometry.attributes[n]));
+     const parts = meshes.map((m) => {
+       let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
++      if (flat) painted(g, m.material.color);
+       for (const n of Object.keys(g.attributes)) if (!names.includes(n)) g.deleteAttribute(n);
+       g.morphAttributes = {};
+       g.clearGroups();
+@@ -34,7 +46,7 @@ export function mergeStatic(root) {
+     for (const g of parts) g.dispose();
+     if (!merged) continue;
+     const first = meshes[0];
+-    const mesh = new THREE.Mesh(merged, first.material);
++    const mesh = new THREE.Mesh(merged, flat ? vertexToon() : first.material);
+     mesh.castShadow = first.castShadow;
+     mesh.receiveShadow = first.receiveShadow;
+     mesh.name = 'merged';
+diff --git a/src/render/venues/hall.js b/src/render/venues/hall.js
+index a1815e5..c2a51f0 100644
+--- a/src/render/venues/hall.js
++++ b/src/render/venues/hall.js
+@@ -125,7 +125,7 @@ export function buildHall(root, pitch, rng, scene) {
+   // Fensterband oben in der Rückwand; sein Glanz liegt in der Bodentextur (GLOSS).
+   if (GLOSS.on) scenery(root, (b) => {
+     for (let x = -22; x <= 22; x += GLOSS.every) for (const s of [-1, 1]) b.box(GLOSS.width / 2 - 0.06, GLOSS.y1 - GLOSS.y0, 0.05, 0xdcecf5, x + s * (GLOSS.width / 4 + 0.03), -hw - GLOSS.back + 0.03, GLOSS.y0);
+-  }, false);
++  });
+   if (FRONT.on) hallFront(root, W, D / 2, hw);
+   // Deckenlichter
+   for (let x = -18; x <= 18; x += 6) {
+diff --git a/src/render/venues/scenery.js b/src/render/venues/scenery.js
+index 166eab0..59d2783 100644
+--- a/src/render/venues/scenery.js
++++ b/src/render/venues/scenery.js
+@@ -235,7 +235,7 @@ export const hallFront = (root, w, z0, hw) => scenery(root, (b) => {
+   for (const x of [-18, -6, 6, 18]) b.box(1.1, 0.05, 6, 0x6b6b6b, x, z0 + 3.1, 0.34);
+   for (const x of [-15.5, 12.5]) b.box(3, 0.24, 1.6, 0x2f5f9f, x, hw + 4.6), b.box(3, 0.24, 1.6, 0x3a6fb5, x + 0.15, hw + 4.7, 0.24);
+   for (const x of [-9, 2, 9]) for (const dx of [-1.5, 0, 1.5]) dx ? b.box(0.12, 0.3, 0.3, 0x8a6a40, x + dx, hw + 5) : b.box(3.6, 0.08, 0.3, 0xc09060, x, hw + 5, 0.3);
+-}, false); // ohne Schattenwurf: unter dem Hallenlicht sähe man ihn kaum, spart zwei Zeichenaufrufe
++});
+ // Hinterhof: Bordstein, Fahrbahn mit Mittelstreifen, geparkte Autos längs am Rand, Pflanzkübel auf dem Gehweg. Farben und Maße wie makeCar (props.js).
+ export const yardFront = (root, z0) => scenery(root, (b) => {
+   b.box(60, 0.12, 0.3, 0x9a978e, 0, z0 + 0.15, -0.04);
+@@ -339,11 +339,9 @@ export function parkEnds(root, rng, scene) {
+ }
+ 
+ // Freie Zusammenstellung für Höfe und Parkplätze: fill(b) setzt die Teile.
+-export function scenery(root, fill, shadow = true) {
++export function scenery(root, fill) {
+   const b = builder();
+   fill(b);
+-  const mesh = b.done();
+-  mesh.castShadow = shadow;
+-  root.add(mesh);
++  root.add(b.done());
+ }
+ export { flats };
+diff --git a/tests/merge.test.js b/tests/merge.test.js
+new file mode 100644
+index 0000000..183561e
+--- /dev/null
++++ b/tests/merge.test.js
+@@ -0,0 +1,30 @@
++// Kulisse verschmelzen (render/merge.js): Einfarbige Teile werden ein Objekt, Farbe und Lage bleiben; Texturen, Leuchtendes und Bewegtes bleiben eigen.
++import { expect, it } from 'vitest';
++import * as THREE from 'three';
++import { emissiveToon, toon, vertexToon } from '../src/render/materials.js';
++import { mergeStatic } from '../src/render/merge.js';
++
++const cube = (mat, x, shadow = true) => { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat); m.position.x = x; m.castShadow = m.receiveShadow = shadow; return m; };
++
++it('alle einfarbigen Teile werden ein Objekt, jede Ecke behält Farbe und Ort', () => {
++  const root = new THREE.Group(), colors = [0x8c2f2f, 0x2f4f7f, 0xd8d4c8, 0x8c2f2f];
++  colors.forEach((c, i) => root.add(cube(toon(c), i * 10)));
++  expect(mergeStatic(root)).toBe(3);
++  expect(root.children.length).toBe(1);
++  const { geometry, material } = root.children[0], { position, color, normal } = geometry.attributes;
++  expect(material).toBe(vertexToon());
++  expect([position.count, color.count, normal.count]).toEqual([144, 144, 144]);
++  for (let i = 0; i < position.count; i++) {
++    const want = new THREE.Color(colors[Math.round(position.getX(i) / 10)]);
++    for (const [k, v] of [['x', want.r], ['y', want.g], ['z', want.b]]) expect(color[`get${k.toUpperCase()}`](i)).toBeCloseTo(v, 6);
++  }
++});
++
++it('Schattenwurf, Texturen, Leuchten und bewegte Teile bleiben getrennt', () => {
++  const root = new THREE.Group(), moving = cube(toon(0x112233), 30), map = new THREE.Texture();
++  moving.userData.keep = true;
++  root.add(cube(toon(0x445566), 0), cube(toon(0x778899), 3), cube(toon(0x445566), 6, false), cube(toon(0x778899), 9, false), cube(toon(0xffffff, { map }), 12), cube(emissiveToon(0x445566, 0xffffff, 1), 15), moving);
++  mergeStatic(root);
++  expect(root.children.length).toBe(5); // mit Schatten, ohne Schatten, Textur, Leuchte, bewegt
++  expect(root.children).toContain(moving);
++});
+-- 
+2.43.0
+
+
+From 9b5dfc5785b99adc9b28b3b34fe8f79e23d33467 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 12:39:34 +0000
+Subject: [PATCH 3/3] ROADMAP 72 b/c: Stand der Grafik-Politur und Messungen
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index dd4751a..7aba504 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1315,11 +1315,26 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Halle und Hinterhof sehen schon gut aus.
+     b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
+        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
++       **Gebaut 2027-01-01 (Nutzer-OK „mit der Grafik anfangen“), sechs Teile, alle noch aus:** Auslöser war eine Messung: Auf Rasen war der Blauanteil in gut 60 %
++       der Bildpunkte abgeschnitten, das Grün dadurch grell, der Abend olivfarben.
++       1. `TOE` (lighting.js): Dunkle Farbanteile laufen weich aus statt abzureißen.
++       2. `LAMPS` (lighting.js): Flutlicht hell und neutral, Laternen und eine neue Hoflampe warm, die Umgebung kühl. Spielfeld nirgends unter 0,6.
++       3. `TURF` (textures.js): Halme und klarere Mähbahnen in der Bodentextur, auch im Park.
++       4. `GLOSS` (textures.js): Fensterglanz auf dem Hallenparkett, dazu das Fensterband in der Rückwand.
++       5. `FRONT` (venues/scenery.js): Vordergrund in Halle (eingeschobene Tribüne, Matten, Bänke) und Hinterhof (Straße mit Autos) statt leerer Fläche.
++       6. `MIRROR` (PixelRenderer.js): Spiegelungen auf Parkett und nassem Asphalt, nur PC_HIGH und PC_ULTRA.
++       Bildzeit mit allen Teilen (Software-Grafik, nur als Verhältnis): Handystufen ±2 %, Halle +6 %; PC_HIGH mit Spiegelung +10 bis 15 %. Keine neuen Texturen.
++       Nebenbei behoben: Verbrauchte Teilchen waren in der Halle als helle Punkte zu sehen. Offen: feinere Stufe über PC_ULTRA (nur als Wahl).
+     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
+        und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
+        Bildtakt ✅ gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `PACE` in `render/pace.js`: im Spiel höchstens jedes zweite Bild auf
+        120-Hz-Handys (60 Bilder, so viele Schritte rechnet die Simulation), im Menü und Vereinsheim 30, bei offener Wechseltafel 20. Im Browser
+        gezählt (60 Hz): Spiel 60 wie bisher, Menü 60 → 30, Spielzeit unverändert. Offen: Messung von Akku und Wärme auf dem Nutzer-Gerät.
++       **Zeichenaufrufe der Kulisse** ✅ 2027-01-01 (`render/merge.js`): Alle einfarbigen Teile sind jetzt ein Objekt, die Farbe steckt in den Ecken. Gleiches Bild
++       (Punkt für Punkt verglichen), ANDROID_MEDIUM: Halle 60 → 42, Hinterhof 100 → 33, Parkplatz 109 → 39, Park 72 → 38, Asche 73 → 45, Rasenplatz 102 → 58,
++       Sportplatz 107 → 61, Großfeld 113 → 70, mit Tribüne 115 → 71, Stadion 100 → 72.
++       **Kurzzeitdaten (REN-01) nachgemessen:** 430 KB je Bild auf dem Großfeld, das Aufräumen kostet 0,3 % der Bildzeit (mit nur 1 MB Zwischenspeicher 2,3 %).
++       Simulation höchstens 0,9 ms, Darstellung 1,4 ms je Bild auf dem Rechner hier, keine Ausreißer. Ein Umbau lohnt sich nicht.
+     d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). ✅ Gebaut 2026-12-30,
+        eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `PIXEL` in `ui/ds.js`: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
+        Schiedsrichter, Verträgen, Sperren, Verletzungen und Fitness, dazu statt ★ ✓ ✗ ✕ ⇄ ✚ ⚠ ➜ und der Bildzeichen (Anstecknadel, Glühbirne, Ball). `sign()`
+-- 
+2.43.0
+

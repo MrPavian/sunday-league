@@ -1,0 +1,12 @@
+// Pausen durch das Aufräumen (GC): node pausen.mjs <Repo> <Platz> <Sekunden>: Zahl, Dauer, längste Pause; dazu Rechenzeit je Bild (Median, 99 %, Höchstwert)
+import { PerformanceObserver, performance } from 'node:perf_hooks'; import { pathToFileURL } from 'node:url'; import { resolve } from 'node:path';
+const [dir, pitch = 'grossfeld', sec = '60'] = process.argv.slice(2), I = (f) => import(pathToFileURL(resolve(dir, f)));
+const el = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'width' || k === 'height' ? 64 : k === 'data' ? new Uint8ClampedArray(4 * 64 * 64) : el()), apply: () => el(), set: () => true });
+const THREE = await I('node_modules/three/build/three.module.js'), { createMatch, stepMatch } = await I('src/sim/match.js'), { PITCHES } = await I('src/sim/pitch.js'), { MatchView } = await I('src/render/MatchView.js');
+globalThis.document = { createElement: () => el() };
+const m = createMatch({ seed: 4, pitch: PITCHES[pitch], human: false }), v = new MatchView(new THREE.Scene(), m), dt = 1 / 60, gc = []; let warm = true;
+new PerformanceObserver((l) => l.getEntries().forEach((e) => warm || gc.push([e.detail.kind, e.duration]))).observe({ entryTypes: ['gc'] });
+const sim = [], view = [], n = Math.round(+sec * 60); for (let i = 0; i < 1200 + n; i++) { if (i === 1200) { await new Promise((r) => setTimeout(r, 20)); warm = false; } const a = performance.now(); stepMatch(m, undefined, dt); const b = performance.now(); v.sync(m, dt); const c = performance.now(); if (i >= 1200) sim.push(b - a), view.push(c - b); if (i % 300 === 0) await new Promise((r) => setTimeout(r, 0)); }
+await new Promise((r) => setTimeout(r, 30)); const q = (a, p) => a.slice().sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))].toFixed(2), KIND = { 1: 'klein', 4: 'groß', 8: 'Teilschritt', 16: 'schwach' };
+for (const k of new Set(gc.map((g) => g[0]))) { const d = gc.filter((g) => g[0] === k).map((g) => g[1]); console.log(`Aufräumen ${KIND[k] ?? k}: ${d.length}×, im Mittel ${(d.reduce((x, y) => x + y, 0) / d.length).toFixed(2)} ms, längste ${Math.max(...d).toFixed(2)} ms, zusammen ${((d.reduce((x, y) => x + y, 0) / n / (1000 / 60)) * 100).toFixed(2)} % der Bildzeit`); }
+console.log(`${pitch}: Simulation ${q(sim, 0.5)}/${q(sim, 0.99)}/${q(sim, 1)} ms, Darstellung ${q(view, 0.5)}/${q(view, 0.99)}/${q(view, 1)} ms (Median/99 %/Höchstwert)`);
