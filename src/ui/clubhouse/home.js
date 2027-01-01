@@ -75,6 +75,8 @@ import { sceneSvg } from '../tickerPicture.js';
 import { goalOfMonth, goalText } from '../../career/goalofmonth.js';
 import { travelCost } from '../../career/travel.js';
 import { unrestStage } from '../../career/unrest.js';
+import { mondayPaper, PAPER } from '../../career/mondaypaper.js';
+import { paperHtml } from './mondaypaper.js';
 
 // Jugendspieltag vom Wochenende (kurz): „Jugend: D 3:1 · C 0:2 · E Spielfest".
 function youthNote(c) {
@@ -439,10 +441,8 @@ export const homeScreens = {
   roundResults() {
     const c = this.career;
     const round = this.results;
-    return `
-      <div class="ui-card hub-card results-clip">
-        <p class="clip-mast">${tr('KREISBLATT', 'THE DISTRICT GAZETTE')}</p>
-        <p class="t-cap">${tr('Ergebnisse Spieltag', 'Results, matchday')} ${c.round + 1}</p>
+    const paper = PAPER.on ? mondayPaper(c) : null;
+    const sheet = `<p class="t-cap">${tr('Ergebnisse Spieltag', 'Results, matchday')} ${c.round + 1}</p>
         <ul class="results">${round
           .map((f) => {
             const h = clubById(c, f.home);
@@ -452,7 +452,11 @@ export const homeScreens = {
           })
           .join('')}</ul>
         ${goalOfMonthHtml(c)}
-        ${this.miniTable()}
+        ${this.miniTable()}`;
+    return `
+      <div class="ui-card hub-card results-clip">
+        <p class="clip-mast">${paper ? esc(paper.name.toUpperCase()) : tr('KREISBLATT', 'THE DISTRICT GAZETTE')}</p>
+        ${paper ? paperHtml(paper, this.paperPage, sheet) : sheet}
         <div class="hub-actions">${button(tr('Weiter zur nächsten Woche', 'On to next week'), { kind: 'primary big block', action: 'onNextWeek' })}</div>
       </div>`;
   },

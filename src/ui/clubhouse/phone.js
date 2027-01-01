@@ -2,6 +2,7 @@
 // Methoden des Vereinsheims (this = Clubhouse), aus Clubhouse.js herausgelöst – Verhalten unverändert.
 import { tr } from '../../core/i18n.js';
 import { effectChips } from '../../career/consequences.js';
+import { newsText } from '../../career/mondaypaper.js';
 import { button, haptic, icon, sign } from '../ds.js';
 import { lockScreen, phone } from '../world.js';
 import { crestExtras, crestOf, crestSVG } from '../crest.js';
@@ -36,7 +37,7 @@ export const phoneScreens = {
         if (msg.tip) return `<div class="bubble tip"><b>${tr('Tipp', 'Tip')}</b>${msg.text}<button class="link" data-action="tipsoff">${tr('Keine Tipps mehr', 'No more tips')}</button></div>`;
         // Ohne Absender: nur die eigene Frage in die Runde ist „Du", der Rest ist ein Aushang.
         const mine = msg.from === null && (msg.me || /Wer kann\?$|Who can make it\?$/.test(msg.text));
-        if (msg.press || (msg.from === null && !mine)) return `<div class="bubble press${msg.press ? '' : ' notice'}">${msg.text}<time>${timeLabel(msg.time)}</time></div>`;
+        if (msg.press || (msg.from === null && !mine)) return `<div class="bubble press${msg.press ? '' : ' notice'}">${newsText(c, msg.text)}<time>${timeLabel(msg.time)}</time></div>`;
         if (msg.from === null) return `<div class="bubble me"><b>${tr('Du (Trainer)', 'You (manager)')}</b>${msg.text}<time>${timeLabel(msg.time)}</time></div>`;
         const p = this.p(msg.from);
         if (msg.alum) return `<div class="bubble alum"><b>${p.name} <small>(${typeof msg.alum === 'string' ? roleName(msg.alum) : tr('Ehemaliger', 'former player')}, ${tr('am Zaun', 'at the fence')})</small></b>${msg.text}<time>${timeLabel(msg.time)}</time></div>`;

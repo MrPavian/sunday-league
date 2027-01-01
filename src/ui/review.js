@@ -3,7 +3,7 @@ import { tr } from '../core/i18n.js';
 import { dataUrlToBlob, saveFile } from '../core/files.js';
 import { esc } from './ds.js';
 
-const masthead = (r) => `${tr('KREISBLATT', 'KREISBLATT')} · ${tr('Sonderheft', 'Special issue')} ${r.year}/${String(r.year + 1).slice(2)}`;
+const masthead = (r) => `${(r.paper ?? 'Kreisblatt').toUpperCase()} · ${tr('Sonderheft', 'Special issue')} ${r.year}/${String(r.year + 1).slice(2)}`;
 
 export function reviewHTML(r, { share = false, page = null } = {}) {
   return `<article class="review">

@@ -1,5 +1,6 @@
-// Budget des voll ausgebauten Vereinsgeländes (im E2E nicht einzeln wählbar, der Name enthält Kommas)
-import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
-const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 915, height: 412 } }), err = []; p.on('pageerror', (e) => err.push(e.message));
-await p.goto(process.argv[2] + '/?venue=grossfeld&grounds=trainingsplatz,trainingszentrum,trainingshalle,athletik,videoraum,regeneration,kraftraum,medabteilung,physio,behandlungsraum,marketing,geschaeftsstelle,vereinsbuero,nlz,internat,jugendhaus,parkplatz,fanshop,vorplatz&notitle&trainer&debug&dauer=60&seed=4&quality=ANDROID_MEDIUM&tiger=1');
-await p.waitForFunction(() => globalThis.__sl?.match, null, { timeout: 60000 }); await p.waitForTimeout(3000); console.log(JSON.stringify(await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => r([__sl.renderer.info.render.calls, __sl.renderer.info.render.triangles]))))), err.length ? err : 'keine Fehler', '(Grenze 129 / 62000)'); await b.close();
+import { readFileSync } from 'node:fs';
+const [, , repo, ...files] = process.argv; const base = repo + '/src/career/';
+const C = await import(base + 'career.js'), F = await import(base + 'facilities.js'), L = await import(base + 'license.js');
+for (const f of files) { const c = C.migrateCareer(JSON.parse(readFileSync(f, 'utf8'))); C.startWeek?.(c);
+  const open = Object.keys(F.FACILITIES).filter((id) => !F.isBuilt(c, id)).map((id) => { let why = ''; try { why = F.buildBlock(c, id) ?? 'ja'; } catch (e) { why = e.message; } return `${id} ${Math.round(F.buildCost(c, id))} ${typeof why === 'string' ? why : JSON.stringify(why)}`; });
+  console.log(f.split('/').pop(), 'Liga', c.level, 'Kasse', Math.round(c.cash)); console.log('  offen:', open.join(' | ').slice(0, 1500)); console.log('  Zulassung:', L.licenseNeeds(c, c.level + 1).map((x) => `${x.id} ${x.ok}`).join(', ')); }

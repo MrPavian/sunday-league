@@ -17,7 +17,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 80 Leute am Spielfeldrand, 76 Tablet.
 4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen, 82 Bessere Stimmen (Nutzerentscheid: warten, bis der Punkt dran ist).
 5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
-6. **Präsident:** 89 Präsident auf Dauer, 90 Gesamtprüfung des Präsidentenmodus (Nutzerauftrag 2027-01-01).
+6. **Präsident:** 89 Präsident auf Dauer, 90 Gesamtprüfung des Präsidentenmodus; **Trainer:** 91 Gesamtprüfung von Trainer und Spielertrainer (Nutzeraufträge 2027-01-01).
 7. **Zum Schluss:** 88 Technische Prüfung des ganzen Codes (Bericht und Phase 1 fertig 2027-01-01, Phasen 2 bis 6 warten auf Freigabe), dann 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
 
 ### FIS 2.0 – Mannschafts- und Einzelspieler-KI (Nutzerauftrag 2026-12-03)
@@ -1501,6 +1501,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     feste Presenter-Position vor, während und nach dem Spiel, Kurzinterviews am Feld mit höchstens zwei Fragen
     ([DFL, Durchführungsbestimmungen 2026/27](https://www.scfreiburg.com/fileadmin/01_Content/02_PDFs/04_Verein/Presse/20260713_Durchfuehrungsbestimmungen-Medienrichtlinien-2026-2027-2026-07-01-Stand.pdf)),
     jedes Spiel der 3. Liga live im Fernsehen ([Telekom](https://www.telekom.com/de/newsroom/aktuelles/medieninformationen/2026/10/telekom-erwirbt-die-exklusiven-live-rechte-an-der-3-liga-bis-203)).
+    **Montagsausgabe (Nutzerwunsch 2027-01-01 „Zeitung käme dann einen Schritt später“), eingeschaltet (Nutzer-OK 2027-01-01)** (`src/career/mondaypaper.js` `PAPER`, Texte DE/EN in `src/data/mondaypaper.js`,
+    `src/ui/clubhouse/mondaypaper.js`, `tests/montagsausgabe.test.js`): Nach dem Spieltag liegt im Vereinsheim statt des Ergebniszettels die Zeitung der eigenen Liga. Titelseite: Schlagzeile und
+    Absatz zum eigenen Spiel (Sieg, Remis, Niederlage, Kantersieg, Klatsche, Derby, neue Tabellenführung, Serie, Krise; drei Blätter, drei Töne), Ergebnisse, Tor des Monats, Tabelle. Seite
+    „Vermischtes“: was in der Liga los war (Führungswechsel, Überraschung, Kantersieg, viele oder keine Tore, neues Schlusslicht), nächster Spieltag mit Spitzenspiel, Schlagzeile aus der
+    Presserunde des Präsidenten, Vereinsmeldungen, Leserbrief, Kleinanzeigen. Die Zeitung direkt nach dem Spiel druckt den letzten Satz aus dem Interview. Meldungen im Handy, der Tisch im
+    Vereinsheim und das Sonderheft tragen den Namen des Blatts der eigenen Liga. Alles wird aus dem Spielstand abgelesen, nichts davon wirkt auf das Spiel; Schwellen sind Spielwerte.
     Ligen, Anteile, Zeiten und Aussehen sind Spielwerte.
     Nicht gebaut: Trainer-Interview mit Auswahl der Antworten; Eingreifen bei Platzsturm und Pyrotechnik (beides gibt es nur als Text, nicht in 3D).
 81. **Echte Ligagrößen und Ligavereine im Bundespokal** (L, Nutzerwunsch 2026-12-28) ✅ **2026-12-28**, Regeln, Vereine und Quellen in
@@ -1712,6 +1718,18 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        und Tod gelten die Grenzen aus Punkt 79. Langzeitläufe über 5, 10, 20 und 30 Saisons lassen sich hier wirklich rechnen und müssen nicht nur gedacht werden.
     d. **Verhältnis zu 89:** Die Gruppen A, K und L überschneiden sich mit 89 c (Gegenspieler). Vorschlag: 89 a und b fertig machen, dann diese Prüfung, und 89 c aus ihrem
        Ergebnis bauen, damit nichts doppelt entsteht.
+91. **Trainer und Spielertrainer: Gesamtprüfung und Plan für Jahrzehnte** (XL, Nutzerauftrag 2027-01-01, voller Text in `docs/audits/AUFTRAG-TRAINER.md`): erst den Bestand
+    beider Modi am Code aufnehmen, dann bewerten: Trainerpersönlichkeit und -entwicklung, Stab, Taktik und Spielvorbereitung, Training, Kabine, die Doppelrolle des
+    Spielertrainers bis zum Karriereende, Wirkung auf das Spiel, gegnerische Trainer, Vermächtnis. Daraus ein Bauplan mit Reihenfolge und Testfällen. Leitgedanke: die Geschichte
+    einer Trainerkarriere erzählen, die aus den Spielsystemen entsteht und nicht vorgegeben ist.
+    a. **Nur prüfen und aufschreiben, nichts ändern.** Ergebnis: fünfzehn Dokumente unter `docs/TRAINER_MODES/` samt Punktetabelle, Empfehlung je Idee und klarem Urteil, getrennt
+       nach Trainer und Spielertrainer. Noch nicht begonnen.
+    b. **Gebaut wird erst nach Freigabe** durch den Nutzer, Teil für Teil, jeder mit Schalter.
+    c. **Anders zu lesen als im Auftrag:** JavaScript statt TypeScript. Auch der Spielertrainer wird auf dem Platz vom Spiel gesteuert, nicht vom Nutzer (reine 3D-Simulation).
+       Nur erfundene Vereine, Orte und Personen, für private Probleme und Krankheit gelten die Grenzen aus Punkt 79. Die Verteilung der Ergebnisse bleibt, wie sie ist.
+       Ob Taktik, Anweisungen und Vorbereitung wirken, lässt sich hier wirklich messen; vieles davon steht schon in `docs/TAKTIK-KERN-*.md` und `docs/FIS-2.0-*.md`.
+    d. **Verhältnis zu 90:** gemeinsame Grundlage sind Personen, Vereine, Verlauf und Ereignisse. Vorschlag: 90 zuerst, den gemeinsamen Teil (Vermächtnis, lebendige Fußballwelt,
+       Ereignisketten, Spielstände) dort einmal prüfen und hier nur darauf verweisen.
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
     **Erledigt 2026-12-28** (Version 174): Ergebnis und Mängelliste in `docs/MASTERTEST-02-ERGEBNIS.md`. Behoben: Spielerwelt erneuert sich,

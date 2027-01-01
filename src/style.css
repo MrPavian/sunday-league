@@ -1977,6 +1977,17 @@ body.manager #end { padding-bottom: 84px; }
 .results-clip .results li.mine { background: linear-gradient(transparent 12%, rgba(255, 225, 77, 0.75) 12% 88%, transparent 88%); }
 .results-clip .mini li.mine { color: var(--paper-ink); background: rgba(255, 225, 77, 0.75); }
 .results-clip .mini li, .results-clip .results li { color: var(--paper-ink); }
+.results-clip .news-tab { min-height: var(--touch-min); padding: 0 14px; font: inherit; font-size: var(--fs-secondary); color: inherit; background: transparent; border: 0; border-bottom: 3px solid transparent; box-shadow: none; text-shadow: none; cursor: pointer; }
+.results-clip .news-tab[aria-current='true'] { border-bottom-color: #c0392b; font-weight: 600; }
+.results-clip .lead { padding-bottom: var(--s2); border-bottom: 1px solid var(--paper-ink); }
+.results-clip .lead h3 { margin: 0 0 var(--s1); color: inherit; font-size: var(--fs-h2); line-height: 1.15; text-wrap: balance; }
+.results-clip .lead p { margin: 0; }
+.results-clip .columns { columns: 260px 2; column-gap: var(--s5); column-rule: 1px solid rgba(42, 38, 32, 0.35); }
+.results-clip .columns section { break-inside: avoid; padding-bottom: var(--s3); }
+.results-clip .columns h4 { margin: 0 0 var(--s1); color: #a33327; font-size: var(--fs-h3); }
+.results-clip .columns p, .results-clip .columns ul { margin: 0; }
+.results-clip .columns li + li { margin-top: var(--s2); }
+@media (max-height: 480px) { .results-clip .lead h3 { font-size: var(--fs-body); } .results-clip .lead p { font-size: var(--fs-secondary); } }
 /* Tor des Monats: gerahmtes Bild der Szene zwischen Ergebnissen und Tabelle. */
 .goal-month { margin: var(--s3) 0; padding: var(--s2) 0; text-align: center; border-top: 1px solid var(--paper-ink); border-bottom: 1px solid var(--paper-ink); }
 .goal-month h4 { margin: 0; font-size: var(--fs-h3); color: #a33327; }

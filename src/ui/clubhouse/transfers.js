@@ -13,6 +13,7 @@ import {
   freeAgents, loansIn, loansOut, marketList, MAX_REQUESTS, playerChance, priceOf, proFee, setHandgeld, talkDeal, tstate, windowInfo,
   markRumorsSeen,
 } from '../../career/transfers.js';
+import { newsText } from '../../career/mondaypaper.js';
 import { banGames } from '../../career/suspensions.js';
 import { TRAITS } from '../../data/traits.js';
 import { jobName } from '../../data/names.js';
@@ -272,7 +273,7 @@ export const transferScreens = {
         <li>${tr('Handgeld bleibt unter 250 € im Monat – sonst wäre er Vertragsspieler.', 'Signing-on money stays below €250 a month – otherwise he would be a contract player.')}</li>
       </ul>
       <p class="t-2">${tr('Regeln nach den Spielordnungen von DFB und Landesverbänden (Stand 2026), Beträge nach der Tabelle des Hessischen Fußball-Verbands; Liga-Zuordnung und Stufen sind Spielwerte.', 'Rules after the DFB and regional association match regulations (2026), amounts after the Hessian association\'s table; league mapping and steps are game values.')}</p>
-      <h4>${tr('Kreisblatt: Wechsel in der Gegend', 'District Gazette: moves around the area')}</h4>
+      <h4>${newsText(c, tr('Kreisblatt: Wechsel in der Gegend', 'District Gazette: moves around the area'))}</h4>
       <ul class="plain tf-log" data-testid="tf-log">${log.map((e) => `<li>${e.text}</li>`).join('') || `<li class="empty">${tr('Noch keine Wechsel gemeldet.', 'No moves reported yet.')}</li>`}</ul>
       ${rels ? `<h4>${tr('Verhältnis zu anderen Vereinen', 'Relations with other clubs')}</h4><ul class="plain">${rels}</ul>` : ''}`;
   },
