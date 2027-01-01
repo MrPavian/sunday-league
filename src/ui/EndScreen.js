@@ -17,8 +17,9 @@ const gradeText = (g) => tr(g.toFixed(1).replace('.', ','), g.toFixed(1));
 // langen Wand: 1 Titelseite (Schlagzeile, Ergebnis, Spieler des Spiels), 2 Spielbericht (Tore,
 // Vorfälle), 3 Statistik & Noten, 4 „Dein Spiel" (wenn es eine Analyse gibt). Umblättern per
 // Wischen, Pfeiltasten ←/→ oder die Seitenknöpfe. Inhalt unverändert, nur auf Seiten verteilt.
+// said: { name, text } – ein Satz aus dem Interview davor (render/interview.js).
 // scenes: so viele beste Szenen gibt es zum Ansehen (sim/highlights.js) – dafür steht auf der Titelseite ein Knopf.
-export function newsPages(m, { scenes = 0 } = {}) {
+export function newsPages(m, { scenes = 0, said = null } = {}) {
   const grades = gradePlayers(m);
   const potm = playerOfTheMatch(m, grades);
   const [t0, t1] = m.teams;
@@ -60,6 +61,7 @@ export function newsPages(m, { scenes = 0 } = {}) {
         <div class="result"><span class="t0">${t0.name}</span><b>${m.score[0]} : ${m.score[1]}</b><span class="t1">${t1.name}</span></div>
         ${scenes ? `<p class="news-scenes"><button data-scenes data-testid="best-scenes">▶ ${tr(`Beste Szenen in 3D (${scenes})`, `Best scenes in 3D (${scenes})`)}</button></p>` : ''}
         ${verdict ? `<p class="verdict">${esc(verdict)}</p>` : ''}
+        ${said ? `<blockquote class="press-clip" data-testid="said"><small>${tr(`${esc(said.name)} im Interview`, `${esc(said.name)} in the interview`)}</small>${tr(`„${esc(said.text)}“`, `"${esc(said.text)}"`)}</blockquote>` : ''}
         ${shootout}
         <p class="place">${m.pitch.name} · ${m.pitch.surface.name}${m.referee ? ` · ${tr('Schiedsrichter', 'Referee')}: ${m.referee.name}` : ''}</p>
         ${potm ? `<p class="potm">${tr('Spieler des Spiels', 'Player of the match')}: <b>${potm.name}</b> (${m.teams[potm.team].short}), ${tr('Note', 'rating')} ${gradeText(grades[potm.id])}</p>` : ''}`,
@@ -172,8 +174,8 @@ export class EndScreen {
     this.root.querySelector('.news-count').textContent = `${tr('Seite', 'Page')} ${this.page + 1} / ${this.pages.length}`;
   }
 
-  show(m, { keys = tr('<b>Enter</b> nochmal · <b>M</b> Menü', '<b>Enter</b> again · <b>M</b> menu'), scenes = 0, onScenes = null, paper = null } = {}) {
-    this.pages = newsPages(m, { scenes });
+  show(m, { keys = tr('<b>Enter</b> nochmal · <b>M</b> Menü', '<b>Enter</b> again · <b>M</b> menu'), scenes = 0, onScenes = null, paper = null, said = null } = {}) {
+    this.pages = newsPages(m, { scenes, said });
     this.onScenes = onScenes;
     this.waiting = false;
     this.page = 0;

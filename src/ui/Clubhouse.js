@@ -173,6 +173,7 @@ export class Clubhouse {
       } else if (action === 'playerBack') this.openPlayer = null;
       else if (action === 'profileTab') this.profileTab = value;
       else if (action === 'youthTab') this.youthTab = value;
+      else if (action === 'paperPage') this.paperPage = value;
       else if (action === 'playerStep') this.stepPlayer(Number(value));
       else if (action === 'squadSort') this.squadSort = value;
       else if (action === 'wallView') setWallView(value);
@@ -853,6 +854,7 @@ export class Clubhouse {
   show(career, { results = null } = {}) {
     this.career = career;
     this.results = results;
+    this.paperPage = 'front'; // Montagsausgabe (clubhouse/mondaypaper.js)
     this.oppNote = null;
     this.busy = null;
     this.root.hidden = false;

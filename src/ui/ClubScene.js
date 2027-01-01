@@ -15,6 +15,7 @@ import { leagueName } from './clubhouse/shared.js';
 import { WALL_LABEL } from './prefs.js';
 import { systemsFor, STYLES as PLAY_STYLES } from '../sim/tactics.js';
 import { crestExtras, crestOf, crestSVG } from './crest.js';
+import { paperName } from '../career/mondaypaper.js';
 import { esc, hex, sign } from './ds.js';
 
 const ROLE = { gk: '#e8742a', def: '#4fa3e0', mid: '#6fbf73', fwd: '#d9534f' };
@@ -125,6 +126,8 @@ export function clubScene(c, { results = null, classic = false, wall: wallKind =
   const f = !over ? humanFixture(c) : null;
   const opp = f ? clubById(c, f.home === club.id ? f.away : f.home) : null;
   // Kreisblatt: letztes eigenes Ergebnis.
+  const paper = paperName(c), word = paper?.split(' ').at(-1); // auf dem Tisch ist nur Platz für ein kurzes Wort
+  const head = !word ? 'Kreisblatt' : word.length > 10 ? word.split('-').at(-1) : word;
   let lastRes = null;
   for (let i = Math.min(results ? c.round : c.round - 1, c.fixtures.length - 1); i >= 0 && !lastRes; i--) {
     const fx = c.fixtures[i].find((x) => clubById(c, x.home).human || clubById(c, x.away).human);
@@ -165,7 +168,7 @@ export function clubScene(c, { results = null, classic = false, wall: wallKind =
     obj('cs-stack', { action: 'tab', value: 'squad', art: `<span class="cs-cards"><i></i><i></i><i style="--k:${hex(club.kit.shirt)}"></i></span>`, label: tr('Spielerkarten', 'Player cards'), info: w ? `${club.squad.length} ${tr('Spieler', 'players')} · ${yes} ${tr('Zusagen', 'in')}` : `${club.squad.length} ${tr('Spieler', 'players')}` }),
     obj('cs-bag', { action: 'tab', value: 'lineup', art: `<span class="cs-sportbag" style="--k:${hex(club.kit.shirt)}"><i></i></span>`, label: tr('Sporttasche', 'Kit bag'), info: opp ? `${tr('Aufstellung gegen', 'Line-up v')} ${opp.short}` : tr('Aufstellung', 'Line-up') }),
     obj('cs-phone', { action: 'tab', value: 'chat', art: `<span class="cs-mobile${pending ? ' lit' : ''}"><i></i></span>`, label: tr('Handy', 'Phone'), info: phoneInfo, badge: pending }),
-    obj('cs-paper', { action: 'tab', value: 'leben', part: 'museum', art: `<span class="cs-news"><i>KREISBLATT</i><b>${lastRes ? esc(lastRes.split(' ')[1]) : '—'}</b></span>`, label: tr('Kreisblatt', 'Gazette'), info: lastRes ? esc(lastRes) : tr('Noch kein Spiel', 'No game yet') }),
+    obj('cs-paper', { action: 'tab', value: 'leben', part: 'museum', art: `<span class="cs-news"><i>${esc(head.toUpperCase())}</i><b>${lastRes ? esc(lastRes.split(' ')[1]) : '—'}</b></span>`, label: paper ? esc(paper) : tr('Kreisblatt', 'Gazette'), info: lastRes ? esc(lastRes) : tr('Noch kein Spiel', 'No game yet') }),
     obj('cs-folder', { action: 'tab', value: 'cash', art: `<span class="cs-mappe">${crestSVG(crestOf(club), { size: 22, short: club.short, year: crestExtras(c).year, label: club.name })}</span>`, label: tr('Vereinsmappe', 'Club folder'), info: `${tr('Kasse', 'Kitty')} ${euro(c.cash ?? 0)}` }),
     obj('cs-beer', { action: 'tab', value: 'pub', art: `<span class="cs-coaster"><i></i></span>`, label: tr('Stammtisch', 'Regulars\' table'), info: tr('Kneipe', 'Pub') }),
     obj('cs-notebook', { action: 'onSettings', art: `<span class="cs-book"><i></i></span>`, label: tr('Notizbuch', 'Notebook'), info: tr('Einstellungen', 'Settings') }),

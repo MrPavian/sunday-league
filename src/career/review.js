@@ -6,6 +6,7 @@ import { createRng } from '../core/rng.js';
 import { goalName } from './board.js';
 import { humanClub, playerOf, table } from './career.js';
 import { yearOf } from './sagas.js';
+import { paperName } from './mondaypaper.js';
 
 const POS_ORDER = ['gk', 'def', 'mid', 'fwd'];
 
@@ -69,7 +70,7 @@ export function seasonReview(c) {
       return { pos: p.position, name: p.name, apps: rec.apps ?? 0, goals: rec.goals ?? 0, assists: rec.assists ?? 0, grade: rec.graded ? Math.round((rec.gradeSum / rec.graded) * 10) / 10 : null };
     })
     .sort((a, b) => POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos) || b.apps - a.apps);
-  return { season: c.season, year: yearOf(c), league: c.league, club: club.name, pos, headline: headline(c, pos, rows.length, club.name), sub, items, table: tableRows, results: res, squad: squadRows };
+  return { season: c.season, year: yearOf(c), paper: paperName(c), league: c.league, club: club.name, pos, headline: headline(c, pos, rows.length, club.name), sub, items, table: tableRows, results: res, squad: squadRows };
 }
 
 // Beim Saisonwechsel ins Archiv (bevor die Saisonwerte zurückgesetzt werden).

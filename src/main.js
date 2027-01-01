@@ -32,6 +32,7 @@ import { RIM, rimLevel, rimSpots } from './render/rim.js';
 import { INTERVIEW } from './render/interview.js';
 import { previewFacts } from './career/preview.js';
 import { paperOf } from './data/media.js';
+import { PAPER } from './career/mondaypaper.js';
 import { rimGear } from './render/rimGear.js';
 import { moodOf, pickTimeOfDay, PUB_LOOK, resolveLighting } from './render/lighting.js';
 import { setEmissiveLevel } from './render/materials.js';
@@ -138,13 +139,15 @@ shoutBar.onPlan = () => {
 let paper = null;
 // Interview an der Seitenlinie (render/interview.js) oder Runde am Moderatorentisch (render/tvtable.js): nach dem Handschlag, vor besonderen Spielen
 // auch vor dem Anpfiff (before). then – was danach kommt (Zeitung oder Anpfiff), special – was das Spiel besonders macht (career/preview.js).
-let talk = null, then = null, special = null;
+let talk = null, then = null, special = null, said = null;
 function interview(m, next, before = false) {
+  said = null;
   if (!interviews() || (before && !special)) return false;
   const team = m.coachTeam ?? m.humanTeam ?? (careerMatch ? 0 : m.score[1] > m.score[0] ? 1 : 0); // in der Karriere ist Mannschaft 0 die eigene
   talk = view.startInterview(m, team, { level: rimLevel(pitch, career?.level), cup: !!careerMatch?.prepared?.bund, facts: special, before });
   if (!talk) return false;
   (then = next), (talk.cut = true);
+  if (PAPER.on && !before) said = talk.said;
   talk.now.all = before ? tr('Zum Anpfiff', 'On to kick-off') : tr('Zur Zeitung', 'On to the paper');
   document.body.classList.add('talking');
   return true;
@@ -779,7 +782,7 @@ function advance(now) {
       shoutBar.root.classList.toggle('no-menu', !!careerMatch);
       shoutBar.show(); // auch als Präsident auf der Tribüne: Der Knopf „Weiter“ sitzt in dieser Leiste (ohne ihn käme man auf dem Handy nicht zurück)
       const keys = careerMatch ? tr('<b>Enter</b> weiter ins Vereinsheim', '<b>Enter</b> back to the clubhouse') : undefined;
-      const news = () => mode === 'play' && endScreen.show(ended, { keys, scenes: regie?.bestCount() ?? 0, onScenes: playBest, paper: INTERVIEW.on && careerMatch ? paperOf(career?.level ?? 1) : null });
+      const news = () => mode === 'play' && endScreen.show(ended, { keys, scenes: regie?.bestCount() ?? 0, onScenes: playBest, paper: INTERVIEW.on && careerMatch ? paperOf(career?.level ?? 1) : null, said });
       const show = () => (clearTimeout(wait), (paper = null), ended === match && mode === 'play' && !interview(ended, news) && news());
       const hands = MOTION.quiet ? view.hands.until() * 1000 : 0; // Zeit für den Handschlag
       const wait = setTimeout(show, Math.max(announcer ? 4600 : 1200, hands)); // mit Sprecher: Zeit für den Endstand

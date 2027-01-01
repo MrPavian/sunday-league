@@ -1501,6 +1501,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     feste Presenter-Position vor, während und nach dem Spiel, Kurzinterviews am Feld mit höchstens zwei Fragen
     ([DFL, Durchführungsbestimmungen 2026/27](https://www.scfreiburg.com/fileadmin/01_Content/02_PDFs/04_Verein/Presse/20260713_Durchfuehrungsbestimmungen-Medienrichtlinien-2026-2027-2026-07-01-Stand.pdf)),
     jedes Spiel der 3. Liga live im Fernsehen ([Telekom](https://www.telekom.com/de/newsroom/aktuelles/medieninformationen/2026/10/telekom-erwirbt-die-exklusiven-live-rechte-an-der-3-liga-bis-203)).
+    **Montagsausgabe (Nutzerwunsch 2027-01-01 „Zeitung käme dann einen Schritt später“), gebaut, Schalter aus** (`src/career/mondaypaper.js` `PAPER`, Texte DE/EN in `src/data/mondaypaper.js`,
+    `src/ui/clubhouse/mondaypaper.js`, `tests/montagsausgabe.test.js`): Nach dem Spieltag liegt im Vereinsheim statt des Ergebniszettels die Zeitung der eigenen Liga. Titelseite: Schlagzeile und
+    Absatz zum eigenen Spiel (Sieg, Remis, Niederlage, Kantersieg, Klatsche, Derby, neue Tabellenführung, Serie, Krise; drei Blätter, drei Töne), Ergebnisse, Tor des Monats, Tabelle. Seite
+    „Vermischtes“: was in der Liga los war (Führungswechsel, Überraschung, Kantersieg, viele oder keine Tore, neues Schlusslicht), nächster Spieltag mit Spitzenspiel, Schlagzeile aus der
+    Presserunde des Präsidenten, Vereinsmeldungen, Leserbrief, Kleinanzeigen. Die Zeitung direkt nach dem Spiel druckt den letzten Satz aus dem Interview. Meldungen im Handy, der Tisch im
+    Vereinsheim und das Sonderheft tragen den Namen des Blatts der eigenen Liga. Alles wird aus dem Spielstand abgelesen, nichts davon wirkt auf das Spiel; Schwellen sind Spielwerte.
     Ligen, Anteile, Zeiten und Aussehen sind Spielwerte.
     Nicht gebaut: Trainer-Interview mit Auswahl der Antworten; Eingreifen bei Platzsturm und Pyrotechnik (beides gibt es nur als Text, nicht in 3D).
 81. **Echte Ligagrößen und Ligavereine im Bundespokal** (L, Nutzerwunsch 2026-12-28) ✅ **2026-12-28**, Regeln, Vereine und Quellen in

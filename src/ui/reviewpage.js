@@ -61,7 +61,7 @@ export function reviewPageHTML(r, { crest = '' } = {}) {
 </head>
 <body>
 <main>
-<header class="mast">${crest}<p>Kreisblatt · ${tr('Sonderheft', 'Special issue')} ${season(r)}<br>${esc(r.club)}</p></header>
+<header class="mast">${crest}<p>${esc(r.paper ?? 'Kreisblatt')} · ${tr('Sonderheft', 'Special issue')} ${season(r)}<br>${esc(r.club)}</p></header>
 <h1>${esc(r.headline)}</h1>
 <p class="sub">${esc(r.league)} · ${tr('Platz', 'Place')} ${r.pos} · ${esc(r.sub)}</p>
 <h2>${tr('Die Saison', 'The season')}</h2>

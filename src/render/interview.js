@@ -108,6 +108,7 @@ export function reel(lines, names) {
   go(0);
   return {
     now,
+    said: { name: names[1], text: lines.filter((l) => l.by === 1).at(-1)?.text }, // der letzte Satz des Gastes, für die Zeitung (ui/EndScreen.js)
     get over() { return i >= lines.length; },
     get by() { return lines[Math.min(i, lines.length - 1)].by; },
     update(dt) {
