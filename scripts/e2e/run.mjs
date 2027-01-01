@@ -1,11 +1,12 @@
 // Alle Browser-Regressionstests: baut nicht selbst, startet aber den Vorschau-Server für dist/.
 //   npm run build && npm run e2e            (alle)
-//   npm run e2e -- ui memory                (Auswahl: ui, match, memory, modes)
+//   npm run e2e -- ui memory                (Auswahl: kurz, ui, match, memory, modes)
+//   npm run e2e -- kurz                     (die Pflichtprüfung auf GitHub, wenige Minuten)
 // Voraussetzung: Chromium/Playwright (global oder PLAYWRIGHT_PATH). Kein Ersatz für ein echtes Gerät.
 import { spawn } from 'node:child_process';
 import { BASE } from './lib.mjs';
 
-const SUITES = { ui: () => import('./ui.mjs'), match: () => import('./match.mjs'), memory: () => import('./memory.mjs'), modes: () => import('./modes.mjs') };
+const SUITES = { kurz: () => import('./kurz.mjs'), ui: () => import('./ui.mjs'), match: () => import('./match.mjs'), memory: () => import('./memory.mjs'), modes: () => import('./modes.mjs') };
 const pick = process.argv.slice(2).filter((a) => SUITES[a]);
 const port = new URL(BASE).port;
 // Läuft auf dem Port schon ein Server (z. B. aus einem anderen Worktree), würde gegen dessen Build getestet:

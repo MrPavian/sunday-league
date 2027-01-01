@@ -9,7 +9,8 @@ so wenig Kontext und Arbeit wie möglich für ein korrektes Ergebnis. Antworten 
 - `npx vitest related <geänderte src-Dateien> --run` – nur betroffene Tests (Standard) · `npx vitest run tests/<datei>.test.js`
   – einzelne Tests · `npm test` – alle (lang, einmal je Lieferung)
 - `node scripts/golden.mjs` – Golden-Datei der Simulation neu schreiben (nur bei gewollter Sim-Änderung)
-- `npm run e2e -- ui|match|memory|modes` – Browsertests gegen `dist/` (vorher bauen; eigener Port per `E2E_BASE`)
+- `npm run e2e -- kurz|ui|match|memory|modes` – Browsertests gegen `dist/` (vorher bauen; eigener Port per `E2E_BASE`); `kurz` läuft
+  auf GitHub bei jedem Push, App und Webseite entstehen erst danach
   – gezielt: `E2E_ONLY=budget,incidents E2E_VENUE=grossfeld npm run e2e -- modes` (Prüfungen bzw. Spielorte auswählen)
 - `npm run longrun` – Karriere über viele Saisons (Wirtschaft/Balance)
 - `npm run android:apk` – APK (es gibt kein echtes Android-Gerät zum Testen; immer erwähnen)

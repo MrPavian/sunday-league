@@ -42,23 +42,27 @@ export class Menu {
       else if (e.code === 'KeyK' || e.code === 'Enter') {
         e.preventDefault();
         // Das Enter, das das Menü schließt, darf nicht sofort im nächsten Bildschirm landen.
-        requestAnimationFrame(() => (this.saveInfo ? this.onCareer : this.onCareerNew)());
+        requestAnimationFrame(() => (this.saveInfo ? this.onCareer : this.damaged ? this.onSaves : this.onCareerNew)());
       }
     });
   }
 
-  // Karriere-Buttons: fortsetzen (wenn gespeichert) oder neu anfangen.
-  setCareer(saveInfo) {
+  // Karriere-Buttons: fortsetzen (wenn gespeichert) oder neu anfangen. damaged: Der Platz ist belegt, lässt sich aber nicht öffnen.
+  setCareer(saveInfo, damaged = false) {
     this.saveInfo = saveInfo;
+    this.damaged = damaged;
     const el = this.root.querySelector('.career');
     el.innerHTML = saveInfo
       ? `<button data-c="continue">${tr('Karriere fortsetzen', 'Continue career')} · ${saveInfo}</button><button data-c="new" class="secondary">${tr('Neue Karriere', 'New career')}</button>`
-      : `<button data-c="new">${tr('Karriere starten', 'Start career')}</button>`;
+      : damaged
+        ? `<p class="damaged" role="status">${tr('Dein Spielstand lässt sich nicht öffnen. Er ist noch da.', 'Your save cannot be opened. It is still there.')}</p><button data-c="saves">${tr('Spielstand ansehen', 'Look at the save')}</button><button data-c="new" class="secondary">${tr('Neue Karriere', 'New career')}</button>`
+        : `<button data-c="new">${tr('Karriere starten', 'Start career')}</button>`;
     el.querySelectorAll('button').forEach((b) =>
       b.addEventListener('click', () => {
         if (b.dataset.c === 'continue') return this.onCareer();
+        if (b.dataset.c === 'saves') return this.onSaves();
         // Mit Spielstand erst nachfragen – direkt im Button, ohne Browser-Dialog.
-        if (saveInfo && b.dataset.c === 'new') {
+        if ((saveInfo || damaged) && b.dataset.c === 'new') {
           b.dataset.c = 'new-confirm';
           b.textContent = tr('Wirklich? Alter Spielstand wird überschrieben', 'Sure? Your old save will be overwritten');
           b.classList.add('danger');

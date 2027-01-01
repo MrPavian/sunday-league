@@ -9,6 +9,7 @@ import {
   finishWinterBreak,
   humanClub,
   humanFixture,
+  loadCareer,
   nextSeason,
   prepareMatch,
   recordResult,
@@ -81,6 +82,15 @@ export function createMatchflow(ctx) {
   }
 
   function openClubhouse(results = null) {
+    try {
+      showClubhouse(results);
+    } catch (err) {
+      ctx.careerMatch = null;
+      ctx.safety.note(err, 'open', 'Vereinsheim');
+      ctx.openMenu();
+    }
+  }
+  function showClubhouse(results) {
     setMode('club');
     endScreen.hide();
     // Im Hintergrund kickt irgendwer auf dem eigenen Platz.
@@ -94,6 +104,36 @@ export function createMatchflow(ctx) {
   // Eigenes Spiel schon gewertet, der Rest des Spieltags bzw. der Turnierrunde aber noch
   // nicht (Weiter gedrückt, oder die App wurde nach dem Abpfiff geschlossen): jetzt nachrechnen.
   let resuming = false;
+  // Spiele im Hintergrund rechnen: Die Sperre fällt in jedem Fall wieder, auch wenn unterwegs etwas scheitert (STB-02).
+  async function inBackground(text, work) {
+    if (resuming) return false;
+    resuming = true;
+    try {
+      ctx.clubhouse.setBusy(text);
+      await work();
+      saveCareer(ctx.career);
+      return true;
+    } catch (err) {
+      fallBack(err);
+      return false;
+    } finally {
+      resuming = false;
+    }
+  }
+  // Ein Schritt der Karriere ist gescheitert: Es gilt wieder der zuletzt gespeicherte Stand, halbe Sachen werden nicht gespeichert.
+  function fallBack(err) {
+    ctx.careerMatch = null;
+    ctx.career = loadCareer() ?? ctx.career;
+    ctx.safety.note(err, 'career', 'Karriere');
+    ctx.openMenu();
+  }
+  const guarded = (fn) => (...args) => {
+    try {
+      return fn(...args);
+    } catch (err) {
+      fallBack(err);
+    }
+  };
   function resumeRound() {
     if (resuming || ctx.careerMatch) return;
     const fixture = humanFixture(ctx.career);
@@ -105,6 +145,9 @@ export function createMatchflow(ctx) {
       if (playedNow && currentCupMatches(ctx.career, kind).length) return void runCupRound(null, kind);
     }
   }
+
+  // Liveticker: Geht beim Rechnen oder Werten etwas schief, steht man nicht vor einem leeren Bild.
+  const showTicker = (prepared, opts) => ticker.show(prepared, { ...opts, onDone: guarded(opts.onDone), onFail: fallBack });
 
   // Präsidium: man schaut von der Tribüne zu, der eingestellte Trainer coacht (keine Zurufe, keine Wechsel).
   const handsOn = () => !isPresident(ctx.career);
@@ -163,7 +206,7 @@ export function createMatchflow(ctx) {
   function tickerFriendly(n) {
     const prepared = prepareFriendly(ctx.career, n, { duration: testDuration });
     ctx.clubhouse.hide();
-    ticker.show(prepared, {
+    showTicker(prepared, {
       title: tr(`Testspiel · ${prepared.pitch.name}`, `Friendly · ${prepared.pitch.name}`),
       coachTeam: coachTeamOf(prepared),
       onDone() {
@@ -175,22 +218,20 @@ export function createMatchflow(ctx) {
   }
 
   async function runCupRound(played, kind = played?.kind ?? 'stadt') {
-    if (resuming) return;
-    resuming = true;
-    ctx.clubhouse.setBusy(kind === 'halle' ? tr('Turnier läuft … auf dem anderen Hallendrittel wird auch gespielt.', 'Tournament under way … the other end of the hall is playing too.') : tr('Turnier läuft … auf dem Nebenplatz wird auch gekickt.', 'Tournament under way … they are playing on the next pitch too.'));
-    for (const m of currentCupMatches(ctx.career, kind)) {
-      if (m === played) continue;
-      const prepared = prepareCupMatch(ctx.career, m, { duration: testDuration });
-      await simulate(prepared);
-      recordCupResult(ctx.career, m, prepared);
-    }
-    advanceCup(ctx.career, kind);
-    saveCareer(ctx.career);
-    resuming = false;
+    const text = kind === 'halle' ? tr('Turnier läuft … auf dem anderen Hallendrittel wird auch gespielt.', 'Tournament under way … the other end of the hall is playing too.') : tr('Turnier läuft … auf dem Nebenplatz wird auch gekickt.', 'Tournament under way … they are playing on the next pitch too.');
+    const done = await inBackground(text, async () => {
+      for (const m of currentCupMatches(ctx.career, kind)) {
+        if (m === played) continue;
+        const prepared = prepareCupMatch(ctx.career, m, { duration: testDuration });
+        await simulate(prepared);
+        recordCupResult(ctx.career, m, prepared);
+      }
+      advanceCup(ctx.career, kind);
+    });
+    if (!done) return;
     ctx.clubhouse.tab = 'cup';
     openClubhouse();
   }
-
 
   // Simulieren mit Liveticker: Das eigene Spiel läuft als kommentierter Text im
   // Zeitraffer, danach werden die übrigen Partien wie gewohnt gerechnet.
@@ -207,7 +248,7 @@ export function createMatchflow(ctx) {
     if (!fixture) return runRound(null);
     const prepared = prepareMatch(ctx.career, fixture, { duration: testDuration });
     ctx.clubhouse.hide();
-    ticker.show(prepared, {
+    showTicker(prepared, {
       title: tickerTitle(prepared),
       coachTeam: coachTeamOf(prepared),
       stand: standBreak(prepared, fixture),
@@ -224,7 +265,7 @@ export function createMatchflow(ctx) {
     if (!m) return runCupRound(null, kind);
     const prepared = prepareCupMatch(ctx.career, m, { duration: testDuration });
     ctx.clubhouse.hide();
-    ticker.show(prepared, {
+    showTicker(prepared, {
       title: tickerTitle(prepared),
       coachTeam: coachTeamOf(prepared),
       onDone() {
@@ -237,16 +278,15 @@ export function createMatchflow(ctx) {
 
   // Restliche Partien des Spieltags simulieren (und ggf. das eigene Spiel).
   async function runRound(playedFixture) {
-    if (resuming) return;
-    resuming = true;
-    ctx.clubhouse.setBusy(tr('Spieltag läuft … die anderen Plätze melden sich gleich.', 'Matchday under way … the other grounds will report in shortly.'));
-    // Die übrigen Spiele parallel in Web Workern (bgsim.js), sonst wie bisher nacheinander – dasselbe Ergebnis.
-    await runFixtures(ctx.career, currentFixtures(ctx.career).filter((f) => f !== playedFixture && !f.result), { duration: testDuration });
-    await playSample(ctx.career, (prepared) => simulate(prepared), { duration: testDuration }); // Messspiel einer Nachbarliga (AFS Phase 5b): zählt nirgends, nur Spielerdaten
-    await playDue(ctx.career, (prepared) => simulate(prepared), true); // Alte Herren: das Freitagsspiel, falls niemand zugeschaut hat
-    saveCareer(ctx.career);
-    resuming = false;
-    openClubhouse(currentFixtures(ctx.career));
+    const done = await inBackground(tr('Spieltag läuft … die anderen Plätze melden sich gleich.', 'Matchday under way … the other grounds will report in shortly.'), async () => {
+      // Die übrigen Spiele parallel in Web Workern (bgsim.js), sonst wie bisher nacheinander – dasselbe Ergebnis.
+      const onFail = (err) => ctx.safety.note(err, 'round', 'Spieltag');
+      await runFixtures(ctx.career, currentFixtures(ctx.career).filter((f) => f !== playedFixture && !f.result), { duration: testDuration, onFail });
+      // Nebenspiele: Scheitern sie, geht der Spieltag ohne sie weiter.
+      await playSample(ctx.career, (prepared) => simulate(prepared), { duration: testDuration }).catch((err) => ctx.safety.note(err, 'slip', 'Messspiel')); // Messspiel einer Nachbarliga (AFS Phase 5b): zählt nirgends, nur Spielerdaten
+      await playDue(ctx.career, (prepared) => simulate(prepared), true).catch((err) => ctx.safety.note(err, 'slip', 'Alte Herren')); // Alte Herren: das Freitagsspiel, falls niemand zugeschaut hat
+    });
+    if (done) openClubhouse(currentFixtures(ctx.career));
   }
 
   // Alte Herren: das Freitagsspiel im Liveticker ansehen (Ergebnis und Kasse wie bei unbeobachteten Spielen).
@@ -255,7 +295,7 @@ export function createMatchflow(ctx) {
     if (!game) return openClubhouse();
     const prepared = prepareOldBoysMatch(ctx.career, game);
     ctx.clubhouse.hide();
-    ticker.show(prepared, {
+    showTicker(prepared, {
       title: tr(`Liveticker · Alte Herren · ${prepared.pitch.name}`, `Live ticker · Old boys · ${prepared.pitch.name}`),
       coachTeam: null,
       onDone() {
@@ -288,7 +328,7 @@ export function createMatchflow(ctx) {
     if (!tie) return openClubhouse();
     const prepared = preparePokalMatch(ctx.career, kind, tie, { duration: testDuration });
     ctx.clubhouse.hide();
-    ticker.show(prepared, {
+    showTicker(prepared, {
       title: `${POKALE[kind].name} · ${prepared.pitch.name}`,
       coachTeam: coachTeamOf(prepared),
       onDone() {
@@ -317,7 +357,7 @@ export function createMatchflow(ctx) {
     startRelegation(ctx.career);
     const prepared = prepareRelegationMatch(ctx.career, { duration: testDuration });
     ctx.clubhouse.hide();
-    ticker.show(prepared, {
+    showTicker(prepared, {
       title: tr(`Relegation · ${prepared.pitch.name}`, `Play-off · ${prepared.pitch.name}`),
       coachTeam: coachTeamOf(prepared),
       onDone() {
@@ -347,12 +387,17 @@ export function createMatchflow(ctx) {
     if (!ctx.careerMatch || ctx.careerMatch.committed) return;
     const { prepared, fixture, cup, relegation, pokal, nat, friendly } = ctx.careerMatch;
     ctx.careerMatch.committed = true;
-    if (nat) recordNatMatch(ctx.career, prepared);
-    else if (friendly) recordFriendly(ctx.career, prepared);
-    else if (pokal) recordPokalResult(ctx.career, prepared);
-    else if (relegation) recordRelegationLeg(ctx.career, prepared);
-    else if (cup) recordCupResult(ctx.career, cup, prepared);
-    else recordResult(ctx.career, fixture, prepared);
+    try {
+      if (nat) recordNatMatch(ctx.career, prepared);
+      else if (friendly) recordFriendly(ctx.career, prepared);
+      else if (pokal) recordPokalResult(ctx.career, prepared);
+      else if (relegation) recordRelegationLeg(ctx.career, prepared);
+      else if (cup) recordCupResult(ctx.career, cup, prepared);
+      else recordResult(ctx.career, fixture, prepared);
+    } catch (err) {
+      // In der Liga steht das Ergebnis zuerst fest, es fehlen höchstens Zahlen dahinter. Ein Pokal- oder Turnierspiel gilt sonst als nicht gespielt.
+      ctx.safety.note(err, 'slip', 'Abpfiff');
+    }
     saveCareer(ctx.career);
   }
 
@@ -376,12 +421,12 @@ export function createMatchflow(ctx) {
       ctx.clubhouse.hide();
       hireScreen.show(ctx.career, {
         first,
-        onDone(cand) {
+        onDone: guarded((cand) => {
           const r = appointCoach(ctx.career, cand);
           saveCareer(ctx.career);
           openClubhouse();
           if (!r.ok) hud.toast(tr('Das hat nicht geklappt – die Kasse reicht nicht.', 'That did not work – not enough in the kitty.'), 2.5, 2);
-        },
+        }),
         onCancel() {
           openClubhouse();
         },
@@ -450,12 +495,12 @@ export function createMatchflow(ctx) {
       creator.show({
         seed: ctx.career.seed + ctx.career.season,
         successor: humanClub(ctx.career).name,
-        onDone(input) {
+        onDone: guarded((input) => {
           creator.hide();
           succeed(ctx.career, { type: 'neu', name: `${input.first} ${input.last}` }, input);
           saveCareer(ctx.career);
           openClubhouse();
-        },
+        }),
         onCancel() {
           creator.hide();
           openClubhouse();
@@ -469,6 +514,8 @@ export function createMatchflow(ctx) {
       openClubhouse();
     },
   };
+
+  for (const [name, fn] of Object.entries(clubhouseHandlers)) clubhouseHandlers[name] = guarded(fn);
 
   return { openHalftime, openStandBreak, openClubhouse, commitCareerMatch, finishCareerMatch, clubhouseHandlers };
 }

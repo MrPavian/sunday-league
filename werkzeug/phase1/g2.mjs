@@ -1,0 +1,7 @@
+const R = process.argv[2]; const C = await import(R + '/src/career/career.js'); const { runFixtures } = await import(R + '/src/career/bgsim.js');
+const base = C.createCareer({ seed: 7 }); const x0 = base.clubs.find((x) => !x.human); console.log(Object.keys(x0).join(' ')); console.log('Spieler', Object.keys(x0.squad[0]).join(' '));
+const hurts = { 'kit null': (x) => (x.kit = null), 'squad null': (x) => (x.squad = null), 'fremde Nummer': (x) => (x.squad[2] = 99999999), 'alle Nummern fremd': (x) => (x.squad = x.squad.map((_, i) => 9e8 + i)), 'Spieler ohne Werte': (x, c) => (c.players.find((p) => p.id === x.squad[1]).attrs = null), 'Spieler leer': (x, c) => { const i = c.players.findIndex((p) => p.id === x.squad[1]); c.players[i] = { id: x.squad[1] }; }, tactic: (x) => (x.tactic = 5), venue: (x) => (x.venue = 'gibtsnicht') };
+for (const [name, hurt] of Object.entries(hurts)) {
+  const c = C.createCareer({ seed: 7 }); C.startWeek(c); const me = C.humanClub(c).id; const f = C.currentFixtures(c).find((x) => x.home !== me && x.away !== me); try { hurt(c.clubs.find((x) => x.id === f.home), c); } catch (e) { console.log(name, 'Aufbau', e.message); continue; } const out = [name];
+  let n = 0, err; try { await runFixtures(c, [f], { duration: 20, onFail: (e) => (n++, (err = e.message)) }); out.push('ausgefallen', n, err); for (const g of C.currentFixtures(c)) g.result ??= { home: 0, away: 1 }; C.finishRound(c); out.push('finish ok'); C.startWeek(c); out.push('week ok'); } catch (e) { out.push(e.message); } console.log(...out);
+}

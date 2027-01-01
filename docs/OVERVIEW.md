@@ -216,8 +216,10 @@ teuren Effekte für langsame Rechner abschalten.
 - **Tests:** 133 Vitest-Tests in `tests/`. Sie prüfen die Match-Physik (Tore, Untergründe, Regeln,
   Standards) und die Karriere: Ereignisse lösen für jede Option auf, Geschichten enden unterschiedlich,
   Sponsoren verlängern, Nachfolge über mehrere Generationen funktioniert.
-- **CI:** `.github/workflows/ci.yml` führt bei jedem Push `npm test` und `npm run build` aus.
-- **Deployment:** `.github/workflows/pages.yml` baut das Spiel und veröffentlicht es auf GitHub Pages.
+- **CI:** `.github/workflows/ci.yml` führt bei jedem Push `npm test`, `npm run build` und die kurze Browserprüfung
+  (`npm run e2e -- kurz`) aus.
+- **Deployment:** Auf `main` baut „CI“ danach, nur wenn alles grün ist, die Webseite (`pages.yml`, GitHub Pages) und die APK
+  (`android.yml`).
 - **Keine externen Assets:** Texturen werden per Canvas erzeugt, Geräusche per Web Audio synthetisiert; nur die Zurufe liegen als Tondateien bei (`scripts/stimmen`).
   Einzige Laufzeit-Abhängigkeiten sind three.js und die Schrift Pixelify Sans.
 

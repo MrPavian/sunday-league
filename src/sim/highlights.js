@@ -246,8 +246,11 @@ export function createDirector(match, { mode = 'ganz', replays = false, onHidden
         real.set(b, { ...b.pos });
         for (const c of Object.keys(p)) b.pos[c] = p[c] + (b.pos[c] - p[c]) * k;
       }
-      draw();
-      for (const [b, p] of real) Object.assign(b.pos, p);
+      try {
+        draw();
+      } finally {
+        for (const [b, p] of real) Object.assign(b.pos, p);
+      }
     },
   };
   return d;

@@ -17,19 +17,25 @@ export class SaveSlots {
       const slot = Number(t.dataset.slot);
       if (action === 'back') return this.h.onBack();
       if (action === 'import') return this.pickFile(slot);
-      if (action === 'export') {
-        this.h.onExport(slot);
+      if (action === 'export' || action === 'exportDamaged') {
+        action === 'export' ? this.h.onExport(slot) : this.h.onExportDamaged(slot);
         this.message = tr('Datei wird heruntergeladen.', 'Downloading the file.');
         return this.render();
       }
-      const needsConfirm = (action === 'delete' || action === 'new' || action === 'restore') && !this.slot(slot).empty;
+      const needsConfirm = action === 'dropDamaged' || ((action === 'delete' || action === 'new' || action === 'restore') && !this.slot(slot).empty);
       if (needsConfirm && !(this.confirm?.action === action && this.confirm.slot === slot)) {
         this.confirm = { action, slot };
         return this.render();
       }
       this.confirm = null;
-      if (action === 'load') this.h.onLoad(slot);
-      else if (action === 'new') this.h.onNew(slot);
+      if (action === 'load') {
+        if (this.h.onLoad(slot) !== false) return;
+        this.message = tr(`Platz ${slot} lässt sich nicht öffnen.`, `Slot ${slot} cannot be opened.`);
+        this.render();
+      } else if (action === 'dropDamaged') {
+        this.h.onDropDamaged(slot);
+        this.render();
+      } else if (action === 'new') this.h.onNew(slot);
       else if (action === 'restore') {
         this.message = this.h.onRestore(slot) ? tr(`Sicherung in Platz ${slot} zurückgeholt.`, `Backup restored in slot ${slot}.`) : tr('Die Sicherung ließ sich nicht laden.', 'The backup could not be loaded.');
         this.render();
@@ -47,7 +53,8 @@ export class SaveSlots {
     });
   }
 
-  // handlers: { summaries(), active(), onLoad, onNew, onDelete, onExport, onImport(slot, text) → true | Fehlertext, onBack }
+  // handlers: { summaries(), active(), onLoad → false: lässt sich nicht öffnen, onNew, onDelete, onExport, onExportDamaged, onDropDamaged,
+  // onImport(slot, text) → true | Fehlertext, onBack }
   show(handlers) {
     this.h = handlers;
     this.confirm = null;
@@ -82,21 +89,31 @@ export class SaveSlots {
     const active = this.h.active();
     const btn = (action, slot, label, cls = '') => {
       const asking = this.confirm?.action === action && this.confirm.slot === slot;
-      const text = asking ? (action === 'delete' ? tr('Wirklich löschen?', 'Really delete?') : action === 'restore' ? tr('Wirklich zurück? Der jetzige Stand geht verloren.', 'Really go back? The current state will be lost.') : tr('Wirklich überschreiben?', 'Really overwrite?')) : label;
+      const text = asking ? (action === 'delete' || action === 'dropDamaged' ? tr('Wirklich löschen?', 'Really delete?') : action === 'restore' ? tr('Wirklich zurück? Der jetzige Stand geht verloren.', 'Really go back? The current state will be lost.') : tr('Wirklich überschreiben?', 'Really overwrite?')) : label;
       return `<button class="${cls}${asking ? ' danger' : ''}" data-action="${action}" data-slot="${slot}">${text}</button>`;
     };
     const cards = this.h
       .summaries()
       .map((s) => {
         const head = `<h3>${tr('Platz', 'Slot')} ${s.slot}${s.slot === active ? ` <small>· ${tr('aktiv', 'active')}</small>` : ''}</h3>`;
+        const backup = s.backup ? `<p class="hint" data-testid="slot-backup">${tr(`Sicherung: Ende der ${s.backup.season}. Saison`, `Backup: end of season ${s.backup.season}`)}${s.backup.savedAt ? ` (${dateText(s.backup.savedAt)})` : ''} ${btn('restore', s.slot, tr('Dorthin zurück', 'Go back to it'))}</p>` : '';
+        // Ein Stand, der sich nicht öffnen ließ, bleibt aufgehoben (career.js keepDamaged).
+        const kept = s.kept && !s.damaged ? `<p class="hint" data-testid="slot-kept">${tr('Ein beschädigter Stand ist noch aufgehoben.', 'A damaged save is still being kept.')} ${btn('exportDamaged', s.slot, tr('Als Datei sichern', 'Export as file'))}${btn('dropDamaged', s.slot, tr('Wegwerfen', 'Discard'))}</p>` : '';
         if (s.empty) {
-          return `<div class="slot empty">${head}<p>${tr('Leer', 'Empty')}</p><div class="row">${btn('new', s.slot, tr('Neue Karriere', 'New career'), 'primary')}${btn('import', s.slot, tr('Importieren', 'Import'))}</div></div>`;
+          return `<div class="slot empty">${head}<p>${tr('Leer', 'Empty')}</p>${kept}<div class="row">${btn('new', s.slot, tr('Neue Karriere', 'New career'), 'primary')}${btn('import', s.slot, tr('Importieren', 'Import'))}</div></div>`;
+        }
+        if (s.damaged) {
+          return `<div class="slot damaged">${head}
+          <p>${tr('Dieser Spielstand lässt sich nicht öffnen. Er bleibt erhalten, bis du ihn löschst.', 'This save cannot be opened. It is kept until you delete it.')}</p>
+          ${backup}
+          <div class="row">${btn('exportDamaged', s.slot, tr('Als Datei sichern', 'Export as file'), 'primary')}${btn('load', s.slot, tr('Noch einmal versuchen', 'Try again'))}${btn('import', s.slot, tr('Importieren', 'Import'))}${btn('new', s.slot, tr('Neu anfangen', 'Start over'))}${btn('delete', s.slot, tr('Löschen', 'Delete'))}</div>
+        </div>`;
         }
         return `<div class="slot${s.slot === active ? ' active' : ''}">${head}
           <p><b>${s.club}</b>${s.coach ? ` · ${s.coach}` : ''}</p>
           <p>${tr('Saison', 'Season')} ${s.season} · ${tr('Spieltag', 'Matchday')} ${s.round}/${s.rounds}</p>
           <p class="hint">${s.savedAt ? `${tr('Gespeichert', 'Saved')} ${dateText(s.savedAt)}` : ''}</p>
-          ${s.backup ? `<p class="hint" data-testid="slot-backup">${tr(`Sicherung: Ende der ${s.backup.season}. Saison`, `Backup: end of season ${s.backup.season}`)}${s.backup.savedAt ? ` (${dateText(s.backup.savedAt)})` : ''} ${btn('restore', s.slot, tr('Dorthin zurück', 'Go back to it'))}</p>` : ''}
+          ${backup}${kept}
           <div class="row">${btn('load', s.slot, tr('Laden', 'Load'), 'primary')}${btn('export', s.slot, tr('Exportieren', 'Export'))}${btn('import', s.slot, tr('Importieren', 'Import'))}${btn('new', s.slot, tr('Neu anfangen', 'Start over'))}${btn('delete', s.slot, tr('Löschen', 'Delete'))}</div>
         </div>`;
       })

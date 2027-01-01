@@ -111,15 +111,23 @@ export function fullFixtures(career, fixtures) {
 }
 
 // Die übrigen Spiele eines Spieltags rechnen und eintragen (matchflow.js runRound). Reihenfolge des Eintragens wie bisher.
-export async function runFixtures(career, fixtures, { duration } = {}) {
+// onFail(Fehler): Lässt sich ein Spiel nicht rechnen (etwa ein beschädigter Kader), zählt es 0:0, und der Spieltag geht weiter – sonst
+// hinge die Karriere fest, auch nach jedem Neustart (technische Prüfung STB-02). Ohne onFail bricht der Fehler durch.
+export async function runFixtures(career, fixtures, { duration, onFail } = {}) {
   const all = currentFixtures(career);
   const full = fullFixtures(career, fixtures);
   const plains = await parallel(career, full.map((f) => all.indexOf(f)), { duration });
   for (const f of fixtures) {
-    const prepared = prepareMatch(career, f, { duration });
-    if (!full.includes(f)) playQuick(career, prepared);
-    else if (plains) prepared.match = plains[full.indexOf(f)];
-    else await simulate(prepared);
-    recordResult(career, f, prepared);
+    try {
+      const prepared = prepareMatch(career, f, { duration });
+      if (!full.includes(f)) playQuick(career, prepared);
+      else if (plains) prepared.match = plains[full.indexOf(f)];
+      else await simulate(prepared);
+      recordResult(career, f, prepared);
+    } catch (err) {
+      if (!onFail) throw err;
+      onFail(err);
+      f.result ??= { home: 0, away: 0 };
+    }
   }
 }
