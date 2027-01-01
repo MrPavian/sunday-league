@@ -1690,12 +1690,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 89. **Präsident auf Dauer** (XL, Nutzerfrage 2027-01-01 „Ist es schon ausreichend, um Spielspaß auf Dauer zu haben?“, Nutzer-OK „Ja alles“). Gemessen in 12 Karrieren über je
     drei Saisons (10er-Ligen, gewürfelte Ergebnisse): keine Woche leer, aber in der ersten Saison kommen schon 11 bis 15 verschiedene Anliegen, danach fast nur Bekanntes, jedes etwa
     viermal in drei Saisons; von der 1. bis zur 8. Liga sind es fast dieselben. Jeder Teil mit Schalter, aus bis zum Nutzer-OK:
-    - a) **Geschichten über mehrere Wochen**: Eine Entscheidung kommt Wochen später mit Folgen zurück; dazu eigene Anliegen je Ligastufe.
-      Gebaut 2027-01-01, aus bis zum Nutzer-OK (`DESK.stories`, `DESK.leagues`): 14 Geschichten mit zusammen 49 Abschnitten (`deskstories.js`) und 25 eigene Anliegen, fünf
+    - a) ✅ **Geschichten über mehrere Wochen**: Eine Entscheidung kommt Wochen später mit Folgen zurück; dazu eigene Anliegen je Ligastufe.
+      Eingeschaltet 2027-01-01 (Nutzer-OK; `DESK.stories`, `DESK.leagues`): 14 Geschichten mit zusammen 49 Abschnitten (`deskstories.js`) und 25 eigene Anliegen, fünf
       je Stufe (`deskleagues.js`). Gemessen mit echten Ligagrößen, je 8 Karrieren über drei Saisons in der 1., 3., 5., 8., 9. und 11. Liga: statt 13 bis 20 kommen 50 bis 69
       verschiedene Anliegen, jedes 4- bis 6-mal statt 7- bis 13-mal. Etwa drei Geschichten beginnen je Saison (Freizeitliga zwei), dazu 0,3 bis 0,5 Anliegen mehr je Woche.
-    - b) **Presse für den Präsidenten**: Pressekonferenzen mit Auswahl der Antworten gab es bisher nur für Trainer.
-      Gebaut 2027-01-01, aus bis zum Nutzer-OK (`DESK.press`, `pressroom.js`, `data/pressquestions.js`): Ein Medium der Liga stellt zwei Fragen aus 24, passend zur Lage; je
+    - b) ✅ **Presse für den Präsidenten**: Pressekonferenzen mit Auswahl der Antworten gab es bisher nur für Trainer.
+      Eingeschaltet 2027-01-01 (Nutzer-OK; `DESK.press`, `pressroom.js`, `data/pressquestions.js`): Ein Medium der Liga stellt zwei Fragen aus 24, passend zur Lage; je
       drei Antworten, ein Abend Zeit oder „Kein Kommentar“. Eine der beiden Antworten wird Schlagzeile, freundlich oder bissig je nach Verhältnis zum Medium. Elf Versprechen
       werden später geprüft; wer eines bricht, verliert Rückhalt und wird in der nächsten Runde danach gefragt. Gemessen (je drei Karrieren über zwei Saisons): 3 Runden je
       Saison in der Freizeitliga, 6 bis 7 in Liga 3 und 6, 11 ab Liga 9; rund 60 % freundliche Schlagzeilen; etwa zwei von drei Versprechen gehalten. Rückhalt, Stimmung und
