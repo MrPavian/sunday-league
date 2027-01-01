@@ -9,7 +9,7 @@ import { DESK, desk, deskOn, eveningsLeft, openItems, optionsOf, settle } from '
 import { AREAS, MATTERS } from '../../career/deskmatters.js';
 import { expertFor, restOf } from '../../career/experts.js';
 import { FEE_NAMES, feeDelta } from '../../career/clublife.js';
-import { canSeat, GUESTS, guestsFor, seat, standOf } from '../../career/stand.js';
+import { canSeat, guestName, GUESTS, guestsFor, seat, standOf } from '../../career/stand.js';
 import { button, chip, esc, segmented, sign } from '../ds.js';
 import { effectChips } from '../../career/consequences.js';
 import { councilScreens } from './councils.js';
@@ -156,7 +156,7 @@ export const deskScreens = {
     const c = this.career;
     if (!DESK.on || !canSeat(c)) return '';
     const g = standOf(c)?.guest;
-    return `<section class="hire desk seat" data-testid="stand"><p>${tr('Wer sitzt heute neben dir?', 'Who sits next to you today?')}</p><div class="asks">${guestsFor(c).map((id) => choice(GUESTS[id].name, GUESTS[id].note, 'deskSeat', id, { pressed: g === id })).join('')}</div></section>`;
+    return `<section class="hire desk seat" data-testid="stand"><p>${tr('Wer sitzt heute neben dir?', 'Who sits next to you today?')}</p><div class="asks">${guestsFor(c).map((id) => choice(esc(guestName(c, id)), GUESTS[id].note, 'deskSeat', id, { pressed: g === id })).join('')}</div></section>`;
   },
 
   deskAction(action, value) {

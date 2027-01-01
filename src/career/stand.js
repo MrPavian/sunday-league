@@ -1,14 +1,25 @@
 // Spieltag auf der Tribüne (ROADMAP 84 e): Beim Heimspiel sitzt ein Gast neben dem Präsidenten, in der Pause gibt es eine kurze
 // Entscheidung – ohne Eingriff in Taktik und Aufstellung. Wie der Nachmittag ankommt, hängt am Ergebnis. Alle Zahlen sind Spielwerte.
 //
-// Zustand: c.desk.stand = { season, round, guest, half, text }
+// Zustand: c.desk.stand = { season, round, guest, half, text, sponsor } (sponsor: id der Firma, deren Chef heute zu Gast ist)
 import { tr } from '../core/i18n.js';
 import { humanClub, humanFixture } from './career.js';
 import { desk, deskOn, deskRng } from './desk.js';
 import { backing, earn, happy, neighbors, pay, price, supporters, youth } from './deskmatters.js';
 import { adjustMood } from './events.js';
+import { MEET } from './sponsormeet.js';
+import { adjustRel, bossOf } from './sponsors.js';
 
 export const STAND = { win: 0.75, draw: 0.5, loss: 0.3, round: 0.15, talk: 0.25 };
+
+// Der Sponsor, der heute neben dem Präsidenten sitzen könnte: wer in der Kasse schon eingeladen wurde (sponsormeet.js), sonst der unzufriedenste.
+// Der Platz neben dem Präsidenten zählt halb so viel wie eine Einladung und kostet dafür keinen Termin.
+const sponsorGuest = (c) => {
+  if (!deskOn(c, 'sponsor') || !c.sponsors?.length) return null;
+  return c.sponsors.find((s) => s.guest === c.season * 100 + c.round) ?? c.sponsors.reduce((a, b) => ((b.rel ?? 50) < (a.rel ?? 50) ? b : a));
+};
+const seated = (c) => c.sponsors?.find((s) => s.id === c.desk?.stand?.sponsor);
+const who = (c) => bossOf(seated(c)) || seated(c).name;
 
 // win/lose: was passiert, wenn der Nachmittag gelingt oder nicht.
 export const GUESTS = {
@@ -32,13 +43,19 @@ export const GUESTS = {
     win: (c) => (youth(c, 0.012), tr('Die Jugendtrainer gehen mit neuen Ideen nach Hause.', 'The youth coaches go home with new ideas.')),
     lose: (c) => (youth(c, 0.004), tr('Die Jugendtrainer haben höflich nichts gesagt.', 'The youth coaches politely said nothing.')),
   },
+  sponsor: {
+    name: (c) => ((s) => (bossOf(s) ? `${bossOf(s)} (${s.name})` : s.name))(sponsorGuest(c)), note: tr('Sponsor: bleibt lieber dabei, wenn er sich wohlfühlt', 'Sponsor: more likely to stay if made welcome'), if: (c) => !!sponsorGuest(c),
+    win: (c) => (adjustRel(seated(c), MEET.guest.win / 2), tr(`${who(c)} hat den Nachmittag genossen und fragt schon nach dem nächsten Heimspiel.`, `${who(c)} enjoyed the afternoon and is already asking about the next home game.`)),
+    lose: (c) => (adjustRel(seated(c), MEET.guest.loss / 2), tr(`${who(c)} hat öfter aufs Handy geschaut als aufs Feld.`, `${who(c)} looked at the phone more often than at the pitch.`)),
+  },
   fans: {
     name: tr('Niemand: ab in den Fanblock', 'Nobody: join the fans'), note: tr('nah bei den Leuten', 'close to the people'),
     win: (c, rng) => (rng.chance(0.35) && supporters(c, 1), adjustMood(c, 0.01), tr('Der Präsident hat im Fanblock gesungen. Falsch, aber laut.', 'The president sang with the fans. Off key, but loud.')),
     lose: (c) => (adjustMood(c, 0.01), tr('Im Fanblock wurde diskutiert. Der Präsident hat zugehört.', 'There was a debate among the fans. The president listened.')),
   },
 };
-export const guestsFor = (c) => Object.keys(GUESTS).filter((id) => (c.level ?? 1) >= (GUESTS[id].from ?? 1) && (c.level ?? 1) <= (GUESTS[id].to ?? 12));
+export const guestsFor = (c) => Object.keys(GUESTS).filter((id) => (c.level ?? 1) >= (GUESTS[id].from ?? 1) && (c.level ?? 1) <= (GUESTS[id].to ?? 12) && (!GUESTS[id].if || GUESTS[id].if(c)));
+export const guestName = (c, id) => (typeof GUESTS[id].name === 'function' ? GUESTS[id].name(c) : GUESTS[id].name);
 
 const today = (c) => (c.desk?.stand?.season === c.season && c.desk.stand.round === c.round ? c.desk.stand : null);
 const state = (c) => today(c) ?? (desk(c).stand = { season: c.season, round: c.round, guest: null, half: null, text: null });
@@ -51,6 +68,7 @@ export function seat(c, id) {
   if (!canSeat(c) || !guestsFor(c).includes(id)) return false;
   const s = state(c);
   s.guest = s.guest === id ? null : id;
+  if (s.guest === 'sponsor') s.sponsor = sponsorGuest(c).id;
   return true;
 }
 
@@ -96,7 +114,7 @@ export function finishRound(c) {
   if (!deskOn(c, 'stand') || !s?.guest || s.season !== c.season || s.round !== c.round - 1) return;
   const me = humanClub(c).id;
   const f = (c.fixtures[s.round] ?? []).find((x) => x.result && x.home === me);
-  if (!f) return;
+  if (!f || (s.guest === 'sponsor' && !seated(c))) return;
   const d = f.result.home - f.result.away;
   const p = (d > 0 ? STAND.win : d === 0 ? STAND.draw : STAND.loss) + (s.bonus ?? 0);
   const g = GUESTS[s.guest];

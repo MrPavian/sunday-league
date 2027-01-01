@@ -772,7 +772,7 @@ export function advantageGesture(state, match) {
 // Ausgeschlossen: steht kurz mit dem Kopf in der Hand und schüttelt ihn, geht dann langsam zur nächsten Seitenlinie
 // (Kamera-Seite, wenn er in deren Hälfte steht), bis er hinter ihr verschwindet. Der Weg ist gerade, quer zur Linie; wo Wände stehen,
 // führt er durch die Lücke vorn (sim/shelter.js WAY_OUT).
-// Liefert { x, z, angle, speed, gesture, done } aus w = { x, z, t, dirZ, len } (Anfang x, z); schreibt ins Ergebnis out.
+// Liefert { x, z, angle, speed, gesture, done } aus w = { x, z, t, dirZ, len } (Anfang x, z); schreibt ins Ergebnis out. w.speed: Verletzte (hurtoff.js).
 export const WALK_STAND = 1.4;
 export const WALK_SPEED = 1.7;
 export const WALK_MAX = 18;
@@ -788,17 +788,17 @@ export function walkOffStart(pitch, pos) {
 export function walkOffStep(w, dt, out = {}) {
   w.t += dt;
   const moving = w.t > WALK_STAND;
-  const u = Math.max(0, w.t - WALK_STAND);
+  const u = Math.max(0, w.t - WALK_STAND), speed = w.speed ?? WALK_SPEED;
   const k = clamp01(u / 0.8); // beginnt langsam: in 0,8 s auf Gehtempo
-  const walked = WALK_SPEED * (u < 0.8 ? (0.5 * u * u) / 0.8 : 0.4 + (u - 0.8));
+  const walked = speed * (u < 0.8 ? (0.5 * u * u) / 0.8 : 0.4 + (u - 0.8));
   const d = Math.max(0, Math.min(w.len, walked));
   out.x = w.x;
   out.z = w.z + w.dirZ * d;
   out.angle = w.dirZ > 0 ? 0 : Math.PI;
   if (w.path) ({ x: out.x, z: out.z, angle: out.angle } = onPath(w.path, d));
-  out.speed = moving ? WALK_SPEED * Math.max(0.15, k) : 0;
+  out.speed = moving ? speed * Math.max(0.15, k) : 0;
   out.gesture = moving ? 'abgang' : 'kopfschuetteln';
-  out.done = d >= w.len || (!w.path && w.t > WALK_MAX);
+  out.done = d >= w.len || (!w.path && !w.speed && w.t > WALK_MAX);
   return out;
 }
 

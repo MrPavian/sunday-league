@@ -9,7 +9,7 @@ import { MATTERS, pay, price } from '../src/career/deskmatters.js';
 import { PRICES } from '../src/career/deskprices.js';
 import { appointCoach, coachApplicants } from '../src/career/president.js';
 import { board } from '../src/career/pressure.js';
-import { canSeat, GUESTS, guestsFor, HALF, halfChoice, halfDue, halfOptions, seat } from '../src/career/stand.js';
+import { canSeat, guestName, GUESTS, guestsFor, HALF, halfChoice, halfDue, halfOptions, seat } from '../src/career/stand.js';
 import { createRng } from '../src/core/rng.js';
 import { HalftimePanel } from '../src/ui/HalftimePanel.js';
 import { Clubhouse } from '../src/ui/Clubhouse.js';
@@ -397,6 +397,31 @@ describe('Schreibtisch des Präsidenten', () => {
       const c = toHome(president(27, 3));
       const rng = createRng(1);
       for (const id of guestsFor(c)) for (const end of ['win', 'lose']) expect(GUESTS[id][end](c, rng)).toMatch(/\S{3}/);
+    });
+
+    it('ein Sponsor als Gast: der Eingeladene, sonst der unzufriedenste; ein Sieg stimmt ihn freundlicher, ausgeschaltet gibt es ihn nicht', () => {
+      const c = toHome(president(28, 3));
+      c.sponsors = [{ id: 'klinikum', rel: 60, slot: 'trikot' }, { id: 'baecker', name: 'Bäcker', boss: 'Frau Krume', rel: 40, slot: 'bande' }];
+      const was = DESK.sponsor;
+      DESK.sponsor = false;
+      expect(guestsFor(c)).not.toContain('sponsor');
+      DESK.sponsor = true;
+      try {
+        expect(guestName(c, 'sponsor')).toContain('Bäcker');
+        c.sponsors[0].guest = c.season * 100 + c.round;
+        expect(seat(c, 'sponsor')).toBe(true);
+        expect(c.desk.stand.sponsor).toBe('klinikum');
+        const rng = createRng(1);
+        for (const [end, sign] of [['win', 1], ['lose', -1]]) {
+          const rel = c.sponsors[0].rel;
+          expect(GUESTS.sponsor[end](c, rng)).not.toMatch(/undefined|null/);
+          expect(Math.sign(c.sponsors[0].rel - rel)).toBe(sign);
+        }
+        c.sponsors = []; // der Vertrag ist weg, bevor abgerechnet wird
+        expect(() => playRound(c, [3, 0])).not.toThrow();
+      } finally {
+        DESK.sponsor = was;
+      }
     });
 
     it('in der Pause des 3D-Spiels öffnet sich die Wahl, danach steht der Satz da', () => {

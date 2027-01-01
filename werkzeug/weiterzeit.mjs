@@ -1,20 +1,30 @@
-// Was dauert zwischen „Weiter“ nach dem Abpfiff und dem Vereinsheim? CPU-Profil. node weiterzeit.mjs <Repo> <Server> [Drossel]
-import fs from 'node:fs';
-const [repo, base, slow = '1'] = process.argv.slice(2); process.env.E2E_BASE = base;
-const lib = await import(repo + '/scripts/e2e/lib.mjs'), { click, page, launch } = lib, b = await launch(), p = await page(b, 'port', { query: '?notitle&debug&dauer=60&quality=ANDROID_LOW' });
-await p.click('.career button'); await p.waitForTimeout(500);
-await p.click('#creator [data-action="startMode"][data-value="president"]'); await p.fill('#cc-first', 'Erika'); await p.fill('#cc-last', 'Test'); await p.click('#creator [data-action="done"]'); await p.waitForTimeout(1500);
+// taptest.mjs <Repo> <Server> <port|land>: Präsident, Abpfiff, Kreisblatt, „Weiter“ antippen – was liegt darüber, wie lang dauert ein Bild?
+const [dir, base, size] = process.argv.slice(2); process.env.E2E_BASE = base;
+const { launch, page, click } = await import(`file://${dir}/scripts/e2e/lib.mjs`);
+const b = await launch(), p = await page(b, size, { query: '?notitle&debug&dauer=60' });
+await p.click('.career button'); await p.waitForTimeout(500); await p.click('#creator [data-action="startMode"][data-value="president"]');
+await p.fill('#cc-first', 'Erika'); await p.fill('#cc-last', 'Test'); await p.click('#creator [data-action="done"]'); await p.waitForTimeout(1500);
 await click(p, '[data-action="foundClub"]'); await p.waitForTimeout(800); await click(p, '.hire [data-action="talk"]'); await click(p, '.hire [data-action="sign"]'); await p.waitForTimeout(800);
-if (await p.$('[data-tut="no"]')) await click(p, '[data-tut="no"]'); await click(p, '[data-action="onCoach"]'); await p.waitForTimeout(2500);
+if (await p.$('[data-tut="no"]')) await click(p, '[data-tut="no"]');
+await click(p, '[data-action="onCoach"]'); await p.waitForTimeout(2500);
+const ms = () => p.evaluate(() => new Promise((r) => { let n = 0; const t = performance.now(); const f = () => (++n < 12 ? requestAnimationFrame(f) : r(Math.round((performance.now() - t) / 12))); requestAnimationFrame(f); }));
+console.log('Spiel ms/Bild', await ms());
 await p.evaluate(() => { const { match: m, regie: r } = __sl; while (m.time < m.duration * 0.95 && m.phase !== 'ended') r.next().events.length = 0; });
-await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 60000 }); await p.waitForTimeout(500);
-const s = await p.context().newCDPSession(p); if (+slow > 1) await s.send('Emulation.setCPUThrottlingRate', { rate: +slow });
-await s.send('Profiler.enable'); await s.send('Profiler.setSamplingInterval', { interval: 1000 }); await s.send('Profiler.start');
-await p.evaluate(() => { const c = document.getElementById('club'), z = (globalThis.__z = {}); for (const e of ['touchstart', 'pointerdown', 'click']) addEventListener(e, () => (z[e] ??= performance.now()), true); new MutationObserver(() => { if (!c.hidden && !z.club) { z.club = performance.now(); requestAnimationFrame(() => setTimeout(() => (z.bild = performance.now()), 0)); } }).observe(c, { attributes: true }); });
-await p.locator('#shoutbar [data-tap="restart"]').tap({ timeout: 30000 }); await p.waitForFunction(() => __z.bild, null, { timeout: 40000 });
-const ms = await p.evaluate(() => { const t = __z.pointerdown ?? __z.touchstart; return Object.entries(__z).map(([k, v]) => `${k} ${Math.round(v - t)}`); });
-const { profile } = await s.send('Profiler.stop'); const dt = profile.timeDeltas, by = new Map(), node = new Map(profile.nodes.map((n) => [n.id, n])), par = new Map();
-for (const n of profile.nodes) for (const c of n.children ?? []) par.set(c, n.id);
-const total = new Map(); profile.samples.forEach((id, i) => { const f = node.get(id).callFrame; by.set(`${f.functionName || '(anonym)'}:${f.lineNumber}:${f.columnNumber}`, (by.get(`${f.functionName || '(anonym)'}:${f.lineNumber}:${f.columnNumber}`) ?? 0) + dt[i] / 1000); const seen = new Set(); for (let k = id; k; k = par.get(k)) { const g = node.get(k).callFrame, key = `${g.functionName || '(anonym)'}:${g.lineNumber}:${g.columnNumber}`; if (!seen.has(key)) { seen.add(key); total.set(key, (total.get(key) ?? 0) + dt[i] / 1000); } } });
-const top = (m, n) => [...m].sort((a, c) => c[1] - a[1]).slice(0, n).map(([k, v]) => `${Math.round(v)} ms ${k}`).join('\n  ');
-console.log('Klick fertig / Vereinsheim gezeigt (ms):', ms.join(' / ')); console.log('eigen:\n  ' + top(by, 14)); console.log('mit Unteraufrufen:\n  ' + top(total, 30)); fs.writeFileSync(process.env.PROFIL ?? '/dev/null', JSON.stringify(profile)); await b.close();
+await p.waitForFunction(() => document.body.classList.contains('talking') || !document.getElementById('end').hidden, null, { timeout: 60000 });
+if (await p.evaluate(() => document.body.classList.contains('talking'))) console.log('Interview ms/Bild', await ms());
+await p.waitForFunction(() => !document.getElementById('end').hidden, null, { timeout: 60000 });
+console.log('Kreisblatt ms/Bild', await ms());
+if (await p.$('#end [data-scenes]')) { await click(p, '#end [data-scenes]'); await p.waitForTimeout(1000); await click(p, '#replay button'); await p.waitForTimeout(500); }
+console.log(JSON.stringify(await p.evaluate(() => { const e = document.querySelector('#shoutbar [data-tap="restart"]'), r = e.getBoundingClientRect(), o = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { body: document.body.className, oben: o?.outerHTML.slice(0, 120), r: [r.x, r.y, r.width, r.height].map(Math.round), replay: !document.getElementById('replay').hidden, end: !document.getElementById('end').hidden }; })));
+console.log('danach ms/Bild', await ms());
+await p.waitForTimeout(500);
+const cdp = await p.context().newCDPSession(p); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start');
+await p.evaluate(() => { const o = (window.__z = { lange: [], t0: 0 }); let last = performance.now(); document.addEventListener('pointerdown', () => (o.t0 = performance.now()), true); const f = () => { const n = performance.now(); if (n - last > 150) o.lange.push(Math.round(n - last)); last = n; if (o.t0 && !o.club && !document.getElementById('club').hidden) o.club = Math.round(n - o.t0); requestAnimationFrame(f); }; f(); });
+const t0 = Date.now(); await p.locator('#shoutbar [data-tap="restart"]').tap({ timeout: 15000 }); const tapMs = Date.now() - t0; await p.waitForTimeout(1500);
+const r = { tapMs, ...(await p.evaluate(() => window.__z)) };
+const { profile } = await cdp.send('Profiler.stop'); console.log(JSON.stringify(r));
+const dt = profile.timeDeltas, by = new Map(profile.nodes.map((n) => [n.id, n])), parent = new Map(); profile.nodes.forEach((n) => n.children?.forEach((c) => parent.set(c, n.id)));
+const self = {}, tot = {}; profile.samples.forEach((id, i) => { const n = by.get(id), d = dt[i] / 1000, nm = (x) => `${x.callFrame.functionName || '?'}:${x.callFrame.url.split('/').pop().slice(0, 24)}:${x.callFrame.lineNumber}`; self[nm(n)] = (self[nm(n)] ?? 0) + d; const seen = new Set(); for (let q = id; q; q = parent.get(q)) { const k = nm(by.get(q)); if (!seen.has(k)) seen.add(k), (tot[k] = (tot[k] ?? 0) + d); } });
+const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${Math.round(v)} ms ${k}`).join('\n  ');
+console.log('selbst\n  ' + top(self, 12)); console.log('gesamt\n  ' + top(tot, 28));
+await b.close();
