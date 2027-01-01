@@ -8,7 +8,7 @@
 import { attackDir } from './players.js';
 import { clamp } from '../core/math.js';
 
-export const FALSE_NINE = { on: false, one: true, run: true, from: -1 / 3, minFormat: 9 };
+export const FALSE_NINE = { on: true, one: true, run: true, from: -1 / 3, minFormat: 9 };
 const ORDER = 'stuermer_fallen';
 export const nineFits = (format, group, value) => !FALSE_NINE.on || group !== 'shape' || value !== ORDER || format >= FALSE_NINE.minFormat;
 const nineOn = (m, team) => FALSE_NINE.on && m.orders?.[team]?.shape === ORDER;
