@@ -1486,8 +1486,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     **Verletzte vom Platz bringen (2027-01-01):** Bisher sprang ein liegender Verletzter beim Wechsel an die Mittellinie und klatschte ab. Jetzt steht er auf und humpelt von seiner Stelle zur
     Linie (Fehler behoben, ohne Schalter). Trage: eingeschaltet (Nutzer-OK 2027-01-01) (`src/render/hurtoff.js` `CARRY`, `tests/hurtoff.test.js`). Bei schweren Verletzungen (Muskelfaserriss,
     Knie, Achillessehne) tragen ihn zwei Sanitäter vom Platz, ab Oberliga. Nur Darstellung: Das Spiel läuft nach der Unterbrechung weiter, auch wenn sie noch unterwegs sind. Tempi sind Spielwerte.
-    Nicht gebaut: Interview nach dem Spiel (nach knapp fünf Sekunden liegt das Kreisblatt über dem Bild, die Kamera steht beim Ball); Eingreifen bei Platzsturm und Pyrotechnik
-    (beides gibt es nur als Text, nicht in 3D).
+    **Interview nach dem Spiel (Nutzerwunsch 2027-01-01), gebaut, Schalter aus bis zum Nutzer-OK** (`src/render/interview.js` `INTERVIEW`, Texte DE/EN in `src/data/interviews.js`, `tests/interview.test.js`):
+    Nach dem Handschlag steht ein Reporter mit Mikrofon und Notizblock an der Seitenlinie und stellt einem Spieler der eigenen Mannschaft zwei Fragen: erst zum Ergebnis, dann zu dem, was er
+    wirklich gemacht hat (Tore, spätes Siegtor, Kopfball, Vorlage, Paraden, zu Null, Kapitän). Danach kommt das Kreisblatt. Tippen zeigt den nächsten Satz, Knopf, Esc oder die Zurück-Taste führen
+    sofort zur Zeitung; ohne Tippen läuft es von allein durch. Verletzte und vom Platz Gestellte reden nicht. Gleiche Kamera, naher Ausschnitt. Nur Darstellung, Texte und Zeiten sind Spielwerte.
+    Nicht gebaut: Trainer-Interview mit Auswahl der Antworten; Eingreifen bei Platzsturm und Pyrotechnik (beides gibt es nur als Text, nicht in 3D).
 81. **Echte Ligagrößen und Ligavereine im Bundespokal** (L, Nutzerwunsch 2026-12-28) ✅ **2026-12-28**, Regeln, Vereine und Quellen in
     `src/career/realleagues.js`:
     a. **Vereine:** Freizeitliga 10, Kreisklasse C bis Verbandsliga 16, Oberliga und Regionalliga 18, 3. Liga 20, 2. und 1. Liga 18

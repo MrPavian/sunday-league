@@ -1366,7 +1366,8 @@ body.touch #shoutbar kbd { display: none; }
 #replay button { min-height: var(--touch); padding: 0 var(--s4); font: inherit; font-size: var(--fs-body); color: var(--ink); background: var(--surface-2); border: var(--edge); cursor: pointer; }
 #replay [hidden] { display: none; }
 #replay b { font-size: var(--fs-h3); font-weight: inherit; color: var(--accent); }
-body.replaying :is(#shoutbar, .scoreboard, .toast, .edge, .help, .storyline) { visibility: hidden; } /* Tippen überspringt: keine Knöpfe darunter; die Tafel zeigt schon den neuen Stand */
+body.talking #replay .replay-card { max-width: min(620px, calc(100% - 2 * var(--s3) - env(safe-area-inset-left) - env(safe-area-inset-right))); }
+body.replaying .scoreboard, body:is(.replaying, .talking) :is(#shoutbar, .toast, .edge, .help, .storyline) { visibility: hidden; } /* Tippen überspringt: keine Knöpfe darunter; die Tafel zeigt schon den neuen Stand */
 #replay small { font-size: var(--fs-secondary); color: var(--ink-2); }
 #ahead:not([hidden]) ~ #hud .edge { visibility: hidden; }
 @media (max-height: 520px) and (orientation: landscape) { #ahead { padding-bottom: 84px; } .ahead-card { padding: var(--s2) var(--s4); } .ahead-card p { min-height: 0; } }

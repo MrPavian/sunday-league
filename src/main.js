@@ -28,7 +28,7 @@ import { cameraViewHeight, setCameraRange, createGovernor, currentQuality, detec
 import { applyLighting } from './render/props.js';
 import { benchSeats } from './render/bench.js';
 import { buildCrowd } from './render/crowd.js';
-import { RIM, rimSpots } from './render/rim.js';
+import { RIM, rimLevel, rimSpots } from './render/rim.js';
 import { rimGear } from './render/rimGear.js';
 import { moodOf, pickTimeOfDay, PUB_LOOK, resolveLighting } from './render/lighting.js';
 import { setEmissiveLevel } from './render/materials.js';
@@ -131,8 +131,24 @@ shoutBar.onPlan = () => {
   if (mode !== 'play' || !match?.manager || match.phase === 'ended' || subPanel.isOpen) return;
   planPanel.open(match, match.coachTeam, { advanced: coachLevel() === 'profi' }, () => (drainInput = true));
 };
-// Abpfiff: Das Kreisblatt wartet auf den Handschlag (render/handshake.js); Tippen oder Enter zeigt es sofort. from: ein Tippen aus dem Spiel heraus zählt nicht.
+// Abpfiff: Interview und Kreisblatt warten auf den Handschlag (render/handshake.js); Tippen oder Enter überspringt ihn. from: ein Tippen aus dem Spiel heraus zählt nicht.
 let paper = null;
+// Interview an der Seitenlinie (render/interview.js): läuft nach dem Handschlag, then – was danach kommt (das Kreisblatt).
+let talk = null, then = null;
+function interview(m, next) {
+  const team = m.coachTeam ?? m.humanTeam ?? (careerMatch ? 0 : m.score[1] > m.score[0] ? 1 : 0); // in der Karriere ist Mannschaft 0 die eigene
+  talk = view.startInterview(m, team, rimLevel(pitch, career?.level) >= 10);
+  if (!talk) return false;
+  (then = next), (talk.cut = true);
+  document.body.classList.add('talking');
+  return true;
+}
+function endInterview() {
+  const next = then;
+  talk = then = null;
+  document.body.classList.remove('talking');
+  next?.();
+}
 window.addEventListener('pointerdown', (e) => paper && performance.now() > paper.from && !e.target.closest?.('button') && paper.show());
 window.addEventListener('pointerdown', (e) => mode === 'play' && !e.target.closest?.('button') && view?.prelude?.skip());
 let drainInput = false; // nach dem Schließen der Wechseltafel: liegengebliebene Tasten verwerfen
@@ -278,7 +294,8 @@ function frameVenue() {
 }
 
 function showMatch(m) {
-  paper = null;
+  paper = then = null;
+  endInterview();
   endScreen.hide();
   view?.dispose();
   applyColorSafeKits(m, colorSafe);
@@ -555,7 +572,7 @@ function uiKeys(intent) {
 
 // Höhepunkte, Tor-Wiederholung und beste Szenen (sim/highlights.js): Die Regie läuft in jedem Spiel mit und merkt sich die besten
 // Szenen für den Abpfiff. Sind Höhepunkte und Wiederholung aus, reicht sie jeden Schritt nur durch.
-const overlay = new SceneOverlay(hud.root, (all) => regie?.skip(all));
+const overlay = new SceneOverlay(hud.root, (all) => (talk ? talk.skip(all) : regie?.skip(all)));
 let aheadFor = 0; // so lange rechnet das Spiel schon voraus (echte Sekunden)
 function updateRegie() {
   if (mode !== 'play') return void (regie = null);
@@ -604,7 +621,6 @@ function replayCamera(side) {
     hud.hideToast(); // der Torruf war schon zu sehen
   } else rig.setAngle();
   document.body.classList.toggle('replaying', !!side);
-  pixel.softBackdrop = !!side;
 }
 function followReplay(ball, dt) {
   const dx = goalSide * pitch.halfLength - ball.x;
@@ -717,6 +733,7 @@ function advance(now) {
       if (regie?.state === 'scene' && intent.shout != null && match.manager) hud.toast(tr('Gilt gleich nach dieser Szene', 'Takes effect right after this scene'), 1.4, 2);
       if ((regie?.shown ?? match).phase === 'ended' && intent.restart) {
         if (paper) paper.show();
+        else if (talk) talk.skip(false);
         else if (careerMatch) finishCareerMatch();
         else startMatch(true);
       } else if (intent.menu && !careerMatch) openMenu();
@@ -750,7 +767,8 @@ function advance(now) {
       shoutBar.root.classList.toggle('no-menu', !!careerMatch);
       shoutBar.show(); // auch als Präsident auf der Tribüne: Der Knopf „Weiter“ sitzt in dieser Leiste (ohne ihn käme man auf dem Handy nicht zurück)
       const keys = careerMatch ? tr('<b>Enter</b> weiter ins Vereinsheim', '<b>Enter</b> back to the clubhouse') : undefined;
-      const show = () => (clearTimeout(wait), (paper = null), ended === match && mode === 'play' && endScreen.show(ended, { keys, scenes: regie?.bestCount() ?? 0, onScenes: playBest }));
+      const news = () => mode === 'play' && endScreen.show(ended, { keys, scenes: regie?.bestCount() ?? 0, onScenes: playBest });
+      const show = () => (clearTimeout(wait), (paper = null), ended === match && mode === 'play' && !interview(ended, news) && news());
       const hands = MOTION.quiet ? view.hands.until() * 1000 : 0; // Zeit für den Handschlag
       const wait = setTimeout(show, Math.max(announcer ? 4600 : 1200, hands)); // mit Sprecher: Zeit für den Endstand
       if (hands) paper = { show, from: performance.now() + 600 };
@@ -797,7 +815,9 @@ function draw({ dt, speed, before, skipping }) {
 }
 function updateScreens(shown, board, { dt, skipping, replaying }) {
   if (endScreen.waiting && !regie?.clip) endScreen.resume(); // beste Szenen vorbei
-  overlay.update({ replay: replaying, clip: regie?.clip ?? null, ahead: skipping && aheadFor > HIGHLIGHTS.showAfter, line: skipping ? regie.line() : '' });
+  talk?.update(dt);
+  if (talk?.over) endInterview();
+  overlay.update({ replay: replaying, clip: regie?.clip ?? null, talk: talk?.now ?? null, ahead: skipping && aheadFor > HIGHLIGHTS.showAfter, line: skipping ? regie.line() : '' });
   hud.update(board, replaying ? 0 : dt); // Einblendungen warten, bis die Wiederholung vorbei ist (style.css .replaying)
   shoutBar.update(match, board);
   tutorialTick(board);
@@ -809,6 +829,7 @@ function moveCamera(shown, { dt, before, skipping, replaying }) {
   const touchTeam = shown.ball.lastTouch != null ? getPlayer(shown, shown.ball.lastTouch)?.team : null;
   const side = replaying ? regie.side() : 0;
   if (side !== goalSide) replayCamera(side);
+  if (replaying && view.interview) view.interview.talk.cut = true; // nach den besten Szenen: Schnitt zurück
   if (regie?.cut) {
     regie.cut = false;
     rig.snap = true;
@@ -817,7 +838,10 @@ function moveCamera(shown, { dt, before, skipping, replaying }) {
   const focus = mode === 'play' && !replaying ? crowdMood(shown).focus : null;
   // Kameraregie (render/cameraplan.js): Ecke, Freistoß, Chance, Jubel, Karte, Wechsel.
   cameraPlan.on = cameraWork();
-  if (silence || before) rig.follow(0, 0, dt, venueInfo.bounds, 0, 0, 0); // Schweigeminute, Seitenwahl: Mittelkreis
+  const chat = view.interview?.talk;
+  pixel.softBackdrop = !!goalSide || !!chat;
+  if (chat && !replaying) rig.frame(chat.frame, dt, chat.cut), (chat.cut = false); // Interview: bleibt auch hinter dem Kreisblatt im Bild
+  else if (silence || before) rig.follow(0, 0, dt, venueInfo.bounds, 0, 0, 0); // Schweigeminute, Seitenwahl: Mittelkreis
   else if (!cameraPlan.guide(rig, mode === 'play' && !replaying && !focus ? shown : null, dt)) {
     const near = focus || replaying ? null : cameraPlan.near(shown);
     rig.setZoom(near?.zoom ?? (replaying ? REPLAY_CAM.zoom : focus?.zoom ?? 1), near?.rate ?? MOOD.zoomRate);

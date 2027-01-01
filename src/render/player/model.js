@@ -58,7 +58,7 @@ export function createPlayerModel(look, kit, { number = null, keeper = false, sp
     faceCorners,
     phase: (hash % 628) / 100,
     hash: hash ^ Math.imul((number ?? 0) + 1, 0x9e3779b1), // für die eigene Haltung (motion.js habit)
-    full: look.can ? 'L' : look.flag ? 'R' : null, // Dose oder Fahne: Diese Hand kommt nicht an die Hüfte
+    full: look.can ? 'L' : look.flag || look.mic ? 'R' : null, // Dose, Fahne oder Mikrofon: Diese Hand kommt nicht an die Hüfte
     idle: (hash % 97) / 10,
     lift: 0,
   };
@@ -271,6 +271,13 @@ function buildProps(b, d) {
     b.box('lowerArmR', 0.026, 0.5, 0.026, 0xe8dcc0, [0, -0.47, 0.02]);
     b.box('lowerArmR', 0.016, 0.15, 0.32, 0xffd21f, [0, -0.64, 0.19]);
     b.box('lowerArmR', 0.018, 0.15, 0.32, 0xd61f1f, [0, -0.49, 0.19]);
+  }
+
+  if (look.mic) {
+    // Reporter (render/interview.js): Mikrofon quer zur rechten Faust, der Block in der linken Hand.
+    b.box('lowerArmR', 0.045, 0.045, 0.17, 0x1d1d22, [0, -0.28, 0.07]);
+    b.box('lowerArmR', 0.08, 0.08, 0.08, look.mic, [0, -0.28, 0.185]);
+    b.box('lowerArmL', 0.14, 0.19, 0.02, 0xf1ecdc, [0, -0.34, 0.06]);
   }
 
   if (referee) {
