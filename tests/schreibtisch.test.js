@@ -171,11 +171,12 @@ describe('Schreibtisch des Präsidenten', () => {
   });
 
   it('alle Anliegen, Antworten und Folgen laufen in allen Ligen, die sie betreffen', () => {
+    const fresh = {}; // dieselben Karrieren wie president(20 + k), nur einmal gegründet und dann kopiert
     for (const level of [1, 4, 8, 9, 11, 12]) {
       for (const [id, m] of Object.entries(MATTERS)) {
         if (level < (m.from ?? 1) || level > (m.to ?? 12)) continue;
         for (let k = 0; k <= m.options.length; k++) {
-          const c = president(20 + k, 1);
+          const c = structuredClone((fresh[k] ??= president(20 + k, 1)));
           c.level = level;
           c.cash = 1e8;
           const ctx = m.needs(c, createRng(5)) ?? {};

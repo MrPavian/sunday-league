@@ -1689,7 +1689,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 89. **Präsident auf Dauer** (XL, Nutzerfrage 2027-01-01 „Ist es schon ausreichend, um Spielspaß auf Dauer zu haben?“, Nutzer-OK „Ja alles“). Gemessen in 12 Karrieren über je
     drei Saisons (10er-Ligen, gewürfelte Ergebnisse): keine Woche leer, aber in der ersten Saison kommen schon 11 bis 15 verschiedene Anliegen, danach fast nur Bekanntes, jedes etwa
     viermal in drei Saisons; von der 1. bis zur 8. Liga sind es fast dieselben. Jeder Teil mit Schalter, aus bis zum Nutzer-OK:
-    - a) **Geschichten über mehrere Wochen**: Eine Entscheidung kommt Wochen später mit Folgen zurück; dazu eigene Anliegen je Ligastufe. ← zuerst
+    - a) **Geschichten über mehrere Wochen**: Eine Entscheidung kommt Wochen später mit Folgen zurück; dazu eigene Anliegen je Ligastufe.
+      Gebaut 2027-01-01, aus bis zum Nutzer-OK (`DESK.stories`, `DESK.leagues`): 14 Geschichten mit zusammen 49 Abschnitten (`deskstories.js`) und 25 eigene Anliegen, fünf
+      je Stufe (`deskleagues.js`). Gemessen mit echten Ligagrößen, je 8 Karrieren über drei Saisons in der 1., 3., 5., 8., 9. und 11. Liga: statt 13 bis 20 kommen 50 bis 69
+      verschiedene Anliegen, jedes 4- bis 6-mal statt 7- bis 13-mal. Etwa drei Geschichten beginnen je Saison (Freizeitliga zwei), dazu 0,3 bis 0,5 Anliegen mehr je Woche.
     - b) **Presse für den Präsidenten**: Pressekonferenzen mit Auswahl der Antworten gibt es bisher nur für Trainer.
     - c) **Gegenspieler**: ein Rivale im eigenen Verein, der das Amt will, und Präsidenten anderer Vereine bei Transfers.
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und

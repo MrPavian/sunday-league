@@ -70,6 +70,78 @@ export const PRICES = {
   suche: { 1: 60, 5: 150, 6: 300, 9: 1500, 10: 5000, 11: 15000, 12: 30000 },
   honorar: { 7: 20, 9: 100, 10: 300, 11: 1000, 12: 2000 }, // je Woche und Kopf
   sportstaette: { 1: 500, 5: 1000, 6: 2000, 9: 10000, 10: 25000, 11: 100000 },
+  // --- Eigene Anliegen je Ligastufe (deskleagues.js) ---
+  eis: { 1: 25 },
+  ballnetz: { 1: 180 },
+  // QUELLE: Vereinsregister 75 €, Notar ab 20 € (amtsdeutschland.de)
+  eintrag: { 1: 100 },
+  waescherei: { 1: 30 },
+  // HERGELEITET: 500 € Platzmiete für einen Zirkus auf dem städtischen Festplatz (Gerichtsentscheidung, ra-kotz.de)
+  zirkus: { 1: 500 },
+  zirkusHalb: { 1: 200 },
+  altpapier: { 1: 150 },
+  altpapierHalb: { 1: 75 },
+  stand: { 1: 90 },
+  kirmes: { 1: 260 },
+  // QUELLE: Nichtantreten einer Mannschaft 100 € (Kreis), 200 € (Bezirksliga), 250 € (Landesliga), 300 € (Verbands- und Oberliga), 400 €
+  // (Regionalliga), Verwaltungsanordnung des Fußballverbands Niederrhein
+  nichtantritt: { 1: 100, 5: 200, 6: 250, 7: 300, 9: 400 },
+  // HERGELEITET: 0,30 € je Kilometer; drei Autos, 40 km hin und zurück, neun Auswärtsspiele
+  spritgeld: { 1: 320 },
+  roboter: { 5: 350, 8: 600 },
+  hallenturnier: { 5: 600, 8: 900 },
+  hallenErloes: { 5: 1100, 8: 1600 },
+  wahlspende: { 5: 300, 6: 500, 8: 800, 9: 1500 },
+  // QUELLE: Kamera mit Übertragung 69,95 € netto im Monat (telekom.com), zehn Monate mit Steuer
+  kamera: { 5: 830 },
+  // HERGELEITET: 0,30 € je Kilometer; drei Leute, 40 km hin und zurück, zweimal je Woche, zehn Wochen
+  kilometer: { 5: 720 },
+  ausweich: { 8: 800, 9: 3000 },
+  draenage: { 8: 2500, 9: 5000 },
+  ausweichStrafe: { 8: 400, 9: 1500 },
+  busTuev: { 8: 750 },
+  broetchen: { 8: 200, 9: 350 },
+  buero: { 8: 600, 9: 1200 },
+  blumen: { 8: 40 },
+  ausfall: { 8: 1000, 9: 3500 },
+  lampen: { 10: 20000, 11: 120000, 12: 250000 },
+  saat: { 10: 6000, 11: 12000 },
+  zertifikat: { 10: 15000, 11: 60000, 12: 100000 },
+  ausschank: { 10: 2500, 11: 20000, 12: 30000 },
+  tvanteil: { 10: 10000, 11: 300000, 12: 1000000 },
+  koch: { 10: 4000, 11: 12000, 12: 20000 },
+  // --- Geschichten über mehrere Wochen (deskstories.js) ---
+  // QUELLE: Ein Drittligist zahlt 1.250 € und 100 € je Spieljahr für einen C- oder älteren D-Junior (dfb.de); vier Spieljahre gerechnet
+  ausbildung: { 1: 1650 },
+  ausbildungHalb: { 1: 825 },
+  // HERGELEITET: 0,30 € je Kilometer; 60 km hin und zurück, zweimal je Woche, fünf Wochen
+  fahrdienst: { 1: 360 },
+  talenttag: { 1: 150, 6: 300 },
+  // HERGELEITET: 43 Getränke zu 2,50 € (finances.js)
+  theke: { 1: 110 },
+  geldkassette: { 1: 40 },
+  sportgericht: { 1: 150, 5: 300, 6: 500, 9: 1500 },
+  // QUELLE: 50 € je Registrierung (Aufrufe der DKMS 2026); 5, 10, 50 und 200 Registrierungen
+  registrierung: { 1: 250, 5: 500, 9: 2500, 11: 10000 },
+  goenner: { 4: 300, 5: 500, 6: 900, 7: 1200, 8: 1600, 9: 6000 },
+  goennerVoll: { 4: 600, 5: 1000, 6: 1800, 7: 2400, 8: 3200, 9: 12000 },
+  investor: { 10: 30000, 11: 1500000, 12: 5000000 },
+  show: { 10: 5000, 11: 150000, 12: 500000 },
+  uebersee: { 10: 10000, 11: 750000, 12: 2500000 },
+  steuerberater: { 4: 500, 6: 900, 8: 1500, 9: 2500 },
+  steuerKlein: { 4: 200, 6: 400, 8: 800, 9: 2000 },
+  steuerNach: { 4: 900, 6: 1500, 8: 3000, 9: 8000 },
+  kassenprogramm: { 4: 200, 6: 300, 9: 800 },
+  denkmal: { 1: 200 },
+  vitrine: { 1: 150 },
+  fuehrung: { 1: 120 },
+  // QUELLE ab der Bezirksliga: B-Lizenz Teil 1 kostet 625 € (Fußballverband Rheinland 2026); darunter Spielwert für die C-Lizenz
+  trainerschein: { 1: 400, 5: 625 },
+  trainerscheinHalb: { 1: 200, 5: 310 },
+  fanartikel: { 8: 600, 9: 2000, 10: 8000, 11: 150000, 12: 500000 },
+  naturschutz: { 3: 200, 6: 500, 9: 2000, 10: 5000 },
+  nachhilfe: { 8: 500, 11: 1000 },
+  lernzimmer: { 8: 1200, 9: 2500, 10: 6000, 11: 15000 },
 };
 // Betrag für die Liga: der Eintrag mit dem höchsten Schlüssel, der nicht über der Liga liegt (darunter der erste).
 export function euros(key, level) {
