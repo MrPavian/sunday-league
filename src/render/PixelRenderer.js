@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FLOOD, LOOKS, TOE } from './lighting.js';
 import { computeRaster, QUALITY } from './quality.js';
+import { SOFT, SoftBackdrop } from './softbackdrop.js';
 
 export { LOOKS };
 const MAX_LIGHTS = 4;
@@ -19,6 +20,7 @@ const MAX_LIGHTS = 4;
 //      Normalen aus der Tiefe → Kanten → Kontaktschatten → Schnee/Frost → Flutlicht → Nässe
 //      → Farbkorrektur → Dunst → Bloom + Lichthöfe → weiche Schulter
 //      → Vignette → Dithering (Gamma-Raum, zuletzt: bricht auch Bloom-Verläufe auf)
+//      (in Wiederholungen danach: Kulisse unscharf, softbackdrop.js)
 //   5. Blit → Bildschirm: jedes interne Pixel wird exakt pixelSize × pixelSize
 //      Gerätepixel groß (Nearest, ein Texturzugriff).
 //
@@ -99,6 +101,7 @@ const postFragment = /* glsl */ `
   uniform sampler2D tBloom;
   uniform float bloomIntensity;
   uniform vec2 ditherOrigin; // Kameraversatz in Texeln (mod 4)
+  uniform vec2 soft;         // unscharfe Kulisse: von, bis (m vom Spielfeldrand); 0 = aus (softbackdrop.js)
   varying vec2 vUv;
 
   // Orthografisch: Die Tiefe ist linear.
@@ -107,6 +110,10 @@ const postFragment = /* glsl */ `
   }
   float luma(vec3 c) {
     return dot(c, vec3(0.299, 0.587, 0.114));
+  }
+  // Eckenschatten: wie stark ein um dd Meter näherer Nachbar verdeckt.
+  float corner(float dd) {
+    return smoothstep(0.04, 0.35, dd) * (1.0 - smoothstep(0.8, 1.6, dd));
   }
   float hash21(vec2 p) {
     return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -256,6 +263,19 @@ const postFragment = /* glsl */ `
 
     // Kontaktschatten (SSAO light) und Glühen um helle Stellen.
     #if AO_SAMPLES > 0
+    #if CORNERS == 1
+    // Dieselben Abfragen ausgeschrieben: Die vier geraden Nachbarn in zwei Pixeln Abstand liegen oben für die Normalen schon vor.
+    float ao = corner(d - dL2) + corner(d - dR2) + corner(d - dD2) + corner(d - dU2);
+    ao += corner(d - getDepth(uv - vec2(4.0 * texel.x, 0.0))) + corner(d - getDepth(uv + vec2(4.0 * texel.x, 0.0)));
+    ao += corner(d - getDepth(uv - vec2(0.0, 4.0 * texel.y))) + corner(d - getDepth(uv + vec2(0.0, 4.0 * texel.y)));
+    #if AO_SAMPLES > 8
+    for (int i = 0; i < 4; i++) {
+      vec2 dir = vec2(i < 2 ? 0.70710678 : -0.70710678, i == 0 || i == 3 ? 0.70710678 : -0.70710678) * texel;
+      ao += corner(d - getDepth(uv + dir * 2.0)) + corner(d - getDepth(uv + dir * 4.0));
+    }
+    #endif
+    c *= 1.0 - aoStrength * clamp(ao / float(AO_SAMPLES) * 1.6, 0.0, 1.0);
+    #else
     #if AO_SAMPLES > 8
     const int DIRS = 8;
     #else
@@ -273,6 +293,7 @@ const postFragment = /* glsl */ `
     }
     float taps = float(DIRS * 2);
     c *= 1.0 - aoStrength * clamp(ao / taps * 1.6, 0.0, 1.0);
+    #endif
     #endif
 
     #if MIRROR == 1
@@ -475,6 +496,7 @@ const postFragment = /* glsl */ `
     go += (bay - 0.5) * dither * (character ? 0.35 : 1.0);
     c = pow(max(go, 0.0), vec3(2.2));
     gl_FragColor = vec4(max(c, 0.0), 1.0);
+    if (soft.y > 0.0) gl_FragColor.a = character ? 0.0 : smoothstep(soft.x, soft.y, length(max(abs(wp.xz) - field.xy, 0.0)));
     #include <colorspace_fragment>
   }
 `;
@@ -553,10 +575,13 @@ export const EDGE = { depthStrength: 0.55, normalStrength: 0.35, min: 0.3, texel
 // (0…1). Alles Spielwerte.
 export const MIRROR = { on: true, reach: 5, steps: 14, wood: 0.3, asphalt: 0.42, concrete: 0.32 };
 
+// Eckenschatten sparsamer (ROADMAP 72 e): dasselbe Bild mit der Hälfte der zusätzlichen Tiefenabfragen. Schalter on, aus = alte Schleife.
+export const CORNERS = { on: true };
+
 export class PixelRenderer {
   constructor(canvas, { quality = 'PC_HIGH', targetHeight = null } = {}) {
     this.canvas = canvas;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, depth: false, powerPreference: 'high-performance' }); // gezeichnet wird in colorTarget, die Leinwand selbst braucht keine Tiefe
     this.renderer.setPixelRatio(1); // Größen rechnen wir selbst in Gerätepixeln
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -636,8 +661,9 @@ export class PixelRenderer {
         tBloom: { value: null },
         bloomIntensity: { value: 0 },
         ditherOrigin: { value: new THREE.Vector2() },
+        soft: { value: new THREE.Vector2() },
       },
-      defines: { AO_SAMPLES: 16, BLOOM: 1, EDGES: 2, FLOOD: 2, HALO: 1, WETFX: 1, CLOUDS: 1, MIRROR: 0, MIRROR_STEPS: MIRROR.steps, MIRROR_REACH: MIRROR.reach.toFixed(2), MAX_LIGHTS },
+      defines: { CORNERS: 0, AO_SAMPLES: 16, BLOOM: 1, EDGES: 2, FLOOD: 2, HALO: 1, WETFX: 1, CLOUDS: 1, MIRROR: 0, MIRROR_STEPS: MIRROR.steps, MIRROR_REACH: MIRROR.reach.toFixed(2), MAX_LIGHTS },
       depthTest: false,
       depthWrite: false,
     });
@@ -668,6 +694,7 @@ export class PixelRenderer {
     this.pixelSize = 1;
     this.dpr = 1;
     this.effects = true;
+    this.softBackdrop = false; // Kulisse unscharf zeichnen (Wiederholungen, main.js)
     this.lastShadow = -Infinity;
     this.shadowDirty = true;
     this.gpu = null; // Zeitmessung auf der GPU, nur wenn eingeschaltet (Debug-Anzeige)
@@ -793,7 +820,7 @@ export class PixelRenderer {
     look.toe = TOE.on ? TOE.value : 0;
     // Shader-Varianten nur je Qualitätsstufe, nie je Wetter oder Spielort.
     const defs = this.postMaterial.defines;
-    const want = { MIRROR: this.effects && q.mirror && MIRROR.on ? 1 : 0, AO_SAMPLES: ao, BLOOM: bloom ? 1 : 0, EDGES: q.edges === false ? 0 : q.edges === 1 ? 1 : 2, FLOOD: q.flood ?? 2, HALO: q.halo === false ? 0 : 1, WETFX: q.wetFx === false ? 0 : 1, CLOUDS: q.clouds === false ? 0 : 1 };
+    const want = { CORNERS: CORNERS.on ? 1 : 0, MIRROR: this.effects && q.mirror && MIRROR.on ? 1 : 0, AO_SAMPLES: ao, BLOOM: bloom ? 1 : 0, EDGES: q.edges === false ? 0 : q.edges === 1 ? 1 : 2, FLOOD: q.flood ?? 2, HALO: q.halo === false ? 0 : 1, WETFX: q.wetFx === false ? 0 : 1, CLOUDS: q.clouds === false ? 0 : 1 };
     if (Object.entries(want).some(([k, v]) => defs[k] !== v)) {
       Object.assign(defs, want);
       this.postMaterial.needsUpdate = true;
@@ -1030,7 +1057,10 @@ export class PixelRenderer {
     this.renderBloom();
     const t1 = performance.now();
     r.setRenderTarget(this.postTarget);
+    const soft = SOFT.on && this.softBackdrop && this.effects && this.quality.ao > 0; // nicht auf den schwächsten Stufen
+    u.soft.value.set(soft ? SOFT.from : 0, soft ? SOFT.to : 0);
     r.render(this.postScene, this.quadCamera);
+    this.blitMaterial.uniforms.tPost.value = (soft ? (this.soft ??= new SoftBackdrop()).render(r, this.quadCamera, this.postTarget) : this.postTarget).texture;
     r.setRenderTarget(null);
     const ras = this.raster;
     if (ras.canvasWidth !== ras.devWidth || ras.canvasHeight !== ras.devHeight) {

@@ -1,0 +1,652 @@
+From 4e2124ce0dfab673be082de89c4bff414144a79f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 16:56:09 +0000
+Subject: [PATCH 1/3] =?UTF-8?q?Sponsor=20als=20Gast=20auf=20der=20Trib?=
+ =?UTF-8?q?=C3=BCne=20(Pr=C3=A4sident),=20ausgeschaltet?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/career/desk.js         |  1 +
+ src/career/stand.js        | 23 ++++++++++++++++++++---
+ src/ui/clubhouse/desk.js   |  4 ++--
+ tests/schreibtisch.test.js | 25 ++++++++++++++++++++++++-
+ 4 files changed, 47 insertions(+), 6 deletions(-)
+
+diff --git a/src/career/desk.js b/src/career/desk.js
+index 1e54e67..cfa3862 100644
+--- a/src/career/desk.js
++++ b/src/career/desk.js
+@@ -25,6 +25,7 @@ export const DESK = {
+   talk: true, // c
+   assembly: true, // d
+   stand: true, // e
++  sponsor: false, // ein Sponsor als Gast auf der Tribüne (stand.js), braucht stand
+   council: true, // feste Runden (councils.js, ROADMAP 86 a, b)
+   safety: true, // Sicherheitsrunde vor großen Heimspielen (86 c), braucht council
+   plan: true, // Zukunftsplan über drei oder fünf Jahre (futureplan.js, 86 d)
+diff --git a/src/career/stand.js b/src/career/stand.js
+index 2899231..3138e0c 100644
+--- a/src/career/stand.js
++++ b/src/career/stand.js
+@@ -1,15 +1,25 @@
+ // Spieltag auf der Tribüne (ROADMAP 84 e): Beim Heimspiel sitzt ein Gast neben dem Präsidenten, in der Pause gibt es eine kurze
+ // Entscheidung – ohne Eingriff in Taktik und Aufstellung. Wie der Nachmittag ankommt, hängt am Ergebnis. Alle Zahlen sind Spielwerte.
+ //
+-// Zustand: c.desk.stand = { season, round, guest, half, text }
++// Zustand: c.desk.stand = { season, round, guest, half, text, sponsor } (sponsor: id der Firma, deren Chef heute zu Gast ist)
+ import { tr } from '../core/i18n.js';
+ import { humanClub, humanFixture } from './career.js';
+ import { desk, deskOn, deskRng } from './desk.js';
+ import { backing, earn, happy, neighbors, pay, price, supporters, youth } from './deskmatters.js';
+ import { adjustMood } from './events.js';
++import { MEET } from './sponsormeet.js';
++import { adjustRel, bossOf } from './sponsors.js';
+ 
+ export const STAND = { win: 0.75, draw: 0.5, loss: 0.3, round: 0.15, talk: 0.25 };
+ 
++// Der Sponsor, der heute neben dem Präsidenten sitzen könnte: wer in der Kasse schon eingeladen wurde (sponsormeet.js), sonst der unzufriedenste.
++// Der Platz neben dem Präsidenten zählt halb so viel wie eine Einladung und kostet dafür keinen Termin.
++const sponsorGuest = (c) => {
++  if (!deskOn(c, 'sponsor') || !c.sponsors?.length) return null;
++  return c.sponsors.find((s) => s.guest === c.season * 100 + c.round) ?? c.sponsors.reduce((a, b) => ((b.rel ?? 50) < (a.rel ?? 50) ? b : a));
++};
++const seated = (c) => c.sponsors?.find((s) => s.id === c.desk?.stand?.sponsor);
++
+ // win/lose: was passiert, wenn der Nachmittag gelingt oder nicht.
+ export const GUESTS = {
+   nachbar: {
+@@ -32,13 +42,19 @@ export const GUESTS = {
+     win: (c) => (youth(c, 0.012), tr('Die Jugendtrainer gehen mit neuen Ideen nach Hause.', 'The youth coaches go home with new ideas.')),
+     lose: (c) => (youth(c, 0.004), tr('Die Jugendtrainer haben höflich nichts gesagt.', 'The youth coaches politely said nothing.')),
+   },
++  sponsor: {
++    name: (c) => `${bossOf(sponsorGuest(c))} (${sponsorGuest(c).name})`, note: tr('Sponsor: bleibt lieber dabei, wenn er sich wohlfühlt', 'Sponsor: more likely to stay if made welcome'), if: (c) => !!sponsorGuest(c),
++    win: (c) => (adjustRel(seated(c), MEET.guest.win / 2), tr(`${bossOf(seated(c))} hat den Nachmittag genossen und fragt schon nach dem nächsten Heimspiel.`, `${bossOf(seated(c))} enjoyed the afternoon and is already asking about the next home game.`)),
++    lose: (c) => (adjustRel(seated(c), MEET.guest.loss / 2), tr(`${bossOf(seated(c))} hat öfter aufs Handy geschaut als aufs Feld.`, `${bossOf(seated(c))} looked at the phone more often than at the pitch.`)),
++  },
+   fans: {
+     name: tr('Niemand: ab in den Fanblock', 'Nobody: join the fans'), note: tr('nah bei den Leuten', 'close to the people'),
+     win: (c, rng) => (rng.chance(0.35) && supporters(c, 1), adjustMood(c, 0.01), tr('Der Präsident hat im Fanblock gesungen. Falsch, aber laut.', 'The president sang with the fans. Off key, but loud.')),
+     lose: (c) => (adjustMood(c, 0.01), tr('Im Fanblock wurde diskutiert. Der Präsident hat zugehört.', 'There was a debate among the fans. The president listened.')),
+   },
+ };
+-export const guestsFor = (c) => Object.keys(GUESTS).filter((id) => (c.level ?? 1) >= (GUESTS[id].from ?? 1) && (c.level ?? 1) <= (GUESTS[id].to ?? 12));
++export const guestsFor = (c) => Object.keys(GUESTS).filter((id) => (c.level ?? 1) >= (GUESTS[id].from ?? 1) && (c.level ?? 1) <= (GUESTS[id].to ?? 12) && (!GUESTS[id].if || GUESTS[id].if(c)));
++export const guestName = (c, id) => (typeof GUESTS[id].name === 'function' ? GUESTS[id].name(c) : GUESTS[id].name);
+ 
+ const today = (c) => (c.desk?.stand?.season === c.season && c.desk.stand.round === c.round ? c.desk.stand : null);
+ const state = (c) => today(c) ?? (desk(c).stand = { season: c.season, round: c.round, guest: null, half: null, text: null });
+@@ -51,6 +67,7 @@ export function seat(c, id) {
+   if (!canSeat(c) || !guestsFor(c).includes(id)) return false;
+   const s = state(c);
+   s.guest = s.guest === id ? null : id;
++  if (s.guest === 'sponsor') s.sponsor = sponsorGuest(c).id;
+   return true;
+ }
+ 
+@@ -96,7 +113,7 @@ export function finishRound(c) {
+   if (!deskOn(c, 'stand') || !s?.guest || s.season !== c.season || s.round !== c.round - 1) return;
+   const me = humanClub(c).id;
+   const f = (c.fixtures[s.round] ?? []).find((x) => x.result && x.home === me);
+-  if (!f) return;
++  if (!f || (s.guest === 'sponsor' && !seated(c))) return;
+   const d = f.result.home - f.result.away;
+   const p = (d > 0 ? STAND.win : d === 0 ? STAND.draw : STAND.loss) + (s.bonus ?? 0);
+   const g = GUESTS[s.guest];
+diff --git a/src/ui/clubhouse/desk.js b/src/ui/clubhouse/desk.js
+index ef9b08c..12867a1 100644
+--- a/src/ui/clubhouse/desk.js
++++ b/src/ui/clubhouse/desk.js
+@@ -9,7 +9,7 @@ import { DESK, desk, deskOn, eveningsLeft, openItems, optionsOf, settle } from '
+ import { AREAS, MATTERS } from '../../career/deskmatters.js';
+ import { expertFor, restOf } from '../../career/experts.js';
+ import { FEE_NAMES, feeDelta } from '../../career/clublife.js';
+-import { canSeat, GUESTS, guestsFor, seat, standOf } from '../../career/stand.js';
++import { canSeat, guestName, GUESTS, guestsFor, seat, standOf } from '../../career/stand.js';
+ import { button, chip, esc, segmented, sign } from '../ds.js';
+ import { effectChips } from '../../career/consequences.js';
+ import { councilScreens } from './councils.js';
+@@ -156,7 +156,7 @@ export const deskScreens = {
+     const c = this.career;
+     if (!DESK.on || !canSeat(c)) return '';
+     const g = standOf(c)?.guest;
+-    return `<section class="hire desk seat" data-testid="stand"><p>${tr('Wer sitzt heute neben dir?', 'Who sits next to you today?')}</p><div class="asks">${guestsFor(c).map((id) => choice(GUESTS[id].name, GUESTS[id].note, 'deskSeat', id, { pressed: g === id })).join('')}</div></section>`;
++    return `<section class="hire desk seat" data-testid="stand"><p>${tr('Wer sitzt heute neben dir?', 'Who sits next to you today?')}</p><div class="asks">${guestsFor(c).map((id) => choice(esc(guestName(c, id)), GUESTS[id].note, 'deskSeat', id, { pressed: g === id })).join('')}</div></section>`;
+   },
+ 
+   deskAction(action, value) {
+diff --git a/tests/schreibtisch.test.js b/tests/schreibtisch.test.js
+index 621e61c..c1072ce 100644
+--- a/tests/schreibtisch.test.js
++++ b/tests/schreibtisch.test.js
+@@ -9,7 +9,7 @@ import { MATTERS, pay, price } from '../src/career/deskmatters.js';
+ import { PRICES } from '../src/career/deskprices.js';
+ import { appointCoach, coachApplicants } from '../src/career/president.js';
+ import { board } from '../src/career/pressure.js';
+-import { canSeat, GUESTS, guestsFor, HALF, halfChoice, halfDue, halfOptions, seat } from '../src/career/stand.js';
++import { canSeat, guestName, GUESTS, guestsFor, HALF, halfChoice, halfDue, halfOptions, seat } from '../src/career/stand.js';
+ import { createRng } from '../src/core/rng.js';
+ import { HalftimePanel } from '../src/ui/HalftimePanel.js';
+ import { Clubhouse } from '../src/ui/Clubhouse.js';
+@@ -399,6 +399,29 @@ describe('Schreibtisch des Präsidenten', () => {
+       for (const id of guestsFor(c)) for (const end of ['win', 'lose']) expect(GUESTS[id][end](c, rng)).toMatch(/\S{3}/);
+     });
+ 
++    it('ein Sponsor als Gast: der Eingeladene, sonst der unzufriedenste; ein Sieg stimmt ihn freundlicher, ausgeschaltet gibt es ihn nicht', () => {
++      const c = toHome(president(28, 3));
++      c.sponsors = [{ id: 'klinikum', rel: 60, slot: 'trikot' }, { id: 'baecker', name: 'Bäcker', boss: 'Frau Krume', rel: 40, slot: 'bande' }];
++      expect(guestsFor(c)).not.toContain('sponsor');
++      DESK.sponsor = true;
++      try {
++        expect(guestName(c, 'sponsor')).toContain('Bäcker');
++        c.sponsors[0].guest = c.season * 100 + c.round;
++        expect(seat(c, 'sponsor')).toBe(true);
++        expect(c.desk.stand.sponsor).toBe('klinikum');
++        const rng = createRng(1);
++        for (const [end, sign] of [['win', 1], ['lose', -1]]) {
++          const rel = c.sponsors[0].rel;
++          expect(GUESTS.sponsor[end](c, rng)).not.toMatch(/undefined|null/);
++          expect(Math.sign(c.sponsors[0].rel - rel)).toBe(sign);
++        }
++        c.sponsors = []; // der Vertrag ist weg, bevor abgerechnet wird
++        expect(() => playRound(c, [3, 0])).not.toThrow();
++      } finally {
++        DESK.sponsor = false;
++      }
++    });
++
+     it('in der Pause des 3D-Spiels öffnet sich die Wahl, danach steht der Satz da', () => {
+       const root = { addEventListener(_, f) { this.click = f; }, hidden: true, innerHTML: '', querySelector: () => null, classList: { add() {}, remove() {}, toggle() {} } };
+       vi.stubGlobal('window', { addEventListener() {} });
+-- 
+2.43.0
+
+
+From bf84158005e4753552bd8a1c752d17308d47f244 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 17:07:50 +0000
+Subject: [PATCH 2/3] =?UTF-8?q?Verletzte=20humpeln=20von=20ihrer=20Stelle?=
+ =?UTF-8?q?=20vom=20Platz;=20Trage=20mit=20zwei=20Sanit=C3=A4tern=20(ausge?=
+ =?UTF-8?q?schaltet)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bisher sprang ein liegender Verletzter beim Wechsel an die Mittellinie und klatschte ab.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/main.js             |  1 +
+ src/render/MatchView.js | 55 +++++++++++++++++++++++++++++++++++++-
+ src/render/crowd.js     |  5 ++--
+ src/render/hurtoff.js   | 43 ++++++++++++++++++++++++++++++
+ src/render/reactions.js | 10 +++----
+ src/render/rim.js       | 15 ++++++-----
+ tests/hurtoff.test.js   | 59 +++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 174 insertions(+), 14 deletions(-)
+ create mode 100644 src/render/hurtoff.js
+ create mode 100644 tests/hurtoff.test.js
+
+diff --git a/src/main.js b/src/main.js
+index ce7f7d0..61f84c5 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -294,6 +294,7 @@ function showMatch(m) {
+   pixel.classifyShadowCasters(scene, venueRoot);
+   pixel.setTeamEdges([m.teams[0].kit.shirt, m.teams[1].kit.shirt, m.referee?.kit?.shirt ?? 0x1c1c1c]);
+   crowd?.setMatch(match);
++  view.crowd = crowd; // Sanitäter mit der Trage (hurtoff.js)
+   // Heimspiel im ausgebauten Stadion: kurzer Blick auf die Ränge vor dem Anpfiff (Testschalter ?intro).
+   if ((pitch.stage && careerMatch?.prepared?.match === m && !careerMatch.prepared.humanIsAway) || (params.has('intro') && m.humanTeam !== null)) rig.startIntro();
+   hud.init(match);
+diff --git a/src/render/MatchView.js b/src/render/MatchView.js
+index e5f5f15..08c250b 100644
+--- a/src/render/MatchView.js
++++ b/src/render/MatchView.js
+@@ -29,6 +29,8 @@ import { screenSpot, varOn } from '../sim/var.js';
+ import { boardTexture, drawBoard } from './textures.js';
+ import { Spacing } from './spacing.js';
+ import { box, group } from './props.js';
++import { CARRY, carryStart, carryStep, limpStart, limpUp } from './hurtoff.js';
++import { arm, leg, mixPose, snapPose } from './player/poses.js';
+ import { mergeStatic } from './merge.js';
+ import { silencePose } from './silence.js';
+ import { createHands } from './handshake.js';
+@@ -141,6 +143,7 @@ function keepInWalls(pitch, { pl, fr, plan }) {
+   }
+ }
+ const FOUL_OUT = { x: 0, z: 0, yaw: 0, act: null, actT: 0, actW: 0, on: false };
++const LIE_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'down', gesture: null, acro: 'fallrueck', acroT: 1 }; // Verletzter auf der Trage
+ const WALK_ANIM = { speed: 0, dt: 0, kickAnim: 0, headAnim: 0, holding: null, state: 'normal', gesture: null, actS: 1 };
+ const WALK_OUT = {};
+ const CUE_RUN = 0.8; // Mitspieler am Schiri: so lange (s) dauert der Hin- und der Rückweg
+@@ -210,6 +213,7 @@ export class MatchView {
+     this.fouls = [];
+     this.cues = new Map();
+     this.walkers = [];
++    this.carried = null; // Verletzter auf der Trage (hurtoff.js)
+     this.refCue = null;
+     this.refState = { advHold: 0 };
+     this.penState = {};
+@@ -549,10 +553,12 @@ export class MatchView {
+         // Abklatschen an der Mittellinie, dann trottet der Ausgewechselte raus (beim Anstoß stehen alle schon auf ihren Plätzen).
+         const inc = match.players.find((q) => q.id === e.inId);
+         this.warmOut.add(e.outId);
++        if (this.hurtOff(match, e.outId)) continue;
+         if (inc && subAtLine(match, inc) && this.models.has(e.outId)) this.leaving.push({ id: e.outId, x: inc.pos.x, z: inc.pos.z, t: 0, way: WAY_OUT[match.pitch.id] });
+         const mi = this.models.get(e.inId);
+         if (mi && subAtLine(match, inc)) Object.assign(mi, { reactGesture: 'abklatschen', reactTime: 0.6, gestT: 0 });
+       }
++      if (e.type === 'injury_off') this.hurtOff(match, e.playerId);
+       // Ballannahme mit Brust oder Oberschenkel (Punkt 27): Ballhöhe im Moment der Berührung.
+       if (e.type === 'touch') {
+         const mt = this.models.get(e.playerId);
+@@ -724,6 +730,47 @@ export class MatchView {
+     }
+   }
+ 
++  // Verletzt ausgewechselt: Er liegt noch – humpelt er von dort zur Linie, oder kommt die Trage? Sonst (Pause, Anstoß): false.
++  hurtOff(match, id) {
++    const p = findAnyPlayer(match, id), sh = this.shown.get(id);
++    if (!sh || p?.state !== 'down' || match.phase !== 'setpiece') return false;
++    const c = this.carried ? null : carryStart(p, sh, this.crowd?.rim);
++    if (c) (this.carried = { ...c, yaw: sh.yaw }), ((this.crowd.rimMemo ??= {}).carry = this.carried);
++    else {
++      const w = limpStart(match.pitch, sh);
++      this.walkers.push({ id, w, out: walkOffStep(w, 0), delay: 0, hurt: true, yaw: sh.yaw });
++    }
++    return true;
++  }
++
++  // Trage: Er liegt am Boden, bis die Sanitäter da sind, wird aufgeladen und hinausgetragen.
++  carryFrame(match, dt) {
++    const c = this.carried, m = c && this.models.get(c.id);
++    if (!m) return;
++    carryStep(c, this.crowd?.rim ?? [], match.pitch, dt);
++    const k = c.load * c.load * (3 - 2 * c.load), axis = Math.atan2(c.dx, c.dz), to = Math.cos(c.yaw - axis) > 0 ? axis : axis + Math.PI, lift = CARRY.lift * k;
++    this.stretcher ??= this.root.add(group(box(0.5, 0.08, 1.9, 0xc0392b), box(0.32, 0.04, 1.9, 0xd8e0e0, 0, 0.05))) && this.root.children.at(-1);
++    this.stretcher.visible = c.load > 0 && !c.done;
++    this.stretcher.position.set(c.x, lift, c.z);
++    this.stretcher.rotation.y = axis;
++    m.group.visible = !c.done;
++    m.group.position.set(c.x, lift, c.z);
++    m.group.rotation.y = c.yaw + Math.atan2(Math.sin(to - c.yaw), Math.cos(to - c.yaw)) * k;
++    LIE_ANIM.dt = dt;
++    LIE_ANIM.state = 'down';
++    animatePlayer(m, LIE_ANIM);
++    if (k > 0) {
++      const from = snapPose(m);
++      LIE_ANIM.state = 'acro';
++      animatePlayer(m, LIE_ANIM);
++      leg(m.bones, 'L', -0.05, 0.08, 0.3), leg(m.bones, 'R', -0.65, 1.15, 0.2); // das wunde Bein angewinkelt
++      arm(m.bones, 'L', -0.15, 0.2, -0.1), arm(m.bones, 'R', -0.5, 1.2, -0.3);
++      mixPose(m, from, k);
++    }
++    this.blob(m, c.x, c.z);
++    if (c.done) (this.carried = null), (this.crowd.rimMemo.carry = null), (m.group.position.y = 0);
++  }
++
+   addCue(id, cue) {
+     cue.from += this.clock;
+     cue.to += this.clock;
+@@ -1654,10 +1701,16 @@ export class MatchView {
+       m.group.rotation.y = w.out.angle;
+       WALK_ANIM.speed = w.out.speed;
+       WALK_ANIM.dt = dt;
+-      WALK_ANIM.gesture = w.out.gesture;
++      WALK_ANIM.gesture = w.hurt ? null : w.out.gesture;
++      const up = w.hurt ? limpUp(w.w) : 0;
++      if (up) m.group.rotation.y = w.yaw + Math.atan2(Math.sin(w.out.angle - w.yaw), Math.cos(w.out.angle - w.yaw)) * (1 - up);
++      WALK_ANIM.getUp = up ? { from: 'down', k: up } : null;
++      WALK_ANIM.face = w.hurt ? 'pain' : null;
++      m.sore = w.hurt ? 'L' : null;
+       animatePlayer(m, WALK_ANIM);
+       this.blob(m, w.out.x, w.out.z);
+     }
++    this.carryFrame(match, dt);
+     // Ausgewechselte: abklatschen und vom Platz trotten.
+     this.leaving = this.leaving.filter((l) => {
+       const m = this.models.get(l.id);
+diff --git a/src/render/crowd.js b/src/render/crowd.js
+index e47b7e2..7352544 100644
+--- a/src/render/crowd.js
++++ b/src/render/crowd.js
+@@ -251,8 +251,8 @@ export const boothTrip = (dist) => 2 * (dist / BOOTH_WALK) + BOOTH_WAIT;
+ 
+ // rise: bei einer Chance aufstehen und die Arme recken; shift: Gewicht von einem Bein aufs andere;
+ // follow: dem Ball mit dem Kopf folgen.
+-const TYPE = { idle: 0, clap: 1, cheer: 2, wave: 3, lean: 4, point: 5, head: 6, look: 7, booth: 8, rise: 9, shift: 10, follow: 11, sad: 12, scarf: 13, ola: 14, folded: 15, protest: 16, photo: 17, film: 18, mic: 19, talk: 20, hand: 21, help: 22 };
+-const RIM_ACT = { wacht: TYPE.folded, film: TYPE.film, foto: TYPE.photo, spricht: TYPE.mic, redet: TYPE.talk, reicht: TYPE.hand, hilft: TYPE.help }; // rim.js act
++const TYPE = { idle: 0, clap: 1, cheer: 2, wave: 3, lean: 4, point: 5, head: 6, look: 7, booth: 8, rise: 9, shift: 10, follow: 11, sad: 12, scarf: 13, ola: 14, folded: 15, protest: 16, photo: 17, film: 18, mic: 19, talk: 20, hand: 21, help: 22, carry: 23 };
++const RIM_ACT = { wacht: TYPE.folded, film: TYPE.film, foto: TYPE.photo, spricht: TYPE.mic, redet: TYPE.talk, reicht: TYPE.hand, hilft: TYPE.help, traegt: TYPE.carry }; // rim.js act
+ const STRIDE = 0.55; // Ausschlag der Beine beim Gehen (rad), Spielwert
+ const KIND = { clap: TYPE.clap, cheer: TYPE.cheer, lean: TYPE.lean, head: TYPE.head, point: TYPE.point, rise: TYPE.rise };
+ const YAW_MAX = 0.8; // so weit dreht sich ein Zuschauer zum Ball (Bogenmaß)
+@@ -832,6 +832,7 @@ export class Crowd {
+         if (!flat) stride = STRIDE * g; // die schlanke Figur hat nur eine Fläche für beide Beine
+         lx = 0.45 * g;
+         rx = -0.45 * g;
++        if (type === TYPE.carry) (lx = rx = -0.4), (lz = rz = -0.1); // beide Hände an der Trage
+         bob = 0.03 * Math.abs(g);
+       }
+       // Zurück mit Becher oder Wurst in der rechten Hand, Unterarm vor dem Bauch.
+diff --git a/src/render/hurtoff.js b/src/render/hurtoff.js
+new file mode 100644
+index 0000000..28b781f
+--- /dev/null
++++ b/src/render/hurtoff.js
+@@ -0,0 +1,43 @@
++// Verletzte, die nicht weiterspielen können (ROADMAP 80 Rest, nur Darstellung, ohne three.js und DOM, tests/hurtoff.test.js): Leichteres
++// humpelt zur Seitenlinie. Mit Schwerem (MATCH_INJURIES leave 1: Muskelfaser, Meniskus, Kreuzband, Achillessehne) tragen ihn zwei Sanitäter auf der
++// Trage vom Platz, wo welche am Rand sitzen (rim.js: große Plätze ab Oberliga). Zeiten und Tempi sind Spielwerte.
++import { MATCH_INJURIES } from '../sim/knocks.js';
++import { WALK_STAND, walkOffStart } from './reactions.js';
++
++export const CARRY = { on: false, speed: 3, load: 1.6, wait: 24, lift: 0.52, grip: 1.12 }; // m/s, s, s, m (Höhe der Trage), m (Träger vor und hinter der Mitte)
++export const LIMP_SPEED = 1.2; // m/s
++
++// Humpeln: wie der Weg der Ausgeschlossenen (walkOffStep), langsamer und ohne Zeitgrenze; getUp: 1 liegt noch … 0 steht.
++export const limpStart = (pitch, at) => ({ ...walkOffStart(pitch, at), speed: LIMP_SPEED });
++export const limpUp = (w) => Math.max(0, 1 - w.t / WALK_STAND);
++
++const crewOf = (spots, side) => spots.filter((s) => s.rim === 'sani' && Math.sign(s.x) === side);
++// Wer holt ihn mit der Trage? Die Seite (1/-1), auf der zwei Sanitäter sitzen, zuerst seine; 0: keine Trage.
++export function carrySide(p, at, spots = []) {
++  if (!CARRY.on || !p.knock?.out || MATCH_INJURIES[p.knock.kind].leave < 1) return 0;
++  const own = Math.sign(at.x) || 1;
++  return [own, -own].find((s) => crewOf(spots, s).length >= 2) ?? 0;
++}
++export function carryStart(p, at, spots) {
++  const side = carrySide(p, at, spots);
++  if (!side) return null;
++  const bench = crewOf(spots, side)[0], dx = bench.x - at.x, dz = bench.z - at.z, d = Math.hypot(dx, dz) || 1;
++  return { id: p.id, x: at.x, z: at.z, side, dx: dx / d, dz: dz / d, t: 0, load: 0, done: false };
++}
++// Ein Bild weiter: warten, bis beide da sind, aufladen (load 0 → 1), dann geradewegs zur Sanitäterbank.
++export function carryStep(c, spots, pitch, dt) {
++  c.t += dt;
++  const ready = crewOf(spots, c.side).slice(0, 2).every((s) => s.st?.there > 0);
++  if (c.load >= 1 && ready) (c.x += c.dx * CARRY.speed * dt), (c.z += c.dz * CARRY.speed * dt);
++  else if (c.load > 0 || ready) c.load = Math.min(1, c.load + dt / CARRY.load);
++  c.done = c.z < -pitch.halfWidth - 1.2 || (!c.load && c.t > CARRY.wait);
++  return c;
++}
++// Ziel des Sanitäters i (rim.js stepRim): kniet neben ihm, dann geht einer vorn, einer hinten.
++export function carryGoal(c, spots, i) {
++  const k = crewOf(spots, c.side).indexOf(spots[i]);
++  if (k < 0 || k > 1) return null;
++  if (c.load < 1) return { x: c.x + (k ? 0.75 : -0.75), z: c.z, act: 'hilft', look: c };
++  const g = k ? -CARRY.grip : CARRY.grip;
++  return { x: c.x + c.dx * g, z: c.z + c.dz * g, act: 'traegt', look: { x: c.x + c.dx * 9, z: c.z + c.dz * 9 } };
++}
+diff --git a/src/render/reactions.js b/src/render/reactions.js
+index e241d5d..1f236a7 100644
+--- a/src/render/reactions.js
++++ b/src/render/reactions.js
+@@ -772,7 +772,7 @@ export function advantageGesture(state, match) {
+ // Ausgeschlossen: steht kurz mit dem Kopf in der Hand und schüttelt ihn, geht dann langsam zur nächsten Seitenlinie
+ // (Kamera-Seite, wenn er in deren Hälfte steht), bis er hinter ihr verschwindet. Der Weg ist gerade, quer zur Linie; wo Wände stehen,
+ // führt er durch die Lücke vorn (sim/shelter.js WAY_OUT).
+-// Liefert { x, z, angle, speed, gesture, done } aus w = { x, z, t, dirZ, len } (Anfang x, z); schreibt ins Ergebnis out.
++// Liefert { x, z, angle, speed, gesture, done } aus w = { x, z, t, dirZ, len } (Anfang x, z); schreibt ins Ergebnis out. w.speed: Verletzte (hurtoff.js).
+ export const WALK_STAND = 1.4;
+ export const WALK_SPEED = 1.7;
+ export const WALK_MAX = 18;
+@@ -788,17 +788,17 @@ export function walkOffStart(pitch, pos) {
+ export function walkOffStep(w, dt, out = {}) {
+   w.t += dt;
+   const moving = w.t > WALK_STAND;
+-  const u = Math.max(0, w.t - WALK_STAND);
++  const u = Math.max(0, w.t - WALK_STAND), speed = w.speed ?? WALK_SPEED;
+   const k = clamp01(u / 0.8); // beginnt langsam: in 0,8 s auf Gehtempo
+-  const walked = WALK_SPEED * (u < 0.8 ? (0.5 * u * u) / 0.8 : 0.4 + (u - 0.8));
++  const walked = speed * (u < 0.8 ? (0.5 * u * u) / 0.8 : 0.4 + (u - 0.8));
+   const d = Math.max(0, Math.min(w.len, walked));
+   out.x = w.x;
+   out.z = w.z + w.dirZ * d;
+   out.angle = w.dirZ > 0 ? 0 : Math.PI;
+   if (w.path) ({ x: out.x, z: out.z, angle: out.angle } = onPath(w.path, d));
+-  out.speed = moving ? WALK_SPEED * Math.max(0.15, k) : 0;
++  out.speed = moving ? speed * Math.max(0.15, k) : 0;
+   out.gesture = moving ? 'abgang' : 'kopfschuetteln';
+-  out.done = d >= w.len || (!w.path && w.t > WALK_MAX);
++  out.done = d >= w.len || (!w.path && !w.speed && w.t > WALK_MAX);
+   return out;
+ }
+ 
+diff --git a/src/render/rim.js b/src/render/rim.js
+index dc580c9..0123551 100644
+--- a/src/render/rim.js
++++ b/src/render/rim.js
+@@ -6,6 +6,7 @@
+ // Toren (Medienrichtlinien 2026/27) – Links in der ROADMAP, Punkt 80. Alle übrigen Zahlen, Orte, Tempi und Farben sind Spielwerte.
+ import { bandeX } from '../sim/shelter.js';
+ import { minute90 } from '../sim/minute.js';
++import { carryGoal, carrySide } from './hurtoff.js';
+ 
+ export const RIM = { on: true };
+ 
+@@ -121,24 +122,25 @@ function kidGoal(spots, i, match, memo) {
+   const s = spots[i];
+   return s.lane[0] === 'x' ? { x: memo.to, z: s.z } : { x: s.x, z: memo.to };
+ }
+-function medicGoal(spots, i, match) {
++function medicGoal(spots, i, match, memo) {
++  if (memo.carry && Math.sign(spots[i].x) === memo.carry.side) return carryGoal(memo.carry, spots, i); // Trage
+   const p = match.players.find((q) => q.mustLeave && q.state === 'down' && q.knock?.out);
+   if (!p) return null;
+-  const s = spots[i], hw = match.pitch.halfWidth;
+-  if (Math.sign(p.pos.x || 1) !== Math.sign(s.x)) return null; // jede Bank ihre Hälfte
++  const s = spots[i], hw = match.pitch.halfWidth, carry = carrySide(p, p.pos, spots);
++  if ((carry || Math.sign(p.pos.x || 1)) !== Math.sign(s.x)) return null; // jede Bank ihre Hälfte, mit der Trage die, die zu zweit ist
+   const near = spots.findIndex((o) => o.rim === 'sani' && Math.sign(o.x) === Math.sign(s.x)) === i ? -1 : 1; // einer links, einer rechts von ihm
+   const x = p.pos.x + near * RIM_RUN.gap;
+-  return p.pos.z < RIM_RUN.deep - hw ? { x, z: p.pos.z, act: 'hilft', look: p.pos } : { x, z: -hw - 0.9 }; // zu weit weg: bis an die Linie
++  return p.pos.z < RIM_RUN.deep - hw || carry ? { x, z: p.pos.z, act: 'hilft', look: p.pos } : { x, z: -hw - 0.9 }; // zu weit weg: bis an die Linie
+ }
+ 
+ // Ein Bild weiter. st: je Person { x, z, facing, run, act }; ändert st, gibt true zurück, solange er unterwegs ist.
+-// act: 'reicht' (Ball anreichen), 'hilft' (kniet beim Verletzten), 'spricht' (Mikrofon), 'foto', 'film', 'redet', 'wacht', null.
++// act: 'reicht' (Ball anreichen), 'hilft' (kniet beim Verletzten), 'traegt' (Trage), 'spricht' (Mikrofon), 'foto', 'film', 'redet', 'wacht', null.
+ export function stepRim(spots, i, st, match, dt, memo) {
+   const s = spots[i];
+   if (st.x == null) (st.x = s.x), (st.z = s.z), (st.facing = s.facing);
+   let goal = null;
+   if (s.rim === 'ballkind') goal = kidGoal(spots, i, match, memo);
+-  else if (s.rim === 'sani') goal = medicGoal(spots, i, match);
++  else if (s.rim === 'sani') goal = medicGoal(spots, i, match, memo);
+   const to = goal ?? s, dx = to.x - st.x, dz = to.z - st.z, d = Math.hypot(dx, dz);
+   const step = (goal ? RIM_RUN[s.rim === 'sani' ? 'sani' : 'kid'] : RIM_RUN.back) * dt;
+   st.home = !goal && d < 0.01;
+@@ -150,6 +152,7 @@ export function stepRim(spots, i, st, match, dt, memo) {
+   const look = goal?.look ?? match.ball.pos;
+   st.facing = goal ? Math.atan2(look.x - st.x, look.z - st.z) : s.facing;
+   st.there = goal ? (st.there ?? 0) + dt : 0;
++  if (st.act === 'traegt' || goal?.act === 'traegt') st.run = goal?.act === 'traegt' ? 1 : 0; // geht mit der Trage mit
+   st.act = goal?.act ?? (goal && s.rim === 'ballkind' ? (st.there < RIM_RUN.hand ? 'reicht' : null) : rest(s, match));
+   return !st.home;
+ }
+diff --git a/tests/hurtoff.test.js b/tests/hurtoff.test.js
+new file mode 100644
+index 0000000..21554e7
+--- /dev/null
++++ b/tests/hurtoff.test.js
+@@ -0,0 +1,59 @@
++import { afterEach, describe, expect, it } from 'vitest';
++import { CARRY, carryGoal, carryStart, carryStep, limpStart, limpUp } from '../src/render/hurtoff.js';
++import { walkOffStep } from '../src/render/reactions.js';
++import { rimSpots, stepRim } from '../src/render/rim.js';
++import { PITCHES } from '../src/sim/pitch.js';
++
++// Verletzte vom Platz bringen (nur Darstellung): Trage mit zwei Sanitätern, sonst humpeln.
++const DT = 1 / 60, pitch = PITCHES.grossfeld;
++const hurt = (kind, x = 5, z = 10) => ({ id: 'p1', team: 0, state: 'down', mustLeave: true, knock: { kind, out: true }, pos: { x, z } });
++
++describe('Verletzte vom Platz bringen', () => {
++  afterEach(() => (CARRY.on = false));
++
++  it('Trage nur bei schweren Verletzungen, nur mit zwei Sanitätern am Rand und nur eingeschaltet', () => {
++    const spots = rimSpots(pitch, 10), p = hurt('kreuzband');
++    expect(carryStart(p, p.pos, spots)).toBe(null);
++    CARRY.on = true;
++    expect(carryStart(p, p.pos, spots)).toMatchObject({ id: 'p1', side: 1 });
++    expect(carryStart(hurt('zerrung'), p.pos, spots)).toBe(null);
++    expect(carryStart(p, p.pos, rimSpots(pitch, 7))).toBe(null);
++    expect(carryStart(p, { x: -20, z: 0 }, rimSpots(pitch, 8)).side).toBe(1); // ab Oberliga sitzen nur auf einer Seite zwei
++  });
++
++  it('die Sanitäter laufen hin, laden auf, tragen ihn über die Linie und gehen zurück auf ihre Bank', () => {
++    CARRY.on = true;
++    for (const [level, x, z] of [[10, 5, 30], [10, -40, -20], [8, -45, 33]]) {
++      const spots = rimSpots(pitch, level), match = { pitch, players: [], ball: { pos: { x: 0, z: 0 } }, time: 0, phase: 'play' };
++      const c = carryStart(hurt('meniskus', x, z), { x, z }, spots), memo = { carry: c };
++      const crew = spots.filter((s) => s.rim === 'sani' && Math.sign(s.x) === c.side);
++      const step = () => spots.forEach((s, i) => s.rim === 'sani' && stepRim(spots, i, (s.st ??= {}), match, DT, memo));
++      let lifted = 0, up = 0, n = 0;
++      for (; !c.done && n < 60 * 90; n++) {
++        step();
++        carryStep(c, spots, pitch, DT);
++        if (c.load >= 1 && ++up > 30) for (const s of crew) { // nach einer halben Sekunde steht jeder an seinem Ende
++          lifted++;
++          expect(s.st.act).toBe('traegt');
++          expect(Math.hypot(s.st.x - c.x, s.st.z - c.z)).toBeCloseTo(CARRY.grip, 0); // vorn und hinten an der Trage
++        }
++      }
++      expect(lifted).toBeGreaterThan(0);
++      expect(c.z).toBeLessThan(-pitch.halfWidth);
++      expect(carryGoal({ ...c, side: -c.side }, spots, spots.indexOf(crew[0]))).toBe(null);
++      memo.carry = null;
++      for (let i = 0; i < 60 * 40; i++) step();
++      for (const s of crew) expect(Math.hypot(s.st.x - s.x, s.st.z - s.z)).toBeLessThan(0.01);
++    }
++  });
++
++  it('Humpeln: steht erst auf, geht langsam und verschwindet erst hinter der Linie', () => {
++    const w = limpStart(pitch, { x: 3, z: 1 });
++    expect(limpUp(w)).toBe(1);
++    let o = walkOffStep(w, 0);
++    for (let i = 0; i < 60 * 60 && !o.done; i++) o = walkOffStep(w, DT, o);
++    expect(limpUp(w)).toBe(0);
++    expect(o.done).toBe(true);
++    expect(o.z).toBeGreaterThan(pitch.halfWidth);
++  });
++});
+-- 
+2.43.0
+
+
+From 516e624adb692821dde409bb84063221146d5215 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 17:17:15 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?Kleinigkeiten=20gepr=C3=BCft:=20ROADMAP=20n?=
+ =?UTF-8?q?achgetragen,=20Sponsor=20ohne=20Chefnamen=20abgesichert?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md          | 20 ++++++++++++++------
+ src/career/stand.js |  7 ++++---
+ 2 files changed, 18 insertions(+), 9 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index f83923e..6f1ff4c 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1128,7 +1128,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     | Sturz: Gefoulter liegt im nächsten Bild (Hüfte) | 32–38 m/s | strauchelt und fällt sichtbar, 4–6 m/s | `tackle` |
+     | Parade: Ball stoppt oder lenkt ab, bevor eine Hand da ist (38 Paraden, sieben Spiele) | Lücke im Median Rasenplatz 0,55–0,87 m, Großfeld 1,9–2,3 m | gefangen 1–7 cm, abgewehrt 11–22 cm (ein halbes Bild Ballflug) | `save` |
+     | Parade: Hechtsprung beginnt erst bei der Berührung (Hüfte) | bis 8–10 m/s, einmal 19 | Absprung 0,13–0,4 s vorher, Wurfparabel, meist 3–6 m/s | `save` |
+-    | Parade: Langsamer Ball (unter 5 m/s) oder zweiter Ball direkt danach | – | zwei von 20 auf dem Großfeld noch wie vorher, offen | – |
++    | Parade: Langsamer Ball (unter 5 m/s) oder zweiter Ball direkt danach | – | nachgemessen 2027-01-01: eine von 28 (Großfeld, Rasenplatz) ohne Plan, ein Ball 2,5 m neben ihm – bleibt so | – |
+     | Antritt, Kurve: Füße stehen immer unter der Hüfte, nur der Oberkörper neigt sich (Rasenplatz, Großfeld, je 60 s; nötig wären rund 50 cm) | Antritt 5 cm dahinter, Kurve 1 cm auf der falschen Seite | Antritt 26 cm dahinter, Kurve 25 cm außen, Hüfte 5–6 cm tiefer, erste Schritte schneller | `drive` |
+     | Bremsen: Füße hinten statt vorn, gebremst wird im Mittel nur 0,16 s | 6–7 cm auf der falschen Seite | 13–15 cm davor, Oberkörper fast aufrecht | `drive` |
+     | Taumeln nach einem Rempler: Beine starr, die Figur gleitet mit 4–7 m/s über den Rasen | Standfuß gleitet mit bis zu 10 m/s | läuft weiter, nur der Oberkörper taumelt | `drive` |
+@@ -1350,7 +1350,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+           Auflösung spart nicht mehr (6 %), ändert aber das Bild und braucht ein weiteres Ziel, deshalb verworfen.
+        3. Ohne Schalter: Die Leinwand hat keinen eigenen Tiefenspeicher mehr (rechnerisch rund 10 MB bei 1080 × 2400), sie wurde nie benutzt.
+        [wet-pixels](https://github.com/DeadInternetStudios/wet-pixels) angesehen (2027-01-01): Werkzeug für handgezeichnete 2D-Bilder und Godot, nicht einsetzbar. Nasser Boden, Regenringe,
+-       Spiegelung und Schnee haben wir schon. Zwei Ideen daraus, noch nicht gebaut: Regenringe, die die Spiegelung stören; automatische Kontrastprüfung Trikot gegen Boden je Platz, Zeit und Wetter.
++       Spiegelung und Schnee haben wir schon. Zwei Ideen daraus, beide am 2027-01-01 geprüft. Regenringe in der Spiegelung: gebaut und
++       verglichen, praktisch nicht zu sehen (die Spiegelung ist auf Asphalt schwach), wieder entfernt. Kontrast Trikot gegen Boden: 87 Trikotfarben auf neun Plätzen, tags und abends, trocken, bei Regen und
++       Schnee gemessen (Farbabstand CIEDE2000, Werkzeuge `kontrast.mjs`/`.py` im Arbeitsstand). Ähnlich sind nur Grün auf Rasen, Grau auf Asphalt, Weiß auf Schnee, Braun auf Asche. Von 163
++       Vereinstrikots haben zwei auch die Hose in Rasengrün, keines ist ganz weiß; der dunkle Rand trennt die Figuren. Keine Änderung nötig.
+     Reihenfolge: a zuerst, dann nach Wirkung je Aufwand. Gehört zusammen mit Punkt 70 (Bewegungen) und 73 (Plätze).
+ 77. **Kollisionen und Clipping** (M, Nutzerwunsch 2026-12-27) ✅ **2026-12-27**: alle Plätze, Ausbaustufen und Vorfälle vermessen
+     (34 Läufe), Knochenpunkte jeder Figur gegen Boden, Bauten, Ball und andere Figuren. Behoben: Füße, Knie und Hände steckten bei
+@@ -1480,7 +1483,11 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     (Quellen oben), der Rest sind Spielwerte. Der nächste Balljunge läuft zum Einwurf, zur Ecke oder zum Abstoß und reicht den Ball an, die
+     Sanitäter laufen zu dem, der nicht weiterspielen kann. Kein zusätzlicher Draw Call; auf Handys weniger Leute, und sie ersetzen dort
+     ebenso viele Zuschauer: Großfeld 53,9 statt 53,4 Tsd. Dreiecke (Grenze 55). Wer in der Menge geht, bewegt jetzt die Beine.
+-    Offen: Trage aufs Feld, Eingreifen bei Platzsturm und Pyrotechnik, Interview nach dem Spiel.
++    **Verletzte vom Platz bringen (2027-01-01):** Bisher sprang ein liegender Verletzter beim Wechsel an die Mittellinie und klatschte ab. Jetzt steht er auf und humpelt von seiner Stelle zur
++    Linie (Fehler behoben, ohne Schalter). Trage: ausgeschaltet, wartet auf den Nutzerentscheid (`src/render/hurtoff.js` `CARRY`, `tests/hurtoff.test.js`). Bei schweren Verletzungen (Muskelfaserriss,
++    Knie, Achillessehne) tragen ihn zwei Sanitäter vom Platz, ab Oberliga. Nur Darstellung: Das Spiel läuft nach der Unterbrechung weiter, auch wenn sie noch unterwegs sind. Tempi sind Spielwerte.
++    Nicht gebaut: Interview nach dem Spiel (nach knapp fünf Sekunden liegt das Kreisblatt über dem Bild, die Kamera steht beim Ball); Eingreifen bei Platzsturm und Pyrotechnik
++    (beides gibt es nur als Text, nicht in 3D).
+ 81. **Echte Ligagrößen und Ligavereine im Bundespokal** (L, Nutzerwunsch 2026-12-28) ✅ **2026-12-28**, Regeln, Vereine und Quellen in
+     `src/career/realleagues.js`:
+     a. **Vereine:** Freizeitliga 10, Kreisklasse C bis Verbandsliga 16, Oberliga und Regionalliga 18, 3. Liga 20, 2. und 1. Liga 18
+@@ -1559,7 +1566,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     - Gemessen (9 Karrieren × 2 Jahre, Liga 1, 3 und 5, gewürfelte Ergebnisse, gegen „aus“): alles liegen lassen kostet Stimmung
+       (0,25 → 0,05), Trainerlaune (−18) und Jugendentwicklung (−12 %). Großzügig: −20 bis −44 Trainer-Wochenlöhne im Jahr, Jugend +20 %,
+       Mannschaft +10 %. Sparsam: +10 bis +27 Wochenlöhne, Stimmung −0,3, Mannschaft −8 %. Alle Beträge und Wirkungen sind Spielwerte.
+-    - Offen: Sponsoren als Gäste auf der Tribüne (heute lädt man sie in der Kasse ein, Punkt 83).
++    - **Sponsor als Gast auf der Tribüne (2027-01-01), ausgeschaltet, wartet auf den Nutzerentscheid** (`stand.js`, Schalter `DESK.sponsor`): Neben dem Präsidenten kann auch ein Firmenchef sitzen –
++      wer diese Woche in der Kasse eingeladen wurde, sonst der unzufriedenste. Gelingt der Nachmittag, steigt die Beziehung um 4, sonst sinkt sie um 1 (halb so viel wie bei einer Einladung, Spielwerte).
+     - **Echte Preise** (Nutzerwunsch 2026-12-30: „ein Aufsitzmäher kostet mehr als 30 Euro“): Vorher hingen alle Beträge am Trainerlohn der
+       Liga (Mäher in Liga 1 für 30 €, Kuchen für die Nachbarin in der 1. Liga 13.000 €). Jetzt steht jeder Betrag mit Quelle, Herleitung oder
+       als Spielwert in `career/deskprices.js`. Käufe halten (Mäher vier, Boiler drei, Trikots vier Saisons), dazu ein gebrauchter Mäher;
+@@ -1725,7 +1733,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
+ **Wettbewerbe und Regeln**
+ - Europapokal (11.17 Punkt 13): ~~Startplatz für den Pokalsieger~~ ✅ 2026-12-28 (dazu Titelverteidiger; `europadata.js` `CUP_QUAL`, `TITLE_QUAL`).
+   ~~Qualifikationsrunden~~ ✅ 2026-12-28 (echte Ligagröße: Platz 6 spielt im August Hin- und Rückspiel um die Ligaphase des dritten Wettbewerbs;
+-  `europa.js` `startQuali`). Offen: Klubkoeffizient für die Töpfe, Stadien und Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren,
++  `europa.js` `startQuali`). Klubkoeffizient für die Töpfe: wird nicht gebaut (2027-01-01) – in der Ligaphase trifft jeder zwei Gegner aus jedem Topf, der eigene Topf ändert fast nichts. Offen: Stadien und Atmosphäre der Gegner in 3D, Fernsehgeld-Effekt auf Sponsoren,
+   Feinheiten der Prämienverteilung.
+ - Nationalteams (11.17 Punkt 14): ~~Stimmung, ausländische Schiedsrichter~~ ✅ 2026-12-31 (Nominierung und Titel heben die Stimmung, `PRIDE`; `neutralReferee`); Qualifikation anderer Verbände über zwei Saisons;
+   Reform der Nations League ab 2028/29 (Einzelheiten fehlen noch).
+@@ -1743,7 +1751,7 @@ Einträge mit „(prüfen)“ könnten ebenfalls schon überholt sein.
+ - Eckentore noch über dem echten Wert (2,6–4,6 %), vor allem Abpraller und Nachschüsse; Kopfballtore auf 7er-Feld und Großfeld
+   selten (11.6, 11.9). → gehört zu 11.18 Punkt 6.
+ - Vorfälle (11.1): beim Gewitter rutscht einer aus, der Schiri ist zuerst unterm Vordach; die Polizei redet mit dem Trainer.
+-- Kleinigkeiten: Hand greift beim Dehnen nicht sichtbar an den Fuß; Glatze/Bauch mit dem Alter (keine Quelle).
++- Kleinigkeiten: Glatze/Bauch mit dem Alter (keine Quelle).
+ - Frauenteam (11.9): 3D-Spiele mit eigenen Spielerinnen-Modellen.
+ - Vereinsheim („Heute“) als 3D-Raum, Prosten als gemeinsame Geste, Wimpel nach Pokalerfolgen (11.12).
+ - Retro-Trikots (11.16): Vorlagen aus Frankreich und Spanien (Quellen ohne Musterbeschreibung).
+diff --git a/src/career/stand.js b/src/career/stand.js
+index 3138e0c..9e8ef73 100644
+--- a/src/career/stand.js
++++ b/src/career/stand.js
+@@ -19,6 +19,7 @@ const sponsorGuest = (c) => {
+   return c.sponsors.find((s) => s.guest === c.season * 100 + c.round) ?? c.sponsors.reduce((a, b) => ((b.rel ?? 50) < (a.rel ?? 50) ? b : a));
+ };
+ const seated = (c) => c.sponsors?.find((s) => s.id === c.desk?.stand?.sponsor);
++const who = (c) => bossOf(seated(c)) || seated(c).name;
+ 
+ // win/lose: was passiert, wenn der Nachmittag gelingt oder nicht.
+ export const GUESTS = {
+@@ -43,9 +44,9 @@ export const GUESTS = {
+     lose: (c) => (youth(c, 0.004), tr('Die Jugendtrainer haben höflich nichts gesagt.', 'The youth coaches politely said nothing.')),
+   },
+   sponsor: {
+-    name: (c) => `${bossOf(sponsorGuest(c))} (${sponsorGuest(c).name})`, note: tr('Sponsor: bleibt lieber dabei, wenn er sich wohlfühlt', 'Sponsor: more likely to stay if made welcome'), if: (c) => !!sponsorGuest(c),
+-    win: (c) => (adjustRel(seated(c), MEET.guest.win / 2), tr(`${bossOf(seated(c))} hat den Nachmittag genossen und fragt schon nach dem nächsten Heimspiel.`, `${bossOf(seated(c))} enjoyed the afternoon and is already asking about the next home game.`)),
+-    lose: (c) => (adjustRel(seated(c), MEET.guest.loss / 2), tr(`${bossOf(seated(c))} hat öfter aufs Handy geschaut als aufs Feld.`, `${bossOf(seated(c))} looked at the phone more often than at the pitch.`)),
++    name: (c) => ((s) => (bossOf(s) ? `${bossOf(s)} (${s.name})` : s.name))(sponsorGuest(c)), note: tr('Sponsor: bleibt lieber dabei, wenn er sich wohlfühlt', 'Sponsor: more likely to stay if made welcome'), if: (c) => !!sponsorGuest(c),
++    win: (c) => (adjustRel(seated(c), MEET.guest.win / 2), tr(`${who(c)} hat den Nachmittag genossen und fragt schon nach dem nächsten Heimspiel.`, `${who(c)} enjoyed the afternoon and is already asking about the next home game.`)),
++    lose: (c) => (adjustRel(seated(c), MEET.guest.loss / 2), tr(`${who(c)} hat öfter aufs Handy geschaut als aufs Feld.`, `${who(c)} looked at the phone more often than at the pitch.`)),
+   },
+   fans: {
+     name: tr('Niemand: ab in den Fanblock', 'Nobody: join the fans'), note: tr('nah bei den Leuten', 'close to the people'),
+-- 
+2.43.0
+
