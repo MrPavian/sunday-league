@@ -29,6 +29,8 @@ const HARD = new Set(['asphalt', 'concrete']);
 // Richtungswechsel, Schuss/Pass, Grätsche, Hechtsprung, Ball-Aufsetzer) – 2 bis 6 Partikel,
 // in einer Pfütze etwas mehr. Menge: Nässe × Qualitätsstufe × Profil des Spielorts.
 export const SPLASH_MAX = 6;
+// Verbrauchte Teilchen warten weit unter dem Bild. Mit 10 m Tiefe waren sie in der Halle als helle Punkte vor dem Hallenboden zu sehen.
+const PARKED = -1000;
 
 export class Effects {
   // weather: WeatherFx (weather.js) – liefert Nässe, Schnee und Pfützen; ohne: trocken.
@@ -36,10 +38,10 @@ export class Effects {
     const MAX = (this.max = currentQuality().particles);
     this.fx = SURFACE_FX[match.pitch.surface?.id] ?? SURFACE_FX.grass;
     this.weather = weather;
-    this.p = Array.from({ length: MAX }, () => ({ life: 0, x: 0, y: -10, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, max: 1 }));
+    this.p = Array.from({ length: MAX }, () => ({ life: 0, x: 0, y: PARKED, z: 0, vx: 0, vy: 0, vz: 0, g: 0, drag: 0, max: 1 }));
     this.next = 0;
     const geo = new THREE.BufferGeometry();
-    this.pos = new Float32Array(MAX * 3).fill(-10);
+    this.pos = new Float32Array(MAX * 3).fill(PARKED);
     this.col = new Float32Array(MAX * 3);
     this.size = new Float32Array(MAX).fill(this.fx.size);
     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
@@ -201,7 +203,7 @@ export class Effects {
     for (let i = 0; i < this.max; i++) {
       const q = this.p[i];
       if (q.life <= 0) {
-        if (this.pos[i * 3 + 1] !== -10) this.pos[i * 3 + 1] = -10;
+        if (this.pos[i * 3 + 1] !== PARKED) this.pos[i * 3 + 1] = PARKED;
         this.ballFx[i] = 0;
         continue;
       }
@@ -214,7 +216,7 @@ export class Effects {
       q.y = Math.max(0.02, q.y + q.vy * dt);
       q.z += q.vz * dt;
       this.pos[i * 3] = q.x;
-      this.pos[i * 3 + 1] = q.life > 0 ? q.y : -10;
+      this.pos[i * 3 + 1] = q.life > 0 ? q.y : PARKED;
       this.pos[i * 3 + 2] = q.z;
     }
     this.points.geometry.attributes.position.needsUpdate = true;

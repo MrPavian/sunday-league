@@ -13,4 +13,5 @@ await Promise.all(Object.entries(JSON.parse(readFileSync(vf, 'utf8'))).map(async
   await tick(5); await p.evaluate(() => document.querySelector('.career [data-c="continue"]').click()); await tick(30); await p.waitForTimeout(800); await tick(5);
   await p.evaluate(() => document.querySelector('[data-action="area"][data-value="pub"]').click()); await tick(60); await p.waitForTimeout(500); await tick(10);
   console.log(name, JSON.stringify(await p.evaluate(() => [!!document.querySelector('[data-pub-stage]'), __sl.renderer.info.render.calls, __sl.renderer.info.render.triangles]))); await p.evaluate(() => { __tick(0.001); });
+  await p.addStyleTag({ content: 'dialog, .modal, .sheet, [role="dialog"], .overlay { display: none !important }' }); console.log(name, await p.evaluate(() => document.elementsFromPoint(640, 420).slice(0, 6).map((e) => e.tagName + '.' + e.className).join(' < ')));
   await p.screenshot({ path: `${out}/kneipe-${name}.png` }); await c.close(); })); await b.close();

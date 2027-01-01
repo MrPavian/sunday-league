@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import { LAMPS } from '../lighting.js';
 import { emissiveToon, toon } from '../materials.js';
 import { addLights, box, ground, makeBike, makeBin, makeBush } from '../props.js';
 import { makeConcreteTexture, makeShutterTexture } from '../textures.js';
 import { GEO, WAY_OUT } from '../../sim/shelter.js';
 import { TIGER_WINDOW } from '../tiger.js';
-import { flats, scenery } from './scenery.js';
+import { flats, FRONT, scenery, yardFront } from './scenery.js';
 
 // Hinterhof zwischen Mietshäusern: Garagentor auf der einen Seite, ein mit
 // Kreide an die Hauswand gemaltes Tor auf der anderen.
@@ -161,6 +162,16 @@ export function buildBackyard(root, pitch, rng, scene) {
     root.add(makeBush(rng, Math.abs(off) < 1.6 ? gate.x + (off < 0 ? -1.6 : 1.6) : x, hw + 2.2)); // nicht vor der Pforte
   }
 
+  if (FRONT.on) yardFront(root, D / 2); // die Straße vor dem Hof
+
   // Kein Flutlicht: abends leuchten nur die Fenster, der Hof bleibt gedämpft.
-  return { viewHeight: 11, bounds: { x: wx + 3.5, z: 1.5 }, lights: { heads: [], pools: [], field: [wx, hw] } };
+  // Mit dem neuen Abendlicht (LAMPS) hängt eine Hoflampe am Vordach des Hauseingangs: warmer Lichtkreis auf dem Hof, zum Rand hin kühler;
+  // die Straße davor bekommt zwei Laternen (sie stehen unterhalb des Bildes, zu sehen ist nur ihr Licht).
+  const lamp = LAMPS.on ? [B.roofX1 - 0.4, B.roofY + 0.2, -hw + B.roofDepth - 0.1] : null;
+  if (lamp) {
+    const head = box(0.5, 0.16, 0.2, 0x4d5358, ...lamp);
+    head.material = emissiveToon(0x4d5358, 0xffe2a0, 1.3);
+    root.add(head);
+  }
+  return { viewHeight: 11, bounds: { x: wx + 3.5, z: 1.5 }, lights: { heads: lamp ? [lamp] : [], pools: lamp ? [[lamp[0], lamp[2] + 1.5, 10.5], ...(FRONT.on ? [[-7, D / 2 + 3, 9], [8, D / 2 + 3, 9]] : [])] : [], field: [wx, hw] } };
 }

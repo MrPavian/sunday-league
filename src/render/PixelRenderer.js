@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FLOOD, LOOKS } from './lighting.js';
+import { FLOOD, LOOKS, TOE } from './lighting.js';
 import { computeRaster, QUALITY } from './quality.js';
 
 export { LOOKS };
@@ -54,6 +54,7 @@ const postFragment = /* glsl */ `
   uniform vec3 tint;
   uniform float saturation;
   uniform float contrast;
+  uniform float toe;         // weicher Fuß: dunkle Farbanteile laufen sanft gegen 0 statt abgeschnitten zu werden (0 = aus)
   uniform float contrastPivot; // Kontrast-Mittelpunkt (linear): tagsüber 0,5, abends und in der Kneipe tiefer
   uniform float vignette;
   uniform vec3 fogColor;
@@ -69,6 +70,7 @@ const postFragment = /* glsl */ `
   uniform float floodField;  // wie hell das Spielfeld selbst ist (Flutlichtart)
   uniform vec4 field;        // halbe Länge, halbe Breite, Rand, Übergang (Meter)
   uniform vec3 floodColor;
+  uniform vec3 floodBase;    // Licht auf dem Spielfeld außerhalb der Lichtpools (x < 0: Anteil floodField von floodColor)
   uniform vec3 floodNight;   // Umgebung außerhalb des Lichts
   uniform vec4 pools[MAX_LIGHTS];  // Lichtpool: x, z, Radius, Stärke
   uniform int poolCount;
@@ -78,6 +80,7 @@ const postFragment = /* glsl */ `
   uniform vec3 glintColor;
   // Wetter 2.0 (weather.js): Bodenreaktion je Untergrund, Frost, Bodennebel, Hitzeflimmern.
   uniform float time;
+  uniform float mirror;      // Spiegelung auf glattem Boden (Parkett, nasser Asphalt): Stärke 0…1
   uniform vec4 groundWet;    // dunkler, satter, Glanz-Anteil, Glanz-Länge (m)
   uniform vec4 groundMisc;   // feuchte Flecken, Himmelsanteil, Schnee-Anteil, Regen (0…1)
   uniform vec3 snowShade;    // Schnee im Schatten
@@ -272,6 +275,35 @@ const postFragment = /* glsl */ `
     c *= 1.0 - aoStrength * clamp(ao / taps * 1.6, 0.0, 1.0);
     #endif
 
+    #if MIRROR == 1
+    // Spiegelung (MIRROR): Der am Boden gespiegelte Sehstrahl läuft im Bild nach oben; trifft er innerhalb der Reichweite auf etwas Stehendes
+    // (Tiefe passt), wird dessen Lage auf den Strahl gelotet und die Farbe von dort geholt. Nach oben hin verblasst das Bild (rauer Boden).
+    if (mirror > 0.0 && !sky && !noCover && onGround > 0.99 && n.y > 0.8) {
+      vec3 fw = -camWorld[2].xyz;
+      vec3 rv = vec3(fw.x, -fw.y, fw.z);
+      vec2 su = vec2(dot(rv, camWorld[0].xyz), dot(rv, camWorld[1].xyz)) / frustum; // Bildversatz je Meter Strahl
+      float sd = dot(rv, fw); // Tiefe je Meter Strahl
+      float hit = -1.0;
+      for (int i = 1; i <= MIRROR_STEPS; i++) {
+        float t = (float(i) - 0.5) * (MIRROR_REACH / float(MIRROR_STEPS));
+        vec2 q = uv + su * t;
+        if (q.y > 1.0) break;
+        float dq = getDepth(q);
+        if (abs(dq - (d + sd * t)) > 0.45) continue;
+        vec3 wq = (camWorld * vec4((q - 0.5) * frustum, -dq, 1.0)).xyz;
+        if (wq.y < 0.08) continue;
+        hit = dot(wq.xz - wp.xz, rv.xz) / dot(rv.xz, rv.xz);
+        break;
+      }
+      if (hit > 0.0) {
+        vec2 q = uv + su * hit;
+        vec3 wq = (camWorld * vec4((q - 0.5) * frustum, -getDepth(q), 1.0)).xyz;
+        float h = -fw.y * hit; // gespiegelte Höhe (m)
+        if (q.y < 1.0 && wq.y > 0.03 && abs(wq.y - h) < 0.45) c = mix(c, texture2D(tColor, q).rgb, mirror * (1.0 - smoothstep(0.1, 1.9, h)));
+      }
+    }
+    #endif
+
     // Schneedecke: nach oben zeigende Flächen werden weiß, je Untergrund verschieden viel
     // (Asphalt nur stellenweise), mit unregelmäßiger, gerasterter Kante. Im Schatten bleibt
     // der Schnee grau-bläulich – Schatten verschwinden nicht.
@@ -347,18 +379,22 @@ const postFragment = /* glsl */ `
       float high = 1.0 - smoothstep(5.0, 12.0, wp.y); // Baumkronen und Dächer bleiben dunkel
       vec2 q = max(abs(wp.xz) - field.xy, 0.0);
       float sf = (1.0 - smoothstep(field.z, field.z + field.w, length(q))) * high;
-      float fl = clamp(floor(sf * 4.0 + bay) / 4.0, 0.0, 1.0) * floodField;
+      float ff = clamp(floor(sf * 4.0 + bay) / 4.0, 0.0, 1.0);
+      float fl = ff * floodField;
+      float pool = 0.0;
       #if FLOOD > 1
       for (int i = 0; i < MAX_LIGHTS; i++) {
         if (i >= poolCount) break;
         float r = distance(wp.xz, pools[i].xy) / pools[i].z;
         float sp = (1.0 - smoothstep(0.35, 1.0, r)) * high;
-        fl = max(fl, clamp(floor(sp * 4.0 + bay) / 4.0, 0.0, 1.0) * pools[i].w);
+        pool = max(pool, clamp(floor(sp * 4.0 + bay) / 4.0, 0.0, 1.0) * pools[i].w);
       }
       #endif
+      fl = max(fl, pool);
       lit = fl;
       float selfLit = smoothstep(0.82, 0.92, luma(color)); // leuchtende Teile nicht abdunkeln
-      c *= mix(mix(floodNight, floodColor, fl), vec3(1.0), selfLit);
+      vec3 lamp = floodBase.x < 0.0 ? mix(floodNight, floodColor, fl) : mix(mix(floodNight, floodBase, ff), floodColor, pool);
+      c *= mix(lamp, vec3(1.0), selfLit);
     }
     #endif
 
@@ -396,6 +432,10 @@ const postFragment = /* glsl */ `
     c = mix(vec3(luma(c)), c, saturation);
     c = (c - contrastPivot) * contrast + contrastPivot;
     c *= brightness;
+    if (toe > 0.0) {
+      float e = toe * smoothstep(0.0, 0.1, luma(max(c, 0.0))); // Schwarz bleibt schwarz
+      c = 0.5 * (c + sqrt(c * c + e * e));
+    }
 
     // Dunst (oben berechnet). Figuren im Vordergrund bleiben lesbar: nur gut halb so viel.
     c = mix(c, fogColor, character ? fogF * 0.55 : fogF);
@@ -508,6 +548,11 @@ function bayerTexture() {
 //                  eine um so viel dunklere Außenkante als die Kulisse
 export const EDGE = { depthStrength: 0.55, normalStrength: 0.35, min: 0.3, texels: 8, crease: 0.18, characterBoost: 0.15 };
 
+// Spiegelung der Spieler auf glattem Boden (ROADMAP 72 b), nur auf Stufen mit quality.mirror (starke Rechner): Hallenparkett immer, Asphalt und
+// Beton nur nass. Schalter on, aus = keine Spiegelung und kein Shader-Code dafür. reach m Strahl, steps Abfragen je Bodenpixel, Stärken je Untergrund
+// (0…1). Alles Spielwerte.
+export const MIRROR = { on: false, reach: 5, steps: 14, wood: 0.3, asphalt: 0.42, concrete: 0.32 };
+
 export class PixelRenderer {
   constructor(canvas, { quality = 'PC_HIGH', targetHeight = null } = {}) {
     this.canvas = canvas;
@@ -558,6 +603,7 @@ export class PixelRenderer {
         snowCover: { value: 0 },
         brightness: { value: 1 },
         contrastPivot: { value: 0.5 },
+        toe: { value: 0 },
         camWorld: { value: new THREE.Matrix4() },
         floodAmount: { value: 0 },
         floodField: { value: 0 },
@@ -565,6 +611,7 @@ export class PixelRenderer {
         lineBox: { value: new THREE.Vector4() },
         lineSwept: { value: new THREE.Vector3() },
         floodColor: { value: new THREE.Vector3(...FLOOD.color) },
+        floodBase: { value: new THREE.Vector3(-1, 0, 0) },
         floodNight: { value: new THREE.Vector3(...FLOOD.night) },
         pools: { value: Array.from({ length: MAX_LIGHTS }, () => new THREE.Vector4()) },
         poolCount: { value: 0 },
@@ -573,6 +620,7 @@ export class PixelRenderer {
         wetness: { value: 0 },
         glintColor: { value: new THREE.Vector3(0.9, 0.93, 1) },
         time: { value: 0 },
+        mirror: { value: 0 },
         groundWet: { value: new THREE.Vector4(0.2, 1, 0.012, 0.22) },
         groundMisc: { value: new THREE.Vector4(0, 0, 1, 0) },
         snowShade: { value: new THREE.Vector3(0.62, 0.68, 0.8) },
@@ -589,7 +637,7 @@ export class PixelRenderer {
         bloomIntensity: { value: 0 },
         ditherOrigin: { value: new THREE.Vector2() },
       },
-      defines: { AO_SAMPLES: 16, BLOOM: 1, EDGES: 2, FLOOD: 2, HALO: 1, WETFX: 1, CLOUDS: 1, MAX_LIGHTS },
+      defines: { AO_SAMPLES: 16, BLOOM: 1, EDGES: 2, FLOOD: 2, HALO: 1, WETFX: 1, CLOUDS: 1, MIRROR: 0, MIRROR_STEPS: MIRROR.steps, MIRROR_REACH: MIRROR.reach.toFixed(2), MAX_LIGHTS },
       depthTest: false,
       depthWrite: false,
     });
@@ -682,10 +730,13 @@ export class PixelRenderer {
     u.field.value.set(f[0], f[1], 1.5, 7);
     const pools = lights?.pools ?? [];
     u.poolCount.value = Math.min(MAX_LIGHTS, pools.length);
-    pools.slice(0, MAX_LIGHTS).forEach(([x, z, r], i) => u.pools.value[i].set(x, z, r, 1));
+    pools.slice(0, MAX_LIGHTS).forEach(([x, z, r], i) => u.pools.value[i].set(x, z, r * (L.reach ?? 1), 1));
+    u.floodColor.value.set(...L.floodColor);
+    u.floodBase.value.set(...(L.floodBase ?? [-1, 0, 0]));
+    u.floodNight.value.set(...L.floodNight);
     this.heads = L.flood ? (lights?.heads ?? []).slice(0, MAX_LIGHTS).map((h) => new THREE.Vector3(...h)) : [];
     u.wetness.value = L.wetness;
-    u.glintColor.value.set(...(L.flood ? FLOOD.color : [0.9, 0.93, 1]));
+    u.glintColor.value.set(...(L.flood ? L.floodColor : [0.9, 0.93, 1]));
     this.applyPost();
   }
 
@@ -720,6 +771,7 @@ export class PixelRenderer {
     const drift = (0.7 + 0.25 * Math.hypot(w.windX ?? 0, w.windZ ?? 0)) * w.time;
     u.cloudShift.value.set(drift * 0.94, drift * 0.33);
     u.groundWet.value.set(g.wetDark, g.wetSat, g.glint, g.streak);
+    u.mirror.value = (MIRROR[w.groundId] ?? 0) * (w.groundId === 'wood' ? 1 : Math.min(1, w.wet)) * (1 - Math.min(1, w.snow * 2));
     u.groundMisc.value.set(g.spots, g.sky, g.snow, Math.min(1, w.rain ?? 0));
     u.snowShade.value.set(g.snowShade[0], g.snowShade[1], g.snowShade[2]);
   }
@@ -738,9 +790,10 @@ export class PixelRenderer {
     look.vignette = q.vignette ? Math.min(look.vignette, 0.18) : 0;
     if (!this.effects) Object.assign(look, { vignette: 0, dither: 0 });
     if (!q.dither) look.dither = 0;
+    look.toe = TOE.on ? TOE.value : 0;
     // Shader-Varianten nur je Qualitätsstufe, nie je Wetter oder Spielort.
     const defs = this.postMaterial.defines;
-    const want = { AO_SAMPLES: ao, BLOOM: bloom ? 1 : 0, EDGES: q.edges === false ? 0 : q.edges === 1 ? 1 : 2, FLOOD: q.flood ?? 2, HALO: q.halo === false ? 0 : 1, WETFX: q.wetFx === false ? 0 : 1, CLOUDS: q.clouds === false ? 0 : 1 };
+    const want = { MIRROR: this.effects && q.mirror && MIRROR.on ? 1 : 0, AO_SAMPLES: ao, BLOOM: bloom ? 1 : 0, EDGES: q.edges === false ? 0 : q.edges === 1 ? 1 : 2, FLOOD: q.flood ?? 2, HALO: q.halo === false ? 0 : 1, WETFX: q.wetFx === false ? 0 : 1, CLOUDS: q.clouds === false ? 0 : 1 };
     if (Object.entries(want).some(([k, v]) => defs[k] !== v)) {
       Object.assign(defs, want);
       this.postMaterial.needsUpdate = true;
@@ -931,7 +984,7 @@ export class PixelRenderer {
   // Vorher lief die Kneipe durch den Look des Platzes im Hintergrund – abends im Flutlichtdunkel, bei Regen nass.
   renderIndoor(scene, camera, look, opts) {
     const u = this.postMaterial.uniforms;
-    const keys = ['floodAmount', 'floodField', 'wetness', 'snowCover', 'frost', 'mist', 'heatHaze', 'cloudAmount'];
+    const keys = ['floodAmount', 'floodField', 'wetness', 'snowCover', 'frost', 'mist', 'heatHaze', 'cloudAmount', 'mirror'];
     const saved = keys.map((k) => u[k]?.value);
     const { postParams, weather, heads } = this;
     this.weather = null;

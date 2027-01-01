@@ -1,7 +1,7 @@
 From 8082e34f3c3824c74c8ba5999419e083024ab1ef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 12:30:49 +0000
-Subject: [PATCH 1/4] ROADMAP 72 b: Grafik-Politur, sechs Teile je mit eigenem
+Subject: [PATCH 1/6] ROADMAP 72 b: Grafik-Politur, sechs Teile je mit eigenem
  Schalter (alle aus)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -646,7 +646,7 @@ index 0000000..2bd5937
 From 86a5f6efd10e9450524b7f43a73c971b751da5b6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 12:38:59 +0000
-Subject: [PATCH 2/4] =?UTF-8?q?ROADMAP=2072=20c:=20Kulisse=20in=20einem=20?=
+Subject: [PATCH 2/6] =?UTF-8?q?ROADMAP=2072=20c:=20Kulisse=20in=20einem=20?=
  =?UTF-8?q?Zeichenaufruf=20=E2=80=93=20einfarbige=20Teile=20tragen=20ihre?=
  =?UTF-8?q?=20Farbe=20in=20den=20Ecken?=
 MIME-Version: 1.0
@@ -805,7 +805,7 @@ index 0000000..183561e
 From 9b5dfc5785b99adc9b28b3b34fe8f79e23d33467 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 12:39:34 +0000
-Subject: [PATCH 3/4] ROADMAP 72 b/c: Stand der Grafik-Politur und Messungen
+Subject: [PATCH 3/6] ROADMAP 72 b/c: Stand der Grafik-Politur und Messungen
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
@@ -851,7 +851,7 @@ index dd4751a..7aba504 100644
 From 3f69be6f8f210ffe4dfb95a10daf0512e95daee7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 13:07:27 +0000
-Subject: [PATCH 4/4] =?UTF-8?q?Kulisse=20je=2040=20m=20Breite=20verschmelz?=
+Subject: [PATCH 4/6] =?UTF-8?q?Kulisse=20je=2040=20m=20Breite=20verschmelz?=
  =?UTF-8?q?en:=20au=C3=9Ferhalb=20des=20Bildes=20wird=20nichts=20gezeichne?=
  =?UTF-8?q?t?=
 MIME-Version: 1.0
@@ -950,6 +950,213 @@ index 183561e..de8c4ed 100644
  it('Schattenwurf, Texturen, Leuchten und bewegte Teile bleiben getrennt', () => {
    const root = new THREE.Group(), moving = cube(toon(0x112233), 30), map = new THREE.Texture();
    moving.userData.keep = true;
+-- 
+2.43.0
+
+
+From 602f3505a283da0ab98b1a6ea2cf25f4a765db1d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 14:03:56 +0000
+Subject: [PATCH 5/6] Grafik-Politur eingeschaltet (ROADMAP 72 b): Farben,
+ Abendlicht, Rasen, Hallenboden, Vordergrund, Spiegelungen
+
+Nutzer-OK 2027-01-01 nach Vorher/Nachher-Bildern. Spiegelungen nur auf PC_HIGH und PC_ULTRA.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   | 2 +-
+ src/render/PixelRenderer.js  | 2 +-
+ src/render/lighting.js       | 4 ++--
+ src/render/textures.js       | 4 ++--
+ src/render/venues/scenery.js | 2 +-
+ 5 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 917949c..864dc05 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1315,7 +1315,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Halle und Hinterhof sehen schon gut aus.
+     b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
+        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
+-       **Gebaut 2027-01-01 (Nutzer-OK „mit der Grafik anfangen“), sechs Teile, alle noch aus:** Auslöser war eine Messung: Auf Rasen war der Blauanteil in gut 60 %
++       **Sechs Teile** ✅ eingeschaltet 2027-01-01 (Nutzer-OK „Ja, alle sechs“), jeder mit eigenem Schalter: Auslöser war eine Messung: Auf Rasen war der Blauanteil in gut 60 %
+        der Bildpunkte abgeschnitten, das Grün dadurch grell, der Abend olivfarben.
+        1. `TOE` (lighting.js): Dunkle Farbanteile laufen weich aus statt abzureißen.
+        2. `LAMPS` (lighting.js): Flutlicht hell und neutral, Laternen und eine neue Hoflampe warm, die Umgebung kühl. Spielfeld nirgends unter 0,6.
+diff --git a/src/render/PixelRenderer.js b/src/render/PixelRenderer.js
+index 75aa536..c673851 100644
+--- a/src/render/PixelRenderer.js
++++ b/src/render/PixelRenderer.js
+@@ -551,7 +551,7 @@ export const EDGE = { depthStrength: 0.55, normalStrength: 0.35, min: 0.3, texel
+ // Spiegelung der Spieler auf glattem Boden (ROADMAP 72 b), nur auf Stufen mit quality.mirror (starke Rechner): Hallenparkett immer, Asphalt und
+ // Beton nur nass. Schalter on, aus = keine Spiegelung und kein Shader-Code dafür. reach m Strahl, steps Abfragen je Bodenpixel, Stärken je Untergrund
+ // (0…1). Alles Spielwerte.
+-export const MIRROR = { on: false, reach: 5, steps: 14, wood: 0.3, asphalt: 0.42, concrete: 0.32 };
++export const MIRROR = { on: true, reach: 5, steps: 14, wood: 0.3, asphalt: 0.42, concrete: 0.32 };
+ 
+ export class PixelRenderer {
+   constructor(canvas, { quality = 'PC_HIGH', targetHeight = null } = {}) {
+diff --git a/src/render/lighting.js b/src/render/lighting.js
+index 24895c3..190354f 100644
+--- a/src/render/lighting.js
++++ b/src/render/lighting.js
+@@ -108,7 +108,7 @@ export const FLOOD = { color: [1.05, 1.0, 0.92], night: [0.42, 0.46, 0.6], halo:
+ // Schalter on, aus = eine Lichtfarbe für alle (FLOOD). pool Farbe im Lichtkreis der Lampe, base Licht auf dem übrigen Spielfeld (nirgends unter 0,6:
+ // Nutzerbefund „viel zu düster“), night Umgebung, sun Farbe des Hauptlichts an Flutlichtmasten, reach Reichweite der Laternen (Faktor). Spielwerte.
+ export const LAMPS = {
+-  on: false,
++  on: true,
+   pool: { stadium: [1.04, 1.05, 1.08], street: [1.25, 1.0, 0.68], yard: [1.25, 1.02, 0.74] },
+   base: { stadium: [0.78, 0.82, 0.9], street: [0.61, 0.65, 0.8], yard: [0.61, 0.63, 0.76] },
+   night: [0.34, 0.39, 0.6],
+@@ -117,7 +117,7 @@ export const LAMPS = {
+ };
+ // Weicher Fuß der Farbkorrektur (ROADMAP 72 b): Sättigung und Kontrast drückten dunkle Farbanteile unter null – auf dem Rasen war Blau in gut 60 % aller
+ // Bildpunkte 0 (gemessen 2027-01-01), das Grün dadurch grell. Schalter on, aus = abgeschnitten; value: so groß ist der sanfte Übergang (linear, Spielwert).
+-export const TOE = { on: false, value: 0.024 };
++export const TOE = { on: true, value: 0.024 };
+ 
+ const DEG = 180 / Math.PI;
+ const rgb = (hex) => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
+diff --git a/src/render/textures.js b/src/render/textures.js
+index 7840180..3b22655 100644
+--- a/src/render/textures.js
++++ b/src/render/textures.js
+@@ -428,7 +428,7 @@ function drawPitchLines(p, pitch, worn) {
+ // Lichtseite der Halme, in dunklen die Schattenseite (sie liegen von der Kamera weg oder zu ihr hin), die Bahnen selbst sind klarer getrennt. Nur
+ // die Textur, keine Mehrkosten im Spiel. Schalter on, aus = wie vorher. share Anteil der Zellen mit Halm, tip/foot Helligkeit von Licht- und
+ // Schattenseite, band Unterschied der Bahnen, long Anteil im hohen Gras neben dem Platz. Alles Spielwerte.
+-export const TURF = { on: false, share: 0.2, tip: 1.1, foot: 0.88, band: 0.035, long: 0.5 };
++export const TURF = { on: true, share: 0.2, tip: 1.1, foot: 0.88, band: 0.035, long: 0.5 };
+ const cellHash = (i, j) => {
+   let a = Math.imul(i, 374761393) + Math.imul(j, 668265263);
+   a = Math.imul(a ^ (a >>> 13), 1274126177);
+@@ -569,7 +569,7 @@ export const boardTexture = () => pixelTexture(document.createElement('canvas'))
+ // die Spiegelung fest auf dem Boden, deshalb steckt sie in der Textur und kostet im Spiel nichts. Schalter on, aus = matter Boden ohne Fenster.
+ // y0/y1 Unter- und Oberkante der Fenster (m), every Abstand, width Breite, light Aufhellung, slope Neigung des Sehstrahls (Kamera 8 hoch, 22 zurück),
+ // back Abstand der Wand hinter der Seitenlinie (m, hall.js). Maße und Stärke: Spielwerte.
+-export const GLOSS = { on: false, y0: 4, y1: 6.4, every: 4, width: 2.7, light: 0.16, slope: 8 / 22, back: 4.35 };
++export const GLOSS = { on: true, y0: 4, y1: 6.4, every: 4, width: 2.7, light: 0.16, slope: 8 / 22, back: 4.35 };
+ function hallGloss(p, hw) {
+   const wall = -hw - GLOSS.back, z0 = wall + GLOSS.y0 / GLOSS.slope, z1 = wall + GLOSS.y1 / GLOSS.slope;
+   p.shade((X, Y, x, z) => {
+diff --git a/src/render/venues/scenery.js b/src/render/venues/scenery.js
+index 59d2783..896f06e 100644
+--- a/src/render/venues/scenery.js
++++ b/src/render/venues/scenery.js
+@@ -228,7 +228,7 @@ function wagon(b, rng, x, z, y) {
+ const WALLED = { deich: dyke };
+ 
+ // Vordergrund in Halle und Hinterhof (ROADMAP 72 b): Unten im Bild war bis zu einem Fünftel eine leere Fläche. Schalter on, aus = leer wie vorher.
+-export const FRONT = { on: false };
++export const FRONT = { on: true };
+ // Halle: eingeschobene Tribüne mit Aufgängen, davor Turnmatten und Langbänke. z0 = vorderer Rand des Hallenbodens, hw = halbe Feldbreite, w = Breite.
+ export const hallFront = (root, w, z0, hw) => scenery(root, (b) => {
+   for (let r = 0; r < 4; r++) b.box(w, 0.45, 1.5, r % 2 ? 0x8a6c46 : 0xa07e50, 0, z0 + 0.85 + r * 1.5, -0.12 - r * 0.28);
+-- 
+2.43.0
+
+
+From 9b64ff45f49da99639b9a0b9da417218655bec88 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 14:43:56 +0000
+Subject: [PATCH 6/6] =?UTF-8?q?Vordergrund=20und=20Fensterband=20verschmel?=
+ =?UTF-8?q?zen=20mit=20der=20=C3=BCbrigen=20Kulisse?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Als eigene Objekte zählte sie der Test „ohne Gegnerplatz bleibt die Kulisse, wie sie war“ (plaetze.test.js) zu den Gegnerplätzen.
+Gleiches Bild, Halle 51 → 47 Zeichenaufrufe.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                   |  2 +-
+ src/render/merge.js          |  2 +-
+ src/render/venues/hall.js    |  2 +-
+ src/render/venues/scenery.js | 12 +++++++-----
+ 4 files changed, 10 insertions(+), 8 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 864dc05..9e3ee3e 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1331,7 +1331,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        120-Hz-Handys (60 Bilder, so viele Schritte rechnet die Simulation), im Menü und Vereinsheim 30, bei offener Wechseltafel 20. Im Browser
+        gezählt (60 Hz): Spiel 60 wie bisher, Menü 60 → 30, Spielzeit unverändert. Offen: Messung von Akku und Wärme auf dem Nutzer-Gerät.
+        **Zeichenaufrufe der Kulisse** ✅ 2027-01-01 (`render/merge.js`): Alle einfarbigen Teile sind jetzt je 40 m Breite ein Objekt, die Farbe steckt in den Ecken.
+-       Gleiches Bild (Punkt für Punkt verglichen), Dreiecke unverändert. ANDROID_MEDIUM: Halle 63 → 51, Hinterhof 100 → 33, Parkplatz 109 → 45, Park 72 → 47,
++       Gleiches Bild (Punkt für Punkt verglichen), Dreiecke unverändert. ANDROID_MEDIUM: Halle 63 → 47, Hinterhof 100 → 35, Parkplatz 109 → 45, Park 72 → 47,
+        Asche 73 → 50, Rasenplatz 103 → 62, Sportplatz 102 → 65, Großfeld 109 → 73, mit Tribüne 114 → 73, Stadion 92 → 72, große Arena 113 → 71, volles
+        Vereinsgelände 121 → 73. Die Grenzen in `modes.mjs` `BUDGET` sind noch die alten.
+        **Kurzzeitdaten (REN-01) nachgemessen:** 430 KB je Bild auf dem Großfeld, das Aufräumen kostet 0,3 % der Bildzeit (mit nur 1 MB Zwischenspeicher 2,3 %).
+diff --git a/src/render/merge.js b/src/render/merge.js
+index a8ee327..9b2ad1a 100644
+--- a/src/render/merge.js
++++ b/src/render/merge.js
+@@ -8,7 +8,7 @@ import { vertexToon } from './materials.js';
+ // eine Handvoll Draw Calls. Jeder Mesh kostet in beiden Szenen-Durchgängen
+ // (Schatten und Farbe), das spart also doppelt.
+ // Einfarbige Teile kommen in denselben Mesh, ihre Farbe steckt dann in den Ecken (vertexToon): gleiches Bild, deutlich weniger Draw Calls
+-// (gemessen 2027-01-01, ANDROID_MEDIUM: Halle 63 → 51, Großfeld 109 → 73, Parkplatz 109 → 45, Dreiecke unverändert).
++// (gemessen 2027-01-01, ANDROID_MEDIUM: Halle 63 → 47, Großfeld 109 → 73, Parkplatz 109 → 45, Dreiecke unverändert).
+ const plain = (m) => m.isMeshToonMaterial && !m.map && !m.transparent && !m.emissiveMap && m.emissive.getHex() === 0 && m.side === THREE.FrontSide && m.gradientMap === vertexToon().gradientMap;
+ // Je 40 m Breite ein Mesh: Was außerhalb des Bildes liegt, wird nicht gezeichnet (sonst kostete die große Arena mehr Dreiecke als vorher).
+ const SPAN = 40;
+diff --git a/src/render/venues/hall.js b/src/render/venues/hall.js
+index c2a51f0..a1815e5 100644
+--- a/src/render/venues/hall.js
++++ b/src/render/venues/hall.js
+@@ -125,7 +125,7 @@ export function buildHall(root, pitch, rng, scene) {
+   // Fensterband oben in der Rückwand; sein Glanz liegt in der Bodentextur (GLOSS).
+   if (GLOSS.on) scenery(root, (b) => {
+     for (let x = -22; x <= 22; x += GLOSS.every) for (const s of [-1, 1]) b.box(GLOSS.width / 2 - 0.06, GLOSS.y1 - GLOSS.y0, 0.05, 0xdcecf5, x + s * (GLOSS.width / 4 + 0.03), -hw - GLOSS.back + 0.03, GLOSS.y0);
+-  });
++  }, false);
+   if (FRONT.on) hallFront(root, W, D / 2, hw);
+   // Deckenlichter
+   for (let x = -18; x <= 18; x += 6) {
+diff --git a/src/render/venues/scenery.js b/src/render/venues/scenery.js
+index 896f06e..883e648 100644
+--- a/src/render/venues/scenery.js
++++ b/src/render/venues/scenery.js
+@@ -235,7 +235,7 @@ export const hallFront = (root, w, z0, hw) => scenery(root, (b) => {
+   for (const x of [-18, -6, 6, 18]) b.box(1.1, 0.05, 6, 0x6b6b6b, x, z0 + 3.1, 0.34);
+   for (const x of [-15.5, 12.5]) b.box(3, 0.24, 1.6, 0x2f5f9f, x, hw + 4.6), b.box(3, 0.24, 1.6, 0x3a6fb5, x + 0.15, hw + 4.7, 0.24);
+   for (const x of [-9, 2, 9]) for (const dx of [-1.5, 0, 1.5]) dx ? b.box(0.12, 0.3, 0.3, 0x8a6a40, x + dx, hw + 5) : b.box(3.6, 0.08, 0.3, 0xc09060, x, hw + 5, 0.3);
+-});
++}, false);
+ // Hinterhof: Bordstein, Fahrbahn mit Mittelstreifen, geparkte Autos längs am Rand, Pflanzkübel auf dem Gehweg. Farben und Maße wie makeCar (props.js).
+ export const yardFront = (root, z0) => scenery(root, (b) => {
+   b.box(60, 0.12, 0.3, 0x9a978e, 0, z0 + 0.15, -0.04);
+@@ -249,7 +249,7 @@ export const yardFront = (root, z0) => scenery(root, (b) => {
+     for (const sx of [-1.35, 1.35]) b.box(0.62, 0.5, 1.86, 0x1b1b1b, x + sx, z, 0.02);
+   }
+   for (const x of [-4.6, 7.2]) b.box(0.9, 0.45, 0.9, 0x8a7a66, x, z0 - 0.7), b.ball(0.6, 0x4e7a3a, x, z0 - 0.7, 0.75);
+-});
++}, false);
+ 
+ // Rasen- und Ascheplätze: beide Stirnseiten hinter dem Ballfangzaun und die Gegengerade. backZ = Mitte der hinteren Reihe.
+ // backZ null: hinten steht eine Tribüne davor. out: so viele m weiter außen, hinter den Kurven des Ausbaus (stands.js).
+@@ -338,10 +338,12 @@ export function parkEnds(root, rng, scene) {
+   }
+ }
+ 
+-// Freie Zusammenstellung für Höfe und Parkplätze: fill(b) setzt die Teile.
+-export function scenery(root, fill) {
++// Freie Zusammenstellung für Höfe und Parkplätze: fill(b) setzt die Teile. keep false: darf mit der übrigen Kulisse verschmelzen (merge.js).
++export function scenery(root, fill, keep = true) {
+   const b = builder();
+   fill(b);
+-  root.add(b.done());
++  const m = b.done();
++  m.userData.keep = keep;
++  root.add(m);
+ }
+ export { flats };
 -- 
 2.43.0
 
