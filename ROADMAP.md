@@ -1341,6 +1341,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Schiedsrichter, Verträgen, Sperren, Verletzungen und Fitness, dazu statt ★ ✓ ✗ ✕ ⇄ ✚ ⚠ ➜ und der Bildzeichen (Anstecknadel, Glühbirne, Ball). `sign()`
        liefert ausgeschaltet das alte Zeichen; Sterne und Haken haben Text für Vorleseprogramme. Geprüft: Handy hoch und quer, kleines Handy,
        Desktop, ohne Überbreite. [game-icons.net](https://game-icons.net/) nicht übernommen (anderer Stil, Namensnennung nötig).
+    e. **Zwei Versuche nach dem Blick in [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing)** (Nutzer-OK 2027-01-01, „zunächst ausgeschaltet“). Die Bibliothek
+       selbst nicht übernommen: Ihren größten Vorteil, viele Effekte in einem Durchgang, haben wir schon, und ihre Effekte sind auf glatte Bilder ausgelegt.
+       1. `SOFT` (render/softbackdrop.js): In Tor-Wiederholungen und besten Szenen wird die Kulisse mit dem Abstand zum Spielfeld weicher (ab 2,2 m, voll ab 7 m, Spielwerte).
+          Platz, Figuren, Ball und Tornetz bleiben scharf (auf dem Platz höchstens 1 von 255 Abweichung). Kostet rund ein Fünftel Bildzeit, nur während der Wiederholung;
+          nicht auf PC_LOW und ANDROID_LOW.
+       2. `CORNERS` (PixelRenderer.js): Eckenschatten mit der Hälfte der zusätzlichen Tiefenabfragen, Bild Punkt für Punkt gleich, 3 bis 7 % weniger Bildzeit. Die geplante halbe
+          Auflösung spart nicht mehr (6 %), ändert aber das Bild und braucht ein weiteres Ziel, deshalb verworfen.
+       3. Ohne Schalter: Die Leinwand hat keinen eigenen Tiefenspeicher mehr (rechnerisch rund 10 MB bei 1080 × 2400), sie wurde nie benutzt.
     Reihenfolge: a zuerst, dann nach Wirkung je Aufwand. Gehört zusammen mit Punkt 70 (Bewegungen) und 73 (Plätze).
 77. **Kollisionen und Clipping** (M, Nutzerwunsch 2026-12-27) ✅ **2026-12-27**: alle Plätze, Ausbaustufen und Vorfälle vermessen
     (34 Läufe), Knochenpunkte jeder Figur gegen Boden, Bauten, Ball und andere Figuren. Behoben: Füße, Knie und Hände steckten bei

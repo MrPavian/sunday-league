@@ -603,6 +603,7 @@ function replayCamera(side) {
     hud.hideToast(); // der Torruf war schon zu sehen
   } else rig.setAngle();
   document.body.classList.toggle('replaying', !!side);
+  pixel.softBackdrop = !!side;
 }
 function followReplay(ball, dt) {
   const dx = goalSide * pitch.halfLength - ball.x;
