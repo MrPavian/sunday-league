@@ -1315,7 +1315,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Halle und Hinterhof sehen schon gut aus.
     b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
-       **Gebaut 2027-01-01 (Nutzer-OK „mit der Grafik anfangen“), sechs Teile, alle noch aus:** Auslöser war eine Messung: Auf Rasen war der Blauanteil in gut 60 %
+       **Sechs Teile** ✅ eingeschaltet 2027-01-01 (Nutzer-OK „Ja, alle sechs“), jeder mit eigenem Schalter: Auslöser war eine Messung: Auf Rasen war der Blauanteil in gut 60 %
        der Bildpunkte abgeschnitten, das Grün dadurch grell, der Abend olivfarben.
        1. `TOE` (lighting.js): Dunkle Farbanteile laufen weich aus statt abzureißen.
        2. `LAMPS` (lighting.js): Flutlicht hell und neutral, Laternen und eine neue Hoflampe warm, die Umgebung kühl. Spielfeld nirgends unter 0,6.

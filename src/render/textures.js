@@ -428,7 +428,7 @@ function drawPitchLines(p, pitch, worn) {
 // Lichtseite der Halme, in dunklen die Schattenseite (sie liegen von der Kamera weg oder zu ihr hin), die Bahnen selbst sind klarer getrennt. Nur
 // die Textur, keine Mehrkosten im Spiel. Schalter on, aus = wie vorher. share Anteil der Zellen mit Halm, tip/foot Helligkeit von Licht- und
 // Schattenseite, band Unterschied der Bahnen, long Anteil im hohen Gras neben dem Platz. Alles Spielwerte.
-export const TURF = { on: false, share: 0.2, tip: 1.1, foot: 0.88, band: 0.035, long: 0.5 };
+export const TURF = { on: true, share: 0.2, tip: 1.1, foot: 0.88, band: 0.035, long: 0.5 };
 const cellHash = (i, j) => {
   let a = Math.imul(i, 374761393) + Math.imul(j, 668265263);
   a = Math.imul(a ^ (a >>> 13), 1274126177);
@@ -569,7 +569,7 @@ export const boardTexture = () => pixelTexture(document.createElement('canvas'))
 // die Spiegelung fest auf dem Boden, deshalb steckt sie in der Textur und kostet im Spiel nichts. Schalter on, aus = matter Boden ohne Fenster.
 // y0/y1 Unter- und Oberkante der Fenster (m), every Abstand, width Breite, light Aufhellung, slope Neigung des Sehstrahls (Kamera 8 hoch, 22 zurück),
 // back Abstand der Wand hinter der Seitenlinie (m, hall.js). Maße und Stärke: Spielwerte.
-export const GLOSS = { on: false, y0: 4, y1: 6.4, every: 4, width: 2.7, light: 0.16, slope: 8 / 22, back: 4.35 };
+export const GLOSS = { on: true, y0: 4, y1: 6.4, every: 4, width: 2.7, light: 0.16, slope: 8 / 22, back: 4.35 };
 function hallGloss(p, hw) {
   const wall = -hw - GLOSS.back, z0 = wall + GLOSS.y0 / GLOSS.slope, z1 = wall + GLOSS.y1 / GLOSS.slope;
   p.shade((X, Y, x, z) => {

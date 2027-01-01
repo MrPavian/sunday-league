@@ -228,7 +228,7 @@ function wagon(b, rng, x, z, y) {
 const WALLED = { deich: dyke };
 
 // Vordergrund in Halle und Hinterhof (ROADMAP 72 b): Unten im Bild war bis zu einem Fünftel eine leere Fläche. Schalter on, aus = leer wie vorher.
-export const FRONT = { on: false };
+export const FRONT = { on: true };
 // Halle: eingeschobene Tribüne mit Aufgängen, davor Turnmatten und Langbänke. z0 = vorderer Rand des Hallenbodens, hw = halbe Feldbreite, w = Breite.
 export const hallFront = (root, w, z0, hw) => scenery(root, (b) => {
   for (let r = 0; r < 4; r++) b.box(w, 0.45, 1.5, r % 2 ? 0x8a6c46 : 0xa07e50, 0, z0 + 0.85 + r * 1.5, -0.12 - r * 0.28);

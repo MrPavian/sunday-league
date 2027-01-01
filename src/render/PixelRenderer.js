@@ -551,7 +551,7 @@ export const EDGE = { depthStrength: 0.55, normalStrength: 0.35, min: 0.3, texel
 // Spiegelung der Spieler auf glattem Boden (ROADMAP 72 b), nur auf Stufen mit quality.mirror (starke Rechner): Hallenparkett immer, Asphalt und
 // Beton nur nass. Schalter on, aus = keine Spiegelung und kein Shader-Code dafür. reach m Strahl, steps Abfragen je Bodenpixel, Stärken je Untergrund
 // (0…1). Alles Spielwerte.
-export const MIRROR = { on: false, reach: 5, steps: 14, wood: 0.3, asphalt: 0.42, concrete: 0.32 };
+export const MIRROR = { on: true, reach: 5, steps: 14, wood: 0.3, asphalt: 0.42, concrete: 0.32 };
 
 export class PixelRenderer {
   constructor(canvas, { quality = 'PC_HIGH', targetHeight = null } = {}) {
