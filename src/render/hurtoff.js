@@ -4,7 +4,7 @@
 import { MATCH_INJURIES } from '../sim/knocks.js';
 import { WALK_STAND, walkOffStart } from './reactions.js';
 
-export const CARRY = { on: false, speed: 3, load: 1.6, wait: 24, lift: 0.52, grip: 1.12 }; // m/s, s, s, m (Höhe der Trage), m (Träger vor und hinter der Mitte)
+export const CARRY = { on: true, speed: 3, load: 1.6, wait: 24, lift: 0.52, grip: 1.12 }; // m/s, s, s, m (Höhe der Trage), m (Träger vor und hinter der Mitte)
 export const LIMP_SPEED = 1.2; // m/s
 
 // Humpeln: wie der Weg der Ausgeschlossenen (walkOffStep), langsamer und ohne Zeitgrenze; getUp: 1 liegt noch … 0 steht.

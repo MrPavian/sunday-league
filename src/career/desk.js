@@ -25,7 +25,7 @@ export const DESK = {
   talk: true, // c
   assembly: true, // d
   stand: true, // e
-  sponsor: false, // ein Sponsor als Gast auf der Tribüne (stand.js), braucht stand
+  sponsor: true, // ein Sponsor als Gast auf der Tribüne (stand.js), braucht stand
   council: true, // feste Runden (councils.js, ROADMAP 86 a, b)
   safety: true, // Sicherheitsrunde vor großen Heimspielen (86 c), braucht council
   plan: true, // Zukunftsplan über drei oder fünf Jahre (futureplan.js, 86 d)

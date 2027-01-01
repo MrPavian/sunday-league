@@ -1484,7 +1484,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Sanitäter laufen zu dem, der nicht weiterspielen kann. Kein zusätzlicher Draw Call; auf Handys weniger Leute, und sie ersetzen dort
     ebenso viele Zuschauer: Großfeld 53,9 statt 53,4 Tsd. Dreiecke (Grenze 55). Wer in der Menge geht, bewegt jetzt die Beine.
     **Verletzte vom Platz bringen (2027-01-01):** Bisher sprang ein liegender Verletzter beim Wechsel an die Mittellinie und klatschte ab. Jetzt steht er auf und humpelt von seiner Stelle zur
-    Linie (Fehler behoben, ohne Schalter). Trage: ausgeschaltet, wartet auf den Nutzerentscheid (`src/render/hurtoff.js` `CARRY`, `tests/hurtoff.test.js`). Bei schweren Verletzungen (Muskelfaserriss,
+    Linie (Fehler behoben, ohne Schalter). Trage: eingeschaltet (Nutzer-OK 2027-01-01) (`src/render/hurtoff.js` `CARRY`, `tests/hurtoff.test.js`). Bei schweren Verletzungen (Muskelfaserriss,
     Knie, Achillessehne) tragen ihn zwei Sanitäter vom Platz, ab Oberliga. Nur Darstellung: Das Spiel läuft nach der Unterbrechung weiter, auch wenn sie noch unterwegs sind. Tempi sind Spielwerte.
     Nicht gebaut: Interview nach dem Spiel (nach knapp fünf Sekunden liegt das Kreisblatt über dem Bild, die Kamera steht beim Ball); Eingreifen bei Platzsturm und Pyrotechnik
     (beides gibt es nur als Text, nicht in 3D).
@@ -1566,7 +1566,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     - Gemessen (9 Karrieren × 2 Jahre, Liga 1, 3 und 5, gewürfelte Ergebnisse, gegen „aus“): alles liegen lassen kostet Stimmung
       (0,25 → 0,05), Trainerlaune (−18) und Jugendentwicklung (−12 %). Großzügig: −20 bis −44 Trainer-Wochenlöhne im Jahr, Jugend +20 %,
       Mannschaft +10 %. Sparsam: +10 bis +27 Wochenlöhne, Stimmung −0,3, Mannschaft −8 %. Alle Beträge und Wirkungen sind Spielwerte.
-    - **Sponsor als Gast auf der Tribüne (2027-01-01), ausgeschaltet, wartet auf den Nutzerentscheid** (`stand.js`, Schalter `DESK.sponsor`): Neben dem Präsidenten kann auch ein Firmenchef sitzen –
+    - **Sponsor als Gast auf der Tribüne (2027-01-01), eingeschaltet (Nutzer-OK 2027-01-01)** (`stand.js`, Schalter `DESK.sponsor`): Neben dem Präsidenten kann auch ein Firmenchef sitzen –
       wer diese Woche in der Kasse eingeladen wurde, sonst der unzufriedenste. Gelingt der Nachmittag, steigt die Beziehung um 4, sonst sinkt sie um 1 (halb so viel wie bei einer Einladung, Spielwerte).
     - **Echte Preise** (Nutzerwunsch 2026-12-30: „ein Aufsitzmäher kostet mehr als 30 Euro“): Vorher hingen alle Beträge am Trainerlohn der
       Liga (Mäher in Liga 1 für 30 €, Kuchen für die Nachbarin in der 1. Liga 13.000 €). Jetzt steht jeder Betrag mit Quelle, Herleitung oder
