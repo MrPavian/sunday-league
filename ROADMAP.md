@@ -1330,9 +1330,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Bildtakt ✅ gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `PACE` in `render/pace.js`: im Spiel höchstens jedes zweite Bild auf
        120-Hz-Handys (60 Bilder, so viele Schritte rechnet die Simulation), im Menü und Vereinsheim 30, bei offener Wechseltafel 20. Im Browser
        gezählt (60 Hz): Spiel 60 wie bisher, Menü 60 → 30, Spielzeit unverändert. Offen: Messung von Akku und Wärme auf dem Nutzer-Gerät.
-       **Zeichenaufrufe der Kulisse** ✅ 2027-01-01 (`render/merge.js`): Alle einfarbigen Teile sind jetzt ein Objekt, die Farbe steckt in den Ecken. Gleiches Bild
-       (Punkt für Punkt verglichen), ANDROID_MEDIUM: Halle 60 → 42, Hinterhof 100 → 33, Parkplatz 109 → 39, Park 72 → 38, Asche 73 → 45, Rasenplatz 102 → 58,
-       Sportplatz 107 → 61, Großfeld 113 → 70, mit Tribüne 115 → 71, Stadion 100 → 72.
+       **Zeichenaufrufe der Kulisse** ✅ 2027-01-01 (`render/merge.js`): Alle einfarbigen Teile sind jetzt je 40 m Breite ein Objekt, die Farbe steckt in den Ecken.
+       Gleiches Bild (Punkt für Punkt verglichen), Dreiecke unverändert. ANDROID_MEDIUM: Halle 63 → 51, Hinterhof 100 → 33, Parkplatz 109 → 45, Park 72 → 47,
+       Asche 73 → 50, Rasenplatz 103 → 62, Sportplatz 102 → 65, Großfeld 109 → 73, mit Tribüne 114 → 73, Stadion 92 → 72, große Arena 113 → 71, volles
+       Vereinsgelände 121 → 73. Die Grenzen in `modes.mjs` `BUDGET` sind noch die alten.
        **Kurzzeitdaten (REN-01) nachgemessen:** 430 KB je Bild auf dem Großfeld, das Aufräumen kostet 0,3 % der Bildzeit (mit nur 1 MB Zwischenspeicher 2,3 %).
        Simulation höchstens 0,9 ms, Darstellung 1,4 ms je Bild auf dem Rechner hier, keine Ausreißer. Ein Umbau lohnt sich nicht.
     d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). ✅ Gebaut 2026-12-30,

@@ -7,9 +7,16 @@ import { vertexToon } from './materials.js';
 // Hunderten Einzelboxen – Autos, Zaunpfosten, Bäume, Zuschauer – werden so
 // eine Handvoll Draw Calls. Jeder Mesh kostet in beiden Szenen-Durchgängen
 // (Schatten und Farbe), das spart also doppelt.
-// Einfarbige Teile kommen alle in denselben Mesh, ihre Farbe steckt dann in den Ecken (vertexToon): gleiches Bild, je Spielort 18 bis 70 Draw Calls weniger
-// (gemessen 2027-01-01, ANDROID_MEDIUM: Halle 60 → 42, Großfeld 113 → 70, Parkplatz 109 → 39).
+// Einfarbige Teile kommen in denselben Mesh, ihre Farbe steckt dann in den Ecken (vertexToon): gleiches Bild, deutlich weniger Draw Calls
+// (gemessen 2027-01-01, ANDROID_MEDIUM: Halle 63 → 51, Großfeld 109 → 73, Parkplatz 109 → 45, Dreiecke unverändert).
 const plain = (m) => m.isMeshToonMaterial && !m.map && !m.transparent && !m.emissiveMap && m.emissive.getHex() === 0 && m.side === THREE.FrontSide && m.gradientMap === vertexToon().gradientMap;
+// Je 40 m Breite ein Mesh: Was außerhalb des Bildes liegt, wird nicht gezeichnet (sonst kostete die große Arena mehr Dreiecke als vorher).
+const SPAN = 40;
+const at = new THREE.Vector3();
+const part = ({ geometry: g, matrixWorld }) => {
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  return Math.round(at.copy(g.boundingSphere.center).applyMatrix4(matrixWorld).x / SPAN);
+};
 const painted = (g, color) => {
   if (g.attributes.color) return g;
   const arr = new Float32Array(g.attributes.position.count * 3);
@@ -22,7 +29,7 @@ export function mergeStatic(root) {
   const groups = new Map();
   root.traverse((o) => {
     if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.visible || Array.isArray(o.material) || o.userData.keep) return;
-    const key = `${plain(o.material) ? vertexToon().uuid : o.material.uuid}|${o.castShadow}|${o.receiveShadow}`;
+    const key = `${plain(o.material) ? `${vertexToon().uuid}|${part(o)}` : o.material.uuid}|${o.castShadow}|${o.receiveShadow}`;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(o);
   });
