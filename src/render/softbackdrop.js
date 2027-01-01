@@ -6,7 +6,7 @@ import * as THREE from 'three';
 // eine Wiederholung läuft. from/to – ab und bis zu diesem Abstand vom Spielfeldrand nimmt die Unschärfe zu (m). from liegt
 // hinter dem Tornetz: Es ist durchscheinend, gemessen wird der Boden dahinter, an der Oberkante bis 4,1 m hinter der Linie.
 // radius – größter Umkreis, Anteil der Bildhöhe. Spielwerte.
-export const SOFT = { on: false, from: 4.1, to: 7, radius: 0.01 };
+export const SOFT = { on: true, from: 4.1, to: 7, radius: 0.01 };
 
 const fragment = /* glsl */ `
   uniform sampler2D tSrc; // Alpha: 0 = scharf (Spielfeld, Figuren, Ball) … 1 = weit dahinter

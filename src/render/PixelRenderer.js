@@ -576,7 +576,7 @@ export const EDGE = { depthStrength: 0.55, normalStrength: 0.35, min: 0.3, texel
 export const MIRROR = { on: true, reach: 5, steps: 14, wood: 0.3, asphalt: 0.42, concrete: 0.32 };
 
 // Eckenschatten sparsamer (ROADMAP 72 e): dasselbe Bild mit der Hälfte der zusätzlichen Tiefenabfragen. Schalter on, aus = alte Schleife.
-export const CORNERS = { on: false };
+export const CORNERS = { on: true };
 
 export class PixelRenderer {
   constructor(canvas, { quality = 'PC_HIGH', targetHeight = null } = {}) {
