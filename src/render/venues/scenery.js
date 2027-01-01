@@ -235,7 +235,7 @@ export const hallFront = (root, w, z0, hw) => scenery(root, (b) => {
   for (const x of [-18, -6, 6, 18]) b.box(1.1, 0.05, 6, 0x6b6b6b, x, z0 + 3.1, 0.34);
   for (const x of [-15.5, 12.5]) b.box(3, 0.24, 1.6, 0x2f5f9f, x, hw + 4.6), b.box(3, 0.24, 1.6, 0x3a6fb5, x + 0.15, hw + 4.7, 0.24);
   for (const x of [-9, 2, 9]) for (const dx of [-1.5, 0, 1.5]) dx ? b.box(0.12, 0.3, 0.3, 0x8a6a40, x + dx, hw + 5) : b.box(3.6, 0.08, 0.3, 0xc09060, x, hw + 5, 0.3);
-}, false); // ohne Schattenwurf: unter dem Hallenlicht sähe man ihn kaum, spart zwei Zeichenaufrufe
+});
 // Hinterhof: Bordstein, Fahrbahn mit Mittelstreifen, geparkte Autos längs am Rand, Pflanzkübel auf dem Gehweg. Farben und Maße wie makeCar (props.js).
 export const yardFront = (root, z0) => scenery(root, (b) => {
   b.box(60, 0.12, 0.3, 0x9a978e, 0, z0 + 0.15, -0.04);
@@ -339,11 +339,9 @@ export function parkEnds(root, rng, scene) {
 }
 
 // Freie Zusammenstellung für Höfe und Parkplätze: fill(b) setzt die Teile.
-export function scenery(root, fill, shadow = true) {
+export function scenery(root, fill) {
   const b = builder();
   fill(b);
-  const mesh = b.done();
-  mesh.castShadow = shadow;
-  root.add(mesh);
+  root.add(b.done());
 }
 export { flats };

@@ -125,7 +125,7 @@ export function buildHall(root, pitch, rng, scene) {
   // Fensterband oben in der Rückwand; sein Glanz liegt in der Bodentextur (GLOSS).
   if (GLOSS.on) scenery(root, (b) => {
     for (let x = -22; x <= 22; x += GLOSS.every) for (const s of [-1, 1]) b.box(GLOSS.width / 2 - 0.06, GLOSS.y1 - GLOSS.y0, 0.05, 0xdcecf5, x + s * (GLOSS.width / 4 + 0.03), -hw - GLOSS.back + 0.03, GLOSS.y0);
-  }, false);
+  });
   if (FRONT.on) hallFront(root, W, D / 2, hw);
   // Deckenlichter
   for (let x = -18; x <= 18; x += 6) {
