@@ -1,0 +1,50 @@
+From 5fd54c2fca71525b47f4cdb1db4cf91274f8c6a0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 01:24:25 +0000
+Subject: [PATCH 158/158] =?UTF-8?q?Bericht:=20=E2=80=9E=C3=9Cber=20au?=
+ =?UTF-8?q?=C3=9Fen=E2=80=9C=20auf=20dem=20Sportplatz=20nachgemessen,=20bl?=
+ =?UTF-8?q?eibt=20unver=C3=A4ndert?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                      | 2 +-
+ docs/TAKTIK-KERN-33-JE-PLATZ.md | 6 ++++--
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 8a78706..8abde9b 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -1618,7 +1618,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        **Trainerbefehle je Platz gemessen 2026-12-31** (ebenda, Abschnitt 6): eigene Wirkungstabelle je Platzgröße im Taktik-Blatt (vorher überall die
+        Werte vom Großfeld). „Stürmer lässt sich fallen“ kostete überall 0,2–0,7 Tore; neue Fassung eingeschaltet 2027-01-01
+        (Nutzer-OK, `FALSE_NINE`): Großfeld −0,30 → −0,01, Sportplatz −0,64 → −0,20, auf kleineren Plätzen gibt es den Befehl nicht mehr.
+-       Offen: „Über außen“ kostet auf dem Sportplatz rund 0,3 Tore je Spiel, Ursache suchen.
++       „Über außen“ auf dem Sportplatz nachgemessen (760 Spiele): −0,17 ± 0,07, im Ziel; weniger Breite half nicht, bleibt unverändert.
+     b. **Recherche** Futsal, Kleinfeld (5er/7er), Bolzplatz: echte Systeme, Rollen und Abläufe je Format mit Quellen.
+        ✅ Futsal 2026-12-31 (ebenda, Abschnitt 2); für Bolzplatz und Hinterhof gibt es keine Zahlen.
+     c. **Auswahl je Platz:** Spielweisen, die dort nichts bewirken, werden nicht angeboten (Kandidaten: Flügelspiel im Hinterhof, Kette und
+diff --git a/docs/TAKTIK-KERN-33-JE-PLATZ.md b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+index 8b03878..7d741a6 100644
+--- a/docs/TAKTIK-KERN-33-JE-PLATZ.md
++++ b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+@@ -117,8 +117,10 @@ Gesicherte Unterschiede in der Tordifferenz je Spiel (Fehler ± 0,08–0,14):
+ | Rasenplatz | Mittleres Pressing, Durch die Mitte, Kompakter je +0,29, Tempo raus +0,27 | – |
+ | Sportplatz | Tief stehen +0,33 | Über außen −0,48, Zentrum zumachen −0,24 |
+ 
+-„Über außen“ auf dem Sportplatz, nur mit Startwerten nach der Entdeckung: −0,28 ± 0,13 (200 Spiele), dazu 2,3 Schüsse weniger. Bleibt vorerst so, die
+-Tafel zeigt es an.
++„Über außen“ auf dem Sportplatz, nachgemessen mit 760 Spielen nach der Entdeckung: Tordifferenz −0,17 ± 0,07 (die −0,48 oben waren zum Teil Zufall),
++1,6 Schüsse und 0,2 Tore weniger. Die drei Bestandteile einzeln und in allen Kombinationen (je 160 Spiele): Breite −0,15 ± 0,11, Flanken +0,02 ± 0,10,
++Anspielstationen außen −0,11 ± 0,11, keiner ist gesichert allein schuld. Ohne die zusätzliche Breite (je 560 Spiele): Gewinn 0,00 ± 0,11, verworfen. Der Befehl
++liegt damit im Ziel von höchstens etwa ±0,2 und bleibt, wie er ist; die Tafel zeigt „Tore ↓, Schüsse ↓“.
+ 
+ **„Stürmer lässt sich fallen“** kostete auf jedem Platz Tore. Ursache (Standorte gemessen): Alle Spitzen kamen bis kurz vor das Tor entgegen, in die
+ Lücke lief niemand (Großfeld: 22 statt 15 m bis zur letzten Linie, 2,0 statt 3,1 Schüsse der Spitzen). Beschreibungen der falschen Neun nennen genau
+-- 
+2.43.0
+

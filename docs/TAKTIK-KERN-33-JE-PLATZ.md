@@ -98,3 +98,43 @@ Je Fassung 200 Spiele, eine Mannschaft spielt das ganze Spiel mit der Vorgabe. U
 - **Über die Bande:** Verworfen ist die Fassung, die auch bei nur engem Weg über die Mauer spielte (Hinterhof −0,33, Halle −0,23).
 - **Torwart spielt mit:** Er steht 5 bis 12 % der Spielzeit vorn.
 - KI-Trainer benutzen die vier Vorgaben nicht.
+
+## 6. Wirkung jedes Trainerbefehls je Platz und die falsche Neun (75 a, 2026-12-31)
+
+KI gegen KI, eine Mannschaft spielt den Befehl das ganze Spiel, beide Seiten getauscht. Je Befehl 200 Spiele auf Rasen- und Sportplatz, 3 × 140 auf
+Hinterhof, Halle und Ascheplatz zusammen, dagegen je Platz 400 Spiele ohne Befehl. (Mit nur 60 Vergleichsspielen sah es aus, als senkte fast jeder
+Befehl die Schüsse des Gegners; das war Zufall in der gemeinsamen Vergleichsreihe.)
+
+**Anzeige:** Das Taktik-Blatt zeigte auf jedem Platz die Werte vom Großfeld. Auf kleinen Plätzen stimmten sie oft nicht („Tempo raus“: angezeigt mehr
+Schüsse, gemessen 2,3 weniger). Jetzt hat jede Platzgröße ihre eigene Tabelle (`commands.js ORDER_EFFECT_BY`), nach derselben Regel wie bisher: nur
+gesicherte (±1,96 Fehler) und spürbare Unterschiede. Bei rund 400 Vergleichen können einzelne der schwächsten Pfeile trotzdem Zufall sein.
+
+Gesicherte Unterschiede in der Tordifferenz je Spiel (Fehler ± 0,08–0,14):
+
+| Platz | besser | schlechter |
+|---|---|---|
+| bis 5 gegen 5 | – | Zentrum zumachen −0,18, Ball halten −0,17 |
+| Rasenplatz | Mittleres Pressing, Durch die Mitte, Kompakter je +0,29, Tempo raus +0,27 | – |
+| Sportplatz | Tief stehen +0,33 | Über außen −0,48, Zentrum zumachen −0,24 |
+
+„Über außen“ auf dem Sportplatz, nur mit Startwerten nach der Entdeckung: −0,28 ± 0,13 (200 Spiele), dazu 2,3 Schüsse weniger. Bleibt vorerst so, die
+Tafel zeigt es an.
+
+**„Stürmer lässt sich fallen“** kostete auf jedem Platz Tore. Ursache (Standorte gemessen): Alle Spitzen kamen bis kurz vor das Tor entgegen, in die
+Lücke lief niemand (Großfeld: 22 statt 15 m bis zur letzten Linie, 2,0 statt 3,1 Schüsse der Spitzen). Beschreibungen der falschen Neun nennen genau
+diese Läufe der anderen: [Coaches' Voice](https://learning.coachesvoice.com/?p=46448), [FourFourTwo](https://www.fourfourtwo.com/us/features/false-nine-football-tactics-explained).
+
+Neue Fassung (`src/sim/falsenine.js`, Schalter `FALSE_NINE`, eingeschaltet 2027-01-01 mit Nutzer-OK): Nur die zentralste Spitze kommt entgegen, die andere stößt an die letzte Linie; gibt es
+keine zweite, der nächste Mittelfeldspieler. Tordifferenz je Spiel, zwei unabhängige Startwert-Reihen zusammen (je 240 Spiele):
+
+| Platz | vorher | neu | Gewinn |
+|---|---|---|---|
+| Großfeld | −0,30 ± 0,09 | −0,01 ± 0,08 | +0,30 ± 0,12 |
+| Sportplatz | −0,64 ± 0,11 | −0,20 ± 0,11 | +0,44 ± 0,14 |
+
+- **Andere Grundordnungen** (je 120 Spiele gegen dieselbe Ordnung ohne Befehl): 4-3-3 −0,05 → −0,10, 4-2-3-1 +0,02 → +0,03, 3-4-1 −0,07 → −0,03,
+  Fehler ± 0,14–0,25: dort schadete der Befehl nicht messbar und tut es weiterhin nicht.
+- **Kleine Plätze:** Mit einer Spitze hilft keine von drei Fassungen (Halle −0,28, Asche −0,33, Rasenplatz −0,18), auch das 2-2-2 mit zwei Spitzen bleibt im
+  Minus (−0,83 → −0,42 ± 0,27). Darum gibt es den Befehl mit dem Schalter erst ab 9 gegen 9 (`minFormat`), und der Co-Trainer schlägt nur noch vor, was es
+  auf dem Platz gibt.
+- **Verworfen:** nur einer kommt, niemand stößt nach (Sportplatz −0,42); im Angriffsdrittel selbst wieder nach vorn (Sportplatz −0,29, Asche −0,58).

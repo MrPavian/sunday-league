@@ -3,10 +3,6 @@
 import { cap1 } from '../skill.js';
 import { clamp } from '../../core/math.js';
 
-// „Stürmer lässt sich fallen": wie weit die Spitze entgegenkommt (0 … 1). Gleitend statt einer harten
-// Schwelle – die Umsetzung sinkt mit der Kraft (fwdDrop 0,51 → 0,48 nach wenigen Minuten). Kombinieren
-// (fwdDrop ≈ 0,2) bleibt bei ≈ 0, der Befehl (≈ 0,5) bei 1.
-export const dropK = (st) => clamp((st.fwdDrop - 0.2) / 0.25, 0, 1);
 // Ab hier gilt man als „außen" (Anteil der halben Breite); die Zählung der Angriffsseiten
 // (matchlog.js, laneOf) nimmt 0,33.
 export const WIDE_LANE = 0.4;

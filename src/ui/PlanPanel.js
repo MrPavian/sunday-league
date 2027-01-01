@@ -11,13 +11,13 @@ import { TacticBoard } from './TacticBoard.js';
 import { trainerCard } from './world.js';
 
 // Gemessene Wirkung eines Befehls (commands.js ORDER_EFFECT) als kleine Zeile unter der Vorschau.
-function effectRow(key) {
-  const list = key ? orderEffect(key) : null;
+function effectRow(key, format) {
+  const list = key ? orderEffect(key, format) : null;
   if (!list) return '';
   const items = list.length
     ? list.map((x) => `<span class="${x.good ? 'good' : 'bad'}">${esc(x.label)} ${x.dir > 0 ? '↑' : '↓'}</span>`).join('')
     : `<span>${tr('kaum messbar', 'barely measurable')}</span>`;
-  return `<span class="tp-effect" title="${tr('Gemessen auf dem Großfeld: 200 Spiele mit gegen ohne Befehl', 'Measured on the full-size pitch: 200 matches with against without the order')}"><small>${tr('Wirkung', 'Effect')}</small>${items}</span>`;
+  return `<span class="tp-effect" title="${tr('Gemessen auf Plätzen dieser Größe, viele Spiele mit gegen ohne Befehl', 'Measured on pitches of this size, many matches with against without the order')}"><small>${tr('Wirkung', 'Effect')}</small>${items}</span>`;
 }
 
 // Taktik-Blatt im Spiel (UI 2.0): Das Spiel steht, man stellt in Ruhe um. Links die Taktiktafel
@@ -145,7 +145,7 @@ export class PlanPanel {
       if (!values.length) return ''; // auf diesem Platz gibt es die Gruppe nicht
       const cur = orderOf(m, team, g) ?? '';
       const seg = [['', '–'], ...values.map((v) => [v, ORDERS[`${g}:${v}`].label])]
-        .map(([v, label]) => `<button data-action="order" data-group="${g}" data-value="${v}" aria-pressed="${cur === v}" title="${v ? esc(ORDERS[`${g}:${v}`].hint + (orderEffectText(`${g}:${v}`) ? ` – ${tr('gemessen', 'measured')}: ${orderEffectText(`${g}:${v}`)}` : '')) : tr('aus', 'off')}">${label}</button>`)
+        .map(([v, label]) => `<button data-action="order" data-group="${g}" data-value="${v}" aria-pressed="${cur === v}" title="${v ? esc(ORDERS[`${g}:${v}`].hint + (orderEffectText(`${g}:${v}`, m.pitch.format) ? ` – ${tr('gemessen', 'measured')}: ${orderEffectText(`${g}:${v}`, m.pitch.format)}` : '')) : tr('aus', 'off')}">${label}</button>`)
         .join('');
       return `<div class="plan-group"><h4>${GROUP_LABELS[g]}</h4><div class="ui-seg">${seg}</div></div>`;
     }).join('');
@@ -156,7 +156,7 @@ export class PlanPanel {
     this.root.querySelector('.tp-controls').innerHTML = `
       <p class="ui-section-title">${tr('Aktiv', 'Active')}</p>
       <div class="ui-chips">${active.length ? active.map((a) => `<span class="ui-chip">${a}</span>`).join('') : `<span class="ui-chip plain">${tr('nur der Grundstil', 'base style only')} · ${STYLES[style].label}</span>`}</div>
-      ${this.preview ? `<p class="tp-preview" aria-live="polite"><b>${esc(this.preview.label)}</b> ${esc(this.preview.text)}${effectRow(this.preview.effect)}</p>` : ''}
+      ${this.preview ? `<p class="tp-preview" aria-live="polite"><b>${esc(this.preview.label)}</b> ${esc(this.preview.text)}${effectRow(this.preview.effect, m.pitch.format)}</p>` : ''}
       ${this.presetRow()}
       <p class="ui-section-title">${tr('System', 'System')}</p>
       <div class="chips systems">${systems}</div>

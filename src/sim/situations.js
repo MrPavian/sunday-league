@@ -7,7 +7,7 @@
 // Eine Situation: { type, team, severity 0…1, confidence 0…1, lane?, evidence, options }
 // options: Befehle als { group, value } (siehe plan.js / commands.js).
 import { mirrorLane, since } from './matchlog.js';
-import { planMods } from './plan.js';
+import { orderFits, planMods } from './plan.js';
 
 export const SITUATION_TYPES = [
   'OPP_FLANK', // Gegner kommt immer wieder über eine Seite
@@ -260,7 +260,7 @@ export function detectSituations(m, team) {
   const out = [];
   for (const type of SITUATION_TYPES) {
     const s = DETECTORS[type](m, team, w);
-    if (s && s.severity > 0.15) out.push({ type, team, t: m.time, ...s });
+    if (s && s.severity > 0.15) out.push({ type, team, t: m.time, ...s, options: s.options.filter((o) => o.value == null || orderFits(m.pitch.format, o.group, o.value, m.pitch)) }); // nur, was es auf diesem Platz gibt
   }
   return out.sort((a, b) => b.severity * b.confidence - a.severity * a.confidence);
 }

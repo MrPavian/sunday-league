@@ -1,7 +1,7 @@
 From c39aff0a1fd6ac276df88c8e00100332cb8061cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 31 Dec 2026 13:58:11 +0000
-Subject: [PATCH 121/155] Test neue Spielweisen: lange Spiele auf mehrere Tests
+Subject: [PATCH 121/158] Test neue Spielweisen: lange Spiele auf mehrere Tests
  verteilt, gleiche Spiele und Grenzen
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

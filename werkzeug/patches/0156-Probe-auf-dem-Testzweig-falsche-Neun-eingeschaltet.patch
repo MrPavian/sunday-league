@@ -1,0 +1,33 @@
+From 1b1bc0109cd438e9256d827201e694b4073923ef Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 00:11:06 +0000
+Subject: [PATCH 156/158] Probe auf dem Testzweig: falsche Neun eingeschaltet
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Nur für die volle Testreihe auf GitHub, der Nutzerentscheid steht aus. Erwartet: tests/orders.test.js spielt den Befehl auf dem
+Rasenplatz, wo es ihn damit nicht mehr gibt.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ src/sim/falsenine.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/sim/falsenine.js b/src/sim/falsenine.js
+index 193bf6c..ac9a61b 100644
+--- a/src/sim/falsenine.js
++++ b/src/sim/falsenine.js
+@@ -8,7 +8,7 @@
+ import { attackDir } from './players.js';
+ import { clamp } from '../core/math.js';
+ 
+-export const FALSE_NINE = { on: false, one: true, run: true, from: -1 / 3, minFormat: 9 };
++export const FALSE_NINE = { on: true, one: true, run: true, from: -1 / 3, minFormat: 9 };
+ const ORDER = 'stuermer_fallen';
+ export const nineFits = (format, group, value) => !FALSE_NINE.on || group !== 'shape' || value !== ORDER || format >= FALSE_NINE.minFormat;
+ const nineOn = (m, team) => FALSE_NINE.on && m.orders?.[team]?.shape === ORDER;
+-- 
+2.43.0
+

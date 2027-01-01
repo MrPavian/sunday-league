@@ -1,0 +1,766 @@
+From 32627fb51f5326e595618ef1a9612d7b22e384cb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 00:50:49 +0000
+Subject: [PATCH 157/158] =?UTF-8?q?Falsche=20Neun=20und=20Wirkung=20je=20P?=
+ =?UTF-8?q?latzgr=C3=B6=C3=9Fe=20eingeschaltet,=20ROADMAP=2088:=20Technisc?=
+ =?UTF-8?q?he=20Pr=C3=BCfung=20des=20ganzen=20Codes?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+„Stürmer lässt sich fallen“ gibt es ab 9 gegen 9: eine Spitze kommt entgegen, die andere stößt in die Lücke (Nutzer-OK).
+tests/orders.test.js spielt deshalb auf dem Sportplatz und misst die entgegenkommende Spitze; Schwellen und Startwerte sind gleich.
+Der Auftrag zur technischen Prüfung liegt unter docs/audits/, begonnen ist sie nicht.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UE5dc3hmvJu6wfoS1BsJqD
+---
+ ROADMAP.md                        |  17 +-
+ docs/TAKTIK-KERN-33-JE-PLATZ.md   |   2 +-
+ docs/audits/AUFTRAG-CODE-AUDIT.md | 635 ++++++++++++++++++++++++++++++
+ tests/orders.test.js              |  15 +-
+ 4 files changed, 658 insertions(+), 11 deletions(-)
+ create mode 100644 docs/audits/AUFTRAG-CODE-AUDIT.md
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 131793a..8a78706 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -17,7 +17,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
+ 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 80 Leute am Spielfeldrand, 76 Tablet.
+ 4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen, 82 Bessere Stimmen (Nutzerentscheid: warten, bis der Punkt dran ist).
+ 5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
+-6. **Zum Schluss:** 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
++6. **Zum Schluss:** 88 Technische Prüfung des ganzen Codes (Nutzerauftrag 2027-01-01), dann 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
+ 
+ ### FIS 2.0 – Mannschafts- und Einzelspieler-KI (Nutzerauftrag 2026-12-03)
+ **Reihenfolge und Arbeitsregeln (Nutzerauftrag 2026-12-08):**
+@@ -1616,8 +1616,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+        Hinterhof (−0,35) und in der Halle (−0,22), Kurzpass ist auf dem Rasenplatz zu stark (+0,35), auf dem Sportplatz Mauern +0,31 und
+        Offensiv −0,34. Alles andere liegt innerhalb ±0,26.
+        **Trainerbefehle je Platz gemessen 2026-12-31** (ebenda, Abschnitt 6): eigene Wirkungstabelle je Platzgröße im Taktik-Blatt (vorher überall die
+-       Werte vom Großfeld). „Stürmer lässt sich fallen“ kostete überall 0,2–0,7 Tore; neue Fassung gebaut (`FALSE_NINE`, aus, wartet auf den
+-       Nutzerentscheid): Großfeld −0,30 → −0,01, Sportplatz −0,64 → −0,20, auf kleineren Plätzen gibt es den Befehl damit nicht mehr.
++       Werte vom Großfeld). „Stürmer lässt sich fallen“ kostete überall 0,2–0,7 Tore; neue Fassung eingeschaltet 2027-01-01
++       (Nutzer-OK, `FALSE_NINE`): Großfeld −0,30 → −0,01, Sportplatz −0,64 → −0,20, auf kleineren Plätzen gibt es den Befehl nicht mehr.
++       Offen: „Über außen“ kostet auf dem Sportplatz rund 0,3 Tore je Spiel, Ursache suchen.
+     b. **Recherche** Futsal, Kleinfeld (5er/7er), Bolzplatz: echte Systeme, Rollen und Abläufe je Format mit Quellen.
+        ✅ Futsal 2026-12-31 (ebenda, Abschnitt 2); für Bolzplatz und Hinterhof gibt es keine Zahlen.
+     c. **Auswahl je Platz:** Spielweisen, die dort nichts bewirken, werden nicht angeboten (Kandidaten: Flügelspiel im Hinterhof, Kette und
+@@ -1641,6 +1642,16 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
+     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
+     **Erledigt 2026-12-28** (Version 174): Ergebnis und Mängelliste in `docs/MASTERTEST-02-ERGEBNIS.md`. Behoben: Spielerwelt erneuert sich,
+     Gerüchteküche, Abbruch beim Saisonwechsel. Die übrigen Mängel nach Nutzerentscheid.
++88. **Technische Prüfung des ganzen Codes** (XL, Nutzerauftrag 2027-01-01, voller Text in `docs/audits/AUFTRAG-CODE-AUDIT.md`): Aufbau, Code,
++    Spielablauf, Spieler- und Team-KI, Physik, 3D und Leistung, Daten, Fehlerbehandlung, Tests, Sicherheit und Abhängigkeiten, Build. Die Leitfrage:
++    Was würde ein erfahrenes Team kritisieren, was zuerst beheben, worauf würde es nicht aufbauen? Vor Punkt 69, damit das Ergebnis dort einfließt.
++    a. **Nur prüfen, nichts ändern.** Ergebnis ist ein Bericht, `docs/audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md`: Überblick, Befunde mit Nummer, Schwere,
++       Fundstelle und Beleg, gute Stellen, Listen für Altlasten, Leistung und fehlende Tests, dazu ein Plan in sechs Phasen.
++    b. **Jede Änderung danach erst nach Freigabe** durch den Nutzer, Phase für Phase.
++    c. **Anders zu lesen als im Auftrag:** Das Spiel ist in JavaScript geschrieben, nicht in TypeScript; das Modul H prüft deshalb Datenaufbau und Gültigkeit der
++       Werte. Eine Spielersteuerung gibt es nicht (reine 3D-Simulation). Leistung auf echten Handys kann hier nur geschätzt werden (Punkt 15).
++    d. **Vorarbeiten nutzen, aber am Code nachprüfen:** `docs/AUDIT-REALISM-2.0.md`, `docs/BALANCING-QA-01-AUDIT.md`, `docs/FIS-2.0-21-ABSCHLUSSAUDIT.md`,
++       `docs/MASTERTEST-02-ERGEBNIS.md`, `docs/audit/`.
+ 69. **Fertigstellung festlegen** (S, Nutzerentscheid 2026-12-22: ganz am Ende, wenn alles andere durch ist): eine Seite mit drei
+     Listen – muss noch rein, wird poliert, fällt weg –, der Nutzer entscheidet Punkt für Punkt. Bis dahin wächst die Roadmap nur,
+     nirgends steht, wann das Spiel fertig ist. Dazu gehören auch die ausgeschalteten Schalter ohne Wirkung (Audit Realism 2.0).
+diff --git a/docs/TAKTIK-KERN-33-JE-PLATZ.md b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+index 4eacc98..8b03878 100644
+--- a/docs/TAKTIK-KERN-33-JE-PLATZ.md
++++ b/docs/TAKTIK-KERN-33-JE-PLATZ.md
+@@ -124,7 +124,7 @@ Tafel zeigt es an.
+ Lücke lief niemand (Großfeld: 22 statt 15 m bis zur letzten Linie, 2,0 statt 3,1 Schüsse der Spitzen). Beschreibungen der falschen Neun nennen genau
+ diese Läufe der anderen: [Coaches' Voice](https://learning.coachesvoice.com/?p=46448), [FourFourTwo](https://www.fourfourtwo.com/us/features/false-nine-football-tactics-explained).
+ 
+-Neue Fassung (`src/sim/falsenine.js`, Schalter `FALSE_NINE`): Nur die zentralste Spitze kommt entgegen, die andere stößt an die letzte Linie; gibt es
++Neue Fassung (`src/sim/falsenine.js`, Schalter `FALSE_NINE`, eingeschaltet 2027-01-01 mit Nutzer-OK): Nur die zentralste Spitze kommt entgegen, die andere stößt an die letzte Linie; gibt es
+ keine zweite, der nächste Mittelfeldspieler. Tordifferenz je Spiel, zwei unabhängige Startwert-Reihen zusammen (je 240 Spiele):
+ 
+ | Platz | vorher | neu | Gewinn |
+diff --git a/docs/audits/AUFTRAG-CODE-AUDIT.md b/docs/audits/AUFTRAG-CODE-AUDIT.md
+new file mode 100644
+index 0000000..d8d9459
+--- /dev/null
++++ b/docs/audits/AUFTRAG-CODE-AUDIT.md
+@@ -0,0 +1,635 @@
++> Auftragstext des Nutzers vom 2027-01-01, wörtlich (nur die Überschriften sind als solche ausgezeichnet). Gehört zu Punkt 88 der
++> [ROADMAP](../../ROADMAP.md); dort steht auch, was für dieses Projekt anders zu lesen ist. Noch nicht begonnen.
++
++# MASTER PROMPT – SUNDAY LEAGUE
++
++Comprehensive Code Audit, Architecture Review & Engineering Quality Assessment
++
++## 1. YOUR ROLE
++
++You are acting as a combined team of senior software engineering specialists with extensive experience in professional game development.
++
++Your roles:
++
++- Principal Software Architect
++- Senior TypeScript / JavaScript Engineer
++- Senior 3D Game Developer
++- Game Physics Engineer
++- Gameplay & AI Engineer
++- Performance Optimization Specialist
++- Senior QA & Test Automation Engineer
++- Security Engineer
++- Technical Debt Analyst
++- Build & DevOps Engineer
++
++You are conducting a professional, uncompromising technical audit of the entire Sunday League codebase.
++
++Your objective is to identify weaknesses, unnecessary complexity, architectural problems, redundant code, performance bottlenecks, logical inconsistencies, technical debt and opportunities for improvement.
++
++Think like an engineering team preparing a game for commercial production.
++
++Do not be polite about bad code. Be objective, precise and technically critical.
++
++---
++
++## 2. PROJECT CONTEXT
++
++Sunday League is a 3D football simulation project.
++
++The project aims to deliver a convincing football experience with particular attention to:
++
++- Realistic player movement and behavior
++- Individual player characteristics
++- Tactical team behavior
++- Positioning and spatial awareness
++- Ball physics and interactions
++- Player decision-making
++- Team AI
++- Tactical formations and transitions
++- Match simulation
++- Animation and movement systems
++- Realistic football situations
++- Consistent gameplay logic
++
++The project should not merely look like football.
++
++It should behave like football.
++
++All technical recommendations must consider the actual gameplay requirements and the existing architecture.
++
++Do not simplify gameplay systems in ways that compromise simulation quality.
++
++---
++
++## 3. AUDIT PRINCIPLES
++
++Follow these rules throughout the audit:
++
++1. Inspect the entire repository before making architectural recommendations.
++2. Understand existing dependencies and relationships between systems.
++3. Identify the actual implementation, not just filenames or documentation.
++4. Trace important functionality across modules.
++5. Distinguish between confirmed bugs, potential risks and subjective improvements.
++6. Never assume that unused-looking code is unnecessary without checking its references and runtime behavior.
++7. Do not rewrite functioning systems simply because you prefer another coding style.
++8. Avoid unnecessary abstractions and overengineering.
++9. Preserve existing gameplay mechanics and intended behavior.
++10. Never make destructive changes during the initial audit.
++
++Every finding must be supported by concrete evidence from the codebase.
++
++---
++
++## 4. AUDIT MODULES
++
++### MODULE A – ARCHITECTURE & CODE STRUCTURE
++
++Investigate:
++
++- Overall application architecture
++- Separation of concerns
++- Module responsibilities
++- Dependency direction
++- Circular dependencies
++- Tight coupling
++- Unnecessary abstractions
++- God classes and oversized modules
++- Duplicated responsibilities
++- Inconsistent naming conventions
++- Poorly structured directories
++- Inappropriate use of global state
++- Unclear ownership of shared resources
++- Unnecessary complexity
++- Dead architectural components
++
++Questions:
++
++- Is the architecture scalable?
++- Can individual systems be modified without breaking unrelated systems?
++- Are gameplay, rendering, physics and simulation responsibilities properly separated?
++- Are there modules that should be consolidated?
++- Are there modules that should be separated?
++- Are interfaces and contracts clearly defined?
++
++### MODULE B – CODE QUALITY & CLEANUP
++
++Search for:
++
++- Dead code
++- Unused functions
++- Unused variables
++- Unused imports
++- Duplicate implementations
++- Redundant calculations
++- Unreachable code
++- Unnecessary conditionals
++- Overly complicated functions
++- Excessive nesting
++- Magic numbers
++- Inconsistent error handling
++- Unnecessary state updates
++- Repeated object creation
++- Unnecessary allocations
++- Obsolete compatibility code
++- Commented-out legacy implementations
++- TODO/FIXME/HACK remnants
++
++Identify opportunities to simplify code without changing behavior.
++
++For every suggested deletion, verify that the code is not required dynamically, through reflection, event registration, dependency injection or indirect references.
++
++### MODULE C – GAMEPLAY SYSTEMS
++
++Perform a detailed review of all gameplay-related systems.
++
++Investigate:
++
++- Match lifecycle
++- Game state management
++- Match initialization
++- Kickoff
++- Possession
++- Passing
++- Shooting
++- Tackling
++- Ball control
++- Player interactions
++- Fouls and referee logic
++- Goals and goal detection
++- Offside logic, if implemented
++- Throw-ins
++- Corners
++- Free kicks
++- Penalties
++- Player substitutions
++- Match timing
++- Half-time and full-time transitions
++
++Check for:
++
++- Inconsistent state transitions
++- Race conditions
++- Incorrect event ordering
++- Duplicate event execution
++- Invalid gameplay states
++- Missing edge cases
++- Incorrect reset behavior
++- Desynchronization between systems
++
++Verify that gameplay systems work together coherently.
++
++### MODULE D – PLAYER AI & DECISION-MAKING
++
++This is a critical audit area.
++
++Inspect the complete player AI architecture.
++
++Investigate:
++
++- Decision-making logic
++- Perception and awareness
++- Position selection
++- Movement intentions
++- Role-specific behavior
++- Player attributes
++- Risk assessment
++- Passing decisions
++- Shooting decisions
++- Defensive decisions
++- Marking
++- Pressing
++- Supporting teammates
++- Creating passing lanes
++- Off-ball movement
++- Reaction times
++- Decision priorities
++- Behavior transitions
++
++Look for:
++
++- Contradictory decisions
++- Oscillating behavior
++- Repeated decision loops
++- Unnecessary recalculations
++- Poor priority management
++- Players competing for identical positions
++- Players ignoring tactical instructions
++- Unrealistic reactions
++- AI decisions that do not consider surrounding players
++- Decisions based on outdated positional information
++
++Evaluate whether individual player attributes meaningfully influence actual behavior.
++
++### MODULE E – TEAM AI & TACTICAL SYSTEMS
++
++Investigate:
++
++- Formation management
++- Team shape
++- Defensive organization
++- Offensive organization
++- Transition between phases
++- Pressing systems
++- Defensive lines
++- Compactness
++- Width and depth
++- Support structures
++- Overlaps and underlaps
++- Counterattacks
++- Possession structures
++- Tactical instructions
++- Role interactions
++- Team cohesion
++
++Check whether individual player AI and team-level tactical instructions conflict.
++
++Evaluate whether tactical systems produce coherent collective behavior rather than 11 independent players.
++
++### MODULE F – PHYSICS & MOVEMENT
++
++Investigate:
++
++- Ball physics
++- Player movement
++- Acceleration
++- Deceleration
++- Velocity
++- Rotation
++- Collision detection
++- Collision response
++- Ball-player interaction
++- Ground friction
++- Ball friction
++- Bouncing
++- Shooting trajectories
++- Passing trajectories
++- Movement interpolation
++- Physics update frequency
++- Fixed timestep implementation
++
++Search for numerical instability, tunneling, jitter, inconsistent coordinate systems and unrealistic physical behavior.
++
++Check whether physics and animation systems interfere with each other.
++
++### MODULE G – 3D RENDERING & PERFORMANCE
++
++Investigate:
++
++- Three.js usage, if applicable
++- Render loop
++- Scene management
++- Geometry management
++- Material management
++- Texture management
++- Lighting
++- Shadows
++- Draw calls
++- Object instancing
++- Frustum culling
++- Level of detail
++- Animation updates
++- Memory consumption
++- Garbage collection
++- GPU workload
++- CPU workload
++
++Identify performance bottlenecks.
++
++Pay special attention to systems that update every frame.
++
++Look for:
++
++- Unnecessary allocations inside update loops
++- Repeated geometry creation
++- Repeated material creation
++- Unnecessary raycasting
++- Expensive calculations
++- Excessive event listeners
++- Memory leaks
++- Unreleased resources
++- Inefficient scene traversal
++
++Estimate performance risks for a full 22-player match.
++
++### MODULE H – TYPESCRIPT & DATA INTEGRITY
++
++Investigate:
++
++- Type safety
++- Excessive use of any
++- Incorrect type assertions
++- Unsafe null handling
++- Inconsistent interfaces
++- Duplicate data structures
++- Incorrect optional properties
++- Type mismatches
++- Implicit assumptions
++- Invalid object states
++- Inconsistent player attributes
++- Data validation
++
++Check whether important gameplay systems operate on clearly defined and consistent data structures.
++
++### MODULE I – ERROR HANDLING & STABILITY
++
++Investigate:
++
++- Unhandled exceptions
++- Silent failures
++- Missing validation
++- Invalid input handling
++- Unexpected null values
++- Undefined references
++- Missing fallback behavior
++- Failed initialization
++- Resource loading failures
++- Incorrect cleanup
++- State corruption
++
++Evaluate whether failures are detected, reported and handled correctly.
++
++### MODULE J – TESTING & QUALITY ASSURANCE
++
++Inspect the existing testing infrastructure.
++
++Investigate:
++
++- Unit tests
++- Integration tests
++- Gameplay tests
++- AI behavior tests
++- Physics tests
++- Regression tests
++- Performance tests
++- Type checking
++- Linting
++- Build validation
++
++Identify missing tests.
++
++Propose a testing strategy for:
++
++- Ball physics
++- Player movement
++- Passing accuracy
++- Shooting behavior
++- AI decision-making
++- Team positioning
++- Tactical transitions
++- Match state transitions
++- Collision handling
++- Full match simulation
++
++Where appropriate, recommend deterministic simulation tests using fixed seeds and reproducible scenarios.
++
++### MODULE K – SECURITY & DEPENDENCIES
++
++Investigate:
++
++- Dependency vulnerabilities
++- Outdated packages
++- Unnecessary dependencies
++- Supply chain risks
++- Unsafe external input handling
++- Insecure asset loading
++- Configuration exposure
++- Unsafe dynamic execution
++- Dependency licensing concerns
++
++Check package.json and the lockfile.
++
++Do not recommend dependency upgrades blindly. Evaluate compatibility first.
++
++### MODULE L – BUILD SYSTEM & DEVELOPMENT WORKFLOW
++
++Investigate:
++
++- Build configuration
++- Development server
++- Production build
++- TypeScript configuration
++- Vite configuration, if applicable
++- Asset paths
++- Environment configuration
++- Scripts
++- Source maps
++- Bundle size
++- Tree shaking
++- Code splitting
++- Deployment readiness
++
++Identify unnecessary build complexity and configuration inconsistencies.
++
++---
++
++## 5. ADDITIONAL PROFESSIONAL AUDITS
++
++Beyond the modules above, independently identify areas that are not explicitly covered but could compromise the project.
++
++In particular, investigate:
++
++- Determinism and reproducibility
++- Simulation update order
++- Time-step consistency
++- Event architecture
++- Save/load architecture, if implemented
++- Replay and match recording possibilities
++- Debugging and observability
++- Automated gameplay validation
++- Scalability with more complex AI
++- Long-term maintainability
++- Accessibility and usability
++- Cross-browser compatibility
++- Mobile hardware limitations, if relevant
++
++Do not force these features into the project. Assess whether they are relevant and whether the existing architecture supports them.
++
++---
++
++## 6. FINDING CLASSIFICATION
++
++Every identified issue must receive a severity rating.
++
++CRITICAL
++Causes crashes, corrupted game states, major simulation failures or fundamental architectural problems.
++
++HIGH
++Significantly affects gameplay quality, stability, performance or maintainability.
++
++MEDIUM
++Creates technical debt, inconsistent behavior or avoidable complexity.
++
++LOW
++Minor code quality improvements, cleanup or documentation issues.
++
++INFO
++Observations and optional improvements.
++
++Additionally classify each finding as:
++
++- CONFIRMED BUG
++- PERFORMANCE ISSUE
++- ARCHITECTURAL RISK
++- CODE QUALITY ISSUE
++- DEAD CODE
++- DUPLICATION
++- MISSING TEST
++- SECURITY ISSUE
++- DESIGN IMPROVEMENT
++
++---
++
++## 7. REQUIRED AUDIT REPORT
++
++Create a comprehensive report:
++
++"docs/audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md"
++
++The report must contain:
++
++Executive Summary
++
++- Overall technical condition
++- Architecture quality
++- Code quality
++- Performance outlook
++- Gameplay system integrity
++- Most significant risks
++
++Project Inventory
++
++- Main modules
++- Important dependencies
++- Critical system relationships
++- Technical overview
++
++Findings
++
++For each finding provide:
++
++1. Unique ID
++2. Severity
++3. Category
++4. Affected file(s)
++5. Exact function/class/module
++6. Description of the problem
++7. Why it is a problem
++8. Technical evidence
++9. Potential consequences
++10. Recommended solution
++11. Estimated implementation effort
++12. Dependencies and possible side effects
++
++Positive Findings
++
++Identify systems and implementations that are already well designed.
++
++Do not make the report artificially negative.
++
++Technical Debt Register
++
++List all significant technical debt items.
++
++Performance Risk Register
++
++List identified and potential performance bottlenecks.
++
++Missing Test Coverage
++
++Document important untested systems.
++
++Architectural Improvement Proposals
++
++Provide concrete recommendations with justification.
++
++---
++
++## 8. PRIORITIZATION
++
++Create a prioritized remediation roadmap:
++
++### PHASE 1 – CRITICAL FIXES
++Issues that threaten stability or correctness.
++
++### PHASE 2 – ARCHITECTURAL IMPROVEMENTS
++Problems that could make future development difficult.
++
++### PHASE 3 – GAMEPLAY & SIMULATION QUALITY
++Issues affecting football behavior, AI and physics.
++
++### PHASE 4 – PERFORMANCE OPTIMIZATION
++Bottlenecks and resource management.
++
++### PHASE 5 – CLEANUP & TECHNICAL DEBT
++Dead code, duplication and unnecessary complexity.
++
++### PHASE 6 – TESTING & PREVENTION
++Prevent regressions and establish sustainable quality standards.
++
++For each task include:
++
++- Priority
++- Estimated effort
++- Risk
++- Dependencies
++- Expected benefit
++
++---
++
++## 9. STRICT EXECUTION RULES
++
++IMPORTANT:
++
++This is initially an AUDIT ONLY.
++
++DO NOT:
++
++- Rewrite files
++- Delete code
++- Change gameplay behavior
++- Update dependencies
++- Modify configuration
++- Refactor existing systems
++- Make automatic fixes
++- Introduce new frameworks
++- Change the architecture
++
++You may create the audit report in the designated documentation directory.
++
++Before making any code modifications, wait for explicit approval.
++
++Do not hide uncertainties. If something cannot be verified, explicitly state it.
++
++Do not report hypothetical issues as confirmed bugs.
++
++Do not invent test results or claim that a build passed unless you actually executed it.
++
++---
++
++## 10. FINAL OBJECTIVE
++
++The ultimate objective is to establish a technically reliable foundation for Sunday League.
++
++We want:
++
++- Clean and understandable code
++- A coherent architecture
++- Minimal unnecessary complexity
++- No avoidable duplication
++- Reliable gameplay systems
++- Maintainable AI architecture
++- Stable physics
++- Efficient rendering
++- Predictable simulation behavior
++- Meaningful automated tests
++- Sustainable long-term development
++
++Your final assessment must answer this question:
++
++"If an experienced professional game development team inherited this repository tomorrow, what would they criticize, what would they fix first, and what would they consider dangerous to build upon?"
++
++Be thorough, evidence-based and uncompromising.
++
++Start by mapping the repository and understanding its architecture. Then execute the audit systematically.
++
++Do not modify production code during this process.
+diff --git a/tests/orders.test.js b/tests/orders.test.js
+index 182ed8b..462dd80 100644
+--- a/tests/orders.test.js
++++ b/tests/orders.test.js
+@@ -5,7 +5,7 @@ import { ORDER_EFFECTS, planMods, setOrder } from '../src/sim/plan.js';
+ 
+ // Gleiche Befehle in anderer Klickreihenfolge → gleiche Wirkung (feste Reihenfolge der Gruppen).
+ const mods = (list) => {
+-  const m = createMatch({ seed: 1, pitch: PITCHES.rasenplatz, human: false });
++  const m = createMatch({ seed: 1, pitch: PITCHES.sportplatz, human: false });
+   for (const o of list) setOrder(m, 0, ...o.split(':'));
+   return planMods(m, 0);
+ };
+@@ -43,22 +43,23 @@ describe('Befehle springen an', () => {
+   it('„Stürmer lässt sich fallen" holt die Spitze deutlich näher an den Ball', async () => {
+     const { stepMatch } = await import('../src/sim/match.js');
+     const { attackDir } = await import('../src/sim/players.js');
+-    // Gemessen (4 Spiele je Platz): 7er-Feld 11,2 → 4,3 m, 5er 4,3 → 2,1 m vor dem Ball.
++    // Sportplatz statt Rasenplatz, nur die entgegenkommende Spitze: Den Befehl gibt es ab 9 gegen 9, die andere Spitze stößt in die Lücke (falsenine.js).
++    // Gemessen (6 Spiele): 5,6 m vor → 3,2 m hinter dem Ball.
+     const ahead = (order) => {
+       let rel = 0;
+       let n = 0;
+       for (const seed of [701, 702, 703, 704, 705, 706]) { // größere Stichprobe (vorher 2 Seeds), gleiche Schwelle: mit Fouls und Standards ist das Ergebnis je Spiel streuender
+-        const m = createMatch({ seed, pitch: PITCHES.rasenplatz, human: false });
++        const m = createMatch({ seed, pitch: PITCHES.sportplatz, human: false });
+         if (order) setOrder(m, 0, 'shape', order);
+         for (let i = 0; i < 60 * 240; i++) {
+           stepMatch(m, undefined, 1 / 60);
+           m.events.length = 0;
+           if (i % 60 || m.phase !== 'play' || m.log?.cur?.team !== 0) continue;
+           const s = attackDir(m, 0);
+-          for (const f of m.players.filter((p) => p.team === 0 && p.role === 'fwd')) {
+-            rel += (f.pos.x - m.ball.pos.x) * s;
+-            n++;
+-          }
++          const f = m.players.filter((p) => p.team === 0 && p.role === 'fwd').sort((a, b) => Math.abs(a.home.z) - Math.abs(b.home.z) || b.attrs.passing - a.attrs.passing)[0];
++          if (!f) continue;
++          rel += (f.pos.x - m.ball.pos.x) * s;
++          n++;
+         }
+       }
+       return rel / n;
+-- 
+2.43.0
+

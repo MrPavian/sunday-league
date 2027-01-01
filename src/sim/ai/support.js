@@ -7,7 +7,7 @@ import { attackDir, clampToPitch, distToSegment, getPlayer } from '../players.js
 import { INERTIA } from '../actions.js';
 import { commitment, styleOf } from '../plan.js';
 import { LUNG, hasProfile } from '../profiles.js';
-import { BOX_RUN_FROM, LURK_GAP, OFFSIDE_MARGIN, STRETCH, WIDE_LANE, dropK } from './common.js';
+import { BOX_RUN_FROM, LURK_GAP, OFFSIDE_MARGIN, STRETCH, WIDE_LANE } from './common.js';
 import { COVER_SHIFT } from './team.js';
 import { sideShift } from '../sidefocus.js';
 import { WIDE_OUT, wideOn } from '../wideout.js';
@@ -20,6 +20,7 @@ import { WING_PLAY, WING_REBUILD, wingFor, wingFullbackUp, wingOn, wingRebuild, 
 import { ATTACK_SET } from '../attack.js';
 import { BOX_PLAY, boxOn, boxSpot } from '../boxplay.js';
 import { ROLE_PLAY, roleOf } from '../roleplay.js';
+import { dropOf, fillsGap } from '../falsenine.js';
 import { MID_RUN, midRunOn } from '../midrun.js';
 import { tiredSpread } from '../tiredshape.js';
 import { PHIL, philOffer } from '../philosophy.js';
@@ -231,7 +232,7 @@ export function anchor(m, p, possession) {
     else if (p.role === 'fwd') {
       // „Stürmer lässt sich fallen" (dropK): kurz vor den Ball, nicht lauern – sonst
       // schob das Lauern die Spitze fast immer an die letzte Linie zurück (gemessen: kein Unterschied).
-      const d = dropK(st);
+      const d = dropOf(m, p, st);
       const drops = d >= 0.5;
       const normal = Math.max(x * s, bx + 6 - 4 * st.fwdDrop);
       x = normal + (bx + 3 - normal) * d;
@@ -266,6 +267,8 @@ export function anchor(m, p, possession) {
         boxRun = -Math.sign(ball.pos.z) * (p.role === 'fwd' ? 0.4 : 1.6) * pitch.goalHalfWidth;
       }
     }
+    // Falsche Neun (falsenine.js): Einer stößt in die Lücke an der letzten Linie.
+    if (boxRun == null && m.defLine && fillsGap(m, p, st)) x = Math.max(x * s, Math.min(m.defLine[1 - p.team] * s - OFFSIDE_MARGIN, top)) * s;
     // Der 8er rückt nach (midrun.js MID_RUN): Ball im letzten Drittel – der dem Strafraum nächste 8er sprintet hinein.
     if (boxRun == null && p.role === 'mid' && (midRunOn(m) || (wingRebuild(m) && WING_REBUILD.run && wingStyle(m, p.team))) && bx > pitch.halfLength * MID_RUN.from && roleOf(m, p) === '8' && leadEight(m, p, s)) {
       x = Math.max(x * s, Math.min(pitch.halfLength - MID_RUN.depth, top)) * s;
@@ -403,7 +406,7 @@ export function supportSpot(m, p, dt) {
   const lane = NEW_STYLES.on ? laneZ(m, p) : null; // Positionsspiel: entgegenkommen ja, aber in der eigenen Bahn (newstyles.js)
   if (lane != null && !a.box) base = clampToPitch(pitch, base.x, lane, margin);
   const offK = offer ? PHIL.offerK : 1;
-  const drops = p.role === 'fwd' && dropK(st) >= 0.5;
+  const drops = p.role === 'fwd' && dropOf(m, p, st) >= 0.5;
   const deep = p.role === 'fwd' ? (drops ? [[-2.5, 0], [-2.5, 2.5], [-2.5, -2.5]] : [[4, 0], [4, 2.5], [4, -2.5]]) : [];
   const back = p.role === 'def';
   const offsets = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [2.5, 2.5], [2.5, -2.5], [-2.5, 2.5], [-2.5, -2.5], ...deep, ...(SUPPORT_FREE.on ? SUPPORT_RING : []), ...(back ? [] : laneSpots(m, base.z, burst))];
