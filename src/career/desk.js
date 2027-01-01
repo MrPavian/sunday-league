@@ -34,6 +34,7 @@ export const DESK = {
   experts: true, // Beraterteam (experts.js, 86 e)
   leagues: false, // eigene Anliegen je Ligastufe (deskleagues.js, 89 a)
   stories: false, // Geschichten über mehrere Wochen (deskstories.js, 89 a)
+  press: false, // Presserunden (pressroom.js, 89 b)
   evenings: 2,
   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
   pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder (yearly: einmal je Saison)
@@ -78,7 +79,7 @@ function nextTale(c, rng) {
   rest(c, e.id, DESK.taleRest);
   return e;
 }
-const nowOf = (c) => (c.season ?? 1) * 100 + (c.round ?? 0);
+export const nowOf = (c) => (c.season ?? 1) * 100 + (c.round ?? 0);
 
 // Woche beginnt: Liegengebliebenes abrechnen, neue Anliegen ziehen.
 function roll(c) {

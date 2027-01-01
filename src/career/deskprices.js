@@ -110,6 +110,11 @@ export const PRICES = {
   ausschank: { 10: 2500, 11: 20000, 12: 30000 },
   tvanteil: { 10: 10000, 11: 300000, 12: 1000000 },
   koch: { 10: 4000, 11: 12000, 12: 20000 },
+  // --- Presserunden (data/pressquestions.js) ---
+  spendenaufruf: { 1: 120, 5: 400, 8: 900, 10: 6000, 11: 25000, 12: 50000 },
+  schelte: { 1: 50, 5: 150, 8: 500, 10: 5000, 11: 12000, 12: 20000 },
+  wurstpreis: { 1: 30, 5: 90, 8: 200 },
+  suppe: { 10: 1500, 11: 6000, 12: 10000 },
   // --- Geschichten über mehrere Wochen (deskstories.js) ---
   // QUELLE: Ein Drittligist zahlt 1.250 € und 100 € je Spieljahr für einen C- oder älteren D-Junior (dfb.de); vier Spieljahre gerechnet
   ausbildung: { 1: 1650 },

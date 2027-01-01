@@ -14,6 +14,7 @@ import { button, chip, esc, segmented, sign } from '../ds.js';
 import { effectChips } from '../../career/consequences.js';
 import { councilScreens } from './councils.js';
 import { expertScreens } from './experts.js';
+import { pressScreens } from './pressroom.js';
 import { euro } from './shared.js';
 
 const AREA_COLOR = { platz: '#5cc46a', jugend: '#5aa9e6', nachbarn: '#e0b020', verband: '#b48be0', kabine: '#e07a4f' };
@@ -24,6 +25,7 @@ const evenings = (n) => tr(`${n} ${n === 1 ? 'Abend' : 'Abende'}`, `${n} ${n ===
 export const deskScreens = {
   ...councilScreens,
   ...expertScreens,
+  ...pressScreens,
   // Hinweis auf der Startseite: was heute auf dem Schreibtisch liegt.
   deskHint() {
     const c = this.career;
@@ -35,6 +37,7 @@ export const deskScreens = {
       assemblyDue(c) ? tr('Die Mitgliederversammlung steht an.', 'The annual meeting is due.') : '',
       n && left ? tr(`Auf deinem Schreibtisch ${n === 1 ? 'liegt ein Anliegen' : `liegen ${n} Anliegen`}, du hast noch ${evenings(left)}.`, `There ${n === 1 ? 'is one matter' : `are ${n} matters`} on your desk and you have ${evenings(left)} left.`) : '',
       rounds ? tr(rounds === 1 ? 'Eine Runde wartet auf dich.' : `${rounds} Runden warten auf dich.`, rounds === 1 ? 'A meeting is waiting for you.' : `${rounds} meetings are waiting for you.`) : '',
+      this.pressCount() ? tr('Die Presse hat Fragen an dich.', 'The press has questions for you.') : '',
     ].filter(Boolean);
     return parts.length ? `${parts.join(' ')} ${button(tr('Zum Schreibtisch', 'To your desk'), { action: 'tab', value: 'me' })}` : '';
   },
@@ -42,13 +45,13 @@ export const deskScreens = {
   // Zähler an der Leiste: offene Anliegen, für die noch Zeit ist, und die Versammlung.
   deskCount() {
     const c = this.career;
-    return DESK.on ? (eveningsLeft(c) ? openItems(c).length : 0) + this.councilCount() + (assemblyDue(c) ? 1 : 0) : 0;
+    return DESK.on ? (eveningsLeft(c) ? openItems(c).length : 0) + this.councilCount() + this.pressCount() + (assemblyDue(c) ? 1 : 0) : 0;
   },
 
   // Alles für den Reiter „Du“, über dem bisherigen Präsidium.
   deskBlock() {
     if (!DESK.on) return '';
-    return `${this.assemblyCard()}${this.deskItems()}${this.councilCards()}${this.planCard()}${this.expertCard()}${this.budgetCard()}`;
+    return `${this.assemblyCard()}${this.deskItems()}${this.pressCard()}${this.councilCards()}${this.planCard()}${this.expertCard()}${this.budgetCard()}`;
   },
 
   deskItems() {
@@ -177,6 +180,7 @@ export const deskScreens = {
     } else if (action === 'deskVote') {
       holdAssembly(c, this.agenda ?? {});
       this.agenda = null;
-    } else if (!this.expertAction(action, value)) this.councilAction(action, value);
+    } else if (action === 'deskPress') this.pressAction(value);
+    else if (!this.expertAction(action, value)) this.councilAction(action, value);
   },
 };

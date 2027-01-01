@@ -1694,7 +1694,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
       Gebaut 2027-01-01, aus bis zum Nutzer-OK (`DESK.stories`, `DESK.leagues`): 14 Geschichten mit zusammen 49 Abschnitten (`deskstories.js`) und 25 eigene Anliegen, fünf
       je Stufe (`deskleagues.js`). Gemessen mit echten Ligagrößen, je 8 Karrieren über drei Saisons in der 1., 3., 5., 8., 9. und 11. Liga: statt 13 bis 20 kommen 50 bis 69
       verschiedene Anliegen, jedes 4- bis 6-mal statt 7- bis 13-mal. Etwa drei Geschichten beginnen je Saison (Freizeitliga zwei), dazu 0,3 bis 0,5 Anliegen mehr je Woche.
-    - b) **Presse für den Präsidenten**: Pressekonferenzen mit Auswahl der Antworten gibt es bisher nur für Trainer.
+    - b) **Presse für den Präsidenten**: Pressekonferenzen mit Auswahl der Antworten gab es bisher nur für Trainer.
+      Gebaut 2027-01-01, aus bis zum Nutzer-OK (`DESK.press`, `pressroom.js`, `data/pressquestions.js`): Ein Medium der Liga stellt zwei Fragen aus 24, passend zur Lage; je
+      drei Antworten, ein Abend Zeit oder „Kein Kommentar“. Eine der beiden Antworten wird Schlagzeile, freundlich oder bissig je nach Verhältnis zum Medium. Elf Versprechen
+      werden später geprüft; wer eines bricht, verliert Rückhalt und wird in der nächsten Runde danach gefragt. Gemessen (je drei Karrieren über zwei Saisons): 3 Runden je
+      Saison in der Freizeitliga, 6 bis 7 in Liga 3 und 6, 11 ab Liga 9; rund 60 % freundliche Schlagzeilen; etwa zwei von drei Versprechen gehalten. Rückhalt, Stimmung und
+      Kasse ändern sich dabei nicht erkennbar (kleine Stichprobe).
     - c) **Gegenspieler**: ein Rivale im eigenen Verein, der das Amt will, und Präsidenten anderer Vereine bei Transfers.
 90. **Präsidentenmodus: Gesamtprüfung und Plan für Jahrzehnte** (XL, Nutzerauftrag 2027-01-01, voller Text in `docs/audits/AUFTRAG-PRAESIDENT.md`): erst den Bestand am
     Code aufnehmen, dann zwölf Gruppen von Ideen bewerten (Vorstand, Gelände, Geld, Transfers, Jugend, Tradition, Vereinsleben, Fans und Medien, Wettbewerbe, Krisen, Vermächtnis
