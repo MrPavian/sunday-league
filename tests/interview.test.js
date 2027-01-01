@@ -11,7 +11,7 @@ import { createPlayerModel } from '../src/render/player/model.js';
 const match = (venue = 'rasenplatz', seed = 1) => createMatch({ seed, pitch: PITCHES[venue], human: false, aiCoach: false, duration: 20 });
 function played(venue, seed) {
   const m = match(venue, seed);
-  while (m.phase !== 'ended') stepMatch(m, undefined, 1 / 60);
+  while (m.phase !== 'ended') stepMatch(m, undefined, 1 / 60), (m.events.length = 0); // wie im Spiel: sonst zählt die Statistik jedes Ereignis in jedem Schritt noch einmal
   return m;
 }
 const goal = (m, p, time, via = 'shoot') => m.stats.goals.push({ team: p.team, scorerId: p.id, assistId: null, ownGoal: false, via, time });

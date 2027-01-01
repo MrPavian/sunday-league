@@ -11,7 +11,7 @@ export function clipText(s) {
 }
 
 // Einblendungen der Regie (sim/highlights.js): Schild „Wiederholung“ während der Zeitlupe (Tippen, Klick oder Taste überspringt sie),
-// nach dem Abpfiff dasselbe Schild für die besten Szenen (Tippen: nächste Szene; Knopf oder Esc: zurück zum Kreisblatt) und für das
+// nach dem Abpfiff dasselbe Schild für die besten Szenen (Tippen: nächste Szene; Knopf oder Esc: zurück zur Zeitung) und für das
 // Interview (render/interview.js: wer spricht, was er sagt; Tippen: nächster Satz),
 // und die Tafel „Weiter zur nächsten Szene“, solange das Spiel ungesehen vorausrechnet. Spielstand und Uhr stehen darüber auf der
 // Anzeigetafel des HUD – deshalb liegt die Tafel im Dokument vor dem HUD. onSkip(all): diese Szene oder alle überspringen.
@@ -40,13 +40,13 @@ export class SceneOverlay {
     );
   }
 
-  // clip: { i, n, scene } – eine der besten Szenen; talk: { who, text } – Interview; beides null – Tor-Wiederholung im Spiel.
+  // clip: { i, n, scene } – eine der besten Szenen; talk: { who, text, all: Knopf } – Interview; beides null – Tor-Wiederholung im Spiel.
   label(clip, talk = null) {
     (this.clip = clip), (this.said = talk?.text);
     this.caption.hidden = this.all.hidden = !clip && !talk;
     this.caption.textContent = talk ? talk.text : clip ? clipText(clip.scene) : '';
     this.title.textContent = talk ? talk.who : clip ? tr(`Beste Szenen ${clip.i}/${clip.n}`, `Best scenes ${clip.i}/${clip.n}`) : tr('Wiederholung', 'Replay');
-    this.all.textContent = talk ? tr('Zum Kreisblatt', 'On to the Gazette') : tr('Zum Kreisblatt', 'Back to the Gazette');
+    this.all.textContent = talk?.all ?? tr('Zur Zeitung', 'Back to the paper');
     const last = clip && clip.i === clip.n;
     this.hint.innerHTML = talk || (clip && !last) ? `${talk ? tr('Tippen: weiter', 'Tap: continue') : tr('Tippen: nächste Szene', 'Tap: next scene')}${kbdNote(tr(' (oder Taste)', ' (or press a key)'))}` : `${tr('Tippen zum Überspringen', 'Tap to skip')}${kbdNote(tr(' (oder Taste)', ' (or press a key)'))}`;
   }

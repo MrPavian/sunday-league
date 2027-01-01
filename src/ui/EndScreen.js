@@ -172,14 +172,14 @@ export class EndScreen {
     this.root.querySelector('.news-count').textContent = `${tr('Seite', 'Page')} ${this.page + 1} / ${this.pages.length}`;
   }
 
-  show(m, { keys = tr('<b>Enter</b> nochmal · <b>M</b> Menü', '<b>Enter</b> again · <b>M</b> menu'), scenes = 0, onScenes = null } = {}) {
+  show(m, { keys = tr('<b>Enter</b> nochmal · <b>M</b> Menü', '<b>Enter</b> again · <b>M</b> menu'), scenes = 0, onScenes = null, paper = null } = {}) {
     this.pages = newsPages(m, { scenes });
     this.onScenes = onScenes;
     this.waiting = false;
     this.page = 0;
     this.root.innerHTML = `
       <div class="paper news">
-        <div class="masthead">${tr('KREISBLATT <small>Sport am Montag</small>', 'THE DISTRICT GAZETTE <small>Monday sport</small>')}</div>
+        <div class="masthead">${paper ? `${esc(paper.name.toUpperCase())} <small>${esc(paper.line)}</small>` : tr('KREISBLATT <small>Sport am Montag</small>', 'THE DISTRICT GAZETTE <small>Monday sport</small>')}</div>
         <nav class="news-tabs" aria-label="${tr('Seiten', 'Pages')}">${this.pages.map((p, i) => `<button class="news-tab" data-page="${i}" aria-current="${i === 0}">${p.label}</button>`).join('')}</nav>
         <article class="news-page" aria-live="polite"></article>
         <div class="news-foot">

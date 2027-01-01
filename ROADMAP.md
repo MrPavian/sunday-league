@@ -1490,6 +1490,17 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Nach dem Handschlag steht ein Reporter mit Mikrofon und Notizblock an der Seitenlinie und stellt einem Spieler der eigenen Mannschaft zwei Fragen: erst zum Ergebnis, dann zu dem, was er
     wirklich gemacht hat (Tore, spätes Siegtor, Kopfball, Vorlage, Paraden, zu Null, Kapitän). Danach kommt das Kreisblatt. Tippen zeigt den nächsten Satz, Knopf, Esc oder die Zurück-Taste führen
     sofort zur Zeitung; ohne Tippen läuft es von allein durch. Verletzte und vom Platz Gestellte reden nicht. Gleiche Kamera, naher Ausschnitt. Nur Darstellung, Texte und Zeiten sind Spielwerte.
+    **Medien je Liga und Moderatorentisch (Nutzerwunsch 2027-01-01), gebaut, am selben Schalter** (`src/data/media.js`, `src/data/tvtalk.js`, `src/render/tvtable.js`, `src/career/preview.js`,
+    `tests/medien.test.js`): Neun erfundene Medien mit 25 festen Leuten, jedes mit eigener Art zu fragen: Kreisblatt (bis Oberliga), Radio Kanalwelle (Kreisklasse B bis Regionalliga), Nebenplatz live (Netzkanal, Bezirksliga bis Regionalliga),
+    Hügelland-Kurier, ab der Regionalliga Der Abstauber (bundesweites Heft), ab der 3. Liga Schlagzeile (Boulevard), Tribüne Eins und Bundesfunk (Fernsehen), ab der 2. Liga Die Weitsicht. Die
+    Zeitung nach dem Spiel heißt danach: Kreisblatt, ab der Oberliga Hügelland-Kurier, ab der 3. Liga Der Abstauber. Ab der 3. Liga steht ein Moderatorentisch hinter der Gegengerade: vor
+    besonderen Spielen (erster und letzter Spieltag, Derby, Spitzenspiel, Abstiegskampf, Bundespokal, Europapokal, Relegation) reden Moderator und zwei Experten, gemessen gut vier Ligaspiele je
+    Saison; nach dem Abpfiff kommt dort ein eigener Spieler dazu (besondere Spiele immer, sonst jedes dritte, sonst fragt der Reporter an der Linie). Gesagt wird, was die Zahlen hergeben: Lauf,
+    Abstand, Hinspiel, bester Angriff, beste Abwehr, Torjäger; danach erwartete Tore, Platzverweis, spätes Siegtor, Paraden, Ballbesitz. Abschaltbar unter Einstellungen → Spiel. Echte Vorlage:
+    feste Presenter-Position vor, während und nach dem Spiel, Kurzinterviews am Feld mit höchstens zwei Fragen
+    ([DFL, Durchführungsbestimmungen 2026/27](https://www.scfreiburg.com/fileadmin/01_Content/02_PDFs/04_Verein/Presse/20260713_Durchfuehrungsbestimmungen-Medienrichtlinien-2026-2027-2026-07-01-Stand.pdf)),
+    jedes Spiel der 3. Liga live im Fernsehen ([Telekom](https://www.telekom.com/de/newsroom/aktuelles/medieninformationen/2026/10/telekom-erwirbt-die-exklusiven-live-rechte-an-der-3-liga-bis-203)).
+    Ligen, Anteile, Zeiten und Aussehen sind Spielwerte.
     Nicht gebaut: Trainer-Interview mit Auswahl der Antworten; Eingreifen bei Platzsturm und Pyrotechnik (beides gibt es nur als Text, nicht in 3D).
 81. **Echte Ligagrößen und Ligavereine im Bundespokal** (L, Nutzerwunsch 2026-12-28) ✅ **2026-12-28**, Regeln, Vereine und Quellen in
     `src/career/realleagues.js`:

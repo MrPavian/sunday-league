@@ -372,6 +372,13 @@ const GESTEN = table({
     bn.head.rotation.y -= 0.25 * k;
     bn.head.rotation.x += 0.09 * Math.max(0, Math.sin(g * 2.4)) * Math.sin(g * 9) * k;
   },
+  // Am Moderatorentisch (render/tvtable.js) hört er zu: beide Unterarme vorn auf der Platte, nickt ab und zu.
+  tisch(st, g) {
+    const { bn } = st, k = smooth(0, 0.35, g);
+    armTo(bn, 'L', -0.55, 0.06, -1.05, k);
+    armTo(bn, 'R', -0.55, 0.06, -1.05, k);
+    bn.head.rotation.x += 0.08 * Math.max(0, Math.sin(g * 2.4)) * Math.sin(g * 9) * k;
+  },
   // Schweigeminute: Kopf gesenkt, Hände vor dem Körper übereinander.
   stille(st) {
     const { bn } = st;

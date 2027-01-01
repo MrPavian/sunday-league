@@ -34,7 +34,9 @@ import { arm, leg, mixPose, snapPose } from './player/poses.js';
 import { mergeStatic } from './merge.js';
 import { silencePose } from './silence.js';
 import { createHands } from './handshake.js';
-import { createInterview, INTERVIEW, reporterKit } from './interview.js';
+import { createInterview, INTERVIEW } from './interview.js';
+import { createTable, tableToday } from './tvtable.js';
+import { disposeTable, tvTable } from './tvset.js';
 import { createQuiet } from './quiet.js';
 import { createTalk } from './talk.js';
 import { ASSIST_KIT, assistantLook, boardSub, boardTime, FOURTH_FIG, FOURTH_KIT, stepAssistant, stepBoardQueue } from './assistants.js';
@@ -205,7 +207,7 @@ export class MatchView {
     this.talk = createTalk(); // Gesten im laufenden Spiel
     this.quiet = createQuiet();
     this.hands = createHands(); // Handschlag nach dem Abpfiff // zwischen den Szenen
-    this.interview = null; // Gespräch nach dem Abpfiff (interview.js): { talk, model }
+    this.interview = null; // Gespräch vor oder nach dem Spiel (interview.js, tvtable.js): { talk, models, table, phase }
     this.shotState = {}; // letzter Schuss (für die Reaktion danach)
     this.leaving = []; // Ausgewechselte auf dem Weg vom Platz (nur Darstellung)
     // Fouls, Pfiff, Karten (reactions.js): Szenen der Beteiligten, Gesten der anderen, Ausgeschlossene auf dem Weg vom Platz.
@@ -424,30 +426,54 @@ export class MatchView {
     });
   }
 
-  // Interview an der Seitenlinie: Der Reporter ist eine Figur wie der vierte Offizielle. null = aus oder keiner kann reden.
-  startInterview(match, team, pro) {
+  // Interview an der Seitenlinie oder Runde am Moderatorentisch: Die Leute vom Medium sind Figuren wie der vierte Offizielle. null = aus oder keiner
+  // kann reden. level – Liga (1 … 12), cup – Bundespokal, facts – besonderes Spiel (career/preview.js), before – vor dem Anpfiff statt danach.
+  startInterview(match, team, { level = 1, cup = false, facts = null, before = false } = {}) {
+    if (!INTERVIEW.on) return null;
     const all = [...this.models.values(), this.referee, this.tiger, this.fourth?.model, ...this.assistants.map((a) => a.model), ...(this.coaches ?? []).map((c) => c.model)];
     const others = [...all.filter((m) => m?.group.visible).map((m) => m.group.position), ...this.staff.filter((o) => o.visible).map((o) => o.position), ...(match.visitors ?? []).map((v) => v.pos), ...(this.crowd?.rim ?? [])];
-    const talk = INTERVIEW.on ? createInterview(match, { team, others, pro }) : null;
+    const bench = [...this.staff.filter((o) => o.visible).map((o) => o.position), ...(this.crowd?.slots ?? []).filter((s) => Math.abs(s.z + match.pitch.halfWidth) < 3), ...(varOn(match) ? [screenSpot(match.pitch)] : []), ...all.filter((m) => m?.group.visible).map((m) => m.group.position)];
+    const round = tableToday(match, level, facts) ? createTable(match, { team, others: bench, level, cup, facts: before ? facts : null }) : null;
+    const talk = round ?? (before ? null : createInterview(match, { team, others, level, cup }));
     if (!talk) return null;
-    const model = createPlayerModel({ ...coachLook({ seed: match.seed }, 7), mic: pro ? 0xc0392b : 0x3b4252 }, reporterKit(pro), { edge: 'neutral' });
-    model.mesh.castShadow = false;
-    model.group.position.set(talk.reporter.x, 0, talk.reporter.z);
-    model.group.rotation.y = talk.reporter.yaw;
-    this.root.add(model.group);
-    this.interview = { talk, model };
+    const models = talk.people.map((o) => {
+      const model = createPlayerModel({ ...o.look, ...(o.gesture === 'mikro' ? { mic: o.color } : {}) }, o.kit, { edge: 'neutral' });
+      model.mesh.castShadow = false;
+      this.root.add(model.group);
+      return model;
+    });
+    const table = talk.table ? tvTable(talk.table) : null;
+    if (table) this.root.add(table);
+    this.interview = { talk, models, table, phase: before ? null : 'ended' };
     return talk;
+  }
+
+  // Runde vor dem Spiel zu Ende: Tisch und Leute räumen den Platz.
+  endInterview() {
+    const v = this.interview;
+    if (!v) return;
+    this.interview = null;
+    for (const o of [...v.models.map((m) => m.group), ...(v.table ? [v.table] : [])]) this.root.remove(o), o.traverse((c) => c.geometry?.dispose());
+    for (const m of v.models) disposeKit(m);
+    if (v.table) disposeTable(v.table);
   }
 
   interviewFrame(match, dt) {
     const v = this.interview;
     if (!v) return;
-    v.model.group.visible = match.phase === 'ended'; // nicht in den besten Szenen
-    if (!v.model.group.visible) return;
-    const { model, talk } = v, to = talk.guestTalks ? 1 : 0;
-    model.mic = (model.mic ?? 0) + (to - (model.mic ?? 0)) * Math.min(1, dt * 6);
-    animatePlayer(model, { speed: 0, dt, state: 'normal', gesture: 'mikro' });
-    this.blob(model, talk.reporter.x, talk.reporter.z);
+    const on = !v.phase || match.phase === v.phase; // nicht in den besten Szenen
+    if (v.table) v.table.visible = on;
+    if (on) v.talk.stage(dt);
+    v.talk.people.forEach((o, i) => {
+      const model = v.models[i];
+      model.group.visible = on;
+      if (!on) return;
+      model.group.position.set(o.x, 0, o.z);
+      model.group.rotation.y = o.yaw;
+      model.mic = o.mic;
+      animatePlayer(model, { speed: 0, dt, state: 'normal', gesture: o.gesture });
+      this.blob(model, o.x, o.z);
+    });
   }
 
   coachesFrame(match, dt) {
@@ -1068,7 +1094,8 @@ export class MatchView {
     for (const m of this.models.values()) disposeKit(m);
     if (this.referee) disposeKit(this.referee);
     if (this.tiger) disposeKit(this.tiger);
-    for (const c of [...(this.coaches ?? []), ...this.assistants, ...(this.fourth ? [this.fourth] : []), ...(this.interview ? [this.interview] : [])]) disposeKit(c.model);
+    for (const c of [...(this.coaches ?? []), ...this.assistants, ...(this.fourth ? [this.fourth] : []), ...(this.interview?.models ?? []).map((model) => ({ model }))]) disposeKit(c.model);
+    if (this.interview?.table) disposeTable(this.interview.table);
     this.fourth?.map.dispose();
     this.fourth?.board.material.dispose();
     this.mastShadeMesh?.material.alphaMap?.dispose();
@@ -1128,7 +1155,7 @@ export class MatchView {
     };
     mat.customProgramCacheKey = () => 'blob';
     const geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    const n = (this.models.size + 9) * (MASTS.on ? 5 : 1); // + Ball, Schiri, Tim, zwei Trainer, zwei Assistenten, vierter Offizieller, Reporter; dazu je vier Mastschatten
+    const n = (this.models.size + 11) * (MASTS.on ? 5 : 1); // + Ball, Schiri, Tim, zwei Trainer, zwei Assistenten, vierter Offizieller, drei am Moderatorentisch; dazu je vier Mastschatten
     this.blobs = new THREE.InstancedMesh(geo, mat, n);
     this.blobs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3);
     this.blobs.frustumCulled = false;

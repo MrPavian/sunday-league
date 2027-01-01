@@ -7,9 +7,10 @@ import { checkWhatsNew, whatsNewLatestHtml } from '../ui/whatsnew.js';
 import { activeSlot, createCareer, damagedRaw, deleteCareer, dropDamaged, exportCareer, humanClub, importCareer, keepDamaged, loadCareer, restoreBackup, saveCareer, setActiveSlot, slotSummaries } from '../career/career.js';
 import { HALF_MAX, HALF_MIN, MATCH, MATCH_LENGTHS, matchDuration } from '../sim/match.js';
 import { PITCHES } from '../sim/pitch.js';
-import { adviceMode, announcerMode, coachLevel, setAdviceMode, homeView, setAnnouncerMode, setCoachLevel, setHomeView, setWallView, wallView, cameraRange, cameraWork, setCameraRangePref, setCameraWork, goalReplay, setGoalReplay, setViewMode, viewMode } from '../ui/prefs.js';
+import { adviceMode, announcerMode, coachLevel, setAdviceMode, homeView, setAnnouncerMode, setCoachLevel, setHomeView, setWallView, wallView, cameraRange, cameraWork, setCameraRangePref, setCameraWork, interviews, setInterviews, goalReplay, setGoalReplay, setViewMode, viewMode } from '../ui/prefs.js';
 import { startTutorial, tutorialActive } from '../ui/Tutorial.js';
 import { giveFile } from './safety.js';
+import { INTERVIEW } from '../render/interview.js';
 
 export function remember(key, value) {
   try {
@@ -55,7 +56,7 @@ export function createMenus(ctx) {
     onSettings() {
       ctx.menu.paused = true;
       settings.show({
-        state: () => ({ muted: sound.muted, effects: pixel.effects, tempo: ctx.tempo, tempos: ctx.TEMPOS, viewMode: viewMode(), goalReplay: goalReplay(), cameraWork: cameraWork(), cameraRange: cameraRange(), volume: sound.volume, levels: { ...sound.levels }, music: ctx.music?.on ?? true, announcer: announcerMode(), safeKits: ctx.colorSafe, length: MATCH.halves ? 'custom' : MATCH.length, cupShort: MATCH.cupShare < 1, pokalExtra: MATCH.pokalExtra, subs: MATCH.subs, coachLevel: coachLevel(), advice: adviceMode(), homeView: homeView(), wallView: wallView(), haptics: hapticsOn(), leagueSize: ctx.career ? ctx.career.nextLeagueSize ?? ctx.career.leagueSize ?? 6 : ctx.leagueSize, leagueSizeNow: ctx.career?.leagueSize ?? null, tutorial: ctx.career && !ctx.career.founding ? (tutorialActive(ctx.career, 'club') ? 'running' : 'off') : null }),
+        state: () => ({ muted: sound.muted, effects: pixel.effects, tempo: ctx.tempo, tempos: ctx.TEMPOS, viewMode: viewMode(), goalReplay: goalReplay(), cameraWork: cameraWork(), interviews: INTERVIEW.on ? interviews() : null, cameraRange: cameraRange(), volume: sound.volume, levels: { ...sound.levels }, music: ctx.music?.on ?? true, announcer: announcerMode(), safeKits: ctx.colorSafe, length: MATCH.halves ? 'custom' : MATCH.length, cupShort: MATCH.cupShare < 1, pokalExtra: MATCH.pokalExtra, subs: MATCH.subs, coachLevel: coachLevel(), advice: adviceMode(), homeView: homeView(), wallView: wallView(), haptics: hapticsOn(), leagueSize: ctx.career ? ctx.career.nextLeagueSize ?? ctx.career.leagueSize ?? 6 : ctx.leagueSize, leagueSizeNow: ctx.career?.leagueSize ?? null, tutorial: ctx.career && !ctx.career.founding ? (tutorialActive(ctx.career, 'club') ? 'running' : 'off') : null }),
         onLang: switchLanguage,
         onChange(key, value) {
           if (key === 'sound' && sound.muted !== (value === 'off')) sound.toggleMute();
@@ -70,6 +71,7 @@ export function createMenus(ctx) {
           if (key === 'viewmode') setViewMode(value);
           if (key === 'goalreplay') setGoalReplay(value === 'on');
           if (key === 'camerawork') setCameraWork(value === 'on');
+          if (key === 'interviews') setInterviews(value === 'on');
           if (key === 'camerarange') {
             setCameraRangePref(value);
             ctx.frameVenue();

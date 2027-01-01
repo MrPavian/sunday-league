@@ -13,7 +13,7 @@ import { Music } from './audio/Music.js';
 import { createAnnouncer, hasAnnouncer } from './sim/announcer.js';
 import { createOrderFeedback, feedOrderFeedback } from './sim/orderfeedback.js';
 import { SPEAKER } from './audio/speaker.js';
-import { announcerMode, cameraRange, cameraWork, goalReplay, viewMode } from './ui/prefs.js';
+import { announcerMode, cameraRange, cameraWork, goalReplay, interviews, viewMode } from './ui/prefs.js';
 import { applyAccess } from './ui/ds.js';
 import { exportCareer, loadCareer, saveCareer, SAVING } from './career/career.js';
 import { createRng } from './core/rng.js';
@@ -29,6 +29,9 @@ import { applyLighting } from './render/props.js';
 import { benchSeats } from './render/bench.js';
 import { buildCrowd } from './render/crowd.js';
 import { RIM, rimLevel, rimSpots } from './render/rim.js';
+import { INTERVIEW } from './render/interview.js';
+import { previewFacts } from './career/preview.js';
+import { paperOf } from './data/media.js';
 import { rimGear } from './render/rimGear.js';
 import { moodOf, pickTimeOfDay, PUB_LOOK, resolveLighting } from './render/lighting.js';
 import { setEmissiveLevel } from './render/materials.js';
@@ -133,18 +136,22 @@ shoutBar.onPlan = () => {
 };
 // Abpfiff: Interview und Kreisblatt warten auf den Handschlag (render/handshake.js); Tippen oder Enter überspringt ihn. from: ein Tippen aus dem Spiel heraus zählt nicht.
 let paper = null;
-// Interview an der Seitenlinie (render/interview.js): läuft nach dem Handschlag, then – was danach kommt (das Kreisblatt).
-let talk = null, then = null;
-function interview(m, next) {
+// Interview an der Seitenlinie (render/interview.js) oder Runde am Moderatorentisch (render/tvtable.js): nach dem Handschlag, vor besonderen Spielen
+// auch vor dem Anpfiff (before). then – was danach kommt (Zeitung oder Anpfiff), special – was das Spiel besonders macht (career/preview.js).
+let talk = null, then = null, special = null;
+function interview(m, next, before = false) {
+  if (!interviews() || (before && !special)) return false;
   const team = m.coachTeam ?? m.humanTeam ?? (careerMatch ? 0 : m.score[1] > m.score[0] ? 1 : 0); // in der Karriere ist Mannschaft 0 die eigene
-  talk = view.startInterview(m, team, rimLevel(pitch, career?.level) >= 10);
+  talk = view.startInterview(m, team, { level: rimLevel(pitch, career?.level), cup: !!careerMatch?.prepared?.bund, facts: special, before });
   if (!talk) return false;
   (then = next), (talk.cut = true);
+  talk.now.all = before ? tr('Zum Anpfiff', 'On to kick-off') : tr('Zur Zeitung', 'On to the paper');
   document.body.classList.add('talking');
   return true;
 }
 function endInterview() {
   const next = then;
+  if (talk && match?.phase !== 'ended') view.endInterview(), rig.setZoom(1), (rig.zoomNow = 1), (rig.snap = true); // Schnitt zum Platz
   talk = then = null;
   document.body.classList.remove('talking');
   next?.();
@@ -312,22 +319,25 @@ function showMatch(m) {
   pixel.setTeamEdges([m.teams[0].kit.shirt, m.teams[1].kit.shirt, m.referee?.kit?.shirt ?? 0x1c1c1c]);
   crowd?.setMatch(match);
   view.crowd = crowd; // Sanitäter mit der Trage (hurtoff.js)
-  // Heimspiel im ausgebauten Stadion: kurzer Blick auf die Ränge vor dem Anpfiff (Testschalter ?intro).
-  if ((pitch.stage && careerMatch?.prepared?.match === m && !careerMatch.prepared.humanIsAway) || (params.has('intro') && m.humanTeam !== null)) rig.startIntro();
   hud.init(match);
   // Stadionsprecher (sim/announcer.js): nur mit eigener Mannschaft und Lautsprecheranlage; dazu Einlaufmusik.
   sound.speaker?.stop();
   announcer = m.humanTeam !== null && announcerMode() !== 'aus' && hasAnnouncer(m) ? createAnnouncer(m, seed) : null;
   silence = m.tribute && m.humanTeam !== null ? { match: m, t: 0 } : null;
   view.silence = !!silence;
-  // Vor dem Anpfiff: Mannschaftskreis und Seitenwahl (render/prelude.js), nur wer das ganze Spiel sieht; Tippen oder Enter überspringt.
-  view.prelude = MOTION.prelude && m.humanTeam !== null && !silence && viewMode() === 'ganz' ? createPrelude(m) : null;
   veil.classList.remove('on');
-  if (announcer && !silence) {
+  const walkOut = () => {
+    // Heimspiel im ausgebauten Stadion: kurzer Blick auf die Ränge vor dem Anpfiff (Testschalter ?intro).
+    if ((pitch.stage && careerMatch?.prepared?.match === m && !careerMatch.prepared.humanIsAway) || (params.has('intro') && m.humanTeam !== null)) rig.startIntro();
+    // Vor dem Anpfiff: Mannschaftskreis und Seitenwahl (render/prelude.js), nur wer das ganze Spiel sieht; Tippen oder Enter überspringt.
+    view.prelude = MOTION.prelude && m.humanTeam !== null && !silence && viewMode() === 'ganz' ? createPrelude(m) : null;
+    if (!announcer || silence) return;
     hud.showStories(storiesWithLineups(m));
     music.walkout();
     if (recorded()) announce(announcer.feed([])); // Begrüßung und Aufstellung schon beim Einlaufen
-  }
+  };
+  special = INTERVIEW.on && careerMatch?.prepared?.match === m ? previewFacts(career, careerMatch) : null;
+  if (silence || viewMode() !== 'ganz' || !interview(m, walkOut, true)) walkOut();
   // Taktik sichtbar (sim/orderfeedback.js): Greift ein eigener Befehl, kurzer Hinweis.
   orderFeedback = m.humanTeam !== null ? createOrderFeedback(m, m.manager ? m.coachTeam : m.humanTeam) : null;
   if (m.manager) shoutBar.show();
@@ -695,7 +705,9 @@ function advance(now) {
     input.poll();
     stepSilence(dt);
   }
+  const opening = !!talk && match.phase !== 'ended'; // Runde am Moderatorentisch vor dem Anpfiff
   const before = !!view?.prelude && !view.prelude.ready;
+  if (opening) (acc = 0), input.poll();
   if (before) {
     acc = 0;
     // Wechselfenster und Menü gehen sofort auf, die Szene läuft dahinter weiter; ein Zuruf gilt ab dem ersten Spielschritt.
@@ -706,7 +718,7 @@ function advance(now) {
     else if (raw.restart || raw.shout != null) view?.prelude?.skip();
     if (raw.shout != null) input.shoutNow(raw.shout);
   }
-  const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open || !!silence || before;
+  const paused = subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen || tutMatch.open || !!silence || before || opening;
   if (subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) regie?.touch(); // hier greift der Trainer ein
   if (!ahead()) aheadFor = 0;
   else if (paused) acc = 0;
@@ -767,7 +779,7 @@ function advance(now) {
       shoutBar.root.classList.toggle('no-menu', !!careerMatch);
       shoutBar.show(); // auch als Präsident auf der Tribüne: Der Knopf „Weiter“ sitzt in dieser Leiste (ohne ihn käme man auf dem Handy nicht zurück)
       const keys = careerMatch ? tr('<b>Enter</b> weiter ins Vereinsheim', '<b>Enter</b> back to the clubhouse') : undefined;
-      const news = () => mode === 'play' && endScreen.show(ended, { keys, scenes: regie?.bestCount() ?? 0, onScenes: playBest });
+      const news = () => mode === 'play' && endScreen.show(ended, { keys, scenes: regie?.bestCount() ?? 0, onScenes: playBest, paper: INTERVIEW.on && careerMatch ? paperOf(career?.level ?? 1) : null });
       const show = () => (clearTimeout(wait), (paper = null), ended === match && mode === 'play' && !interview(ended, news) && news());
       const hands = MOTION.quiet ? view.hands.until() * 1000 : 0; // Zeit für den Handschlag
       const wait = setTimeout(show, Math.max(announcer ? 4600 : 1200, hands)); // mit Sprecher: Zeit für den Endstand
