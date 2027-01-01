@@ -218,8 +218,8 @@ Sicherheit, TST Tests, BLD Auslieferung.
 - **Was:** `saveCareer` gibt bei vollem oder gesperrtem Speicher `false` zurück. Kein Aufrufer wertet das aus. Ist der Speicher voll, wird
   vorher noch die Sicherung geopfert; reicht auch das nicht, ist sie ebenfalls fort.
 - **Warum ein Problem:** Der Spieler glaubt, gespeichert zu haben.
-- **Beleg:** Im Browser beim Speichern die Antwort „Speicher voll“ vorgetäuscht, dann im Vereinsheim weitergespielt: keine Meldung, kein
-  Fehler sichtbar.
+- **Beleg:** Im Browser beim Speichern die Antwort „Speicher voll“ vorgetäuscht, im Vereinsheim geklickt und die Seite verlassen
+  (dabei speichert das Spiel): keine Meldung, kein Fehler sichtbar.
 - **Folgen:** Fortschritt seit dem letzten erfolgreichen Speichern geht verloren. In der App unwahrscheinlich (ein Stand ist rund 0,1 MB
   groß), im Browser mit mehreren Seiten derselben Adresse oder im privaten Modus eher (Vermutung).
 - **Lösung:** Eine gemeinsame Speicherstelle, die einmalig und deutlich meldet: „Speichern nicht möglich“, mit Knopf zum Export als Datei.
