@@ -1315,11 +1315,26 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Halle und Hinterhof sehen schon gut aus.
     b. **Browser:** höhere Stufe für starke Rechner – feineres Raster, bessere Schatten und Lichtstimmung, Rasen mit Mähmustern und
        Abnutzung, Material je Untergrund, mehr Leben am Rand. Jede Verbesserung einzeln, mit Vorher/Nachher-Bild.
+       **Gebaut 2027-01-01 (Nutzer-OK „mit der Grafik anfangen“), sechs Teile, alle noch aus:** Auslöser war eine Messung: Auf Rasen war der Blauanteil in gut 60 %
+       der Bildpunkte abgeschnitten, das Grün dadurch grell, der Abend olivfarben.
+       1. `TOE` (lighting.js): Dunkle Farbanteile laufen weich aus statt abzureißen.
+       2. `LAMPS` (lighting.js): Flutlicht hell und neutral, Laternen und eine neue Hoflampe warm, die Umgebung kühl. Spielfeld nirgends unter 0,6.
+       3. `TURF` (textures.js): Halme und klarere Mähbahnen in der Bodentextur, auch im Park.
+       4. `GLOSS` (textures.js): Fensterglanz auf dem Hallenparkett, dazu das Fensterband in der Rückwand.
+       5. `FRONT` (venues/scenery.js): Vordergrund in Halle (eingeschobene Tribüne, Matten, Bänke) und Hinterhof (Straße mit Autos) statt leerer Fläche.
+       6. `MIRROR` (PixelRenderer.js): Spiegelungen auf Parkett und nassem Asphalt, nur PC_HIGH und PC_ULTRA.
+       Bildzeit mit allen Teilen (Software-Grafik, nur als Verhältnis): Handystufen ±2 %, Halle +6 %; PC_HIGH mit Spiegelung +10 bis 15 %. Keine neuen Texturen.
+       Nebenbei behoben: Verbrauchte Teilchen waren in der Halle als helle Punkte zu sehen. Offen: feinere Stufe über PC_ULTRA (nur als Wahl).
     c. **Android:** dasselbe Aussehen so weit wie möglich bei fester Bildrate. Budget je Stufe für Bildzeit, Speicher und Akku festlegen
        und messen (Nutzer-Gerät), automatische Anpassung bei Wärme oder Rucklern, sparsames Bild in Menüs und Pausen.
        Bildtakt ✅ gebaut 2026-12-30, eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `PACE` in `render/pace.js`: im Spiel höchstens jedes zweite Bild auf
        120-Hz-Handys (60 Bilder, so viele Schritte rechnet die Simulation), im Menü und Vereinsheim 30, bei offener Wechseltafel 20. Im Browser
        gezählt (60 Hz): Spiel 60 wie bisher, Menü 60 → 30, Spielzeit unverändert. Offen: Messung von Akku und Wärme auf dem Nutzer-Gerät.
+       **Zeichenaufrufe der Kulisse** ✅ 2027-01-01 (`render/merge.js`): Alle einfarbigen Teile sind jetzt ein Objekt, die Farbe steckt in den Ecken. Gleiches Bild
+       (Punkt für Punkt verglichen), ANDROID_MEDIUM: Halle 60 → 42, Hinterhof 100 → 33, Parkplatz 109 → 39, Park 72 → 38, Asche 73 → 45, Rasenplatz 102 → 58,
+       Sportplatz 107 → 61, Großfeld 113 → 70, mit Tribüne 115 → 71, Stadion 100 → 72.
+       **Kurzzeitdaten (REN-01) nachgemessen:** 430 KB je Bild auf dem Großfeld, das Aufräumen kostet 0,3 % der Bildzeit (mit nur 1 MB Zwischenspeicher 2,3 %).
+       Simulation höchstens 0,9 ms, Darstellung 1,4 ms je Bild auf dem Rechner hier, keine Ausreißer. Ein Umbau lohnt sich nicht.
     d. **Eigene Pixel-Symbole für die Menüs** (S, Nutzerentscheid 2026-12-26). ✅ Gebaut 2026-12-30,
        eingeschaltet 2026-12-31 (Nutzer-OK „Alle 8“), Schalter `PIXEL` in `ui/ds.js`: 33 neue, selbst gezeichnete Symbole (9 × 9, kleine Zeichen im Text 7 × 7, Farbe = Textfarbe) vor den Reitern im Vereinsheim, bei Wetter,
        Schiedsrichter, Verträgen, Sperren, Verletzungen und Fitness, dazu statt ★ ✓ ✗ ✕ ⇄ ✚ ⚠ ➜ und der Bildzeichen (Anstecknadel, Glühbirne, Ball). `sign()`
