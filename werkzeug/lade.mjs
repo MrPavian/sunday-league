@@ -1,0 +1,3 @@
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
+const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', (e) => console.log('PAGE', e.message)); p.on('console', (m) => m.type() === 'error' && console.log('CON', m.text().slice(0, 300))); p.on('requestfailed', (r) => console.log('REQ', r.url(), r.failure()?.errorText)); p.on('response', (r) => r.status() >= 400 && console.log(r.status(), r.url()));
+await p.goto(process.argv[2] + '/?notitle&debug'); await p.waitForTimeout(4000); console.log('Knöpfe', await p.locator('.career button').count()); await b.close();

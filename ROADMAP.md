@@ -17,7 +17,8 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 80 Leute am Spielfeldrand, 76 Tablet.
 4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen, 82 Bessere Stimmen (Nutzerentscheid: warten, bis der Punkt dran ist).
 5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
-6. **Zum Schluss:** 88 Technische Prüfung des ganzen Codes (Bericht und Phase 1 fertig 2027-01-01, Phasen 2 bis 6 warten auf Freigabe), dann 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
+6. **Präsident:** 89 Präsident auf Dauer, 90 Gesamtprüfung des Präsidentenmodus (Nutzerauftrag 2027-01-01).
+7. **Zum Schluss:** 88 Technische Prüfung des ganzen Codes (Bericht und Phase 1 fertig 2027-01-01, Phasen 2 bis 6 warten auf Freigabe), dann 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
 
 ### FIS 2.0 – Mannschafts- und Einzelspieler-KI (Nutzerauftrag 2026-12-03)
 **Reihenfolge und Arbeitsregeln (Nutzerauftrag 2026-12-08):**
@@ -1689,9 +1690,28 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
 89. **Präsident auf Dauer** (XL, Nutzerfrage 2027-01-01 „Ist es schon ausreichend, um Spielspaß auf Dauer zu haben?“, Nutzer-OK „Ja alles“). Gemessen in 12 Karrieren über je
     drei Saisons (10er-Ligen, gewürfelte Ergebnisse): keine Woche leer, aber in der ersten Saison kommen schon 11 bis 15 verschiedene Anliegen, danach fast nur Bekanntes, jedes etwa
     viermal in drei Saisons; von der 1. bis zur 8. Liga sind es fast dieselben. Jeder Teil mit Schalter, aus bis zum Nutzer-OK:
-    - a) **Geschichten über mehrere Wochen**: Eine Entscheidung kommt Wochen später mit Folgen zurück; dazu eigene Anliegen je Ligastufe. ← zuerst
-    - b) **Presse für den Präsidenten**: Pressekonferenzen mit Auswahl der Antworten gibt es bisher nur für Trainer.
+    - a) ✅ **Geschichten über mehrere Wochen**: Eine Entscheidung kommt Wochen später mit Folgen zurück; dazu eigene Anliegen je Ligastufe.
+      Eingeschaltet 2027-01-01 (Nutzer-OK; `DESK.stories`, `DESK.leagues`): 14 Geschichten mit zusammen 49 Abschnitten (`deskstories.js`) und 25 eigene Anliegen, fünf
+      je Stufe (`deskleagues.js`). Gemessen mit echten Ligagrößen, je 8 Karrieren über drei Saisons in der 1., 3., 5., 8., 9. und 11. Liga: statt 13 bis 20 kommen 50 bis 69
+      verschiedene Anliegen, jedes 4- bis 6-mal statt 7- bis 13-mal. Etwa drei Geschichten beginnen je Saison (Freizeitliga zwei), dazu 0,3 bis 0,5 Anliegen mehr je Woche.
+    - b) ✅ **Presse für den Präsidenten**: Pressekonferenzen mit Auswahl der Antworten gab es bisher nur für Trainer.
+      Eingeschaltet 2027-01-01 (Nutzer-OK; `DESK.press`, `pressroom.js`, `data/pressquestions.js`): Ein Medium der Liga stellt zwei Fragen aus 24, passend zur Lage; je
+      drei Antworten, ein Abend Zeit oder „Kein Kommentar“. Eine der beiden Antworten wird Schlagzeile, freundlich oder bissig je nach Verhältnis zum Medium. Elf Versprechen
+      werden später geprüft; wer eines bricht, verliert Rückhalt und wird in der nächsten Runde danach gefragt. Gemessen (je drei Karrieren über zwei Saisons): 3 Runden je
+      Saison in der Freizeitliga, 6 bis 7 in Liga 3 und 6, 11 ab Liga 9; rund 60 % freundliche Schlagzeilen; etwa zwei von drei Versprechen gehalten. Rückhalt, Stimmung und
+      Kasse ändern sich dabei nicht erkennbar (kleine Stichprobe).
     - c) **Gegenspieler**: ein Rivale im eigenen Verein, der das Amt will, und Präsidenten anderer Vereine bei Transfers.
+90. **Präsidentenmodus: Gesamtprüfung und Plan für Jahrzehnte** (XL, Nutzerauftrag 2027-01-01, voller Text in `docs/audits/AUFTRAG-PRAESIDENT.md`): erst den Bestand am
+    Code aufnehmen, dann zwölf Gruppen von Ideen bewerten (Vorstand, Gelände, Geld, Transfers, Jugend, Tradition, Vereinsleben, Fans und Medien, Wettbewerbe, Krisen, Vermächtnis
+    und Generationen, lebendige Fußballwelt), daraus ein Bauplan mit Reihenfolge und Testfällen. Leitgedanke: nicht einen Verein verwalten, sondern seine Geschichte schreiben;
+    eine Entscheidung aus Saison 1 soll in Saison 10 noch zählen.
+    a. **Nur prüfen und aufschreiben, nichts ändern.** Ergebnis: zwölf Dokumente unter `docs/PRESIDENT_MODE/` samt Punktetabelle, Empfehlung je Idee (übernehmen, erweitern,
+       zusammenlegen, später, streichen …) und klarem Urteil. Noch nicht begonnen.
+    b. **Gebaut wird erst nach Freigabe** durch den Nutzer, Teil für Teil, jeder mit Schalter.
+    c. **Anders zu lesen als im Auftrag:** JavaScript statt TypeScript. Keine Spielersteuerung. Nur erfundene Vereine, Orte, Medien und Personen. Für private Probleme, Krankheit
+       und Tod gelten die Grenzen aus Punkt 79. Langzeitläufe über 5, 10, 20 und 30 Saisons lassen sich hier wirklich rechnen und müssen nicht nur gedacht werden.
+    d. **Verhältnis zu 89:** Die Gruppen A, K und L überschneiden sich mit 89 c (Gegenspieler). Vorschlag: 89 a und b fertig machen, dann diese Prüfung, und 89 c aus ihrem
+       Ergebnis bauen, damit nichts doppelt entsteht.
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
     **Erledigt 2026-12-28** (Version 174): Ergebnis und Mängelliste in `docs/MASTERTEST-02-ERGEBNIS.md`. Behoben: Spielerwelt erneuert sich,

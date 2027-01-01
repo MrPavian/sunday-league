@@ -6,6 +6,7 @@ const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsaf
 await Promise.all(list.map(async (spec) => { const [name, w, h, lang] = spec.split(':'), log = [];
   const ctx = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }), p = await ctx.newPage(), err = []; p.on('pageerror', (e) => err.push(e.message)); p.setDefaultTimeout(60000);
   await p.route(/render\/interview\.js/, async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace('on: false', 'on: true') }); });
+  if (process.env.ZEITUNG) await p.route(/career\/mondaypaper\.js/, async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace('on: false', 'on: true') }); });
   await p.goto(base + '/?notitle'); await p.evaluate(([id, sv, l]) => { localStorage.clear(); localStorage.setItem('sunday-league:lang', l); localStorage.setItem('sunday-league:fx', '0'); localStorage.setItem('sunday-league:seenChangelog', id); localStorage.setItem('sunday-league:career', sv); }, [NEWEST_ID, readFileSync(save, 'utf8'), lang]);
   await p.goto(`${base}/?notitle&debug&dauer=60&lang=${lang}`); await p.waitForFunction(() => globalThis.__sl && document.querySelector('.career button')); await p.waitForTimeout(800);
   await p.evaluate(() => (document.querySelector('.career [data-c="continue"]') ?? document.querySelector('.career button')).click()); await p.waitForTimeout(1500);

@@ -6,8 +6,10 @@
 // Dazu feste Runden mit Trainerstab, Spielersuche, Stadt, Sponsoren und Polizei (councils.js, ROADMAP 86).
 // Wie viele Abende: Vorsitzende geben 40,4 Stunden im Monat an (Quelle in deskmatters.js), also gut neun je Woche; zwei Abende zu gut
 // vier Stunden (hergeleitet). Alle anderen Zahlen sind Spielwerte.
+// Dazu eigene Anliegen je Ligastufe (deskleagues.js) und Geschichten über mehrere Wochen (deskstories.js), ROADMAP 89 a.
 //
-// Zustand: c.desk = { season, round, spent, items: [{ id, ctx, choice, text }], seen: { id: Woche }, growth: { youth, team }, last: [Texte] }
+// Zustand: c.desk = { season, round, spent, items: [{ id, ctx, choice, text }], seen: { id: Woche }, growth: { youth, team }, last: [Texte],
+//   due: [{ id, in: Wochen, ctx }] }   due = was aus laufenden Geschichten noch kommt
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { officeOf } from './assembly.js';
@@ -30,9 +32,15 @@ export const DESK = {
   safety: true, // Sicherheitsrunde vor großen Heimspielen (86 c), braucht council
   plan: true, // Zukunftsplan über drei oder fünf Jahre (futureplan.js, 86 d)
   experts: true, // Beraterteam (experts.js, 86 e)
+  leagues: true, // eigene Anliegen je Ligastufe (deskleagues.js, 89 a)
+  stories: true, // Geschichten über mehrere Wochen (deskstories.js, 89 a)
+  press: true, // Presserunden (pressroom.js, 89 b)
   evenings: 2,
   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
   pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder (yearly: einmal je Saison)
+  tales: 2, // so viele Geschichten laufen höchstens gleichzeitig
+  tale: 3, // so viele beginnen je Saison etwa (Chance je Woche = tale / Spieltage)
+  taleRest: 3, // so viele Saisons kommt dieselbe Geschichte nicht wieder
 };
 
 const hash = (...parts) => parts.reduce((h, p) => (Math.imul(h ^ (p | 0), 0x9e3779b1) + 0x7f4a7c15) >>> 0, 0x5bd1e995);
@@ -49,7 +57,29 @@ export const eveningsLeft = (c) => Math.max(0, DESK.evenings + (officeOf(c, 'viz
 export const spendEvening = (c) => desk(c).spent++;
 
 const fits = (c, m) => (c.level ?? 1) >= (m.from ?? 1) && (c.level ?? 1) <= (m.to ?? 12);
+const isTale = (id) => MATTERS[id]?.part === 'stories';
 const say = (c, text) => c.week?.chat?.push({ from: null, text, time: 'Mo 09:30' });
+
+// Geschichten: Was fällig ist, kommt zuerst, höchstens eins je Woche. Sonst beginnt ab und zu eine neue.
+function nextTale(c, rng) {
+  const d = desk(c);
+  for (const s of (d.due ??= [])) s.in--;
+  for (let s; (s = d.due.find((x) => x.in <= 0)); ) {
+    d.due.splice(d.due.indexOf(s), 1);
+    const m = MATTERS[s.id];
+    if (m?.needs(c, rng) && (!m.still || m.still(c, s.ctx))) return { id: s.id, ctx: s.ctx };
+  }
+  if (d.due.length >= DESK.tales || !rng.chance(DESK.tale / Math.max(6, c.fixtures?.length ?? 10))) return null;
+  const pool = Object.entries(MATTERS)
+    .filter(([id, m]) => isTale(id) && !m.step && fits(c, m) && !(nowOf(c) - (d.seen[id] ?? -999) < DESK.pause) && !d.due.some((s) => MATTERS[s.id].tale === m.tale))
+    .map(([id, m]) => ({ id, ctx: m.needs(c, rng) }))
+    .filter((e) => e.ctx);
+  if (!pool.length) return null;
+  const e = rng.pick(pool);
+  rest(c, e.id, DESK.taleRest);
+  return e;
+}
+export const nowOf = (c) => (c.season ?? 1) * 100 + (c.round ?? 0);
 
 // Woche beginnt: Liegengebliebenes abrechnen, neue Anliegen ziehen.
 function roll(c) {
@@ -60,20 +90,21 @@ function roll(c) {
   for (const it of d.items) {
     if (it.choice !== null || !MATTERS[it.id]) continue;
     // Wer jeden kennt, regelt manches nebenbei (Vizeamt, assembly.js).
-    const text = lucky && rng.chance(0.6)
+    const text = lucky && !isTale(it.id) && rng.chance(0.6)
       ? tr(`${officeOf(c, 'vize').name} hat sich nebenbei gekümmert: „${MATTERS[it.id].title}“ ist erledigt.`, `${officeOf(c, 'vize').name} took care of it on the side: "${MATTERS[it.id].title}" is settled.`)
       : `${tr('Liegen geblieben', 'Left undone')}: ${MATTERS[it.id].ignore(c, it.ctx, rng)}`;
     d.last.push(text);
     say(c, text);
   }
-  const now = (c.season ?? 1) * 100 + (c.round ?? 0);
+  const now = nowOf(c);
+  const tale = deskOn(c, 'stories') ? nextTale(c, rng) : null;
   const x = rng.next();
   const n = x < DESK.count[0] ? 1 : x < DESK.count[1] ? 2 : 3;
   const pool = Object.entries(MATTERS)
-    .filter(([id, m]) => fits(c, m) && !(now - (d.seen[id] ?? -999) < DESK.pause))
+    .filter(([id, m]) => fits(c, m) && (!m.part || (m.part === 'leagues' && deskOn(c, 'leagues'))) && !(now - (d.seen[id] ?? -999) < DESK.pause))
     .map(([id, m]) => ({ id, m, ctx: m.needs(c, rng) }))
     .filter((e) => e.ctx);
-  d.items = [];
+  d.items = tale ? [{ ...tale, choice: null, text: null }] : [];
   while (d.items.length < n && pool.length) {
     // Dieselbe Ecke des Vereins nicht zweimal in einer Woche.
     const open = pool.filter((e) => !d.items.some((it) => MATTERS[it.id].area === e.m.area));
@@ -86,6 +117,8 @@ function roll(c) {
   }
 }
 
+// Laufende Geschichten, von denen noch etwas kommt.
+export const openTales = (c) => (deskOn(c, 'stories') ? (desk(c).due ?? []).map((s) => MATTERS[s.id]?.tale).filter(Boolean) : []);
 export const openItems = (c) => (deskOn(c, 'matters') ? desk(c).items.filter((it) => it.choice === null) : []);
 export const optionsOf = (c, it) => MATTERS[it.id].options.map((o, i) => ({ i, label: o.label, cost: o.cost ? price(c, o.cost) : 0, lasts: o.lasts ?? 0, off: (o.if && !o.if(c)) || (o.cost ? c.cash < price(c, o.cost) : false) }));
 
@@ -106,7 +139,7 @@ export function settle(c, i, choice, { free = false } = {}) {
   return it.text;
 }
 // Folgen, die nur den Präsidenten angehen: Rückhalt, Laune des Trainers, Zustand des Platzes, Entwicklung von Jugend und Mannschaft.
-export const marks = (c) => ({ trust: weight(c) ? board(c).trust : null, joy: c.hired?.happy ?? null, youth: desk(c).growth.youth, team: desk(c).growth.team, pitch: hasGround(c) ? platz(c).cond : null });
+export const marks = (c) => ({ trust: weight(c) ? board(c).trust : null, joy: c.hired?.happy ?? null, youth: desk(c).growth.youth, team: desk(c).growth.team, pitch: hasGround(c) ? platz(c).cond : null, due: c.desk.due?.length ?? 0 });
 export function effects(c, was) {
   const now = marks(c);
   const out = [];
@@ -119,6 +152,7 @@ export function effects(c, was) {
   mark('pitch', 0.01, tr('Platz besser', 'Pitch better'), tr('Platz schlechter', 'Pitch worse'));
   mark('youth', 1e-6, tr('Jugend lernt schneller', 'Youth learns faster'), tr('Jugend lernt langsamer', 'Youth learns slower'));
   mark('team', 1e-6, tr('Mannschaft lernt schneller', 'Team learns faster'), tr('Mannschaft lernt langsamer', 'Team learns slower'));
+  if (now.due > was.due) out.push({ text: tr('Fortsetzung folgt', 'To be continued'), good: null });
   return out;
 }
 
@@ -126,7 +160,7 @@ export function effects(c, was) {
 export function startWeek(c) {
   if (!deskOn(c, 'matters')) return;
   const d = desk(c);
-  if (d.season !== c.season) d.items = []; // über den Sommer erledigt sich manches
+  if (d.season !== c.season) d.items = d.items.filter((it) => isTale(it.id)); // über den Sommer erledigt sich manches, eine Geschichte nicht
   Object.assign(d, { season: c.season, round: c.round, spent: 0 });
   roll(c);
 }

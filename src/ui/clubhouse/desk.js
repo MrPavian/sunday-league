@@ -5,7 +5,7 @@ import { tr } from '../../core/i18n.js';
 import { assembly, assemblyDue, candidates, holdAssembly, mood, OATHS, oathsFor, OFFICES, officeOf } from '../../career/assembly.js';
 import { canPlan, forecast, LEVELS, POTS, potsOf, setPot, weekCost } from '../../career/clubbudget.js';
 import { answerCoach, canTalk, coachTalk, contractEnd, demand, talkCoach, TOPICS, topicsFor } from '../../career/coachtalk.js';
-import { DESK, desk, deskOn, eveningsLeft, openItems, optionsOf, settle } from '../../career/desk.js';
+import { DESK, desk, deskOn, eveningsLeft, openItems, openTales, optionsOf, settle } from '../../career/desk.js';
 import { AREAS, MATTERS } from '../../career/deskmatters.js';
 import { expertFor, restOf } from '../../career/experts.js';
 import { FEE_NAMES, feeDelta } from '../../career/clublife.js';
@@ -14,6 +14,7 @@ import { button, chip, esc, segmented, sign } from '../ds.js';
 import { effectChips } from '../../career/consequences.js';
 import { councilScreens } from './councils.js';
 import { expertScreens } from './experts.js';
+import { pressScreens } from './pressroom.js';
 import { euro } from './shared.js';
 
 const AREA_COLOR = { platz: '#5cc46a', jugend: '#5aa9e6', nachbarn: '#e0b020', verband: '#b48be0', kabine: '#e07a4f' };
@@ -24,6 +25,7 @@ const evenings = (n) => tr(`${n} ${n === 1 ? 'Abend' : 'Abende'}`, `${n} ${n ===
 export const deskScreens = {
   ...councilScreens,
   ...expertScreens,
+  ...pressScreens,
   // Hinweis auf der Startseite: was heute auf dem Schreibtisch liegt.
   deskHint() {
     const c = this.career;
@@ -35,6 +37,7 @@ export const deskScreens = {
       assemblyDue(c) ? tr('Die Mitgliederversammlung steht an.', 'The annual meeting is due.') : '',
       n && left ? tr(`Auf deinem Schreibtisch ${n === 1 ? 'liegt ein Anliegen' : `liegen ${n} Anliegen`}, du hast noch ${evenings(left)}.`, `There ${n === 1 ? 'is one matter' : `are ${n} matters`} on your desk and you have ${evenings(left)} left.`) : '',
       rounds ? tr(rounds === 1 ? 'Eine Runde wartet auf dich.' : `${rounds} Runden warten auf dich.`, rounds === 1 ? 'A meeting is waiting for you.' : `${rounds} meetings are waiting for you.`) : '',
+      this.pressCount() ? tr('Die Presse hat Fragen an dich.', 'The press has questions for you.') : '',
     ].filter(Boolean);
     return parts.length ? `${parts.join(' ')} ${button(tr('Zum Schreibtisch', 'To your desk'), { action: 'tab', value: 'me' })}` : '';
   },
@@ -42,13 +45,13 @@ export const deskScreens = {
   // Zähler an der Leiste: offene Anliegen, für die noch Zeit ist, und die Versammlung.
   deskCount() {
     const c = this.career;
-    return DESK.on ? (eveningsLeft(c) ? openItems(c).length : 0) + this.councilCount() + (assemblyDue(c) ? 1 : 0) : 0;
+    return DESK.on ? (eveningsLeft(c) ? openItems(c).length : 0) + this.councilCount() + this.pressCount() + (assemblyDue(c) ? 1 : 0) : 0;
   },
 
   // Alles für den Reiter „Du“, über dem bisherigen Präsidium.
   deskBlock() {
     if (!DESK.on) return '';
-    return `${this.assemblyCard()}${this.deskItems()}${this.councilCards()}${this.planCard()}${this.expertCard()}${this.budgetCard()}`;
+    return `${this.assemblyCard()}${this.deskItems()}${this.pressCard()}${this.councilCards()}${this.planCard()}${this.expertCard()}${this.budgetCard()}`;
   },
 
   deskItems() {
@@ -64,13 +67,14 @@ export const deskScreens = {
       const body = it.choice === null
         ? `${expert ? this.expertRow(expert, it, i, lend, left) : ''}<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, [[o.cost && `${tr('kostet', 'costs')} ${euro(o.cost)}`, o.lasts && tr(`Ruhe für ${o.lasts} ${o.lasts === 1 ? 'Saison' : 'Saisons'}`, `settled for ${o.lasts} ${o.lasts === 1 ? 'season' : 'seasons'}`)].filter(Boolean).join(' · '), this.adviceText(it, o.i)].filter(Boolean).join('<br>'), lend ? 'deskLend' : 'deskPick', `${i}:${o.i}`, { off: o.off || (!left && !lend) })).join('')}</div>`
         : `<p class="reply ok">${sign('arrow', '➜')} ${m.options[it.choice].label}: ${esc(it.text)}</p>${effectChips(it.effects)}`;
-      return `<article class="matter" style="--c:${AREA_COLOR[m.area]}" data-testid="matter"><header>${chip(AREAS[m.area], { color: AREA_COLOR[m.area] })}<h5>${m.title}</h5></header><p>${esc(m.text(c, it.ctx))}</p>${body}</article>`;
+      return `<article class="matter" style="--c:${AREA_COLOR[m.area]}" data-testid="matter"><header>${chip(AREAS[m.area], { color: AREA_COLOR[m.area] })}${m.step ? chip(tr('Fortsetzung', 'Continued')) : ''}<h5>${m.title}</h5></header><p>${esc(m.text(c, it.ctx))}</p>${body}</article>`;
     }).join('');
+    const tales = openTales(c);
     const open = openItems(c).length;
     const hint = !open ? tr('Für diese Woche ist alles erledigt.', 'Everything is done for this week.')
       : !left ? tr('Diese Woche hast du keinen Abend mehr frei. Was liegen bleibt, hat Folgen.', 'You have no free evening left this week. Whatever is left undone has consequences.')
         : tr('Jedes Anliegen kostet einen Abend, ein Gespräch mit dem Trainer auch. Was liegen bleibt, hat Folgen.', 'Each matter takes an evening, and so does a talk with the manager. Whatever is left undone has consequences.');
-    return `<section class="hire desk" data-testid="desk"><h4>${tr('Dein Schreibtisch', 'Your desk')} <span class="desk-time">${tr('Abende', 'Evenings')} ${pips(left, Math.max(left + d.spent, 1))}</span></h4><p class="t-2">${hint}</p>
+    return `<section class="hire desk" data-testid="desk"><h4>${tr('Dein Schreibtisch', 'Your desk')} <span class="desk-time">${tr('Abende', 'Evenings')} ${pips(left, Math.max(left + d.spent, 1))}</span></h4><p class="t-2">${hint}</p>${tales.length ? `<p class="t-2" data-testid="tales">${tr('Läuft noch', 'Still going on')}: ${tales.join(', ')}</p>` : ''}
       ${d.last.map((t) => `<p class="warn">${esc(t)}</p>`).join('')}${items || `<p class="empty">${tr('Der Schreibtisch ist leer. Genieß es.', 'The desk is empty. Enjoy it.')}</p>`}</section>`;
   },
 
@@ -176,6 +180,7 @@ export const deskScreens = {
     } else if (action === 'deskVote') {
       holdAssembly(c, this.agenda ?? {});
       this.agenda = null;
-    } else if (!this.expertAction(action, value)) this.councilAction(action, value);
+    } else if (action === 'deskPress') this.pressAction(value);
+    else if (!this.expertAction(action, value)) this.councilAction(action, value);
   },
 };

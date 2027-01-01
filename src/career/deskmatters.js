@@ -10,7 +10,9 @@ import { clampN, clubLife } from './clublife.js';
 import { humanClub, playerOf } from './career.js';
 import { balanceTill } from './debt.js';
 import { deskOn } from './desk.js';
+import { leagueMatters } from './deskleagues.js';
 import { euros } from './deskprices.js';
+import { storyMatters } from './deskstories.js';
 import { adjustMood } from './events.js';
 import { book, OPS_COST } from './finances.js';
 import { outcome } from './outcomes.js';
@@ -375,3 +377,5 @@ export const MATTERS = {
     ignore: (c) => (backing(c, -4), tr('Der Aufsichtsrat hat keine Zahlen bekommen und macht sich jetzt eigene Gedanken.', 'The supervisory board got no figures and is now thinking for itself.')),
   },
 };
+// Dazu die eigenen Anliegen je Ligastufe und die Geschichten über mehrere Wochen; gezogen werden sie nur mit ihrem Schalter (desk.js, part).
+Object.assign(MATTERS, leagueMatters(), storyMatters());
