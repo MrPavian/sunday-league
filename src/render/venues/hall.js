@@ -7,7 +7,8 @@ import { endWallX } from '../../sim/players.js';
 import { crowdRow, makeSpectator } from '../spectators.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { vertexToon } from '../materials.js';
-import { makeHallTexture, makeSignTextureWide } from '../textures.js';
+import { GLOSS, makeHallTexture, makeSignTextureWide } from '../textures.js';
+import { FRONT, hallFront, scenery } from './scenery.js';
 
 // Rot-weiße Handballtore (props.js makeGoalFrame, bands): Rot ist eine Spielwahl, die Regel verlangt nur zwei Kontrastfarben.
 const HALL_GOAL_RED = 0xc8352f;
@@ -121,6 +122,11 @@ export function buildHall(root, pitch, rng, scene) {
   for (let x = -20; x <= -8; x += 1.2) root.add(box(0.1, 2.6, 0.1, 0xc09060, x, 1.3, -hw - 4.2));
   for (let y = 0.3; y <= 2.6; y += 0.3) root.add(box(12.2, 0.05, 0.05, 0xc09060, -14, y, -hw - 4.15));
   for (const s of [-1, 1]) root.add(box(0.3, 8, D, 0xd8d4c8, s * (W / 2), 4, 0));
+  // Fensterband oben in der Rückwand; sein Glanz liegt in der Bodentextur (GLOSS).
+  if (GLOSS.on) scenery(root, (b) => {
+    for (let x = -22; x <= 22; x += GLOSS.every) for (const s of [-1, 1]) b.box(GLOSS.width / 2 - 0.06, GLOSS.y1 - GLOSS.y0, 0.05, 0xdcecf5, x + s * (GLOSS.width / 4 + 0.03), -hw - GLOSS.back + 0.03, GLOSS.y0);
+  }, false);
+  if (FRONT.on) hallFront(root, W, D / 2, hw);
   // Deckenlichter
   for (let x = -18; x <= 18; x += 6) {
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(3, 0.12, 0.5), emissiveToon(0xfff8e0, 0xfff8e0, 1.2));

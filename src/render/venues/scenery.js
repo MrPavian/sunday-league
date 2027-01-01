@@ -227,6 +227,30 @@ function wagon(b, rng, x, z, y) {
 }
 const WALLED = { deich: dyke };
 
+// Vordergrund in Halle und Hinterhof (ROADMAP 72 b): Unten im Bild war bis zu einem Fünftel eine leere Fläche. Schalter on, aus = leer wie vorher.
+export const FRONT = { on: false };
+// Halle: eingeschobene Tribüne mit Aufgängen, davor Turnmatten und Langbänke. z0 = vorderer Rand des Hallenbodens, hw = halbe Feldbreite, w = Breite.
+export const hallFront = (root, w, z0, hw) => scenery(root, (b) => {
+  for (let r = 0; r < 4; r++) b.box(w, 0.45, 1.5, r % 2 ? 0x8a6c46 : 0xa07e50, 0, z0 + 0.85 + r * 1.5, -0.12 - r * 0.28);
+  for (const x of [-18, -6, 6, 18]) b.box(1.1, 0.05, 6, 0x6b6b6b, x, z0 + 3.1, 0.34);
+  for (const x of [-15.5, 12.5]) b.box(3, 0.24, 1.6, 0x2f5f9f, x, hw + 4.6), b.box(3, 0.24, 1.6, 0x3a6fb5, x + 0.15, hw + 4.7, 0.24);
+  for (const x of [-9, 2, 9]) for (const dx of [-1.5, 0, 1.5]) dx ? b.box(0.12, 0.3, 0.3, 0x8a6a40, x + dx, hw + 5) : b.box(3.6, 0.08, 0.3, 0xc09060, x, hw + 5, 0.3);
+}, false); // ohne Schattenwurf: unter dem Hallenlicht sähe man ihn kaum, spart zwei Zeichenaufrufe
+// Hinterhof: Bordstein, Fahrbahn mit Mittelstreifen, geparkte Autos längs am Rand, Pflanzkübel auf dem Gehweg. Farben und Maße wie makeCar (props.js).
+export const yardFront = (root, z0) => scenery(root, (b) => {
+  b.box(60, 0.12, 0.3, 0x9a978e, 0, z0 + 0.15, -0.04);
+  b.box(60, 0.04, 14, 0x4a4b4f, 0, z0 + 7.3, -0.05);
+  for (let x = -28; x <= 28; x += 4) b.box(1.8, 0.02, 0.16, 0xcfcbbd, x, z0 + 5.2);
+  for (const [x, color] of [[-15.3, 0x6a7d4a], [-9.6, 0x8c2f2f], [1.7, 0x2f4f7f], [12.2, 0xb8962e]]) {
+    const z = z0 + 1.6;
+    b.box(4.2, 0.62, 1.8, color, x, z, 0.24);
+    b.box(2.1, 0.55, 1.62, 0x39444f, x - 0.1, z, 0.86);
+    b.box(1.9, 0.06, 1.5, color, x - 0.1, z, 1.39);
+    for (const sx of [-1.35, 1.35]) b.box(0.62, 0.5, 1.86, 0x1b1b1b, x + sx, z, 0.02);
+  }
+  for (const x of [-4.6, 7.2]) b.box(0.9, 0.45, 0.9, 0x8a7a66, x, z0 - 0.7), b.ball(0.6, 0x4e7a3a, x, z0 - 0.7, 0.75);
+});
+
 // Rasen- und Ascheplätze: beide Stirnseiten hinter dem Ballfangzaun und die Gegengerade. backZ = Mitte der hinteren Reihe.
 // backZ null: hinten steht eine Tribüne davor. out: so viele m weiter außen, hinter den Kurven des Ausbaus (stands.js).
 export function surroundings(root, pitch, rng, scene, backZ, out = 0) {
@@ -315,9 +339,11 @@ export function parkEnds(root, rng, scene) {
 }
 
 // Freie Zusammenstellung für Höfe und Parkplätze: fill(b) setzt die Teile.
-export function scenery(root, fill) {
+export function scenery(root, fill, shadow = true) {
   const b = builder();
   fill(b);
-  root.add(b.done());
+  const mesh = b.done();
+  mesh.castShadow = shadow;
+  root.add(mesh);
 }
 export { flats };

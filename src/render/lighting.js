@@ -104,6 +104,20 @@ export const FLOOD_FIELD = { stadium: 0.45, street: 0.72, yard: 0.72, none: 0 };
 // (Laternen an Park und Parkplatz zählen nicht).
 export const MASTS = { on: true, tall: 1.75, wide: 0.8, max: 2.6, density: 0.9, min: 10 };
 export const FLOOD = { color: [1.05, 1.0, 0.92], night: [0.42, 0.46, 0.6], halo: 14 }; // night vorher 0,36/0,40/0,55 (zu düster)
+// Abendlicht nach Lichtart (ROADMAP 72 b): Flutlichtmasten geben neutrales, helles Licht, Laternen und Hoflampe warmes, die Umgebung bleibt kühl.
+// Schalter on, aus = eine Lichtfarbe für alle (FLOOD). pool Farbe im Lichtkreis der Lampe, base Licht auf dem übrigen Spielfeld (nirgends unter 0,6:
+// Nutzerbefund „viel zu düster“), night Umgebung, sun Farbe des Hauptlichts an Flutlichtmasten, reach Reichweite der Laternen (Faktor). Spielwerte.
+export const LAMPS = {
+  on: false,
+  pool: { stadium: [1.04, 1.05, 1.08], street: [1.25, 1.0, 0.68], yard: [1.25, 1.02, 0.74] },
+  base: { stadium: [0.78, 0.82, 0.9], street: [0.61, 0.65, 0.8], yard: [0.61, 0.63, 0.76] },
+  night: [0.34, 0.39, 0.6],
+  sun: 0xf6f8ff,
+  reach: 1.7,
+};
+// Weicher Fuß der Farbkorrektur (ROADMAP 72 b): Sättigung und Kontrast drückten dunkle Farbanteile unter null – auf dem Rasen war Blau in gut 60 % aller
+// Bildpunkte 0 (gemessen 2027-01-01), das Grün dadurch grell. Schalter on, aus = abgeschnitten; value: so groß ist der sanfte Übergang (linear, Spielwert).
+export const TOE = { on: false, value: 0.024 };
 
 const DEG = 180 / Math.PI;
 const rgb = (hex) => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
@@ -162,7 +176,7 @@ export function resolveLighting({ venue = 'parkplatz', mood = 'CLEAR', time = 'D
   sun = normalize(sun);
   // Abends dämpft das Wetter das Flutlicht nicht – es scheint ja nicht die Sonne.
   const sunMul = night ? 1 : (m.sunMul ?? 1);
-  const sunColor = night ? t.sunColor : tinted(t.sunColor, m.sunTint);
+  const sunColor = night ? (LAMPS.on && v.flood === 'stadium' ? LAMPS.sun : t.sunColor) : tinted(t.sunColor, m.sunTint);
   const baseSky = t.sky == null ? v.sky : mixHex(v.sky, t.sky, t.skyMix);
   const sky = m.sky ? mixHex(baseSky, m.sky[0], m.sky[1] * (night ? 0.25 : 1)) : baseSky;
 
@@ -185,6 +199,7 @@ export function resolveLighting({ venue = 'parkplatz', mood = 'CLEAR', time = 'D
   }
   if (m.skyIsFog && !night) post.fogColor = rgb(sky);
 
+  const lamps = night && LAMPS.on && LAMPS.pool[v.flood] ? LAMPS : null;
   const floodField = night ? (FLOOD_FIELD[v.flood] ?? 0) * (v.nightFlood ?? 1) : 0;
   return {
     venue, mood: v.indoor ? 'INDOOR' : mood, time: v.indoor ? 'INDOOR' : time, label: t.label,
@@ -196,6 +211,10 @@ export function resolveLighting({ venue = 'parkplatz', mood = 'CLEAR', time = 'D
     emissive: t.emissive,
     flood: night ? 1 : 0,
     floodField,
+    floodColor: lamps?.pool[v.flood] ?? FLOOD.color,
+    floodBase: lamps?.base[v.flood] ?? null,
+    floodNight: lamps?.night ?? FLOOD.night,
+    reach: lamps && v.flood === 'street' ? lamps.reach : 1,
     haloMul: m.haloMul ?? 1,
     wetness: (m.wetness ?? 0) * v.wet,
     post,

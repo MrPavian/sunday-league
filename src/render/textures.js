@@ -243,7 +243,17 @@ function painter(rng, { width, depth, texelsPerMeter = 12, base, noise = 14, dee
       }
     }
   };
-  return { put, blob, line, circle, tint, speckle, tufts, field, finish, W, H, px, py, tpm: texelsPerMeter };
+  // Helligkeit je Texel malnehmen: fn(X, Y, x, z) liefert den Faktor.
+  const shade = (fn) => {
+    for (let y = 0; y < H; y++) {
+      const z = (y + 0.5) / texelsPerMeter - depth / 2;
+      for (let x = 0; x < W; x++) {
+        const k = fn(x, y, (x + 0.5) / texelsPerMeter - width / 2, z), i = (y * W + x) * 4;
+        if (k !== 1) for (let c = 0; c < 3; c++) data[i + c] *= k;
+      }
+    }
+  };
+  return { put, blob, line, circle, tint, speckle, tufts, field, shade, finish, W, H, px, py, tpm: texelsPerMeter };
 }
 
 // Betonplatten im Hinterhof: Fugen, Unkraut, Kreide-Hüpfkästchen.
@@ -294,6 +304,7 @@ export function makeParkGrassTexture(rng, { width, depth, goalX, texelsPerMeter 
   for (let k = 0; k < 18; k++) p.blob(rng.range(-width / 2, width / 2), rng.range(-depth / 2, depth / 2), rng.range(0.3, 0.7), [66, 104, 58], 0.6, 0.85); // Klee
   p.tufts(Math.round(1400 * k), [62, 96, 44], 0.55);
   p.tufts(Math.round(400 * k), [116, 150, 80], 0.3);
+  if (TURF.on) turf(p, () => null); // Parkwiese: ungemäht, überall hohes Gras
   // Kahle Stellen vor den Rucksack-Toren und am Anstoß.
   for (const s of [-1, 1]) {
     for (let k = 0; k < 9; k++) p.blob(s * (goalX - 0.8) + rng.range(-1.2, 1.2), rng.range(-1.8, 1.8), rng.range(0.4, 1.1), [132, 108, 74], 0.75, 0.75);
@@ -413,6 +424,30 @@ function drawPitchLines(p, pitch, worn) {
   }
 }
 
+// Halme in Pixelart (ROADMAP 72 b): kurze senkrechte Striche auf ruhigem Grund statt nur gleichmäßigem Rauschen; in hellen Mähbahnen sieht man die
+// Lichtseite der Halme, in dunklen die Schattenseite (sie liegen von der Kamera weg oder zu ihr hin), die Bahnen selbst sind klarer getrennt. Nur
+// die Textur, keine Mehrkosten im Spiel. Schalter on, aus = wie vorher. share Anteil der Zellen mit Halm, tip/foot Helligkeit von Licht- und
+// Schattenseite, band Unterschied der Bahnen, long Anteil im hohen Gras neben dem Platz. Alles Spielwerte.
+export const TURF = { on: false, share: 0.2, tip: 1.1, foot: 0.88, band: 0.035, long: 0.5 };
+const cellHash = (i, j) => {
+  let a = Math.imul(i, 374761393) + Math.imul(j, 668265263);
+  a = Math.imul(a ^ (a >>> 13), 1274126177);
+  return ((a ^ (a >>> 16)) >>> 0) / 4294967296;
+};
+// light(x, z): helle Bahn (true), dunkle (false) oder keine Bahn (null, hohes Gras).
+function turf(p, light) {
+  p.shade((X, Y, x, z) => {
+    const row = Math.floor(Y / 4), sx = X + (row % 2) * 2, h = cellHash(Math.floor(sx / 4), row), band = light(x, z);
+    const u = (sx - Math.floor(h * 97)) & 3, w = Y & 3, grow = band === null ? TURF.long : TURF.share;
+    const base = band === null ? 1 : band ? 1 + TURF.band : 1 - TURF.band;
+    if (h > grow) return base;
+    // Helle Bahn: Lichtkante links am Halm, dunkle Bahn: Schattenkante – jeder Halm ein senkrechter Strich von zwei bis drei Texeln.
+    if (u === 1 && w < (h < grow / 2 ? 3 : 2)) return base * (band === false ? TURF.foot : TURF.tip);
+    if (u === 2 && w > 0 && w < 3 && h < grow / 2) return base * (band === false ? TURF.tip : TURF.foot);
+    return base;
+  });
+}
+
 // Gepflegter Rasen mit Mähmuster je Platz – nur Streifen oder Ringe, keine Karos: 7er-Rasen Streifen (3 m),
 // Sportplatz Ringe um den Anstoßpunkt (4 m), Großfeld
 // breite Bahnen (5,25 m = 20 Bahnen auf 105 m). Halme und Büschel in der Texeldichte, außerhalb der
@@ -469,6 +504,7 @@ export function makeLawnTexture(rng, { width, depth, pitch, texelsPerMeter = 12,
     const z = rng.range(-depth / 2, depth / 2);
     if (Math.max(Math.abs(x) - hl, Math.abs(z) - hw) > 1.2) p.blob(x, z, 0.06, green(58, 98, 44), 0.5, 0.7);
   }
+  if (TURF.on) turf(p, (x, z) => (Math.max(Math.abs(x) - hl, Math.abs(z) - hw) > 1.2 ? null : mow(x, z)));
   for (let i = 0; i < 14; i++) {
     // Klee und Gänseblümchen im Randgras
     const side = rng.next() < 0.5 ? -1 : 1;
@@ -529,6 +565,20 @@ export function drawBoard(canvas, texts) {
 export const boardTexture = () => pixelTexture(document.createElement('canvas'));
 
 // Hallenboden: helles Parkett in Bahnen, bunte Linien für Handball, Basketball, Volleyball.
+// Glanz auf dem Parkett (ROADMAP 72 b): Das Fensterband hoch in der hinteren Hallenwand spiegelt sich im Boden. Bei dieser Kamera (Parallelsicht) liegt
+// die Spiegelung fest auf dem Boden, deshalb steckt sie in der Textur und kostet im Spiel nichts. Schalter on, aus = matter Boden ohne Fenster.
+// y0/y1 Unter- und Oberkante der Fenster (m), every Abstand, width Breite, light Aufhellung, slope Neigung des Sehstrahls (Kamera 8 hoch, 22 zurück),
+// back Abstand der Wand hinter der Seitenlinie (m, hall.js). Maße und Stärke: Spielwerte.
+export const GLOSS = { on: false, y0: 4, y1: 6.4, every: 4, width: 2.7, light: 0.16, slope: 8 / 22, back: 4.35 };
+function hallGloss(p, hw) {
+  const wall = -hw - GLOSS.back, z0 = wall + GLOSS.y0 / GLOSS.slope, z1 = wall + GLOSS.y1 / GLOSS.slope;
+  p.shade((X, Y, x, z) => {
+    const u = Math.abs((((x % GLOSS.every) + GLOSS.every) % GLOSS.every) - GLOSS.every / 2), edge = Math.min((GLOSS.width / 2 - u) / 0.3, (z - z0) / 1.2, (z1 - z) / 1.2);
+    if (edge <= 0 || u < 0.06) return 1; // Fensterkreuz in der Mitte
+    const plank = 0.75 + 0.5 * cellHash(Math.floor(z / 0.8), Math.floor(x / 2.4)); // jede Diele glänzt etwas anders
+    return 1 + GLOSS.light * plank * (edge >= 1 || cellHash(X, Y) < edge ? 1 : 0.35);
+  });
+}
 export function makeHallTexture(rng, { width, depth, pitch }) {
   const p = painter(rng, { width, depth, base: [206, 164, 108], noise: 10 });
   for (let z = -depth / 2; z < depth / 2; z += 0.8) p.line(-width / 2, z, width / 2, z, [188, 146, 92], 0.5, 0, 2);
@@ -552,6 +602,7 @@ export function makeHallTexture(rng, { width, depth, pitch }) {
   }
   p.line(0, -hw, 0, hw, blue, 0.9, 0.03, 3);
   p.circle(0, 0, 3, red, 0.8);
+  if (GLOSS.on) hallGloss(p, hw);
   // Außerhalb der Bande liegt kein Parkett, sondern blaugrauer Hallen-PVC in Bahnen (Nähte alle 2 m, Stoß leicht dunkler),
   // direkt an der Bande ein dunkler Gummistreifen (Prallschutz/Laufweg). Gleiche Textur, kein zusätzlicher Draw Call.
   const bz = hw + 0.1; // Bandenmitte hinten/vorn
