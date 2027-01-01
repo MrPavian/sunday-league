@@ -95,6 +95,8 @@ describe('Zahlen', () => {
       healthWeek(c);
       const out = mates(c).filter((i) => c.players[i].awayWeeks === 1);
       for (const i of out) expect(c.week.availability[i]).toBe('no');
+      const lines = out.map((i) => c.week.chat.find((x) => x.from === i)?.text).filter(Boolean);
+      expect(new Set(lines).size).toBe(lines.length); // jeder schreibt etwas anderes
       sick += out.length;
       all += mates(c).length;
     }

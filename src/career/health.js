@@ -112,17 +112,34 @@ export function setEvent(c, id, ctx, members = []) {
   return true;
 }
 
+// Jeder Kranke schreibt etwas anderes.
+const FLU_LINES = () => [
+  tr('Grippe. Ich liege flach.', "Flu. I'm flat on my back."),
+  tr('39 Fieber. Sonntag bin ich raus.', "Temperature of 39. I'm out on Sunday."),
+  tr('Mich hat die Grippe erwischt. Diese Woche wird das nichts.', "The flu has got me. No chance this week."),
+  tr('Der Arzt sagt Grippe und eine Woche Bett.', 'The doctor says flu and a week in bed.'),
+  tr('Kopf, Glieder, alles tut weh. Ich bleibe zu Hause.', "Head, arms, legs, everything aches. I'm staying home."),
+  tr('Grippe, leider. Ich will euch nicht anstecken.', "Flu, sorry. I don't want to pass it on to you."),
+  tr('Ich huste seit gestern durch. Ohne mich am Sonntag.', "I've been coughing since yesterday. Count me out on Sunday."),
+  tr('Bin krankgeschrieben. Nächste Woche wieder.', "I've been signed off sick. Back next week."),
+  tr('Zu Hause liegen alle mit Grippe, ich jetzt auch.', 'The whole family is down with the flu, and now me too.'),
+  tr('Schüttelfrost. Ich lege mich wieder hin.', "I've got the shivers. Going back to bed."),
+  tr('Ich komme gerade kaum die Treppe hoch. Grippe.', 'I can hardly get up the stairs right now. Flu.'),
+  tr('Fieber und Tee statt Fußball. Viel Erfolg euch!', 'Fever and tea instead of football. Good luck to you all!'),
+];
 // Grippe: Jeder im Kader bekommt sie mit der Rate der Bevölkerung, alle in derselben Woche (Modell: Sie stecken sich beim Training an).
 function flu(c, h) {
   if (h.flu !== c.round) return;
   h.flu = null;
   const rng = own(c, 103);
   const sick = squad(c).filter((i) => rng.next() < HEALTH.flu && fit(c, i));
-  for (const i of sick) {
-    away(c, i, 1, tr('Grippe. Ich liege flach.', "Flu. I'm flat on my back."));
+  const lines = FLU_LINES();
+  sick.forEach((i, k) => {
+    const text = lines[(c.season + k) % lines.length];
+    away(c, i, 1, text);
     const line = c.week.chat.find((x) => x.from === i);
-    if (line) line.text = tr('Grippe. Ich liege flach.', "Flu. I'm flat on my back.");
-  }
+    if (line) line.text = text;
+  });
   // Die Entscheidung nur alle paar Jahre, sonst liest man jeden Winter dasselbe.
   if (sick.length < 2 || c.week.event || derbyThisWeek(c) || c.season - (h.fluTold ?? -99) < HEALTH.fluGap) return;
   h.fluTold = c.season;
