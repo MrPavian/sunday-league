@@ -2,14 +2,14 @@
 // Den gemeinsamen Zustand (career, match, mode …) liefert das Kontextobjekt aus main.js.
 import { setDifficulty } from '../career/difficulty.js';
 import { langChosen, setLang, tr } from '../core/i18n.js';
-import { saveFile } from '../core/files.js';
 import { button, haptic, hapticsOn, setContrastHigh, setHaptics, setMotionReduced, setTextSize, Sheet } from '../ui/ds.js';
 import { checkWhatsNew, whatsNewLatestHtml } from '../ui/whatsnew.js';
-import { activeSlot, createCareer, deleteCareer, exportCareer, humanClub, importCareer, loadCareer, restoreBackup, saveCareer, setActiveSlot, slotSummaries } from '../career/career.js';
+import { activeSlot, createCareer, damagedRaw, deleteCareer, dropDamaged, exportCareer, humanClub, importCareer, keepDamaged, loadCareer, restoreBackup, saveCareer, setActiveSlot, slotSummaries } from '../career/career.js';
 import { HALF_MAX, HALF_MIN, MATCH, MATCH_LENGTHS, matchDuration } from '../sim/match.js';
 import { PITCHES } from '../sim/pitch.js';
 import { adviceMode, announcerMode, coachLevel, setAdviceMode, homeView, setAnnouncerMode, setCoachLevel, setHomeView, setWallView, wallView, cameraRange, cameraWork, setCameraRangePref, setCameraWork, goalReplay, setGoalReplay, setViewMode, viewMode } from '../ui/prefs.js';
 import { startTutorial, tutorialActive } from '../ui/Tutorial.js';
+import { giveFile } from './safety.js';
 
 export function remember(key, value) {
   try {
@@ -31,12 +31,15 @@ export function createMenus(ctx) {
 
   const saveInfo = () => (ctx.career ? `${humanClub(ctx.career).name}, ${tr('Spieltag', 'matchday')} ${Math.min(ctx.career.round + 1, ctx.career.fixtures.length)}` : null);
 
+  const isDamaged = (slot) => !!slotSummaries().find((s) => s.slot === slot)?.damaged;
+  const showCareer = () => ctx.menu.setCareer(saveInfo(), !ctx.career && isDamaged(activeSlot()));
+
   function openMenu() {
     setMode('menu');
     endScreen.hide();
     ctx.clubhouse.hide();
     setTimeout(() => (ctx.menu.paused = false), 0);
-    ctx.menu.setCareer(saveInfo());
+    showCareer();
     // Kulisse: KI-Spiel auf dem zuletzt geladenen Platz (sonst Parkplatz).
     loadVenue(ctx.venue?.id ?? params.get('venue') ?? 'parkplatz');
     startMatch(false);
@@ -150,15 +153,16 @@ export function createMenus(ctx) {
         summaries: () => slotSummaries(),
         active: () => activeSlot(),
         onLoad(slot) {
+          const c = loadCareer(undefined, slot);
+          if (!c) return false;
           setActiveSlot(slot);
-          ctx.career = loadCareer();
+          ctx.career = c;
           saveSlots.hide();
           ctx.menu.paused = false;
-          ctx.menu.setCareer(saveInfo());
-          if (ctx.career) {
-            ctx.menu.hide();
-            ctx.openClubhouse();
-          }
+          showCareer();
+          ctx.menu.hide();
+          ctx.openClubhouse();
+          return true;
         },
         onNew(slot) {
           setActiveSlot(slot);
@@ -170,28 +174,35 @@ export function createMenus(ctx) {
         onRestore(slot) {
           if (!restoreBackup(undefined, slot)) return false;
           if (slot === activeSlot()) ctx.career = loadCareer();
-          ctx.menu.setCareer(saveInfo());
+          showCareer();
           return true;
         },
         onDelete(slot) {
           deleteCareer(undefined, slot);
           if (slot === activeSlot()) ctx.career = null;
-          ctx.menu.setCareer(saveInfo());
+          showCareer();
         },
         onExport(slot) {
           const c = loadCareer(undefined, slot);
           if (!c) return;
           const club = humanClub(c).short ?? 'verein';
-          const blob = new Blob([exportCareer(c)], { type: 'application/json' });
           const name = `sunday-league-${club}-saison-${c.season}.json`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-');
-          saveFile(blob, name, { title: tr('Sunday League – Spielstand', 'Sunday League – save game') }).catch((err) => console.error('Export fehlgeschlagen', err));
+          giveFile(exportCareer(c), name, tr('Sunday League – Spielstand', 'Sunday League – save game'));
         },
+        // Beschädigter Stand: der Rohtext, wie er im Speicher liegt – und erst auf Wunsch weg damit.
+        onExportDamaged(slot) {
+          if (!damagedRaw(undefined, slot)) keepDamaged(undefined, slot);
+          const raw = damagedRaw(undefined, slot);
+          if (raw) giveFile(raw, `sunday-league-beschaedigt-platz-${slot}.json`, tr('Sunday League – Spielstand', 'Sunday League – save game'));
+        },
+        onDropDamaged: (slot) => dropDamaged(undefined, slot),
         onImport(slot, text) {
           try {
             const c = importCareer(text);
-            saveCareer(c, undefined, slot);
+            if (isDamaged(slot)) keepDamaged(undefined, slot);
+            if (!saveCareer(c, undefined, slot)) return tr('Der Speicher ist voll oder gesperrt, der Spielstand wurde nicht übernommen.', 'Storage is full or blocked, the save was not imported.');
             if (slot === activeSlot()) ctx.career = c;
-            ctx.menu.setCareer(saveInfo());
+            showCareer();
             return true;
           } catch (err) {
             return err.message === 'json'

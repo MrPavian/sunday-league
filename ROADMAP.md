@@ -17,7 +17,7 @@ Editoren und Modding (Phase 8) nur auf ausdrücklichen Auftrag.
 3. **3D und Grafik:** 70 Bewegungen, 74 Animationen, 72 Grafik, 73 Plätze, 80 Leute am Spielfeldrand, 76 Tablet.
 4. **Texte und Menüs:** 56 Rest vom Textmodus, 61 Bildschirme aufräumen, 82 Bessere Stimmen (Nutzerentscheid: warten, bis der Punkt dran ist).
 5. **Taktik und Spiel:** 75 Taktik je Platzgröße, 66 Eingespielte Spielidee, 67 Testspiele, 68 Einzelaufgaben, Rest von 63.
-6. **Zum Schluss:** 88 Technische Prüfung des ganzen Codes (Bericht fertig 2027-01-01, Behebungen warten auf Freigabe), dann 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
+6. **Zum Schluss:** 88 Technische Prüfung des ganzen Codes (Bericht und Phase 1 fertig 2027-01-01, Phasen 2 bis 6 warten auf Freigabe), dann 69 Fertigstellung festlegen. Der Gerätetest (15) läuft nebenher durch den Nutzer.
 
 ### FIS 2.0 – Mannschafts- und Einzelspieler-KI (Nutzerauftrag 2026-12-03)
 **Reihenfolge und Arbeitsregeln (Nutzerauftrag 2026-12-08):**
@@ -1647,9 +1647,10 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
     Was würde ein erfahrenes Team kritisieren, was zuerst beheben, worauf würde es nicht aufbauen? Vor Punkt 69, damit das Ergebnis dort einfließt.
     a. ✅ **Nur prüfen, nichts ändern** (2027-01-01). Ergebnis ist ein Bericht, `docs/audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md`: Überblick, Befunde mit Nummer, Schwere,
        Fundstelle und Beleg, gute Stellen, Listen für Altlasten, Leistung und fehlende Tests, dazu ein Plan in sechs Phasen.
-    b. **Jede Änderung danach erst nach Freigabe** durch den Nutzer, Phase für Phase. Offen: alle sechs Phasen (Abschnitt 9 des Berichts), 35 Befunde,
-       davon 5 schwere: Spielschleife und Spieltag bleiben nach einem Fehler stehen, Spielstände können still verloren gehen, Browserprüfungen
-       laufen nicht automatisch.
+    b. **Jede Änderung danach erst nach Freigabe** durch den Nutzer, Phase für Phase (Abschnitt 9 des Berichts, 35 Befunde).
+       ✅ Phase 1 (2027-01-01) mit allen 5 schweren Befunden: Das Spiel läuft nach einem Fehler weiter und meldet ihn, der Spieltag hängt nicht mehr,
+       beschädigte Spielstände bleiben erhalten, gescheitertes Speichern fällt auf, Namen werden nie zu HTML, App und Webseite entstehen erst nach
+       grünen Tests samt kurzer Browserprüfung (`npm run e2e -- kurz`). Offen: Phasen 2 bis 6.
     c. **Anders zu lesen als im Auftrag:** Das Spiel ist in JavaScript geschrieben, nicht in TypeScript; das Modul H prüft deshalb Datenaufbau und Gültigkeit der
        Werte. Eine Spielersteuerung gibt es nicht (reine 3D-Simulation). Leistung auf echten Handys kann hier nur geschätzt werden (Punkt 15).
     d. **Vorarbeiten nutzen, aber am Code nachprüfen:** `docs/AUDIT-REALISM-2.0.md`, `docs/BALANCING-QA-01-AUDIT.md`, `docs/FIS-2.0-21-ABSCHLUSSAUDIT.md`,

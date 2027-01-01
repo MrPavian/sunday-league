@@ -15,7 +15,7 @@ import { createOrderFeedback, feedOrderFeedback } from './sim/orderfeedback.js';
 import { SPEAKER } from './audio/speaker.js';
 import { announcerMode, cameraRange, cameraWork, goalReplay, viewMode } from './ui/prefs.js';
 import { applyAccess } from './ui/ds.js';
-import { loadCareer, saveCareer } from './career/career.js';
+import { exportCareer, loadCareer, saveCareer, SAVING } from './career/career.js';
 import { createRng } from './core/rng.js';
 import { Input } from './input/Input.js';
 import { CameraRig } from './render/CameraRig.js';
@@ -61,6 +61,7 @@ import { SaveSlots } from './ui/SaveSlots.js';
 import { SceneOverlay } from './ui/SceneOverlay.js';
 import { tigerForMatch } from './career/tiger.js';
 import { installAndroidBack } from './app/android.js';
+import { createNotice, createSafety, giveFile } from './app/safety.js';
 import { applyTestSwitches, installDebugKeys, installGfxDebug, installTestHooks, testPitch } from './app/debug.js';
 import { createMatchflow } from './app/matchflow.js';
 import { createMenus, remember } from './app/menus.js';
@@ -209,6 +210,17 @@ const ctx = {
   get drainInput() { return drainInput; },
   set drainInput(v) { drainInput = v; },
 };
+// Auffangnetz (app/safety.js): Kein einzelner Fehler hält das Spiel an, und gescheitertes Speichern bleibt nicht unbemerkt.
+const notice = createNotice({
+  onReload: () => location.reload(),
+  onReport: () => giveFile(safety.report(), 'sunday-league-fehlerbericht.json', tr('Sunday League – Fehlerbericht', 'Sunday League – error report')),
+  onSave: () => career && giveFile(exportCareer(career), `sunday-league-saison-${career.season}.json`, tr('Sunday League – Spielstand', 'Sunday League – save game')),
+});
+const safety = createSafety({ state: () => ({ career, match, mode, venue: venue?.id }), show: notice });
+ctx.safety = safety;
+SAVING.failed = () => notice('save');
+window.addEventListener('error', (e) => e.error && safety.note(e.error, 'slip', 'Ereignis', true));
+window.addEventListener('unhandledrejection', (e) => e.reason instanceof Error && !(e.reason instanceof DOMException) && safety.note(e.reason, 'slip', 'Hintergrund', true)); // DOMException: gesperrter Ton, abgebrochenes Teilen
 installGfxDebug(ctx);
 const DIAG = installTestHooks(ctx);
 const shot = installDebugKeys(ctx);
@@ -602,8 +614,17 @@ let last = performance.now();
 let acc = 0;
 const pace = createPace(); // Akku: nicht mehr Bilder, als man sieht (render/pace.js)
 const panelOpen = () => subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen;
+// Das nächste Bild ist bestellt, bevor dieses entsteht: Ein Fehler kostet ein Bild, nicht das Spiel (technische Prüfung STB-01).
 function frame(now) {
-  if (pace.skip(now, regie?.state === 'ahead' ? 'free' : mode !== 'play' ? 'menu' : panelOpen() ? 'still' : 'play')) return void requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
+  if (pace.skip(now, regie?.state === 'ahead' ? 'free' : mode !== 'play' ? 'menu' : panelOpen() ? 'still' : 'play')) return;
+  const step = safety.attempt('Spiel', () => advance(now));
+  if (step) draw(step);
+  else acc = 0; // sonst holt das Spiel die Zeit nach, sobald es wieder läuft
+  if (safety.frameDone() && view) view.prelude = null; // ohne Bild endet der Einlauf nie – angepfiffen wird trotzdem
+}
+// Zeit und Eingaben, dann so viele Spielschritte, wie seit dem letzten Bild fällig sind.
+function advance(now) {
   if (DIAG) DIAG.frame++;
   const dt = Math.min(0.1, (now - last) / 1000);
   updateRegie();
@@ -706,14 +727,7 @@ function frame(now) {
     if (keyMemo.match !== m) Object.assign(keyMemo, { match: m, memo: {}, hot: true });
     keyMemo.hot = keySceneHot(m, keyMemo.memo, m.events);
     if (DIAG) DIAG.sys = 'handleEvents';
-    hud.match = m;
-    hud.handleEvents(m);
-    view.handleEvents(m);
-    crowd?.handleEvents(m);
-    if (mode === 'play') sound.handle(m, { x: rig.target.x, z: rig.target.z, half: rig.camera.right }), sound.fence(view.ballView.struck);
-    if (mode === 'play') cameraPlan.feed(m);
-    const call = mode === 'play' ? calls.feed(m) : null;
-    if (call) sound.call(call), MOTION.talk && view.talk.say(call);
+    safety.attempt('Ereignisse', () => showEvents(m));
     if (m !== match) {
       m.events.length = 0;
       acc -= STEP;
@@ -745,23 +759,51 @@ function frame(now) {
     if (subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) acc = 0;
   }
   if (gfx.active) gfx.simDone(performance.now());
+  return { dt, speed, before, skipping: ahead() };
+}
+// Ereignisse eines Schritts zeigen und vertonen.
+function showEvents(m) {
+  hud.match = m;
+  hud.handleEvents(m);
+  view.handleEvents(m);
+  crowd?.handleEvents(m);
+  if (mode !== 'play') return;
+  sound.handle(m, { x: rig.target.x, z: rig.target.z, half: rig.camera.right }), sound.fence(view.ballView.struck);
+  cameraPlan.feed(m);
+  const call = calls.feed(m);
+  if (call) sound.call(call), MOTION.talk && view.talk.say(call);
+}
+// Bild, Anzeigen und Kamera. Jeder Teil für sich: Scheitert einer, sind die übrigen trotzdem zu sehen.
+function draw({ dt, speed, before, skipping }) {
   if (DIAG) DIAG.sys = 'view.sync';
   const shown = regie?.shown ?? match;
-  const skipping = ahead();
   const replaying = regie?.state === 'replay';
   const board = skipping ? regie.board() : replaying ? match : shown; // für Anzeigetafel, Leiste und Tutorial
-  if (replaying) regie.glide(Math.min(1, acc / STEP), () => view.sync(shown, dt * speed));
-  else if (!skipping) view.sync(shown, dt);
+  safety.attempt('Figuren', () => {
+    if (replaying) regie.glide(Math.min(1, acc / STEP), () => view.sync(shown, dt * speed));
+    else if (!skipping) view.sync(shown, dt);
+  });
   if (DIAG) DIAG.sys = 'hud';
+  safety.attempt('Anzeigen', () => updateScreens(shown, board, { dt, skipping, replaying }));
+  if (DIAG) DIAG.sys = 'camera';
+  safety.attempt('Kamera', () => moveCamera(shown, { dt, before, skipping, replaying }));
+  if (DIAG) DIAG.sys = 'render';
+  safety.attempt('Zeichnen', () => renderScene(dt, skipping));
+  if (gfx.active) gfx.end(performance.now());
+  if (shot.wanted) shot.save();
+  if (DIAG) DIAG.sys = 'idle';
+}
+function updateScreens(shown, board, { dt, skipping, replaying }) {
   if (endScreen.waiting && !regie?.clip) endScreen.resume(); // beste Szenen vorbei
   overlay.update({ replay: replaying, clip: regie?.clip ?? null, ahead: skipping && aheadFor > HIGHLIGHTS.showAfter, line: skipping ? regie.line() : '' });
   hud.update(board, replaying ? 0 : dt); // Einblendungen warten, bis die Wiederholung vorbei ist (style.css .replaying)
   shoutBar.update(match, board);
   tutorialTick(board);
-  if (DIAG) DIAG.sys = 'sound/crowd/camera';
   sound.update(dt, mode !== 'play' || skipping || silence ? null : board); // Schweigeminute: kein Laut von den Rängen
   if (crowd) crowd.match = shown;
   if (!skipping) crowd?.update(dt);
+}
+function moveCamera(shown, { dt, before, skipping, replaying }) {
   const touchTeam = shown.ball.lastTouch != null ? getPlayer(shown, shown.ball.lastTouch)?.team : null;
   const side = replaying ? regie.side() : 0;
   if (side !== goalSide) replayCamera(side);
@@ -787,7 +829,8 @@ function frame(now) {
   // (nur Darstellung; die Kameraführung selbst bleibt, wie sie ist).
   const shake = view.ballView?.shakeOffset(dt) ?? 0;
   if (shake) rig.camera.position.addScaledVector(shakeDir.set(1, 0, 0).applyQuaternion(rig.camera.quaternion), (shake * (rig.camera.top - rig.camera.bottom)) / rig.internalHeight);
-  if (DIAG) DIAG.sys = 'render';
+}
+function renderScene(dt, skipping) {
   // Kneipen-Reiter offen: der 3D-Raum (render/pub/PubView.js) statt des Platzes, Knöpfe über den Figuren mitführen.
   const pubView = mode === 'club' ? clubhouse.pubView : null;
   const pubStage = pubView ? document.querySelector('#club [data-pub-stage]') : null;
@@ -812,10 +855,6 @@ function frame(now) {
     updateLighting();
     pixel.render(scene, rig.camera, { moving: !(subPanel.isOpen || planPanel.isOpen || halfPanel.isOpen) });
   }
-  if (gfx.active) gfx.end(performance.now());
-  if (shot.wanted) shot.save();
-  if (DIAG) DIAG.sys = 'idle';
-  requestAnimationFrame(frame);
 }
 
 requestAnimationFrame(frame);

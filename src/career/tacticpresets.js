@@ -2,6 +2,7 @@
 // auswählen, statt jedes Mal System, Stil und Spielplan umzustellen. Eine Vorlage hält den Spielstil, das System je
 // Spielerzahl (5er bis 11er) und die Spielplan-Befehle. Sie gehört dem Trainer (career.tacticPresets) und kommt bei einem
 // Vereinswechsel mit. Höchstens PRESET_MAX Vorlagen (Spielwert).
+import { plain } from './clean.js';
 import { humanClub } from './career.js';
 import { SWITCH_MAX, SWITCH_MINUTES, SWITCH_WHEN } from '../sim/switches.js';
 import { systemsFor } from '../sim/tactics.js';
@@ -10,7 +11,7 @@ export const PRESET_MAX = 8;
 export const NAME_MAX = 24;
 
 export const presetsOf = (c) => (c.tacticPresets ??= []);
-const clean = (name) => String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+const clean = (name) => plain(name).replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
 const snapshot = (club) => {
   const t = club.tactic ?? { style: 'ausgewogen', systems: {} };
   return { style: t.style ?? 'ausgewogen', systems: { ...(t.systems ?? {}) }, orders: { ...(t.orders ?? {}) } };

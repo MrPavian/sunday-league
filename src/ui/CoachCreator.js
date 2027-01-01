@@ -1,6 +1,7 @@
 import { DIFFICULTIES, difficultyDesc, difficultyName } from '../career/difficulty.js';
 import { tr } from '../core/i18n.js';
 import { HAIR_COLORS, jobKey, jobName, PROFESSIONS, SKIN_TONES } from '../data/names.js';
+import { plain } from '../career/clean.js';
 import { CLUB_PERKS, clubPerk, jobPerk } from '../data/jobs.js';
 import { TRAITS } from '../data/traits.js';
 import { createCoachPlayer, RELATIONS, STYLES } from '../career/personal.js';
@@ -120,14 +121,14 @@ export class CoachCreator {
 
   submit() {
     const d = this.data;
-    d.first = d.first.trim();
-    d.last = d.last.trim();
+    d.first = plain(d.first.trim());
+    d.last = plain(d.last.trim());
     if (!d.first || !d.last) {
       this.error = tr('Vor- und Nachname fehlen noch.', 'First and last name are still missing.');
       return this.render();
     }
-    d.children.forEach((k, i) => (k.name = k.name.trim() || `${tr('Kind', 'Child')} ${i + 1}`));
-    this.onDone?.({ ...structuredClone(d), profession: jobKey(d.profession) });
+    d.children.forEach((k, i) => (k.name = plain(k.name.trim()) || `${tr('Kind', 'Child')} ${i + 1}`));
+    this.onDone?.({ ...structuredClone(d), profession: jobKey(plain(d.profession)) });
   }
 
   render() {

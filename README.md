@@ -44,8 +44,8 @@ Handy per Touch. Gespielt wird immer als Trainer an der Seitenlinie. Der Spielst
 (immer die neueste Version, siehe [Releases](https://github.com/MrPavian/sunday-league/releases)). Installieren: APK aufs Handy,
 öffnen und „Unbekannte Quellen“ für Browser oder Dateimanager erlauben. Es ist eine Debug-Build ohne Play-Store-Signatur;
 das Spiel braucht keine Berechtigungen und kein Internet. Updates über die installierte App brauchen den festen Schlüssel
-([Anleitung](docs/ANDROID-SCHLUESSEL.md)). Jeder Push auf `main` baut außerdem eine APK im Workflow
-„Android“ (Actions → Android → Artifacts).
+([Anleitung](docs/ANDROID-SCHLUESSEL.md)). Jeder Push auf `main` baut nach grünen Tests eine
+neue APK (Actions → CI → Artifacts).
 Alternativ die Browser-Version in Chrome öffnen und „Zum Startbildschirm hinzufügen“ – dann läuft sie wie eine App, auch offline.
 Ist im Repository ein Upload-Schlüssel hinterlegt, baut der Workflow zusätzlich ein signiertes App-Bundle für Google Play
 (Artefakt `sunday-league-aab`). Store-Grafiken liegen in [`docs/store/`](docs/store/).
@@ -338,8 +338,8 @@ Offene Punkte: **[ROADMAP.md](ROADMAP.md)** · Game Design, Ideen und alles Erle
 
 ### Deployment
 
-Jeder Push auf `main` läuft durch die Tests (`.github/workflows/ci.yml`) und wird über GitHub Pages
-veröffentlicht (`.github/workflows/pages.yml`). Einmalig im Repository einschalten:
+Jeder Push auf `main` läuft durch die Tests und eine kurze Browserprüfung (`.github/workflows/ci.yml`). Erst wenn beides grün ist,
+werden die Webseite (`pages.yml`) und die APK (`android.yml`) gebaut und veröffentlicht. Einmalig im Repository einschalten:
 *Settings → Pages → Source: GitHub Actions*.
 
 ---

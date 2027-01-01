@@ -35,8 +35,8 @@ You always play as the manager on the touchline. Your save lives in the browser 
 (always the latest version, see [Releases](https://github.com/MrPavian/sunday-league/releases)). Copy it to your phone,
 open it and allow "unknown sources" for your browser or file manager. It is a debug build without a Play Store
 signature; the game needs no permissions and no internet. Updating over the installed app needs the fixed key
-([guide, in German](docs/ANDROID-SCHLUESSEL.md)). Every push to `main` also builds an APK in the
-"Android" workflow (Actions → Android → Artifacts).
+([guide, in German](docs/ANDROID-SCHLUESSEL.md)). Once the tests pass, every push to `main` builds
+a new APK (Actions → CI → Artifacts).
 Alternatively open the browser version in Chrome and choose "Add to home screen" – it then runs like an app, offline too.
 When an upload key is stored in the repository, the workflow also builds a signed app bundle for Google Play
 (artifact `sunday-league-aab`). Store graphics are in [`docs/store/`](docs/store/).

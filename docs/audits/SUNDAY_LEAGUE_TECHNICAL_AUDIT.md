@@ -3,7 +3,7 @@
 Stand: 2027-01-01, geprüft am Hauptzweig `96734b4`. Auftrag: [`AUFTRAG-CODE-AUDIT.md`](AUFTRAG-CODE-AUDIT.md), Punkt 88 der
 [ROADMAP](../../ROADMAP.md).
 
-**Es wurde nichts am Spiel geändert.** Diese Datei ist das einzige Ergebnis. Jede Behebung braucht eine eigene Freigabe, Phase für Phase
+**Bei der Prüfung wurde nichts am Spiel geändert.** Jede Behebung braucht eine eigene Freigabe, Phase für Phase; Phase 1 ist umgesetzt
 (Abschnitt 9).
 
 So ist der Bericht zu lesen:
@@ -841,6 +841,20 @@ bleibt die Vorgabe.
 | SAV-01 Beschädigte Spielstände aufheben, Sicherung anbieten | 4 | M | mittel | – | keine verlorene Karriere |
 | SEC-01 Namen schützen | 5 | S | gering | – | Anzeige bleibt heil, fremde Spielstände harmlos |
 | BLD-01 und BLD-04 APK wartet auf Tests, nur ein Testlauf | 6 | S | gering | – | keine ungetestete App |
+
+**Umgesetzt am 2027-01-01** (Freigabe des Nutzers), zusammen mit TST-01 (kurze Browserprüfung) und dem Spielstand-Teil von TST-02. Der
+Befundteil oben beschreibt den Stand davor.
+
+| Befund | Jetzt |
+|---|---|
+| STB-01 | `app/safety.js`: Das nächste Bild ist bestellt, bevor dieses entsteht; Ereignisse, Figuren, Anzeigen, Kamera und Zeichnen scheitern einzeln. Meldung mit Fehlerbericht als Datei, bei Dauerfehler „Neu laden“ |
+| STB-02 | Ein Spiel, das sich nicht rechnen lässt, zählt 0:0 (`bgsim.js`, `onFail`). Scheitert ein Karriereschritt, gilt wieder der gespeicherte Stand, das Hauptmenü erscheint (`matchflow.js`, `guarded`) |
+| SAV-01 | Ein unlesbarer Stand bleibt unter `…:beschaedigt` liegen; Hauptmenü und „Spielstände“ zeigen ihn, mit Sicherung und Datei |
+| SAV-02 | Gescheitertes Speichern meldet sich, mit „Als Datei sichern“ |
+| SEC-01 | Texte werden beim Eintippen und beim Laden gefiltert (`career/clean.js`), statt an rund 450 Ausgabestellen |
+| BLD-01, BLD-04 | „CI“ ist der einzige Lauf; Webseite und APK folgen erst nach grünen Tests |
+| TST-01 | `scripts/e2e/kurz.mjs` läuft auf GitHub bei jedem Push |
+| TST-02 | `tests/auffangnetz.test.js`: fünf Arten kaputter Spielstände. Torrahmen bei hohem Tempo: offen, mit PHY-01 in Phase 3 |
 
 ### Phase 2 – Aufbau
 

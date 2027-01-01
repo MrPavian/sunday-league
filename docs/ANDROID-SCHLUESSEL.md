@@ -1,7 +1,7 @@
 # Fester Schlüssel für die Android-APK
 
 Android lässt ein Update nur über die installierte App, wenn beide APKs mit demselben Schlüssel signiert sind. Ohne hinterlegten
-Schlüssel erzeugt jeder Lauf des Workflows „Android“ einen eigenen Debug-Schlüssel. Dann hilft nur Deinstallieren, und die
+Schlüssel erzeugt jeder Bau der App einen eigenen Debug-Schlüssel. Dann hilft nur Deinstallieren, und die
 Spielstände in der App gehen verloren (vorher unter „Spielstände“ exportieren). Mit dem festen Schlüssel bleiben sie beim Update
 erhalten.
 
@@ -15,7 +15,7 @@ GitHub → Settings → Secrets and variables → Actions → New repository sec
 | `ANDROID_KEYSTORE_PASSWORD` | Passwort der Schlüsseldatei |
 
 `ANDROID_KEY_ALIAS` (sonst `sundayleague`) und `ANDROID_KEY_PASSWORD` (sonst das Passwort der Datei) nur setzen, wenn sie abweichen.
-Danach den Workflow „Android“ einmal neu starten oder auf den nächsten Push auf `main` warten.
+Danach den Workflow „CI“ auf `main` einmal starten (Actions → CI → Run workflow) oder auf den nächsten Push warten.
 
 - Der Schlüssel gehört **nie** ins Repository: Es ist öffentlich, und wer ihn hat, kann Updates für das Spiel fälschen.
 - Eine Kopie beider Werte sicher aufbewahren. GitHub zeigt Secrets nicht mehr an; geht der Schlüssel verloren, muss jeder die App

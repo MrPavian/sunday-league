@@ -1,13 +1,11 @@
 name: Android
 
-# Baut bei jedem Push auf main eine installierbare Debug-APK (unter „Artifacts“ am Lauf).
+# Teil von „CI“ (ci.yml): Baut nach grünen Tests auf main eine installierbare Debug-APK (unter „Artifacts“ am Lauf).
+# Kein eigener Start: So kommt keine App heraus, die an den Tests vorbei gebaut ist.
 # Dazu landet sie im Release „Neueste APK“ (Tag apk-latest); bei einem Tag wie v0.2.0
 # hängt sie zusätzlich an dessen eigenem Release.
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: write
@@ -29,7 +27,7 @@ jobs:
           java-version: 21
       - run: npm ci
       - run: npm run android:sync
-      # Versionsnummer für Google Play: steigt mit jedem Lauf (jeder Upload braucht eine höhere).
+      # Versionsnummer für Google Play: steigt mit jedem Lauf von „CI“ (jeder Upload braucht eine höhere).
       - name: Version
         run: |
           echo "SL_VERSION_CODE=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"

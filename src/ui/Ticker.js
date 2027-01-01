@@ -55,8 +55,8 @@ export class Ticker {
 
   // prepared: { match, home, away } aus prepareMatch; onDone wird nach „Weiter" gerufen.
   // coachTeam: Index der eigenen Mannschaft – dann fragt der Ticker zwischendurch nach Entscheidungen.
-  // stand: Pause des Präsidenten (career/stand.js) – der Ticker hält zur Halbzeit kurz an.
-  show(prepared, { title = '', onDone, coachTeam = null, stand = null }) {
+  // stand: Pause des Präsidenten (career/stand.js) – der Ticker hält zur Halbzeit kurz an. onFail(Fehler): Das Spiel lässt sich nicht rechnen.
+  show(prepared, { title = '', onDone, onFail = null, coachTeam = null, stand = null }) {
     this.stand = stand;
     this.pause = false;
     document.dispatchEvent(new Event('sl:match-start')); // offene Blätter wie „Was ist neu" schließen
@@ -64,6 +64,7 @@ export class Ticker {
     this.tl = coachTeam === null ? null : createTouchline(prepared.match, coachTeam);
     this.orderFb = coachTeam === null ? null : createOrderFeedback(prepared.match, coachTeam); // Taktik sichtbar (sim/orderfeedback.js)
     this.onDone = onDone;
+    this.onFail = onFail;
     this.title = title;
     this.speed = 0;
     this.acc = 0;
@@ -97,12 +98,23 @@ export class Ticker {
     this.stand = null;
     // Offene Wechselauswahl (selbst wechseln) wird abgebrochen, nicht mit der ersten Wahl ausgeführt.
     const first = () => (this.tl.open.id.startsWith('manual-sub') ? this.tl.open.options.length - 1 : 0);
-    while (this.tl?.open) this.decide(first(), false);
-    while (m.phase !== 'ended') {
-      this.step();
+    try {
       while (this.tl?.open) this.decide(first(), false);
+      while (m.phase !== 'ended') {
+        this.step();
+        while (this.tl?.open) this.decide(first(), false);
+      }
+      this.update();
+    } catch (err) {
+      this.fail(err);
     }
-    this.update();
+  }
+
+  // Das Spiel lässt sich nicht weiterrechnen: Ticker zu, der Aufrufer meldet es (app/matchflow.js).
+  fail(err) {
+    if (!this.onFail) throw err;
+    this.hide();
+    this.onFail(err);
   }
 
   // Freier Zuruf zwischendurch – hält im Ticker gut zehn Fußballminuten.
@@ -190,6 +202,14 @@ export class Ticker {
   }
 
   frame(now) {
+    try {
+      this.tick(now);
+    } catch (err) {
+      this.fail(err);
+    }
+  }
+
+  tick(now) {
     const m = this.match;
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;

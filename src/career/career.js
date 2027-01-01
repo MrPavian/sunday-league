@@ -106,6 +106,7 @@ import { rankTable } from '../core/standings.js';
 import { careerAchievements, matchAchievements, seasonAchievements } from './achievements.js';
 import { matchRecords } from './records.js';
 import { turfOf } from './kunstrasen.js';
+import { cleanTexts, plain } from './clean.js';
 
 export const SAVE_VERSION = 1;
 export const POOL_SEED = 1921;
@@ -1170,8 +1171,8 @@ export function setVerband(career, id) {
 export function updateClub(career, { name, short, kit, awayKit }, { free = false } = {}) {
   if (!free && !kitEditable(career)) return false;
   const club = humanClub(career);
-  if (name?.trim()) club.name = name.trim().slice(0, 32);
-  if (short?.trim()) club.short = short.trim().toUpperCase().slice(0, 4);
+  if (name?.trim()) club.name = plain(name.trim()).slice(0, 32);
+  if (short?.trim()) club.short = plain(short.trim()).toUpperCase().slice(0, 4);
   const homeChanged = kit && JSON.stringify({ ...club.kit, ...kit }) !== JSON.stringify(club.kit);
   const awayChanged = awayKit && JSON.stringify({ ...awayKitOf(club), ...awayKit }) !== JSON.stringify(awayKitOf(club));
   if (homeChanged || awayChanged) {
@@ -1761,6 +1762,9 @@ function rotateBackup(career, storage, slot) {
   }
 }
 
+// Gescheitertes Speichern melden (main.js hängt hier die Anzeige ein, app/safety.js); sonst merkt es niemand (technische Prüfung SAV-02).
+export const SAVING = { failed: null };
+
 export function saveCareer(career, storage = globalThis.localStorage, slot = activeSlot(storage)) {
   try {
     career.savedAt = Date.now();
@@ -1782,7 +1786,8 @@ export function saveCareer(career, storage = globalThis.localStorage, slot = act
       // egal
     }
     return true;
-  } catch {
+  } catch (err) {
+    SAVING.failed?.(career, err);
     return false;
   }
 }
@@ -1801,40 +1806,63 @@ export function restoreBackup(storage = globalThis.localStorage, slot = activeSl
   }
 }
 
+// Ohne eigenen Verein oder Spielplan ist es kein Stand dieses Spiels.
+const isCareer = (c) => c?.version === SAVE_VERSION && Array.isArray(c.clubs) && c.clubs.some((x) => x?.human) && Array.isArray(c.fixtures);
 function parseCareer(raw) {
   const c = JSON.parse(raw);
-  return c && c.version === SAVE_VERSION && Array.isArray(c.clubs) ? migrateCareer(c) : null;
+  return isCareer(c) ? migrateCareer(cleanTexts(c)) : null;
 }
 
-export function loadCareer(storage = globalThis.localStorage, slot = activeSlot(storage)) {
+// Lässt sich ein Stand nicht öffnen, gilt der Platz nicht einfach als leer (technische Prüfung SAV-01): Der Rohtext wird unter eigenem
+// Namen aufgehoben, bis jemand ihn löscht – auch wenn im selben Platz längst eine neue Karriere läuft.
+const damagedKey = (slot) => `${slotKey(slot)}:beschaedigt`;
+export const damagedRaw = (storage = globalThis.localStorage, slot = activeSlot(storage)) => storage?.getItem(damagedKey(slot)) ?? null;
+export function keepDamaged(storage = globalThis.localStorage, slot = activeSlot(storage)) {
   try {
     const raw = storage?.getItem(slotKey(slot));
-    return raw ? parseCareer(raw) : null;
+    if (raw) storage.setItem(damagedKey(slot), raw);
+  } catch {
+    // kein Platz für die Kopie: Der Stand selbst bleibt liegen, bis er mit Rückfrage überschrieben wird
+  }
+}
+export const dropDamaged = (storage = globalThis.localStorage, slot = activeSlot(storage)) => storage?.removeItem(damagedKey(slot));
+
+export function loadCareer(storage = globalThis.localStorage, slot = activeSlot(storage)) {
+  let raw = null;
+  try {
+    raw = storage?.getItem(slotKey(slot)) ?? null;
+    const c = raw ? parseCareer(raw) : null;
+    if (c && damagedRaw(storage, slot) === raw) dropDamaged(storage, slot); // lässt sich nach einem Update wieder öffnen
+    if (c || !raw) return c;
+  } catch (err) {
+    console.warn('Spielstand lässt sich nicht öffnen:', err?.message ?? err);
+  }
+  keepDamaged(storage, slot);
+  return null;
+}
+
+// Eckdaten eines gespeicherten Stands, ohne ihn zu laden (Laden würde den Spielerpool umstellen). null: kein lesbarer Stand.
+function peek(raw) {
+  try {
+    const c = JSON.parse(raw ?? 'null');
+    if (!isCareer(c)) return null;
+    return { club: c.clubs.find((x) => x.human).name, season: c.season, round: Math.min(c.round + 1, c.fixtures.length), rounds: c.fixtures.length, coach: c.coach ? `${c.coach.first ?? ''} ${c.coach.last ?? ''}`.trim() : '', savedAt: c.savedAt ?? null };
   } catch {
     return null;
   }
 }
 
-// Kurzinfo je Platz für die Übersicht: Verein, Saison, Spieltag, gespeichert am.
+// Kurzinfo je Platz für die Übersicht: Verein, Saison, Spieltag, gespeichert am. damaged: belegt, aber nicht zu öffnen;
+// kept: ein beschädigter Stand ist aufgehoben (auch neben einer neuen Karriere).
 export function slotSummaries(storage = globalThis.localStorage) {
   return SLOTS.map((slot) => {
-    // Nur lesen, nicht laden: Laden würde den Spielerpool auf diesen Stand umstellen.
-    let c = null;
-    try {
-      c = JSON.parse(storage?.getItem(slotKey(slot)) ?? 'null');
-    } catch {
-      c = null;
-    }
-    if (!c || c.version !== SAVE_VERSION || !Array.isArray(c.clubs)) return { slot, empty: true };
-    const club = c.clubs.find((x) => x.human);
-    let backup = null;
-    try {
-      const b = JSON.parse(storage?.getItem(backupKey(slot)) ?? 'null');
-      if (b && b.version === SAVE_VERSION && Array.isArray(b.clubs)) backup = { season: b.season, round: Math.min(b.round + 1, b.fixtures.length), rounds: b.fixtures.length, savedAt: b.savedAt ?? null };
-    } catch {
-      backup = null;
-    }
-    return { slot, backup, club: club?.name ?? '?', season: c.season, round: Math.min(c.round + 1, c.fixtures.length), rounds: c.fixtures.length, coach: c.coach ? `${c.coach.first ?? ''} ${c.coach.last ?? ''}`.trim() : '', savedAt: c.savedAt ?? null };
+    const raw = storage?.getItem(slotKey(slot)) ?? null;
+    const kept = damagedRaw(storage, slot);
+    const b = peek(storage?.getItem(backupKey(slot)));
+    const backup = b && { season: b.season, round: b.round, rounds: b.rounds, savedAt: b.savedAt };
+    if (!raw) return { slot, empty: true, kept: !!kept };
+    const info = kept === raw ? null : peek(raw);
+    return info ? { slot, backup, kept: !!kept, ...info } : { slot, backup, kept: !!kept, damaged: true };
   });
 }
 
@@ -1851,7 +1879,7 @@ export function importCareer(text) {
     throw new Error('json');
   }
   const raw = data?.game === 'sunday-league' ? data.career : data;
-  if (!raw || raw.version !== SAVE_VERSION || !Array.isArray(raw.clubs)) throw new Error('format');
+  if (!isCareer(raw)) throw new Error('format');
   return parseCareer(JSON.stringify(raw));
 }
 
@@ -1860,6 +1888,7 @@ export function deleteCareer(storage = globalThis.localStorage, slot = activeSlo
     storage?.removeItem(slotKey(slot));
     storage?.removeItem(backupKey(slot));
     storage?.removeItem(metaKey(slot));
+    dropDamaged(storage, slot);
   } catch {
     // egal
   }

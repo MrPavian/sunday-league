@@ -1,40 +1,17 @@
 name: Pages
 
-# Baut das Spiel bei jedem Push auf main und veröffentlicht es auf GitHub Pages.
+# Teil von „CI“ (ci.yml): Baut das Spiel nach grünen Tests auf main und veröffentlicht es auf GitHub Pages.
 # Einmalig nötig: Settings → Pages → Source: „GitHub Actions".
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
-  # Tests auf 8 Maschinen aufgeteilt, je 2 Tests gleichzeitig wie in CI (Nutzerentscheid 2026-12-19).
-  test:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx vitest run --shard=${{ matrix.shard }}/8 --maxWorkers=2
-
   build:
-    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
