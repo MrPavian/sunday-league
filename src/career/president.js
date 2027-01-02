@@ -90,10 +90,14 @@ const STYLE_ANSWER = {
   mauern: tr('Alle hinter den Ball, lange Bälle nach vorn. Hässlich, aber es gibt Punkte.', 'Everyone behind the ball, long balls forward. Ugly, but it earns points.'),
 };
 
+// Die Lohnliste geht bis zur 1. Liga, gerechnet wurde aber höchstens mit der Oberliga (Fund F-01, docs/PRESIDENT_MODE/01). top: höchste Liga,
+// bis zu der der Lohn mitwächst; 12 = ganze Liste (Nutzer-OK 2027-01-02), 8 = wie früher. Verteuert nur neue Verträge.
+export const COACH_WAGE = { top: 12 };
+
 // Deterministisch aus Seed, Saison und Zahl der bisherigen Einstellungen: dieselben drei Bewerber beim Neuladen.
 export function coachApplicants(c) {
   const rng = createRng(hash(c.seed ?? 0, c.season ?? 1, c.hiredCount ?? 0, c.round ?? 0, 977));
-  const level = clamp(c.level ?? 1, 1, 8);
+  const level = clamp(c.level ?? 1, 1, COACH_WAGE.top);
   const order = ARCH_IDS.map((id) => ({ id, k: rng.next() })).sort((a, b) => a.k - b.k).map((x) => x.id);
   return order.map((arch, i) => {
     const a = ARCHETYPES[arch];

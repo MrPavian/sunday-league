@@ -491,13 +491,14 @@ export function createMatchflow(ctx) {
     onRelSimulate: () => tickerRelegation(),
     onOldBoysTicker: () => tickerOldBoys(),
     onCupSimulate: (kind = 'stadt') => tickerCup(kind),
-    onNewCoach() {
+    onNewCoach(office = false) {
       creator.show({
         seed: ctx.career.seed + ctx.career.season,
         successor: humanClub(ctx.career).name,
+        office,
         onDone: guarded((input) => {
           creator.hide();
-          succeed(ctx.career, { type: 'neu', name: `${input.first} ${input.last}` }, input);
+          succeed(ctx.career, { type: 'neu', name: `${input.first} ${input.last}` }, input, { office });
           saveCareer(ctx.career);
           openClubhouse();
         }),

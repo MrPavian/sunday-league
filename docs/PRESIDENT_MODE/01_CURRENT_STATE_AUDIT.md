@@ -111,15 +111,15 @@ Ist der Speicher voll, opfert das Spiel zuerst die Sicherung (`career.js:1780`).
 
 Nur festgehalten, **nicht behoben** (Auftrag: nur Analyse). Sie stehen als PM-04 oben im [Plan](09_IMPLEMENTATION_ROADMAP.md).
 
-| Nr. | Fund | Beleg | Wirkung | Aufwand |
-|---|---|---|---|---|
-| F-01 | Trainerlöhne steigen ab der Regionalliga nicht mehr. Die Liste geht bis Liga 12, der Griff hinein endet bei Liga 8 | `president.js:96` gegen `president.js:34` | Trainer in der Regionalliga kosten 101 bis 207 € je Woche, vorgesehen ist ein Grundwert von 547 € | klein |
-| F-02 | „Die alten Wimpel hängen jetzt im Vereinsheim“ steht jedes Jahr wieder in der Chronik | `clublife.js:188` | in einer Karriere 30-mal | klein |
-| F-03 | Nach einer Abwahl beginnt die Chronik von vorn; die alte geht verloren | `clubchange.js:28` `CLUB_KEYS`, `:66` | 30 Jahre Karriere, 15 Zeilen Geschichte | mittel |
-| F-04 | Die Gemeinde meldet sich erst im letzten Pachtjahr. Bauen ist aber schon gesperrt, wenn weniger als drei Saisons übrig sind. Der Hinweis steht nur beim einzelnen Ausbau | `platz.js:193`, `:208`, `ui/clubhouse/club.js:575` | Wer ihn übersieht, baut kein Stadion und bekommt keine Lizenz. Mein Testspieler blieb so viermal als Meister der Oberliga sitzen, mit über einer Million € in der Kasse | klein |
-| F-05 | Auszeichnungen aller Vereine, Rückblicke und Begegnungen werden nie gekürzt | `awards.js:43`, `coachawards.js:24`, `opponents.js:77` | bis zu 300 KB je Spielstand, die kaum jemand mehr ansieht | mittel |
-| F-06 | Der Vorstand gleicht eine leere Kasse unbegrenzt aus | `debt.js` | in einem Lauf vier Saisons lang je 266.000 bis 292.000 € | mittel |
-| F-07 | Prämien des Vorstands bleiben in Profiligen winzig (20, 30 oder 80 € mal Ligastufe) | `board.js:72`, `:91`, `:95` | 960 € für ein weit übertroffenes Ziel in der 1. Liga | klein |
+| Nr. | Fund | Beleg | Wirkung | Aufwand | Stand 2027-01-02 |
+|---|---|---|---|---|---|
+| F-01 | Trainerlöhne steigen ab der Regionalliga nicht mehr. Die Liste geht bis Liga 12, der Griff hinein endet bei Liga 8 | `president.js:96` gegen `president.js:34` | Trainer in der Regionalliga kosten 101 bis 207 € je Woche, vorgesehen ist ein Grundwert von 547 € | klein | behoben (`COACH_WAGE.top` 12) |
+| F-02 | „Die alten Wimpel hängen jetzt im Vereinsheim“ steht jedes Jahr wieder in der Chronik | `clublife.js:188` | in einer Karriere 30-mal | klein | behoben |
+| F-03 | Nach einer Abwahl beginnt die Chronik von vorn; die alte geht verloren | `clubchange.js:28` `CLUB_KEYS`, `:66` | 30 Jahre Karriere, 15 Zeilen Geschichte | mittel | behoben |
+| F-04 | Die Gemeinde meldet sich erst im letzten Pachtjahr. Bauen ist aber schon gesperrt, wenn weniger als drei Saisons übrig sind. Der Hinweis steht nur beim einzelnen Ausbau | `platz.js:193`, `:208`, `ui/clubhouse/club.js:575` | Wer ihn übersieht, baut kein Stadion und bekommt keine Lizenz. Mein Testspieler blieb so viermal als Meister der Oberliga sitzen, mit über einer Million € in der Kasse | klein | behoben |
+| F-05 | Auszeichnungen aller Vereine, Rückblicke und Begegnungen werden nie gekürzt | `awards.js:43`, `coachawards.js:24`, `opponents.js:77` | bis zu 300 KB je Spielstand, die kaum jemand mehr ansieht | mittel | behoben bis auf die Begegnungen (22 bis 28 KB, bleiben) |
+| F-06 | Der Vorstand gleicht eine leere Kasse unbegrenzt aus | `debt.js` | in einem Lauf vier Saisons lang je 266.000 bis 292.000 € | mittel | behoben: Grenze ab der Regionalliga (`CASH_RULE.cap` 6) |
+| F-07 | Prämien des Vorstands bleiben in Profiligen winzig (20, 30 oder 80 € mal Ligastufe) | `board.js:72`, `:91`, `:95` | 960 € für ein weit übertroffenes Ziel in der 1. Liga | klein | behoben (`BOARD_BONUS.scale`) |
 
 Zwei Verdachtsfälle haben sich **nicht** bestätigt: Negative Alter von Kindern im Spielstand sind Absicht (Alter bezogen auf Saison 1),
 und offene Fortsetzungen am Schreibtisch überstehen den Saisonwechsel (`desk.js:167`).

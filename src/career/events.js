@@ -756,6 +756,15 @@ export function resolveEvent(career, choice, slot = 'event') {
     e.result = tr(`Hat sich erledigt: ${playerOf(career, gone[0]).name} spielt nicht mehr bei uns.`, `No longer an issue: ${playerOf(career, gone[0]).name} does not play for us any more.`);
     return e.result;
   }
+  // Ebenso ein Talent (ctx.p, academy.js), das inzwischen nicht mehr in der A-Jugend ist, meist weil es hochgezogen wurde: Die Abwerbung
+  // löschte sonst den Datensatz eines Kaderspielers, und keine Woche ließ sich mehr abschließen (Langzeitlauf 3. Liga, 2027-01-02).
+  const talent = e.ctx?.p;
+  if (talent != null && !career.youth.prospects.includes(talent)) {
+    e.choice = choice;
+    e.effects = [];
+    e.result = tr(`Hat sich erledigt: ${playerOf(career, talent).name} gehört nicht mehr zur A-Jugend.`, `No longer an issue: ${playerOf(career, talent).name} is not in the U19s any more.`);
+    return e.result;
+  }
   const rng = createRng((career.seed * 13 + career.round * 7 + choice + e.id.length) >>> 0);
   e.choice = choice;
   const before = snapshot(career);

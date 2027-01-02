@@ -85,5 +85,12 @@ export function seasonAward(career, { playerOf, clubOfIdx }) {
   return award;
 }
 
+// Gezeigt werden nur die eigenen Auszeichnungen (museum.js, club.js). Die der anderen Vereine bleiben bis zum Ende der nächsten Saison
+// stehen; vorher wuchs jeder Spielstand damit um bis zu 130 KB (Fund F-05).
+export function trimAwards(career) {
+  for (const key of ['awards', 'coachAwards'])
+    if (career[key]) career[key] = career[key].filter((a) => a.season >= career.season - 1 || (key === 'awards' ? a.club?.human : a.human));
+}
+
 export const awardLabel = (a) =>
   a.kind === 'season' ? tr(`Spieler der Saison ${a.season}`, `Player of the Season ${a.season}`) : tr(`Spieler des Monats (S${a.season}, Spieltag ${a.round})`, `Player of the Month (S${a.season}, matchday ${a.round})`);

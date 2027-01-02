@@ -8,7 +8,7 @@ const [, , base, stand, dir] = process.argv;
     p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await p.addInitScript((s) => { if (!localStorage.getItem('sunday-league:career')) localStorage.setItem('sunday-league:career', s); }, raw);
     await p.goto(`${base}/?lang=${lang}&notitle`, { waitUntil: 'load' });
-    await p.evaluate(async () => { (await import('/src/career/succession.js')).SUCCESSION.office = true; });
+    if (!process.env.STANDARD) await p.evaluate(async () => { (await import('/src/career/succession.js')).SUCCESSION.office = true; });
     await p.waitForTimeout(2500);
     await p.evaluate(() => { document.querySelector('#whatsnew-sheet')?.remove(); document.querySelector('[data-c="continue"]')?.click(); });
     await p.waitForTimeout(1500);

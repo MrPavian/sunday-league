@@ -83,6 +83,8 @@ for (let y = 0; y < +seasons; y++) {
   const visitors = [];
   while (!C.seasonOver(c)) {
     weeks++;
+    if (weeks > 150) { errors.push(`FESTGEFAHREN ${c.season}/${c.round}`); break; }
+    const ohne = c.clubs.flatMap((k) => k.squad.filter((i) => !c.players[i]).map((i) => `${i} ${k.name}`)); if (ohne.length) errors.push(`OHNE AKTE ${c.season}/${c.round}: ${ohne.slice(0, 4)}`);
     if (B.firedState(c)) { fired++; const o = B.offerClubs(c)[0]; eras.push({ S: c.season, r: c.round, from: C.humanClub(c).name, to: o?.name }); attempt('Neuer Verein', () => M.takeOver(c, o.id)); }
     if (process.env.STAND && +process.env.STAND === c.season && [0, 6].includes(c.round) && !c.week?.breakWeek) { hire(); writeFileSync(`${process.env.STANDORT}/stand-${c.season}-${c.round}.json`, JSON.stringify(c)); }
     week();

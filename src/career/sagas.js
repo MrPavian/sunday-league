@@ -38,6 +38,11 @@ export function chronicle(c, text) {
   initSagas(c).chronicle.push({ season: c.season, text });
 }
 
+// Was nur einmal in die Vereinsgeschichte gehört, auch wenn es jedes Jahr wieder vorkommt.
+export function chronicleOnce(c, text) {
+  if (!initSagas(c).chronicle.some((e) => e.text === text)) chronicle(c, text);
+}
+
 const lastAiClub = (c) => {
   const rows = table(c);
   const last = rows[rows.length - 1];

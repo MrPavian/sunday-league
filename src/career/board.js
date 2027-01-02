@@ -6,7 +6,7 @@ import { humanClub, playerOf, table } from './career.js';
 import { maxLevel } from './clubs.js';
 import { EURO_QUAL_REAL } from './europadata.js';
 import { adjustMood } from './events.js';
-import { book } from './finances.js';
+import { book, upperScale } from './finances.js';
 import { edges, isReal, zones } from './realleagues.js';
 import { chronicle } from './sagas.js';
 
@@ -59,17 +59,25 @@ export function setSeasonGoal(c) {
 
 const posNow = (c) => table(c).findIndex((r) => r.club.human) + 1;
 
+// Prämien des Vorstands: euro × Ligastufe. Mit scale (an, Nutzer-OK 2027-01-02) wachsen sie ab der Landesliga mit den Zuschauerzahlen
+// (finances.js upperScale, hergeleitet) statt nur mit der Ligastufe; sonst gibt es in der 1. Liga 960 € für ein weit übertroffenes Ziel
+// (Fund F-07).
+export const BOARD_BONUS = { scale: true };
+const bonus = (c, euro) => {
+  const level = c.level ?? 1;
+  return Math.round(euro * (BOARD_BONUS.scale && level > 5 ? 5 * upperScale(level) : level));
+};
+
 // Zur Halbzeit der Saison: Zwischenzeugnis.
 export function midSeasonReport(c) {
   const g = c.goal;
   if (!g || g.season !== c.season || g.mid || c.round < Math.floor(c.fixtures.length / 2)) return null;
   g.mid = true;
   const pos = posNow(c);
-  const level = c.level ?? 1;
   let text;
   if (pos <= g.target - farAbove(c) + 1 || (pos === 1 && g.target > 1)) {
     adjustMood(c, 0.06);
-    book(c, tr('Vorstand spendiert neue Bälle', 'Board pays for new balls'), 20 * level);
+    book(c, tr('Vorstand spendiert neue Bälle', 'Board pays for new balls'), bonus(c, 20));
     text = tr(`Zwischenzeugnis: Platz ${pos} – besser als erwartet! Der Vorstand spendiert neue Bälle.`, `Half-term report: place ${pos} – better than expected! The board buys new balls.`);
   } else if (pos <= g.target) text = tr(`Zwischenzeugnis: Platz ${pos}, alles im Plan. Weitermachen.`, `Half-term report: place ${pos}, on track. Keep going.`);
   else {
@@ -84,15 +92,14 @@ export function midSeasonReport(c) {
 export function seasonGoalVerdict(c, pos) {
   const g = c.goal;
   if (!g || g.season !== c.season) return null;
-  const level = c.level ?? 1;
   let text;
   if (pos <= g.target - farAbove(c) || (g.type !== 'aufstieg' && pos <= 2)) {
     adjustMood(c, 0.12);
-    book(c, tr('Prämie vom Vorstand', 'Board bonus'), 80 * level);
+    book(c, tr('Prämie vom Vorstand', 'Board bonus'), bonus(c, 80));
     text = tr(`Saisonziel (${goalName(c, g.type)}) weit übertroffen: Platz ${pos}! Der Vorstand zahlt eine Prämie und schmeißt eine Runde.`, `Season target (${goalName(c, g.type)}) smashed: place ${pos}! The board pays a bonus and buys a round.`);
   } else if (pos <= g.target) {
     adjustMood(c, 0.05);
-    book(c, tr('Prämie vom Vorstand', 'Board bonus'), 30 * level);
+    book(c, tr('Prämie vom Vorstand', 'Board bonus'), bonus(c, 30));
     text = tr(`Saisonziel (${goalName(c, g.type)}) erreicht: Platz ${pos}. Kleine Prämie.`, `Season target (${goalName(c, g.type)}) reached: place ${pos}. A small bonus.`);
   } else {
     adjustMood(c, -0.08);

@@ -8,8 +8,8 @@
 | 2 | Nach einer verlorenen Wahl: sofort neuer Verein oder ein Jahr als einfaches Mitglied? | neuer Verein wie heute, das Jahr später als Wahlmöglichkeit | PM-06, 08 |
 | 3 | Soll der **Ruf** über einen Vereinswechsel mitkommen? | Ja | PM-08 |
 | 4 | Sollen Gebäude **altern**? Das kostet reiche Vereine Geld | Ja, mit höchstens einem Thema je Saison | PM-11 |
-| 5 | Soll der Ausgleich durch den Vorstand auf „normal“ **begrenzt** werden? | Ja, zweimal je Saison | F-06, PM-12 |
-| 6 | Trainerlöhne ab der Regionalliga auf den vorgesehenen Stand heben? | Ja, mit Messung der Kasse | F-01 |
+| 5 | Soll der Ausgleich durch den Vorstand auf „normal“ **begrenzt** werden? | Ja, aber als Betrag je Saison (sechs mittlere Heimspiele). Eine Anzahl hilft nicht: Ein einziger Zuschuss gleicht auch das größte Minus aus. **Entschieden 2027-01-02: eingeschaltet, ab der Regionalliga** | F-06, PM-12 |
+| 6 | Trainerlöhne ab der Regionalliga auf den vorgesehenen Stand heben? | Ja, mit Messung der Kasse. **Entschieden 2027-01-02: eingeschaltet** | F-01 |
 | 7 | Gelten neue Regeln auch für **laufende** Karrieren? | Nachfolge, Lage und Gedächtnis ja; Wahl und Sanierung erst ab der nächsten Saison | alle |
 | 8 | Sollen Präsidium und Gegner auch **unangenehm** sein dürfen? | Ja, im Ton des Spiels | PM-06, 07 |
 | 9 | Zuerst 90 umsetzen oder zuerst 91 prüfen? | Schritt 1 und 2 aus [09](09_IMPLEMENTATION_ROADMAP.md) bauen, dann 91 prüfen, dann die gemeinsame Grundlage | 90, 91 |

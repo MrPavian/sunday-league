@@ -6,17 +6,20 @@
 //    (free + 1). Zuschuss einer Saison zusätzlich Punktabzug. Karrieren ohne Vorstand (alte Spielstände): wie entspannt.
 //  - hart: Die Kasse darf ins Minus. Solange sie im Minus ist, sinken Stimmung und Vertrauen jede Woche (Käufe und Ausbau prüfen die
 //    Kasse ohnehin); je weeks Wochen am Stück im Minus Punktabzug.
+//    cap (Spielwert, Nutzer-OK 2027-01-02; 0 = unbegrenzt): Ab Liga capFrom gibt der Vorstand je Saison höchstens so viele mittlere Heimspiele
+//    (finances.js homeUnit). Ist das aufgebraucht, bleibt die Kasse im Minus und es gelten die Folgen von „hart“ (Fund F-06: ohne Grenze kamen
+//    bis zu 292.000 € je Saison zusammen). Darunter ohne Grenze: In der Freizeitliga wären es 144 €, eine einzige Strafe kostet mehr.
 // Alle Größen sind Spielwerte. Schalter aus = wie vorher (Buchung ins Minus ohne Folge).
 import { tr } from '../core/i18n.js';
 import { difficultyOf } from './difficulty.js';
 import { adjustMood } from './events.js';
-import { book } from './finances.js';
+import { book, homeUnit } from './finances.js';
 import { humanClub } from './career.js';
 import { isPresident } from './personal.js';
 import { board } from './pressure.js';
 import { chronicle } from './sagas.js';
 
-export const CASH_RULE = { on: true, reserve: 4, trustHit: 4, free: 3, bailoutPoints: 1, weeks: 8, debtPoints: 3, debtMood: 0.02, debtTrust: 3 };
+export const CASH_RULE = { on: true, cap: 6, capFrom: 9, reserve: 4, trustHit: 4, free: 3, bailoutPoints: 1, weeks: 8, debtPoints: 3, debtMood: 0.02, debtTrust: 3 };
 
 export function cashRule(c) {
   if (!CASH_RULE.on) return 'alt';
@@ -30,9 +33,11 @@ const say = (c, text) => c.week?.chat.push({ from: null, text, time: 'Mo 09:10' 
 const fin = (c) => (c.debt ??= { season: c.season, bailouts: 0, minusWeeks: 0 });
 function seasonFin(c) {
   const f = fin(c);
-  if (f.season !== c.season) Object.assign(f, { season: c.season, bailouts: 0 });
+  if (f.season !== c.season) Object.assign(f, { season: c.season, bailouts: 0, paid: 0 });
   return f;
 }
+// Was der Vorstand in dieser Saison noch zuschießen kann.
+const leftToGive = (c) => (CASH_RULE.cap && (c.level ?? 1) >= CASH_RULE.capFrom ? Math.max(0, CASH_RULE.cap * homeUnit(c.level ?? 1) - (seasonFin(c).paid ?? 0)) : Infinity);
 
 // Punktabzug in der laufenden Saison (career.js table zieht ihn ab).
 export function deductPoints(c, pts, why) {
@@ -60,7 +65,11 @@ export function balanceTill(c, weekly = false) {
     return;
   }
   const s = seasonFin(c);
-  book(c, tr('Zuschuss vom Vorstand (leere Kasse)', 'Board subsidy (empty till)'), -c.cash);
+  const gift = Math.min(-c.cash, leftToGive(c));
+  if (!gift) return;
+  s.paid = (s.paid ?? 0) + gift;
+  book(c, tr('Zuschuss vom Vorstand (leere Kasse)', 'Board subsidy (empty till)'), gift);
+  if (c.cash < 0) say(c, tr('Erwin gibt, was noch da ist, und dreht die Taschen nach außen: „Mehr ist diese Saison nicht drin.“', 'Erwin hands over what is left and turns out his pockets: "That is all there is this season."'));
   const week = c.season * 100 + c.round;
   if (s.week === week && (s.extra || !weekly)) return; // zählt höchstens einmal je Woche
   s.week = week;
@@ -68,7 +77,7 @@ export function balanceTill(c, weekly = false) {
   s.bailouts++;
   const b = board(c);
   b.trust = Math.max(0, b.trust - CASH_RULE.trustHit);
-  say(c, isPresident(c)
+  if (c.cash >= 0) say(c, isPresident(c)
     ? tr('Erwin hat die Kasse ausgeglichen. „Das ist kein Dauerzustand.“', 'Erwin balanced the books. "This can\'t go on."')
     : tr('Erwin hat die Kasse ausgeglichen. „Das ist kein Dauerzustand, Trainer.“', 'Erwin balanced the books. "This can\'t go on, coach."'));
   if (s.bailouts > CASH_RULE.free) deductPoints(c, CASH_RULE.bailoutPoints, tr('wiederholte Zuschüsse wegen leerer Kasse', 'repeated subsidies for an empty till'));
@@ -105,9 +114,10 @@ export function payUpkeep(c, ids, upkeepOf, text, nameOf = (id) => id) {
   if (rule === 'vorstand') balanceTill(c, true);
 }
 
-// Jede Woche: Folgen einer Kasse im Minus (Regel „schulden“).
+// Jede Woche: Folgen einer Kasse im Minus (Regel „schulden“, oder der Vorstand hat nichts mehr zu geben).
 export function weeklyDebt(c) {
-  if (cashRule(c) !== 'schulden') return;
+  const rule = cashRule(c);
+  if (rule !== 'schulden' && (rule !== 'vorstand' || leftToGive(c) > 0)) return;
   const f = fin(c);
   if ((c.cash ?? 0) >= 0) {
     f.minusWeeks = 0;

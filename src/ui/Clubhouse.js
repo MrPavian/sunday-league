@@ -43,6 +43,7 @@ import { promoteProspect } from '../career/youth.js';
 import { setPate, toggleTrainUp } from '../career/bridge.js';
 import { resolveEvent } from '../career/events.js';
 import { legacy, resolveLegacy, stepDown, succeed, successionCandidates } from '../career/legacy.js';
+import { officeCandidates, officeChoice } from '../career/succession.js';
 import { releaseNumber, setNumber } from '../career/numbers.js';
 import { acceptNatCoach, declineNatCoach, quitNatCoach, togglePick } from '../career/natcoach.js';
 import { fireCoach, firstHire, setPresidentGoal } from '../career/president.js';
@@ -399,6 +400,7 @@ export class Clubhouse {
         this.h.onChange();
       } else if (action === 'legacy') {
         resolveLegacy(this.career, Number(value));
+        this.handover = null;
         this.h.onChange();
       } else if (action === 'stepDown') {
         if (!this.confirmStepDown) {
@@ -408,12 +410,18 @@ export class Clubhouse {
         }
         this.confirmStepDown = false;
         stepDown(this.career);
+        this.handover = null;
         this.h.onChange();
+      } else if (action === 'handover') {
+        this.handover = value || null;
+        this.render();
       } else if (action === 'successor') {
-        const cand = successionCandidates(this.career)[Number(value)];
-        if (cand?.type === 'neu') return this.h.onNewCoach();
+        const office = this.handover === 'office' && officeChoice(this.career); // das Präsidium übergeben (succession.js)
+        const cand = (office ? officeCandidates : successionCandidates)(this.career)[Number(value)];
+        if (cand?.type === 'neu') return this.h.onNewCoach(office);
         if (cand?.type === 'extern') return this.h.onHireCoach(true); // selbst Präsident werden, Trainer engagieren
-        if (cand) succeed(this.career, cand);
+        if (cand) succeed(this.career, cand, null, { office });
+        this.handover = null;
         this.h.onChange();
       } else if (action === 'fireCoach') {
         if (!this.confirmFire) {

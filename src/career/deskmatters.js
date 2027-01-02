@@ -19,6 +19,8 @@ import { outcome } from './outcomes.js';
 import { hasGround, landState, platz } from './platz.js';
 import { board, weight } from './pressure.js';
 import { SALARY_BASE } from './president.js';
+import { adjustRel } from './sponsors.js';
+import { predecessor } from './succession.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -62,6 +64,7 @@ const pair = (c, rng) => {
   const a = rng.pick(list);
   return { a, b: rng.pick(list.filter((i) => i !== a)) };
 };
+const elder = (x) => x.name ?? tr('Dein Vorgänger', 'Your predecessor');
 const both = (c, x) => [first(c, x.a), first(c, x.b)];
 const amateur = { to: 8 };
 const ok = () => ({});
@@ -309,6 +312,21 @@ export const MATTERS = {
       { label: tr('Diese Saison nicht', 'Not this season'), run: (c) => (happy(c, -7), tr('Der Trainer trainiert jetzt mit Schuhen als Hütchen.', 'The manager now trains with shoes for cones.')) },
     ],
     ignore: (c) => (happy(c, -8), tr('Der Trainer wartet noch immer auf eine Antwort zu seiner Einkaufsliste.', 'The manager is still waiting for an answer about his shopping list.')),
+  },
+  // Nur nach einer Amtsübergabe im Präsidium (succession.js): Der alte Präsident lässt nicht los, einmal im Jahr.
+  ehrenpraesident: {
+    area: 'kabine', weight: 2, yearly: true, needs: (c) => (c.hired && predecessor(c) ? { name: predecessor(c).name } : null),
+    title: tr('Besuch aus dem Ehrenvorsitz', 'A visit from the honorary president'),
+    text: (c, x) => tr(`${elder(x)} sitzt seit sieben Uhr in der Kabine und erklärt ${c.hired?.name ?? 'dem Trainer'} die Aufstellung von früher. Mit Bierdeckeln.`, `${elder(x)} has been in the dressing room since seven, explaining the old line-up to ${c.hired?.name ?? 'the manager'}. With beer mats.`),
+    options: [
+      { label: tr('Ausreden lassen', 'Hear it out'), run: (c, x) => (happy(c, -4), backing(c, 2), tr(`Fünfzig Minuten. Die Alten nicken, der Trainer schaut auf die Uhr. ${elder(x)} geht zufrieden nach Hause.`, `Fifty minutes. The old guard nod, the manager looks at the clock. ${elder(x)} goes home content.`)) },
+      { label: tr('Um Hilfe bei den Sponsoren bitten', 'Ask for help with the sponsors'), run: outcome([
+        { w: 6, run: (c, x) => (supporters(c, 1), c.sponsors.forEach((s) => adjustRel(s, 4)), tr(`${elder(x)} ruft drei Leute an, die seit Jahren nicht ans Telefon gegangen sind. Sie gehen ran.`, `${elder(x)} rings three people who have not answered the phone for years. They answer.`)) },
+        { w: 4, run: (c, x) => (c.sponsors.forEach((s) => adjustRel(s, -3)), tr(`${elder(x)} erzählt jedem Sponsor, früher sei alles billiger gewesen. Jetzt wollen sie es auch billiger.`, `${elder(x)} tells every sponsor that everything used to be cheaper. Now they want it cheaper too.`)) },
+      ]) },
+      { label: tr('Freundlich an die Tür bringen', 'Show the way out, politely'), run: (c, x) => (happy(c, 5), backing(c, -3), tr(`Ein Handschlag, ein Mantel, eine Tür. ${elder(x)} sagt am Tresen, was davon zu halten ist.`, `A handshake, a coat, a door. ${elder(x)} tells the bar what to make of it.`)) },
+    ],
+    ignore: (c, x) => (happy(c, -5), tr(`${elder(x)} war jetzt viermal da. Der Trainer hat die Bierdeckel versteckt.`, `${elder(x)} has been in four times now. The manager has hidden the beer mats.`)),
   },
   abwerbung: {
     area: 'kabine', weight: 0.7, needs: (c) => (c.hired && c.hired.reputation >= 40 && c.hired.happy < 75 ? {} : null),

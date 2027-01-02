@@ -25,6 +25,28 @@ Lieferungen (zum Beispiel „Presserunden“): bauen, messen, testen, auf den Ha
 | **PM-03** Schlanke Spielstände | bis 805 KB, wächst weiter | unter 500 KB nach 30 Saisons | – | S–M | Anzeigen erwarten alte Einträge | Größe nach 30 Saisons gemessen; Museum, Rückblick und Auszeichnungen unverändert lesbar |
 | **PM-02** Vereinsgedächtnis | Chronik ist nur Text | Einträge mit Art, Person, Gewicht | SAV-03, PM-03 | M | Umstellung vieler Aufrufer | alte Chronik vollständig lesbar; `recall` findet Person über 20 Saisons; Vereinswechsel behält den Lebenslauf |
 
+**Stand 2027-01-02:** PM-04 und PM-01 sind gebaut und eingeschaltet (Nutzer-OK „Ja einschalten“).
+
+- **PM-04:** F-02 bis F-05 sind behoben, zu jedem Fund gibt es einen Test, der auf dem alten Stand scheitert (`tests/praesidentenfehler.test.js`). Die drei Geldteile (F-01, F-06, F-07) sind an, Messung unten. Die Grenze für Zuschüsse gilt erst ab der Regionalliga (`CASH_RULE.capFrom`): Nur dort ist sie gemessen, und in der Freizeitliga wären sechs Heimspiele 144 € im Jahr, weniger als eine einzige Strafe.
+- **PM-01** (`src/career/succession.js`, Schalter `SUCCESSION.office`, an): Nach dem Abtritt kommt erst die Frage „Präsidium oder Mannschaft?“, dann höchstens vier Namen (Kind, Vize, Jugendleitung, Ehemaliger, Kapitän) oder eine neue Person. Trainer, Bau, Zukunftsplan, Versprechen und Geschichten laufen weiter und stehen in der Übergabemappe. Rückhalt und Laune des Trainers gehen halb zur Mitte zurück, dazu kommt, was die Person mitbringt (Spielwerte). Einmal im Jahr schaut der alte Präsident vorbei. Lauf über 60 Saisons mit drei Präsidenten ohne Fehler, Spielstand danach 646 KB; Trainerkarrieren bitgleich (`tests/amtsfolge.test.js`).
+
+**Messung der drei Geldteile** (112 Karrieren: je Fassung 16, Start in Liga 9 bis 12, acht Saisons, Testspieler „klug“ und „mittel“; ± = Messunsicherheit des Unterschieds zu „aus“):
+
+| Fassung | Saisons mit leerer Kasse | Zuschuss vom Vorstand je Saison | Abwahlen je Karriere | Am Ende im Minus |
+|---|---:|---:|---:|---:|
+| aus (wie bisher) | 28 % | 3,5 Mio. € | 5,0 | 0 von 16 |
+| Trainerlohn (`COACH_WAGE.top` 12) | 31 % (± 6) | 2,6 Mio. € | 5,4 (± 0,8) | 0 |
+| Grenze (`CASH_RULE.cap` 6) | 30 % (± 4) | 1,1 Mio. € | 4,4 (± 0,5) | 4 |
+| Prämien (`BOARD_BONUS.scale`) | 31 % (± 4) | 3,6 Mio. € | 4,9 (± 0,4) | 0 |
+| Lohn + Prämien | 35 % (± 5) | 2,4 Mio. € | 5,6 (± 0,8) | 0 |
+| Lohn + Grenze | 39 % (± 6) | 1,2 Mio. € | 5,6 (± 0,8) | 1 |
+| alle drei | 45 % (± 6) | 1,2 Mio. € | 6,1 (± 0,8) | 1 |
+
+- **Trainerlohn:** In der Regionalliga steigt er von 1 auf 4 % der Einnahmen, in der 3. Liga von 0,1 auf 2,6 %, in der 2. Liga auf 0,9 %, in der 1. Liga auf 0,25 %.
+- **Grenze:** In der 1. Liga fällt der Zuschuss von 12,2 auf 3,7 Mio. € je Saison. Dafür bleibt manchmal ein Minus stehen, mit den Folgen der Regel „hart“.
+- **Prämien:** In der 1. Liga im Mittel 54.000 statt 440 € je Saison. Gegen 226 Mio. € Einnahmen fällt das nicht ins Gewicht.
+- Einzeln ändert keiner der Teile etwas klar. Zusammen wird Geld knapper, Abwahlen und Punktabzüge nehmen dabei nicht messbar zu. Der Testspieler verkauft keine Spieler und spart nicht; ein Mensch kann gegensteuern.
+
 **Empfohlener Einstieg: PM-04 und PM-01 zusammen.** Kleiner Aufwand, und danach ist der Modus zum ersten Mal endlos spielbar.
 
 ## P1 – Kern

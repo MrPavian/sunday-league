@@ -13,7 +13,7 @@ import { humanClub, playerOf } from './career.js';
 import { first, leaveTeam, outcome } from './outcomes.js';
 import { adjustEnergy, isCoach } from './personal.js';
 import { travelCost } from './travel.js';
-import { chronicle } from './sagas.js';
+import { chronicle, chronicleOnce } from './sagas.js';
 import { adjustRel } from './sponsors.js';
 
 export function clubLife(c) {
@@ -185,7 +185,7 @@ export const CLUBLIFE_EVENTS = {
         { w: 1, run: (c) => (mark(c, 'floh'), adjustEnergy(c, -2), book(c, tr('Vereinsflohmarkt', 'Club flea market'), 20), tr('Viel Kuchen verkauft, wenig Wimpel. 20 € und ein voller Bauch.', 'Lots of cake sold, few pennants. €20 and a full stomach.')) },
       ]) },
       { label: tr('Alles an einen Händler verkaufen', 'Sell the lot to a dealer'), effect: (c) => (mark(c, 'floh'), book(c, tr('Kellerinhalt an Händler', 'Cellar contents to a dealer'), 25), adjustMood(c, -0.02), tr('25 € für alles. Einer entdeckt später sein altes Meistertrikot bei eBay – für 60 €.', '€25 for the lot. Someone later spots his old title-winning shirt on eBay – for €60.')) },
-      { label: tr('Behalten – das ist Vereinsgeschichte!', 'Keep it – this is club history!'), effect: (c) => (mark(c, 'floh'), adjustMood(c, 0.03), chronicle(c, tr('Die alten Wimpel hängen jetzt im Vereinsheim.', 'The old pennants now hang in the clubhouse.')), tr('Die Wimpel kommen an die Wand. Opa Heinz erzählt zu jedem eine Geschichte.', 'The pennants go up on the wall. Grandpa Heinz has a story for each one.')) },
+      { label: tr('Behalten – das ist Vereinsgeschichte!', 'Keep it – this is club history!'), effect: (c) => (mark(c, 'floh'), adjustMood(c, 0.03), chronicleOnce(c, tr('Die alten Wimpel hängen jetzt im Vereinsheim.', 'The old pennants now hang in the clubhouse.')), tr('Die Wimpel kommen an die Wand. Opa Heinz erzählt zu jedem eine Geschichte.', 'The pennants go up on the wall. Grandpa Heinz has a story for each one.')) },
     ],
   },
 
