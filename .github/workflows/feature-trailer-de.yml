@@ -38,6 +38,10 @@ jobs:
         run: python -m pip install --upgrade pip pillow numpy
       - name: Render German feature trailer
         run: python scripts/marketing/feature-trailer-de.py
+      - name: Render English feature trailer
+        run: python scripts/marketing/feature-trailer-en.py
+      - name: Render focused feature video series (DE + EN)
+        run: python scripts/marketing/feature-video-series.py
       - name: Upload MP4 and subtitles as workflow artifact
         uses: actions/upload-artifact@v4
         with:
@@ -45,13 +49,47 @@ jobs:
           path: |
             docs/marketing/sunday-league-feature-trailer-de.mp4
             docs/marketing/sunday-league-feature-trailer-de.srt
+            docs/marketing/sunday-league-feature-trailer-en.mp4
+            docs/marketing/sunday-league-feature-trailer-en.srt
+            docs/marketing/sunday-league-president-de.mp4
+            docs/marketing/sunday-league-president-de.srt
+            docs/marketing/sunday-league-president-en.mp4
+            docs/marketing/sunday-league-president-en.srt
+            docs/marketing/sunday-league-manager-de.mp4
+            docs/marketing/sunday-league-manager-de.srt
+            docs/marketing/sunday-league-manager-en.mp4
+            docs/marketing/sunday-league-manager-en.srt
+            docs/marketing/sunday-league-player-manager-de.mp4
+            docs/marketing/sunday-league-player-manager-de.srt
+            docs/marketing/sunday-league-player-manager-en.mp4
+            docs/marketing/sunday-league-player-manager-en.srt
+            docs/marketing/sunday-league-players-youth-transfers-de.mp4
+            docs/marketing/sunday-league-players-youth-transfers-de.srt
+            docs/marketing/sunday-league-players-youth-transfers-en.mp4
+            docs/marketing/sunday-league-players-youth-transfers-en.srt
+            docs/marketing/sunday-league-promotion-goals-de.mp4
+            docs/marketing/sunday-league-promotion-goals-de.srt
+            docs/marketing/sunday-league-promotion-goals-en.mp4
+            docs/marketing/sunday-league-promotion-goals-en.srt
+            docs/marketing/sunday-league-club-development-de.mp4
+            docs/marketing/sunday-league-club-development-de.srt
+            docs/marketing/sunday-league-club-development-en.mp4
+            docs/marketing/sunday-league-club-development-en.srt
+            docs/marketing/sunday-league-social-life-de.mp4
+            docs/marketing/sunday-league-social-life-de.srt
+            docs/marketing/sunday-league-social-life-en.mp4
+            docs/marketing/sunday-league-social-life-en.srt
+            docs/marketing/sunday-league-legacy-de.mp4
+            docs/marketing/sunday-league-legacy-de.srt
+            docs/marketing/sunday-league-legacy-en.mp4
+            docs/marketing/sunday-league-legacy-en.srt
           if-no-files-found: error
           retention-days: 30
       - name: Commit finished MP4 and subtitles
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/marketing/sunday-league-feature-trailer-de.mp4 docs/marketing/sunday-league-feature-trailer-de.srt
+          git add docs/marketing/sunday-league-feature-trailer-de.mp4 docs/marketing/sunday-league-feature-trailer-de.srt docs/marketing/sunday-league-feature-trailer-en.mp4 docs/marketing/sunday-league-feature-trailer-en.srt docs/marketing/sunday-league-president-de.mp4 docs/marketing/sunday-league-president-de.srt docs/marketing/sunday-league-president-en.mp4 docs/marketing/sunday-league-president-en.srt docs/marketing/sunday-league-manager-de.mp4 docs/marketing/sunday-league-manager-de.srt docs/marketing/sunday-league-manager-en.mp4 docs/marketing/sunday-league-manager-en.srt docs/marketing/sunday-league-player-manager-de.mp4 docs/marketing/sunday-league-player-manager-de.srt docs/marketing/sunday-league-player-manager-en.mp4 docs/marketing/sunday-league-player-manager-en.srt docs/marketing/sunday-league-players-youth-transfers-de.mp4 docs/marketing/sunday-league-players-youth-transfers-de.srt docs/marketing/sunday-league-players-youth-transfers-en.mp4 docs/marketing/sunday-league-players-youth-transfers-en.srt docs/marketing/sunday-league-promotion-goals-de.mp4 docs/marketing/sunday-league-promotion-goals-de.srt docs/marketing/sunday-league-promotion-goals-en.mp4 docs/marketing/sunday-league-promotion-goals-en.srt docs/marketing/sunday-league-club-development-de.mp4 docs/marketing/sunday-league-club-development-de.srt docs/marketing/sunday-league-club-development-en.mp4 docs/marketing/sunday-league-club-development-en.srt docs/marketing/sunday-league-social-life-de.mp4 docs/marketing/sunday-league-social-life-de.srt docs/marketing/sunday-league-social-life-en.mp4 docs/marketing/sunday-league-social-life-en.srt docs/marketing/sunday-league-legacy-de.mp4 docs/marketing/sunday-league-legacy-de.srt docs/marketing/sunday-league-legacy-en.mp4 docs/marketing/sunday-league-legacy-en.srt
           if git diff --cached --quiet; then
             echo "No generated changes to commit."
           else

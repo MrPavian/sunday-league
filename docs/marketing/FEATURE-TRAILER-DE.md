@@ -18,3 +18,9 @@ Der 120-Sekunden-Trailer wird aus den vorhandenen Spielmedien im Repository gere
 - `docs/marketing/sunday-league-feature-trailer-de.srt`
 
 Die Erläuterungen sind deutsch und im Bild eingebrannt. Der Trailer nutzt einen eigens synthetisierten Instrumental-Soundtrack; die originalen Spielaufnahmen und echten Menüansichten bleiben erkennbar. Die Render-Pipeline wird über GitHub Actions ausgeführt.
+
+## English edition
+- `docs/marketing/sunday-league-feature-trailer-en.mp4`
+- `docs/marketing/sunday-league-feature-trailer-en.srt`
+
+Both language versions are rendered independently from the same original game footage with localized on-screen copy and subtitles.
