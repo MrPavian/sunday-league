@@ -1,19 +1,15 @@
 1
-00:00:00,000 --> 00:00:24,000
+00:00:00,000 --> 00:00:15,000
 FROM A MEETING SPOT TO A REAL CLUB. Start small and decide what your club needs next.
 
 2
-00:00:24,000 --> 00:00:33,000
+00:00:15,000 --> 00:00:30,000
 UPGRADE THE CLUBHOUSE. Hot showers, a barbecue and a bar turn the clubhouse into a home.
 
 3
-00:00:33,000 --> 00:00:42,000
+00:00:30,000 --> 00:00:45,000
 INVEST IN YOUR FACILITIES. Floodlights and a stand transform matchday and unlock new possibilities.
 
 4
-00:00:42,000 --> 00:00:51,000
+00:00:45,000 --> 00:00:60,000
 MAKE THE CLUB YOURS. Sponsors, kits and a crest give your club its own identity.
-
-5
-00:00:51,000 --> 00:00:60,000
-Play now: mrpavian.github.io/sunday-league

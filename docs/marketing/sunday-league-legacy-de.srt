@@ -1,19 +1,15 @@
 1
-00:00:00,000 --> 00:00:24,000
+00:00:00,000 --> 00:00:15,000
 DEIN VEREIN ERINNERT SICH. Saison für Saison wächst eine Vereinsgeschichte mit echten Erinnerungen.
 
 2
-00:00:24,000 --> 00:00:33,000
+00:00:15,000 --> 00:00:30,000
 REKORDE. LEGENDEN. GESCHICHTEN. Rekorde, Ehrentafel und Vereinsmuseum bewahren die großen Momente.
 
 3
-00:00:33,000 --> 00:00:42,000
+00:00:30,000 --> 00:00:45,000
 ZEIT VERGEHT – DER VEREIN BLEIBT. Deine Figur altert und gibt Verantwortung irgendwann weiter.
 
 4
-00:00:42,000 --> 00:00:51,000
+00:00:45,000 --> 00:00:60,000
 DIE NÄCHSTE GENERATION. Kinder, Co-Trainer oder Vereinslegenden führen die Geschichte fort.
-
-5
-00:00:51,000 --> 00:00:60,000
-Jetzt spielen: mrpavian.github.io/sunday-league
