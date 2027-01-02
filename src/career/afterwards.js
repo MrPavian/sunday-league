@@ -220,7 +220,7 @@ function left(c, x) {
   book(c, tr(`Erbe von ${x.name}`, `Bequest from ${x.name}`), x.sum);
   if (x.sum < AFTER.big) return;
   const line = tr(`${x.name} vererbt dem Verein ${eur(x.sum)}.`, `${x.name} leaves the club ${eur(x.sum)}.`);
-  chronicle(c, line);
+  chronicle(c, line, 'erbe');
   (c.pendingNews ??= []).push(`${tr('Kreisblatt', 'District Gazette')}: ${line}`);
 }
 const spent = (x) => Math.min(x.sum, AFTER.spend);

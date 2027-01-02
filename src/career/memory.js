@@ -92,7 +92,7 @@ export function memoryAfterMatch(c, prepared) {
     }
   }
   const unique = [...new Set(notes)];
-  for (const n of unique) chronicle(c, n);
+  for (const n of unique) chronicle(c, n, 'ausgerechnet');
   return unique;
 }
 

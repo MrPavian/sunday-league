@@ -295,8 +295,8 @@ export function signContract(career, o, { term, ...deal }) {
   career.sponsors.push({ ...rest, branche: def.branche, wish: newWish(def, career.season), since: o.since ?? career.season, ...deal, term, left: term });
   career.offers = career.offers.filter((x) => x.slot !== o.slot);
   career.sponsorNote = null;
-  if (o.renew) chronicle(career, tr(`${o.name} verlängert als ${SLOTS[o.slot]} – ${o.seasons + 1}. Saison zusammen.`, `${o.name} renews as ${SLOTS[o.slot]} – season ${o.seasons + 1} together.`));
-  if (term > 1) chronicle(career, tr(`${o.name} bindet sich für ${term} Saisons als ${SLOTS[o.slot]}.`, `${o.name} commits for ${term} seasons as ${SLOTS[o.slot]}.`));
+  if (o.renew) chronicle(career, tr(`${o.name} verlängert als ${SLOTS[o.slot]} – ${o.seasons + 1}. Saison zusammen.`, `${o.name} renews as ${SLOTS[o.slot]} – season ${o.seasons + 1} together.`), 'sponsor');
+  if (term > 1) chronicle(career, tr(`${o.name} bindet sich für ${term} Saisons als ${SLOTS[o.slot]}.`, `${o.name} commits for ${term} seasons as ${SLOTS[o.slot]}.`), 'sponsor');
   return true;
 }
 
@@ -331,7 +331,7 @@ export function cancelSponsor(career, i) {
   banSponsor(career, s.id);
   if (career.arena?.id === s.id) career.arena = null;
   for (const o of career.sponsors) adjustRel(o, -6); // spricht sich im Ort herum
-  chronicle(career, tr(`Der Verein kündigt ${s.name} als ${SLOTS[s.slot]} – das Kreisblatt berichtet.`, `The club terminates ${s.name} as ${SLOTS[s.slot]} – the District Gazette reports it.`));
+  chronicle(career, tr(`Der Verein kündigt ${s.name} als ${SLOTS[s.slot]} – das Kreisblatt berichtet.`, `The club terminates ${s.name} as ${SLOTS[s.slot]} – the District Gazette reports it.`), 'sponsor_weg');
   // Vor der Saison darf ein anderer einspringen.
   if (career.round === 0) {
     const level = career.level ?? 1;
@@ -564,7 +564,7 @@ export function arenaOf(career) {
 function nameArena(c, s, amount, name) {
   c.arena = { id: s.id, name, since: c.season };
   book(c, tr(`Namensrechte ${name}`, `Naming rights ${name}`), Math.max(0, Math.round(amount)));
-  chronicle(c, tr(`Der Sportplatz heißt jetzt „${name}" – ${s.name} sichert sich die Namensrechte.`, `The ground is now called "${name}" – ${s.name} has secured the naming rights.`));
+  chronicle(c, tr(`Der Sportplatz heißt jetzt „${name}" – ${s.name} sichert sich die Namensrechte.`, `The ground is now called "${name}" – ${s.name} has secured the naming rights.`), 'namensrecht');
 }
 // Sponsor ohne Strafe entfernen (Skandalklausel o. Ä.) und eine Weile sperren.
 function dropSponsor(c, s) {
@@ -677,7 +677,7 @@ export const SPONSOR_EVENTS = {
               banSponsor(c, s.id);
               const def = sponsorDef(ctx.rival);
               c.sponsors.push({ ...def, slot: s.slot, weekly: ctx.offer, goal: s.goal, bonus: s.bonus, rel: 55, seasons: 0, since: c.season });
-              chronicle(c, tr(`Trikotwechsel mitten in der Saison: ${def.name} ersetzt ${s.name}.`, `Shirt change mid-season: ${def.name} replaces ${s.name}.`));
+              chronicle(c, tr(`Trikotwechsel mitten in der Saison: ${def.name} ersetzt ${s.name}.`, `Shirt change mid-season: ${def.name} replaces ${s.name}.`), 'sponsor_weg');
               return tr(`Neue Trikots mit ${def.name}. ${boss} grüßt dich nicht mehr beim Bäcker.`, `New shirts with ${def.name}. ${boss} no longer says hello at the bakery.`);
             }),
           },
@@ -726,7 +726,7 @@ export const SPONSOR_EVENTS = {
       {
         label: tr('Die Mannschaft kauft dort ein – Rettungsaktion', 'The team shops there – rescue mission'),
         effect: outcome([
-          { w: 3, run: withSponsor((c, ctx, rng, s, boss) => (adjustRel(s, 30), adjustMood(c, 0.06), chronicle(c, tr(`Rettungsaktion für ${s.name}: Die ganze Mannschaft kauft eine Woche nur dort ein.`, `Rescue mission for ${s.name}: the whole team shops only there for a week.`)), tr(`Eine Woche lang kauft die ganze Mannschaft bei ${s.name}. ${boss} weint fast. Der Laden bleibt offen.`, `For a whole week the team shops at ${s.name}. ${boss} almost cries. The shop stays open.`))) },
+          { w: 3, run: withSponsor((c, ctx, rng, s, boss) => (adjustRel(s, 30), adjustMood(c, 0.06), chronicle(c, tr(`Rettungsaktion für ${s.name}: Die ganze Mannschaft kauft eine Woche nur dort ein.`, `Rescue mission for ${s.name}: the whole team shops only there for a week.`), 'geschichte'), tr(`Eine Woche lang kauft die ganze Mannschaft bei ${s.name}. ${boss} weint fast. Der Laden bleibt offen.`, `For a whole week the team shops at ${s.name}. ${boss} almost cries. The shop stays open.`))) },
           { w: 1.5, run: withSponsor((c, ctx, rng, s) => (adjustRel(s, 25), (s.weekly = Math.max(1, s.weekly - 2)), tr('Der Laden überlebt, zahlt aber erst mal 2 € weniger. Ehrensache.', 'The shop survives, but pays €2 less for now. Only right.'))) },
           {
             w: 1,
@@ -1045,7 +1045,7 @@ export const SPONSOR_EVENTS = {
       {
         label: tr('Ehrung im Vereinsheim (20 €)', 'Honour him in the clubhouse (€20)'),
         effect: outcome([
-          { w: 3, run: withSponsor((c, ctx, rng, s) => (book(c, tr(`Ehrung ${s.name}`, `Honouring ${s.name}`), -20), adjustRel(s, 15), adjustMood(c, 0.05), chronicle(c, tr(`${s.name} wird für ${ctx.years} Jahre Treue geehrt.`, `${s.name} is honoured for ${ctx.years} years of loyalty.`)), tr('Urkunde, Applaus, ein Ehrenplatz am Stammtisch. Er hat feuchte Augen.', 'A certificate, applause, a seat of honour at the regulars\' table. He has tears in his eyes.'))) },
+          { w: 3, run: withSponsor((c, ctx, rng, s) => (book(c, tr(`Ehrung ${s.name}`, `Honouring ${s.name}`), -20), adjustRel(s, 15), adjustMood(c, 0.05), chronicle(c, tr(`${s.name} wird für ${ctx.years} Jahre Treue geehrt.`, `${s.name} is honoured for ${ctx.years} years of loyalty.`), 'geschichte'), tr('Urkunde, Applaus, ein Ehrenplatz am Stammtisch. Er hat feuchte Augen.', 'A certificate, applause, a seat of honour at the regulars\' table. He has tears in his eyes.'))) },
           { w: 1.5, run: withSponsor((c, ctx, rng, s) => (book(c, tr(`Ehrung ${s.name}`, `Honouring ${s.name}`), -20), adjustRel(s, 20), (s.bonus += 30), tr('Die Rede rührt ihn so, dass er den Bonus um 30 € erhöht.', 'The speech moves him so much he raises the bonus by €30.'))) },
           { w: 1, run: withSponsor((c, ctx, rng, s) => (book(c, tr(`Ehrung ${s.name}`, `Honouring ${s.name}`), -20), adjustRel(s, 10), adjustMood(c, -0.02), tr('Die Urkunde hat seinen Namen falsch geschrieben. Er lacht tapfer.', 'The certificate has his name spelled wrong. He laughs bravely.'))) },
         ]),

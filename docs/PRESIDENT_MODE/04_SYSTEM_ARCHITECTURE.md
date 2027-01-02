@@ -55,6 +55,8 @@ flowchart TB
 
 ### Gedächtnis (PM-02)
 
+> **Gebaut 2027-01-02, einfacher als hier entworfen** (`src/career/annals.js`): Die vorhandene Liste `c.saga.chronicle` bekommt je Zeile Art (`k`) und Personen (`p: { Kennung: Name }`), das Gewicht folgt aus der Art. Der fertige Satz bleibt gespeichert. Warum, steht in [09](09_IMPLEMENTATION_ROADMAP.md). Der Rest dieses Abschnitts ist der Entwurf.
+
 ```js
 // c.annals: ein Eintrag je Ereignis, das es wert ist. Kein fertiger Text, sondern Kennung und Werte.
 { id: 412, s: 7, r: 12, k: 'trainer_weg', w: 3, p: ['h4'], v: 'e5-mastbaum', x: { why: 'sacked', weeks: 6 } }

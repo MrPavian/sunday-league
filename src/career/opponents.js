@@ -90,7 +90,7 @@ export function afterMatchVoice(c, prepared, oppId) {
       [`Nach dem Abpfiff gegen ${opp.name}: Rudelbildung am Mittelkreis. ${coach.name} brüllt was von „Treter". Das Rückspiel wird heiß.`, `Abpfiff gegen ${opp.name}, und dann ging es erst los: Geschubse bis zur Kabine. ${coach.name} verweigert den Handschlag.`, `Gegen ${opp.name} fliegen nach dem Spiel noch die Trinkflaschen. ${coach.name}: „Mit denen sind wir noch nicht fertig."`],
       [`After the final whistle against ${opp.name}: a melee in the centre circle. ${coach.name} shouts something about “thugs”. The return fixture will be spicy.`, `Final whistle against ${opp.name}, and then it really started: shoving all the way to the dressing rooms. ${coach.name} refuses the handshake.`, `Against ${opp.name} the water bottles were still flying after the game. ${coach.name}: “We're not done with them yet.”`],
     )[((c.season ?? 1) * 5 + c.round) % 3];
-    chronicle(c, tr(`Rudelbildung gegen ${opp.name}.`, `A melee against ${opp.name}.`));
+    chronicle(c, tr(`Rudelbildung gegen ${opp.name}.`, `A melee against ${opp.name}.`), 'rudel');
   } else if (heat < 1.3) {
     c.feuds[oppId] = Math.min(3, feudOf(c, oppId) + 1);
     news = tr(`Handschlag, Bier am Zaun: ${coach.name} von ${opp.short} lobt eure faire Art.`, `Handshakes and a beer at the fence: ${coach.name} from ${opp.short} praises your fair play.`);

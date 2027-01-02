@@ -30,6 +30,23 @@ Lieferungen (zum Beispiel „Presserunden“): bauen, messen, testen, auf den Ha
 - **PM-04:** F-02 bis F-05 sind behoben, zu jedem Fund gibt es einen Test, der auf dem alten Stand scheitert (`tests/praesidentenfehler.test.js`). Die drei Geldteile (F-01, F-06, F-07) sind an, Messung unten. Die Grenze für Zuschüsse gilt erst ab der Regionalliga (`CASH_RULE.capFrom`): Nur dort ist sie gemessen, und in der Freizeitliga wären sechs Heimspiele 144 € im Jahr, weniger als eine einzige Strafe.
 - **PM-01** (`src/career/succession.js`, Schalter `SUCCESSION.office`, an): Nach dem Abtritt kommt erst die Frage „Präsidium oder Mannschaft?“, dann höchstens vier Namen (Kind, Vize, Jugendleitung, Ehemaliger, Kapitän) oder eine neue Person. Trainer, Bau, Zukunftsplan, Versprechen und Geschichten laufen weiter und stehen in der Übergabemappe. Rückhalt und Laune des Trainers gehen halb zur Mitte zurück, dazu kommt, was die Person mitbringt (Spielwerte). Einmal im Jahr schaut der alte Präsident vorbei. Lauf über 60 Saisons mit drei Präsidenten ohne Fehler, Spielstand danach 646 KB; Trainerkarrieren bitgleich (`tests/amtsfolge.test.js`).
 
+- **PM-03** (`src/career/slim.js`, Schalter `SLIM.on`, **aus**): Beim Saisonwechsel und beim Laden fällt weg, was niemand mehr liest. Rückblicke, die älter als fünf Saisons sind, behalten Schlagzeile und Texte (die Abschlusstabelle steht an der Fotowand im Museum). Je Gegner bleiben die letzten fünf Spiele, der höchste Sieg und die höchste Niederlage. Von Saisons bei früheren Vereinen bleiben Liga, Platz, Auf- und Abstieg. Im Sommer fallen die Einzelnoten der alten Saison weg. Das behebt nebenbei einen kleinen Fehler: In kleinen Ligen zählten alte Noten mit ihren alten Spieltagen zum ersten „Spieler des Monats“ der neuen Saison.
+- **PM-02** (`src/career/annals.js`, Schalter `ANNALS.on`, **aus**): Jede Chronikzeile trägt Art, Gewicht und Personen mit fester Kennung. Dazu kommen Zeilen, die bisher fehlten: Meister, Auf- und Abstieg, Legenden, Karriereende ab 50 Spielen, gehaltene und gebrochene Versprechen. Gewicht 1 verblasst nach fünf Saisons, Gewicht 2 nach 25, Gewicht 3 nie. `recall` findet Menschen über alle Vereine der Karriere. Beim Vereinswechsel bleiben Meilensteine und alles, was Menschen erlebt haben. Die Chronik zeigt „Wichtig“ oder „Alles“, das Neueste zuerst. Wer öfter vorkommt, ist antippbar.
+  - **Anders als im Entwurf ([04](04_SYSTEM_ARCHITECTURE.md)):** Die alte Liste wird erweitert statt überführt. Alte Zeilen bleiben, wie sie sind, und verfallen nie; die Prüfung beim Laden (SAV-03) ist dafür nicht nötig. Der Satz wird weiter beim Ereignis geschrieben, nicht aus Werten gebaut, also in der Sprache, die gerade eingestellt ist.
+
+**Messung zu PM-03 und PM-02** (vier Karrieren über 30 Saisons: Testspieler „klug“ ab Liga 6 und 1, „mittel“ ab Liga 9, „schlecht“ ab Liga 1; echte Ligagrößen, keine Fehler; Dateigröße, 1 KB = 1024 Byte):
+
+| Karriere | vorher | dieselbe Karriere, abgespeckt | neue Karriere, beide Schalter an |
+|---|---:|---:|---:|
+| klug, Liga 6 | 535 KB | 452 KB | 426 KB |
+| mittel, Liga 9 | 557 KB | 486 KB | 495 KB |
+| schlecht, Liga 1 | 347 KB | 287 KB | 271 KB |
+| klug, Liga 1 | 550 KB | 451 KB | 460 KB |
+
+- Das Ziel (unter 500 KB) ist erreicht, beim größten Stand knapp. Das Museum zeigt nach dem Abspecken dasselbe wie vorher.
+- Das Gedächtnis hat nach 30 Saisons 187 bis 364 Zeilen (20 bis 37 KB), davon 2,6 bis 5,3 wichtige je Saison. 44 bis 77 Menschen kommen vor, einige über 20 Saisons.
+- Ausgeschaltet ist alles bitgleich zum Stand davor (zwei Karrieren über 30 Saisons).
+
 **Messung der drei Geldteile** (112 Karrieren: je Fassung 16, Start in Liga 9 bis 12, acht Saisons, Testspieler „klug“ und „mittel“; ± = Messunsicherheit des Unterschieds zu „aus“):
 
 | Fassung | Saisons mit leerer Kasse | Zuschuss vom Vorstand je Saison | Abwahlen je Karriere | Am Ende im Minus |

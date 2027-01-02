@@ -101,7 +101,7 @@ function fire(c, reason) {
     ? tr(`Außerordentliche Mitgliederversammlung: Du bist als Präsident abgewählt. ${n} Vereine haben schon angerufen.`, `Extraordinary general meeting: you have been voted out as president. ${n} clubs have already called.`)
     : tr(`${BOARD()}: „Wir trennen uns. Danke für alles.“ Du bist entlassen. ${n} Vereine haben schon angerufen.`, `${BOARD()}: "We are parting ways. Thanks for everything." You have been sacked. ${n} clubs have already called.`);
   post(c, text);
-  chronicle(c, reason === 'president' ? tr('Der Präsident wird von den Mitgliedern abgewählt.', 'The president is voted out by the members.') : tr('Der Trainer wird entlassen.', 'The manager is sacked.'));
+  chronicle(c, reason === 'president' ? tr('Der Präsident wird von den Mitgliedern abgewählt.', 'The president is voted out by the members.') : tr('Der Trainer wird entlassen.', 'The manager is sacked.'), 'abwahl');
   (c.pendingNews ??= []).push(tr(`Kreisblatt: ${club.name} trennt sich von ${reason === 'president' ? 'seinem Präsidenten' : 'seinem Trainer'}.`, `District Gazette: ${club.name} part ways with their ${reason === 'president' ? 'president' : 'manager'}.`));
 }
 
@@ -115,7 +115,7 @@ function vote(c) {
     b.trust = TRUST.after;
     b.warned = false;
     post(c, tr(`Misstrauensantrag der Mitglieder – knapp verloren. Du bleibst Präsident, aber ${h ? `${h.name} muss als Trainer gehen` : 'ein neuer Trainer muss her'}. Such dir einen neuen.`, `Members' motion of no confidence – narrowly lost. You stay president, but ${h ? `${h.name} has to go as manager` : 'a new manager is needed'}. Find a new one.`));
-    chronicle(c, tr('Misstrauensantrag der Mitglieder: Der Trainer muss gehen, der Präsident bleibt.', 'Members’ motion of no confidence: the manager goes, the president stays.'));
+    chronicle(c, tr('Misstrauensantrag der Mitglieder: Der Trainer muss gehen, der Präsident bleibt.', 'Members’ motion of no confidence: the manager goes, the president stays.'), 'misstrauen');
     return;
   }
   fire(c, 'president');

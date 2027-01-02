@@ -617,7 +617,7 @@ function bundMemory(c, cup, tie, won) {
     adjustMood(c, r === 0 ? 0.25 : 0.12);
     chronicle(c, r === 0
       ? tr(`SENSATION im ${BUND_NAME} ${cup.year}: ${club} wirft den Profiverein ${opp.name} raus (${score}).`, `SENSATION in the ${BUND_NAME} ${cup.year}: ${club} knock out professional club ${opp.name} (${score}).`)
-      : tr(`${BUND_NAME} ${cup.year}, ${rname}: ${club} schlägt schon wieder einen Profi – ${opp.name} (${score}).`, `${BUND_NAME} ${cup.year}, ${rname}: ${club} beat yet another professional side – ${opp.name} (${score}).`));
+      : tr(`${BUND_NAME} ${cup.year}, ${rname}: ${club} schlägt schon wieder einen Profi – ${opp.name} (${score}).`, `${BUND_NAME} ${cup.year}, ${rname}: ${club} beat yet another professional side – ${opp.name} (${score}).`), 'pokal');
     cup.log.push(tr(`${rname}: ${score} gegen ${opp.name}${last ? ' – POKALSIEG!' : '. Weiter!'}`, `${rname}: ${score} against ${opp.name}${last ? ' – CUP WINNERS!' : '. Through!'}`));
     news(r === 0 ? BUND_TEXT.win(opp.name, club, score) : BUND_TEXT.winLater(opp.name, club, score, rname));
     const p = sponsorPraemie(c, 'bund', BUND_SPONSOR[r]);
@@ -628,7 +628,7 @@ function bundMemory(c, cup, tie, won) {
     } else if (r === 0) cup.log.push(tr('Ohne Hauptsponsor gibt es keine Prämie – nur den Ruhm.', 'No main sponsor, no bonus – just the glory.'));
   } else if (close) {
     adjustMood(c, 0.06);
-    chronicle(c, tr(`Achtbar im ${BUND_NAME} ${cup.year} (${rname}): ${club} verliert nur knapp gegen den Profiverein ${opp.name} (${score}).`, `Honourable exit in the ${BUND_NAME} ${cup.year} (${rname}): ${club} lose narrowly to professional club ${opp.name} (${score}).`));
+    chronicle(c, tr(`Achtbar im ${BUND_NAME} ${cup.year} (${rname}): ${club} verliert nur knapp gegen den Profiverein ${opp.name} (${score}).`, `Honourable exit in the ${BUND_NAME} ${cup.year} (${rname}): ${club} lose narrowly to professional club ${opp.name} (${score}).`), 'pokal');
     cup.log.push(tr(`${rname}: knapp ausgeschieden gegen ${opp.name} (${score}). Die Stadt ist stolz.`, `${rname}: narrow exit against ${opp.name} (${score}). The town is proud.`));
     news(BUND_TEXT.closeLoss(opp.name, club, score));
   } else {
@@ -713,8 +713,8 @@ function finishPokal(c, kind, winner) {
       c.trophies = [...(c.trophies ?? []), { name: `${cfg.name} ${cup.year}`, season: c.season }];
       adjustMood(c, 0.3);
       const pro = (c.level ?? 1) >= LEVEL_PROFI;
-      if (pro) chronicle(c, tr(`${cfg.name}sieger ${cup.year}! ${humanClub(c).name} holt den Pokal in die eigene Stadt.`, `${cfg.name} winners ${cup.year}! ${humanClub(c).name} bring the cup home.`));
-      else chronicle(c, tr(`${cfg.name}sieger ${cup.year}! Ein Amateurverein hat den ${cfg.name} gewonnen. ${humanClub(c).name} im Märchenland.`, `${cfg.name} winners ${cup.year}! An amateur club has won the ${cfg.name}. ${humanClub(c).name} in fairy-tale land.`));
+      if (pro) chronicle(c, tr(`${cfg.name}sieger ${cup.year}! ${humanClub(c).name} holt den Pokal in die eigene Stadt.`, `${cfg.name} winners ${cup.year}! ${humanClub(c).name} bring the cup home.`), 'pokalsieg');
+      else chronicle(c, tr(`${cfg.name}sieger ${cup.year}! Ein Amateurverein hat den ${cfg.name} gewonnen. ${humanClub(c).name} im Märchenland.`, `${cfg.name} winners ${cup.year}! An amateur club has won the ${cfg.name}. ${humanClub(c).name} in fairy-tale land.`), 'pokalsieg');
       cup.log.push(tr(`POKALSIEGER! Der ${cfg.name} steht in der Vitrine.`, `CUP WINNERS! The ${cfg.name} is in the cabinet.`));
       if (pro) cup.log.push(tr(`Als Pokalsieger seid ihr nächste Saison mindestens im ${EURO_NAMES[CUP_QUAL]} dabei – wenn ihr dann in der 1. Liga spielt.`, `As cup winners you enter at least the ${EURO_NAMES[CUP_QUAL]} next season – if you are in the top division then.`));
     } else if (cup.field) cup.log.push(tr(`${cfg.name}sieger ${cup.year}: ${name}.`, `${cfg.name} winners ${cup.year}: ${name}.`));
@@ -722,7 +722,7 @@ function finishPokal(c, kind, winner) {
     const opp = pokalClub(c, cup, final.home === me ? final.away : final.home).name;
     c.trophies = [...(c.trophies ?? []), { name: `${cfg.name} ${cup.year}`, season: c.season }];
     adjustMood(c, 0.2);
-    chronicle(c, tr(`${cfg.name}sieger ${cup.year}! Finale gegen ${opp}.`, `${cfg.name} winners ${cup.year}! Final against ${opp}.`));
+    chronicle(c, tr(`${cfg.name}sieger ${cup.year}! Finale gegen ${opp}.`, `${cfg.name} winners ${cup.year}! Final against ${opp}.`), 'pokalsieg');
     cup.log.push(tr(`POKALSIEGER! Der ${cfg.name} steht in der Vitrine.`, `CUP WINNERS! The ${cfg.name} is in the cabinet.`));
     if (kind === 'kreis') {
       c.pokalQual = c.season + 1; // nächste Saison im Bezirkspokal (ab Kreisliga A)
@@ -737,7 +737,7 @@ function finishPokal(c, kind, winner) {
     praemie(c, cup, kind);
   } else if (final.home === me || final.away === me) {
     adjustMood(c, 0.04);
-    chronicle(c, tr(`Im Finale des ${cfg.name}s ${cup.year} gegen ${name} verloren.`, `Lost the ${cfg.name} final ${cup.year} to ${name}.`));
+    chronicle(c, tr(`Im Finale des ${cfg.name}s ${cup.year} gegen ${name} verloren.`, `Lost the ${cfg.name} final ${cup.year} to ${name}.`), 'finale');
     cup.log.push(tr(`Finale verloren. ${cfg.name}sieger: ${name}.`, `Lost the final. ${cfg.name} winners: ${name}.`));
   } else cup.log.push(tr(`${cfg.name}sieger: ${name}.`, `${cfg.name} winners: ${name}.`));
   // Gäste verlassen den Spielstand wieder.

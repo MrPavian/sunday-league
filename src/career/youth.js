@@ -8,6 +8,8 @@ import { MIND_KEYS } from '../sim/mind.js';
 import { ATTR_KEYS } from '../sim/strength.js';
 import { niveauFits } from './career.js';
 import { onPromote } from './bridge.js';
+import { ANNALS } from './annals.js';
+import { annal } from './sagas.js';
 
 const YOUTH_MAX_AGE = 19;
 // Wirkungen: Spielwerte. Masseur und Zeugwart kosten unbesetzt keine Kraft (personal.js missingStaff), sie sind ein Zusatz.
@@ -157,6 +159,7 @@ export function retirements(career, deps, minSquad, rng = createRng(career.seed 
     const apps = (rec.total?.apps ?? 0) + rec.apps;
     const goals = (rec.total?.goals ?? 0) + rec.goals;
     career.alumni.push({ idx, name: p.name, age: p.age, apps, goals, season: career.season, role, number: career.numbers?.[idx] ?? null });
+    if (apps >= ANNALS.veteran) annal(career, tr(`${p.name} hört nach ${apps} Spielen auf (${role}).`, `${p.name} retires after ${apps} games (${role}).`), 'karriereende', { [`p${idx}`]: p.name });
     book(career, tr(`Abschiedsparty für ${p.name}`, `Farewell party for ${p.name}`), 30);
     out.push({ idx, name: p.name, age: p.age, apps, goals, role });
   }

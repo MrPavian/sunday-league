@@ -43,7 +43,7 @@ import { seasonBridge, weeklyBridge, youthFactor } from './bridge.js';
 import { applyWeather, rollWeather, WEATHER, WEATHER_CHAT } from './weather.js';
 import { derbyResult, isDerbyFixture } from './derby.js';
 import { applyChemistry, pastLink, relationsAmong, setRelation } from './relations.js';
-import { applyFusion, chronicle, initSagas, sagaChat, sagaSeasonEnd, sagaWeek, yearOf } from './sagas.js';
+import { annal, applyFusion, chronicle, initSagas, sagaChat, sagaSeasonEnd, sagaWeek, yearOf } from './sagas.js';
 import { reportBench } from './benchsize.js';
 import { benchCrew, weeklyStaff } from './staff.js';
 import { crewAt } from '../sim/benchcrew.js';
@@ -72,6 +72,8 @@ import { spielberichtStreng, statusFor } from './spielbericht.js';
 import { TIP_IDS, weeklyTip } from './tips.js';
 import { fenceVoice, heirIntake, heirMoments } from './generations.js';
 import { archiveReview, trimReviews } from './review.js';
+import { ANNALS, fade, seasonLine } from './annals.js';
+import { slim } from './slim.js';
 import { clubLifeWeek } from './clublife.js';
 import { initFestival } from './festival.js';
 import { abandonSummerCup } from './tournament.js';
@@ -425,6 +427,8 @@ export function nextSeason(career) {
   const photo = { shirt: me.kit.shirt, shorts: me.kit.shorts, keeper: me.keeperKit?.shirt, n: me.squad.length };
   const finalTable = rows.map((r) => ({ name: r.club.short ?? r.club.name, pts: r.pts, gd: r.gf - r.ga, ...(r.club.human ? { me: true } : {}) }));
   career.history = [...(career.history ?? []), { season: career.season, league: career.league, pos, champion: rows[0].club.name, topScorer, promoted, relegated, photo, table: finalTable, ...(career.pro ? { level, upBlock } : {}) }];
+  const sealed = seasonLine(career.history.at(-1));
+  if (sealed) annal(career, sealed.text, sealed.k);
   seasonAchievements(career, { pos, size: rows.length, own: rows[pos - 1], promoted });
   const euroNote = euroSeasonEnd(career, { pos, level, rows, promoted, relegated }); // Europapokal: Rest ausspielen, Startplatz für die nächste Saison (europa.js)
   if (career.pro && ((level === 10 && pos <= 4) || level >= 11)) career.bundQual = career.season + 1; // 3. Liga: die besten vier im überregionalen Pokal (DFB-Regel); 2. und 1. Liga: alle
@@ -528,6 +532,8 @@ export function nextSeason(career) {
   });
   syncOwnLeague(career); // Vereinsliste der eigenen Liga = tatsächliche Gegner (nach Fusion, Zu- und Abgängen)
   trimAwards(career);
+  slim(career, true);
+  if (ANNALS.on && career.saga) career.saga.chronicle = fade(career.saga.chronicle, career.season);
   const platzNotes = platzNewSeason(career); // Sommerpause: Rasen erholt sich; Pachtangebot
   const leaving = expireYouth(career, playerOf);
   sagaNotes.push(...childrenGrowUp(career));
@@ -1007,6 +1013,7 @@ export function migrateCareer(career) {
   if (career.week && career.week.nudges > NUDGES_PER_WEEK) career.week.nudges = NUDGES_PER_WEEK; // alte Stände: früher dreimal Nachhaken
   trimAwards(career); // alte Stände: Auszeichnungen fremder Vereine und alte Sonderhefte nehmen viel Platz weg
   trimReviews(career);
+  slim(career);
   migratePositions(career); // Gewöhnung an fremde Positionen (alte Stände: leer)
   initFinances(career);
   platz(career); // alte Stände: Platz gepflegt, Pachtvertrag zu den bisherigen Bedingungen
@@ -1215,7 +1222,7 @@ export function updateCrest(career, crest, founded) {
   const first = !club.crest;
   if (club.crest) club.crestHistory = [...(club.crestHistory ?? []), { season: career.season, crest: club.crest }].slice(-12);
   club.crest = structuredClone(crest);
-  if (!first) chronicle(career, tr(`Neues Vereinswappen für ${club.name}.`, `A new crest for ${club.name}.`));
+  if (!first) chronicle(career, tr(`Neues Vereinswappen für ${club.name}.`, `A new crest for ${club.name}.`), 'wappen');
   return true;
 }
 

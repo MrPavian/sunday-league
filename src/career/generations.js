@@ -59,7 +59,7 @@ export function heirIntake(c, rng = createRng((c.seed * 257 + c.season * 31 + 11
   c.heirs.parents.push(a.idx);
   c.heirs.kids.push(idx);
   const kid = firstName(player.name);
-  chronicle(c, tr(`${player.name}, Sohn von ${a.name}, meldet sich in der A-Jugend an.`, `${player.name}, son of ${a.name}, joins the U19s.`));
+  chronicle(c, tr(`${player.name}, Sohn von ${a.name}, meldet sich in der A-Jugend an.`, `${player.name}, son of ${a.name}, joins the U19s.`), 'familie', { [`p${idx}`]: player.name, [`p${a.idx}`]: a.name });
   return tr(`Die nächste Generation: ${kid}, der Sohn von ${a.name}, spielt jetzt in unserer A-Jugend. „Er hat meinen linken Fuß – und leider auch meine Kondition", sagt der Papa.`, `The next generation: ${kid}, ${a.name}'s son, now plays in our U19s. "He's got my left foot – and sadly my stamina too," says his dad.`);
 }
 
@@ -74,7 +74,7 @@ export function heirMoments(c) {
     const p = playerOf(c, idx);
     const text = tr(`Kreisblatt: Wie der Vater, so der Sohn – ${p.name} trifft zum ersten Mal. ${firstName(p.parentName)} stand am Zaun und hat geweint. Sagt er selbst.`, `District Gazette: Like father, like son – ${p.name} scores his first goal. ${firstName(p.parentName)} was at the fence in tears. His words.`);
     (c.pendingNews ??= []).push(text);
-    chronicle(c, tr(`Erstes Tor von ${p.name} – wie früher sein Vater ${p.parentName}.`, `First goal for ${p.name} – just like his father ${p.parentName} used to.`));
+    chronicle(c, tr(`Erstes Tor von ${p.name} – wie früher sein Vater ${p.parentName}.`, `First goal for ${p.name} – just like his father ${p.parentName} used to.`), 'familie', { [`p${idx}`]: p.name });
     out.push(text);
   }
   return out;

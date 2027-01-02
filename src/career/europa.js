@@ -652,13 +652,13 @@ function stageEnd(c, cup, stage, rng) {
       prize(c, cup, 'winner', tr('Siegprämie Endspiel', 'Winner\'s bonus'));
       c.trophies = [...(c.trophies ?? []), { name: `${EURO_NAMES[cup.kind]} ${cup.year}`, season: c.season }];
       adjustMood(c, 0.35);
-      chronicle(c, tr(`${EURO_NAMES[cup.kind]}-Sieger ${cup.year}! ${humanClub(c).name} gewinnt den Europapokal.`, `${EURO_NAMES[cup.kind]} winners ${cup.year}! ${humanClub(c).name} win the European trophy.`));
+      chronicle(c, tr(`${EURO_NAMES[cup.kind]}-Sieger ${cup.year}! ${humanClub(c).name} gewinnt den Europapokal.`, `${EURO_NAMES[cup.kind]} winners ${cup.year}! ${humanClub(c).name} win the European trophy.`), 'europapokal');
       cup.log.push(tr(`EUROPAPOKALSIEGER! Der ${EURO_NAMES[cup.kind]} steht in der Vitrine.`, `EUROPEAN CHAMPIONS! The ${EURO_NAMES[cup.kind]} is in the cabinet.`));
       cup.reached = 'win';
     } else {
       if (mineTie) {
         adjustMood(c, 0.05);
-        chronicle(c, tr(`Im Endspiel des ${EURO_NAMES[cup.kind]}s ${cup.year} gegen ${name} verloren.`, `Lost the ${EURO_NAMES[cup.kind]} final ${cup.year} to ${name}.`));
+        chronicle(c, tr(`Im Endspiel des ${EURO_NAMES[cup.kind]}s ${cup.year} gegen ${name} verloren.`, `Lost the ${EURO_NAMES[cup.kind]} final ${cup.year} to ${name}.`), 'finale');
         cup.reached = 'f';
       }
       cup.log.push(tr(`${EURO_NAMES[cup.kind]}-Sieger ${cup.year}: ${name}.`, `${EURO_NAMES[cup.kind]} winners ${cup.year}: ${name}.`));

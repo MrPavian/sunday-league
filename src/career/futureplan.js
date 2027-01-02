@@ -64,7 +64,7 @@ export const planNeed = (years) => Math.ceil(years * PLAN.share);
 export function startPlan(c, id, years) {
   if (!deskOn(c, 'plan') || planOf(c) || !VISIONS[id] || !PLAN.years.includes(years)) return null;
   c.plan = { id, since: c.season, years, base: VISIONS[id].base(c), steps: [] };
-  chronicle(c, tr(`Zukunftsplan beschlossen: „${VISIONS[id].name}“, ${years} Jahre.`, `Plan for the future agreed: "${VISIONS[id].name}", ${years} years.`));
+  chronicle(c, tr(`Zukunftsplan beschlossen: „${VISIONS[id].name}“, ${years} Jahre.`, `Plan for the future agreed: "${VISIONS[id].name}", ${years} years.`), 'plan');
   return tr(`Zukunftsplan: „${VISIONS[id].name}“ für ${years} Jahre. Es werden ${planNeed(years)} von ${years} Etappen gebraucht.`, `Plan for the future: "${VISIONS[id].name}" for ${years} years. ${planNeed(years)} of ${years} stages are needed.`);
 }
 // Wie die letzte Etappe die Stimmung in der Versammlung verändert.
@@ -105,5 +105,5 @@ export function nextSeason(c, summary) {
   const text = p.over ? tr(`Der Zukunftsplan „${v.name}“ ist aufgegangen: ${done} von ${p.years} Etappen. Das steht jetzt auf einer Tafel im Vereinsheim.`, `The plan "${v.name}" has worked out: ${done} of ${p.years} stages. It is now on a plaque in the clubhouse.`)
     : tr(`Der Zukunftsplan „${v.name}“ ist gescheitert: ${done} von ${p.years} Etappen. Die Mappe liegt jetzt im Schrank mit den Wimpeln.`, `The plan "${v.name}" has failed: ${done} of ${p.years} stages. The folder is now in the cupboard with the pennants.`);
   news(text);
-  chronicle(c, text);
+  chronicle(c, text, 'plan_ende');
 }

@@ -44,7 +44,7 @@ export function deductPoints(c, pts, why) {
   const id = humanClub(c).id;
   const d = ((c.deductions ??= {})[c.season] ??= {});
   d[id] = (d[id] ?? 0) + pts;
-  chronicle(c, tr(`Punktabzug: ${pts} ${pts === 1 ? 'Punkt' : 'Punkte'} (${why}).`, `Point deduction: ${pts} ${pts === 1 ? 'point' : 'points'} (${why}).`));
+  chronicle(c, tr(`Punktabzug: ${pts} ${pts === 1 ? 'Punkt' : 'Punkte'} (${why}).`, `Point deduction: ${pts} ${pts === 1 ? 'point' : 'points'} (${why}).`), 'strafe');
   say(c, tr(`Der Verband zieht uns ${pts} ${pts === 1 ? 'Punkt' : 'Punkte'} ab – ${why}.`, `The association deducts ${pts} ${pts === 1 ? 'point' : 'points'} – ${why}.`));
 }
 export const deductionOf = (c, clubId, season = c.season) => c.deductions?.[season]?.[clubId] ?? 0;

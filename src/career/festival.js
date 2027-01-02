@@ -221,7 +221,7 @@ export function holdFestival(c) {
   f.report = report;
   f.history.push({ season: c.season, visitors, net, members });
   if (f.history.length > 12) f.history.splice(0, f.history.length - 12);
-  chronicle(c, tr(`Vereinsfest bei ${report.weatherName}: ${visitors} Besucher, ${net >= 0 ? 'plus' : 'minus'} ${euroFmt(Math.abs(net))}.`, `Club festival (${report.weatherName.toLowerCase()} weather): ${visitors} visitors, ${net >= 0 ? 'profit' : 'loss'} ${euroFmt(Math.abs(net))}.`));
+  chronicle(c, tr(`Vereinsfest bei ${report.weatherName}: ${visitors} Besucher, ${net >= 0 ? 'plus' : 'minus'} ${euroFmt(Math.abs(net))}.`, `Club festival (${report.weatherName.toLowerCase()} weather): ${visitors} visitors, ${net >= 0 ? 'profit' : 'loss'} ${euroFmt(Math.abs(net))}.`), 'fest');
   return report;
 }
 

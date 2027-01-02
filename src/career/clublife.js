@@ -185,7 +185,7 @@ export const CLUBLIFE_EVENTS = {
         { w: 1, run: (c) => (mark(c, 'floh'), adjustEnergy(c, -2), book(c, tr('Vereinsflohmarkt', 'Club flea market'), 20), tr('Viel Kuchen verkauft, wenig Wimpel. 20 € und ein voller Bauch.', 'Lots of cake sold, few pennants. €20 and a full stomach.')) },
       ]) },
       { label: tr('Alles an einen Händler verkaufen', 'Sell the lot to a dealer'), effect: (c) => (mark(c, 'floh'), book(c, tr('Kellerinhalt an Händler', 'Cellar contents to a dealer'), 25), adjustMood(c, -0.02), tr('25 € für alles. Einer entdeckt später sein altes Meistertrikot bei eBay – für 60 €.', '€25 for the lot. Someone later spots his old title-winning shirt on eBay – for €60.')) },
-      { label: tr('Behalten – das ist Vereinsgeschichte!', 'Keep it – this is club history!'), effect: (c) => (mark(c, 'floh'), adjustMood(c, 0.03), chronicleOnce(c, tr('Die alten Wimpel hängen jetzt im Vereinsheim.', 'The old pennants now hang in the clubhouse.')), tr('Die Wimpel kommen an die Wand. Opa Heinz erzählt zu jedem eine Geschichte.', 'The pennants go up on the wall. Grandpa Heinz has a story for each one.')) },
+      { label: tr('Behalten – das ist Vereinsgeschichte!', 'Keep it – this is club history!'), effect: (c) => (mark(c, 'floh'), adjustMood(c, 0.03), chronicleOnce(c, tr('Die alten Wimpel hängen jetzt im Vereinsheim.', 'The old pennants now hang in the clubhouse.'), 'fundstueck'), tr('Die Wimpel kommen an die Wand. Opa Heinz erzählt zu jedem eine Geschichte.', 'The pennants go up on the wall. Grandpa Heinz has a story for each one.')) },
     ],
   },
 
@@ -360,7 +360,7 @@ export const CLUBLIFE_EVENTS = {
         book(c, tr(`Ehrung ${ctx.name}`, `Honouring ${ctx.name}`), -10);
         supporters(c, 1);
         adjustMood(c, 0.06);
-        chronicle(c, tr(`${ctx.name} erhält die Ehrennadel des Vereins.`, `${ctx.name} receives the club's badge of honour.`));
+        chronicle(c, tr(`${ctx.name} erhält die Ehrennadel des Vereins.`, `${ctx.name} receives the club's badge of honour.`), 'ehrennadel', { [`p${ctx.idx}`]: ctx.name });
         return tr(`Beim Heimspiel gibt es Applaus. ${ctx.name.split(' ')[0]} hat Tränen in den Augen und tritt dem Förderverein bei.`, `Applause at the home game. ${ctx.name.split(' ')[0]} has tears in his eyes and joins the supporters' club.`);
       } },
       { label: tr('Später mal', 'Maybe later'), effect: (c, ctx) => ((clubLife(c).honored = [...(clubLife(c).honored ?? []), ctx.idx]), tr('Wird vertagt. Er steht trotzdem jeden Sonntag am Zaun.', 'Postponed. He still stands at the fence every Sunday.')) },

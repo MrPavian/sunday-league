@@ -203,7 +203,7 @@ export function natCoachReview(c) {
   quitNatCoach(c);
   c.natHistoryCoach.at(-1).fired = true;
   (c.natDeclined ??= []).push(nc.nid); // dieses Land fragt nicht noch einmal
-  chronicle(c, tr(`Entlassen als Nationaltrainer von ${name} (Bilanz ${nc.w}–${nc.d}–${nc.l}).`, `Dismissed as ${name} manager (record ${nc.w}–${nc.d}–${nc.l}).`));
+  chronicle(c, tr(`Entlassen als Nationaltrainer von ${name} (Bilanz ${nc.w}–${nc.d}–${nc.l}).`, `Dismissed as ${name} manager (record ${nc.w}–${nc.d}–${nc.l}).`), 'nationaltrainer');
   return { kind: 'fired', text: tr(`Der Verband von ${name} trennt sich von dir: ${sum}, zum zweiten Mal nacheinander zu wenig. Dein Verein bleibt dir.`, `The ${name} federation parts company with you: ${sum}, not enough for the second year running. You keep your club.`) };
 }
 

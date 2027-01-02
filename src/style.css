@@ -515,6 +515,11 @@ kbd {
 .chronicle-paper .masthead { font-size: 22px; font-weight: 600; letter-spacing: 1px; border-bottom: 3px double #2a2620; padding-bottom: 4px; }
 .chronicle-paper .masthead small { font-size: 12px; margin-left: 8px; }
 .chronicle-paper button { color: #efe6d2; }
+.chronicle-paper .linkish { font: inherit; color: inherit; background: none; border: 0; box-shadow: none; padding: 0; min-height: 0; cursor: pointer; text-decoration: underline; text-shadow: none; }
+.chronicle-paper .annals, .chronicle-paper .annals ul { padding-left: 0; list-style: none; }
+.chronicle-paper .annals { margin-top: 8px; }
+.chronicle-paper .annals ul { margin: 0 0 8px; }
+.chronicle-paper .annals ul li { padding: 2px 0; }
 .chronicle-paper h4 { margin: 10px 0 4px; }
 .chronicle-paper .lead { font-style: italic; }
 .chronicle-paper .records { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

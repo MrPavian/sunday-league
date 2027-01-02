@@ -146,9 +146,9 @@ export function seasonAcademy(c) {
     const avg = kids.reduce((s, k) => s + looksStrength(k), 0) / kids.length; // in der Jugend gewinnen oft die Großen
     const pos = Math.max(1, Math.min(8, Math.round(8.5 - avg * 9 + rng.range(-1.5, 1.5) - coachQuality(c, t.id) * 2)));
     results.push({ team: t.id, pos });
-    if (pos === 1) chronicle(c, tr(`Die ${t.name} wird Kreismeister!`, `The ${t.name} become district champions!`));
+    if (pos === 1) chronicle(c, tr(`Die ${t.name} wird Kreismeister!`, `The ${t.name} become district champions!`), 'titel_klein');
   }
-  if (real) for (const r of real) if (r.pos === 1) chronicle(c, tr(`Die ${TEAMS.find((t) => t.id === r.team).name} wird Kreismeister!`, `The ${TEAMS.find((t) => t.id === r.team).name} become district champions!`));
+  if (real) for (const r of real) if (r.pos === 1) chronicle(c, tr(`Die ${TEAMS.find((t) => t.id === r.team).name} wird Kreismeister!`, `The ${TEAMS.find((t) => t.id === r.team).name} become district champions!`), 'titel_klein');
   if (results.length) {
     y.results.push({ season: c.season, results });
     notes.push(tr(`Jugend: ${results.map(resultLabel).join(', ')}.`, `Youth: ${results.map(resultLabel).join(', ')}.`));
@@ -223,7 +223,7 @@ function cupDay(c, ctx, dj, dt, energy, text, won = false) {
   if (energy) adjustEnergy(c, energy); // du fährst mit
   book(c, tr('Startgeld Jugendturnier', 'Youth tournament entry'), -20);
   if (won) {
-    chronicle(c, tr(`Die ${TEAMS.find((t) => t.id === ctx.team).name} gewinnt das Pfingstturnier beim ${ctx.host}.`, `The ${TEAMS.find((t) => t.id === ctx.team).name} win the Whitsun tournament at ${ctx.host}.`));
+    chronicle(c, tr(`Die ${TEAMS.find((t) => t.id === ctx.team).name} gewinnt das Pfingstturnier beim ${ctx.host}.`, `The ${TEAMS.find((t) => t.id === ctx.team).name} win the Whitsun tournament at ${ctx.host}.`), 'titel_klein');
     c.youth.cups = [...(c.youth.cups ?? []), { season: c.season, team: ctx.team, host: ctx.host }];
   }
   return text;
@@ -267,7 +267,7 @@ function nlzTrial(c, ctx, rng, withYou, pre = '') {
     return pre + tr(`Bestanden – aber ${nm} sagt nein: „Hier sind meine Freunde." Bleibt.`, `Passed – but ${nm} says no: "My friends are here." Stays.`);
   }
   book(c, tr(`Ausbildungsentschädigung ${ctx.club} (${k.name})`, `Training compensation ${ctx.club} (${k.name})`), ctx.amount);
-  chronicle(c, tr(`${k.name} (${k.age}) wechselt aus der eigenen Jugend ins Leistungszentrum des ${ctx.club}.`, `${k.name} (${k.age}) moves from the club's youth section to the ${ctx.club} academy.`));
+  chronicle(c, tr(`${k.name} (${k.age}) wechselt aus der eigenen Jugend ins Leistungszentrum des ${ctx.club}.`, `${k.name} (${k.age}) moves from the club's youth section to the ${ctx.club} academy.`), 'nlz');
   c.youth.nlz = [...(c.youth.nlz ?? []), { name: k.name, club: ctx.club, season: c.season, age: k.age, amount: ctx.amount, kid: { ...k } }]; // kid: für eine Rückkehr (teenlife.js)
   drop(c, ctx);
   adjustMood(c, withYou ? 0.05 : 0.03);
@@ -568,7 +568,7 @@ export const ACADEMY_EVENTS = {
       {
         label: tr('Ja – du organisierst mit (viel Kraft)', 'Yes – you help organise (lots of energy)'),
         effect: outcome([
-          { w: 3, run: (c, ctx, rng) => { c.youth.hostSeason = c.season; adjustEnergy(c, -6); const n = rng.int(120, 220); book(c, tr('Jugendturnier: Startgelder, Kuchen, Grill', 'Youth tournament: entry fees, cake, barbecue'), n); for (const k of c.youth.kids) k.joy = clamp01(k.joy + 0.08); adjustMood(c, 0.03); chronicle(c, tr('Der Verein richtet sein erstes eigenes Jugendturnier aus.', 'The club hosts its own youth tournament.')); return tr(`Ein voller Erfolg: 24 Mannschaften, ${n} € Gewinn, und abends sitzen Erste und Jugend zusammen am Grill.`, `A huge success: 24 teams, €${n} profit, and in the evening the first team and the kids sit together at the barbecue.`); } },
+          { w: 3, run: (c, ctx, rng) => { c.youth.hostSeason = c.season; adjustEnergy(c, -6); const n = rng.int(120, 220); book(c, tr('Jugendturnier: Startgelder, Kuchen, Grill', 'Youth tournament: entry fees, cake, barbecue'), n); for (const k of c.youth.kids) k.joy = clamp01(k.joy + 0.08); adjustMood(c, 0.03); chronicle(c, tr('Der Verein richtet sein erstes eigenes Jugendturnier aus.', 'The club hosts its own youth tournament.'), 'meilenstein'); return tr(`Ein voller Erfolg: 24 Mannschaften, ${n} € Gewinn, und abends sitzen Erste und Jugend zusammen am Grill.`, `A huge success: 24 teams, €${n} profit, and in the evening the first team and the kids sit together at the barbecue.`); } },
           { w: 1, run: (c, ctx, rng) => { c.youth.hostSeason = c.season; adjustEnergy(c, -8); book(c, tr('Jugendturnier: Startgelder, Kuchen, Grill', 'Youth tournament: entry fees, cake, barbecue'), rng.int(30, 70)); return tr('Gewitter um zwei, alle unter dem Vordach. Wenig Gewinn, aber die Kinder fanden es super.', 'Thunderstorm at two, everyone under the awning. Little profit, but the kids loved it.'); } },
         ]),
       },

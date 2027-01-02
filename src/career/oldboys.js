@@ -212,7 +212,7 @@ export function found(c, { free = false } = {}) {
   for (const idx of [...chk.cand.alumni, ...chk.cand.former]) if (o.squad.length < target - 2) addMember(c, idx, chk.cand.alumni.includes(idx) ? 'alumni' : 'former');
   topUp(c, target);
   if (!free) book(c, tr('Gründung Alte Herren (Anmeldung, Trikots)', 'Old boys founded (registration, kit)'), -foundCost());
-  chronicle(c, tr(`Der Verein gründet eine Alte-Herren-Mannschaft (${o.squad.length} Mann).`, `The club founds an old boys side (${o.squad.length} men).`));
+  chronicle(c, tr(`Der Verein gründet eine Alte-Herren-Mannschaft (${o.squad.length} Mann).`, `The club founds an old boys side (${o.squad.length} men).`), 'gruendung');
   c.week?.chat.push({ from: null, text: tr(`Alte Herren gegründet: ${o.squad.length} Mann, erstes Spiel Freitagabend, danach Grillen. Training gibt es nicht – „wir sind ja nicht mehr zwanzig“.`, `Old boys side founded: ${o.squad.length} men, first game on Friday night, barbecue afterwards. No training – "we are not twenty any more".`), time: 'Mo 08:20' });
   ensureLeague(c);
   return true;
@@ -229,7 +229,7 @@ export function moveFromFirst(c, idx) {
     if (c.week.lineup) c.week.lineup = c.week.lineup.map((x) => (x === idx ? null : x));
   }
   addMember(c, idx, 'first');
-  chronicle(c, tr(`${playerOf(c, idx).name} (${ageOf(c, idx)}) wechselt von der Ersten zu den Alten Herren.`, `${playerOf(c, idx).name} (${ageOf(c, idx)}) moves from the first team to the old boys.`));
+  chronicle(c, tr(`${playerOf(c, idx).name} (${ageOf(c, idx)}) wechselt von der Ersten zu den Alten Herren.`, `${playerOf(c, idx).name} (${ageOf(c, idx)}) moves from the first team to the old boys.`), 'alte_herren', { [`p${idx}`]: playerOf(c, idx).name });
   return true;
 }
 
@@ -346,7 +346,7 @@ function archiveLeague(c) {
   o.history.push({ season: l.season, pos, pts: me.pts, played: me.played, w: me.w, d: me.d, l: me.l, gf: me.gf, ga: me.ga, champion: rows[0].name });
   if (o.history.length > 20) o.history.shift();
   if (pos === 1) {
-    chronicle(c, tr(`Die Alten Herren werden Meister der Ü32-Runde (${me.pts} Punkte).`, `The old boys win the over-32 league (${me.pts} points).`));
+    chronicle(c, tr(`Die Alten Herren werden Meister der Ü32-Runde (${me.pts} Punkte).`, `The old boys win the over-32 league (${me.pts} points).`), 'titel_klein');
     book(c, tr('Meisterfass der Alten Herren', 'Old boys\' champions\' keg'), -20);
     adjustMood(c, 0.05);
     c.week?.chat.push({ from: null, text: tr('Die Alten Herren sind Meister der Ü32-Runde. Das Fass ging auf die Kasse – der Kassenwart weint, die Alten Herren singen.', 'The old boys have won the over-32 league. The keg was on the kitty – the treasurer weeps, the old boys sing.'), time: 'Mo 08:20' });

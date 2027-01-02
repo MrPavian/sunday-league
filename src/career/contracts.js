@@ -167,7 +167,7 @@ export function nextSeason(c) {
     const name = playerOf(c, idx).name;
     if (releasePlayer(c, idx, { force: true })) {
       c.week?.chat.splice(1, 0, { from: null, text: tr(`Vertrag ausgelaufen: ${name} geht ablösefrei.`, `Contract expired: ${name} leaves on a free.`), time: 'Mo 09:00' });
-      chronicle(c, tr(`${name} geht nach Vertragsende ablösefrei.`, `${name} leaves on a free at the end of his contract.`));
+      chronicle(c, tr(`${name} geht nach Vertragsende ablösefrei.`, `${name} leaves on a free at the end of his contract.`), 'spieler_weg', { [`p${idx}`]: name });
     }
   }
   if (kept.length) c.week?.chat.splice(1, 0, { from: null, text: tr(`Notverlängerung um ein Jahr, damit eine Mannschaft steht: ${kept.join(', ')}. Hol Verstärkung – und verlängere rechtzeitig selbst.`, `Emergency one-year extension so there is a team at all: ${kept.join(', ')}. Sign reinforcements – and extend in time yourself.`), time: 'Mo 09:00' });

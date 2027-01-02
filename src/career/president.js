@@ -202,7 +202,7 @@ function becomePresident(c, cand) {
   L.eras.push({ name, from: since, to: c.season, seasons: c.season - since + 1, titles, age: k.idx != null ? playerOf(c, k.idx).age : null, successor: cand.name, how: 'extern' });
   k.office = 'president';
   k.presidentSince = seasonOver(c) ? c.season + 1 : c.season;
-  chronicle(c, tr(`Ende einer Ära an der Linie: ${name} geht nach ${c.season - since + 1} Saisons ins Präsidium und holt ${cand.name} als Trainer.`, `End of an era on the touchline: ${name} moves up to the president's office after ${c.season - since + 1} seasons and brings in ${cand.name} as manager.`));
+  chronicle(c, tr(`Ende einer Ära an der Linie: ${name} geht nach ${c.season - since + 1} Saisons ins Präsidium und holt ${cand.name} als Trainer.`, `End of an era on the touchline: ${name} moves up to the president's office after ${c.season - since + 1} seasons and brings in ${cand.name} as manager.`), 'amt', { ...(k.idx != null && { [`p${k.idx}`]: name }), [`h${(c.hiredCount ?? 0) + 1}`]: cand.name });
   return name;
 }
 
@@ -253,7 +253,7 @@ export function appointCoach(c, cand) {
     : first
     ? tr(`Kreisblatt: ${oldName} gibt die Linie ab und führt den Verein als Präsident. Neuer Trainer: ${cand.name} (${cand.age}), Spielstil „${STYLES[cand.style].label}“. Sein Motto: „${cand.pitch}“`, `District Gazette: ${oldName} hands over the touchline and runs the club as president. New manager: ${cand.name} (${cand.age}), style "${STYLES[cand.style].label}". His motto: "${cand.pitch}"`)
     : tr(`Kreisblatt: ${cand.name} (${cand.age}) ist der neue Trainer.`, `District Gazette: ${cand.name} (${cand.age}) is the new manager.`));
-  chronicle(c, tr(`${cand.name} wird Trainer (Spielstil: ${STYLES[cand.style].label}).`, `${cand.name} becomes manager (style: ${STYLES[cand.style].label}).`));
+  chronicle(c, tr(`${cand.name} wird Trainer (Spielstil: ${STYLES[cand.style].label}).`, `${cand.name} becomes manager (style: ${STYLES[cand.style].label}).`), 'trainer_neu', { [`h${c.hired.id}`]: cand.name });
   return { ok: true, hired: c.hired, first };
 }
 
@@ -270,7 +270,7 @@ export function releaseHired(c, why) {
 // Ehrenamts endet mit dem Beschluss (Spielwert). Liefert den bisherigen Trainer oder null.
 export function forceOutHired(c) {
   const h = releaseHired(c, 'members');
-  if (h) chronicle(c, tr(`${h.name} muss auf Beschluss der Mitglieder als Trainer gehen.`, `${h.name} has to go as manager by decision of the members.`));
+  if (h) chronicle(c, tr(`${h.name} muss auf Beschluss der Mitglieder als Trainer gehen.`, `${h.name} has to go as manager by decision of the members.`), 'trainer_entlassen', { [`h${h.id}`]: h.name });
   return h;
 }
 
@@ -283,7 +283,7 @@ export function fireCoach(c) {
   book(c, tr(`Abfindung Trainer ${h.name}`, `Severance, manager ${h.name}`), -fee);
   releaseHired(c, 'fired');
   adjustMood(c, -0.05);
-  chronicle(c, tr(`${h.name} wird als Trainer entlassen.`, `${h.name} is sacked as manager.`));
+  chronicle(c, tr(`${h.name} wird als Trainer entlassen.`, `${h.name} is sacked as manager.`), 'trainer_entlassen', { [`h${h.id}`]: h.name });
   (c.pendingNews ??= []).push(tr(`Kreisblatt: ${h.name} muss als Trainer gehen. Der Präsident sucht einen Nachfolger.`, `District Gazette: ${h.name} has to go as manager. The president is looking for a successor.`));
   return { ok: true, fee };
 }
@@ -327,7 +327,7 @@ export function weeklyHired(c) {
   } else if (h.happy > 30) h.warned = false;
   if (h.happy <= 0) {
     releaseHired(c, 'quit');
-    chronicle(c, tr(`${h.name} wirft als Trainer hin.`, `${h.name} quits as manager.`));
+    chronicle(c, tr(`${h.name} wirft als Trainer hin.`, `${h.name} quits as manager.`), 'trainer_weg', { [`h${h.id}`]: h.name });
     notes.push(tr(`${h.name} hat die Nase voll und wirft als Trainer hin. Die Stelle ist frei.`, `${h.name} has had enough and quits as manager. The post is vacant.`));
   }
   return notes;
@@ -344,7 +344,7 @@ export function presidentSeasonEnd(c, pos) {
   const rng = createRng(hash(c.seed ?? 0, c.season ?? 1, h.id, 53));
   if (pos <= 2 && h.reputation >= 55 && rng.chance(0.12)) {
     releaseHired(c, 'poached');
-    chronicle(c, tr(`${h.name} verlässt den Verein als Trainer – ein größerer Verein hat angeklopft.`, `${h.name} leaves the club as manager – a bigger club came calling.`));
+    chronicle(c, tr(`${h.name} verlässt den Verein als Trainer – ein größerer Verein hat angeklopft.`, `${h.name} leaves the club as manager – a bigger club came calling.`), 'trainer_weg', { [`h${h.id}`]: h.name });
     notes.push(tr(`${h.name} hat ein Angebot von einem größeren Verein und geht als Trainer. Die Stelle ist frei.`, `${h.name} has an offer from a bigger club and leaves as manager. The post is vacant.`));
   }
   return notes;

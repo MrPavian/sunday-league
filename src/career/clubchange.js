@@ -9,6 +9,7 @@
 // der Saison. moveTo: Die neue Liga bekommt frische Kader und einen neuen Spielplan (bisherige Spieltage: catchUp), der alte Verein
 // spielt als CPU-Verein in seiner Liga weiter.
 import { tr } from '../core/i18n.js';
+import { ANNALS, brief } from './annals.js';
 import { createRng } from '../core/rng.js';
 import { clubById, humanClub, migrateCareer, proMap, roundRobin, seasonOver, squadPicker, SQUAD_SHAPES, startWeek, table, takenIndices } from './career.js';
 import { EXTRA_CLUBS, LEAGUES, maxLevel } from './clubs.js';
@@ -64,7 +65,7 @@ export function takeOver(c, clubId) {
 // Was am Verein hängt, fängt neu an (Entlassung und Sommerwechsel).
 function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1) {
   const b0 = board(c);
-  (c.pastClubs ??= []).push({ id: old.id, name: old.name, short: old.short, from: c.coach?.clubSince ?? 1, to: reason === 'summer' ? c.season - 1 : c.season, history: c.history ?? [], chronicle: c.saga?.chronicle ?? [], reason });
+  (c.pastClubs ??= []).push({ id: old.id, name: old.name, short: old.short, from: c.coach?.clubSince ?? 1, to: reason === 'summer' ? c.season - 1 : c.season, history: c.history ?? [], chronicle: ANNALS.on ? brief(c.saga?.chronicle ?? []) : c.saga?.chronicle ?? [], reason });
   c.history = [];
   const { seen } = c.desk ?? {};
   for (const k of CLUB_KEYS) delete c[k];
@@ -88,7 +89,7 @@ function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1
   clubChanged(c, oldLevel, reason); // neuer Vertrag, Umzug oder Pendeln (privat.js)
   chronicle(c, isPresident(c)
     ? tr(`Neuer Verein: ${neu.name} holt den Präsidenten von ${old.name}.`, `New club: ${neu.name} bring in the president of ${old.name}.`)
-    : tr(`Neuer Verein: ${neu.name} übernimmt den Trainer von ${old.name}.`, `New club: ${neu.name} take over the manager from ${old.name}.`));
+    : tr(`Neuer Verein: ${neu.name} übernimmt den Trainer von ${old.name}.`, `New club: ${neu.name} take over the manager from ${old.name}.`), 'verein_neu');
   if (!seasonOver(c)) {
     c.week = null;
     ensureContracts(c); // Profiverein: die Spieler haben schon Verträge (keine Meldung „erster Vertrag“)

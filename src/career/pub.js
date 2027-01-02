@@ -75,7 +75,7 @@ export function supportDream(c, idx) {
   rec.dreamDone = true;
   rec.loyal = true;
   const text = DREAM_SUPPORT[dossierIndex(idx, 2, DREAM_SUPPORT.length)](name, playerOf(c, idx));
-  chronicle(c, tr(`${playerOf(c, idx).name}: ein Traum wird wahr. ${text}`, `${playerOf(c, idx).name}: a dream comes true. ${text}`));
+  chronicle(c, tr(`${playerOf(c, idx).name}: ein Traum wird wahr. ${text}`, `${playerOf(c, idx).name}: a dream comes true. ${text}`), 'traum', { [`p${idx}`]: playerOf(c, idx).name });
   pubState(c).log.push(text);
   return text;
 }

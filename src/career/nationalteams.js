@@ -446,7 +446,7 @@ export function startTournament(c, id) {
     const list = ownIdx.map((idx) => `${playerOf(c, idx).name} (${nationName(t.stats[idx].nat)})`).join(', ');
     adjustMood(c, PRIDE.call);
     note(c, tr(`${name} ${year}: Nominiert aus unserem Kader – ${list}. Die Kabine ist stolz.`, `${name} ${year}: called up from our squad – ${list}. The dressing room is proud.`));
-    chronicle(c, tr(`${ownIdx.length === 1 ? 'Ein Spieler' : `${ownIdx.length} Spieler`} des Vereins fahren zur ${name} ${year}.`, `${ownIdx.length === 1 ? 'One player' : `${ownIdx.length} players`} of the club go to the ${name} ${year}.`));
+    chronicle(c, tr(`${ownIdx.length === 1 ? 'Ein Spieler' : `${ownIdx.length} Spieler`} des Vereins fahren zur ${name} ${year}.`, `${ownIdx.length === 1 ? 'One player' : `${ownIdx.length} players`} of the club go to the ${name} ${year}.`), 'turnier');
   }
   settle(c, t);
   return t;
@@ -668,7 +668,7 @@ function finish(c, t) {
   const ownText = own.map((o) => tr(`${o.name} (${nationName(o.nat)}): ${o.apps} Spiele, ${o.goals} Tore, ${reachLabel(o.reached)}`, `${o.name} (${nationName(o.nat)}): ${o.apps} games, ${o.goals} goals, ${reachLabel(o.reached)}`)).join('; ');
   note(c, tr(`Kreisblatt: ${nationName(winner)} gewinnt die ${name} ${t.year}.${ownText ? ` Unsere Spieler – ${ownText}.` : ''}`, `District Gazette: ${nationName(winner)} win the ${name} ${t.year}.${ownText ? ` Our players – ${ownText}.` : ''}`));
   if (own.some((o) => o.reached === 'win' && humanClub(c).squad.includes(o.idx))) adjustMood(c, PRIDE.title);
-  for (const o of own) if (o.reached === 'win') chronicle(c, tr(`${o.name} gewinnt mit ${nationName(o.nat)} die ${name} ${t.year}.`, `${o.name} wins the ${name} ${t.year} with ${nationName(o.nat)}.`));
+  for (const o of own) if (o.reached === 'win') chronicle(c, tr(`${o.name} gewinnt mit ${nationName(o.nat)} die ${name} ${t.year}.`, `${o.name} wins the ${name} ${t.year} with ${nationName(o.nat)}.`), 'weltmeister', { [`p${o.idx}`]: o.name });
 }
 // Verpasste Ligaspiele nach einem Winterturnier (hergeleitet): Der Spielkalender ist gestaucht (nach der Hinrunde geht es erst im
 // Frühjahr weiter), darum zählen die echten Spieltage der 1. Liga ab dem Ende ihrer Winterpause (Spielwert: 10. Januar, wöchentlich)

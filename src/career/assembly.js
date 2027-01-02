@@ -15,7 +15,7 @@ import { adjustMood } from './events.js';
 import { hasGround, platz } from './platz.js';
 import { board, weight } from './pressure.js';
 import { planVote, startPlan } from './futureplan.js';
-import { chronicle } from './sagas.js';
+import { annal, chronicle } from './sagas.js';
 
 export const ASSEMBLY = {
   until: 3, // spätestens an diesem Spieltag
@@ -121,7 +121,7 @@ export function holdAssembly(c, pick = {}) {
     : v === ASSEMBLY.fair ? tr(`Entlastung mit ${pct} %. Es gab Rückfragen, vor allem von hinten links.`, `Approved with ${pct} %. There were questions, mostly from the back left.`)
       : tr(`Nur ${pct} % Zustimmung: ein Denkzettel. Im Amt bleibst du, denn niemand sonst wollte.`, `Only ${pct} % in favour: a warning shot. You stay in office, because nobody else wanted it.`));
   a.result = { season: c.season, pct, lines };
-  chronicle(c, tr(`Mitgliederversammlung: ${pct} % für den Präsidenten.`, `Annual meeting: ${pct} % for the president.`));
+  chronicle(c, tr(`Mitgliederversammlung: ${pct} % für den Präsidenten.`, `Annual meeting: ${pct} % for the president.`), 'versammlung');
   return a.result;
 }
 
@@ -143,4 +143,6 @@ export function nextSeason(c, summary) {
   const o = c.assembly?.oath;
   if (!o || o.kept !== null || o.season !== c.season - 1 || !OATHS[o.id]) return;
   o.kept = !!OATHS[o.id].kept(c, o.base, summary);
+  const what = o.id === 'ziel' ? tr('Wir schaffen das Saisonziel', 'We will reach the season target') : OATHS[o.id].label(c); // c.goal ist schon das neue Ziel
+  annal(c, o.kept ? tr(`Versprechen gehalten: „${what}.“`, `Promise kept: "${what}."`) : tr(`Versprechen gebrochen: „${what}.“`, `Promise broken: "${what}."`), o.kept ? 'versprechen_gehalten' : 'versprechen_gebrochen');
 }

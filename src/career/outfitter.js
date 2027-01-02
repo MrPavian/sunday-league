@@ -35,7 +35,7 @@ export function signOutfitter(c, id) {
   const def = outfitterDef(id);
   if (!def || outfitterOf(c) || !outfitterOffers(c).includes(def)) return false;
   c.outfitter = { id, since: c.season, until: c.season + OUTFITTER_SEASONS - 1, freeUsed: null };
-  chronicle(c, tr(`Ausrüstervertrag mit ${def.name} für ${OUTFITTER_SEASONS} Saisons.`, `Kit supplier deal with ${def.name} for ${OUTFITTER_SEASONS} seasons.`));
+  chronicle(c, tr(`Ausrüstervertrag mit ${def.name} für ${OUTFITTER_SEASONS} Saisons.`, `Kit supplier deal with ${def.name} for ${OUTFITTER_SEASONS} seasons.`), 'sponsor');
   return true;
 }
 

@@ -11,6 +11,7 @@ import { book } from './finances.js';
 import { first } from './outcomes.js';
 import { isCoach } from './personal.js';
 import { RETIRE_MAX, retireNumber } from './numbers.js';
+import { annal } from './sagas.js';
 
 export const LEGEND = {
   apps: 100, // so viele Spiele für den Verein …
@@ -32,6 +33,7 @@ const known = (c, a) => clubLegends(c).some((l) => l.idx === a.idx && l.name ===
 export const pendingLegend = (c) => (c.alumni ?? []).find((a) => isLegend(a) && !known(c, a) && c.season - a.season <= 1) ?? null;
 function honour(c, ctx, how) {
   (c.legends ??= []).push({ idx: ctx.idx, name: ctx.name, apps: ctx.apps, goals: ctx.goals, season: c.season, honour: how, ...(ctx.number != null ? { number: ctx.number } : {}) });
+  annal(c, tr(`${ctx.name} ist Vereinslegende: ${ctx.apps} Spiele, ${ctx.goals} Tore.`, `${ctx.name} is a club legend: ${ctx.apps} games, ${ctx.goals} goals.`), 'legende', { [`p${ctx.idx}`]: ctx.name });
 }
 const once = (c, id) => (c.eventLog ?? []).some((e) => e.id === id && e.season === c.season);
 const squad = (c) => humanClub(c).squad.filter((i) => !isCoach(c, i));

@@ -145,7 +145,7 @@ export const INJURY_EVENTS = {
           { w: 3, run: (c, ctx) => (clear(c), tr(`${first(c, ctx.idx)} kuriert sich in Ruhe aus. Er kommt regelmäßig zum Zuschauen.`, `${first(c, ctx.idx)} takes his time to heal. He comes to watch regularly.`)) },
           { w: 1.5, run: (c, ctx) => (clear(c), (c.players[ctx.idx].loyal = true), adjustMood(c, 0.04), tr(`Die Mannschaft schickt ihm ein Trikot mit allen Unterschriften ins Krankenhaus. Er weint ein bisschen.`, `The team sends him a shirt to hospital, signed by everyone. He tears up a little.`)) },
           { w: 1, run: (c, ctx) => (clear(c), shorten(c, ctx.idx, 1.2), adjustForm(c, ctx.idx, -0.4), tr(`Die Heilung dauert. Und die Motivation leidet.`, `Healing takes its time. And motivation suffers.`)) },
-          { w: (c, ctx) => (playerOf(c, ctx.idx).age >= 32 && canEnd(c) ? 1.5 : 0), run: (c, ctx) => { clear(c); const name = playerOf(c, ctx.idx)?.name; const role = roleName(endCareer(c, ctx.idx, freeRole(c))); chronicle(c, tr(`${name ?? 'Ein Spieler'} beendet nach Verletzung die Laufbahn und wird ${role}.`, `${name ?? 'A player'} ends his career after the injury and becomes ${role}.`)); return tr(`Mit über 30 und dieser Verletzung? ${first(c, ctx.idx)} hört auf. Er bleibt dem Verein aber erhalten – als ${role}.`, `Over 30 with an injury like this? ${first(c, ctx.idx)} calls it a day. But he stays with the club – as ${role}.`); } },
+          { w: (c, ctx) => (playerOf(c, ctx.idx).age >= 32 && canEnd(c) ? 1.5 : 0), run: (c, ctx) => { clear(c); const name = playerOf(c, ctx.idx)?.name; const role = roleName(endCareer(c, ctx.idx, freeRole(c))); chronicle(c, tr(`${name ?? 'Ein Spieler'} beendet nach Verletzung die Laufbahn und wird ${role}.`, `${name ?? 'A player'} ends his career after the injury and becomes ${role}.`), 'karriereende', { [`p${ctx.idx}`]: name ?? 'Ein Spieler' }); return tr(`Mit über 30 und dieser Verletzung? ${first(c, ctx.idx)} hört auf. Er bleibt dem Verein aber erhalten – als ${role}.`, `Over 30 with an injury like this? ${first(c, ctx.idx)} calls it a day. But he stays with the club – as ${role}.`); } },
           { w: (c, ctx) => (isSevere(ctx) && canEnd(c) ? 0.6 : 0), run: (c, ctx) => invalid(c, ctx) },
         ]),
       },
@@ -199,6 +199,6 @@ function farewell(c, ctx, role, text, mood = 0.05) {
   const title = roleName(endCareer(c, ctx.idx, role));
   if (!role) invalidOut(c, ctx.idx);
   adjustMood(c, mood);
-  chronicle(c, tr(`${name} muss nach einer schweren Verletzung aufhören und bleibt als ${title} im Verein.`, `${name} has to retire after a serious injury and stays with the club as ${title}.`));
+  chronicle(c, tr(`${name} muss nach einer schweren Verletzung aufhören und bleibt als ${title} im Verein.`, `${name} has to retire after a serious injury and stays with the club as ${title}.`), 'karriereende', { [`p${ctx.idx}`]: name });
   return `${text} (${title})`;
 }

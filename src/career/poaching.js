@@ -113,7 +113,7 @@ function goWithout(c, ctx, pre) {
   const club = clubName(c, ctx);
   if (!leaveTeam(c, ctx.s)) return pre + tr('Er droht, sich abzumelden – tut es dann aber doch nicht.', 'He threatens to deregister – but in the end he does not.');
   adjustMood(c, -0.02);
-  chronicle(c, tr(`${n} meldet sich ohne Freigabe ab und wechselt zu ${club}.`, `${n} deregisters without a release and moves to ${club}.`));
+  chronicle(c, tr(`${n} meldet sich ohne Freigabe ab und wechselt zu ${club}.`, `${n} deregisters without a release and moves to ${club}.`), 'spieler_weg', { [`p${ctx.s}`]: playerOf(c, ctx.s).name });
   return pre + tr(`${n} meldet sich ohne Freigabe ab und geht zu ${club}. Dort muss er eine Wartefrist absitzen – ihr bekommt keinen Cent.`, `${n} deregisters without a release and goes to ${club}. He has to sit out a waiting period there – you do not get a penny.`);
 }
 const anyClubName = (c, id) => clubById(c, id)?.name ?? tstate(c).neighbors.find((n) => n.id === id)?.name ?? '?';
@@ -310,6 +310,6 @@ function turnPro(c, ctx) {
   if (!releasePlayer(c, ctx.s, { force: true })) return false;
   if (c.formers?.[ctx.s]) c.formers[ctx.s].pro = ctx.club;
   book(c, tr(`Ausbildungsentschädigung ${ctx.club}`, `Training compensation ${ctx.club}`), ctx.amount);
-  chronicle(c, tr(`${name} wird Profi bei ${ctx.club}. Ausbildungsentschädigung: ${euro(ctx.amount)} €.`, `${name} turns professional with ${ctx.club}. Training compensation: €${euro(ctx.amount)}.`));
+  chronicle(c, tr(`${name} wird Profi bei ${ctx.club}. Ausbildungsentschädigung: ${euro(ctx.amount)} €.`, `${name} turns professional with ${ctx.club}. Training compensation: €${euro(ctx.amount)}.`), 'profi', { [`p${ctx.s}`]: name });
   return true;
 }

@@ -16,6 +16,7 @@ import { clubPerk } from '../data/jobs.js';
 import { trainingRelief } from './facilities.js';
 import { appointTreasurer } from './clublife.js';
 import { addFromYouth } from './women.js';
+import { chronicle } from './sagas.js';
 
 const FAMILIES = [
   { text: tr('verheiratet, zwei Kinder', 'married, two children'), kids: 2, partner: 'Deine Frau' },
@@ -227,7 +228,7 @@ export function childrenGrowUp(c) {
         child.inFrauen = true;
         c.saga.frauen.strength = Math.min(0.9, c.saga.frauen.strength + 0.05);
         addFromYouth(c, { name: kidName(c, child), talent: child.talent ?? 0.45, age }); // women.js
-        c.saga.chronicle?.push({ season: c.season, text: tr(`${kidName(c, child)} (${age}), ${kidWord(child)} des Trainers, spielt jetzt im Frauenteam.`, `${kidName(c, child)} (${age}), the manager's ${kidWord(child)}, now plays in the women's team.`) });
+        chronicle(c, tr(`${kidName(c, child)} (${age}), ${kidWord(child)} des Trainers, spielt jetzt im Frauenteam.`, `${kidName(c, child)} (${age}), the manager's ${kidWord(child)}, now plays in the women's team.`), 'familie');
         notes.push(tr(`${child.name} (${age}) spielt ab sofort im Frauenteam. Die Kapitänin ist begeistert.`, `${child.name} (${age}) now plays in the women's team. The captain is thrilled.`));
       }
       continue;

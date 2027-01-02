@@ -207,7 +207,9 @@ export class Clubhouse {
         startCourse(this.career, value);
         this.h.onChange();
       }
-      else if (action === 'chronicle') this.showChronicle = !this.showChronicle;
+      else if (action === 'chronicle') (this.showChronicle = !this.showChronicle, this.chroniclePerson = '');
+      else if (action === 'chronicleAll') this.chronicleAll = value === 'all';
+      else if (action === 'chroniclePerson') this.chroniclePerson = value;
       else if (action === 'kitSide') this.kitSide = value;
       else if (action.startsWith('natCoach')) {
         // Nationaltrainer (natcoach.js): Anfrage, Kaderwahl, Rücktritt.

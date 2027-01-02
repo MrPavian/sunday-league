@@ -133,7 +133,7 @@ export const TEAM_EVENTS = {
         if (p) bump(p, 1);
         book(c, tr('Fahrt Verbandsauswahl', 'Regional squad travel'), -40);
         adjustMood(c, 0.02);
-        chronicle(c, tr(`${p?.name ?? 'Eine Spielerin'} zum Lehrgang der Verbandsauswahl eingeladen.`, `${p?.name ?? 'A player'} invited to the regional squad camp.`));
+        chronicle(c, tr(`${p?.name ?? 'Eine Spielerin'} zum Lehrgang der Verbandsauswahl eingeladen.`, `${p?.name ?? 'A player'} invited to the regional squad camp.`), 'auswahl');
         return tr('Das Kreisblatt bringt ein Foto. Im Vereinsheim hängt es am nächsten Tag neben dem Mannschaftsbild.', 'The gazette runs a photo. The next day it hangs in the clubhouse next to the team picture.');
       } },
       { label: tr('Glückwunsch ausrichten', 'Pass on congratulations'), effect: (c, ctx) => {

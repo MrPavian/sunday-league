@@ -251,7 +251,7 @@ function pause(c, x, sub = null) {
 const quits = (c, s) => {
   const name = playerOf(c, s).name;
   endCareer(c, s, null);
-  chronicle(c, tr(`${name} hört nach einem Kreuzbandriss auf.`, `${name} retires after a torn cruciate ligament.`));
+  chronicle(c, tr(`${name} hört nach einem Kreuzbandriss auf.`, `${name} retires after a torn cruciate ligament.`), 'karriereende', { [`p${s}`]: name });
 };
 const retrained = (c, x, role) => {
   const a = c.alumni.find((y) => y.idx === x.old);
@@ -484,7 +484,7 @@ export const HEALTH_EVENTS = {
         effect: (c) => {
           book(c, tr('Defibrillator fürs Vereinsheim', 'Defibrillator for the clubhouse'), -HEALTH.aed);
           c.health.aed = c.season;
-          chronicle(c, tr('Im Vereinsheim hängt jetzt ein Defibrillator.', 'There is now a defibrillator in the clubhouse.'));
+          chronicle(c, tr('Im Vereinsheim hängt jetzt ein Defibrillator.', 'There is now a defibrillator in the clubhouse.'), 'meilenstein');
           return tr('Er hängt neben der Tür, gut sichtbar. Alle hoffen, dass ihn nie jemand braucht.', 'It hangs next to the door, easy to see. Everyone hopes that nobody will ever need it.');
         },
       },

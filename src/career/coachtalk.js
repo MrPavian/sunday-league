@@ -141,7 +141,7 @@ export function answerCoach(c, value) {
     h.until = contractEnd(c) + years;
     happy(c, COACH_TALK.extend);
     say(tr(`Dann machen wir das: ${years === 1 ? 'ein Jahr' : 'zwei Jahre'} mehr.`, `Then let us do it: ${years === 1 ? 'one more year' : 'two more years'}.`), tr('Hand drauf.', 'Shake on it.'));
-    chronicle(c, tr(`${h.name} verlängert als Trainer.`, `${h.name} extends as manager.`));
+    chronicle(c, tr(`${h.name} verlängert als Trainer.`, `${h.name} extends as manager.`), 'trainer_vertrag', { [`h${h.id}`]: h.name });
   }
   t.ask = null;
   t.effects = effects(c, was);
@@ -198,6 +198,6 @@ export function nextSeason(c) {
   h.backed = null;
   if ((h.until ?? contractEnd(c)) >= c.season) return;
   releaseHired(c, 'expired');
-  chronicle(c, tr(`Der Vertrag von ${h.name} als Trainer läuft aus.`, `${h.name}'s contract as manager runs out.`));
+  chronicle(c, tr(`Der Vertrag von ${h.name} als Trainer läuft aus.`, `${h.name}'s contract as manager runs out.`), 'trainer_weg', { [`h${h.id}`]: h.name });
   say(c, tr(`Der Vertrag von ${h.name} ist ausgelaufen. Die Trainerstelle ist frei.`, `${h.name}'s contract has run out. The manager post is vacant.`));
 }

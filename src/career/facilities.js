@@ -295,7 +295,7 @@ export function weeklyFacilities(c) {
     if (f.building.weeks <= 0) {
       const def = FACILITIES[f.building.id];
       f.built[f.building.id] = c.season;
-      chronicle(c, tr(`${def.name} fertig${f.building.mode === 'einsatz' ? ' – in Eigenarbeit gebaut' : ''}.`, `${def.name} finished${f.building.mode === 'einsatz' ? ' – built by the members themselves' : ''}.`));
+      chronicle(c, tr(`${def.name} fertig${f.building.mode === 'einsatz' ? ' – in Eigenarbeit gebaut' : ''}.`, `${def.name} finished${f.building.mode === 'einsatz' ? ' – built by the members themselves' : ''}.`), def.weeks >= 4 ? 'bau' : 'bau_klein');
       c.week?.chat.push({ from: null, text: tr(`Fertig: ${def.name}! ${def.done}`, `Finished: ${def.name}! ${def.done}`), time: 'Fr 18:00' });
       adjustMood(c, 0.05);
       f.building = null;

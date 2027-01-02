@@ -102,7 +102,7 @@ export function finishRound(c) {
     const top = crownStars(c);
     const names = top.map((t) => `${playerOf(c, t.idx).name} (${t.club.short})`).join(', ');
     post(c, tr(`Kreisblatt: Die Stars der Liga – ${names}.`, `District Gazette: The stars of the league – ${names}.`));
-    for (const t of top.filter((x) => x.club.human)) chronicle(c, tr(`${playerOf(c, t.idx).name} ist ein Star der Liga.`, `${playerOf(c, t.idx).name} is a star of the league.`));
+    for (const t of top.filter((x) => x.club.human)) chronicle(c, tr(`${playerOf(c, t.idx).name} ist ein Star der Liga.`, `${playerOf(c, t.idx).name} is a star of the league.`), 'star', { [`p${t.idx}`]: playerOf(c, t.idx).name });
   }
   const coach = c.staff?.cotrainer ? BONUS.coachHelps : 0;
   for (const idx of humanClub(c).squad) {

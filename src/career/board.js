@@ -105,6 +105,6 @@ export function seasonGoalVerdict(c, pos) {
     adjustMood(c, -0.08);
     text = tr(`Saisonziel (${goalName(c, g.type)}) verfehlt: Platz ${pos}. Beim Sommerfest wird getuschelt.`, `Season target (${goalName(c, g.type)}) missed: place ${pos}. People whisper at the summer party.`);
   }
-  chronicle(c, text);
+  chronicle(c, text, 'saisonziel');
   return text;
 }
