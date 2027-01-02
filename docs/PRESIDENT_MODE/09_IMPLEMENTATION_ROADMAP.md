@@ -45,7 +45,18 @@ Lieferungen (zum Beispiel „Presserunden“): bauen, messen, testen, auf den Ha
 
 - Das Ziel (unter 500 KB) ist erreicht, beim größten Stand knapp. Das Museum zeigt nach dem Abspecken dasselbe wie vorher.
 - Das Gedächtnis hat nach 30 Saisons 187 bis 364 Zeilen (20 bis 37 KB), davon 2,6 bis 5,3 wichtige je Saison. 44 bis 77 Menschen kommen vor, einige über 20 Saisons.
-- Ausgeschaltet ist alles bitgleich zum Stand davor (zwei Karrieren über 30 Saisons).
+- Ausgeschaltet ist jeder Spielstand bitgleich zum Stand davor (drei Karrieren über 30 Saisons).
+
+**Jahresüberblick ohne Wiederholungen** (Nutzerwunsch 2027-01-02, `digest` in `annals.js`, sofort wirksam, kein Schalter): Was sich in einer Saison wiederholt, steht in der Chronik in einer Zeile, etwa „… wurde dreimal Trainer des Monats“ oder „Fertig gebaut: Fanshop, Parkplatz, Biergarten“. Das gilt auch für die Chroniken früherer Vereine. Nur die Anzeige ändert sich, gespeichert bleibt jede Zeile; alte Spielstände werden darum gleich mit kürzer.
+
+| Karriere (30 Saisons) | Zeilen vorher | Zeilen jetzt |
+|---|---:|---:|
+| klug, Liga 6 | 707 | 425 |
+| mittel, Liga 9 | 817 | 444 |
+| schlecht, Liga 1 | 462 | 342 |
+| klug, Liga 1 | 446 | 327 |
+
+Der größte Brocken waren die Angstgegner. Ab fünf Namen stehen dort nur noch drei „und … weitere“ (Spielwert).
 
 **Messung der drei Geldteile** (112 Karrieren: je Fassung 16, Start in Liga 9 bis 12, acht Saisons, Testspieler „klug“ und „mittel“; ± = Messunsicherheit des Unterschieds zu „aus“):
 

@@ -27,7 +27,7 @@ import { newWish } from '../../career/sponsorwish.js';
 import { TALK } from '../../career/sponsortalk.js';
 import { MEET } from '../../career/sponsormeet.js';
 import { chronicleData, yearOf } from '../../career/sagas.js';
-import { ANNALS, nameOf, recall } from '../../career/annals.js';
+import { ANNALS, digest, nameOf, recall } from '../../career/annals.js';
 import { coachPlaying, legacy, eraSummary } from '../../career/legacy.js';
 import { kidWord, childAge, coachName, coachPerk, familyText, isPresident, STYLES } from '../../career/personal.js';
 import { hiredAge } from '../../career/president.js';
@@ -466,7 +466,7 @@ export const clubScreens = {
       ? d.seasons.map((h) => `<tr><td>${h.year}</td><td>${h.league}</td><td class="num">${h.pos}.</td><td>${h.pos === 1 ? tr('Meister', 'Champions') : h.relegated ? tr('Abstieg', 'Relegated') : ''}</td><td>${h.topScorer ? `${h.topScorer.name} (${h.topScorer.goals})` : '–'}</td></tr>`).join('')
       : `<tr><td colspan="5"><em>${tr('Die erste Saison läuft noch.', 'The first season is still under way.')}</em></td></tr>`;
     const list = (arr, key, unit) => arr.filter((p) => p[key] > 0).map((p) => `<li>${p.name}${p.active ? '' : tr(' <small>(Ehemaliger)</small>', ' <small>(former)</small>')} – ${p[key]} ${unit}</li>`).join('') || `<li><em>${tr('noch keine', 'none yet')}</em></li>`;
-    const events = d.events.length ? d.events.map((e) => `<li><b>${yearOf(this.career, e.season)}</b> ${e.text}</li>`).join('') : `<li><em>${tr('Die großen Geschichten kommen noch.', 'The big stories are still to come.')}</em></li>`;
+    const events = d.events.length ? digest(d.events).map((e) => `<li><b>${yearOf(this.career, e.season)}</b> ${e.text}</li>`).join('') : `<li><em>${tr('Die großen Geschichten kommen noch.', 'The big stories are still to come.')}</em></li>`;
     const frauen = d.frauen ? `<p>${tr(`Frauenteam seit Saison ${d.frauen.founded}, Kapitänin ${d.frauen.captain}`, `Women's team since season ${d.frauen.founded}, captain ${d.frauen.captain}`)}${d.frauen.seasons.length ? ` · ${tr('Platzierungen', 'Finishes')}: ${d.frauen.seasons.map((s) => `${s.pos}.`).join(', ')}` : ''}</p>` : '';
     const pros = d.pros.length ? `<p>${tr('Aus der eigenen Jugend zu den Profis', 'From our youth to the pros')}: ${d.pros.map((p) => `${p.name} (${p.club})${p.back ? tr(' – zurück im Verein', ' – back at the club') : ''}`).join(', ')}</p>` : '';
     return `<div class="paper chronicle-paper">
@@ -488,7 +488,7 @@ export const clubScreens = {
     const c = this.career;
     const who = this.chroniclePerson;
     const own = humanClub(c).id;
-    const rows = recall(c, who ? { p: who } : { w: this.chronicleAll ? 1 : 3 }).filter((e) => who || e.club === own);
+    const rows = digest(recall(c, who ? { p: who } : { w: this.chronicleAll ? 1 : 3 }).filter((e) => who || e.club === own));
     const line = (e) => {
       let html = esc(e.text);
       for (const [id, name] of Object.entries(who ? {} : e.p ?? {})) if (recall(c, { p: id }).length > 1) html = html.replace(esc(name), (n) => `<button class="linkish" data-action="chroniclePerson" data-value="${id}">${n}</button>`);
@@ -592,7 +592,7 @@ export const clubScreens = {
     const c = this.career;
     const pastClub = (p) => `${esc(p.name)} (${p.from}–${p.to})`;
     const pastOld = (c.pastClubs ?? []).map((p) => (p.chronicle?.length
-      ? `<details><summary>${pastClub(p)}</summary><ul class="milestones">${p.chronicle.map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
+      ? `<details><summary>${pastClub(p)}</summary><ul class="milestones">${digest(p.chronicle).map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
       : `<p class="t-2">${pastClub(p)}</p>`)).join('');
     return pastOld ? `<div data-testid="past-clubs"><p class="t-2">${tr('Frühere Vereine', 'Former clubs')}:</p>${pastOld}</div>` : '';
   },

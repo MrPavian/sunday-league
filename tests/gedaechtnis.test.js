@@ -1,6 +1,7 @@
 // Vereinsgedächtnis (annals.js, PM-02) und schlanke Spielstände (slim.js, PM-03).
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ANNALS, brief, fade, KINDS, nameOf, recall, seasonLine, weightOf } from '../src/career/annals.js';
+import { ANNALS, brief, digest, fade, KINDS, nameOf, recall, seasonLine, weightOf } from '../src/career/annals.js';
 import { createCareer, finishRound, humanClub, migrateCareer, nextSeason, seasonOver } from '../src/career/career.js';
 import { museum } from '../src/career/museum.js';
 import { annal, chronicle, chronicleOnce } from '../src/career/sagas.js';
@@ -89,6 +90,55 @@ describe('Vereinsgedächtnis', () => {
     expect(weightOf({ text: 'Kevin hat uns jetzt drei Tore eingeschenkt. Ein echter Angstgegner.' })).toBe(1);
     expect(weightOf({ text: 'Platz gekauft.' })).toBe(3);
     expect(Object.values(KINDS).every((w) => [1, 2, 3].includes(w))).toBe(true);
+  });
+});
+
+describe('Jahresüberblick: Wiederholungen werden zu einer Zeile', () => {
+  const texts = (...rows) => digest(rows.map(([season, text, p]) => ({ season, text, ...(p && { p }) }))).map((e) => e.text);
+
+  it('derselbe Mensch wird gezählt, je Saison, Einzelnes bleibt wörtlich', () => {
+    expect(texts([1, 'Uli Stein ist Trainer des Monats.'], [1, 'Platz gerettet!'], [1, 'Uli Stein ist Trainer des Monats.'], [1, 'Uli Stein ist Trainer des Monats.'], [2, 'Uli Stein ist Trainer des Monats.'])).toEqual([
+      'Uli Stein wurde dreimal Trainer des Monats.',
+      'Platz gerettet!',
+      'Uli Stein ist Trainer des Monats.',
+    ]);
+    expect(texts([1, 'Jo Lang ist Spieler des Monats (Spieltag 4).'], [1, 'Jo Lang ist Spieler des Monats (Spieltag 8).'], [1, 'Al Kurz ist Spieler des Monats (Spieltag 12).'])).toEqual([
+      'Jo Lang wurde zweimal Spieler des Monats.',
+      'Al Kurz ist Spieler des Monats (Spieltag 12).',
+    ]);
+    expect(texts([1, 'Jo Lang is Manager of the Month.'], [1, 'Jo Lang is Manager of the Month.'])).toEqual(['Jo Lang was Manager of the Month twice.']);
+  });
+
+  it('verschiedene Namen werden aufgezählt, die Menschen bleiben antippbar', () => {
+    const nem = (x) => `${x} hat uns jetzt drei Tore eingeschenkt. Ein echter Angstgegner.`;
+    expect(texts([3, nem('A (SV X)')], [3, nem('B (FC Y)')], [3, nem('C (TSV Z)')])).toEqual(['Angstgegner mit jetzt je drei Toren gegen uns: A (SV X), B (FC Y) und C (TSV Z).']);
+    expect(texts(...['A', 'B', 'C', 'D', 'E', 'F'].map((x) => [3, nem(x)]))).toEqual(['Angstgegner mit jetzt je drei Toren gegen uns: A, B, C und 3 weitere.']);
+    expect(texts([3, 'Jugendhaus fertig.'], [3, 'Regeneration (Sauna, Eisbecken) fertig.'])).toEqual(['Fertig gebaut: Jugendhaus, Regeneration (Sauna, Eisbecken).']);
+    const [e] = digest([{ season: 1, k: 'star', text: 'A ist ein Star der Liga.', p: { p1: 'A' } }, { season: 1, k: 'star', text: 'B ist ein Star der Liga.', p: { p2: 'B' } }]);
+    expect(e).toEqual({ season: 1, k: 'star', text: 'A und B sind Stars der Liga.', p: { p1: 'A', p2: 'B' } });
+  });
+
+  it('andere gleiche Sätze bekommen eine Zahl; die gespeicherten Zeilen bleiben unberührt', () => {
+    const rows = [1, 2].map(() => ({ season: 1, text: 'Punktabzug: 1 Punkt (leere Kasse).' }));
+    const before = JSON.stringify(rows);
+    expect(digest(rows).map((e) => e.text)).toEqual(['Punktabzug: 1 Punkt (leere Kasse) – zweimal.']);
+    expect(JSON.stringify(rows)).toBe(before);
+  });
+
+  // Ändert jemand einen Satz im Spiel, fällt es hier auf und nicht erst in der Chronik.
+  it('die Muster passen zu den Sätzen im Spiel', () => {
+    const src = (f) => readFileSync(new URL(`../src/career/${f}.js`, import.meta.url), 'utf8');
+    const own = src('annals').replace(/\\/g, '');
+    for (const [f, ...parts] of [
+      ['coachawards', ' ist Trainer des Monats.', ' is Manager of the Month.'],
+      ['awards', ' ist Spieler des Monats (', ' is Player of the Month ('],
+      ['goalofmonth', ' schießt das Tor des Monats im Kreisblatt.', " scores the District Gazette's Goal of the Month."],
+      ['memory', ' hat uns jetzt drei Tore eingeschenkt. Ein echter Angstgegner.', ' has now put three past us. A proper bogeyman.', ': Der Ex trifft gegen seinen alten Verein.', ': the old boy scores against his former club.'],
+      ['bonuses', ' ist ein Star der Liga.', ' is a star of the league.'],
+      ['contracts', ' geht nach Vertragsende ablösefrei.', ' leaves on a free at the end of his contract.'],
+      ['facilities', ' fertig$', ' finished$'],
+      ['academy', ' wird Kreismeister!', ' become district champions!'],
+    ]) for (const part of parts) expect([part, src(f).includes(part), own.includes(part.replace(/\$$/, '.$'))]).toEqual([part, true, true]);
   });
 });
 

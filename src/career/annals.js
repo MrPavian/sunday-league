@@ -46,5 +46,56 @@ export function recall(c, { k = null, p = null, w = 1, age = 0 } = {}) {
   const name = p == null ? null : all.find((e) => e.p?.[p])?.p[p]; // Spielernummern werden neu vergeben (renewal.js): Es zählt, wer sie zuletzt trug.
   return all.filter((e) => (k == null || [k].flat().includes(e.k)) && (p == null || (name && e.p?.[p] === name)) && weightOf(e) >= w && c.season - e.season >= age);
 }
+// Jahresüberblick: Was sich in einer Saison wiederholt, wird beim Anzeigen zu einer Zeile („… wurde dreimal Trainer des Monats“).
+// Gespeichert bleibt jede Zeile, darum klappt es auch mit alten Ständen. Jede Regel gibt es je Sprache (alte Zeilen stehen in der Sprache
+// von damals): Muster, Satz für mehrere, Bindewort, Wort für „und 7 weitere“. ONE zählt denselben Menschen, MANY zählt verschiedene Namen auf.
+const TIMES = ['', '', 'zweimal', 'dreimal', 'viermal', 'fünfmal', 'sechsmal', 'siebenmal', 'achtmal', 'neunmal'];
+const mal = (n) => TIMES[n] ?? `${n}-mal`;
+const times = (n) => (n === 2 ? 'twice' : `${n} times`);
+const ONE = [
+  [/^(.+) ist Trainer des Monats\.$/, (x, n) => `${x} wurde ${mal(n)} Trainer des Monats.`],
+  [/^(.+) is Manager of the Month\.$/, (x, n) => `${x} was Manager of the Month ${times(n)}.`],
+  [/^(.+) ist Spieler des Monats \(.*\)\.$/, (x, n) => `${x} wurde ${mal(n)} Spieler des Monats.`],
+  [/^(.+) is Player of the Month \(.*\)\.$/, (x, n) => `${x} was Player of the Month ${times(n)}.`],
+  [/^(.+) schießt das Tor des Monats im Kreisblatt\.$/, (x, n) => `${x} schoss ${mal(n)} das Tor des Monats im Kreisblatt.`],
+  [/^(.+) scores the District Gazette's Goal of the Month\.$/, (x, n) => `${x} scored the District Gazette's Goal of the Month ${times(n)}.`],
+];
+const MANY = [
+  [/^(.+) hat uns jetzt drei Tore eingeschenkt\. Ein echter Angstgegner\.$/, (x) => `Angstgegner mit jetzt je drei Toren gegen uns: ${x}.`, 'und', 'weitere'],
+  [/^(.+) has now put three past us\. A proper bogeyman\.$/, (x) => `Bogeymen, now with three goals each against us: ${x}.`, 'and', 'more'],
+  [/^Ausgerechnet (.+): Der Ex trifft gegen seinen alten Verein\.$/, (x) => `Ehemalige treffen gegen uns: ${x}.`, 'und'],
+  [/^Of all people, (.+): the old boy scores against his former club\.$/, (x) => `Old boys score against us: ${x}.`, 'and'],
+  [/^(.+) ist ein Star der Liga\.$/, (x) => `${x} sind Stars der Liga.`, 'und'],
+  [/^(.+) is a star of the league\.$/, (x) => `${x} are stars of the league.`, 'and'],
+  [/^(.+) geht nach Vertragsende ablösefrei\.$/, (x) => `${x} gehen nach Vertragsende ablösefrei.`, 'und'],
+  [/^(.+) leaves on a free at the end of his contract\.$/, (x) => `${x} leave on a free at the end of their contracts.`, 'and'],
+  [/^(.+) fertig\.$/, (x) => `Fertig gebaut: ${x}.`],
+  [/^(.+) finished\.$/, (x) => `Finished: ${x}.`],
+  [/^Die (.+) wird Kreismeister!$/, (x) => `${x} werden Kreismeister!`, 'und'],
+  [/^The (.+) become district champions!$/, (x) => `${x} become district champions!`, 'and'],
+];
+const list = (names, and, more) => {
+  const all = more && names.length > 4 ? [...names.slice(0, 3), `${names.length - 3} ${more}`] : names;
+  return and ? `${all.slice(0, -1).join(', ')} ${and} ${all.at(-1)}` : all.join(', ');
+};
+export function digest(rows) {
+  const groups = new Map();
+  for (const e of rows) {
+    const many = MANY.find(([re]) => re.test(e.text));
+    const key = JSON.stringify([e.season, e.club, many ? MANY.indexOf(many) : ONE.some(([re]) => re.test(e.text)) ? e.text.replace(/ \(.*$/, '') : e.text]);
+    groups.set(key, [...(groups.get(key) ?? []), { ...e, many }]);
+  }
+  return [...groups.values()].map((g) => {
+    const { many, ...first } = g[0], n = g.length;
+    if (n === 1) return first;
+    const one = ONE.find(([re]) => re.test(first.text));
+    const names = many ? g.map((e) => many[0].exec(e.text)[1]) : [];
+    const who = [...new Set(names)].map((x) => [x, names.filter((y) => y === x).length]).map(([x, k]) => (k > 1 ? `${x} (${k}×)` : x));
+    const text = one ? one[1](one[0].exec(first.text)[1], n) : who.length > 1 ? many[1](list(who, many[2], many[3])) : `${first.text.replace(/[.!]$/, '')} – ${tr(mal(n), times(n))}.`;
+    const p = Object.assign({}, ...g.map((e) => e.p));
+    return { ...first, text, ...(Object.keys(p).length && { p }) };
+  });
+}
+
 // Name zu einer Kennung, auch wenn es den Datensatz nicht mehr gibt.
 export const nameOf = (c, id) => recall(c, { p: id })[0]?.p[id] ?? tr('jemand aus dem Verein', 'someone from the club');
