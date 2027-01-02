@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/marketing/feature-trailer-de.py'
+      - 'scripts/marketing/feature-video-series.py'
       - '.github/workflows/feature-trailer-de.yml'
       - 'docs/marketing/sunday-league-gameplay-en.mp4'
       - 'docs/startbild.png'
