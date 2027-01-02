@@ -38,14 +38,14 @@ export const DESK = {
   leagues: true, // eigene Anliegen je Ligastufe (deskleagues.js, 89 a)
   stories: true, // Geschichten über mehrere Wochen (deskstories.js, 89 a)
   press: true, // Presserunden (pressroom.js, 89 b)
-  chains: false, // Folgen über Jahre (due.js und deskchains.js, PM-09, ROADMAP 90 b), braucht das Vereinsgedächtnis (annals.js)
-  election: false, // echte Wahlen alle drei Jahre (election.js, PM-06, ROADMAP 90 b), braucht cabinet und standing
+  chains: true, // Folgen über Jahre (due.js und deskchains.js, PM-09, ROADMAP 90 b), braucht das Vereinsgedächtnis (annals.js)
+  election: true, // echte Wahlen alle drei Jahre (election.js, PM-06, ROADMAP 90 b), braucht cabinet und standing
   fresh: true, // frischer Schreibtisch (PM-10, ROADMAP 90 b): ein Anliegen ruht eine ganze Saison, der Vorrat verteilt sich über die
   //   Spieltage (leere Wochen gehören dazu), und wer wiederkommt, erinnert an das letzte Mal
   situation: true, // die Lage: höchstens fünf Zeilen oben im Büro und zwei auf der Startseite (situation.js, PM-05, ROADMAP 90 b)
   pages: true, // die Seite „Du“ in drei Unterseiten: Diese Woche, Langfristig, Ich (clubhouse/desk.js mePages, PM-05, ROADMAP 90 b)
-  cabinet: false, // Präsidium mit Gesichtern (cabinet.js, PM-07, ROADMAP 90 b): Kasse als drittes Amt, Haltungen zu den Anliegen, Treue
-  standing: false, // Ruf des Präsidenten (standing.js, PM-08, ROADMAP 90 b): geht beim Vereinswechsel mit, bestimmt die Angebote nach einer Abwahl
+  cabinet: true, // Präsidium mit Gesichtern (cabinet.js, PM-07, ROADMAP 90 b): Kasse als drittes Amt, Haltungen zu den Anliegen, Treue
+  standing: true, // Ruf des Präsidenten (standing.js, PM-08, ROADMAP 90 b): geht beim Vereinswechsel mit, bestimmt die Angebote nach einer Abwahl
   evenings: 2,
   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
   pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder (yearly: einmal je Saison)

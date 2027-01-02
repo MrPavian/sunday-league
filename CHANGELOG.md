@@ -6,6 +6,41 @@ Was sich in Sunday League geändert hat – neueste Lieferung oben, in normaler 
 Die jüngsten Wochen stehen ausführlich da, die frühen Tage des Spiels (25. September bis 6. Oktober) kompakt.
 Im Spiel findest du dieselben Highlights unter **Einstellungen → Was ist neu**.
 
+## 2027-01-02-1 – Präsident mit Schreibtisch, Bewegungen wie echt und Stimmen im Stadion
+
+### Neu
+- **Schreibtisch des Präsidenten** (career/desk.js, deskmatters.js, docs/PRESIDENT_MODE): jede Woche Anliegen, zwei Abende dafür, Geschichten über mehrere Wochen und eigene Anliegen je Ligastufe; oben die Lage auf einen Blick, die Seite „Du“ in drei Unterseiten.
+- **Termine des Präsidenten:** Runden mit Stadt, Polizei und Fans, Jahreshauptversammlung mit Ämtern, Zukunftsplan, Beraterteam, Presserunden, Vier-Augen-Gespräch mit dem Trainer (career/councils.js, assembly.js, futureplan.js, experts.js, pressroom.js).
+- **Sponsoring als Verhandlung** (career/sponsortalk.js): Wünsche, Gespräch und Rückfragen statt Knopfdruck; Sponsoren sitzen als Gäste auf der Tribüne.
+- **Nachfolge im Präsidium** (career/succession.js): Du gibst das Amt ab, der Verein geht mit einer neuen Figur weiter.
+- **Lebenswege** (career/life.js, afterwards.js, farewell.js): Menschen im Verein werden krank, hören auf, kommen zurück oder sterben; Gerettete und Verstorbene wirken im Verein nach.
+- **Präsidium mit Gesichtern** (career/cabinet.js): Vize, Kasse und Jugend haben eine Meinung zu jedem Anliegen, halten zu dir oder gehen.
+- **Dein Ruf** (career/standing.js) geht beim Vereinswechsel mit und bestimmt, wer dich nach einer Abwahl holt.
+- **Wahlen alle drei Saisons** (career/election.js): Gegner nur mit Anlass, zwei Abende Wahlkampf, fünf Lager, Versprechen werden nachgeprüft.
+- **Folgen über Jahre** (career/due.js, deskchains.js): zehn Geschichten mit 59 Stationen, die Saisons später zurückkommen und sagen, woher sie kommen.
+- **Vereinsgedächtnis** (career/annals.js): Die Chronik zeigt „Wichtig“ oder „Alles“, ein Tipp auf einen Namen zeigt alles zu diesem Menschen. Spielstände brauchen nach 30 Saisons 60 bis 110 KB weniger Platz (career/slim.js).
+- **Bewegungen** (render/player/motion.js `MOTION`): Laufstile, Anläufe und Schussstile je Spieler, Grätsche, Stochern, Sturz, Paraden, Antritt und Bremsen, Jubel, Gesten, Handschlag nach dem Abpfiff.
+- **Leute am Spielfeldrand** (render/rim.js): Ordner, Polizei, Balljungen, Sanitäter mit Trage, Fotografen und Kameraleute, je nach Liga.
+- **Stimmen** (audio/voices.js, audio/speaker.js): Zurufe und Stadionsprecher auf Deutsch und Englisch, KI-erzeugt.
+- **Medien:** Interview nach dem Spiel, Runde am Moderatorentisch in höheren Ligen, Montagsausgabe der Zeitung im Vereinsheim (career/mondaypaper.js).
+- **Taktik:** Gegenpressing, langer Ball auf den Zielspieler und Positionsspiel auf dem Großfeld (sim/newstyles.js), bis zu drei einstudierte Spielideen (career/playidea.js), Einzelaufgaben (sim/tasks.js), falsche Neun, eigene Vorgaben auf kleinen Plätzen, Testspiele im Sommer (career/friendlies.js).
+- **18 verschiedene Plätze für die Gegner** (render/venues/looks.js), Kunstrasen, Umgebung des eigenen Platzes wählbar.
+- **Tablets:** eigene Aufteilung im Querformat; Abstand der Kamera in den Einstellungen wählbar.
+
+### Geändert
+- **Ligen in echter Größe** mit Aufsteigern, Absteigern und Relegation (career/relegation.js, realleagues.js); im Pokal spielen die Vereine aus den Ligen mit.
+- **Echte Preise** für Ausbauten mit Zuschüssen und höheren Einnahmen (career/facilities.js), ebenso am Schreibtisch.
+- **Standards** (sim/lineup.js): Beide Teams stellen sich auf, bevor es weitergeht; nach einem Tor traben alle zurück.
+- **Grafik:** kräftigere Farben auf Rasen, Tornetze, Mastschatten am Abend, klarer Regen, mattere Asche, sichtbare Linien im Schnee, unscharfe Kulisse in Wiederholungen, eigene Pixel-Symbole in den Menüs.
+- **Sparsamer:** im Spiel höchstens jedes zweite Bild auf schnellen Bildschirmen (render/pace.js), weniger Zeichenaufrufe (render/merge.js).
+- **Chronik:** Wiederholungen eines Jahres stehen in einer Zeile.
+
+### Behoben
+- Das Spiel **fror ein** nach zwei Kapitänswechseln; die **Karriere steckte fest**, wenn ein umworbenes Talent hochgezogen wurde. Beschädigte Spielstände werden beim Laden repariert.
+- Als Präsident fehlte nach dem Abpfiff **„Weiter“** auf dem Handy.
+- Ausgewechselte liefen im Hinterhof durch die Mauer, Einwerfer glitten, Polizisten liefen auf der Stelle; der Ball fliegt nach dem Toraus sichtbar in den Fangzaun.
+- **Spielstände** sind gegen halbes Speichern gesichert; die technische Prüfung steht in docs/audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md.
+
 ## 2026-12-28-1 – Als Präsident starten, neue Berufe und eine Spielerwelt, die älter wird
 
 ### Neu

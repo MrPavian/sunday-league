@@ -33,7 +33,7 @@ describe('Präsident auf Dauer', () => {
   let was;
   beforeAll(() => {
     was = { ...DESK };
-    Object.assign(DESK, { on: true, stories: true, leagues: true });
+    Object.assign(DESK, { on: true, stories: true, leagues: true, chains: false }); // die Folgen über Jahre prüft folgen.test.js
   });
   afterAll(() => Object.assign(DESK, was));
 

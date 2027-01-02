@@ -5,7 +5,7 @@
 //   c.pastClubs  von den Saisons bei früheren Vereinen bleiben Liga, Platz, Auf- und Abstieg.
 // Die Zahlen sind Spielwerte. Lädt bewusst nichts aus career.js (Dateiring, ARC-01).
 export const SLIM = {
-  on: false, // schlanke Spielstände (PM-03)
+  on: true, // schlanke Spielstände (PM-03)
   reviews: 5, // so viele Saisons bleiben Rückblicke vollständig
   meetings: 5, // so viele letzte Spiele bleiben je Gegner
 };
