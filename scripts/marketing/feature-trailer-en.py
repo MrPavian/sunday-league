@@ -220,7 +220,7 @@ def main():
     entries = [
         ("00:00:00,000","00:00:08,000","SUNDAY LEAGUE — Grassroots football. Big dreams. Total amateurs.."),
         ("00:00:08,000","00:00:52,000","Manager, president and player-manager: three ways to shape your club."),
-        ("00:00:52,000","00:01:02,000","Präsident: Hire your manager, handle transfers and build the club’s future."),
+        ("00:00:52,000","00:01:02,000","President: hire your manager, handle transfers and build the club’s finances."),
         ("00:01:02,000","00:01:12,000","Manager: tactics, formations, match plans and substitutions."),
         ("00:01:12,000","00:01:22,000","Player-manager: play in the squad while taking responsibility for the team."),
         ("00:01:22,000","00:01:32,000","Group chats, day jobs, family and friendships shape the weekly grind."),
