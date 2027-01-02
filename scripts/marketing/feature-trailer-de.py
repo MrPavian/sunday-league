@@ -95,6 +95,9 @@ def gameplay_segment(source, output, start, seconds, captions, work):
          "-vf",vf,"-r",str(FPS),"-an","-c:v","libx264","-preset","fast","-crf","23",
          "-pix_fmt","yuv420p",str(output)])
 
+def extract_frame(source, second, output):
+    run(["ffmpeg","-y","-ss",str(second),"-i",str(source),"-frames:v","1",str(output)])
+
 def make_music(path, seconds=120):
     sr = 44100
     n = sr * seconds
@@ -153,8 +156,7 @@ def make_music(path, seconds=120):
 def main():
     source_video = MEDIA / "sunday-league-gameplay-en.mp4"
     required = [
-        ROOT/"docs/startbild.png", ROOT/"docs/screenshot-vereinsheim.png",
-        ROOT/"docs/screenshot-kader.png", ROOT/"docs/screenshot-fahrt.png",
+        ROOT/"docs/startbild.png", ROOT/"docs/screenshot-fahrt.png",
         ROOT/"docs/screenshot-nachfolge.png", source_video
     ]
     missing = [str(p) for p in required if not p.exists()]
@@ -163,12 +165,19 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="sunday-league-trailer-") as td:
         work = Path(td)
+        president_frame = work/"president-menu.png"
+        trainer_frame = work/"trainer-tactics.png"
+        player_frame = work/"spielertrainer-match.png"
+        extract_frame(source_video, 12, president_frame)
+        extract_frame(source_video, 18, trainer_frame)
+        extract_frame(source_video, 5, player_frame)
         cards = [
             ("docs/startbild.png", "SUNDAY LEAGUE", "Kreisklasse-Fußball mit Vollamateuren", "INTRO", 8, True),
-            ("docs/screenshot-vereinsheim.png", "DEIN VEREIN. DEINE ENTSCHEIDUNGEN.", "Kasse, Sponsoren, Vereinsheim und Ehrenamt – du hältst den Laden zusammen.", "KARRIERE & VEREINSLEBEN", 12, False),
-            ("docs/screenshot-kader.png", "JEDER SPIELER ZÄHLT.", "Fitness, Form, Berufe, Teamchemie und Entwicklung prägen deine Mannschaft.", "KADERMANAGEMENT", 12, False),
-            ("docs/screenshot-fahrt.png", "DER VEREIN LEBT.", "Chatgruppe, Zusagen, Absagen und Alltag: Jede Woche schreibt eine neue Geschichte.", "WOCHENRHYTHMUS", 12, False),
-            ("docs/screenshot-nachfolge.png", "MEHR ALS EINE SAISON.", "Legenden, Nachfolge und Vereinschronik – Sunday League denkt in Generationen.", "ÜBER GENERATIONEN", 12, False),
+            (str(president_frame), "PRÄSIDENT.", "Trainer einstellen, Transfers steuern und den Verein wirtschaftlich entwickeln.", "PRÄSIDENTENMODUS", 10, False),
+            (str(trainer_frame), "TRAINER.", "Taktik, Formation, Spielplan und Wechsel – du coachst deine Mannschaft.", "TRAINERMODUS", 10, False),
+            (str(player_frame), "SPIELERTRAINER.", "Du stehst selbst im Kader und übernimmst zusätzlich Verantwortung für das Team.", "SPIELERTRAINERMODUS", 10, False),
+            ("docs/screenshot-fahrt.png", "DER VEREIN LEBT.", "Chatgruppe, Berufe, Familie und Beziehungen prägen jede Woche.", "WOCHENRHYTHMUS", 10, False),
+            ("docs/screenshot-nachfolge.png", "MEHR ALS EINE SAISON.", "Legenden, Nachfolge und Vereinschronik – Sunday League denkt in Generationen.", "ÜBER GENERATIONEN", 10, False),
             ("docs/startbild.png", "SUNDAY LEAGUE", "Jetzt spielen: mrpavian.github.io/sunday-league", "JETZT SPIELEN", 10, True),
         ]
         segments = []
@@ -178,22 +187,21 @@ def main():
                 # The actual match footage sits between intro and the club screens.
                 seg = work/"gameplay.mp4"
                 caps = [
-                    (0,10,"DU BIST DER TRAINER.","Du beobachtest, rufst rein und wechselst – die Mannschaft spielt selbst."),
-                    (10,21,"TAKTIK, DIE WIRKT.","Pressing, Formation, Tempo und Spielidee verändern echte Abläufe."),
-                    (21,32,"AMATEURFUSSBALL MIT CHARAKTER.","Acht Spielorte, unterschiedliche Böden und Wetter mit Folgen."),
-                    (32,44,"VOM HINTERHOF BIS ZUR BEZIRKSLIGA.","Fünf Ligen, Aufstieg, Relegation und Derbys."),
+                    (0,14,"TRAINER: VON DER SEITENLINIE.","Taktik, Aufstellung, Zurufe und Wechsel – du steuerst die Idee."),
+                    (14,28,"PRÄSIDENT: DEN VEREIN FÜHREN.","Trainer einstellen, Transfers, Finanzen und Entwicklung verantworten."),
+                    (28,44,"SPIELERTRAINER: MITTEN IM GESCHEHEN.","Du bist Teil der Mannschaft und trägst Verantwortung auf und neben dem Platz."),
                 ]
                 gameplay_segment(source_video, seg, 0, 44, caps, work)
                 segments.append(seg)
             card = work/f"card_{idx}.png"
-            make_card(ROOT/rel, card, kicker, title, sub, secs, full)
+            source_image = Path(rel)\n            if not source_image.is_absolute():\n                source_image = ROOT/source_image\n            make_card(source_image, card, kicker, title, sub, secs, full)
             seg = work/f"still_{idx}.mp4"
             still_segment(card, secs, seg, idx)
             segments.append(seg)
         # A short final gameplay reprise gives the ending pace.
         reprise = work/"reprise.mp4"
-        gameplay_segment(source_video, reprise, 44, 10, [
-            (0,10,"DEIN VEREIN. DEINE GESCHICHTE.","Sunday League – Amateurfußball, wie er wirklich ist.")
+        gameplay_segment(source_video, reprise, 44, 8, [
+            (0,8,"DREI ROLLEN. EIN VEREIN.","Sunday League – Amateurfußball, wie er wirklich ist.")
         ], work)
         # Place reprise just before the final logo card.
         segments.insert(-1, reprise)
@@ -208,12 +216,13 @@ def main():
     # Burned-in captions are supplemented by an optional SRT transcript.
     entries = [
         ("00:00:00,000","00:00:08,000","SUNDAY LEAGUE — Kreisklasse-Fußball mit Vollamateuren."),
-        ("00:00:08,000","00:00:52,000","Du bist der Trainer: beobachten, taktisch eingreifen, zurufen und wechseln."),
-        ("00:00:52,000","00:01:04,000","Dein Verein: Kasse, Sponsoren, Vereinsheim und Ehrenamt."),
-        ("00:01:04,000","00:01:16,000","Dein Kader: Fitness, Form, Berufe, Teamchemie und Entwicklung."),
-        ("00:01:16,000","00:01:28,000","Dein Alltag: Chatgruppe, Zu- und Absagen, Ereignisse und Spieltag."),
-        ("00:01:28,000","00:01:40,000","Deine Geschichte: Vereinslegenden, Nachfolge und mehrere Generationen."),
-        ("00:01:40,000","00:01:50,000","Amateurfußball mit Charakter — auf und neben dem Platz."),
+        ("00:00:08,000","00:00:52,000","Trainer, Präsident und Spielertrainer: drei Rollen, drei Perspektiven auf deinen Verein."),
+        ("00:00:52,000","00:01:02,000","Präsident: Trainer einstellen, Transfers steuern und den Verein wirtschaftlich entwickeln."),
+        ("00:01:02,000","00:01:12,000","Trainer: Taktik, Formation, Spielplan und Wechsel."),
+        ("00:01:12,000","00:01:22,000","Spielertrainer: selbst Teil des Kaders sein und zusätzlich Verantwortung übernehmen."),
+        ("00:01:22,000","00:01:32,000","Chatgruppe, Berufe, Familie und Beziehungen prägen den Wochenrhythmus."),
+        ("00:01:32,000","00:01:42,000","Legenden, Nachfolge und Vereinschronik über mehrere Generationen."),
+        ("00:01:42,000","00:01:50,000","Drei Rollen. Ein Verein. Sunday League."),
         ("00:01:50,000","00:02:00,000","Jetzt spielen: mrpavian.github.io/sunday-league"),
     ]
     def srt_time(s):
