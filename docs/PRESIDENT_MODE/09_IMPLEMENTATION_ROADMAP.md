@@ -148,6 +148,25 @@ PM-06 erledigt **ROADMAP 89 c** (Rivale im eigenen Verein).
 - Ausgeschaltet ist jeder Spielstand bitgleich zum Stand davor (drei Karrieren über 30 Saisons).
 - Alle Zahlen sind Spielwerte. Ob sich die Leute wie Menschen anfühlen, zeigt erst das Spielen.
 
+**Stand 2027-01-02, Schritt 5:** PM-06 ist gebaut und **ausgeschaltet** (`src/career/election.js`, Schalter `DESK.election`, braucht `DESK.cabinet` und `DESK.standing`).
+
+- **Wer antritt:** nur jemand mit einem Anlass aus der laufenden Amtszeit. Sieben Anlässe: verlorene Wahl vom letzten Mal, Rücktritt oder Abwahl aus dem Präsidium, gebrochenes Versprechen, ein Publikumsliebling, der gehen musste, ein gekündigter Sponsor, zwei entlassene Trainer, zu wenig Rückhalt. Ohne Anlass reicht ein Handzeichen.
+- **Ablauf:** Ansage ab der Winterpause im Jahr davor, zwei Abende Wahlkampf (Aussprache, Fürsprache aus dem Präsidium, ein Wahlversprechen), Wahl in der Mitgliederversammlung. Fünf Lager: Eltern, Alte Herren, Mannschaft, Fans, Geldgeber; wie sie stehen, sieht man vorher. Nach oben hin zählen Fans und Geldgeber mehr.
+- **Danach:** Wer gewinnt, kann die Hand reichen; dann steht der Gegner für das nächste freie Amt bereit. Ein Wahlversprechen wird am Saisonende nachgeprüft: gehalten hilft es bei der nächsten Wahl, gebrochen ist es der nächste Anlass. Wer verliert, ist abgewählt, und der Ruf bestimmt die Angebote.
+- **Kein doppelter Druck:** Von der Ansage bis zur Wahl gibt es keinen Misstrauensantrag.
+- **Anders als im Entwurf:** Das „Jahr als normales Mitglied“ nach einer Niederlage gibt es noch nicht. Dieselbe Person tritt höchstens zweimal an.
+
+| 30 Saisons, Testspieler | Wahlen | mit Gegner | verloren | Ergebnis gegen Gegner |
+|---|---:|---:|---:|---|
+| „klug“, Start in Liga 6 | 9 | 7 | 1 | 35 – 79 % |
+| „klug“, Start in Liga 4 | 9 | 5 | 0 | 59 – 78 % |
+| „mittel“, Start in Liga 6 | 8 | 5 | 1 | 45 – 62 % |
+
+- Ziel erreicht: kein Gegner ohne Anlass, der gute Testspieler verliert in 30 Saisons höchstens eine Wahl. Die verlorene kam bei einem Rückhalt von 21.
+- **Nicht wie geplant:** Der schlechte Testspieler verliert kaum Wahlen, weil ihn vorher der Misstrauensantrag trifft (acht Abwahlen in zwölf Saisons). Er fällt also trotzdem, nur früher.
+- Zwei Abende Wahlkampf bringen 3 bis 14 Prozentpunkte.
+- Ausgeschaltet ist jeder Spielstand bitgleich (drei Karrieren über 30 Saisons). Alle Zahlen sind Spielwerte; es sind drei Karrieren, keine Statistik.
+
 ## P2 – Tiefe
 
 | Paket | Ausgangslage | Ziel | Braucht | Aufwand | Risiko | Fertig, wenn |

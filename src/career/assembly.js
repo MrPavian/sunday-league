@@ -13,6 +13,7 @@ import { humanClub, seasonOver } from './career.js';
 import { clubLife, feeDelta } from './clublife.js';
 import { deskOn, deskRng } from './desk.js';
 import { backing, grow, supporters } from './deskmatters.js';
+import { election, electionDue, holdElection, newcomer } from './election.js';
 import { adjustMood } from './events.js';
 import { hasGround, platz } from './platz.js';
 import { board, weight } from './pressure.js';
@@ -95,7 +96,9 @@ export function candidates(c, id) {
   });
   if (!cabinetOn(c)) return list;
   const old = incumbent(c, id);
-  return list.map((k) => (old?.kind === k.kind ? { ...old, age: old.age + c.season - old.since, again: true } : { ...k, ...nature(c, k.name) }));
+  const now = list.map((k) => (old?.kind === k.kind ? { ...old, age: old.age + c.season - old.since, again: true } : { ...k, ...nature(c, k.name) }));
+  const f = newcomer(c, id); // hat gegen dich kandidiert und danach die Hand genommen (election.js)
+  return f ? now.map((k, i) => (i === (now[0].again ? 1 : 0) ? { kind: k.kind, name: f.name, age: f.age + c.season - f.season, origin: f.origin, wants: f.wants, manner: f.manner, ran: true } : k)) : now;
 }
 // Das Ergebnis der Ämterwahl: Wer bleibt, behält seine Treue; wer gegen den Willen geht, vergisst es nicht (cabinet.js).
 function elect(c, id, who) {
@@ -104,7 +107,8 @@ function elect(c, id, who) {
   if (!cabinetOn(c)) return (a.offices[id] = { ...who, ...term });
   const old = incumbent(c, id);
   if (old && !who.again) remember(c, id, old, 'abgewaehlt');
-  const { again, ...person } = who;
+  const { again, ran, ...person } = who;
+  if (ran) delete election(c).friend;
   return (a.offices[id] = again ? { ...person, ...term } : { ...person, ...term, who: personId(c), loyal: CABINET.start });
 }
 
@@ -125,7 +129,12 @@ function duties(c) {
 export function holdAssembly(c, pick = {}) {
   if (!assemblyDue(c)) return null;
   const a = assembly(c);
-  const lines = [];
+  const poll = electionDue(c) ? holdElection(c) : null; // zuerst die Wahl: Wer verliert, leitet den Rest nicht mehr (election.js)
+  if (poll?.lost) {
+    Object.assign(a, { held: c.season, oath: null, result: { season: c.season, pct: poll.pct, lines: poll.lines } });
+    return a.result;
+  }
+  const lines = [...(poll?.lines ?? [])];
   const fee = Math.max(-1, Math.min(1, feeDelta(c) + (pick.fee ?? 0))) - feeDelta(c);
   const pct = Math.round(Math.max(12, Math.min(98, mood(c, fee) + seasonRng(c, 353).range(-6, 6))));
   const last = a.oath && a.oath.season === c.season - 1 ? a.oath : null;
@@ -156,6 +165,7 @@ export function holdAssembly(c, pick = {}) {
   lines.push(v === ASSEMBLY.good
     ? tr(`Entlastung mit ${pct} %. Danach Schnitzel für alle.`, `Approved with ${pct} %. Schnitzel for everyone afterwards.`)
     : v === ASSEMBLY.fair ? tr(`Entlastung mit ${pct} %. Es gab Rückfragen, vor allem von hinten links.`, `Approved with ${pct} %. There were questions, mostly from the back left.`)
+      : poll?.pct ? tr(`Entlastung mit nur ${pct} %: ein Denkzettel, trotz gewonnener Wahl.`, `Approved with only ${pct} %: a warning shot, despite winning the election.`)
       : tr(`Nur ${pct} % Zustimmung: ein Denkzettel. Im Amt bleibst du, denn niemand sonst wollte.`, `Only ${pct} % in favour: a warning shot. You stay in office, because nobody else wanted it.`));
   a.result = { season: c.season, pct, lines };
   chronicle(c, tr(`Mitgliederversammlung: ${pct} % für den Präsidenten.`, `Annual meeting: ${pct} % for the president.`), 'versammlung');

@@ -15,6 +15,7 @@ import { clubById, humanClub, seasonOver, table } from './career.js';
 import { farAbove } from './board.js';
 import { chronicle } from './sagas.js';
 import { isPresident } from './personal.js';
+import { campaigning } from './election.js';
 import { forceOutHired } from './president.js';
 import { ensureLeagues } from './pyramid.js';
 import { outvoted } from './standing.js';
@@ -92,7 +93,8 @@ export function lowerOffers(c) {
     .map(({ h, ...o }) => o);
 }
 
-function fire(c, reason) {
+// said, note: eigener Text und Eintrag in der Chronik statt des üblichen (election.js).
+function fire(c, reason, said = null, note = null) {
   const b = board(c);
   const club = humanClub(c);
   const calls = (reason === 'president' ? outvoted(c) : null) ?? TRUST.offers; // der Ruf entscheidet, wer anruft (standing.js)
@@ -102,8 +104,8 @@ function fire(c, reason) {
   const text = reason === 'president'
     ? tr(`Außerordentliche Mitgliederversammlung: Du bist als Präsident abgewählt. ${n} Vereine haben schon angerufen.`, `Extraordinary general meeting: you have been voted out as president. ${n} clubs have already called.`)
     : tr(`${BOARD()}: „Wir trennen uns. Danke für alles.“ Du bist entlassen. ${n} Vereine haben schon angerufen.`, `${BOARD()}: "We are parting ways. Thanks for everything." You have been sacked. ${n} clubs have already called.`);
-  post(c, text);
-  chronicle(c, reason === 'president' ? tr('Der Präsident wird von den Mitgliedern abgewählt.', 'The president is voted out by the members.') : tr('Der Trainer wird entlassen.', 'The manager is sacked.'), 'abwahl');
+  post(c, said ? `${said} ${tr(`${n} Vereine haben schon angerufen.`, `${n} clubs have already called.`)}` : text);
+  chronicle(c, note ?? (reason === 'president' ? tr('Der Präsident wird von den Mitgliedern abgewählt.', 'The president is voted out by the members.') : tr('Der Trainer wird entlassen.', 'The manager is sacked.')), 'abwahl');
   (c.pendingNews ??= []).push(tr(`Kreisblatt: ${club.name} trennt sich von ${reason === 'president' ? 'seinem Präsidenten' : 'seinem Trainer'}.`, `District Gazette: ${club.name} part ways with their ${reason === 'president' ? 'president' : 'manager'}.`));
 }
 
@@ -123,9 +125,11 @@ function vote(c) {
   fire(c, 'president');
 }
 
+export const voteOut = (c, said, note) => fire(c, 'president', said, note); // in der Wahl unterlegen (election.js)
+
 function crisis(c) {
   const b = board(c);
-  if (isPresident(c)) return vote(c);
+  if (isPresident(c)) return campaigning(c) ? undefined : vote(c); // vor einer Wahl entscheidet die Wahl
   const left = (c.fixtures?.length ?? 0) - (c.round ?? 0);
   if (left < TRUST.games) return; // zu spät in der Saison – entschieden wird im Sommer (nextSeason)
   b.ultimatum = { left: TRUST.games, pts: 0, need: TRUST.need };
@@ -187,7 +191,7 @@ export function nextSeason(c, summary) {
   b.ultimatum = null;
   b.losses = 0;
   if (w && b.trust < TRUST.ultimatum) {
-    if (isPresident(c)) vote(c);
+    if (isPresident(c)) crisis(c);
     else if (b.trust < TRUST.summerFire) fire(c, 'coach');
     else {
       b.ultimatum = { left: TRUST.games, pts: 0, need: TRUST.need };

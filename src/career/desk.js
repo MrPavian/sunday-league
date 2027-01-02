@@ -37,6 +37,7 @@ export const DESK = {
   leagues: true, // eigene Anliegen je Ligastufe (deskleagues.js, 89 a)
   stories: true, // Geschichten über mehrere Wochen (deskstories.js, 89 a)
   press: true, // Presserunden (pressroom.js, 89 b)
+  election: false, // echte Wahlen alle drei Jahre (election.js, PM-06, ROADMAP 90 b), braucht cabinet und standing
   fresh: true, // frischer Schreibtisch (PM-10, ROADMAP 90 b): ein Anliegen ruht eine ganze Saison, der Vorrat verteilt sich über die
   //   Spieltage (leere Wochen gehören dazu), und wer wiederkommt, erinnert an das letzte Mal
   situation: true, // die Lage: höchstens fünf Zeilen oben im Büro und zwei auf der Startseite (situation.js, PM-05, ROADMAP 90 b)

@@ -81,6 +81,7 @@ import { coachOf, afterMatchVoice, deliverNews, grudgeMatch, preMatchVoice } fro
 import { midSeasonReport, seasonGoalVerdict, setSeasonGoal } from './board.js';
 import { relsMap } from '../sim/bonds.js';
 import { generationOf, renewWorld } from './renewal.js';
+import { departed } from './election.js';
 import { memoryAfterMatch, placeFormers, preMatchMemories, rememberArrival, rememberDeparture, tagStories } from './memory.js';
 import { matchStories, trackScoring } from './storylines.js';
 import { afterMatchFriends } from './friends.js';
@@ -1128,6 +1129,7 @@ export function recruit(career, i) {
 export function releasePlayer(career, idx, { force = false } = {}) {
   const club = humanClub(career);
   if ((!force && club.squad.length <= MIN_SQUAD) || !club.squad.includes(idx) || isCoach(career, idx)) return false;
+  departed(career, idx); // Wahl: ein Publikumsliebling geht (election.js)
   club.squad = club.squad.filter((x) => x !== idx);
   rememberDeparture(career, idx);
   delete career.players[idx];

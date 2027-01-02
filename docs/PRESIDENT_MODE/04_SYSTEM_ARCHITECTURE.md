@@ -146,7 +146,7 @@ dieselben Trainer wie vorher, und die heutige Doppelung (01, „Zwei Wege für d
 | PM-03 | `awards.js`, `coachawards.js`, `review.js`, `opponents.js` | im `nextSeason`-Haken kürzen, nach Regel unten | Anzeigen, die alte Einträge erwarten |
 | PM-04 | einzelne Zeilen | siehe 01, F-01 bis F-07 | F-01 ändert Kosten in Profiligen: messen |
 | PM-05 | `ui/clubhouse/desk.js` `deskHint` | `situation(c)` in `src/career` liefert höchstens fünf Zeilen, die Anzeige malt nur | keins |
-| PM-06 | `assembly.js`, `pressure.js` | `election.js`: Anlass, Gegner, Lager, Ergebnis; `holdAssembly` ruft es jedes dritte Jahr | doppelte Abwahl durch Wahl und Misstrauensantrag: in der Wahlsaison kein Antrag |
+| PM-06 | `assembly.js`, `pressure.js` | `election.js`: Anlass, Gegner, Lager, Ergebnis; `holdAssembly` ruft es jedes dritte Jahr | doppelte Abwahl durch Wahl und Misstrauensantrag: von der Ansage im Winter bis zur Wahl kein Antrag. **Gebaut 2027-01-02** |
 | PM-07 | `OFFICES` in `assembly.js` | drittes Amt, drei Felder, Meinung je Anliegen über `area` | 95 Anliegen brauchen eine Haltung: über `area` ableiten, nur Ausnahmen von Hand |
 | PM-08 | `pressure.js` `makeOffers`, `lowerOffers` | Anzahl und Liga nach `c.standing` | zu harte Strafe: Untergrenze ein Angebot |
 | PM-09 | `later`, `laterWeek`, `nextTale` | `due.js`, beide Wege lesen daraus; `migrate` überführt alte Listen | doppelte oder verlorene Fortsetzung beim Umstieg: Test mit altem Stand |

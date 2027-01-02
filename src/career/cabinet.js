@@ -145,7 +145,7 @@ const FAREWELL = {
   beleidigt: (n) => tr(`${n} legt das Amt nieder und nimmt die Kaffeemaschine mit. Sie war privat.`, `${n} resigns and takes the coffee machine along. It was private property.`),
   diplomatisch: (n) => tr(`${n} legt das Amt nieder, aus persönlichen Gründen. Alle kennen die Gründe.`, `${n} resigns for personal reasons. Everyone knows the reasons.`),
 };
-export const remember = (c, id, o, why) => (assembly(c).gone = [...(assembly(c).gone ?? []), { id, who: o.who, name: o.name, wants: o.wants, manner: o.manner, why, season: c.season }].slice(-CABINET.gone));
+export const remember = (c, id, o, why) => (assembly(c).gone = [...(assembly(c).gone ?? []), { id, who: o.who, name: o.name, age: o.age + c.season - o.since, origin: o.origin, wants: o.wants, manner: o.manner, why, season: c.season }].slice(-CABINET.gone));
 const say = (c, text) => c.week?.chat?.push({ from: null, text, time: 'Mo 09:50' });
 
 // Kandidatur der bisherigen Amtsinhaber: Wer noch will und darf, tritt wieder an (assembly.js candidates).

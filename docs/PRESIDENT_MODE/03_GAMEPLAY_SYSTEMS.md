@@ -101,6 +101,8 @@ Oben im Büro ein Block mit höchstens fünf Zeilen: **was drängt, was läuft, 
 
 In der Freizeitliga gibt es keine Wahl, nur Handzeichen: Dort passt der Druck heute schon nicht (`pressure.js`, Gewicht 0).
 
+> **Gebaut 2027-01-02** (`src/career/election.js`, Schalter `DESK.election`, noch aus). Abweichungen und Messung: [09](09_IMPLEMENTATION_ROADMAP.md), „Schritt 5“.
+
 ## PM-07 Präsidium mit Gesichtern
 
 Drei Ämter: **Vize, Kasse, Jugend.** Mehr nicht, sonst wird es Verwaltung.

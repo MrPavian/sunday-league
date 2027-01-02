@@ -12,6 +12,7 @@ import { dueCouncils, guardOf, searchOf } from './councils.js';
 import { CASH_RULE, deductionOf } from './debt.js';
 import { desk, deskOn, eveningsLeft, openItems, openTales } from './desk.js';
 import { MATTERS } from './deskmatters.js';
+import { aftermath, campaignLeft, electionDue, forecast as poll, rivalOf } from './election.js';
 import { expiring } from './contracts.js';
 import { facilities, FACILITIES } from './facilities.js';
 import { planOf, planYear, VISIONS } from './futureplan.js';
@@ -37,11 +38,18 @@ function threats(c) {
     const b = board(c);
     const v = Math.round(b.trust);
     const again = b.votes.some((s) => (c.season ?? 1) - s < TRUST.voteMemory);
-    if (v < TRUST.warn) {
+    if (v < TRUST.warn && !rivalOf(c)) { // vor einer Wahl gibt es keinen Antrag
       const when = v < TRUST.ultimatum ? tr('Nach dem nächsten Spiel', 'After the next game') : tr(`Unter ${TRUST.ultimatum}`, `Below ${TRUST.ultimatum}`);
       add(again ? tr(`Rückhalt ${v} von 100. ${when} kommt der zweite Antrag gegen dich, und der kostet dich das Amt.`, `Backing ${v} out of 100. ${when} the second motion against you follows, and that one costs you the office.`)
         : tr(`Rückhalt ${v} von 100. ${when} stellen die Mitglieder einen Antrag gegen dich.`, `Backing ${v} out of 100. ${when} the members table a motion against you.`), 'me', 'trust');
     }
+  }
+  const r = rivalOf(c);
+  if (r) {
+    const pct = Math.round(poll(c));
+    const n = campaignLeft(c);
+    const when = electionDue(c) ? tr('in der Versammlung', 'at the annual meeting') : tr('im Sommer', 'in the summer');
+    add(tr(`${r.name} tritt ${when} gegen dich an. Stand heute etwa ${pct} % für dich${n ? `, noch ${count(n, 'ein Abend', 'Abende')} Wahlkampf` : ''}.`, `${r.name} is running against you ${when}. About ${pct} % for you as it stands${n ? `, ${count(n, 'one evening', 'evenings')} of campaigning left` : ''}.`), 'me', 'election');
   }
   const h = c.hired;
   if (h && h.happy <= COACH_LOW) add(tr(`Trainer ${h.name} ist kurz davor, hinzuwerfen.`, `Manager ${h.name} is close to walking out.`), 'me', 'coach');
@@ -83,6 +91,8 @@ function decisions(c) {
     const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} ${tr('und', 'and')} ${parts.at(-1)}` : parts[0];
     if (list) add(tr(`Diese Woche: ${list}, dafür ${count(free, 'ein freier Abend', 'freie Abende')}.`, `This week: ${list}, with ${count(free, 'one free evening', 'free evenings')}.`), 'me', n ? 'desk' : rounds ? 'councils' : 'press');
   }
+  const a = aftermath(c);
+  if (a) add(tr(`Die Wahl ist gewonnen. Was wird aus ${a.rival.name}?`, `The election is won. What about ${a.rival.name}?`), 'me', 'election');
   if (assemblyDue(c)) {
     const left = ASSEMBLY.until - c.round;
     add(tr(`Mitgliederversammlung ${left ? `bis Spieltag ${ASSEMBLY.until}` : 'noch diese Woche'}. Wer sie ausfallen lässt, verliert Rückhalt.`, `Annual meeting ${left ? `by matchday ${ASSEMBLY.until}` : 'due this week'}. Skipping it costs you backing.`), 'me', 'assembly');

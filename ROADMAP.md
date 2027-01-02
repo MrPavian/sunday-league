@@ -1707,6 +1707,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
       Saison in der Freizeitliga, 6 bis 7 in Liga 3 und 6, 11 ab Liga 9; rund 60 % freundliche Schlagzeilen; etwa zwei von drei Versprechen gehalten. Rückhalt, Stimmung und
       Kasse ändern sich dabei nicht erkennbar (kleine Stichprobe).
     - c) **Gegenspieler**: ein Rivale im eigenen Verein, der das Amt will, und Präsidenten anderer Vereine bei Transfers.
+      Der Rivale ist gebaut 2027-01-02 als PM-06 (Punkt 90 b, `DESK.election`, noch aus). Präsidenten anderer Vereine folgen mit PM-14.
 90. **Präsidentenmodus: Gesamtprüfung und Plan für Jahrzehnte** (XL, Nutzerauftrag 2027-01-01, voller Text in `docs/audits/AUFTRAG-PRAESIDENT.md`): erst den Bestand am
     Code aufnehmen, dann zwölf Gruppen von Ideen bewerten (Vorstand, Gelände, Geld, Transfers, Jugend, Tradition, Vereinsleben, Fans und Medien, Wettbewerbe, Krisen, Vermächtnis
     und Generationen, lebendige Fußballwelt), daraus ein Bauplan mit Reihenfolge und Testfällen. Leitgedanke: nicht einen Verein verwalten, sondern seine Geschichte schreiben;
@@ -1733,6 +1734,8 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        zehn Ketten, dann Version 176, dann Schritt 7 PM-12 + PM-11 und Schritt 8 PM-15 + PM-16. Jeder Teil kommt zuerst ausgeschaltet; vor Version 176 entscheidet der Nutzer.
        Gebaut 2027-01-02, **ausgeschaltet**: PM-07 Präsidium mit Gesichtern (`DESK.cabinet`: Kasse als drittes Amt, jeder sagt vorher seine Meinung, Treue, Rücktritt, Hilfe)
        und PM-08 Ruf des Präsidenten (`DESK.standing`: geht beim Vereinswechsel mit, fünf Beinamen, bestimmt die Angebote nach einer Abwahl).
+       Gebaut 2027-01-02, **ausgeschaltet**: PM-06 echte Wahlen (`DESK.election`: alle drei Saisons, Gegner nur mit Anlass, zwei Abende Wahlkampf, fünf Lager, Versprechen
+       werden nachgeprüft).
     c. **Anders zu lesen als im Auftrag:** JavaScript statt TypeScript. Keine Spielersteuerung. Nur erfundene Vereine, Orte, Medien und Personen. Für private Probleme, Krankheit
        und Tod gelten die Grenzen aus Punkt 79. Langzeitläufe über 5, 10, 20 und 30 Saisons lassen sich hier wirklich rechnen und müssen nicht nur gedacht werden.
     d. **Verhältnis zu 89:** Die Gruppen A, K und L überschneiden sich mit 89 c (Gegenspieler). Vorschlag: 89 a und b fertig machen, dann diese Prüfung, und 89 c aus ihrem
