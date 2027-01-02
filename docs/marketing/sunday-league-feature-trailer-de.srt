@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:08,000
+SUNDAY LEAGUE — Kreisklasse-Fußball mit Vollamateuren.
+
+2
+00:00:08,000 --> 00:00:52,000
+Du bist der Trainer: beobachten, taktisch eingreifen, zurufen und wechseln.
+
+3
+00:00:52,000 --> 00:01:04,000
+Dein Verein: Kasse, Sponsoren, Vereinsheim und Ehrenamt.
+
+4
+00:01:04,000 --> 00:01:16,000
+Dein Kader: Fitness, Form, Berufe, Teamchemie und Entwicklung.
+
+5
+00:01:16,000 --> 00:01:28,000
+Dein Alltag: Chatgruppe, Zu- und Absagen, Ereignisse und Spieltag.
+
+6
+00:01:28,000 --> 00:01:40,000
+Deine Geschichte: Vereinslegenden, Nachfolge und mehrere Generationen.
+
+7
+00:01:40,000 --> 00:01:50,000
+Amateurfußball mit Charakter — auf und neben dem Platz.
+
+8
+00:01:50,000 --> 00:02:00,000
+Jetzt spielen: mrpavian.github.io/sunday-league
