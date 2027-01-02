@@ -194,7 +194,10 @@ def main():
                 gameplay_segment(source_video, seg, 0, 44, caps, work)
                 segments.append(seg)
             card = work/f"card_{idx}.png"
-            source_image = Path(rel)\n            if not source_image.is_absolute():\n                source_image = ROOT/source_image\n            make_card(source_image, card, kicker, title, sub, secs, full)
+            source_image = Path(rel)
+            if not source_image.is_absolute():
+                source_image = ROOT/source_image
+            make_card(source_image, card, kicker, title, sub, secs, full)
             seg = work/f"still_{idx}.mp4"
             still_segment(card, secs, seg, idx)
             segments.append(seg)
