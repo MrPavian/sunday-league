@@ -997,6 +997,7 @@ export function migrateCareer(career) {
     if (def && club.kit && club.kit.pattern === undefined && def.kit.pattern) club.kit = { ...club.kit, pattern: def.kit.pattern, second: def.kit.second };
   }
   career.level ??= 1;
+  for (const club of career.clubs ?? []) for (const idx of club.squad) career.players[idx] ??= freshRecord(); // Stände, in denen ein Kaderspieler ohne Datensatz stand (events.js resolveEvent)
   // Alter Stand aus Stufe ≥ 4 mit „kommt später": Spielbericht ist zu, er fehlt.
   if (career.week?.availability) for (const k of Object.keys(career.week.availability)) career.week.availability[k] = statusFor(career, career.week.availability[k]);
   career.leagueSize ??= 6;
