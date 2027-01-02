@@ -149,7 +149,7 @@ export function sichtung(c) {
     if (k.stuetzpunkt && !was) picked.push(k);
   }
   if (picked.length) {
-    chronicle(c, tr(`${picked.map((k) => k.name).join(', ')} ${picked.length > 1 ? 'werden' : 'wird'} zum DFB-Stützpunkt eingeladen.`, `${picked.map((k) => k.name).join(', ')} ${picked.length > 1 ? 'are' : 'is'} invited to the regional DFB training centre.`));
+    chronicle(c, tr(`${picked.map((k) => k.name).join(', ')} ${picked.length > 1 ? 'werden' : 'wird'} zum DFB-Stützpunkt eingeladen.`, `${picked.map((k) => k.name).join(', ')} ${picked.length > 1 ? 'are' : 'is'} invited to the regional DFB training centre.`), 'auswahl');
     for (const k of picked) k.joy = clamp01(k.joy + 0.1);
   }
   return picked.map((k) => k.name);

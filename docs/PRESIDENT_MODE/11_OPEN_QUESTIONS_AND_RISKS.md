@@ -4,8 +4,8 @@
 
 | Nr. | Frage | Meine Empfehlung | Betrifft |
 |---:|---|---|---|
-| 1 | Darf man durch eine **Wahl** das Amt verlieren, obwohl die Ergebnisse stimmen? | Ja, aber nur mit Grund und Vorwarnung | PM-06 |
-| 2 | Nach einer verlorenen Wahl: sofort neuer Verein oder ein Jahr als einfaches Mitglied? | neuer Verein wie heute, das Jahr später als Wahlmöglichkeit | PM-06, 08 |
+| 1 | Darf man durch eine **Wahl** das Amt verlieren, obwohl die Ergebnisse stimmen? | Ja, aber nur mit Grund und Vorwarnung. **So gebaut 2027-01-02, eingeschaltet** | PM-06 |
+| 2 | Nach einer verlorenen Wahl: sofort neuer Verein oder ein Jahr als einfaches Mitglied? | neuer Verein wie heute, das Jahr später als Wahlmöglichkeit. **So gebaut 2027-01-02 (ohne das Jahr), eingeschaltet** | PM-06, 08 |
 | 3 | Soll der **Ruf** über einen Vereinswechsel mitkommen? | Ja | PM-08 |
 | 4 | Sollen Gebäude **altern**? Das kostet reiche Vereine Geld | Ja, mit höchstens einem Thema je Saison | PM-11 |
 | 5 | Soll der Ausgleich durch den Vorstand auf „normal“ **begrenzt** werden? | Ja, aber als Betrag je Saison (sechs mittlere Heimspiele). Eine Anzahl hilft nicht: Ein einziger Zuschuss gleicht auch das größte Minus aus. **Entschieden 2027-01-02: eingeschaltet, ab der Regionalliga** | F-06, PM-12 |

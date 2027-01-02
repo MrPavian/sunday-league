@@ -164,6 +164,17 @@ export const PRICES = {
   naturschutz: { 3: 200, 6: 500, 9: 2000, 10: 5000 },
   nachhilfe: { 8: 500, 11: 1000 },
   lernzimmer: { 8: 1200, 9: 2500, 10: 6000, 11: 15000 },
+  // --- Ketten über Jahre (deskchains.js), alles Spielwerte in der Größe der übrigen Beträge ---
+  bachwiese: { 2: 2500, 4: 3500, 6: 6000, 8: 9000, 9: 15000 },
+  bachwieseKlausel: { 2: 2000, 4: 2800, 6: 4800, 8: 7200, 9: 12000 },
+  laermschutz: { 1: 500, 5: 900, 8: 1500, 9: 4000 },
+  jugendplatz: { 1: 1500, 5: 2500, 8: 4000, 9: 6000 },
+  minitore: { 1: 200, 5: 300 },
+  stifter: { 2: 600, 4: 1000, 6: 2000, 8: 3500, 9: 9000 },
+  stifterHalb: { 2: 300, 4: 500, 6: 1000, 8: 1750, 9: 4500 },
+  rueckzahlung: { 1: 180, 5: 400, 8: 900, 9: 2500, 10: 6000, 11: 20000 },
+  kueche: { 1: 400, 5: 700, 8: 1200, 9: 2500 },
+  pachtnachlass: { 1: 150, 5: 300, 8: 600, 9: 1500 },
 };
 // Betrag für die Liga: der Eintrag mit dem höchsten Schlüssel, der nicht über der Liga liegt (darunter der erste).
 export function euros(key, level) {

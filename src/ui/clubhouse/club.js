@@ -7,7 +7,7 @@ import { museum } from '../../career/museum.js';
 import { achievementList } from '../../career/achievements.js';
 import { clubLife, FEE_NAMES, neighborText } from '../../career/clublife.js';
 import { reviewHTML } from '../review.js';
-import { button, esc, okSign, sign, tabs as uiTabs } from '../ds.js';
+import { button, esc, okSign, segmented, sign, tabs as uiTabs } from '../ds.js';
 import { teamPhoto } from '../ClubScene.js';
 import { CREST_BAND_TEXTS, CREST_COLORS, CREST_DIVISION_GROUPS, CREST_DIVISIONS, CREST_OVERLAYS, CREST_SHAPES, CREST_SYMBOL_GROUPS, CREST_SYMBOLS, crestExtras, crestOf, crestSVG, defaultCrest, THIRD_COLOR_DIVISIONS } from '../crest.js';
 import { awayKitOf, clubById, humanClub, KIT_COLLARS, KIT_COLORS, KIT_PATTERNS, KIT_SLEEVES, kitEditable, updateCrest, setFounded, clampFounded, foundedRange, playerOf, table } from '../../career/career.js';
@@ -27,6 +27,7 @@ import { newWish } from '../../career/sponsorwish.js';
 import { TALK } from '../../career/sponsortalk.js';
 import { MEET } from '../../career/sponsormeet.js';
 import { chronicleData, yearOf } from '../../career/sagas.js';
+import { ANNALS, digest, nameOf, recall } from '../../career/annals.js';
 import { coachPlaying, legacy, eraSummary } from '../../career/legacy.js';
 import { kidWord, childAge, coachName, coachPerk, familyText, isPresident, STYLES } from '../../career/personal.js';
 import { hiredAge } from '../../career/president.js';
@@ -465,7 +466,7 @@ export const clubScreens = {
       ? d.seasons.map((h) => `<tr><td>${h.year}</td><td>${h.league}</td><td class="num">${h.pos}.</td><td>${h.pos === 1 ? tr('Meister', 'Champions') : h.relegated ? tr('Abstieg', 'Relegated') : ''}</td><td>${h.topScorer ? `${h.topScorer.name} (${h.topScorer.goals})` : '–'}</td></tr>`).join('')
       : `<tr><td colspan="5"><em>${tr('Die erste Saison läuft noch.', 'The first season is still under way.')}</em></td></tr>`;
     const list = (arr, key, unit) => arr.filter((p) => p[key] > 0).map((p) => `<li>${p.name}${p.active ? '' : tr(' <small>(Ehemaliger)</small>', ' <small>(former)</small>')} – ${p[key]} ${unit}</li>`).join('') || `<li><em>${tr('noch keine', 'none yet')}</em></li>`;
-    const events = d.events.length ? d.events.map((e) => `<li><b>${yearOf(this.career, e.season)}</b> ${e.text}</li>`).join('') : `<li><em>${tr('Die großen Geschichten kommen noch.', 'The big stories are still to come.')}</em></li>`;
+    const events = d.events.length ? digest(d.events).map((e) => `<li><b>${yearOf(this.career, e.season)}</b> ${e.text}</li>`).join('') : `<li><em>${tr('Die großen Geschichten kommen noch.', 'The big stories are still to come.')}</em></li>`;
     const frauen = d.frauen ? `<p>${tr(`Frauenteam seit Saison ${d.frauen.founded}, Kapitänin ${d.frauen.captain}`, `Women's team since season ${d.frauen.founded}, captain ${d.frauen.captain}`)}${d.frauen.seasons.length ? ` · ${tr('Platzierungen', 'Finishes')}: ${d.frauen.seasons.map((s) => `${s.pos}.`).join(', ')}` : ''}</p>` : '';
     const pros = d.pros.length ? `<p>${tr('Aus der eigenen Jugend zu den Profis', 'From our youth to the pros')}: ${d.pros.map((p) => `${p.name} (${p.club})${p.back ? tr(' – zurück im Verein', ' – back at the club') : ''}`).join(', ')}</p>` : '';
     return `<div class="paper chronicle-paper">
@@ -476,9 +477,28 @@ export const clubScreens = {
         <div class="records"><div><h4>${tr('Rekordspieler', 'Most appearances')}</h4><ul>${list(d.topApps, 'apps', tr('Spiele', 'games'))}</ul></div><div><h4>${tr('Rekordtorschützen', 'Top scorers')}</h4><ul>${list(d.topGoals, 'goals', tr('Tore', 'goals'))}</ul></div></div>
         ${frauen}${pros}
         ${this.erasBlock()}
-        <h4>${tr('Meilensteine', 'Milestones')}</h4><ul class="milestones">${events}</ul>
+        ${ANNALS.on ? this.annalsBlock() : `<h4>${tr('Meilensteine', 'Milestones')}</h4><ul class="milestones">${events}</ul>`}
         <button data-action="chronicle">${tr('Zuklappen', 'Close')}</button>
       </div>`;
+  },
+
+  // Vereinsgedächtnis (annals.js): „Wichtig“ oder „Alles“ nach Jahren; das Neueste zuerst. Wer öfter vorkommt, ist
+  // antippbar und zeigt alle seine Zeilen, auch aus früheren Vereinen.
+  annalsBlock() {
+    const c = this.career;
+    const who = this.chroniclePerson;
+    const own = humanClub(c).id;
+    const rows = digest(recall(c, who ? { p: who } : { w: this.chronicleAll ? 1 : 3 }).filter((e) => who || e.club === own));
+    const line = (e) => {
+      let html = esc(e.text);
+      for (const [id, name] of Object.entries(who ? {} : e.p ?? {})) if (recall(c, { p: id }).length > 1) html = html.replace(esc(name), (n) => `<button class="linkish" data-action="chroniclePerson" data-value="${id}">${n}</button>`);
+      return `<li>${html}${e.club === own ? '' : ` <small>(${esc(e.clubName)})</small>`}</li>`;
+    };
+    const years = [...new Set(rows.map((e) => e.season))].map((s) => `<li><b>${yearOf(c, s)}</b><ul>${rows.filter((e) => e.season === s).map(line).join('')}</ul></li>`).join('');
+    const head = who
+      ? `<h4>${esc(nameOf(c, who))}</h4><button data-action="chroniclePerson" data-value="">${tr('Zurück zur Chronik', 'Back to the chronicle')}</button>`
+      : `<h4>${tr('Meilensteine', 'Milestones')}</h4>${segmented('chronicle', [['', tr('Wichtig', 'Key events')], ['all', tr('Alles', 'Everything')]], this.chronicleAll ? 'all' : '', { action: 'chronicleAll' })}`;
+    return `<div data-testid="annals">${head}<ul class="milestones annals">${years || `<li><em>${tr('Die großen Geschichten kommen noch.', 'The big stories are still to come.')}</em></li>`}</ul></div>`;
   },
 
   // Trainer-Ären: Wer saß wann an der Seitenlinie?
@@ -572,7 +592,7 @@ export const clubScreens = {
     const c = this.career;
     const pastClub = (p) => `${esc(p.name)} (${p.from}–${p.to})`;
     const pastOld = (c.pastClubs ?? []).map((p) => (p.chronicle?.length
-      ? `<details><summary>${pastClub(p)}</summary><ul class="milestones">${p.chronicle.map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
+      ? `<details><summary>${pastClub(p)}</summary><ul class="milestones">${digest(p.chronicle).map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
       : `<p class="t-2">${pastClub(p)}</p>`)).join('');
     return pastOld ? `<div data-testid="past-clubs"><p class="t-2">${tr('Frühere Vereine', 'Former clubs')}:</p>${pastOld}</div>` : '';
   },

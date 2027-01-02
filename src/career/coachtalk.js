@@ -13,6 +13,7 @@ import { adjustMood, moodLabel } from './events.js';
 import { releaseHired } from './president.js';
 import { lastPoints } from './pressure.js';
 import { chronicle } from './sagas.js';
+import { word } from './standing.js';
 
 export const COACH_TALK = {
   report: 2, // Zufriedenheit, wenn man sich für die Lage interessiert
@@ -141,7 +142,7 @@ export function answerCoach(c, value) {
     h.until = contractEnd(c) + years;
     happy(c, COACH_TALK.extend);
     say(tr(`Dann machen wir das: ${years === 1 ? 'ein Jahr' : 'zwei Jahre'} mehr.`, `Then let us do it: ${years === 1 ? 'one more year' : 'two more years'}.`), tr('Hand drauf.', 'Shake on it.'));
-    chronicle(c, tr(`${h.name} verlängert als Trainer.`, `${h.name} extends as manager.`));
+    chronicle(c, tr(`${h.name} verlängert als Trainer.`, `${h.name} extends as manager.`), 'trainer_vertrag', { [`h${h.id}`]: h.name });
   }
   t.ask = null;
   t.effects = effects(c, was);
@@ -165,10 +166,12 @@ export function finishRound(c) {
     const came = humanClub(c).squad.find((i) => !h.wish.had.includes(i) && playerOf(c, i).position === h.wish.pos);
     if (came != null) {
       happy(c, W.kept);
+      word(c, true);
       say(c, tr(`${h.name}: „${playerOf(c, came).name} ist genau der, den ich gebraucht habe. Danke, Präsident.“`, `${h.name}: "${playerOf(c, came).name} is exactly who I needed. Thank you, president."`));
       h.wish = null;
     } else if (c.round >= h.wish.by || seasonOver(c)) {
       happy(c, W.broken);
+      word(c, false);
       say(c, tr(`${h.name}: „Du hattest mir ${POS_NAME[h.wish.pos]} versprochen.“`, `${h.name}: "You promised me ${POS_NAME[h.wish.pos]}."`));
       h.wish = null;
     }
@@ -198,6 +201,6 @@ export function nextSeason(c) {
   h.backed = null;
   if ((h.until ?? contractEnd(c)) >= c.season) return;
   releaseHired(c, 'expired');
-  chronicle(c, tr(`Der Vertrag von ${h.name} als Trainer läuft aus.`, `${h.name}'s contract as manager runs out.`));
+  chronicle(c, tr(`Der Vertrag von ${h.name} als Trainer läuft aus.`, `${h.name}'s contract as manager runs out.`), 'trainer_weg', { [`h${h.id}`]: h.name });
   say(c, tr(`Der Vertrag von ${h.name} ist ausgelaufen. Die Trainerstelle ist frei.`, `${h.name}'s contract has run out. The manager post is vacant.`));
 }

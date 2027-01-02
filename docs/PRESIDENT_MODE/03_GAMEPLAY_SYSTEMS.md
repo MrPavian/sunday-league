@@ -101,6 +101,8 @@ Oben im Büro ein Block mit höchstens fünf Zeilen: **was drängt, was läuft, 
 
 In der Freizeitliga gibt es keine Wahl, nur Handzeichen: Dort passt der Druck heute schon nicht (`pressure.js`, Gewicht 0).
 
+> **Gebaut 2027-01-02** (`src/career/election.js`, Schalter `DESK.election`, an). Abweichungen und Messung: [09](09_IMPLEMENTATION_ROADMAP.md), „Schritt 5“.
+
 ## PM-07 Präsidium mit Gesichtern
 
 Drei Ämter: **Vize, Kasse, Jugend.** Mehr nicht, sonst wird es Verwaltung.
@@ -122,6 +124,8 @@ Jeder hat drei Eigenschaften, die man kennenlernt:
 
 Der letzte Punkt macht den Modus mit der Zeit leichter statt voller, und er macht die Auswahl der Leute wichtig.
 
+**Gebaut und eingeschaltet 2027-01-02** (Schalter `DESK.cabinet`). Abweichungen und Messung in [09](09_IMPLEMENTATION_ROADMAP.md).
+
 ## PM-08 Ruf des Präsidenten
 
 Eine Zahl von 0 bis 100, die man mitnimmt, und bis zu drei Merkmale, die man sich verdient.
@@ -137,6 +141,8 @@ Eine Zahl von 0 bis 100, die man mitnimmt, und bis zu drei Merkmale, die man sic
 **Nach einer Abwahl** richtet sich die Zahl der Angebote nach dem Ruf: von vier wie heute bis zu **einem** aus der Liga darunter.
 Es bleibt immer mindestens ein Angebot. Die Karriere endet nie.
 
+**Gebaut und eingeschaltet 2027-01-02** (Schalter `DESK.standing`). Abweichungen und Messung in [09](09_IMPLEMENTATION_ROADMAP.md).
+
 ## PM-09 Ketten über Jahre
 
 Einige Anliegen bekommen eine zweite Folge, die erst nach Saisons kommt. Muster und Technik in [06](06_EVENT_SYSTEM.md).
@@ -149,6 +155,12 @@ Einige Anliegen bekommen eine zweite Folge, die erst nach Saisons kommt. Muster 
 | 4 | Sponsor vor den Kopf gestoßen | 8: unterstützt den Gegenkandidaten |
 
 **Regel:** Jede späte Folge nennt ihre Ursache beim Namen. „Weißt du noch, Saison 3? Der Spielplatz.“
+
+**Gebaut und eingeschaltet 2027-01-02** (`DESK.chains`, braucht das Vereinsgedächtnis): zehn Ketten mit 59 Stationen in `deskchains.js`, Mechanik in `due.js`. Abweichungen vom Entwurf:
+
+- Die zwei bestehenden Listen für spätere Folgen bleiben, wie sie sind. Nur die langen Ketten bekommen eine neue (`c.due`). So geht in alten Ständen nichts verloren, und ausgeschaltet ändert sich nichts.
+- Der gekündigte Sponsor ist keine eigene Kette: Er tritt schon bei den Wahlen an (PM-06).
+- Die Unterschriftenliste und der zu früh Entlassene beginnen nur mit Ursache (Beitrag, Eintrittspreise oder Entlassung), die übrigen acht von selbst.
 
 ## PM-10 Frischer Schreibtisch
 

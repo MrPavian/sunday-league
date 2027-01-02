@@ -189,7 +189,7 @@ export const TEEN_EVENTS = {
     options: [
       { label: tr('Zurückholen – hier ist Platz', 'Bring them back – there is room here'), effect: (c, ctx, rng) => welcomeBack(c, ctx, rng) },
       { label: tr('Mut machen: noch ein halbes Jahr durchziehen', 'Encourage them: stick it out another six months'), effect: outcome([
-        { w: 2, run: (c, ctx) => (settle(c, ctx), adjustMood(c, 0.03), chronicle(c, tr(`${ctx.name} beißt sich im Internat des ${ctx.club} durch.`, `${ctx.name} sticks it out at the ${ctx.club} academy.`)), tr('Es wird besser. Ein halbes Jahr später steht das Kind in der Startelf – und schickt euch ein Foto im Trikot.', 'It gets better. Six months later the kid is in the starting eleven – and sends you a photo in the shirt.')) },
+        { w: 2, run: (c, ctx) => (settle(c, ctx), adjustMood(c, 0.03), chronicle(c, tr(`${ctx.name} beißt sich im Internat des ${ctx.club} durch.`, `${ctx.name} sticks it out at the ${ctx.club} academy.`), 'nlz'), tr('Es wird besser. Ein halbes Jahr später steht das Kind in der Startelf – und schickt euch ein Foto im Trikot.', 'It gets better. Six months later the kid is in the starting eleven – and sends you a photo in the shirt.')) },
         { w: 1, run: (c, ctx, rng) => welcomeBack(c, ctx, rng, tr('Es hilft nichts. Nach Weihnachten kommt das Kind trotzdem heim. ', 'It does not help. After Christmas the kid comes home anyway. ')) },
       ]) },
       { label: tr('Das müssen die Eltern entscheiden', 'That is for the parents to decide'), effect: outcome([
@@ -251,7 +251,7 @@ function welcomeBack(c, ctx, rng, pre = '') {
   if (age <= 15) c.youth.kids.push(kid);
   else graduate(c, kid, rng);
   adjustMood(c, 0.02);
-  chronicle(c, tr(`${ctx.name} kommt aus dem Internat des ${ctx.club} zurück in die eigene Jugend.`, `${ctx.name} returns from the ${ctx.club} academy to the club's own youth section.`));
+  chronicle(c, tr(`${ctx.name} kommt aus dem Internat des ${ctx.club} zurück in die eigene Jugend.`, `${ctx.name} returns from the ${ctx.club} academy to the club's own youth section.`), 'nlz');
   return pre + tr(`${nm} ist zurück. Beim ersten Training stehen alle alten Freunde am Zaun.`, `${nm} is back. At the first training session all the old friends are at the fence.`);
 }
 function settle(c, ctx) {

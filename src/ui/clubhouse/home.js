@@ -519,6 +519,7 @@ export const homeScreens = {
     const c = this.career;
     const f = firedState(c);
     const rows = table(c);
+    const lost = c.election?.result?.won === false ? c.election.result : null; // echte Wahl verloren (election.js)
     const offers = offerClubs(c).map((club) => {
       const pos = rows.findIndex((r) => r.club.id === club.id) + 1;
       return `<button class="successor" data-action="takeOver" data-value="${club.id}" data-testid="take-over"><b>${club.name}</b><small>${tr(`Platz ${pos} · ${rows[pos - 1]?.pts ?? 0} Punkte · Startkasse ${startCash(c.level ?? 1).toLocaleString('de-DE')} €`, `Place ${pos} · ${rows[pos - 1]?.pts ?? 0} points · starting kitty €${startCash(c.level ?? 1).toLocaleString('en-GB')}`)}</small></button>`;
@@ -526,7 +527,8 @@ export const homeScreens = {
     const away = (f.away ?? []).map((o) => `<button class="successor" data-action="takeOver" data-value="${o.id}" data-testid="take-over-away"><b>${o.name}</b><small>${tr(`${leagueTitle(c, o.level)} · eine Liga tiefer · Startkasse ${startCash(o.level).toLocaleString('de-DE')} €`, `${leagueTitle(c, o.level)} · one league down · starting kitty €${startCash(o.level).toLocaleString('en-GB')}`)}</small></button>`).join('');
     return `<div class="fixture-card" data-testid="fired"><p class="label">${f.reason === 'president' ? tr('Abgewählt', 'Voted out') : tr('Entlassen', 'Sacked')}</p>
       <h3>${tr('Wie geht es weiter?', 'What next?')}</h3>
-      <p>${tr(`Diese Vereine aus der ${leagueTitle(c, c.level ?? 1)} wollen dich als ${startedAsPresident(c) ? 'Präsidenten' : 'Trainer'}. Du übernimmst Kader, Tabellenplatz und Spielplan – Kasse, Anlage und Sponsoren fangen neu an.`, `These clubs from the ${leagueTitle(c, c.level ?? 1)} want you as ${startedAsPresident(c) ? 'president' : 'manager'}. You take over their squad, league position and fixtures – kitty, grounds and sponsors start afresh.`)}</p>
+      ${lost ? `<p>${tr(`${esc(lost.name)} hat die Wahl mit ${100 - lost.pct} % gewonnen.`, `${esc(lost.name)} won the election with ${100 - lost.pct} %.`)}</p>` : ''}
+      <p>${!offers ? tr('Aus deiner Liga ruft niemand mehr an, dein Ruf ist angeschlagen. Kasse, Anlage und Sponsoren fangen beim neuen Verein neu an.', 'Nobody from your league is calling any more, your reputation has suffered. Kitty, grounds and sponsors start afresh at the new club.') : tr(`Diese Vereine aus der ${leagueTitle(c, c.level ?? 1)} wollen dich als ${startedAsPresident(c) ? 'Präsidenten' : 'Trainer'}. Du übernimmst Kader, Tabellenplatz und Spielplan – Kasse, Anlage und Sponsoren fangen neu an.`, `These clubs from the ${leagueTitle(c, c.level ?? 1)} want you as ${startedAsPresident(c) ? 'president' : 'manager'}. You take over their squad, league position and fixtures – kitty, grounds and sponsors start afresh.`)}</p>
       ${away ? `<p class="t-2">${tr('Aus der Liga darunter ruft auch einer an: Dort bekommst du einen neuen Kader und einen neuen Spielplan.', 'A club from the league below has called too: there you get a new squad and new fixtures.')}</p>` : ''}
       <div class="ui-stack">${offers}${away}</div></div>`;
   },

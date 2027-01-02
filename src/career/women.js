@@ -220,7 +220,7 @@ function archive(c) {
     ? tr(`Frauen: Meister der ${lg}!${up ? ` Aufstieg in die ${WOMEN_LEAGUES[w.level].name}.` : ''}`, `Women's team: champions of the ${lg}!${up ? ` Promoted to the ${WOMEN_LEAGUES[w.level].name}.` : ''}`)
     : tr(`Frauen: ${pos}. Platz in der ${lg}.${down ? ' Abstieg.' : ''}`, `Women's team: finished ${pos} in the ${lg}.${down ? ' Relegated.' : ''}`);
   if (pos === 1) {
-    chronicle(c, tr(`Die Frauen werden Meister der ${lg} (Kapitänin ${w.captain}).`, `The women's team wins the ${lg} (captain ${w.captain}).`));
+    chronicle(c, tr(`Die Frauen werden Meister der ${lg} (Kapitänin ${w.captain}).`, `The women's team wins the ${lg} (captain ${w.captain}).`), 'titel_klein');
     adjustMood(c, 0.04);
   }
   c.week?.chat.splice(1, 0, { from: null, text, time: 'Mo 08:22' });

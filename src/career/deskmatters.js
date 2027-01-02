@@ -10,6 +10,7 @@ import { clampN, clubLife } from './clublife.js';
 import { humanClub, playerOf } from './career.js';
 import { balanceTill } from './debt.js';
 import { deskOn } from './desk.js';
+import { chainMatters } from './deskchains.js';
 import { leagueMatters } from './deskleagues.js';
 import { moreMatters } from './deskmore.js';
 import { euros } from './deskprices.js';
@@ -397,4 +398,4 @@ export const MATTERS = {
   },
 };
 // Dazu die eigenen Anliegen je Ligastufe, die Geschichten über mehrere Wochen und der zusätzliche Vorrat; gezogen werden sie nur mit ihrem Schalter (desk.js, part).
-Object.assign(MATTERS, leagueMatters(), storyMatters(), moreMatters());
+Object.assign(MATTERS, leagueMatters(), storyMatters(), moreMatters(), chainMatters());

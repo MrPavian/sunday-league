@@ -296,7 +296,7 @@ function completeSigning(c, d) {
     talk(c, rng, [tr('Ohne Freigabe? Da gibt es Ärger mit denen.', 'Without a release? That will cause trouble with them.'), tr('Sechs Monate Sperre – und wir zahlen ihn trotzdem mit Bier.', 'Six months banned – and we still pay him in beer.')], [idx]);
   }
   if (isDerby(c, src)) press(c, tr(`Beim Derby-Rivalen ${src.name} kocht es: ${first(c, idx)} geht zum Nachbarn.`, `It is boiling at your derby rivals ${src.name}: ${first(c, idx)} is off to the neighbours.`));
-  chronicle(c, tr(`Neuzugang ${name} von ${src.name}.`, `New signing ${name} from ${src.name}.`));
+  chronicle(c, tr(`Neuzugang ${name} von ${src.name}.`, `New signing ${name} from ${src.name}.`), 'spieler_neu', { [`p${idx}`]: name });
   return true;
 }
 

@@ -13,6 +13,7 @@ import { CLUB_PERKS } from '../data/jobs.js';
 import { chronicle } from './sagas.js';
 import { hasGround, landOk, landState } from './platz.js';
 import { bought, buildParts, OWN_WORK, real } from './etat.js';
+import { buildShare } from './standing.js';
 
 export const FACILITIES = {
   duschen: { group: 'heim', name: tr('Warme Duschen', 'Hot showers'), cost: 180, weeks: 2, upkeep: 1, desc: tr('Weniger Absagen, und Neue kommen lieber.', 'Fewer drop-outs, and new players are keener to join.'), done: tr('Die erste warme Dusche seit 1987. Einer duscht 40 Minuten.', 'The first hot shower since 1987. Someone stays in for 40 minutes.') },
@@ -177,7 +178,7 @@ export function buildCost(c, id, mode = 'handwerker') {
   const parts = buildParts(c, id); // echte Preise: nur der Anteil des Vereins (etat.js)
   const full = parts?.club ?? def.cost;
   const own = parts ? Math.max(full / 2, full - OWN_WORK) : full / 2;
-  return Math.round((mode === 'einsatz' ? own : full) * permit * (coachPerk(c) === 'handwerk' ? CLUB_PERKS.handwerk.mul : 1));
+  return Math.round((mode === 'einsatz' ? own : full) * permit * (coachPerk(c) === 'handwerk' ? CLUB_PERKS.handwerk.mul : 1) * buildShare(c));
 }
 export function buildWeeks(c, id, mode = 'handwerker') {
   const def = FACILITIES[id];
@@ -295,7 +296,7 @@ export function weeklyFacilities(c) {
     if (f.building.weeks <= 0) {
       const def = FACILITIES[f.building.id];
       f.built[f.building.id] = c.season;
-      chronicle(c, tr(`${def.name} fertig${f.building.mode === 'einsatz' ? ' – in Eigenarbeit gebaut' : ''}.`, `${def.name} finished${f.building.mode === 'einsatz' ? ' – built by the members themselves' : ''}.`));
+      chronicle(c, tr(`${def.name} fertig${f.building.mode === 'einsatz' ? ' – in Eigenarbeit gebaut' : ''}.`, `${def.name} finished${f.building.mode === 'einsatz' ? ' – built by the members themselves' : ''}.`), def.weeks >= 4 ? 'bau' : 'bau_klein');
       c.week?.chat.push({ from: null, text: tr(`Fertig: ${def.name}! ${def.done}`, `Finished: ${def.name}! ${def.done}`), time: 'Fr 18:00' });
       adjustMood(c, 0.05);
       f.building = null;

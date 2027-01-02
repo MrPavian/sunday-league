@@ -1707,6 +1707,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
       Saison in der Freizeitliga, 6 bis 7 in Liga 3 und 6, 11 ab Liga 9; rund 60 % freundliche Schlagzeilen; etwa zwei von drei Versprechen gehalten. Rückhalt, Stimmung und
       Kasse ändern sich dabei nicht erkennbar (kleine Stichprobe).
     - c) **Gegenspieler**: ein Rivale im eigenen Verein, der das Amt will, und Präsidenten anderer Vereine bei Transfers.
+      Der Rivale ist gebaut 2027-01-02 als PM-06 (Punkt 90 b, `DESK.election`, an). Präsidenten anderer Vereine folgen mit PM-14.
 90. **Präsidentenmodus: Gesamtprüfung und Plan für Jahrzehnte** (XL, Nutzerauftrag 2027-01-01, voller Text in `docs/audits/AUFTRAG-PRAESIDENT.md`): erst den Bestand am
     Code aufnehmen, dann zwölf Gruppen von Ideen bewerten (Vorstand, Gelände, Geld, Transfers, Jugend, Tradition, Vereinsleben, Fans und Medien, Wettbewerbe, Krisen, Vermächtnis
     und Generationen, lebendige Fußballwelt), daraus ein Bauplan mit Reihenfolge und Testfällen. Leitgedanke: nicht einen Verein verwalten, sondern seine Geschichte schreiben;
@@ -1724,7 +1725,20 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        [09](docs/PRESIDENT_MODE/09_IMPLEMENTATION_ROADMAP.md).
        ✅ Gebaut und eingeschaltet 2027-01-02 (Nutzer-OK „Schalte es an, wenn du mit dem Du fertig bist“): PM-05 Lage (`DESK.situation`: höchstens fünf Zeilen oben im Büro,
        zwei auf der Startseite, jede führt zur passenden Stelle), die Seite „Du“ in drei Unterseiten (`DESK.pages`: Diese Woche, Langfristig, Ich; 1,5 bis 2,9 statt 9 Bildschirme)
-       und PM-10 frischer Schreibtisch (`DESK.fresh`: ein Anliegen ruht eine ganze Saison, zwanzig neue Anliegen, Erinnerung an das letzte Mal). Als Nächstes laut Plan: PM-03 und PM-02.
+       und PM-10 frischer Schreibtisch (`DESK.fresh`: ein Anliegen ruht eine ganze Saison, zwanzig neue Anliegen, Erinnerung an das letzte Mal).
+       Gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“): PM-03 schlanke Spielstände (`SLIM.on` in `src/career/slim.js`: 347 bis 557 KB werden 287 bis 486 KB, gleiche
+       Karrieren nach 30 Saisons) und PM-02 Vereinsgedächtnis (`ANNALS.on` in `src/career/annals.js`: jede Chronikzeile hat Art, Gewicht und Personen, die Chronik zeigt
+       „Wichtig“ oder „Alles“, ein Tipp auf einen Namen zeigt alles zu diesem Menschen). Einschalten wartet auf den Nutzer.
+       Dazu auf Nutzerwunsch, sofort wirksam: Die Chronik fasst Wiederholungen eines Jahres in einer Zeile zusammen („… wurde dreimal Trainer des Monats“).
+       **Reihenfolge (Nutzerauftrag 2027-01-02, „4 bis 6, dann neue Version, dann weiter mit 7 und 8“):** Schritt 4 PM-07 + PM-08, Schritt 5 PM-06, Schritt 6 PM-09 mit
+       zehn Ketten, dann Version 176, dann Schritt 7 PM-12 + PM-11 und Schritt 8 PM-15 + PM-16. Jeder Teil kommt zuerst ausgeschaltet; vor Version 176 entscheidet der Nutzer.
+       Gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“): PM-07 Präsidium mit Gesichtern (`DESK.cabinet`: Kasse als drittes Amt, jeder sagt vorher seine Meinung, Treue, Rücktritt, Hilfe)
+       und PM-08 Ruf des Präsidenten (`DESK.standing`: geht beim Vereinswechsel mit, fünf Beinamen, bestimmt die Angebote nach einer Abwahl).
+       Gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“): PM-06 echte Wahlen (`DESK.election`: alle drei Saisons, Gegner nur mit Anlass, zwei Abende Wahlkampf, fünf Lager, Versprechen
+       werden nachgeprüft).
+       Gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“): PM-09 Folgen über Jahre (`DESK.chains`, braucht `ANNALS.on`: zehn Ketten mit 59 Stationen, jede sagt, welche Entscheidung sie
+       ausgelöst hat; der entlassene Trainer steht später beim Rivalen an der Linie, das Versprechen an die Eltern misst sich am gebauten Platz). Damit sind die Schritte 4 bis 6
+       gebaut; mit Version 176 eingeschaltet (Nutzer-OK 2027-01-02).
     c. **Anders zu lesen als im Auftrag:** JavaScript statt TypeScript. Keine Spielersteuerung. Nur erfundene Vereine, Orte, Medien und Personen. Für private Probleme, Krankheit
        und Tod gelten die Grenzen aus Punkt 79. Langzeitläufe über 5, 10, 20 und 30 Saisons lassen sich hier wirklich rechnen und müssen nicht nur gedacht werden.
     d. **Verhältnis zu 89:** Die Gruppen A, K und L überschneiden sich mit 89 c (Gegenspieler). Vorschlag: 89 a und b fertig machen, dann diese Prüfung, und 89 c aus ihrem
@@ -1741,6 +1755,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Ob Taktik, Anweisungen und Vorbereitung wirken, lässt sich hier wirklich messen; vieles davon steht schon in `docs/TAKTIK-KERN-*.md` und `docs/FIS-2.0-*.md`.
     d. **Verhältnis zu 90:** gemeinsame Grundlage sind Personen, Vereine, Verlauf und Ereignisse. Vorschlag: 90 zuerst, den gemeinsamen Teil (Vermächtnis, lebendige Fußballwelt,
        Ereignisketten, Spielstände) dort einmal prüfen und hier nur darauf verweisen.
+92. **Abschlussfahrten nur noch unten, Trainingslager und Werbereisen oben** (M, Nutzerwunsch 2027-01-02). Heute fährt jede Mannschaft bis zur 1. Liga auf Kegeltour,
+    in den Harz oder nach Mallorca (`trip.js`), das Trainingslager ist eine einzige Frage vor dem ersten Spieltag (`clublife.js`), und im Winter gibt es keines.
+    a. **Abschlussfahrt:** ab höheren Ligen nicht mehr. Ab welcher Liga, klärt die Recherche.
+    b. **Trainingslager:** im Sommer ausbauen (Ort, Dauer, Schwerpunkt, Testspiele; Anschluss an die Testspiele aus Punkt 67), eventuell ein zweites im Winter.
+    c. **Werbereisen in der 1. Liga:** im Sommer eine Reise etwa nach Asien, in die USA oder nach Afrika mit Testspielen und Terminen für Sponsoren. Sie bringt Antrittsgeld,
+       Bekanntheit, Fanartikel und Partner und kostet Kraft und Vorbereitungszeit. Entscheidung für den Präsidenten, der Trainer hat dazu eine Meinung.
+    d. **Zuerst recherchieren:** wer wohin fährt, wie lange, was es einbringt und kostet, was Trainer und Spieler davon halten, wie es Vereine der 2. bis 4. Liga machen. Erst danach
+       Zahlen, mit Quelle oder als Spielwert gekennzeichnet. Nur erfundene Vereine und Gegner. Mit Schalter, zunächst aus. Die Verteilung der Ergebnisse bleibt, wie sie ist.
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
     **Erledigt 2026-12-28** (Version 174): Ergebnis und Mängelliste in `docs/MASTERTEST-02-ERGEBNIS.md`. Behoben: Spielerwelt erneuert sich,

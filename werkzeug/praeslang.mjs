@@ -18,7 +18,8 @@ if (geld.includes('grenze')) (await imp('debt')).CASH_RULE.cap = +(process.env.G
 if (geld.includes('praemie')) (await imp('board')).BOARD_BONUS.scale = true;
 if (process.env.AMT) (await imp('succession')).SUCCESSION.office = true; // Nachfolge im Präsidium (PM-01)
 const summe = (re) => Math.round(Object.entries(log.geld).filter(([k]) => re.test(k)).reduce((s, [, v]) => s + v, 0));
-for (const k of (process.env.AN ?? '').split(',').filter(Boolean)) { if (k === 'annals') (await imp('annals')).ANNALS.on = true; else if (k === 'slim') (await imp('slim')).SLIM.on = true; else D.DESK[k] = true; } // neue Teile einzeln zuschalten
+for (const k of (process.env.AN ?? '').split(',').filter(Boolean)) { if (k === 'annals') (await imp('annals')).ANNALS.on = true; else if (k === 'slim') (await imp('slim')).SLIM.on = true; else if (k === 'known') (await imp('known')).KNOWN.on = true; else if (k === 'balance') (await imp('balance')).BALANCE.on = true; else if (k === 'books') (await imp('books')).BOOKS.on = true; else if (k === 'swing') (await imp('etat')).SWING.on = true; else if (k === 'wear') (await imp('wear')).WEAR.on = true; else D.DESK[k] = true; } // neue Teile einzeln zuschalten
+const amtlich = new Map(); const saniert = [], schaden = []; const WE = await imp('wear').catch(() => null); // Sanierungen (PM-11): [Saison, Liga, Ecke, Preis, Zustand]
 const ruf = []; // je Saison [Saison, Liga, Ruf, Beinamen] (PM-08)
 const treue = {}; // Präsidium (PM-07): je Amt [Saison, Runde, Name, Treue]
 const CAB = await imp('cabinet').catch(() => null);
@@ -65,6 +66,7 @@ function week() {
       const pick = { fee: 0, oath: rng.pick(oaths), plan: PL.planOf(c) ? null : rng.pick(visions), years: 3 };
       for (const id of Object.keys(A.OFFICES)) { const k = A.candidates(c, id); pick[id] = k.length ? rng.pick(k).kind : null; }
       const r = attempt('Versammlung', () => A.holdAssembly(c, pick)); if (r) log.pct.push(r.pct);
+      for (const [id, o] of Object.entries(c.assembly?.offices ?? {})) if (o?.idx != null && !amtlich.has(o.idx)) amtlich.set(o.idx, { ...o, id, S: c.season });
     }
     if (bot === 'klug') for (const pot of ['trainer', 'kader', 'jugend', 'platz']) BU.setPot(c, pot, c.cash > 30 * unit() ? 1 : 0);
     for (const id of Object.keys(EX.EXPERTS)) EX.appointExpert(c, id);
@@ -93,6 +95,7 @@ function week() {
     attempt('Pflege', () => { PZ.care(c, 'maehen', 'helfer'); PZ.care(c, 'kreide', 'helfer'); if (PZ.platz(c).cond < 0.6) PZ.care(c, 'nachsaeen', 'profi'); });
     if (c.round === 0 && PZ.hasGround(c) && PZ.landState(c) !== 'eigen') { if (bot === 'klug' && c.cash > PZ.purchasePrice(c) * 1.5) attempt('Kauf', () => PZ.buyGround(c)); else if (PZ.termLeft(c) < 4) attempt('Pacht', () => PZ.longLease(c)); }
     const reserve = bot === 'klug' ? 1.25 : 2.5;
+    if (WE && bot !== 'schlecht') { const t = WE.topic(c); if (t) { const r = bot === 'klug' ? 1.2 : 2; if (c.cash > t.cost * r) { if (WE.renovate(c)) saniert.push([c.season, c.level, t.group, t.cost, t.bad ? 'marode' : 'abgenutzt']); } else if (c.cash > t.diy * r && WE.renovate(c, 'einsatz')) saniert.push([c.season, c.level, t.group, t.diy, 'eigen']); } }
     if (!F.facilities(c).building) { const ids = Object.keys(F.FACILITIES).filter((id) => F.canBuild(c, id) && c.cash > F.buildCost(c, id) * reserve + 6 * unit()).sort((a, b) => F.buildCost(c, a) - F.buildCost(c, b)); if (ids.length && attempt('Ausbau', () => F.build(c, ids[0], 'handwerker'))) log.built++; }
   }
   if (SM.meetLeft?.(c) > 0 && bot !== 'schlecht') { const slot = SM.freeSlots(c)[0]; if (slot) { const w = [...SM.waysFor(c, slot)].sort((a, b) => b.p - a.p)[0]; if (w) attempt('Sponsorensuche', () => SM.hunt(c, w.id, slot)); } }
@@ -126,6 +129,7 @@ for (let y = 0; y < +seasons; y++) {
   zusage.push([c.season, +(c.desk?.growth?.youth ?? 0).toFixed(3), c.clubLife?.neighbors ?? 0, +(PZ.platz(c).cond).toFixed(2), c.cash > cash0 ? 1 : 0, (c.standing?.sacked ?? []).includes(c.season) ? 0 : 1, (c.election?.lost ?? []).some((x) => x.season === c.season) ? 0 : 1, c.election?.broken?.length ?? 0]);
   // Amt: mit 70 bzw. wenn die Familie will, Nachfolger aus dem Verein (wie legacySeasonEnd)
   const era0 = c.legacy?.eras?.length ?? 0;
+  if (WE?.WEAR.on && c.facilities?.hurt === c.season) schaden.push(c.season);
   attempt('Saisonwechsel', () => C.nextSeason(c)); buch();
   jahre.push({ S: c.season - 1, L: lv, ein: Math.round(log.ein), aus: Math.round(log.aus), zuschuss: summe(/^Zuschuss vom Vorstand/), trainer: summe(/^Trainer .*|^Handgeld|^Abfindung/), praemie: summe(/^Prämie vom Vorstand|^Vorstand spendiert/), abzug: c.deductions?.[c.season - 1]?.[C.humanClub(c).id] ?? 0, schuld: c.debt?.minusWeeks ?? 0, groesste: Object.entries(log.geld).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8).map(([k, v]) => `${k.slice(0, 26)} ${Math.round(v)}`).join(', ') });
   const era1 = c.legacy?.eras?.length ?? 0;
@@ -137,6 +141,9 @@ for (let y = 0; y < +seasons; y++) {
 console.log(`### ${bot}, Seed ${seed}, Start Liga ${level}, ${seasons} Saisons, Ligagröße ${size}, ${diffId}`);
 console.table(rows); console.table(snap);
 console.log('Jahresrechnung'); for (const j of jahre) console.log('J', j.S, 'L' + j.L, 'ein', j.ein, 'aus', j.aus, '|', j.groesste);
+if (WE?.WEAR.on) console.log('Sanierungen', saniert.length, saniert.map((x) => x.join('/')).join(' '), '| Schäden', schaden.length, schaden.join(' '));
+for (const e of [...(c.pastClubs ?? []), ...(c.legacy?.eras ?? [])]) if (e.book) console.log('Bilanz', e.name, e.from, '–', e.to, '„' + e.book.name + '“', '|', e.book.lines.join(' '), '|', e.book.stays.join(' '));
+if (amtlich.size) console.log('Bekannte im Amt', amtlich.size, 'eigene Jugend', [...amtlich.values()].filter((o) => o.home).length, [...amtlich.values()].map((o) => `${o.S} ${o.name} (${o.id}, ${o.age}, ${o.apps} Spiele${o.home ? ', eigenes Kind' : ''})`).join(' · '));
 console.log('Ären', JSON.stringify(c.legacy?.eras?.map((e) => ({ n: e.name, von: e.from, bis: e.to, t: e.titles, als: e.office ?? e.role, wie: e.how }))));
 console.log('Abwahl/Entlassung', JSON.stringify(eras)); console.log('Trainer', coaches.length, JSON.stringify(coaches.slice(0, 40)));
 const ids = Object.entries(counts).sort((a, b) => b[1] - a[1]);

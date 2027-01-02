@@ -30,6 +30,34 @@ Lieferungen (zum Beispiel „Presserunden“): bauen, messen, testen, auf den Ha
 - **PM-04:** F-02 bis F-05 sind behoben, zu jedem Fund gibt es einen Test, der auf dem alten Stand scheitert (`tests/praesidentenfehler.test.js`). Die drei Geldteile (F-01, F-06, F-07) sind an, Messung unten. Die Grenze für Zuschüsse gilt erst ab der Regionalliga (`CASH_RULE.capFrom`): Nur dort ist sie gemessen, und in der Freizeitliga wären sechs Heimspiele 144 € im Jahr, weniger als eine einzige Strafe.
 - **PM-01** (`src/career/succession.js`, Schalter `SUCCESSION.office`, an): Nach dem Abtritt kommt erst die Frage „Präsidium oder Mannschaft?“, dann höchstens vier Namen (Kind, Vize, Jugendleitung, Ehemaliger, Kapitän) oder eine neue Person. Trainer, Bau, Zukunftsplan, Versprechen und Geschichten laufen weiter und stehen in der Übergabemappe. Rückhalt und Laune des Trainers gehen halb zur Mitte zurück, dazu kommt, was die Person mitbringt (Spielwerte). Einmal im Jahr schaut der alte Präsident vorbei. Lauf über 60 Saisons mit drei Präsidenten ohne Fehler, Spielstand danach 646 KB; Trainerkarrieren bitgleich (`tests/amtsfolge.test.js`).
 
+- **PM-03** (`src/career/slim.js`, Schalter `SLIM.on`, an): Beim Saisonwechsel und beim Laden fällt weg, was niemand mehr liest. Rückblicke, die älter als fünf Saisons sind, behalten Schlagzeile und Texte (die Abschlusstabelle steht an der Fotowand im Museum). Je Gegner bleiben die letzten fünf Spiele, der höchste Sieg und die höchste Niederlage. Von Saisons bei früheren Vereinen bleiben Liga, Platz, Auf- und Abstieg. Im Sommer fallen die Einzelnoten der alten Saison weg. Das behebt nebenbei einen kleinen Fehler: In kleinen Ligen zählten alte Noten mit ihren alten Spieltagen zum ersten „Spieler des Monats“ der neuen Saison.
+- **PM-02** (`src/career/annals.js`, Schalter `ANNALS.on`, an): Jede Chronikzeile trägt Art, Gewicht und Personen mit fester Kennung. Dazu kommen Zeilen, die bisher fehlten: Meister, Auf- und Abstieg, Legenden, Karriereende ab 50 Spielen, gehaltene und gebrochene Versprechen. Gewicht 1 verblasst nach fünf Saisons, Gewicht 2 nach 25, Gewicht 3 nie. `recall` findet Menschen über alle Vereine der Karriere. Beim Vereinswechsel bleiben Meilensteine und alles, was Menschen erlebt haben. Die Chronik zeigt „Wichtig“ oder „Alles“, das Neueste zuerst. Wer öfter vorkommt, ist antippbar.
+  - **Anders als im Entwurf ([04](04_SYSTEM_ARCHITECTURE.md)):** Die alte Liste wird erweitert statt überführt. Alte Zeilen bleiben, wie sie sind, und verfallen nie; die Prüfung beim Laden (SAV-03) ist dafür nicht nötig. Der Satz wird weiter beim Ereignis geschrieben, nicht aus Werten gebaut, also in der Sprache, die gerade eingestellt ist.
+
+**Messung zu PM-03 und PM-02** (vier Karrieren über 30 Saisons: Testspieler „klug“ ab Liga 6 und 1, „mittel“ ab Liga 9, „schlecht“ ab Liga 1; echte Ligagrößen, keine Fehler; Dateigröße, 1 KB = 1024 Byte):
+
+| Karriere | vorher | dieselbe Karriere, abgespeckt | neue Karriere, beide Schalter an |
+|---|---:|---:|---:|
+| klug, Liga 6 | 535 KB | 452 KB | 426 KB |
+| mittel, Liga 9 | 557 KB | 486 KB | 495 KB |
+| schlecht, Liga 1 | 347 KB | 287 KB | 271 KB |
+| klug, Liga 1 | 550 KB | 451 KB | 460 KB |
+
+- Das Ziel (unter 500 KB) ist erreicht, beim größten Stand knapp. Das Museum zeigt nach dem Abspecken dasselbe wie vorher.
+- Das Gedächtnis hat nach 30 Saisons 187 bis 364 Zeilen (20 bis 37 KB), davon 2,6 bis 5,3 wichtige je Saison. 44 bis 77 Menschen kommen vor, einige über 20 Saisons.
+- Ausgeschaltet ist jeder Spielstand bitgleich zum Stand davor (drei Karrieren über 30 Saisons).
+
+**Jahresüberblick ohne Wiederholungen** (Nutzerwunsch 2027-01-02, `digest` in `annals.js`, sofort wirksam, kein Schalter): Was sich in einer Saison wiederholt, steht in der Chronik in einer Zeile, etwa „… wurde dreimal Trainer des Monats“ oder „Fertig gebaut: Fanshop, Parkplatz, Biergarten“. Das gilt auch für die Chroniken früherer Vereine. Nur die Anzeige ändert sich, gespeichert bleibt jede Zeile; alte Spielstände werden darum gleich mit kürzer.
+
+| Karriere (30 Saisons) | Zeilen vorher | Zeilen jetzt |
+|---|---:|---:|
+| klug, Liga 6 | 707 | 425 |
+| mittel, Liga 9 | 817 | 444 |
+| schlecht, Liga 1 | 462 | 342 |
+| klug, Liga 1 | 446 | 327 |
+
+Der größte Brocken waren die Angstgegner. Ab fünf Namen stehen dort nur noch drei „und … weitere“ (Spielwert).
+
 **Messung der drei Geldteile** (112 Karrieren: je Fassung 16, Start in Liga 9 bis 12, acht Saisons, Testspieler „klug“ und „mittel“; ± = Messunsicherheit des Unterschieds zu „aus“):
 
 | Fassung | Saisons mit leerer Kasse | Zuschuss vom Vorstand je Saison | Abwahlen je Karriere | Am Ende im Minus |
@@ -94,6 +122,68 @@ PM-06 erledigt **ROADMAP 89 c** (Rivale im eigenen Verein).
 - Ab der zweiten Saison kennt man die meisten Anliegen schon. Mehr Neues bringen nur weitere Texte oder PM-06 und PM-07.
 - Vier Läufe über 15 Saisons: Das häufigste Anliegen kam höchstens 15-mal (einmal je Saison), vorher 62- bis 98-mal. Verschiedene Anliegen je Karriere: 61 bis 75 statt 36 bis 67.
 
+**Stand 2027-01-02, Schritt 4** (Nutzerauftrag „4 bis 6, dann neue Version, dann weiter mit 7 und 8“): PM-07 und PM-08 sind gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“).
+
+- **PM-07** (`src/career/cabinet.js`, Schalter `DESK.cabinet`): Die Kasse kommt als drittes Amt dazu (Anliegen ein Zehntel billiger oder zwei neue Leute im Förderverein je Saison). Jeder im Präsidium hat Gesicht, Alter, einen Wunsch (Jugend, Geld, Erfolg, Zusammenhalt, Tradition) und eine Art (still, direkt, schnell beleidigt, diplomatisch). Unter jeder Antwort am Schreibtisch steht vorher, wer dafür oder dagegen ist und warum. Folgen bringt Treue, Überstimmen kostet sie. Unter 25 legt jemand das Amt nieder, ab 75 nimmt er im Monat ein Anliegen ab: auf Knopfdruck oder von selbst, wenn es liegen bleibt, ohne freien Abend, aber nach eigenem Kopf. Geschichten bleiben beim Präsidenten. Wer sich bewährt hat, tritt nach seiner Amtszeit wieder an.
+  - **Anders als im Entwurf ([04](04_SYSTEM_ARCHITECTURE.md)):** Die Haltung wird nicht aus dem Bereich abgeleitet, sondern gemessen. `scripts/haltungen.mjs` probiert jede Antwort an 14 Vereinen aus und schreibt nach `src/career/deskviews.js`, was sie im Schnitt bewirkt (Geld, Jugend, Mannschaft, Umfeld, Tradition). Darum stimmt die Meinung auch dort, wo das Bauchgefühl täuscht. Ein Test rechnet die Tabelle nach; wer ein Anliegen ändert, lässt das Skript neu laufen.
+- **PM-08** (`src/career/standing.js`, Schalter `DESK.standing`): eine Zahl von 0 bis 100 und höchstens drei Beinamen, beides geht mit, wenn man den Verein wechselt. Den Ruf bewegen gehaltene und gebrochene Zusagen, Saisonziel, Auf- und Abstieg, volle oder leere Kasse, Entlassungen, große Bauten und Abwahlen. Je höher er steht, desto weniger hebt ihn noch etwas und desto tiefer fällt er. Nach einer Abwahl rufen drei, zwei, ein oder kein Verein der eigenen Liga an und immer einer aus der Liga darunter.
+  - **Anders als im Entwurf:** „Gescheitert“ heißt, wer in fünf Saisons zweimal abgewählt wird, nicht für immer. Beim zweiten Mal in derselben Saison ruft auch aus der eigenen Liga noch jemand an, sonst fiele man in einem Jahr zwei Ligen.
+- **Nebenbei behoben (sofort wirksam):** Wer genau nach dem letzten Spieltag entlassen wurde, sah auch ein Angebot aus der Liga darunter, das sich nicht annehmen ließ. Es steht jetzt nicht mehr da; die Angebote der eigenen Liga gelten wie bisher.
+
+**Messung** (Testspieler, echte Ligagrößen, keine Fehler):
+
+| Präsidium, 10 Saisons ab Liga 3 | überstimmt es immer | folgt ihm immer |
+|---|---:|---:|
+| Treue, kleinster und größter Wert | 19 – 62 | 48 – 100 |
+| Rücktritte und verlorene Ämter | 20 Leute für 3 Ämter | 9 Leute für 3 Ämter |
+
+| Ruf | Testspieler „klug“ (Liga 6, 7 Saisons) | „mittel“ (Liga 8, 8 Saisons) | „schlecht“ (Liga 7, 12 Saisons) | „schlecht“ (Liga 9, 10 Saisons) |
+|---|---:|---:|---:|---:|
+| Ruf je Saison | 55 – 78 | 54 – 73 | 22 – 55 | 11 – 41 |
+| Liga im Schnitt, Ruf aus → an | – | – | 5,2 → 2,4 | 8,3 → 4,0 |
+| Abwahlen, Ruf aus → an | 0 | 1 | 21 → 9 | 20 → 13 |
+
+- Ziel erreicht: Der schlechte Testspieler landet tiefer und bleibt dort länger, und es ruft immer mindestens ein Verein an.
+- Bei jedem der 116 Anliegen und Stationen stimmt die Haltung mit der gemessenen Wirkung überein (`tests/praesidium.test.js`).
+- Ausgeschaltet ist jeder Spielstand bitgleich zum Stand davor (drei Karrieren über 30 Saisons).
+- Alle Zahlen sind Spielwerte. Ob sich die Leute wie Menschen anfühlen, zeigt erst das Spielen.
+
+**Stand 2027-01-02, Schritt 5:** PM-06 ist gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“) (`src/career/election.js`, Schalter `DESK.election`, braucht `DESK.cabinet` und `DESK.standing`).
+
+- **Wer antritt:** nur jemand mit einem Anlass aus der laufenden Amtszeit. Sieben Anlässe: verlorene Wahl vom letzten Mal, Rücktritt oder Abwahl aus dem Präsidium, gebrochenes Versprechen, ein Publikumsliebling, der gehen musste, ein gekündigter Sponsor, zwei entlassene Trainer, zu wenig Rückhalt. Ohne Anlass reicht ein Handzeichen.
+- **Ablauf:** Ansage ab der Winterpause im Jahr davor, zwei Abende Wahlkampf (Aussprache, Fürsprache aus dem Präsidium, ein Wahlversprechen), Wahl in der Mitgliederversammlung. Fünf Lager: Eltern, Alte Herren, Mannschaft, Fans, Geldgeber; wie sie stehen, sieht man vorher. Nach oben hin zählen Fans und Geldgeber mehr.
+- **Danach:** Wer gewinnt, kann die Hand reichen; dann steht der Gegner für das nächste freie Amt bereit. Ein Wahlversprechen wird am Saisonende nachgeprüft: gehalten hilft es bei der nächsten Wahl, gebrochen ist es der nächste Anlass. Wer verliert, ist abgewählt, und der Ruf bestimmt die Angebote.
+- **Kein doppelter Druck:** Von der Ansage bis zur Wahl gibt es keinen Misstrauensantrag.
+- **Anders als im Entwurf:** Das „Jahr als normales Mitglied“ nach einer Niederlage gibt es noch nicht. Dieselbe Person tritt höchstens zweimal an.
+
+| 30 Saisons, Testspieler | Wahlen | mit Gegner | verloren | Ergebnis gegen Gegner |
+|---|---:|---:|---:|---|
+| „klug“, Start in Liga 6 | 9 | 7 | 1 | 35 – 79 % |
+| „klug“, Start in Liga 4 | 9 | 5 | 0 | 59 – 78 % |
+| „mittel“, Start in Liga 6 | 8 | 5 | 1 | 45 – 62 % |
+
+- Ziel erreicht: kein Gegner ohne Anlass, der gute Testspieler verliert in 30 Saisons höchstens eine Wahl. Die verlorene kam bei einem Rückhalt von 21.
+- **Nicht wie geplant:** Der schlechte Testspieler verliert kaum Wahlen, weil ihn vorher der Misstrauensantrag trifft (acht Abwahlen in zwölf Saisons). Er fällt also trotzdem, nur früher.
+- Zwei Abende Wahlkampf bringen 3 bis 14 Prozentpunkte.
+- Ausgeschaltet ist jeder Spielstand bitgleich (drei Karrieren über 30 Saisons). Alle Zahlen sind Spielwerte; es sind drei Karrieren, keine Statistik.
+
+**Stand 2027-01-02, Schritt 6:** PM-09 ist gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“) (`src/career/due.js` und `src/career/deskchains.js`, Schalter `DESK.chains`, braucht das Vereinsgedächtnis `ANNALS.on`).
+
+- **Umfang:** zehn Ketten mit 59 Stationen, Deutsch und Englisch. Jede Liga hat mindestens fünf davon, jede Kette endet auf jedem Weg in höchstens fünfzehn Saisons und hinterlässt eine Zeile in der Chronik.
+- **Ursache sichtbar:** Jede Station sagt, woher sie kommt („Weißt du noch? … Vor zwei Saisons hast du dich dafür entschieden: …“). Nach einer Übergabe im Präsidium steht dort der Name von damals. Der Schreibtisch nennt, worauf noch jemand zurückkommt.
+- **Mit echten Folgen:** Der zu früh Entlassene trainiert wirklich einen Ligarivalen, steht am Spieltag drüben und bewirbt sich Jahre später wieder. Das Versprechen an die Eltern misst sich am gebauten Platz. Ein gebrochenes Wort und eine kalt abgewiesene Unterschriftenliste sind Anlässe bei der nächsten Wahl (damit acht statt sieben Anlässe).
+- **Abstände:** höchstens eine Station oder Geschichte je Woche, höchstens fünf Ketten zugleich, danach sechs Saisons Ruhe. Ein Vereinswechsel beendet die Ketten des Vereins; nur der entlassene Trainer bleibt dir.
+
+| 30 Saisons, Testspieler | Stationen | Ketten begonnen | verschiedene | Abstand zwischen zwei Stationen | Wahlen verloren |
+|---|---:|---:|---:|---|---:|
+| „klug“, Start in Liga 6 | 56 | 15 | 8 | im Schnitt 1,7, höchstens 3 Saisons | 1 von 9 |
+| „klug“, Start in Liga 11 | 55 | 19 | 7 | im Schnitt 1,7, höchstens 3 Saisons | 0 von 8 |
+| „mittel“, Start in Liga 6 | 62 | 22 | 8 | im Schnitt 1,8, höchstens 3 Saisons | 1 von 7 |
+
+- In der Messung gefunden und behoben: Nach einem Vereinswechsel konnte dieselbe Kette schon im nächsten Jahr mit demselben Text beginnen. Die Ruhezeit zählt jetzt ab dem ersten Tag.
+- **Nicht gemessen:** Der zu früh Entlassene und die Unterschriftenliste kamen in den Läufen nicht vor, weil die Testspieler niemanden entlassen und keinen Preis erhöhen. Beide Ketten sind über Tests abgedeckt.
+- Ausgeschaltet ist jeder Spielstand bitgleich (drei Karrieren über 30 Saisons). Alle Zahlen sind Spielwerte; es sind drei Karrieren, keine Statistik.
+
 ## P2 – Tiefe
 
 | Paket | Ausgangslage | Ziel | Braucht | Aufwand | Risiko | Fertig, wenn |
@@ -147,13 +237,15 @@ flowchart LR
 | 1 | PM-04 + PM-01 | der größte Bruch, kleinster Aufwand |
 | 2 | PM-05 + PM-10 | sofort spürbar, ohne neue Daten |
 | 3 | PM-03 + PM-02 | Grundlage für alles Erinnern |
-| 4 | PM-07 + PM-08 | Menschen und Ruf |
+| 4 | PM-07 + PM-08 | Menschen und Ruf (gebaut, aus) |
 | 5 | PM-06 | die Wahl, der Höhepunkt des Kerns |
 | 6 | PM-09 mit zehn Ketten | Entscheidungen kommen zurück |
 | 7 | PM-12 + PM-11 | Geld bekommt eine Aufgabe |
 | 8 | PM-15 + PM-16 | das Vermächtnis |
 | 9 | PM-13 + PM-14 | die Welt lebt |
 | 10 | PM-17 bis PM-20 | Glanz |
+
+Nutzerauftrag 2027-01-02: Schritt 4 bis 6, dann Version 176, dann Schritt 7 und 8.
 
 Schritt 1 bis 6 machen den Modus zu dem, was der Auftrag beschreibt. Danach kann man jederzeit aufhören, ohne dass etwas halb wirkt.
 

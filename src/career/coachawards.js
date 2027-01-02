@@ -30,7 +30,7 @@ function announce(c, award) {
   if (award.human) {
     adjustMood(c, 0.04);
     if (c.hired) c.hired.happy = Math.min(100, (c.hired.happy ?? 50) + 5);
-    chronicle(c, award.kind === 'season' ? tr(`${award.name} wird Trainer der Saison im Kreisblatt.`, `${award.name} is named Manager of the Season by the District Gazette.`) : tr(`${award.name} ist Trainer des Monats.`, `${award.name} is Manager of the Month.`));
+    chronicle(c, award.kind === 'season' ? tr(`${award.name} wird Trainer der Saison im Kreisblatt.`, `${award.name} is named Manager of the Season by the District Gazette.`) : tr(`${award.name} ist Trainer des Monats.`, `${award.name} is Manager of the Month.`), award.kind === 'season' ? 'trainer_saison' : 'trainer_monat', c.hired ? { [`h${c.hired.id}`]: c.hired.name } : undefined);
   }
   return text;
 }

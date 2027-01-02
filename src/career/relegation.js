@@ -218,6 +218,7 @@ export function recordRelegationLeg(career, prepared) {
       : r.won
         ? tr(`Klassenerhalt in der Relegation gegen ${r.opponent.name} (${r.agg[0]}:${r.agg[1]}${r.pens ? `, i. E. ${r.pens.ours}:${r.pens.theirs}` : ''}). Durchatmen.`, `Survived the play-off against ${r.opponent.name} (${r.agg[0]}-${r.agg[1]}${r.pens ? `, ${r.pens.ours}-${r.pens.theirs} on pens` : ''}). Deep breath.`)
         : tr(`Abstieg nach der Relegation gegen ${r.opponent.name} (${r.agg[0]}:${r.agg[1]}${r.pens ? `, i. E. ${r.pens.ours}:${r.pens.theirs}` : ''}).`, `Relegated after the play-off against ${r.opponent.name} (${r.agg[0]}-${r.agg[1]}${r.pens ? `, ${r.pens.ours}-${r.pens.theirs} on pens` : ''}).`),
+    'relegation',
   );
   return r;
 }

@@ -168,7 +168,7 @@ function finishTrip(c) {
   const part = c.tripPeople ? c.tripPeople.people / Math.max(1, c.tripPeople.players) : 1;
   adjustMood(c, Math.max(-0.1, Math.min(0.15, t.score * 0.03)) * part);
   const best = [...t.log].sort((x, y) => y.text.length - x.text.length)[0];
-  chronicle(c, `${tr('Saisonabschlussfahrt', 'End-of-season trip')}: ${d.name} – ${t.verdict}. ${best ? best.text.split('.')[0] + '.' : ''}`);
+  chronicle(c, `${tr('Saisonabschlussfahrt', 'End-of-season trip')}: ${d.name} – ${t.verdict}. ${best ? best.text.split('.')[0] + '.' : ''}`, 'fahrt');
 }
 
 // Saisonwechsel ohne Klicken: Die Gruppe entscheidet (immer die letzte Option).

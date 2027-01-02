@@ -182,7 +182,7 @@ export function farewell(c, p) {
   adjustMood(c, -FAREWELL.mood);
   f.mourn = { season: c.season, round: c.round + FAREWELL.mournWeeks, club: humanClub(c).id };
   estate(c, ctx);
-  chronicle(c, tr(`Der Verein trauert um ${p.name} (${whatOf(p)}, ${p.age} Jahre).`, `The club mourns ${p.name} (${whatOf(p)}, aged ${p.age}).`));
+  chronicle(c, tr(`Der Verein trauert um ${p.name} (${whatOf(p)}, ${p.age} Jahre).`, `The club mourns ${p.name} (${whatOf(p)}, aged ${p.age}).`), 'tod', p.idx != null ? { [`p${p.idx}`]: p.name } : undefined);
   return c.week.event;
 }
 

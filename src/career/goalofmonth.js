@@ -69,7 +69,7 @@ export function finishRound(career) {
   if (g) {
     const who = `${g.name} (${g.clubs[g.team]})`;
     career.week?.chat.splice(1, 0, { from: null, text: tr(`Kreisblatt: Tor des Monats von ${who}. ${goalText(g)}`, `District Gazette: Goal of the Month by ${who}. ${goalText(g)}`), time: 'Mo 08:15' });
-    if (g.own) chronicle(career, tr(`${g.name} schießt das Tor des Monats im Kreisblatt.`, `${g.name} scores the District Gazette's Goal of the Month.`));
+    if (g.own) chronicle(career, tr(`${g.name} schießt das Tor des Monats im Kreisblatt.`, `${g.name} scores the District Gazette's Goal of the Month.`), 'tor_monat');
   }
   if (career.round % MONTH === 0) delete career.goalMonth;
 }

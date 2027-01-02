@@ -268,7 +268,7 @@ export function longLease(c) {
   book(c, tr('Gebühr Langzeitpacht Sportplatz', 'Fee for long-term lease, sports ground'), -LANGPACHT_FEE);
   p.vertrag = { typ: 'langpacht', von: c.season, bis: c.season + LANGPACHT_SEASONS - 1, mul: p.angebot?.mul ?? v.mul };
   p.angebot = null;
-  chronicle(c, tr(`Langzeitpacht für den Sportplatz: ${LANGPACHT_SEASONS} Jahre Planungssicherheit.`, `Long-term lease for the ground: ${LANGPACHT_SEASONS} years of security.`));
+  chronicle(c, tr(`Langzeitpacht für den Sportplatz: ${LANGPACHT_SEASONS} Jahre Planungssicherheit.`, `Long-term lease for the ground: ${LANGPACHT_SEASONS} years of security.`), 'pacht');
   return tr('Langzeitpacht unterschrieben.', 'Long-term lease signed.');
 }
 // Kauf des Grundstücks: keine Pacht mehr (dafür Grundsteuer), baut ohne Genehmigungsgebühr, die Gemeinde kann nicht kündigen.
@@ -281,7 +281,7 @@ export function buyGround(c) {
   p.vertrag = { typ: 'eigen', von: c.season, bis: 9999, mul: 1 };
   p.angebot = null;
   adjustMood(c, 0.06);
-  chronicle(c, real(tr('Der Verein kauft das Grundstück: Der Platz gehört jetzt uns.', 'The club buys the land: the pitch is ours now.'), tr('Erbbaurecht über 99 Jahre: Der Platz ist so gut wie unser.', 'A 99-year building right: the pitch is as good as ours.')));
+  chronicle(c, real(tr('Der Verein kauft das Grundstück: Der Platz gehört jetzt uns.', 'The club buys the land: the pitch is ours now.'), tr('Erbbaurecht über 99 Jahre: Der Platz ist so gut wie unser.', 'A 99-year building right: the pitch is as good as ours.')), 'grundstueck');
   return real(tr('Gekauft! Der Platz gehört dem Verein.', 'Bought! The pitch belongs to the club.'), tr('Unterschrieben! Der Platz gehört dem Verein für 99 Jahre.', 'Signed! The pitch is the club\'s for 99 years.'));
 }
 

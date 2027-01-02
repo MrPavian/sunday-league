@@ -6,6 +6,41 @@ What has changed in Sunday League – newest delivery first, in plain player lan
 The most recent weeks are covered in detail, the early days of the game (25 September to 6 October) briefly.
 In the game, the same highlights are under **Settings → What's new**.
 
+## 2027-01-02-1 – A president with a desk, true-to-life movement and voices in the stadium
+
+### New
+- **The president's desk** (career/desk.js, deskmatters.js, docs/PRESIDENT_MODE): matters every week, two evenings to deal with them, stories that run over several weeks and separate matters for each level of the pyramid; the situation at a glance at the top, and the "You" page split into three.
+- **The president's diary:** rounds with the town, the police and the fans, an annual general meeting with posts to fill, a plan for the future, a team of advisers, press rounds and a private talk with the manager (career/councils.js, assembly.js, futureplan.js, experts.js, pressroom.js).
+- **Sponsorship as bargaining** (career/sponsortalk.js): wishes, a conversation and follow-up questions instead of pushing a button; sponsors sit in the stand as guests.
+- **Succession in the president's office** (career/succession.js): you hand over the post and the club carries on with a new character.
+- **Life stories** (career/life.js, afterwards.js, farewell.js): people at the club fall ill, retire, come back or die; those who were saved and those who have died leave their mark on the club.
+- **A committee with faces** (career/cabinet.js): the vice-president, the treasurer and the head of youth have an opinion on every matter; they stand by you or they leave.
+- **Your reputation** (career/standing.js) goes with you when you change clubs and decides who wants you after you have been voted out.
+- **Elections every three seasons** (career/election.js): opponents only stand for a reason, two evenings of campaigning, five camps, and promises are checked.
+- **Consequences over years** (career/due.js, deskchains.js): ten stories with 59 stages that come back seasons later and tell you where they come from.
+- **Club memory** (career/annals.js): the chronicle shows "Important" or "Everything", and tapping a name shows everything about that person. After 30 seasons a save takes up 60 to 110 KB less (career/slim.js).
+- **Movement** (render/player/motion.js `MOTION`): running styles, run-ups and shooting styles for each player, sliding tackles, toe pokes, falls, saves, acceleration and braking, celebrations, gestures, handshakes after the final whistle.
+- **People around the pitch** (render/rim.js): stewards, police, ball kids, paramedics with a stretcher, photographers and camera crews, depending on the level.
+- **Voices** (audio/voices.js, audio/speaker.js): shouts and the stadium announcer in English and German, AI-generated.
+- **Media:** an interview after the match, a round at the presenters' table in higher leagues, the Monday newspaper in the clubhouse (career/mondaypaper.js).
+- **Tactics:** counter-pressing, the long ball to a target man and positional play on the full-size pitch (sim/newstyles.js), up to three rehearsed playing ideas (career/playidea.js), individual jobs (sim/tasks.js), the false nine, special orders for small pitches, summer friendlies (career/friendlies.js).
+- **18 different grounds for your opponents** (render/venues/looks.js), artificial turf, and a choice of surroundings for your own ground.
+- **Tablets:** a layout of their own in landscape; the distance of the camera can be set in the settings.
+
+### Changed
+- **Leagues at their real size** with promotion, relegation and play-offs (career/relegation.js, realleagues.js); the clubs from the leagues take part in the cup.
+- **Real prices** for building work with grants and higher income (career/facilities.js), and at the desk as well.
+- **Set pieces** (sim/lineup.js): both teams line up before play restarts; after a goal everyone jogs back.
+- **Graphics:** stronger colours on grass, goal nets, shadows from the floodlight masts, clearer rain, duller cinder, lines you can see in the snow, blurred scenery in replays, our own pixel icons in the menus.
+- **Lighter on your device:** at most every second frame during a match on fast screens (render/pace.js), fewer draw calls (render/merge.js).
+- **Club chronicle:** repeated events of a year are now on one line.
+
+### Fixed
+- The match **froze** after two changes of captain; the **career got stuck** when a sought-after talent was promoted to the first team. Damaged saves are repaired when they are loaded.
+- As president, **"Continue"** was missing on phones after the final whistle.
+- Substituted players walked through the wall in the backyard, players slid along at throw-ins and police officers walked on the spot; after going out behind the goal the ball now visibly flies into the catch fence.
+- **Saves** are protected against being written only halfway; the technical audit is in docs/audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md.
+
 ## 2026-12-28-1 – Start as president, new jobs and a player world that grows older
 
 ### New

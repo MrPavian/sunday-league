@@ -3,6 +3,7 @@
 // und das Jugendtalent, das Profi wird – und irgendwann zurückkommt.
 import { createRng } from '../core/rng.js';
 import { num, tr } from '../core/i18n.js';
+import { ANNALS } from './annals.js';
 import { real } from './etat.js';
 import { lastName } from '../data/origins.js';
 import { PITCHES } from '../sim/pitch.js';
@@ -34,13 +35,16 @@ export function initSagas(c) {
   return c.saga;
 }
 
-export function chronicle(c, text) {
-  initSagas(c).chronicle.push({ season: c.season, text });
+// k = Art, p = Personen { Kennung: Name } (annals.js). Solange das Vereinsgedächtnis aus ist, bleibt es beim Text.
+export function chronicle(c, text, k, p) {
+  initSagas(c).chronicle.push({ season: c.season, text, ...(ANNALS.on && k && { k, ...(p && { p }) }) });
 }
+// Was nur das Vereinsgedächtnis festhält.
+export const annal = (c, text, k, p) => ANNALS.on && chronicle(c, text, k, p);
 
 // Was nur einmal in die Vereinsgeschichte gehört, auch wenn es jedes Jahr wieder vorkommt.
-export function chronicleOnce(c, text) {
-  if (!initSagas(c).chronicle.some((e) => e.text === text)) chronicle(c, text);
+export function chronicleOnce(c, text, k, p) {
+  if (!initSagas(c).chronicle.some((e) => e.text === text)) chronicle(c, text, k, p);
 }
 
 const lastAiClub = (c) => {
@@ -65,7 +69,7 @@ export const SAGA_EVENTS = {
           c.saga.platz = { campaign: true, signatures: 0, target: SIGNATURE_TARGET, season: c.season };
           adjustEnergy(c, -10);
           adjustMood(c, 0.05);
-          chronicle(c, tr('Bürgerinitiative „Unser Platz bleibt!" gegründet.', 'Residents’ campaign "Our Pitch Stays!" founded.'));
+          chronicle(c, tr('Bürgerinitiative „Unser Platz bleibt!" gegründet.', 'Residents’ campaign "Our Pitch Stays!" founded.'), 'platz_kampf');
           return tr(`Listen liegen beim Bäcker und im Vereinsheim. Ziel: ${SIGNATURE_TARGET} Unterschriften bis Saisonende. Jedes Heimspiel bringt Leute.`, `Sign-up sheets go out at the bakery and the clubhouse. Target: ${SIGNATURE_TARGET} signatures by season's end. Every home game brings people in.`);
         },
       },
@@ -78,7 +82,7 @@ export const SAGA_EVENTS = {
           }
           book(c, tr('Pacht für den Platz übernommen', 'Took on the lease for the pitch'), -300);
           c.saga.platzDone = true;
-          chronicle(c, tr('Pacht für den Platz übernommen – der Verkauf ist vom Tisch.', 'Took on the pitch lease – the sale is off the table.'));
+          chronicle(c, tr('Pacht für den Platz übernommen – der Verkauf ist vom Tisch.', 'Took on the pitch lease – the sale is off the table.'), 'pacht');
           return tr('Der Verein pachtet den Platz langfristig. Der Investor sucht sich was anderes.', 'The club leases the pitch long-term. The investor looks elsewhere.');
         },
       },
@@ -151,7 +155,7 @@ export const SAGA_EVENTS = {
           book(c, tr('Trikots fürs Frauenteam', 'Kit for the women’s team'), -real(60, 250));
           c.saga.frauen = { founded: c.season, captain, strength: 0.35, seasons: [] };
           adjustMood(c, 0.08);
-          chronicle(c, tr(`Gründung der ersten Frauenmannschaft, Kapitänin ${captain}.`, `The first women's team is founded, captained by ${captain}.`));
+          chronicle(c, tr(`Gründung der ersten Frauenmannschaft, Kapitänin ${captain}.`, `The first women's team is founded, captained by ${captain}.`), 'gruendung');
           return tr(`Gegründet! Kapitänin ist ${captain}. Nächste Saison geht es in der Frauen-Kreisliga los.`, `Founded! ${captain} is captain. It's off to the women's district league next season.`);
         },
       },
@@ -221,7 +225,7 @@ export const SAGA_EVENTS = {
           rec.delta = { pace: 0.08, stamina: 0.1, technique: 0.15, passing: 0.15, shooting: 0.12, tackling: 0.1 };
           pro.back = true;
           adjustMood(c, 0.15);
-          chronicle(c, tr(`${pro.name} kehrt nach der Profikarriere zurück zum Verein.`, `${pro.name} returns to the club after his professional career.`));
+          chronicle(c, tr(`${pro.name} kehrt nach der Profikarriere zurück zum Verein.`, `${pro.name} returns to the club after his professional career.`), 'rueckkehr', { [`p${pro.idx}`]: pro.name });
           return tr(`${pro.name} ist zurück – mit Profi-Erfahrung und einer Geschichte für jede Kabinenrunde.`, `${pro.name} is back – with pro experience and a story for every changing-room session.`);
         },
       },
@@ -233,7 +237,7 @@ function jubilee(c, ctx) {
   const s = initSagas(c);
   s.jubilees = [...(s.jubilees ?? []), c.season];
   s.festschrift = { age: ctx.age, season: c.season };
-  chronicle(c, tr(`${ctx.age} Jahre Verein gefeiert, Festschrift erschienen.`, `${ctx.age} years of the club celebrated, commemorative booklet published.`));
+  chronicle(c, tr(`${ctx.age} Jahre Verein gefeiert, Festschrift erschienen.`, `${ctx.age} years of the club celebrated, commemorative booklet published.`), 'jubilaeum');
 }
 
 function goPro(c, ctx, rng, money) {
@@ -248,7 +252,7 @@ function goPro(c, ctx, rng, money) {
   if (!s.pros.some((x) => x.idx === ctx.s && !x.back)) s.pros.push({ idx: ctx.s, name: p.name, club: ctx.club, season: c.season, returnSeason: c.season + 3 + rng.int(0, 2), back: false, news: false });
   s.scoutTarget = null;
   adjustMood(c, 0.1);
-  chronicle(c, tr(`${p.name} aus der eigenen Jugend unterschreibt beim ${ctx.club}.`, `${p.name}, from the club's own youth ranks, signs for ${ctx.club}.`));
+  chronicle(c, tr(`${p.name} aus der eigenen Jugend unterschreibt beim ${ctx.club}.`, `${p.name}, from the club's own youth ranks, signs for ${ctx.club}.`), 'profi', { [`p${ctx.s}`]: p.name });
   return tr(`${p.name} unterschreibt beim ${ctx.club}! ${num(money)} € Ausbildungsentschädigung für die Kasse.`, `${p.name} signs for ${ctx.club}! €${num(money)} development fee for the kitty.`);
 }
 
@@ -283,14 +287,14 @@ export function sagaSeasonEnd(c, { level }) {
     s.platzDone = true;
     if (saved) {
       adjustMood(c, 0.15);
-      chronicle(c, pl.campaign ? tr(`Platz gerettet – ${pl.signatures} Unterschriften!`, `Pitch saved – ${pl.signatures} signatures!`) : tr('Der Platzverkauf ist geplatzt – Glück gehabt.', 'The pitch sale fell through – lucky escape.'));
+      chronicle(c, pl.campaign ? tr(`Platz gerettet – ${pl.signatures} Unterschriften!`, `Pitch saved – ${pl.signatures} signatures!`) : tr('Der Platzverkauf ist geplatzt – Glück gehabt.', 'The pitch sale fell through – lucky escape.'), 'platz_ende');
       notes.push(pl.campaign ? tr(`Der Stadtrat hat entschieden: Der Platz bleibt! ${pl.signatures} Unterschriften haben gewirkt.`, `The council has decided: the pitch stays! ${pl.signatures} signatures did the trick.`) : tr('Der Investor ist abgesprungen. Der Platz bleibt – diesmal.', 'The investor pulled out. The pitch stays – this time.'));
     } else {
       const lost = human.venue;
       const next = FALLBACK[lost] ?? 'park';
       s.homeLost[level] = next;
       adjustMood(c, -0.15);
-      chronicle(c, tr(`Abschied von „${PITCHES[lost].name}". Neue Heimat: ${PITCHES[next].name}.`, `Farewell to "${PITCHES[lost].name}". New home: ${PITCHES[next].name}.`));
+      chronicle(c, tr(`Abschied von „${PITCHES[lost].name}". Neue Heimat: ${PITCHES[next].name}.`, `Farewell to "${PITCHES[lost].name}". New home: ${PITCHES[next].name}.`), 'platz_ende');
       notes.push(tr(`Der Platz ist verkauft. Die Bagger kommen im Herbst. Neue Heimat: ${PITCHES[next].name}.`, `The pitch is sold. The diggers move in come autumn. New home: ${PITCHES[next].name}.`));
     }
   }
@@ -301,7 +305,7 @@ export function sagaSeasonEnd(c, { level }) {
     fr.seasons.push({ season: c.season, pos });
     fr.strength = Math.min(0.9, fr.strength + 0.05);
     notes.push(tr(`Frauen: ${pos}. Platz in der Frauen-Kreisliga.${pos === 1 ? ' MEISTER!' : ''}`, `Women's team: ${pos}${pos === 1 ? 'st' : pos === 2 ? 'nd' : pos === 3 ? 'rd' : 'th'} in the women's district league.${pos === 1 ? ' CHAMPIONS!' : ''}`));
-    if (pos === 1) chronicle(c, tr(`Die Frauen werden Meister der Kreisliga (Kapitänin ${fr.captain}).`, `The women's team wins the district league title (captain ${fr.captain}).`));
+    if (pos === 1) chronicle(c, tr(`Die Frauen werden Meister der Kreisliga (Kapitänin ${fr.captain}).`, `The women's team wins the district league title (captain ${fr.captain}).`), 'titel_klein');
   }
 
   for (const p of s.pros) {
@@ -339,7 +343,7 @@ export function applyFusion(c, clubs, pickSquad, freshRecord) {
   const replacement = { ...old, id: `neu${c.season}`, name: fresh.name, short: fresh.short, kit: fresh.kit, squad: pickSquad(old.tiers) };
   for (const idx of replacement.squad) c.players[idx] = freshRecord();
   s.fused = true;
-  chronicle(c, tr(`Fusion mit ${old.name}. Neu dabei: ${joined.map((i) => playerOf(c, i).name).join(', ') || 'niemand'}.`, `Merger with ${old.name}. New arrivals: ${joined.map((i) => playerOf(c, i).name).join(', ') || 'none'}.`));
+  chronicle(c, tr(`Fusion mit ${old.name}. Neu dabei: ${joined.map((i) => playerOf(c, i).name).join(', ') || 'niemand'}.`, `Merger with ${old.name}. New arrivals: ${joined.map((i) => playerOf(c, i).name).join(', ') || 'none'}.`), 'fusion');
   const notes = [tr(`Fusion vollzogen: Von ${old.name} kommen ${joined.map((i) => playerOf(c, i).name).join(', ') || 'leider niemand'}. Neu in der Liga: ${fresh.name}.`, `Merger completed: from ${old.name} come ${joined.map((i) => playerOf(c, i).name).join(', ') || 'sadly nobody'}. New in the league: ${fresh.name}.`)];
   return { clubs: clubs.map((x) => (x.id === old.id ? replacement : x)), notes };
 }

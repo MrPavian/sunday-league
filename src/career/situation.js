@@ -3,7 +3,8 @@
 //   '!' droht, mit Frist oder Folge   '•' zu entscheiden   '~' läuft oder bahnt sich an   '↺' wirkt noch nach
 // Jede Zeile: { sign, text, tab, part } – tab und part sind das Sprungziel (Clubhouse.js, partFocus).
 import { num, tr } from '../core/i18n.js';
-import { ASSEMBLY, assembly, assemblyDue, OATHS } from './assembly.js';
+import { ASSEMBLY, assembly, assemblyDue, OATHS, OFFICES } from './assembly.js';
+import { CABINET, cabinet } from './cabinet.js';
 import { humanClub, seasonOver, table } from './career.js';
 import { forecast } from './clubbudget.js';
 import { coachTalk, lastYear } from './coachtalk.js';
@@ -11,6 +12,7 @@ import { dueCouncils, guardOf, searchOf } from './councils.js';
 import { CASH_RULE, deductionOf } from './debt.js';
 import { desk, deskOn, eveningsLeft, openItems, openTales } from './desk.js';
 import { MATTERS } from './deskmatters.js';
+import { aftermath, campaignLeft, electionDue, forecast as poll, rivalOf } from './election.js';
 import { expiring } from './contracts.js';
 import { facilities, FACILITIES } from './facilities.js';
 import { planOf, planYear, VISIONS } from './futureplan.js';
@@ -36,14 +38,22 @@ function threats(c) {
     const b = board(c);
     const v = Math.round(b.trust);
     const again = b.votes.some((s) => (c.season ?? 1) - s < TRUST.voteMemory);
-    if (v < TRUST.warn) {
+    if (v < TRUST.warn && !rivalOf(c)) { // vor einer Wahl gibt es keinen Antrag
       const when = v < TRUST.ultimatum ? tr('Nach dem nächsten Spiel', 'After the next game') : tr(`Unter ${TRUST.ultimatum}`, `Below ${TRUST.ultimatum}`);
       add(again ? tr(`Rückhalt ${v} von 100. ${when} kommt der zweite Antrag gegen dich, und der kostet dich das Amt.`, `Backing ${v} out of 100. ${when} the second motion against you follows, and that one costs you the office.`)
         : tr(`Rückhalt ${v} von 100. ${when} stellen die Mitglieder einen Antrag gegen dich.`, `Backing ${v} out of 100. ${when} the members table a motion against you.`), 'me', 'trust');
     }
   }
+  const r = rivalOf(c);
+  if (r) {
+    const pct = Math.round(poll(c));
+    const n = campaignLeft(c);
+    const when = electionDue(c) ? tr('in der Versammlung', 'at the annual meeting') : tr('im Sommer', 'in the summer');
+    add(tr(`${r.name} tritt ${when} gegen dich an. Stand heute etwa ${pct} % für dich${n ? `, noch ${count(n, 'ein Abend', 'Abende')} Wahlkampf` : ''}.`, `${r.name} is running against you ${when}. About ${pct} % for you as it stands${n ? `, ${count(n, 'one evening', 'evenings')} of campaigning left` : ''}.`), 'me', 'election');
+  }
   const h = c.hired;
   if (h && h.happy <= COACH_LOW) add(tr(`Trainer ${h.name} ist kurz davor, hinzuwerfen.`, `Manager ${h.name} is close to walking out.`), 'me', 'coach');
+  for (const { id, o } of cabinet(c)) if (o.loyal < CABINET.warn) add(tr(`${o.name} (${OFFICES[id].name}) ist kurz davor, das Amt niederzulegen.`, `${o.name} (${OFFICES[id].name}) is close to resigning.`), 'me', 'cabinet');
   const weeks = c.debt?.minusWeeks ?? 0;
   if (c.cash < 0 && weeks) {
     const left = CASH_RULE.weeks - (weeks % CASH_RULE.weeks);
@@ -81,6 +91,8 @@ function decisions(c) {
     const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} ${tr('und', 'and')} ${parts.at(-1)}` : parts[0];
     if (list) add(tr(`Diese Woche: ${list}, dafür ${count(free, 'ein freier Abend', 'freie Abende')}.`, `This week: ${list}, with ${count(free, 'one free evening', 'free evenings')}.`), 'me', n ? 'desk' : rounds ? 'councils' : 'press');
   }
+  const a = aftermath(c);
+  if (a) add(tr(`Die Wahl ist gewonnen. Was wird aus ${a.rival.name}?`, `The election is won. What about ${a.rival.name}?`), 'me', 'election');
   if (assemblyDue(c)) {
     const left = ASSEMBLY.until - c.round;
     add(tr(`Mitgliederversammlung ${left ? `bis Spieltag ${ASSEMBLY.until}` : 'noch diese Woche'}. Wer sie ausfallen lässt, verliert Rückhalt.`, `Annual meeting ${left ? `by matchday ${ASSEMBLY.until}` : 'due this week'}. Skipping it costs you backing.`), 'me', 'assembly');
@@ -126,7 +138,7 @@ function echoes(c) {
   }
   for (const [id, week] of Object.entries(d.seen)) {
     const until = Math.floor(week / 100);
-    if (until <= c.season || !MATTERS[id] || MATTERS[id].part === 'stories') continue; // Geschichten ruhen nur, da wirkt nichts nach
+    if (until <= c.season || !MATTERS[id] || MATTERS[id].tale) continue; // Geschichten ruhen nur, da wirkt nichts nach
     out.push({ text: tr(`„${MATTERS[id].title}“ hast du bis Saison ${until} geregelt.`, `"${MATTERS[id].title}" is settled until season ${until}.`), tab: 'me', part: 'desk' });
   }
   return first.length ? first : out;

@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:15,000
+TALENTE ENTDECKEN. Entdecke Spieler aus der Region und finde verborgene Stärken.
+
+2
+00:00:15,000 --> 00:00:30,000
+JUGEND FÖRDERN. Betreue E- bis A-Jugend mit Trainern und Trainingsschwerpunkten.
+
+3
+00:00:30,000 --> 00:00:45,000
+SPIELER ENTWICKELN. Früh- und Spätentwickler, Schulstress und Spielpraxis prägen die Entwicklung.
+
+4
+00:00:45,000 --> 00:00:60,000
+ÜBERZEUGEN STATT KAUFEN. Finde die Motive eines Kandidaten und gewinne ihn mit den richtigen Argumenten.

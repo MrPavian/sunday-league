@@ -13,10 +13,12 @@
 //   past = das letzte Mal (Wahl -1: liegen geblieben, Ausgang 1 gut, -1 schlecht, 0 weder noch)
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
-import { officeOf } from './assembly.js';
+import { ASSEMBLY, officeOf } from './assembly.js';
+import { cabinetOn, helper, react } from './cabinet.js';
 import { consequences, snapshot } from './consequences.js';
 import { board, weight } from './pressure.js';
 import { MATTERS, price, rest } from './deskmatters.js';
+import { isChain, linked, nextChain } from './due.js';
 import { book } from './finances.js';
 import { isPresident } from './personal.js';
 import { hasGround, platz } from './platz.js';
@@ -36,10 +38,14 @@ export const DESK = {
   leagues: true, // eigene Anliegen je Ligastufe (deskleagues.js, 89 a)
   stories: true, // Geschichten über mehrere Wochen (deskstories.js, 89 a)
   press: true, // Presserunden (pressroom.js, 89 b)
+  chains: true, // Folgen über Jahre (due.js und deskchains.js, PM-09, ROADMAP 90 b), braucht das Vereinsgedächtnis (annals.js)
+  election: true, // echte Wahlen alle drei Jahre (election.js, PM-06, ROADMAP 90 b), braucht cabinet und standing
   fresh: true, // frischer Schreibtisch (PM-10, ROADMAP 90 b): ein Anliegen ruht eine ganze Saison, der Vorrat verteilt sich über die
   //   Spieltage (leere Wochen gehören dazu), und wer wiederkommt, erinnert an das letzte Mal
   situation: true, // die Lage: höchstens fünf Zeilen oben im Büro und zwei auf der Startseite (situation.js, PM-05, ROADMAP 90 b)
   pages: true, // die Seite „Du“ in drei Unterseiten: Diese Woche, Langfristig, Ich (clubhouse/desk.js mePages, PM-05, ROADMAP 90 b)
+  cabinet: true, // Präsidium mit Gesichtern (cabinet.js, PM-07, ROADMAP 90 b): Kasse als drittes Amt, Haltungen zu den Anliegen, Treue
+  standing: true, // Ruf des Präsidenten (standing.js, PM-08, ROADMAP 90 b): geht beim Vereinswechsel mit, bestimmt die Angebote nach einer Abwahl
   evenings: 2,
   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
   pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder (yearly: einmal je Saison)
@@ -57,7 +63,7 @@ export function desk(c) {
 }
 // Neuer Verein: Was in dieser Saison schon auf dem Tisch lag, kommt dort nicht gleich wieder. Gekauftes bleibt beim alten Verein (clubchange.js).
 export function carryDesk(c, seen) {
-  if (DESK.fresh && seen) desk(c).seen = Object.fromEntries(Object.entries(seen).map(([id, week]) => [id, Math.min(week, nowOf(c))]));
+  if (DESK.fresh && seen) desk(c).seen = Object.fromEntries(Object.entries(seen).map(([id, week]) => [id, isChain(id) ? week : Math.min(week, nowOf(c))]));
 }
 // Faktor auf die Entwicklung der Spieler (youth: Jugend, team: Erste); Haushalt, Ämter und die Entscheidungen am Schreibtisch.
 export const growthOf = (c, key) => (DESK.on && isPresident(c) ? 1 + (c.desk?.growth?.[key] ?? 0) : 1);
@@ -66,7 +72,7 @@ export const eveningsLeft = (c) => Math.max(0, DESK.evenings + (officeOf(c, 'viz
 export const spendEvening = (c) => desk(c).spent++;
 
 const fits = (c, m) => (c.level ?? 1) >= (m.from ?? 1) && (c.level ?? 1) <= (m.to ?? 12);
-const isTale = (id) => MATTERS[id]?.part === 'stories';
+const isTale = (id) => !!MATTERS[id]?.tale; // Geschichte über Wochen oder Kette über Jahre
 const say = (c, text) => c.week?.chat?.push({ from: null, text, time: 'Mo 09:30' });
 
 // Geschichten: Was fällig ist, kommt zuerst, höchstens eins je Woche. Sonst beginnt ab und zu eine neue.
@@ -80,7 +86,7 @@ function nextTale(c, rng) {
   }
   if (d.due.length >= DESK.tales || !rng.chance(DESK.tale / Math.max(6, c.fixtures?.length ?? 10))) return null;
   const pool = Object.entries(MATTERS)
-    .filter(([id, m]) => isTale(id) && !m.step && fits(c, m) && !(nowOf(c) - (d.seen[id] ?? -999) < DESK.pause) && !d.due.some((s) => MATTERS[s.id].tale === m.tale))
+    .filter(([id, m]) => m.part === 'stories' && !m.step && fits(c, m) && !(nowOf(c) - (d.seen[id] ?? -999) < DESK.pause) && !d.due.some((s) => MATTERS[s.id].tale === m.tale))
     .map(([id, m]) => ({ id, ctx: m.needs(c, rng) }))
     .filter((e) => e.ctx);
   if (!pool.length) return null;
@@ -103,17 +109,18 @@ const AGAIN = {
 // Zweite Fassung: was über das letzte Mal noch bekannt ist, als Vorspann zum Text. Nach einem Wechsel im Amt war es der Vorgänger.
 export function again(c, it) {
   if (!it.past) return '';
-  const [season, choice, good] = it.past;
-  const m = MATTERS[it.id];
+  const [season, choice, good, from] = it.past; // from: die Station davor (due.js)
+  const m = MATTERS[from ?? it.id];
   const h = hash(season, c.season ?? 1, it.id.length, it.id.charCodeAt(0));
   const gap = c.season - season;
-  const when = gap <= 1 ? tr('Letzte Saison', 'Last season') : tr(`Vor ${gap} Saisons`, `${gap} seasons ago`);
+  const when = !gap ? tr('In dieser Saison', 'This season') : gap <= 1 ? tr('Letzte Saison', 'Last season') : tr(`Vor ${gap} Saisons`, `${gap} seasons ago`);
   const before = (c.legacy?.eras ?? []).at(-1);
   const who = before?.office === 'president' && season <= before.to ? before.name : null;
   const label = m.options[choice]?.label;
   const then = !label ? tr(`${when} blieb es liegen.`, `${when} it was left undone.`)
     : who ? tr(`${when} hat sich ${who} dafür entschieden: „${label}“.`, `${when} ${who} chose: "${label}".`)
       : tr(`${when} hast du dich dafür entschieden: „${label}“.`, `${when} you chose: "${label}".`);
+  if (from) return tr(`Weißt du noch? „${m.title}“: `, `Remember? "${m.title}": `) + then;
   const end = good > 0 ? tr('Das ging gut.', 'It went well.') : good < 0 && label ? tr('Das ging schief.', 'It went wrong.') : '';
   return [[...AGAIN.alle, AGAIN[m.area], AGAIN[m.area]][h % 5], then, end].filter(Boolean).join(' ');
 }
@@ -124,20 +131,27 @@ function roll(c) {
   d.last = [];
   const rng = deskRng(c, 11);
   const lucky = officeOf(c, 'vize')?.kind === 'kennt';
-  for (const it of d.items) {
+  for (const [i, it] of d.items.entries()) {
     if (it.choice !== null || !MATTERS[it.id]) continue;
+    const done = helper(c, i, it); // wer dir vertraut, springt ein (cabinet.js)
+    if (done) {
+      d.last.push(done);
+      say(c, done);
+      continue;
+    }
     // Wer jeden kennt, regelt manches nebenbei (Vizeamt, assembly.js).
     const aside = lucky && !isTale(it.id) && rng.chance(0.6);
     const text = aside
       ? tr(`${officeOf(c, 'vize').name} hat sich nebenbei gekümmert: „${MATTERS[it.id].title}“ ist erledigt.`, `${officeOf(c, 'vize').name} took care of it on the side: "${MATTERS[it.id].title}" is settled.`)
       : `${tr('Liegen geblieben', 'Left undone')}: ${MATTERS[it.id].ignore(c, it.ctx, rng)}`;
     if (!aside) remember(c, it, -1);
+    linked(c, it, -1);
     d.last.push(text);
     say(c, text);
   }
   const now = nowOf(c);
   const pause = DESK.fresh ? 100 : DESK.pause; // nowOf: 100 = eine Saison
-  const tale = deskOn(c, 'stories') ? nextTale(c, rng) : null;
+  const tale = nextChain(c, rng, (text) => say(c, text)) ?? (deskOn(c, 'stories') ? nextTale(c, rng) : null);
   const x = rng.next();
   let n = x < DESK.count[0] ? 1 : x < DESK.count[1] ? 2 : 3;
   const mine = Object.entries(MATTERS).filter(([, m]) => fits(c, m) && (!m.part || (m.part === 'leagues' && deskOn(c, 'leagues')) || (m.part === 'fresh' && DESK.fresh)));
@@ -151,7 +165,7 @@ function roll(c) {
     const later = mine.filter((e) => since(e) < pause && since(e) + left > pause).length; // wird in dieser Saison noch frei
     n = Math.min(n, Math.floor((pool.length + later) / left + rng.next()));
   }
-  const put = (e) => d.items.push({ id: e.id, ctx: e.ctx, choice: null, text: null, ...(DESK.fresh && d.past?.[e.id] && { past: d.past[e.id] }) });
+  const put = (e) => d.items.push({ id: e.id, ctx: e.ctx, choice: null, text: null, ...(e.past ? { past: e.past } : DESK.fresh && d.past?.[e.id] && { past: d.past[e.id] }) });
   d.items = [];
   if (tale) put(tale);
   while (d.items.length < n && pool.length) {
@@ -169,11 +183,13 @@ function roll(c) {
 // Laufende Geschichten, von denen noch etwas kommt.
 export const openTales = (c) => (deskOn(c, 'stories') ? (desk(c).due ?? []).map((s) => MATTERS[s.id]?.tale).filter(Boolean) : []);
 export const openItems = (c) => (deskOn(c, 'matters') ? desk(c).items.filter((it) => it.choice === null) : []);
-export const optionsOf = (c, it) => MATTERS[it.id].options.map((o, i) => ({ i, label: o.label, cost: o.cost ? price(c, o.cost) : 0, lasts: o.lasts ?? 0, off: (o.if && !o.if(c)) || (o.cost ? c.cash < price(c, o.cost) : false) }));
+// Eine gewiefte Kasse handelt herunter (Amt, assembly.js).
+const costOf = (c, o) => (o.cost ? Math.round(price(c, o.cost) * (cabinetOn(c) && officeOf(c, 'kasse')?.kind === 'sparsam' ? ASSEMBLY.discount : 1)) : 0);
+export const optionsOf = (c, it) => MATTERS[it.id].options.map((o, i) => ({ i, label: o.label, cost: costOf(c, o), lasts: o.lasts ?? 0, off: (o.if && !o.if(c, it.ctx)) || (o.cost ? c.cash < costOf(c, o) : false) }));
 
 // Ein Anliegen erledigen: kostet einen Abend und vielleicht Geld. Liefert den Ergebnistext oder null.
-// free: Jemand aus dem Beraterteam übernimmt (experts.js), der Abend bleibt frei.
-export function settle(c, i, choice, { free = false } = {}) {
+// free: Jemand aus dem Beraterteam übernimmt (experts.js), der Abend bleibt frei. by: das Amt, das es von sich aus erledigt (cabinet.js).
+export function settle(c, i, choice, { free = false, by = null } = {}) {
   const it = desk(c).items[i];
   const o = it && MATTERS[it.id].options[choice];
   if (!o || it.choice !== null || (!free && !eveningsLeft(c)) || optionsOf(c, it)[choice].off) return null;
@@ -181,16 +197,19 @@ export function settle(c, i, choice, { free = false } = {}) {
   const was = marks(c);
   if (!free) spendEvening(c);
   it.choice = choice;
-  if (o.cost) book(c, MATTERS[it.id].title, -price(c, o.cost));
+  if (o.cost) book(c, MATTERS[it.id].title, -costOf(c, o));
   if (o.lasts) rest(c, it.id, o.lasts);
   const paid = { ...before, cash: c.cash };
   it.text = o.run(c, it.ctx, deskRng(c, 100 + i * 7 + choice));
   it.effects = [...consequences(c, before), ...effects(c, was)];
-  remember(c, it, Math.sign([...consequences(c, paid), ...effects(c, was)].reduce((s, e) => s + (e.good === true ? 1 : e.good === false ? -1 : 0), 0))); // der Preis selbst zählt nicht
+  const good = Math.sign([...consequences(c, paid), ...effects(c, was)].reduce((s, e) => s + (e.good === true ? 1 : e.good === false ? -1 : 0), 0)); // der Preis selbst zählt nicht
+  remember(c, it, good);
+  linked(c, it, good);
+  if (cabinetOn(c)) react(c, it, by);
   return it.text;
 }
 // Folgen, die nur den Präsidenten angehen: Rückhalt, Laune des Trainers, Zustand des Platzes, Entwicklung von Jugend und Mannschaft.
-export const marks = (c) => ({ trust: weight(c) ? board(c).trust : null, joy: c.hired?.happy ?? null, youth: desk(c).growth.youth, team: desk(c).growth.team, pitch: hasGround(c) ? platz(c).cond : null, due: c.desk.due?.length ?? 0 });
+export const marks = (c) => ({ trust: weight(c) ? board(c).trust : null, joy: c.hired?.happy ?? null, youth: desk(c).growth.youth, team: desk(c).growth.team, pitch: hasGround(c) ? platz(c).cond : null, due: c.desk.due?.length ?? 0, years: c.due?.length ?? 0 });
 export function effects(c, was) {
   const now = marks(c);
   const out = [];
@@ -204,6 +223,7 @@ export function effects(c, was) {
   mark('youth', 1e-6, tr('Jugend lernt schneller', 'Youth learns faster'), tr('Jugend lernt langsamer', 'Youth learns slower'));
   mark('team', 1e-6, tr('Mannschaft lernt schneller', 'Team learns faster'), tr('Mannschaft lernt langsamer', 'Team learns slower'));
   if (now.due > was.due) out.push({ text: tr('Fortsetzung folgt', 'To be continued'), good: null });
+  if (now.years > was.years) out.push({ text: tr('Das merkt sich jemand', 'Someone will remember this'), good: null });
   return out;
 }
 

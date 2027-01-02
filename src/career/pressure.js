@@ -15,8 +15,10 @@ import { clubById, humanClub, seasonOver, table } from './career.js';
 import { farAbove } from './board.js';
 import { chronicle } from './sagas.js';
 import { isPresident } from './personal.js';
+import { campaigning } from './election.js';
 import { forceOutHired } from './president.js';
 import { ensureLeagues } from './pyramid.js';
+import { outvoted } from './standing.js';
 
 export const PRESSURE = [0, 0, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 0.9, 1, 1.1]; // Gewicht je Stufe 1–12 (Spielwerte, 2./1. Liga fortgesetzt)
 export const TRUST = {
@@ -71,18 +73,18 @@ export function lastPoints(c) {
 }
 
 // Angebote anderer Vereine: eher aus der unteren Tabellenhälfte (die suchen einen neuen Trainer), fest je Saison und Spieltag.
-export function makeOffers(c, exclude) {
+export function makeOffers(c, exclude, most = TRUST.offers) {
   const rows = table(c).filter((r) => !r.club.human && r.club.id !== exclude);
   const lower = rows.slice(Math.floor(rows.length / 3));
   const pool = (lower.length ? lower : rows).map((r) => r.club.id);
   const order = pool.map((id) => ({ id, h: hash(c.seed ?? 0, c.season ?? 1, c.round ?? 0, [...id].reduce((s, ch) => s + ch.charCodeAt(0), 0)) })).sort((x, y) => x.h - y.h);
-  return order.slice(0, TRUST.offers).map((x) => x.id);
+  return order.slice(0, most).map((x) => x.id);
 }
 
 // Nach jeder Entlassung ruft auch ein Verein aus der Liga darunter an (clubchange.js moveTo, Spielwert: einer), bis 2026-12-28 nur im Sommer.
 export function lowerOffers(c) {
   const level = c.level ?? 1;
-  if (level <= 1) return [];
+  if (level <= 1 || seasonOver(c)) return []; // nach dem letzten Spieltag steht der Spielplan der anderen Liga nicht mehr (moveTo)
   const pool = ensureLeagues(c)[level - 1] ?? [];
   return pool
     .map((d) => ({ id: d.id, name: d.name, level: level - 1, h: hash(c.seed ?? 0, c.season ?? 1, 7, [...d.id].reduce((s, ch) => s + ch.charCodeAt(0), 0)) }))
@@ -91,17 +93,19 @@ export function lowerOffers(c) {
     .map(({ h, ...o }) => o);
 }
 
-function fire(c, reason) {
+// said, note: eigener Text und Eintrag in der Chronik statt des üblichen (election.js).
+function fire(c, reason, said = null, note = null) {
   const b = board(c);
   const club = humanClub(c);
+  const calls = (reason === 'president' ? outvoted(c) : null) ?? TRUST.offers; // der Ruf entscheidet, wer anruft (standing.js)
   b.ultimatum = null;
-  b.fired = { season: c.season, round: c.round, reason, from: club.id, offers: makeOffers(c, club.id), away: lowerOffers(c) };
+  b.fired = { season: c.season, round: c.round, reason, from: club.id, offers: makeOffers(c, club.id, calls), away: lowerOffers(c) };
   const n = b.fired.offers.length + b.fired.away.length;
   const text = reason === 'president'
     ? tr(`Außerordentliche Mitgliederversammlung: Du bist als Präsident abgewählt. ${n} Vereine haben schon angerufen.`, `Extraordinary general meeting: you have been voted out as president. ${n} clubs have already called.`)
     : tr(`${BOARD()}: „Wir trennen uns. Danke für alles.“ Du bist entlassen. ${n} Vereine haben schon angerufen.`, `${BOARD()}: "We are parting ways. Thanks for everything." You have been sacked. ${n} clubs have already called.`);
-  post(c, text);
-  chronicle(c, reason === 'president' ? tr('Der Präsident wird von den Mitgliedern abgewählt.', 'The president is voted out by the members.') : tr('Der Trainer wird entlassen.', 'The manager is sacked.'));
+  post(c, said ? `${said} ${tr(`${n} Vereine haben schon angerufen.`, `${n} clubs have already called.`)}` : text);
+  chronicle(c, note ?? (reason === 'president' ? tr('Der Präsident wird von den Mitgliedern abgewählt.', 'The president is voted out by the members.') : tr('Der Trainer wird entlassen.', 'The manager is sacked.')), 'abwahl');
   (c.pendingNews ??= []).push(tr(`Kreisblatt: ${club.name} trennt sich von ${reason === 'president' ? 'seinem Präsidenten' : 'seinem Trainer'}.`, `District Gazette: ${club.name} part ways with their ${reason === 'president' ? 'president' : 'manager'}.`));
 }
 
@@ -115,15 +119,17 @@ function vote(c) {
     b.trust = TRUST.after;
     b.warned = false;
     post(c, tr(`Misstrauensantrag der Mitglieder – knapp verloren. Du bleibst Präsident, aber ${h ? `${h.name} muss als Trainer gehen` : 'ein neuer Trainer muss her'}. Such dir einen neuen.`, `Members' motion of no confidence – narrowly lost. You stay president, but ${h ? `${h.name} has to go as manager` : 'a new manager is needed'}. Find a new one.`));
-    chronicle(c, tr('Misstrauensantrag der Mitglieder: Der Trainer muss gehen, der Präsident bleibt.', 'Members’ motion of no confidence: the manager goes, the president stays.'));
+    chronicle(c, tr('Misstrauensantrag der Mitglieder: Der Trainer muss gehen, der Präsident bleibt.', 'Members’ motion of no confidence: the manager goes, the president stays.'), 'misstrauen');
     return;
   }
   fire(c, 'president');
 }
 
+export const voteOut = (c, said, note) => fire(c, 'president', said, note); // in der Wahl unterlegen (election.js)
+
 function crisis(c) {
   const b = board(c);
-  if (isPresident(c)) return vote(c);
+  if (isPresident(c)) return campaigning(c) ? undefined : vote(c); // vor einer Wahl entscheidet die Wahl
   const left = (c.fixtures?.length ?? 0) - (c.round ?? 0);
   if (left < TRUST.games) return; // zu spät in der Saison – entschieden wird im Sommer (nextSeason)
   b.ultimatum = { left: TRUST.games, pts: 0, need: TRUST.need };
@@ -185,7 +191,7 @@ export function nextSeason(c, summary) {
   b.ultimatum = null;
   b.losses = 0;
   if (w && b.trust < TRUST.ultimatum) {
-    if (isPresident(c)) vote(c);
+    if (isPresident(c)) crisis(c);
     else if (b.trust < TRUST.summerFire) fire(c, 'coach');
     else {
       b.ultimatum = { left: TRUST.games, pts: 0, need: TRUST.need };

@@ -9,12 +9,14 @@
 // der Saison. moveTo: Die neue Liga bekommt frische Kader und einen neuen Spielplan (bisherige Spieltage: catchUp), der alte Verein
 // spielt als CPU-Verein in seiner Liga weiter.
 import { tr } from '../core/i18n.js';
+import { ANNALS, brief } from './annals.js';
 import { createRng } from '../core/rng.js';
 import { clubById, humanClub, migrateCareer, proMap, roundRobin, seasonOver, squadPicker, SQUAD_SHAPES, startWeek, table, takenIndices } from './career.js';
 import { EXTRA_CLUBS, LEAGUES, maxLevel } from './clubs.js';
 import { leagueTitle, localized } from './verband.js';
 import { ensureContracts } from './contracts.js';
 import { carryDesk } from './desk.js';
+import { ownDue } from './due.js';
 import { isPresident, startedAsPresident } from './personal.js';
 import { homeUnit } from './finances.js';
 import { facilities } from './facilities.js';
@@ -26,7 +28,7 @@ import { clubChanged } from './privat.js';
 import { quickScore, strength } from './pokal.js';
 
 // Vereinsgebunden: wird beim Wechsel gelöscht und von migrateCareer frisch angelegt.
-export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'offersSeason', 'sponsorNote', 'meets', 'missedEvenings', 'desk', 'councils', 'presse', 'plan', 'experts', 'budget', 'budgetPace', 'assembly', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'later', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
+export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'offersSeason', 'sponsorNote', 'meets', 'missedEvenings', 'desk', 'due', 'councils', 'presse', 'plan', 'experts', 'budget', 'budgetPace', 'assembly', 'election', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'later', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
 const CLUB_FLAGS = ['derbyRival', 'unrest', 'poached', 'chatFeud', 'summerfest', 'anniversary', 'talentScout', 'pressWeeks', 'fans', 'waiveUp', 'derbyFair'];
 
 // Grundausstattung, die ein Verein dieser Liga schon hat (Spielwert): unten nichts, oben Stadion und Flutlicht.
@@ -64,10 +66,12 @@ export function takeOver(c, clubId) {
 // Was am Verein hängt, fängt neu an (Entlassung und Sommerwechsel).
 function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1) {
   const b0 = board(c);
-  (c.pastClubs ??= []).push({ id: old.id, name: old.name, short: old.short, from: c.coach?.clubSince ?? 1, to: reason === 'summer' ? c.season - 1 : c.season, history: c.history ?? [], chronicle: c.saga?.chronicle ?? [], reason });
+  (c.pastClubs ??= []).push({ id: old.id, name: old.name, short: old.short, from: c.coach?.clubSince ?? 1, to: reason === 'summer' ? c.season - 1 : c.season, history: c.history ?? [], chronicle: ANNALS.on ? brief(c.saga?.chronicle ?? []) : c.saga?.chronicle ?? [], reason });
   c.history = [];
   const { seen } = c.desk ?? {};
+  const mine = ownDue(c);
   for (const k of CLUB_KEYS) delete c[k];
+  if (mine.length) c.due = mine;
   carryDesk(c, seen);
   for (const k of CLUB_FLAGS) delete c.flags?.[k];
   if (c.cpuCoaches) delete c.cpuCoaches[neu.id];
@@ -88,7 +92,7 @@ function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1
   clubChanged(c, oldLevel, reason); // neuer Vertrag, Umzug oder Pendeln (privat.js)
   chronicle(c, isPresident(c)
     ? tr(`Neuer Verein: ${neu.name} holt den Präsidenten von ${old.name}.`, `New club: ${neu.name} bring in the president of ${old.name}.`)
-    : tr(`Neuer Verein: ${neu.name} übernimmt den Trainer von ${old.name}.`, `New club: ${neu.name} take over the manager from ${old.name}.`));
+    : tr(`Neuer Verein: ${neu.name} übernimmt den Trainer von ${old.name}.`, `New club: ${neu.name} take over the manager from ${old.name}.`), 'verein_neu');
   if (!seasonOver(c)) {
     c.week = null;
     ensureContracts(c); // Profiverein: die Spieler haben schon Verträge (keine Meldung „erster Vertrag“)

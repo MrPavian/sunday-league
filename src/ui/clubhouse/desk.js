@@ -2,10 +2,15 @@
 // (coachtalk.js), Mitgliederversammlung (assembly.js), Gäste auf der Tribüne (stand.js); Runden in councils.js, Plan und Beraterteam in
 // experts.js. Methoden des Vereinsheims (this = Clubhouse).
 import { tr } from '../../core/i18n.js';
-import { assembly, assemblyDue, candidates, holdAssembly, mood, OATHS, oathsFor, OFFICES, officeOf } from '../../career/assembly.js';
+import { assembly, assemblyDue, candidates, holdAssembly, mood, OATHS, oathsFor, officeIds, OFFICES, officeOf } from '../../career/assembly.js';
+import { cabinet, cabinetOn, friendFor, helper, lookOf, loyalWord, MANNERS, remarks, WANTS } from '../../career/cabinet.js';
+import { aftermath, campaign, campaigning, campaignLeft, campaignStep, CAMPS, camps, election, electionDue, electionOn, rivalOf, forecast as poll, settleRival } from '../../career/election.js';
+import { firedState } from '../../career/pressure.js';
+import { standing, standingOn, standingWord, TRAITS } from '../../career/standing.js';
 import { canPlan, forecast, LEVELS, POTS, potsOf, setPot, weekCost } from '../../career/clubbudget.js';
 import { answerCoach, canTalk, coachTalk, contractEnd, demand, talkCoach, TOPICS, topicsFor } from '../../career/coachtalk.js';
 import { again, DESK, desk, deskOn, eveningsLeft, openItems, openTales, optionsOf, settle } from '../../career/desk.js';
+import { openChains } from '../../career/due.js';
 import { AREAS, MATTERS } from '../../career/deskmatters.js';
 import { expertFor, restOf } from '../../career/experts.js';
 import { FEE_NAMES, feeDelta } from '../../career/clublife.js';
@@ -18,6 +23,7 @@ import { effectChips } from '../../career/consequences.js';
 import { councilScreens } from './councils.js';
 import { expertScreens } from './experts.js';
 import { pressScreens } from './pressroom.js';
+import { portraitSVG } from '../portrait.js';
 import { euro } from './shared.js';
 
 const AREA_COLOR = { platz: '#5cc46a', jugend: '#5aa9e6', nachbarn: '#e0b020', verband: '#b48be0', kabine: '#e07a4f' };
@@ -59,13 +65,18 @@ export const deskScreens = {
   // Zähler an der Leiste: offene Anliegen, für die noch Zeit ist, und die Versammlung.
   deskCount() {
     const c = this.career;
-    return DESK.on ? (eveningsLeft(c) ? openItems(c).length : 0) + this.councilCount() + this.pressCount() + (assemblyDue(c) ? 1 : 0) : 0;
+    return DESK.on ? (eveningsLeft(c) ? openItems(c).length : 0) + this.councilCount() + this.pressCount() + this.voteCount() : 0;
+  },
+  // Versammlung, Wahlkampf und was danach zu klären ist (Unterseite „Langfristig“).
+  voteCount() {
+    const c = this.career;
+    return (assemblyDue(c) ? 1 : 0) + (campaign(c).some((o) => !o.off) || aftermath(c) ? 1 : 0);
   },
 
   // Alles für den Reiter „Du“, über dem bisherigen Präsidium.
   deskBlock() {
     if (!DESK.on) return '';
-    return `${this.situationCard()}${this.assemblyCard()}${this.deskItems()}${this.pressCard()}${this.councilCards()}${this.planCard()}${this.expertCard()}${this.budgetCard()}`;
+    return `${this.situationCard()}${this.electionCard()}${this.assemblyCard()}${this.cabinetCard()}${this.standingCard()}${this.deskItems()}${this.pressCard()}${this.councilCards()}${this.planCard()}${this.expertCard()}${this.budgetCard()}`;
   },
 
   // Seite „Du“ des Präsidenten in drei Unterseiten. Alle drei stehen im Dokument, sichtbar ist eine: So findet ein Sprung
@@ -74,7 +85,8 @@ export const deskScreens = {
     const c = this.career;
     const h = c.hired;
     const o = this.officeParts();
-    const vote = assemblyDue(c) ? 1 : 0;
+    const vote = this.voteCount();
+    const meeting = assemblyDue(c);
     const wallet = privat(c)?.wallet;
     const office = (title, body, part) => `<section class="office desk"${part ? ` data-part="${part}"` : ''}><h4>${title}</h4>${body}</section>`;
     const coach = tr('Trainer', 'Manager');
@@ -82,8 +94,8 @@ export const deskScreens = {
       ['week', tr('Diese Woche', 'This week'), this.deskCount() - vote,
         `${this.situationCard()}${this.deskItems()}${this.pressCard()}${this.councilCards('week')}${h ? this.deskFold('coach', `${coach}: ${esc(h.name)} <span class="desk-time">${happyLabel(h.happy)}</span>`, this.coachTalkBlock(), !!coachTalk(c)) : office(coach, o.coach, 'coach')}`],
       ['long', tr('Langfristig', 'Long term'), vote,
-        `${vote ? this.assemblyCard() : ''}${this.trustLine(false)}${this.planCard()}${vote ? '' : this.assemblyCard()}${office(tr('Saisonziel', 'Season target'), o.goals)}${this.budgetCard()}${h ? office(coach, o.coach) : ''}${this.expertCard()}${this.councilCards('rhythm')}${o.former ? this.deskFold('former', tr('Frühere Trainer', 'Former managers'), o.former) : ''}`],
-      ['self', tr('Ich', 'Me'), 0, `${o.lead}${this.profileCard()}${wallet == null ? '' : this.deskFold('private', `${tr('Privat', 'Private life')} <span class="desk-time">${euro(Math.round(wallet))}</span>`, this.privatBlock())}${this.difficultyCard()}`],
+        `${this.electionCard()}${meeting ? this.assemblyCard() : ''}${this.trustLine(false)}${this.planCard()}${meeting ? '' : this.assemblyCard()}${this.cabinetCard()}${office(tr('Saisonziel', 'Season target'), o.goals)}${this.budgetCard()}${h ? office(coach, o.coach) : ''}${this.expertCard()}${this.councilCards('rhythm')}${o.former ? this.deskFold('former', tr('Frühere Trainer', 'Former managers'), o.former) : ''}`],
+      ['self', tr('Ich', 'Me'), 0, `${o.lead}${this.profileCard()}${this.standingCard()}${wallet == null ? '' : this.deskFold('private', `${tr('Privat', 'Private life')} <span class="desk-time">${euro(Math.round(wallet))}</span>`, this.privatBlock())}${this.difficultyCard()}`],
     ];
     const open = this.mePage ?? 'week';
     return `${uiTabs(pages.map(([id, name, n]) => [id, name, n > 0 ? n : null]), open, 'mePage').replace('ui-tabs', 'ui-tabs me-tabs')}${pages.map(([id, , , body]) => `<div data-page="${id}"${id === open ? '' : ' hidden'}>${body}</div>`).join('')}`;
@@ -92,6 +104,61 @@ export const deskScreens = {
   deskFold(id, title, body, open = false) {
     if (!deskOn(this.career, 'pages')) return `<section class="hire desk" data-testid="${id}"><h4>${title}</h4>\n      ${body}</section>`;
     return `<details class="fac-group hire desk" data-testid="${id}" data-part="${id}" data-keep="${id}"${open || this.keepOpen?.[id] ? ' open' : ''}><summary><h4 class="sub">${title}</h4></summary>${body}</details>`;
+  },
+
+  // Was das Präsidium von einer Antwort hält (career/cabinet.js).
+  voiceText(it, k) {
+    return cabinetOn(this.career) ? remarks(this.career, it, k).map((r) => `<span class="voice ${r.s > 0 ? 'yes' : 'no'}">${esc(r.text)}</span>`).join('') : '';
+  },
+  // Wer dir vertraut, nimmt dir einmal im Monat etwas ab.
+  friendButton(it, i) {
+    const f = friendFor(this.career, it);
+    return f ? button(tr(`${esc(f.o.name)} machen lassen`, `Let ${esc(f.o.name)} handle it`), { action: 'deskFriend', value: i, title: tr('Kein Abend, aber nach eigenem Kopf', 'No evening, but their way') }) : '';
+  },
+  // Der Ruf des Präsidenten (career/standing.js) auf der Unterseite „Ich“.
+  standingCard() {
+    const c = this.career;
+    if (!standingOn(c)) return '';
+    const s = standing(c);
+    return `<section class="hire desk" data-testid="standing" data-part="standing"><h4>${tr('Dein Ruf', 'Your reputation')} <span class="desk-time">${standingWord(s.v)}</span></h4>
+      <p class="t-2">${tr('Er geht mit, wenn du den Verein wechselst. Nach einer Abwahl hängt von ihm ab, wie viele Vereine noch anrufen.', 'It goes with you when you change clubs. If you are voted out, it decides how many clubs still call.')}</p>
+      ${s.traits.length ? `<ul class="plain">${s.traits.map((t) => `<li class="${TRAITS[t].good ? '' : 'warn'}"><span><b>${TRAITS[t].name}</b><br><span class="t-2">${TRAITS[t].note}.</span></span></li>`).join('')}</ul>` : `<p class="empty">${tr('Noch hat dir niemand einen Beinamen gegeben.', 'Nobody has given you a nickname yet.')}</p>`}</section>`;
+  },
+  // Wahl (career/election.js): wer antritt, wie die Lager stehen, zwei Abende Wahlkampf und was danach kommt.
+  electionCard() {
+    const c = this.career;
+    if (!electionOn(c)) return '';
+    const e = election(c);
+    const r = rivalOf(c);
+    const after = aftermath(c);
+    const done = e.result?.season === c.season && e.result.camps ? e.result : null;
+    const bars = (list) => list.map(([id, v]) => `<div class="attr-row"><span>${CAMPS[id].name}</span><i style="--v:${v}%"></i><b>${v}</b></div>`).join('');
+    const card = (time, body) => `<section class="hire desk" data-testid="election" data-part="election"><h4>${tr('Wahl', 'Election')} <span class="desk-time">${time}</span></h4>${body}</section>`;
+    if (done) {
+      const ask = after ? `<p>${tr(`Und ${esc(after.rival.name)}?`, `And ${esc(after.rival.name)}?`)}</p><div class="asks">${choice(tr('Die Hand reichen', 'Offer your hand'), tr('Ein Abend. Wer annimmt, tritt fürs Präsidium an.', 'One evening. Anyone who accepts will stand for the committee.'), 'deskRival', 'hand', { off: !eveningsLeft(c) })}${choice(tr('Dabei belassen', 'Leave it at that'), tr('Manche gehen, manche merken es sich', 'Some leave, some remember'), 'deskRival', 'no')}</div>` : '';
+      return card(`${done.pct} %`, `<p>${tr(`Gewonnen gegen ${esc(done.name)}. So haben die Lager gestimmt, in Prozent für dich:`, `Won against ${esc(done.name)}. How the camps voted, in per cent for you:`)}</p>${bars(done.camps)}${ask}${e.end?.season === c.season ? `<p class="reply ok">${esc(e.end.text)}</p>` : ''}`);
+    }
+    if (!campaigning(c)) return '';
+    const when = electionDue(c) ? tr('bei der Mitgliederversammlung', 'at the annual meeting') : tr('im Sommer', 'in the summer');
+    const log = (e.log ?? []).map((t) => `<p class="reply ok">${esc(t)}</p>`).join('');
+    if (!r) return card(when, `<p class="t-2">${tr('Deine Amtszeit läuft ab. Bisher tritt niemand gegen dich an, dann reicht ein Handzeichen.', 'Your term is ending. So far nobody is running against you, so a show of hands will do.')}</p>${log}`);
+    const left = campaignLeft(c);
+    const acts = campaign(c);
+    return card(when, `<article class="member">${portraitSVG(lookOf(c, r), { size: 48, label: r.name })}<div><p><b>${esc(r.name)}</b> <span class="t-2">${esc(r.role)}</span></p><p>${esc(r.says)}</p>
+      <p class="t-2">${tr('Anlass', 'Reason')}: ${esc([r.text, ...(r.also ?? [])].join(tr(', dazu ', ', plus ')))}.</p></div></article>
+      <p>${tr('So stehen die Lager heute, in Prozent für dich:', 'Where the camps stand today, in per cent for you:')}</p>${bars(camps(c).map((x) => [x.id, Math.round(x.v)]))}
+      <p><b>${tr(`Zusammen etwa ${Math.round(poll(c))} %.`, `About ${Math.round(poll(c))} % in all.`)}</b> ${tr(`Du brauchst 50. ${(c.level ?? 1) > 6 ? 'In dieser Liga zählen Fans und Geldgeber am meisten.' : 'Alle Lager zählen hier ähnlich viel.'} Am Wahltag kann es ein paar Punkte anders ausgehen.`, `You need 50. ${(c.level ?? 1) > 6 ? 'In this league fans and backers count most.' : 'All camps count about the same here.'} On the day it can turn out a few points different.`)}</p>${log}
+      ${acts.length ? `<h5>${tr('Wahlkampf', 'Campaign')} <span class="desk-time">${tr(`noch ${evenings(left)}`, `${evenings(left)} left`)}</span></h5><div class="asks">${acts.map((o) => choice(esc(o.label), o.note, 'deskCampaign', o.id, { off: o.off })).join('')}</div>` : ''}`);
+  },
+  cabinetCard() {
+    const c = this.career;
+    const list = cabinet(c);
+    if (!list.length) return '';
+    const rows = list.map(({ id, o }) => `<article class="member" data-testid="member">${portraitSVG(lookOf(c, o), { size: 48, label: o.name })}<div><p><b>${esc(o.name)}</b> <span class="t-2">${OFFICES[id].name}</span></p>
+      <p class="t-2">${tr('Will', 'Wants')} ${WANTS[o.wants].name}. ${MANNERS[o.manner].name[0].toUpperCase()}${MANNERS[o.manner].name.slice(1)}. ${tr('Stärke', 'Strength')}: ${OFFICES[id].kinds[o.kind].note}.</p>
+      <p>${tr('Draht zu dir', 'Relationship')}: <b>${loyalWord(o.loyal)}</b>${o.last ? ` <small>${o.last[1] > 0 ? tr('zuletzt einig bei', 'last agreed on') : tr('zuletzt überstimmt bei', 'last overruled on')} „${esc(o.last[0])}“</small>` : ''}</p></div></article>`).join('');
+    return `<section class="hire desk" data-testid="cabinet" data-part="cabinet"><h4>${tr('Präsidium', 'Committee')}</h4>
+      <p class="t-2">${tr('Sie sagen dir bei Anliegen vorher, was sie davon halten. Wer dir vertraut, nimmt dir einmal im Monat ein Anliegen ab, nach eigenem Kopf. Wer zu oft überstimmt wird, geht.', 'They tell you beforehand what they think of a matter. Anyone who trusts you handles one matter a month for you, their own way. Anyone overruled too often leaves.')}</p>${rows}</section>`;
   },
 
   deskItems() {
@@ -105,16 +172,17 @@ export const deskScreens = {
       const expert = it.choice === null ? expertFor(c, m.area) : null;
       const lend = expert && !restOf(c, expert) && (this.lend === i || !left); // das Beraterteam übernimmt
       const body = it.choice === null
-        ? `${expert ? this.expertRow(expert, it, i, lend, left) : ''}<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, [[o.cost && `${tr('kostet', 'costs')} ${euro(o.cost)}`, o.lasts && tr(`Ruhe für ${o.lasts} ${o.lasts === 1 ? 'Saison' : 'Saisons'}`, `settled for ${o.lasts} ${o.lasts === 1 ? 'season' : 'seasons'}`), it.past?.[1] === o.i && tr('wie beim letzten Mal', 'same as last time')].filter(Boolean).join(' · '), this.adviceText(it, o.i)].filter(Boolean).join('<br>'), lend ? 'deskLend' : 'deskPick', `${i}:${o.i}`, { off: o.off || (!left && !lend) })).join('')}</div>`
-        : `<p class="reply ok">${sign('arrow', '➜')} ${m.options[it.choice].label}: ${esc(it.text)}</p>${effectChips(it.effects)}`;
+        ? `${expert ? this.expertRow(expert, it, i, lend, left) : ''}<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, [[o.cost && `${tr('kostet', 'costs')} ${euro(o.cost)}`, o.lasts && tr(`Ruhe für ${o.lasts} ${o.lasts === 1 ? 'Saison' : 'Saisons'}`, `settled for ${o.lasts} ${o.lasts === 1 ? 'season' : 'seasons'}`), it.past?.[1] === o.i && !it.past[3] && tr('wie beim letzten Mal', 'same as last time')].filter(Boolean).join(' · '), this.adviceText(it, o.i), this.voiceText(it, o.i)].filter(Boolean).join('<br>'), lend ? 'deskLend' : 'deskPick', `${i}:${o.i}`, { off: o.off || (!left && !lend) })).join('')}</div>${this.friendButton(it, i)}`
+        : `<p class="reply ok">${sign('arrow', '➜')} ${it.by ? `${esc(it.by)}: ` : ''}${m.options[it.choice].label}: ${esc(it.text)}</p>${effectChips(it.effects)}`;
       return `<article class="matter" style="--c:${AREA_COLOR[m.area]}" data-testid="matter"><header>${chip(AREAS[m.area], { color: AREA_COLOR[m.area] })}${m.step ? chip(tr('Fortsetzung', 'Continued')) : ''}<h5>${m.title}</h5></header>${it.past ? `<p class="t-2" data-testid="again">${esc(again(c, it))}</p>` : ''}<p>${esc(m.text(c, it.ctx))}</p>${body}</article>`;
     }).join('');
     const tales = openTales(c);
+    const years = openChains(c);
     const open = openItems(c).length;
     const hint = !open ? tr('Für diese Woche ist alles erledigt.', 'Everything is done for this week.')
       : !left ? tr('Diese Woche hast du keinen Abend mehr frei. Was liegen bleibt, hat Folgen.', 'You have no free evening left this week. Whatever is left undone has consequences.')
         : tr('Jedes Anliegen kostet einen Abend, ein Gespräch mit dem Trainer auch. Was liegen bleibt, hat Folgen.', 'Each matter takes an evening, and so does a talk with the manager. Whatever is left undone has consequences.');
-    return `<section class="hire desk" data-testid="desk" data-part="desk"><h4>${tr('Dein Schreibtisch', 'Your desk')} <span class="desk-time">${tr('Abende', 'Evenings')} ${pips(left, Math.max(left + d.spent, 1))}</span></h4><p class="t-2">${hint}</p>${tales.length ? `<p class="t-2" data-testid="tales">${tr('Läuft noch', 'Still going on')}: ${tales.join(', ')}</p>` : ''}
+    return `<section class="hire desk" data-testid="desk" data-part="desk"><h4>${tr('Dein Schreibtisch', 'Your desk')} <span class="desk-time">${tr('Abende', 'Evenings')} ${pips(left, Math.max(left + d.spent, 1))}</span></h4><p class="t-2">${hint}</p>${tales.length ? `<p class="t-2" data-testid="tales">${tr('Läuft noch', 'Still going on')}: ${tales.join(', ')}</p>` : ''}${years.length ? `<p class="t-2" data-testid="chains">${tr('Darauf kommt noch jemand zurück', 'Someone will come back to this')}: ${years.join(', ')}</p>` : ''}
       ${d.last.map((t) => `<p class="warn">${esc(t)}</p>`).join('')}${items || `<p class="empty">${tr('Der Schreibtisch ist leer. Genieß es.', 'The desk is empty. Enjoy it.')}</p>`}</section>`;
   },
 
@@ -165,24 +233,27 @@ export const deskScreens = {
     const a = assembly(c);
     if (!assemblyDue(c)) {
       const r = a.result?.season === c.season ? a.result : null;
-      const jobs = Object.keys(OFFICES).map((id) => [id, officeOf(c, id)]).filter(([, o]) => o);
+      const jobs = cabinetOn(c) ? [] : Object.keys(OFFICES).map((id) => [id, officeOf(c, id)]).filter(([, o]) => o); // sonst in der Karte „Präsidium“
       if (!r && !jobs.length) return '';
       const oath = a.oath?.season === c.season ? `<p>${tr('Dein Versprechen', 'Your promise')}: <b>${esc(OATHS[a.oath.id].label(c))}</b></p>` : '';
       const fresh = r && c.round <= 3 ? `<ul class="plain">${r.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : oath;
       return `<section class="hire desk" data-testid="assembly-result" data-part="assembly"><h4>${tr('Mitgliederversammlung', 'Annual meeting')}${r ? ` <span class="desk-time">${r.pct} %</span>` : ''}</h4>${fresh}
         ${jobs.map(([id, o]) => `<p class="t-2">${OFFICES[id].name}: <b>${esc(o.name)}</b> · ${OFFICES[id].kinds[o.kind].note}</p>`).join('')}</section>`;
     }
-    const d = (this.agenda ??= { fee: 0, oath: null, vize: null, jugend: null, plan: null, years: '3' });
+    const d = (this.agenda ??= { fee: 0, oath: null, vize: null, kasse: null, jugend: null, plan: null, years: '3' });
     const last = a.oath && a.oath.season === c.season - 1 ? a.oath : null;
     const m = mood(c, d.fee);
     const lean = m >= 75 ? tr('Die Stimmung im Saal ist sehr gut.', 'The mood in the room is very good.') : m >= 55 ? tr('Die Stimmung im Saal ist freundlich.', 'The mood in the room is friendly.') : m >= 45 ? tr('Im Saal wird getuschelt.', 'There is whispering in the room.') : tr('Hinten stehen schon Leute mit verschränkten Armen.', 'There are already people at the back with folded arms.');
     const fee = feeDelta(c);
-    const offices = Object.entries(OFFICES).map(([id, o]) => {
+    const offices = officeIds(c).map((id) => {
+      const o = OFFICES[id];
       const who = officeOf(c, id);
       if (who) return `<p class="t-2">${o.name}: ${esc(who.name)} ${tr('bleibt noch im Amt.', 'stays in office.')}</p>`;
-      return `<div class="deal-row wide"><span>${tr('Amt', 'Office')}: ${o.name}</span><div class="asks">${candidates(c, id).map((k) => choice(`${esc(k.name)}, ${o.kinds[k.kind].name}`, o.kinds[k.kind].note, 'deskAgenda', `${id}:${k.kind}`, { pressed: d[id] === k.kind })).join('')}</div></div>`;
+      return `<div class="deal-row wide"><span>${tr('Amt', 'Office')}: ${o.name}</span><div class="asks">${candidates(c, id).map((k) => choice(`${esc(k.name)}, ${o.kinds[k.kind].name}`, [o.kinds[k.kind].note, k.wants && `${tr('will', 'wants')} ${WANTS[k.wants].name}, ${MANNERS[k.manner].name}`, k.again && `${tr('tritt wieder an, Draht zu dir', 'stands again, relationship')}: ${loyalWord(k.loyal)}`, k.ran && (k.asked ? tr('hast du selbst gefragt', 'you asked them yourself') : tr('wollte dein Amt, hilft jetzt mit', 'wanted your job, now lends a hand'))].filter(Boolean).join('<br>'), 'deskAgenda', `${id}:${k.kind}`, { pressed: d[id] === k.kind })).join('')}</div></div>`;
     }).join('');
-    return `<section class="hire desk" data-testid="assembly" data-part="assembly"><h4>${tr('Mitgliederversammlung', 'Annual meeting')}</h4>
+    const rival = rivalOf(c);
+    const first = !electionDue(c) ? '' : `<p>${rival ? tr(`Zuerst wird gewählt: du oder ${esc(rival.name)}. Wer verliert, geht.`, `First comes the election: you or ${esc(rival.name)}. The loser leaves.`) : tr('Zuerst steht deine Wiederwahl an. Niemand tritt gegen dich an.', 'First comes your re-election. Nobody is running against you.')}</p>`;
+    return `<section class="hire desk" data-testid="assembly" data-part="assembly"><h4>${tr('Mitgliederversammlung', 'Annual meeting')}</h4>${first}
       <p class="t-2">${tr(`Bis zum dritten Spieltag muss sie stattfinden. ${deskOn(c, 'plan') ? 'Fünf' : 'Vier'} Punkte stehen auf der Tagesordnung, danach wird abgestimmt.`, `It has to be held by the third matchday. There are ${deskOn(c, 'plan') ? 'five' : 'four'} items on the agenda, then the vote.`)}</p>
       <div class="deal">
         <div class="deal-row wide"><span>1. ${tr('Bericht', 'Report')}</span><p class="${last && !last.kept ? 'warn' : ''}">${last ? `${tr('Letztes Jahr versprochen', 'Promised last year')}: „${esc(OATHS[last.id].label(c))}“ – ${last.kept ? tr('gehalten', 'kept') : tr('nicht gehalten', 'not kept')}` : tr('Kein Versprechen vom letzten Jahr offen.', 'No promise open from last year.')}</p></div>
@@ -207,6 +278,9 @@ export const deskScreens = {
     const c = this.career;
     this.lend = action === 'deskTeam' && this.lend !== Number(value) ? Number(value) : null;
     if (action === 'deskPick') settle(c, ...value.split(':').map(Number));
+    else if (action === 'deskFriend') helper(c, Number(value), desk(c).items[value]);
+    else if (action === 'deskCampaign') campaignStep(c, value);
+    else if (action === 'deskRival') settleRival(c, value === 'hand');
     else if (action === 'deskPot') {
       const [id, v] = value.split(':');
       setPot(c, id, Number(v));
@@ -215,11 +289,12 @@ export const deskScreens = {
     else if (action === 'deskSeat') seat(c, value);
     else if (action === 'deskAgenda') {
       const [k, v] = value.split(':');
-      const d = (this.agenda ??= { fee: 0, oath: null, vize: null, jugend: null, plan: null, years: '3' });
+      const d = (this.agenda ??= { fee: 0, oath: null, vize: null, kasse: null, jugend: null, plan: null, years: '3' });
       d[k] = k === 'fee' ? Number(v) : k !== 'years' && d[k] === v ? null : v;
     } else if (action === 'deskVote') {
       holdAssembly(c, this.agenda ?? {});
       this.agenda = null;
+      if (firedState(c)) this.tab = 'home'; // Wahl verloren: dort warten die Anrufe
     } else if (action === 'deskPress') this.pressAction(value);
     else if (!this.expertAction(action, value)) this.councilAction(action, value);
   },

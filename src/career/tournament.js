@@ -294,12 +294,12 @@ function finishTournament(c, kind) {
     adjustMood(c, kind === 'halle' ? 0.15 : 0.2);
     c.trophies = [...(c.trophies ?? []), { name: `${cupTitle(c, kind, t)} ${t.year}${t.host ? tr(' (Heimturnier)', ' (hosted)') : ''}`, season: c.season }];
     if (kind === 'stadt') c.flags.cityChamp = c.season;
-    chronicle(c, tr(`${cfg.title} ${t.year}! Finale gegen ${cupClub(c, final.home === me ? final.away : final.home).name}.`, `${cfg.title} ${t.year}! Final against ${cupClub(c, final.home === me ? final.away : final.home).name}.`));
+    chronicle(c, tr(`${cfg.title} ${t.year}! Finale gegen ${cupClub(c, final.home === me ? final.away : final.home).name}.`, `${cfg.title} ${t.year}! Final against ${cupClub(c, final.home === me ? final.away : final.home).name}.`), 'pokalsieg');
     t.log.push(tr(`${cfg.title.toUpperCase()}! Der Pokal steht jetzt in der Vitrine im Vereinsheim.${t.host ? '' : ` ${cfg.prizes.winner} € Preisgeld.`}`, `${cfg.title.toUpperCase()}! The cup now sits in the clubhouse cabinet.${t.host ? '' : ` ${euroFmt(cfg.prizes.winner)} prize money.`}`));
   } else if (final.home === me || final.away === me) {
     prize(tr(`Preisgeld ${cfg.name} (Finale)`, `Prize money ${cfg.name} (final)`), cfg.prizes.final);
     adjustMood(c, 0.06);
-    chronicle(c, tr(`${cupTitle(c, kind, t)} ${t.year}: Finale knapp verloren gegen ${winnerName}.`, `${cupTitle(c, kind, t)} ${t.year}: final lost narrowly to ${winnerName}.`));
+    chronicle(c, tr(`${cupTitle(c, kind, t)} ${t.year}: Finale knapp verloren gegen ${winnerName}.`, `${cupTitle(c, kind, t)} ${t.year}: final lost narrowly to ${winnerName}.`), 'finale');
     t.log.push(tr(`Im Finale verloren.${t.host ? ' Der Pokal geht an die Gäste.' : ` ${cfg.prizes.final} € für den Zweiten und ein Kasten vom Veranstalter.`}`, `Lost in the final.${t.host ? ' The cup goes to the guests.' : ` ${euroFmt(cfg.prizes.final)} for the runners-up and a crate of beer from the organisers.`}`));
   } else if (sfTeams.includes(me)) {
     prize(tr(`Preisgeld ${cfg.name} (Halbfinale)`, `Prize money ${cfg.name} (semi-final)`), cfg.prizes.semi);
@@ -335,7 +335,7 @@ function summerAftermath(c, t) {
   for (const idx of humanClub(c).squad) if (c.players[idx]?.apps !== undefined && t.played?.includes(idx)) adjustForm(c, idx, won ? 0.3 : 0.15);
   adjustMood(c, won ? 0.05 : 0.02);
   const winnerName = cupClub(c, t.winner).name;
-  if (!won) chronicle(c, tr(`Kreisblatt: ${cupTitle(c, 'sommer', t)} ${t.year}${t.host ? ' bei uns' : ''} – ${won ? 'wir holen den Pokal' : `Sieger ist ${winnerName}`}.`, `District Gazette: ${cupTitle(c, 'sommer', t)} ${t.year}${t.host ? ' at our ground' : ''} – ${won ? 'we lift the trophy' : `${winnerName} win`}.`));
+  if (!won) chronicle(c, tr(`Kreisblatt: ${cupTitle(c, 'sommer', t)} ${t.year}${t.host ? ' bei uns' : ''} – ${won ? 'wir holen den Pokal' : `Sieger ist ${winnerName}`}.`, `District Gazette: ${cupTitle(c, 'sommer', t)} ${t.year}${t.host ? ' at our ground' : ''} – ${won ? 'we lift the trophy' : `${winnerName} win`}.`), 'sommerpokal');
   if (won) c.flags.pressWeeks = Math.max(c.flags.pressWeeks ?? 0, 2);
 }
 

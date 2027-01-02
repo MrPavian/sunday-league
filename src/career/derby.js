@@ -38,7 +38,7 @@ export function derbyResult(c, gf, ga) {
   if (gf > ga) {
     d.w++;
     adjustMood(c, 0.15);
-    if (gf - ga >= 3) chronicle(c, tr(`${name}: ${gf}:${ga}-Kantersieg gegen ${clubById(c, derbyRivalId(c)).name}. Die Stadt gehört uns.`, `${name}: a ${gf}-${ga} thrashing of ${clubById(c, derbyRivalId(c)).name}. The town belongs to us.`));
+    if (gf - ga >= 3) chronicle(c, tr(`${name}: ${gf}:${ga}-Kantersieg gegen ${clubById(c, derbyRivalId(c)).name}. Die Stadt gehört uns.`, `${name}: a ${gf}-${ga} thrashing of ${clubById(c, derbyRivalId(c)).name}. The town belongs to us.`), 'derbysieg');
   } else if (gf < ga) {
     d.l++;
     adjustMood(c, -0.12);

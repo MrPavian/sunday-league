@@ -53,7 +53,7 @@ function announce(career, award, playerOf, post = true) {
   if (mine) {
     adjustMood(career, 0.05);
     adjustForm(career, award.idx, 0.3);
-    chronicle(career, award.kind === 'season' ? tr(`${playerOf(award.idx).name} wird Spieler der Saison im Kreisblatt.`, `${playerOf(award.idx).name} is named Player of the Season by the District Gazette.`) : tr(`${playerOf(award.idx).name} ist Spieler des Monats (Spieltag ${award.round}).`, `${playerOf(award.idx).name} is Player of the Month (matchday ${award.round}).`));
+    chronicle(career, award.kind === 'season' ? tr(`${playerOf(award.idx).name} wird Spieler der Saison im Kreisblatt.`, `${playerOf(award.idx).name} is named Player of the Season by the District Gazette.`) : tr(`${playerOf(award.idx).name} ist Spieler des Monats (Spieltag ${award.round}).`, `${playerOf(award.idx).name} is Player of the Month (matchday ${award.round}).`), award.kind === 'season' ? 'spieler_saison' : 'spieler_monat', { [`p${award.idx}`]: award.name });
   }
 }
 

@@ -12,12 +12,11 @@ import { contractOf, isPro, transferFee } from './contracts.js';
 import { tr } from '../core/i18n.js';
 
 // outcome([{ w, if, run }]) → effect(c, ctx, rng) für eine Event-Option.
+// Gewicht eines Ausgangs, 0 heißt: kommt gerade nicht vor.
+export const weightOf = (o, c, ctx) => (o.if && !o.if(c, ctx) ? 0 : Math.max(0, typeof o.w === 'function' ? o.w(c, ctx) : o.w ?? 1));
 export function outcome(list) {
   const run = (c, ctx, rng) => {
-    const entries = list
-      .filter((o) => !o.if || o.if(c, ctx))
-      .map((o) => ({ o, w: Math.max(0, typeof o.w === 'function' ? o.w(c, ctx) : o.w ?? 1) }))
-      .filter((e) => e.w > 0);
+    const entries = list.map((o) => ({ o, w: weightOf(o, c, ctx) })).filter((e) => e.w > 0);
     if (!entries.length) return list[list.length - 1].run(c, ctx, rng);
     let r = rng.next() * entries.reduce((s, e) => s + e.w, 0);
     const hit = entries.find((e) => (r -= e.w) < 0) ?? entries[entries.length - 1];
