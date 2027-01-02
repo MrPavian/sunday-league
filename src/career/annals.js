@@ -14,7 +14,7 @@ export const ANNALS = {
 export const KINDS = {
   meister: 3, aufstieg: 3, abstieg: 3, pokalsieg: 3, europapokal: 3, weltmeister: 3, finale: 2, pokal: 2, titel_klein: 2, derbysieg: 2, saisonziel: 2, relegation: 2, strafe: 2, turnier: 2,
   amt: 3, abwahl: 3, misstrauen: 3, verein_neu: 3, nationaltrainer: 3, trainer_neu: 3, trainer_entlassen: 3, trainer_weg: 3, trainer_vertrag: 1,
-  versammlung: 1, wahl: 2, ruecktritt: 2, beiname: 3, versprechen_gehalten: 2, versprechen_gebrochen: 2, plan: 2, plan_ende: 3,
+  versammlung: 1, wahl: 2, ruecktritt: 2, eigenes_amt: 3, beiname: 3, versprechen_gehalten: 2, versprechen_gebrochen: 2, plan: 2, plan_ende: 3,
   bau: 3, bau_klein: 2, grundstueck: 3, pacht: 2, platz_kampf: 2, platz_ende: 3, namensrecht: 3, wappen: 2, gruendung: 3, fusion: 3, jubilaeum: 3, erbe: 3, meilenstein: 2, geschichte: 2,
   legende: 3, tod: 3, profi: 3, rueckkehr: 2, karriereende: 2, spieler_weg: 2, spieler_neu: 1, familie: 2, ehrennadel: 2, star: 2, spieler_saison: 2, trainer_saison: 2, traum: 2, nlz: 2,
   auswahl: 1, alte_herren: 1, spieler_monat: 1, trainer_monat: 1, tor_monat: 1, ausgerechnet: 1, rudel: 1, sponsor: 1, sponsor_weg: 2, fest: 1, fundstueck: 1, fahrt: 1, sommerpokal: 1,

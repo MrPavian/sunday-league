@@ -14,6 +14,7 @@ import { assembly, OFFICES, officeIds, officeOf } from './assembly.js';
 import { deskOn, nowOf, optionsOf, settle } from './desk.js';
 import { backing, MATTERS } from './deskmatters.js';
 import { VIEWS } from './deskviews.js';
+import { playerOf } from './career.js';
 import { annal } from './sagas.js';
 
 export const CABINET = {
@@ -64,6 +65,7 @@ export function nature(c, name) {
 }
 // Gesicht zum Namen, wie bei den Trainern (president.js); die Haare werden mit dem Amt grauer.
 export function lookOf(c, o) {
+  if (o.idx != null && playerOf(c, o.idx)?.look) return playerOf(c, o.idx).look; // kennt man vom Platz (known.js)
   const rng = nameRng(c, `${o.name}!`);
   const age = (o.age ?? 50) + Math.max(0, c.season - (o.since ?? c.season));
   return { skin: SKIN_TONES[skinIndex(rng, o.origin ?? 'de')], bald: rng.chance(0.25), beard: rng.chance(0.3), hair: HAIR_COLORS[hairIndex(rng, o.origin ?? 'de', age)] };
@@ -145,7 +147,7 @@ const FAREWELL = {
   beleidigt: (n) => tr(`${n} legt das Amt nieder und nimmt die Kaffeemaschine mit. Sie war privat.`, `${n} resigns and takes the coffee machine along. It was private property.`),
   diplomatisch: (n) => tr(`${n} legt das Amt nieder, aus persönlichen Gründen. Alle kennen die Gründe.`, `${n} resigns for personal reasons. Everyone knows the reasons.`),
 };
-export const remember = (c, id, o, why) => (assembly(c).gone = [...(assembly(c).gone ?? []), { id, who: o.who, name: o.name, age: o.age + c.season - o.since, origin: o.origin, wants: o.wants, manner: o.manner, why, season: c.season }].slice(-CABINET.gone));
+export const remember = (c, id, o, why) => (assembly(c).gone = [...(assembly(c).gone ?? []), { id, who: o.who, name: o.name, age: o.age + c.season - o.since, origin: o.origin, wants: o.wants, manner: o.manner, ...(o.idx != null && { idx: o.idx }), why, season: c.season }].slice(-CABINET.gone));
 const say = (c, text) => c.week?.chat?.push({ from: null, text, time: 'Mo 09:50' });
 
 // Kandidatur der bisherigen Amtsinhaber: Wer noch will und darf, tritt wieder an (assembly.js candidates).
