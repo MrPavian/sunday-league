@@ -18,11 +18,19 @@ if (geld.includes('grenze')) (await imp('debt')).CASH_RULE.cap = +(process.env.G
 if (geld.includes('praemie')) (await imp('board')).BOARD_BONUS.scale = true;
 if (process.env.AMT) (await imp('succession')).SUCCESSION.office = true; // Nachfolge im Präsidium (PM-01)
 const summe = (re) => Math.round(Object.entries(log.geld).filter(([k]) => re.test(k)).reduce((s, [, v]) => s + v, 0));
+for (const k of (process.env.AN ?? '').split(',').filter(Boolean)) { if (k === 'annals') (await imp('annals')).ANNALS.on = true; else if (k === 'slim') (await imp('slim')).SLIM.on = true; else D.DESK[k] = true; } // neue Teile einzeln zuschalten
+const ruf = []; // je Saison [Saison, Liga, Ruf, Beinamen] (PM-08)
+const treue = {}; // Präsidium (PM-07): je Amt [Saison, Runde, Name, Treue]
+const CAB = await imp('cabinet').catch(() => null);
+const EL = await imp('election').catch(() => null); // Wahlen (PM-06)
+const wahlen = [], kampf = [], zusage = []; // zusage: was für die Wahlversprechen zählt
+const ketten = []; // Folgen über Jahre (PM-09): [Saison, Liga, Station, Saison der Entscheidung davor]
 const t00 = performance.now();
 let c = C.createCareer({ seed: +seed, leagueSize: +size, coach: { first: 'Uwe', last: 'Brandt', age: 50, relation: 'verheiratet', profession: 'Elektriker', style: 'libero', children: [{ name: 'Lena', age: 14, sex: 'w' }], mode: 'president' } });
 if (+level > 1) { const list = P.ensureLeagues(c)[+level]; M.moveTo(c, list[Math.floor(list.length / 2)].id, +level); }
 Di.setDifficulty(c, diffId);
 const rng = createRng(+seed * 3 + 1), errors = [], rows = [], eras = [], coaches = [], counts = {}, tales = {}, firsts = {};
+const wahlErg = () => { const r = c.election?.result; const w = wahlen.at(-1); if (r && w && r.season === w.S && w.pct === undefined) Object.assign(w, { pct: r.pct ?? 'Hand', won: r.won, name: r.name }); };
 const attempt = (what, f) => { try { return f(); } catch (err) { errors.push(`${what} ${c.season}/${c.round}: ${err.stack.split('\n').slice(0, 3).join(' | ')}`); } };
 const avg = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
 const unit = () => LE.price(c, 1);
@@ -39,6 +47,17 @@ function week() {
   for (let i = (c.offers ?? []).length - 1; i >= 0; i--) if (bot !== 'schlecht' || rng.chance(0.5)) S.acceptSponsor(c, i);
   const e = c.week?.event; if (e && e.choice === null) attempt('Ereignis ' + e.id, () => E.resolveEvent(c, rng.int(0, e.options.length - 1)));
   if (c.week?.breakWeek) return;
+  // Wahlkampf: klug sucht den größten Gewinn, mittel zufällig, schlecht gar nicht. Danach: klug reicht die Hand.
+  if (EL?.electionOn(c)) {
+    for (let i = 0; i < 3 && EL.campaignLeft(c) > 0 && bot !== 'schlecht'; i++) {
+      const os = EL.campaign(c).filter((o) => !o.off); if (!os.length) break;
+      const gain = (o) => { const k = clone(); EL.campaignStep(k, o.id); return EL.rivalOf(k) ? EL.forecast(k) : 99; };
+      const o = bot === 'klug' ? [...os].map((x) => [x, gain(x)]).sort((a, b) => b[1] - a[1])[0][0] : rng.pick(os);
+      attempt('Wahlkampf', () => EL.campaignStep(c, o.id)); kampf.push(`${c.season} ${o.id}`);
+    }
+    if (EL.aftermath(c)) attempt('Danach', () => EL.settleRival(c, bot === 'klug' || (bot === 'mittel' && rng.chance(0.5))));
+  }
+  if (EL?.electionDue(c)) { const r = EL.rivalOf(c); wahlen.splice(0, wahlen.length, ...wahlen.filter((x) => x.S !== c.season), { S: c.season, L: c.level, gegen: r?.why ?? '-', lager: r?.camp, mehr: r?.more?.length, vorher: Math.round(EL.forecast(c)), ohne: (() => { const k = clone(); Object.assign(k.election, { plus: null, soft: false }); return Math.round(EL.forecast(k)); })(), ruf: Math.round(c.standing?.v), rueck: Math.round(B.trustOf(c)), lagerstand: EL.camps(c).map((x) => `${x.id.slice(0, 3)}${Math.round(x.v)}`).join(' ') }); }
   if (c.round === 0 && bot !== 'schlecht') {
     if (A.assemblyDue(c)) {
       const visions = Object.keys(PL.VISIONS).filter((v) => !PL.VISIONS[v].if || PL.VISIONS[v].if(c));
@@ -51,14 +70,18 @@ function week() {
     for (const id of Object.keys(EX.EXPERTS)) EX.appointExpert(c, id);
   }
   // Schreibtisch
+  log2.liegen += (c.desk?.last ?? []).length; log2.hilfe += (c.desk?.last ?? []).filter((t) => / hat sich darum gekümmert: /.test(t)).length;
   const items = PE.isPresident(c) ? D.desk(c).items : []; // nach der Übergabe bleibt das letzte Anliegen liegen und zählt nicht mehr
   if (PE.isPresident(c)) { const plain = items.filter((it) => LE.MATTERS[it.id]?.part !== 'stories'); tisch.push([c.season, c.level, plain.length, plain.filter((it) => it.past).length, plain.filter((it) => (firsts[it.id] ?? []).at(-1) === c.season).length, items.length - plain.length, CO.dueCouncils(c).length, R.pressNow(c) ? 1 : 0]); }
+  items.forEach((it) => { if (LE.MATTERS[it.id]?.part === 'chains' && !it.gesehen) { it.gesehen = 1; ketten.push([c.season, c.level, it.id, it.past?.[0] ?? null]); } });
   items.forEach((it) => { counts[it.id] = (counts[it.id] ?? 0) + 1; (firsts[it.id] ??= []).push(c.season); const m = LE.MATTERS[it.id]; if (m?.tale) tales[m.tale] = (tales[m.tale] ?? new Set()).add(c.season); log.items++; if (firsts[it.id].filter((s) => s < c.season).length) log.known++; });
   if (bot !== 'schlecht') items.forEach((it, i) => {
     if (it.choice != null || !D.eveningsLeft(c)) return;
     const os = D.optionsOf(c, it).filter((o) => !o.off); if (!os.length) return;
     let o = rng.pick(os);
     if (bot === 'klug') { let best = -1e9; for (const x of os) { const was = c; const k = clone(); const k0 = k.cash; try { D.settle(k, i, x.i); } catch { continue; } c = was; const v = value(k, k0); if (v > best) (best = v), (o = x); } C.registerCustomPlayers(c); }
+    // gegen/mit: überstimmt das Präsidium bei jeder Gelegenheit bzw. folgt ihm immer (PM-07), sonst wie mittel
+    if (CAB && ['gegen', 'mit'].includes(bot)) { const v = CAB.voices(c, it); const sum = (x) => v.reduce((a, m) => a + m.says[x.i].s, 0) * (bot === 'mit' ? 1 : -1); o = [...os].sort((a, b) => sum(b) - sum(a))[0]; }
     attempt('Anliegen ' + it.id, () => D.settle(c, i, o.i));
   });
   for (const id of CO.dueCouncils(c)) { if (!D.eveningsLeft(c) || bot === 'schlecht') break; if (id === 'scouts') { attempt('Suche', () => CO.holdSearch(c, { pos: T.weakSpot(c), effort: 0, by: c.hired ? 'coach' : 'me' })); continue; } const ms = CO.motionsOf(c, id).filter((m) => !m.off); if (ms.length) attempt('Runde ' + id, () => CO.holdCouncil(c, id, rng.pick(ms).id)); }
@@ -75,7 +98,7 @@ function week() {
   if (SM.meetLeft?.(c) > 0 && bot !== 'schlecht') { const slot = SM.freeSlots(c)[0]; if (slot) { const w = [...SM.waysFor(c, slot)].sort((a, b) => b.p - a.p)[0]; if (w) attempt('Sponsorensuche', () => SM.hunt(c, w.id, slot)); } }
   if (AR.isPro(c) && bot !== 'schlecht') for (const idx of AR.expiring(c)) attempt('Vertrag', () => AR.extend(c, idx, 2));
 }
-let log;
+let log; const log2 = { hilfe: 0, liegen: 0 };
 const snap = [], jahre = []; let gesehen = new WeakSet();
 const posten = (t) => t.replace(/\(.*?\)|:.*|–.*|[\d.,]+/g, '').trim();
 const buch = () => { for (const l of c.ledger ?? []) if (!gesehen.has(l)) { gesehen.add(l); if (l.amount > 0) log.ein += l.amount; else log.aus -= l.amount; const k = posten(l.text); log.geld[k] = (log.geld[k] ?? 0) + l.amount; } };
@@ -88,16 +111,19 @@ for (let y = 0; y < +seasons; y++) {
     weeks++;
     if (weeks > 150) { errors.push(`FESTGEFAHREN ${c.season}/${c.round}`); break; }
     const ohne = c.clubs.flatMap((k) => k.squad.filter((i) => !c.players[i]).map((i) => `${i} ${k.name}`)); if (ohne.length) errors.push(`OHNE AKTE ${c.season}/${c.round}: ${ohne.slice(0, 4)}`);
-    if (B.firedState(c)) { fired++; const o = B.offerClubs(c)[0]; eras.push({ S: c.season, r: c.round, from: C.humanClub(c).name, to: o?.name }); attempt('Neuer Verein', () => M.takeOver(c, o.id)); }
+    if (B.firedState(c)) { fired++; const o = B.offerClubs(c)[0] ?? B.firedState(c).away[0]; eras.push({ S: c.season, r: c.round, L: c.level, nach: o?.level ?? c.level, rufe: B.firedState(c).offers.length + B.firedState(c).away.length, ruf: c.standing && Math.round(c.standing.v), from: C.humanClub(c).name, to: o?.name }); attempt('Neuer Verein', () => M.takeOver(c, o.id)); }
     if (process.env.STAND && +process.env.STAND === c.season && [0, 6].includes(c.round) && !c.week?.breakWeek) { hire(); writeFileSync(`${process.env.STANDORT}/stand-${c.season}-${c.round}.json`, JSON.stringify(c)); }
-    week();
+    week(); wahlErg();
+    for (const { id, o } of CAB?.cabinet(c) ?? []) (treue[id] ??= []).push([c.season, c.round, o.name, Math.round(o.loyal), o.wants, o.manner]);
     if (!c.week?.breakWeek) for (const f of C.currentFixtures(c)) attempt('Spiel', () => { const p = C.prepareMatch(c, f, {}); Q.playQuick(c, p); C.recordResult(c, f, p); });
-    buch(); attempt('Woche', () => C.finishRound(c)); buch();
+    buch(); attempt('Woche', () => C.finishRound(c)); buch(); wahlErg();
     if (c.flags?.fans?.n) visitors.push(c.flags.fans.n);
     trust.push(B.trustOf(c) ?? 50); mood.push(c.mood ?? 0); minCash = Math.min(minCash, c.cash);
   }
-  if (B.firedState(c)) { const o = B.offerClubs(c)[0]; eras.push({ S: c.season, r: c.round, from: C.humanClub(c).name, to: o?.name, ende: true }); fired++; attempt('Neuer Verein Ende', () => M.takeOver(c, o.id)); }
+  if (B.firedState(c)) { const o = B.offerClubs(c)[0] ?? B.firedState(c).away[0]; eras.push({ S: c.season, r: c.round, L: c.level, nach: o?.level ?? c.level, rufe: B.firedState(c).offers.length + B.firedState(c).away.length, ruf: c.standing && Math.round(c.standing.v), from: C.humanClub(c).name, to: o?.name, ende: true }); fired++; attempt('Neuer Verein Ende', () => M.takeOver(c, o.id)); }
+  ruf.push([c.season, c.level, Math.round(c.standing?.v ?? -1), (c.standing?.traits ?? []).join('+')]);
   const t = C.table(c), pos = t.findIndex((r) => r.club.human) + 1;
+  zusage.push([c.season, +(c.desk?.growth?.youth ?? 0).toFixed(3), c.clubLife?.neighbors ?? 0, +(PZ.platz(c).cond).toFixed(2), c.cash > cash0 ? 1 : 0, (c.standing?.sacked ?? []).includes(c.season) ? 0 : 1, (c.election?.lost ?? []).some((x) => x.season === c.season) ? 0 : 1, c.election?.broken?.length ?? 0]);
   // Amt: mit 70 bzw. wenn die Familie will, Nachfolger aus dem Verein (wie legacySeasonEnd)
   const era0 = c.legacy?.eras?.length ?? 0;
   attempt('Saisonwechsel', () => C.nextSeason(c)); buch();
@@ -117,6 +143,18 @@ const ids = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 console.log('Anliegen', ids.reduce((s, x) => s + x[1], 0), 'verschiedene', ids.length, 'häufigste', ids.slice(0, 12).map(([k, v]) => `${k} ${v}`).join(', '));
 console.log('Geschichten', Object.entries(tales).map(([k, v]) => `${k}: ${[...v].join('/')}`).join(' | '));
 console.log('Neue Anliegen je Saison', (() => { const n = {}; for (const [, ss] of Object.entries(firsts)) n[ss[0]] = (n[ss[0]] ?? 0) + 1; return JSON.stringify(n); })());
+if (Object.keys(treue).length) for (const [id, t] of Object.entries(treue)) { const je = {}; for (const [S, , n, v] of t) { const k = (je[S] ??= {}); (k[n] ??= []).push(v); } console.log('Treue', id.padEnd(6), 'Spanne', Math.min(...t.map((x) => x[3])), '–', Math.max(...t.map((x) => x[3])), 'Leute', new Set(t.map((x) => x[2])).size, 'eng', Math.round(t.filter((x) => x[3] >= 75).length / t.length * 100) + ' %', '|', Object.entries(je).slice(0, 12).map(([S, k]) => `${S}: ${Object.entries(k).map(([n, v]) => `${n.split(' ')[0]} ${v[0]}→${v.at(-1)}`).join(', ')}`).join(' · ')); }
+if (Object.keys(treue).length) console.log('Abgänge', JSON.stringify((c.assembly?.gone ?? []).map((g) => `${g.season} ${g.name} ${g.id} ${g.why}`)), 'Hilfen', log2.hilfe, 'liegen geblieben', log2.liegen);
+if (ruf.some((r) => r[2] >= 0)) console.log('Ruf', ruf.map(([S, L, v, t]) => `${S}/L${L} ${v}${t ? ' ' + t : ''}`).join(' · '));
+if (wahlen.length) { const j = wahlen.filter((w) => w.gegen !== '-'); console.log('Wahlen', wahlen.length, 'mit Gegner', j.length, 'verloren', j.filter((w) => w.won === false).length); for (const w of wahlen) console.log('W', JSON.stringify(w)); console.log('Wahlkampf', kampf.join(', ')); console.log('Zusagen', zusage.map((z) => z.join('/')).join(' ')); }
+if (ketten.length) {
+  const tale = (id) => LE.MATTERS[id].tale, start = ketten.filter((k) => !LE.MATTERS[k[2]].step), n = {};
+  for (const k of ketten) (n[tale(k[2])] ??= []).push(`${k[0]} ${k[2]}`);
+  const wait = ketten.filter((k) => k[3] !== null).map((k) => k[0] - k[3]);
+  console.log('Ketten', ketten.length, 'Stationen in', new Set(ketten.map((k) => k[0])).size, 'Saisons, begonnen', start.length, 'verschiedene', Object.keys(n).length, 'Wartezeit im Schnitt', (wait.reduce((a, b) => a + b, 0) / Math.max(1, wait.length)).toFixed(1), 'höchstens', Math.max(0, ...wait), 'am Ende offen', c.due?.length ?? 0);
+  for (const [k, v] of Object.entries(n)) console.log('  ', k, v.join(' → '));
+}
+console.log('Liga im Schnitt', (ruf.reduce((a, r) => a + r[1], 0) / ruf.length).toFixed(2), 'Abwahlen', eras.length);
 console.log('Rechenzeit gesamt', Math.round((performance.now() - t00) / 1000), 's, Fehler', errors.length); errors.slice(0, 8).forEach((e) => console.log('  ', e));
 if (out) writeFileSync(out, JSON.stringify(c));
 if (process.env.KURZ) writeFileSync(process.env.KURZ, JSON.stringify({ rows, jahre, eras, coaches, fehler: errors, tisch, counts }));

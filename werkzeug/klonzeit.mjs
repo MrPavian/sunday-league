@@ -1,0 +1,2 @@
+import { readFileSync } from 'node:fs';
+for (const f of process.argv.slice(2)) { const c = JSON.parse(readFileSync(f, 'utf8')); const t = performance.now(); for (let i = 0; i < 40; i++) structuredClone(c); const a = (performance.now() - t) / 40; const s = performance.now(); for (let i = 0; i < 40; i++) JSON.parse(JSON.stringify(c)); console.log(f.split('/').pop(), 'structuredClone', a.toFixed(1), 'ms, JSON', ((performance.now() - s) / 40).toFixed(1), 'ms'); }

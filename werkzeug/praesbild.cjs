@@ -1,0 +1,19 @@
+// Präsidium und Ruf im Browser: node praesbild.cjs <Basis> <Stand.json> <Ordner> [Name]
+const { chromium } = require('playwright'); const fs = require('fs'); const [, , base, file, dir, name = 'kab'] = process.argv; fs.mkdirSync(dir, { recursive: true });
+(async () => { const b = await chromium.launch();
+  await Promise.all([['de', 390, 844], ['en', 360, 740], ['de', 1280, 800]].map(async ([lang, w, h]) => {
+    const errors = []; const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: w < 800, isMobile: w < 800 }); p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/403/.test(m.text()) && errors.push(m.text()));
+    await p.addInitScript((s) => { if (!localStorage.getItem('sunday-league:career')) localStorage.setItem('sunday-league:career', s); }, fs.readFileSync(file, 'utf8'));
+    await p.goto(`${base}/?lang=${lang}&notitle`, { waitUntil: 'load' }); await p.locator('[data-c="continue"]').first().waitFor({ state: 'attached' }); await p.waitForTimeout(700);
+    await p.evaluate(() => { document.querySelectorAll('#whatsnew-sheet, .ui-scrim').forEach((e) => e.remove()); document.querySelector('[data-c="continue"]')?.click(); }); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelectorAll('.tutorial, #tutorial').forEach((e) => e.remove()));
+    const click = (sel) => p.evaluate((s) => { const e = document.querySelector(s); e?.click(); return !!e; }, sel); const log = [`== ${lang} ${w}x${h}`]; const shot = async (n, sel) => {  const e = sel && p.locator(sel).first(); if (sel && !(await e.count())) return log.push(`${n}: fehlt`); if (e && !(await e.isVisible())) return log.push(`${n}: zugeklappt`); await (sel ? e : p).screenshot({ timeout: 15000, path: `${dir}/${name}-${lang}-${w}-${n}.png` }); };
+    await shot('start'); await p.evaluate(() => { window.requestAnimationFrame = () => 0; document.querySelectorAll('canvas').forEach((c) => c.width > 300 && (c.style.display = 'none')); }); await p.setViewportSize({ width: w, height: 3600 });
+    await click('[data-action="area"][data-value="club"]'); await p.waitForTimeout(250); await click('[data-action="tab"][data-value="me"]'); await p.waitForTimeout(400);
+    for (const [page, sels] of [['week', ['desk', 'situation', 'coach-talk']], ['long', ['assembly', 'assembly-result', 'cabinet']], ['self', ['standing']]]) { await click(`[data-action="mePage"][data-value="${page}"]`); await p.waitForTimeout(250);
+      log.push(await p.evaluate((id) => { const box = document.querySelector(`[data-page="${id}"]`); const wide = [...box.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).length; const small = [...box.querySelectorAll('button, summary')].filter((x) => { const r = x.getBoundingClientRect(); return r.height > 0 && r.height < 40; }).length; return `${id}: ${Math.round(box.getBoundingClientRect().height)} px hoch${wide ? ` ZU BREIT ${wide}` : ''}${small ? ` kleine Knöpfe ${small}` : ''}`; }, page));
+      for (const s of sels) if (await p.locator(`[data-page="${page}"] [data-testid="${s}"]`).count()) await shot(s, `[data-page="${page}"] [data-testid="${s}"]`); }
+    await click('[data-action="mePage"][data-value="week"]'); await p.waitForTimeout(200);
+    if (await click('[data-action="deskFriend"]')) { await p.waitForTimeout(300); log.push('Hilfe: ' + (await p.evaluate(() => document.querySelector('.matter .reply')?.innerText))); await shot('hilfe', '[data-testid="desk"]'); } else log.push('kein Hilfe-Knopf');
+    if (await click('[data-action="deskPick"]:not([disabled])')) { await p.waitForTimeout(300); log.push('Wahl: ' + (await p.evaluate(() => [...document.querySelectorAll('.matter .reply')].at(-1)?.innerText))?.slice(0, 160)); }
+    console.log(log.join('\n') + `\nFehler ${errors.length} ${errors.slice(0, 2).join(' | ')}`); await p.close(); }));
+  await b.close(); })();
