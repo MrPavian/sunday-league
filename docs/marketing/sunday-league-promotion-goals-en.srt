@@ -1,19 +1,15 @@
 1
-00:00:00,000 --> 00:00:24,000
+00:00:00,000 --> 00:00:15,000
 FROM SUNDAY LEAGUE TO THE TOP. Climb through five leagues, from casual kickabouts to the Bezirksliga.
 
 2
-00:00:24,000 --> 00:00:33,000
+00:00:15,000 --> 00:00:30,000
 EVERY POINT COUNTS. Earn points, win derbies and keep your team on track.
 
 3
-00:00:33,000 --> 00:00:42,000
+00:00:30,000 --> 00:00:45,000
 TARGETS AND EXPECTATIONS. The board sets season targets and reviews your progress.
 
 4
-00:00:42,000 --> 00:00:51,000
+00:00:45,000 --> 00:00:60,000
 THE PLAY-OFFS AWAIT. Finish second and the promotion play-offs bring a two-legged test.
-
-5
-00:00:51,000 --> 00:00:60,000
-Play now: mrpavian.github.io/sunday-league
