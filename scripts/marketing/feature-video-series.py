@@ -98,16 +98,15 @@ def render(lang):
   subs=en_sub if lang=="en" else de_sub
   with tempfile.TemporaryDirectory(prefix="sl-series-") as td:
    work=Path(td); parts=[]
-   gp=work/"gameplay.mp4"
-   gameplay(GAME,gp,24,[(0,8,heads[0],subs[0]),(8,16,heads[1],subs[1]),(16,24,heads[2],subs[2])],work)
-   parts.append(gp)
+   # Each feature video is built only from its own topic-specific game screens.
+   # No shared gameplay intro/reprise: that was the source of the repetitive footage.
    for i,rel in enumerate(images):
     im=work/f"card{i}.png";clip=work/f"still{i}.mp4"
-    card(ROOT/rel,im,title,heads[i],subs[i]);still(im,clip,9);parts.append(clip)
+    card(ROOT/rel,im,title,heads[i],subs[i]);still(im,clip,15);parts.append(clip)
    concat=work/"concat.txt"
    concat.write_text("".join(f"file '{p.as_posix()}'\n" for p in parts),encoding="utf-8")
    out=OUT/f"sunday-league-{slug}-{lang}.mp4"
-   run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),"-stream_loop","-1","-i",str(GAME),"-t","60","-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","medium","-crf","24","-pix_fmt","yuv420p","-r",str(FPS),"-c:a","aac","-b:a","160k","-shortest","-movflags","+faststart",str(out)])
+   run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),"-f","lavfi","-i","anullsrc=channel_layout=stereo:sample_rate=44100","-t","60","-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","medium","-crf","24","-pix_fmt","yuv420p","-r",str(FPS),"-c:a","aac","-b:a","160k","-shortest","-movflags","+faststart",str(out)])
    srt=OUT/f"sunday-league-{slug}-{lang}.srt"
    labels=[(0,24,heads[0]+" "+subs[0]),(24,33,heads[1]+" "+subs[1]),(33,42,heads[2]+" "+subs[2]),(42,51,heads[3]+" "+subs[3]),(51,60,("Jetzt spielen: mrpavian.github.io/sunday-league" if lang=="de" else "Play now: mrpavian.github.io/sunday-league"))]
    def ts(n): return f"00:00:{n:02d},000"
