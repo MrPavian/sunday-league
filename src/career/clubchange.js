@@ -15,7 +15,7 @@ import { clubById, humanClub, migrateCareer, proMap, roundRobin, seasonOver, squ
 import { EXTRA_CLUBS, LEAGUES, maxLevel } from './clubs.js';
 import { leagueTitle, localized } from './verband.js';
 import { ensureContracts } from './contracts.js';
-import { closeBook, openBook } from './balance.js';
+import { closeBook } from './balance.js';
 import { carryDesk } from './desk.js';
 import { ownDue } from './due.js';
 import { coachName, isPresident, startedAsPresident } from './personal.js';
@@ -67,8 +67,9 @@ export function takeOver(c, clubId) {
 // Was am Verein hängt, fängt neu an (Entlassung und Sommerwechsel).
 function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1) {
   const b0 = board(c);
-  const last = closeBook(c, coachName(c), { ousted: reason !== 'summer', level: oldLevel, club: old.id }); // Bilanz der Amtszeit (balance.js)
-  (c.pastClubs ??= []).push({ id: old.id, name: old.name, short: old.short, from: c.coach?.clubSince ?? 1, to: reason === 'summer' ? c.season - 1 : c.season, history: c.history ?? [], chronicle: ANNALS.on ? brief(c.saga?.chronicle ?? []) : c.saga?.chronicle ?? [], reason, ...(last && { book: last }) });
+  const to = reason === 'summer' ? c.season - 1 : c.season;
+  const last = closeBook(c, coachName(c), { ousted: reason !== 'summer', level: oldLevel, club: old.id, to }); // Bilanz der Amtszeit (balance.js)
+  (c.pastClubs ??= []).push({ id: old.id, name: old.name, short: old.short, from: c.coach?.clubSince ?? 1, to, history: c.history ?? [], chronicle: ANNALS.on ? brief(c.saga?.chronicle ?? []) : c.saga?.chronicle ?? [], reason, ...(last && { book: last }) });
   c.history = [];
   const { seen } = c.desk ?? {};
   const mine = ownDue(c);
@@ -89,7 +90,6 @@ function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1
   c.cash = startCash(c.level ?? 1);
   if (!seasonOver(c)) setSeasonGoal(c); // neuer Verein, neue Ansage
   for (const [lv, ids] of BASE_FACILITIES) if ((c.level ?? 1) >= lv) for (const id of ids) facilities(c).built[id] = c.season;
-  openBook(c);
   const b = board(c);
   Object.assign(b, { trust: TRUST.newClub, warned: false, ultimatum: null, losses: 0, fired: null, votes: b0.votes ?? [] });
   clubChanged(c, oldLevel, reason); // neuer Vertrag, Umzug oder Pendeln (privat.js)

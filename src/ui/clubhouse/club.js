@@ -843,7 +843,7 @@ export const clubScreens = {
     if (!BOOKS.on) return '';
     const years = lastYears(this.career);
     const now = thisYear(this.career);
-    const signed = (v) => `<b class="${v < 0 ? 'minus' : 'plus'}">${v > 0 ? '+' : ''}${euro(Math.round(v))}</b>`;
+    const signed = (v) => `<b class="${v < 0 ? 'minus' : 'plus'}">${v > 0 ? '+' : v < 0 ? '-' : ''}${euro(Math.abs(Math.round(v)))}</b>`;
     const top = Math.max(1, ...years.flatMap((y) => [y.in, y.out]));
     const width = (v) => Math.max(1, Math.round((v / top) * 100));
     const [last] = years;

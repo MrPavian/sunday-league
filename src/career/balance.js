@@ -40,11 +40,6 @@ export function tenure(c) {
 // Zähler aus anderen Modulen: kept, broken (standing.js word), sacked (president.js), redone (wear.js).
 export const tally = (c, key) => active(c) && tenure(c)[key]++;
 
-// Neuer Verein (clubchange.js): Die Amtszeit zählt ab Startkasse und Grundausstattung.
-export function openBook(c) {
-  delete c.tenure;
-  if (active(c)) tenure(c);
-}
 export function startWeek(c) {
   if (active(c)) tenure(c);
 }
@@ -65,13 +60,13 @@ export function nextSeason(c) {
 export const lastYear = (c, club = humanClub(c).id) => (seasonOver(c) && !(c.history ?? []).some((h) => h.season === c.season) ? [{ season: c.season, pos: table(c).findIndex((r) => r.club.id === club) + 1 }] : []);
 
 // Was in der Amtszeit geschah, als Zahlen.
-export function facts(c, level = c.level ?? 1, club = humanClub(c).id) {
+export function facts(c, level = c.level ?? 1, club = humanClub(c).id, end = c.season) {
   const t = tenure(c);
   const games = [...years(c, t.s), ...lastYear(c, club)];
   const now = Object.keys(c.facilities?.built ?? {});
   const built = now.filter((id) => !t.built.includes(id) && FACILITIES[id]);
   return {
-    seasons: Math.max(1, c.season - t.s + 1), since: t.late, from: t.level, to: level,
+    seasons: Math.max(1, end - t.s + 1), since: t.late, from: t.level, to: level,
     titles: games.filter((h) => h.pos === 1).length, ups: games.filter((h) => h.promoted).length, downs: games.filter((h) => h.relegated).length,
     built: built.length, big: built.filter((id) => FACILITIES[id].weeks >= BALANCE.big), redone: t.redone, ruins: now.filter((id) => condition(c, id)?.id === 'marode'),
     kids: t.kids.length, seats: Object.values(c.assembly?.offices ?? {}).filter((o) => o?.home).length, cash: Math.round(c.cash - t.cash), minus: t.minus + (c.cash < t.last ? 1 : 0), kept: t.kept, broken: t.broken, sacked: t.sacked,
@@ -99,21 +94,23 @@ function lines(c, f) {
   ];
 }
 
-// Der Name: was am weitesten über seiner Schwelle liegt, Gutes wie Schlechtes. Reihenfolge = Vorrang bei Gleichstand.
+// Der Name: was am weitesten über seiner Schwelle liegt, Gutes wie Schlechtes. Wer lange im Amt war, braucht mehr davon (per), sonst hieße nach
+// zwanzig Jahren jeder „Der Bauhelm“. Reihenfolge = Vorrang bei Gleichstand.
+const per = (f, least, rate) => Math.max(least, f.seasons * rate);
 export const NICKNAMES = [
-  { id: 'urgestein', name: tr('Das Urgestein', 'The Bedrock'), v: (f) => f.seasons / 20 },
+  { id: 'urgestein', name: tr('Das Urgestein', 'The Bedrock'), v: (f) => f.seasons / 25 },
   { id: 'treppe', name: tr('Die Treppe nach oben', 'The Stairway Up'), v: (f) => (f.to - f.from) / 3 },
   { id: 'rutsche', name: tr('Die Rutsche', 'The Slide'), v: (f) => (f.from - f.to) / 2 },
-  { id: 'fahrstuhl', name: tr('Der Fahrstuhl', 'The Lift'), v: (f) => Math.min(f.ups, f.downs) / 2 },
-  { id: 'vitrine', name: tr('Die volle Vitrine', 'The Full Trophy Cabinet'), v: (f) => f.titles / 4 },
-  { id: 'bauhelm', name: tr('Der Bauhelm', 'The Hard Hat'), v: (f) => f.big.length / 5 },
+  { id: 'fahrstuhl', name: tr('Der Fahrstuhl', 'The Lift'), v: (f) => Math.min(f.ups, f.downs) / per(f, 2, 0.15) },
+  { id: 'vitrine', name: tr('Die volle Vitrine', 'The Full Trophy Cabinet'), v: (f) => f.titles / per(f, 3, 0.25) },
+  { id: 'bauhelm', name: tr('Der Bauhelm', 'The Hard Hat'), v: (f) => f.big.length / per(f, 4, 0.5) },
   { id: 'abrissbirne', name: tr('Die Abrissbirne', 'The Wrecking Ball'), v: (f) => f.ruins.length / 3 },
-  { id: 'jugend', name: tr('Das Herz der Jugend', 'The Heart of the Youth Section'), v: (f) => f.kids / 12 },
+  { id: 'jugend', name: tr('Das Herz der Jugend', 'The Heart of the Youth Section'), v: (f) => f.kids / per(f, 6, 0.5) },
   { id: 'kasse', name: tr('Die eiserne Kasse', 'The Iron Till'), v: (f) => (f.seasons >= 4 && f.minus === 0 ? 1.1 : 0) },
   { id: 'geldbeutel', name: tr('Der lose Geldbeutel', 'The Loose Purse'), v: (f) => (f.cash < 0 && f.seasons >= 3 ? f.minus / (f.seasons * 0.5) : 0) },
   { id: 'wort', name: tr('Der Handschlag, der zählt', 'The Handshake That Counts'), v: (f) => (f.kept >= 5 ? f.kept / (f.kept + f.broken) / 0.8 : 0) },
   { id: 'luft', name: tr('Das leere Versprechen', 'The Empty Promise'), v: (f) => (f.broken >= 4 ? f.broken / (f.kept + f.broken) / 0.5 : 0) },
-  { id: 'schleudersitz', name: tr('Der Schleudersitz', 'The Ejector Seat'), v: (f) => f.sacked / Math.max(3, f.seasons * 0.35) },
+  { id: 'schleudersitz', name: tr('Der Schleudersitz', 'The Ejector Seat'), v: (f) => f.sacked / per(f, 3, 0.35) },
   { id: 'kurz', name: tr('Der kurze Besuch', 'The Short Visit'), v: (f) => (f.seasons <= 2 ? 1 : 0) },
 ];
 export function nickname(f) {
@@ -134,11 +131,13 @@ function stays(f, name, ousted) {
 }
 
 // Beim Abschied (legacy.js succeed) und beim Vereinswechsel (clubchange.js): die Bilanz, oder null. Danach beginnt die Zählung neu.
-export function closeBook(c, name, { ousted = false, level, club } = {}) {
+// to: letzte Saison im Amt. Wer geht, bevor eine gespielt ist, bekommt keine.
+export function closeBook(c, name, { ousted = false, level, club, to = c.season } = {}) {
   if (!active(c)) return null;
-  const f = facts(c, level, club);
-  const nick = nickname(f);
-  const from = Math.min(c.season, tenure(c).s);
+  const from = tenure(c).s;
+  const f = facts(c, level, club, to);
   delete c.tenure;
-  return { who: name, from, to: c.season, lines: lines(c, f), name: nick.name, stays: stays(f, name, ousted) };
+  if (to < from) return null;
+  const nick = nickname(f);
+  return { who: name, from, to, lines: lines(c, f), name: nick.name, stays: stays(f, name, ousted) };
 }

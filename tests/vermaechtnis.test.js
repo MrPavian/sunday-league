@@ -94,7 +94,7 @@ describe('Vermächtnis', () => {
     const base = { seasons: 9, from: 5, to: 5, titles: 0, ups: 0, downs: 0, built: 0, big: [], redone: 0, ruins: [], kids: 0, cash: 10, minus: 1, kept: 0, broken: 0, sacked: 0 };
     const of = (x) => nickname({ ...base, ...x }).id;
     expect(of({})).toBe('still');
-    const all = [of({ seasons: 24 }), of({ to: 9 }), of({ to: 2 }), of({ ups: 3, downs: 3 }), of({ titles: 6 }), of({ big: big.slice(0, 6) }), of({ ruins: ['a', 'b', 'c'] }), of({ kids: 15 }), of({ minus: 0 }),
+    const all = [of({ seasons: 30 }), of({ to: 9 }), of({ to: 2 }), of({ ups: 3, downs: 3 }), of({ titles: 6 }), of({ big: big.slice(0, 6) }), of({ ruins: ['a', 'b', 'c'] }), of({ kids: 15 }), of({ minus: 0 }),
       of({ cash: -5000, minus: 7 }), of({ kept: 12 }), of({ kept: 1, broken: 9 }), of({ sacked: 6 }), of({ seasons: 1 })];
     expect(all).toEqual(NICKNAMES.map((n) => n.id));
   });
@@ -120,6 +120,15 @@ describe('Vermächtnis', () => {
     expect(moveTo(c, ensureLeagues(c)[level][1].id, level, 'vote')).toBe(true);
     expect(Object.keys(facilities(c).built).length).toBeGreaterThan(4);
     expect(facts(c)).toMatchObject({ built: 0, cash: 0, from: level, to: level });
+  });
+
+  it('Wechsel im Sommer: Die neue Saison zählt nicht mehr mit, und ohne gespielte Saison gibt es keine Bilanz', () => {
+    const c = club();
+    const sommer = () => { tenure(c); expect(moveTo(c, ensureLeagues(c)[c.level][1].id, c.level)).toBe(true); return c.pastClubs.at(-1); };
+    expect(sommer().book).toBeUndefined();
+    c.round = c.fixtures.length;
+    nextSeason(c);
+    expect(sommer().book).toMatchObject({ from: c.season - 1, to: c.season - 1 });
   });
 
   it('Schalter aus: kein Zustand, Ära wie bisher', () => {

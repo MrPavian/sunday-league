@@ -216,7 +216,27 @@ PM-14 erledigt den zweiten Teil von **ROADMAP 89 c** (Präsidenten anderer Verei
   In den Ligen 5 bis 8 fehlt ein anderer echter Posten: Aufwandsentschädigungen für die Spieler. Das wäre ein eigener Punkt für den Nutzer.
 - Der Überschuss ohne Sanierung ist schon kleiner als bei der Prüfung (damals gut die Hälfte), weil Trainerlohn, Prämien und die Zuschussgrenze inzwischen eingeschaltet sind.
 - Alle Zahlen sind Spielwerte; es sind vier Karrieren, keine Statistik.
-@@ACHT@@
+
+**Stand 2027-01-02, Schritt 8:** PM-15 und PM-16 sind gebaut und **ausgeschaltet**, bis der Nutzer entscheidet.
+
+- **Vom Kind ins Amt** (`src/career/known.js`, `KNOWN.on`, braucht `DESK.cabinet`): Für jedes freie Amt tritt zuerst jemand an, der hier gespielt hat, am liebsten ein Kind aus der eigenen Jugend.
+  Die Person bleibt dieselbe, mit Gesicht und Spielen für den Verein, vom Kader übers Amt bis zur Nachfolge im Präsidium. Wer noch spielt, kann nur die Jugend leiten, und nur bis zur Oberliga.
+- **Vermächtnis** (`src/career/balance.js`, `BALANCE.on`): Beim Abschied aus dem Präsidium stehen in der Chronik fünf Sätze (Sport, Bauten, Jugend, Geld, Wort), ein Name aus den Taten
+  („Der Bauhelm“, „Das leere Versprechen“) und was bleibt: ein Schild am Gebäude, ein Jugendturnier, ein Bild. Wer abgewählt wird, bekommt die Bilanz bei den früheren Vereinen; sein Bild hängt etwas schief.
+- **Nebenbei behoben:** Wer nach dem letzten Spieltag als Meister ging, bekam diesen Titel in der Reihe der Trainer und Präsidenten nicht angerechnet.
+
+| 30 Saisons, Testspieler | Ehemalige im Amt | davon aus eigener Jugend | Bilanzen |
+|---|---:|---:|---|
+| „klug“, Start in Liga 5 | 18 | 3 | „Die ruhige Hand“ |
+| „mittel“, Start in Liga 5 | 13 | 2 | „Der Fahrstuhl“, „Die eiserne Kasse“, „Das leere Versprechen“ |
+| „mittel“, Start in Liga 6 | 17 | 4 | „Das Herz der Jugend“ |
+| „klug“, Start in Liga 7, mehrere Vereine | 9 | 1 | zweimal „Der Bauhelm“, „Der kurze Besuch“ |
+
+- Ziel „mindestens zwei Amtsträger aus eigener Jugend“: in drei von vier Karrieren erreicht. Wer oft den Verein wechselt, hat dort noch keine eigenen Kinder großgezogen.
+- Beinamen: Vierzehn gibt es. In acht Karrieren kamen acht davon vor, bei den langen Amtszeiten (ab 16 Saisons) hieß fast jede anders. Die Schwellen wachsen mit der Amtszeit,
+  sonst hieße nach zwanzig Jahren jeder „Der Bauhelm“. Wer oft abgewählt wird, sammelt vor allem „Der kurze Besuch“.
+- Ausgeschaltet sind drei Karrieren über 30 Saisons bitgleich zu vorher, bis auf den behobenen Titel (einmal acht statt sieben Meisterschaften in der Ära und in der Chronikzeile dazu).
+- Alle Zahlen sind Spielwerte; es sind einzelne Karrieren, keine Statistik.
 
 ## P3 – Glanz
 
