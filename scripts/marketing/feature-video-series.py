@@ -81,7 +81,7 @@ def card(src,out,kicker,title,sub):
  d.text((W-80,38),"SUNDAY LEAGUE  /  3D PIXEL FOOTBALL",font=ft(18),fill="white",anchor="ra")
  bg.convert("RGB").save(out,quality=94)
 def still(img,out,seconds):
- vf=f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},zoompan=z='min(zoom+0.00055,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={seconds*FPS}:s={W}x{H}:fps={FPS},fade=t=in:st=0:d=.35,fade=t=out:st={seconds-.35}:d=.35,format=yuv420p"
+ vf=f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},zoompan=z='min(zoom+0.00055,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={seconds*FPS}:s={W}x{H}:fps={FPS},fade=t=in:st=0:d=0.35,fade=t=out:st={seconds-.35}:d=0.35,format=yuv420p"
  run(["ffmpeg","-y","-loop","1","-i",str(img),"-t",str(seconds),"-vf",vf,"-r",str(FPS),"-an","-c:v","libx264","-preset","fast","-crf","24","-pix_fmt","yuv420p",str(out)])
 def gameplay(source,out,seconds,lines,work):
  filters=[f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}","drawbox=x=0:y=750:w=iw:h=330:color=black@0.52:t=fill"]

@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:24,000
+FIND THE NEXT TALENT. Scout local players and uncover hidden strengths.
+
+2
+00:00:24,000 --> 00:00:33,000
+BUILD YOUR YOUTH SECTION. Run your youth teams from U11 to U19 with coaches and training focuses.
+
+3
+00:00:33,000 --> 00:00:42,000
+DEVELOP YOUR PLAYERS. Early and late developers, school pressure and match experience shape progress.
+
+4
+00:00:42,000 --> 00:00:51,000
+CONVINCE THEM TO JOIN. Learn what a candidate wants and make the right case to bring them in.
+
+5
+00:00:51,000 --> 00:00:60,000
+Play now: mrpavian.github.io/sunday-league

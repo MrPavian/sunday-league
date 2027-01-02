@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:24,000
+DU FÜHRST DEN VEREIN. Du setzt Ziele, verwaltest die Kasse und hältst Sponsoren bei Laune.
+
+2
+00:00:24,000 --> 00:00:33,000
+FINANZEN UND SPONSOREN. Stelle deinen Trainer ein und entwickle den Verein langfristig.
+
+3
+00:00:33,000 --> 00:00:42,000
+TRAINER UND TRANSFERS. Transfers sind Gespräche: Finde heraus, was Spieler wirklich wollen.
+
+4
+00:00:42,000 --> 00:00:51,000
+DEINE ENTSCHEIDUNGEN. DEIN VEREIN. Vom kleinen Verein zur eigenen Erfolgsgeschichte.
+
+5
+00:00:51,000 --> 00:00:60,000
+Jetzt spielen: mrpavian.github.io/sunday-league

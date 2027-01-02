@@ -27,6 +27,17 @@ Sonntag, 10:30 Uhr, Nieselregen, sieben Zuschauer, zwei davon Hunde.
 
 Die vertiefenden Videos zu den drei Karrieremodi und den zentralen Spielsystemen werden als 60-Sekunden-Clips in beiden Sprachen gerendert. Die Dateien liegen anschließend unter [docs/marketing](docs/marketing/).
 
+| Thema | Deutsch | English |
+|---|---|---|
+| Präsidentenmodus | [MP4](docs/marketing/sunday-league-president-de.mp4) | [MP4](docs/marketing/sunday-league-president-en.mp4) |
+| Trainermodus | [MP4](docs/marketing/sunday-league-manager-de.mp4) | [MP4](docs/marketing/sunday-league-manager-en.mp4) |
+| Spielertrainermodus | [MP4](docs/marketing/sunday-league-player-manager-de.mp4) | [MP4](docs/marketing/sunday-league-player-manager-en.mp4) |
+| Spieler, Jugend & Transfers | [MP4](docs/marketing/sunday-league-players-youth-transfers-de.mp4) | [MP4](docs/marketing/sunday-league-players-youth-transfers-en.mp4) |
+| Aufstieg & Ziele | [MP4](docs/marketing/sunday-league-promotion-goals-de.mp4) | [MP4](docs/marketing/sunday-league-promotion-goals-en.mp4) |
+| Vereinsausbau | [MP4](docs/marketing/sunday-league-club-development-de.mp4) | [MP4](docs/marketing/sunday-league-club-development-en.mp4) |
+| Soziales & neben dem Platz | [MP4](docs/marketing/sunday-league-social-life-de.mp4) | [MP4](docs/marketing/sunday-league-social-life-en.mp4) |
+| Legacy | [MP4](docs/marketing/sunday-league-legacy-de.mp4) | [MP4](docs/marketing/sunday-league-legacy-en.mp4) |
+
 **[▶ Feature-Trailer ansehen – Deutsch](docs/marketing/sunday-league-feature-trailer-de.mp4)** · [English feature trailer](docs/marketing/sunday-league-feature-trailer-en.mp4) (je 2 Minuten, Full HD) · [DE-Untertitel](docs/marketing/sunday-league-feature-trailer-de.srt) · [EN subtitles](docs/marketing/sunday-league-feature-trailer-en.srt)
 
 [![Gameplayvideo ansehen](docs/marketing/sunday-league-gameplay-en.png)](docs/marketing/sunday-league-gameplay-en.mp4)
