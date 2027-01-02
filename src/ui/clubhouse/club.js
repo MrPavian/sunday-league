@@ -6,6 +6,7 @@ import { kitPreviewURL, patternColors, RETRO_IDS, RETRO_MODELS } from '../../ren
 import { museum } from '../../career/museum.js';
 import { achievementList } from '../../career/achievements.js';
 import { clubLife, FEE_NAMES, neighborText } from '../../career/clublife.js';
+import { BOOKS, lastYears, thisYear } from '../../career/books.js';
 import { reviewHTML } from '../review.js';
 import { button, esc, okSign, segmented, sign, tabs as uiTabs } from '../ds.js';
 import { teamPhoto } from '../ClubScene.js';
@@ -813,6 +814,23 @@ export const clubScreens = {
         <section><h4>${tr('Sünderkartei', 'Hall of shame')}</h4><ol class="plain">${sinners || `<li><em>${tr('alle brav', 'all well behaved')}</em></li>`}</ol>
           <details class="fac-group cash-fold"><summary><h4 class="sub">${tr('Strafenkatalog', 'Fines list')}</h4></summary><ul class="plain fines">${FINES.map((f) => `<li>${f.strict && spielberichtStreng(c) ? f.strict : f.label} <b>${euro(f.amount)}</b></li>`).join('')}</ul></details></section>
         <section><details class="fac-group cash-fold"><summary><h4 class="sub">${tr('Kassenbuch', 'Ledger')} <small>${(c.ledger ?? []).length} ${tr('Buchungen', 'entries')}</small></h4></summary><ul class="plain ledger">${ledger || `<li><em>${tr('noch keine Buchungen', 'no entries yet')}</em></li>`}</ul></details></section>
-      </div>`;
+      </div>
+      ${this.booksBlock()}`;
+  },
+
+  // Jahresrechnung (books.js): dieses Jahr bis heute, das letzte in Worten, die letzten zehn als Balken.
+  booksBlock() {
+    if (!BOOKS.on) return '';
+    const years = lastYears(this.career);
+    const now = thisYear(this.career);
+    const signed = (v) => `<b class="${v < 0 ? 'minus' : 'plus'}">${v > 0 ? '+' : ''}${euro(Math.round(v))}</b>`;
+    const top = Math.max(1, ...years.flatMap((y) => [y.in, y.out]));
+    const width = (v) => Math.max(1, Math.round((v / top) * 100));
+    const [last] = years;
+    return `<section class="books" data-testid="books"><h4>${tr('Jahresrechnung', 'Annual accounts')}</h4>
+      ${now ? `<p>${tr('Diese Saison bisher', 'This season so far')}: ${tr('Einnahmen', 'income')} ${euro(Math.round(now.in))}, ${tr('Ausgaben', 'spending')} ${euro(Math.round(now.out))}, ${tr('bleibt', 'leaves')} ${signed(now.in - now.out)}</p>` : ''}
+      ${last ? `<p>${tr('Saison', 'Season')} ${last.s}: ${last.up ? `${tr('Am meisten brachte', 'The biggest income was')} ${esc(last.up[0])} (${euro(last.up[1])})` : ''}${last.up && last.down ? ', ' : ''}${last.down ? `${tr('am meisten kostete', 'the biggest cost was')} ${esc(last.down[0])} (${euro(last.down[1])})` : ''}.</p>
+      <ul class="plain">${years.map((y) => `<li><span>${tr('S', 'S')}${y.s}</span><span class="bars" role="img" aria-label="${tr('Einnahmen', 'Income')} ${euro(y.in)}, ${tr('Ausgaben', 'spending')} ${euro(y.out)}"><i class="in" style="width:${width(y.in)}%"></i><i class="out" style="width:${width(y.out)}%"></i></span>${signed(y.in - y.out)}</li>`).join('')}</ul>
+      <small>${tr('Grün: Einnahmen, rot: Ausgaben, rechts was übrig blieb.', 'Green: income, red: spending, right: what was left.')}</small>` : `<p><small>${tr('Der erste Abschluss kommt nach dieser Saison.', 'The first accounts follow after this season.')}</small></p>`}</section>`;
   },
 };

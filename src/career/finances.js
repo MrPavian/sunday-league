@@ -12,6 +12,7 @@ import { starFans } from './bonuses.js';
 import { isPro, payroll } from './contracts.js';
 import { fanProtest, gateOf } from './tickets.js';
 import { ETAT, members, monthlyFee, PER_MEMBER, real } from './etat.js';
+import { count } from './books.js';
 export { bookTrip } from './trip.js';
 
 export const START_CASH = 100;
@@ -48,6 +49,7 @@ export function initFinances(career) {
 
 export function book(career, text, amount) {
   career.cash = Math.round((career.cash + amount) * 100) / 100;
+  count(career, text, amount); // Jahresrechnung (books.js)
   career.ledger.push({ season: career.season, round: career.round + 1, text, amount });
   if (career.ledger.length > 60) career.ledger.splice(0, career.ledger.length - 60);
 }
