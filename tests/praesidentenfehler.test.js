@@ -117,6 +117,7 @@ describe('F-06: Zuschuss vom Vorstand', () => {
     c.cash = -5000;
     balanceTill(c, true);
     expect(c.cash).toBe(-4000);
+    expect(c.week.chat.at(-1).text).toMatch(/Mehr ist diese Saison nicht drin/); // nicht „ausgeglichen“, es fehlt ja noch etwas
     const trust = board(c).trust;
     weeklyDebt(c);
     expect(board(c).trust).toBe(trust - CASH_RULE.debtTrust);

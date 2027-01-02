@@ -68,7 +68,7 @@ export function balanceTill(c, weekly = false) {
   if (!gift) return;
   s.paid = (s.paid ?? 0) + gift;
   book(c, tr('Zuschuss vom Vorstand (leere Kasse)', 'Board subsidy (empty till)'), gift);
-  if (c.cash < 0) say(c, tr('Erwin dreht die Taschen nach außen: „Mehr ist diese Saison nicht drin.“', 'Erwin turns out his pockets: "That is all there is this season."'));
+  if (c.cash < 0) say(c, tr('Erwin gibt, was noch da ist, und dreht die Taschen nach außen: „Mehr ist diese Saison nicht drin.“', 'Erwin hands over what is left and turns out his pockets: "That is all there is this season."'));
   const week = c.season * 100 + c.round;
   if (s.week === week && (s.extra || !weekly)) return; // zählt höchstens einmal je Woche
   s.week = week;
@@ -76,7 +76,7 @@ export function balanceTill(c, weekly = false) {
   s.bailouts++;
   const b = board(c);
   b.trust = Math.max(0, b.trust - CASH_RULE.trustHit);
-  say(c, isPresident(c)
+  if (c.cash >= 0) say(c, isPresident(c)
     ? tr('Erwin hat die Kasse ausgeglichen. „Das ist kein Dauerzustand.“', 'Erwin balanced the books. "This can\'t go on."')
     : tr('Erwin hat die Kasse ausgeglichen. „Das ist kein Dauerzustand, Trainer.“', 'Erwin balanced the books. "This can\'t go on, coach."'));
   if (s.bailouts > CASH_RULE.free) deductPoints(c, CASH_RULE.bailoutPoints, tr('wiederholte Zuschüsse wegen leerer Kasse', 'repeated subsidies for an empty till'));
