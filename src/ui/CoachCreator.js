@@ -48,8 +48,11 @@ export class CoachCreator {
     root.addEventListener('keydown', (e) => e.stopPropagation()); // Tippen soll das Spiel nicht steuern
   }
 
-  show({ onDone, onCancel, seed = 7, successor = null }) {
+  show({ onDone, onCancel, seed = 7, successor = null, office = false }) {
     this.successor = successor; // Vereinsname, wenn ein Nachfolger angelegt wird
+    this.office = office; // der Nachfolger übernimmt das Präsidium (succession.js)
+    if (office) this.data.mode = 'president';
+    else if (successor && this.data.mode === 'president') this.data.mode = 'coachOnly';
     this.seed = seed; // derselbe Seed wie die neue Karriere: Vorschau = echter Spieler
     this.onDone = onDone;
     this.onCancel = onCancel;
@@ -164,10 +167,10 @@ export class CoachCreator {
     const keep = [this.root.scrollTop, panel?.scrollTop ?? 0, document.scrollingElement?.scrollTop ?? 0];
     this.root.innerHTML = `
       <div class="club-panel creator">
-        <h2>${this.successor ? tr('Der neue Trainer', 'The new manager') : pres ? tr('Dein Präsident', 'Your president') : only ? tr('Dein Trainer', 'Your manager') : tr('Dein Spielertrainer', 'Your player-manager')}</h2>
-        <p class="lead">${this.successor ? (only ? tr(`Eine neue Ära beim ${this.successor}. Der Neue steht nur an der Seitenlinie.`, `A new era at ${this.successor}. The new manager stays on the touchline.`) : tr(`Eine neue Ära beim ${this.successor}. Bis 45 spielt der Neue selbst mit.`, `A new era at ${this.successor}. Up to 45, the new manager plays too.`)) : pres ? tr('Du führst einen Freizeitverein vom Präsidium aus. Name, Trikot und Wappen legst du gleich danach fest, dann stellst du den ersten Trainer ein.', 'You run a recreational club from the president\'s office. You choose the name, kit and crest right after this, then you hire the first manager.') : only ? tr('Du trainierst einen Freizeitverein von der Seitenlinie – ohne selbst zu spielen. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club from the touchline – without playing yourself. You choose the club name, kit and crest right after this.') : tr('Du trainierst einen Freizeitverein – und stehst selbst mit auf dem Platz. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club – and play in the team yourself. You choose the club name, kit and crest right after this.')}</p>
-        <h4>${tr('Wie willst du starten?', 'How do you want to start?')}</h4>
-        ${modes}
+        <h2>${this.office ? tr('Neu an der Spitze', 'The new president') : this.successor ? tr('Der neue Trainer', 'The new manager') : pres ? tr('Dein Präsident', 'Your president') : only ? tr('Dein Trainer', 'Your manager') : tr('Dein Spielertrainer', 'Your player-manager')}</h2>
+        <p class="lead">${this.office ? tr(`Eine neue Ära beim ${this.successor}. Der Trainer bleibt, das Präsidium bekommt ein neues Gesicht.`, `A new era at ${this.successor}. The manager stays, there is a new face in the president's office.`) : this.successor ? (only ? tr(`Eine neue Ära beim ${this.successor}. Der Neue steht nur an der Seitenlinie.`, `A new era at ${this.successor}. The new manager stays on the touchline.`) : tr(`Eine neue Ära beim ${this.successor}. Bis 45 spielt der Neue selbst mit.`, `A new era at ${this.successor}. Up to 45, the new manager plays too.`)) : pres ? tr('Du führst einen Freizeitverein vom Präsidium aus. Name, Trikot und Wappen legst du gleich danach fest, dann stellst du den ersten Trainer ein.', 'You run a recreational club from the president\'s office. You choose the name, kit and crest right after this, then you hire the first manager.') : only ? tr('Du trainierst einen Freizeitverein von der Seitenlinie – ohne selbst zu spielen. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club from the touchline – without playing yourself. You choose the club name, kit and crest right after this.') : tr('Du trainierst einen Freizeitverein – und stehst selbst mit auf dem Platz. Name, Trikot und Wappen des Vereins legst du gleich danach fest.', 'You manage a recreational club – and play in the team yourself. You choose the club name, kit and crest right after this.')}</p>
+        ${this.office ? '' : `<h4>${tr('Wie willst du starten?', 'How do you want to start?')}</h4>
+        ${modes}`}
         ${this.successor ? '' : `<h4>${tr('Schwierigkeit', 'Difficulty')} <small>– ${tr('später unter Verein → Du umstellbar', 'can be changed later under Club → Me')}</small></h4>
         <div class="styles modes diff-choice" role="group" aria-label="${tr('Schwierigkeit', 'Difficulty')}">${DIFFICULTIES.map((id) => `<button type="button" class="style ${d.difficulty === id ? 'on' : ''}" data-action="careerLevel" data-value="${id}" aria-pressed="${d.difficulty === id}" data-testid="diff-${id}"><b>${difficultyName(id)}</b><span>${difficultyDesc(id)}</span></button>`).join('')}</div>`}
         <div class="creator-grid">

@@ -63,7 +63,7 @@ export function takeOver(c, clubId) {
 // Was am Verein hängt, fängt neu an (Entlassung und Sommerwechsel).
 function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1) {
   const b0 = board(c);
-  (c.pastClubs ??= []).push({ id: old.id, name: old.name, short: old.short, from: c.coach?.clubSince ?? 1, to: reason === 'summer' ? c.season - 1 : c.season, history: c.history ?? [], reason });
+  (c.pastClubs ??= []).push({ id: old.id, name: old.name, short: old.short, from: c.coach?.clubSince ?? 1, to: reason === 'summer' ? c.season - 1 : c.season, history: c.history ?? [], chronicle: c.saga?.chronicle ?? [], reason });
   c.history = [];
   for (const k of CLUB_KEYS) delete c[k];
   for (const k of CLUB_FLAGS) delete c.flags?.[k];

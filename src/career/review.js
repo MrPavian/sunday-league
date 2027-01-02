@@ -77,5 +77,13 @@ export function seasonReview(c) {
 export function archiveReview(c) {
   const r = seasonReview(c);
   c.reviews = [...(c.reviews ?? []).filter((x) => x.season !== r.season), r];
+  trimReviews(c);
   return r;
+}
+
+// Hefte, die älter als FULL_REVIEWS Saisons sind, behalten Schlagzeile, Texte und Abschlusstabelle; die Liste aller Spiele und der Kader
+// fallen weg (Fund F-05: rund 75 KB nach 30 Saisons). Die Zahl ist ein Spielwert.
+export const FULL_REVIEWS = 10;
+export function trimReviews(c) {
+  for (const r of c.reviews ?? []) if (r.season <= c.season - FULL_REVIEWS) (delete r.results, delete r.squad);
 }

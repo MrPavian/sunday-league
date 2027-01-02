@@ -31,6 +31,7 @@ import { DESTINATIONS, tripChoose, tripStage, tripState, tripVerdict } from '../
 import { eventView, moodLabel, moodText } from '../../career/events.js';
 import { storyLabels } from '../../career/stories.js';
 import { coachAge, legacy, legacyPrompt, stepDown, successionCandidates } from '../../career/legacy.js';
+import { inheritance, officeCandidates, officeChoice } from '../../career/succession.js';
 import { vacant } from '../../career/president.js';
 import { talk } from '../../career/pub.js';
 import { deepGround, weatherLine } from '../../career/weather.js';
@@ -613,13 +614,26 @@ export const homeScreens = {
       return `<div class="legacy"><p class="label">${prompt.title}</p><p>${prompt.text}</p>
         ${prompt.options.map((o, i) => `<button data-action="legacy" data-value="${i}">${o}</button>`).join('')}</div>`;
     if (L.choosing) {
+      // Aus dem Präsidium: erst die Frage, wie es weitergeht (succession.js), dann die Namen.
+      const office = officeChoice(c);
+      if (office && !this.handover)
+        return `<div class="legacy" data-testid="handover">${last}<p class="label">${tr('Wie geht es weiter?', 'What happens next?')}</p>
+          <button class="successor" data-action="handover" data-value="office"><b>${tr('Jemand übernimmt das Präsidium', 'Someone takes over as president')}</b><small>${c.hired ? tr(`${esc(c.hired.name)} bleibt Trainer. Bauten, Pläne und Zusagen laufen weiter.`, `${esc(c.hired.name)} stays on as manager. Building work, plans and promises carry on.`) : tr('Bauten, Pläne und Zusagen laufen weiter.', 'Building work, plans and promises carry on.')}</small></button>
+          <button class="successor" data-action="handover" data-value="team"><b>${tr('Jemand übernimmt die Mannschaft', 'Someone takes over the team')}</b><small>${c.hired ? tr(`Du führst die Geschichte als Trainer weiter, ${esc(c.hired.name)} hört auf.`, `You carry on the story as manager, ${esc(c.hired.name)} leaves.`) : tr('Du führst die Geschichte als Trainer weiter.', 'You carry on the story as manager.')}</small></button></div>`;
+      if (office && this.handover === 'office') {
+        const open = inheritance(c);
+        return `<div class="legacy" data-testid="handover-office">${last}<p class="label">${tr('Wer übernimmt das Präsidium?', 'Who takes over as president?')}</p>
+          ${officeCandidates(c).map((x, i) => `<button class="successor${x.type === 'neu' ? ' new' : ''}" data-action="successor" data-value="${i}"><b>${esc(x.name)}</b>${x.age ? ` (${x.age})` : ''}<small>${esc(x.desc)}</small></button>`).join('')}
+          ${open.length ? `<p class="t-2">${tr('In der Übergabemappe', 'In the handover folder')}: ${esc(open.join(', '))}</p>` : ''}
+          <button data-action="handover" data-value="">${tr('Zurück', 'Back')}</button></div>`;
+      }
       const list = successionCandidates(c);
       const btn = (x, i) => `<button class="successor${x.type === 'neu' || x.type === 'extern' ? ' new' : ''}" data-action="successor" data-value="${i}"><b>${x.name}</b>${x.age ? ` (${x.age})` : ''}<small>${x.desc}</small></button>`;
       const inClub = list.map((x, i) => [x, i]).filter(([x]) => x.type !== 'extern');
-      const office = list.map((x, i) => [x, i]).filter(([x]) => x.type === 'extern');
+      const extern = list.map((x, i) => [x, i]).filter(([x]) => x.type === 'extern');
       return `<div class="legacy">${last}<p class="label">${tr('Wer übernimmt?', 'Who takes over?')}</p>
         ${inClub.map(([x, i]) => btn(x, i)).join('')}
-        ${office.length ? `<p class="label">${tr('Oder ein anderer Weg', 'Or another way')}</p>${office.map(([x, i]) => btn(x, i)).join('')}` : ''}</div>`;
+        ${extern.length ? `<p class="label">${tr('Oder ein anderer Weg', 'Or another way')}</p>${extern.map(([x, i]) => btn(x, i)).join('')}` : ''}${office ? `<button data-action="handover" data-value="">${tr('Zurück', 'Back')}</button>` : ''}</div>`;
     }
     const age = coachAge(c);
     const step = c.coach && age != null && (age >= 50 || coachMode(c) === 'coachOnly')

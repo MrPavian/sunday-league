@@ -2,7 +2,7 @@
 // (speicherbar); Spieler werden nur über ihre Pool-Nummer referenziert.
 import { lifted, liftedAt, niveauOf, TOP_NIVEAU } from '../sim/niveau.js';
 import { attrMax } from '../sim/skill.js';
-import { logGrade, logSeason, monthlyAward, seasonAward } from './awards.js';
+import { logGrade, logSeason, monthlyAward, seasonAward, trimAwards } from './awards.js';
 import { getLang, tr } from '../core/i18n.js';
 import { legacySeasonEnd } from './legacy.js';
 import { sponsorResult } from './sponsors.js';
@@ -71,7 +71,7 @@ import { matchdaySurprise } from './matchday.js';
 import { spielberichtStreng, statusFor } from './spielbericht.js';
 import { TIP_IDS, weeklyTip } from './tips.js';
 import { fenceVoice, heirIntake, heirMoments } from './generations.js';
-import { archiveReview } from './review.js';
+import { archiveReview, trimReviews } from './review.js';
 import { clubLifeWeek } from './clublife.js';
 import { initFestival } from './festival.js';
 import { abandonSummerCup } from './tournament.js';
@@ -527,6 +527,7 @@ export function nextSeason(career) {
     fixtures: roundRobin(clubs.map((c) => c.id), rng),
   });
   syncOwnLeague(career); // Vereinsliste der eigenen Liga = tatsächliche Gegner (nach Fusion, Zu- und Abgängen)
+  trimAwards(career);
   const platzNotes = platzNewSeason(career); // Sommerpause: Rasen erholt sich; Pachtangebot
   const leaving = expireYouth(career, playerOf);
   sagaNotes.push(...childrenGrowUp(career));
@@ -1003,6 +1004,8 @@ export function migrateCareer(career) {
   career.flags ??= {};
   for (const idx of humanClub(career)?.squad ?? []) if (career.players[idx]) career.players[idx].devSeen ??= 0; // alte Stände: wer schon da ist, ist nicht neu
   if (career.week && career.week.nudges > NUDGES_PER_WEEK) career.week.nudges = NUDGES_PER_WEEK; // alte Stände: früher dreimal Nachhaken
+  trimAwards(career); // alte Stände: Auszeichnungen fremder Vereine und alte Sonderhefte nehmen viel Platz weg
+  trimReviews(career);
   migratePositions(career); // Gewöhnung an fremde Positionen (alte Stände: leer)
   initFinances(career);
   platz(career); // alte Stände: Platz gepflegt, Pachtvertrag zu den bisherigen Bedingungen

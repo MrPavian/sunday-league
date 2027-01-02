@@ -190,7 +190,8 @@ export function platzNewSeason(c) {
       p.angebot = null;
       notes.push(tr('Der Pachtvertrag ist ausgelaufen, ohne dass jemand reagiert hat: Die Gemeinde verlängert stillschweigend um ein Jahr – mit 15 % Aufschlag.', 'The lease ran out and nobody reacted: the council quietly extends it by a year – with a 15 % surcharge.'));
     }
-    if (c.season >= v.bis && !p.angebot) {
+    // Sobald die Restlaufzeit fürs Bauen nicht mehr reicht, liegt auch das Angebot auf dem Tisch (Fund F-04). Vorher kam es erst im letzten Jahr.
+    if (termLeft(c) < MIN_TERM && !p.angebot) {
       p.angebot = makeAngebot(c);
       notes.push(angebotText(p.angebot));
     }
@@ -246,9 +247,9 @@ function makeAngebot(c) {
 }
 export const angebotText = (a) =>
   ({
-    lob: tr('Brief von der Gemeinde: Der Pachtvertrag läuft aus. Man lobt den gepflegten Platz und bietet die Verlängerung zu besseren Konditionen an.', 'Letter from the council: the lease is expiring. They praise the well-kept pitch and offer to renew on better terms.'),
-    normal: tr('Brief von der Gemeinde: Der Pachtvertrag läuft aus. Man bietet die Verlängerung an, mit dem üblichen kleinen Aufschlag.', 'Letter from the council: the lease is expiring. They offer to renew with the usual small increase.'),
-    erhoehung: tr('Brief von der Gemeinde: Der Pachtvertrag läuft aus. Wegen der Haushaltslage (und weil der Platz schon besser aussah) soll die Pacht um 20 % steigen.', 'Letter from the council: the lease is expiring. Because of the budget (and because the pitch has looked better) the rent is to go up 20 %.'),
+    lob: tr('Brief von der Gemeinde: Der Pachtvertrag läuft bald aus. Man lobt den gepflegten Platz und bietet die Verlängerung zu besseren Konditionen an.', 'Letter from the council: the lease is running out soon. They praise the well-kept pitch and offer to renew on better terms.'),
+    normal: tr('Brief von der Gemeinde: Der Pachtvertrag läuft bald aus. Man bietet die Verlängerung an, mit dem üblichen kleinen Aufschlag.', 'Letter from the council: the lease is running out soon. They offer to renew with the usual small increase.'),
+    erhoehung: tr('Brief von der Gemeinde: Der Pachtvertrag läuft bald aus. Wegen der Haushaltslage (und weil der Platz schon besser aussah) soll die Pacht um 20 % steigen.', 'Letter from the council: the lease is running out soon. Because of the budget (and because the pitch has looked better) the rent is to go up 20 %.'),
   })[a.kind];
 
 // Verlängern (nur mit offenem Angebot): 5 Saisons zum Angebotspreis.

@@ -92,7 +92,7 @@ export const clubScreens = {
     const k = c.coach;
     const me = k?.idx != null ? this.p(k.idx) : null;
     const profile = k
-      ? `<div class="me-card"><h4>${tr('Du', 'You')} – ${isPresident(c) ? tr('Präsident', 'president') : coachPlaying(c) ? tr('Spielertrainer', 'player-manager') : tr('Trainer', 'manager')}${k.generation > 1 ? tr(` <small>(${k.generation}. Trainer-Ära)</small>`, ` <small>(manager era no. ${k.generation})</small>`) : ''}</h4>
+      ? `<div class="me-card"><h4>${tr('Du', 'You')} – ${isPresident(c) ? tr('Präsident', 'president') : coachPlaying(c) ? tr('Spielertrainer', 'player-manager') : tr('Trainer', 'manager')}${k.generation > 1 ? (isPresident(c) ? tr(` <small>(${k.generation}. Ära)</small>`, ` <small>(era no. ${k.generation})</small>`) : tr(` <small>(${k.generation}. Trainer-Ära)</small>`, ` <small>(manager era no. ${k.generation})</small>`)) : ''}</h4>
           <p><b>${coachName(c)}</b>${me ? ` · ${me.age}${tr(' J.', ' yrs')} · ${jobName(me.profession)}${coachPlaying(c) ? ` · ${POSITIONS[me.position]} · ${tr('Stärke', 'Rating')} ${me.rating}${niveauText(c, me.rating)}` : ''}` : ''}${k.oldBoys ? tr(' · kickt bei den Alten Herren', ' · plays for the old boys') : ''}</p>
           ${coachPerk(c) ? `<p data-testid="job-club">${tr('Dein Beruf hilft', 'Your job helps')}: ${CLUB_PERKS[coachPerk(c)].label}</p>` : ''}
           ${k.style && (coachPlaying(c) || k.mode !== 'coachOnly') ? `<p>${tr('Spielertyp', 'Player type')}: ${STYLES[k.style]?.name ?? ''}</p>` : ''}
@@ -490,7 +490,10 @@ export const clubScreens = {
       ? h ? `<li><b>${yearOf(c, h.since)}–${tr('heute', 'today')}</b> ${esc(h.name)} <small>(${hiredAge(c)}, ${PLAY_STYLES[h.style].label})</small></li>` : `<li><b>${tr('heute', 'today')}</b> ${tr('Trainerstelle vakant', 'manager post vacant')}</li>`
       : c.coach?.idx != null ? `<li><b>${yearOf(c, since)}–${tr('heute', 'today')}</b> ${playerOf(c, c.coach.idx).name}${c.coach.generation > 1 ? tr(` <small>(${c.coach.generation}. Trainer-Ära)</small>`, ` <small>(manager era no. ${c.coach.generation})</small>`) : ''}</li>` : '';
     if (!eras.length && !isPresident(c)) return '';
-    return `<h4>${tr('Trainer', 'Managers')}</h4><ul class="milestones">${eras.map((e) => `<li><b>${yearOf(c, e.from)}–${yearOf(c, e.to)}</b> ${e.name} – ${e.seasons} ${plural(e.seasons, 'Saison', 'Saisons', 'season', 'seasons')}${e.titles ? tr(`, ${e.titles}× Meister`, `, ${e.titles}× champions`) : ''}${eraSummary(e) ? `, ${esc(eraSummary(e))}` : ''}${e.how === 'extern' ? tr(`, dann Präsident – Nachfolger an der Linie: ${esc(e.successor)}`, `, then president – successor on the touchline: ${esc(e.successor)}`) : tr(', heute Ehrenpräsident', ', now honorary president')}</li>`).join('')}${now}</ul>`;
+    // Präsidenten stehen mit in der Reihe (Nachfolge im Präsidium, succession.js).
+    const office = eras.some((e) => e.office === 'president');
+    const chair = office && isPresident(c) ? `<li><b>${yearOf(c, c.coach.presidentSince ?? since)}–${tr('heute', 'today')}</b> ${esc(coachName(c))} <small>(${tr('Präsidium', 'president')})</small></li>` : '';
+    return `<h4>${office ? tr('Trainer und Präsidium', 'Managers and presidents') : tr('Trainer', 'Managers')}</h4><ul class="milestones">${eras.map((e) => `<li><b>${yearOf(c, e.from)}–${yearOf(c, e.to)}</b> ${e.name}${e.office === 'president' ? tr(' (Präsidium)', ' (president)') : ''} – ${e.seasons} ${plural(e.seasons, 'Saison', 'Saisons', 'season', 'seasons')}${e.titles ? tr(`, ${e.titles}× Meister`, `, ${e.titles}× champions`) : ''}${eraSummary(e) ? `, ${esc(eraSummary(e))}` : ''}${e.how === 'extern' ? tr(`, dann Präsident – Nachfolger an der Linie: ${esc(e.successor)}`, `, then president – successor on the touchline: ${esc(e.successor)}`) : tr(', heute Ehrenpräsident', ', now honorary president')}</li>`).join('')}${chair}${now}</ul>`;
   },
 
   // Platz und Pacht: Zustand, Pflege (Ehrenamtliche oder Fachbetrieb) und der Vertrag mit der Gemeinde.
@@ -560,7 +563,12 @@ export const clubScreens = {
     if (v == null || !weight(c)) return '';
     const u = c.board?.ultimatum;
     const who = isPresident(c) ? tr('Rückhalt bei den Mitgliedern', 'Backing from the members') : tr('Rückhalt im Vorstand', 'Backing from the board');
-    const past = (c.pastClubs ?? []).length ? `<p class="t-2">${tr('Frühere Vereine', 'Former clubs')}: ${c.pastClubs.map((p) => `${esc(p.name)} (${p.from}–${p.to})`).join(', ')}</p>` : '';
+    // Frühere Vereine: Name und Saisons, dazu aufklappbar die Chronik von dort (clubchange.js hebt sie auf).
+    const pastClub = (p) => `${esc(p.name)} (${p.from}–${p.to})`;
+    const pastOld = (c.pastClubs ?? []).map((p) => (p.chronicle?.length
+      ? `<details><summary>${pastClub(p)}</summary><ul class="milestones">${p.chronicle.map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
+      : `<p class="t-2">${pastClub(p)}</p>`)).join('');
+    const past = pastOld ? `<div data-testid="past-clubs"><p class="t-2">${tr('Frühere Vereine', 'Former clubs')}:</p>${pastOld}</div>` : '';
     return `<div class="trust" data-testid="trust"><div class="attr-row"><span>${who}</span><i style="--v:${v}%"></i><b>${v}</b></div><p class="t-2">${trustLabel(v)}</p>${u ? `<p class="warn">${tr(`Ultimatum: noch ${u.left} Ligaspiele, ${u.pts}/${u.need} Punkte`, `Ultimatum: ${u.left} league games left, ${u.pts}/${u.need} points`)}</p>` : ''}${past}</div>`;
   },
 
