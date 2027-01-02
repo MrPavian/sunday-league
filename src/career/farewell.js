@@ -7,6 +7,7 @@
 // Sperren (Spielwerte): nichts in den ersten zwei Saisons, danach zwei ganze Saisons Abstand, nicht in den letzten drei Spieltagen
 // (Aufstieg, Fest) und nicht kurz nach Hochzeit oder Feier.
 // Wer gestorben ist, taucht nirgends mehr auf (forget) und behält seinen Platz im Museum und in der Festschrift.
+import { vacate } from './known.js';
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { elderlyOfYear } from '../data/girlnames.js';
@@ -195,6 +196,7 @@ export function forget(c, { idx, name }) {
   for (const t of Object.values(c.youth?.teams ?? {})) if (t.coach?.name === name) t.coach = null;
   if (idx == null && c.women?.coach?.name === name) c.women.coach = { ...newCoach(c, createRng(hashSeed(c.seed ?? 0, c.season, 89))), since: c.season };
   if (c.alumni) c.alumni = c.alumni.filter((a) => !same(a));
+  vacate(c, idx);
   if (idx != null) {
     leaveOldBoys(c, idx);
     const old = c.formers?.[idx];

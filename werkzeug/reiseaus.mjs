@@ -1,0 +1,4 @@
+import { readFileSync } from 'node:fs';
+for (const [L, fs] of [[12, [1, 26, 51, 76]], [8, [1, 51]]]) { const all = {}; for (const f of fs) for (const [k, v] of Object.entries(JSON.parse(readFileSync(`rm/l${L}-${f}.json`)))) (all[k] ??= []).push(...v);
+  for (const [k, v] of Object.entries(all)) { const m = (xs, i) => xs.reduce((a, x) => a + x[i], 0) / xs.length, se = (xs) => { const a = m(xs, 1); return Math.sqrt(xs.reduce((s, x) => s + (x[1] - a) ** 2, 0) / xs.length / xs.length); }; const early = v.filter((x) => x[0] < 3);
+    console.log(`Liga ${L} ${k.padEnd(10)} Spiele ${v.length} Punkte ${m(v, 1).toFixed(3)} ±${se(v).toFixed(3)} | erste 3 Spieltage ${m(early, 1).toFixed(3)} ±${se(early).toFixed(3)} | Tore ${m(v, 2).toFixed(2)}:${m(v, 3).toFixed(2)} | je Spiel 0-1 Tore ${(100 * v.filter((x) => x[2] + x[3] < 2).length / v.length).toFixed(0)} %, 5+ ${(100 * v.filter((x) => x[2] + x[3] > 4).length / v.length).toFixed(0)} %`); } }

@@ -15,9 +15,10 @@ import { clubById, humanClub, migrateCareer, proMap, roundRobin, seasonOver, squ
 import { EXTRA_CLUBS, LEAGUES, maxLevel } from './clubs.js';
 import { leagueTitle, localized } from './verband.js';
 import { ensureContracts } from './contracts.js';
+import { closeBook } from './balance.js';
 import { carryDesk } from './desk.js';
 import { ownDue } from './due.js';
-import { isPresident, startedAsPresident } from './personal.js';
+import { coachName, isPresident, startedAsPresident } from './personal.js';
 import { homeUnit } from './finances.js';
 import { facilities } from './facilities.js';
 import { setSeasonGoal } from './board.js';
@@ -28,7 +29,7 @@ import { clubChanged } from './privat.js';
 import { quickScore, strength } from './pokal.js';
 
 // Vereinsgebunden: wird beim Wechsel gelöscht und von migrateCareer frisch angelegt.
-export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'offersSeason', 'sponsorNote', 'meets', 'missedEvenings', 'desk', 'due', 'councils', 'presse', 'plan', 'experts', 'budget', 'budgetPace', 'assembly', 'election', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'later', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
+export const CLUB_KEYS = ['cash', 'ledger', 'sponsors', 'sponsorBans', 'offers', 'offersSeason', 'sponsorNote', 'meets', 'missedEvenings', 'desk', 'due', 'councils', 'presse', 'plan', 'experts', 'budget', 'budgetPace', 'books', 'bookYear', 'tenure', 'pull', 'pullNews', 'assembly', 'election', 'fines', 'seasonCards', 'spirit', 'tripBooked', 'platz', 'youth', 'staff', 'alumni', 'festival', 'cups', 'saga', 'tiger', 'eventLog', 'transfers', 'clubLife', 'renewals', 'facilities', 'rivals', 'relations', 'academy', 'women', 'oldBoys', 'hired', 'pendingGrumble', 'arcs', 'formers', 'formersPast', 'elders', 'memorialCup', 'later', 'pokale', 'euroQual', 'euroHistory', 'superQual', 'superHistory', 'relegation', 'museum', 'reviews', 'founded'];
 const CLUB_FLAGS = ['derbyRival', 'unrest', 'poached', 'chatFeud', 'summerfest', 'anniversary', 'talentScout', 'pressWeeks', 'fans', 'waiveUp', 'derbyFair'];
 
 // Grundausstattung, die ein Verein dieser Liga schon hat (Spielwert): unten nichts, oben Stadion und Flutlicht.
@@ -66,7 +67,9 @@ export function takeOver(c, clubId) {
 // Was am Verein hängt, fängt neu an (Entlassung und Sommerwechsel).
 function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1) {
   const b0 = board(c);
-  (c.pastClubs ??= []).push({ id: old.id, name: old.name, short: old.short, from: c.coach?.clubSince ?? 1, to: reason === 'summer' ? c.season - 1 : c.season, history: c.history ?? [], chronicle: ANNALS.on ? brief(c.saga?.chronicle ?? []) : c.saga?.chronicle ?? [], reason });
+  const to = reason === 'summer' ? c.season - 1 : c.season;
+  const last = closeBook(c, coachName(c), { ousted: reason !== 'summer', level: oldLevel, club: old.id, to }); // Bilanz der Amtszeit (balance.js)
+  (c.pastClubs ??= []).push({ id: old.id, name: old.name, short: old.short, from: c.coach?.clubSince ?? 1, to, history: c.history ?? [], chronicle: ANNALS.on ? brief(c.saga?.chronicle ?? []) : c.saga?.chronicle ?? [], reason, ...(last && { book: last }) });
   c.history = [];
   const { seen } = c.desk ?? {};
   const mine = ownDue(c);

@@ -17,6 +17,7 @@ import { createRng } from '../core/rng.js';
 import { HAIR_COLORS, SKIN_TONES } from '../data/names.js';
 import { hairIndex, personIdentity, skinIndex } from '../data/origins.js';
 import { STYLE_IDS, STYLES, systemsFor } from '../sim/tactics.js';
+import { lastYear } from './balance.js';
 import { goalName, GOALS, targetPos } from './board.js';
 import { humanClub, maxSquad, nudge, playerOf, recruit, seasonOver } from './career.js';
 import { growthOf } from './desk.js'; // Haushalt und Schreibtisch
@@ -210,7 +211,7 @@ function becomePresident(c, cand) {
   const L = legacy(c);
   const k = c.coach;
   const since = k.since ?? 1;
-  const tenure = (c.history ?? []).filter((h) => h.season >= since);
+  const tenure = [...(c.history ?? []), ...lastYear(c)].filter((h) => h.season >= since);
   const titles = tenure.filter((h) => h.pos === 1).length;
   const name = k.idx != null ? playerOf(c, k.idx).name : tr('Der alte Trainer', 'The old manager');
   if (coachPlaying(c)) {

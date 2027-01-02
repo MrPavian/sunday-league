@@ -11,6 +11,7 @@ import { openChains } from './due.js';
 import { adjustMood } from './events.js';
 import { FACILITIES, facilities } from './facilities.js';
 import { planOf, planYear, VISIONS } from './futureplan.js';
+import { pastOf } from './known.js';
 import { grownKids, lastAlumnus, totalApps, veterans } from './legacy.js';
 import { isPresident, kidName, kidWord } from './personal.js';
 import { board, TRUST, weight } from './pressure.js';
@@ -43,12 +44,14 @@ export function officeCandidates(c) {
     out.push({ type: 'kind', child: child.name, name: kidName(c, child), age, desc: tr(`${kidWord(child)}. Die Mitglieder kennen den Namen, die Sponsoren warten erst einmal ab.`, `${child.sex === 'w' ? 'Daughter' : 'Son'}. The members know the name, the sponsors will wait and see.`) });
   // Ämter aus der Mitgliederversammlung (assembly.js): bekannt ist nur der Name, das Alter folgt fest daraus.
   const held = (id) => (c.assembly?.offices?.[id]?.until >= c.season ? c.assembly.offices[id] : null);
-  const ageOf = (who) => Math.min(SUCCESSION.oldest, 38 + ([...who.name].reduce((s, ch) => s + ch.charCodeAt(0), 0) % 18) + c.season - who.since);
+  const known = (who) => who.idx != null && { idx: who.idx };
+  const past = (who) => (pastOf(who) ? ` ${pastOf(who)[0].toUpperCase()}${pastOf(who).slice(1)}.` : '');
+  const ageOf = (who) => who.idx != null ? Math.min(SUCCESSION.oldest, who.age + c.season - who.since) : Math.min(SUCCESSION.oldest, 38 + ([...who.name].reduce((s, ch) => s + ch.charCodeAt(0), 0) % 18) + c.season - who.since);
   const vize = held('vize');
-  if (vize) out.push({ type: 'vize', name: vize.name, age: ageOf(vize), desc: tr('Zweiter Vorsitz. Kennt jeden Vertrag und jeden Sponsor mit Vornamen. Das Amt im Vorstand wird frei.', 'Vice president. Knows every contract, and every sponsor by first name. The seat on the board becomes vacant.') });
+  if (vize) out.push({ type: 'vize', ...known(vize), name: vize.name, age: ageOf(vize), desc: tr('Zweiter Vorsitz. Kennt jeden Vertrag und jeden Sponsor mit Vornamen. Das Amt im Vorstand wird frei.', 'Vice president. Knows every contract, and every sponsor by first name. The seat on the board becomes vacant.') + past(vize) });
   const jugend = held('jugend');
-  if (jugend) out.push({ type: 'jugend', name: jugend.name, age: ageOf(jugend), desc: tr('Jugendleitung. Die Eltern treten gleich dem Förderverein bei, mit Sponsoren wurde noch nie verhandelt. Das Amt wird frei.', 'Head of youth. The parents join the supporters\' club at once, but there is no experience with sponsors. The seat becomes vacant.') });
-  const alum = lastAlumnus(c, (a) => a.age + c.season - a.season <= SUCCESSION.oldest);
+  if (jugend) out.push({ type: 'jugend', ...known(jugend), name: jugend.name, age: ageOf(jugend), desc: tr('Jugendleitung. Die Eltern treten gleich dem Förderverein bei, mit Sponsoren wurde noch nie verhandelt. Das Amt wird frei.', 'Head of youth. The parents join the supporters\' club at once, but there is no experience with sponsors. The seat becomes vacant.') + past(jugend) });
+  const alum = lastAlumnus(c, (a) => a.age + c.season - a.season <= SUCCESSION.oldest && ![vize, jugend].some((o) => o && o.idx === a.idx));
   if (alum) out.push({ type: 'ehemaliger', idx: alum.idx, name: alum.name, age: alum.age + c.season - alum.season, desc: tr(`Früher auf dem Platz${alum.apps ? ` (${alum.apps} Spiele, ${alum.goals} Tore)` : ''}. Die Fans freuen sich, von Zahlen war nie die Rede.`, `Used to play here${alum.apps ? ` (${alum.apps} games, ${alum.goals} goals)` : ''}. The fans are delighted, nobody ever mentioned figures.`) });
   const vet = veterans(c, 1)[0];
   if (vet != null) out.push({ type: 'kapitaen', idx: vet, name: playerOf(c, vet).name, age: playerOf(c, vet).age, desc: tr(`${totalApps(c, vet) ? `${totalApps(c, vet)} Spiele für den Verein` : 'Gehört seit Jahren zum Kader'}. Hört dafür als Spieler auf, die Kabine steht dahinter.`, `${totalApps(c, vet) ? `${totalApps(c, vet)} games for the club` : 'Part of the squad for years'}. Gives up playing for it, with the dressing room behind the decision.`) });

@@ -18,6 +18,7 @@ import { adjustMood } from './events.js';
 import { hasGround, platz } from './platz.js';
 import { board, weight } from './pressure.js';
 import { planVote, startPlan } from './futureplan.js';
+import { familiar } from './known.js';
 import { annal, chronicle } from './sagas.js';
 import { named, word } from './standing.js';
 
@@ -98,7 +99,10 @@ export function candidates(c, id) {
   const old = incumbent(c, id);
   const now = list.map((k) => (old?.kind === k.kind ? { ...old, age: old.age + c.season - old.since, again: true } : { ...k, ...nature(c, k.name) }));
   const f = newcomer(c, id); // hat gegen dich kandidiert und danach die Hand genommen (election.js)
-  return f ? now.map((k, i) => (i === (now[0].again ? 1 : 0) ? { kind: k.kind, name: f.name, age: f.age + c.season - f.season, origin: f.origin, wants: f.wants, manner: f.manner, ran: true, asked: !f.runs } : k)) : now;
+  const p = f ? null : familiar(c, id); // hat hier gespielt (known.js)
+  const free = now[0].again ? 1 : 0;
+  if (p) return now.map((k, i) => (i === free ? { kind: k.kind, ...p } : k));
+  return f ? now.map((k, i) => (i === free ? { kind: k.kind, name: f.name, age: f.age + c.season - f.season, origin: f.origin, wants: f.wants, manner: f.manner, ran: true, asked: !f.runs } : k)) : now;
 }
 // Das Ergebnis der Ämterwahl: Wer bleibt, behält seine Treue; wer gegen den Willen geht, vergisst es nicht (cabinet.js).
 function elect(c, id, who) {
@@ -107,9 +111,10 @@ function elect(c, id, who) {
   if (!cabinetOn(c)) return (a.offices[id] = { ...who, ...term });
   const old = incumbent(c, id);
   if (old && !who.again) remember(c, id, old, 'abgewaehlt');
-  const { again, ran, asked, ...person } = who;
+  const { again, ran, asked, plays, ...person } = who;
   if (ran) delete election(c).friend;
-  return (a.offices[id] = again ? { ...person, ...term } : { ...person, ...term, who: personId(c), loyal: CABINET.start });
+  if (person.home && !again) annal(c, tr(`${person.name} hat hier als Kind angefangen und übernimmt jetzt ein Amt: ${OFFICES[id].name}.`, `${person.name} started here as a child and now takes office: ${OFFICES[id].name}.`), 'eigenes_amt', { [`p${person.idx}`]: person.name });
+  return (a.offices[id] = again ? { ...person, ...term } : { ...person, ...term, who: person.idx != null ? `p${person.idx}` : personId(c), loyal: CABINET.start });
 }
 
 // Zustimmung in Prozent, ohne den Rest Zufall: worauf sie beruht, zeigt die Oberfläche als Tendenz.
@@ -151,8 +156,8 @@ export function holdAssembly(c, pick = {}) {
   a.oath = pick.oath && oathsFor(c).includes(pick.oath) ? { id: pick.oath, season: c.season, base: OATHS[pick.oath].base(c), kept: null } : null;
   if (a.oath) lines.push(tr(`Versprochen: „${OATHS[a.oath.id].label(c)}.“`, `Promised: "${OATHS[a.oath.id].label(c)}."`));
   lines.push(...[startPlan(c, pick.plan, Number(pick.years ?? 3))].filter(Boolean)); // Zukunftsplan (futureplan.js)
-  for (const id of Object.keys(OFFICES)) {
-    const who = candidates(c, id).find((k) => k.kind === pick[id]);
+  // Erst alle Kandidaturen, dann die Wahl: Wer ein Amt bekommt, verschiebt sonst die Liste für das nächste (known.js).
+  for (const [id, who] of Object.keys(OFFICES).map((x) => [x, candidates(c, x).find((k) => k.kind === pick[x])])) {
     if (!who) continue;
     elect(c, id, who);
     lines.push(tr(`${OFFICES[id].name}: ${who.name}, ${OFFICES[id].kinds[who.kind].name}.`, `${OFFICES[id].name}: ${who.name}, ${OFFICES[id].kinds[who.kind].name}.`));

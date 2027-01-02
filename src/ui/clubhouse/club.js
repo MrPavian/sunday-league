@@ -6,6 +6,9 @@ import { kitPreviewURL, patternColors, RETRO_IDS, RETRO_MODELS } from '../../ren
 import { museum } from '../../career/museum.js';
 import { achievementList } from '../../career/achievements.js';
 import { clubLife, FEE_NAMES, neighborText } from '../../career/clublife.js';
+import { BOOKS, lastYears, thisYear } from '../../career/books.js';
+import { swingText } from '../../career/members.js';
+import { condition, topic, topicNames } from '../../career/wear.js';
 import { reviewHTML } from '../review.js';
 import { button, esc, okSign, segmented, sign, tabs as uiTabs } from '../ds.js';
 import { teamPhoto } from '../ClubScene.js';
@@ -52,6 +55,9 @@ import { hasArtificial } from '../../career/kunstrasen.js';
 import { groundLook, isLawn, MOWS, MOW_NAMES, OWN_GROUND, sceneName, scenesFor } from '../../render/venues/looks.js';
 import { trustLabel, trustOf, weight } from '../../career/pressure.js';
 import { deskOn } from '../../career/desk.js';
+
+// Die Bilanz einer Amtszeit (balance.js): der Name zum Aufklappen, darunter die fünf Sätze und was bleibt.
+const bookText = (b, when = '') => (b ? `<details data-testid="era-book"><summary>„${esc(b.name)}“${when}</summary><ul class="plain">${[...b.lines, ...b.stays].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '');
 
 // Farbnamen für Vorleseprogramme (die Farbknöpfe haben sonst keine Beschriftung).
 const COLOR_NAMES = tr(
@@ -515,7 +521,7 @@ export const clubScreens = {
     // Präsidenten stehen mit in der Reihe (Nachfolge im Präsidium, succession.js).
     const office = eras.some((e) => e.office === 'president');
     const chair = office && isPresident(c) ? `<li><b>${yearOf(c, c.coach.presidentSince ?? since)}–${tr('heute', 'today')}</b> ${esc(coachName(c))} <small>(${tr('Präsidium', 'president')})</small></li>` : '';
-    return `<h4>${office ? tr('Trainer und Präsidium', 'Managers and presidents') : tr('Trainer', 'Managers')}</h4><ul class="milestones">${eras.map((e) => `<li><b>${yearOf(c, e.from)}–${yearOf(c, e.to)}</b> ${e.name}${e.office === 'president' ? tr(' (Präsidium)', ' (president)') : ''} – ${e.seasons} ${plural(e.seasons, 'Saison', 'Saisons', 'season', 'seasons')}${e.titles ? tr(`, ${e.titles}× Meister`, `, ${e.titles}× champions`) : ''}${eraSummary(e) ? `, ${esc(eraSummary(e))}` : ''}${e.how === 'extern' ? tr(`, dann Präsident – Nachfolger an der Linie: ${esc(e.successor)}`, `, then president – successor on the touchline: ${esc(e.successor)}`) : tr(', heute Ehrenpräsident', ', now honorary president')}</li>`).join('')}${chair}${now}</ul>`;
+    return `<h4>${office ? tr('Trainer und Präsidium', 'Managers and presidents') : tr('Trainer', 'Managers')}</h4><ul class="milestones">${eras.map((e) => `<li><b>${yearOf(c, e.from)}–${yearOf(c, e.to)}</b> ${e.name}${e.office === 'president' ? tr(' (Präsidium)', ' (president)') : ''} – ${e.seasons} ${plural(e.seasons, 'Saison', 'Saisons', 'season', 'seasons')}${e.titles ? tr(`, ${e.titles}× Meister`, `, ${e.titles}× champions`) : ''}${eraSummary(e) ? `, ${esc(eraSummary(e))}` : ''}${e.how === 'extern' ? tr(`, dann Präsident – Nachfolger an der Linie: ${esc(e.successor)}`, `, then president – successor on the touchline: ${esc(e.successor)}`) : tr(', heute Ehrenpräsident', ', now honorary president')}${bookText(e.book)}</li>`).join('')}${chair}${now}</ul>`;
   },
 
   // Platz und Pacht: Zustand, Pflege (Ehrenamtliche oder Fachbetrieb) und der Vertrag mit der Gemeinde.
@@ -591,8 +597,8 @@ export const clubScreens = {
   pastClubs() {
     const c = this.career;
     const pastClub = (p) => `${esc(p.name)} (${p.from}–${p.to})`;
-    const pastOld = (c.pastClubs ?? []).map((p) => (p.chronicle?.length
-      ? `<details><summary>${pastClub(p)}</summary><ul class="milestones">${digest(p.chronicle).map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
+    const pastOld = (c.pastClubs ?? []).map((p) => (p.chronicle?.length || p.book
+      ? `<details><summary>${pastClub(p)}</summary>${bookText(p.book, p.book && ` – ${esc(p.book.who)}, ${yearOf(c, p.book.from)}–${yearOf(c, p.book.to)}`)}<ul class="milestones">${digest(p.chronicle).map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
       : `<p class="t-2">${pastClub(p)}</p>`)).join('');
     return pastOld ? `<div data-testid="past-clubs"><p class="t-2">${tr('Frühere Vereine', 'Former clubs')}:</p>${pastOld}</div>` : '';
   },
@@ -608,6 +614,10 @@ export const clubScreens = {
       land: () => `<small>${tr(`Pachtvertrag zu kurz (mind. ${MIN_TERM} Saisons) – verlängern oder kaufen`, `lease too short (${MIN_TERM}+ seasons) – renew or buy`)}</small>`,
     };
     const queueIdx = (id) => f.queue.findIndex((q) => q.id === id);
+    const conditionTag = (id) => {
+      const s = condition(c, id);
+      return s ? ` <small${['marode', 'gesperrt'].includes(s.id) ? ' class="warn"' : ''}>${s.name}</small>` : '';
+    };
     const row = ([id, def]) => {
       const built = f.built[id];
       const building = f.building?.id === id;
@@ -618,7 +628,7 @@ export const clubScreens = {
       const state = built
         ? f.dormant?.[id]
           ? `<span class="warn">${tr('stillgelegt – keine Kasse für die Nebenkosten', 'mothballed – no money for running costs')}</span>`
-          : `<span class="ok">${tr('steht seit Saison', 'built in season')} ${built}</span>`
+          : `<span class="ok">${tr('steht seit Saison', 'built in season')} ${built}</span>${conditionTag(id)}`
         : building
           ? `<span class="warn">${tr('im Bau, noch', 'under construction,')} ${f.building.weeks} ${plural(f.building.weeks, 'Woche', 'Wochen', 'week', 'weeks')}${tr('', ' to go')}</span>`
           : queueIdx(id) >= 0
@@ -657,7 +667,17 @@ export const clubScreens = {
     const needs = c.pro && lv >= 7 && lv < maxLevel(c) ? licenseNeeds(c, Math.max(9, lv + 1)) : [];
     const lic = needs.length ? `<div class="license" data-testid="license"><p class="t-2"><b>${tr(`Zulassung ${leagueTitle(c, Math.max(9, lv + 1))}`, `Licence ${leagueTitle(c, Math.max(9, lv + 1))}`)}</b> – ${tr('wird am Saisonende geprüft', 'checked at the end of the season')}</p><ul class="plain">${needs.map((x) => `<li>${okSign(x.ok)} ${x.label}</li>`).join('')}</ul></div>` : '';
     return `<div class="facilities"><h4>${tr('Vereinsheim und Anlage ausbauen', 'Upgrade clubhouse and grounds')} <small>${tr('Kasse', 'Kitty')}: ${euro(c.cash)}</small></h4>
-      ${lic}${f.note ? `<p class="reply ok">${f.note}</p>` : ''}${groups}</div>`;
+      ${lic}${f.note ? `<p class="reply ok">${f.note}</p>` : ''}${this.renovationBlock()}${groups}</div>`;
+  },
+
+  // Sanierung (wear.js): das eine Thema dieser Saison, für Handwerker oder in Eigenarbeit.
+  renovationBlock() {
+    const c = this.career;
+    const t = topic(c);
+    if (!t) return '';
+    return `<div class="license" data-testid="renovation"><p class="t-2"><b>${tr(`Sanieren: ${t.name}`, `Renovate: ${t.name}`)}</b> – ${t.bad ? `<span class="warn">${tr('marode, halbe Wirkung, und es kann etwas kaputtgehen', 'run-down, half the effect, and something may break')}</span>` : tr('abgenutzt, wirkt noch voll', 'worn, still works fully')}</p>
+      <p class="t-2">${topicNames(t)}. ${tr(`Eigenarbeit hält nicht so lange. Ein Thema je Saison, das Bauen geht nebenher weiter.`, `Doing it yourselves does not last as long. One topic a season, building carries on as usual.`)}</p>
+      <p>${button(`${tr('Handwerker', 'Builders')} (${euro(t.cost)})`, { action: 'renovate', value: 'handwerker', disabled: c.cash < t.cost })}${button(`${tr('Eigenarbeit', 'Do it yourselves')} (${euro(t.diy)})`, { action: 'renovate', value: 'einsatz', disabled: c.cash < t.diy })}</p></div>`;
   },
 
   // Echte Baukosten (etat.js): was der Ausbau insgesamt kostet und wer ihn bezahlt.
@@ -679,6 +699,7 @@ export const clubScreens = {
     const fee = real(`${euro(MEMBER_FEE + l.fee)} ${tr('pro Spieler und Spieltag', 'per player per matchday')}`, people ? tr(`${people} Mitglieder, ${euro(monthlyFee(c))} im Monat`, `${people} members, ${euro(monthlyFee(c))} a month`) : tr(`${euro(monthlyFee(c))} je Spieler im Monat`, `${euro(monthlyFee(c))} per player a month`));
     return `<div class="facilities clublife"><h4>${tr('Vereinsleben', 'Club life')}</h4><ul class="plain">
       <li><b>${tr('Beitrag', 'Membership fee')}:</b> ${fee} <small>(${FEE_NAMES[l.fee]} · ${tr('beschließt die Jahreshauptversammlung', 'set at the annual general meeting')})</small></li>
+      ${swingText(c) ? `<li><b>${tr('Mitglieder', 'Members')}:</b> ${swingText(c)}</li>` : ''}
       <li><b>${tr('Förderverein', 'Supporters\' club')}:</b> ${l.supporters} ${plural(l.supporters, 'Mitglied', 'Mitglieder', 'member', 'members')} <small>(${euro(l.supporters)}${tr('/Woche', '/week')})</small></li>
       <li><b>${tr('Kassenwart', 'Treasurer')}:</b> ${t}</li>
       <li><b>${tr('Nachbarschaft', 'Neighbourhood')}:</b> ${neighborText(l.neighbors)}</li>
@@ -813,6 +834,23 @@ export const clubScreens = {
         <section><h4>${tr('Sünderkartei', 'Hall of shame')}</h4><ol class="plain">${sinners || `<li><em>${tr('alle brav', 'all well behaved')}</em></li>`}</ol>
           <details class="fac-group cash-fold"><summary><h4 class="sub">${tr('Strafenkatalog', 'Fines list')}</h4></summary><ul class="plain fines">${FINES.map((f) => `<li>${f.strict && spielberichtStreng(c) ? f.strict : f.label} <b>${euro(f.amount)}</b></li>`).join('')}</ul></details></section>
         <section><details class="fac-group cash-fold"><summary><h4 class="sub">${tr('Kassenbuch', 'Ledger')} <small>${(c.ledger ?? []).length} ${tr('Buchungen', 'entries')}</small></h4></summary><ul class="plain ledger">${ledger || `<li><em>${tr('noch keine Buchungen', 'no entries yet')}</em></li>`}</ul></details></section>
-      </div>`;
+      </div>
+      ${this.booksBlock()}`;
+  },
+
+  // Jahresrechnung (books.js): dieses Jahr bis heute, das letzte in Worten, die letzten zehn als Balken.
+  booksBlock() {
+    if (!BOOKS.on) return '';
+    const years = lastYears(this.career);
+    const now = thisYear(this.career);
+    const signed = (v) => `<b class="${v < 0 ? 'minus' : 'plus'}">${v > 0 ? '+' : v < 0 ? '-' : ''}${euro(Math.abs(Math.round(v)))}</b>`;
+    const top = Math.max(1, ...years.flatMap((y) => [y.in, y.out]));
+    const width = (v) => Math.max(1, Math.round((v / top) * 100));
+    const [last] = years;
+    return `<section class="books" data-testid="books"><h4>${tr('Jahresrechnung', 'Annual accounts')}</h4>
+      ${now ? `<p>${tr('Diese Saison bisher', 'This season so far')}: ${tr('Einnahmen', 'income')} ${euro(Math.round(now.in))}, ${tr('Ausgaben', 'spending')} ${euro(Math.round(now.out))}, ${tr('bleibt', 'leaves')} ${signed(now.in - now.out)}</p>` : ''}
+      ${last ? `<p>${tr('Saison', 'Season')} ${last.s}: ${last.up ? `${tr('Am meisten brachte', 'The biggest income was')} ${esc(last.up[0])} (${euro(last.up[1])})` : ''}${last.up && last.down ? ', ' : ''}${last.down ? `${tr('am meisten kostete', 'the biggest cost was')} ${esc(last.down[0])} (${euro(last.down[1])})` : ''}.</p>
+      <ul class="plain">${years.map((y) => `<li><span>${tr('S', 'S')}${y.s}</span><span class="bars" role="img" aria-label="${tr('Einnahmen', 'Income')} ${euro(y.in)}, ${tr('Ausgaben', 'spending')} ${euro(y.out)}"><i class="in" style="width:${width(y.in)}%"></i><i class="out" style="width:${width(y.out)}%"></i></span>${signed(y.in - y.out)}</li>`).join('')}</ul>
+      <small>${tr('Grün: Einnahmen, rot: Ausgaben, rechts was übrig blieb.', 'Green: income, red: spending, right: what was left.')}</small>` : `<p><small>${tr('Der erste Abschluss kommt nach dieser Saison.', 'The first accounts follow after this season.')}</small></p>`}</section>`;
   },
 };

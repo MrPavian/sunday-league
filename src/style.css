@@ -453,6 +453,12 @@ kbd {
 .cash-grid .rumors { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); align-items: start; }
 .plain { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 3px; }
 .plain.fines li, .plain.ledger li, ol.plain li { display: flex; justify-content: space-between; gap: 8px; }
+.books { margin-top: 14px; font-size: 13px; }
+.books li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.books .bars { display: grid; gap: 2px; }
+.books .bars i { display: block; height: 6px; }
+.books .in { background: #5cc46a; }
+.books .out { background: #c9574a; }
 .minus { color: #e07a6f !important; }
 .plus { color: #7fd48b; }
 .plain b { white-space: nowrap; }

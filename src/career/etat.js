@@ -10,7 +10,11 @@ export const real = (alt, neu) => (ETAT.on ? neu : alt);
 // Vereinen, DFB-Statistik 2025, https://assets.dfb.de/uploads/000/322/167/original_DFB-Statistik_2025.pdf) und steht bei der
 // Bezirksliga; die Werte darüber und darunter sind SPIELWERTE.
 const MEMBERS = { 2: 150, 3: 220, 4: 280, 5: 335, 6: 400, 7: 480, 8: 600 };
-export const members = (c) => (ETAT.on ? MEMBERS[c.level ?? 1] ?? 0 : 0); // 0: Freizeitliga und Profiligen
+const usual = (c) => (ETAT.on ? MEMBERS[c.level ?? 1] ?? 0 : 0); // 0: Freizeitliga und Profiligen
+// Die Mitgliederzahl schwankt um den Wert der Liga (PM-12, ROADMAP 90 b): c.pull = Anteil daran, neu gerechnet in jedem Sommer (members.js).
+// Fehlt der Wert (alte Stände, neuer Verein), gilt 1, also die Zahl wie bisher.
+export const SWING = { on: true, most: 0.3 }; // most: höchstens so viel mehr oder weniger (Spielwert)
+export const members = (c) => Math.round(usual(c) * (SWING.on ? c.pull ?? 1 : 1));
 // Euro je Mitglied und Jahr, HERGELEITET aus dem Sportentwicklungsbericht 2023–2025 (Durchschnitt aller Sportvereine,
 // https://www.drweb.de/etat-amateurverein-einnahmen-ausgaben/) ÷ 335 Mitglieder: Zuschüsse von Gemeinde, Kreis und Sportbünden
 // (2.676 + 2.213 €), Spenden (4.257 €) und Kosten für Übungsleiter, Geräte und Kleidung und die eigenen Anlagen (9.156 + 3.165 + 5.712 €).

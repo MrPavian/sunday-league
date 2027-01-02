@@ -14,6 +14,7 @@ import { chronicle } from './sagas.js';
 import { hasGround, landOk, landState } from './platz.js';
 import { bought, buildParts, OWN_WORK, real } from './etat.js';
 import { buildShare } from './standing.js';
+import { strength } from './wear.js';
 
 export const FACILITIES = {
   duschen: { group: 'heim', name: tr('Warme Duschen', 'Hot showers'), cost: 180, weeks: 2, upkeep: 1, desc: tr('Weniger Absagen, und Neue kommen lieber.', 'Fewer drop-outs, and new players are keener to join.'), done: tr('Die erste warme Dusche seit 1987. Einer duscht 40 Minuten.', 'The first hot shower since 1987. Someone stays in for 40 minutes.') },
@@ -135,29 +136,35 @@ const stand = (c) => STAND_TIERS.find(([id]) => hasFacility(c, id));
 export const standLevel = (c) => (stand(c) ? STAND_TIERS.length - STAND_TIERS.indexOf(stand(c)) : 0);
 export const CAPACITY_BASE = 250; // Spielwert: Zaun und Wiese rund um den Platz
 export const capacity = (c) => stand(c)?.[2] ?? CAPACITY_BASE;
-const GASTRO_TIERS = [['biergarten', 1.5], ['grill', 1.25], ['bratwurststand', 1.1]];
+export const GASTRO_TIERS = [['biergarten', 1.5], ['grill', 1.25], ['bratwurststand', 1.1]];
+
+// Faktor eines Ausbaus: 1 ohne ihn, marode die halbe Wirkung, gesperrt keine (wear.js).
+const mul = (c, id, f) => (hasFacility(c, id) ? 1 + (f - 1) * strength(c, id) : 1);
+const add = (c, id, v) => (hasFacility(c, id) ? v * strength(c, id) : 0);
+const sound = (c, id) => hasFacility(c, id) && strength(c, id) === 1; // was es nur ganz oder gar nicht gibt
 
 // Wirkung einzelner Ausbauten an den passenden Stellen im Spiel.
-export const absenceMul = (c) => (hasFacility(c, 'duschen') ? 0.92 : 1) * (hasFacility(c, 'vereinsbus') ? 0.96 : 1);
+export const absenceMul = (c) => mul(c, 'duschen', 0.92) * mul(c, 'vereinsbus', 0.96);
 // weatherId: Der Biergarten lebt von der Sonne (×1,15 bei Sonne/Hitze).
-export const salesMul = (c, weatherId = null) => (GASTRO_TIERS.find(([id]) => hasFacility(c, id))?.[1] ?? 1) * (hasFacility(c, 'biergarten') && (weatherId === 'sonne' || weatherId === 'hitze') ? 1.15 : 1);
-export const fansMul = (c) => (stand(c)?.[1] ?? 1) * surroundMul(c);
+const gastro = (c) => GASTRO_TIERS.find(([id]) => hasFacility(c, id));
+export const salesMul = (c, weatherId = null) => (gastro(c) ? mul(c, ...gastro(c)) : 1) * (sound(c, 'biergarten') && (weatherId === 'sonne' || weatherId === 'hitze') ? 1.15 : 1);
+export const fansMul = (c) => (stand(c) ? mul(c, ...stand(c)) : 1) * surroundMul(c);
 // Das Dach hält bei Regen und Schnee die Leute: die Wetterbremse auf die Zuschauer wird halbiert.
 export const roofRelief = (c) => hasFacility(c, 'tribdach');
-export const recruitBonus = (c) => (hasFacility(c, 'duschen') ? 0.03 : 0) + (hasFacility(c, 'kabine') ? 0.06 : 0);
-export const youthGrowthMul = (c) => (hasFacility(c, 'ballmaschine') ? 1.25 : 1) * (hasFacility(c, 'jugendhaus') ? 1.2 : 1) * (hasFacility(c, 'schulkoop') ? 1.1 : 1) * (hasFacility(c, 'nlz') ? 1.1 : 1);
-export const travelMul = (c) => (hasFacility(c, 'vereinsbus') ? 0.5 : 1);
-export const youthExtra = (c) => (hasFacility(c, 'jugendhaus') ? 1 : 0) + (hasFacility(c, 'internat') ? 1 : 0) + (hasFacility(c, 'nlz') ? 1 : 0);
+export const recruitBonus = (c) => add(c, 'duschen', 0.03) + add(c, 'kabine', 0.06);
+export const youthGrowthMul = (c) => mulOf(c, [['ballmaschine', 1.25], ['jugendhaus', 1.2], ['schulkoop', 1.1], ['nlz', 1.1]]);
+export const travelMul = (c) => mul(c, 'vereinsbus', 0.5);
+export const youthExtra = (c) => ['jugendhaus', 'internat', 'nlz'].filter((id) => sound(c, id)).length;
 
 // Vereinsgelände (Spielwerte, siehe oben). Ohne diese Ausbauten ist jeder Wert genau 1 bzw. 0 – alte Spielstände bleiben gleich.
-const mulOf = (c, list) => list.reduce((m, [id, f]) => (hasFacility(c, id) ? m * f : m), 1);
+const mulOf = (c, list) => list.reduce((m, [id, f]) => m * mul(c, id, f), 1);
 // Entwicklung aller eigenen Spieler (Saisonwechsel, career.js).
 export const growthMul = (c) => mulOf(c, [['athletik', 1.04], ['trainingshalle', 1.05], ['trainingszentrum', 1.06]]);
 // Verletzungsrisiko je Spiel (injuries.js) und Ausfallzeit (Anteil der gewürfelten Wochen).
 export const injuryChanceMul = (c) => mulOf(c, [['kraftraum', 0.95], ['physio', 0.95], ['medabteilung', 0.95]]);
 export const injuryWeeksMul = (c) => mulOf(c, [['behandlungsraum', 0.9], ['physio', 0.9], ['medabteilung', 0.9]]);
 // Erholung je Woche (fitness.js, zusätzlich zum Grundwert 0,12).
-export const recoveryBonus = (c) => (hasFacility(c, 'kraftraum') ? 0.02 : 0) + (hasFacility(c, 'regeneration') ? 0.03 : 0);
+export const recoveryBonus = (c) => add(c, 'kraftraum', 0.02) + add(c, 'regeneration', 0.03);
 // Sponsoren und Vermarktung (sponsors.js, finances.js).
 export const sponsorMul = (c) => mulOf(c, [['vereinsbuero', 1.05], ['geschaeftsstelle', 1.06], ['marketing', 1.07]]) * (coachPerk(c) === 'sponsoren' ? CLUB_PERKS.sponsoren.mul : 1);
 // Zuschauer: Parkplatz, Vorplatz, Kartenverkauf.
@@ -165,9 +172,9 @@ export const surroundMul = (c) => mulOf(c, [['parkplatz', 1.04], ['vorplatz', 1.
 // Fanshop: Euro je Zuschauer und Heimspiel (Spielwert; in den Profiligen steckt der Fanartikelverkauf schon in der Vermarktung –
 // dort zählt der Shop nur halb).
 export const FANSHOP_PER_FAN = 0.6;
-export const fanshopIncome = (c, fans) => (hasFacility(c, 'fanshop') ? Math.round(fans * FANSHOP_PER_FAN * ((c.level ?? 1) >= 9 ? 0.5 : 1)) : 0);
+export const fanshopIncome = (c, fans) => (hasFacility(c, 'fanshop') ? Math.round(fans * FANSHOP_PER_FAN * ((c.level ?? 1) >= 9 ? 0.5 : 1) * strength(c, 'fanshop')) : 0);
 // Videoraum: beim Spiel-Anschauen ein Kenntnisschritt mehr (scouting.js).
-export const videoSteps = (c) => (hasFacility(c, 'videoraum') ? 1 : 0);
+export const videoSteps = (c) => (sound(c, 'videoraum') ? 1 : 0);
 export const trainingRelief = (c) => (hasFacility(c, 'flutlicht') ? 1 : 0);
 
 // Preis und Bauzeit: Auf gepachtetem Grund will die Gemeinde mitreden (Baugenehmigung: +5 % Gebühr, +1 Woche);
@@ -306,8 +313,9 @@ export function weeklyFacilities(c) {
   startNext(c);
   // Leere Kasse je nach Schwierigkeitsgrad (debt.js, Balancing-QA V8).
   payUpkeep(c, Object.keys(f.built), (id) => FACILITIES[id]?.upkeep ?? 0, tr('Nebenkosten Vereinsheim (Strom, Wasser)', 'Clubhouse running costs (power, water)'), (id) => FACILITIES[id]?.name ?? id);
-  if (hasFacility(c, 'kabine')) adjustMood(c, 0.01);
+  if (hasFacility(c, 'kabine')) adjustMood(c, add(c, 'kabine', 0.01));
   // Kunstrasen: Schulen und Firmen mieten ihn (Spielwert).
-  if (hasFacility(c, 'kunstrasen')) book(c, tr('Platzvermietung (Kunstrasen)', 'Pitch hire (artificial turf)'), kunstHire());
+  const hire = Math.round(add(c, 'kunstrasen', kunstHire()));
+  if (hire) book(c, tr('Platzvermietung (Kunstrasen)', 'Pitch hire (artificial turf)'), hire);
 }
 

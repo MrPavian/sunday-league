@@ -35,6 +35,7 @@ import { kitPrice, signOutfitter } from '../career/outfitter.js';
 import { setTripShare } from '../career/travel.js';
 import { tripChoose } from '../career/trip.js';
 import { build, dequeue, enqueue } from '../career/facilities.js';
+import { renovate } from '../career/wear.js';
 import { buyGround, care, longLease, playAnyway, renew } from '../career/platz.js';
 import { watchClub } from '../career/scouting.js';
 import { cancelSponsor, declineOffer, fulfillWish, negotiate } from '../career/sponsors.js';
@@ -265,6 +266,9 @@ export class Clubhouse {
       } else if (action === 'build') {
         const [id, mode] = value.split(':');
         build(this.career, id, mode);
+        this.h.onChange();
+      } else if (action === 'renovate') {
+        renovate(this.career, value);
         this.h.onChange();
       } else if (action === 'enqueue') {
         const [id, mode] = value.split(':');

@@ -3,6 +3,7 @@
 // experts.js. Methoden des Vereinsheims (this = Clubhouse).
 import { tr } from '../../core/i18n.js';
 import { assembly, assemblyDue, candidates, holdAssembly, mood, OATHS, oathsFor, officeIds, OFFICES, officeOf } from '../../career/assembly.js';
+import { pastOf } from '../../career/known.js';
 import { cabinet, cabinetOn, friendFor, helper, lookOf, loyalWord, MANNERS, remarks, WANTS } from '../../career/cabinet.js';
 import { aftermath, campaign, campaigning, campaignLeft, campaignStep, CAMPS, camps, election, electionDue, electionOn, rivalOf, forecast as poll, settleRival } from '../../career/election.js';
 import { firedState } from '../../career/pressure.js';
@@ -155,7 +156,7 @@ export const deskScreens = {
     const list = cabinet(c);
     if (!list.length) return '';
     const rows = list.map(({ id, o }) => `<article class="member" data-testid="member">${portraitSVG(lookOf(c, o), { size: 48, label: o.name })}<div><p><b>${esc(o.name)}</b> <span class="t-2">${OFFICES[id].name}</span></p>
-      <p class="t-2">${tr('Will', 'Wants')} ${WANTS[o.wants].name}. ${MANNERS[o.manner].name[0].toUpperCase()}${MANNERS[o.manner].name.slice(1)}. ${tr('Stärke', 'Strength')}: ${OFFICES[id].kinds[o.kind].note}.</p>
+      <p class="t-2">${tr('Will', 'Wants')} ${WANTS[o.wants].name}. ${MANNERS[o.manner].name[0].toUpperCase()}${MANNERS[o.manner].name.slice(1)}. ${tr('Stärke', 'Strength')}: ${OFFICES[id].kinds[o.kind].note}.${pastOf(o) ? ` ${tr('Früher', 'Before')}: ${pastOf(o)}.` : ''}</p>
       <p>${tr('Draht zu dir', 'Relationship')}: <b>${loyalWord(o.loyal)}</b>${o.last ? ` <small>${o.last[1] > 0 ? tr('zuletzt einig bei', 'last agreed on') : tr('zuletzt überstimmt bei', 'last overruled on')} „${esc(o.last[0])}“</small>` : ''}</p></div></article>`).join('');
     return `<section class="hire desk" data-testid="cabinet" data-part="cabinet"><h4>${tr('Präsidium', 'Committee')}</h4>
       <p class="t-2">${tr('Sie sagen dir bei Anliegen vorher, was sie davon halten. Wer dir vertraut, nimmt dir einmal im Monat ein Anliegen ab, nach eigenem Kopf. Wer zu oft überstimmt wird, geht.', 'They tell you beforehand what they think of a matter. Anyone who trusts you handles one matter a month for you, their own way. Anyone overruled too often leaves.')}</p>${rows}</section>`;
@@ -249,7 +250,7 @@ export const deskScreens = {
       const o = OFFICES[id];
       const who = officeOf(c, id);
       if (who) return `<p class="t-2">${o.name}: ${esc(who.name)} ${tr('bleibt noch im Amt.', 'stays in office.')}</p>`;
-      return `<div class="deal-row wide"><span>${tr('Amt', 'Office')}: ${o.name}</span><div class="asks">${candidates(c, id).map((k) => choice(`${esc(k.name)}, ${o.kinds[k.kind].name}`, [o.kinds[k.kind].note, k.wants && `${tr('will', 'wants')} ${WANTS[k.wants].name}, ${MANNERS[k.manner].name}`, k.again && `${tr('tritt wieder an, Draht zu dir', 'stands again, relationship')}: ${loyalWord(k.loyal)}`, k.ran && (k.asked ? tr('hast du selbst gefragt', 'you asked them yourself') : tr('wollte dein Amt, hilft jetzt mit', 'wanted your job, now lends a hand'))].filter(Boolean).join('<br>'), 'deskAgenda', `${id}:${k.kind}`, { pressed: d[id] === k.kind })).join('')}</div></div>`;
+      return `<div class="deal-row wide"><span>${tr('Amt', 'Office')}: ${o.name}</span><div class="asks">${candidates(c, id).map((k) => choice(`${esc(k.name)}, ${o.kinds[k.kind].name}`, [o.kinds[k.kind].note, k.wants && `${tr('will', 'wants')} ${WANTS[k.wants].name}, ${MANNERS[k.manner].name}`, pastOf(k), k.again && `${tr('tritt wieder an, Draht zu dir', 'stands again, relationship')}: ${loyalWord(k.loyal)}`, k.ran && (k.asked ? tr('hast du selbst gefragt', 'you asked them yourself') : tr('wollte dein Amt, hilft jetzt mit', 'wanted your job, now lends a hand'))].filter(Boolean).join('<br>'), 'deskAgenda', `${id}:${k.kind}`, { pressed: d[id] === k.kind })).join('')}</div></div>`;
     }).join('');
     const rival = rivalOf(c);
     const first = !electionDue(c) ? '' : `<p>${rival ? tr(`Zuerst wird gewählt: du oder ${esc(rival.name)}. Wer verliert, geht.`, `First comes the election: you or ${esc(rival.name)}. The loser leaves.`) : tr('Zuerst steht deine Wiederwahl an. Niemand tritt gegen dich an.', 'First comes your re-election. Nobody is running against you.')}</p>`;
