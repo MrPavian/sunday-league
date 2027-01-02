@@ -51,4 +51,10 @@ describe('Abwerbung eines Talents', () => {
     expect(k.players[idx]).toBeTruthy();
     expect(() => startWeek(k)).not.toThrow();
   });
+
+  it('fehlt einem Verein der ganze Kader, lässt sich der Stand trotzdem einlesen (Hauptmenü bietet „Fortsetzen“ an)', () => {
+    const c = JSON.parse(JSON.stringify(createCareer({ seed: 33 })));
+    c.clubs.find((x) => !x.human).squad = null;
+    expect(() => migrateCareer(c)).not.toThrow();
+  });
 });
