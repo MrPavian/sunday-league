@@ -36,9 +36,10 @@ export const DESK = {
   leagues: true, // eigene Anliegen je Ligastufe (deskleagues.js, 89 a)
   stories: true, // Geschichten über mehrere Wochen (deskstories.js, 89 a)
   press: true, // Presserunden (pressroom.js, 89 b)
-  fresh: false, // frischer Schreibtisch (PM-10, ROADMAP 90 b): ein Anliegen ruht eine ganze Saison, der Vorrat verteilt sich über die
+  fresh: true, // frischer Schreibtisch (PM-10, ROADMAP 90 b): ein Anliegen ruht eine ganze Saison, der Vorrat verteilt sich über die
   //   Spieltage (leere Wochen gehören dazu), und wer wiederkommt, erinnert an das letzte Mal
-  situation: false, // die Lage: höchstens fünf Zeilen oben im Büro und zwei auf der Startseite (situation.js, PM-05, ROADMAP 90 b)
+  situation: true, // die Lage: höchstens fünf Zeilen oben im Büro und zwei auf der Startseite (situation.js, PM-05, ROADMAP 90 b)
+  pages: true, // die Seite „Du“ in drei Unterseiten: Diese Woche, Langfristig, Ich (clubhouse/desk.js mePages, PM-05, ROADMAP 90 b)
   evenings: 2,
   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
   pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder (yearly: einmal je Saison)

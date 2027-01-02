@@ -50,6 +50,7 @@ import { licenseNeeds } from '../../career/license.js';
 import { hasArtificial } from '../../career/kunstrasen.js';
 import { groundLook, isLawn, MOWS, MOW_NAMES, OWN_GROUND, sceneName, scenesFor } from '../../render/venues/looks.js';
 import { trustLabel, trustOf, weight } from '../../career/pressure.js';
+import { deskOn } from '../../career/desk.js';
 
 // Farbnamen für Vorleseprogramme (die Farbknöpfe haben sonst keine Beschriftung).
 const COLOR_NAMES = tr(
@@ -103,7 +104,7 @@ export const clubScreens = {
             return `<li>${kidWord(ch).replace(/^./, (x) => x.toUpperCase())} ${ch.name}, ${age}${tr(' J.', ' yrs')} – ${where}</li>`;
           }).join('')}</ul>` : ''}
           ${this.meBars()}
-          ${this.trustLine()}
+          ${deskOn(c, 'pages') ? this.pastClubs() : this.trustLine()}
           <p class="empty">${isPresident(c) ? tr('Im Präsidium bleibt mehr Zeit für die Familie: kein Sonntag an der Linie, kein Training. Dafür zählt, wen du als Trainer geholt hast.', 'In the president\'s office there is more time for the family: no Sundays on the touchline, no training. What counts now is who you hired as manager.') : tr('Training, Scouting und Spieltage kosten Zeit mit der Familie. Unbesetzte Posten (Co-Trainer, Wirt, Platzwart) und Zusatzämter ziehen Energie. Ist einer der beiden Werte leer, fällst du zwei Wochen aus.', 'Training, scouting and matchdays cost family time. Empty posts (assistant, bar manager, groundsman) and extra duties drain energy. If either bar runs empty, you are out for two weeks.')}</p>
         </div>`
       : '';
@@ -112,6 +113,7 @@ export const clubScreens = {
 
   // Verein (Menü flach, 2026-11-06): jede frühere Unterseite ist ein eigener Reiter.
   tab_me() {
+    if (deskOn(this.career, 'pages')) return this.mePages();
     return `${isPresident(this.career) ? this.deskBlock() : ''}${this.profileCard()}${this.privatBlock()}${this.difficultyCard()}${isPresident(this.career) ? this.tab_office() : ''}`;
   },
   // Schwierigkeitsgrad (career/difficulty.js): jederzeit umstellbar.
@@ -557,19 +559,22 @@ export const clubScreens = {
   },
 
   // Vorstand und Erfolgsdruck (pressure.js): Rückhalt, Ultimatum, frühere Vereine.
-  trustLine() {
+  trustLine(past = true) {
     const c = this.career;
     const v = trustOf(c);
     if (v == null || !weight(c)) return '';
     const u = c.board?.ultimatum;
     const who = isPresident(c) ? tr('Rückhalt bei den Mitgliedern', 'Backing from the members') : tr('Rückhalt im Vorstand', 'Backing from the board');
-    // Frühere Vereine: Name und Saisons, dazu aufklappbar die Chronik von dort (clubchange.js hebt sie auf).
+    return `<div class="trust" data-testid="trust" data-part="trust"><div class="attr-row"><span>${who}</span><i style="--v:${v}%"></i><b>${v}</b></div><p class="t-2">${trustLabel(v)}</p>${u ? `<p class="warn">${tr(`Ultimatum: noch ${u.left} Ligaspiele, ${u.pts}/${u.need} Punkte`, `Ultimatum: ${u.left} league games left, ${u.pts}/${u.need} points`)}</p>` : ''}${past ? this.pastClubs() : ''}</div>`;
+  },
+  // Frühere Vereine: Name und Saisons, dazu aufklappbar die Chronik von dort (clubchange.js hebt sie auf).
+  pastClubs() {
+    const c = this.career;
     const pastClub = (p) => `${esc(p.name)} (${p.from}–${p.to})`;
     const pastOld = (c.pastClubs ?? []).map((p) => (p.chronicle?.length
       ? `<details><summary>${pastClub(p)}</summary><ul class="milestones">${p.chronicle.map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
       : `<p class="t-2">${pastClub(p)}</p>`)).join('');
-    const past = pastOld ? `<div data-testid="past-clubs"><p class="t-2">${tr('Frühere Vereine', 'Former clubs')}:</p>${pastOld}</div>` : '';
-    return `<div class="trust" data-testid="trust" data-part="trust"><div class="attr-row"><span>${who}</span><i style="--v:${v}%"></i><b>${v}</b></div><p class="t-2">${trustLabel(v)}</p>${u ? `<p class="warn">${tr(`Ultimatum: noch ${u.left} Ligaspiele, ${u.pts}/${u.need} Punkte`, `Ultimatum: ${u.left} league games left, ${u.pts}/${u.need} points`)}</p>` : ''}${past}</div>`;
+    return pastOld ? `<div data-testid="past-clubs"><p class="t-2">${tr('Frühere Vereine', 'Former clubs')}:</p>${pastOld}</div>` : '';
   },
 
   // Vereinsheim, Sportplatz, Tribünen, Gastro ausbauen: Handwerker oder Arbeitseinsatz, mit Bauschlange.

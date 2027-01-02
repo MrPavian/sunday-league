@@ -45,8 +45,7 @@ export const expertScreens = {
       const note = x ? (rest ? tr(`kann in ${rest} ${rest === 1 ? 'Woche' : 'Wochen'} wieder etwas übernehmen`, `can take something on again in ${rest} ${rest === 1 ? 'week' : 'weeks'}`) : tr('kann ein Anliegen übernehmen', 'can take on a matter')) : `${tr('Gebiet', 'Area')}: ${AREAS[e.area]}`;
       return `<div class="deal-row"><span>${e.name}: <b>${esc(x?.name ?? candidateFor(c, id))}</b><small>${note}</small></span>${button(x ? tr('Verabschieden', 'Let go') : tr('Berufen', 'Appoint'), { action: 'deskExpert', value: id, disabled: !x && !freeSeat(c) })}</div>`;
     }).join('');
-    return `<section class="hire desk" data-testid="experts"><h4>${tr('Beraterteam', 'Advisers')} <span class="desk-time">${Object.keys(team).length} ${tr('von', 'of')} ${seats(c)}</span></h4>
-      <p class="t-2">${tr('Sie zeigen dir, was bei einem Anliegen herauskommen kann, und übernehmen ab und zu eins.', 'They show you what may come of a matter and take one on now and then.')} ${cost ? tr(`Honorar: ${euro(cost)} je Kopf und Woche.`, `Fee: ${euro(cost)} per person and week.`) : tr('Alle arbeiten ehrenamtlich.', 'They are all volunteers.')}</p><div class="deal">${rows}</div></section>`;
+    return this.deskFold('experts', `${tr('Beraterteam', 'Advisers')} <span class="desk-time">${Object.keys(team).length} ${tr('von', 'of')} ${seats(c)}</span>`, `<p class="t-2">${tr('Sie zeigen dir, was bei einem Anliegen herauskommen kann, und übernehmen ab und zu eins.', 'They show you what may come of a matter and take one on now and then.')} ${cost ? tr(`Honorar: ${euro(cost)} je Kopf und Woche.`, `Fee: ${euro(cost)} per person and week.`) : tr('Alle arbeiten ehrenamtlich.', 'They are all volunteers.')}</p><div class="deal">${rows}</div>`);
   },
 
   // Zeile über den Antworten eines Anliegens: Gutachten holen, abgeben.

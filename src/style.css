@@ -2179,6 +2179,8 @@ body.manager #end { padding-bottom: 84px; }
   .club-panel .ui-tabs.tabs-grid.grid2, .club-main .folder-tabs.tabs-grid.grid2 { grid-template-columns: repeat(2, 1fr); } /* vier Reiter: 2 × 2 */
   .club-panel .ui-tabs.tabs-grid button, .club-main .folder-tabs.tabs-grid button { padding: 2px 4px; white-space: normal; line-height: 1.1; font-size: var(--fs-secondary); }
   /* Umschalter in einer Seite (Jugend, Transfers …) ab vier Knöpfen: 2 × 2 statt seitlich abgeschnitten. */
+  /* Seite „Du“ des Präsidenten: drei Unterseiten nebeneinander, auf schmalen Handys zweizeilig statt abgeschnitten. */
+  .club-panel .ui-tabs.me-tabs button { flex: 1 1 auto; min-width: var(--touch); padding: 0 3px; font-size: 14px; line-height: 1.1; white-space: normal; }
   .club-body .ui-tabs:not(.crest-tabs):has(> button:nth-child(4)) { display: grid; grid-template-columns: repeat(2, 1fr); overflow: visible; }
   .club-body .ui-tabs:not(.crest-tabs):has(> button:nth-child(4)) button { white-space: normal; line-height: 1.1; padding: 2px 4px; }
 }
