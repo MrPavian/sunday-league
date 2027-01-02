@@ -7,6 +7,7 @@
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { CLUB_PERKS } from '../data/jobs.js';
+import { tally } from './balance.js';
 import { balanceTill } from './debt.js';
 import { buildParts, OWN_WORK } from './etat.js';
 import { adjustMood } from './events.js';
@@ -96,6 +97,7 @@ export function renovate(c, mode = 'handwerker') {
   for (const id of t.ids) f.worn[id] = diy ? Math.min(f.worn[id], WEAR.diy) : 0;
   if (t.ids.includes(f.shut?.id)) delete f.shut;
   f.fixed = c.season;
+  tally(c, 'redone');
   adjustMood(c, 0.03);
   chronicle(c, tr(`Saniert: ${t.name}${diy ? ', in Eigenarbeit' : ''}.`, `Renovated: ${t.name}${diy ? ', by the members themselves' : ''}.`), 'bau_klein');
   return (f.note = diy

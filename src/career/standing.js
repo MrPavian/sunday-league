@@ -6,6 +6,7 @@
 // Zustand: c.standing = { v: 50, traits: ['haelt_wort'], kept: gehaltene Zusagen in Folge, black: gute Jahre in Folge, sacked: [Saisons],
 //   builds: [Saisons], ousted: [Saisons], cash: letzte Saisonabrechnung }
 import { tr } from '../core/i18n.js';
+import { tally } from './balance.js';
 import { farAbove } from './board.js';
 import { seasonOver, table } from './career.js';
 import { deskOn } from './desk.js';
@@ -60,6 +61,7 @@ export const named = (c, id) => standingOn(c) && !!c.standing?.traits.includes(i
 // --- Was den Ruf bewegt -----------------------------------------------------------------------------------------------
 // Eine Zusage wurde gehalten oder gebrochen.
 export function word(c, ok) {
+  tally(c, ok ? 'kept' : 'broken');
   if (!standingOn(c)) return;
   const s = standing(c);
   move(c, ok ? STANDING.kept : STANDING.broken);
@@ -69,6 +71,7 @@ export function word(c, ok) {
 }
 const recent = (c, list, n) => list.filter((s) => c.season - s < n).length;
 export function sacking(c) {
+  tally(c, 'sacked');
   if (!standingOn(c)) return;
   move(c, STANDING.sacked);
   standing(c).sacked.push(c.season);

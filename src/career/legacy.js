@@ -8,6 +8,7 @@ import { firstNameFor, girlName, originOf } from '../data/origins.js';
 import { hasTrait } from '../data/traits.js';
 import { lookFor } from '../sim/generator.js';
 import { addCustomPlayer, humanClub, maxSquad, playerOf } from './career.js';
+import { closeBook } from './balance.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
 import { outcome } from './outcomes.js';
@@ -323,7 +324,8 @@ export function succeed(c, cand, input = null, { office = false } = {}) {
   const ups = tenure.filter((h) => h.promoted).length;
   const downs = tenure.filter((h) => h.relegated).length;
   const best = tenure.length ? Math.min(...tenure.map((h) => h.pos || 99)) : null;
-  L.eras.push({ name: oldName, from: since, to: c.season, seasons: c.season - since + 1, titles, ups, downs, best, age: coachAge(c), successor: cand.type === 'neu' ? input ? `${input.first} ${input.last}`.trim() : '?' : cand.name, how: cand.type, ...(isPresident(c) && { office: 'president' }) });
+  const last = closeBook(c, oldName); // Bilanz beim Abschied aus dem Präsidium (balance.js)
+  L.eras.push({ name: oldName, from: since, to: c.season, seasons: c.season - since + 1, titles, ups, downs, best, age: coachAge(c), successor: cand.type === 'neu' ? input ? `${input.first} ${input.last}`.trim() : '?' : cand.name, how: cand.type, ...(isPresident(c) && { office: 'president' }), ...(last && { book: last }) });
   L.honorary.push(oldName);
   chronicle(c, tr(`Ende einer Ära: ${oldName} tritt nach ${c.season - since + 1} Saisons${titles ? ` und ${titles} ${titles === 1 ? 'Meisterschaft' : 'Meisterschaften'}` : ''} ab und wird Ehrenpräsident.${eraSummary({ ups, downs, best }) ? ` ${eraSummary({ ups, downs, best })}.` : ''}`, `End of an era: ${oldName} steps down after ${c.season - since + 1} seasons${titles ? ` and ${titles} ${titles === 1 ? 'title' : 'titles'}` : ''} and becomes honorary president.${eraSummary({ ups, downs, best }) ? ` ${eraSummary({ ups, downs, best })}.` : ''}`), 'amt', old?.idx != null ? { [`p${old.idx}`]: oldName } : undefined);
   if (old?.idx != null && club.squad.includes(old.idx)) club.squad = club.squad.filter((x) => x !== old.idx);

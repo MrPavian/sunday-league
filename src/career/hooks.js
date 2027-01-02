@@ -30,6 +30,7 @@ import * as clubbudget from './clubbudget.js'; // Haushaltsplan
 import * as books from './books.js'; // Jahresrechnung
 import * as members from './members.js'; // Mitglieder kommen und gehen (nach Vorstand und Vereinswechsel)
 import * as wear from './wear.js'; // Zustand der Gebäude
+import * as balance from './balance.js'; // Bilanz der Amtszeit (nach Kasse und Gebäuden)
 import * as coachtalk from './coachtalk.js'; // Gespräch mit dem Trainer
 import * as assembly from './assembly.js'; // Mitgliederversammlung
 import * as stand from './stand.js'; // Gäste auf der Tribüne
@@ -41,7 +42,7 @@ import * as cabinet from './cabinet.js'; // Präsidium mit Gesichtern (nach dem 
 import * as standing from './standing.js'; // Ruf des Präsidenten (nach Versammlung, Runden und Zukunftsplan)
 import * as election from './election.js'; // Wahlen (nach Versammlung, Präsidium und Ruf)
 import * as investor from './investor.js'; // Retortenclub (nach dem Vereinswechsel: Die neue Liga steht)
-export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, books, members, wear, coachtalk, stand, councils, pressroom, futureplan, experts, cabinet, standing, election, playidea, friendlies, turnout];
+export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, books, members, wear, balance, coachtalk, stand, councils, pressroom, futureplan, experts, cabinet, standing, election, playidea, friendlies, turnout];
 
 export function runHooks(name, career, ...args) {
   for (const f of FEATURES) f[name]?.(career, ...args);

@@ -56,6 +56,9 @@ import { groundLook, isLawn, MOWS, MOW_NAMES, OWN_GROUND, sceneName, scenesFor }
 import { trustLabel, trustOf, weight } from '../../career/pressure.js';
 import { deskOn } from '../../career/desk.js';
 
+// Die Bilanz einer Amtszeit (balance.js): der Name zum Aufklappen, darunter die fünf Sätze und was bleibt.
+const bookText = (b) => (b ? `<details data-testid="era-book"><summary>„${esc(b.name)}“</summary><ul class="plain">${[...b.lines, ...b.stays].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '');
+
 // Farbnamen für Vorleseprogramme (die Farbknöpfe haben sonst keine Beschriftung).
 const COLOR_NAMES = tr(
   {
@@ -518,7 +521,7 @@ export const clubScreens = {
     // Präsidenten stehen mit in der Reihe (Nachfolge im Präsidium, succession.js).
     const office = eras.some((e) => e.office === 'president');
     const chair = office && isPresident(c) ? `<li><b>${yearOf(c, c.coach.presidentSince ?? since)}–${tr('heute', 'today')}</b> ${esc(coachName(c))} <small>(${tr('Präsidium', 'president')})</small></li>` : '';
-    return `<h4>${office ? tr('Trainer und Präsidium', 'Managers and presidents') : tr('Trainer', 'Managers')}</h4><ul class="milestones">${eras.map((e) => `<li><b>${yearOf(c, e.from)}–${yearOf(c, e.to)}</b> ${e.name}${e.office === 'president' ? tr(' (Präsidium)', ' (president)') : ''} – ${e.seasons} ${plural(e.seasons, 'Saison', 'Saisons', 'season', 'seasons')}${e.titles ? tr(`, ${e.titles}× Meister`, `, ${e.titles}× champions`) : ''}${eraSummary(e) ? `, ${esc(eraSummary(e))}` : ''}${e.how === 'extern' ? tr(`, dann Präsident – Nachfolger an der Linie: ${esc(e.successor)}`, `, then president – successor on the touchline: ${esc(e.successor)}`) : tr(', heute Ehrenpräsident', ', now honorary president')}</li>`).join('')}${chair}${now}</ul>`;
+    return `<h4>${office ? tr('Trainer und Präsidium', 'Managers and presidents') : tr('Trainer', 'Managers')}</h4><ul class="milestones">${eras.map((e) => `<li><b>${yearOf(c, e.from)}–${yearOf(c, e.to)}</b> ${e.name}${e.office === 'president' ? tr(' (Präsidium)', ' (president)') : ''} – ${e.seasons} ${plural(e.seasons, 'Saison', 'Saisons', 'season', 'seasons')}${e.titles ? tr(`, ${e.titles}× Meister`, `, ${e.titles}× champions`) : ''}${eraSummary(e) ? `, ${esc(eraSummary(e))}` : ''}${e.how === 'extern' ? tr(`, dann Präsident – Nachfolger an der Linie: ${esc(e.successor)}`, `, then president – successor on the touchline: ${esc(e.successor)}`) : tr(', heute Ehrenpräsident', ', now honorary president')}${bookText(e.book)}</li>`).join('')}${chair}${now}</ul>`;
   },
 
   // Platz und Pacht: Zustand, Pflege (Ehrenamtliche oder Fachbetrieb) und der Vertrag mit der Gemeinde.
@@ -594,8 +597,8 @@ export const clubScreens = {
   pastClubs() {
     const c = this.career;
     const pastClub = (p) => `${esc(p.name)} (${p.from}–${p.to})`;
-    const pastOld = (c.pastClubs ?? []).map((p) => (p.chronicle?.length
-      ? `<details><summary>${pastClub(p)}</summary><ul class="milestones">${digest(p.chronicle).map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
+    const pastOld = (c.pastClubs ?? []).map((p) => (p.chronicle?.length || p.book
+      ? `<details><summary>${pastClub(p)}</summary>${bookText(p.book)}<ul class="milestones">${digest(p.chronicle).map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
       : `<p class="t-2">${pastClub(p)}</p>`)).join('');
     return pastOld ? `<div data-testid="past-clubs"><p class="t-2">${tr('Frühere Vereine', 'Former clubs')}:</p>${pastOld}</div>` : '';
   },
