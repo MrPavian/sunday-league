@@ -23,7 +23,7 @@ Sonntag, 10:30 Uhr, Nieselregen, sieben Zuschauer, zwei davon Hunde.
 
 ## Video
 
-**[▶ Feature-Trailer ansehen](docs/marketing/sunday-league-feature-trailer-de.mp4)** (2 Minuten, Deutsch, Full HD) · [Untertitel](docs/marketing/sunday-league-feature-trailer-de.srt)
+**[▶ Feature-Trailer ansehen – Deutsch](docs/marketing/sunday-league-feature-trailer-de.mp4)** · [English feature trailer](docs/marketing/sunday-league-feature-trailer-en.mp4) (je 2 Minuten, Full HD) · [DE-Untertitel](docs/marketing/sunday-league-feature-trailer-de.srt) · [EN subtitles](docs/marketing/sunday-league-feature-trailer-en.srt)
 
 [![Gameplayvideo ansehen](docs/marketing/sunday-league-gameplay-en.png)](docs/marketing/sunday-league-gameplay-en.mp4)
 
