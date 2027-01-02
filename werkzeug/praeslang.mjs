@@ -11,6 +11,8 @@ const { createRng } = await import(`file://${d}/src/core/rng.js`);
 const PE = await imp('personal');
 // Geldteile aus PM-04 (F-01, F-06, F-07) einzeln zuschalten: GELD=lohn,grenze,praemie  Kurzfassung als JSON: KURZ=<Datei>
 const geld = (process.env.GELD ?? '').split(',');
+if (process.env.FRISCH !== undefined && 'fresh' in D.DESK) D.DESK.fresh = process.env.FRISCH === '1'; // frischer Schreibtisch (PM-10)
+const tisch = []; // je Woche: [Saison, Liga, offene Anliegen, davon mit Gedächtnis, doppelt in der Saison, Geschichte]
 if (geld.includes('lohn')) PR.COACH_WAGE.top = 12;
 if (geld.includes('grenze')) (await imp('debt')).CASH_RULE.cap = +(process.env.GRENZE ?? 6);
 if (geld.includes('praemie')) (await imp('board')).BOARD_BONUS.scale = true;
@@ -50,6 +52,7 @@ function week() {
   }
   // Schreibtisch
   const items = PE.isPresident(c) ? D.desk(c).items : []; // nach der Übergabe bleibt das letzte Anliegen liegen und zählt nicht mehr
+  if (PE.isPresident(c)) { const plain = items.filter((it) => LE.MATTERS[it.id]?.part !== 'stories'); tisch.push([c.season, c.level, plain.length, plain.filter((it) => it.past).length, plain.filter((it) => (firsts[it.id] ?? []).at(-1) === c.season).length, items.length - plain.length, CO.dueCouncils(c).length, R.pressNow(c) ? 1 : 0]); }
   items.forEach((it) => { counts[it.id] = (counts[it.id] ?? 0) + 1; (firsts[it.id] ??= []).push(c.season); const m = LE.MATTERS[it.id]; if (m?.tale) tales[m.tale] = (tales[m.tale] ?? new Set()).add(c.season); log.items++; if (firsts[it.id].filter((s) => s < c.season).length) log.known++; });
   if (bot !== 'schlecht') items.forEach((it, i) => {
     if (it.choice != null || !D.eveningsLeft(c)) return;
@@ -116,4 +119,4 @@ console.log('Geschichten', Object.entries(tales).map(([k, v]) => `${k}: ${[...v]
 console.log('Neue Anliegen je Saison', (() => { const n = {}; for (const [, ss] of Object.entries(firsts)) n[ss[0]] = (n[ss[0]] ?? 0) + 1; return JSON.stringify(n); })());
 console.log('Rechenzeit gesamt', Math.round((performance.now() - t00) / 1000), 's, Fehler', errors.length); errors.slice(0, 8).forEach((e) => console.log('  ', e));
 if (out) writeFileSync(out, JSON.stringify(c));
-if (process.env.KURZ) writeFileSync(process.env.KURZ, JSON.stringify({ rows, jahre, eras, coaches, fehler: errors }));
+if (process.env.KURZ) writeFileSync(process.env.KURZ, JSON.stringify({ rows, jahre, eras, coaches, fehler: errors, tisch, counts }));

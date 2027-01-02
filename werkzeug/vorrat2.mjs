@@ -1,0 +1,5 @@
+// Welche Anliegen in einer Liga wirklich möglich sind (needs erfüllt): node vorrat2.mjs <Repo>
+const R = process.argv[2]; const imp = (f) => import(`${R}/src/career/${f}.js`);
+const { MATTERS } = await imp('deskmatters'); const C = await imp('career'); const P = await imp('pyramid'); const M = await imp('clubchange'); const { createRng } = await import(`${R}/src/core/rng.js`);
+for (let l = 1; l <= 12; l++) { const c = C.createCareer({ seed: 7, leagueSize: 20, coach: { first: 'U', last: 'B', age: 50, relation: 'single', profession: 'Elektriker', style: 'libero', mode: 'president' } }); if (l > 1) M.moveTo(c, P.ensureLeagues(c)[l][2].id, l); const rng = createRng(3);
+  const list = Object.entries(MATTERS).filter(([, m]) => l >= (m.from ?? 1) && l <= (m.to ?? 12) && m.part !== 'stories'); const no = list.filter(([, m]) => !m.needs(c, rng)).map(([id]) => id); console.log(l, 'Spieltage', c.fixtures.length, 'passend', list.length, 'möglich', list.length - no.length, 'nicht:', no.join(' ')); }
