@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a 120-second German Sunday League feature trailer from repository media."""
+# Companion feature-video-series.py renders the eight bilingual deep-dive videos.
 from pathlib import Path
 import math, os, subprocess, tempfile, wave
 
