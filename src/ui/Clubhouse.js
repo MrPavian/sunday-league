@@ -1008,7 +1008,7 @@ export class Clubhouse {
     if (scroll) this.restoreScroll(scroll);
     // Sprung auf einen Teil eines zusammengelegten Reiters (z. B. „Taktik“): einmal hinscrollen.
     if (this.partFocus) {
-      this.root.querySelector?.(`[data-part="${this.partFocus}"]`)?.scrollIntoView?.({ block: 'start' });
+      this.root.querySelector?.(`[data-part="${this.partFocus}"]:not([data-action])`)?.scrollIntoView?.({ block: 'start' });
       this.partFocus = null;
     }
     this.bindLineup();

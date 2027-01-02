@@ -9,7 +9,8 @@
 // Dazu eigene Anliegen je Ligastufe (deskleagues.js) und Geschichten über mehrere Wochen (deskstories.js), ROADMAP 89 a.
 //
 // Zustand: c.desk = { season, round, spent, items: [{ id, ctx, choice, text }], seen: { id: Woche }, growth: { youth, team }, last: [Texte],
-//   due: [{ id, in: Wochen, ctx }] }   due = was aus laufenden Geschichten noch kommt
+//   due: [{ id, in: Wochen, ctx }], past: { id: [Saison, Wahl, Ausgang] } }   due = was aus laufenden Geschichten noch kommt,
+//   past = das letzte Mal (Wahl -1: liegen geblieben, Ausgang 1 gut, -1 schlecht, 0 weder noch)
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
 import { officeOf } from './assembly.js';
@@ -35,6 +36,9 @@ export const DESK = {
   leagues: true, // eigene Anliegen je Ligastufe (deskleagues.js, 89 a)
   stories: true, // Geschichten über mehrere Wochen (deskstories.js, 89 a)
   press: true, // Presserunden (pressroom.js, 89 b)
+  fresh: false, // frischer Schreibtisch (PM-10, ROADMAP 90 b): ein Anliegen ruht eine ganze Saison, der Vorrat verteilt sich über die
+  //   Spieltage (leere Wochen gehören dazu), und wer wiederkommt, erinnert an das letzte Mal
+  situation: false, // die Lage: höchstens fünf Zeilen oben im Büro und zwei auf der Startseite (situation.js, PM-05, ROADMAP 90 b)
   evenings: 2,
   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
   pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder (yearly: einmal je Saison)
@@ -49,6 +53,10 @@ export const deskOn = (c, part) => DESK.on && DESK[part] && isPresident(c);
 
 export function desk(c) {
   return (c.desk ??= { season: c.season, round: c.round, spent: 0, items: [], seen: {}, growth: { youth: 0, team: 0 }, last: [] });
+}
+// Neuer Verein: Was in dieser Saison schon auf dem Tisch lag, kommt dort nicht gleich wieder. Gekauftes bleibt beim alten Verein (clubchange.js).
+export function carryDesk(c, seen) {
+  if (DESK.fresh && seen) desk(c).seen = Object.fromEntries(Object.entries(seen).map(([id, week]) => [id, Math.min(week, nowOf(c))]));
 }
 // Faktor auf die Entwicklung der Spieler (youth: Jugend, team: Erste); Haushalt, Ämter und die Entscheidungen am Schreibtisch.
 export const growthOf = (c, key) => (DESK.on && isPresident(c) ? 1 + (c.desk?.growth?.[key] ?? 0) : 1);
@@ -81,6 +89,34 @@ function nextTale(c, rng) {
 }
 export const nowOf = (c) => (c.season ?? 1) * 100 + (c.round ?? 0);
 
+// Gedächtnis des Schreibtischs: das letzte Mal je Anliegen. good: -1 | 0 | 1
+const remember = (c, it, good) => DESK.fresh && !MATTERS[it.id].step && ((desk(c).past ??= {})[it.id] = [c.season ?? 1, it.choice ?? -1, good]);
+const AGAIN = {
+  platz: tr('Der Platz hat ein gutes Gedächtnis.', 'The pitch has a good memory.'),
+  jugend: tr('Der Zettel vom letzten Mal hängt noch an der Pinnwand.', 'The note from last time is still on the pinboard.'),
+  nachbarn: tr('In der Nachbarschaft hat das keiner vergessen.', 'Nobody in the neighbourhood has forgotten.'),
+  verband: tr('Das Aktenzeichen ist dasselbe.', 'The file number is the same.'),
+  kabine: tr('In der Kabine rollen ein paar mit den Augen.', 'A few people in the dressing room roll their eyes.'),
+  alle: [tr('Das hatten wir doch schon.', 'We have had this before.'), tr('Da ist es wieder.', 'Here it is again.'), tr('Manche Themen haben ein Jahresabo.', 'Some matters have an annual subscription.')],
+};
+// Zweite Fassung: was über das letzte Mal noch bekannt ist, als Vorspann zum Text. Nach einem Wechsel im Amt war es der Vorgänger.
+export function again(c, it) {
+  if (!it.past) return '';
+  const [season, choice, good] = it.past;
+  const m = MATTERS[it.id];
+  const h = hash(season, c.season ?? 1, it.id.length, it.id.charCodeAt(0));
+  const gap = c.season - season;
+  const when = gap <= 1 ? tr('Letzte Saison', 'Last season') : tr(`Vor ${gap} Saisons`, `${gap} seasons ago`);
+  const before = (c.legacy?.eras ?? []).at(-1);
+  const who = before?.office === 'president' && season <= before.to ? before.name : null;
+  const label = m.options[choice]?.label;
+  const then = !label ? tr(`${when} blieb es liegen.`, `${when} it was left undone.`)
+    : who ? tr(`${when} hat sich ${who} dafür entschieden: „${label}“.`, `${when} ${who} chose: "${label}".`)
+      : tr(`${when} hast du dich dafür entschieden: „${label}“.`, `${when} you chose: "${label}".`);
+  const end = good > 0 ? tr('Das ging gut.', 'It went well.') : good < 0 && label ? tr('Das ging schief.', 'It went wrong.') : '';
+  return [[...AGAIN.alle, AGAIN[m.area], AGAIN[m.area]][h % 5], then, end].filter(Boolean).join(' ');
+}
+
 // Woche beginnt: Liegengebliebenes abrechnen, neue Anliegen ziehen.
 function roll(c) {
   const d = desk(c);
@@ -90,21 +126,33 @@ function roll(c) {
   for (const it of d.items) {
     if (it.choice !== null || !MATTERS[it.id]) continue;
     // Wer jeden kennt, regelt manches nebenbei (Vizeamt, assembly.js).
-    const text = lucky && !isTale(it.id) && rng.chance(0.6)
+    const aside = lucky && !isTale(it.id) && rng.chance(0.6);
+    const text = aside
       ? tr(`${officeOf(c, 'vize').name} hat sich nebenbei gekümmert: „${MATTERS[it.id].title}“ ist erledigt.`, `${officeOf(c, 'vize').name} took care of it on the side: "${MATTERS[it.id].title}" is settled.`)
       : `${tr('Liegen geblieben', 'Left undone')}: ${MATTERS[it.id].ignore(c, it.ctx, rng)}`;
+    if (!aside) remember(c, it, -1);
     d.last.push(text);
     say(c, text);
   }
   const now = nowOf(c);
+  const pause = DESK.fresh ? 100 : DESK.pause; // nowOf: 100 = eine Saison
   const tale = deskOn(c, 'stories') ? nextTale(c, rng) : null;
   const x = rng.next();
-  const n = x < DESK.count[0] ? 1 : x < DESK.count[1] ? 2 : 3;
-  const pool = Object.entries(MATTERS)
-    .filter(([id, m]) => fits(c, m) && (!m.part || (m.part === 'leagues' && deskOn(c, 'leagues'))) && !(now - (d.seen[id] ?? -999) < DESK.pause))
+  let n = x < DESK.count[0] ? 1 : x < DESK.count[1] ? 2 : 3;
+  const mine = Object.entries(MATTERS).filter(([, m]) => fits(c, m) && (!m.part || (m.part === 'leagues' && deskOn(c, 'leagues')) || (m.part === 'fresh' && DESK.fresh)));
+  const since = ([id]) => now - (d.seen[id] ?? -999);
+  const pool = mine
+    .filter((e) => !(since(e) < pause))
     .map(([id, m]) => ({ id, m, ctx: m.needs(c, rng) }))
     .filter((e) => e.ctx);
-  d.items = tale ? [{ ...tale, choice: null, text: null }] : [];
+  if (DESK.fresh) {
+    const left = Math.max(1, (c.fixtures?.length ?? 10) - (c.round ?? 0));
+    const later = mine.filter((e) => since(e) < pause && since(e) + left > pause).length; // wird in dieser Saison noch frei
+    n = Math.min(n, Math.floor((pool.length + later) / left + rng.next()));
+  }
+  const put = (e) => d.items.push({ id: e.id, ctx: e.ctx, choice: null, text: null, ...(DESK.fresh && d.past?.[e.id] && { past: d.past[e.id] }) });
+  d.items = [];
+  if (tale) put(tale);
   while (d.items.length < n && pool.length) {
     // Dieselbe Ecke des Vereins nicht zweimal in einer Woche.
     const open = pool.filter((e) => !d.items.some((it) => MATTERS[it.id].area === e.m.area));
@@ -112,8 +160,8 @@ function roll(c) {
     let r = rng.next() * open.reduce((s, e) => s + (e.m.weight ?? 1), 0);
     const e = open.find((o) => (r -= o.m.weight ?? 1) < 0) ?? open[0];
     pool.splice(pool.indexOf(e), 1);
-    d.seen[e.id] = e.m.yearly ? ((c.season ?? 1) + 1) * 100 - DESK.pause : now;
-    d.items.push({ id: e.id, ctx: e.ctx, choice: null, text: null });
+    d.seen[e.id] = e.m.yearly ? ((c.season ?? 1) + 1) * 100 - pause : now;
+    put(e);
   }
 }
 
@@ -134,8 +182,10 @@ export function settle(c, i, choice, { free = false } = {}) {
   it.choice = choice;
   if (o.cost) book(c, MATTERS[it.id].title, -price(c, o.cost));
   if (o.lasts) rest(c, it.id, o.lasts);
+  const paid = { ...before, cash: c.cash };
   it.text = o.run(c, it.ctx, deskRng(c, 100 + i * 7 + choice));
   it.effects = [...consequences(c, before), ...effects(c, was)];
+  remember(c, it, Math.sign([...consequences(c, paid), ...effects(c, was)].reduce((s, e) => s + (e.good === true ? 1 : e.good === false ? -1 : 0), 0))); // der Preis selbst zählt nicht
   return it.text;
 }
 // Folgen, die nur den Präsidenten angehen: Rückhalt, Laune des Trainers, Zustand des Platzes, Entwicklung von Jugend und Mannschaft.

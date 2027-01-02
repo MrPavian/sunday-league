@@ -29,7 +29,7 @@ export const expertScreens = {
     const v = VISIONS[p.id];
     const marks = Array.from({ length: p.years }, (_, k) => `<i class="${p.steps[k] === undefined ? (k === p.steps.length ? 'now' : '') : p.steps[k] ? 'ok' : 'miss'}"></i>`).join('');
     const done = p.steps.filter(Boolean).length;
-    return `<section class="hire desk" data-testid="plan"><h4>${tr('Zukunftsplan', 'Plan for the future')} <span class="desk-time">${tr(`Jahr ${planYear(c)} von ${p.years}`, `Year ${planYear(c)} of ${p.years}`)}</span></h4>
+    return `<section class="hire desk" data-testid="plan" data-part="plan"><h4>${tr('Zukunftsplan', 'Plan for the future')} <span class="desk-time">${tr(`Jahr ${planYear(c)} von ${p.years}`, `Year ${planYear(c)} of ${p.years}`)}</span></h4>
       <p><b>${v.name}</b>: ${v.goal(c)}.</p><p class="plan-steps" role="img" aria-label="${tr(`${done} von ${p.years} Etappen geschafft`, `${done} of ${p.years} stages completed`)}">${marks}</p>
       <p class="t-2">${tr(`${done} geschafft, ${planNeed(p.years)} werden gebraucht.`, `${done} completed, ${planNeed(p.years)} needed.`)} ${v.note}.</p></section>`;
   },

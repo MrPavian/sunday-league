@@ -24,7 +24,7 @@ export const pressScreens = {
     const words = d.words.map((w) => `<li>${mediumOf(w.medium).name}: ${quote(w.say)}</li>`).join('');
     const promised = words ? `<p class="t-2">${tr('Daran wirst du gemessen', 'You will be held to this')}:</p><ul class="plain" data-testid="press-words">${words}</ul>` : '';
     const last = !n && d.log[0] ? clip(mediumOf(d.log[0].medium).name, d.log[0].text) : '';
-    if (!n) return words || last ? `<section class="hire desk" data-testid="press"><h4>${tr('Presse', 'Press')}</h4>${last}${promised}</section>` : '';
+    if (!n) return words || last ? `<section class="hire desk" data-testid="press" data-part="press"><h4>${tr('Presse', 'Press')}</h4>${last}${promised}</section>` : '';
     const m = mediumOf(n.medium);
     const who = m.people[n.who] ?? m.people[0];
     const begun = n.qs.some((q) => q.pick !== null);
@@ -37,7 +37,7 @@ export const pressScreens = {
     }).join('');
     const foot = n.head ? `${clip(m.name, n.head.text)}${effectChips(n.after ?? [])}`
       : begun ? '' : `<div class="actions">${button(tr('Kein Kommentar', 'No comment'), { action: 'deskPress', value: 'no' })}</div>`;
-    return `<section class="hire desk" data-testid="press"><h4>${tr('Presse', 'Press')}</h4>
+    return `<section class="hire desk" data-testid="press" data-part="press"><h4>${tr('Presse', 'Press')}</h4>
       <p class="t-2">${tr('Ein Gespräch kostet einen Abend. Gedruckt wird eine deiner beiden Antworten.', 'A talk takes an evening. One of your two answers will be printed.')}</p>
       <article class="matter" style="--c:${COLOR}"><header>${portraitSVG(who.look, { size: 48, shirt: m.suit[n.who % m.suit.length], label: who.name })}<h5>${esc(who.name)}, ${esc(m.name)}</h5>${chip(`${tr('Verhältnis', 'Relationship')}: ${relLabel(relOf(c, m.id))}`, { plain: true })}</header>${qs}${foot}</article>${promised}</section>`;
   },
