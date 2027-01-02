@@ -18,7 +18,7 @@ import { chronicle } from './sagas.js';
 import { buildShare } from './standing.js';
 
 export const WEAR = {
-  on: false,
+  on: true,
   seen: 0.6, // ab hier abgenutzt (SPIELWERT)
   join: 0.3, // was in derselben Ecke schon so weit ist, wird gleich mitgemacht (SPIELWERT)
   price: 0.25, // Sanierung: ein Viertel der Baukosten (SPIELWERT; Kunstrasen: 162.500 €, ein neuer Belag kostet 20 bis 40 € je m², hausjournal.net)

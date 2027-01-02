@@ -197,7 +197,7 @@ PM-06 erledigt **ROADMAP 89 c** (Rivale im eigenen Verein).
 
 PM-14 erledigt den zweiten Teil von **ROADMAP 89 c** (Präsidenten anderer Vereine).
 
-**Stand 2027-01-02, Schritt 7** (Nutzerauftrag „dann weiter mit 7 und 8“): PM-12 und PM-11 sind gebaut und **ausgeschaltet**, bis der Nutzer entscheidet.
+**Stand 2027-01-02, Schritt 7** (Nutzerauftrag „dann weiter mit 7 und 8“): PM-12 und PM-11 sind gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Alles einschalten“).
 
 - **Jahresrechnung** (`src/career/books.js`, `BOOKS.on`): Einnahmen und Ausgaben je Saison nach Posten, im Vergleich zum Vorjahr und über bis zu zehn Jahre. Nur Anzeige.
 - **Mitglieder** (`src/career/members.js`, `SWING.on` in `etat.js`): Die Zahl der Mitglieder schwankt um höchstens 30 %, mit Grund (Erfolg, Beitrag, Jugend, Stimmung). Die Vereinsseite nennt ihn.
@@ -217,7 +217,7 @@ PM-14 erledigt den zweiten Teil von **ROADMAP 89 c** (Präsidenten anderer Verei
 - Der Überschuss ohne Sanierung ist schon kleiner als bei der Prüfung (damals gut die Hälfte), weil Trainerlohn, Prämien und die Zuschussgrenze inzwischen eingeschaltet sind.
 - Alle Zahlen sind Spielwerte; es sind vier Karrieren, keine Statistik.
 
-**Stand 2027-01-02, Schritt 8:** PM-15 und PM-16 sind gebaut und **ausgeschaltet**, bis der Nutzer entscheidet.
+**Stand 2027-01-02, Schritt 8:** PM-15 und PM-16 sind gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Alles einschalten“).
 
 - **Vom Kind ins Amt** (`src/career/known.js`, `KNOWN.on`, braucht `DESK.cabinet`): Für jedes freie Amt tritt zuerst jemand an, der hier gespielt hat, am liebsten ein Kind aus der eigenen Jugend.
   Die Person bleibt dieselbe, mit Gesicht und Spielen für den Verein, vom Kader übers Amt bis zur Nachfolge im Präsidium. Wer noch spielt, kann nur die Jugend leiten, und nur bis zur Oberliga.

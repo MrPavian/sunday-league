@@ -8,7 +8,7 @@ import { nature } from './cabinet.js';
 import { humanClub, playerOf } from './career.js';
 
 export const KNOWN = {
-  on: false,
+  on: true,
   youngest: 24, oldest: 65,
   rest: 3, // so viele Saisons nach dem Karriereende
   apps: 20, // ab so vielen Spielen kennt man jemanden, ein eigenes Kind auch ohne

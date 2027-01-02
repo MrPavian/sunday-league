@@ -15,7 +15,7 @@ import { leagueTitle } from './verband.js';
 import { condition } from './wear.js';
 
 export const BALANCE = {
-  on: false,
+  on: true,
   big: 6, // ab so vielen Wochen Bauzeit ist es ein großer Bau
   house: 3, // so viele große Bauten: Ein Gebäude trägt den Namen
   named: ['nlz', 'trainingszentrum', 'internat', 'trainingshalle', 'geschaeftsstelle', 'trainingsplatz'], // das erste davon; das Stadion hat seinen eigenen Namen

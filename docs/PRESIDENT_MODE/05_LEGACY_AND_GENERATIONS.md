@@ -65,7 +65,7 @@ die längst hingeschmissen hat.
 
 ## PM-16: Die Bilanz
 
-**Gebaut 2027-01-02, noch ausgeschaltet** (`src/career/balance.js`). Anders als hier: „Jugendarbeit stark“ heißt acht Kinder, die es neu in die Erste schaffen, das Bild gibt es ab sechs Saisons
+**Gebaut und eingeschaltet 2027-01-02** (`src/career/balance.js`). Anders als hier: „Jugendarbeit stark“ heißt acht Kinder, die es neu in die Erste schaffen, das Bild gibt es ab sechs Saisons
 oder nach einer Abwahl, und der größte Sieg steht weiter bei den Rekorden im Museum. Das Stadion bekommt keinen Namen aus dem Präsidium, weil es schon einen eigenen haben kann.
 
 Fünf Bereiche, jeder mit einem Satz statt einer Note, dazu ein Beiname.
@@ -95,7 +95,7 @@ Danach ist er selbst verantwortlich.
 
 ## PM-15: Vom Kind ins Amt
 
-**Gebaut 2027-01-02, noch ausgeschaltet** (`src/career/known.js`): der Übergang ins Präsidium und weiter zur Nachfolge. Noch offen: die Frage „Und jetzt?“ am Ende der Laufbahn und Spieler, die
+**Gebaut und eingeschaltet 2027-01-02** (`src/career/known.js`): der Übergang ins Präsidium und weiter zur Nachfolge. Noch offen: die Frage „Und jetzt?“ am Ende der Laufbahn und Spieler, die
 anderswo Trainer werden (PM-13).
 
 | Übergang | Heute | Neu |

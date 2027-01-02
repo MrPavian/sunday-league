@@ -4,7 +4,7 @@
 //   c.bookYear = { s, in, out, by: { Stichwort: Betrag } }   läuft mit
 //   c.books    = [{ s, in, out, up: [Stichwort, Betrag], down: [Stichwort, Betrag] }]   die letzten Jahre, das jüngste hinten
 // years und bars sind Spielwerte. Beides hängt am Verein (CLUB_KEYS in clubchange.js).
-export const BOOKS = { on: false, years: 30, bars: 10 };
+export const BOOKS = { on: true, years: 30, bars: 10 };
 
 // „Eintritt (312 Zuschauer)“ und „Fahrgeld für 5 gute Leute“ sind jede Woche derselbe Posten.
 export const heading = (text) => text.split(/ \(| – |: | (?:für |for )?\d/)[0];

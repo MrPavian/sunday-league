@@ -13,7 +13,7 @@ const MEMBERS = { 2: 150, 3: 220, 4: 280, 5: 335, 6: 400, 7: 480, 8: 600 };
 const usual = (c) => (ETAT.on ? MEMBERS[c.level ?? 1] ?? 0 : 0); // 0: Freizeitliga und Profiligen
 // Die Mitgliederzahl schwankt um den Wert der Liga (PM-12, ROADMAP 90 b): c.pull = Anteil daran, neu gerechnet in jedem Sommer (members.js).
 // Fehlt der Wert (alte Stände, neuer Verein), gilt 1, also die Zahl wie bisher.
-export const SWING = { on: false, most: 0.3 }; // most: höchstens so viel mehr oder weniger (Spielwert)
+export const SWING = { on: true, most: 0.3 }; // most: höchstens so viel mehr oder weniger (Spielwert)
 export const members = (c) => Math.round(usual(c) * (SWING.on ? c.pull ?? 1 : 1));
 // Euro je Mitglied und Jahr, HERGELEITET aus dem Sportentwicklungsbericht 2023–2025 (Durchschnitt aller Sportvereine,
 // https://www.drweb.de/etat-amateurverein-einnahmen-ausgaben/) ÷ 335 Mitglieder: Zuschüsse von Gemeinde, Kreis und Sportbünden

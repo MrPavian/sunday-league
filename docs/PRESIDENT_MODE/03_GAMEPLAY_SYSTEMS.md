@@ -180,7 +180,7 @@ Das ist Textarbeit und kein Programmierproblem. Der Ertrag ist sofort spürbar.
 
 ## PM-11 Erhalt und Sanierung
 
-**Gebaut 2027-01-02, noch ausgeschaltet** (`src/career/wear.js`, Schalter `WEAR.on`). Werte und Messung in [09](09_IMPLEMENTATION_ROADMAP.md), „Schritt 7“.
+**Gebaut und eingeschaltet 2027-01-02** (`src/career/wear.js`, Schalter `WEAR.on`). Werte und Messung in [09](09_IMPLEMENTATION_ROADMAP.md), „Schritt 7“.
 
 Jedes Gebäude hat einen Zustand: neu, gut, abgenutzt, marode. Er sinkt langsam über 8 bis 15 Saisons.
 
@@ -198,7 +198,7 @@ Nebenwirkung, und die ist gewollt: Von der Verbandsliga bis zur Oberliga bleibt 
 
 ## PM-12 Jahresrechnung und Mitglieder
 
-**Gebaut 2027-01-02, noch ausgeschaltet** (`src/career/books.js`, Schalter `BOOKS.on`; `src/career/members.js`, Schalter `SWING.on`).
+**Gebaut und eingeschaltet 2027-01-02** (`src/career/books.js`, Schalter `BOOKS.on`; `src/career/members.js`, Schalter `SWING.on`).
 
 - Nach jeder Saison eine Zeile: Einnahmen, Ausgaben, Ergebnis, größter Posten. Die letzten zehn Jahre als Balken.
 - Die Mitgliederzahl schwankt um den Wert der Liga: gute Jugend, günstiger Beitrag und Aufstiege ziehen an, Streit und hoher Beitrag
@@ -229,14 +229,14 @@ Ausführlich gerechnet wird nur die eigene und die beiden Nachbarligen. Bei den 
 
 ## PM-15 Vom Kind ins Amt
 
-**Gebaut 2027-01-02, noch ausgeschaltet** (`src/career/known.js`, Schalter `KNOWN.on`). Messung in [09](09_IMPLEMENTATION_ROADMAP.md), „Schritt 8“.
+**Gebaut und eingeschaltet 2027-01-02** (`src/career/known.js`, Schalter `KNOWN.on`). Messung in [09](09_IMPLEMENTATION_ROADMAP.md), „Schritt 8“.
 
 Der stärkste lange Faden: **Kind in der Jugend → Spieler → Kapitän oder Legende → Jugendtrainer → Präsidium → Präsident.**
 Jede Stufe gibt es schon einzeln, nur die Übergänge fehlen. Ausführlich in [05](05_LEGACY_AND_GENERATIONS.md).
 
 ## PM-16 Vermächtnis
 
-**Gebaut 2027-01-02, noch ausgeschaltet** (`src/career/balance.js`, Schalter `BALANCE.on`). Messung in [09](09_IMPLEMENTATION_ROADMAP.md), „Schritt 8“.
+**Gebaut und eingeschaltet 2027-01-02** (`src/career/balance.js`, Schalter `BALANCE.on`). Messung in [09](09_IMPLEMENTATION_ROADMAP.md), „Schritt 8“.
 
 Beim Abschied eine ehrliche Bilanz in fünf Bereichen: Sport, Bauten, Jugend, Geld, Wort gehalten. Dazu ein Beiname aus Taten, ein Bild im
 Museum und eine Sache, die nach einem benannt wird. Der Nachfolger spürt es: Schulden, Gebäude, Freunde, Gegner. Ausführlich in 05.

@@ -1739,7 +1739,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“): PM-09 Folgen über Jahre (`DESK.chains`, braucht `ANNALS.on`: zehn Ketten mit 59 Stationen, jede sagt, welche Entscheidung sie
        ausgelöst hat; der entlassene Trainer steht später beim Rivalen an der Linie, das Versprechen an die Eltern misst sich am gebauten Platz). Damit sind die Schritte 4 bis 6
        gebaut; mit Version 176 eingeschaltet (Nutzer-OK 2027-01-02).
-       Gebaut 2027-01-02, **ausgeschaltet** (Schritt 7 und 8): PM-12 Jahresrechnung (`BOOKS`) und schwankende Mitglieder (`SWING`), PM-11 Erhalt und Sanierung (`WEAR`), PM-15 Vom Kind
+       Gebaut und eingeschaltet 2027-01-02 (Nutzer-OK „Alles einschalten“; Schritt 7 und 8): PM-12 Jahresrechnung (`BOOKS`) und schwankende Mitglieder (`SWING`), PM-11 Erhalt und Sanierung (`WEAR`), PM-15 Vom Kind
        ins Amt (`KNOWN`) und PM-16 Vermächtnis (`BALANCE`). Messwerte in `docs/PRESIDENT_MODE/09_IMPLEMENTATION_ROADMAP.md`. Der Überschuss in Liga 8 bleibt mit 38 % über dem Ziel von 15 bis 30 %.
     c. **Anders zu lesen als im Auftrag:** JavaScript statt TypeScript. Keine Spielersteuerung. Nur erfundene Vereine, Orte, Medien und Personen. Für private Probleme, Krankheit
        und Tod gelten die Grenzen aus Punkt 79. Langzeitläufe über 5, 10, 20 und 30 Saisons lassen sich hier wirklich rechnen und müssen nicht nur gedacht werden.
