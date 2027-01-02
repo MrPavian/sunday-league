@@ -1,19 +1,15 @@
 1
-00:00:00,000 --> 00:00:24,000
+00:00:00,000 --> 00:00:15,000
 YOU’RE PART OF THE ACTION. You’re in the squad, experiencing grassroots football first-hand.
 
 2
-00:00:24,000 --> 00:00:33,000
+00:00:15,000 --> 00:00:30,000
 PLAYER AND LEADER. Your job, age and player type are part of your own story.
 
 3
-00:00:33,000 --> 00:00:42,000
+00:00:30,000 --> 00:00:45,000
 THE DRESSING ROOM MATTERS. Lead the team, handle conflicts and keep the group together.
 
 4
-00:00:42,000 --> 00:00:51,000
+00:00:45,000 --> 00:00:60,000
 YOUR JOURNEY. YOUR CLUB. Your role changes over time – until the next generation takes over.
-
-5
-00:00:51,000 --> 00:00:60,000
-Play now: mrpavian.github.io/sunday-league

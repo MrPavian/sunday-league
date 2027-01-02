@@ -1,19 +1,15 @@
 1
-00:00:00,000 --> 00:00:24,000
+00:00:00,000 --> 00:00:15,000
 DU BIST MITTENDRIN. Du stehst selbst im Kader und erlebst den Amateurfußball aus erster Hand.
 
 2
-00:00:24,000 --> 00:00:33,000
+00:00:15,000 --> 00:00:30,000
 SPIELER UND VERANTWORTLICHER. Dein Beruf, Alter und Spielertyp gehören zu deiner eigenen Geschichte.
 
 3
-00:00:33,000 --> 00:00:42,000
+00:00:30,000 --> 00:00:45,000
 DIE KABINE ZÄHLT. Führe die Mannschaft, löse Konflikte und halte die Gruppe zusammen.
 
 4
-00:00:42,000 --> 00:00:51,000
+00:00:45,000 --> 00:00:60,000
 DEIN WEG. DEIN VEREIN. Mit den Jahren verändert sich deine Rolle – und irgendwann übernimmt die nächste Generation.
-
-5
-00:00:51,000 --> 00:00:60,000
-Jetzt spielen: mrpavian.github.io/sunday-league
