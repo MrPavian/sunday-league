@@ -11,6 +11,7 @@ import * as teamtraining from './teamtraining.js'; // Trainingsplan
 import * as turnout from './turnout.js'; // Trainingsbeteiligung
 import * as playidea from './playidea.js'; // eingespielte Spielidee
 import * as friendlies from './friendlies.js'; // Testspiele vor der Saison
+import * as camps from './camps.js'; // Trainingslager und Werbereise (nach den Testspielen)
 import * as referees from './referees.js'; // Schiedsrichter mit Gesicht
 import * as rivals from './rivals.js'; // Rivalitäten
 import * as chatlife from './chatlife.js'; // Chat-Leben
@@ -42,7 +43,7 @@ import * as cabinet from './cabinet.js'; // Präsidium mit Gesichtern (nach dem 
 import * as standing from './standing.js'; // Ruf des Präsidenten (nach Versammlung, Runden und Zukunftsplan)
 import * as election from './election.js'; // Wahlen (nach Versammlung, Präsidium und Ruf)
 import * as investor from './investor.js'; // Retortenclub (nach dem Vereinswechsel: Die neue Liga steht)
-export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, books, members, wear, balance, coachtalk, stand, councils, pressroom, futureplan, experts, cabinet, standing, election, playidea, friendlies, turnout];
+export const FEATURES = [transfers, oldboys, women, scouting, teamtraining, referees, rivals, chatlife, coachload, bonuses, contracts, pressure, nationalteams, clubchange, tickets, coachrival, numbers, goalofmonth, investor, sponsormeet, assembly, desk, clubbudget, books, members, wear, balance, coachtalk, stand, councils, pressroom, futureplan, experts, cabinet, standing, election, playidea, friendlies, camps, turnout];
 
 export function runHooks(name, career, ...args) {
   for (const f of FEATURES) f[name]?.(career, ...args);

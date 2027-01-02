@@ -1,7 +1,7 @@
 // Karriere: eine Saison in der Freizeitliga. Der Zustand ist reines JSON
 // (speicherbar); Spieler werden nur über ihre Pool-Nummer referenziert.
 import { lifted, liftedAt, niveauOf, TOP_NIVEAU } from '../sim/niveau.js';
-import { attrMax } from '../sim/skill.js';
+import { attrMax, bonusAttr } from '../sim/skill.js';
 import { logGrade, logSeason, monthlyAward, seasonAward, trimAwards } from './awards.js';
 import { getLang, tr } from '../core/i18n.js';
 import { legacySeasonEnd } from './legacy.js';
@@ -1361,6 +1361,8 @@ export function teamForMatch(career, club, format, availability, rng, manual = c
     if (penalty.includes(idx)) p.penalty = true; // Strafbank: kein Nachrücker bei Überraschungen am Spieltag
     const fit = helpers.includes(idx) ? 1 : fitnessOf(career, idx);
     if (fit < 1) p.fitness = fit; // Startausdauer im Spiel
+    const legs = helpers.includes(idx) ? 0 : career.players[idx]?.legs; // Ausdauer aus dem Trainingslager (camps.js)
+    if (legs) p.attrs.stamina = bonusAttr(p.attrs.stamina, p.attrs.stamina + legs);
     return p;
   });
   // Aushilfen haben keine feste Nummer: ab 40, damit es keine doppelte gibt.

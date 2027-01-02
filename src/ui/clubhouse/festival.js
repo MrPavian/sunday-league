@@ -78,12 +78,13 @@ export const festivalScreens = {
     const games = friendlyGames(c), own = c.level ?? 1;
     const where = (g) => (g.level < own ? tr('eine Liga tiefer', 'one league below') : g.level > own ? tr('eine Liga höher', 'one league above') : tr('aus eurer Liga', 'from your league'));
     const rows = games.map((g, n) => {
+      if (g.tour) return ''; // stehen bei der Werbereise (camps.js)
       const name = `<b>${esc(friendlyClub(c, g).name)}</b> <small>${where(g)}</small>`;
       if (g.result) return `<li>${name}: <b>${g.result.home}:${g.result.away}</b>${g.young.length ? ` <small>${esc(g.young.map(youngText).join(', '))}</small>` : ''}</li>`;
       return `<li>${name}<div class="ui-row">${button(tr('Anpfiff', 'Kick-off'), { action: 'onFriendly', value: n })}${button(tr('Liveticker', 'Live ticker'), { action: 'onFriendlyTicker', value: n })}</div></li>`;
     });
     const young = trainingUp(c).map((idx) => playerOf(c, idx).name);
-    return `<details class="fac-group friendlies" data-testid="friendlies" data-keep="friendlies"${this.keepOpen?.friendlies ? ' open' : ''}><summary>${tr('Testspiele vor der Saison', 'Pre-season friendlies')} <small>${games.filter((g) => g.result).length}/${games.length}</small></summary>
+    return `<details class="fac-group friendlies" data-testid="friendlies" data-keep="friendlies"${this.keepOpen?.friendlies ? ' open' : ''}><summary>${tr('Testspiele vor der Saison', 'Pre-season friendlies')} <small>${games.filter((g) => g.result && !g.tour).length}/${games.filter((g) => !g.tour).length}</small></summary>
       <p class="t-2">${tr('Auf eurem Platz, ohne Punkte. Verletzen kann sich trotzdem jemand.', 'At your ground, no points at stake. Someone can still get injured.')}${DRILL.on ? ` ${tr('Die eingestellte Spielweise sitzt danach besser, wie nach einer Trainingswoche.', 'The chosen style settles further, as after a week of training.')} ${ideaText(c, styleNow(c))}` : ''}</p>
       <p class="t-2">${young.length ? tr(`Aus der A-Jugend spielen von Anfang an: ${esc(young.join(', '))}.`, `Starting from the under-19s: ${esc(young.join(', '))}.`) : tr('Wer aus der A-Jugend mitspielen soll, muss bei der Ersten mittrainieren (Team, Jugend).', 'To try out an under-19 player, let him train with the first team (Team, Youth).')}</p>
       <ul class="plain">${rows.join('')}</ul></details>`;

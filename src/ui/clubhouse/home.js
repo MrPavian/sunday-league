@@ -27,7 +27,8 @@ import { leagueTitle } from '../../career/verband.js';
 import { zones } from '../../career/realleagues.js';
 import { orderLabel } from '../../sim/commands.js';
 import { clubById, humanClub, kitChoice, leagueOf, humanFixture, playerOf, seasonOver, table } from '../../career/career.js';
-import { DESTINATIONS, tripChoose, tripStage, tripState, tripVerdict } from '../../career/trip.js';
+import { DESTINATIONS, tripChoose, tripOffered, tripStage, tripState, tripVerdict } from '../../career/trip.js';
+import { campOf } from '../../career/camps.js';
 import { eventView, moodLabel, moodText } from '../../career/events.js';
 import { storyLabels } from '../../career/stories.js';
 import { coachAge, legacy, legacyPrompt, stepDown, successionCandidates } from '../../career/legacy.js';
@@ -235,6 +236,7 @@ export const homeScreens = {
         ${this.oppCheck(opp, venue.format, venue)}
         ${this.meBars()}
         ${summerCupDue(c) || summerCupRunning(c) ? this.summerCard() : ''}
+        ${this.campCard()}
         ${this.friendlyCard()}
       </article>`; // Anpfiff steht oben, direkt unter den Fakten zum Spiel (Startseite kürzer, ROADMAP 11.18 Punkt 3)
   },
@@ -295,12 +297,14 @@ export const homeScreens = {
     const t = cupOf(c, 'halle');
     let body;
     if (winterCupDue(c)) body = `<p class="t-body">${tr(`Am Wochenende: <b>${CUPS.halle.name}</b> in der ${CUPS.halle.place}. Acht Teams, Bande, Handballtore – ${CUPS.halle.prizes.winner} € für den Sieger.`, `This weekend: <b>${CUPS.halle.name}</b> at ${CUPS.halle.place}. Eight teams, boards, handball goals – €${CUPS.halle.prizes.winner} for the winner.`)}</p>
-      <div class="ui-row">${button(tr('Anmelden', 'Enter'), { kind: 'primary', action: 'onCupStart', value: 'halle' })}${button(tr('Diesmal nicht', 'Not this time'), { action: 'onCupSkip', value: 'halle' })}</div>`;
+      <div class="ui-row">${button(tr('Anmelden', 'Enter'), { kind: 'primary', action: 'onCupStart', value: 'halle' })}${button(tr('Diesmal nicht', 'Not this time'), { action: 'onCupSkip', value: 'halle' })}</div>${this.campWinter()}`;
+    else if (campOf(c, 'winter')) body = `<p class="reply ok">${esc(campOf(c, 'winter').text)}</p>
+      <div class="hub-actions">${button(tr('Weiter zum nächsten Spieltag', 'On to the next matchday'), { kind: 'primary big block', action: 'onBreakDone' })}</div>`;
     else if (winterCupRunning(c)) body = `${button(tr('Zum Hallenturnier', 'To the indoor tournament'), { kind: 'primary big block', action: 'tab', value: 'cup' })}<p class="t-2">${tr('Zwischen den Spielen kannst du die Aufstellung ändern – frische Beine rein.', 'Between games you can change the line-up – fresh legs in.')}</p>`;
     else body = `${t && !t.skipped && t.log.length ? `<p class="reply ok">${t.log.at(-1)}</p>` : `<p class="t-2">${tr('Ruhige Woche: Beine hochlegen, Kasse zählen.', 'A quiet week: feet up, count the takings.')}</p>`}
       <div class="hub-actions">${button(tr('Weiter zum nächsten Spieltag', 'On to the next matchday'), { kind: 'primary big block', action: 'onBreakDone' })}</div>`;
     return `<article class="ui-card hub-card break-card"><p class="t-cap">${tr('Winterpause', 'Winter break')} · ${tr('kein Ligaspiel', 'no league game')}</p>
-      <h3 class="t-h2">${CUPS.halle.name}</h3>${body}${this.natAside()}</article>`;
+      <h3 class="t-h2">${campOf(c, 'winter') ? tr('Trainingslager', 'Training camp') : CUPS.halle.name}</h3>${body}${this.natAside()}</article>`;
   },
 
   // Nationaltrainer im Nebenamt (natcoach.js): Anfrage, Kader aus allen Spielern des Landes, Amt niederlegen.
@@ -493,7 +497,7 @@ export const homeScreens = {
     else if (relegationNeeded(c)) msg = tr(`${pos === t.length - 1 ? 'Vorletzter' : place}. Jetzt zählt es: Relegation um den Klassenerhalt.`, `${pos === t.length - 1 ? 'Second from bottom' : place}. Now it counts: a play-off to stay up.`);
     else if (pos === 2) msg = tr('Vizemeister! Nächstes Jahr greifen wir an.', 'Runners-up! Next year we go for it.');
     else if (last) msg = tr('Rote Laterne. Aber die Stimmung stimmt.', 'Wooden spoon. But the spirit is right.');
-    else msg = tr('Solides Mittelfeld. Die Mannschaftsfahrt ist trotzdem gebucht.', 'Solid mid-table. The team trip is still booked.');
+    else msg = tripOffered(c, false) ? tr('Solides Mittelfeld. Die Mannschaftsfahrt ist trotzdem gebucht.', 'Solid mid-table. The team trip is still booked.') : tr('Solides Mittelfeld. Jetzt fährt jeder in seinen Urlaub.', 'Solid mid-table. Now everyone heads off on holiday.');
     const chronicle = (c.history ?? []).length
       ? `<p class="label">${tr('Vereinschronik', 'Club chronicle')}</p><ul class="chronicle">${c.history.slice(-5).map((h) => tr(`<li>Saison ${h.season}: ${h.pos}. Platz · ${h.league}</li>`, `<li>Season ${h.season}: ${nth(h.pos)} place · ${h.league}</li>`)).join('')}</ul>`
       : '';
@@ -506,7 +510,7 @@ export const homeScreens = {
         ${reviewHTML(seasonReview(c), { share: true, page: '' })}
         ${this.miniTable(true)}
         ${chronicle}
-        ${this.tripBlock()}
+        ${tripOffered(c, (upNow && !block) || (!!rel?.won && rel.kind === 'up')) ? this.tripBlock() : ''}
         ${this.waiveAside(upNow || relegationNeeded(c)?.kind === 'up' || !!rel?.won && rel.kind === 'up')}
         ${this.summerAside()}
         ${this.natAside()}

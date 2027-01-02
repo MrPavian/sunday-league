@@ -13,10 +13,12 @@
 //    38–64,50 €) → 2 Nächte à 50 € = 100 €
 //  - Trainingslager in Belek (Türkei), 5–6 Tage mit Flug, All-inclusive, Plätze: 719–949 € (https://www.soccatours.com/fussball-trainingslager/tuerkei/belek/limak-atlantis-deluxe,
 //    …/club-mega-saray, …/hotel-bellis-deluxe) → 800 €
+//  - Trainingslager in den Bergen, 6 Nächte: HERGELEITET aus 4 Tagen Gardasee (3 Nächte) ab 349 €
+//    (https://www.soccatours.com/en/services/training-camp-organization-guide/training-camp-budget/) → rund 116 € je Nacht → 700 €
 import { humanClub } from './career.js';
 import { isCoach } from './personal.js';
 
-export const PER_PERSON = { kegeltour: 110, harz: 55, mallorca: 450, sportschule: 100, belek: 800 };
+export const PER_PERSON = { kegeltour: 110, harz: 55, mallorca: 450, sportschule: 100, berge: 700, belek: 800 };
 // Zuschuss des Vereins (Anteil am Preis), wählbar in der Kasse. Standard: ein Viertel (Spielwert).
 export const SHARES = [0, 0.25, 0.5, 0.75, 1];
 export const tripShare = (c) => c.tripShare ?? 0.25;

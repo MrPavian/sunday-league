@@ -131,7 +131,7 @@ function quickGame(c, cup, home, away, rng, neutral = false) {
 const gaussOf = (rng) => Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next());
 const FIELD_COLORS = [0x2f6fb5, 0xc8352f, 0x2e6b3a, 0xe0b020, 0x6b4f8c, 0xe8742a, 0x1f8a8a, 0x8c2f2f, 0x58c9a5, 0x3a8fb7, 0xd8c690, 0x7a1f3d];
 const SHORTS = [0xf2efe6, 0x1c1c1c, 0x14233a];
-function kitOf(id) {
+export function kitOf(id) {
   let h = 11;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const shirt = FIELD_COLORS[h % FIELD_COLORS.length];

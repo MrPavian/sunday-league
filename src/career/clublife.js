@@ -3,6 +3,7 @@
 // Flohmarkt und Weihnachtsfeier. Kleine Entscheidungen mit dauerhaften Folgen:
 // Der Beitrag läuft jede Woche mit, Fördermitglieder zahlen, verärgerte Nachbarn
 // rufen irgendwann das Ordnungsamt.
+import { CAMPS } from './camps.js';
 import { deskOn } from './desk.js';
 import { tr } from '../core/i18n.js';
 import { real } from './etat.js';
@@ -120,7 +121,7 @@ export const CLUBLIFE_EVENTS = {
   trainingslager: {
     weight: 5,
     calendar: () => true,
-    needs: (c) => (c.round === 0 && !once(c, 'lager') ? {} : null),
+    needs: (c) => (!CAMPS.on && c.round === 0 && !once(c, 'lager') ? {} : null), // sonst wählt man auf der Startseite (camps.js)
     text: (c) => {
       const lv = c.level ?? 1;
       const offer = (key, name) => {

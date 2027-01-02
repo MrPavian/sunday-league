@@ -911,6 +911,8 @@ function fitHint(c, idx, p) {
   if (f >= 0.95) lines.push(tr('Topfit.', 'Fully fit.'));
   else lines.push(tr('Startet mit weniger Puste und wird bis zum nächsten Spieltag ein Stück fitter.', 'Starts with less in the tank and gets a bit fitter by the next matchday.'));
   if (f < FIT_LOW) lines.push(tr('Unter 70 %: höheres Verletzungsrisiko – vielleicht lieber schonen.', 'Below 70 %: higher injury risk – maybe give him a rest.'));
+  const legs = Math.round((c.players[idx]?.legs ?? 0) * 100); // camps.js
+  if (legs) lines.push(tr(`Aus dem Trainingslager: Ausdauer +${legs}, lässt von Spieltag zu Spieltag nach.`, `From the training camp: stamina +${legs}, fading from matchday to matchday.`));
   if (cap < 0.98) lines.push(tr(`Mit ${p.age} sind mehr als ${Math.round(cap * 100)} % nicht mehr drin.`, `At ${p.age}, more than ${Math.round(cap * 100)} % is out of reach.`));
   if (SHIFT_JOBS.includes(p.profession)) lines.push(tr('Schichtarbeit: In manchen Wochen kommt er müde aus der Nachtschicht.', 'Shift work: some weeks he comes in tired from the night shift.'));
   return lines.join(' ');

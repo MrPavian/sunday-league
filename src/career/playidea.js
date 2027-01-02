@@ -50,11 +50,11 @@ function practise(c, gain, fade, styles = ideasOf(c)) {
   }
 }
 
-// Testspiel (friendlies.js): übt die eingestellte Spielweise wie eine Trainingswoche. Ergebnis: Stand vorher und nachher in Prozent.
-export function rehearse(c) {
+// Testspiel (friendlies.js): übt die eingestellte Spielweise wie eine Trainingswoche, ein Trainingslager (camps.js) wie mehrere. Ergebnis: Stand vorher und nachher in Prozent.
+export function rehearse(c, weeks = 1) {
   if (!DRILL.on) return null;
   const style = styleNow(c), from = Math.round(known(c, style) * 100);
-  practise(c, weekGain(c), 0, [style]);
+  practise(c, weekGain(c) * weeks, 0, [style]);
   return { label: STYLES[style].label, from, to: Math.round(known(c, style) * 100) };
 }
 

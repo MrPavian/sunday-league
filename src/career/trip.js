@@ -3,6 +3,7 @@
 // bleibt auf Mallorca – außer in der Vereinschronik.
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
+import { CAMPS } from './camps.js';
 import { humanClub } from './career.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
@@ -105,6 +106,10 @@ export const DESTINATIONS = {
 };
 
 export const TRIP_DEFAULT = 'harz';
+
+// Profis fahren nicht mehr gemeinsam weg, außer zur Aufstiegsfeier (HERGELEITET, docs/RECHERCHE-LAGER-UND-REISEN.md): ab der 3. Liga nur,
+// wer gerade aufgestiegen ist.
+export const tripOffered = (c, up) => !CAMPS.on || (c.level ?? 1) < 10 || up;
 
 // Preis je Person und Zuschuss des Vereins: travel.js. Der Verein zahlt seinen Anteil für alle, die mitfahren.
 export function bookTrip(c, dest = TRIP_DEFAULT) {

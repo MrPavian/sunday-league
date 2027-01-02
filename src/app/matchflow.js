@@ -195,19 +195,20 @@ export function createMatchflow(ctx) {
   function playFriendly(n) {
     const prepared = prepareFriendly(ctx.career, n, { human: handsOn(), duration: testDuration });
     ctx.careerMatch = { prepared, friendly: true };
-    loadVenue(prepared.pitch.id, homeExtras(false), groundLook(prepared.home, prepared.pitch.id, ctx.career.level), prepared.pitch.surface.id);
+    if (prepared.tour) loadVenue(prepared.pitch.id, null, groundLook(prepared.home, prepared.pitch.id, ctx.career.level)); // fremdes Stadion (camps.js)
+    else loadVenue(prepared.pitch.id, homeExtras(false), groundLook(prepared.home, prepared.pitch.id, ctx.career.level), prepared.pitch.surface.id);
     ctx.clubhouse.hide();
     setMode('play');
     showMatch(prepared.match);
     spectatorToast();
-    hud.toast(tr('Testspiel – es zählt nichts, geübt wird trotzdem', 'Friendly – nothing at stake, plenty to practise'), 3, 2);
+    hud.toast(prepared.tour ? tr('Werbereise – das Stadion ist voll', 'Promotional tour – a sell-out crowd') : tr('Testspiel – es zählt nichts, geübt wird trotzdem', 'Friendly – nothing at stake, plenty to practise'), 3, 2);
   }
 
   function tickerFriendly(n) {
     const prepared = prepareFriendly(ctx.career, n, { duration: testDuration });
     ctx.clubhouse.hide();
     showTicker(prepared, {
-      title: tr(`Testspiel · ${prepared.pitch.name}`, `Friendly · ${prepared.pitch.name}`),
+      title: prepared.tour ? tr('Werbereise · Testspiel', 'Promotional tour · Friendly') : tr(`Testspiel · ${prepared.pitch.name}`, `Friendly · ${prepared.pitch.name}`),
       coachTeam: coachTeamOf(prepared),
       onDone() {
         recordFriendly(ctx.career, prepared);
