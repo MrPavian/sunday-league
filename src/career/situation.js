@@ -23,6 +23,7 @@ import { board, firedState, TRUST, weight } from './pressure.js';
 import { pressOpen } from './pressroom.js';
 import { zones } from './realleagues.js';
 import { onTable } from './sponsors.js';
+import { topic } from './wear.js';
 
 export const MOST = { '!': 2, '•': 2, '~': 1, '↺': 1 };
 export const LINES = 5;
@@ -97,6 +98,8 @@ function decisions(c) {
     const left = ASSEMBLY.until - c.round;
     add(tr(`Mitgliederversammlung ${left ? `bis Spieltag ${ASSEMBLY.until}` : 'noch diese Woche'}. Wer sie ausfallen lässt, verliert Rückhalt.`, `Annual meeting ${left ? `by matchday ${ASSEMBLY.until}` : 'due this week'}. Skipping it costs you backing.`), 'me', 'assembly');
   }
+  const fix = topic(c);
+  if (fix) add(fix.bad ? tr(`Marode: ${fix.name}. Es wirkt nur noch halb. Sanieren kostet ${euro(fix.cost)}.`, `Run-down: ${fix.name}. It only half works. Renovating costs ${euro(fix.cost)}.`) : tr(`Abgenutzt: ${fix.name}. Sanieren kostet ${euro(fix.cost)}.`, `Worn: ${fix.name}. Renovating costs ${euro(fix.cost)}.`), 'cash', 'anlage');
   const offers = (c.offers ?? []).filter((o) => onTable(c, o)).length;
   if (offers) {
     add(c.round === 0 ? tr(`${count(offers, 'Ein Sponsorenangebot', 'Sponsorenangebote')}, nur bis zum ersten Spieltag.`, `${count(offers, 'One sponsorship offer', 'sponsorship offers')}, only until the first matchday.`)

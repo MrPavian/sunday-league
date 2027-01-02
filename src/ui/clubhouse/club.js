@@ -8,6 +8,7 @@ import { achievementList } from '../../career/achievements.js';
 import { clubLife, FEE_NAMES, neighborText } from '../../career/clublife.js';
 import { BOOKS, lastYears, thisYear } from '../../career/books.js';
 import { swingText } from '../../career/members.js';
+import { condition, topic, topicNames } from '../../career/wear.js';
 import { reviewHTML } from '../review.js';
 import { button, esc, okSign, segmented, sign, tabs as uiTabs } from '../ds.js';
 import { teamPhoto } from '../ClubScene.js';
@@ -610,6 +611,10 @@ export const clubScreens = {
       land: () => `<small>${tr(`Pachtvertrag zu kurz (mind. ${MIN_TERM} Saisons) – verlängern oder kaufen`, `lease too short (${MIN_TERM}+ seasons) – renew or buy`)}</small>`,
     };
     const queueIdx = (id) => f.queue.findIndex((q) => q.id === id);
+    const conditionTag = (id) => {
+      const s = condition(c, id);
+      return s ? ` <small${['marode', 'gesperrt'].includes(s.id) ? ' class="warn"' : ''}>${s.name}</small>` : '';
+    };
     const row = ([id, def]) => {
       const built = f.built[id];
       const building = f.building?.id === id;
@@ -620,7 +625,7 @@ export const clubScreens = {
       const state = built
         ? f.dormant?.[id]
           ? `<span class="warn">${tr('stillgelegt – keine Kasse für die Nebenkosten', 'mothballed – no money for running costs')}</span>`
-          : `<span class="ok">${tr('steht seit Saison', 'built in season')} ${built}</span>`
+          : `<span class="ok">${tr('steht seit Saison', 'built in season')} ${built}</span>${conditionTag(id)}`
         : building
           ? `<span class="warn">${tr('im Bau, noch', 'under construction,')} ${f.building.weeks} ${plural(f.building.weeks, 'Woche', 'Wochen', 'week', 'weeks')}${tr('', ' to go')}</span>`
           : queueIdx(id) >= 0
@@ -659,7 +664,17 @@ export const clubScreens = {
     const needs = c.pro && lv >= 7 && lv < maxLevel(c) ? licenseNeeds(c, Math.max(9, lv + 1)) : [];
     const lic = needs.length ? `<div class="license" data-testid="license"><p class="t-2"><b>${tr(`Zulassung ${leagueTitle(c, Math.max(9, lv + 1))}`, `Licence ${leagueTitle(c, Math.max(9, lv + 1))}`)}</b> – ${tr('wird am Saisonende geprüft', 'checked at the end of the season')}</p><ul class="plain">${needs.map((x) => `<li>${okSign(x.ok)} ${x.label}</li>`).join('')}</ul></div>` : '';
     return `<div class="facilities"><h4>${tr('Vereinsheim und Anlage ausbauen', 'Upgrade clubhouse and grounds')} <small>${tr('Kasse', 'Kitty')}: ${euro(c.cash)}</small></h4>
-      ${lic}${f.note ? `<p class="reply ok">${f.note}</p>` : ''}${groups}</div>`;
+      ${lic}${f.note ? `<p class="reply ok">${f.note}</p>` : ''}${this.renovationBlock()}${groups}</div>`;
+  },
+
+  // Sanierung (wear.js): das eine Thema dieser Saison, für Handwerker oder in Eigenarbeit.
+  renovationBlock() {
+    const c = this.career;
+    const t = topic(c);
+    if (!t) return '';
+    return `<div class="license" data-testid="renovation"><p class="t-2"><b>${tr(`Sanieren: ${t.name}`, `Renovate: ${t.name}`)}</b> – ${t.bad ? `<span class="warn">${tr('marode, halbe Wirkung, und es kann etwas kaputtgehen', 'run-down, half the effect, and something may break')}</span>` : tr('abgenutzt, wirkt noch voll', 'worn, still works fully')}</p>
+      <p class="t-2">${topicNames(t)}. ${tr(`Eigenarbeit hält nicht so lange. Ein Thema je Saison, das Bauen geht nebenher weiter.`, `Doing it yourselves does not last as long. One topic a season, building carries on as usual.`)}</p>
+      <p>${button(`${tr('Handwerker', 'Builders')} (${euro(t.cost)})`, { action: 'renovate', value: 'handwerker', disabled: c.cash < t.cost })}${button(`${tr('Eigenarbeit', 'Do it yourselves')} (${euro(t.diy)})`, { action: 'renovate', value: 'einsatz', disabled: c.cash < t.diy })}</p></div>`;
   },
 
   // Echte Baukosten (etat.js): was der Ausbau insgesamt kostet und wer ihn bezahlt.
