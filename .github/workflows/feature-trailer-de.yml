@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -36,6 +38,15 @@ jobs:
         run: python -m pip install --upgrade pip pillow numpy
       - name: Render German feature trailer
         run: python scripts/marketing/feature-trailer-de.py
+      - name: Upload MP4 and subtitles as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sunday-league-feature-trailer-de
+          path: |
+            docs/marketing/sunday-league-feature-trailer-de.mp4
+            docs/marketing/sunday-league-feature-trailer-de.srt
+          if-no-files-found: error
+          retention-days: 30
       - name: Commit finished MP4 and subtitles
         run: |
           git config user.name "github-actions[bot]"
@@ -45,5 +56,6 @@ jobs:
             echo "No generated changes to commit."
           else
             git commit -m "Add German Sunday League feature trailer"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
