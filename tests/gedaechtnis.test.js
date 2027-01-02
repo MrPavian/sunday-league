@@ -139,6 +139,7 @@ describe('Schlanke Spielstände', () => {
   };
 
   it('aus: nichts ändert sich', () => {
+    SLIM.on = false;
     const c = full();
     const before = JSON.stringify(c);
     slim(c);
