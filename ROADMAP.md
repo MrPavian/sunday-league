@@ -1722,8 +1722,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        vor Pachtende, alte Auszeichnungen und Rückblicke werden gekürzt). Dazu Trainerlohn nach Liga auch ab der Regionalliga, dort auch eine Grenze für den
        Zuschuss des Vorstands, Prämien nach Ligastufe und die Nachfolge im Präsidium: am selben Tag eingeschaltet (Nutzer-OK „Ja einschalten“). Werte und Messung:
        [09](docs/PRESIDENT_MODE/09_IMPLEMENTATION_ROADMAP.md).
-       ✅ Gebaut 2027-01-02 (Nutzer-OK „Ja“), **noch ausgeschaltet**: PM-05 Lage (`DESK.situation`: höchstens fünf Zeilen oben im Büro, zwei auf der Startseite, jede führt
-       zur passenden Stelle) und PM-10 frischer Schreibtisch (`DESK.fresh`: ein Anliegen ruht eine ganze Saison, zwanzig neue Anliegen, Erinnerung an das letzte Mal).
+       ✅ Gebaut und eingeschaltet 2027-01-02 (Nutzer-OK „Schalte es an, wenn du mit dem Du fertig bist“): PM-05 Lage (`DESK.situation`: höchstens fünf Zeilen oben im Büro,
+       zwei auf der Startseite, jede führt zur passenden Stelle), die Seite „Du“ in drei Unterseiten (`DESK.pages`: Diese Woche, Langfristig, Ich; 1,5 bis 2,9 statt 9 Bildschirme)
+       und PM-10 frischer Schreibtisch (`DESK.fresh`: ein Anliegen ruht eine ganze Saison, zwanzig neue Anliegen, Erinnerung an das letzte Mal). Als Nächstes laut Plan: PM-03 und PM-02.
     c. **Anders zu lesen als im Auftrag:** JavaScript statt TypeScript. Keine Spielersteuerung. Nur erfundene Vereine, Orte, Medien und Personen. Für private Probleme, Krankheit
        und Tod gelten die Grenzen aus Punkt 79. Langzeitläufe über 5, 10, 20 und 30 Saisons lassen sich hier wirklich rechnen und müssen nicht nur gedacht werden.
     d. **Verhältnis zu 89:** Die Gruppen A, K und L überschneiden sich mit 89 c (Gegenspieler). Vorschlag: 89 a und b fertig machen, dann diese Prüfung, und 89 c aus ihrem

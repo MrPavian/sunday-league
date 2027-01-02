@@ -160,6 +160,7 @@ export class Clubhouse {
         const r = resolveTab(value, this.clubSub);
         this.tab = r.tab;
         if (r.focus) this.teamsFocus = r.focus;
+        if (r.tab === 'me') this.mePage = 'week'; // ein Sprungziel blättert weiter (render)
         this.partFocus = t.dataset.part ?? r.part ?? null; // Vereinsheim-Szene: Vitrine → Museum, Taktiktafel → Taktik
       }
       else if (action === 'area') {
@@ -174,6 +175,7 @@ export class Clubhouse {
       } else if (action === 'playerBack') this.openPlayer = null;
       else if (action === 'profileTab') this.profileTab = value;
       else if (action === 'youthTab') this.youthTab = value;
+      else if (action === 'mePage') this.mePage = value;
       else if (action === 'paperPage') this.paperPage = value;
       else if (action === 'playerStep') this.stepPlayer(Number(value));
       else if (action === 'squadSort') this.squadSort = value;
@@ -431,6 +433,7 @@ export class Clubhouse {
         }
         this.confirmFire = false;
         fireCoach(this.career);
+        this.partFocus = 'coach'; // dorthin, wo man den Nachfolger holt
         this.h.onChange();
       } else if (action === 'hireCoach') {
         return this.h.onHireCoach(false);
@@ -957,6 +960,23 @@ export class Clubhouse {
     return parts.map((t, i) => `<section class="tab-part" data-part="${t}">${i ? `<h3 class="teams-head">${tabSign(t)}${labels[t]}</h3>` : ''}${this[`tab_${t}`]()}</section>`).join('');
   }
 
+  // Sprung auf einen Teil eines zusammengelegten Reiters (z. B. „Taktik“): einmal hinscrollen, Eingeklapptes öffnen.
+  // Liegt das Ziel auf einer anderen Unterseite von „Du“, wird erst dorthin geblättert (true = schon neu gezeichnet).
+  jump() {
+    if (!this.partFocus) return false;
+    const goal = this.root.querySelector?.(`[data-part="${this.partFocus}"]:not([data-action])`);
+    const page = goal?.closest?.('[data-page][hidden]')?.dataset.page;
+    if (page) {
+      this.mePage = page;
+      this.render();
+      return true;
+    }
+    if (goal?.matches?.('details')) goal.open = true;
+    goal?.scrollIntoView?.({ block: 'start' });
+    this.partFocus = null;
+    return false;
+  }
+
   render() {
     const c = this.career;
     const club = humanClub(c);
@@ -1006,11 +1026,7 @@ export class Clubhouse {
         </div>
       </div>`;
     if (scroll) this.restoreScroll(scroll);
-    // Sprung auf einen Teil eines zusammengelegten Reiters (z. B. „Taktik“): einmal hinscrollen.
-    if (this.partFocus) {
-      this.root.querySelector?.(`[data-part="${this.partFocus}"]:not([data-action])`)?.scrollIntoView?.({ block: 'start' });
-      this.partFocus = null;
-    }
+    if (this.jump()) return;
     this.bindLineup();
     // Nach der Entscheidung das Ergebnis zeigen: Bei langen Texten lag es unterhalb des sichtbaren Teils der Karte.
     const pin = this.root.querySelector('.phone-stage.open .wa-pinned');

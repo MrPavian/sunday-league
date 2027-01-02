@@ -9,9 +9,11 @@ import { again, DESK, desk, deskOn, eveningsLeft, openItems, openTales, optionsO
 import { AREAS, MATTERS } from '../../career/deskmatters.js';
 import { expertFor, restOf } from '../../career/experts.js';
 import { FEE_NAMES, feeDelta } from '../../career/clublife.js';
+import { happyLabel } from '../../career/president.js';
+import { privat } from '../../career/privat.js';
 import { situation } from '../../career/situation.js';
 import { canSeat, guestName, GUESTS, guestsFor, seat, standOf } from '../../career/stand.js';
-import { button, chip, esc, segmented, sign } from '../ds.js';
+import { button, chip, esc, segmented, sign, tabs as uiTabs } from '../ds.js';
 import { effectChips } from '../../career/consequences.js';
 import { councilScreens } from './councils.js';
 import { expertScreens } from './experts.js';
@@ -64,6 +66,32 @@ export const deskScreens = {
   deskBlock() {
     if (!DESK.on) return '';
     return `${this.situationCard()}${this.assemblyCard()}${this.deskItems()}${this.pressCard()}${this.councilCards()}${this.planCard()}${this.expertCard()}${this.budgetCard()}`;
+  },
+
+  // Seite „Du“ des Präsidenten in drei Unterseiten. Alle drei stehen im Dokument, sichtbar ist eine: So findet ein Sprung
+  // (Clubhouse.js, partFocus) sein Ziel auch auf einer anderen Unterseite und blättert dorthin.
+  mePages() {
+    const c = this.career;
+    const h = c.hired;
+    const o = this.officeParts();
+    const vote = assemblyDue(c) ? 1 : 0;
+    const wallet = privat(c)?.wallet;
+    const office = (title, body, part) => `<section class="office desk"${part ? ` data-part="${part}"` : ''}><h4>${title}</h4>${body}</section>`;
+    const coach = tr('Trainer', 'Manager');
+    const pages = [
+      ['week', tr('Diese Woche', 'This week'), this.deskCount() - vote,
+        `${this.situationCard()}${this.deskItems()}${this.pressCard()}${this.councilCards('week')}${h ? this.deskFold('coach', `${coach}: ${esc(h.name)} <span class="desk-time">${happyLabel(h.happy)}</span>`, this.coachTalkBlock(), !!coachTalk(c)) : office(coach, o.coach, 'coach')}`],
+      ['long', tr('Langfristig', 'Long term'), vote,
+        `${vote ? this.assemblyCard() : ''}${this.trustLine(false)}${this.planCard()}${vote ? '' : this.assemblyCard()}${office(tr('Saisonziel', 'Season target'), o.goals)}${this.budgetCard()}${h ? office(coach, o.coach) : ''}${this.expertCard()}${this.councilCards('rhythm')}${o.former ? this.deskFold('former', tr('Frühere Trainer', 'Former managers'), o.former) : ''}`],
+      ['self', tr('Ich', 'Me'), 0, `${o.lead}${this.profileCard()}${wallet == null ? '' : this.deskFold('private', `${tr('Privat', 'Private life')} <span class="desk-time">${euro(Math.round(wallet))}</span>`, this.privatBlock())}${this.difficultyCard()}`],
+    ];
+    const open = this.mePage ?? 'week';
+    return `${uiTabs(pages.map(([id, name, n]) => [id, name, n > 0 ? n : null]), open, 'mePage').replace('ui-tabs', 'ui-tabs me-tabs')}${pages.map(([id, , , body]) => `<div data-page="${id}"${id === open ? '' : ' hidden'}>${body}</div>`).join('')}`;
+  },
+  // Selten gebrauchte Karte: auf den Unterseiten eingeklappt (ein Sprung klappt sie auf), sonst offen wie bisher.
+  deskFold(id, title, body, open = false) {
+    if (!deskOn(this.career, 'pages')) return `<section class="hire desk" data-testid="${id}"><h4>${title}</h4>\n      ${body}</section>`;
+    return `<details class="fac-group hire desk" data-testid="${id}" data-part="${id}" data-keep="${id}"${open || this.keepOpen?.[id] ? ' open' : ''}><summary><h4 class="sub">${title}</h4></summary>${body}</details>`;
   },
 
   deskItems() {

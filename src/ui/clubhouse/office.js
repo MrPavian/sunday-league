@@ -21,11 +21,11 @@ export const officeScreens = {
     return `<p class="coach-note">${h ? `${tr('Trainer', 'Manager')}: <b>${esc(h.name)}</b> · ${STYLES[h.style].label}` : tr('Trainerstelle vakant', 'Manager post vacant')}${note ? ` – ${note}` : ''}</p>`;
   },
 
-  tab_office() {
+  // Die Teile des Präsidiums: tab_office zeigt sie untereinander, die Seite „Du“ verteilt sie (clubhouse/desk.js mePages).
+  officeParts() {
     const c = this.career;
     const h = c.hired;
     const club = humanClub(c);
-    if (!isPresident(c)) return `<p class="empty">${tr('Das Präsidium gibt es erst, wenn du einen Trainer engagiert hast.', 'The president\'s office only exists once you have hired a manager.')}</p>`;
     const place = table(c).findIndex((r) => r.club.human) + 1;
     const g = c.goal?.season === c.season ? c.goal : null;
     const coach = h
@@ -49,16 +49,28 @@ export const officeScreens = {
       : `<p class="empty">${tr('Zurzeit läuft kein Saisonziel.', 'No season target at the moment.')}</p>`;
     const log = legacy(c).hiredLog ?? [];
     const why = { fired: tr('entlassen', 'sacked'), quit: tr('hingeworfen', 'quit'), unpaid: tr('nicht bezahlt', 'unpaid'), poached: tr('abgeworben', 'poached'), expired: tr('Vertrag ausgelaufen', 'contract ran out') };
+    return {
+      lead: `<p class="lead">${tr(`Du bist Präsident von ${esc(club.name)}. Du entscheidest über Geld, Ausbau, Sponsoren und Saisonziele – der Trainer über Aufstellung und Taktik. Die Spiele schaust du von der Tribüne oder im Liveticker.`, `You are president of ${esc(club.name)}. You decide on money, expansion, sponsors and season targets – the manager decides on line-up and tactics. You watch the games from the stand or on the live ticker.`)}</p>`,
+      coach,
+      goals,
+      former: log.length ? `<ul class="plain">${log.map((l) => `<li>${esc(l.name)} (${tr('Saison', 'season')} ${l.from}–${l.to}, ${why[l.why] ?? l.why})</li>`).join('')}</ul>` : '',
+    };
+  },
+
+  tab_office() {
+    const c = this.career;
+    if (!isPresident(c)) return `<p class="empty">${tr('Das Präsidium gibt es erst, wenn du einen Trainer engagiert hast.', 'The president\'s office only exists once you have hired a manager.')}</p>`;
+    const o = this.officeParts();
     return `<div class="office ui-stack">
-      <p class="lead">${tr(`Du bist Präsident von ${esc(club.name)}. Du entscheidest über Geld, Ausbau, Sponsoren und Saisonziele – der Trainer über Aufstellung und Taktik. Die Spiele schaust du von der Tribüne oder im Liveticker.`, `You are president of ${esc(club.name)}. You decide on money, expansion, sponsors and season targets – the manager decides on line-up and tactics. You watch the games from the stand or on the live ticker.`)}</p>
+      ${o.lead}
       <h4 data-part="coach">${tr('Trainer', 'Manager')}</h4>
-      ${coach}${this.coachTalkBlock()}
+      ${o.coach}${this.coachTalkBlock()}
       <h4>${tr('Saisonziel', 'Season target')}</h4>
-      ${goals}
+      ${o.goals}
       <h4>${tr('Geld und Ausbau', 'Money and expansion')}</h4>
-      <p class="t-2">${tr('Kasse', 'Kitty')}: <b>${euro(c.cash)}</b>${h ? tr(` · Trainerlohn ${euro(weeklySalary(c))} pro Woche`, ` · manager wages ${euro(weeklySalary(c))} a week`) : ''}</p>
+      <p class="t-2">${tr('Kasse', 'Kitty')}: <b>${euro(c.cash)}</b>${c.hired ? tr(` · Trainerlohn ${euro(weeklySalary(c))} pro Woche`, ` · manager wages ${euro(weeklySalary(c))} a week`) : ''}</p>
       <div class="ui-row"><button type="button" data-action="tab" data-value="cash">${tr('Kasse und Sponsoren', 'Kitty and sponsors')}</button><button type="button" data-action="clubSub" data-value="anlage">${tr('Ausbau im Verein', 'Club expansion')}</button></div>
-      ${log.length ? `<h4>${tr('Frühere Trainer', 'Former managers')}</h4><ul class="plain">${log.map((l) => `<li>${esc(l.name)} (${tr('Saison', 'season')} ${l.from}–${l.to}, ${why[l.why] ?? l.why})</li>`).join('')}</ul>` : ''}
+      ${o.former ? `<h4>${tr('Frühere Trainer', 'Former managers')}</h4>${o.former}` : ''}
     </div>`;
   },
 };

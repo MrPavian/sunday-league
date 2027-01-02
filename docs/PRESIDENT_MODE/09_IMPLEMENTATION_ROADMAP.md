@@ -62,9 +62,17 @@ Lieferungen (zum Beispiel „Presserunden“): bauen, messen, testen, auf den Ha
 
 PM-06 erledigt **ROADMAP 89 c** (Rivale im eigenen Verein).
 
-**Stand 2027-01-02:** PM-05 und PM-10 sind gebaut (Nutzer-OK „Ja“) und noch ausgeschaltet. Das Einschalten entscheidet der Nutzer.
+**Stand 2027-01-02:** PM-05 (samt Unterseiten) und PM-10 sind gebaut und eingeschaltet (Nutzer-OK „Ja“ und „Schalte es an, wenn du mit dem Du fertig bist“).
 
-- **PM-05** (`src/career/situation.js`, Schalter `DESK.situation`): höchstens fünf Zeilen oben im Büro, die zwei dringendsten auf der Startseite. `!` droht, `•` zu entscheiden, `~` läuft, `↺` wirkt nach. Jede Zeile nennt Frist oder Folge und führt zur passenden Stelle. Die Pacht meldet sich zwei Saisons vor dem Ende, der Rückhalt vor dem Antrag, Schulden mit den Wochen bis zum Punktabzug. Nur Anzeige, keine eigene Regel. **Offen:** die drei Unterseiten (Diese Woche, Langfristig, Ich). Die Seite „Du“ misst auf dem Handy weiter rund neun Bildschirme.
+- **PM-05** (`src/career/situation.js`, Schalter `DESK.situation`): höchstens fünf Zeilen oben im Büro, die zwei dringendsten auf der Startseite. `!` droht, `•` zu entscheiden, `~` läuft, `↺` wirkt nach. Jede Zeile nennt Frist oder Folge und führt zur passenden Stelle. Die Pacht meldet sich zwei Saisons vor dem Ende, der Rückhalt vor dem Antrag, Schulden mit den Wochen bis zum Punktabzug. Nur Anzeige, keine eigene Regel.
+- **Unterseiten von „Du“** (`mePages` in `src/ui/clubhouse/desk.js`, Schalter `DESK.pages`): Diese Woche, Langfristig, Ich. Selten gebrauchte Karten sind eingeklappt (Trainergespräch, Beraterteam, Takt der Runden, frühere Trainer, Privatleben). Ein Sprung aus der Lage blättert zur richtigen Unterseite und klappt das Ziel auf. Kein Knopf ist verloren gegangen, nur die zwei doppelten Abkürzungen zu „Kasse & Anlage“ entfallen (`tests/duseite.test.js`).
+
+  | Bildschirme auf dem Handy (390 × 844) | vorher | Diese Woche | Langfristig | Ich |
+  |---|---:|---:|---:|---:|
+  | volle Woche: zwei Anliegen, eine Runde | 9,0 | 2,9 | 2,1 | 1,5 |
+  | Saisonbeginn mit Versammlung | 9,1 | 1,7 | 3,6 | 1,4 |
+
+  Das Ziel aus [08](08_UI_UX_CONCEPT.md) (3 / 3 / 2) ist erreicht, außer in den ersten drei Wochen: Dann steht die Mitgliederversammlung mit ihren fünf Punkten unter „Langfristig“.
 - **PM-10** (`DESK.fresh` in `src/career/desk.js`, zwanzig neue Anliegen in `src/career/deskmore.js`): Ein Anliegen ruht eine ganze Saison, auch über einen Vereinswechsel hinweg. Der Vorrat verteilt sich über die Spieltage, leere Wochen gehören dazu. Wer wiederkommt, sagt, was beim letzten Mal entschieden wurde und wie es ausging; nach einer Übergabe im Amt steht dort der Name des Vorgängers.
 
 **Messung PM-10** (40 Karrieren: dieselben 20 alt und neu, Start in Liga 1 bis 12, fünf Saisons, Testspieler „klug“, „mittel“ und „schlecht“; 3.200 Wochen je Fassung):
@@ -84,6 +92,7 @@ PM-06 erledigt **ROADMAP 89 c** (Rivale im eigenen Verein).
 - Der Preis für weniger Wiederholung ist Ruhe: Es kommt nur noch halb so viel auf den Tisch, und zwei Abende reichen öfter.
 - Ohne die zwanzig neuen Anliegen waren es 0,6 je Woche, und in der 1. und 2. Liga blieben 44 % der Wochen leer (kleiner Vorlauf mit vier Karrieren).
 - Ab der zweiten Saison kennt man die meisten Anliegen schon. Mehr Neues bringen nur weitere Texte oder PM-06 und PM-07.
+- Vier Läufe über 15 Saisons: Das häufigste Anliegen kam höchstens 15-mal (einmal je Saison), vorher 62- bis 98-mal. Verschiedene Anliegen je Karriere: 61 bis 75 statt 36 bis 67.
 
 ## P2 – Tiefe
 

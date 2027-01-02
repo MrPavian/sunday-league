@@ -38,7 +38,7 @@ describe('Präsident auf Dauer', () => {
   afterAll(() => Object.assign(DESK, was));
 
   it('Schalter aus: keine Geschichte, kein eigenes Anliegen, kein Zustand', () => {
-    Object.assign(DESK, { stories: false, leagues: false });
+    Object.assign(DESK, { stories: false, leagues: false, fresh: false });
     const c = president(5);
     for (let k = 0; k < 9; k++) {
       expect(desk(c).items.every((it) => !MATTERS[it.id].part)).toBe(true);
@@ -46,7 +46,7 @@ describe('Präsident auf Dauer', () => {
     }
     expect(desk(c).due).toBeUndefined();
     expect(openTales(c)).toEqual([]);
-    Object.assign(DESK, { stories: true, leagues: true });
+    Object.assign(DESK, { stories: true, leagues: true, fresh: true });
   });
 
   it('jede Ligastufe hat aus jedem Gebiet ein eigenes Anliegen und mindestens fünf Geschichten', () => {
