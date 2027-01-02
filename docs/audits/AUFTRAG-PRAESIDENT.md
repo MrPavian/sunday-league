@@ -1,5 +1,5 @@
 > Auftragstext des Nutzers vom 2027-01-01, wörtlich (nur Überschriften, Tabellen und Codeblöcke sind als solche ausgezeichnet). Gehört zu Punkt 90 der
-> [ROADMAP](../../ROADMAP.md); dort steht auch, was für dieses Projekt anders zu lesen ist. Noch nicht begonnen.
+> [ROADMAP](../../ROADMAP.md); dort steht auch, was für dieses Projekt anders zu lesen ist. Ergebnis: [docs/PRESIDENT_MODE](../PRESIDENT_MODE/00_EXECUTIVE_SUMMARY.md).
 
 # MASTER PROMPT – SUNDAY LEAGUE
 

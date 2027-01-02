@@ -1,0 +1,10 @@
+const { chromium } = require('playwright'); const fs = require('fs'); const [, , base, stand, dir] = process.argv;
+(async () => { const b = await chromium.launch(); const raw = fs.readFileSync(stand, 'utf8');
+  await Promise.all(['de', 'en'].map(async (lang) => { const errors = []; const p = await b.newPage({ viewport: { width: 400, height: 860 } }); p.on('pageerror', (e) => errors.push(e.message));
+    await p.addInitScript((s) => { if (!localStorage.getItem('sunday-league:career')) localStorage.setItem('sunday-league:career', s); }, raw);
+    await p.goto(`${base}/?lang=${lang}&notitle`, { waitUntil: 'load' });
+    await p.evaluate(async () => { (await import('/src/career/president.js')).COACH_WAGE.top = 12; (await import('/src/career/debt.js')).CASH_RULE.cap = 6; });
+    await p.waitForTimeout(2500); await p.evaluate(() => { document.querySelector('#whatsnew-sheet')?.remove(); document.querySelector('[data-c="continue"]')?.click(); }); await p.waitForTimeout(1500);
+    await p.evaluate(() => document.querySelector('[data-action="hireCoach"]')?.click()); await p.waitForTimeout(700);
+    const t = await p.evaluate(() => (document.querySelector('.club-panel.creator.hire')?.innerText ?? 'keine Auswahl').slice(0, 900));
+    await p.screenshot({ path: `${dir}/geld-${lang}.png` }); console.log(`== ${lang}\n${t}\nFehler ${errors.length} ${errors[0] ?? ''}`); })); await b.close(); })();

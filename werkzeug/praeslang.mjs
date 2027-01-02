@@ -9,6 +9,13 @@ const imp = (x) => import(`file://${d}/src/career/${x}.js`);
 const [C, P, M, Q, E, S, B, D, PR, A, T, BU, CO, ST, EX, PL, F, L, R, LE, Di, PZ, SM, AR, K] = await Promise.all(['career', 'pyramid', 'clubchange', 'quickmatch', 'events', 'sponsors', 'pressure', 'desk', 'president', 'assembly', 'coachtalk', 'clubbudget', 'councils', 'stand', 'experts', 'futureplan', 'facilities', 'legacy', 'pressroom', 'deskmatters', 'difficulty', 'platz', 'sponsormeet', 'contracts', 'staff'].map(imp));
 const { createRng } = await import(`file://${d}/src/core/rng.js`);
 const PE = await imp('personal');
+// Geldteile aus PM-04 (F-01, F-06, F-07) einzeln zuschalten: GELD=lohn,grenze,praemie  Kurzfassung als JSON: KURZ=<Datei>
+const geld = (process.env.GELD ?? '').split(',');
+if (geld.includes('lohn')) PR.COACH_WAGE.top = 12;
+if (geld.includes('grenze')) (await imp('debt')).CASH_RULE.cap = +(process.env.GRENZE ?? 6);
+if (geld.includes('praemie')) (await imp('board')).BOARD_BONUS.scale = true;
+if (process.env.AMT) (await imp('succession')).SUCCESSION.office = true; // Nachfolge im Präsidium (PM-01)
+const summe = (re) => Math.round(Object.entries(log.geld).filter(([k]) => re.test(k)).reduce((s, [, v]) => s + v, 0));
 const t00 = performance.now();
 let c = C.createCareer({ seed: +seed, leagueSize: +size, coach: { first: 'Uwe', last: 'Brandt', age: 50, relation: 'verheiratet', profession: 'Elektriker', style: 'libero', children: [{ name: 'Lena', age: 14, sex: 'w' }], mode: 'president' } });
 if (+level > 1) { const list = P.ensureLeagues(c)[+level]; M.moveTo(c, list[Math.floor(list.length / 2)].id, +level); }
@@ -89,7 +96,7 @@ for (let y = 0; y < +seasons; y++) {
   // Amt: mit 70 bzw. wenn die Familie will, Nachfolger aus dem Verein (wie legacySeasonEnd)
   const era0 = c.legacy?.eras?.length ?? 0;
   attempt('Saisonwechsel', () => C.nextSeason(c)); buch();
-  jahre.push({ S: c.season - 1, L: lv, ein: Math.round(log.ein), aus: Math.round(log.aus), groesste: Object.entries(log.geld).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8).map(([k, v]) => `${k.slice(0, 26)} ${Math.round(v)}`).join(', ') });
+  jahre.push({ S: c.season - 1, L: lv, ein: Math.round(log.ein), aus: Math.round(log.aus), zuschuss: summe(/^Zuschuss vom Vorstand/), trainer: summe(/^Trainer .*|^Handgeld|^Abfindung/), praemie: summe(/^Prämie vom Vorstand|^Vorstand spendiert/), abzug: c.deductions?.[c.season - 1]?.[C.humanClub(c).id] ?? 0, schuld: c.debt?.minusWeeks ?? 0, groesste: Object.entries(log.geld).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 8).map(([k, v]) => `${k.slice(0, 26)} ${Math.round(v)}`).join(', ') });
   const era1 = c.legacy?.eras?.length ?? 0;
   const raw = JSON.stringify(c); const t1 = performance.now(); c = C.migrateCareer(JSON.parse(raw)); const load = performance.now() - t1;
   const own = C.humanClub(c);
@@ -99,7 +106,7 @@ for (let y = 0; y < +seasons; y++) {
 console.log(`### ${bot}, Seed ${seed}, Start Liga ${level}, ${seasons} Saisons, Ligagröße ${size}, ${diffId}`);
 console.table(rows); console.table(snap);
 console.log('Jahresrechnung'); for (const j of jahre) console.log('J', j.S, 'L' + j.L, 'ein', j.ein, 'aus', j.aus, '|', j.groesste);
-console.log('Ären', JSON.stringify(c.legacy?.eras?.map((e) => ({ n: e.name, von: e.from, bis: e.to, t: e.titles, als: e.office ?? e.role }))));
+console.log('Ären', JSON.stringify(c.legacy?.eras?.map((e) => ({ n: e.name, von: e.from, bis: e.to, t: e.titles, als: e.office ?? e.role, wie: e.how }))));
 console.log('Abwahl/Entlassung', JSON.stringify(eras)); console.log('Trainer', coaches.length, JSON.stringify(coaches.slice(0, 40)));
 const ids = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 console.log('Anliegen', ids.reduce((s, x) => s + x[1], 0), 'verschiedene', ids.length, 'häufigste', ids.slice(0, 12).map(([k, v]) => `${k} ${v}`).join(', '));
@@ -107,3 +114,4 @@ console.log('Geschichten', Object.entries(tales).map(([k, v]) => `${k}: ${[...v]
 console.log('Neue Anliegen je Saison', (() => { const n = {}; for (const [, ss] of Object.entries(firsts)) n[ss[0]] = (n[ss[0]] ?? 0) + 1; return JSON.stringify(n); })());
 console.log('Rechenzeit gesamt', Math.round((performance.now() - t00) / 1000), 's, Fehler', errors.length); errors.slice(0, 8).forEach((e) => console.log('  ', e));
 if (out) writeFileSync(out, JSON.stringify(c));
+if (process.env.KURZ) writeFileSync(process.env.KURZ, JSON.stringify({ rows, jahre, eras, coaches, fehler: errors }));
