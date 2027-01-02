@@ -5,10 +5,11 @@ import { tr } from '../../core/i18n.js';
 import { assembly, assemblyDue, candidates, holdAssembly, mood, OATHS, oathsFor, OFFICES, officeOf } from '../../career/assembly.js';
 import { canPlan, forecast, LEVELS, POTS, potsOf, setPot, weekCost } from '../../career/clubbudget.js';
 import { answerCoach, canTalk, coachTalk, contractEnd, demand, talkCoach, TOPICS, topicsFor } from '../../career/coachtalk.js';
-import { DESK, desk, deskOn, eveningsLeft, openItems, openTales, optionsOf, settle } from '../../career/desk.js';
+import { again, DESK, desk, deskOn, eveningsLeft, openItems, openTales, optionsOf, settle } from '../../career/desk.js';
 import { AREAS, MATTERS } from '../../career/deskmatters.js';
 import { expertFor, restOf } from '../../career/experts.js';
 import { FEE_NAMES, feeDelta } from '../../career/clublife.js';
+import { situation } from '../../career/situation.js';
 import { canSeat, guestName, GUESTS, guestsFor, seat, standOf } from '../../career/stand.js';
 import { button, chip, esc, segmented, sign } from '../ds.js';
 import { effectChips } from '../../career/consequences.js';
@@ -20,16 +21,27 @@ import { euro } from './shared.js';
 const AREA_COLOR = { platz: '#5cc46a', jugend: '#5aa9e6', nachbarn: '#e0b020', verband: '#b48be0', kabine: '#e07a4f' };
 const pips = (n, max) => `<span class="pips" role="img" aria-label="${n} ${tr('von', 'of')} ${max}">${Array.from({ length: max }, (_, k) => `<i${k < n ? ' class="on"' : ''}></i>`).join('')}</span>`;
 const choice = (label, note, action, value, { off = false, pressed } = {}) => `<button type="button" data-action="${action}" data-value="${value}" ${off ? 'disabled' : ''}${pressed === undefined ? '' : ` class="pick" aria-pressed="${pressed}"`}>${label}${note ? `<small>${note}</small>` : ''}</button>`;
+const LAGE = { '!': tr('droht', 'threat'), '•': tr('zu entscheiden', 'to decide'), '~': tr('läuft', 'in progress'), '↺': tr('wirkt nach', 'still has an effect') };
 const evenings = (n) => tr(`${n} ${n === 1 ? 'Abend' : 'Abende'}`, `${n} ${n === 1 ? 'evening' : 'evenings'}`);
 
 export const deskScreens = {
   ...councilScreens,
   ...expertScreens,
   ...pressScreens,
+  // Die Lage (career/situation.js): jede Zeile führt dorthin, wo man etwas tun kann.
+  situationRows(most = Infinity) {
+    return situation(this.career).slice(0, most).map((l) => `<button type="button" class="lage" data-action="tab" data-value="${l.tab}"${l.part ? ` data-part="${l.part}"` : ''}><i role="img" aria-label="${LAGE[l.sign]}">${l.sign}</i><span>${esc(l.text)}</span></button>`).join('');
+  },
+  situationCard() {
+    if (!deskOn(this.career, 'situation')) return '';
+    return `<section class="hire desk" data-testid="situation"><h4>${tr('Die Lage', 'The situation')}</h4>${this.situationRows() || `<p class="empty">${tr('Gerade brennt nichts. Keine Frist, kein Termin, kein offenes Versprechen.', 'Nothing is on fire. No deadline, no meeting, no open promise.')}</p>`}</section>`;
+  },
+
   // Hinweis auf der Startseite: was heute auf dem Schreibtisch liegt.
   deskHint() {
     const c = this.career;
     if (!DESK.on) return '';
+    if (deskOn(c, 'situation')) return this.situationRows(2);
     const n = openItems(c).length;
     const left = eveningsLeft(c);
     const rounds = this.councilCount();
@@ -51,7 +63,7 @@ export const deskScreens = {
   // Alles für den Reiter „Du“, über dem bisherigen Präsidium.
   deskBlock() {
     if (!DESK.on) return '';
-    return `${this.assemblyCard()}${this.deskItems()}${this.pressCard()}${this.councilCards()}${this.planCard()}${this.expertCard()}${this.budgetCard()}`;
+    return `${this.situationCard()}${this.assemblyCard()}${this.deskItems()}${this.pressCard()}${this.councilCards()}${this.planCard()}${this.expertCard()}${this.budgetCard()}`;
   },
 
   deskItems() {
@@ -65,16 +77,16 @@ export const deskScreens = {
       const expert = it.choice === null ? expertFor(c, m.area) : null;
       const lend = expert && !restOf(c, expert) && (this.lend === i || !left); // das Beraterteam übernimmt
       const body = it.choice === null
-        ? `${expert ? this.expertRow(expert, it, i, lend, left) : ''}<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, [[o.cost && `${tr('kostet', 'costs')} ${euro(o.cost)}`, o.lasts && tr(`Ruhe für ${o.lasts} ${o.lasts === 1 ? 'Saison' : 'Saisons'}`, `settled for ${o.lasts} ${o.lasts === 1 ? 'season' : 'seasons'}`)].filter(Boolean).join(' · '), this.adviceText(it, o.i)].filter(Boolean).join('<br>'), lend ? 'deskLend' : 'deskPick', `${i}:${o.i}`, { off: o.off || (!left && !lend) })).join('')}</div>`
+        ? `${expert ? this.expertRow(expert, it, i, lend, left) : ''}<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, [[o.cost && `${tr('kostet', 'costs')} ${euro(o.cost)}`, o.lasts && tr(`Ruhe für ${o.lasts} ${o.lasts === 1 ? 'Saison' : 'Saisons'}`, `settled for ${o.lasts} ${o.lasts === 1 ? 'season' : 'seasons'}`), it.past?.[1] === o.i && tr('wie beim letzten Mal', 'same as last time')].filter(Boolean).join(' · '), this.adviceText(it, o.i)].filter(Boolean).join('<br>'), lend ? 'deskLend' : 'deskPick', `${i}:${o.i}`, { off: o.off || (!left && !lend) })).join('')}</div>`
         : `<p class="reply ok">${sign('arrow', '➜')} ${m.options[it.choice].label}: ${esc(it.text)}</p>${effectChips(it.effects)}`;
-      return `<article class="matter" style="--c:${AREA_COLOR[m.area]}" data-testid="matter"><header>${chip(AREAS[m.area], { color: AREA_COLOR[m.area] })}${m.step ? chip(tr('Fortsetzung', 'Continued')) : ''}<h5>${m.title}</h5></header><p>${esc(m.text(c, it.ctx))}</p>${body}</article>`;
+      return `<article class="matter" style="--c:${AREA_COLOR[m.area]}" data-testid="matter"><header>${chip(AREAS[m.area], { color: AREA_COLOR[m.area] })}${m.step ? chip(tr('Fortsetzung', 'Continued')) : ''}<h5>${m.title}</h5></header>${it.past ? `<p class="t-2" data-testid="again">${esc(again(c, it))}</p>` : ''}<p>${esc(m.text(c, it.ctx))}</p>${body}</article>`;
     }).join('');
     const tales = openTales(c);
     const open = openItems(c).length;
     const hint = !open ? tr('Für diese Woche ist alles erledigt.', 'Everything is done for this week.')
       : !left ? tr('Diese Woche hast du keinen Abend mehr frei. Was liegen bleibt, hat Folgen.', 'You have no free evening left this week. Whatever is left undone has consequences.')
         : tr('Jedes Anliegen kostet einen Abend, ein Gespräch mit dem Trainer auch. Was liegen bleibt, hat Folgen.', 'Each matter takes an evening, and so does a talk with the manager. Whatever is left undone has consequences.');
-    return `<section class="hire desk" data-testid="desk"><h4>${tr('Dein Schreibtisch', 'Your desk')} <span class="desk-time">${tr('Abende', 'Evenings')} ${pips(left, Math.max(left + d.spent, 1))}</span></h4><p class="t-2">${hint}</p>${tales.length ? `<p class="t-2" data-testid="tales">${tr('Läuft noch', 'Still going on')}: ${tales.join(', ')}</p>` : ''}
+    return `<section class="hire desk" data-testid="desk" data-part="desk"><h4>${tr('Dein Schreibtisch', 'Your desk')} <span class="desk-time">${tr('Abende', 'Evenings')} ${pips(left, Math.max(left + d.spent, 1))}</span></h4><p class="t-2">${hint}</p>${tales.length ? `<p class="t-2" data-testid="tales">${tr('Läuft noch', 'Still going on')}: ${tales.join(', ')}</p>` : ''}
       ${d.last.map((t) => `<p class="warn">${esc(t)}</p>`).join('')}${items || `<p class="empty">${tr('Der Schreibtisch ist leer. Genieß es.', 'The desk is empty. Enjoy it.')}</p>`}</section>`;
   },
 
@@ -91,7 +103,7 @@ export const deskScreens = {
     const state = c.round === 0 ? tr('Vor dem ersten Spieltag frei wählbar, danach gilt der Plan.', 'Free to choose before the first matchday, then the plan stands.')
       : open ? tr('Der Plan steht. Ein Nachtrag ist noch möglich, er kostet Rückhalt bei den Mitgliedern.', 'The plan stands. One amendment is still possible; it costs you backing from the members.')
         : tr('Der Plan steht bis zum Saisonende.', 'The plan stands until the end of the season.');
-    return `<section class="hire desk" data-testid="budget"><h4>${tr('Haushaltsplan', 'Budget')}</h4><p class="t-2">${state}</p><div class="deal">${rows}
+    return `<section class="hire desk" data-testid="budget" data-part="budget"><h4>${tr('Haushaltsplan', 'Budget')}</h4><p class="t-2">${state}</p><div class="deal">${rows}
       <p class="${end < 0 ? 'warn' : 't-2'}">${tr('Kassenwart', 'Treasurer')}: ${cost === 0 ? tr('„Kostet nichts extra.', '"No extra cost.') : cost > 0 ? tr(`„Das macht ${euro(cost)} mehr pro Woche.`, `"That is ${euro(cost)} more a week.`) : tr(`„Das spart ${euro(-cost)} pro Woche.`, `"That saves ${euro(-cost)} a week.`)} ${end < 0
         ? tr(`Geht es so weiter, fehlen am Saisonende ${euro(-end)}. Ich schlafe schlecht.“`, `At this rate we will be ${euro(-end)} short at the end of the season. I am sleeping badly."`)
         : tr(`Am Saisonende wären etwa ${euro(end)} in der Kasse.“`, `We would have about ${euro(end)} at the end of the season."`)}</p></div></section>`;
@@ -129,7 +141,7 @@ export const deskScreens = {
       if (!r && !jobs.length) return '';
       const oath = a.oath?.season === c.season ? `<p>${tr('Dein Versprechen', 'Your promise')}: <b>${esc(OATHS[a.oath.id].label(c))}</b></p>` : '';
       const fresh = r && c.round <= 3 ? `<ul class="plain">${r.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : oath;
-      return `<section class="hire desk" data-testid="assembly-result"><h4>${tr('Mitgliederversammlung', 'Annual meeting')}${r ? ` <span class="desk-time">${r.pct} %</span>` : ''}</h4>${fresh}
+      return `<section class="hire desk" data-testid="assembly-result" data-part="assembly"><h4>${tr('Mitgliederversammlung', 'Annual meeting')}${r ? ` <span class="desk-time">${r.pct} %</span>` : ''}</h4>${fresh}
         ${jobs.map(([id, o]) => `<p class="t-2">${OFFICES[id].name}: <b>${esc(o.name)}</b> · ${OFFICES[id].kinds[o.kind].note}</p>`).join('')}</section>`;
     }
     const d = (this.agenda ??= { fee: 0, oath: null, vize: null, jugend: null, plan: null, years: '3' });
@@ -142,7 +154,7 @@ export const deskScreens = {
       if (who) return `<p class="t-2">${o.name}: ${esc(who.name)} ${tr('bleibt noch im Amt.', 'stays in office.')}</p>`;
       return `<div class="deal-row wide"><span>${tr('Amt', 'Office')}: ${o.name}</span><div class="asks">${candidates(c, id).map((k) => choice(`${esc(k.name)}, ${o.kinds[k.kind].name}`, o.kinds[k.kind].note, 'deskAgenda', `${id}:${k.kind}`, { pressed: d[id] === k.kind })).join('')}</div></div>`;
     }).join('');
-    return `<section class="hire desk" data-testid="assembly"><h4>${tr('Mitgliederversammlung', 'Annual meeting')}</h4>
+    return `<section class="hire desk" data-testid="assembly" data-part="assembly"><h4>${tr('Mitgliederversammlung', 'Annual meeting')}</h4>
       <p class="t-2">${tr(`Bis zum dritten Spieltag muss sie stattfinden. ${deskOn(c, 'plan') ? 'Fünf' : 'Vier'} Punkte stehen auf der Tagesordnung, danach wird abgestimmt.`, `It has to be held by the third matchday. There are ${deskOn(c, 'plan') ? 'five' : 'four'} items on the agenda, then the vote.`)}</p>
       <div class="deal">
         <div class="deal-row wide"><span>1. ${tr('Bericht', 'Report')}</span><p class="${last && !last.kept ? 'warn' : ''}">${last ? `${tr('Letztes Jahr versprochen', 'Promised last year')}: „${esc(OATHS[last.id].label(c))}“ – ${last.kept ? tr('gehalten', 'kept') : tr('nicht gehalten', 'not kept')}` : tr('Kein Versprechen vom letzten Jahr offen.', 'No promise open from last year.')}</p></div>

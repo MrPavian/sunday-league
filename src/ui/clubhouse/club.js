@@ -569,7 +569,7 @@ export const clubScreens = {
       ? `<details><summary>${pastClub(p)}</summary><ul class="milestones">${p.chronicle.map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
       : `<p class="t-2">${pastClub(p)}</p>`)).join('');
     const past = pastOld ? `<div data-testid="past-clubs"><p class="t-2">${tr('Frühere Vereine', 'Former clubs')}:</p>${pastOld}</div>` : '';
-    return `<div class="trust" data-testid="trust"><div class="attr-row"><span>${who}</span><i style="--v:${v}%"></i><b>${v}</b></div><p class="t-2">${trustLabel(v)}</p>${u ? `<p class="warn">${tr(`Ultimatum: noch ${u.left} Ligaspiele, ${u.pts}/${u.need} Punkte`, `Ultimatum: ${u.left} league games left, ${u.pts}/${u.need} points`)}</p>` : ''}${past}</div>`;
+    return `<div class="trust" data-testid="trust" data-part="trust"><div class="attr-row"><span>${who}</span><i style="--v:${v}%"></i><b>${v}</b></div><p class="t-2">${trustLabel(v)}</p>${u ? `<p class="warn">${tr(`Ultimatum: noch ${u.left} Ligaspiele, ${u.pts}/${u.need} Punkte`, `Ultimatum: ${u.left} league games left, ${u.pts}/${u.need} points`)}</p>` : ''}${past}</div>`;
   },
 
   // Vereinsheim, Sportplatz, Tribünen, Gastro ausbauen: Handwerker oder Arbeitseinsatz, mit Bauschlange.

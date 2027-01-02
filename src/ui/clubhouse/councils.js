@@ -51,7 +51,7 @@ export const councilScreens = {
       return `<div class="deal-row"><span>${d.name}<small>${tr('Verhältnis', 'Relationship')}: ${councilLabel(councilTrust(c, id))} · ${note}${o ? ` · ${tr('offen', 'open')}: ${d.motions[o.motion].label}` : ''}</small><small>${d.gives}</small></span>${segmented(id, COUNCIL.steps.map((v) => [`${id}:${v}`, EVERY[v]]), `${id}:${every}`, { action: 'deskEvery' })}</div>`;
     }).join('');
     const search = searchOf(c);
-    return `<section class="hire desk" data-testid="councils"><h4>${tr('Feste Runden', 'Regular meetings')}</h4>
+    return `<section class="hire desk" data-testid="councils" data-part="councils"><h4>${tr('Feste Runden', 'Regular meetings')}</h4>
       <p class="t-2">${tr('Jede Runde kostet einen Abend. Was beschlossen wird, prüft sie beim nächsten Mal. Wer fehlt, für den entscheiden die anderen.', 'Each meeting takes an evening. Whatever is decided is checked next time. If you are missing, the others decide for you.')}</p>
       ${now}${guard}${due}<div class="deal">${rows}</div>
       ${search ? `<p class="t-2">${tr('Suchauftrag', 'Search order')}: ${posName(search.pos)}, ${search.by === 'coach' ? tr('der Trainer entscheidet', 'the manager decides') : tr('du entscheidest', 'you decide')}. ${tr('Bisher gefunden', 'Found so far')}: ${search.found}</p>` : ''}</section>`;

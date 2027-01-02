@@ -14,6 +14,7 @@ import { clubById, humanClub, migrateCareer, proMap, roundRobin, seasonOver, squ
 import { EXTRA_CLUBS, LEAGUES, maxLevel } from './clubs.js';
 import { leagueTitle, localized } from './verband.js';
 import { ensureContracts } from './contracts.js';
+import { carryDesk } from './desk.js';
 import { isPresident, startedAsPresident } from './personal.js';
 import { homeUnit } from './finances.js';
 import { facilities } from './facilities.js';
@@ -65,7 +66,9 @@ function freshStart(c, old, neu, reason, welcome = null, oldLevel = c.level ?? 1
   const b0 = board(c);
   (c.pastClubs ??= []).push({ id: old.id, name: old.name, short: old.short, from: c.coach?.clubSince ?? 1, to: reason === 'summer' ? c.season - 1 : c.season, history: c.history ?? [], chronicle: c.saga?.chronicle ?? [], reason });
   c.history = [];
+  const { seen } = c.desk ?? {};
   for (const k of CLUB_KEYS) delete c[k];
+  carryDesk(c, seen);
   for (const k of CLUB_FLAGS) delete c.flags?.[k];
   if (c.cpuCoaches) delete c.cpuCoaches[neu.id];
   if (c.coach) {

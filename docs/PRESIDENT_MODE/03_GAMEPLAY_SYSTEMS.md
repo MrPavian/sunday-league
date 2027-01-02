@@ -78,6 +78,8 @@ Der alte Präsident bleibt sichtbar: als Ehrenpräsident, der einmal im Jahr ein
 Oben im Büro ein Block mit höchstens fünf Zeilen: **was drängt, was läuft, was droht, was wirkt noch nach.** Ausarbeitung in
 [08](08_UI_UX_CONCEPT.md).
 
+**Gebaut 2027-01-02, noch aus** (`src/career/situation.js`, Schalter `DESK.situation`). Die drei Unterseiten aus [08](08_UI_UX_CONCEPT.md) fehlen noch.
+
 ## PM-06 Wahl und Amtszeit
 
 **Heute:** Jedes Jahr Zustimmung in Prozent. Bei 20 % heißt es: „Im Amt bleibst du, denn niemand sonst wollte.“
@@ -161,6 +163,8 @@ Einige Anliegen bekommen eine zweite Folge, die erst nach Saisons kommt. Muster 
 | Je Ligastufe mindestens 25 eigene Anliegen | ein Aufstieg bringt neue Themen |
 
 Das ist Textarbeit und kein Programmierproblem. Der Ertrag ist sofort spürbar.
+
+**Gebaut 2027-01-02, noch aus** (Schalter `DESK.fresh`, zwanzig neue Anliegen in `src/career/deskmore.js`). Messung in [09](09_IMPLEMENTATION_ROADMAP.md).
 
 ## PM-11 Erhalt und Sanierung
 

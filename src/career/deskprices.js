@@ -110,6 +110,23 @@ export const PRICES = {
   ausschank: { 10: 2500, 11: 20000, 12: 30000 },
   tvanteil: { 10: 10000, 11: 300000, 12: 1000000 },
   koch: { 10: 4000, 11: 12000, 12: 20000 },
+  // --- Mehr Vorrat für den frischen Schreibtisch (deskmore.js) ---
+  hundewiese: { 1: 120, 5: 250 },
+  // QUELLE: Zaunblende, 2 m hoch, etwa 2 € je Meter (Angebote bei hornbach.de und kaufland.de, Januar 2027); 400 m, in Profiligen höher
+  sichtschutz: { 5: 800, 9: 1500, 10: 4000, 11: 10000 },
+  konzert: { 9: 8000, 10: 50000, 11: 250000, 12: 500000 },
+  konzertKlein: { 9: 4000, 10: 25000, 11: 120000, 12: 250000 },
+  maschinen: { 9: 9000, 10: 35000, 11: 80000 },
+  einlauf: { 6: 60, 9: 300, 10: 1000, 11: 4000, 12: 8000 },
+  zwerge: { 9: 270 },
+  schulung: { 1: 150, 5: 300, 9: 900, 10: 2500 },
+  montag: { 9: 3000, 10: 25000, 11: 150000, 12: 400000 },
+  // HERGELEITET: 4 € je Becher ab der Regionalliga (wie runde), 750 bis 15.000 Becher
+  freibier: { 9: 3000, 10: 10000, 11: 40000, 12: 60000 },
+  // QUELLE: Metallschrank mit vier Abteilen 190–490 € (Angebote bei moebel.de und kaufland.de, Januar 2027); sechs Stück, darüber Spielwert
+  spinde: { 2: 1500, 5: 2500, 9: 6000, 10: 12000, 11: 40000 },
+  // QUELLE: 10.000 Postkarten im Format A6 für 1.704 € (moo.com, Januar 2027)
+  druck: { 9: 1700 },
   // --- Presserunden (data/pressquestions.js) ---
   spendenaufruf: { 1: 120, 5: 400, 8: 900, 10: 6000, 11: 25000, 12: 50000 },
   schelte: { 1: 50, 5: 150, 8: 500, 10: 5000, 11: 12000, 12: 20000 },

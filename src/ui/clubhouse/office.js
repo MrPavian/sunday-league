@@ -51,7 +51,7 @@ export const officeScreens = {
     const why = { fired: tr('entlassen', 'sacked'), quit: tr('hingeworfen', 'quit'), unpaid: tr('nicht bezahlt', 'unpaid'), poached: tr('abgeworben', 'poached'), expired: tr('Vertrag ausgelaufen', 'contract ran out') };
     return `<div class="office ui-stack">
       <p class="lead">${tr(`Du bist Präsident von ${esc(club.name)}. Du entscheidest über Geld, Ausbau, Sponsoren und Saisonziele – der Trainer über Aufstellung und Taktik. Die Spiele schaust du von der Tribüne oder im Liveticker.`, `You are president of ${esc(club.name)}. You decide on money, expansion, sponsors and season targets – the manager decides on line-up and tactics. You watch the games from the stand or on the live ticker.`)}</p>
-      <h4>${tr('Trainer', 'Manager')}</h4>
+      <h4 data-part="coach">${tr('Trainer', 'Manager')}</h4>
       ${coach}${this.coachTalkBlock()}
       <h4>${tr('Saisonziel', 'Season target')}</h4>
       ${goals}
