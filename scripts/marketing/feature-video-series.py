@@ -106,7 +106,7 @@ def render(lang):
    concat=work/"concat.txt"
    concat.write_text("".join(f"file '{p.as_posix()}'\n" for p in parts),encoding="utf-8")
    out=OUT/f"sunday-league-{slug}-{lang}.mp4"
-   run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),"-f","lavfi","-i","anullsrc=channel_layout=stereo:sample_rate=44100","-t","60","-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","medium","-crf","24","-pix_fmt","yuv420p","-r",str(FPS),"-c:a","aac","-b:a","160k","-shortest","-movflags","+faststart",str(out)])
+   run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),"-stream_loop","-1","-i",str(GAME),"-t","60","-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","medium","-crf","24","-pix_fmt","yuv420p","-r",str(FPS),"-c:a","aac","-b:a","160k","-shortest","-movflags","+faststart",str(out)])
    srt=OUT/f"sunday-league-{slug}-{lang}.srt"
    labels=[(0,15,heads[0]+" "+subs[0]),(15,30,heads[1]+" "+subs[1]),(30,45,heads[2]+" "+subs[2]),(45,60,heads[3]+" "+subs[3]) ]
    def ts(n): return f"00:00:{n:02d},000"
