@@ -21,7 +21,7 @@ import { adjustRel } from './sponsors.js';
 import { skipTournament, winterCupDue } from './tournament.js';
 import { travelCost } from './travel.js';
 
-export const CAMPS = { on: false };
+export const CAMPS = { on: true };
 
 // Orte. from/to: Ligastufen. Im Sommer fährt von der 3. Liga bis zur 1. Liga niemand in die Türkei, sondern in die Berge; im Winter ist es
 // umgekehrt (QUELLE: dfb.de und bundesliga.com, 2026). good: wie viel der Schwerpunkt bringt.

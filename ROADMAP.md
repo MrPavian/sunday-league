@@ -1765,12 +1765,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Bekanntheit, Fanartikel und Partner und kostet Kraft und Vorbereitungszeit. Entscheidung für den Präsidenten, der Trainer hat dazu eine Meinung.
     d. **Zuerst recherchieren:** wer wohin fährt, wie lange, was es einbringt und kostet, was Trainer und Spieler davon halten, wie es Vereine der 2. bis 4. Liga machen. Erst danach
        Zahlen, mit Quelle oder als Spielwert gekennzeichnet. Nur erfundene Vereine und Gegner. Mit Schalter, zunächst aus. Die Verteilung der Ergebnisse bleibt, wie sie ist.
-    e. **Gebaut 2027-01-02, ausgeschaltet** (`CAMPS` in `src/career/camps.js`), Recherche, Plan und Messung in `docs/RECHERCHE-LAGER-UND-REISEN.md`:
+    e. ✅ **Gebaut und eingeschaltet 2027-01-02** (Nutzer-OK; `CAMPS` in `src/career/camps.js`), Recherche, Plan und Messung in `docs/RECHERCHE-LAGER-UND-REISEN.md`:
        Abschlussfahrt ab der 3. Liga nur nach einem Aufstieg. Trainingslager im Sommer (Baggersee, Sportschule, Berge) und ab der Kreisliga A in der Winterpause (Belek, statt des
        Hallenturniers) mit Schwerpunkt Kondition, Spielidee oder Zusammenhalt; als Präsident wählt ihn der Trainer. Jedes sportliche Lager bringt
        Ausdauer (lässt von Spieltag zu Spieltag nach), Eingespieltheit und Freundschaften. Werbereise der 1. Liga nach Asien, in die USA oder nach Südafrika,
        sieben oder zwölf Tage, zwei oder vier Spiele in 3D oder im Ticker. Sie steigert die Bekanntheit dort und bringt
-       danach an jedem Spieltag Geld aus Fanartikeln nach Übersee. Offen: Nutzerentscheid zum Einschalten.
+       danach an jedem Spieltag Geld aus Fanartikeln nach Übersee.
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
     **Erledigt 2026-12-28** (Version 174): Ergebnis und Mängelliste in `docs/MASTERTEST-02-ERGEBNIS.md`. Behoben: Spielerwelt erneuert sich,

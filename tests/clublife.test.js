@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CAMPS } from '../src/career/camps.js';
 import { createCareer, finishRound, humanClub } from '../src/career/career.js';
 import { CLUBLIFE_EVENTS, clubLife, clubLifeWeek } from '../src/career/clublife.js';
 import { resolveEvent } from '../src/career/events.js';
@@ -21,6 +22,7 @@ function prepared(seed) {
 describe('club life', () => {
   it('every club-life event resolves with every option and shows its effects', () => {
     for (const [id, def] of Object.entries(CLUBLIFE_EVENTS)) {
+      CAMPS.on = id !== 'trainingslager'; // die alte Frage gibt es nur ohne das neue Trainingslager (camps.js)
       for (let choice = 0; choice < def.options.length; choice++) {
         for (const seed of [1, 2, 3]) {
           const c = prepared(900 + seed * 10 + choice);
@@ -35,6 +37,7 @@ describe('club life', () => {
         }
       }
     }
+    CAMPS.on = true;
   });
 
   it('fee decisions and supporters show up in the weekly accounts', () => {

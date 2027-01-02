@@ -55,7 +55,7 @@ Verletzungen: Spitzenteams mit mehr Trainingseinheiten in der Vorbereitung kamen
 - **Winterpause** (`career.js`): eine eigene Woche ohne Ligaspiel, mit Hallenturnier. Kein Trainingslager.
 - **Testspiele** (`friendlies.js`): bis zu drei vor dem ersten Spieltag, auf dem eigenen Platz.
 
-## 3. Gebaut (Schalter `CAMPS` in `src/career/camps.js`, zunächst aus)
+## 3. Gebaut (Schalter `CAMPS` in `src/career/camps.js`, eingeschaltet nach Nutzer-OK 2027-01-02)
 1. **Abschlussfahrt:** bis zur Regionalliga wie bisher, ab der 3. Liga nur nach einem Aufstieg (`tripOffered` in `trip.js`).
 2. **Trainingslager im Sommer:** eine Karte auf der Startseite vor dem ersten Spieltag, statt der einen Frage von früher.
    Orte nach Liga: Baggersee (bis Verbandsliga), Sportschule (ab Bezirksliga), Berge (ab Oberliga). Belek gibt es im Sommer nicht mehr.
