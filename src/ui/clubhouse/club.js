@@ -7,6 +7,7 @@ import { museum } from '../../career/museum.js';
 import { achievementList } from '../../career/achievements.js';
 import { clubLife, FEE_NAMES, neighborText } from '../../career/clublife.js';
 import { BOOKS, lastYears, thisYear } from '../../career/books.js';
+import { swingText } from '../../career/members.js';
 import { reviewHTML } from '../review.js';
 import { button, esc, okSign, segmented, sign, tabs as uiTabs } from '../ds.js';
 import { teamPhoto } from '../ClubScene.js';
@@ -680,6 +681,7 @@ export const clubScreens = {
     const fee = real(`${euro(MEMBER_FEE + l.fee)} ${tr('pro Spieler und Spieltag', 'per player per matchday')}`, people ? tr(`${people} Mitglieder, ${euro(monthlyFee(c))} im Monat`, `${people} members, ${euro(monthlyFee(c))} a month`) : tr(`${euro(monthlyFee(c))} je Spieler im Monat`, `${euro(monthlyFee(c))} per player a month`));
     return `<div class="facilities clublife"><h4>${tr('Vereinsleben', 'Club life')}</h4><ul class="plain">
       <li><b>${tr('Beitrag', 'Membership fee')}:</b> ${fee} <small>(${FEE_NAMES[l.fee]} · ${tr('beschließt die Jahreshauptversammlung', 'set at the annual general meeting')})</small></li>
+      ${swingText(c) ? `<li><b>${tr('Mitglieder', 'Members')}:</b> ${swingText(c)}</li>` : ''}
       <li><b>${tr('Förderverein', 'Supporters\' club')}:</b> ${l.supporters} ${plural(l.supporters, 'Mitglied', 'Mitglieder', 'member', 'members')} <small>(${euro(l.supporters)}${tr('/Woche', '/week')})</small></li>
       <li><b>${tr('Kassenwart', 'Treasurer')}:</b> ${t}</li>
       <li><b>${tr('Nachbarschaft', 'Neighbourhood')}:</b> ${neighborText(l.neighbors)}</li>
