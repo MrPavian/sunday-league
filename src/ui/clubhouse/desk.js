@@ -10,6 +10,7 @@ import { standing, standingOn, standingWord, TRAITS } from '../../career/standin
 import { canPlan, forecast, LEVELS, POTS, potsOf, setPot, weekCost } from '../../career/clubbudget.js';
 import { answerCoach, canTalk, coachTalk, contractEnd, demand, talkCoach, TOPICS, topicsFor } from '../../career/coachtalk.js';
 import { again, DESK, desk, deskOn, eveningsLeft, openItems, openTales, optionsOf, settle } from '../../career/desk.js';
+import { openChains } from '../../career/due.js';
 import { AREAS, MATTERS } from '../../career/deskmatters.js';
 import { expertFor, restOf } from '../../career/experts.js';
 import { FEE_NAMES, feeDelta } from '../../career/clublife.js';
@@ -171,16 +172,17 @@ export const deskScreens = {
       const expert = it.choice === null ? expertFor(c, m.area) : null;
       const lend = expert && !restOf(c, expert) && (this.lend === i || !left); // das Beraterteam übernimmt
       const body = it.choice === null
-        ? `${expert ? this.expertRow(expert, it, i, lend, left) : ''}<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, [[o.cost && `${tr('kostet', 'costs')} ${euro(o.cost)}`, o.lasts && tr(`Ruhe für ${o.lasts} ${o.lasts === 1 ? 'Saison' : 'Saisons'}`, `settled for ${o.lasts} ${o.lasts === 1 ? 'season' : 'seasons'}`), it.past?.[1] === o.i && tr('wie beim letzten Mal', 'same as last time')].filter(Boolean).join(' · '), this.adviceText(it, o.i), this.voiceText(it, o.i)].filter(Boolean).join('<br>'), lend ? 'deskLend' : 'deskPick', `${i}:${o.i}`, { off: o.off || (!left && !lend) })).join('')}</div>${this.friendButton(it, i)}`
+        ? `${expert ? this.expertRow(expert, it, i, lend, left) : ''}<div class="asks">${optionsOf(c, it).map((o) => choice(o.label, [[o.cost && `${tr('kostet', 'costs')} ${euro(o.cost)}`, o.lasts && tr(`Ruhe für ${o.lasts} ${o.lasts === 1 ? 'Saison' : 'Saisons'}`, `settled for ${o.lasts} ${o.lasts === 1 ? 'season' : 'seasons'}`), it.past?.[1] === o.i && !it.past[3] && tr('wie beim letzten Mal', 'same as last time')].filter(Boolean).join(' · '), this.adviceText(it, o.i), this.voiceText(it, o.i)].filter(Boolean).join('<br>'), lend ? 'deskLend' : 'deskPick', `${i}:${o.i}`, { off: o.off || (!left && !lend) })).join('')}</div>${this.friendButton(it, i)}`
         : `<p class="reply ok">${sign('arrow', '➜')} ${it.by ? `${esc(it.by)}: ` : ''}${m.options[it.choice].label}: ${esc(it.text)}</p>${effectChips(it.effects)}`;
       return `<article class="matter" style="--c:${AREA_COLOR[m.area]}" data-testid="matter"><header>${chip(AREAS[m.area], { color: AREA_COLOR[m.area] })}${m.step ? chip(tr('Fortsetzung', 'Continued')) : ''}<h5>${m.title}</h5></header>${it.past ? `<p class="t-2" data-testid="again">${esc(again(c, it))}</p>` : ''}<p>${esc(m.text(c, it.ctx))}</p>${body}</article>`;
     }).join('');
     const tales = openTales(c);
+    const years = openChains(c);
     const open = openItems(c).length;
     const hint = !open ? tr('Für diese Woche ist alles erledigt.', 'Everything is done for this week.')
       : !left ? tr('Diese Woche hast du keinen Abend mehr frei. Was liegen bleibt, hat Folgen.', 'You have no free evening left this week. Whatever is left undone has consequences.')
         : tr('Jedes Anliegen kostet einen Abend, ein Gespräch mit dem Trainer auch. Was liegen bleibt, hat Folgen.', 'Each matter takes an evening, and so does a talk with the manager. Whatever is left undone has consequences.');
-    return `<section class="hire desk" data-testid="desk" data-part="desk"><h4>${tr('Dein Schreibtisch', 'Your desk')} <span class="desk-time">${tr('Abende', 'Evenings')} ${pips(left, Math.max(left + d.spent, 1))}</span></h4><p class="t-2">${hint}</p>${tales.length ? `<p class="t-2" data-testid="tales">${tr('Läuft noch', 'Still going on')}: ${tales.join(', ')}</p>` : ''}
+    return `<section class="hire desk" data-testid="desk" data-part="desk"><h4>${tr('Dein Schreibtisch', 'Your desk')} <span class="desk-time">${tr('Abende', 'Evenings')} ${pips(left, Math.max(left + d.spent, 1))}</span></h4><p class="t-2">${hint}</p>${tales.length ? `<p class="t-2" data-testid="tales">${tr('Läuft noch', 'Still going on')}: ${tales.join(', ')}</p>` : ''}${years.length ? `<p class="t-2" data-testid="chains">${tr('Darauf kommt noch jemand zurück', 'Someone will come back to this')}: ${years.join(', ')}</p>` : ''}
       ${d.last.map((t) => `<p class="warn">${esc(t)}</p>`).join('')}${items || `<p class="empty">${tr('Der Schreibtisch ist leer. Genieß es.', 'The desk is empty. Enjoy it.')}</p>`}</section>`;
   },
 
@@ -247,7 +249,7 @@ export const deskScreens = {
       const o = OFFICES[id];
       const who = officeOf(c, id);
       if (who) return `<p class="t-2">${o.name}: ${esc(who.name)} ${tr('bleibt noch im Amt.', 'stays in office.')}</p>`;
-      return `<div class="deal-row wide"><span>${tr('Amt', 'Office')}: ${o.name}</span><div class="asks">${candidates(c, id).map((k) => choice(`${esc(k.name)}, ${o.kinds[k.kind].name}`, [o.kinds[k.kind].note, k.wants && `${tr('will', 'wants')} ${WANTS[k.wants].name}, ${MANNERS[k.manner].name}`, k.again && `${tr('tritt wieder an, Draht zu dir', 'stands again, relationship')}: ${loyalWord(k.loyal)}`, k.ran && tr('wollte dein Amt, hilft jetzt mit', 'wanted your job, now lends a hand')].filter(Boolean).join('<br>'), 'deskAgenda', `${id}:${k.kind}`, { pressed: d[id] === k.kind })).join('')}</div></div>`;
+      return `<div class="deal-row wide"><span>${tr('Amt', 'Office')}: ${o.name}</span><div class="asks">${candidates(c, id).map((k) => choice(`${esc(k.name)}, ${o.kinds[k.kind].name}`, [o.kinds[k.kind].note, k.wants && `${tr('will', 'wants')} ${WANTS[k.wants].name}, ${MANNERS[k.manner].name}`, k.again && `${tr('tritt wieder an, Draht zu dir', 'stands again, relationship')}: ${loyalWord(k.loyal)}`, k.ran && (k.asked ? tr('hast du selbst gefragt', 'you asked them yourself') : tr('wollte dein Amt, hilft jetzt mit', 'wanted your job, now lends a hand'))].filter(Boolean).join('<br>'), 'deskAgenda', `${id}:${k.kind}`, { pressed: d[id] === k.kind })).join('')}</div></div>`;
     }).join('');
     const rival = rivalOf(c);
     const first = !electionDue(c) ? '' : `<p>${rival ? tr(`Zuerst wird gewählt: du oder ${esc(rival.name)}. Wer verliert, geht.`, `First comes the election: you or ${esc(rival.name)}. The loser leaves.`) : tr('Zuerst steht deine Wiederwahl an. Niemand tritt gegen dich an.', 'First comes your re-election. Nobody is running against you.')}</p>`;

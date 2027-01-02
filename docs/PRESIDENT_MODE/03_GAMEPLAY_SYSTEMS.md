@@ -156,6 +156,12 @@ Einige Anliegen bekommen eine zweite Folge, die erst nach Saisons kommt. Muster 
 
 **Regel:** Jede späte Folge nennt ihre Ursache beim Namen. „Weißt du noch, Saison 3? Der Spielplatz.“
 
+**Gebaut 2027-01-02, ausgeschaltet** (`DESK.chains`, braucht das Vereinsgedächtnis): zehn Ketten mit 59 Stationen in `deskchains.js`, Mechanik in `due.js`. Abweichungen vom Entwurf:
+
+- Die zwei bestehenden Listen für spätere Folgen bleiben, wie sie sind. Nur die langen Ketten bekommen eine neue (`c.due`). So geht in alten Ständen nichts verloren, und ausgeschaltet ändert sich nichts.
+- Der gekündigte Sponsor ist keine eigene Kette: Er tritt schon bei den Wahlen an (PM-06).
+- Die Unterschriftenliste und der zu früh Entlassene beginnen nur mit Ursache (Beitrag, Eintrittspreise oder Entlassung), die übrigen acht von selbst.
+
 ## PM-10 Frischer Schreibtisch
 
 **Gemessen:** In sieben Karrieren kamen 1.053 bis 1.742 Anliegen, davon nur 51 bis 75 **verschiedene**. Das häufigste kam in einer Amtszeit

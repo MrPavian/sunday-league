@@ -61,7 +61,7 @@ export function measure() {
   const add = (id, base, ctx) => { const v = probe(id, base, ctx); if (v.every(Boolean)) (rows[id] ??= []).push(v); };
   const fits = (m, level) => level >= (m.from ?? 1) && level <= (m.to ?? 12);
   for (const [id, m] of Object.entries(MATTERS)) {
-    if (m.step) continue;
+    if (m.step || m.part === 'chains') continue;
     for (const base of bases) {
       if (!fits(m, base.level) || rows[id]?.length >= 4) continue;
       const c = JSON.parse(base.json);
@@ -74,6 +74,15 @@ export function measure() {
   for (let again = true; again; ) {
     again = false;
     for (const [id, m] of Object.entries(MATTERS)) if (m.step && !rows[id] && follow[id]) { for (const [base, ctx] of follow[id].slice(0, 3)) add(id, base, ctx); again = !!rows[id] || again; }
+  }
+  // Die Ketten über Jahre (deskchains.js): jede Station für sich, ab der Bezirksliga, weil darunter der Rückhalt noch nicht zählt
+  for (const [id, m] of Object.entries(MATTERS)) {
+    if (m.part !== 'chains') continue;
+    for (const base of bases.filter((b) => b.level >= 5 && fits(m, b.level)).slice(0, 2)) {
+      const c = JSON.parse(base.json);
+      registerCustomPlayers(c);
+      add(id, base, { ...m.needs(c, deskRng(c, 5)), who: 'o1' });
+    }
   }
   return Object.fromEntries(Object.entries(rows).map(([id, list]) => [id, list[0].map((_, k) => [0, 1, 2, 3, 4].map((i) => list.reduce((s, v) => s + v[k][i], 0) / list.length))]));
 }

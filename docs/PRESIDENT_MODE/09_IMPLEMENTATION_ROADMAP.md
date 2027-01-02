@@ -167,6 +167,23 @@ PM-06 erledigt **ROADMAP 89 c** (Rivale im eigenen Verein).
 - Zwei Abende Wahlkampf bringen 3 bis 14 Prozentpunkte.
 - Ausgeschaltet ist jeder Spielstand bitgleich (drei Karrieren über 30 Saisons). Alle Zahlen sind Spielwerte; es sind drei Karrieren, keine Statistik.
 
+**Stand 2027-01-02, Schritt 6:** PM-09 ist gebaut und **ausgeschaltet** (`src/career/due.js` und `src/career/deskchains.js`, Schalter `DESK.chains`, braucht das Vereinsgedächtnis `ANNALS.on`).
+
+- **Umfang:** zehn Ketten mit 59 Stationen, Deutsch und Englisch. Jede Liga hat mindestens fünf davon, jede Kette endet auf jedem Weg in höchstens fünfzehn Saisons und hinterlässt eine Zeile in der Chronik.
+- **Ursache sichtbar:** Jede Station sagt, woher sie kommt („Weißt du noch? … Vor zwei Saisons hast du dich dafür entschieden: …“). Nach einer Übergabe im Präsidium steht dort der Name von damals. Der Schreibtisch nennt, worauf noch jemand zurückkommt.
+- **Mit echten Folgen:** Der zu früh Entlassene trainiert wirklich einen Ligarivalen, steht am Spieltag drüben und bewirbt sich Jahre später wieder. Das Versprechen an die Eltern misst sich am gebauten Platz. Ein gebrochenes Wort und eine kalt abgewiesene Unterschriftenliste sind Anlässe bei der nächsten Wahl (damit acht statt sieben Anlässe).
+- **Abstände:** höchstens eine Station oder Geschichte je Woche, höchstens fünf Ketten zugleich, danach sechs Saisons Ruhe. Ein Vereinswechsel beendet die Ketten des Vereins; nur der entlassene Trainer bleibt dir.
+
+| 30 Saisons, Testspieler | Stationen | Ketten begonnen | verschiedene | Abstand zwischen zwei Stationen | Wahlen verloren |
+|---|---:|---:|---:|---|---:|
+| „klug“, Start in Liga 6 | 56 | 15 | 8 | im Schnitt 1,7, höchstens 3 Saisons | 1 von 9 |
+| „klug“, Start in Liga 11 | 55 | 19 | 7 | im Schnitt 1,7, höchstens 3 Saisons | 0 von 8 |
+| „mittel“, Start in Liga 6 | 62 | 22 | 8 | im Schnitt 1,8, höchstens 3 Saisons | 1 von 7 |
+
+- In der Messung gefunden und behoben: Nach einem Vereinswechsel konnte dieselbe Kette schon im nächsten Jahr mit demselben Text beginnen. Die Ruhezeit zählt jetzt ab dem ersten Tag.
+- **Nicht gemessen:** Der zu früh Entlassene und die Unterschriftenliste kamen in den Läufen nicht vor, weil die Testspieler niemanden entlassen und keinen Preis erhöhen. Beide Ketten sind über Tests abgedeckt.
+- Ausgeschaltet ist jeder Spielstand bitgleich (drei Karrieren über 30 Saisons). Alle Zahlen sind Spielwerte; es sind drei Karrieren, keine Statistik.
+
 ## P2 – Tiefe
 
 | Paket | Ausgangslage | Ziel | Braucht | Aufwand | Risiko | Fertig, wenn |

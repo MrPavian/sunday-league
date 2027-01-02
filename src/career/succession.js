@@ -7,6 +7,7 @@ import { playerOf } from './career.js';
 import { clubLife } from './clublife.js';
 import { OATHS } from './assembly.js';
 import { openTales } from './desk.js';
+import { openChains } from './due.js';
 import { adjustMood } from './events.js';
 import { FACILITIES, facilities } from './facilities.js';
 import { planOf, planYear, VISIONS } from './futureplan.js';
@@ -64,7 +65,7 @@ export function inheritance(c) {
   const o = c.assembly?.oath;
   if (o?.season === c.season && OATHS[o.id]) out.push(tr(`Versprechen an die Mitglieder „${OATHS[o.id].label(c)}“`, `promise to the members "${OATHS[o.id].label(c)}"`));
   if (c.hired?.wish) out.push(tr(`eine Zusage an ${c.hired.name}`, `a promise to ${c.hired.name}`));
-  for (const t of openTales(c)) out.push(tr(`die Sache „${t}“`, `the matter "${t}"`));
+  for (const t of [...openTales(c), ...openChains(c)]) out.push(tr(`die Sache „${t}“`, `the matter "${t}"`));
   return out;
 }
 

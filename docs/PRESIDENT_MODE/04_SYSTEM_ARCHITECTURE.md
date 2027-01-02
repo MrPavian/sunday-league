@@ -105,10 +105,13 @@ c.standing = { v: 50, traits: ['haelt_wort'], kept: 6, broken: 1, sacked: [3, 4]
 ### Vormerkungen (PM-09)
 
 ```js
-// eine Liste für alles: heute c.later (afterwards.js) und c.desk.due (deskstories.js)
-c.due = [{ id: 'talent_gegner', s: 9, r: 4, ctx: { who: 'p1204' }, from: 412, till: 14 }]
-// s, r = frühestens · till = verfällt nach dieser Saison · from = Eintrag im Gedächtnis, der die Ursache war
+// gebaut 2027-01-02 (due.js); c.later (afterwards.js) und c.desk.due (deskstories.js) bleiben daneben bestehen
+c.due = [{ id: 'kind_trainer', s: 9, r: 4, ctx: { idx: 1204, name: '…', who: 'o7', warm: true, s0: 1 }, from: [6, 0, 1, 'kind_lockruf'] }]
+// s, r = frühestens · ctx = wer vorkommt und was sich die Kette merkt · from = Entscheidung davor: Saison, Antwort (-1 liegen geblieben), gut?, Station
 ```
+
+Der Entwurf wollte beide alten Listen in einer neuen zusammenlegen. Das brächte nur Umzugsrisiko und keinen Gewinn, denn Geschichten zählen in Wochen und Lebenswege
+in Ereignissen. `turn` ersetzt `till`: Eine Station, die auf ihren Anlass wartet (das Spiel gegen den alten Trainer), nimmt nach zwei Saisons einen anderen Weg.
 
 ### Jahresrechnung (PM-12)
 
@@ -149,7 +152,7 @@ dieselben Trainer wie vorher, und die heutige Doppelung (01, „Zwei Wege für d
 | PM-06 | `assembly.js`, `pressure.js` | `election.js`: Anlass, Gegner, Lager, Ergebnis; `holdAssembly` ruft es jedes dritte Jahr | doppelte Abwahl durch Wahl und Misstrauensantrag: von der Ansage im Winter bis zur Wahl kein Antrag. **Gebaut 2027-01-02** |
 | PM-07 | `OFFICES` in `assembly.js` | drittes Amt, drei Felder, Meinung je Anliegen über `area` | 95 Anliegen brauchen eine Haltung: über `area` ableiten, nur Ausnahmen von Hand |
 | PM-08 | `pressure.js` `makeOffers`, `lowerOffers` | Anzahl und Liga nach `c.standing` | zu harte Strafe: Untergrenze ein Angebot |
-| PM-09 | `later`, `laterWeek`, `nextTale` | `due.js`, beide Wege lesen daraus; `migrate` überführt alte Listen | doppelte oder verlorene Fortsetzung beim Umstieg: Test mit altem Stand |
+| PM-09 | `roll`, `settle`, `again`, `carryDesk` (`desk.js`), `releaseHired` | `due.js` und `deskchains.js`; alte Listen bleiben (Abweichung, siehe oben) | doppelte oder verlorene Fortsetzung beim Umstieg: Test mit altem Stand |
 | PM-10 | `DESK.pause`, `rest` | Ruhe in Saisons statt fünf Wochen, zweite Textfassung `again` | Vorrat reicht in kurzen Ligen nicht: leere Wochen zulassen |
 | PM-11 | `facilities.js`, `payUpkeep`, `hasFacility` | Zustand sinkt je Saison, `strength(c, id)` statt ja/nein nur an Stellen mit Zahlenwirkung | Lizenz darf nicht plötzlich verloren gehen: marode zählt dort weiter als vorhanden, mit Auflage |
 | PM-12 | `finances.js` `book`, `etat.js` `members`, `debt.js` | Zähler je Saison; `members(c)` mal Faktor 0,7 bis 1,3 | Startphase darf nicht ärmer werden: Faktor startet bei 1,0 |
@@ -236,7 +239,7 @@ Unterm Strich wird ein alter Spielstand also **kleiner**, obwohl mehr gemerkt wi
 ## Versionen und alte Spielstände
 
 - `SAVE_VERSION` bleibt 1. Neue Felder kommen mit `??=` dazu, wie bisher. Das hat sich über 175 Versionen bewährt.
-- Bei PM-02 und PM-09 werden alte Listen **überführt, nicht gelöscht**: erst nach dem ersten erfolgreichen Speichern entfällt die alte Form.
+- Bei PM-02 werden alte Listen **überführt, nicht gelöscht**: erst nach dem ersten erfolgreichen Speichern entfällt die alte Form. Bei PM-09 bleiben sie ganz bestehen.
 - Vor PM-02 sollte SAV-03 aus dem [Code-Audit](../audits/SUNDAY_LEAGUE_TECHNICAL_AUDIT.md) erledigt sein (Prüfung beim Laden und Importieren).
 - Jeder Schritt bekommt einen Test mit einem echten alten Spielstand je Startart.
 

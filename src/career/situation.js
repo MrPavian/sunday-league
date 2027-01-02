@@ -138,7 +138,7 @@ function echoes(c) {
   }
   for (const [id, week] of Object.entries(d.seen)) {
     const until = Math.floor(week / 100);
-    if (until <= c.season || !MATTERS[id] || MATTERS[id].part === 'stories') continue; // Geschichten ruhen nur, da wirkt nichts nach
+    if (until <= c.season || !MATTERS[id] || MATTERS[id].tale) continue; // Geschichten ruhen nur, da wirkt nichts nach
     out.push({ text: tr(`„${MATTERS[id].title}“ hast du bis Saison ${until} geregelt.`, `"${MATTERS[id].title}" is settled until season ${until}.`), tab: 'me', part: 'desk' });
   }
   return first.length ? first : out;

@@ -115,6 +115,8 @@ export function grievances(c) {
       says: tr(`„${broken.text}“, hieß es. Ich habe mitgeschrieben.`, `"${broken.text}", we were told. I took notes.`), text: tr(`das gebrochene Versprechen „${broken.text}“`, `the broken promise "${broken.text}"`),
     });
   }
+  const p = e.petition; // die Unterschriftenliste (deskchains.js)
+  if (p?.season >= first) out.push({ why: 'liste', camp: p.camp, who: () => ({ name: p.name, age: p.age + c.season - p.season, origin: p.origin, role: tr('sammelt Unterschriften', 'collects signatures') }), says: tr('„Zweihundert Namen. Ich lese sie gern vor.“', '"Two hundred names. I am happy to read them out."'), text: tr(`die Unterschriftenliste von ${p.name}`, `${p.name}'s petition`) });
   const lost = (e.lost ?? []).filter((x) => x.season >= first).at(-1);
   if (lost) out.push({ why: 'liebling', camp: 'fans', who: () => ({ ...person(c, 13), role: tr('spricht für den Fanclub', 'speaks for the fan club') }), says: tr(`„${lost.name} hat hier ${lost.apps} Spiele gemacht. Der Abschied war ein Aushang.“`, `"${lost.name} played ${lost.apps} games here. The farewell was a note on the board."`), text: tr(`der Abgang von ${lost.name}`, `the departure of ${lost.name}`) });
   const ban = (c.sponsorBans ?? []).filter((b) => b.until - BAN_SEASONS >= first && sponsorDef(b.id)).at(-1);
@@ -258,6 +260,11 @@ export const newcomer = (c, office) => {
   const f = electionOn(c) ? election(c).friend : null;
   return f && ({ geld: 'kasse', jugend: 'jugend' }[f.wants] ?? 'vize') === office ? f : null;
 };
+
+// Aus den Ketten über Jahre (deskchains.js): ein gebrochenes Wort, eine Unterschriftenliste, jemand für das nächste freie Amt.
+export const breakWord = (c, camp, text) => electionOn(c) && (election(c).broken ??= []).push({ season: c.season, camp, text });
+export const petition = (c, { name, age, origin, camp }) => electionOn(c) && (election(c).petition = { name, age, origin, camp, season: c.season });
+export const standFor = (c, { name, age, origin }, wants) => electionOn(c) && (election(c).friend = { ...nature(c, name), name, age, origin, wants, season: c.season });
 
 // Ein Publikumsliebling geht (career.js releasePlayer, vor dem Austragen).
 export function departed(c, idx) {

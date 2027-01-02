@@ -124,7 +124,7 @@ export function react(c, it, except = null) {
 }
 // Wer dir vertraut und zu diesem Anliegen eine Meinung hat, würde es dir abnehmen. Geschichten bleiben bei dir.
 export function friendFor(c, it) {
-  if (!cabinetOn(c) || it.choice !== null || MATTERS[it.id].part === 'stories') return null;
+  if (!cabinetOn(c) || it.choice !== null || MATTERS[it.id].tale) return null;
   return voices(c, it).filter((m) => m.o.loyal >= CABINET.friend && nowOf(c) - (m.o.helped ?? -999) >= CABINET.rest).sort((a, b) => b.o.loyal - a.o.loyal)[0] ?? null;
 }
 // Er erledigt es, ohne Abend und nach eigenem Kopf. Liefert den Text oder null.

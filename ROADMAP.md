@@ -1736,6 +1736,9 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        und PM-08 Ruf des Präsidenten (`DESK.standing`: geht beim Vereinswechsel mit, fünf Beinamen, bestimmt die Angebote nach einer Abwahl).
        Gebaut 2027-01-02, **ausgeschaltet**: PM-06 echte Wahlen (`DESK.election`: alle drei Saisons, Gegner nur mit Anlass, zwei Abende Wahlkampf, fünf Lager, Versprechen
        werden nachgeprüft).
+       Gebaut 2027-01-02, **ausgeschaltet**: PM-09 Folgen über Jahre (`DESK.chains`, braucht `ANNALS.on`: zehn Ketten mit 59 Stationen, jede sagt, welche Entscheidung sie
+       ausgelöst hat; der entlassene Trainer steht später beim Rivalen an der Linie, das Versprechen an die Eltern misst sich am gebauten Platz). Damit sind die Schritte 4 bis 6
+       gebaut; vor Version 176 entscheidet der Nutzer, was eingeschaltet wird.
     c. **Anders zu lesen als im Auftrag:** JavaScript statt TypeScript. Keine Spielersteuerung. Nur erfundene Vereine, Orte, Medien und Personen. Für private Probleme, Krankheit
        und Tod gelten die Grenzen aus Punkt 79. Langzeitläufe über 5, 10, 20 und 30 Saisons lassen sich hier wirklich rechnen und müssen nicht nur gedacht werden.
     d. **Verhältnis zu 89:** Die Gruppen A, K und L überschneiden sich mit 89 c (Gegenspieler). Vorschlag: 89 a und b fertig machen, dann diese Prüfung, und 89 c aus ihrem
@@ -1752,6 +1755,14 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        Ob Taktik, Anweisungen und Vorbereitung wirken, lässt sich hier wirklich messen; vieles davon steht schon in `docs/TAKTIK-KERN-*.md` und `docs/FIS-2.0-*.md`.
     d. **Verhältnis zu 90:** gemeinsame Grundlage sind Personen, Vereine, Verlauf und Ereignisse. Vorschlag: 90 zuerst, den gemeinsamen Teil (Vermächtnis, lebendige Fußballwelt,
        Ereignisketten, Spielstände) dort einmal prüfen und hier nur darauf verweisen.
+92. **Abschlussfahrten nur noch unten, Trainingslager und Werbereisen oben** (M, Nutzerwunsch 2027-01-02). Heute fährt jede Mannschaft bis zur 1. Liga auf Kegeltour,
+    in den Harz oder nach Mallorca (`trip.js`), das Trainingslager ist eine einzige Frage vor dem ersten Spieltag (`clublife.js`), und im Winter gibt es keines.
+    a. **Abschlussfahrt:** ab höheren Ligen nicht mehr. Ab welcher Liga, klärt die Recherche.
+    b. **Trainingslager:** im Sommer ausbauen (Ort, Dauer, Schwerpunkt, Testspiele; Anschluss an die Testspiele aus Punkt 67), eventuell ein zweites im Winter.
+    c. **Werbereisen in der 1. Liga:** im Sommer eine Reise etwa nach Asien, in die USA oder nach Afrika mit Testspielen und Terminen für Sponsoren. Sie bringt Antrittsgeld,
+       Bekanntheit, Fanartikel und Partner und kostet Kraft und Vorbereitungszeit. Entscheidung für den Präsidenten, der Trainer hat dazu eine Meinung.
+    d. **Zuerst recherchieren:** wer wohin fährt, wie lange, was es einbringt und kostet, was Trainer und Spieler davon halten, wie es Vereine der 2. bis 4. Liga machen. Erst danach
+       Zahlen, mit Quelle oder als Spielwert gekennzeichnet. Nur erfundene Vereine und Gegner. Mit Schalter, zunächst aus. Die Verteilung der Ergebnisse bleibt, wie sie ist.
 71. **Master-Test am Ende des Audits** (L, Nutzerwunsch 2026-12-23): Betatest aller Funktionen, alles kreuz und quer, so genau und
     differenziert wie möglich; Umfang in `docs/AUDIT-REALISM-2.0.md` Punkt 15. Vor Punkt 69.
     **Erledigt 2026-12-28** (Version 174): Ergebnis und Mängelliste in `docs/MASTERTEST-02-ERGEBNIS.md`. Behoben: Spielerwelt erneuert sich,

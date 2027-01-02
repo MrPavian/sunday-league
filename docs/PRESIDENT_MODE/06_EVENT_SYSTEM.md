@@ -48,6 +48,20 @@ Ein Umbau aller 242 Wochenereignisse lohnt sich **nicht**. Sie sind Alltag und d
 })
 ```
 
+**So gebaut** (2027-01-02, `src/career/due.js`): `chain(name, { cause, cast, over, mine }, { station: { title, text, turn, options, ignore } })`.
+
+| Baustein | Was er tut |
+|---|---|
+| `cause` | darf die Kette gerade beginnen? Ursache vor Würfel |
+| `cast` | wer vorkommt: Nachwuchs, Spieler, Wirt oder entlassener Trainer, sonst jemand Erfundenes; gilt bis zum Ende |
+| `after(c, id, Saisons, x)` | nächste Station, auch nach halben Saisons; die erste Woche und die letzten drei bleiben frei |
+| `turn` | passt die Station noch? Sonst eine andere, oder warten (höchstens zwei Saisons), etwa auf das Spiel gegen den alten Trainer |
+| `over` | Schlusssatz, wenn sich die Sache von selbst erledigt (Beitrag wieder gesenkt, Spieler gegangen). Stirbt jemand, endet jede Kette mit einem Satz |
+| `mine` | geht beim Vereinswechsel mit (nur der entlassene Trainer) |
+| `from` | woher die Station kommt: „Weißt du noch? … Vor zwei Saisons hast du dich dafür entschieden: …“ |
+
+Der Entwurf zum Vergleich:
+
 | Baustein | Regel |
 |---|---|
 | `after(c, id, { weeks \| seasons }, x)` | ersetzt beide heutigen Wege, schreibt in `c.due` |

@@ -20,6 +20,7 @@ import { STYLE_IDS, STYLES, systemsFor } from '../sim/tactics.js';
 import { goalName, GOALS, targetPos } from './board.js';
 import { humanClub, maxSquad, nudge, playerOf, recruit, seasonOver } from './career.js';
 import { growthOf } from './desk.js'; // Haushalt und Schreibtisch
+import { chainsOn } from './due.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
 import { coachPlaying, hangUpBoots, legacy } from './legacy.js';
@@ -95,7 +96,7 @@ const STYLE_ANSWER = {
 // bis zu der der Lohn mitwächst; 12 = ganze Liste (Nutzer-OK 2027-01-02), 8 = wie früher. Verteuert nur neue Verträge.
 export const COACH_WAGE = { top: 12 };
 
-// Deterministisch aus Seed, Saison und Zahl der bisherigen Einstellungen: dieselben drei Bewerber beim Neuladen.
+// Deterministisch aus Seed, Saison und Zahl der bisherigen Einstellungen: dieselben Bewerber beim Neuladen, drei und manchmal ein Rückkehrer.
 export function coachApplicants(c) {
   const rng = createRng(hash(c.seed ?? 0, c.season ?? 1, c.hiredCount ?? 0, c.round ?? 0, 977));
   const level = clamp(c.level ?? 1, 1, COACH_WAGE.top);
@@ -126,7 +127,21 @@ export function coachApplicants(c) {
     return { id: `${arch}-${i}`, arch, first, last: rest.join(' '), name, age, look, style, persona, quality, reputation, salary, promise, pitch, wish: WISH[arch], haggled: false, irritated: false };
   });
   // Trainerfresser (standing.js): Der Beste sagt ab.
-  return named(c, 'trainerfresser') ? list.filter((x) => x !== [...list].sort((a, b) => b.quality - a.quality)[0]) : list;
+  const open = named(c, 'trainerfresser') ? list.filter((x) => x !== [...list].sort((a, b) => b.quality - a.quality)[0]) : list;
+  return c.legacy?.back ? [returning(c, level), ...open] : open;
+}
+
+// Der zu früh Entlassene (deskchains.js): Er hat dazugelernt und sitzt mit im Flur, bis ihr wieder einen Trainer einstellt.
+export const comeback = (c, coach) => coach && (legacy(c).back = coach);
+function returning(c, level) {
+  const { since, to, weeks, ...h } = c.legacy.back;
+  const quality = Math.min(0.9, Math.round((h.quality + 0.06) * 100) / 100); // Spielwert
+  return {
+    ...h, id: 'back', age: h.age + c.season - since, quality, promise: quality >= 0.7 ? 'aufstieg' : quality >= 0.52 ? 'obere' : 'erhalt',
+    salary: Math.max(6, Math.round(SALARY_BASE[level] * (0.55 + (h.reputation / 100) * 0.95) * (named(c, 'haelt_wort') ? 0.9 : 1))),
+    pitch: tr('Ich weiß noch, wo der Lichtschalter ist. Diesmal möchte ich ihn auch selbst ausmachen.', 'I still know where the light switch is. This time I would like to be the one who turns it off.'),
+    wish: tr('Etwas länger als beim letzten Mal.', 'A little longer than last time.'), haggled: false, irritated: false,
+  };
 }
 
 // --- Gespräch ------------------------------------------------------------------
@@ -245,6 +260,7 @@ export function appointCoach(c, cand) {
   };
   L.choosing = false;
   L.decided = c.season;
+  if (cand.id === 'back') delete L.back;
   applyCoachTactic(c);
   adjustMood(c, first ? 0.02 : 0.01);
   const text = first
@@ -265,6 +281,10 @@ export function releaseHired(c, why) {
   if (!h) return null;
   const L = legacy(c);
   (L.hiredLog ??= []).push({ name: h.name, from: h.since, to: c.season, why });
+  if (why === 'fired' && chainsOn(c)) { // für „Der zu früh Entlassene“ (deskchains.js)
+    const { id, first, last, name, age, look, style, persona, arch, quality, reputation, since } = h;
+    L.sacked = { id, first, last, name, age, look, style, persona, arch, quality, reputation, since, to: c.season, weeks: (c.season - since) * (c.fixtures?.length ?? 10) + c.round - (h.sinceRound ?? 0) };
+  }
   c.hired = null;
   return h;
 }

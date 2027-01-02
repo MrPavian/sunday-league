@@ -10,6 +10,7 @@ import { desk, deskOn, deskRng, effects, marks, optionsOf, settle } from './desk
 import { balanceTill } from './debt.js';
 import { MATTERS, price } from './deskmatters.js';
 import { book } from './finances.js';
+import { weightOf } from './outcomes.js';
 
 export const EXPERT = {
   seats: (level) => (level >= 9 ? 4 : level >= 5 ? 3 : 2),
@@ -62,9 +63,12 @@ export function advise(c, i) {
   };
   const costs = optionsOf(c, it).map((o) => o.cost);
   it.advice = MATTERS[it.id].options.map((o, k) => {
-    const list = o.run.odds ?? [{ w: 1, run: o.run }];
-    const sum = list.reduce((s, x) => s + x.w, 0);
-    return list.map((x) => ({ p: Math.round((x.w / sum) * 10), chips: probe(costs[k], x.run) }));
+    const list = (o.run.odds ?? [{ w: 1, run: o.run }]).filter((x) => weightOf(x, c, it.ctx));
+    const w = list.map((x) => weightOf(x, c, it.ctx));
+    const sum = w.reduce((s, x) => s + x, 0);
+    const p = w.map((x) => Math.round((x / sum) * 10));
+    p[p.length - 1] = 10 - p.slice(0, -1).reduce((s, x) => s + x, 0); // zusammen immer zehn
+    return list.map((x, n) => ({ p: p[n], chips: probe(costs[k], x.run) }));
   });
   return it.advice;
 }
