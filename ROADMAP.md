@@ -1727,8 +1727,12 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        und PM-10 frischer Schreibtisch (`DESK.fresh`: ein Anliegen ruht eine ganze Saison, zwanzig neue Anliegen, Erinnerung an das letzte Mal).
        Gebaut 2027-01-02 (Nutzer-OK „Ja“), **ausgeschaltet**: PM-03 schlanke Spielstände (`SLIM.on` in `src/career/slim.js`: 347 bis 557 KB werden 287 bis 486 KB, gleiche
        Karrieren nach 30 Saisons) und PM-02 Vereinsgedächtnis (`ANNALS.on` in `src/career/annals.js`: jede Chronikzeile hat Art, Gewicht und Personen, die Chronik zeigt
-       „Wichtig“ oder „Alles“, ein Tipp auf einen Namen zeigt alles zu diesem Menschen). Einschalten wartet auf den Nutzer. Danach laut Plan: PM-07 und PM-08.
+       „Wichtig“ oder „Alles“, ein Tipp auf einen Namen zeigt alles zu diesem Menschen). Einschalten wartet auf den Nutzer.
        Dazu auf Nutzerwunsch, sofort wirksam: Die Chronik fasst Wiederholungen eines Jahres in einer Zeile zusammen („… wurde dreimal Trainer des Monats“).
+       **Reihenfolge (Nutzerauftrag 2027-01-02, „4 bis 6, dann neue Version, dann weiter mit 7 und 8“):** Schritt 4 PM-07 + PM-08, Schritt 5 PM-06, Schritt 6 PM-09 mit
+       zehn Ketten, dann Version 176, dann Schritt 7 PM-12 + PM-11 und Schritt 8 PM-15 + PM-16. Jeder Teil kommt zuerst ausgeschaltet; vor Version 176 entscheidet der Nutzer.
+       Gebaut 2027-01-02, **ausgeschaltet**: PM-07 Präsidium mit Gesichtern (`DESK.cabinet`: Kasse als drittes Amt, jeder sagt vorher seine Meinung, Treue, Rücktritt, Hilfe)
+       und PM-08 Ruf des Präsidenten (`DESK.standing`: geht beim Vereinswechsel mit, fünf Beinamen, bestimmt die Angebote nach einer Abwahl).
     c. **Anders zu lesen als im Auftrag:** JavaScript statt TypeScript. Keine Spielersteuerung. Nur erfundene Vereine, Orte, Medien und Personen. Für private Probleme, Krankheit
        und Tod gelten die Grenzen aus Punkt 79. Langzeitläufe über 5, 10, 20 und 30 Saisons lassen sich hier wirklich rechnen und müssen nicht nur gedacht werden.
     d. **Verhältnis zu 89:** Die Gruppen A, K und L überschneiden sich mit 89 c (Gegenspieler). Vorschlag: 89 a und b fertig machen, dann diese Prüfung, und 89 c aus ihrem

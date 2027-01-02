@@ -456,6 +456,7 @@ kbd {
 .minus { color: #e07a6f !important; }
 .plus { color: #7fd48b; }
 .plain b { white-space: nowrap; }
+.plain li.warn { font-size: inherit; }
 .stations { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .training th small { display: block; opacity: 0.6; font-size: var(--fs-caption); }
 .training td.best { color: #7fd48b; font-weight: 600; }
@@ -622,6 +623,13 @@ body.in-menu .edge { display: none; }
 .desk h4 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
 .desk-time { font-size: 14px; font-weight: normal; }
 .desk .warn { color: #d9a04f; }
+.voice { display: block; }
+.voice.yes { color: #9fd8a8; }
+.voice.no { color: #f0a58a; }
+.desk .pick[aria-pressed='true'] .voice { color: inherit; }
+.member { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 0; border-top: 2px solid rgba(255, 255, 255, 0.12); }
+.member p { margin: 0 0 2px; }
+.member small { display: block; opacity: 0.75; font-size: 12px; }
 /* Die Lage (situation.js): Zeichen links, daneben die Zeile; ein Tipp führt zur Stelle. */
 .club-panel button.lage { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; width: 100%; min-height: 44px; padding: 8px 10px; font-size: 14px; line-height: 1.3; text-align: left; white-space: normal; }
 .lage i { font-style: normal; font-weight: bold; text-align: center; color: var(--accent); }

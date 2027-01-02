@@ -13,6 +13,7 @@ import { adjustMood, moodLabel } from './events.js';
 import { releaseHired } from './president.js';
 import { lastPoints } from './pressure.js';
 import { chronicle } from './sagas.js';
+import { word } from './standing.js';
 
 export const COACH_TALK = {
   report: 2, // Zufriedenheit, wenn man sich für die Lage interessiert
@@ -165,10 +166,12 @@ export function finishRound(c) {
     const came = humanClub(c).squad.find((i) => !h.wish.had.includes(i) && playerOf(c, i).position === h.wish.pos);
     if (came != null) {
       happy(c, W.kept);
+      word(c, true);
       say(c, tr(`${h.name}: „${playerOf(c, came).name} ist genau der, den ich gebraucht habe. Danke, Präsident.“`, `${h.name}: "${playerOf(c, came).name} is exactly who I needed. Thank you, president."`));
       h.wish = null;
     } else if (c.round >= h.wish.by || seasonOver(c)) {
       happy(c, W.broken);
+      word(c, false);
       say(c, tr(`${h.name}: „Du hattest mir ${POS_NAME[h.wish.pos]} versprochen.“`, `${h.name}: "You promised me ${POS_NAME[h.wish.pos]}."`));
       h.wish = null;
     }

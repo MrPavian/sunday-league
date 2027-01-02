@@ -16,6 +16,7 @@ import { adjustMood } from './events.js';
 import { platz } from './platz.js';
 import { chronicle } from './sagas.js';
 import { adjustRel } from './sponsors.js';
+import { word } from './standing.js';
 
 export const PLAN = {
   years: [3, 5],
@@ -86,6 +87,7 @@ export function nextSeason(c, summary) {
   const v = VISIONS[p.id];
   const ok = !!v.kept(c, p.base, summary);
   p.steps.push(ok);
+  word(c, ok);
   backing(c, ok ? PLAN.step.ok : PLAN.step.miss);
   if (ok) v.bonus?.(c);
   p.base = v.base(c);

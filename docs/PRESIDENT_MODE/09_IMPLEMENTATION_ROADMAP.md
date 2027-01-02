@@ -122,6 +122,32 @@ PM-06 erledigt **ROADMAP 89 c** (Rivale im eigenen Verein).
 - Ab der zweiten Saison kennt man die meisten Anliegen schon. Mehr Neues bringen nur weitere Texte oder PM-06 und PM-07.
 - Vier Läufe über 15 Saisons: Das häufigste Anliegen kam höchstens 15-mal (einmal je Saison), vorher 62- bis 98-mal. Verschiedene Anliegen je Karriere: 61 bis 75 statt 36 bis 67.
 
+**Stand 2027-01-02, Schritt 4** (Nutzerauftrag „4 bis 6, dann neue Version, dann weiter mit 7 und 8“): PM-07 und PM-08 sind gebaut und **ausgeschaltet**, bis der Nutzer entscheidet.
+
+- **PM-07** (`src/career/cabinet.js`, Schalter `DESK.cabinet`): Die Kasse kommt als drittes Amt dazu (Anliegen ein Zehntel billiger oder zwei neue Leute im Förderverein je Saison). Jeder im Präsidium hat Gesicht, Alter, einen Wunsch (Jugend, Geld, Erfolg, Zusammenhalt, Tradition) und eine Art (still, direkt, schnell beleidigt, diplomatisch). Unter jeder Antwort am Schreibtisch steht vorher, wer dafür oder dagegen ist und warum. Folgen bringt Treue, Überstimmen kostet sie. Unter 25 legt jemand das Amt nieder, ab 75 nimmt er im Monat ein Anliegen ab: auf Knopfdruck oder von selbst, wenn es liegen bleibt, ohne freien Abend, aber nach eigenem Kopf. Geschichten bleiben beim Präsidenten. Wer sich bewährt hat, tritt nach seiner Amtszeit wieder an.
+  - **Anders als im Entwurf ([04](04_SYSTEM_ARCHITECTURE.md)):** Die Haltung wird nicht aus dem Bereich abgeleitet, sondern gemessen. `scripts/haltungen.mjs` probiert jede Antwort an 14 Vereinen aus und schreibt nach `src/career/deskviews.js`, was sie im Schnitt bewirkt (Geld, Jugend, Mannschaft, Umfeld, Tradition). Darum stimmt die Meinung auch dort, wo das Bauchgefühl täuscht. Ein Test rechnet die Tabelle nach; wer ein Anliegen ändert, lässt das Skript neu laufen.
+- **PM-08** (`src/career/standing.js`, Schalter `DESK.standing`): eine Zahl von 0 bis 100 und höchstens drei Beinamen, beides geht mit, wenn man den Verein wechselt. Den Ruf bewegen gehaltene und gebrochene Zusagen, Saisonziel, Auf- und Abstieg, volle oder leere Kasse, Entlassungen, große Bauten und Abwahlen. Je höher er steht, desto weniger hebt ihn noch etwas und desto tiefer fällt er. Nach einer Abwahl rufen drei, zwei, ein oder kein Verein der eigenen Liga an und immer einer aus der Liga darunter.
+  - **Anders als im Entwurf:** „Gescheitert“ heißt, wer in fünf Saisons zweimal abgewählt wird, nicht für immer. Beim zweiten Mal in derselben Saison ruft auch aus der eigenen Liga noch jemand an, sonst fiele man in einem Jahr zwei Ligen.
+- **Nebenbei behoben (sofort wirksam):** Wer genau nach dem letzten Spieltag entlassen wurde, sah auch ein Angebot aus der Liga darunter, das sich nicht annehmen ließ. Es steht jetzt nicht mehr da; die Angebote der eigenen Liga gelten wie bisher.
+
+**Messung** (Testspieler, echte Ligagrößen, keine Fehler):
+
+| Präsidium, 10 Saisons ab Liga 3 | überstimmt es immer | folgt ihm immer |
+|---|---:|---:|
+| Treue, kleinster und größter Wert | 19 – 62 | 48 – 100 |
+| Rücktritte und verlorene Ämter | 20 Leute für 3 Ämter | 9 Leute für 3 Ämter |
+
+| Ruf | Testspieler „klug“ (Liga 6, 7 Saisons) | „mittel“ (Liga 8, 8 Saisons) | „schlecht“ (Liga 7, 12 Saisons) | „schlecht“ (Liga 9, 10 Saisons) |
+|---|---:|---:|---:|---:|
+| Ruf je Saison | 55 – 78 | 54 – 73 | 22 – 55 | 11 – 41 |
+| Liga im Schnitt, Ruf aus → an | – | – | 5,2 → 2,4 | 8,3 → 4,0 |
+| Abwahlen, Ruf aus → an | 0 | 1 | 21 → 9 | 20 → 13 |
+
+- Ziel erreicht: Der schlechte Testspieler landet tiefer und bleibt dort länger, und es ruft immer mindestens ein Verein an.
+- Bei jedem der 116 Anliegen und Stationen stimmt die Haltung mit der gemessenen Wirkung überein (`tests/praesidium.test.js`).
+- Ausgeschaltet ist jeder Spielstand bitgleich zum Stand davor (drei Karrieren über 30 Saisons).
+- Alle Zahlen sind Spielwerte. Ob sich die Leute wie Menschen anfühlen, zeigt erst das Spielen.
+
 ## P2 – Tiefe
 
 | Paket | Ausgangslage | Ziel | Braucht | Aufwand | Risiko | Fertig, wenn |
@@ -175,13 +201,15 @@ flowchart LR
 | 1 | PM-04 + PM-01 | der größte Bruch, kleinster Aufwand |
 | 2 | PM-05 + PM-10 | sofort spürbar, ohne neue Daten |
 | 3 | PM-03 + PM-02 | Grundlage für alles Erinnern |
-| 4 | PM-07 + PM-08 | Menschen und Ruf |
+| 4 | PM-07 + PM-08 | Menschen und Ruf (gebaut, aus) |
 | 5 | PM-06 | die Wahl, der Höhepunkt des Kerns |
 | 6 | PM-09 mit zehn Ketten | Entscheidungen kommen zurück |
 | 7 | PM-12 + PM-11 | Geld bekommt eine Aufgabe |
 | 8 | PM-15 + PM-16 | das Vermächtnis |
 | 9 | PM-13 + PM-14 | die Welt lebt |
 | 10 | PM-17 bis PM-20 | Glanz |
+
+Nutzerauftrag 2027-01-02: Schritt 4 bis 6, dann Version 176, dann Schritt 7 und 8.
 
 Schritt 1 bis 6 machen den Modus zu dem, was der Auftrag beschreibt. Danach kann man jederzeit aufhören, ohne dass etwas halb wirkt.
 

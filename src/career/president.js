@@ -26,6 +26,7 @@ import { coachPlaying, hangUpBoots, legacy } from './legacy.js';
 import { COACH5 } from './opponents.js';
 import { coachName, isPresident, startedAsPresident } from './personal.js';
 import { chronicle } from './sagas.js';
+import { named, sacking } from './standing.js';
 import { promoteProspect } from './youth.js';
 
 export { isPresident };
@@ -99,7 +100,7 @@ export function coachApplicants(c) {
   const rng = createRng(hash(c.seed ?? 0, c.season ?? 1, c.hiredCount ?? 0, c.round ?? 0, 977));
   const level = clamp(c.level ?? 1, 1, COACH_WAGE.top);
   const order = ARCH_IDS.map((id) => ({ id, k: rng.next() })).sort((a, b) => a.k - b.k).map((x) => x.id);
-  return order.map((arch, i) => {
+  const list = order.map((arch, i) => {
     const a = ARCHETYPES[arch];
     const age = Math.round(rng.range(a.age[0], a.age[1]));
     const { name, origin } = personIdentity(rng, age);
@@ -119,11 +120,13 @@ export function coachApplicants(c) {
       bald: age > 30 && rng.chance(0.35),
       beard: rng.chance(arch === 'ehrgeizig' ? 0.35 : 0.25),
     };
-    const salary = Math.max(6, Math.round(SALARY_BASE[level] * (0.55 + (reputation / 100) * 0.95)));
+    const salary = Math.max(6, Math.round(SALARY_BASE[level] * (0.55 + (reputation / 100) * 0.95) * (named(c, 'haelt_wort') ? 0.9 : 1)));
     const promise = quality >= 0.7 ? 'aufstieg' : quality >= 0.52 ? 'obere' : 'erhalt';
     const pitch = rng.pick(PITCH[arch]);
     return { id: `${arch}-${i}`, arch, first, last: rest.join(' '), name, age, look, style, persona, quality, reputation, salary, promise, pitch, wish: WISH[arch], haggled: false, irritated: false };
   });
+  // Trainerfresser (standing.js): Der Beste sagt ab.
+  return named(c, 'trainerfresser') ? list.filter((x) => x !== [...list].sort((a, b) => b.quality - a.quality)[0]) : list;
 }
 
 // --- Gespräch ------------------------------------------------------------------
@@ -270,6 +273,7 @@ export function releaseHired(c, why) {
 // Ehrenamts endet mit dem Beschluss (Spielwert). Liefert den bisherigen Trainer oder null.
 export function forceOutHired(c) {
   const h = releaseHired(c, 'members');
+  if (h) sacking(c);
   if (h) chronicle(c, tr(`${h.name} muss auf Beschluss der Mitglieder als Trainer gehen.`, `${h.name} has to go as manager by decision of the members.`), 'trainer_entlassen', { [`h${h.id}`]: h.name });
   return h;
 }
@@ -282,6 +286,7 @@ export function fireCoach(c) {
   const h = c.hired;
   book(c, tr(`Abfindung Trainer ${h.name}`, `Severance, manager ${h.name}`), -fee);
   releaseHired(c, 'fired');
+  sacking(c);
   adjustMood(c, -0.05);
   chronicle(c, tr(`${h.name} wird als Trainer entlassen.`, `${h.name} is sacked as manager.`), 'trainer_entlassen', { [`h${h.id}`]: h.name });
   (c.pendingNews ??= []).push(tr(`Kreisblatt: ${h.name} muss als Trainer gehen. Der Präsident sucht einen Nachfolger.`, `District Gazette: ${h.name} has to go as manager. The president is looking for a successor.`));

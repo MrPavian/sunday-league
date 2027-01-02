@@ -13,6 +13,7 @@ import { CLUB_PERKS } from '../data/jobs.js';
 import { chronicle } from './sagas.js';
 import { hasGround, landOk, landState } from './platz.js';
 import { bought, buildParts, OWN_WORK, real } from './etat.js';
+import { buildShare } from './standing.js';
 
 export const FACILITIES = {
   duschen: { group: 'heim', name: tr('Warme Duschen', 'Hot showers'), cost: 180, weeks: 2, upkeep: 1, desc: tr('Weniger Absagen, und Neue kommen lieber.', 'Fewer drop-outs, and new players are keener to join.'), done: tr('Die erste warme Dusche seit 1987. Einer duscht 40 Minuten.', 'The first hot shower since 1987. Someone stays in for 40 minutes.') },
@@ -177,7 +178,7 @@ export function buildCost(c, id, mode = 'handwerker') {
   const parts = buildParts(c, id); // echte Preise: nur der Anteil des Vereins (etat.js)
   const full = parts?.club ?? def.cost;
   const own = parts ? Math.max(full / 2, full - OWN_WORK) : full / 2;
-  return Math.round((mode === 'einsatz' ? own : full) * permit * (coachPerk(c) === 'handwerk' ? CLUB_PERKS.handwerk.mul : 1));
+  return Math.round((mode === 'einsatz' ? own : full) * permit * (coachPerk(c) === 'handwerk' ? CLUB_PERKS.handwerk.mul : 1) * buildShare(c));
 }
 export function buildWeeks(c, id, mode = 'handwerker') {
   const def = FACILITIES[id];

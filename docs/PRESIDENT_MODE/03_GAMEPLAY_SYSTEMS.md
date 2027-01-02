@@ -122,6 +122,8 @@ Jeder hat drei Eigenschaften, die man kennenlernt:
 
 Der letzte Punkt macht den Modus mit der Zeit leichter statt voller, und er macht die Auswahl der Leute wichtig.
 
+**Gebaut 2027-01-02, noch ausgeschaltet** (Schalter `DESK.cabinet`). Abweichungen und Messung in [09](09_IMPLEMENTATION_ROADMAP.md).
+
 ## PM-08 Ruf des Präsidenten
 
 Eine Zahl von 0 bis 100, die man mitnimmt, und bis zu drei Merkmale, die man sich verdient.
@@ -136,6 +138,8 @@ Eine Zahl von 0 bis 100, die man mitnimmt, und bis zu drei Merkmale, die man sic
 
 **Nach einer Abwahl** richtet sich die Zahl der Angebote nach dem Ruf: von vier wie heute bis zu **einem** aus der Liga darunter.
 Es bleibt immer mindestens ein Angebot. Die Karriere endet nie.
+
+**Gebaut 2027-01-02, noch ausgeschaltet** (Schalter `DESK.standing`). Abweichungen und Messung in [09](09_IMPLEMENTATION_ROADMAP.md).
 
 ## PM-09 Ketten über Jahre
 

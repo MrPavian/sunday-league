@@ -17,6 +17,7 @@ import { chronicle } from './sagas.js';
 import { isPresident } from './personal.js';
 import { forceOutHired } from './president.js';
 import { ensureLeagues } from './pyramid.js';
+import { outvoted } from './standing.js';
 
 export const PRESSURE = [0, 0, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75, 0.9, 1, 1.1]; // Gewicht je Stufe 1–12 (Spielwerte, 2./1. Liga fortgesetzt)
 export const TRUST = {
@@ -71,18 +72,18 @@ export function lastPoints(c) {
 }
 
 // Angebote anderer Vereine: eher aus der unteren Tabellenhälfte (die suchen einen neuen Trainer), fest je Saison und Spieltag.
-export function makeOffers(c, exclude) {
+export function makeOffers(c, exclude, most = TRUST.offers) {
   const rows = table(c).filter((r) => !r.club.human && r.club.id !== exclude);
   const lower = rows.slice(Math.floor(rows.length / 3));
   const pool = (lower.length ? lower : rows).map((r) => r.club.id);
   const order = pool.map((id) => ({ id, h: hash(c.seed ?? 0, c.season ?? 1, c.round ?? 0, [...id].reduce((s, ch) => s + ch.charCodeAt(0), 0)) })).sort((x, y) => x.h - y.h);
-  return order.slice(0, TRUST.offers).map((x) => x.id);
+  return order.slice(0, most).map((x) => x.id);
 }
 
 // Nach jeder Entlassung ruft auch ein Verein aus der Liga darunter an (clubchange.js moveTo, Spielwert: einer), bis 2026-12-28 nur im Sommer.
 export function lowerOffers(c) {
   const level = c.level ?? 1;
-  if (level <= 1) return [];
+  if (level <= 1 || seasonOver(c)) return []; // nach dem letzten Spieltag steht der Spielplan der anderen Liga nicht mehr (moveTo)
   const pool = ensureLeagues(c)[level - 1] ?? [];
   return pool
     .map((d) => ({ id: d.id, name: d.name, level: level - 1, h: hash(c.seed ?? 0, c.season ?? 1, 7, [...d.id].reduce((s, ch) => s + ch.charCodeAt(0), 0)) }))
@@ -94,8 +95,9 @@ export function lowerOffers(c) {
 function fire(c, reason) {
   const b = board(c);
   const club = humanClub(c);
+  const calls = (reason === 'president' ? outvoted(c) : null) ?? TRUST.offers; // der Ruf entscheidet, wer anruft (standing.js)
   b.ultimatum = null;
-  b.fired = { season: c.season, round: c.round, reason, from: club.id, offers: makeOffers(c, club.id), away: lowerOffers(c) };
+  b.fired = { season: c.season, round: c.round, reason, from: club.id, offers: makeOffers(c, club.id, calls), away: lowerOffers(c) };
   const n = b.fired.offers.length + b.fired.away.length;
   const text = reason === 'president'
     ? tr(`Außerordentliche Mitgliederversammlung: Du bist als Präsident abgewählt. ${n} Vereine haben schon angerufen.`, `Extraordinary general meeting: you have been voted out as president. ${n} clubs have already called.`)

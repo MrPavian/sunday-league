@@ -92,11 +92,15 @@ Ein Helfer `personName(c, kennung)` löst auf. Er findet auch Tote (`c.farewell.
 
 Alte Stände: `migrate` ergänzt `wants`, `manner` und `loyal` aus dem Samen des Namens. Das Kassenamt bleibt leer bis zur nächsten Versammlung.
 
+> **Gebaut 2027-01-02** (`src/career/cabinet.js`): ohne `migrate`. Wunsch und Art hängen fest am Namen und entstehen beim ersten Blick. Dazu `age`, `origin`, `last`, `warned`, `helped` und `c.assembly.gone` (die letzten vier, die im Streit gingen; daraus nimmt die Wahl ihre Gegner).
+
 ### Ruf (PM-08)
 
 ```js
 c.standing = { v: 50, traits: ['haelt_wort'], kept: 6, broken: 1, sacked: [3, 4], ousted: [] } // gehört zur Person, nicht in CLUB_KEYS
 ```
+
+> **Gebaut 2027-01-02** (`src/career/standing.js`): `kept` zählt die Zusagen in Folge, statt `broken` gibt es `black` (gute Jahre in Folge) und `builds` (Saisons mit großen Bauten). Beim Amtswechsel im Präsidium fängt der Ruf neu an.
 
 ### Vormerkungen (PM-09)
 

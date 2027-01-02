@@ -79,6 +79,7 @@ export function takeOffice(c, type) {
   if (c.hired) c.hired.happy = half(c.hired.happy);
   for (const sp of c.sponsors ?? []) adjustRel(sp, s.rel);
   if (s.fans) clubLife(c).supporters += s.fans;
+  delete c.standing; // der Ruf gehört zur Person (standing.js)
   if (c.assembly?.offices?.[type]) delete c.assembly.offices[type]; // Vize oder Jugendleitung rückt auf, der Platz wird frei
   adjustMood(c, s.mood);
 }

@@ -3,7 +3,8 @@
 //   '!' droht, mit Frist oder Folge   '•' zu entscheiden   '~' läuft oder bahnt sich an   '↺' wirkt noch nach
 // Jede Zeile: { sign, text, tab, part } – tab und part sind das Sprungziel (Clubhouse.js, partFocus).
 import { num, tr } from '../core/i18n.js';
-import { ASSEMBLY, assembly, assemblyDue, OATHS } from './assembly.js';
+import { ASSEMBLY, assembly, assemblyDue, OATHS, OFFICES } from './assembly.js';
+import { CABINET, cabinet } from './cabinet.js';
 import { humanClub, seasonOver, table } from './career.js';
 import { forecast } from './clubbudget.js';
 import { coachTalk, lastYear } from './coachtalk.js';
@@ -44,6 +45,7 @@ function threats(c) {
   }
   const h = c.hired;
   if (h && h.happy <= COACH_LOW) add(tr(`Trainer ${h.name} ist kurz davor, hinzuwerfen.`, `Manager ${h.name} is close to walking out.`), 'me', 'coach');
+  for (const { id, o } of cabinet(c)) if (o.loyal < CABINET.warn) add(tr(`${o.name} (${OFFICES[id].name}) ist kurz davor, das Amt niederzulegen.`, `${o.name} (${OFFICES[id].name}) is close to resigning.`), 'me', 'cabinet');
   const weeks = c.debt?.minusWeeks ?? 0;
   if (c.cash < 0 && weeks) {
     const left = CASH_RULE.weeks - (weeks % CASH_RULE.weeks);

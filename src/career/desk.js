@@ -13,7 +13,8 @@
 //   past = das letzte Mal (Wahl -1: liegen geblieben, Ausgang 1 gut, -1 schlecht, 0 weder noch)
 import { tr } from '../core/i18n.js';
 import { createRng } from '../core/rng.js';
-import { officeOf } from './assembly.js';
+import { ASSEMBLY, officeOf } from './assembly.js';
+import { cabinetOn, helper, react } from './cabinet.js';
 import { consequences, snapshot } from './consequences.js';
 import { board, weight } from './pressure.js';
 import { MATTERS, price, rest } from './deskmatters.js';
@@ -40,6 +41,8 @@ export const DESK = {
   //   Spieltage (leere Wochen gehören dazu), und wer wiederkommt, erinnert an das letzte Mal
   situation: true, // die Lage: höchstens fünf Zeilen oben im Büro und zwei auf der Startseite (situation.js, PM-05, ROADMAP 90 b)
   pages: true, // die Seite „Du“ in drei Unterseiten: Diese Woche, Langfristig, Ich (clubhouse/desk.js mePages, PM-05, ROADMAP 90 b)
+  cabinet: false, // Präsidium mit Gesichtern (cabinet.js, PM-07, ROADMAP 90 b): Kasse als drittes Amt, Haltungen zu den Anliegen, Treue
+  standing: false, // Ruf des Präsidenten (standing.js, PM-08, ROADMAP 90 b): geht beim Vereinswechsel mit, bestimmt die Angebote nach einer Abwahl
   evenings: 2,
   count: [0.15, 0.6], // Wurf unter 0,15: ein Anliegen, unter 0,6: zwei, sonst drei
   pause: 5, // so viele Wochen kommt dasselbe Anliegen nicht wieder (yearly: einmal je Saison)
@@ -124,8 +127,14 @@ function roll(c) {
   d.last = [];
   const rng = deskRng(c, 11);
   const lucky = officeOf(c, 'vize')?.kind === 'kennt';
-  for (const it of d.items) {
+  for (const [i, it] of d.items.entries()) {
     if (it.choice !== null || !MATTERS[it.id]) continue;
+    const done = helper(c, i, it); // wer dir vertraut, springt ein (cabinet.js)
+    if (done) {
+      d.last.push(done);
+      say(c, done);
+      continue;
+    }
     // Wer jeden kennt, regelt manches nebenbei (Vizeamt, assembly.js).
     const aside = lucky && !isTale(it.id) && rng.chance(0.6);
     const text = aside
@@ -169,11 +178,13 @@ function roll(c) {
 // Laufende Geschichten, von denen noch etwas kommt.
 export const openTales = (c) => (deskOn(c, 'stories') ? (desk(c).due ?? []).map((s) => MATTERS[s.id]?.tale).filter(Boolean) : []);
 export const openItems = (c) => (deskOn(c, 'matters') ? desk(c).items.filter((it) => it.choice === null) : []);
-export const optionsOf = (c, it) => MATTERS[it.id].options.map((o, i) => ({ i, label: o.label, cost: o.cost ? price(c, o.cost) : 0, lasts: o.lasts ?? 0, off: (o.if && !o.if(c)) || (o.cost ? c.cash < price(c, o.cost) : false) }));
+// Eine gewiefte Kasse handelt herunter (Amt, assembly.js).
+const costOf = (c, o) => (o.cost ? Math.round(price(c, o.cost) * (cabinetOn(c) && officeOf(c, 'kasse')?.kind === 'sparsam' ? ASSEMBLY.discount : 1)) : 0);
+export const optionsOf = (c, it) => MATTERS[it.id].options.map((o, i) => ({ i, label: o.label, cost: costOf(c, o), lasts: o.lasts ?? 0, off: (o.if && !o.if(c)) || (o.cost ? c.cash < costOf(c, o) : false) }));
 
 // Ein Anliegen erledigen: kostet einen Abend und vielleicht Geld. Liefert den Ergebnistext oder null.
-// free: Jemand aus dem Beraterteam übernimmt (experts.js), der Abend bleibt frei.
-export function settle(c, i, choice, { free = false } = {}) {
+// free: Jemand aus dem Beraterteam übernimmt (experts.js), der Abend bleibt frei. by: das Amt, das es von sich aus erledigt (cabinet.js).
+export function settle(c, i, choice, { free = false, by = null } = {}) {
   const it = desk(c).items[i];
   const o = it && MATTERS[it.id].options[choice];
   if (!o || it.choice !== null || (!free && !eveningsLeft(c)) || optionsOf(c, it)[choice].off) return null;
@@ -181,12 +192,13 @@ export function settle(c, i, choice, { free = false } = {}) {
   const was = marks(c);
   if (!free) spendEvening(c);
   it.choice = choice;
-  if (o.cost) book(c, MATTERS[it.id].title, -price(c, o.cost));
+  if (o.cost) book(c, MATTERS[it.id].title, -costOf(c, o));
   if (o.lasts) rest(c, it.id, o.lasts);
   const paid = { ...before, cash: c.cash };
   it.text = o.run(c, it.ctx, deskRng(c, 100 + i * 7 + choice));
   it.effects = [...consequences(c, before), ...effects(c, was)];
   remember(c, it, Math.sign([...consequences(c, paid), ...effects(c, was)].reduce((s, e) => s + (e.good === true ? 1 : e.good === false ? -1 : 0), 0))); // der Preis selbst zählt nicht
+  if (cabinetOn(c)) react(c, it, by);
   return it.text;
 }
 // Folgen, die nur den Präsidenten angehen: Rückhalt, Laune des Trainers, Zustand des Platzes, Entwicklung von Jugend und Mannschaft.

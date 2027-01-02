@@ -22,6 +22,7 @@ import { book } from './finances.js';
 import { conditionLabel, hasGround, platz, termLeft } from './platz.js';
 import { isRival } from './rivals.js';
 import { adjustRel, bossOf, relLabel } from './sponsors.js';
+import { word } from './standing.js';
 
 export const COUNCIL = {
   steps: [0, 6, 3], // nie, selten, oft (Wochen)
@@ -207,6 +208,7 @@ function settleOpen(c, id) {
   const ok = !!m.kept(c, o.base);
   bond(c, id, ok ? COUNCIL.trust.kept : COUNCIL.trust.broken);
   (ok ? m.good : m.bad)(c);
+  word(c, ok);
   return ok ? tr(`Beschluss vom letzten Mal gehalten: „${m.label}.“`, `Last time's resolution was kept: "${m.label}."`) : tr(`Beschluss vom letzten Mal nicht gehalten: „${m.label}.“`, `Last time's resolution was not kept: "${m.label}."`);
 }
 function resolve(c, id, mid) {
