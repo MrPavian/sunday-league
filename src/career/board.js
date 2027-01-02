@@ -59,9 +59,10 @@ export function setSeasonGoal(c) {
 
 const posNow = (c) => table(c).findIndex((r) => r.club.human) + 1;
 
-// Prämien des Vorstands: euro × Ligastufe. Mit scale wachsen sie ab der Landesliga mit den Zuschauerzahlen (finances.js upperScale,
-// hergeleitet) statt nur mit der Ligastufe; sonst gibt es in der 1. Liga 960 € für ein weit übertroffenes Ziel (Fund F-07).
-export const BOARD_BONUS = { scale: false };
+// Prämien des Vorstands: euro × Ligastufe. Mit scale (an, Nutzer-OK 2027-01-02) wachsen sie ab der Landesliga mit den Zuschauerzahlen
+// (finances.js upperScale, hergeleitet) statt nur mit der Ligastufe; sonst gibt es in der 1. Liga 960 € für ein weit übertroffenes Ziel
+// (Fund F-07).
+export const BOARD_BONUS = { scale: true };
 const bonus = (c, euro) => {
   const level = c.level ?? 1;
   return Math.round(euro * (BOARD_BONUS.scale && level > 5 ? 5 * upperScale(level) : level));

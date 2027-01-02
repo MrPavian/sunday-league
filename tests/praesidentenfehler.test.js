@@ -1,5 +1,5 @@
 // Die sieben Fehler aus der Gesamtprüfung des Präsidentenmodus (docs/PRESIDENT_MODE/01, F-01 bis F-07; ROADMAP 90 b, PM-04).
-// F-02 bis F-05 sind behoben. F-01, F-06 und F-07 ändern die Kasse und hängen an Schaltern: COACH_WAGE.top, CASH_RULE.cap, BOARD_BONUS.scale.
+// F-01, F-06 und F-07 ändern die Kasse und hängen an Schaltern (an seit 2027-01-02): COACH_WAGE.top, CASH_RULE.cap, BOARD_BONUS.scale.
 import { afterEach, describe, expect, it } from 'vitest';
 import { BOARD_BONUS, seasonGoalVerdict, setSeasonGoal } from '../src/career/board.js';
 import { moveTo } from '../src/career/clubchange.js';
@@ -130,6 +130,13 @@ describe('F-06: Zuschuss vom Vorstand', () => {
     expect(c.cash).toBe(0);
     weeklyDebt(c);
     expect(c.debt.paid).toBe(4000);
+  });
+  it('unter der Regionalliga gilt keine Grenze', () => {
+    for (const level of [1, 5, 8]) {
+      const c = Object.assign(broke(-50 * homeUnit(level)), { level });
+      balanceTill(c, true);
+      expect(c.cash).toBe(0);
+    }
   });
   it('ohne Grenze (aus): wie bisher', () => {
     CASH_RULE.cap = 0;

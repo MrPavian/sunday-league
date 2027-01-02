@@ -91,8 +91,8 @@ const STYLE_ANSWER = {
 };
 
 // Die Lohnliste geht bis zur 1. Liga, gerechnet wurde aber höchstens mit der Oberliga (Fund F-01, docs/PRESIDENT_MODE/01). top: höchste Liga,
-// bis zu der der Lohn mitwächst; 8 = wie bisher, 12 = ganze Liste. Verteuert nur neue Verträge.
-export const COACH_WAGE = { top: 8 };
+// bis zu der der Lohn mitwächst; 12 = ganze Liste (Nutzer-OK 2027-01-02), 8 = wie früher. Verteuert nur neue Verträge.
+export const COACH_WAGE = { top: 12 };
 
 // Deterministisch aus Seed, Saison und Zahl der bisherigen Einstellungen: dieselben drei Bewerber beim Neuladen.
 export function coachApplicants(c) {

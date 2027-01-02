@@ -1,7 +1,7 @@
 // Nachfolge im Präsidium (ROADMAP 90 b, PM-01 in docs/PRESIDENT_MODE): Wer als Präsident aufhört, übergibt das Amt, und der Modus geht weiter.
 // Vorher wurde jeder Nachfolger Trainer, und der eingestellte Trainer musste gehen. Jetzt kommt zuerst die Frage, wie es weitergeht: Jemand
 // übernimmt das Präsidium (hier) oder die Mannschaft (wie bisher, legacy.js). Im Präsidium laufen Trainer, Bauten, Zukunftsplan, Zusagen
-// und Geschichten weiter, nur das Gesicht ist neu. Schalter SUCCESSION.office, aus = wie vorher.
+// und Geschichten weiter, nur das Gesicht ist neu. Schalter SUCCESSION.office (an, Nutzer-OK 2027-01-02), aus = wie vorher.
 import { tr } from '../core/i18n.js';
 import { playerOf } from './career.js';
 import { clubLife } from './clublife.js';
@@ -19,7 +19,7 @@ import { adjustRel } from './sponsors.js';
 // oldest: Wer älter ist, tritt das Amt nicht mehr an. start: was jemand mitbringt – trust Rückhalt, rel Verhältnis zu den Sponsoren,
 // fans Förderverein, mood Stimmung der Mannschaft.
 export const SUCCESSION = {
-  office: false,
+  office: true,
   keep: 0.5,
   most: 4,
   oldest: 65,

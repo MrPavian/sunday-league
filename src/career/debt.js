@@ -6,8 +6,9 @@
 //    (free + 1). Zuschuss einer Saison zusätzlich Punktabzug. Karrieren ohne Vorstand (alte Spielstände): wie entspannt.
 //  - hart: Die Kasse darf ins Minus. Solange sie im Minus ist, sinken Stimmung und Vertrauen jede Woche (Käufe und Ausbau prüfen die
 //    Kasse ohnehin); je weeks Wochen am Stück im Minus Punktabzug.
-//    cap (0 = unbegrenzt): So viele mittlere Heimspiele (finances.js homeUnit) gibt der Vorstand je Saison höchstens. Ist das aufgebraucht,
-//    bleibt die Kasse im Minus und es gelten die Folgen von „hart“ (Fund F-06: ohne Grenze kamen bis zu 292.000 € je Saison zusammen).
+//    cap (Spielwert, Nutzer-OK 2027-01-02; 0 = unbegrenzt): Ab Liga capFrom gibt der Vorstand je Saison höchstens so viele mittlere Heimspiele
+//    (finances.js homeUnit). Ist das aufgebraucht, bleibt die Kasse im Minus und es gelten die Folgen von „hart“ (Fund F-06: ohne Grenze kamen
+//    bis zu 292.000 € je Saison zusammen). Darunter ohne Grenze: In der Freizeitliga wären es 144 €, eine einzige Strafe kostet mehr.
 // Alle Größen sind Spielwerte. Schalter aus = wie vorher (Buchung ins Minus ohne Folge).
 import { tr } from '../core/i18n.js';
 import { difficultyOf } from './difficulty.js';
@@ -18,7 +19,7 @@ import { isPresident } from './personal.js';
 import { board } from './pressure.js';
 import { chronicle } from './sagas.js';
 
-export const CASH_RULE = { on: true, cap: 0, reserve: 4, trustHit: 4, free: 3, bailoutPoints: 1, weeks: 8, debtPoints: 3, debtMood: 0.02, debtTrust: 3 };
+export const CASH_RULE = { on: true, cap: 6, capFrom: 9, reserve: 4, trustHit: 4, free: 3, bailoutPoints: 1, weeks: 8, debtPoints: 3, debtMood: 0.02, debtTrust: 3 };
 
 export function cashRule(c) {
   if (!CASH_RULE.on) return 'alt';
@@ -36,7 +37,7 @@ function seasonFin(c) {
   return f;
 }
 // Was der Vorstand in dieser Saison noch zuschießen kann.
-const leftToGive = (c) => (CASH_RULE.cap ? Math.max(0, CASH_RULE.cap * homeUnit(c.level ?? 1) - (seasonFin(c).paid ?? 0)) : Infinity);
+const leftToGive = (c) => (CASH_RULE.cap && (c.level ?? 1) >= CASH_RULE.capFrom ? Math.max(0, CASH_RULE.cap * homeUnit(c.level ?? 1) - (seasonFin(c).paid ?? 0)) : Infinity);
 
 // Punktabzug in der laufenden Saison (career.js table zieht ihn ab).
 export function deductPoints(c, pts, why) {
