@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { BALANCE, closeBook, facts, nickname, NICKNAMES, tally, tenure } from '../src/career/balance.js';
+import { BALANCE, closeBook, facts, finishRound, nickname, NICKNAMES, tally, tenure } from '../src/career/balance.js';
 import { createCareer, humanClub, nextSeason } from '../src/career/career.js';
 import { moveTo } from '../src/career/clubchange.js';
 import { FACILITIES, facilities } from '../src/career/facilities.js';
@@ -26,7 +26,7 @@ describe('Vermächtnis', () => {
   it('jeder Satz stimmt mit dem Spielstand überein', () => {
     const c = club();
     tenure(c);
-    for (const id of big.slice(0, 3)) facilities(c).built[id] = 2;
+    for (const id of ['stadion', 'trainingshalle', 'kunstrasen']) facilities(c).built[id] = 2;
     facilities(c).built.duschen = 1;
     c.history = [{ season: 1, pos: 1, promoted: true }, { season: 2, pos: 4 }, { season: 3, pos: 2, promoted: true }];
     Object.assign(c, { season: 4, level: 6, cash: 51000 });
@@ -40,11 +40,11 @@ describe('Vermächtnis', () => {
     expect(b.lines).toEqual([
       'Übernommen in der Kreisliga A Kanalbezirk, übergeben in der Landesliga Staffel Kanal, dazwischen eine Meisterschaft.',
       '4 neue Bauten.',
-      '8 Kinder aus der eigenen Jugend spielten in der Ersten.',
+      '8 Kinder aus der eigenen Jugend schafften den Sprung in die Erste.',
       '41.000 € mehr in der Kasse als am ersten Tag, 2 Jahre im Minus.',
       'Von 14 Versprechen 11 gehalten.',
     ]);
-    expect(b.stays[0]).toMatch(/^Am Eingang hängt jetzt ein Schild: „.+ Erika Test“\.$/);
+    expect(b.stays[0]).toBe('Am Eingang hängt jetzt ein Schild: „Trainingshalle Erika Test“.');
     expect(b.stays.at(-1)).toBe('Das Jugendturnier heißt jetzt „Test-Cup“.');
     expect(c.tenure).toBeUndefined(); // die Nächsten fangen bei null an
   });
@@ -60,6 +60,24 @@ describe('Vermächtnis', () => {
     expect(facts(c).titles).toBe(1);
     play(0);
     expect(facts(c).titles).toBe(0);
+    play(3);
+    stepDown(c);
+    succeed(c, officeCandidates(c).find((x) => x.type === 'kind'), null, { office: true });
+    const era = legacy(c).eras.at(-1);
+    expect([era.titles, era.best]).toEqual([1, 1]); // Ära und Bilanz sagen dasselbe
+    expect(era.book.lines[0]).toMatch(/dazwischen eine Meisterschaft\.$/);
+  });
+
+  it('als eigenes Kind zählt, wer in dieser Amtszeit zum ersten Mal spielt', () => {
+    const c = club();
+    tenure(c);
+    const [neu, alt, bank] = humanClub(c).squad.filter((i) => i !== c.coach.idx);
+    c.players[neu] = { ...c.players[neu], fromYouth: true, apps: 1 };
+    c.players[alt] = { ...c.players[alt], fromYouth: true, apps: 5, total: { apps: 40, goals: 2 } };
+    c.players[bank] = { ...c.players[bank], fromYouth: true, apps: 0 };
+    finishRound(c);
+    finishRound(c);
+    expect(c.tenure.kids).toEqual([neu]);
   });
 
   it('laufende Karriere: Liga, Bauten und Kinder aus dem Spielstand, Geld ab heute', () => {
@@ -68,7 +86,8 @@ describe('Vermächtnis', () => {
     c.season = 8;
     facilities(c).built = { duschen: 3 };
     expect(tenure(c)).toMatchObject({ late: 8, level: 5, built: [] });
-    expect(closeBook(c, 'Erika Test').lines[3]).toMatch(/als im Jahr \d{4}\.$/);
+    c.cash += 500;
+    expect(closeBook(c, 'Erika Test').lines[3]).toMatch(/^500 € mehr in der Kasse als im Jahr \d{4}\.$/);
   });
 
   it('mindestens zehn verschiedene Namen, keiner davon zufällig', () => {
@@ -97,6 +116,10 @@ describe('Vermächtnis', () => {
     tenure(c);
     expect(moveTo(c, ensureLeagues(c)[c.level][1].id, c.level, 'vote')).toBe(true);
     expect(c.pastClubs.at(-1).book.stays.at(-1)).toMatch(/schief/);
+    const level = 10; // die Grundausstattung des neuen Vereins hat niemand in dieser Amtszeit gebaut
+    expect(moveTo(c, ensureLeagues(c)[level][1].id, level, 'vote')).toBe(true);
+    expect(Object.keys(facilities(c).built).length).toBeGreaterThan(4);
+    expect(facts(c)).toMatchObject({ built: 0, cash: 0, from: level, to: level });
   });
 
   it('Schalter aus: kein Zustand, Ära wie bisher', () => {

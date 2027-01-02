@@ -156,8 +156,8 @@ export function holdAssembly(c, pick = {}) {
   a.oath = pick.oath && oathsFor(c).includes(pick.oath) ? { id: pick.oath, season: c.season, base: OATHS[pick.oath].base(c), kept: null } : null;
   if (a.oath) lines.push(tr(`Versprochen: „${OATHS[a.oath.id].label(c)}.“`, `Promised: "${OATHS[a.oath.id].label(c)}."`));
   lines.push(...[startPlan(c, pick.plan, Number(pick.years ?? 3))].filter(Boolean)); // Zukunftsplan (futureplan.js)
-  for (const id of Object.keys(OFFICES)) {
-    const who = candidates(c, id).find((k) => k.kind === pick[id]);
+  // Erst alle Kandidaturen, dann die Wahl: Wer ein Amt bekommt, verschiebt sonst die Liste für das nächste (known.js).
+  for (const [id, who] of Object.keys(OFFICES).map((x) => [x, candidates(c, x).find((k) => k.kind === pick[x])])) {
     if (!who) continue;
     elect(c, id, who);
     lines.push(tr(`${OFFICES[id].name}: ${who.name}, ${OFFICES[id].kinds[who.kind].name}.`, `${OFFICES[id].name}: ${who.name}, ${OFFICES[id].kinds[who.kind].name}.`));

@@ -197,6 +197,27 @@ PM-06 erledigt **ROADMAP 89 c** (Rivale im eigenen Verein).
 
 PM-14 erledigt den zweiten Teil von **ROADMAP 89 c** (Präsidenten anderer Vereine).
 
+**Stand 2027-01-02, Schritt 7** (Nutzerauftrag „dann weiter mit 7 und 8“): PM-12 und PM-11 sind gebaut und **ausgeschaltet**, bis der Nutzer entscheidet.
+
+- **Jahresrechnung** (`src/career/books.js`, `BOOKS.on`): Einnahmen und Ausgaben je Saison nach Posten, im Vergleich zum Vorjahr und über bis zu zehn Jahre. Nur Anzeige.
+- **Mitglieder** (`src/career/members.js`, `SWING.on` in `etat.js`): Die Zahl der Mitglieder schwankt um höchstens 30 %, mit Grund (Erfolg, Beitrag, Jugend, Stimmung). Die Vereinsseite nennt ihn.
+- **Erhalt und Sanierung** (`src/career/wear.js`, `WEAR.on`): Gebäude halten 8 bis 15 Saisons. Marodes wirkt halb, einmal je Saison kann etwas kaputtgehen und drei Wochen gesperrt sein. Jede Saison
+  gibt es ein Thema: Handwerker (ein Viertel des Baupreises) oder Eigenarbeit (billiger, hält halb so lange). Die Zulassung für die Liga bleibt davon unberührt.
+- **Vorstandshilfe begrenzen** war schon erledigt (`CASH_RULE.cap`, eingeschaltet 2027-01-02). Dafür kam kein neuer Code dazu.
+
+| Gemessen (vier Testkarrieren, je 24 Saisons) | ohne Sanierung | mit Sanierung | Ziel |
+|---|---:|---:|---|
+| Überschuss in Liga 7 | 29 % | 25 % | 15 bis 30 %, erreicht |
+| Überschuss in Liga 8 | 42 % | 38 % | 15 bis 30 %, **nicht erreicht** |
+| kleinster Kassenstand des mittleren Testspielers | −19.553 € | 0 € | keine Pleite, erreicht |
+| Einnahmen der ersten fünf Saisons, Mitglieder an (zwei Karrieren über 12 Saisons) | – | +3,8 % und +2,4 % | höchstens ±5 %, erreicht |
+
+- Die Sanierungen kosten im Schnitt 1.000 bis 15.000 € je Saison. Das reicht in Liga 8 nicht, um den Überschuss bis zum Ziel zu drücken. Höhere Preise wären leicht einzustellen, aber kaum zu begründen.
+  In den Ligen 5 bis 8 fehlt ein anderer echter Posten: Aufwandsentschädigungen für die Spieler. Das wäre ein eigener Punkt für den Nutzer.
+- Der Überschuss ohne Sanierung ist schon kleiner als bei der Prüfung (damals gut die Hälfte), weil Trainerlohn, Prämien und die Zuschussgrenze inzwischen eingeschaltet sind.
+- Alle Zahlen sind Spielwerte; es sind vier Karrieren, keine Statistik.
+@@ACHT@@
+
 ## P3 – Glanz
 
 | Paket | Braucht | Aufwand | Fertig, wenn |
@@ -237,7 +258,7 @@ flowchart LR
 | 1 | PM-04 + PM-01 | der größte Bruch, kleinster Aufwand |
 | 2 | PM-05 + PM-10 | sofort spürbar, ohne neue Daten |
 | 3 | PM-03 + PM-02 | Grundlage für alles Erinnern |
-| 4 | PM-07 + PM-08 | Menschen und Ruf (gebaut, aus) |
+| 4 | PM-07 + PM-08 | Menschen und Ruf (gebaut, an) |
 | 5 | PM-06 | die Wahl, der Höhepunkt des Kerns |
 | 6 | PM-09 mit zehn Ketten | Entscheidungen kommen zurück |
 | 7 | PM-12 + PM-11 | Geld bekommt eine Aufgabe |

@@ -8,7 +8,7 @@ import { firstNameFor, girlName, originOf } from '../data/origins.js';
 import { hasTrait } from '../data/traits.js';
 import { lookFor } from '../sim/generator.js';
 import { addCustomPlayer, humanClub, maxSquad, playerOf } from './career.js';
-import { closeBook } from './balance.js';
+import { closeBook, lastYear } from './balance.js';
 import { adjustMood } from './events.js';
 import { book } from './finances.js';
 import { outcome } from './outcomes.js';
@@ -318,7 +318,7 @@ export function succeed(c, cand, input = null, { office = false } = {}) {
   const oldName = old?.idx != null ? playerOf(c, old.idx).name : tr('Der alte Trainer', 'The old manager');
   const open = office ? inheritance(c) : [];
   const since = (isPresident(c) ? old?.presidentSince : null) ?? old?.since ?? 1; // Präsident: seine Präsidentenzeit (die Trainerzeit steht schon als eigene Ära)
-  const tenure = (c.history ?? []).filter((h) => h.season >= since);
+  const tenure = [...(c.history ?? []), ...lastYear(c)].filter((h) => h.season >= since);
   const titles = tenure.filter((h) => h.pos === 1).length;
   // Rückblick zum Abschied (ROADMAP 11.18 Punkt 10): Aufstiege, Abstiege und die beste Platzierung der Amtszeit.
   const ups = tenure.filter((h) => h.promoted).length;

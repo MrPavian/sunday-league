@@ -2,9 +2,9 @@
 // Wort) und einen Namen aus dem, was am stärksten auffiel. Ein Name darf wehtun, eine Gesamtnote gibt es nicht. Was bleibt, steht dabei:
 // ein Bild, ein Gebäude oder ein Jugendturnier mit dem Namen. Alles kommt aus dem Spielstand und verändert nichts am Spiel.
 //   c.tenure = { s: erste Saison im Amt, late: Saison, ab der gezählt wird (nur laufende Karrieren), level, cash, built: [Ausbauten beim Amtsantritt],
-//                kept, broken, kids: [eigene Kinder mit Einsatz], minus: Jahre mit weniger Geld am Ende, last: Kasse im letzten Sommer,
+//                kept, broken, kids: [eigene Kinder, die es in die Erste geschafft haben], minus: Jahre mit weniger Geld am Ende, last: Kasse im letzten Sommer,
 //                sacked: entlassene Trainer, redone: Sanierungen }
-//   c.legacy.eras[].book, nach einem Vereinswechsel c.pastClubs[].book = { lines: [fünf Sätze], name, stays: [Andenken] }
+//   c.legacy.eras[].book, nach einem Vereinswechsel c.pastClubs[].book = { who, from, to, lines: [fünf Sätze], name, stays: [Andenken] }
 // Schalter aus = kein Zustand, Ären wie bisher. Alle Schwellen sind Spielwerte.
 import { num, tr } from '../core/i18n.js';
 import { humanClub, seasonOver, table } from './career.js';
@@ -18,8 +18,9 @@ export const BALANCE = {
   on: false,
   big: 6, // ab so vielen Wochen Bauzeit ist es ein großer Bau
   house: 3, // so viele große Bauten: Ein Gebäude trägt den Namen
+  named: ['nlz', 'trainingszentrum', 'internat', 'trainingshalle', 'geschaeftsstelle', 'trainingsplatz'], // das erste davon; das Stadion hat seinen eigenen Namen
   picture: 6, // so viele Saisons: ein Bild in der Reihe der Präsidenten
-  cup: 8, // so viele eigene Kinder in der Ersten: Ein Jugendturnier heißt nach der Person
+  cup: 8, // so viele eigene Kinder neu in der Ersten: Ein Jugendturnier heißt nach der Person
 };
 const euro = (v) => tr(`${num(v)} €`, `€${num(v)}`);
 const count = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
@@ -39,14 +40,19 @@ export function tenure(c) {
 // Zähler aus anderen Modulen: kept, broken (standing.js word), sacked (president.js), redone (wear.js).
 export const tally = (c, key) => active(c) && tenure(c)[key]++;
 
+// Neuer Verein (clubchange.js): Die Amtszeit zählt ab Startkasse und Grundausstattung.
+export function openBook(c) {
+  delete c.tenure;
+  if (active(c)) tenure(c);
+}
 export function startWeek(c) {
   if (active(c)) tenure(c);
 }
-// Nach jeder Woche: Wer aus der eigenen Jugend hat gespielt?
+// Nach jeder Woche: Wer aus der eigenen Jugend hat zum ersten Mal gespielt?
 export function finishRound(c) {
   if (!active(c)) return;
   const t = tenure(c);
-  for (const idx of humanClub(c).squad) if (c.players[idx]?.fromYouth && (c.players[idx].apps ?? 0) > 0 && !t.kids.includes(idx)) t.kids.push(idx);
+  for (const idx of humanClub(c).squad) if (c.players[idx]?.fromYouth && (c.players[idx].apps ?? 0) > 0 && !c.players[idx].total?.apps && !t.kids.includes(idx)) t.kids.push(idx);
 }
 export function nextSeason(c) {
   if (!active(c)) return;
@@ -55,12 +61,13 @@ export function nextSeason(c) {
   t.last = c.cash;
 }
 
+// Wer nach dem letzten Spieltag geht: Die Saison steht noch nicht in der Geschichte, der Titel zählt trotzdem (auch für die Ära, legacy.js).
+export const lastYear = (c, club = humanClub(c).id) => (seasonOver(c) && !(c.history ?? []).some((h) => h.season === c.season) ? [{ season: c.season, pos: table(c).findIndex((r) => r.club.id === club) + 1 }] : []);
+
 // Was in der Amtszeit geschah, als Zahlen.
 export function facts(c, level = c.level ?? 1, club = humanClub(c).id) {
   const t = tenure(c);
-  const games = years(c, t.s);
-  // Wer nach dem letzten Spieltag geht: Die Saison steht noch nicht in der Geschichte, der Titel zählt trotzdem.
-  if (seasonOver(c) && !games.some((h) => h.season === c.season)) games.push({ pos: table(c).findIndex((r) => r.club.id === club) + 1 });
+  const games = [...years(c, t.s), ...lastYear(c, club)];
   const now = Object.keys(c.facilities?.built ?? {});
   const built = now.filter((id) => !t.built.includes(id) && FACILITIES[id]);
   return {
@@ -85,8 +92,8 @@ function lines(c, f) {
   return [
     `${sport}${shelf}.`,
     `${work}${fixed}.${left}`,
-    f.kids ? tr(`${count(f.kids, 'Ein Kind', 'Kinder')} aus der eigenen Jugend ${f.kids === 1 ? 'spielte' : 'spielten'} in der Ersten.`, `${count(f.kids, 'One child', 'children')} from the club's own youth section played for the first team.`) + seats : tr('Aus der eigenen Jugend schaffte es niemand in die Erste.', 'Nobody from the youth section made the first team.'),
-    `${f.cash >= 0 ? tr(`${euro(f.cash)} mehr in der Kasse als ${day}`, `${euro(f.cash)} more in the till than ${day}`) : tr(`${euro(-f.cash)} weniger in der Kasse als ${day}`, `${euro(-f.cash)} less in the till than ${day}`)}${f.minus ? tr(`, ${count(f.minus, 'ein Jahr', 'Jahre')} im Minus`, `, ${count(f.minus, 'one year', 'years')} at a loss`) : ''}.`,
+    f.kids ? tr(`${count(f.kids, 'Ein Kind', 'Kinder')} aus der eigenen Jugend ${f.kids === 1 ? 'schaffte' : 'schafften'} den Sprung in die Erste.`, `${count(f.kids, 'One child', 'children')} from the club's own youth section made it into the first team.`) + seats : tr('Aus der eigenen Jugend schaffte es niemand in die Erste.', 'Nobody from the youth section made the first team.'),
+    `${!f.cash ? tr(`Genauso viel in der Kasse wie ${day}`, `Exactly as much in the till as ${day}`) : f.cash > 0 ? tr(`${euro(f.cash)} mehr in der Kasse als ${day}`, `${euro(f.cash)} more in the till than ${day}`) : tr(`${euro(-f.cash)} weniger in der Kasse als ${day}`, `${euro(-f.cash)} less in the till than ${day}`)}${f.minus ? tr(`, ${count(f.minus, 'ein Jahr', 'Jahre')} im Minus`, `, ${count(f.minus, 'one year', 'years')} at a loss`) : ''}.`,
     all === 1 ? (f.kept ? tr('Ein Versprechen, und es wurde gehalten.', 'One promise, and it was kept.') : tr('Ein Versprechen, und es wurde gebrochen.', 'One promise, and it was broken.'))
       : all ? tr(`Von ${all} Versprechen ${f.kept} gehalten.`, `${f.kept} of ${all} promises kept.`) : tr('Versprochen wurde nichts.', 'Nothing was promised.'),
   ];
@@ -103,7 +110,7 @@ export const NICKNAMES = [
   { id: 'abrissbirne', name: tr('Die Abrissbirne', 'The Wrecking Ball'), v: (f) => f.ruins.length / 3 },
   { id: 'jugend', name: tr('Das Herz der Jugend', 'The Heart of the Youth Section'), v: (f) => f.kids / 12 },
   { id: 'kasse', name: tr('Die eiserne Kasse', 'The Iron Till'), v: (f) => (f.seasons >= 4 && f.minus === 0 ? 1.1 : 0) },
-  { id: 'geldbeutel', name: tr('Der lose Geldbeutel', 'The Loose Purse'), v: (f) => (f.cash < 0 ? f.minus / (f.seasons * 0.5) : 0) },
+  { id: 'geldbeutel', name: tr('Der lose Geldbeutel', 'The Loose Purse'), v: (f) => (f.cash < 0 && f.seasons >= 3 ? f.minus / (f.seasons * 0.5) : 0) },
   { id: 'wort', name: tr('Der Handschlag, der zählt', 'The Handshake That Counts'), v: (f) => (f.kept >= 5 ? f.kept / (f.kept + f.broken) / 0.8 : 0) },
   { id: 'luft', name: tr('Das leere Versprechen', 'The Empty Promise'), v: (f) => (f.broken >= 4 ? f.broken / (f.kept + f.broken) / 0.5 : 0) },
   { id: 'schleudersitz', name: tr('Der Schleudersitz', 'The Ejector Seat'), v: (f) => f.sacked / Math.max(3, f.seasons * 0.35) },
@@ -117,9 +124,10 @@ export function nickname(f) {
 // Was den Ort überdauert.
 function stays(f, name, ousted) {
   const last = name.split(' ').slice(1).join(' ') || name;
-  const house = f.big.length >= BALANCE.house ? [...f.big].sort((a, b) => FACILITIES[b].weeks - FACILITIES[a].weeks)[0] : null;
+  const house = f.big.length >= BALANCE.house && BALANCE.named.find((id) => f.big.includes(id));
+  const what = house === 'trainingsplatz' ? tr('Trainingsplatz', 'training ground') : house && FACILITIES[house].name;
   return [
-    house && tr(`Am Eingang hängt jetzt ein Schild: „${FACILITIES[house].name} ${name}“.`, `There is now a sign at the entrance: "${FACILITIES[house].name} ${name}".`),
+    house && tr(`Am Eingang hängt jetzt ein Schild: „${what} ${name}“.`, `There is now a sign at the entrance: "${name} ${what}".`),
     ousted ? tr('Das Bild in der Reihe der Präsidenten hängt trotzdem. Etwas schief.', 'The picture in the row of presidents hangs there all the same. Slightly crooked.') : f.seasons >= BALANCE.picture && tr('Ein Bild in der Reihe der Präsidenten.', 'A picture in the row of presidents.'),
     f.kids >= BALANCE.cup && tr(`Das Jugendturnier heißt jetzt „${last}-Cup“.`, `The youth tournament is now called the "${last} Cup".`),
   ].filter(Boolean);
@@ -130,6 +138,7 @@ export function closeBook(c, name, { ousted = false, level, club } = {}) {
   if (!active(c)) return null;
   const f = facts(c, level, club);
   const nick = nickname(f);
+  const from = Math.min(c.season, tenure(c).s);
   delete c.tenure;
-  return { lines: lines(c, f), name: nick.name, stays: stays(f, name, ousted) };
+  return { who: name, from, to: c.season, lines: lines(c, f), name: nick.name, stays: stays(f, name, ousted) };
 }

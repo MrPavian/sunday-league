@@ -31,12 +31,21 @@ describe('Vom Kind ins Amt', () => {
     const kid = retire(c, { apps: 30, home: true });
     retire(c, { apps: 90 });
     retire(c, { apps: 60 });
+    expect(familiar(c, 'jugend').idx).toBe(kid);
     const names = Object.keys(OFFICES).map((id) => candidates(c, id).filter((k) => k.idx != null));
     expect(names.map((n) => n.length)).toEqual([1, 1, 1]);
     expect(new Set(names.flat().map((k) => k.idx)).size).toBe(3);
     const k = names.flat().find((x) => x.idx === kid);
     expect(pastOf(k)).toBe('hat hier als Kind angefangen, 30 Spiele für den Verein');
     expect(k.wants && k.manner && k.age).toBe(40);
+  });
+
+  it('gewählt wird, wer auf der Liste stand, auch wenn drei Ämter zugleich frei sind', () => {
+    const c = club();
+    for (const apps of [30, 50, 70, 90, 110]) retire(c, { apps, home: apps < 60 });
+    const pick = Object.fromEntries(Object.keys(OFFICES).map((id) => [id, candidates(c, id).find((k) => k.idx != null)]));
+    holdAssembly(c, { fee: 0, ...Object.fromEntries(Object.entries(pick).map(([id, k]) => [id, k.kind])) });
+    for (const id of Object.keys(OFFICES)) expect(assembly(c).offices[id].idx, id).toBe(pick[id].idx);
   });
 
   it('zu kurz her, zu wenig Spiele, zu alt: dann wird erfunden', () => {

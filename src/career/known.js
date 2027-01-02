@@ -14,7 +14,7 @@ export const KNOWN = {
   apps: 20, // ab so vielen Spielen kennt man jemanden, ein eigenes Kind auch ohne
   active: 40, // wer noch spielt: eigenes Kind, so viele Spiele, nur Jugendleitung …
   amateur: 8, // … und nur bis zur Oberliga
-  top: 6, // unter so vielen wechselt die Kandidatur von Jahr zu Jahr
+  top: 4, // unter so vielen wechselt die Kandidatur von Jahr zu Jahr
 };
 const ORDER = ['jugend', 'vize', 'kasse'];
 
@@ -35,15 +35,18 @@ function people(c) {
   return out.filter((p) => p.age >= KNOWN.youngest && p.age <= KNOWN.oldest && (p.home || p.apps >= KNOWN.apps));
 }
 
-// Wer aus dem Verein für dieses Amt antritt, oder null. Eigene Kinder zuerst, dann nach Spielen; kein Name steht zweimal auf der Liste.
+// Wer aus dem Verein für dieses Amt antritt, oder null. Je Amt zuerst die eigenen Kinder, dann nach Spielen; kein Name steht zweimal auf der Liste.
 export function familiar(c, office) {
   if (!KNOWN.on) return null;
-  const list = people(c).sort((a, b) => b.home - a.home || b.apps - a.apps || a.idx - b.idx).slice(0, KNOWN.top);
-  const k = ORDER.indexOf(office);
-  if (k < 0 || k >= list.length) return null;
-  const p = list[(k + c.season) % list.length];
-  if (p.plays && office !== 'jugend') return null;
-  return { ...p, origin: originOf(p.name.split(' ').slice(1).join(' ')), ...nature(c, p.name) };
+  const free = people(c).sort((a, b) => b.apps - a.apps || a.idx - b.idx);
+  for (const id of ORDER) {
+    const fit = free.filter((p) => !p.plays || id === 'jugend');
+    const list = (fit.some((p) => p.home) ? fit.filter((p) => p.home) : fit).slice(0, KNOWN.top);
+    const p = list[c.season % Math.max(1, list.length)];
+    if (id === office) return p ? { ...p, origin: originOf(p.name.split(' ').slice(1).join(' ')), ...nature(c, p.name) } : null;
+    if (p) free.splice(free.indexOf(p), 1);
+  }
+  return null;
 }
 // Was man über jemanden im Amt weiß, für die Oberfläche: '' bei Leuten von außen.
 export function pastOf(p) {

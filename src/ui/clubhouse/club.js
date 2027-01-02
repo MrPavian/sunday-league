@@ -57,7 +57,7 @@ import { trustLabel, trustOf, weight } from '../../career/pressure.js';
 import { deskOn } from '../../career/desk.js';
 
 // Die Bilanz einer Amtszeit (balance.js): der Name zum Aufklappen, darunter die fünf Sätze und was bleibt.
-const bookText = (b) => (b ? `<details data-testid="era-book"><summary>„${esc(b.name)}“</summary><ul class="plain">${[...b.lines, ...b.stays].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '');
+const bookText = (b, when = '') => (b ? `<details data-testid="era-book"><summary>„${esc(b.name)}“${when}</summary><ul class="plain">${[...b.lines, ...b.stays].map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '');
 
 // Farbnamen für Vorleseprogramme (die Farbknöpfe haben sonst keine Beschriftung).
 const COLOR_NAMES = tr(
@@ -598,7 +598,7 @@ export const clubScreens = {
     const c = this.career;
     const pastClub = (p) => `${esc(p.name)} (${p.from}–${p.to})`;
     const pastOld = (c.pastClubs ?? []).map((p) => (p.chronicle?.length || p.book
-      ? `<details><summary>${pastClub(p)}</summary>${bookText(p.book)}<ul class="milestones">${digest(p.chronicle).map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
+      ? `<details><summary>${pastClub(p)}</summary>${bookText(p.book, p.book && ` – ${esc(p.book.who)}, ${yearOf(c, p.book.from)}–${yearOf(c, p.book.to)}`)}<ul class="milestones">${digest(p.chronicle).map((e) => `<li><b>${yearOf(c, e.season)}</b> ${esc(e.text)}</li>`).join('')}</ul></details>`
       : `<p class="t-2">${pastClub(p)}</p>`)).join('');
     return pastOld ? `<div data-testid="past-clubs"><p class="t-2">${tr('Frühere Vereine', 'Former clubs')}:</p>${pastOld}</div>` : '';
   },
