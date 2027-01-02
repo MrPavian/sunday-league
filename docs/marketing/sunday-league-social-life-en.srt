@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:24,000
+FOOTBALL IS ONLY PART OF LIFE. Work, shifts and family decide who can make it on Sunday.
+
+2
+00:00:24,000 --> 00:00:33,000
+WHO’S AVAILABLE SUNDAY? The team chat brings availability, banter, arguments and surprises.
+
+3
+00:00:33,000 --> 00:00:42,000
+THE GROUP HAS A LIFE OF ITS OWN. Relationships and decisions shape morale, form and reliability.
+
+4
+00:00:42,000 --> 00:00:51,000
+THE THIRD HALF. The local pub, club events and the end-of-season trip create stories off the pitch.
+
+5
+00:00:51,000 --> 00:00:60,000
+Play now: mrpavian.github.io/sunday-league

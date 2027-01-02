@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:24,000
+AUS EINEM TREFFPUNKT WIRD EIN VEREIN. Starte klein und entscheide, was dein Verein als Nächstes braucht.
+
+2
+00:00:24,000 --> 00:00:33,000
+DAS VEREINSHEIM WÄCHST. Warme Duschen, Grill und Theke machen das Vereinsheim zum Mittelpunkt.
+
+3
+00:00:33,000 --> 00:00:42,000
+INFRASTRUKTUR MIT WIRKUNG. Flutlicht und Tribüne verändern den Spieltag und eröffnen neue Möglichkeiten.
+
+4
+00:00:42,000 --> 00:00:51,000
+DEIN VEREIN BEKOMMT EIN GESICHT. Sponsoren, Trikots und Wappen geben deinem Verein eine eigene Identität.
+
+5
+00:00:51,000 --> 00:00:60,000
+Jetzt spielen: mrpavian.github.io/sunday-league

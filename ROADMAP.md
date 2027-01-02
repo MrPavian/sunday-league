@@ -1707,7 +1707,7 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
       Saison in der Freizeitliga, 6 bis 7 in Liga 3 und 6, 11 ab Liga 9; rund 60 % freundliche Schlagzeilen; etwa zwei von drei Versprechen gehalten. Rückhalt, Stimmung und
       Kasse ändern sich dabei nicht erkennbar (kleine Stichprobe).
     - c) **Gegenspieler**: ein Rivale im eigenen Verein, der das Amt will, und Präsidenten anderer Vereine bei Transfers.
-      Der Rivale ist gebaut 2027-01-02 als PM-06 (Punkt 90 b, `DESK.election`, noch aus). Präsidenten anderer Vereine folgen mit PM-14.
+      Der Rivale ist gebaut 2027-01-02 als PM-06 (Punkt 90 b, `DESK.election`, an). Präsidenten anderer Vereine folgen mit PM-14.
 90. **Präsidentenmodus: Gesamtprüfung und Plan für Jahrzehnte** (XL, Nutzerauftrag 2027-01-01, voller Text in `docs/audits/AUFTRAG-PRAESIDENT.md`): erst den Bestand am
     Code aufnehmen, dann zwölf Gruppen von Ideen bewerten (Vorstand, Gelände, Geld, Transfers, Jugend, Tradition, Vereinsleben, Fans und Medien, Wettbewerbe, Krisen, Vermächtnis
     und Generationen, lebendige Fußballwelt), daraus ein Bauplan mit Reihenfolge und Testfällen. Leitgedanke: nicht einen Verein verwalten, sondern seine Geschichte schreiben;
@@ -1726,19 +1726,19 @@ diese darauf aufbauen. Textmodus und die übrigen Punkte zum Schluss.
        ✅ Gebaut und eingeschaltet 2027-01-02 (Nutzer-OK „Schalte es an, wenn du mit dem Du fertig bist“): PM-05 Lage (`DESK.situation`: höchstens fünf Zeilen oben im Büro,
        zwei auf der Startseite, jede führt zur passenden Stelle), die Seite „Du“ in drei Unterseiten (`DESK.pages`: Diese Woche, Langfristig, Ich; 1,5 bis 2,9 statt 9 Bildschirme)
        und PM-10 frischer Schreibtisch (`DESK.fresh`: ein Anliegen ruht eine ganze Saison, zwanzig neue Anliegen, Erinnerung an das letzte Mal).
-       Gebaut 2027-01-02 (Nutzer-OK „Ja“), **ausgeschaltet**: PM-03 schlanke Spielstände (`SLIM.on` in `src/career/slim.js`: 347 bis 557 KB werden 287 bis 486 KB, gleiche
+       Gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“): PM-03 schlanke Spielstände (`SLIM.on` in `src/career/slim.js`: 347 bis 557 KB werden 287 bis 486 KB, gleiche
        Karrieren nach 30 Saisons) und PM-02 Vereinsgedächtnis (`ANNALS.on` in `src/career/annals.js`: jede Chronikzeile hat Art, Gewicht und Personen, die Chronik zeigt
        „Wichtig“ oder „Alles“, ein Tipp auf einen Namen zeigt alles zu diesem Menschen). Einschalten wartet auf den Nutzer.
        Dazu auf Nutzerwunsch, sofort wirksam: Die Chronik fasst Wiederholungen eines Jahres in einer Zeile zusammen („… wurde dreimal Trainer des Monats“).
        **Reihenfolge (Nutzerauftrag 2027-01-02, „4 bis 6, dann neue Version, dann weiter mit 7 und 8“):** Schritt 4 PM-07 + PM-08, Schritt 5 PM-06, Schritt 6 PM-09 mit
        zehn Ketten, dann Version 176, dann Schritt 7 PM-12 + PM-11 und Schritt 8 PM-15 + PM-16. Jeder Teil kommt zuerst ausgeschaltet; vor Version 176 entscheidet der Nutzer.
-       Gebaut 2027-01-02, **ausgeschaltet**: PM-07 Präsidium mit Gesichtern (`DESK.cabinet`: Kasse als drittes Amt, jeder sagt vorher seine Meinung, Treue, Rücktritt, Hilfe)
+       Gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“): PM-07 Präsidium mit Gesichtern (`DESK.cabinet`: Kasse als drittes Amt, jeder sagt vorher seine Meinung, Treue, Rücktritt, Hilfe)
        und PM-08 Ruf des Präsidenten (`DESK.standing`: geht beim Vereinswechsel mit, fünf Beinamen, bestimmt die Angebote nach einer Abwahl).
-       Gebaut 2027-01-02, **ausgeschaltet**: PM-06 echte Wahlen (`DESK.election`: alle drei Saisons, Gegner nur mit Anlass, zwei Abende Wahlkampf, fünf Lager, Versprechen
+       Gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“): PM-06 echte Wahlen (`DESK.election`: alle drei Saisons, Gegner nur mit Anlass, zwei Abende Wahlkampf, fünf Lager, Versprechen
        werden nachgeprüft).
-       Gebaut 2027-01-02, **ausgeschaltet**: PM-09 Folgen über Jahre (`DESK.chains`, braucht `ANNALS.on`: zehn Ketten mit 59 Stationen, jede sagt, welche Entscheidung sie
+       Gebaut und **eingeschaltet** 2027-01-02 (Nutzer-OK „Ja einschalten“): PM-09 Folgen über Jahre (`DESK.chains`, braucht `ANNALS.on`: zehn Ketten mit 59 Stationen, jede sagt, welche Entscheidung sie
        ausgelöst hat; der entlassene Trainer steht später beim Rivalen an der Linie, das Versprechen an die Eltern misst sich am gebauten Platz). Damit sind die Schritte 4 bis 6
-       gebaut; vor Version 176 entscheidet der Nutzer, was eingeschaltet wird.
+       gebaut; mit Version 176 eingeschaltet (Nutzer-OK 2027-01-02).
     c. **Anders zu lesen als im Auftrag:** JavaScript statt TypeScript. Keine Spielersteuerung. Nur erfundene Vereine, Orte, Medien und Personen. Für private Probleme, Krankheit
        und Tod gelten die Grenzen aus Punkt 79. Langzeitläufe über 5, 10, 20 und 30 Saisons lassen sich hier wirklich rechnen und müssen nicht nur gedacht werden.
     d. **Verhältnis zu 89:** Die Gruppen A, K und L überschneiden sich mit 89 c (Gegenspieler). Vorschlag: 89 a und b fertig machen, dann diese Prüfung, und 89 c aus ihrem

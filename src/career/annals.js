@@ -6,7 +6,7 @@
 import { tr } from '../core/i18n.js';
 
 export const ANNALS = {
-  on: false, // Vereinsgedächtnis (PM-02): Art, Gewicht und Personen je Zeile, „Wichtig“ und „Alles“, Vereinswechsel behält den Lebenslauf
+  on: true, // Vereinsgedächtnis (PM-02): Art, Gewicht und Personen je Zeile, „Wichtig“ und „Alles“, Vereinswechsel behält den Lebenslauf
   keep: { 1: 5, 2: 25 }, // so viele Saisons bleiben Zeilen mit Gewicht 1 und 2; Gewicht 3 bleibt immer
   veteran: 50, // ab so vielen Spielen ist ein Abgang oder Karriereende eine Zeile wert
 };
